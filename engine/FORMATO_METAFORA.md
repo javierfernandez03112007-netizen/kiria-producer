@@ -1,5 +1,8 @@
 # Formato «Metáfora visual» (sin voz). Guardado el 28-11-2026
 
+> **Aviso (28-11-2026, Javi): las metáforas abstractas «son muy frías, la gente se sale al momento».** Lo que quiere ahora son historias con personas
+> (caras, gestos, sitios reconocibles), cálidas, con cambios de plano constantes y la cámara siempre moviéndose. Antes de hacer nada, mandarle ideas.
+
 Javi (28-11-2026) mandó dos vídeos más de @neuronvisuals («WE BUILT THIS WALL TOGETHER.» y «DON'T FOLLOW BLINDLY.») después de ver la primera
 versión con voz («El escalón torcido», `projects/escalon_torcido/`). Sus palabras: «No entiendes, no quiero una comparación de eso, sino un mensaje
 inspiracional por ejemplo, o sin mensaje que se muestre todo visualmente, y no copies este vídeo, solo básate en algunos aspectos. Fíjate estos

@@ -419,7 +419,11 @@ datos oficiales, respuesta al final y pregunta de bando al cierre («¿abogado o
   máquinas 3.000–5.040 en tramos de 340 (ramas `render-e6-1…6`): cada una tardó ≈ 5 minutos con la escena ligera del debate (≈ 1 fotograma por segundo
   aquí con 2 procesos). Un fotograma de cada máquina repetido aquí: idéntico (diferencia media 0,000). Lección: entre el arranque del render local y el
   envío de los mensajes pasaron ≈ 35 minutos sin que se hiciera nada: enviar los mensajes a las máquinas lo PRIMERO, en cuanto Javi dé permiso.
-- **«El efecto dominó» (`projects/domino/`, 28-11-2026), formato «Metáfora visual».** Javi, al ver «La sombra»: «No me gusta nada, de otra forma algo
+- **LECCIÓN GRANDE (Javi, 28-11-2026, tras ver la vista previa del dominó): «No me gusta nada esas cosas porque son muy frías, la gente se sale al momento;
+  mándame ideas, cosas con cambios constantes de planos, movimiento de cámara, etc.».** Las metáforas abstractas (maniquíes sin cara, fichas, sombras, fondos
+  negros) son FRÍAS y no retienen. Lo que quiere: historias con PERSONAS de verdad (caras, gestos, lugares reconocibles), calidez y emoción, y montaje de
+  tráiler: **cambios de plano constantes (un plano cada ≈ 1 s) y la cámara moviéndose en cada plano**. Antes de construir nada, mandarle IDEAS y que elija.
+- **«El efecto dominó» (`projects/domino/`, 28-11-2026), formato «Metáfora visual». NO LE GUSTÓ (frío); el render bueno se paró.** Javi, al ver «La sombra»: «No me gusta nada, de otra forma algo
   dinámico con mucho movimiento constante por favor no parado un video movido». 21,5 s sin voz, en blanco y negro: suelo negro brillante con reflejo
   (copia boca abajo de las fichas bajo un suelo algo transparente: el `Reflector` de three.js no va con el búfer de profundidad logarítmico), una mano
   de arcilla suelta para el primer plano (yema en el origen del grupo), 19 fichas de 1,5 cm a 12 m (×1,45; Whitehead 1983: una ficha tumba a otra
