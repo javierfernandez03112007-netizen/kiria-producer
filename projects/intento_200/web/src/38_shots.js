@@ -52,7 +52,7 @@ SH({ t0: 3.4, t1: 4.15, n: 1, mood: { oro: 1 }, shR: 6, shC: [4.5, 0.5, -1], dof
 // 6 · INTENTO 2: plano ancho de lado; la tabla cae boca abajo y se cae de culo
 SH({ t0: 4.15, t1: 5.25, n: 2, mood: { oro: 0.8, ocaso: 0.2 }, mb: 0.35, shR: 12, shC: [2, 1, 0], dof: 0.04, tau: u => -0.05 + u,
   act(t, u, sh) { skater('upside', sh.tau(u)); faceSet(CAST.A, t, sh.tau(u) > SK.tL + 0.15 ? 'dolor' : 'foco'); friendsWatch(t, CAST.A.position.clone().add(_v(0, 1, 0)), clamp((sh.tau(u) - SK.tL - 0.2) * 3)); },
-  cam(t, u, sh) { const x = trickState(Math.min(sh.tau(u), SK.tL + 0.2)).board.x; return handheld({ p: _v(x + 0.4, 2.05, -3.75), l: _v(x + 0.15, 1.05, PZ.LINE), f: 60 }, t, 0.008); } });
+  cam(t, u, sh) { const x = trickState(Math.min(sh.tau(u), SK.tL + 0.2)).board.x; return handheld({ p: _v(x + 0.45, 2.4, -4.05), l: _v(x + 0.2, 1.55, PZ.LINE), f: 62 }, t, 0.008); } });
 // 7 · INTENTO 7: desde arriba (dron girando): la tabla sale volando y él cae de pie y corre
 SH({ t0: 5.25, t1: 5.85, n: 7, mood: { oro: 0.7, ocaso: 0.3 }, shR: 9, shC: [5, 0, -1], dof: 0, tau: u => 0.62 + u,
   act(t, u, sh) { skater('runout', sh.tau(u)); faceSet(CAST.A, t, 'sorpresa'); friendsWatch(t, CAST.A.position.clone(), 0); },
@@ -206,8 +206,8 @@ const RAMP = (() => { const sp = τ => τ < -0.25 ? 1 : τ < -0.05 ? lerp(1, 0.3
   for (let i = 0; i < 2.6 * 600; i++) { τ += sp(τ) / 600; tb.push(τ); } return u => { const f = clamp(u, 0, 2.6) * 600, i = Math.floor(f); return lerp(tb[i], tb[Math.min(tb.length - 1, i + 1)], f - i); }; })();
 SH({ t0: 19.4, t1: 22.0, n: 200, mood: { amanecer: 1 }, mb: 0.15, shR: 6, dof: 0.05, tau: u => RAMP(u),
   act(t, u, sh) { hideFx(); friendsStand(t, 0, CAST.A.position.clone().add(_v(0, 1.5, 0))); const τ = sh.tau(u); skater('clean', τ); faceSet(CAST.A, t, 'foco'); const P = trickState(τ).pel; S.shC = P.clone().add(_v(0, -0.6, 0)); },
-  cam(t, u, sh) { const P = trickState(sh.tau(u)).pel, a = -Math.PI / 2 + TAU * eio(clamp((u - 0.35) / 2.15)), r = 2.45 - 0.25 * Math.sin(Math.PI * clamp(u / 2.6)), h = -0.35 + 0.2 * Math.sin(a * 1.5);
-    return { p: P.clone().add(_v(Math.cos(a) * r, h, Math.sin(a) * r)), l: P.clone().add(_v(0, -0.2, 0)), f: 46 }; } });
+  cam(t, u, sh) { const P = trickState(sh.tau(u)).pel, a = -Math.PI / 2 + TAU * eio(clamp((u - 0.35) / 2.15)), r = 3.05 - 0.25 * Math.sin(Math.PI * clamp(u / 2.6)), h = -0.3 + 0.2 * Math.sin(a * 1.5);
+    return { p: P.clone().add(_v(Math.cos(a) * r, h, Math.sin(a) * r)), l: P.clone().add(_v(0, 0.02, 0)), f: 46 }; } });
 // (c) cae y rueda limpio: a ras de suelo, se levantan las hojas
 SH({ t0: 22.0, t1: 22.5, n: 200, mood: { amanecer: 1 }, shR: 6, shC: [5, 0.4, -1.5], dof: 0.06, tau: u => 0.78 + u,
   act(t, u, sh) { hideFx(); friendsStand(t, 0, CAST.A.position.clone().add(_v(0, 1, 0))); const τ = sh.tau(u); skater('clean', τ); faceSet(CAST.A, t, τ > SK.tL + 0.15 ? 'alegria' : 'foco'); leafBurst(τ, SK.tL, _v(SK.xL, 0.02, PZ.LINE)); },

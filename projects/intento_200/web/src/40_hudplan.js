@@ -10,6 +10,6 @@ function hudAt(t) { hudBegin(); const n = attemptAt(t); hg.save(); hg.textAlign 
   if (cA > 0) { hg.letterSpacing = '14px'; hfont(38); hg.fillText('INTENTO', W / 2 + 7, 236);
     hg.save(); hg.translate(W / 2 + 2, 330); hg.scale(sc, sc); hg.letterSpacing = '4px'; hfont(132); if (n === 200 && t > land) hg.fillStyle = `rgb(${244},${Math.round(lerp(239, 206, Math.min(1, (t - land) * 3)))},${Math.round(lerp(230, 110, Math.min(1, (t - land) * 3)))})`;
     hg.fillText(String(n), 0, 0); hg.restore(); }
-  const pA = ss(clamp((t - PH0) / 0.35)); if (pA > 0) { hg.globalAlpha = pA; hg.fillStyle = '#F6F1E8'; hg.letterSpacing = '6px'; hfont(54); PHRASE.forEach((l, i) => hg.fillText(l, W / 2 + 3, 250 + i * 72 + (1 - pA) * 12)); }
+  const pA = ss(clamp((t - PH0) / 0.35)); if (pA > 0) { hg.save(); hg.globalAlpha = pA * 0.55; hg.shadowBlur = 0; const gr = hg.createLinearGradient(0, 120, 0, 560); gr.addColorStop(0, 'rgba(0,0,0,0.8)'); gr.addColorStop(0.55, 'rgba(0,0,0,0.5)'); gr.addColorStop(1, 'rgba(0,0,0,0)'); hg.fillStyle = gr; hg.fillRect(0, 120, W, 440); hg.restore(); hg.globalAlpha = pA; hg.fillStyle = '#F6F1E8'; hg.letterSpacing = '6px'; hfont(54); PHRASE.forEach((l, i) => hg.fillText(l, W / 2 + 3, 250 + i * 72 + (1 - pA) * 12)); }
   hg.restore(); }
 window.labelsAt = function (t) { frame(t); return { p: [], h: [], k: [] }; };

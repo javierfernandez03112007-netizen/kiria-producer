@@ -1047,7 +1047,7 @@ async function loadEnv() {
 }
 // la luz: un «sol» que da sombras (sigue a lo que mira la cámara), un relleno y una luz de cielo/suelo
 function buildLights() {
-  const key = new THREE.DirectionalLight(0xffffff, 2); key.castShadow = true; key.shadow.mapSize.set(4096, 4096); key.shadow.radius = 4; key.shadow.bias = -0.0003;
+  const key = new THREE.DirectionalLight(0xffffff, 2); key.castShadow = true; key.shadow.mapSize.set(window.SHMAP || 2048, window.SHMAP || 2048); key.shadow.radius = 4; key.shadow.bias = -0.0003;
   scene.add(key, key.target); const fill = new THREE.DirectionalLight(0xffffff, 0.4); scene.add(fill, fill.target);
   const hemi = new THREE.HemisphereLight(0xffffff, 0x000000, 0.4); scene.add(hemi); S.L = { key, fill, hemi, keyD: new THREE.Vector3(0, 1, 0), fillD: new THREE.Vector3(-0.95, 0.22, -0.1) };
   moodSet('dia');
@@ -1902,7 +1902,7 @@ function boardAt(B, P, yaw = 0, pitch = 0, roll = 0, dist = 0) { B.position.copy
 function filming(p, t, P, aim) { poseReset(p); const d = aim.clone().sub(P); p.position.copy(P); p.rotation.set(0, Math.atan2(d.x, d.z), 0); breathe(p, t); p.updateMatrixWorld(true);
   const J = p.userData.J, head = J.head.localToWorld(_v(0, 0.1, 0)), fw = aim.clone().sub(head).normalize(), ph = CAST.phone;
   const pp = head.clone().addScaledVector(fw, 0.36).add(_v(0, -0.06, 0)); ph.position.copy(pp); ph.lookAt(head); ph.rotateY(0); ph.updateMatrixWorld(true);
-  reachTo(p, 'R', ph.localToWorld(_v(0.03, -0.03, -0.01)), 1, _v(0.4, -1, -0.2)); reachTo(p, 'L', ph.localToWorld(_v(-0.035, -0.04, -0.01)), 1, _v(-0.4, -1, -0.2));
+  reachTo(p, 'R', ph.localToWorld(_v(-0.032, -0.035, -0.012)), 1, _v(0.4, -1, -0.2)); reachTo(p, 'L', ph.localToWorld(_v(0.036, -0.045, -0.012)), 1, _v(-0.4, -1, -0.2));
   lookAtP(p, aim, 0.6); faceSet(p, t, 'risa'); }
 // sentada en el banco de granito, mirando al chaval
 function sittingLedge(p, t, P, yaw, look) { poseReset(p); poseSit(p, 0.18); p.position.copy(P); p.rotation.set(0, yaw, 0); breathe(p, t); const J = p.userData.J;
@@ -2157,7 +2157,7 @@ SH({ t0: 3.4, t1: 4.15, n: 1, mood: { oro: 1 }, shR: 6, shC: [4.5, 0.5, -1], dof
 // 6 · INTENTO 2: plano ancho de lado; la tabla cae boca abajo y se cae de culo
 SH({ t0: 4.15, t1: 5.25, n: 2, mood: { oro: 0.8, ocaso: 0.2 }, mb: 0.35, shR: 12, shC: [2, 1, 0], dof: 0.04, tau: u => -0.05 + u,
   act(t, u, sh) { skater('upside', sh.tau(u)); faceSet(CAST.A, t, sh.tau(u) > SK.tL + 0.15 ? 'dolor' : 'foco'); friendsWatch(t, CAST.A.position.clone().add(_v(0, 1, 0)), clamp((sh.tau(u) - SK.tL - 0.2) * 3)); },
-  cam(t, u, sh) { const x = trickState(Math.min(sh.tau(u), SK.tL + 0.2)).board.x; return handheld({ p: _v(x + 0.4, 2.05, -3.75), l: _v(x + 0.15, 1.05, PZ.LINE), f: 60 }, t, 0.008); } });
+  cam(t, u, sh) { const x = trickState(Math.min(sh.tau(u), SK.tL + 0.2)).board.x; return handheld({ p: _v(x + 0.45, 2.4, -4.05), l: _v(x + 0.2, 1.55, PZ.LINE), f: 62 }, t, 0.008); } });
 // 7 · INTENTO 7: desde arriba (dron girando): la tabla sale volando y él cae de pie y corre
 SH({ t0: 5.25, t1: 5.85, n: 7, mood: { oro: 0.7, ocaso: 0.3 }, shR: 9, shC: [5, 0, -1], dof: 0, tau: u => 0.62 + u,
   act(t, u, sh) { skater('runout', sh.tau(u)); faceSet(CAST.A, t, 'sorpresa'); friendsWatch(t, CAST.A.position.clone(), 0); },
@@ -2311,8 +2311,8 @@ const RAMP = (() => { const sp = τ => τ < -0.25 ? 1 : τ < -0.05 ? lerp(1, 0.3
   for (let i = 0; i < 2.6 * 600; i++) { τ += sp(τ) / 600; tb.push(τ); } return u => { const f = clamp(u, 0, 2.6) * 600, i = Math.floor(f); return lerp(tb[i], tb[Math.min(tb.length - 1, i + 1)], f - i); }; })();
 SH({ t0: 19.4, t1: 22.0, n: 200, mood: { amanecer: 1 }, mb: 0.15, shR: 6, dof: 0.05, tau: u => RAMP(u),
   act(t, u, sh) { hideFx(); friendsStand(t, 0, CAST.A.position.clone().add(_v(0, 1.5, 0))); const τ = sh.tau(u); skater('clean', τ); faceSet(CAST.A, t, 'foco'); const P = trickState(τ).pel; S.shC = P.clone().add(_v(0, -0.6, 0)); },
-  cam(t, u, sh) { const P = trickState(sh.tau(u)).pel, a = -Math.PI / 2 + TAU * eio(clamp((u - 0.35) / 2.15)), r = 2.45 - 0.25 * Math.sin(Math.PI * clamp(u / 2.6)), h = -0.35 + 0.2 * Math.sin(a * 1.5);
-    return { p: P.clone().add(_v(Math.cos(a) * r, h, Math.sin(a) * r)), l: P.clone().add(_v(0, -0.2, 0)), f: 46 }; } });
+  cam(t, u, sh) { const P = trickState(sh.tau(u)).pel, a = -Math.PI / 2 + TAU * eio(clamp((u - 0.35) / 2.15)), r = 3.05 - 0.25 * Math.sin(Math.PI * clamp(u / 2.6)), h = -0.3 + 0.2 * Math.sin(a * 1.5);
+    return { p: P.clone().add(_v(Math.cos(a) * r, h, Math.sin(a) * r)), l: P.clone().add(_v(0, 0.02, 0)), f: 46 }; } });
 // (c) cae y rueda limpio: a ras de suelo, se levantan las hojas
 SH({ t0: 22.0, t1: 22.5, n: 200, mood: { amanecer: 1 }, shR: 6, shC: [5, 0.4, -1.5], dof: 0.06, tau: u => 0.78 + u,
   act(t, u, sh) { hideFx(); friendsStand(t, 0, CAST.A.position.clone().add(_v(0, 1, 0))); const τ = sh.tau(u); skater('clean', τ); faceSet(CAST.A, t, τ > SK.tL + 0.15 ? 'alegria' : 'foco'); leafBurst(τ, SK.tL, _v(SK.xL, 0.02, PZ.LINE)); },
@@ -2379,7 +2379,7 @@ function hudAt(t) { hudBegin(); const n = attemptAt(t); hg.save(); hg.textAlign 
   if (cA > 0) { hg.letterSpacing = '14px'; hfont(38); hg.fillText('INTENTO', W / 2 + 7, 236);
     hg.save(); hg.translate(W / 2 + 2, 330); hg.scale(sc, sc); hg.letterSpacing = '4px'; hfont(132); if (n === 200 && t > land) hg.fillStyle = `rgb(${244},${Math.round(lerp(239, 206, Math.min(1, (t - land) * 3)))},${Math.round(lerp(230, 110, Math.min(1, (t - land) * 3)))})`;
     hg.fillText(String(n), 0, 0); hg.restore(); }
-  const pA = ss(clamp((t - PH0) / 0.35)); if (pA > 0) { hg.globalAlpha = pA; hg.fillStyle = '#F6F1E8'; hg.letterSpacing = '6px'; hfont(54); PHRASE.forEach((l, i) => hg.fillText(l, W / 2 + 3, 250 + i * 72 + (1 - pA) * 12)); }
+  const pA = ss(clamp((t - PH0) / 0.35)); if (pA > 0) { hg.save(); hg.globalAlpha = pA * 0.55; hg.shadowBlur = 0; const gr = hg.createLinearGradient(0, 120, 0, 560); gr.addColorStop(0, 'rgba(0,0,0,0.8)'); gr.addColorStop(0.55, 'rgba(0,0,0,0.5)'); gr.addColorStop(1, 'rgba(0,0,0,0)'); hg.fillStyle = gr; hg.fillRect(0, 120, W, 440); hg.restore(); hg.globalAlpha = pA; hg.fillStyle = '#F6F1E8'; hg.letterSpacing = '6px'; hfont(54); PHRASE.forEach((l, i) => hg.fillText(l, W / 2 + 3, 250 + i * 72 + (1 - pA) * 12)); }
   hg.restore(); }
 window.labelsAt = function (t) { frame(t); return { p: [], h: [], k: [] }; };
 // ---------------------------------------------------------------- un fotograma

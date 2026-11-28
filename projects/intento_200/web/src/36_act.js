@@ -8,7 +8,7 @@ function boardAt(B, P, yaw = 0, pitch = 0, roll = 0, dist = 0) { B.position.copy
 function filming(p, t, P, aim) { poseReset(p); const d = aim.clone().sub(P); p.position.copy(P); p.rotation.set(0, Math.atan2(d.x, d.z), 0); breathe(p, t); p.updateMatrixWorld(true);
   const J = p.userData.J, head = J.head.localToWorld(_v(0, 0.1, 0)), fw = aim.clone().sub(head).normalize(), ph = CAST.phone;
   const pp = head.clone().addScaledVector(fw, 0.36).add(_v(0, -0.06, 0)); ph.position.copy(pp); ph.lookAt(head); ph.rotateY(0); ph.updateMatrixWorld(true);
-  reachTo(p, 'R', ph.localToWorld(_v(0.03, -0.03, -0.01)), 1, _v(0.4, -1, -0.2)); reachTo(p, 'L', ph.localToWorld(_v(-0.035, -0.04, -0.01)), 1, _v(-0.4, -1, -0.2));
+  reachTo(p, 'R', ph.localToWorld(_v(-0.032, -0.035, -0.012)), 1, _v(0.4, -1, -0.2)); reachTo(p, 'L', ph.localToWorld(_v(0.036, -0.045, -0.012)), 1, _v(-0.4, -1, -0.2));
   lookAtP(p, aim, 0.6); faceSet(p, t, 'risa'); }
 // sentada en el banco de granito, mirando al chaval
 function sittingLedge(p, t, P, yaw, look) { poseReset(p); poseSit(p, 0.18); p.position.copy(P); p.rotation.set(0, yaw, 0); breathe(p, t); const J = p.userData.J;
