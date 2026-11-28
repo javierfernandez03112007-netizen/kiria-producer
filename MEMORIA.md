@@ -423,7 +423,7 @@ datos oficiales, respuesta al final y pregunta de bando al cierre («¿abogado o
   mándame ideas, cosas con cambios constantes de planos, movimiento de cámara, etc.».** Las metáforas abstractas (maniquíes sin cara, fichas, sombras, fondos
   negros) son FRÍAS y no retienen. Lo que quiere: historias con PERSONAS de verdad (caras, gestos, lugares reconocibles), calidez y emoción, y montaje de
   tráiler: **cambios de plano constantes (un plano cada ≈ 1 s) y la cámara moviéndose en cada plano**. Antes de construir nada, mandarle IDEAS y que elija.
-- **«Intento 200» (`projects/intento_200/`, 28-11-2026): la idea número 2 de cinco que eligió Javi.** Un chaval intenta un kickflip escaleras abajo
+- **«Intento 200» (`projects/intento_200/`, 28-11-2026): la idea número 2 de cinco que eligió Javi. NO LE GUSTÓ la vista previa: «Se ve muy mal, la cámara no apunta bien etc etc»; render final parado. Pidió a cambio un «¿Y si…?» «muy muy extraño pero que tenga que pensar mucho».** Lección: la animación de personajes de cuerpo entero (caídas, saltos) con nuestro motor no llega a su nivel y los encuadres que siguen a algo que se mueve deprisa fallan; volver a lo que funciona (escenario único con la imagen imposible, objetos que se transforman). Un chaval intenta un kickflip escaleras abajo
   en una plaza española; se cae una y otra vez (contador «INTENTO N» arriba) mientras pasan la tarde dorada, la noche, la lluvia y el amanecer; los
   amigos se aburren y se van; vuelven con un café y ven el 199 (casi); el 200 a cámara lenta con la cámara dando la vuelta entera, el número se pone
   dorado, gritan y se abrazan; frase final «EL INTENTO 200 / SOLO LO VE QUIEN HACE / LOS 199 ANTERIORES.». 26,3 s, 26 planos, sin voz, color cálido
