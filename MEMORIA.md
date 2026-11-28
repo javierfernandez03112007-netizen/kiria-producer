@@ -453,7 +453,10 @@ datos oficiales, respuesta al final y pregunta de bando al cierre («¿abogado o
   `fetch_all.sh` recoge y monta solo). Lección: **el «VERBOTEN» del sello salía boca abajo** (la cámara lo mira desde abajo y desde el sur) y no lo vi
   en la vista previa pequeña: revisar a tamaño grande los textos de los planos clave ANTES del render bueno. Se arregló girando el lienzo 180° y se
   rehicieron solo las máquinas 4 y 5 (`fetch_all.sh` exige el commit del arreglo en esas dos ramas). Portada: `portada.py --render` con cámara propia
-  (más atrás, para que muñeco y billete quepan en el 4:5) y el enfoque fijado redefiniendo `dofAt` con `EVAL`.
+  (más atrás, para que muñeco y billete quepan en el 4:5) y el enfoque fijado redefiniendo `dofAt` con `EVAL`. **Entregado el 28-11 (19:30 UTC)**: 43,6 s, 2.613 fotogramas, 1080 × 1920, 60 fps,
+  −15,0 LUFS, 17 MB. Render total ≈ 25 min (las máquinas de ayuda tardaron 17–21 min cada una con 380 fotogramas; el montaje, 2 min con el preajuste
+  «medium»). Javi pidió «rápido» varias veces y avisó de que «no va a dar capacidad»: con prisa, mandar portada y descripción mientras se renderiza y
+  dejar que `fetch_all.sh` monte solo, sin gastar turnos esperando.
 - **«El efecto dominó» (`projects/domino/`, 28-11-2026), formato «Metáfora visual». NO LE GUSTÓ (frío); el render bueno se paró.** Javi, al ver «La sombra»: «No me gusta nada, de otra forma algo
   dinámico con mucho movimiento constante por favor no parado un video movido». 21,5 s sin voz, en blanco y negro: suelo negro brillante con reflejo
   (copia boca abajo de las fichas bajo un suelo algo transparente: el `Reflector` de three.js no va con el búfer de profundidad logarítmico), una mano
