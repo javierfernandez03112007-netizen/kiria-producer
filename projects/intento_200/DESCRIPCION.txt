@@ -1,0 +1,16 @@
+Nadie vio los 199 anteriores.
+
+Las caídas, la noche, la lluvia, los amigos que se van a casa. El intento que sale bien solo lo ve quien hace todos los demás. 🛹
+
+👇 Mándaselo a quien lleva tiempo intentándolo.
+
+#constancia #motivación #disciplina #skate #superación #mentalidad #crecimientopersonal #kiriaai
+
+---
+
+NOTAS PARA LA ENTREGA (no publicar):
+- Historia sin voz con cambios de plano constantes (Javi, 28-11: «cosas con cambios constantes de planos, movimiento de cámara», nada de metáforas frías). Idea elegida por Javi entre cinco: la número 2, «Intento 200».
+- 26,3 s, 60 fps, 26 planos (casi todos de 0,6–1 s; la cámara siempre se mueve). Arriba, el contador «INTENTO» con el número; al final, la frase «EL INTENTO 200 / SOLO LO VE QUIEN HACE / LOS 199 ANTERIORES.»
+- La física del salto es real: la pelvis sigue una parábola (g = 9,81), la tabla da una vuelta entera sobre su eje en 0,28 s y cae a 3,8 m del borde de la escalera de 8 escalones.
+- Sonido: sin música. Los ruidos del monopatín (ruedas sobre las losas, el «pop» de la cola, el giro, las caídas, la lluvia, los pájaros) están sintetizados en compose_intento.py porque la clave de ElevenLabs del entorno no entra; los golpes de cine, el reloj de las cámaras rápidas, el latido y el brillo dorado son de la biblioteca del canal.
+- Si quieres canción: ponla al subirlo desde la biblioteca de Instagram/TikTok (algo épico que vaya creciendo; que estalle en el segundo 22,1, cuando cae el intento 200) y baja el sonido original al 40–50 %.

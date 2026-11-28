@@ -15,7 +15,9 @@ function sittingLedge(p, t, P, yaw, look) { poseReset(p); poseSit(p, 0.18); p.po
   J.shL.rotation.set(-0.5, 0, -0.18); J.elL.rotation.x = -0.9; J.shR.rotation.set(-0.45, 0, 0.2); J.elR.rotation.x = -1.0; J.knL.rotation.x += 0.15; J.anL.rotation.x = -0.2;
   p.updateMatrixWorld(true); lookAtP(p, look, 0.8); faceSet(p, t, 'risa'); }
 function animAt(t, sh, st) { const A = CAST.A, B = CAST.B, C = CAST.C, bd = CAST.board, L = PZ.LINE;
-  for (const p of [A, B, C]) p.visible = true; CAST.phone.visible = true;
+  for (const p of [A, B, C]) p.visible = true; CAST.phone.visible = true; bd.visible = true;
+  if (typeof sh.act === 'function') { sh.act(t, t - sh.t0, sh); return; }
+  if (sh.act === 'lab') { const τ = t + (sh.t0 ?? -1); if (sh.clip === 'clean') poseTrick(A, bd, τ); else poseFall(A, bd, τ, sh.clip); faceSet(A, t, 'foco'); B.visible = C.visible = false; CAST.phone.visible = false; return; }
   if (sh.act === 'airflip') {
     // en el aire sobre la escalera, a media vuelta de la tabla (se ve el dibujo de abajo), rodillas recogidas, brazos abiertos, mirando la tabla
     const bc = _v(1.32, 1.98, L); boardAt(bd, bc, 0.06, 0.1, 2.35, 3.1);

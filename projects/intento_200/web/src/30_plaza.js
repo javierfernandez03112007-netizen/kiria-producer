@@ -130,12 +130,12 @@ function fallenLeaves(G, n, area, seed) { const R = rng(seed), im = new THREE.In
   im.receiveShadow = true; im.castShadow = false; G.add(im); return im; }
 function pzLamp(G, x, y, z, ry = 0) { const l = lampPost(); l.position.set(x, y, z); l.rotation.y = ry; G.add(l);
   l.traverse(o => { if (o.isMesh && o.material === T.lampGlow) o.material = lampMat('lamps'); });
-  l.updateMatrixWorld(true); const head = l.localToWorld(_v(0.56, 3.6, 0)); nightSrc(head, 0xffc58a, 46, 5.2, 'lamps'); nightGlow(G, head, 0xffcf8a, 1.4, 0.8, 'lamps'); S.lampHeads.push(head); return l; }
+  l.updateMatrixWorld(true); const head = l.localToWorld(_v(0.56, 3.6, 0)); nightSrc(head, 0xffc58a, 8, 4.6, 'lamps'); nightGlow(G, head, 0xffcf8a, 1.4, 0.8, 'lamps'); S.lampHeads.push(head); return l; }
 function buildLowerPlaza(G) {
   G.add(plane(40, 44, PM.slab, PZ.X1 + 20, 0, 0, [40 / 2.4, 44 / 2.4])); S.floorM = PM.slab;
   G.add(plane(400, 400, stdM(0x6a6258, 0.95), 0, -0.03, 0, null));
   S.lampHeads = [];
-  for (const [x, z, ry] of [[7.5, -8.5, Math.PI / 2], [7.5, 8.5, -Math.PI / 2], [19, -8.5, Math.PI / 2], [19, 8.5, -Math.PI / 2], [30, -8.5, Math.PI / 2], [30, 8.5, -Math.PI / 2]]) pzLamp(G, x, 0, z, ry);
+  for (const [x, z, ry] of [[3.7, -5.1, -Math.PI / 2], [3.7, 5.1, Math.PI / 2], [7.5, -8.5, Math.PI / 2], [7.5, 8.5, -Math.PI / 2], [19, -8.5, Math.PI / 2], [19, 8.5, -Math.PI / 2], [30, -8.5, Math.PI / 2], [30, 8.5, -Math.PI / 2]]) pzLamp(G, x, 0, z, ry);
   for (const [x, z, ry] of [[-3.2, -6.5, Math.PI / 2], [-3.2, 6.5, -Math.PI / 2], [-12, -6.5, Math.PI / 2], [-12, 6.5, -Math.PI / 2]]) pzLamp(G, x, PZ.H, z, ry);
   let sd = 3; for (const z of [-13.5, 13.5]) for (const x of [6, 12.5, 19, 25.5, 32]) { const t = pzTree(sd++, 8.5 + hash(sd) * 2); t.position.set(x, 0, z); t.rotation.y = sd; G.add(t);
     const gr = new THREE.Mesh(new THREE.PlaneGeometry(1.3, 1.3), PM.grate); gr.rotation.x = -Math.PI / 2; gr.position.set(x, 0.004, z); gr.receiveShadow = true; G.add(gr); }
@@ -144,7 +144,7 @@ function buildLowerPlaza(G) {
   for (const [x, z, ry] of [[12.5, -10.6, 0], [25.5, -10.6, 0], [12.5, 10.6, Math.PI], [25.5, 10.6, Math.PI], [-9, -7.6, 0], [-9, 7.6, Math.PI]]) { const b = bench(); b.position.set(x, x < 0 ? PZ.H : 0, z); b.rotation.y = ry; shadowAll(b); G.add(b); }
   for (const [x, z] of [[9.5, -10.4], [22, 10.4], [-5, 7.8]]) { const b = new THREE.Group(); ad(b, cyl(0.21, 0.19, 0.75, PM.bin, 18)).position.y = 0.42; ad(b, cyl(0.03, 0.03, 0.9, PM.iron, 8)).position.set(0, 0.45, -0.24); b.position.set(x, x < 0 ? PZ.H : 0, z); shadowAll(b); G.add(b); }
   const A = GAcc(); for (let z = -16; z <= 16; z += 1.6) A.add(PM.iron, new THREE.CylinderGeometry(0.06, 0.07, 0.9, 12), 38.6, 0.45, z);
-  A.box(PM.granite, 1.6, 0.42, 6, 13, 0.21, 4.5, 0.9); A.box(PM.wax, 0.03, 0.01, 6, 12.2, 0.42, 4.5);                                // un banco de granito en la plaza (para un «manual»)
+  A.box(PM.granite, 1.6, 0.42, 6, 15, 0.21, -6.5, 0.9); A.box(PM.wax, 0.03, 0.01, 6, 14.2, 0.42, -6.5);                                // un banco de granito en la plaza (para un «manual»)
   A.build(G);
 }
 // revoco envejecido: color con manchas suaves, chorretones de lluvia bajo las ventanas, zócalo más sucio y alguna mancha de humedad (el lienzo = 4 × 4 m)

@@ -23,15 +23,16 @@ Object.assign(MOODS, {
 async function buildScene() {
   TL = { end: END };
   const G = new THREE.Group(); scene.add(G); S.G = G;
-  buildPlaza(G); buildCast(G);
+  buildPlaza(G); buildCast(G); buildRain(G);
   S.flow = [];
   envAll(scene); nightify(scene); NIGHT.on = true;
   NIGHT.zones.lamps = t => S.lampK ?? 0; NIGHT.zones.win = t => S.winK ?? 0; NIGHT.zones.shop = t => S.shopK ?? 0;
 }
 // el estado de la escena en un instante: luz (mezcla de ambientes), farolas y ventanas, mojado del suelo, y lo que hace cada uno
 function stageAt(t, st) { NOW = t; const sh = shotAt(t); S.shot = sh;
-  const m = sh.mood || { oro: 1 }; moodMix(m); S.shR = sh.shR || 0; S.shC = sh.shC ? _v(...sh.shC) : null; lightsAt(st.l, st.p.distanceTo(st.l));
-  S.lampK = sh.lamps ?? 0; S.winK = sh.wins ?? 0; S.shopK = sh.shops ?? 0;
-  post.uniforms.ca.value = 0.05; post.uniforms.vig.value = 0.3; post.uniforms.bloom.value = 0.16;
-  animAt(t, sh, st); }
+  const m = typeof sh.mood === 'function' ? sh.mood(t - sh.t0) : (sh.mood || { oro: 1 }); moodMix(m); S.shR = sh.shR || 0; S.shC = sh.shC ? _v(...sh.shC) : null; lightsAt(st.l, st.p.distanceTo(st.l));
+  const fv = (v, d = 0) => typeof v === 'function' ? v(t - sh.t0) : (v ?? d); S.lampK = fv(sh.lamps); S.winK = fv(sh.wins); S.shopK = fv(sh.shops);
+  post.uniforms.ca.value = 0.05; post.uniforms.vig.value = 0.3; post.uniforms.bloom.value = 0.16; post.uniforms.mbk.value = sh.mb ?? 0.8;
+  animAt(t, sh, st); rainAt(t, sh.rain ? (typeof sh.rain === 'function' ? sh.rain(t - sh.t0) : sh.rain) : 0, sh.wet ? (typeof sh.wet === 'function' ? sh.wet(t - sh.t0) : sh.wet) : 0);
+  wetPerson(CAST.A, sh.wetA ?? 0); }
 function fillAt(t) { return { k: 0, c: [0, 0, 0] }; }
