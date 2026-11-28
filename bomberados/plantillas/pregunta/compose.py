@@ -4111,7 +4111,144 @@ def sfx_track_termica(path):
         wv.writeframes((np.clip(y, -1, 1) * 32767).astype("<i2").tobytes())
 
 
+# ---------------------------------------------------------------- formato «gas» (gas.js): «Salva a tu abuela», una fuga de gas que arde
+def sfx_track_gas(path):
+    """«Salva a tu abuela» (una fuga de gas que arde, como un videojuego): fuera, la calle, la autobomba y una sirena; dentro,
+    el rugido del chorro de gas ardiendo (se apaga al cerrar la llave); la capa de juego (la misión, las tarjetas, la cuenta,
+    el acierto); la llave del regulador; el «¿y si…?» rebobinado: el extintor, el siseo del gas que sigue saliendo, la chispa
+    y la explosión; el corte de la calle (la balanza, «baja»); el polvo químico seco; el agua pulverizada que enfría la
+    bombona; la ventana al ventilar; fuera, ¡misión cumplida!; la pregunta y la venta de Bomberados. Tiempos como en gas.js."""
+    N2 = int((END + 1) * sfx.SR)
+    out = np.zeros((N2, 2))
+    amb = np.zeros((N2, 2))
+    c = {k: at(v) for k, v in Q["cues"].items()}
+    mono = lambda y: np.repeat(np.asarray(y, float)[:, None], 2, axis=1)  # noqa: E731
+    fin = c["compartir"] - 0.25
+    tic, bub, nota, toque, golpe = _onset(_load("tic")), _onset(_load("burbuja")), _onset(_load("nota")), _onset(_load("toque")), _onset(_load("golpe"))
+    wh, w2 = _onset(_load("whoosh")), _onset(_load("whoosh2"))
+
+    def put(x, t0, db, dur, fi=0.005, fo=0.1, track=None, g=1.0):
+        x = _onset(_load(x)) if isinstance(x, str) else x
+        _put(out if track is None else track, _tramo(_to(x, db), max(0.05, dur), fi, fo), max(0.0, t0), g)
+
+    dentro = c["haces"] + 0.2                    # el dron cruza la puerta
+    sale = c["abuela2"] - 0.12                   # corte en blanco: fuera, tu abuela en el banco
+    off0, off1 = c["apaga"] - 0.25, c["solo"] + 0.25
+    g0, g1 = c["si"] - 0.2, c["solo2"] - 0.3
+    pw0, pw1 = c["apagas2"] + 0.05, c["cortar"] + 0.45
+    gas0 = c["sigue"] - 0.15
+    mist0, mist1 = c["agua2"] - 0.25, c["ahora"] - 0.1
+    vent = c["ventilas"] - 0.15
+    cnt0 = c["segundos"] + 0.55
+    # fuera: la calle, la autobomba al ralentí, el fuego por la ventana, una sirena lejos y la radio
+    put(_loop(_load("ciudad"), END + 0.5), 0.0, -35, dentro + 0.4, 0.3, 0.5, track=amb)
+    put(_loop(_load("motor"), END + 0.5), 0.0, -37, dentro + 0.4, 0.4, 0.5, track=amb)
+    put(_loop(_load("fuego"), END + 0.5), 0.0, -32, dentro + 0.4, 0.2, 0.5, track=amb)
+    put("sirena", 0.2, -38, 3.0, 0.5, 0.8, track=amb)
+    put("radio", 1.3, -34, 1.6, 0.05, 0.3, track=amb)
+    # dentro: el chorro de gas ardiendo (rugido grave + siseo claro); se apaga al cerrar la llave y vuelve en el «¿y si…?»
+    L = END + 0.5
+    nL = int(L * sfx.SR)
+    llama = _to(_pitch(_loop(_load("fuego"), L * 1.3), 0.78)[:nL], -26) + _to(mono(_lp(hiss(L, 5), 3))[:nL], -33)
+    llama = _env(llama, [(0, 0), (dentro - 0.5, 0), (dentro, 1), (off0, 1), (off1, 0), (g0, 0), (g0 + 0.3, 0.9),
+                                            (pw0 + 0.1, 0.9), (pw1, 0), (L, 0)])
+    _put(amb, llama, 0.0)
+    put(_loop(_load("brasas"), END + 0.5), dentro, -36, sale - dentro, 0.4, 0.3, track=amb)
+    put(w2, dentro - 0.15, -24, 0.8, 0.02, 0.2)
+    # el latido de la barra de vida (hasta que está a salvo) y la capa de juego
+    put(_loop(_load("latido"), c["salvo"] + 1), 0.15, -27, c["salvo"] - 0.2, 0.3, 0.4)
+    put(_pitch(_load("destello"), 1.2), 0.05, -27, 0.6, 0.002, 0.2)
+    put(_pitch(nota, 1.25), c["abuela"] - 0.03, -27, 0.6)
+    put(_pitch(_load("fuego"), 1.15), c["ardiendo"] - 0.1, -23, 0.9, 0.01, 0.4)
+    put(_pitch(golpe, 0.6), c["ardiendo"] - 0.04, -26, 0.5, 0.002, 0.3)
+    # las tres opciones y su letra en el sitio
+    for kk, pp in (("a", 1.0), ("b", 1.15), ("c", 1.3)):
+        put(_pitch(bub, pp), c[kk] - 0.12, -23, 0.14, 0.001, 0.05)
+        put(_pitch(tic, 1.6), c[kk] - 0.1, -27, 0.08)
+    # la cuenta atrás (5 s): un tic por segundo y la bocina al final
+    for kk in range(5):
+        put(_pitch(tic, 1.25 if kk < 3 else 1.5), cnt0 + kk, -18, 0.12, 0.001, 0.05)
+        put(_pitch(_load("reloj"), 1.0), cnt0 + kk + 0.5, -30, 0.1, 0.001, 0.04)
+    put("bocina", cnt0 + 5.0 - 0.02, -21, 0.7, 0.005, 0.2)
+    # ¡la C!: acierto; la llave del regulador; la llamarada que se apaga sola
+    put("acierto", c["lac"] - 0.06, -18, 0.9)
+    put("llave", c["cierras2"] + 0.02, -24, 0.9, 0.003, 0.2)
+    put(_pitch(toque, 0.8), c["llave"] + 0.25, -27, 0.4)
+    put(_pitch(wh, 0.7), c["apaga"] - 0.2, -26, 0.8, 0.01, 0.3)
+    put(_pitch(nota, 1.2), c["solo"] - 0.03, -26, 0.6)
+    # el «¿y si…?» (rebobinado): el extintor apaga la llama, el gas sigue saliendo, la chispa… y explota
+    put(wh[::-1].copy(), g0 - 0.35, -25, 0.6, 0.02, 0.05)
+    put(_pitch(_load("glitch"), 0.75), g0 + 0.05, -27, 0.18, 0.001, 0.05)
+    put("vapor", pw0, -23, pw1 - pw0, 0.02, 0.25)
+    sis = _env(_to(mono(hiss(c["explota"] - gas0 + 0.3, 9)), -31), [(0, 0), (0.4, 1), (c["explota"] - gas0, 1), (c["explota"] - gas0 + 0.05, 0), (99, 0)])
+    _put(out, sis, gas0)
+    put("tension", gas0, -29, c["explota"] - gas0, 0.4, 0.05)
+    put(_pitch(_load("rele"), 2.2), c["chispa"] + 0.25, -22, 0.25, 0.001, 0.1)
+    for kk in range(3):
+        put(mono(tick(True)), c["chispa"] + 0.28 + 0.07 * kk, -24, 0.04, 0.001, 0.01)
+    put(mono(boom(1.6, 48)), c["explota"] + 0.02, -15, 1.4, 0.002, 0.5)
+    put("trueno", c["explota"] + 0.02, -22, 1.5, 0.002, 0.7)
+    put("cristales", c["explota"] + 0.1, -24, 1.2, 0.002, 0.4)
+    put(_pitch(golpe, 0.5), c["explota"], -19, 0.6, 0.002, 0.3)
+    # el corte de la calle: el butano pesa el doble (la balanza) y baja (sótanos y alcantarillas)
+    put(_pitch(wh, 1.0), c["butano"] - 0.4, -27, 0.6)
+    put(_pitch(_load("flip"), 1.1), c["butano"] - 0.2, -26, 0.4)
+    put(_pitch(golpe, 0.8), c["doble"] + 0.35, -25, 0.5, 0.002, 0.3)
+    put(_pitch(toque, 1.2), c["doble"] - 0.05, -28, 0.4)
+    put(mono(blip(760, 240, 0.5)), c["baja"] - 0.05, -25, 0.5, 0.002, 0.15)
+    put(_pitch(toque, 0.85), c["sotanos"] - 0.04, -27, 0.4)
+    put(_pitch(toque, 0.7), c["alcantarillas"] - 0.04, -27, 0.4)
+    # de vuelta a la cocina: el polvo químico seco, solo para llegar a la llave
+    put(w2, g1 - 0.05, -25, 0.8)
+    put(_pitch(bub, 1.1), c["llegar"] - 0.12, -24, 0.14, 0.001, 0.05)
+    put(_pitch(bub, 1.25), c["sabiendo"] - 0.12, -24, 0.14, 0.001, 0.05)
+    put(_pitch(_load("logro"), 1.4), c["polvo"] - 0.35, -25, 0.8, 0.005, 0.3)
+    put(_pitch(_load("flip"), 1.2), c["polvo"] - 0.3, -27, 0.4)
+    # el agua pulverizada que enfría la bombona
+    put(_loop(_load("agua"), mist1 - mist0 + 1.5), mist0, -25, mist1 - mist0 + 0.9, 0.15, 0.5)
+    put(mono(hiss(mist1 - mist0 + 1, 4)), mist0, -32, mist1 - mist0 + 0.9, 0.1, 0.5)
+    put("vapor", c["enfriar"] - 0.1, -31, 1.2, 0.1, 0.5)
+    put(_pitch(nota, 0.9), c["bombona2"] - 0.03, -28, 0.5)
+    # ventilas: la ventana se abre y sale el humo
+    put(_pitch(golpe, 1.6), vent, -27, 0.3, 0.002, 0.15)
+    put(_pitch(w2, 0.8), vent + 0.15, -26, 1.0, 0.05, 0.4)
+    put("aire", vent + 0.3, -31, 1.4, 0.1, 0.5)
+    # fuera (corte en blanco): ¡misión cumplida!
+    put(_pitch(_load("destello"), 1.1), sale - 0.02, -25, 0.6, 0.002, 0.2)
+    put(_loop(_load("ciudad"), END + 0.5), sale, -36, fin - sale, 0.3, 0.4, track=amb)
+    put(_loop(_load("motor"), END + 0.5), sale, -38, fin - sale, 0.3, 0.4, track=amb)
+    put("radio", sale + 0.8, -34, 1.4, 0.05, 0.3, track=amb)
+    put("logro", c["salvo"] - 0.04, -17, 1.4, 0.005, 0.4)
+    put(_pitch(_load("destello"), 1.3), c["salvo"] - 0.02, -24, 0.6, 0.002, 0.2)
+    # la pregunta (A, B, C) y la venta (Bomberados)
+    put(_pitch(wh, 0.7), c["elegido"] - 0.3, -27, 0.9)
+    for kk in range(3):
+        put(_pitch(bub, 1.0 + 0.15 * kk), c["elegido"] + 0.1 * kk, -25, 0.14, 0.001, 0.05)
+    for kk in ("compartir", "marca", "prueba"):
+        put("destello", c[kk] - 0.04, -24, 0.6, 0.002, 0.2)
+    put("whoosh2", fin - 0.1, -28, 0.6)
+    av = _onset(_load("avion"))
+    put(av, c["compartir"], -28, 0.62, 0.02, 0.1)
+    put(av, c["compartir"] + 0.6, -30, 0.6, 0.08, 0.15)
+    put(bub, c["compartir"] + 1.2, -24, 0.12, 0.001, 0.04)
+    put("marca", c["marca"] - 0.05, -26, 1.0, 0.002, 0.25)
+    put(_loop(_load("ciudad"), END + 0.5), fin, -38, END - fin, 0.4, 0.3, track=amb)
+    sp = np.zeros(N2 // 480 + 1)
+    for w in WORDS:
+        sp[int((w["start"] - 0.06) * 100):int((w["end"] + 0.06) * 100)] = 1
+    sp = np.convolve(sp, np.ones(14) / 14, "same")
+    duck = 1 - 0.5 * np.interp(np.arange(N2) / sfx.SR * 100, np.arange(len(sp)), sp)
+    out += amb * duck[:, None]
+    y = np.tanh(out) * 0.98
+    import wave
+    with wave.open(path, "wb") as wv:
+        wv.setnchannels(2); wv.setsampwidth(2); wv.setframerate(sfx.SR)
+        wv.writeframes((np.clip(y, -1, 1) * 32767).astype("<i2").tobytes())
+
+
 def sfx_any(path):
+    if Q.get("formato") == "gas":
+        return sfx_track_gas(path)
     if Q.get("formato") == "termica":
         return sfx_track_termica(path)
     if Q.get("formato") == "puntal":
