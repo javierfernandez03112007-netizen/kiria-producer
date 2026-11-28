@@ -1,0 +1,786 @@
+[
+ {
+  "text": "Es tu abuela. La bombona de su cocina pierde gas… ¡y está ardiendo!",
+  "start": 0.0,
+  "end": 3.94,
+  "words": [
+   {
+    "w": "Es",
+    "start": 0.0,
+    "end": 0.239
+   },
+   {
+    "w": "tu",
+    "start": 0.239,
+    "end": 0.399
+   },
+   {
+    "w": "abuela.",
+    "start": 0.399,
+    "end": 1.087
+   },
+   {
+    "w": "La",
+    "start": 1.087,
+    "end": 1.202
+   },
+   {
+    "w": "bombona",
+    "start": 1.202,
+    "end": 1.596
+   },
+   {
+    "w": "de",
+    "start": 1.596,
+    "end": 1.676
+   },
+   {
+    "w": "su",
+    "start": 1.676,
+    "end": 1.835
+   },
+   {
+    "w": "cocina",
+    "start": 1.835,
+    "end": 2.155
+   },
+   {
+    "w": "pierde",
+    "start": 2.155,
+    "end": 2.554
+   },
+   {
+    "w": "gas…",
+    "start": 2.554,
+    "end": 2.963
+   },
+   {
+    "w": "¡y",
+    "start": 2.963,
+    "end": 3.112
+   },
+   {
+    "w": "está",
+    "start": 3.112,
+    "end": 3.352
+   },
+   {
+    "w": "ardiendo!",
+    "start": 3.352,
+    "end": 3.94
+   }
+  ]
+ },
+ {
+  "text": "¿Qué haces? ¿A, la apagas con el extintor? ¿B, le echas agua? ¿O C, cierras el gas?",
+  "start": 4.339,
+  "end": 10.005,
+  "words": [
+   {
+    "w": "¿Qué",
+    "start": 4.339,
+    "end": 4.469
+   },
+   {
+    "w": "haces?",
+    "start": 4.469,
+    "end": 5.177
+   },
+   {
+    "w": "¿A,",
+    "start": 5.177,
+    "end": 5.566
+   },
+   {
+    "w": "la",
+    "start": 5.566,
+    "end": 5.666
+   },
+   {
+    "w": "apagas",
+    "start": 5.666,
+    "end": 6.145
+   },
+   {
+    "w": "con",
+    "start": 6.145,
+    "end": 6.225
+   },
+   {
+    "w": "el",
+    "start": 6.225,
+    "end": 6.305
+   },
+   {
+    "w": "extintor?",
+    "start": 6.305,
+    "end": 7.103
+   },
+   {
+    "w": "¿B,",
+    "start": 7.103,
+    "end": 7.571
+   },
+   {
+    "w": "le",
+    "start": 7.571,
+    "end": 7.661
+   },
+   {
+    "w": "echas",
+    "start": 7.661,
+    "end": 8.06
+   },
+   {
+    "w": "agua?",
+    "start": 8.06,
+    "end": 8.609
+   },
+   {
+    "w": "¿O",
+    "start": 8.609,
+    "end": 8.699
+   },
+   {
+    "w": "C,",
+    "start": 8.699,
+    "end": 9.177
+   },
+   {
+    "w": "cierras",
+    "start": 9.177,
+    "end": 9.656
+   },
+   {
+    "w": "el",
+    "start": 9.656,
+    "end": 9.816
+   },
+   {
+    "w": "gas?",
+    "start": 9.816,
+    "end": 10.005
+   }
+  ]
+ },
+ {
+  "text": "¡Cinco segundos!",
+  "start": 10.235,
+  "end": 11.123,
+  "words": [
+   {
+    "w": "¡Cinco",
+    "start": 10.235,
+    "end": 10.614
+   },
+   {
+    "w": "segundos!",
+    "start": 10.614,
+    "end": 11.123
+   }
+  ]
+ },
+ {
+  "text": "¡La C! Cierras la llave… y el fuego se apaga solo: ya no le llega gas.",
+  "start": 16.412,
+  "end": 20.701,
+  "words": [
+   {
+    "w": "¡La",
+    "start": 16.412,
+    "end": 16.52
+   },
+   {
+    "w": "C!",
+    "start": 16.52,
+    "end": 16.651
+   },
+   {
+    "w": "Cierras",
+    "start": 16.651,
+    "end": 17.689
+   },
+   {
+    "w": "la",
+    "start": 17.689,
+    "end": 17.848
+   },
+   {
+    "w": "llave…",
+    "start": 17.848,
+    "end": 18.267
+   },
+   {
+    "w": "y",
+    "start": 18.267,
+    "end": 18.371
+   },
+   {
+    "w": "el",
+    "start": 18.371,
+    "end": 18.474
+   },
+   {
+    "w": "fuego",
+    "start": 18.474,
+    "end": 18.726
+   },
+   {
+    "w": "se",
+    "start": 18.726,
+    "end": 18.886
+   },
+   {
+    "w": "apaga",
+    "start": 18.886,
+    "end": 19.285
+   },
+   {
+    "w": "solo:",
+    "start": 19.285,
+    "end": 19.784
+   },
+   {
+    "w": "ya",
+    "start": 19.784,
+    "end": 19.923
+   },
+   {
+    "w": "no",
+    "start": 19.923,
+    "end": 20.083
+   },
+   {
+    "w": "le",
+    "start": 20.083,
+    "end": 20.163
+   },
+   {
+    "w": "llega",
+    "start": 20.163,
+    "end": 20.482
+   },
+   {
+    "w": "gas.",
+    "start": 20.482,
+    "end": 20.701
+   }
+  ]
+ },
+ {
+  "text": "Si lo apagas sin cortar el gas, sigue saliendo y se acumula. Una chispa… y explota.",
+  "start": 21.061,
+  "end": 26.138,
+  "words": [
+   {
+    "w": "Si",
+    "start": 21.061,
+    "end": 21.172
+   },
+   {
+    "w": "lo",
+    "start": 21.172,
+    "end": 21.283
+   },
+   {
+    "w": "apagas",
+    "start": 21.283,
+    "end": 21.679
+   },
+   {
+    "w": "sin",
+    "start": 21.679,
+    "end": 21.839
+   },
+   {
+    "w": "cortar",
+    "start": 21.839,
+    "end": 22.158
+   },
+   {
+    "w": "el",
+    "start": 22.158,
+    "end": 22.317
+   },
+   {
+    "w": "gas,",
+    "start": 22.317,
+    "end": 22.637
+   },
+   {
+    "w": "sigue",
+    "start": 22.637,
+    "end": 22.956
+   },
+   {
+    "w": "saliendo",
+    "start": 22.956,
+    "end": 23.355
+   },
+   {
+    "w": "y",
+    "start": 23.355,
+    "end": 23.515
+   },
+   {
+    "w": "se",
+    "start": 23.515,
+    "end": 23.594
+   },
+   {
+    "w": "acumula.",
+    "start": 23.594,
+    "end": 24.402
+   },
+   {
+    "w": "Una",
+    "start": 24.402,
+    "end": 24.632
+   },
+   {
+    "w": "chispa…",
+    "start": 24.632,
+    "end": 25.41
+   },
+   {
+    "w": "y",
+    "start": 25.41,
+    "end": 25.51
+   },
+   {
+    "w": "explota.",
+    "start": 25.51,
+    "end": 26.138
+   }
+  ]
+ },
+ {
+  "text": "Y el butano pesa el doble que el aire: baja y se queda abajo, en sótanos y alcantarillas.",
+  "start": 26.537,
+  "end": 31.515,
+  "words": [
+   {
+    "w": "Y",
+    "start": 26.537,
+    "end": 26.625
+   },
+   {
+    "w": "el",
+    "start": 26.625,
+    "end": 26.713
+   },
+   {
+    "w": "butano",
+    "start": 26.713,
+    "end": 27.026
+   },
+   {
+    "w": "pesa",
+    "start": 27.026,
+    "end": 27.425
+   },
+   {
+    "w": "el",
+    "start": 27.425,
+    "end": 27.505
+   },
+   {
+    "w": "doble",
+    "start": 27.505,
+    "end": 27.824
+   },
+   {
+    "w": "que",
+    "start": 27.824,
+    "end": 27.984
+   },
+   {
+    "w": "el",
+    "start": 27.984,
+    "end": 28.143
+   },
+   {
+    "w": "aire:",
+    "start": 28.143,
+    "end": 28.622
+   },
+   {
+    "w": "baja",
+    "start": 28.622,
+    "end": 29.021
+   },
+   {
+    "w": "y",
+    "start": 29.021,
+    "end": 29.181
+   },
+   {
+    "w": "se",
+    "start": 29.181,
+    "end": 29.26
+   },
+   {
+    "w": "queda",
+    "start": 29.26,
+    "end": 29.58
+   },
+   {
+    "w": "abajo,",
+    "start": 29.58,
+    "end": 30.108
+   },
+   {
+    "w": "en",
+    "start": 30.108,
+    "end": 30.241
+   },
+   {
+    "w": "sótanos",
+    "start": 30.241,
+    "end": 30.697
+   },
+   {
+    "w": "y",
+    "start": 30.697,
+    "end": 30.857
+   },
+   {
+    "w": "alcantarillas.",
+    "start": 30.857,
+    "end": 31.515
+   }
+  ]
+ },
+ {
+  "text": "Solo lo apagas antes si hace falta para llegar a la llave, y sabiendo que la vas a cerrar: con polvo químico seco.",
+  "start": 31.824,
+  "end": 37.54,
+  "words": [
+   {
+    "w": "Solo",
+    "start": 31.824,
+    "end": 32.054
+   },
+   {
+    "w": "lo",
+    "start": 32.054,
+    "end": 32.213
+   },
+   {
+    "w": "apagas",
+    "start": 32.213,
+    "end": 32.612
+   },
+   {
+    "w": "antes",
+    "start": 32.612,
+    "end": 32.931
+   },
+   {
+    "w": "si",
+    "start": 32.931,
+    "end": 33.091
+   },
+   {
+    "w": "hace",
+    "start": 33.091,
+    "end": 33.33
+   },
+   {
+    "w": "falta",
+    "start": 33.33,
+    "end": 33.57
+   },
+   {
+    "w": "para",
+    "start": 33.57,
+    "end": 33.729
+   },
+   {
+    "w": "llegar",
+    "start": 33.729,
+    "end": 33.969
+   },
+   {
+    "w": "a",
+    "start": 33.969,
+    "end": 34.128
+   },
+   {
+    "w": "la",
+    "start": 34.128,
+    "end": 34.208
+   },
+   {
+    "w": "llave,",
+    "start": 34.208,
+    "end": 34.637
+   },
+   {
+    "w": "y",
+    "start": 34.637,
+    "end": 34.767
+   },
+   {
+    "w": "sabiendo",
+    "start": 34.767,
+    "end": 35.166
+   },
+   {
+    "w": "que",
+    "start": 35.166,
+    "end": 35.246
+   },
+   {
+    "w": "la",
+    "start": 35.246,
+    "end": 35.405
+   },
+   {
+    "w": "vas",
+    "start": 35.405,
+    "end": 35.645
+   },
+   {
+    "w": "a",
+    "start": 35.645,
+    "end": 35.725
+   },
+   {
+    "w": "cerrar:",
+    "start": 35.725,
+    "end": 36.313
+   },
+   {
+    "w": "con",
+    "start": 36.313,
+    "end": 36.443
+   },
+   {
+    "w": "polvo",
+    "start": 36.443,
+    "end": 36.842
+   },
+   {
+    "w": "químico",
+    "start": 36.842,
+    "end": 37.241
+   },
+   {
+    "w": "seco.",
+    "start": 37.241,
+    "end": 37.54
+   }
+  ]
+ },
+ {
+  "text": "¿Y el agua? Pulverizada, para enfriar la bombona.",
+  "start": 37.889,
+  "end": 40.523,
+  "words": [
+   {
+    "w": "¿Y",
+    "start": 37.889,
+    "end": 37.957
+   },
+   {
+    "w": "el",
+    "start": 37.957,
+    "end": 38.039
+   },
+   {
+    "w": "agua?",
+    "start": 38.039,
+    "end": 38.627
+   },
+   {
+    "w": "Pulverizada,",
+    "start": 38.627,
+    "end": 39.445
+   },
+   {
+    "w": "para",
+    "start": 39.445,
+    "end": 39.555
+   },
+   {
+    "w": "enfriar",
+    "start": 39.555,
+    "end": 40.034
+   },
+   {
+    "w": "la",
+    "start": 40.034,
+    "end": 40.114
+   },
+   {
+    "w": "bombona.",
+    "start": 40.114,
+    "end": 40.523
+   }
+  ]
+ },
+ {
+  "text": "Ahora sí: ventilas… y tu abuela, a salvo.",
+  "start": 40.872,
+  "end": 44.004,
+  "words": [
+   {
+    "w": "Ahora",
+    "start": 40.872,
+    "end": 41.231
+   },
+   {
+    "w": "sí:",
+    "start": 41.231,
+    "end": 41.68
+   },
+   {
+    "w": "ventilas…",
+    "start": 41.68,
+    "end": 42.638
+   },
+   {
+    "w": "y",
+    "start": 42.638,
+    "end": 42.723
+   },
+   {
+    "w": "tu",
+    "start": 42.723,
+    "end": 42.827
+   },
+   {
+    "w": "abuela,",
+    "start": 42.827,
+    "end": 43.486
+   },
+   {
+    "w": "a",
+    "start": 43.486,
+    "end": 43.625
+   },
+   {
+    "w": "salvo.",
+    "start": 43.625,
+    "end": 44.004
+   }
+  ]
+ },
+ {
+  "text": "¿Tú qué habrías elegido? Comenta tu letra.",
+  "start": 44.373,
+  "end": 46.478,
+  "words": [
+   {
+    "w": "¿Tú",
+    "start": 44.373,
+    "end": 44.468
+   },
+   {
+    "w": "qué",
+    "start": 44.468,
+    "end": 44.583
+   },
+   {
+    "w": "habrías",
+    "start": 44.583,
+    "end": 44.902
+   },
+   {
+    "w": "elegido?",
+    "start": 44.902,
+    "end": 45.6
+   },
+   {
+    "w": "Comenta",
+    "start": 45.6,
+    "end": 46.019
+   },
+   {
+    "w": "tu",
+    "start": 46.019,
+    "end": 46.179
+   },
+   {
+    "w": "letra.",
+    "start": 46.179,
+    "end": 46.478
+   }
+  ]
+ },
+ {
+  "text": "¡Mándaselo a quien quiera ser bombero!",
+  "start": 46.767,
+  "end": 48.693,
+  "words": [
+   {
+    "w": "¡Mándaselo",
+    "start": 46.767,
+    "end": 47.456
+   },
+   {
+    "w": "a",
+    "start": 47.456,
+    "end": 47.536
+   },
+   {
+    "w": "quien",
+    "start": 47.536,
+    "end": 47.775
+   },
+   {
+    "w": "quiera",
+    "start": 47.775,
+    "end": 48.094
+   },
+   {
+    "w": "ser",
+    "start": 48.094,
+    "end": 48.254
+   },
+   {
+    "w": "bombero!",
+    "start": 48.254,
+    "end": 48.693
+   }
+  ]
+ },
+ {
+  "text": "¿Opositas? ¡Bomberados! ¡Pruébala gratis cinco días!",
+  "start": 48.972,
+  "end": 52.633,
+  "words": [
+   {
+    "w": "¿Opositas?",
+    "start": 48.972,
+    "end": 49.77
+   },
+   {
+    "w": "¡Bomberados!",
+    "start": 49.77,
+    "end": 50.997
+   },
+   {
+    "w": "¡Pruébala",
+    "start": 50.997,
+    "end": 51.446
+   },
+   {
+    "w": "gratis",
+    "start": 51.446,
+    "end": 51.925
+   },
+   {
+    "w": "cinco",
+    "start": 51.925,
+    "end": 52.244
+   },
+   {
+    "w": "días!",
+    "start": 52.244,
+    "end": 52.633
+   }
+  ]
+ }
+]
