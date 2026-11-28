@@ -438,6 +438,22 @@ datos oficiales, respuesta al final y pregunta de bando al cierre («¿abogado o
   (`camAt` llama al `act` del plano); (2) el desenfoque de movimiento es solo de cámara: en los planos que siguen al chaval hay que bajarlo (`mb`), si no
   él sale borroso; (3) las farolas baratas con intensidad 46 queman la noche: 8 va bien; (4) **la clave de ElevenLabs del entorno sigue en el
   encabezado «Elevenlabs» y la API pide «xi-api-key» → 401**: los efectos del monopatín, la lluvia y la ciudad se sintetizaron en `compose_intento.py`.
+- **«¿Y si tu dinero caducara?» (`projects/dinero_caduca/`, 28-11-2026): la idea 1 de cinco «¿Y si…?».** Javi pidió el estilo: «mucho flujo óptico,
+  muñecos blancos, fondo negro, tonalidades grises, que destaquen las cosas y la cámara siga la importancia, bien enfocada, a una distancia justa
+  humana, ni tan cerca ni tan lejos»; luego «Corto 45 segundos» y mandó su voz (ElevenLabs, Danny v4). Historia real: Wörgl (Austria, 1932), billetes
+  que perdían un 1 % al mes si no se les pegaba un sello; pasan de mano en mano, calles, alumbrado y puente, el paro baja un cuarto (en Austria sube un
+  20 %), el banco central lo prohíbe en 1933; cierre con la inflación de hoy, «¿Ahorrar es bueno para ti… y malo para todos?» y «Mándaselo a quien lo
+  guarda todo debajo del colchón». 43,6 s, 2.613 fotogramas a 60 fps, un solo corte (en «Hoy»). Piezas: `30_world.js` (vacío negro + pueblo tirolés
+  con río, plaza, iglesia y montañas), `31_bill.js` (billete con sus 12 casillas, sombreador que lo deshace desde los bordes soltando polvo de luz,
+  sello de goma, sello gigante «VERBOTEN 1933»), `32_bridge.js` (puente que se monta por piezas), `33_people.js` (blanco el que tiene el billete,
+  grises los demás: `tone`), `34_story.js` (tiempos sacados de las palabras de la voz), `36_act.js` (cadena de mano en mano, banco, parados de
+  Austria, colchón), `37_camera.js` (la cámara sigue un camino SUAVIZADO del billete —gaussiana de 0,22 s— más desplazamientos por claves; así no da
+  tirones en los pases de mano). Montaje `compose_dinero.py`: subtítulos Impact con palabras clave en color y efectos solo de la biblioteca. Javi vio
+  la vista previa y dijo «Rápido» → render en 7 máquinas (aquí 0–333; las seis de ayuda 333–2.613 en tramos de 380, ramas `render-e12-1…6`;
+  `fetch_all.sh` recoge y monta solo). Lección: **el «VERBOTEN» del sello salía boca abajo** (la cámara lo mira desde abajo y desde el sur) y no lo vi
+  en la vista previa pequeña: revisar a tamaño grande los textos de los planos clave ANTES del render bueno. Se arregló girando el lienzo 180° y se
+  rehicieron solo las máquinas 4 y 5 (`fetch_all.sh` exige el commit del arreglo en esas dos ramas). Portada: `portada.py --render` con cámara propia
+  (más atrás, para que muñeco y billete quepan en el 4:5) y el enfoque fijado redefiniendo `dofAt` con `EVAL`.
 - **«El efecto dominó» (`projects/domino/`, 28-11-2026), formato «Metáfora visual». NO LE GUSTÓ (frío); el render bueno se paró.** Javi, al ver «La sombra»: «No me gusta nada, de otra forma algo
   dinámico con mucho movimiento constante por favor no parado un video movido». 21,5 s sin voz, en blanco y negro: suelo negro brillante con reflejo
   (copia boca abajo de las fichas bajo un suelo algo transparente: el `Reflector` de three.js no va con el búfer de profundidad logarítmico), una mano

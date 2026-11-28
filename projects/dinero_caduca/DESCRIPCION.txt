@@ -1,0 +1,30 @@
+¿Y si tu dinero caducara? 💸⏳
+
+🇦🇹 En 1932, el pueblo de Wörgl (Austria) pagó con billetes que perdían un 1 % cada mes: para que siguieran valiendo había que pegarles un sello.
+🔁 Nadie los guardaba: pasaban de mano en mano. Con ellos se arreglaron calles, el alumbrado y se hizo un puente.
+📉 El paro del pueblo bajó una cuarta parte… mientras en Austria subía un 20 %.
+⚖️ El banco central lo llevó a juicio (solo él podía crear dinero) y en 1933 lo prohibieron.
+
+🤔 ¿Ahorrar es bueno para ti… y malo para todos? Te leo en comentarios.
+
+👇 Mándaselo a quien lo guarda todo debajo del colchón.
+
+📚 Fuentes: Museo de Wörgl (Heimatmuseum), Universidad de Innsbruck y Universidad de Economía de Viena (WU). Los muñecos son una ilustración.
+⚠️ No es asesoramiento financiero.
+
+#economia #dinero #historia #inflacion #ahorro #educacionfinanciera #curiosidades #kiriaai
+
+---
+
+NOTAS PARA LA ENTREGA (no publicar):
+- «¿Y si…?» con una historia real (Wörgl, 1932–1933). Lo eligió Javi el 28-11 entre cinco ideas, con este estilo: mucho flujo óptico, muñecos
+  blancos, fondo negro y grises, que destaque lo importante y la cámara siguiendo al billete a distancia de persona, bien enfocada.
+- Voz de Javi (su MP3 de ElevenLabs, Danny v4), colocada con sus tiempos. 43,6 s · 1080 × 1920 · 60 fps · ≈ −15 LUFS.
+- Subtítulos en Impact (96, contorno 8) con las palabras clave en color. Efectos solo de la biblioteca del canal, uno por suceso. Sin música.
+- Si quieres canción: algo tenso y pensativo (piano o cuerdas), muy baja (≈ 10–15 %) para que se entienda la voz; que suba un poco en
+  «Y en 1933, lo prohibieron» (segundo 30) y se quede sola en el cierre.
+- Es ilustración: los muñecos y sus oficios, la forma del puente, el sello gigante «VERBOTEN 1933» (una imagen para contar la prohibición;
+  no existió) y el billete actual «100» (genérico, sin marca de ningún banco). El billete de Wörgl está recreado a partir de los de verdad
+  (el lema «Lindert die Not, gibt Arbeit und Brot» y las 12 casillas, una por mes, para el sello del 1 %).
+- La fecha exacta de la prohibición cambia según la fuente (septiembre o noviembre de 1933): el vídeo solo dice «en 1933». Todo lo demás, en FUENTES.md.
+- Hora sugerida: 10:00 (receta del canal).

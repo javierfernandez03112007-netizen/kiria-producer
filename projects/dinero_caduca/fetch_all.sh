@@ -10,6 +10,8 @@ mkdir -p out/frames
 while true; do
   git fetch -q origin "+refs/heads/$PFX-*:refs/remotes/origin/$PFX-*" 2>/dev/null
   for br in $(git branch -r --list "origin/$PFX-*"); do
+    # los trozos 4 y 5 (los del sello) solo valen si se hicieron con el arreglo del «VERBOTEN» (commit a7e48db)
+    case $br in *-4|*-5) git merge-base --is-ancestor a7e48db $br 2>/dev/null || continue ;; esac
     for d in $(git ls-tree --full-tree --name-only $br projects/dinero_caduca/chunks/ 2>/dev/null | grep -E 'all_[0-9]+_[0-9]+$'); do
       tag=$(basename $d); h=$(git rev-parse $br:$d 2>/dev/null); [ -f out/$tag.$h.done ] && continue
       rm -rf out/tmp_$tag && mkdir -p out/tmp_$tag && git -C /home/user/kiria-producer archive $br $d | tar -x -C out/tmp_$tag || continue
