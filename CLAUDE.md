@@ -16,6 +16,7 @@ Motor: `engine/` (Python: audio, subtítulos, marioneta, dibujo 2D) y `engine/we
 Formatos guardados: `engine/FORMATO_CODIGO.md` (algoritmos: monitor con código arriba + barras 3D de plástico abajo,
 sonido sintetizado con `engine/sfx.py`; plantilla `projects/burbuja/`) y `engine/FORMATO_METAFORA.md` (vídeo corto SIN voz: una metáfora visual que se
 entiende sola, frase corta arriba, efectos de sonido; 8–12 s; plantilla `projects/empieza_torcido/`). `engine/FORMATO_DOS_VIDAS.md` quedó descartado (Javi, 28-11).
+**Formato nuevo (en prueba, 28-11): `engine/FORMATO_HISTORIA.md`** — historia con personas, cálida, con un plano cada ≈ 1 s y la cámara siempre en movimiento (plantilla `projects/intento_200/`); es lo que pidió Javi tras rechazar las metáforas «frías».
 
 Sección **Bomberados** (vídeos para la marca, estructuras propias): antes de cualquier vídeo de Bomberados lee
 `bomberados/MARCA.md` (qué cambia respecto a kiria.ai), `bomberados/FORMATOS.md` e `bomberados/IDEAS.md`.

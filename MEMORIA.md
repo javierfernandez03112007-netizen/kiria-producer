@@ -423,6 +423,21 @@ datos oficiales, respuesta al final y pregunta de bando al cierre («¿abogado o
   mándame ideas, cosas con cambios constantes de planos, movimiento de cámara, etc.».** Las metáforas abstractas (maniquíes sin cara, fichas, sombras, fondos
   negros) son FRÍAS y no retienen. Lo que quiere: historias con PERSONAS de verdad (caras, gestos, lugares reconocibles), calidez y emoción, y montaje de
   tráiler: **cambios de plano constantes (un plano cada ≈ 1 s) y la cámara moviéndose en cada plano**. Antes de construir nada, mandarle IDEAS y que elija.
+- **«Intento 200» (`projects/intento_200/`, 28-11-2026): la idea número 2 de cinco que eligió Javi.** Un chaval intenta un kickflip escaleras abajo
+  en una plaza española; se cae una y otra vez (contador «INTENTO N» arriba) mientras pasan la tarde dorada, la noche, la lluvia y el amanecer; los
+  amigos se aburren y se van; vuelven con un café y ven el 199 (casi); el 200 a cámara lenta con la cámara dando la vuelta entera, el número se pone
+  dorado, gritan y se abrazan; frase final «EL INTENTO 200 / SOLO LO VE QUIEN HACE / LOS 199 ANTERIORES.». 26,3 s, 26 planos, sin voz, color cálido
+  (se puede pasar a blanco y negro al montar sin repetir el render: `window.BW`, uniform `bw` del acabado). Le mandé tres fotogramas de estilo
+  (`out/estilo/`) y luego la vista previa. Piezas nuevas: `30_plaza.js` (escalera de 8, bordillos inclinados, barandilla, plátanos de otoño hechos con
+  «tarjetas» de hojas con transparencia y normales que salen del centro de la copa, hojas caídas, bloques de pisos con balcones, persianas, aire
+  acondicionado y farmacia; `groundY` da la altura del suelo), `31_board.js` (monopatín de verdad), `21_folk.js` (sudadera con capucha, gorro de lana,
+  gorra del revés, vaqueros anchos, zapatillas de patinar con perfil extruido), `35_anim.js` (`legTo`: pierna con cinemática inversa y pie con la
+  orientación pedida), `37_skate.js` (kickflip con parábola real, empujar, siete caídas por claves de pelvis/columna/pecho + postura, `groundFix` para
+  que nada atraviese el suelo), `38_shots.js` (los planos: cada uno con su `act`, su `cam`, su luz, lluvia y `tau`), `39_weather.js` (lluvia, salpicaduras,
+  suelo mojado y estelas de las farolas). Lecciones: (1) la cámara que depende de la pose (cara, mano) necesita posar la escena ANTES de calcularla
+  (`camAt` llama al `act` del plano); (2) el desenfoque de movimiento es solo de cámara: en los planos que siguen al chaval hay que bajarlo (`mb`), si no
+  él sale borroso; (3) las farolas baratas con intensidad 46 queman la noche: 8 va bien; (4) **la clave de ElevenLabs del entorno sigue en el
+  encabezado «Elevenlabs» y la API pide «xi-api-key» → 401**: los efectos del monopatín, la lluvia y la ciudad se sintetizaron en `compose_intento.py`.
 - **«El efecto dominó» (`projects/domino/`, 28-11-2026), formato «Metáfora visual». NO LE GUSTÓ (frío); el render bueno se paró.** Javi, al ver «La sombra»: «No me gusta nada, de otra forma algo
   dinámico con mucho movimiento constante por favor no parado un video movido». 21,5 s sin voz, en blanco y negro: suelo negro brillante con reflejo
   (copia boca abajo de las fichas bajo un suelo algo transparente: el `Reflector` de three.js no va con el búfer de profundidad logarítmico), una mano
