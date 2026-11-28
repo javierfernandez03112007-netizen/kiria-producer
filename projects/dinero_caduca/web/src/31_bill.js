@@ -39,7 +39,7 @@ function inkStamp() { const g = new THREE.Group(), wd = new THREE.MeshStandardMa
 function giantSeal() { const g = new THREE.Group(), mt = new THREE.MeshStandardMaterial({ color: 0x8c8c8c, roughness: 0.35, metalness: 0.8 });
   ad(g, cyl(3.2, 3.2, 0.9, mt, 64)).position.y = 0.45; ad(g, cyl(0.6, 0.8, 5.5, mt, 24)).position.y = 3.6; ad(g, sph(1.1, mt, 24, 16)).position.y = 6.6;
   const c = cnv(1024, 1024), x = c.getContext('2d'); x.fillStyle = '#1a1a1a'; x.fillRect(0, 0, 1024, 1024); x.strokeStyle = '#dcdcdc'; x.lineWidth = 40; x.beginPath(); x.arc(512, 512, 440, 0, 7); x.stroke();
-  x.fillStyle = '#dcdcdc'; x.font = '900 150px Inter'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.save(); x.translate(512, 512); x.scale(-1, 1); x.fillText('VERBOTEN', 0, -40); x.font = '700 70px Inter'; x.fillText('1933', 0, 110); x.restore();
+  x.fillStyle = '#dcdcdc'; x.font = '900 150px Inter'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.save(); x.translate(512, 512); x.fillText('VERBOTEN', 0, -40); x.font = '700 70px Inter'; x.fillText('1933', 0, 110); x.restore();
   const face = new THREE.Mesh(new THREE.CircleGeometry(3.15, 64), new THREE.MeshStandardMaterial({ map: texOf(c), roughness: 0.6 })); face.rotation.x = Math.PI / 2; face.position.y = -0.005; g.add(face);
   shadowAll(g); return g; }
 // polvo que suelta el billete al deshacerse (sale del borde y se lo lleva el aire)
@@ -53,4 +53,4 @@ function billDustAt(t, B, rate, wind = _v(0.25, 0.12, 0.05)) { const a = BD2.p.g
   BD2.s.forEach(([u, v, ph, sp, z], i) => { const life = 1.6, age = ((t * (0.6 + sp) + ph * life) % life), on = (i / BD2.n) < rate;
     if (!on) { a.setXYZ(i, 0, -99, 0); return; } const e = Math.floor(u * 4), q = v, lx = e === 0 ? -0.5 : e === 1 ? 0.5 : q - 0.5, ly = e === 2 ? -0.5 : e === 3 ? 0.5 : q - 0.5;
     const P = B.localToWorld(_v(lx * BILL.w, ly * BILL.h, 0)); P.addScaledVector(wind, age * (0.6 + z)); P.y += 0.05 * age * age; a.setXYZ(i, P.x, P.y, P.z); });
-  a.needsUpdate = true; BD2.m.opacity = 0.85; }
+  a.needsUpdate = true; BD2.m.opacity = 0.85; BD2.m.size = 0.012; }

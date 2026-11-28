@@ -15,11 +15,13 @@ function buildPeople(G) {
     if (prop) { const o = prop === 'shovel' ? shovel() : prop === 'tray' ? breadTray() : prop === 'plank' ? plank() : milkCan(); G.add(o); m.userData.prop = o; m.userData.propKind = prop; } return m; });
   // los que construyen el puente (en las dos orillas) y los parados en el banco de la plaza
   PPL.builders = [[RIVER.x0 - 1.2, -2.2], [RIVER.x1 + 1.2, 2.3], [RIVER.x1 + 1.0, -2.0]].map(([x, z], i) => { const m = mannequin({ col: CLAY_G, h: 1.7, phase: 2 + i }); m.position.set(x, 0, z); G.add(m); return m; });
-  PPL.bench = []; for (let i = 0; i < 5; i++) { const m = mannequin({ col: CLAY_G, h: 1.66 + (i % 2) * 0.06, phase: 5 + i }); G.add(m); PPL.bench.push(m); }
-  const bm = new THREE.MeshStandardMaterial({ color: 0x6a6a6a, roughness: 0.8 }); PPL.benchMesh = new THREE.Group(); PPL.benchMesh.add(box(7.2, 0.08, 0.5, bm, 30.2, 0.46, 3.35)); for (const x of [27, 30.2, 33.4]) PPL.benchMesh.add(box(0.1, 0.46, 0.4, bm, x, 0.23, 3.35)); G.add(PPL.benchMesh);
+  PPL.bench = []; for (let i = 0; i < 4; i++) { const m = mannequin({ col: CLAY_G, h: 1.66 + (i % 2) * 0.06, phase: 5 + i }); G.add(m); PPL.bench.push(m); }
+  const bm = new THREE.MeshStandardMaterial({ color: 0x6a6a6a, roughness: 0.8 }); PPL.benchMesh = new THREE.Group(); PPL.benchMesh.add(box(6.4, 0.08, 0.5, bm, 30.1, 0.46, 3.35)); for (const x of [27.2, 30.1, 33.0]) PPL.benchMesh.add(box(0.1, 0.46, 0.4, bm, x, 0.23, 3.35)); G.add(PPL.benchMesh);
+  // «en Austria»: fuera del pueblo, en el negro, parados sentados en el suelo (5, y aparece uno más: +20 %)
+  PPL.austria = []; for (let i = 0; i < 6; i++) { const m = mannequin({ col: CLAY_G, h: 1.62 + (i % 3) * 0.05, phase: 20 + i }); G.add(m); PPL.austria.push(m); }
   // gente en la plaza (al final se quedan quietos y grises)
   PPL.square = []; const R = rng(8); for (let i = 0; i < 9; i++) { const m = mannequin({ col: CLAY_G, h: 1.6 + R() * 0.2, phase: 9 + i }); const a = R() * Math.PI * 2, r = 4.5 + R() * 4; m.position.set(SQUARE.x + Math.cos(a) * r, 0, Math.sin(a) * r * 0.55); m.rotation.y = Math.atan2(SQUARE.x - m.position.x, -m.position.z) + (R() - 0.5) * 0.6; G.add(m); PPL.square.push(m); }
-  for (const m of [PPL.P, ...PPL.chain, ...PPL.builders, ...PPL.bench, ...PPL.square]) { m.userData.mat.emissive = new THREE.Color(0xffffff); m.userData.mat.emissiveIntensity = 0; }
+  for (const m of [PPL.P, ...PPL.chain, ...PPL.builders, ...PPL.bench, ...PPL.square, ...PPL.austria]) { m.userData.mat.emissive = new THREE.Color(0xffffff); m.userData.mat.emissiveIntensity = 0; }
 }
 // tono del muñeco: k = 0 gris apagado … 1 blanco y con un poco de luz propia (lo importante destaca)
 function tone(m, k) { const M = m.userData.mat; M.color.setHex(CLAY_G).lerp(new THREE.Color(CLAY_W), clamp(k)); M.emissiveIntensity = 0.12 * clamp(k - 0.6) / 0.4; }

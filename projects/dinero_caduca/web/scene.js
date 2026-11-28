@@ -1530,7 +1530,7 @@ function inkStamp() { const g = new THREE.Group(), wd = new THREE.MeshStandardMa
 function giantSeal() { const g = new THREE.Group(), mt = new THREE.MeshStandardMaterial({ color: 0x8c8c8c, roughness: 0.35, metalness: 0.8 });
   ad(g, cyl(3.2, 3.2, 0.9, mt, 64)).position.y = 0.45; ad(g, cyl(0.6, 0.8, 5.5, mt, 24)).position.y = 3.6; ad(g, sph(1.1, mt, 24, 16)).position.y = 6.6;
   const c = cnv(1024, 1024), x = c.getContext('2d'); x.fillStyle = '#1a1a1a'; x.fillRect(0, 0, 1024, 1024); x.strokeStyle = '#dcdcdc'; x.lineWidth = 40; x.beginPath(); x.arc(512, 512, 440, 0, 7); x.stroke();
-  x.fillStyle = '#dcdcdc'; x.font = '900 150px Inter'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.save(); x.translate(512, 512); x.scale(-1, 1); x.fillText('VERBOTEN', 0, -40); x.font = '700 70px Inter'; x.fillText('1933', 0, 110); x.restore();
+  x.fillStyle = '#dcdcdc'; x.font = '900 150px Inter'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.save(); x.translate(512, 512); x.fillText('VERBOTEN', 0, -40); x.font = '700 70px Inter'; x.fillText('1933', 0, 110); x.restore();
   const face = new THREE.Mesh(new THREE.CircleGeometry(3.15, 64), new THREE.MeshStandardMaterial({ map: texOf(c), roughness: 0.6 })); face.rotation.x = Math.PI / 2; face.position.y = -0.005; g.add(face);
   shadowAll(g); return g; }
 // polvo que suelta el billete al deshacerse (sale del borde y se lo lleva el aire)
@@ -1544,10 +1544,10 @@ function billDustAt(t, B, rate, wind = _v(0.25, 0.12, 0.05)) { const a = BD2.p.g
   BD2.s.forEach(([u, v, ph, sp, z], i) => { const life = 1.6, age = ((t * (0.6 + sp) + ph * life) % life), on = (i / BD2.n) < rate;
     if (!on) { a.setXYZ(i, 0, -99, 0); return; } const e = Math.floor(u * 4), q = v, lx = e === 0 ? -0.5 : e === 1 ? 0.5 : q - 0.5, ly = e === 2 ? -0.5 : e === 3 ? 0.5 : q - 0.5;
     const P = B.localToWorld(_v(lx * BILL.w, ly * BILL.h, 0)); P.addScaledVector(wind, age * (0.6 + z)); P.y += 0.05 * age * age; a.setXYZ(i, P.x, P.y, P.z); });
-  a.needsUpdate = true; BD2.m.opacity = 0.85; }
+  a.needsUpdate = true; BD2.m.opacity = 0.85; BD2.m.size = 0.012; }
 // ---------------------------------------------------------------- «¿Y si tu dinero caducara?»: EL PUENTE DE HORMIGÓN (en Wörgl se hizo con ese dinero el del Müllnertal)
 // Se monta en el aire pieza a pieza mientras el billete pasa por encima: arco, tablero, pretiles y farolas de las dos orillas.
-const BRG = { pieces: [], t0: 15.75, t1: 18.9 };
+const BRG = { pieces: [] };
 function buildBridge(G) { const x0 = RIVER.x0 - 0.4, x1 = RIVER.x1 + 0.4, L = x1 - x0, xc = (x0 + x1) / 2, W = 6.4, R = rng(19);
   const add = (geo, P, delay) => { const m = new THREE.Mesh(geo, WM.concrete); m.castShadow = m.receiveShadow = true; G.add(m);
     const from = P.clone().add(_v((R() - 0.5) * 3, -3.5 - R() * 3, (R() - 0.5) * 6)); BRG.pieces.push({ m, P, from, rot: _v(R() * 3, R() * 3, R() * 3), delay }); };
@@ -1561,7 +1561,7 @@ function buildBridge(G) { const x0 = RIVER.x0 - 0.4, x1 = RIVER.x1 + 0.4, L = x1
   for (const z of [-W / 2 + 0.12, W / 2 - 0.12]) for (let i = 0; i < 4; i++) { const sx = L / 4, P = _v(x0 + sx * (i + 0.5), 0.45, z); add(new THREE.BoxGeometry(sx, 0.7, 0.18), P, 0.75 + i * 0.05 + (z > 0 ? 0.02 : 0)); }
 }
 // k de 0 a 1 por pieza según el tiempo (cada una vuela desde abajo y encaja con un pequeño rebote)
-function bridgeAt(t) { const T = BRG.t1 - BRG.t0;
+function bridgeAt(t) { BRG.t0 = TT.bridge; BRG.t1 = TT.bridge + 0.95; const T = BRG.t1 - BRG.t0;
   for (const p of BRG.pieces) { const s = (t - BRG.t0 - p.delay * T) / (0.25 * T), k = clamp(s); p.m.visible = s > 0 || t > BRG.t1;
     if (t < BRG.t0) { p.m.visible = false; continue; } const e = k < 1 ? 1 - Math.pow(1 - k, 3) : 1, over = k >= 1 ? 0 : Math.sin(k * Math.PI) * 0.06;
     p.m.position.copy(p.from).lerp(p.P, e); p.m.position.y += over; p.m.rotation.set(p.rot.x * (1 - e), p.rot.y * (1 - e), p.rot.z * (1 - e)); } }
@@ -1582,11 +1582,13 @@ function buildPeople(G) {
     if (prop) { const o = prop === 'shovel' ? shovel() : prop === 'tray' ? breadTray() : prop === 'plank' ? plank() : milkCan(); G.add(o); m.userData.prop = o; m.userData.propKind = prop; } return m; });
   // los que construyen el puente (en las dos orillas) y los parados en el banco de la plaza
   PPL.builders = [[RIVER.x0 - 1.2, -2.2], [RIVER.x1 + 1.2, 2.3], [RIVER.x1 + 1.0, -2.0]].map(([x, z], i) => { const m = mannequin({ col: CLAY_G, h: 1.7, phase: 2 + i }); m.position.set(x, 0, z); G.add(m); return m; });
-  PPL.bench = []; for (let i = 0; i < 5; i++) { const m = mannequin({ col: CLAY_G, h: 1.66 + (i % 2) * 0.06, phase: 5 + i }); G.add(m); PPL.bench.push(m); }
-  const bm = new THREE.MeshStandardMaterial({ color: 0x6a6a6a, roughness: 0.8 }); PPL.benchMesh = new THREE.Group(); PPL.benchMesh.add(box(7.2, 0.08, 0.5, bm, 30.2, 0.46, 3.35)); for (const x of [27, 30.2, 33.4]) PPL.benchMesh.add(box(0.1, 0.46, 0.4, bm, x, 0.23, 3.35)); G.add(PPL.benchMesh);
+  PPL.bench = []; for (let i = 0; i < 4; i++) { const m = mannequin({ col: CLAY_G, h: 1.66 + (i % 2) * 0.06, phase: 5 + i }); G.add(m); PPL.bench.push(m); }
+  const bm = new THREE.MeshStandardMaterial({ color: 0x6a6a6a, roughness: 0.8 }); PPL.benchMesh = new THREE.Group(); PPL.benchMesh.add(box(6.4, 0.08, 0.5, bm, 30.1, 0.46, 3.35)); for (const x of [27.2, 30.1, 33.0]) PPL.benchMesh.add(box(0.1, 0.46, 0.4, bm, x, 0.23, 3.35)); G.add(PPL.benchMesh);
+  // «en Austria»: fuera del pueblo, en el negro, parados sentados en el suelo (5, y aparece uno más: +20 %)
+  PPL.austria = []; for (let i = 0; i < 6; i++) { const m = mannequin({ col: CLAY_G, h: 1.62 + (i % 3) * 0.05, phase: 20 + i }); G.add(m); PPL.austria.push(m); }
   // gente en la plaza (al final se quedan quietos y grises)
   PPL.square = []; const R = rng(8); for (let i = 0; i < 9; i++) { const m = mannequin({ col: CLAY_G, h: 1.6 + R() * 0.2, phase: 9 + i }); const a = R() * Math.PI * 2, r = 4.5 + R() * 4; m.position.set(SQUARE.x + Math.cos(a) * r, 0, Math.sin(a) * r * 0.55); m.rotation.y = Math.atan2(SQUARE.x - m.position.x, -m.position.z) + (R() - 0.5) * 0.6; G.add(m); PPL.square.push(m); }
-  for (const m of [PPL.P, ...PPL.chain, ...PPL.builders, ...PPL.bench, ...PPL.square]) { m.userData.mat.emissive = new THREE.Color(0xffffff); m.userData.mat.emissiveIntensity = 0; }
+  for (const m of [PPL.P, ...PPL.chain, ...PPL.builders, ...PPL.bench, ...PPL.square, ...PPL.austria]) { m.userData.mat.emissive = new THREE.Color(0xffffff); m.userData.mat.emissiveIntensity = 0; }
 }
 // tono del muñeco: k = 0 gris apagado … 1 blanco y con un poco de luz propia (lo importante destaca)
 function tone(m, k) { const M = m.userData.mat; M.color.setHex(CLAY_G).lerp(new THREE.Color(CLAY_W), clamp(k)); M.emissiveIntensity = 0.12 * clamp(k - 0.6) / 0.4; }
@@ -1600,7 +1602,13 @@ const handR = m => { m.updateMatrixWorld(true); return m.userData.J.wrR.localToW
 // cielo cae el sello del banco central («VERBOTEN 1933») sobre la plaza: se apaga todo y el billete cae y se deshace. H 25,6–29,2: otra vez el
 // muñeco con su billete, y la pregunta.
 let TL = {};
-const TT = { B: 3.6, stamps: [4.35, 5.45, 6.35], C: 7.25, catch1: 10.4, D: 10.6, E: 15.6, F: 19.6, G: 22.6, impact: 23.55, H: 25.6, end: 29.2 };
+// los instantes salen de la voz (K: inicio de cada palabra − 0,03 s; se rellenan al arrancar, en buildTimes)
+let TT = {};
+function buildTimes() { const k = (w, d = 0) => K[w] + d;
+  TT = { stamps: [k('mes_2', 0.05), k('pierde_2', 0.06), k('1_2', 0.06)], reveal: k('pueblo_3'), C: k('austria_4', -0.12), pay: k('pagaba_5'), stampW: k('sello_5', 0.03), valer: k('valer_5'),
+    chain0: k('nadie_6'), calles: k('calles_7'), lamps: k('alumbrado_7'), bridge: k('puente_7', -0.45), F: k('paro_8', -0.2), quarter: k('bajo_8'), austria: k('austria_8', -0.2), plus: k('20_8'),
+    G: k('entonces_9'), drop: k('1933_10'), impact: k('prohibieron_10', 0.05), H: k('hoy_11'), lose: k('pierde_11'), infl: k('inflacion_11'), ask: k('ahorrar_12'), mattress: k('mandaselo_13'), colchon: k('colchon_13'), end: END };
+  buildPath(); }
 Object.assign(MOODS, {
   vacio: { zen: 0x000000, hor: 0x020202, gnd: 0x000000, sunD: [0.2, 0.3, -0.9], sunC: 0x000000, sunS: 0, stars: 0, clouds: 0, fogC: 0x000000, fogD: 0.05,
     key: [0xffffff, 2.4], keyD: [0.25, 0.9, 0.35], fill: [0xffffff, 0.16], hemi: [0xffffff, 0x000000, 0.06], env: 0.25, exp: 1.0 },
@@ -1608,10 +1616,10 @@ Object.assign(MOODS, {
     key: [0xffffff, 1.5], keyD: [-0.45, 0.75, 0.5], fill: [0xffffff, 0.1], hemi: [0xffffff, 0x000000, 0.08], env: 0.15, exp: 1.0 },
 });
 async function buildScene() {
-  TL = { end: END, ...TT };
+  buildTimes(); TL = { end: END, ...TT };
   const G = new THREE.Group(); scene.add(G); S.G = G;
   buildWorld(G); buildPeople(G); buildBridge(G);
-  S.bill = makeBill(); G.add(S.bill); S.bill2 = makeBill(); G.add(S.bill2); S.stamp = inkStamp(); G.add(S.stamp); S.seal = giantSeal(); G.add(S.seal); buildBillDust(G);
+  S.bill = makeBill(); G.add(S.bill); S.bill2 = makeBill(); G.add(S.bill2); S.stamp = inkStamp(); G.add(S.stamp); S.seal = giantSeal(); G.add(S.seal); buildBillDust(G); buildExtras(G);
   buildLights2(G);
   // flujo óptico: polvo de luz por todo el camino del billete (y alrededor del muñeco), estelas al moverse la cámara
   S.flow = [
@@ -1623,14 +1631,14 @@ async function buildScene() {
 }
 // las farolas y las ventanas: cada una se enciende cuando el billete pasa por su x (y todo se apaga con el sello)
 function buildLights2(G) { S.lampLit = []; S.lamps.forEach((L, i) => { const m = WM.lamp.clone(); L.l.traverse(o => { if (o.isMesh && o.material === WM.lamp) o.material = m; }); L.m = m;
-    L.l.updateMatrixWorld(true); const head = L.l.localToWorld(_v(0, 3.75, 0)); const z = 'L' + i; nightSrc(head, 0xffffff, 7, 4.2, z); NIGHT.zones[z] = t => litAt(L.x, t); L.glow = nightGlow(G, head, 0xffffff, 0.9, 0.7, z); });
+    L.l.updateMatrixWorld(true); const head = L.l.localToWorld(_v(0, 3.75, 0)); const z = 'L' + i; nightSrc(head, 0xffffff, 7, 4.2, z); NIGHT.zones[z] = t => litAt(L.x, t, true); L.glow = nightGlow(G, head, 0xffffff, 0.9, 0.7, z); });
   S.houses.forEach((h, i) => { const m = WM.winLit.clone(); h.traverse(o => { if (o.isMesh && o.material === WM.winLit) o.material = m; }); h.userData.winM = m; h.userData.x = h.position.x; }); }
-// cuánto está encendido lo que está en x en el instante t (se enciende al pasar el billete y se apaga con el sello)
-function litAt(x, t) { const tp = billTimeAtX(x); if (tp === null) return 0; return ss(clamp((t - tp) / 0.5)) * (1 - ss(clamp((t - TT.impact) / 0.25))); }
-function stageAt(t, st) { NOW = t; const town = t >= TT.C - 0.3 && t < TT.H; moodMix(town ? { pueblo: 1 } : { vacio: 1 });
+// cuánto está encendido lo que está en x en el instante t: las ventanas se encienden en ola al decir «pueblo»; las farolas, en cascada al decir «alumbrado»
+function litAt(x, t, lamp = false) { const t0 = lamp ? TT.lamps + (x + 4) * 0.012 : TT.reveal + (x + 10) * 0.022; return ss(clamp((t - t0) / 0.35)) * (1 - ss(clamp((t - TT.impact) / 0.2))); }
+function stageAt(t, st) { NOW = t; const town = t >= TT.reveal - 0.2 && t < TT.H; moodMix(town ? { pueblo: 1 } : { vacio: 1 });
   lightsAt(st.l, st.p.distanceTo(st.l)); post.uniforms.ca.value = 0; post.uniforms.bw.value = 1; post.uniforms.bloom.value = 0.22; post.uniforms.vig.value = 0.42; post.uniforms.mbk.value = 0.55;
   for (const h of S.houses) h.userData.winM.emissiveIntensity = 1.1 * litAt(h.userData.x, t);
-  for (const L of S.lamps) L.m.emissiveIntensity = 3.0 * litAt(L.x, t);
+  for (const L of S.lamps) L.m.emissiveIntensity = 3.0 * litAt(L.x, t, true);
   for (const m of S.flow) m.visible = true;
   animAt(t, st); }
 function fillAt(t) { return { k: 0, c: [0, 0, 0] }; }
@@ -1669,99 +1677,143 @@ const FACES = { dolor: { blink: 0.92, open: 0.45, smile: -0.6, brow: 0.3, tilt: 
   alegria: { blink: 0.15, open: 0.85, smile: 1.0, brow: 0.6, tilt: -0.2 }, cansado: { blink: 0.45, open: 0.12, smile: -0.25, brow: 0.1, tilt: -0.5 }, sorpresa: { blink: 0, open: 0.7, smile: 0.1, brow: 0.9, tilt: -0.1 },
   risa: { blink: 0.55, open: 0.75, smile: 1.0, brow: 0.35, tilt: -0.25 }, decidido: { blink: 0.12, open: 0.0, smile: -0.05, brow: -0.5, tilt: 0.7 } };
 function faceSet(p, t, name, extra = {}) { faceAt(p, t, { ...FACES[name], ...extra }); }
-// ---------------------------------------------------------------- «¿Y si tu dinero caducara?»: EL CAMINO DEL BILLETE Y LO QUE HACE CADA UNO
+// ---------------------------------------------------------------- «¿Y si tu dinero caducara?»: EL CAMINO DEL BILLETE Y LO QUE HACE CADA UNO (al ritmo de la voz)
 // El billete manda: su camino está fijado por claves (x, y, z) y la gente estira la mano hasta él cuando le llega (cinemática inversa).
+const QX = a => new THREE.Quaternion().setFromAxisAngle(_v(1, 0, 0), a), QY = a => new THREE.Quaternion().setFromAxisAngle(_v(0, 1, 0), a);
 const CH = CHAIN.map(([x, z]) => _v(x - 0.2, 1.2, z * 0.69));          // dónde lo coge cada uno (delante de su mano)
-const HOLD = 0.25, FLY = 0.45;
-function chainTimes() { const T = []; let t = TT.catch1; for (let i = 0; i < CH.length; i++) { T.push([t, t + (i === CH.length - 1 ? TT.E - t : (i === 0 ? TT.D - t : HOLD))]); t = T[i][1] + FLY; } return T; }
-const CT = chainTimes();
-// claves del vuelo (desde que lo suelta el muñeco hasta que cae en la plaza)
-const BK = (() => { const K = [[TT.C, [-10.02, 1.25, 0.33]], [7.55, [-9.7, 1.6, 0.35]], [8.0, [-9.0, 2.25, 0.3]], [8.7, [-7.6, 2.6, 0.2]], [9.4, [-6.0, 2.1, 0.35]], [10.0, [-4.7, 1.45, 0.55]]];
-  CT.forEach(([a, b], i) => { const P = CH[i]; K.push([a, [P.x, P.y, P.z]]); if (b - a > 0.02) K.push([b, [P.x, P.y, P.z]]);
-    if (i < CT.length - 1) { const Q = CH[i + 1], m = (b + CT[i + 1][0]) / 2; K.push([m, [(P.x + Q.x) / 2, 1.78, (P.z + Q.z) / 2]]); } });
-  K.push([16.0, [17.6, 2.2, 0.3]], [16.8, [19.4, 3.1, 0.2]], [17.7, [21.2, 3.3, 0.1]], [18.6, [23.2, 2.9, 0.3]], [19.2, [25.2, 2.2, 1.0]], [19.6, [26.6, 1.8, 1.9]],
-    [20.4, [28.6, 1.62, 2.35]], [21.2, [30.6, 1.68, 2.4]], [22.0, [32.6, 1.7, 1.8]], [22.6, [33.8, 2.1, 1.0]], [23.1, [34.6, 2.6, 0.6]], [23.55, [34.8, 2.7, 0.5]], [23.8, [34.2, 2.2, 0.9]], [24.4, [33.6, 0.03, 1.3]], [26.0, [33.6, 0.03, 1.3]]);
-  return K; })();
+const NCH = 6, HOLD = 0.17, FLY = 0.36;                                   // pasa por seis manos
+let CT = [], BK = [];
+function buildPath() {
+  // la cadena: el primero lo cobra («pagaba») y lo tiene hasta «Nadie…» (le ponen el sello); luego vuela de mano en mano
+  CT = []; let t = TT.pay; for (let i = 0; i < NCH; i++) { const end = i === 0 ? TT.chain0 : t + HOLD; CT.push([t, end]); t = end + FLY; }
+  const K2 = [[TT.C, [-10.0, 1.2, 0.36]], [TT.C + 0.35, [-9.6, 1.7, 0.4]], [TT.C + 0.95, [-8.6, 2.4, 0.35]], [TT.C + 1.8, [-7.0, 2.5, 0.3]], [TT.C + 2.5, [-5.5, 1.85, 0.5]]];
+  CT.forEach(([a, b], i) => { const P = CH[i]; K2.push([a, [P.x, P.y, P.z]]); if (b - a > 0.02) K2.push([b, [P.x, P.y, P.z]]);
+    if (i < NCH - 1) { const Q = CH[i + 1], m = (b + CT[i + 1][0]) / 2; K2.push([m, [(P.x + Q.x) / 2, 1.7, (P.z + Q.z) / 2]]); } });
+  const t6 = CT[NCH - 1][1];
+  K2.push([t6 + 0.5, [14.6, 2.0, 0.0]], [TT.lamps, [16.4, 2.6, 0.2]], [TT.bridge + 0.1, [18.4, 3.0, 0.2]], [TT.bridge + 0.55, [21.0, 3.1, 0.2]], [TT.F, [24.0, 2.6, 0.9]],
+    [TT.F + 0.6, [26.6, 1.75, 2.2]], [TT.quarter, [29.2, 1.65, 2.3]], [TT.austria - 0.1, [33.4, 1.75, 2.0]], [TT.austria + 0.5, [37.5, 2.3, 1.0]], [TT.austria + 1.1, [42.5, 2.3, 0.4]], [TT.plus, [47.2, 1.9, 0.6]],
+    [TT.G, [48.0, 2.1, 0.6]], [TT.G + 0.8, [44.5, 2.6, 0.3]], [TT.G + 1.7, [40.6, 2.85, 0.3]], [TT.G + 2.4, [38.7, 2.9, 0.45]], [TT.drop, [38.55, 2.8, 0.45]], [TT.impact - 0.05, [38.5, 2.6, 0.4]], [TT.impact + 0.3, [38.5, 0.05, 0.4]], [TT.H, [38.5, 0.05, 0.4]]);
+  BK = K2; }
 function billPath(t) { const T = BK.map(k => k[0]); return _v(mono(t, T, BK.map(k => k[1][0])), mono(t, T, BK.map(k => k[1][1])), mono(t, T, BK.map(k => k[1][2]))); }
-// el primer instante en que el billete pasa por x (para encender farolas y ventanas)
-const _BX = (() => { const a = []; for (let t = TT.C; t <= TT.impact; t += 0.01) a.push([t, billPath(t).x]); return a; })();
-function billTimeAtX(x) { if (x < -9.5) return TT.C; let mx = -1e9; for (const [t, bx] of _BX) { mx = Math.max(mx, bx); if (mx >= x) return t; } return x < 40 ? TT.G : null; }
-// el billete: posición y giro (aleteo al volar; quieto y de cara en la mano); se deshace: un poco en A, por meses en B, y del todo al caer en G
-function billAt(t) { const B = S.bill;
-  if (t < TT.C) return;                                     // en las manos del muñeco (lo coloca poseHook)
+function billTimeAtX(x) { for (let t = TT.C; t <= TT.impact; t += 0.02) if (billPath(t).x >= x) return t; return null; }
+// el billete en vuelo: aletea; en la mano de alguien, quieto; con el primero, plano boca arriba para el sello
+function billAt(t) { const B = S.bill; if (t < TT.C) return;
   const P = billPath(t), V = billPath(t + 0.02).sub(billPath(t - 0.02)), sp = V.length() / 0.04; B.position.copy(P);
-  const flying = sp > 0.6; B.rotation.set(-0.35 + (flying ? 0.5 * Math.sin(t * 13) : 0.1 * Math.sin(t * 3)), Math.atan2(V.x, V.z) * (flying ? 1 : 0) + (flying ? 0 : 0.2), flying ? 0.35 * Math.sin(t * 9 + 1) : 0);
-  const dis = t < TT.impact ? 0.34 : 0.34 + 0.66 * ss(clamp((t - TT.impact - 0.3) / 1.4));
-  billState(B, dis, 3, 0.05 + 0.1 * Math.max(0, Math.sin(t * 2))); billDustAt(t, B, t > TT.impact ? clamp((t - TT.impact) / 0.8) : 0.12, V.clone().normalize().multiplyScalar(-0.3).add(_v(0, 0.1, 0))); }
-// A–B: el muñeco con el billete en las manos (lo mira; el sello baja tres veces); C: lo suelta y lo sigue con la mirada
+  const flying = sp > 0.6, firstHold = t >= CT[0][0] && t <= CT[0][1], flat = firstHold ? ss(clamp((t - CT[0][0]) / 0.5)) * (1 - ss(clamp((t - CT[0][1] + 0.3) / 0.3))) : 0;
+  B.rotation.set(-0.35 - 1.2 * flat + (flying ? 0.5 * Math.sin(t * 13) : 0.08 * Math.sin(t * 3)), (flying ? Math.atan2(V.x, V.z) : 0.6) * (1 - flat), flying ? 0.35 * Math.sin(t * 9 + 1) : 0);
+  const nS = 3 + (t >= TT.stampW ? 1 : 0), crush = t > TT.impact - 0.05;
+  B.visible = !crush; billState(B, 0.2 + (t >= TT.stampW ? 0.03 : 0), nS, t > TT.valer && t < TT.valer + 0.6 ? 0.6 * Math.sin((t - TT.valer) / 0.6 * Math.PI) : 0.04);
+  billDustAt(t, B, crush ? 0 : 0.1, V.clone().normalize().multiplyScalar(-0.3).add(_v(0, 0.1, 0)));
+  // el sello del cuarto mes, sobre el billete del primero
+  const st = S.stamp, d = t - TT.stampW; st.visible = d > -0.5 && d < 0.45; if (st.visible) { B.updateMatrixWorld(true); const y = d < 0 ? 0.3 * Math.pow(-d / 0.5, 2) : 0.3 * ss(clamp(d / 0.45));
+    const box0 = B.localToWorld(_v(-BILL.w / 2 + BILL.w * (121 + 3 * 72) / 1024, BILL.h / 2 - BILL.h * 387 / 512, 0.004)), n = _v(0, 0, 1).applyQuaternion(B.quaternion); st.position.copy(box0).addScaledVector(n, y); st.quaternion.setFromUnitVectors(_v(0, 1, 0), n); } }
+// A–C: el muñeco con su billete (lo mira; el sello baja tres veces y el billete se va comiendo); al decir «Austria» lo suelta y lo sigue con la mirada
 function poseHook(t) { const P = PPL.P, J = P.userData.J, B = S.bill; poseReset(P); P.position.copy(VOID); P.rotation.set(0, 0.25, 0); breathe(P, t); breath(P, t, 0.6, 0.25); tone(P, 1);
   const k = P.userData.k; P.updateMatrixWorld(true);
-  // el billete delante del pecho, plano hacia arriba e inclinado hacia la cámara; en B, más horizontal (para el sello)
-  const flat = ss(clamp((t - TT.B + 0.3) / 0.6)) * (1 - ss(clamp((t - TT.C + 0.35) / 0.3))), hold = P.localToWorld(_v(0.0, 1.16 * k - 0.05 * flat, 0.34 * k));
+  const flat = ss(clamp((t - TT.stamps[0] + 0.55) / 0.4)) * (1 - ss(clamp((t - TT.stamps[2] - 0.5) / 0.4))), hold = P.localToWorld(_v(0.0, 1.16 * k - 0.05 * flat, 0.34 * k));
   if (t < TT.C) { B.position.copy(hold); B.rotation.set(-0.6 - 0.95 * flat, 0.25, 0); B.updateMatrixWorld(true);
-    const L = B.localToWorld(_v(-BILL.w * 0.42, 0, -0.01)), R = B.localToWorld(_v(BILL.w * 0.42, 0, -0.01)); reachTo(P, 'L', L.add(_v(0, -0.03, 0)), 1, _v(-0.5, -1, -0.3)); reachTo(P, 'R', R.add(_v(0, -0.03, 0)), 1, _v(0.5, -1, -0.3));
-    const nS = TT.stamps.filter(s => t >= s).length, dis = 0.04 + 0.1 * ss(clamp(t / 3)) + nS * 0.075 + (nS > 0 ? 0.03 * Math.max(0, 1 - (t - TT.stamps[nS - 1]) * 4) : 0);
+    reachTo(P, 'L', B.localToWorld(_v(-BILL.w * 0.42, 0, -0.01)).add(_v(0, -0.03, 0)), 1, _v(-0.5, -1, -0.3)); reachTo(P, 'R', B.localToWorld(_v(BILL.w * 0.42, 0, -0.01)).add(_v(0, -0.03, 0)), 1, _v(0.5, -1, -0.3));
+    const nS = TT.stamps.filter(s => t >= s).length, dis = 0.05 + nS * 0.05 + (nS > 0 ? 0.03 * Math.max(0, 1 - (t - TT.stamps[nS - 1]) * 4) : 0);
     billState(B, dis, nS, 0); billDustAt(t, B, 0.06 + nS * 0.05, _v(0.2, 0.15, 0.1)); }
   else { const u = clamp((t - TT.C) / 0.4); reachTo(P, 'R', hold.clone().add(_v(0.05 + 0.25 * u, 0.25 * u, 0.1)), 1 - u * 0.6, _v(0.5, -1, -0.3)); }
-  P.updateMatrixWorld(true); lookAtP(P, t < TT.C + 0.1 ? hold : billPath(Math.min(t, TT.C + 1.2)), 0.95); J.head.rotation.x += 0.08;
-  // el sello: baja, marca y sube (tres meses)
-  const st = S.stamp; st.visible = t > TT.B - 0.1 && t < TT.C; if (st.visible) { B.updateMatrixWorld(true); let y = 0.5, nb = 0;
-    for (let i = 0; i < 3; i++) { const s0 = TT.stamps[i], d = t - s0; if (d > -0.45 && d < 0.4) { nb = i; y = d < 0 ? 0.32 * Math.pow(-d / 0.45, 2) : 0.32 * ss(clamp(d / 0.4)); } else if (d >= 0.4) nb = Math.min(2, i + 1); }
-    const box0 = B.localToWorld(_v(-BILL.w / 2 + BILL.w * (121 + nb * 72) / 1024, BILL.h / 2 - BILL.h * 387 / 512, 0.004)); const n = _v(0, 0, 1).applyQuaternion(B.quaternion);
-    st.position.copy(box0).addScaledVector(n, y); st.quaternion.setFromUnitVectors(_v(0, 1, 0), n); } }
-// D: la cadena: cada uno estira la mano cuando le llega, lo tiene un momento (se ilumina) y lo lanza al siguiente
-function poseChain(t) { PPL.chain.forEach((m, i) => { const [a, b] = CT[i], J = m.userData.J; poseReset(m); m.position.set(m.userData.x, 0, m.userData.z);
-  const next = CH[Math.min(CH.length - 1, i + 1)], prev = i ? CH[i - 1] : _v(-9, 1.5, 0), look = t < a ? billPath(Math.max(t, TT.C)) : t < b ? next : next;
-  const dir = _v(look.x - m.position.x, 0, look.z - m.position.z), yaw0 = Math.atan2(1, 0); m.rotation.set(0, Math.atan2(dir.x, dir.z) * 0.85 + yaw0 * 0.15, 0); breathe(m, t + i); m.updateMatrixWorld(true);
-  const near = ss(clamp(1 - (a - t) / 0.55)) * (1 - ss(clamp((t - b) / 0.5))), holding = t >= a && t <= b;
-  if (near > 0.01) reachTo(m, 'R', holding ? billPath(t).add(_v(0, -0.05, 0)) : billPath(Math.min(Math.max(t, a - 0.15), b + 0.15)), near, _v(0.4, -1, -0.3));
-  const P = m.userData.prop; if (P) { const k = m.userData.propKind; m.updateMatrixWorld(true);
-    if (k === 'shovel') { J.shL.rotation.set(-0.5, 0, -0.25); J.elL.rotation.x = -1.6; m.updateMatrixWorld(true); P.position.copy(J.wrL.localToWorld(_v(0, -0.06, 0.02))); P.quaternion.copy(m.quaternion).multiply(QX(-0.35)); }
-    else if (k === 'tray') { J.shL.rotation.set(-0.7, 0, -0.15); J.elL.rotation.x = -1.1; m.updateMatrixWorld(true); P.position.copy(J.wrL.localToWorld(_v(0, -0.06, 0.12))); P.quaternion.copy(m.quaternion); }
-    else if (k === 'plank') { J.shL.rotation.set(-0.2, 0, -2.6); J.elL.rotation.x = -1.9; m.updateMatrixWorld(true); P.position.copy(m.localToWorld(_v(-0.1, 1.62 * m.userData.k, 0))); P.quaternion.copy(m.quaternion).multiply(QY(Math.PI / 2)); }
+  P.updateMatrixWorld(true); lookAtP(P, t < TT.C + 0.05 ? hold : billPath(Math.min(t, TT.C + 1.5)), 0.95); J.head.rotation.x += 0.08;
+  const st = S.stamp; if (t < TT.C) { st.visible = t > TT.stamps[0] - 0.5 && t < TT.stamps[2] + 0.45; if (st.visible) { B.updateMatrixWorld(true); let y = 0.5, nb = 0;
+    for (let i = 0; i < 3; i++) { const d = t - TT.stamps[i]; if (d > -0.45 && d < 0.4) { nb = i; y = d < 0 ? 0.28 * Math.pow(-d / 0.45, 2) : 0.28 * ss(clamp(d / 0.4)); } else if (d >= 0.4) nb = Math.min(2, i + 1); }
+    const box0 = B.localToWorld(_v(-BILL.w / 2 + BILL.w * (121 + nb * 72) / 1024, BILL.h / 2 - BILL.h * 387 / 512, 0.004)), n = _v(0, 0, 1).applyQuaternion(B.quaternion);
+    st.position.copy(box0).addScaledVector(n, y); st.quaternion.setFromUnitVectors(_v(0, 1, 0), n); } } }
+// la cadena: cada uno estira la mano cuando le llega, lo tiene (se ilumina) y lo lanza al siguiente; el séptimo arregla la calle
+function poseChain(t) { PPL.chain.forEach((m, i) => { const J = m.userData.J; poseReset(m); m.position.set(m.userData.x, 0, m.userData.z);
+  if (i >= NCH) { m.rotation.set(0, Math.PI / 2, 0); if (t > TT.calles - 0.3) poseWork(m, t * 1.7, 1); breathe(m, t + i); tone(m, t > TT.impact ? 0.1 : t > TT.calles - 0.3 ? 0.8 : 0.15); m.updateMatrixWorld(true); lookAtP(m, billPath(clamp(t, TT.C, TT.impact)), 0.5); return; }
+  const [a, b] = CT[i], next = CH[Math.min(NCH - 1, i + 1)], look = t < a ? billPath(Math.max(t, TT.C)) : next;
+  const dir = _v(look.x - m.position.x, 0, look.z - m.position.z); m.rotation.set(0, Math.atan2(dir.x, dir.z) * 0.85 + Math.PI / 2 * 0.15, 0); breathe(m, t + i); m.updateMatrixWorld(true);
+  const near = ss(clamp(1 - (a - t) / 0.45)) * (1 - ss(clamp((t - b) / 0.4))), holding = t >= a && t <= b;
+  if (near > 0.01) reachTo(m, 'R', holding ? billPath(t).add(_v(0, -0.05, 0)) : billPath(Math.min(Math.max(t, a - 0.12), b + 0.12)), near, _v(0.4, -1, -0.3));
+  const P = m.userData.prop; if (P) { const kd = m.userData.propKind; m.updateMatrixWorld(true);
+    if (kd === 'shovel') { J.shL.rotation.set(-0.5, 0, -0.25); J.elL.rotation.x = -1.6; m.updateMatrixWorld(true); P.position.copy(J.wrL.localToWorld(_v(0, -0.06, 0.02))); P.quaternion.copy(m.quaternion).multiply(QX(-0.35)); }
+    else if (kd === 'tray') { J.shL.rotation.set(-0.7, 0, -0.15); J.elL.rotation.x = -1.1; m.updateMatrixWorld(true); P.position.copy(J.wrL.localToWorld(_v(0, -0.06, 0.12))); P.quaternion.copy(m.quaternion); }
+    else if (kd === 'plank') { J.shL.rotation.set(-0.2, 0, -2.6); J.elL.rotation.x = -1.9; m.updateMatrixWorld(true); P.position.copy(m.localToWorld(_v(-0.1, 1.62 * m.userData.k, 0))); P.quaternion.copy(m.quaternion).multiply(QY(Math.PI / 2)); }
     else { P.position.copy(m.localToWorld(_v(-0.28, 0, 0.1))); P.quaternion.copy(m.quaternion); } }
   tone(m, holding ? 1 : t > b ? 0.55 : 0.12 + 0.3 * near); if (t > TT.impact) tone(m, 0.1); m.updateMatrixWorld(true); lookAtP(m, billPath(clamp(t, TT.C, TT.impact)), 0.85); }); }
-const QX = a => new THREE.Quaternion().setFromAxisAngle(_v(1, 0, 0), a), QY = a => new THREE.Quaternion().setFromAxisAngle(_v(0, 1, 0), a);
-// E: los obreros del puente (trabajan cuando llega el billete)
-function poseBuilders(t) { PPL.builders.forEach((m, i) => { poseReset(m); const on = t > TT.E + 0.2 * i; m.rotation.set(0, i === 0 ? Math.PI / 2 : -Math.PI / 2, 0); if (on) poseWork(m, t * 1.6, 1); breathe(m, t + i); tone(m, t > TT.impact ? 0.1 : on ? 0.85 : 0.15); m.updateMatrixWorld(true); lookAtP(m, billPath(clamp(t, TT.C, TT.impact)), 0.6); }); }
-// F: los parados: sentados y grises; al pasar el billete se levantan, se encienden y se van andando hacia el puente
-function poseBench(t) { PPL.bench.forEach((m, i) => { const x = 27.6 + i * 1.4, ts = billTimeAtX(x - 0.3) ?? 99, up = ss(clamp((t - ts) / 0.45)), walk = Math.max(0, t - ts - 0.5); poseReset(m);
-  if (up < 1) { const J = m.userData.J; poseSit(m, 0.2 * (1 - up)); J.pelvis.position.y = lerp(0.47 * m.userData.k, m.userData.base.pelY, up); J.hpL.rotation.x *= 1 - up; J.hpR.rotation.x *= 1 - up; J.knL.rotation.x *= 1 - up; J.knR.rotation.x *= 1 - up; J.head.rotation.x = 0.45 * (1 - up); J.spine.rotation.x += 0.25 * (1 - up); }
-  const d = walk * 1.3; m.position.set(x - d * 0.8, 0, 3.3 - d * 0.6); m.rotation.set(0, Math.PI + (walk > 0 ? -0.95 : 0), 0); if (walk > 0) walkPose(m, d / (STRIDE * 0.9), 0.9 * ss(clamp(walk / 0.3)));
-  tone(m, t > TT.impact ? 0.08 : 0.12 + 0.8 * up); }); }
-// G: la gente de la plaza mira al cielo al bajar el sello y se queda quieta y gris
-function poseSquare(t) { const look = ss(clamp((t - TT.G - 0.2) / 0.5)); PPL.square.forEach((m, i) => { poseReset(m); breathe(m, t + i); m.updateMatrixWorld(true); lookAtP(m, _v(SQUARE.x, 6 + 10 * look, 0), 0.4 + 0.6 * look); m.userData.J.head.rotation.x -= 0.35 * look;
-  tone(m, t > TT.impact ? 0.06 : 0.3 + 0.2 * Math.min(1, litAt(m.position.x, t))); }); }
-function sealAt(t) { const s = S.seal, k = clamp((t - TT.G) / (TT.impact - TT.G)); s.visible = t > TT.G - 0.1 && t < TT.H; s.position.set(SQUARE.x, lerp(38, 0, Math.pow(k, 2.2)), 0); s.rotation.y = 0.3; }
+// los que hacen el puente (trabajan al decir «puente»)
+function poseBuilders(t) { PPL.builders.forEach((m, i) => { poseReset(m); const on = t > TT.bridge - 0.2; m.rotation.set(0, i === 0 ? Math.PI / 2 : -Math.PI / 2, 0); if (on) poseWork(m, t * 1.6, 1); breathe(m, t + i); tone(m, t > TT.impact ? 0.1 : on ? 0.85 : 0.15); m.updateMatrixWorld(true); lookAtP(m, billPath(clamp(t, TT.C, TT.impact)), 0.6); }); }
+// el paro del pueblo: cuatro sentados y grises; al decir «bajó un cuarto», uno se levanta, se enciende y se va a trabajar
+function sitOn(m, k, x, z, yaw) { const J = m.userData.J; poseReset(m); poseSit(m, 0.2 * k); J.pelvis.position.y = lerp(m.userData.base.pelY, 0.47 * m.userData.k, k); J.hpL.rotation.x *= k; J.hpR.rotation.x *= k; J.knL.rotation.x *= k; J.knR.rotation.x *= k; J.head.rotation.x = 0.45 * k; J.spine.rotation.x += 0.25 * k; m.position.set(x, 0, z); m.rotation.set(0, yaw, 0); }
+function poseBench(t) { PPL.bench.forEach((m, i) => { const x = 28.0 + i * 1.4, up = i === 1 ? ss(clamp((t - TT.quarter + 0.6) / 0.6)) : 0, walk = i === 1 ? Math.max(0, t - TT.quarter - 0.1) : 0;
+  sitOn(m, 1 - up, x, 3.3, Math.PI); if (walk > 0) { const d = walk * 1.25; m.position.set(x - d * 0.75, 0, 3.3 - d * 0.65); m.rotation.set(0, Math.PI - 0.85, 0); walkPose(m, d / (STRIDE * 0.9), 0.9 * ss(clamp(walk / 0.3))); }
+  tone(m, t > TT.impact ? 0.08 : i === 1 ? 0.12 + 0.85 * up : 0.12); m.updateMatrixWorld(true); }); }
+// «en Austria, subió un 20 %»: fuera del pueblo, cinco sentados en el suelo; al decir «20 %» aparece el sexto
+function poseAustria(t) { PPL.austria.forEach((m, i) => { const J = m.userData.J, x = 48.6 + (i % 3) * 1.25, z = -2.2 + Math.floor(i / 3) * 1.4 + (i % 2) * 0.25; poseReset(m); poseSit(m, 0.35);
+  J.pelvis.position.y = 0.16 * m.userData.k; J.hpL.rotation.x = J.hpR.rotation.x = -1.35; J.knL.rotation.x = J.knR.rotation.x = 1.9; J.shL.rotation.set(-0.9, 0, -0.1); J.shR.rotation.set(-0.9, 0, 0.1); J.elL.rotation.x = J.elR.rotation.x = -0.6; J.head.rotation.x = 0.5;
+  m.position.set(x, 0, z); m.rotation.set(0, -Math.PI / 2 + 0.3 * (i % 2 ? 1 : -1), 0); const app = i === 5 ? ss(clamp((t - TT.plus + 0.1) / 0.35)) : 1; m.scale.setScalar(Math.max(0.001, app)); m.visible = app > 0.01 && t < TT.H;
+  tone(m, 0.1); }); }
+// la plaza: miran al cielo cuando baja el sello; se quedan quietos y grises
+function poseSquare(t) { const look = ss(clamp((t - TT.G - 0.3) / 0.8)); PPL.square.forEach((m, i) => { poseReset(m); breathe(m, t + i); m.updateMatrixWorld(true); lookAtP(m, _v(SQUARE.x, 6 + 10 * look, SQUARE.z), 0.4 + 0.6 * look); m.userData.J.head.rotation.x -= 0.35 * look;
+  tone(m, t > TT.impact ? 0.06 : 0.35); }); }
+// el sello del banco central: aparece arriba en «Entonces», baja despacio hasta «1933» y cae de golpe en «prohibieron»
+function sealAt(t) { const s = S.seal, k1 = clamp((t - TT.G) / (TT.drop - TT.G)), k2 = clamp((t - TT.drop) / (TT.impact - TT.drop)); s.visible = t > TT.G - 0.1 && t < TT.H;
+  const y = t < TT.drop ? lerp(22, 7.5, eio(k1)) : lerp(7.5, 0, Math.pow(k2, 3)); s.position.set(SQUARE.x, y, SQUARE.z); s.rotation.y = 0.3 + 0.05 * Math.sin(t); }
+// las losas de la calle que se colocan al decir «calles» (entre la cadena y el río)
+const PAVE = []; function buildExtras(G) { const m = new THREE.MeshStandardMaterial({ color: 0x3c3c3c, roughness: 0.85 }), R = rng(4);
+  for (let i = 0; i < 10; i++) for (const z of [-1.6, 0, 1.6]) { const b = box(0.4, 0.06, 1.55, m, 14.4 + i * 0.4, 0.03, z); G.add(b); PAVE.push({ b, P: b.position.clone(), from: b.position.clone().add(_v((R() - 0.5) * 2, 2.5 + R() * 2, (R() - 0.5) * 3)), d: i * 0.045 + (z + 1.6) * 0.03, r: R() * 3 }); }
+  // el colchón del final (acolchado, con la tela a rayas suaves)
+  const c = cnv(512, 256), x = c.getContext('2d'); x.fillStyle = '#d9d9d9'; x.fillRect(0, 0, 512, 256); for (let i = 0; i < 512; i += 18) { x.fillStyle = 'rgba(0,0,0,0.06)'; x.fillRect(i, 0, 8, 256); }
+  for (let i = 32; i < 512; i += 64) for (let j = 32; j < 256; j += 64) { x.fillStyle = 'rgba(0,0,0,0.25)'; x.beginPath(); x.arc(i, j, 4, 0, 7); x.fill(); }
+  S.matt = rboxM(1.0, 0.22, 1.9, 0.08, new THREE.MeshStandardMaterial({ map: texOf(c), roughness: 0.9 }), 3); G.add(S.matt); S.matt.visible = false;
+  // el billete de hoy (otro dibujo, moderno y sin país)
+  const c2 = cnv(1024, 512), y = c2.getContext('2d'), gr = y.createLinearGradient(0, 0, 1024, 0); gr.addColorStop(0, '#d8d8d8'); gr.addColorStop(1, '#a8a8a8'); y.fillStyle = gr; y.fillRect(0, 0, 1024, 512);
+  for (let i = 0; i < 40; i++) { y.strokeStyle = `rgba(40,40,40,${0.08 + (i % 3) * 0.04})`; y.lineWidth = 2; y.beginPath(); y.ellipse(700, 256, 60 + i * 9, 30 + i * 5, 0.2, 0, 7); y.stroke(); }
+  y.fillStyle = '#202020'; y.font = '900 170px Inter'; y.textAlign = 'left'; y.textBaseline = 'middle'; y.fillText('100', 60, 150); y.font = '900 90px Inter'; y.textAlign = 'right'; y.fillText('100', 980, 430);
+  S.bill2.userData.mesh.material = billMat(texOf(c2), S.noiseT); S.bill2.userData.stamps.forEach(s => { s.visible = false; s.material = new THREE.MeshBasicMaterial({ visible: false }); }); }
+function paveAt(t) { for (const p of PAVE) { const k = clamp((t - TT.calles + 0.15 - p.d) / 0.35), e = 1 - Math.pow(1 - k, 3); p.b.visible = k > 0; p.b.position.copy(p.from).lerp(p.P, e); p.b.rotation.set(p.r * (1 - e), 0, p.r * 0.5 * (1 - e)); } }
+// H–J: otra vez el muñeco, con un billete de hoy: pierde valor (se come por los bordes), encoge con la inflación, lo mira, mira a cámara,
+// y al decir «Mándaselo…» aparece un colchón: se arrodilla y lo mete debajo
+function poseEnd(t) { const P = PPL.P, B = S.bill2, k = P.userData.k, J = P.userData.J; poseReset(P); P.position.copy(VOID); P.rotation.set(0, 0.25, 0); breathe(P, t); tone(P, 1);
+  const kneel = ss(clamp((t - TT.mattress - 0.35) / 0.7)); if (kneel > 0) poseKneel(P, kneel); P.updateMatrixWorld(true);
+  const dis = 0.02 + 0.16 * ss(clamp((t - TT.lose) / 0.9)), sc = 1 - 0.12 * ss(clamp((t - TT.infl) / 0.7));
+  const M = S.matt, mk = ss(clamp((t - TT.mattress) / 0.4)); M.visible = mk > 0.01; M.position.set(VOID.x + 0.95, 0.11, 0.35); M.rotation.set(0, 0.25, 0); M.scale.set(mk, mk, mk);
+  let hold = P.localToWorld(_v(0, 1.18 * k, 0.33 * k)); const under = M.localToWorld(_v(-0.48, 0.0, 0.0)), slide = ss(clamp((t - TT.colchon + 0.6) / 0.6));
+  if (kneel > 0) hold = hold.clone().lerp(under.clone().add(_v(-0.05, 0.05, 0)), ss(clamp((t - TT.mattress - 0.6) / 0.6)));
+  B.position.copy(hold).lerp(under.clone().add(_v(0.25, 0.0, 0)), slide); B.rotation.set(-0.65 - 0.9 * ss(clamp((t - TT.mattress - 0.6) / 0.6)), 0.25, 0); B.scale.setScalar(sc); B.updateMatrixWorld(true); billState(B, dis, 0, 0);
+  if (slide < 0.98) { reachTo(P, 'R', B.localToWorld(_v(BILL.w * 0.42, 0, -0.01)).add(_v(0, -0.03, 0)), 1, _v(0.5, -1, -0.3)); if (kneel < 0.5) reachTo(P, 'L', B.localToWorld(_v(-BILL.w * 0.42, 0, -0.01)).add(_v(0, -0.03, 0)), 1, _v(-0.5, -1, -0.3)); }
+  B.visible = slide < 0.95; P.updateMatrixWorld(true);
+  const up = ss(clamp((t - TT.ask - 1.6) / 0.5)) * (1 - kneel); lookAtP(P, hold.clone().lerp(_v(VOID.x + 0.9, 1.55, 2.2), up), 0.95);
+  billDustAt(t, B, t > TT.lose && slide < 0.9 ? 0.08 : 0, _v(0.2, 0.15, 0.1)); }
 function animAt(t, st) { const inH = t >= TT.H;
-  for (const m of [...PPL.chain, ...PPL.builders, ...PPL.bench, ...PPL.square]) m.visible = !inH && t > TT.C - 0.6; PPL.benchMesh.visible = !inH; S.bill2.visible = inH;
-  for (const m of PPL.chain) if (m.userData.prop) m.userData.prop.visible = !inH && t > TT.C - 0.6;
-  if (!inH) { poseHook(t); billAt(t); poseChain(t); poseBuilders(t); poseBench(t); poseSquare(t); bridgeAt(t); sealAt(t); }
-  else { // H: otra vez el muñeco, con un billete entero, mirándolo
-    const P = PPL.P, B = S.bill2, k = P.userData.k; poseReset(P); P.position.copy(VOID); P.rotation.set(0, 0.25, 0); breathe(P, t); tone(P, 1); P.updateMatrixWorld(true); S.bill.visible = false; S.stamp.visible = false; S.seal.visible = false;
-    const hold = P.localToWorld(_v(0, 1.18 * k, 0.33 * k)); B.position.copy(hold); B.rotation.set(-0.65, 0.25, 0); B.updateMatrixWorld(true); billState(B, 0.02, 0, 0);
-    reachTo(P, 'L', B.localToWorld(_v(-BILL.w * 0.42, 0, -0.01)).add(_v(0, -0.03, 0)), 1, _v(-0.5, -1, -0.3)); reachTo(P, 'R', B.localToWorld(_v(BILL.w * 0.42, 0, -0.01)).add(_v(0, -0.03, 0)), 1, _v(0.5, -1, -0.3));
-    P.updateMatrixWorld(true); lookAtP(P, hold, 0.9); BD2.p.visible = false; bridgeAt(t); }
-  S.bill.visible = !inH; }
+  for (const m of [...PPL.chain, ...PPL.builders, ...PPL.bench, ...PPL.square]) m.visible = !inH && t > TT.reveal - 0.3; PPL.benchMesh.visible = !inH;
+  for (const m of PPL.chain) if (m.userData.prop) m.userData.prop.visible = !inH && t > TT.reveal - 0.3;
+  S.bill2.visible = inH; S.matt.visible = false;
+  if (!inH) { poseHook(t); billAt(t); poseChain(t); poseBuilders(t); poseBench(t); poseAustria(t); poseSquare(t); bridgeAt(t); paveAt(t); sealAt(t);
+    if (t > TT.impact - 0.05) sealDust(t); }
+  else { S.bill.visible = false; S.stamp.visible = false; S.seal.visible = false; for (const m of PPL.austria) m.visible = false; poseEnd(t); bridgeAt(t); }
+  if (!inH && t < TT.C) S.bill.visible = true; }
+// polvo que sale de debajo del sello al aplastar el billete
+function sealDust(t) { const a = BD2.p.geometry.attributes.position, u = t - TT.impact; BD2.p.visible = u > 0 && u < 1.6; if (!BD2.p.visible) return;
+  BD2.s.forEach(([q, v, ph, sp, z], i) => { const ang = q * Math.PI * 2, r = 3.25 + (0.5 + sp) * 2.5 * (1 - Math.exp(-u * 3)); a.setXYZ(i, SQUARE.x + Math.cos(ang) * r, 0.05 + v * 0.8 * (1 - Math.exp(-u * 2.5)) * (1 - u / 1.6), SQUARE.z + Math.sin(ang) * r); });
+  a.needsUpdate = true; BD2.m.size = 0.05; BD2.m.opacity = 0.7 * (1 - u / 1.6); }
 // ---------------------------------------------------------------- «¿Y si tu dinero caducara?»: LA CÁMARA (sigue siempre al billete, a distancia de persona, bien enfocada)
 // Se mueve con una versión suavizada del camino del billete (sin tirones en los pases de mano en mano) y un desplazamiento por claves.
 // En A–B y en H mira al muñeco y su billete; en G sube la mirada al sello que cae y la baja al golpe. Un solo corte: al volver al muñeco (H).
-const CK = [ // [t, desplazamiento de la cámara, desplazamiento del punto al que mira, fov]
-  [0.0, [0.55, 0.52, 2.2], [-0.04, 0.42, -0.32], 36], [3.3, [0.42, 0.5, 1.8], [-0.02, 0.32, -0.3], 35], [3.9, [0.12, 0.62, 0.86], [0, 0.02, -0.05], 38], [6.9, [0.1, 0.58, 0.8], [0, 0.0, -0.04], 38],
-  [7.6, [-0.9, 0.45, 1.4], [0.9, 0.1, -0.2], 42], [8.6, [-2.4, 0.5, 1.3], [2.0, -0.1, -0.3], 46], [10.4, [-2.5, 0.45, 1.35], [2.2, -0.15, -0.35], 46],
-  [15.4, [-2.5, 0.45, 1.4], [2.2, -0.15, -0.35], 46], [16.4, [-3.6, 1.4, 4.2], [1.6, -1.1, -0.8], 48], [19.0, [-3.2, 1.0, 3.6], [1.8, -0.8, -0.6], 48],
-  [19.8, [-2.6, 0.55, 1.6], [2.2, -0.3, 0.2], 46], [22.2, [-2.8, 0.4, 0.6], [2.6, 0.2, -0.6], 46], [23.0, [-3.6, -0.6, 0.3], [3.4, 1.9, -1.4], 50], [23.6, [-3.7, -0.7, 0.2], [3.2, -0.6, -1.3], 50],
-  [24.6, [-1.5, 1.25, 1.6], [0.2, 0.15, -0.3], 44], [25.6, [-1.3, 1.15, 1.3], [0.15, 0.1, -0.25], 44]];
+let CK = [];
+// [t, desplazamiento de la cámara respecto al billete, desplazamiento del punto al que mira, fov] — por tramos de la voz
+function buildCK() { const T = TT;
+  CK = [[0.0, [0.42, 0.62, 1.55], [-0.03, 0.5, -0.3], 34], [T.stamps[0] - 0.5, [0.32, 0.6, 1.35], [-0.02, 0.4, -0.25], 34], [T.stamps[0] - 0.1, [0.1, 0.75, 0.8], [0, 0.2, -0.05], 40], [T.stamps[2] + 0.5, [0.12, 0.72, 0.85], [0, 0.18, -0.05], 40],
+    [T.reveal + 0.1, [-1.3, 0.55, 1.45], [6.0, 0.4, -0.8], 42], [T.C - 0.15, [-1.5, 0.6, 1.6], [8.0, 0.4, -0.9], 42], [T.C + 0.7, [-1.4, 0.5, 1.45], [2.2, 0.0, -0.4], 44], [T.C + 1.6, [-2.4, 0.5, 1.3], [2.0, -0.1, -0.3], 46],
+    [T.pay - 0.2, [-1.8, 0.4, 1.5], [1.4, -0.15, -0.3], 44], [T.pay + 0.6, [1.45, 0.55, -1.15], [-0.45, 0.12, 0.35], 42], [T.chain0 - 0.15, [1.35, 0.55, -1.05], [-0.45, 0.1, 0.35], 42],
+    [T.chain0 + 0.35, [-2.4, 0.5, 1.35], [2.2, -0.15, -0.35], 46], [T.calles - 0.3, [-2.6, 0.55, 1.35], [2.2, -0.2, -0.35], 46], [T.lamps, [-3.8, 1.3, -1.9], [2.6, -1.3, 0.9], 50],
+    [T.bridge - 0.1, [-1.5, 0.6, -6.2], [2.4, -2.6, 5.4], 54], [T.bridge + 0.9, [-3.2, 0.3, -6.8], [0.6, -2.6, 6.2], 54],
+    [T.F + 0.4, [-1.6, 0.9, -4.2], [1.4, -0.7, 2.4], 48], [T.quarter + 0.3, [-1.8, 0.8, -4.2], [0.6, -0.7, 2.4], 48], [T.austria + 0.4, [-3.0, 0.9, -2.2], [2.2, -0.9, -0.6], 48], [T.plus + 0.4, [-3.2, 0.9, -2.1], [2.0, -1.2, -1.2], 48],
+    [T.G + 0.6, [-7.2, -1.4, -7.6], [-0.2, 4.6, -1.4], 64], [T.drop - 0.2, [-7.6, -1.65, -7.95], [0.0, 3.6, -1.4], 64], [T.impact - 0.05, [-7.6, -1.65, -7.95], [0.0, 1.2, -1.4], 62], [T.H - 0.05, [-7.0, -1.2, -7.4], [0.0, 0.6, -1.4], 60]]; }
 let CAMP = null;
-function buildCam() { // camino suavizado del billete (gaussiana de 0,22 s), muestreado a 120 por segundo
+function buildCam() { buildCK(); // camino suavizado del billete (gaussiana de 0,22 s), muestreado a 120 por segundo
   const n = Math.ceil(TT.H * 120) + 1, raw = [], sig = 0.22 * 120, K = Math.round(3 * sig);
   for (let i = 0; i < n; i++) { const t = i / 120; raw.push(t < TT.C ? billHold() : billPath(t)); }
   CAMP = []; for (let i = 0; i < n; i++) { let s = _v(), w = 0; for (let k = -K; k <= K; k++) { const j = clamp(i + k, 0, n - 1), g = Math.exp(-0.5 * (k / sig) ** 2); s.addScaledVector(raw[j], g); w += g; } CAMP.push(s.multiplyScalar(1 / w)); } }
 function billHold() { return VOID.clone().add(_v(0.08, 1.1, 0.33)); }
 function camTarget(t) { const f = clamp(t * 120, 0, CAMP.length - 1), i = Math.floor(f), u = f - i; return CAMP[i].clone().lerp(CAMP[Math.min(CAMP.length - 1, i + 1)], u); }
 function camAt(t) { t = clamp(t, 0, TT.end);
-  if (t >= TT.H) { const u = eio(clamp((t - TT.H) / (TT.end - TT.H))), c = VOID.clone(); // H: de frente al muñeco, acercándose despacio
-    return { p: c.clone().add(_v(0.66 - 0.28 * u, 1.66 - 0.05 * u, 2.25 - 0.55 * u)), l: c.clone().add(_v(0.05, 1.5, 0.0)), f: 36, roll: 0 }; }
+  if (t >= TT.H) { const c = VOID.clone(), u = eio(clamp((t - TT.H) / (TT.mattress - TT.H))), v = eio(clamp((t - TT.mattress) / 1.2));
+    const p0 = _v(0.62 - 0.22 * u, 1.74 - 0.06 * u, 2.2 - 0.62 * u), l0 = _v(0.05, 1.62 - 0.1 * u, 0.0), p1 = _v(1.9, 1.55, 2.7), l1 = _v(0.55, 0.62, 0.25);
+    return { p: c.clone().add(p0.lerp(p1, v)), l: c.clone().add(l0.lerp(l1, v)), f: lerp(36, 40, v), roll: 0 }; }
   const T = CK.map(k => k[0]), comp = (j, c) => mono(t, T, CK.map(k => k[j][c])), C = camTarget(t);
   const p = C.clone().add(_v(comp(1, 0), comp(1, 1), comp(1, 2))), l = C.clone().add(_v(comp(2, 0), comp(2, 1), comp(2, 2)));
   if (t > TT.G - 0.4 && t < TT.H) { const sh = Math.max(0, 1 - (t - TT.impact) / 0.7) * (t > TT.impact ? 1 : 0); p.x += 0.08 * sh * Math.sin(t * 57); p.y += 0.06 * sh * Math.sin(t * 43 + 1); }
@@ -1769,27 +1821,12 @@ function camAt(t) { t = clamp(t, 0, TT.end);
 // el desenfoque de movimiento no cruza el corte de H
 function prevT(t, dt) { return t >= TT.H && t - dt < TT.H ? TT.H : Math.max(0, t - dt); }
 function whiteAt(t) { return 0; }
-function flashAt(t) { return t > TT.impact && t < TT.impact + 0.25 ? 0.35 * (1 - (t - TT.impact) / 0.25) : 0; }
+function flashAt(t) { return t > TT.impact && t < TT.impact + 0.2 ? 0.07 * (1 - (t - TT.impact) / 0.2) : 0; }
 // enfocado en lo importante (el billete / el muñeco): fondo apenas desenfocado
 function dofAt(t, st) { const f = st.p.distanceTo(st.l); return { focus: f, scale: 0.06 * f }; }
-// ---------------------------------------------------------------- «¿Y si tu dinero caducara?»: LAS FRASES de arriba (monoespaciada, mayúsculas, blanca; cambian con la historia)
+// ---------------------------------------------------------------- «¿Y si tu dinero caducara?»: sin rótulos en el 3D (los subtítulos de la voz se ponen al montar, en Impact)
 function buildHudPlan() { HFONT = MONO; HW = [700, 400]; }
-const LINES = [
-  [0.0, 3.5, ['¿Y SI TU DINERO', 'CADUCARA?']],
-  [3.6, 7.15, ['CADA MES SIN GASTARLO', 'PIERDE UN 1 %.']],
-  [7.25, 10.5, ['AUSTRIA, 1932.', 'UN PUEBLO LO HIZO.']],
-  [10.6, 15.5, ['NADIE LO GUARDABA.', 'TODOS LO GASTABAN.']],
-  [15.6, 19.5, ['ARREGLARON CALLES,', 'LUCES Y UN PUENTE.']],
-  [19.6, 22.5, ['EL PARO BAJÓ.', 'EN EL PAÍS, SUBÍA.']],
-  [22.6, 25.5, ['1933:', 'LO PROHIBIERON.']],
-  [25.6, 29.2, ['¿AHORRAR ES BUENO PARA TI…', 'Y MALO PARA TODOS?']],
-];
-function hudAt(t) { hudBegin(); hg.save(); hg.textAlign = 'center'; hg.textBaseline = 'middle'; hg.letterSpacing = '7px';
-  { hg.save(); hg.shadowBlur = 0; const gr = hg.createLinearGradient(0, 150, 0, 470); gr.addColorStop(0, 'rgba(0,0,0,0.62)'); gr.addColorStop(0.6, 'rgba(0,0,0,0.38)'); gr.addColorStop(1, 'rgba(0,0,0,0)'); hg.fillStyle = gr; hg.fillRect(0, 150, W, 320); hg.restore(); }
-  for (const [a, b, L] of LINES) { const k = Math.min(ss(clamp((t - a) / 0.22)), 1 - ss(clamp((t - b + 0.18) / 0.18))); if (k <= 0) continue;
-    hg.globalAlpha = k; hg.shadowColor = 'rgba(0,0,0,0.9)'; hg.shadowBlur = 18; hg.fillStyle = '#F2F2F2'; const fs = L[0].length > 22 ? 40 : 46; hfont(fs);
-    L.forEach((s, i) => hg.fillText(s, W / 2 + 3, 262 + i * (fs + 20) + (1 - k) * 8)); }
-  hg.restore(); }
+function hudAt(t) { hudBegin(); }
 window.labelsAt = function (t) { frame(t); return { p: [], h: [], k: [] }; };
 // ---------------------------------------------------------------- un fotograma
 function placeCam(st) { if (cam.fov !== st.f) { cam.fov = st.f; cam.updateProjectionMatrix(); } cam.position.copy(st.p); cam.up.set(0, 1, 0); cam.lookAt(st.l); cam.rotateZ(st.roll || 0); cam.updateMatrixWorld(); }

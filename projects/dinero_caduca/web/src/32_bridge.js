@@ -1,6 +1,6 @@
 // ---------------------------------------------------------------- «¿Y si tu dinero caducara?»: EL PUENTE DE HORMIGÓN (en Wörgl se hizo con ese dinero el del Müllnertal)
 // Se monta en el aire pieza a pieza mientras el billete pasa por encima: arco, tablero, pretiles y farolas de las dos orillas.
-const BRG = { pieces: [], t0: 15.75, t1: 18.9 };
+const BRG = { pieces: [] };
 function buildBridge(G) { const x0 = RIVER.x0 - 0.4, x1 = RIVER.x1 + 0.4, L = x1 - x0, xc = (x0 + x1) / 2, W = 6.4, R = rng(19);
   const add = (geo, P, delay) => { const m = new THREE.Mesh(geo, WM.concrete); m.castShadow = m.receiveShadow = true; G.add(m);
     const from = P.clone().add(_v((R() - 0.5) * 3, -3.5 - R() * 3, (R() - 0.5) * 6)); BRG.pieces.push({ m, P, from, rot: _v(R() * 3, R() * 3, R() * 3), delay }); };
@@ -14,7 +14,7 @@ function buildBridge(G) { const x0 = RIVER.x0 - 0.4, x1 = RIVER.x1 + 0.4, L = x1
   for (const z of [-W / 2 + 0.12, W / 2 - 0.12]) for (let i = 0; i < 4; i++) { const sx = L / 4, P = _v(x0 + sx * (i + 0.5), 0.45, z); add(new THREE.BoxGeometry(sx, 0.7, 0.18), P, 0.75 + i * 0.05 + (z > 0 ? 0.02 : 0)); }
 }
 // k de 0 a 1 por pieza según el tiempo (cada una vuela desde abajo y encaja con un pequeño rebote)
-function bridgeAt(t) { const T = BRG.t1 - BRG.t0;
+function bridgeAt(t) { BRG.t0 = TT.bridge; BRG.t1 = TT.bridge + 0.95; const T = BRG.t1 - BRG.t0;
   for (const p of BRG.pieces) { const s = (t - BRG.t0 - p.delay * T) / (0.25 * T), k = clamp(s); p.m.visible = s > 0 || t > BRG.t1;
     if (t < BRG.t0) { p.m.visible = false; continue; } const e = k < 1 ? 1 - Math.pow(1 - k, 3) : 1, over = k >= 1 ? 0 : Math.sin(k * Math.PI) * 0.06;
     p.m.position.copy(p.from).lerp(p.P, e); p.m.position.y += over; p.m.rotation.set(p.rot.x * (1 - e), p.rot.y * (1 - e), p.rot.z * (1 - e)); } }
