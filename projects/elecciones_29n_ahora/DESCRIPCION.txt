@@ -1,0 +1,24 @@
+Sánchez dimite como líder del PSOE… y PP y Vox suman 184 diputados. ¿Qué te cambia a ti? 🗳️
+
+📊 PP 132 + Vox 52 = 184 (la mayoría absoluta son 176). Si Vox le apoya, Feijóo podría ser presidente en enero.
+🔵 El PP prometió: tu primer año de trabajo sin IRPF (de 18 a 35 años) e IVA 0 % en los alimentos básicos mientras dure la crisis.
+🟢 Vox: menos IRPF según tus hijos, repatriar a quien esté en situación irregular y «prioridad nacional» en las ayudas.
+🤝 Qué se cumple dependerá del pacto: Abascal aún no dice si quiere ministros.
+🔴 Sánchez deja el PSOE en manos de una gestora y no recogerá su acta de diputado. Sigue de presidente en funciones hasta que haya Gobierno nuevo.
+
+👇 Mándaselo a quien dice que la política no le toca.
+
+📚 Escaños: escrutinio provisional del Ministerio del Interior (99,8 %); el definitivo, con el voto exterior, puede mover alguno. Promesas: programas del PP y de Vox para el 29N. Fotos de archivo con licencia libre (Wikimedia Commons). Plató virtual.
+
+#elecciones #29N #PP #Vox #PSOE #Feijoo #Sanchez #politica #kiriaai
+
+---
+
+NOTAS PARA LA ENTREGA (no publicar):
+- Capítulo final de la serie 29N, el día después (30-11). Javi pidió «más corto» y no explicar los pasos de la investidura, sino qué pasa si gobiernan
+  PP y Vox y qué hará Sánchez (la primera versión del guion, con los pasos, está en `v1/`).
+- Voz de Javi (ElevenLabs, Danny v4) colocada con sus tiempos. 44,3 s · 1080 × 1920 · 60 fps · ≈ −15 LUFS. Subtítulos en Impact con las palabras
+  clave en color; efectos solo de la biblioteca del canal, uno por suceso. Sin música (si quieres canción, muy baja, ≈ 10 %).
+- Mismo plató y mismas fotos reales que el resto de la serie (no se anima ni se hace hablar a nadie). Neutral: las promesas, con las palabras de cada
+  programa, sin valorarlas; «si gobiernan» y «dependerá del pacto», porque PP y Vox aún no tienen acuerdo.
+- Ojo antes de publicar: si el escrutinio definitivo (voto exterior) cambia algún escaño del PP o de Vox, el 184 cambiaría. Fuentes en FUENTES.md.
