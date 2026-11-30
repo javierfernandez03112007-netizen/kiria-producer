@@ -1,0 +1,678 @@
+[
+ {
+  "text": "Sánchez dimite como líder del PSOE… y PP y Vox suman 184 diputados. ¿Qué te cambia a ti?",
+  "start": 0.0,
+  "end": 7.66,
+  "words": [
+   {
+    "w": "Sánchez",
+    "start": 0.0,
+    "end": 0.56
+   },
+   {
+    "w": "dimite",
+    "start": 0.56,
+    "end": 1.04
+   },
+   {
+    "w": "como",
+    "start": 1.04,
+    "end": 1.28
+   },
+   {
+    "w": "líder",
+    "start": 1.28,
+    "end": 1.52
+   },
+   {
+    "w": "del",
+    "start": 1.52,
+    "end": 1.68
+   },
+   {
+    "w": "PSOE…",
+    "start": 1.68,
+    "end": 2.56
+   },
+   {
+    "w": "y",
+    "start": 2.56,
+    "end": 2.8
+   },
+   {
+    "w": "PP",
+    "start": 2.8,
+    "end": 3.54
+   },
+   {
+    "w": "y",
+    "start": 3.54,
+    "end": 3.819
+   },
+   {
+    "w": "Vox",
+    "start": 3.819,
+    "end": 4.16
+   },
+   {
+    "w": "suman",
+    "start": 4.16,
+    "end": 4.64
+   },
+   {
+    "w": "184",
+    "start": 4.64,
+    "end": 5.76
+   },
+   {
+    "w": "diputados.",
+    "start": 5.76,
+    "end": 6.64
+   },
+   {
+    "w": "¿Qué",
+    "start": 6.64,
+    "end": 6.72
+   },
+   {
+    "w": "te",
+    "start": 6.72,
+    "end": 6.88
+   },
+   {
+    "w": "cambia",
+    "start": 6.88,
+    "end": 7.28
+   },
+   {
+    "w": "a",
+    "start": 7.28,
+    "end": 7.44
+   },
+   {
+    "w": "ti?",
+    "start": 7.44,
+    "end": 7.66
+   }
+  ]
+ },
+ {
+  "text": "Si Vox le apoya, Feijóo podría ser presidente en enero.",
+  "start": 7.66,
+  "end": 10.77,
+  "words": [
+   {
+    "w": "Si",
+    "start": 7.66,
+    "end": 7.799
+   },
+   {
+    "w": "Vox",
+    "start": 7.799,
+    "end": 7.97
+   },
+   {
+    "w": "le",
+    "start": 7.97,
+    "end": 8.13
+   },
+   {
+    "w": "apoya,",
+    "start": 8.13,
+    "end": 8.74
+   },
+   {
+    "w": "Feijóo",
+    "start": 8.74,
+    "end": 9.25
+   },
+   {
+    "w": "podría",
+    "start": 9.25,
+    "end": 9.65
+   },
+   {
+    "w": "ser",
+    "start": 9.65,
+    "end": 9.81
+   },
+   {
+    "w": "presidente",
+    "start": 9.81,
+    "end": 10.29
+   },
+   {
+    "w": "en",
+    "start": 10.29,
+    "end": 10.45
+   },
+   {
+    "w": "enero.",
+    "start": 10.45,
+    "end": 10.77
+   }
+  ]
+ },
+ {
+  "text": "El PP prometió tu primer año de trabajo sin IRPF hasta los 35, e IVA cero en la comida básica mientras dure la crisis.",
+  "start": 11.17,
+  "end": 18.71,
+  "words": [
+   {
+    "w": "El",
+    "start": 11.17,
+    "end": 11.449
+   },
+   {
+    "w": "PP",
+    "start": 11.449,
+    "end": 11.79
+   },
+   {
+    "w": "prometió",
+    "start": 11.79,
+    "end": 12.19
+   },
+   {
+    "w": "tu",
+    "start": 12.19,
+    "end": 12.35
+   },
+   {
+    "w": "primer",
+    "start": 12.35,
+    "end": 12.59
+   },
+   {
+    "w": "año",
+    "start": 12.59,
+    "end": 12.83
+   },
+   {
+    "w": "de",
+    "start": 12.83,
+    "end": 12.91
+   },
+   {
+    "w": "trabajo",
+    "start": 12.91,
+    "end": 13.31
+   },
+   {
+    "w": "sin",
+    "start": 13.31,
+    "end": 13.55
+   },
+   {
+    "w": "IRPF",
+    "start": 13.55,
+    "end": 14.51
+   },
+   {
+    "w": "hasta",
+    "start": 14.51,
+    "end": 14.75
+   },
+   {
+    "w": "los",
+    "start": 14.75,
+    "end": 14.99
+   },
+   {
+    "w": "35,",
+    "start": 14.99,
+    "end": 15.85
+   },
+   {
+    "w": "e",
+    "start": 15.85,
+    "end": 15.958
+   },
+   {
+    "w": "IVA",
+    "start": 15.958,
+    "end": 16.21
+   },
+   {
+    "w": "cero",
+    "start": 16.21,
+    "end": 16.53
+   },
+   {
+    "w": "en",
+    "start": 16.53,
+    "end": 16.69
+   },
+   {
+    "w": "la",
+    "start": 16.69,
+    "end": 16.77
+   },
+   {
+    "w": "comida",
+    "start": 16.77,
+    "end": 17.09
+   },
+   {
+    "w": "básica",
+    "start": 17.09,
+    "end": 17.49
+   },
+   {
+    "w": "mientras",
+    "start": 17.49,
+    "end": 17.81
+   },
+   {
+    "w": "dure",
+    "start": 17.81,
+    "end": 18.21
+   },
+   {
+    "w": "la",
+    "start": 18.21,
+    "end": 18.37
+   },
+   {
+    "w": "crisis.",
+    "start": 18.37,
+    "end": 18.71
+   }
+  ]
+ },
+ {
+  "text": "Vox: menos IRPF según tus hijos, repatriar a quien esté en situación irregular y los españoles, primero en las ayudas.",
+  "start": 19.11,
+  "end": 26.61,
+  "words": [
+   {
+    "w": "Vox:",
+    "start": 19.11,
+    "end": 19.77
+   },
+   {
+    "w": "menos",
+    "start": 19.77,
+    "end": 20.16
+   },
+   {
+    "w": "IRPF",
+    "start": 20.16,
+    "end": 21.12
+   },
+   {
+    "w": "según",
+    "start": 21.12,
+    "end": 21.44
+   },
+   {
+    "w": "tus",
+    "start": 21.44,
+    "end": 21.6
+   },
+   {
+    "w": "hijos,",
+    "start": 21.6,
+    "end": 22.14
+   },
+   {
+    "w": "repatriar",
+    "start": 22.14,
+    "end": 22.72
+   },
+   {
+    "w": "a",
+    "start": 22.72,
+    "end": 22.8
+   },
+   {
+    "w": "quien",
+    "start": 22.8,
+    "end": 23.04
+   },
+   {
+    "w": "esté",
+    "start": 23.04,
+    "end": 23.28
+   },
+   {
+    "w": "en",
+    "start": 23.28,
+    "end": 23.36
+   },
+   {
+    "w": "situación",
+    "start": 23.36,
+    "end": 23.68
+   },
+   {
+    "w": "irregular",
+    "start": 23.68,
+    "end": 24.49
+   },
+   {
+    "w": "y",
+    "start": 24.49,
+    "end": 24.64
+   },
+   {
+    "w": "los",
+    "start": 24.64,
+    "end": 24.8
+   },
+   {
+    "w": "españoles,",
+    "start": 24.8,
+    "end": 25.52
+   },
+   {
+    "w": "primero",
+    "start": 25.52,
+    "end": 25.92
+   },
+   {
+    "w": "en",
+    "start": 25.92,
+    "end": 26.0
+   },
+   {
+    "w": "las",
+    "start": 26.0,
+    "end": 26.16
+   },
+   {
+    "w": "ayudas.",
+    "start": 26.16,
+    "end": 26.61
+   }
+  ]
+ },
+ {
+  "text": "Qué se cumple dependerá del pacto: Abascal aún no dice si quiere ministros.",
+  "start": 27.01,
+  "end": 31.09,
+  "words": [
+   {
+    "w": "Qué",
+    "start": 27.01,
+    "end": 27.109
+   },
+   {
+    "w": "se",
+    "start": 27.109,
+    "end": 27.23
+   },
+   {
+    "w": "cumple",
+    "start": 27.23,
+    "end": 27.71
+   },
+   {
+    "w": "dependerá",
+    "start": 27.71,
+    "end": 28.19
+   },
+   {
+    "w": "del",
+    "start": 28.19,
+    "end": 28.35
+   },
+   {
+    "w": "pacto:",
+    "start": 28.35,
+    "end": 28.88
+   },
+   {
+    "w": "Abascal",
+    "start": 28.88,
+    "end": 29.44
+   },
+   {
+    "w": "aún",
+    "start": 29.44,
+    "end": 29.68
+   },
+   {
+    "w": "no",
+    "start": 29.68,
+    "end": 29.84
+   },
+   {
+    "w": "dice",
+    "start": 29.84,
+    "end": 30.08
+   },
+   {
+    "w": "si",
+    "start": 30.08,
+    "end": 30.24
+   },
+   {
+    "w": "quiere",
+    "start": 30.24,
+    "end": 30.64
+   },
+   {
+    "w": "ministros.",
+    "start": 30.64,
+    "end": 31.09
+   }
+  ]
+ },
+ {
+  "text": "¿Y Sánchez? Deja el PSOE en manos de una gestora y no recogerá su acta de diputado.",
+  "start": 31.49,
+  "end": 36.2,
+  "words": [
+   {
+    "w": "¿Y",
+    "start": 31.49,
+    "end": 31.808
+   },
+   {
+    "w": "Sánchez?",
+    "start": 31.808,
+    "end": 32.22
+   },
+   {
+    "w": "Deja",
+    "start": 32.22,
+    "end": 32.5
+   },
+   {
+    "w": "el",
+    "start": 32.5,
+    "end": 32.58
+   },
+   {
+    "w": "PSOE",
+    "start": 32.58,
+    "end": 33.06
+   },
+   {
+    "w": "en",
+    "start": 33.06,
+    "end": 33.22
+   },
+   {
+    "w": "manos",
+    "start": 33.22,
+    "end": 33.46
+   },
+   {
+    "w": "de",
+    "start": 33.46,
+    "end": 33.54
+   },
+   {
+    "w": "una",
+    "start": 33.54,
+    "end": 33.78
+   },
+   {
+    "w": "gestora",
+    "start": 33.78,
+    "end": 34.34
+   },
+   {
+    "w": "y",
+    "start": 34.34,
+    "end": 34.42
+   },
+   {
+    "w": "no",
+    "start": 34.42,
+    "end": 34.58
+   },
+   {
+    "w": "recogerá",
+    "start": 34.58,
+    "end": 35.22
+   },
+   {
+    "w": "su",
+    "start": 35.22,
+    "end": 35.38
+   },
+   {
+    "w": "acta",
+    "start": 35.38,
+    "end": 35.62
+   },
+   {
+    "w": "de",
+    "start": 35.62,
+    "end": 35.7
+   },
+   {
+    "w": "diputado.",
+    "start": 35.7,
+    "end": 36.2
+   }
+  ]
+ },
+ {
+  "text": "Eso sí: sigue de presidente en funciones hasta que haya Gobierno nuevo.",
+  "start": 36.55,
+  "end": 40.26,
+  "words": [
+   {
+    "w": "Eso",
+    "start": 36.55,
+    "end": 36.81
+   },
+   {
+    "w": "sí:",
+    "start": 36.81,
+    "end": 37.18
+   },
+   {
+    "w": "sigue",
+    "start": 37.18,
+    "end": 37.52
+   },
+   {
+    "w": "de",
+    "start": 37.52,
+    "end": 37.68
+   },
+   {
+    "w": "presidente",
+    "start": 37.68,
+    "end": 38.16
+   },
+   {
+    "w": "en",
+    "start": 38.16,
+    "end": 38.32
+   },
+   {
+    "w": "funciones",
+    "start": 38.32,
+    "end": 38.8
+   },
+   {
+    "w": "hasta",
+    "start": 38.8,
+    "end": 39.04
+   },
+   {
+    "w": "que",
+    "start": 39.04,
+    "end": 39.2
+   },
+   {
+    "w": "haya",
+    "start": 39.2,
+    "end": 39.52
+   },
+   {
+    "w": "Gobierno",
+    "start": 39.52,
+    "end": 40.0
+   },
+   {
+    "w": "nuevo.",
+    "start": 40.0,
+    "end": 40.26
+   }
+  ]
+ },
+ {
+  "text": "Mándaselo a quien dice que la política no le toca.",
+  "start": 40.706,
+  "end": 43.055,
+  "words": [
+   {
+    "w": "Mándaselo",
+    "start": 40.706,
+    "end": 41.257
+   },
+   {
+    "w": "a",
+    "start": 41.257,
+    "end": 41.335
+   },
+   {
+    "w": "quien",
+    "start": 41.335,
+    "end": 41.571
+   },
+   {
+    "w": "dice",
+    "start": 41.571,
+    "end": 41.807
+   },
+   {
+    "w": "que",
+    "start": 41.807,
+    "end": 41.964
+   },
+   {
+    "w": "la",
+    "start": 41.964,
+    "end": 42.043
+   },
+   {
+    "w": "política",
+    "start": 42.043,
+    "end": 42.436
+   },
+   {
+    "w": "no",
+    "start": 42.436,
+    "end": 42.593
+   },
+   {
+    "w": "le",
+    "start": 42.593,
+    "end": 42.751
+   },
+   {
+    "w": "toca.",
+    "start": 42.751,
+    "end": 43.055
+   }
+  ]
+ }
+]
