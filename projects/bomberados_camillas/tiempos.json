@@ -1,0 +1,577 @@
+[
+ {
+  "text": "Seis camillas de bomberos, seis rescates distintos. ¿Sabrías cuál es cuál?",
+  "start": 0.0,
+  "end": 3.815,
+  "words": [
+   {
+    "w": "Seis",
+    "start": 0.0,
+    "end": 0.199
+   },
+   {
+    "w": "camillas",
+    "start": 0.199,
+    "end": 0.715
+   },
+   {
+    "w": "de",
+    "start": 0.715,
+    "end": 0.914
+   },
+   {
+    "w": "bomberos,",
+    "start": 0.914,
+    "end": 1.43
+   },
+   {
+    "w": "seis",
+    "start": 1.53,
+    "end": 1.729
+   },
+   {
+    "w": "rescates",
+    "start": 1.729,
+    "end": 2.245
+   },
+   {
+    "w": "distintos.",
+    "start": 2.245,
+    "end": 2.761
+   },
+   {
+    "w": "¿Sabrías",
+    "start": 2.861,
+    "end": 3.218
+   },
+   {
+    "w": "cuál",
+    "start": 3.218,
+    "end": 3.417
+   },
+   {
+    "w": "es",
+    "start": 3.417,
+    "end": 3.616
+   },
+   {
+    "w": "cuál?",
+    "start": 3.616,
+    "end": 3.815
+   }
+  ]
+ },
+ {
+  "text": "La nido: hasta 200 kilos, vertical u horizontal, y con flotadores.",
+  "start": 4.115,
+  "end": 8.745,
+  "words": [
+   {
+    "w": "La",
+    "start": 4.115,
+    "end": 4.314
+   },
+   {
+    "w": "nido:",
+    "start": 4.314,
+    "end": 4.671
+   },
+   {
+    "w": "hasta",
+    "start": 4.851,
+    "end": 5.209
+   },
+   {
+    "w": "200",
+    "start": 5.209,
+    "end": 5.725
+   },
+   {
+    "w": "kilos,",
+    "start": 5.725,
+    "end": 6.082
+   },
+   {
+    "w": "vertical",
+    "start": 6.182,
+    "end": 6.698
+   },
+   {
+    "w": "u",
+    "start": 6.698,
+    "end": 6.897
+   },
+   {
+    "w": "horizontal,",
+    "start": 6.897,
+    "end": 7.572
+   },
+   {
+    "w": "y",
+    "start": 7.672,
+    "end": 7.871
+   },
+   {
+    "w": "con",
+    "start": 7.871,
+    "end": 8.07
+   },
+   {
+    "w": "flotadores.",
+    "start": 8.07,
+    "end": 8.745
+   }
+  ]
+ },
+ {
+  "text": "La nest se equilibra fácil, hasta inclinada: para espacios confinados.",
+  "start": 9.045,
+  "end": 13.535,
+  "words": [
+   {
+    "w": "La",
+    "start": 9.045,
+    "end": 9.244
+   },
+   {
+    "w": "nest",
+    "start": 9.244,
+    "end": 9.442
+   },
+   {
+    "w": "se",
+    "start": 9.442,
+    "end": 9.641
+   },
+   {
+    "w": "equilibra",
+    "start": 9.641,
+    "end": 10.316
+   },
+   {
+    "w": "fácil,",
+    "start": 10.316,
+    "end": 10.674
+   },
+   {
+    "w": "hasta",
+    "start": 10.774,
+    "end": 11.131
+   },
+   {
+    "w": "inclinada:",
+    "start": 11.131,
+    "end": 11.806
+   },
+   {
+    "w": "para",
+    "start": 11.986,
+    "end": 12.343
+   },
+   {
+    "w": "espacios",
+    "start": 12.343,
+    "end": 12.86
+   },
+   {
+    "w": "confinados.",
+    "start": 12.86,
+    "end": 13.535
+   }
+  ]
+ },
+ {
+  "text": "La neil, la reina de los sitios de difícil acceso.",
+  "start": 13.835,
+  "end": 16.875,
+  "words": [
+   {
+    "w": "La",
+    "start": 13.835,
+    "end": 14.034
+   },
+   {
+    "w": "neil,",
+    "start": 14.034,
+    "end": 14.232
+   },
+   {
+    "w": "la",
+    "start": 14.332,
+    "end": 14.531
+   },
+   {
+    "w": "reina",
+    "start": 14.531,
+    "end": 14.889
+   },
+   {
+    "w": "de",
+    "start": 14.889,
+    "end": 15.087
+   },
+   {
+    "w": "los",
+    "start": 15.087,
+    "end": 15.286
+   },
+   {
+    "w": "sitios",
+    "start": 15.286,
+    "end": 15.644
+   },
+   {
+    "w": "de",
+    "start": 15.644,
+    "end": 15.842
+   },
+   {
+    "w": "difícil",
+    "start": 15.842,
+    "end": 16.358
+   },
+   {
+    "w": "acceso.",
+    "start": 16.358,
+    "end": 16.875
+   }
+  ]
+ },
+ {
+  "text": "La jota, para el que está atrapado en un coche.",
+  "start": 17.175,
+  "end": 20.373,
+  "words": [
+   {
+    "w": "La",
+    "start": 17.175,
+    "end": 17.374
+   },
+   {
+    "w": "jota,",
+    "start": 17.374,
+    "end": 17.731
+   },
+   {
+    "w": "para",
+    "start": 17.831,
+    "end": 18.189
+   },
+   {
+    "w": "el",
+    "start": 18.189,
+    "end": 18.387
+   },
+   {
+    "w": "que",
+    "start": 18.387,
+    "end": 18.586
+   },
+   {
+    "w": "está",
+    "start": 18.586,
+    "end": 18.944
+   },
+   {
+    "w": "atrapado",
+    "start": 18.944,
+    "end": 19.618
+   },
+   {
+    "w": "en",
+    "start": 19.618,
+    "end": 19.817
+   },
+   {
+    "w": "un",
+    "start": 19.817,
+    "end": 20.016
+   },
+   {
+    "w": "coche.",
+    "start": 20.016,
+    "end": 20.373
+   }
+  ]
+ },
+ {
+  "text": "La de palas lo recoge del suelo casi sin moverlo… pero nunca en vertical.",
+  "start": 20.673,
+  "end": 25.501,
+  "words": [
+   {
+    "w": "La",
+    "start": 20.673,
+    "end": 20.872
+   },
+   {
+    "w": "de",
+    "start": 20.872,
+    "end": 21.07
+   },
+   {
+    "w": "palas",
+    "start": 21.07,
+    "end": 21.428
+   },
+   {
+    "w": "lo",
+    "start": 21.428,
+    "end": 21.627
+   },
+   {
+    "w": "recoge",
+    "start": 21.627,
+    "end": 22.143
+   },
+   {
+    "w": "del",
+    "start": 22.143,
+    "end": 22.342
+   },
+   {
+    "w": "suelo",
+    "start": 22.342,
+    "end": 22.699
+   },
+   {
+    "w": "casi",
+    "start": 22.699,
+    "end": 23.056
+   },
+   {
+    "w": "sin",
+    "start": 23.056,
+    "end": 23.255
+   },
+   {
+    "w": "moverlo…",
+    "start": 23.255,
+    "end": 23.771
+   },
+   {
+    "w": "pero",
+    "start": 24.071,
+    "end": 24.429
+   },
+   {
+    "w": "nunca",
+    "start": 24.429,
+    "end": 24.786
+   },
+   {
+    "w": "en",
+    "start": 24.786,
+    "end": 24.985
+   },
+   {
+    "w": "vertical.",
+    "start": 24.985,
+    "end": 25.501
+   }
+  ]
+ },
+ {
+  "text": "Y el tablero espinal, rígido, le inmoviliza la columna.",
+  "start": 25.801,
+  "end": 29.694,
+  "words": [
+   {
+    "w": "Y",
+    "start": 25.801,
+    "end": 26.0
+   },
+   {
+    "w": "el",
+    "start": 26.0,
+    "end": 26.198
+   },
+   {
+    "w": "tablero",
+    "start": 26.198,
+    "end": 26.715
+   },
+   {
+    "w": "espinal,",
+    "start": 26.715,
+    "end": 27.231
+   },
+   {
+    "w": "rígido,",
+    "start": 27.331,
+    "end": 27.847
+   },
+   {
+    "w": "le",
+    "start": 27.947,
+    "end": 28.146
+   },
+   {
+    "w": "inmoviliza",
+    "start": 28.146,
+    "end": 28.979
+   },
+   {
+    "w": "la",
+    "start": 28.979,
+    "end": 29.178
+   },
+   {
+    "w": "columna.",
+    "start": 29.178,
+    "end": 29.694
+   }
+  ]
+ },
+ {
+  "text": "Un herido en un barranco: hay que subirle en vertical. ¿A, palas; B, jota; o C, nido? ¡Comenta!",
+  "start": 29.994,
+  "end": 36.675,
+  "words": [
+   {
+    "w": "Un",
+    "start": 29.994,
+    "end": 30.193
+   },
+   {
+    "w": "herido",
+    "start": 30.193,
+    "end": 30.709
+   },
+   {
+    "w": "en",
+    "start": 30.709,
+    "end": 30.908
+   },
+   {
+    "w": "un",
+    "start": 30.908,
+    "end": 31.106
+   },
+   {
+    "w": "barranco:",
+    "start": 31.106,
+    "end": 31.623
+   },
+   {
+    "w": "hay",
+    "start": 31.803,
+    "end": 32.001
+   },
+   {
+    "w": "que",
+    "start": 32.001,
+    "end": 32.2
+   },
+   {
+    "w": "subirle",
+    "start": 32.2,
+    "end": 32.716
+   },
+   {
+    "w": "en",
+    "start": 32.716,
+    "end": 32.915
+   },
+   {
+    "w": "vertical.",
+    "start": 32.915,
+    "end": 33.431
+   },
+   {
+    "w": "¿A,",
+    "start": 33.531,
+    "end": 33.73
+   },
+   {
+    "w": "palas;",
+    "start": 33.83,
+    "end": 34.187
+   },
+   {
+    "w": "B,",
+    "start": 34.367,
+    "end": 34.566
+   },
+   {
+    "w": "jota;",
+    "start": 34.666,
+    "end": 35.024
+   },
+   {
+    "w": "o",
+    "start": 35.204,
+    "end": 35.402
+   },
+   {
+    "w": "C,",
+    "start": 35.402,
+    "end": 35.601
+   },
+   {
+    "w": "nido?",
+    "start": 35.701,
+    "end": 36.058
+   },
+   {
+    "w": "¡Comenta!",
+    "start": 36.158,
+    "end": 36.675
+   }
+  ]
+ },
+ {
+  "text": "¡Mándaselo a quien quiera ser bombero!",
+  "start": 36.975,
+  "end": 39.615,
+  "words": [
+   {
+    "w": "¡Mándaselo",
+    "start": 36.975,
+    "end": 37.815
+   },
+   {
+    "w": "a",
+    "start": 37.815,
+    "end": 38.055
+   },
+   {
+    "w": "quien",
+    "start": 38.055,
+    "end": 38.295
+   },
+   {
+    "w": "quiera",
+    "start": 38.295,
+    "end": 38.735
+   },
+   {
+    "w": "ser",
+    "start": 38.735,
+    "end": 38.975
+   },
+   {
+    "w": "bombero!",
+    "start": 38.975,
+    "end": 39.615
+   }
+  ]
+ },
+ {
+  "text": "¿Opositas? ¡Bomberados!",
+  "start": 39.915,
+  "end": 41.695,
+  "words": [
+   {
+    "w": "¿Opositas?",
+    "start": 39.915,
+    "end": 40.755
+   },
+   {
+    "w": "¡Bomberados!",
+    "start": 40.855,
+    "end": 41.695
+   }
+  ]
+ }
+]

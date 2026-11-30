@@ -1,0 +1,229 @@
+{
+ "formato": "camillas",
+ "estilo": "app",
+ "voz": {
+  "tempo": 1.0,
+  "count": 0,
+  "count_line": 0,
+  "cortar": false,
+  "pause_def": 0.3
+ },
+ "realce": [
+  "compartir",
+  "marca"
+ ],
+ "compartir_a": "QUIEN QUIERA SER BOMBERO",
+ "compartir_titulo": "¿A QUIÉN SE LO MANDAS?",
+ "portada": {
+  "titulo": "¿CUÁL ES CUÁL?",
+  "etiqueta": "6 CAMILLAS DE RESCATE",
+  "t": 1.0,
+  "oscurecer": true
+ },
+ "mezcla": {
+  "sfx": 0.85,
+  "ganancia": 0.0
+ },
+ "cues": {
+  "seis": [
+   "Seis",
+   1,
+   1
+  ],
+  "camillas": [
+   "camillas",
+   1,
+   1
+  ],
+  "rescates": [
+   "rescates",
+   1,
+   1
+  ],
+  "sabrias": [
+   "Sabrías",
+   1,
+   1
+  ],
+  "cual": [
+   "cuál",
+   1,
+   1
+  ],
+  "nido": [
+   "nido",
+   1,
+   2
+  ],
+  "kilos": [
+   "kilos",
+   1,
+   2
+  ],
+  "vertical1": [
+   "vertical",
+   1,
+   2
+  ],
+  "horizontal": [
+   "horizontal",
+   1,
+   2
+  ],
+  "flotadores": [
+   "flotadores",
+   1,
+   2
+  ],
+  "nest": [
+   "nest",
+   1,
+   3
+  ],
+  "equilibra": [
+   "equilibra",
+   1,
+   3
+  ],
+  "inclinada": [
+   "inclinada",
+   1,
+   3
+  ],
+  "confinados": [
+   "confinados",
+   1,
+   3
+  ],
+  "neil": [
+   "neil",
+   1,
+   4
+  ],
+  "reina": [
+   "reina",
+   1,
+   4
+  ],
+  "dificil": [
+   "difícil",
+   1,
+   4
+  ],
+  "jota": [
+   "jota",
+   1,
+   5
+  ],
+  "atrapado": [
+   "atrapado",
+   1,
+   5
+  ],
+  "coche": [
+   "coche",
+   1,
+   5
+  ],
+  "palas": [
+   "palas",
+   1,
+   6
+  ],
+  "suelo": [
+   "suelo",
+   1,
+   6
+  ],
+  "moverlo": [
+   "moverlo",
+   1,
+   6
+  ],
+  "nunca": [
+   "nunca",
+   1,
+   6
+  ],
+  "vertical2": [
+   "vertical",
+   1,
+   6
+  ],
+  "tablero": [
+   "tablero",
+   1,
+   7
+  ],
+  "rigido": [
+   "rígido",
+   1,
+   7
+  ],
+  "columna": [
+   "columna",
+   1,
+   7
+  ],
+  "herido": [
+   "herido",
+   1,
+   8
+  ],
+  "barranco": [
+   "barranco",
+   1,
+   8
+  ],
+  "vertical3": [
+   "vertical",
+   1,
+   8
+  ],
+  "A": [
+   "A",
+   1,
+   8
+  ],
+  "B": [
+   "B",
+   1,
+   8
+  ],
+  "C": [
+   "C",
+   1,
+   8
+  ],
+  "nido2": [
+   "nido",
+   1,
+   8
+  ],
+  "comenta": [
+   "Comenta",
+   1,
+   8
+  ],
+  "compartir": [
+   "Mándaselo",
+   1,
+   9
+  ],
+  "acierta": [
+   "quien",
+   1,
+   9
+  ],
+  "descripcion": [
+   "Opositas",
+   1,
+   10
+  ],
+  "marca": [
+   "Bomberados",
+   1,
+   10
+  ]
+ }
+}
