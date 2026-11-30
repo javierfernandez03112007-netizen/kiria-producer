@@ -1,0 +1,567 @@
+[
+ {
+  "text": "Para sacar el agua de un garaje inundado… los bomberos usan más agua.",
+  "start": 0.0,
+  "end": 4.788,
+  "words": [
+   {
+    "w": "Para",
+    "start": 0.0,
+    "end": 0.357
+   },
+   {
+    "w": "sacar",
+    "start": 0.357,
+    "end": 0.715
+   },
+   {
+    "w": "el",
+    "start": 0.715,
+    "end": 0.914
+   },
+   {
+    "w": "agua",
+    "start": 0.914,
+    "end": 1.271
+   },
+   {
+    "w": "de",
+    "start": 1.271,
+    "end": 1.47
+   },
+   {
+    "w": "un",
+    "start": 1.47,
+    "end": 1.669
+   },
+   {
+    "w": "garaje",
+    "start": 1.669,
+    "end": 2.185
+   },
+   {
+    "w": "inundado…",
+    "start": 2.185,
+    "end": 2.86
+   },
+   {
+    "w": "los",
+    "start": 3.16,
+    "end": 3.358
+   },
+   {
+    "w": "bomberos",
+    "start": 3.358,
+    "end": 3.875
+   },
+   {
+    "w": "usan",
+    "start": 3.875,
+    "end": 4.232
+   },
+   {
+    "w": "más",
+    "start": 4.232,
+    "end": 4.431
+   },
+   {
+    "w": "agua.",
+    "start": 4.431,
+    "end": 4.788
+   }
+  ]
+ },
+ {
+  "text": "Esta bomba no tiene motor: la mueve el agua.",
+  "start": 5.088,
+  "end": 8.009,
+  "words": [
+   {
+    "w": "Esta",
+    "start": 5.088,
+    "end": 5.445
+   },
+   {
+    "w": "bomba",
+    "start": 5.445,
+    "end": 5.803
+   },
+   {
+    "w": "no",
+    "start": 5.803,
+    "end": 6.002
+   },
+   {
+    "w": "tiene",
+    "start": 6.002,
+    "end": 6.359
+   },
+   {
+    "w": "motor:",
+    "start": 6.359,
+    "end": 6.717
+   },
+   {
+    "w": "la",
+    "start": 6.897,
+    "end": 7.095
+   },
+   {
+    "w": "mueve",
+    "start": 7.095,
+    "end": 7.453
+   },
+   {
+    "w": "el",
+    "start": 7.453,
+    "end": 7.651
+   },
+   {
+    "w": "agua.",
+    "start": 7.651,
+    "end": 8.009
+   }
+  ]
+ },
+ {
+  "text": "Arriba, el agua limpia del camión, a presión, hace girar una turbina.",
+  "start": 8.309,
+  "end": 12.74,
+  "words": [
+   {
+    "w": "Arriba,",
+    "start": 8.309,
+    "end": 8.825
+   },
+   {
+    "w": "el",
+    "start": 8.925,
+    "end": 9.124
+   },
+   {
+    "w": "agua",
+    "start": 9.124,
+    "end": 9.481
+   },
+   {
+    "w": "limpia",
+    "start": 9.481,
+    "end": 9.839
+   },
+   {
+    "w": "del",
+    "start": 9.839,
+    "end": 10.038
+   },
+   {
+    "w": "camión,",
+    "start": 10.038,
+    "end": 10.395
+   },
+   {
+    "w": "a",
+    "start": 10.495,
+    "end": 10.694
+   },
+   {
+    "w": "presión,",
+    "start": 10.694,
+    "end": 11.051
+   },
+   {
+    "w": "hace",
+    "start": 11.151,
+    "end": 11.509
+   },
+   {
+    "w": "girar",
+    "start": 11.509,
+    "end": 11.866
+   },
+   {
+    "w": "una",
+    "start": 11.866,
+    "end": 12.224
+   },
+   {
+    "w": "turbina.",
+    "start": 12.224,
+    "end": 12.74
+   }
+  ]
+ },
+ {
+  "text": "Un eje la une a la bomba de abajo, que echa fuera el agua sucia.",
+  "start": 13.04,
+  "end": 17.55,
+  "words": [
+   {
+    "w": "Un",
+    "start": 13.04,
+    "end": 13.239
+   },
+   {
+    "w": "eje",
+    "start": 13.239,
+    "end": 13.596
+   },
+   {
+    "w": "la",
+    "start": 13.596,
+    "end": 13.795
+   },
+   {
+    "w": "une",
+    "start": 13.795,
+    "end": 14.152
+   },
+   {
+    "w": "a",
+    "start": 14.152,
+    "end": 14.351
+   },
+   {
+    "w": "la",
+    "start": 14.351,
+    "end": 14.55
+   },
+   {
+    "w": "bomba",
+    "start": 14.55,
+    "end": 14.907
+   },
+   {
+    "w": "de",
+    "start": 14.907,
+    "end": 15.106
+   },
+   {
+    "w": "abajo,",
+    "start": 15.106,
+    "end": 15.622
+   },
+   {
+    "w": "que",
+    "start": 15.722,
+    "end": 15.921
+   },
+   {
+    "w": "echa",
+    "start": 15.921,
+    "end": 16.278
+   },
+   {
+    "w": "fuera",
+    "start": 16.278,
+    "end": 16.636
+   },
+   {
+    "w": "el",
+    "start": 16.636,
+    "end": 16.835
+   },
+   {
+    "w": "agua",
+    "start": 16.835,
+    "end": 17.192
+   },
+   {
+    "w": "sucia.",
+    "start": 17.192,
+    "end": 17.55
+   }
+  ]
+ },
+ {
+  "text": "Y la limpia vuelve al camión.",
+  "start": 17.85,
+  "end": 19.519,
+  "words": [
+   {
+    "w": "Y",
+    "start": 17.85,
+    "end": 18.049
+   },
+   {
+    "w": "la",
+    "start": 18.049,
+    "end": 18.247
+   },
+   {
+    "w": "limpia",
+    "start": 18.247,
+    "end": 18.605
+   },
+   {
+    "w": "vuelve",
+    "start": 18.605,
+    "end": 18.962
+   },
+   {
+    "w": "al",
+    "start": 18.962,
+    "end": 19.161
+   },
+   {
+    "w": "camión.",
+    "start": 19.161,
+    "end": 19.519
+   }
+  ]
+ },
+ {
+  "text": "Como va sumergida, no aspira: no hay que cebarla.",
+  "start": 19.819,
+  "end": 23.157,
+  "words": [
+   {
+    "w": "Como",
+    "start": 19.819,
+    "end": 20.176
+   },
+   {
+    "w": "va",
+    "start": 20.176,
+    "end": 20.375
+   },
+   {
+    "w": "sumergida,",
+    "start": 20.375,
+    "end": 21.05
+   },
+   {
+    "w": "no",
+    "start": 21.15,
+    "end": 21.349
+   },
+   {
+    "w": "aspira:",
+    "start": 21.349,
+    "end": 21.865
+   },
+   {
+    "w": "no",
+    "start": 22.045,
+    "end": 22.244
+   },
+   {
+    "w": "hay",
+    "start": 22.244,
+    "end": 22.442
+   },
+   {
+    "w": "que",
+    "start": 22.442,
+    "end": 22.641
+   },
+   {
+    "w": "cebarla.",
+    "start": 22.641,
+    "end": 23.157
+   }
+  ]
+ },
+ {
+  "text": "A diez bares, saca unos mil quinientos litros por minuto.",
+  "start": 23.457,
+  "end": 26.814,
+  "words": [
+   {
+    "w": "A",
+    "start": 23.457,
+    "end": 23.656
+   },
+   {
+    "w": "diez",
+    "start": 23.656,
+    "end": 23.854
+   },
+   {
+    "w": "bares,",
+    "start": 23.854,
+    "end": 24.212
+   },
+   {
+    "w": "saca",
+    "start": 24.312,
+    "end": 24.669
+   },
+   {
+    "w": "unos",
+    "start": 24.669,
+    "end": 25.027
+   },
+   {
+    "w": "mil",
+    "start": 25.027,
+    "end": 25.226
+   },
+   {
+    "w": "quinientos",
+    "start": 25.226,
+    "end": 25.742
+   },
+   {
+    "w": "litros",
+    "start": 25.742,
+    "end": 26.099
+   },
+   {
+    "w": "por",
+    "start": 26.099,
+    "end": 26.298
+   },
+   {
+    "w": "minuto.",
+    "start": 26.298,
+    "end": 26.814
+   }
+  ]
+ },
+ {
+  "text": "Si el camión deja de mandar agua… ¿A, sigue achicando? ¿B, se para? ¿C, aspira sola? ¡Comenta!",
+  "start": 27.114,
+  "end": 33.615,
+  "words": [
+   {
+    "w": "Si",
+    "start": 27.114,
+    "end": 27.313
+   },
+   {
+    "w": "el",
+    "start": 27.313,
+    "end": 27.511
+   },
+   {
+    "w": "camión",
+    "start": 27.511,
+    "end": 27.869
+   },
+   {
+    "w": "deja",
+    "start": 27.869,
+    "end": 28.226
+   },
+   {
+    "w": "de",
+    "start": 28.226,
+    "end": 28.425
+   },
+   {
+    "w": "mandar",
+    "start": 28.425,
+    "end": 28.783
+   },
+   {
+    "w": "agua…",
+    "start": 28.783,
+    "end": 29.14
+   },
+   {
+    "w": "¿A,",
+    "start": 29.44,
+    "end": 29.639
+   },
+   {
+    "w": "sigue",
+    "start": 29.739,
+    "end": 30.096
+   },
+   {
+    "w": "achicando?",
+    "start": 30.096,
+    "end": 30.771
+   },
+   {
+    "w": "¿B,",
+    "start": 30.871,
+    "end": 31.07
+   },
+   {
+    "w": "se",
+    "start": 31.17,
+    "end": 31.369
+   },
+   {
+    "w": "para?",
+    "start": 31.369,
+    "end": 31.726
+   },
+   {
+    "w": "¿C,",
+    "start": 31.826,
+    "end": 32.025
+   },
+   {
+    "w": "aspira",
+    "start": 32.125,
+    "end": 32.641
+   },
+   {
+    "w": "sola?",
+    "start": 32.641,
+    "end": 32.998
+   },
+   {
+    "w": "¡Comenta!",
+    "start": 33.098,
+    "end": 33.615
+   }
+  ]
+ },
+ {
+  "text": "¡Mándaselo a quien quiera ser bombero!",
+  "start": 33.915,
+  "end": 36.555,
+  "words": [
+   {
+    "w": "¡Mándaselo",
+    "start": 33.915,
+    "end": 34.755
+   },
+   {
+    "w": "a",
+    "start": 34.755,
+    "end": 34.995
+   },
+   {
+    "w": "quien",
+    "start": 34.995,
+    "end": 35.235
+   },
+   {
+    "w": "quiera",
+    "start": 35.235,
+    "end": 35.675
+   },
+   {
+    "w": "ser",
+    "start": 35.675,
+    "end": 35.915
+   },
+   {
+    "w": "bombero!",
+    "start": 35.915,
+    "end": 36.555
+   }
+  ]
+ },
+ {
+  "text": "¿Opositas? ¡Bomberados!",
+  "start": 36.855,
+  "end": 38.635,
+  "words": [
+   {
+    "w": "¿Opositas?",
+    "start": 36.855,
+    "end": 37.695
+   },
+   {
+    "w": "¡Bomberados!",
+    "start": 37.795,
+    "end": 38.635
+   }
+  ]
+ }
+]
