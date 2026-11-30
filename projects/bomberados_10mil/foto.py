@@ -36,7 +36,7 @@ def fondo():
     if x.shape[:2] != (OH, OW): x = cv2.resize(x, (OW, OH), interpolation=cv2.INTER_CUBIC)
     hi = np.clip(x - 1.2, 0, None)
     x = x + E.gblur(hi, 10) * 0.35 + E.gblur(hi, 34) * 0.25
-    d = E.hable(x * float(os.environ.get("EXPF", "1.25")))
+    d = E.hable(x * float(os.environ.get("EXPF", "1.4")))
     return E.lin(E.srgb(d))                      # lineal 0..1 (BGR)
 
 def tarjeta_navidad(n):
@@ -64,7 +64,7 @@ def main():
     X = np.arange(W, dtype=np.float32)[None, :]; Y = np.arange(H, dtype=np.float32)[:, None]
     lr = 1 + 0.08 * np.tanh((W * 0.5 - X) / 300.0)
     warm = np.array([0.86, 0.95, 1.07], np.float32)          # BGR
-    Fp = Fp * lr[:, :, None] * warm * float(os.environ.get("EXPP", "0.9"))
+    Fp = Fp * lr[:, :, None] * warm * float(os.environ.get("EXPP", "1.0"))
     # al cartel
     M = np.array([[S, 0, OX], [0, S, OY]], np.float32)
     Fp_c = cv2.warpAffine(Fp, M, (OW, OH), flags=cv2.INTER_AREA)
@@ -92,10 +92,14 @@ def main():
     out = a_c[:, :, None] * Fp_c + (1 - a_c[:, :, None]) * bg
     # oscurecer arriba para que se lea el título
     yy = np.linspace(0, 1, OH, dtype=np.float32)[:, None, None]
-    out = out * (1 - 0.55 * np.clip((0.42 - yy) / 0.42, 0, 1) ** 1.3)
+    out = out * (1 - 0.45 * np.clip((0.42 - yy) / 0.42, 0, 1) ** 1.3)
     o = E.srgb(out)
+    # nitidez: más en la persona (la foto original viene algo blanda) y un poco en el fondo
+    k = (float(os.environ.get("NITIDEZ", "1.1")) * a_c + 0.5 * (1 - a_c))[:, :, None]
+    o = np.clip(o + k * (o - cv2.GaussianBlur(o, (0, 0), 1.2)), 0, 255)
+    o = np.clip(o + 0.35 * a_c[:, :, None] * (o - cv2.GaussianBlur(o, (0, 0), 4.0)), 0, 255)   # un poco de «claridad» en la cara y la ropa
     rng = np.random.default_rng(5)
-    o = np.clip(o + cv2.resize(rng.normal(0, 1, (OH // 2, OW // 2)).astype(np.float32), (OW, OH))[:, :, None] * 1.8, 0, 255).astype(np.uint8)
+    o = np.clip(o + cv2.resize(rng.normal(0, 1, (OH // 2, OW // 2)).astype(np.float32), (OW, OH))[:, :, None] * 0.8, 0, 255).astype(np.uint8)
     img = Image.fromarray(o[:, :, ::-1]).convert("RGBA")
     cap = RT.Capa()
     # nieve suave arriba
@@ -117,7 +121,7 @@ def main():
     bd.text((115, 132), "DOMINGO", font=RT.font(RT.BLACK, 31), fill=(255, 214, 120), anchor="mm")
     cap.pegar(b.rotate(-12, expand=True, resample=Image.BICUBIC), 962, 222, escala=0.92)
     img.alpha_composite(cap.im)
-    img.convert("RGB").save(f"{HERE}/out/foto_sorteo.jpg", quality=95)
+    img.convert("RGB").save(f"{HERE}/out/foto_sorteo.jpg", quality=97, subsampling=0)
     print("ok", f"{HERE}/out/foto_sorteo.jpg")
 
 if __name__ == "__main__":

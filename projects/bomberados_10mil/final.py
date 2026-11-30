@@ -31,12 +31,14 @@ def entrada(t):
 
 if __name__ == "__main__":
     W, H = RT.OW, RT.OH
-    n4 = dict(MJ.CLIPS)[4] + MJ.HOLD
-    trozos = [(f"{O}/partes/c{c}_0000.mp4", n) for c, n in MJ.CLIPS[:3]]
-    cortes = sorted(int(f[3:7]) for f in os.listdir(f"{O}/partes") if f.startswith("c4_") and f.endswith(".mp4"))
-    for k, a in enumerate(cortes):
-        b = cortes[k + 1] if k + 1 < len(cortes) else n4
-        trozos.append((f"{O}/partes/c4_{a:04d}.mp4", b - a))
+    trozos = []
+    for c, n in MJ.CLIPS:                      # cada clip puede venir en varios trozos (c<clip>_<desde>.mp4)
+        n = n + (MJ.HOLD if c == 4 else 0)
+        cortes = sorted(int(f.split("_")[1][:4]) for f in os.listdir(f"{O}/partes") if f.startswith(f"c{c}_") and f.endswith(".mp4"))
+        for k, a in enumerate(cortes):
+            b = cortes[k + 1] if k + 1 < len(cortes) else n
+            trozos.append((f"{O}/partes/c{c}_{a:04d}.mp4", b - a))
+    print(trozos)
     def leer():
         for f, n in trozos:
             d = subprocess.Popen(["ffmpeg", "-v", "error", "-i", f, "-frames:v", str(n), "-f", "rawvideo", "-pix_fmt", "rgb24", "-"], stdout=subprocess.PIPE)
