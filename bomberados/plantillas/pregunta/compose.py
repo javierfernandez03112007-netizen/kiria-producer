@@ -4247,6 +4247,11 @@ def sfx_track_gas(path):
 
 
 def sfx_any(path):
+    loc = os.path.join(PROJ, "sfx_track.py")
+    if os.path.exists(loc):     # efectos propios del proyecto (projects/<p>/sfx_track.py, función sfx_track(path)): las máquinas de producción no tocan este archivo
+        ns = dict(globals())
+        exec(compile(open(loc, encoding="utf-8").read(), loc, "exec"), ns)
+        return ns["sfx_track"](path)
     if Q.get("formato") == "gas":
         return sfx_track_gas(path)
     if Q.get("formato") == "termica":
