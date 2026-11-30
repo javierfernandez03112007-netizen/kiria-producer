@@ -1,0 +1,47 @@
+«¿POR QUÉ TARDAN 20 MINUTOS… O SOLO UNO?» — los planes de extracción en un accidente de tráfico (idea de Adrián,
+Notion «LUNES 30», vídeo 2: «Explicar los nuevos planes en accidentes de tráfico»). Sin familia ni videojuego (Javi, 30 nov):
+una explicación que engancha a cualquiera, con el molde de los que más han gustado (incendio forestal, acoplamiento, panel
+naranja): una pregunta que todo el mundo se ha hecho al ver un rescate en la tele y una idea que sorprende. ≈ 38 s.
+
+LA IDEA, EN UNA FRASE: cuanto PEOR está el herido, MÁS RÁPIDO lo sacan (al estable, despacio y recto para cuidarle la columna;
+al que se muere, en un minuto, por la puerta y sin tabla).
+
+Voz: Danny (Relatable, Expressive and Warm, español peninsular) · Modelo: Eleven v3 · Estabilidad: Natural
+Pega el bloque ENTERO, DESDE LA PRIMERA LÍNEA, TAL CUAL (lo que va entre corchetes no se lee; las MAYÚSCULAS son énfasis).
+Saca 2 o 3 tomas y mándamelas.
+
+----- COPIAR DESDE AQUÍ (Eleven v3) -----
+[urgent, intrigued] Los bomberos pueden tardar VEINTE minutos en sacar a alguien de un coche… [dramatic pause] o solo UNO.
+[clear] Depende de cómo está él.
+[calm] Si puede salir solo, sale él.
+[clear, steady] Si está estable: quince o veinte minutos. Quitan el techo y lo sacan recto, en una tabla, para cuidarle la columna.
+[faster, tense] Si empeora: cinco o diez.
+[urgent, intense] Y si se está muriendo: ¡uno a TRES! Por la puerta, sin tabla: primero, que viva.
+[impressed, slower] Cuanto PEOR está… más RÁPIDO lo sacan.
+[challenging, playful] Le duele el cuello, pero respira bien y habla. ¿Uno, diez o veinte minutos? ¡Comenta!
+[excited, emphatic] ¡MÁNDASELO a quien quiera ser bombero!
+[energetic] ¿Opositas?… [proud, excited] ¡BOMBERADOS!
+----- HASTA AQUÍ -----
+
+Si usas Multilingual v2, el mismo texto sin lo que va entre corchetes.
+
+GUION COMPLETO (voz y pantalla) — 3D de día, en una carretera de verdad, con el dron que no para:
+1. «Los bomberos pueden tardar veinte minutos en sacar a alguien de un coche… o solo uno.» — un coche empotrado contra el
+   guardarraíl, el conductor atrapado dentro, la autobomba, la ambulancia, el tráfico parado y curiosos grabando; encima del
+   coche, un cronómetro gigante que marca 20:00… y salta a 01:00.
+2. «Depende de cómo está él.» — el sanitario se asoma por la ventanilla: ¿SANGRA? ¿RESPIRA? ¿CONSCIENTE? (el chequeo X-A-B-C-D).
+3. «Si puede salir solo, sale él.» — AUTOEXTRACCIÓN (verde): abre la puerta y sale andando, con una mano en el hombro.
+4. «Si está estable…» — rebobinado: PLAN ESTABLE · 15–20 MIN (amarillo): cortan los pilares, el techo sale entero y lo
+   sacan recto, tumbado en una tabla larga; el cronómetro corre.
+5. «Si empeora: cinco o diez.» — PLAN CRÍTICO · 5–10 MIN (naranja): lo mismo, el doble de rápido.
+6. «Y si se está muriendo: ¡uno a tres!…» — PLAN DE EMERGENCIA · 1–3 MIN (rojo): la puerta, dos bomberos y fuera, al suelo,
+   sin tabla: «PRIMERO, QUE VIVA».
+7. «Cuanto peor está… más rápido lo sacan.» — los cuatro planes en fila, del verde al rojo, con su tiempo.
+8. «Le duele el cuello, pero respira bien y habla…» — tres tarjetas: A 1 MIN · B 10 MIN · C 20 MIN y «💬 COMENTA».
+9. «¡Mándaselo a quien quiera ser bombero!» — el avión de papel.
+10. «¿Opositas? ¡Bomberados!» — la placa de BOMBERADOS.
+
+Respuesta (comentario fijado): «📌 Veinte: plan estable. Le duele el cuello, pero respira y habla: no corre peligro su vida
+ahora mismo, así que se le saca despacio y recto, en tabla, para proteger la columna.»
+
+Fuente (FUENTES.md): la tabla de los planes de extracción que mandó Adrián (Élite Bomberos) en Notion, «LUNES 30».
