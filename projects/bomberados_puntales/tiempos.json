@@ -1,0 +1,572 @@
+[
+ {
+  "text": "Un edificio que se cae… ¿y lo sujetan con estos tubos tan finos?",
+  "start": 0.0,
+  "end": 4.153,
+  "words": [
+   {
+    "w": "Un",
+    "start": 0.0,
+    "end": 0.199
+   },
+   {
+    "w": "edificio",
+    "start": 0.199,
+    "end": 0.874
+   },
+   {
+    "w": "que",
+    "start": 0.874,
+    "end": 1.072
+   },
+   {
+    "w": "se",
+    "start": 1.072,
+    "end": 1.271
+   },
+   {
+    "w": "cae…",
+    "start": 1.271,
+    "end": 1.47
+   },
+   {
+    "w": "¿y",
+    "start": 1.77,
+    "end": 1.969
+   },
+   {
+    "w": "lo",
+    "start": 1.969,
+    "end": 2.167
+   },
+   {
+    "w": "sujetan",
+    "start": 2.167,
+    "end": 2.683
+   },
+   {
+    "w": "con",
+    "start": 2.683,
+    "end": 2.882
+   },
+   {
+    "w": "estos",
+    "start": 2.882,
+    "end": 3.24
+   },
+   {
+    "w": "tubos",
+    "start": 3.24,
+    "end": 3.597
+   },
+   {
+    "w": "tan",
+    "start": 3.597,
+    "end": 3.796
+   },
+   {
+    "w": "finos?",
+    "start": 3.796,
+    "end": 4.153
+   }
+  ]
+ },
+ {
+  "text": "Son puntales y trabajan a compresión: el peso los aprieta.",
+  "start": 4.453,
+  "end": 8.049,
+  "words": [
+   {
+    "w": "Son",
+    "start": 4.453,
+    "end": 4.652
+   },
+   {
+    "w": "puntales",
+    "start": 4.652,
+    "end": 5.168
+   },
+   {
+    "w": "y",
+    "start": 5.168,
+    "end": 5.367
+   },
+   {
+    "w": "trabajan",
+    "start": 5.367,
+    "end": 5.883
+   },
+   {
+    "w": "a",
+    "start": 5.883,
+    "end": 6.082
+   },
+   {
+    "w": "compresión:",
+    "start": 6.082,
+    "end": 6.598
+   },
+   {
+    "w": "el",
+    "start": 6.778,
+    "end": 6.976
+   },
+   {
+    "w": "peso",
+    "start": 6.976,
+    "end": 7.334
+   },
+   {
+    "w": "los",
+    "start": 7.334,
+    "end": 7.533
+   },
+   {
+    "w": "aprieta.",
+    "start": 7.533,
+    "end": 8.049
+   }
+  ]
+ },
+ {
+  "text": "Van entre la sopanda, arriba, y el durmiente, abajo.",
+  "start": 8.349,
+  "end": 11.866,
+  "words": [
+   {
+    "w": "Van",
+    "start": 8.349,
+    "end": 8.548
+   },
+   {
+    "w": "entre",
+    "start": 8.548,
+    "end": 8.905
+   },
+   {
+    "w": "la",
+    "start": 8.905,
+    "end": 9.104
+   },
+   {
+    "w": "sopanda,",
+    "start": 9.104,
+    "end": 9.62
+   },
+   {
+    "w": "arriba,",
+    "start": 9.72,
+    "end": 10.236
+   },
+   {
+    "w": "y",
+    "start": 10.336,
+    "end": 10.535
+   },
+   {
+    "w": "el",
+    "start": 10.535,
+    "end": 10.734
+   },
+   {
+    "w": "durmiente,",
+    "start": 10.734,
+    "end": 11.25
+   },
+   {
+    "w": "abajo.",
+    "start": 11.35,
+    "end": 11.866
+   }
+  ]
+ },
+ {
+  "text": "Un tubo dentro de otro: el prisionero marca la altura y la tuerca la ajusta.",
+  "start": 12.166,
+  "end": 17.232,
+  "words": [
+   {
+    "w": "Un",
+    "start": 12.166,
+    "end": 12.365
+   },
+   {
+    "w": "tubo",
+    "start": 12.365,
+    "end": 12.722
+   },
+   {
+    "w": "dentro",
+    "start": 12.722,
+    "end": 13.08
+   },
+   {
+    "w": "de",
+    "start": 13.08,
+    "end": 13.278
+   },
+   {
+    "w": "otro:",
+    "start": 13.278,
+    "end": 13.636
+   },
+   {
+    "w": "el",
+    "start": 13.816,
+    "end": 14.015
+   },
+   {
+    "w": "prisionero",
+    "start": 14.015,
+    "end": 14.689
+   },
+   {
+    "w": "marca",
+    "start": 14.689,
+    "end": 15.047
+   },
+   {
+    "w": "la",
+    "start": 15.047,
+    "end": 15.246
+   },
+   {
+    "w": "altura",
+    "start": 15.246,
+    "end": 15.762
+   },
+   {
+    "w": "y",
+    "start": 15.762,
+    "end": 15.961
+   },
+   {
+    "w": "la",
+    "start": 15.961,
+    "end": 16.159
+   },
+   {
+    "w": "tuerca",
+    "start": 16.159,
+    "end": 16.517
+   },
+   {
+    "w": "la",
+    "start": 16.517,
+    "end": 16.716
+   },
+   {
+    "w": "ajusta.",
+    "start": 16.716,
+    "end": 17.232
+   }
+  ]
+ },
+ {
+  "text": "Inclinados, entre 30 y 60 grados.",
+  "start": 17.532,
+  "end": 19.935,
+  "words": [
+   {
+    "w": "Inclinados,",
+    "start": 17.532,
+    "end": 18.207
+   },
+   {
+    "w": "entre",
+    "start": 18.307,
+    "end": 18.664
+   },
+   {
+    "w": "30",
+    "start": 18.664,
+    "end": 19.022
+   },
+   {
+    "w": "y",
+    "start": 19.022,
+    "end": 19.221
+   },
+   {
+    "w": "60",
+    "start": 19.221,
+    "end": 19.578
+   },
+   {
+    "w": "grados.",
+    "start": 19.578,
+    "end": 19.935
+   }
+  ]
+ },
+ {
+  "text": "Un A30 llega a 3 metros y aguanta 17 kilonewtons.",
+  "start": 20.235,
+  "end": 23.81,
+  "words": [
+   {
+    "w": "Un",
+    "start": 20.235,
+    "end": 20.434
+   },
+   {
+    "w": "A30",
+    "start": 20.434,
+    "end": 20.95
+   },
+   {
+    "w": "llega",
+    "start": 20.95,
+    "end": 21.307
+   },
+   {
+    "w": "a",
+    "start": 21.307,
+    "end": 21.506
+   },
+   {
+    "w": "3",
+    "start": 21.506,
+    "end": 21.705
+   },
+   {
+    "w": "metros",
+    "start": 21.705,
+    "end": 22.062
+   },
+   {
+    "w": "y",
+    "start": 22.062,
+    "end": 22.261
+   },
+   {
+    "w": "aguanta",
+    "start": 22.261,
+    "end": 22.777
+   },
+   {
+    "w": "17",
+    "start": 22.777,
+    "end": 23.135
+   },
+   {
+    "w": "kilonewtons.",
+    "start": 23.135,
+    "end": 23.81
+   }
+  ]
+ },
+ {
+  "text": "Y lo que sorprende: cuanto más largo… menos aguanta.",
+  "start": 24.11,
+  "end": 27.49,
+  "words": [
+   {
+    "w": "Y",
+    "start": 24.11,
+    "end": 24.309
+   },
+   {
+    "w": "lo",
+    "start": 24.309,
+    "end": 24.507
+   },
+   {
+    "w": "que",
+    "start": 24.507,
+    "end": 24.706
+   },
+   {
+    "w": "sorprende:",
+    "start": 24.706,
+    "end": 25.222
+   },
+   {
+    "w": "cuanto",
+    "start": 25.402,
+    "end": 25.76
+   },
+   {
+    "w": "más",
+    "start": 25.76,
+    "end": 25.959
+   },
+   {
+    "w": "largo…",
+    "start": 25.959,
+    "end": 26.316
+   },
+   {
+    "w": "menos",
+    "start": 26.616,
+    "end": 26.973
+   },
+   {
+    "w": "aguanta.",
+    "start": 26.973,
+    "end": 27.49
+   }
+  ]
+ },
+ {
+  "text": "Dos iguales: uno a 2 metros y otro a 3. ¿Cuál aguanta más: el corto, el largo o igual? ¡Comenta!",
+  "start": 27.79,
+  "end": 34.329,
+  "words": [
+   {
+    "w": "Dos",
+    "start": 27.79,
+    "end": 27.989
+   },
+   {
+    "w": "iguales:",
+    "start": 27.989,
+    "end": 28.505
+   },
+   {
+    "w": "uno",
+    "start": 28.685,
+    "end": 29.042
+   },
+   {
+    "w": "a",
+    "start": 29.042,
+    "end": 29.241
+   },
+   {
+    "w": "2",
+    "start": 29.241,
+    "end": 29.44
+   },
+   {
+    "w": "metros",
+    "start": 29.44,
+    "end": 29.797
+   },
+   {
+    "w": "y",
+    "start": 29.797,
+    "end": 29.996
+   },
+   {
+    "w": "otro",
+    "start": 29.996,
+    "end": 30.353
+   },
+   {
+    "w": "a",
+    "start": 30.353,
+    "end": 30.552
+   },
+   {
+    "w": "3.",
+    "start": 30.552,
+    "end": 30.751
+   },
+   {
+    "w": "¿Cuál",
+    "start": 30.851,
+    "end": 31.05
+   },
+   {
+    "w": "aguanta",
+    "start": 31.05,
+    "end": 31.566
+   },
+   {
+    "w": "más:",
+    "start": 31.566,
+    "end": 31.765
+   },
+   {
+    "w": "el",
+    "start": 31.945,
+    "end": 32.143
+   },
+   {
+    "w": "corto,",
+    "start": 32.143,
+    "end": 32.501
+   },
+   {
+    "w": "el",
+    "start": 32.601,
+    "end": 32.8
+   },
+   {
+    "w": "largo",
+    "start": 32.8,
+    "end": 33.157
+   },
+   {
+    "w": "o",
+    "start": 33.157,
+    "end": 33.356
+   },
+   {
+    "w": "igual?",
+    "start": 33.356,
+    "end": 33.713
+   },
+   {
+    "w": "¡Comenta!",
+    "start": 33.813,
+    "end": 34.329
+   }
+  ]
+ },
+ {
+  "text": "¡Mándaselo a quien quiera ser bombero!",
+  "start": 34.629,
+  "end": 37.269,
+  "words": [
+   {
+    "w": "¡Mándaselo",
+    "start": 34.629,
+    "end": 35.469
+   },
+   {
+    "w": "a",
+    "start": 35.469,
+    "end": 35.709
+   },
+   {
+    "w": "quien",
+    "start": 35.709,
+    "end": 35.949
+   },
+   {
+    "w": "quiera",
+    "start": 35.949,
+    "end": 36.389
+   },
+   {
+    "w": "ser",
+    "start": 36.389,
+    "end": 36.629
+   },
+   {
+    "w": "bombero!",
+    "start": 36.629,
+    "end": 37.269
+   }
+  ]
+ },
+ {
+  "text": "¿Opositas? ¡Bomberados!",
+  "start": 37.569,
+  "end": 39.349,
+  "words": [
+   {
+    "w": "¿Opositas?",
+    "start": 37.569,
+    "end": 38.409
+   },
+   {
+    "w": "¡Bomberados!",
+    "start": 38.509,
+    "end": 39.349
+   }
+  ]
+ }
+]
