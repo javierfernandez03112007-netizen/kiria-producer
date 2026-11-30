@@ -1,0 +1,250 @@
+{
+ "formato": "puntales",
+ "estilo": "app",
+ "voz": {
+  "tempo": 1.0,
+  "count": 0,
+  "count_line": 0,
+  "cortar": false,
+  "pause_def": 0.3
+ },
+ "realce": [
+  "compartir",
+  "marca",
+  "prueba"
+ ],
+ "compartir_a": "QUIEN QUIERA SER BOMBERO",
+ "compartir_titulo": "¿A QUIÉN SE LO MANDAS?",
+ "portada": {
+  "titulo": "¿ESTO SUJETA UN EDIFICIO?",
+  "etiqueta": "APUNTALAMIENTO",
+  "t": 1.0,
+  "oscurecer": true
+ },
+ "mezcla": {
+  "sfx": 0.85,
+  "ganancia": 0.0
+ },
+ "cues": {
+  "edificio": [
+   "edificio",
+   1,
+   1
+  ],
+  "cae": [
+   "cae…",
+   1,
+   1
+  ],
+  "sujetan": [
+   "sujetan",
+   1,
+   1
+  ],
+  "tubos": [
+   "tubos",
+   1,
+   1
+  ],
+  "finos": [
+   "finos?",
+   1,
+   1
+  ],
+  "puntales": [
+   "puntales",
+   1,
+   2
+  ],
+  "compresion": [
+   "compresión:",
+   1,
+   2
+  ],
+  "peso": [
+   "peso",
+   1,
+   2
+  ],
+  "aprieta": [
+   "aprieta.",
+   1,
+   2
+  ],
+  "sopanda": [
+   "sopanda,",
+   1,
+   3
+  ],
+  "arriba": [
+   "arriba,",
+   1,
+   3
+  ],
+  "durmiente": [
+   "durmiente,",
+   1,
+   3
+  ],
+  "abajo": [
+   "abajo.",
+   1,
+   3
+  ],
+  "tubo": [
+   "tubo",
+   1,
+   4
+  ],
+  "otro": [
+   "otro:",
+   1,
+   4
+  ],
+  "prisionero": [
+   "prisionero",
+   1,
+   4
+  ],
+  "altura": [
+   "altura",
+   1,
+   4
+  ],
+  "tuerca": [
+   "tuerca",
+   1,
+   4
+  ],
+  "ajusta": [
+   "ajusta.",
+   1,
+   4
+  ],
+  "inclinados": [
+   "Inclinados,",
+   1,
+   5
+  ],
+  "treinta": [
+   "30",
+   1,
+   5
+  ],
+  "sesenta": [
+   "60",
+   1,
+   5
+  ],
+  "grados": [
+   "grados.",
+   1,
+   5
+  ],
+  "a30": [
+   "A30",
+   1,
+   6
+  ],
+  "tres": [
+   "3",
+   1,
+   6
+  ],
+  "metros": [
+   "metros",
+   1,
+   6
+  ],
+  "aguanta": [
+   "aguanta",
+   1,
+   6
+  ],
+  "kn": [
+   "17",
+   1,
+   6
+  ],
+  "sorprende": [
+   "sorprende:",
+   1,
+   7
+  ],
+  "largo": [
+   "largo…",
+   1,
+   7
+  ],
+  "menos": [
+   "menos",
+   1,
+   7
+  ],
+  "aguanta2": [
+   "aguanta.",
+   1,
+   7
+  ],
+  "dos": [
+   "Dos",
+   1,
+   8
+  ],
+  "dosm": [
+   "2",
+   1,
+   8
+  ],
+  "tresm": [
+   "3.",
+   1,
+   8
+  ],
+  "cual": [
+   "¿Cuál",
+   1,
+   8
+  ],
+  "corto": [
+   "corto,",
+   1,
+   8
+  ],
+  "largo2": [
+   "largo",
+   1,
+   8
+  ],
+  "igual": [
+   "igual?",
+   1,
+   8
+  ],
+  "comenta": [
+   "¡Comenta!",
+   1,
+   8
+  ],
+  "compartir": [
+   "¡Mándaselo",
+   1,
+   9
+  ],
+  "acierta": [
+   "quien",
+   1,
+   9
+  ],
+  "descripcion": [
+   "¿Opositas?",
+   1,
+   10
+  ],
+  "marca": [
+   "¡Bomberados!",
+   1,
+   10
+  ]
+ }
+}
