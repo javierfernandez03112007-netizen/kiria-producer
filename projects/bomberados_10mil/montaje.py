@@ -119,9 +119,8 @@ def rotulos(t):
     # subtítulos
     y = zona_sub(t)
     if y is not None:
-        for g in GRUPOS:
-            if g[0]["start"] - 0.1 <= t <= g[-1]["end"] + 0.15:
-                RT.subtitulo(cap, g, t, y)
+        act = [g for g in GRUPOS if g[0]["start"] - 0.1 <= t <= g[-1]["end"] + 0.15]
+        if act: RT.subtitulo(cap, max(act, key=lambda g: g[0]["start"]), t, y)
     return cap.im
 
 def zoom(img, c, i, n):
@@ -165,6 +164,20 @@ if __name__ == "__main__":
                     if i > 0: E.compose(cl, min(i, n) - 1, (g - 1) / FPS, est, E.P0)   # el alfa del anterior (suavizado)
                     cv2.imwrite(f"{E.OUT}/prueba/t{float(ts):06.2f}.jpg", frame(est, cl, c, i, n), [cv2.IMWRITE_JPEG_QUALITY, 92])
         sys.exit(0)
+    if sys.argv[1] == "arreglo":
+        c = int(sys.argv[2]); n = dict(CLIPS)[c]; tag = sys.argv[4] if len(sys.argv) > 4 else "0"
+        rangos = [tuple(map(int, r.split("-"))) for r in sys.argv[3].split(",")]
+        os.makedirs(f"{E.OUT}/partes/fix", exist_ok=True)
+        out = f"{E.OUT}/partes/fix/c{c}_{tag}.mp4"
+        ff = subprocess.Popen(["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "bgr24", "-s", f"{RT.OW}x{RT.OH}", "-r", str(FPS), "-i", "-",
+                               "-c:v", "libx264", "-preset", "slow", "-crf", "15", "-pix_fmt", "yuv420p", out], stdin=subprocess.PIPE)
+        cl = E.Clip(c)
+        for a, b in rangos:
+            cl.prev = None
+            if a > 0: E.compose(cl, min(a, n) - 1, (OFF[c] + a - 1) / FPS, est, E.P0)
+            for i in range(a, b): ff.stdin.write(frame(est, cl, c, i, n).tobytes())
+            print(c, a, b, flush=True)
+        ff.stdin.close(); ff.wait(); print("ok", out, flush=True); sys.exit(0)
     c = int(sys.argv[1]); n = dict(CLIPS)[c]
     a = int(sys.argv[2]) if len(sys.argv) > 2 else 0; b = int(sys.argv[3]) if len(sys.argv) > 3 else n + (HOLD if c == 4 else 0)
     os.makedirs(f"{E.OUT}/partes", exist_ok=True)

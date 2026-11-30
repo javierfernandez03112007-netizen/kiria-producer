@@ -81,7 +81,7 @@ class Clip:
         a0 = cv2.imread(f"{self.d}/a{i:04d}.png", 0).astype(np.float32) / 255
         return I, a0
 
-def matte(I, a0, B, wall, prev=None):
+def matte(I, a0, B, wall, prev=None, pelo=True):
     g = I / 255.0
     a = np.clip(cv2.ximgproc.guidedFilter(g, a0.astype(np.float32), 3, 4e-4), 0, 1)
     if prev is not None:                       # quita el parpadeo del borde sin arrastrar las manos
@@ -100,7 +100,7 @@ def matte(I, a0, B, wall, prev=None):
     # con el color del pelo sacado solo de lo que seguro no es pared
     ys, xs = np.nonzero(a > 0.5)
     hz = None
-    if len(ys) > 500:
+    if pelo and len(ys) > 500:
         top = ys.min(); sel = ys < top + 60
         x0, x1 = xs[sel].min() - 60, xs[sel].max() + 60
         zone = np.zeros_like(af); zone[max(0, top - 30):top + 150, max(0, x0):x1] = 1.0

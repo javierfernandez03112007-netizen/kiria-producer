@@ -39,16 +39,34 @@ if __name__ == "__main__":
             b = cortes[k + 1] if k + 1 < len(cortes) else n
             trozos.append((f"{O}/partes/c{c}_{a:04d}.mp4", b - a))
     print(trozos)
+    import json
+    mp = f"{O}/partes/fix/mapa.json"
+    FIX = json.load(open(mp)) if os.path.exists(mp) else {}
+    def dec(f):
+        return subprocess.Popen(["ffmpeg", "-v", "error", "-i", f, "-f", "rawvideo", "-pix_fmt", "rgb24", "-"], stdout=subprocess.PIPE)
     def leer():
-        for f, n in trozos:
-            d = subprocess.Popen(["ffmpeg", "-v", "error", "-i", f, "-frames:v", str(n), "-f", "rawvideo", "-pix_fmt", "rgb24", "-"], stdout=subprocess.PIPE)
-            k = 0
-            while k < n:
-                buf = d.stdout.read(W * H * 3)
-                if len(buf) < W * H * 3: break
-                yield buf; k += 1
-            d.stdout.close(); d.wait()
-            if k < n: print("AVISO: faltan", n - k, "fotogramas en", f)
+        # fotogramas rehechos (subtítulos que se solapaban): se cogen de out/partes/fix en vez del original
+        for c, n0 in MJ.CLIPS:
+            sus = {}
+            for tag, rs in FIX.get(str(c), {}).items():
+                for a, b in rs:
+                    for i in range(a, b): sus[i] = tag
+            decs = {}
+            i = 0
+            for f, n in [x for x in trozos if os.path.basename(x[0]).startswith(f"c{c}_")]:
+                d = dec(f); k = 0
+                while k < n:
+                    buf = d.stdout.read(W * H * 3)
+                    if len(buf) < W * H * 3: break
+                    if i in sus:
+                        tag = sus[i]
+                        if tag not in decs: decs[tag] = dec(f"{O}/partes/fix/c{c}_{tag}.mp4")
+                        b2 = decs[tag].stdout.read(W * H * 3)
+                        if len(b2) == W * H * 3: buf = b2
+                        else: print("AVISO: falta el arreglo", c, i)
+                    yield buf; k += 1; i += 1
+                d.stdout.close(); d.wait()
+                if k < n: print("AVISO: faltan", n - k, "fotogramas en", f)
     fuente = leer()
     enc = subprocess.Popen(["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}", "-r", str(MJ.FPS), "-i", "-",
                             "-i", f"{O}/audio/mezcla.wav", "-map", "0:v", "-map", "1:a", "-c:v", "libx264", "-preset", "slow", "-crf", "16",
