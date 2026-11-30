@@ -1,0 +1,44 @@
+«¿UN EDIFICIO SUJETO CON ESTOS TUBOS?» — los puntales de apuntalamiento (idea de Adrián, Notion «JUEVES 3», vídeo 2:
+«Explicación puntales para bomberos»). Sin familia ni videojuego (Javi, 30 nov): una pregunta que se ha hecho cualquiera al
+ver un edificio apuntalado en su calle y una idea que sorprende. ≈ 36–38 s.
+
+LA IDEA, EN UNA FRASE: un puntal trabaja a compresión y, cuanto más LARGO, MENOS aguanta (por eso el corto gana).
+
+Voz: Danny (Relatable, Expressive and Warm, español peninsular) · Modelo: Eleven v3 · Estabilidad: Natural
+Pega el bloque ENTERO, DESDE LA PRIMERA LÍNEA, TAL CUAL (lo que va entre corchetes no se lee; las MAYÚSCULAS son énfasis).
+Saca 2 o 3 tomas y mándamelas.
+
+----- COPIAR DESDE AQUÍ (Eleven v3) -----
+[urgent, intrigued] Un edificio que se CAE… [incredulous] ¿y lo sujetan con estos tubos tan finos?
+[clear] Son puntales y trabajan a compresión: el peso los APRIETA.
+[clear, steady] Van entre la sopanda, arriba, y el durmiente, abajo.
+[explaining] Un tubo dentro de otro: el prisionero marca la altura y la tuerca la ajusta.
+[clear] Inclinados, entre treinta y sesenta grados.
+[confident] Un A treinta llega a tres metros y aguanta diecisiete kilonewtons.
+[surprised, slower] Y lo que sorprende: cuanto más LARGO… MENOS aguanta.
+[challenging, playful] Dos iguales: uno a dos metros y otro a tres. ¿Cuál aguanta más: el corto, el largo o igual? ¡Comenta!
+[excited, emphatic] ¡MÁNDASELO a quien quiera ser bombero!
+[energetic] ¿Opositas?… [proud, excited] ¡BOMBERADOS!
+----- HASTA AQUÍ -----
+
+Si usas Multilingual v2, el mismo texto sin lo que va entre corchetes.
+
+GUION COMPLETO (voz y pantalla) — 3D de día, en una calle de verdad, con el dron que no para:
+1. «Un edificio que se cae… ¿y lo sujetan con estos tubos tan finos?» — una fachada de ladrillo agrietada, de día, con un
+   muro que se inclina hacia la acera; cinta de balizar, la autobomba, curiosos grabando y una vecina en el balcón de enfrente.
+   Los bomberos han puesto tres tubos de acero finos contra el muro: «¿ESTO LO SUJETA?».
+2. «Son puntales y trabajan a compresión…» — PUNTAL; dos flechas que aprietan el tubo de punta a punta: COMPRESIÓN.
+3. «Van entre la sopanda, arriba, y el durmiente, abajo.» — se iluminan la tabla de arriba (SOPANDA) y la del suelo (DURMIENTE).
+4. «Un tubo dentro de otro…» — lupa flotando sobre un puntal: TUBO EXTERIOR, TUBO INTERIOR, PRISIONERO (el pasador entra en
+   el agujero) y TUERCA (gira y lo ajusta); placa de asiento en cada punta.
+5. «Inclinados, entre 30 y 60 grados.» — un transportador sobre el puntal inclinado: zona verde de 30° a 60°.
+6. «Un A30 llega a 3 metros y aguanta 17 kilonewtons.» — el puntal se estira hasta 3,0 m; etiqueta «A30 · 3 m · 17 kN».
+7. «Y lo que sorprende: cuanto más largo… menos aguanta.» — el mismo puntal, corto: firme; estirado: se arquea bajo el peso.
+8. «Dos iguales…» — dos puntales lado a lado (2 m y 3 m) y tres tarjetas: A EL CORTO · B EL LARGO · C IGUAL y «💬 COMENTA».
+9. «¡Mándaselo a quien quiera ser bombero!» — el avión de papel.
+10. «¿Opositas? ¡Bomberados!» — la placa de BOMBERADOS.
+
+Respuesta (comentario fijado): «📌 A, el corto. Un puntal trabaja a compresión y su resistencia es inversamente
+proporcional a su longitud: cuanto más largo, menos aguanta.»
+
+Fuente (FUENTES.md): la ficha de puntales que mandó Adrián (Élite Bomberos) en Notion, «JUEVES 3», vídeo 2.
