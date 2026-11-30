@@ -1,0 +1,567 @@
+[
+ {
+  "text": "Veinte minutos en sacar a alguien de un coche… o solo uno.",
+  "start": 0.06,
+  "end": 4.306,
+  "words": [
+   {
+    "w": "Veinte",
+    "start": 0.06,
+    "end": 0.459
+   },
+   {
+    "w": "minutos",
+    "start": 0.459,
+    "end": 0.857
+   },
+   {
+    "w": "en",
+    "start": 0.857,
+    "end": 1.017
+   },
+   {
+    "w": "sacar",
+    "start": 1.017,
+    "end": 1.336
+   },
+   {
+    "w": "a",
+    "start": 1.336,
+    "end": 1.495
+   },
+   {
+    "w": "alguien",
+    "start": 1.495,
+    "end": 1.734
+   },
+   {
+    "w": "de",
+    "start": 1.734,
+    "end": 1.894
+   },
+   {
+    "w": "un",
+    "start": 1.894,
+    "end": 2.053
+   },
+   {
+    "w": "coche…",
+    "start": 2.053,
+    "end": 3.409
+   },
+   {
+    "w": "o",
+    "start": 3.409,
+    "end": 3.648
+   },
+   {
+    "w": "solo",
+    "start": 3.648,
+    "end": 4.047
+   },
+   {
+    "w": "uno.",
+    "start": 4.047,
+    "end": 4.306
+   }
+  ]
+ },
+ {
+  "text": "Depende de cómo está él.",
+  "start": 5.353,
+  "end": 7.097,
+  "words": [
+   {
+    "w": "Depende",
+    "start": 5.353,
+    "end": 5.802
+   },
+   {
+    "w": "de",
+    "start": 5.802,
+    "end": 5.961
+   },
+   {
+    "w": "cómo",
+    "start": 5.961,
+    "end": 6.28
+   },
+   {
+    "w": "está",
+    "start": 6.28,
+    "end": 6.519
+   },
+   {
+    "w": "él.",
+    "start": 6.519,
+    "end": 7.097
+   }
+  ]
+ },
+ {
+  "text": "Si puede salir solo, sale él.",
+  "start": 7.097,
+  "end": 9.49,
+  "words": [
+   {
+    "w": "Si",
+    "start": 7.097,
+    "end": 7.237
+   },
+   {
+    "w": "puede",
+    "start": 7.237,
+    "end": 7.556
+   },
+   {
+    "w": "salir",
+    "start": 7.556,
+    "end": 7.955
+   },
+   {
+    "w": "solo,",
+    "start": 7.955,
+    "end": 8.503
+   },
+   {
+    "w": "sale",
+    "start": 8.503,
+    "end": 8.912
+   },
+   {
+    "w": "él.",
+    "start": 8.912,
+    "end": 9.49
+   }
+  ]
+ },
+ {
+  "text": "Si está estable: quince o veinte minutos. Quitan el techo y lo sacan recto, en una tabla, para cuidarle la columna.",
+  "start": 9.49,
+  "end": 16.219,
+  "words": [
+   {
+    "w": "Si",
+    "start": 9.49,
+    "end": 9.709
+   },
+   {
+    "w": "está",
+    "start": 9.709,
+    "end": 9.948
+   },
+   {
+    "w": "estable:",
+    "start": 9.948,
+    "end": 10.726
+   },
+   {
+    "w": "quince",
+    "start": 10.726,
+    "end": 11.145
+   },
+   {
+    "w": "o",
+    "start": 11.145,
+    "end": 11.304
+   },
+   {
+    "w": "veinte",
+    "start": 11.304,
+    "end": 11.703
+   },
+   {
+    "w": "minutos.",
+    "start": 11.703,
+    "end": 12.5
+   },
+   {
+    "w": "Quitan",
+    "start": 12.5,
+    "end": 12.74
+   },
+   {
+    "w": "el",
+    "start": 12.74,
+    "end": 12.899
+   },
+   {
+    "w": "techo",
+    "start": 12.899,
+    "end": 13.218
+   },
+   {
+    "w": "y",
+    "start": 13.218,
+    "end": 13.298
+   },
+   {
+    "w": "lo",
+    "start": 13.298,
+    "end": 13.457
+   },
+   {
+    "w": "sacan",
+    "start": 13.457,
+    "end": 13.856
+   },
+   {
+    "w": "recto,",
+    "start": 13.856,
+    "end": 14.335
+   },
+   {
+    "w": "en",
+    "start": 14.335,
+    "end": 14.414
+   },
+   {
+    "w": "una",
+    "start": 14.414,
+    "end": 14.654
+   },
+   {
+    "w": "tabla,",
+    "start": 14.654,
+    "end": 15.092
+   },
+   {
+    "w": "para",
+    "start": 15.092,
+    "end": 15.212
+   },
+   {
+    "w": "cuidarle",
+    "start": 15.212,
+    "end": 15.77
+   },
+   {
+    "w": "la",
+    "start": 15.77,
+    "end": 15.85
+   },
+   {
+    "w": "columna.",
+    "start": 15.85,
+    "end": 16.219
+   }
+  ]
+ },
+ {
+  "text": "Si empeora: cinco o diez.",
+  "start": 16.557,
+  "end": 18.422,
+  "words": [
+   {
+    "w": "Si",
+    "start": 16.557,
+    "end": 16.647
+   },
+   {
+    "w": "empeora:",
+    "start": 16.647,
+    "end": 17.524
+   },
+   {
+    "w": "cinco",
+    "start": 17.524,
+    "end": 17.923
+   },
+   {
+    "w": "o",
+    "start": 17.923,
+    "end": 18.083
+   },
+   {
+    "w": "diez.",
+    "start": 18.083,
+    "end": 18.422
+   }
+  ]
+ },
+ {
+  "text": "Y si se está muriendo: ¡uno a tres! Por la puerta, sin tabla: primero, que viva.",
+  "start": 18.701,
+  "end": 23.565,
+  "words": [
+   {
+    "w": "Y",
+    "start": 18.701,
+    "end": 18.781
+   },
+   {
+    "w": "si",
+    "start": 18.781,
+    "end": 18.88
+   },
+   {
+    "w": "se",
+    "start": 18.88,
+    "end": 19.04
+   },
+   {
+    "w": "está",
+    "start": 19.04,
+    "end": 19.279
+   },
+   {
+    "w": "muriendo:",
+    "start": 19.279,
+    "end": 19.947
+   },
+   {
+    "w": "¡uno",
+    "start": 19.947,
+    "end": 20.236
+   },
+   {
+    "w": "a",
+    "start": 20.236,
+    "end": 20.395
+   },
+   {
+    "w": "tres!",
+    "start": 20.395,
+    "end": 20.993
+   },
+   {
+    "w": "Por",
+    "start": 20.993,
+    "end": 21.113
+   },
+   {
+    "w": "la",
+    "start": 21.113,
+    "end": 21.273
+   },
+   {
+    "w": "puerta,",
+    "start": 21.273,
+    "end": 21.671
+   },
+   {
+    "w": "sin",
+    "start": 21.671,
+    "end": 21.91
+   },
+   {
+    "w": "tabla:",
+    "start": 21.91,
+    "end": 22.509
+   },
+   {
+    "w": "primero,",
+    "start": 22.509,
+    "end": 22.947
+   },
+   {
+    "w": "que",
+    "start": 22.947,
+    "end": 23.186
+   },
+   {
+    "w": "viva.",
+    "start": 23.186,
+    "end": 23.565
+   }
+  ]
+ },
+ {
+  "text": "Cuanto peor está… más rápido lo sacan.",
+  "start": 23.934,
+  "end": 26.576,
+  "words": [
+   {
+    "w": "Cuanto",
+    "start": 23.934,
+    "end": 24.303
+   },
+   {
+    "w": "peor",
+    "start": 24.303,
+    "end": 24.781
+   },
+   {
+    "w": "está…",
+    "start": 24.781,
+    "end": 25.34
+   },
+   {
+    "w": "más",
+    "start": 25.34,
+    "end": 25.579
+   },
+   {
+    "w": "rápido",
+    "start": 25.579,
+    "end": 26.057
+   },
+   {
+    "w": "lo",
+    "start": 26.057,
+    "end": 26.217
+   },
+   {
+    "w": "sacan.",
+    "start": 26.217,
+    "end": 26.576
+   }
+  ]
+ },
+ {
+  "text": "Le duele el cuello, pero respira bien y habla. ¿Uno, diez o veinte minutos? ¡Comenta!",
+  "start": 26.964,
+  "end": 32.407,
+  "words": [
+   {
+    "w": "Le",
+    "start": 26.964,
+    "end": 27.099
+   },
+   {
+    "w": "duele",
+    "start": 27.099,
+    "end": 27.413
+   },
+   {
+    "w": "el",
+    "start": 27.413,
+    "end": 27.493
+   },
+   {
+    "w": "cuello,",
+    "start": 27.493,
+    "end": 27.971
+   },
+   {
+    "w": "pero",
+    "start": 27.971,
+    "end": 28.131
+   },
+   {
+    "w": "respira",
+    "start": 28.131,
+    "end": 28.689
+   },
+   {
+    "w": "bien",
+    "start": 28.689,
+    "end": 28.848
+   },
+   {
+    "w": "y",
+    "start": 28.848,
+    "end": 29.008
+   },
+   {
+    "w": "habla.",
+    "start": 29.008,
+    "end": 29.646
+   },
+   {
+    "w": "¿Uno,",
+    "start": 29.646,
+    "end": 30.204
+   },
+   {
+    "w": "diez",
+    "start": 30.204,
+    "end": 30.733
+   },
+   {
+    "w": "o",
+    "start": 30.733,
+    "end": 30.842
+   },
+   {
+    "w": "veinte",
+    "start": 30.842,
+    "end": 31.241
+   },
+   {
+    "w": "minutos?",
+    "start": 31.241,
+    "end": 31.919
+   },
+   {
+    "w": "¡Comenta!",
+    "start": 31.919,
+    "end": 32.407
+   }
+  ]
+ },
+ {
+  "text": "¡Mándaselo a quien quiera ser bombero!",
+  "start": 32.686,
+  "end": 34.71,
+  "words": [
+   {
+    "w": "¡Mándaselo",
+    "start": 32.686,
+    "end": 33.474
+   },
+   {
+    "w": "a",
+    "start": 33.474,
+    "end": 33.554
+   },
+   {
+    "w": "quien",
+    "start": 33.554,
+    "end": 33.793
+   },
+   {
+    "w": "quiera",
+    "start": 33.793,
+    "end": 34.032
+   },
+   {
+    "w": "ser",
+    "start": 34.032,
+    "end": 34.271
+   },
+   {
+    "w": "bombero!",
+    "start": 34.271,
+    "end": 34.71
+   }
+  ]
+ },
+ {
+  "text": "¿Opositas? ¡Bomberados! ¡Pruébala gratis cinco días!",
+  "start": 34.979,
+  "end": 38.418,
+  "words": [
+   {
+    "w": "¿Opositas?",
+    "start": 34.979,
+    "end": 35.866
+   },
+   {
+    "w": "¡Bomberados!",
+    "start": 35.866,
+    "end": 36.933
+   },
+   {
+    "w": "¡Pruébala",
+    "start": 36.933,
+    "end": 37.302
+   },
+   {
+    "w": "gratis",
+    "start": 37.302,
+    "end": 37.78
+   },
+   {
+    "w": "cinco",
+    "start": 37.78,
+    "end": 38.099
+   },
+   {
+    "w": "días!",
+    "start": 38.099,
+    "end": 38.418
+   }
+  ]
+ }
+]

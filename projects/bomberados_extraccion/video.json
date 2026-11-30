@@ -1,0 +1,295 @@
+{
+ "formato": "extraccion",
+ "estilo": "app",
+ "voz": {
+  "tempo": 1.0,
+  "count": 0,
+  "count_line": 0,
+  "cortar": false,
+  "pause_def": 0.3
+ },
+ "realce": [
+  "compartir",
+  "marca",
+  "prueba"
+ ],
+ "compartir_a": "QUIEN QUIERA SER BOMBERO",
+ "compartir_titulo": "¿A QUIÉN SE LO MANDAS?",
+ "portada": {
+  "titulo": "¿20 MINUTOS… O UNO?",
+  "etiqueta": "ACCIDENTE DE TRÁFICO",
+  "t": 1.0,
+  "oscurecer": true
+ },
+ "mezcla": {
+  "sfx": 0.85,
+  "ganancia": 0.0
+ },
+ "cues": {
+  "veinte": [
+   "Veinte",
+   1,
+   1
+  ],
+  "minutos": [
+   "minutos",
+   1,
+   1
+  ],
+  "coche": [
+   "coche",
+   1,
+   1
+  ],
+  "o1": [
+   "o",
+   1,
+   1
+  ],
+  "uno1": [
+   "uno",
+   1,
+   1
+  ],
+  "depende": [
+   "Depende",
+   1,
+   2
+  ],
+  "el": [
+   "él",
+   1,
+   2
+  ],
+  "si3": [
+   "Si",
+   1,
+   3
+  ],
+  "salir": [
+   "salir",
+   1,
+   3
+  ],
+  "sale": [
+   "sale",
+   1,
+   3
+  ],
+  "el3": [
+   "él",
+   1,
+   3
+  ],
+  "si4": [
+   "Si",
+   1,
+   4
+  ],
+  "estable": [
+   "estable",
+   1,
+   4
+  ],
+  "quince": [
+   "quince",
+   1,
+   4
+  ],
+  "veinte2": [
+   "veinte",
+   1,
+   4
+  ],
+  "quitan": [
+   "Quitan",
+   1,
+   4
+  ],
+  "techo": [
+   "techo",
+   1,
+   4
+  ],
+  "sacan": [
+   "sacan",
+   1,
+   4
+  ],
+  "recto": [
+   "recto",
+   1,
+   4
+  ],
+  "tabla": [
+   "tabla",
+   1,
+   4
+  ],
+  "cuidarle": [
+   "cuidarle",
+   1,
+   4
+  ],
+  "columna": [
+   "columna",
+   1,
+   4
+  ],
+  "si5": [
+   "Si",
+   1,
+   5
+  ],
+  "empeora": [
+   "empeora",
+   1,
+   5
+  ],
+  "cinco": [
+   "cinco",
+   1,
+   5
+  ],
+  "diez": [
+   "diez",
+   1,
+   5
+  ],
+  "y6": [
+   "Y",
+   1,
+   6
+  ],
+  "muriendo": [
+   "muriendo",
+   1,
+   6
+  ],
+  "uno2": [
+   "uno",
+   1,
+   6
+  ],
+  "tres": [
+   "tres",
+   1,
+   6
+  ],
+  "puerta": [
+   "puerta",
+   1,
+   6
+  ],
+  "sin": [
+   "sin",
+   1,
+   6
+  ],
+  "tabla2": [
+   "tabla",
+   1,
+   6
+  ],
+  "primero": [
+   "primero",
+   1,
+   6
+  ],
+  "viva": [
+   "viva",
+   1,
+   6
+  ],
+  "cuanto": [
+   "Cuanto",
+   1,
+   7
+  ],
+  "peor": [
+   "peor",
+   1,
+   7
+  ],
+  "rapido": [
+   "rápido",
+   1,
+   7
+  ],
+  "sacan2": [
+   "sacan",
+   1,
+   7
+  ],
+  "duele": [
+   "duele",
+   1,
+   8
+  ],
+  "cuello": [
+   "cuello",
+   1,
+   8
+  ],
+  "respira": [
+   "respira",
+   1,
+   8
+  ],
+  "habla": [
+   "habla",
+   1,
+   8
+  ],
+  "uno3": [
+   "Uno",
+   1,
+   8
+  ],
+  "diez2": [
+   "diez",
+   1,
+   8
+  ],
+  "veinte3": [
+   "veinte",
+   1,
+   8
+  ],
+  "comenta": [
+   "Comenta",
+   1,
+   8
+  ],
+  "compartir": [
+   "Mándaselo",
+   1,
+   9
+  ],
+  "acierta": [
+   "quien",
+   1,
+   9
+  ],
+  "descripcion": [
+   "Opositas",
+   1,
+   10
+  ],
+  "marca": [
+   "Bomberados",
+   1,
+   10
+  ],
+  "prueba": [
+   "Pruébala",
+   1,
+   10
+  ],
+  "dias": [
+   "días",
+   1,
+   10
+  ]
+ }
+}
