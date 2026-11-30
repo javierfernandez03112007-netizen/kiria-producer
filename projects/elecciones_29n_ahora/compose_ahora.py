@@ -76,7 +76,7 @@ def compose(fi):
 def init():
     global SUBS, NOTE, NOTE_T
     NOTE = chip("Plató virtual · fotos reales de archivo", 30, "#DCE3EE", "#10141C", "bold")
-    NOTE_T = (at("sesenta") - 0.2, at("ciento", 1, 3) + 0.4)      # desde que se ven las pantallas (el libro entero) hasta que la cámara ya está delante de la del partido
+    NOTE_T = (-0.3, at("diputados") + 0.3)      # desde el principio (ya se ve la foto de Sánchez) hasta que se ven las cuatro pantallas y el hemiciclo
     SUBS = Subs(LINES, KEY, {}, y=305, size=96, style="accent", accent=hex_bgr(WH), stroke=8, face="impact")   # algo más arriba de lo habitual (330): debajo empieza la pantalla de cada candidato
 
 
@@ -166,7 +166,7 @@ def main(dst=os.path.join(ROOT, "out", "elecciones_29n_ahora.mp4")):
     cmd = ["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "bgr24", "-s", f"{W}x{H}", "-r", str(FPS),
            "-i", "-", "-i", AUDIO, "-i", sfxp, "-filter_complex",
            "[1:a]loudnorm=I=-15:TP=-1.5:LRA=11,aresample=48000,aformat=channel_layouts=stereo,apad[v];[2:a]volume=0.8[s];[v][s]amix=inputs=2:duration=first:normalize=0,volume=1.6dB,alimiter=limit=0.89:level=false[a]",
-           "-map", "0:v", "-map", "[a]", "-c:v", "libx264", "-preset", "slow", "-crf", "20", "-maxrate", "7M", "-bufsize", "14M", "-pix_fmt", "yuv420p",
+           "-map", "0:v", "-map", "[a]", "-c:v", "libx264", "-preset", os.environ.get("PRESET", "medium"), "-crf", "20", "-maxrate", "7M", "-bufsize", "14M", "-pix_fmt", "yuv420p",
            "-c:a", "aac", "-b:a", "192k", "-ar", "48000", "-ac", "2", "-shortest", "-movflags", "+faststart", dst]
     ff = subprocess.Popen(cmd, stdin=subprocess.PIPE)
     with Pool(int(os.environ.get("PROCS", 4)), initializer=init) as pool:

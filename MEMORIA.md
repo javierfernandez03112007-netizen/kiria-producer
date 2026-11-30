@@ -438,6 +438,19 @@ datos oficiales, respuesta al final y pregunta de bando al cierre («¿abogado o
   (`camAt` llama al `act` del plano); (2) el desenfoque de movimiento es solo de cámara: en los planos que siguen al chaval hay que bajarlo (`mb`), si no
   él sale borroso; (3) las farolas baratas con intensidad 46 queman la noche: 8 va bien; (4) **la clave de ElevenLabs del entorno sigue en el
   encabezado «Elevenlabs» y la API pide «xi-api-key» → 401**: los efectos del monopatín, la lluvia y la ciudad se sintetizaron en `compose_intento.py`.
+- **«29N: ¿y ahora qué?» (`projects/elecciones_29n_ahora/`, 30-11-2026, el día después de las generales): ENTREGADO a las 23:05 UTC.** Javi: «el vídeo
+  de hoy va a ser sobre las elecciones, ha ganado el PP, qué pasa ahora»; al ver el primer guion (los pasos de la investidura: 23-12, el Rey, 176 / mayoría
+  simple, dos meses; guardado en `v1/`) pidió «más corto… no expliques eso, sino qué va a pasar cuando gobiernen PP y Vox, qué hará Pedro Sánchez».
+  Guion de 8 frases (44,3 s): Sánchez dimite como líder del PSOE (gestora, no recoge el acta, sigue en funciones), PP 132 + Vox 52 = 184 (escrutinio
+  provisional del Interior, 99,8 %), las promesas de cada uno con las palabras de su programa (de los capítulos del PP y de Vox), «qué se cumple dependerá
+  del pacto» (Abascal aún no dice si quiere ministros). Escena hecha sobre la del capítulo de Vox (mismo plató y fotos): `35_chapter.js` nuevo (el rótulo
+  «SECRETARIO GENERAL» cae con «dimite», hemiciclo de 350 escaños dibujado en la pantalla grande con la raya de 176 —`wallDraw` admite `hemi`, `maj`,
+  `big`, `pillY`—, haz de luz de Vox al PP, nómina, cesta, niños, avión, podio, silla con «?», cartel de la gestora, acta y reloj de arena). Render: aquí
+  y las 6 máquinas (`render-e13-*`; a las que acababan antes se les dio el final del trozo de aquí, que era el más lento: ≈ 0,24 fotogramas/s aquí frente a
+  ≈ 0,6 por máquina de ayuda). Lecciones: (1) al copiar un proyecto, cambiar la página por defecto de `capture.mjs` (`PAGE`), que apunta al proyecto
+  original: la primera prueba salió con la escena de Vox; (2) **el disco se llenó** (100 %) y el montaje se quedó colgado: borrar `out/frames` de vídeos
+  ya entregados (se recuperaron 6 GB); (3) Javi pidió deshacer los tres archivos de la escena y luego eligió recuperarla: estaba en el último commit
+  (`git checkout HEAD -- …`). Portada: «SÁNCHEZ DIMITE / PP + VOX: 184 / ¿QUÉ TE CAMBIA?» sobre las cuatro pantallas y el hemiciclo.
 - **«¿Y si tu dinero caducara?» (`projects/dinero_caduca/`, 28-11-2026): la idea 1 de cinco «¿Y si…?».** Javi pidió el estilo: «mucho flujo óptico,
   muñecos blancos, fondo negro, tonalidades grises, que destaquen las cosas y la cámara siga la importancia, bien enfocada, a una distancia justa
   humana, ni tan cerca ni tan lejos»; luego «Corto 45 segundos» y mandó su voz (ElevenLabs, Danny v4). Historia real: Wörgl (Austria, 1932), billetes
