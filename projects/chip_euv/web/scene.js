@@ -1256,7 +1256,9 @@ const euro = n => Math.round(n).toLocaleString('es-ES').replace(/,/g, '.');
 const SIL = { P0: new THREE.Vector3(0, -0.14, 0), N: 5200 };
 function buildSilicon(parent) { const G = new THREE.Group(); G.position.copy(SIL.P0); parent.add(G); SIL.G = G;
   // la mesa oscura donde cae la arena
-  const top = new THREE.Mesh(new THREE.CircleGeometry(0.6, 64), new THREE.MeshStandardMaterial({ color: 0x050505, roughness: 0.92, metalness: 0.05, envMapIntensity: 0.2 })); top.rotation.x = -Math.PI / 2; top.receiveShadow = true; G.add(top); SIL.table = top;
+  // (transparente para poder desvanecerla cuando sale el crisol; un poco «hacia atrás» en profundidad para que el baño, a su misma altura, siempre gane)
+  const top = new THREE.Mesh(new THREE.CircleGeometry(0.6, 64), new THREE.MeshStandardMaterial({ color: 0x050505, roughness: 0.92, metalness: 0.05, envMapIntensity: 0.2, transparent: true, polygonOffset: true, polygonOffsetFactor: 2, polygonOffsetUnits: 2 }));
+  top.rotation.x = -Math.PI / 2; top.receiveShadow = true; top.renderOrder = -1; G.add(top); SIL.table = top;
   // granos: icosaedros deformados, tonos de cuarzo (blanco translúcido, beige, ámbar)
   const geo = new THREE.IcosahedronGeometry(0.00085, 0); { const p = geo.attributes.position, R = rng(3); for (let i = 0; i < p.count; i++) p.setXYZ(i, p.getX(i) * (0.75 + R() * 0.5), p.getY(i) * (0.7 + R() * 0.5), p.getZ(i) * (0.75 + R() * 0.5)); geo.computeVertexNormals(); }
   SIL.grainM = new THREE.MeshPhysicalMaterial({ color: 0xffffff, roughness: 0.55, metalness: 0, clearcoat: 0.25, emissive: 0xff7a1a, emissiveIntensity: 0, envMapIntensity: 0.45 });
@@ -1273,6 +1275,7 @@ function buildSilicon(parent) { const G = new THREE.Group(); G.position.copy(SIL
   { const prof = [[0.0, 0], [0.27, 0], [0.3, 0.02], [0.3, 0.2], [0.31, 0.21]].map(([x, y]) => new THREE.Vector2(x, y)); const out = new THREE.Mesh(new THREE.LatheGeometry(prof, 96), grM); CR.add(out);
     const ip = [[0.0, 0.012], [0.25, 0.012], [0.28, 0.03], [0.28, 0.205]].map(([x, y]) => new THREE.Vector2(x, y)); const inn = new THREE.Mesh(new THREE.LatheGeometry(ip, 96), qzM); inn.material.side = THREE.DoubleSide; CR.add(inn); }
   SIL.meltM = new THREE.MeshStandardMaterial({ color: 0x331000, emissive: 0xff7d22, emissiveIntensity: 2.4, roughness: 0.15, metalness: 0.4 });
+  SIL.crM = [grM, qzM, SIL.meltM]; SIL.crM.forEach(m => { m.transparent = true; });     // aparecen poco a poco (a la vez que la mesa se va)
   SIL.melt = new THREE.Mesh(new THREE.CircleGeometry(0.275, 96), SIL.meltM); SIL.melt.userData.noShadow = true; SIL.melt.rotation.x = -Math.PI / 2; SIL.melt.position.y = 0.15; CR.add(SIL.melt);
   SIL.meltL = new THREE.PointLight(0xff8a30, 0, 3, 2); SIL.meltL.position.y = 0.4; CR.add(SIL.meltL);
   // la semilla y el lingote (perfil: cuello fino, hombro y cuerpo; se escala en largo al crecer)
@@ -1284,11 +1287,22 @@ function buildSilicon(parent) { const G = new THREE.Group(); G.position.copy(SIL
   SIL.rod = cyl(0.006, 0.006, 1.4, new THREE.MeshStandardMaterial({ color: 0x9aa0a8, metalness: 1, roughness: 0.3 }), 12); SIL.rod.position.y = 0.95 + 0.7; ING.add(SIL.rod);
   // las obleas (discos de 30 cm, pulidos como un espejo, con un leve tornasol) para el corte
   SIL.wafM = new THREE.MeshPhysicalMaterial({ color: 0xb8bfc8, metalness: 1, roughness: 0.04, clearcoat: 1, iridescence: 0.55, iridescenceIOR: 1.5, iridescenceThicknessRange: [300, 600], envMapIntensity: 1.3 });
-  SIL.waf = []; const WG = new THREE.Group(); CR.add(WG); SIL.wg = WG;
-  for (let i = 0; i < 14; i++) { const w = cyl(0.15, 0.15, 0.012, SIL.wafM, 96); w.visible = false; WG.add(w); SIL.waf.push(w); }
+  // el corte: 14 rodajas del cuerpo del lingote (x de −0,475 a 0,145 con el lingote tumbado). Al cortarse son tan gruesas que juntas SON el lingote (el
+  // canto, del mismo metal); luego se separan y adelgazan hasta obleas, con las caras pulidas como un espejo
+  SIL.X0 = -0.475; SIL.PITCH = 0.62 / 14;
+  SIL.slabM = new THREE.MeshPhysicalMaterial({ color: 0x7d838c, metalness: 1, roughness: 0.24, clearcoat: 0.5, envMapIntensity: 1.0 });
+  SIL.waf = []; const WG = new THREE.Group(); CR.add(WG); SIL.wg = WG; const wgeo = new THREE.CylinderGeometry(0.152, 0.152, 1, 96);
+  for (let i = 0; i < 14; i++) { const w = new THREE.Mesh(wgeo, [SIL.slabM, SIL.wafM, SIL.wafM]); w.visible = false; WG.add(w); SIL.waf.push(w); }
   SIL.wire = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.0015, 0.0015), new THREE.MeshBasicMaterial({ color: 0xdfe8ff, toneMapped: false })); SIL.wire.visible = false; WG.add(SIL.wire);
+  // los hilos de la sierra: uno entre cada dos rodajas, atraviesan el lingote de arriba abajo
+  SIL.wireM = new THREE.MeshBasicMaterial({ color: 0xdfe8ff, toneMapped: false, transparent: true }); SIL.wires = new THREE.Group(); SIL.wires.visible = false; WG.add(SIL.wires);
+  for (let i = 1; i < 14; i++) { const b = new THREE.Mesh(new THREE.BoxGeometry(0.0013, 0.0013, 0.42), SIL.wireM); b.userData.noShadow = true; b.position.x = SIL.X0 + i * SIL.PITCH; SIL.wires.add(b); }
   G.traverse(o => { if (o.isMesh && o !== SIL.grains && !o.userData.noShadow) { o.castShadow = true; o.receiveShadow = true; } });
   SIL.env = darkEnv(['#6c8cff', '#ffffff', '#ffb36a'], 1.4); useEnv(WG, SIL.env, 0.9);
+  SIL.slabM.envMap = null; SIL.slabM.envMapIntensity = 1.0; SIL.slabM.needsUpdate = true;     // el canto refleja como el lingote (el entorno del estudio)
+  // la punta del lingote (hombro y cuello): al cortarse se separa y sale del cuadro por la derecha (después de useEnv: comparte material con el lingote)
+  { const prof = [[0, 0], [0.152, 0], [0.1, 0.08], [0.03, 0.13], [0.008, 0.16], [0.008, 0.33], [0, 0.33]].map(([x, y]) => new THREE.Vector2(x, y));
+    SIL.cap = new THREE.Mesh(new THREE.LatheGeometry(prof, 96), SIL.ingM); SIL.cap.rotation.z = -Math.PI / 2; SIL.cap.castShadow = SIL.cap.receiveShadow = true; SIL.cap.visible = false; WG.add(SIL.cap); }
   return G; }
 const _ms = new THREE.Matrix4(), _qs = new THREE.Quaternion(), _es = new THREE.Euler(), _ps = new THREE.Vector3(), _ss = new THREE.Vector3();
 // fall: 0–1 (la arena cae del chip al montón) · melt: 0–1 (se funde) · scale: tamaño del crisol (0 = no está … 1) · grow: 0–1 (crece el lingote)
@@ -1304,20 +1318,26 @@ function siliconAt(t, s) { const fall = clamp(s.fall ?? 0), melt = clamp(s.melt 
     SIL.grains.instanceMatrix.needsUpdate = true; SIL.grainM.emissiveIntensity = 2.2 * eio(melt); SIL.grainM.emissive.setRGB(1, 0.42 + 0.1 * melt, 0.08); }
   // el crisol y el baño: aparecen al fundirse (escalan desde el tamaño del montón)
   const keep = pick > 0.25;                          // al venir la oblea a cámara, se quita lo demás (va a entrar en la máquina)
-  SIL.cr.children.forEach(o => { if (o !== SIL.wg) o.visible = !keep; }); SIL.waf.forEach((w, i) => { if (keep && i !== Math.floor(SIL.waf.length / 2)) w.visible = false; });
-  SIL.cr.visible = sc > 0.001; SIL.cr.scale.setScalar(Math.max(0.001, sc)); SIL.cr.position.y = -0.15 * sc; SIL.table.visible = sc < 0.02;   // la mesa de la arena se quita al salir el crisol (si no, el baño y la mesa se pelean)
-  SIL.meltM.emissiveIntensity = 2.4 * (1 - 0.3 * cool) * (0.92 + 0.08 * Math.sin(t * 7)); SIL.meltL.intensity = 4 * sc * (1 - cool * 0.5);
-  // el lingote: crece hacia arriba desde el baño (la semilla baja, toca y sube)
-  const ingOn = grow > 0.001 && pick < 0.999; SIL.ing.visible = ingOn;
-  if (ingOn) { const L = eio(grow), tl = eio(tilt); SIL.ingMesh.scale.set(1, Math.max(0.02, L), 1); SIL.ingM.emissiveIntensity = 1.6 * (1 - cool);
+  SIL.cr.children.forEach(o => { if (o !== SIL.wg) o.visible = !keep; });
+  // (el crisol aparece poco a poco mientras la mesa de la arena se desvanece; cr = 0–1)
+  const cr = clamp(s.cr ?? (sc > 0.02 ? 1 : 0)), CS = 0.42;
+  SIL.cr.visible = sc > 0.001 && cr > 0.002; SIL.cr.scale.setScalar(Math.max(0.001, sc)); SIL.cr.position.y = -0.15 * sc;
+  SIL.crM.forEach(m => { m.opacity = cr; m.depthWrite = cr > 0.5; }); SIL.table.visible = cr < 0.998; SIL.table.material.opacity = 1 - cr; SIL.table.material.depthWrite = cr < 0.5;
+  SIL.meltM.emissiveIntensity = 2.4 * (1 - 0.3 * cool) * (0.92 + 0.08 * Math.sin(t * 7)); SIL.meltL.intensity = 4 * sc * (1 - cool * 0.5) * cr;
+  // el lingote: la semilla baja colgada de su varilla, toca el baño y el lingote crece hacia arriba (primero fino como la semilla, luego con todo su grosor)
+  const seed = clamp(s.seed ?? 1), ingOn = (grow > 0.001 || (s.seed ?? 0) > 0.001) && pick < 0.999; SIL.ing.visible = ingOn;
+  if (ingOn) { const L = eio(grow), tl = eio(tilt), rs = lerp(0.055, 1, ss(clamp(L / 0.32))); SIL.ingMesh.scale.set(rs, Math.max(0.02, L), rs); SIL.ingM.emissiveIntensity = 1.6 * (1 - cool);
     if (tilt <= 0) { SIL.ing.position.set(0, 0.15, 0); SIL.ingMesh.position.y = 0; SIL.ing.rotation.set(0, t * 0.6, 0); }          // crece desde el baño, girando
     else { SIL.ing.position.set(0, 0.15 + 0.475 + 0.075 * tl, 0); SIL.ingMesh.position.y = -0.475; SIL.ing.rotation.set(0, 0, -Math.PI / 2 * tl); }   // se tumba por su centro
-    SIL.rod.position.y = 0.95 * L + 0.7; SIL.rod.visible = tilt <= 0; SIL.ingMesh.visible = cut < 0.02; }
-  // el corte: el lingote se cambia por una pila de obleas que se separan como un abanico; la del medio viene a cámara
-  const n = SIL.waf.length; SIL.wire.visible = cut > 0.001 && cut < 0.6; SIL.wire.position.set(0.0, 0.7 - 0.6 * cut, 0.0);
+    SIL.rod.position.y = 0.95 * L + 0.7 + 0.3 * (1 - eio(seed)) / Math.max(0.05, sc); SIL.rod.visible = tilt <= 0; SIL.ingMesh.visible = grow > 0.001 && cut < CS; }
+  // el corte: los hilos de la sierra atraviesan el lingote de arriba abajo; entonces el lingote ya son 14 rodajas que se separan como un abanico y
+  // adelgazan hasta obleas; la punta sale por la derecha y la oblea del medio viene a cámara
+  const n = SIL.waf.length, fan = clamp((cut - CS) / (1 - CS)); SIL.wire.visible = false;
   SIL.wg.position.set(0, 0.7, 0); SIL.wg.rotation.y = 0;
-  SIL.waf.forEach((w, i) => { w.visible = cut > 0.02; if (!w.visible) return; const k = eio(clamp(cut * 1.3 - i * 0.012)), x = (i - (n - 1) / 2) * lerp(0.0125, 0.05, k);
-    w.rotation.set(0, 0, Math.PI / 2 + (i - (n - 1) / 2) * 0.06 * k); w.position.set(x, 0, 0);
+  SIL.wires.visible = cut > 0.001 && cut < 0.48; SIL.wires.position.y = lerp(0.2, -0.2, clamp((cut - 0.06) / 0.34)) - 0.05 * clamp((cut - 0.4) / 0.08); SIL.wireM.opacity = clamp(cut / 0.06) * (1 - clamp((cut - 0.4) / 0.08));
+  SIL.cap.visible = cut >= CS && pick < 0.999; SIL.cap.position.set(0.145 + 0.6 * eio(clamp(fan / 0.6)), 0, 0);
+  SIL.waf.forEach((w, i) => { w.visible = cut >= CS; if (!w.visible) return; const k = eio(clamp(fan * 1.3 - i * 0.012)), x = lerp(SIL.X0 + (i + 0.5) * SIL.PITCH, (i - (n - 1) / 2) * 0.05, k);
+    w.scale.set(1, lerp(SIL.PITCH * 0.999, 0.012, k), 1); w.rotation.set(0, 0, Math.PI / 2 + (i - (n - 1) / 2) * 0.06 * k); w.position.set(x, 0, 0);
     if (i === Math.floor(n / 2)) { const p = eio(clamp(pick * 1.6)), ld = eio(clamp((pick - 0.62) / 0.38));      // viene a cámara (de cara) y luego baja de canto: «entra en la máquina»
       w.position.set(lerp(x, 0, p), lerp(0, 0.1, p) - 0.75 * ld, lerp(0, 0.32, p)); w.rotation.set(lerp(0, Math.PI / 2, p) - Math.PI / 2 * 0.9 * ld, 0, lerp(Math.PI / 2, 0, p)); } }); }
 // ---------------------------------------------------------------- «Así funciona: el chip»: DENTRO DE LA MÁQUINA (la fuente de luz)
@@ -2200,7 +2220,7 @@ function buildMirrors(parent) { const G = new THREE.Group(); G.position.copy(MIR
   for (const [m, e, k] of [[M.face, MIR.cubeRT.texture, 1.6], [M.faceS, menv, 0.7], [M.bevel, menv, 0.8], [M.face6, MIR.senv, 1.1], [M.bevel6, MIR.senv, 0.8], [MIR.wafM, menv, 1.2]]) { m.envMap = e; m.envMapIntensity = k; m.needsUpdate = true; }
   T.traverse(o => { if (o.isMesh && o.material && o.material.isMeshStandardMaterial) { o.castShadow = true; o.receiveShadow = true; } });
   MIR.tmats = new Set(); T.traverse(o => { if (o.isMesh && o.material && o.material.isMeshStandardMaterial) MIR.tmats.add(o.material); }); MIR.tmats.add(M.faceS);
-  for (const m of MIR.tmats) m.userData.base = { c: m.color.clone(), e: m.envMapIntensity, cc: m.clearcoat ?? 0, si: m.specularIntensity ?? 1 };
+  for (const m of MIR.tmats) m.userData.base = { c: m.color.clone(), e: m.envMapIntensity, cc: m.clearcoat ?? 0, si: m.specularIntensity ?? 1, op: m.opacity, tr0: m.transparent, dw: m.depthWrite };
   return G; }
 
 // el contorno de Alemania (TopoJSON de world-atlas: la tierra firme y las islas) → un núcleo fino (cinta estrecha) + un halo de manchas suaves
@@ -2284,6 +2304,9 @@ function mirrorsAt(t, s) { const L = MIR_L, beam = clamp(s.beam ?? 0), ger = cla
     for (let i = 1; i <= 5; i++) MIR.mir[i].face.material = MIR.M.face; for (const sg of MIR.segs) sg.parts[1].me.visible = sg.parts[0].me.visible; renderer.shadowMap.autoUpdate = au; }
   // (la torre no se vuelve transparente: se le apaga la luz; color, reflejos y barniz bajan a negro y queda solo el espejo que crece)
   const tl = tk * tk; for (const m of MIR.tmats) { const B0 = m.userData.base; m.color.copy(B0.c).multiplyScalar(tl); m.envMapIntensity = B0.e * tl; if (m.isMeshPhysicalMaterial) { m.clearcoat = Math.max(1e-4, B0.cc * tl); m.specularIntensity = B0.si * tl; } }
+  // (al final del apagado la torre, ya casi negra, se funde con el fondo: si desapareciera de golpe, se vería saltar el fondo y la luz del suelo)
+  { const op = clamp(tk / 0.5), tr = op < 0.999; for (const m of MIR.tmats) { const B0 = m.userData.base; if (!!m.userData.tr !== tr) { m.userData.tr = tr; m.transparent = tr || B0.tr0; m.needsUpdate = true; }
+      m.opacity = B0.op * op; m.depthWrite = tr ? op > 0.5 && B0.dw : B0.dw; } }
   // (crece de forma exponencial: el mismo «tanto por ciento» cada instante, que es como se ve crecer algo; va por delante de la torre, hacia la cámara)
   const gr = ss(seg(ger, 0.06, 0.86)), m6 = MIR.mir[6], R6 = L.R[6];
   m6.face.morphTargetInfluences[0] = ss(seg(ger, 0.04, 0.4)); MIR.fp[6].morphTargetInfluences[0] = m6.face.morphTargetInfluences[0];
@@ -2406,18 +2429,31 @@ const RIG = { chip: { ref: 0.12, key: ['#fff4ea', 4, [-0.5, 0.9, 0.5]], rim: ['#
 const labOf = t => { const L0 = window.LAB || {}; return L0.seq ? (L0.seq[Math.round(t)] || {}) : L0; };
 // ---- el estado de la escena en el segundo t (lo mismo que se puede forzar con window.LAB en el laboratorio)
 const ramp = (t, a, b) => eio(seg(t, a, b));
+// mezcla de dos juegos de luces (A → B, k = 0–1): cada luz pasa poco a poco de su sitio, color e intensidad en A a los de B. A y B: [centro, tamaño, RIG]
+const _RGS = [0, 1, 2, 3].map(() => ({ c: new THREE.Color(), g: new THREE.Color(), i: 0, p: new THREE.Vector3(), q: new THREE.Vector3(), d: 0 })), _RGN = ['key', 'rim', 'fill', 'hemi'];
+function rigMix(A, B, k) { if (k <= 0.001) return lightRig(...A); if (k >= 0.999) return lightRig(...B);
+  lightRig(...A); _RGN.forEach((n, j) => { const l = S.L[n], o = _RGS[j]; o.c.copy(l.color); o.i = l.intensity; o.p.copy(l.position); if (l.target) o.q.copy(l.target.position); o.d = l.distance || 0; if (l.groundColor) o.g.copy(l.groundColor); });
+  const sc = S.L.key.shadow.camera, n0 = sc.near, f0 = sc.far; lightRig(...B);
+  _RGN.forEach((n, j) => { const l = S.L[n], o = _RGS[j]; l.color.lerpColors(o.c, l.color.clone(), k); l.intensity = lerp(o.i, l.intensity, k); l.position.lerpVectors(o.p, l.position.clone(), k);
+    if (l.target) l.target.position.lerpVectors(o.q, l.target.position.clone(), k); if (o.d && l.distance) l.distance = lerp(o.d, l.distance, k); if (l.groundColor) l.groundColor.lerpColors(o.g, l.groundColor.clone(), k); });
+  sc.near = lerp(n0, sc.near, k); sc.far = lerp(f0, sc.far, k); }
 function stateAt(t) { const T = TT, s = {};
   if (t < T.Z2) {   // zona 1: fábrica, cámara de vacío, móvil, arena, lingote, oblea, cámara lenta
     s.price = eo(seg(t, 0.0, T.euros + 0.1)); s.lamps = 0.15 + 0.85 * ramp(t, T.maquina - 0.1, T.maquina + 0.4);
     s.drop50 = bump(t, T.n50 - 0.1, T.sin + 0.1, 0.35, 0.35);
     s.morph = seg(t, T.segundo + 0.15, T.sin + 0.75);                              // las gotas forman el móvil
-    s.vacFade = 1 - ramp(t, T.segundo + 0.3, T.sin + 0.6) + ramp(t, T.dentro - 0.45, T.dentro + 0.25);   // la cámara de vacío se va y vuelve
+    // de la cámara de vacío al estudio del móvil: la luz del plasma se apaga, las gotas brillan en la oscuridad y forman el móvil, y se enciende el estudio.
+    // El cambio de sitio va en el momento oscuro (la pausa entre las frases 1 y 2): no se ve ningún corte
+    s.dk = bump(t, T.segundo + 0.05, T.sin - 0.05, 0.35, 0.45); const sw = 0.5 * (T.segundo + 0.4 + T.sin - 0.05);
+    s.vacFade = t < sw ? 1 : ramp(t, T.dentro - 0.45, T.dentro + 0.25);           // la cámara de vacío se va (a oscuras) y vuelve
     s.phoneOn = t > T.segundo + 0.35 && t < T.silicio; s.phoneK = eio(seg(t, T.segundo + 0.35, T.sin + 0.75));
     s.phone = { ry: Math.PI * ramp(t, T.chip - 0.1, T.movil + 0.6), screen: 1 - ramp(t, T.final, T.final + 0.6), xray: ramp(t, T.movil + 0.1, T.final + 0.4), glow: ramp(t, T.final - 0.1, T.final + 0.4) * (1 - ramp(t, T.arena - 0.2, T.arena + 0.4)) };
-    s.sil = { fall: seg(t, T.todo - 0.05, T.arena + 0.55), melt: seg(t, T.silicio - 0.05, T.silicio + 0.85), scale: lerp(0.18, 1, ramp(t, T.silicio + 0.1, T.crece - 0.05)) * (t > T.silicio ? 1 : 0),
-      grow: seg(t, T.crece - 0.2, T.cristal + 0.45), cool: seg(t, T.cristal + 0.1, T.corta + 0.3), tilt: seg(t, T.cristal + 0.4, T.corta + 0.15), cut: seg(t, T.corta + 0.05, T.obleas + 0.45), pick: seg(t, T.obleas + 0.2, T.dentro + 0.55), on: t < T.dentro + 0.6 };
-    s.slow = t > T.dentro - 0.4 ? { fall: seg(t, T.dentro - 0.2, T.disparo + 0.35), l1: seg(t, T.disparo + 0.1, T.disparo + 0.55), flat: seg(t, T.disparo + 0.45, T.aplasta + 0.75), l2: seg(t, T.otro, T.otro + 0.45), plasma: seg(t, T.otro + 0.35, T.plasma + 0.2) } : null;
-    s.where = t < T.segundo + 0.3 || t > T.dentro - 0.45 ? 'fab' : 'studio'; }
+    // el crisol aparece a la vez que la mesa se desvanece; la semilla baja colgada de su varilla antes de que crezca el lingote; unos hilos cortan el lingote
+    s.sil = { fall: seg(t, T.todo - 0.05, T.arena + 0.55), melt: seg(t, T.silicio - 0.05, T.silicio + 0.85), scale: lerp(0.18, 1, ramp(t, T.silicio + 0.1, T.crece - 0.05)) * (t > T.silicio - 0.2 ? 1 : 0),
+      cr: ramp(t, T.silicio - 0.2, T.silicio + 0.3), seed: seg(t, T.silicio - 0.05, T.crece - 0.2),
+      grow: seg(t, T.crece - 0.2, T.cristal + 0.45), cool: seg(t, T.cristal + 0.1, T.corta + 0.3), tilt: seg(t, T.cristal + 0.4, T.corta + 0.15), cut: seg(t, T.corta + 0.15, T.obleas + 0.45), pick: seg(t, T.obleas + 0.2, T.dentro + 0.55), on: t < T.dentro + 0.6 };
+    s.slow = t > T.dentro - 0.45 ? { fall: seg(t, T.dentro - 0.2, T.disparo + 0.35), l1: seg(t, T.disparo + 0.1, T.disparo + 0.55), flat: seg(t, T.disparo + 0.45, T.aplasta + 0.75), l2: seg(t, T.otro, T.otro + 0.45), plasma: seg(t, T.otro + 0.35, T.plasma + 0.2) } : null;
+    s.where = t < sw || t > T.dentro - 0.45 ? 'fab' : 'studio'; }
   else if (t < T.Z3) { s.where = 'mirrors'; s.mir = { beam: seg(t, T.luz - 0.23, T.lisos + 0.36), germany: win(t, T.tamano - 0.37, 1.6), bump: win(t, T.bulto - 0.19, 1.7) }; }   // tiempos del módulo de los espejos (26_mirrors.js)
   else if (t < T.Z4) { s.where = 'chip'; let city = 0, finger = 0;
     if (t >= T.d0 && t < T.d1 && typeof chpDive === 'function') city = chpDive((t - T.d0) / (T.d1 - T.d0)).city; else if (t >= T.d1 && t < T.r0) city = 1;
@@ -2437,8 +2473,9 @@ function stageAt(t, st) { NOW = t; const L = window.LAB ? labOf(t) : null; if (L
     machineAssembly(S.mach, 1, 0); cratesAt(t, { count: 0 }); S.phoneBig.visible = false;
     // cámara de vacío: rápido (frase 1), se desvanece (móvil, arena), vuelve con la cámara lenta (frase 4)
     EUV.G.visible = s.vacFade > 0.01; EUV.fade.forEach(m => { m.opacity = s.vacFade; m.depthWrite = s.vacFade > 0.98; });
-    if (s.slow) euvSlow(s.slow); else euvFast(t, 1 - s.morph); if (s.morph > 0) EUV.streaks.visible = false;
-    S.dropSign.visible = s.drop50 > 0.01; if (S.dropSign.visible) { neonDraw(S.dropSign, '50.000 gotas / s', '#c9b2ff'); S.dropSign.material.opacity = s.drop50; }
+    const dk = s.dk || 0; EUV.keyL.intensity = 0.9 * (1 - dk); EUV.fade.forEach(m => { if (m.userData.e0 === undefined) m.userData.e0 = m.envMapIntensity; m.envMapIntensity = m.userData.e0 * (1 - dk); });
+    if (s.slow) euvSlow(s.slow); else euvFast(t, (1 - s.morph) * (1 - dk)); if (s.morph > 0) EUV.streaks.visible = false;
+    S.dropSign.visible = s.drop50 > 0.01; if (S.dropSign.visible) { neonDraw(S.dropSign, '50.000 gotas / s', '#c9b2ff'); S.dropSign.material.opacity = s.drop50 * (1 - dk); }
     // las gotas forman el móvil
     S.morphPts.visible = s.morph > 0.001 && s.morph < 0.999; if (S.morphPts.visible) { const a = S.morphPts.geometry.attributes.position, u = eio(s.morph);
       for (let i = 0; i < S.morph.n; i++) { const A = S.morph.a[i], B = S.morph.b[i], ph = ((i * 0.37) % 1) * 0.6, k = eio(clamp((s.morph - ph * 0.4) / 0.6)); a.setXYZ(i, lerp(A[0], B[0], k), lerp(A[1] - t * 0.0, B[1], k), lerp(A[2], B[2], k)); }
@@ -2447,12 +2484,18 @@ function stageAt(t, st) { NOW = t; const L = window.LAB ? labOf(t) : null; if (L
       S.phone.position.copy(FW); S.phone.position.y += 0.16 * ramp(t, T.todo + 0.35, T.arena + 0.35); }      // al caer la arena, el móvil se aparta hacia arriba y sale del cuadro
     S.studio.visible = w === 'studio' || (s.sil.on && t > T.todo); siliconAt(t, s.sil);
     // fondo y luces del tramo
-    if (w === 'fab' && !s.slow) { bgSet(BG.fab); lightRig(_v(-0.5, -48.6, 0.4), 3.5, RIG.fab); }
-    else if (s.slow) { bgSet(BG.vac); lightRig(FW, 0.12, RIG.vac); }
-    else if (t < T.todo) { bgSet(BG.phone); lightRig(FW, 0.12, RIG.phone); }
-    else if (t < T.silicio) { bgMix(BG.phone, BG.sand, ramp(t, T.todo, T.arena)); lightRig(_v(FW.x, FW.y - 0.12, FW.z), 0.1, RIG.sand); }
-    else if (t < T.corta) { bgMix(BG.sand, BG.melt, ramp(t, T.silicio, T.crece)); lightRig(_v(FW.x, FW.y + 0.2, FW.z), 0.6, RIG.melt); }
-    else { bgMix(BG.melt, BG.wafer, ramp(t, T.corta, T.obleas + 0.4)); lightRig(_v(FW.x, FW.y + 0.45, FW.z + 0.4), 0.6, RIG.wafer); }
+    // (entre tramos, fondo y luces se mezclan poco a poco: nunca cambian de un fotograma al siguiente)
+    const RF = [_v(-0.5, -48.6, 0.4), 3.5, RIG.fab], RP = [FW, 0.12, RIG.phone], RS = [_v(FW.x, FW.y - 0.12, FW.z), 0.1, RIG.sand], RM = [_v(FW.x, FW.y + 0.2, FW.z), 0.6, RIG.melt],
+      RW = [_v(FW.x, FW.y + 0.45, FW.z + 0.4), 0.6, RIG.wafer], RV = [FW, 0.12, RIG.vac];
+    if (w === 'fab' && !s.slow) { bgSet(BG.fab); lightRig(...RF); }
+    else if (s.slow) { const kv = ramp(t, T.dentro - 0.45, T.dentro + 0.25); bgMix(BG.wafer, BG.vac, kv); rigMix(RW, RV, kv); }
+    else if (t < T.todo - 0.15) { bgSet(BG.phone); lightRig(...RP); }
+    else if (t < T.silicio - 0.2) { bgMix(BG.phone, BG.sand, ramp(t, T.todo, T.arena)); rigMix(RP, RS, ramp(t, T.todo - 0.15, T.todo + 0.5)); }
+    else if (t < T.corta - 0.2) { bgMix(BG.sand, BG.melt, ramp(t, T.silicio - 0.2, T.crece)); rigMix(RS, RM, ramp(t, T.silicio - 0.2, T.silicio + 0.6)); }
+    else { bgMix(BG.melt, BG.wafer, ramp(t, T.corta - 0.2, T.obleas + 0.4)); rigMix(RM, RW, ramp(t, T.corta - 0.2, T.corta + 0.4)); }
+    // el momento oscuro entre la cámara de vacío y el estudio del móvil
+    if (dk > 0.001) { const f = 1 - dk, U = S.bgU; U.top.value.multiplyScalar(f); U.bot.value.multiplyScalar(f); U.halo.value.multiplyScalar(f); S.fog.color.multiplyScalar(f); scene.environmentIntensity *= f;
+      for (const n of ['key', 'rim', 'fill', 'hemi']) S.L[n].intensity *= f; }
   } else if (w === 'mirrors') { bgSet(BG.mirrors); lightRig(st.l, 0.8, RIG.mirrors); if (typeof mirrorsAt === 'function') mirrorsAt(t, s.mir); }
   else if (w === 'chip') { bgSet(BG.chip); lightRig(st.l, 0.06, RIG.chip); chipAt(t, s.chip); }
   else { // la máquina se monta (30 años) y viaja en 250 cajas; las cajas forman el móvil

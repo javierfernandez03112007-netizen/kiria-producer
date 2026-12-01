@@ -53,6 +53,7 @@ _K = {1: {"350": GO, "millones": GO, "euros:": GO, "50.000": GO, "gotas": WH},
       8: {"Mándaselo": GO}}
 KEY = {li: {norm(w): c for w, c in d.items()} for li, d in _K.items()}
 SUBS = None
+SUB_Y0 = int(os.environ.get("SUB_Y0", 480))
 
 
 def compose(fi):
@@ -60,6 +61,9 @@ def compose(fi):
     img = cv2.imread(os.path.join(FRAMES, f"f{fi:05d}.jpg"))
     if img.shape[1] != W: img = cv2.resize(img, (W, H), interpolation=cv2.INTER_LANCZOS4)
     img = img.astype(np.float32) / 255
+    # el primer trozo («350 millones de») va más abajo: a la altura normal se pisaba con el contador del precio, que sube por ahí en ese momento
+    c = next((c for c in SUBS.chunks if c["t0"] <= t < c["t1"]), None)
+    SUBS.y = SUB_Y0 if c is not None and c is SUBS.chunks[0] else 330
     SUBS.draw(img, t, 1 - prog(t, END - 0.5, 0.3))
     return (np.clip(img, 0, 1) * 255 + 0.5).astype(np.uint8).tobytes()
 

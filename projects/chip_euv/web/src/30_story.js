@@ -57,18 +57,31 @@ const RIG = { chip: { ref: 0.12, key: ['#fff4ea', 4, [-0.5, 0.9, 0.5]], rim: ['#
 const labOf = t => { const L0 = window.LAB || {}; return L0.seq ? (L0.seq[Math.round(t)] || {}) : L0; };
 // ---- el estado de la escena en el segundo t (lo mismo que se puede forzar con window.LAB en el laboratorio)
 const ramp = (t, a, b) => eio(seg(t, a, b));
+// mezcla de dos juegos de luces (A → B, k = 0–1): cada luz pasa poco a poco de su sitio, color e intensidad en A a los de B. A y B: [centro, tamaño, RIG]
+const _RGS = [0, 1, 2, 3].map(() => ({ c: new THREE.Color(), g: new THREE.Color(), i: 0, p: new THREE.Vector3(), q: new THREE.Vector3(), d: 0 })), _RGN = ['key', 'rim', 'fill', 'hemi'];
+function rigMix(A, B, k) { if (k <= 0.001) return lightRig(...A); if (k >= 0.999) return lightRig(...B);
+  lightRig(...A); _RGN.forEach((n, j) => { const l = S.L[n], o = _RGS[j]; o.c.copy(l.color); o.i = l.intensity; o.p.copy(l.position); if (l.target) o.q.copy(l.target.position); o.d = l.distance || 0; if (l.groundColor) o.g.copy(l.groundColor); });
+  const sc = S.L.key.shadow.camera, n0 = sc.near, f0 = sc.far; lightRig(...B);
+  _RGN.forEach((n, j) => { const l = S.L[n], o = _RGS[j]; l.color.lerpColors(o.c, l.color.clone(), k); l.intensity = lerp(o.i, l.intensity, k); l.position.lerpVectors(o.p, l.position.clone(), k);
+    if (l.target) l.target.position.lerpVectors(o.q, l.target.position.clone(), k); if (o.d && l.distance) l.distance = lerp(o.d, l.distance, k); if (l.groundColor) l.groundColor.lerpColors(o.g, l.groundColor.clone(), k); });
+  sc.near = lerp(n0, sc.near, k); sc.far = lerp(f0, sc.far, k); }
 function stateAt(t) { const T = TT, s = {};
   if (t < T.Z2) {   // zona 1: fábrica, cámara de vacío, móvil, arena, lingote, oblea, cámara lenta
     s.price = eo(seg(t, 0.0, T.euros + 0.1)); s.lamps = 0.15 + 0.85 * ramp(t, T.maquina - 0.1, T.maquina + 0.4);
     s.drop50 = bump(t, T.n50 - 0.1, T.sin + 0.1, 0.35, 0.35);
     s.morph = seg(t, T.segundo + 0.15, T.sin + 0.75);                              // las gotas forman el móvil
-    s.vacFade = 1 - ramp(t, T.segundo + 0.3, T.sin + 0.6) + ramp(t, T.dentro - 0.45, T.dentro + 0.25);   // la cámara de vacío se va y vuelve
+    // de la cámara de vacío al estudio del móvil: la luz del plasma se apaga, las gotas brillan en la oscuridad y forman el móvil, y se enciende el estudio.
+    // El cambio de sitio va en el momento oscuro (la pausa entre las frases 1 y 2): no se ve ningún corte
+    s.dk = bump(t, T.segundo + 0.05, T.sin - 0.05, 0.35, 0.45); const sw = 0.5 * (T.segundo + 0.4 + T.sin - 0.05);
+    s.vacFade = t < sw ? 1 : ramp(t, T.dentro - 0.45, T.dentro + 0.25);           // la cámara de vacío se va (a oscuras) y vuelve
     s.phoneOn = t > T.segundo + 0.35 && t < T.silicio; s.phoneK = eio(seg(t, T.segundo + 0.35, T.sin + 0.75));
     s.phone = { ry: Math.PI * ramp(t, T.chip - 0.1, T.movil + 0.6), screen: 1 - ramp(t, T.final, T.final + 0.6), xray: ramp(t, T.movil + 0.1, T.final + 0.4), glow: ramp(t, T.final - 0.1, T.final + 0.4) * (1 - ramp(t, T.arena - 0.2, T.arena + 0.4)) };
-    s.sil = { fall: seg(t, T.todo - 0.05, T.arena + 0.55), melt: seg(t, T.silicio - 0.05, T.silicio + 0.85), scale: lerp(0.18, 1, ramp(t, T.silicio + 0.1, T.crece - 0.05)) * (t > T.silicio ? 1 : 0),
-      grow: seg(t, T.crece - 0.2, T.cristal + 0.45), cool: seg(t, T.cristal + 0.1, T.corta + 0.3), tilt: seg(t, T.cristal + 0.4, T.corta + 0.15), cut: seg(t, T.corta + 0.05, T.obleas + 0.45), pick: seg(t, T.obleas + 0.2, T.dentro + 0.55), on: t < T.dentro + 0.6 };
-    s.slow = t > T.dentro - 0.4 ? { fall: seg(t, T.dentro - 0.2, T.disparo + 0.35), l1: seg(t, T.disparo + 0.1, T.disparo + 0.55), flat: seg(t, T.disparo + 0.45, T.aplasta + 0.75), l2: seg(t, T.otro, T.otro + 0.45), plasma: seg(t, T.otro + 0.35, T.plasma + 0.2) } : null;
-    s.where = t < T.segundo + 0.3 || t > T.dentro - 0.45 ? 'fab' : 'studio'; }
+    // el crisol aparece a la vez que la mesa se desvanece; la semilla baja colgada de su varilla antes de que crezca el lingote; unos hilos cortan el lingote
+    s.sil = { fall: seg(t, T.todo - 0.05, T.arena + 0.55), melt: seg(t, T.silicio - 0.05, T.silicio + 0.85), scale: lerp(0.18, 1, ramp(t, T.silicio + 0.1, T.crece - 0.05)) * (t > T.silicio - 0.2 ? 1 : 0),
+      cr: ramp(t, T.silicio - 0.2, T.silicio + 0.3), seed: seg(t, T.silicio - 0.05, T.crece - 0.2),
+      grow: seg(t, T.crece - 0.2, T.cristal + 0.45), cool: seg(t, T.cristal + 0.1, T.corta + 0.3), tilt: seg(t, T.cristal + 0.4, T.corta + 0.15), cut: seg(t, T.corta + 0.15, T.obleas + 0.45), pick: seg(t, T.obleas + 0.2, T.dentro + 0.55), on: t < T.dentro + 0.6 };
+    s.slow = t > T.dentro - 0.45 ? { fall: seg(t, T.dentro - 0.2, T.disparo + 0.35), l1: seg(t, T.disparo + 0.1, T.disparo + 0.55), flat: seg(t, T.disparo + 0.45, T.aplasta + 0.75), l2: seg(t, T.otro, T.otro + 0.45), plasma: seg(t, T.otro + 0.35, T.plasma + 0.2) } : null;
+    s.where = t < sw || t > T.dentro - 0.45 ? 'fab' : 'studio'; }
   else if (t < T.Z3) { s.where = 'mirrors'; s.mir = { beam: seg(t, T.luz - 0.23, T.lisos + 0.36), germany: win(t, T.tamano - 0.37, 1.6), bump: win(t, T.bulto - 0.19, 1.7) }; }   // tiempos del módulo de los espejos (26_mirrors.js)
   else if (t < T.Z4) { s.where = 'chip'; let city = 0, finger = 0;
     if (t >= T.d0 && t < T.d1 && typeof chpDive === 'function') city = chpDive((t - T.d0) / (T.d1 - T.d0)).city; else if (t >= T.d1 && t < T.r0) city = 1;
@@ -88,8 +101,9 @@ function stageAt(t, st) { NOW = t; const L = window.LAB ? labOf(t) : null; if (L
     machineAssembly(S.mach, 1, 0); cratesAt(t, { count: 0 }); S.phoneBig.visible = false;
     // cámara de vacío: rápido (frase 1), se desvanece (móvil, arena), vuelve con la cámara lenta (frase 4)
     EUV.G.visible = s.vacFade > 0.01; EUV.fade.forEach(m => { m.opacity = s.vacFade; m.depthWrite = s.vacFade > 0.98; });
-    if (s.slow) euvSlow(s.slow); else euvFast(t, 1 - s.morph); if (s.morph > 0) EUV.streaks.visible = false;
-    S.dropSign.visible = s.drop50 > 0.01; if (S.dropSign.visible) { neonDraw(S.dropSign, '50.000 gotas / s', '#c9b2ff'); S.dropSign.material.opacity = s.drop50; }
+    const dk = s.dk || 0; EUV.keyL.intensity = 0.9 * (1 - dk); EUV.fade.forEach(m => { if (m.userData.e0 === undefined) m.userData.e0 = m.envMapIntensity; m.envMapIntensity = m.userData.e0 * (1 - dk); });
+    if (s.slow) euvSlow(s.slow); else euvFast(t, (1 - s.morph) * (1 - dk)); if (s.morph > 0) EUV.streaks.visible = false;
+    S.dropSign.visible = s.drop50 > 0.01; if (S.dropSign.visible) { neonDraw(S.dropSign, '50.000 gotas / s', '#c9b2ff'); S.dropSign.material.opacity = s.drop50 * (1 - dk); }
     // las gotas forman el móvil
     S.morphPts.visible = s.morph > 0.001 && s.morph < 0.999; if (S.morphPts.visible) { const a = S.morphPts.geometry.attributes.position, u = eio(s.morph);
       for (let i = 0; i < S.morph.n; i++) { const A = S.morph.a[i], B = S.morph.b[i], ph = ((i * 0.37) % 1) * 0.6, k = eio(clamp((s.morph - ph * 0.4) / 0.6)); a.setXYZ(i, lerp(A[0], B[0], k), lerp(A[1] - t * 0.0, B[1], k), lerp(A[2], B[2], k)); }
@@ -98,12 +112,18 @@ function stageAt(t, st) { NOW = t; const L = window.LAB ? labOf(t) : null; if (L
       S.phone.position.copy(FW); S.phone.position.y += 0.16 * ramp(t, T.todo + 0.35, T.arena + 0.35); }      // al caer la arena, el móvil se aparta hacia arriba y sale del cuadro
     S.studio.visible = w === 'studio' || (s.sil.on && t > T.todo); siliconAt(t, s.sil);
     // fondo y luces del tramo
-    if (w === 'fab' && !s.slow) { bgSet(BG.fab); lightRig(_v(-0.5, -48.6, 0.4), 3.5, RIG.fab); }
-    else if (s.slow) { bgSet(BG.vac); lightRig(FW, 0.12, RIG.vac); }
-    else if (t < T.todo) { bgSet(BG.phone); lightRig(FW, 0.12, RIG.phone); }
-    else if (t < T.silicio) { bgMix(BG.phone, BG.sand, ramp(t, T.todo, T.arena)); lightRig(_v(FW.x, FW.y - 0.12, FW.z), 0.1, RIG.sand); }
-    else if (t < T.corta) { bgMix(BG.sand, BG.melt, ramp(t, T.silicio, T.crece)); lightRig(_v(FW.x, FW.y + 0.2, FW.z), 0.6, RIG.melt); }
-    else { bgMix(BG.melt, BG.wafer, ramp(t, T.corta, T.obleas + 0.4)); lightRig(_v(FW.x, FW.y + 0.45, FW.z + 0.4), 0.6, RIG.wafer); }
+    // (entre tramos, fondo y luces se mezclan poco a poco: nunca cambian de un fotograma al siguiente)
+    const RF = [_v(-0.5, -48.6, 0.4), 3.5, RIG.fab], RP = [FW, 0.12, RIG.phone], RS = [_v(FW.x, FW.y - 0.12, FW.z), 0.1, RIG.sand], RM = [_v(FW.x, FW.y + 0.2, FW.z), 0.6, RIG.melt],
+      RW = [_v(FW.x, FW.y + 0.45, FW.z + 0.4), 0.6, RIG.wafer], RV = [FW, 0.12, RIG.vac];
+    if (w === 'fab' && !s.slow) { bgSet(BG.fab); lightRig(...RF); }
+    else if (s.slow) { const kv = ramp(t, T.dentro - 0.45, T.dentro + 0.25); bgMix(BG.wafer, BG.vac, kv); rigMix(RW, RV, kv); }
+    else if (t < T.todo - 0.15) { bgSet(BG.phone); lightRig(...RP); }
+    else if (t < T.silicio - 0.2) { bgMix(BG.phone, BG.sand, ramp(t, T.todo, T.arena)); rigMix(RP, RS, ramp(t, T.todo - 0.15, T.todo + 0.5)); }
+    else if (t < T.corta - 0.2) { bgMix(BG.sand, BG.melt, ramp(t, T.silicio - 0.2, T.crece)); rigMix(RS, RM, ramp(t, T.silicio - 0.2, T.silicio + 0.6)); }
+    else { bgMix(BG.melt, BG.wafer, ramp(t, T.corta - 0.2, T.obleas + 0.4)); rigMix(RM, RW, ramp(t, T.corta - 0.2, T.corta + 0.4)); }
+    // el momento oscuro entre la cámara de vacío y el estudio del móvil
+    if (dk > 0.001) { const f = 1 - dk, U = S.bgU; U.top.value.multiplyScalar(f); U.bot.value.multiplyScalar(f); U.halo.value.multiplyScalar(f); S.fog.color.multiplyScalar(f); scene.environmentIntensity *= f;
+      for (const n of ['key', 'rim', 'fill', 'hemi']) S.L[n].intensity *= f; }
   } else if (w === 'mirrors') { bgSet(BG.mirrors); lightRig(st.l, 0.8, RIG.mirrors); if (typeof mirrorsAt === 'function') mirrorsAt(t, s.mir); }
   else if (w === 'chip') { bgSet(BG.chip); lightRig(st.l, 0.06, RIG.chip); chipAt(t, s.chip); }
   else { // la máquina se monta (30 años) y viaja en 250 cajas; las cajas forman el móvil

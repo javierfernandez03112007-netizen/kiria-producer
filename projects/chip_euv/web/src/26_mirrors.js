@@ -272,7 +272,7 @@ function buildMirrors(parent) { const G = new THREE.Group(); G.position.copy(MIR
   for (const [m, e, k] of [[M.face, MIR.cubeRT.texture, 1.6], [M.faceS, menv, 0.7], [M.bevel, menv, 0.8], [M.face6, MIR.senv, 1.1], [M.bevel6, MIR.senv, 0.8], [MIR.wafM, menv, 1.2]]) { m.envMap = e; m.envMapIntensity = k; m.needsUpdate = true; }
   T.traverse(o => { if (o.isMesh && o.material && o.material.isMeshStandardMaterial) { o.castShadow = true; o.receiveShadow = true; } });
   MIR.tmats = new Set(); T.traverse(o => { if (o.isMesh && o.material && o.material.isMeshStandardMaterial) MIR.tmats.add(o.material); }); MIR.tmats.add(M.faceS);
-  for (const m of MIR.tmats) m.userData.base = { c: m.color.clone(), e: m.envMapIntensity, cc: m.clearcoat ?? 0, si: m.specularIntensity ?? 1 };
+  for (const m of MIR.tmats) m.userData.base = { c: m.color.clone(), e: m.envMapIntensity, cc: m.clearcoat ?? 0, si: m.specularIntensity ?? 1, op: m.opacity, tr0: m.transparent, dw: m.depthWrite };
   return G; }
 
 // el contorno de Alemania (TopoJSON de world-atlas: la tierra firme y las islas) → un núcleo fino (cinta estrecha) + un halo de manchas suaves
@@ -356,6 +356,9 @@ function mirrorsAt(t, s) { const L = MIR_L, beam = clamp(s.beam ?? 0), ger = cla
     for (let i = 1; i <= 5; i++) MIR.mir[i].face.material = MIR.M.face; for (const sg of MIR.segs) sg.parts[1].me.visible = sg.parts[0].me.visible; renderer.shadowMap.autoUpdate = au; }
   // (la torre no se vuelve transparente: se le apaga la luz; color, reflejos y barniz bajan a negro y queda solo el espejo que crece)
   const tl = tk * tk; for (const m of MIR.tmats) { const B0 = m.userData.base; m.color.copy(B0.c).multiplyScalar(tl); m.envMapIntensity = B0.e * tl; if (m.isMeshPhysicalMaterial) { m.clearcoat = Math.max(1e-4, B0.cc * tl); m.specularIntensity = B0.si * tl; } }
+  // (al final del apagado la torre, ya casi negra, se funde con el fondo: si desapareciera de golpe, se vería saltar el fondo y la luz del suelo)
+  { const op = clamp(tk / 0.5), tr = op < 0.999; for (const m of MIR.tmats) { const B0 = m.userData.base; if (!!m.userData.tr !== tr) { m.userData.tr = tr; m.transparent = tr || B0.tr0; m.needsUpdate = true; }
+      m.opacity = B0.op * op; m.depthWrite = tr ? op > 0.5 && B0.dw : B0.dw; } }
   // (crece de forma exponencial: el mismo «tanto por ciento» cada instante, que es como se ve crecer algo; va por delante de la torre, hacia la cámara)
   const gr = ss(seg(ger, 0.06, 0.86)), m6 = MIR.mir[6], R6 = L.R[6];
   m6.face.morphTargetInfluences[0] = ss(seg(ger, 0.04, 0.4)); MIR.fp[6].morphTargetInfluences[0] = m6.face.morphTargetInfluences[0];
