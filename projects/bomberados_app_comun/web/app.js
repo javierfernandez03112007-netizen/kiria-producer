@@ -188,7 +188,7 @@ export function stage(o = {}) {
   const em = new THREE.ShaderMaterial({ uniforms: { uTime: { value: 0 }, uAmt: { value: 1 } }, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
     vertexShader: `attribute vec4 seed; uniform float uTime, uAmt; varying float vA;
     void main(){ float life = 4.0 + seed.w * 5.0; float k = fract(uTime / life + seed.x);
-      vec3 p = vec3((seed.x - 0.5) * 18.0 + sin(uTime * 0.7 + seed.y * 20.0) * 0.6, -1.6 + k * 9.0, -9.0 + seed.z * 13.0);
+      vec3 p = vec3((seed.x - 0.5) * 18.0 + sin(uTime * 0.7 + seed.y * 20.0) * 0.6, -1.6 + k * 9.0, -9.0 + seed.z * 9.5);
       p.x += sin(k * 6.0 + seed.z * 9.0) * 0.4;
       vec4 mv = modelViewMatrix * vec4(p, 1.0); gl_Position = projectionMatrix * mv;
       vA = sin(k * 3.14159) * uAmt * (0.4 + 0.6 * seed.y); gl_PointSize = (3.0 + seed.w * 7.0) * 26.0 / -mv.z; }`,
@@ -242,11 +242,14 @@ export function makePhone() {
 // pinta un fotograma de grabación en la pantalla (cover), tapa la barra de estado y pone una propia
 export async function paintRec(x, name, sec, o = {}) {
   const im = await recFrame(name, sec);
-  if (!im) { x.fillStyle = '#300'; x.fillRect(0, 0, SCR_W, SCR_H); return; }
-  const z = o.zoom || 1, fx = o.fx ?? 0.5, fy = o.fy ?? 0.5;
-  const s = Math.max(SCR_W / im.width, SCR_H / im.height) * z;
+  if (!im) { x.fillStyle = '#300'; x.fillRect(0, 0, x.canvas.width, x.canvas.height); return; }
+  const z = o.zoom || 1, fx = o.fx ?? 0.5, fy = o.fy ?? 0.5, CW = x.canvas.width, CH = x.canvas.height;
+  const s = Math.max(CW / im.width, CH / im.height) * z;
   const dw = im.width * s, dh = im.height * s;
-  const dx = (SCR_W - dw) * fx, dy = (SCR_H - dh) * fy;
+  let FX_ = fx, FY_ = fy;                                            // o.cx, o.cy: punto de la grabación (0..1) que queda centrado
+  if (o.cx !== undefined && dw > CW) FX_ = cl((CW / 2 - o.cx * dw) / (CW - dw));
+  if (o.cy !== undefined && dh > CH) FY_ = cl((CH / 2 - o.cy * dh) / (CH - dh));
+  const dx = (CW - dw) * FX_, dy = (CH - dh) * FY_;
   x.drawImage(im, dx, dy, dw, dh);
   if (o.cover) for (const [a, b, c, d, lab] of o.cover) {           // tapar nombres: [x, y, w, h, texto] en px de la grabación de 600 de ancho
     const k = s * im.width / 600; x.fillStyle = o.coverFill || '#121316'; x.fillRect(dx + a * k, dy + b * k, c * k, d * k);
@@ -273,6 +276,31 @@ export function tap(x, X, Y, k) {                                    // toque de
   if (k <= 0 || k >= 1) return;
   x.beginPath(); x.arc(X, Y, 20 + 70 * k, 0, 7); x.fillStyle = `rgba(255,122,26,${0.45 * (1 - k)})`; x.fill();
   x.beginPath(); x.arc(X, Y, 22, 0, 7); x.fillStyle = `rgba(255,255,255,${0.8 * (1 - sm(0.4, 1, k))})`; x.fill();
+}
+
+// ------------------------------------------------------------------ MONITOR (para la versión web de la app: simulacro)
+export function makeMonitor(cw = 900, ch = 1015, w = 1.3) {
+  const g0 = new THREE.Group(), h = w * ch / cw;
+  g0.add(new THREE.Mesh(new RoundedBoxGeometry(w + 0.12, h + 0.12, 0.08, 6, 0.05), new THREE.MeshStandardMaterial({ color: 0x15161a, metalness: 0.8, roughness: 0.3 })));
+  const tex = canvasTex(cw, ch, (x, W, H) => { x.fillStyle = '#0d0e11'; x.fillRect(0, 0, W, H); });
+  const scr = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map: tex, toneMapped: false })); scr.position.z = 0.041; g0.add(scr);
+  const foot = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.6, 0.06), new THREE.MeshStandardMaterial({ color: 0x2a2c30, metalness: 0.9, roughness: 0.3 })); foot.position.set(0, -h / 2 - 0.3, -0.06); g0.add(foot);
+  const base0 = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.04, 0.5), foot.material); base0.position.set(0, -h / 2 - 0.6, 0); g0.add(base0);
+  scene.add(g0); const ctx = tex.userData.ctx;
+  return { group: g0, tex, ctx, w: cw, h: ch,
+    async paint(fn) { ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 1; ctx.fillStyle = '#0d0e11'; ctx.fillRect(0, 0, cw, ch); await fn(ctx, cw, ch); tex.needsUpdate = true; } };
+}
+
+// ------------------------------------------------------------------ planos con CORTES (Javi: un corte cada 1–2 s, la cámara sigue lo que pasa)
+// list: [{t, p, l, fov, p2, l2, fov2}] — cada plano va de (p, l) a (p2, l2) suavemente hasta el siguiente; corte seco entre planos
+export function camShots(list) {
+  return t => {
+    let i = 0; while (i + 1 < list.length && list[i + 1].t <= t) i++;
+    const s = list[i], e = i + 1 < list.length ? list[i + 1].t : T.end, k = sm(0, 1, cl((t - s.t) / Math.max(0.1, e - s.t)));
+    const P = s.p2 || s.p, Lk = s.l2 || s.l;
+    return { p: V(mx(s.p[0], P[0], k), mx(s.p[1], P[1], k), mx(s.p[2], P[2], k)), l: V(mx(s.l[0], Lk[0], k), mx(s.l[1], Lk[1], k), mx(s.l[2], Lk[2], k)),
+      fov: mx(s.fov ?? 34, s.fov2 ?? s.fov ?? 34, k), cut: s.t };
+  };
 }
 
 // ------------------------------------------------------------------ tarjeta 3D con lienzo (px → metros: 1 m = 400 px)
