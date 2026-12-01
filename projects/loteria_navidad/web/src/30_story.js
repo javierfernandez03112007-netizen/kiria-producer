@@ -27,6 +27,8 @@ async function buildScene() { buildTimes();
 // ---- fondo y luces
 const BG = { stage: { top: '#0c0605', bot: '#020101', halo: '#3c1209', haloK: 0.5, haloW: 3, env: 0.5 }, dark: { top: '#000000', bot: '#000000', halo: '#000000', haloK: 0, haloW: 4, env: 0.15 } };
 const RIG = { stage: { key: ['#ffe2bd', 26, [-0.45, 0.95, 0.55]], rim: ['#ffb070', 14, [0.7, 0.5, -0.9]], fill: ['#8fa6c8', 0.12, [0.3, -0.2, 1]], hemi: ['#4a3028', '#050302', 0.12] },
+  // «hero»: como «stage» pero con la luz concentrada en la pieza (tamaño pequeño = el fondo queda en penumbra)
+  hero: { ref: 1, key: ['#ffe2bd', 26, [-0.45, 0.95, 0.55]], rim: ['#ffb070', 14, [0.7, 0.5, -0.9]], fill: ['#8fa6c8', 0.12, [0.3, -0.2, 1]], hemi: ['#4a3028', '#050302', 0.05] },
   close: { ref: 0.15, key: ['#ffe8cc', 5, [-0.5, 0.85, 0.7]], rim: ['#ffb070', 5, [0.7, 0.4, -0.9]], fill: ['#9fb4d8', 0.2, [0.3, -0.3, 1]], hemi: ['#4a3028', '#050302', 0.12] } };
 const labOf = t => { const L0 = window.LAB || {}; return L0.seq ? (L0.seq[Math.round(t)] || {}) : L0; };
 const ramp = (t, a, b) => eio(seg(t, a, b));
@@ -47,14 +49,26 @@ function stageAt(t, st) { NOW = t; const L = window.LAB ? labOf(t) : null; if (L
 function stageLab(t, st, L) {
   S.bgU.fwd.value.copy(st.l).sub(st.p).normalize(); bgSet(BG[L.bg || 'stage']);
   if (L.rig) lightRig(_v(L.rig[0], L.rig[1], L.rig[2]), L.rig[3], RIG[L.rig[4] || 'stage']); else lightRig(st.l, Math.max(0.3, st.p.distanceTo(st.l) * 0.6), RIG.stage);
-  stageLook(L.cones ?? 1); S.stage.visible = L.stage !== false;
+  stageLook(L.cones ?? 1, L.lights ?? 1); S.stage.visible = L.stage !== false;
   const on = n => (L.show === n || (Array.isArray(L.show) && L.show.includes(n)) || L.show === 'all');
   if (S.bombo) { S.bombo.visible = on('bombo'); if (S.bombo.visible) bomboAt(t, L.bombo || {}); }
   if (S.tickets) { S.tickets.visible = on('ticket'); if (S.tickets.visible) ticketsAt(t, L.ticket || {}); }
   if (S.coins) { S.coins.visible = on('coins'); if (S.coins.visible) coinsAt(t, L.coins || {}); }
   if (S.crowd) { S.crowd.visible = on('crowd'); if (S.crowd.visible) crowdAt(t, L.crowd || {}); }
   S.cal.visible = on('cal'); if (S.cal.visible) calAt(t, L.cal || {});
-  S.count2.visible = !!L.count2; if (L.count2) { neonDraw(S.count2, L.count2[0], L.count2[1] || '#ffd28a', L.count2[2] || ''); S.count2.position.set(...L.count2At); S.count2.quaternion.copy(cam.quaternion); S.count2.scale.setScalar(L.count2S || 1); }
-  S.count.visible = !!L.count; if (L.count) { neonDraw(S.count, L.count[0], L.count[1] || '#ffd28a', L.count[2] || ''); if (L.countAt) S.count.position.set(...L.countAt); }
+  S.count2.visible = !!L.count2; if (L.count2) { neonDraw(S.count2, L.count2[0], L.count2[1] || '#ffd28a', L.count2[2] || ''); if (L.count2Cam) camSign(S.count2, ...L.count2Cam, 1.6); else { S.count2.position.set(...L.count2At); S.count2.scale.setScalar(L.count2S || 1); } S.count2.quaternion.copy(cam.quaternion); }
+  S.count.visible = !!L.count; if (L.count) { neonDraw(S.count, L.count[0], L.count[1] || '#ffd28a', L.count[2] || ''); if (L.countAt) S.count.position.set(...L.countAt); S.count.scale.setScalar(L.countS || 1); }
   S.tags.forEach((tg, i) => { const o = (L.tags || [])[i]; if (!o) { tg.visible = false; return; } tagAt(tg, { ...o, anchor: _v(...o.anchor), at: _v(...o.at) }); });
+  txt3Lab(L.txt3);
 }
+// texto 3D del laboratorio: L.txt3 = [{ s, at: [x, y, z], size, depth, col, k, rx, ry, face }] (face: de cara a la cámara)
+const _T3 = {};
+function txt3Lab(list) { for (const k in _T3) _T3[k].visible = false; if (!list) return;
+  for (const o of list) { const key = o.s + '|' + (o.size || 0.3) + '|' + (o.depth || 0.06) + '|' + (o.col || '#ffd28a') + '|' + (o.k ?? 1.6);
+    let m = _T3[key]; if (!m) { m = text3(o.s, o.size || 0.3, o.depth || 0.06, text3Mats(o.col || '#ffd28a', o.k ?? 1.6)); S.G.add(m); _T3[key] = m; }
+    m.visible = true; m.position.set(...o.at); if (o.face) m.quaternion.copy(cam.quaternion); else m.rotation.set(o.rx || 0, o.ry || 0, 0); } }
+// pone un letrero delante de la cámara: a «ang» grados por encima del centro, a «dist» metros, ocupando «wf» del ancho del encuadre (w: ancho del letrero)
+const _csD = new THREE.Vector3(), _csU = new THREE.Vector3();
+function camSign(m, ang, dist, wf, w) { _csD.set(0, 0, -1).applyQuaternion(cam.quaternion); _csU.set(0, 1, 0).applyQuaternion(cam.quaternion);
+  m.position.copy(cam.position).addScaledVector(_csD, dist).addScaledVector(_csU, Math.tan(ang * D2) * dist);
+  m.scale.setScalar(wf * 2 * dist * Math.tan(cam.fov * D2 / 2) * cam.aspect / w); }

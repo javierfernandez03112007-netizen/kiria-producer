@@ -68,7 +68,7 @@ window.renderCover = function () {
   K = {}; for (const w of WORDS) { const key = w.n + '_' + w.li; if (K[key] === undefined) K[key] = w.start - 0.03; }
   K.start = 0; { const K0 = K; K = new Proxy(K0, { get: (o, k) => { if (typeof k === 'string' && !(k in o)) console.error('ERROR sin clave K.' + k); return o[k]; } }); }
 
-  FONT3 = new FontLoader().parse(await new TTFLoader().loadAsync(F + 'Inter-Black.otf'));
+  { const tl = new TTFLoader(); tl.reversed = true; FONT3 = new FontLoader().parse(await tl.loadAsync(F + 'Inter-Black.otf')); }   // OTF (CFF): contornos al revés que TTF
   mats(); buildMats(); S.flow = [];
   await loadEnv(); buildLights(); cam.near = 0.02; cam.far = 4000; cam.updateProjectionMatrix();
   await buildScene();

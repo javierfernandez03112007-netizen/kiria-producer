@@ -4,12 +4,14 @@
 
 // ---- neón (lienzo con resplandor): contadores y rótulos. neonDraw solo redibuja si cambia el texto
 function neonSign(w, h, px = 1024) { const c = document.createElement('canvas'); c.width = px; c.height = Math.round(px * h / w); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
-  const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map: t, transparent: true, toneMapped: false, depthWrite: false })); m.userData = { c, t, key: '' }; m.renderOrder = 8; return m; }
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map: t, transparent: true, toneMapped: false, depthWrite: false })); m.userData = { c, t, key: '' }; m.renderOrder = 8; m.add(depthOnly(m.geometry, t)); return m; }
+// copia que solo escribe profundidad donde la letra es opaca: el desenfoque (dof) lee la profundidad y así no emborrona los rótulos
+function depthOnly(geo, map) { const d = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ map, alphaTest: 0.5, colorWrite: false })); d.frustumCulled = false; return d; }
 function neonDraw(m, txt, col = '#ffd28a', sub = '') { const U = m.userData, key = txt + '|' + col + '|' + sub; if (U.key === key) return; U.key = key; const c = U.c, g = c.getContext('2d'), w = c.width, h = c.height;
-  g.clearRect(0, 0, w, h); g.textAlign = 'center'; g.textBaseline = 'middle'; fitFont(g, txt, 900, h * (sub ? 0.56 : 0.62), w * 0.94);
-  const y = h * (sub ? 0.38 : 0.5);
+  g.clearRect(0, 0, w, h); g.textAlign = 'center'; g.textBaseline = 'middle'; fitFont(g, txt, 900, h * (sub ? 0.5 : 0.62), w * 0.94);
+  const y = h * (sub ? 0.34 : 0.5);
   g.shadowColor = col; g.shadowBlur = h * 0.18; g.fillStyle = col; g.fillText(txt, w / 2, y); g.shadowBlur = h * 0.06; g.fillStyle = '#fffaf0'; g.fillText(txt, w / 2, y);
-  if (sub) { fitFont(g, sub, 800, h * 0.22, w * 0.8); g.shadowBlur = h * 0.08; g.fillStyle = col; g.fillText(sub, w / 2, h * 0.82); } U.t.needsUpdate = true; }
+  if (sub) { fitFont(g, sub, 800, h * 0.27, w * 0.9); g.shadowColor = 'rgba(0,0,0,0.9)'; g.shadowBlur = h * 0.06; g.fillStyle = '#fffaf0'; g.fillText(sub, w / 2, h * 0.8); g.shadowColor = col; g.shadowBlur = h * 0.1; g.globalAlpha = 0.55; g.fillStyle = col; g.fillText(sub, w / 2, h * 0.8); g.globalAlpha = 1; } U.t.needsUpdate = true; }
 function fitFont(c, s, weight, px, maxW) { c.font = `${weight} ${px}px Inter`; const w = c.measureText(s).width; if (w > maxW) c.font = `${weight} ${Math.floor(px * maxW / w)}px Inter`; }
 const euro = n => (n < 0 ? '−' : '') + Math.round(Math.abs(n)).toLocaleString('es-ES').replace(/,/g, '.').replace(/ /g, '.');
 // cifra que sube o baja en directo: de a a b mientras u va de 0 a 1 (frena al llegar)
@@ -21,7 +23,7 @@ const _tR = new THREE.Vector3(), _tU = new THREE.Vector3(), _tA = new THREE.Vect
 function tagMake(w = 1.0, h = 0.3) { const px = 1024, c = document.createElement('canvas'); c.width = px; c.height = Math.round(px * h / w);
   const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 8;
   const pl = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map: tex, transparent: true, toneMapped: false, depthWrite: false }));
-  pl.renderOrder = 21; pl.frustumCulled = false;
+  pl.renderOrder = 21; pl.frustumCulled = false; pl.add(depthOnly(pl.geometry, tex));
   const ln = segSet(1, 0xffffff, 2.2, 0.9); ln.renderOrder = 20;
   const dot = new THREE.Mesh(new THREE.CircleGeometry(1, 24), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, toneMapped: false, depthWrite: false })); dot.renderOrder = 21;
   const G = new THREE.Group(); G.add(pl, ln, dot); G.userData = { c, tex, pl, ln, dot, w, h, key: '' }; return G; }
@@ -29,8 +31,9 @@ function tagDraw(tg, txt, sub, n, ns, col) { const U = tg.userData, key = txt + 
   const c = U.c, g = c.getContext('2d'), w = c.width, h = c.height; g.clearRect(0, 0, w, h); g.textBaseline = 'middle'; g.textAlign = 'left';
   const t1 = '• ' + txt.slice(0, n), y1 = sub ? h * 0.32 : h * 0.5;
   g.font = `700 ${Math.round(h * (sub ? 0.3 : 0.42))}px Inter`; if ('letterSpacing' in g) g.letterSpacing = `${Math.round(h * 0.02)}px`;
-  g.shadowColor = 'rgba(0,0,0,0.85)'; g.shadowBlur = h * 0.08; g.fillStyle = '#ffffff'; g.fillText(t1, h * 0.04, y1);
-  if (sub && ns > 0) { g.font = `900 ${Math.round(h * 0.4)}px Inter`; g.shadowColor = col; g.shadowBlur = h * 0.1; g.fillStyle = col; g.fillText(sub.slice(0, ns), h * 0.04 + g.measureText('• ').width * 0.0, h * 0.74); }
+  g.shadowColor = 'rgba(0,0,0,0.9)'; g.fillStyle = 'rgba(0,0,0,0.55)'; for (const b of [0.3, 0.18]) { g.shadowBlur = h * b; g.fillText(t1, h * 0.04, y1); }   // halo oscuro: se lee sobre fondo claro
+  g.shadowBlur = h * 0.06; g.fillStyle = '#ffffff'; g.fillText(t1, h * 0.04, y1);
+  if (sub && ns > 0) { g.font = `900 ${Math.round(h * 0.4)}px Inter`; g.shadowColor = 'rgba(0,0,0,0.9)'; g.fillStyle = 'rgba(0,0,0,0.55)'; for (const b of [0.3, 0.18]) { g.shadowBlur = h * b; g.fillText(sub.slice(0, ns), h * 0.04, h * 0.74); } g.shadowColor = col; g.shadowBlur = h * 0.1; g.fillStyle = col; g.fillText(sub.slice(0, ns), h * 0.04 + g.measureText('• ').width * 0.0, h * 0.74); }
   U.tex.needsUpdate = true; }
 // o = { text, sub, anchor (Vector3, mundo), at (Vector3, mundo: donde empieza la etiqueta), size (alto de la etiqueta en metros), k, op, col }
 function tagAt(tg, o) { const U = tg.userData, k = clamp(o.k ?? 1), op = clamp(o.op ?? 1) * clamp(k * 6);

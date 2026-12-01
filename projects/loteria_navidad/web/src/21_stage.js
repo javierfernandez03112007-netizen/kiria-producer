@@ -59,7 +59,12 @@ function buildStage(parent) { const G = new THREE.Group(); parent.add(G); STG.G 
   spot(0, 9.5, 10, 0, 0.6, -1.2, 900, 0xffdcae, 0.36); spot(-6.5, 8, 2.5, 0, 0.5, -1.5, 260, 0xffb070, 0.45); spot(6.5, 8, 2.5, 0, 0.5, -1.5, 260, 0xffb070, 0.45);
   spot(0, 9, -1.5, 0, 2.6, STG.Z0, 105, 0xff9a6a, 0.55);
   STG.env = darkEnv(['#ffb468', '#ff7a3a', '#ffe0b0'], 0.9); useEnv(G, STG.env, 1);
+  STG.envMats = new Set(); G.traverse(o => { for (const m of [].concat(o.material || [])) if (m.isMeshStandardMaterial) { m.userData.envBase = m.envMapIntensity; STG.envMats.add(m); } });
   return G; }
-// k: intensidad de los conos de luz (0–1)
-// k: intensidad de los conos de luz (0–1); L: intensidad de los focos del teatro (0–1, para oscurecer el escenario)
-function stageLook(k = 1, L = 1) { if (STG.coneM) STG.coneM.uniforms.k.value = k * L; for (const l of STG.spots || []) l.intensity = l.userData.I * L; }
+// k: intensidad de los conos de luz (0–1); L: intensidad de los focos del teatro (0–1, para oscurecer el escenario: transiciones por oscuridad).
+// Con L baja también bajan los reflejos del entorno (del teatro y de la escena) y la luz «a mano» de los papelitos de la montaña; lo que se
+// mira sigue iluminado por las luces que siguen a la cámara (lightRig). Llamar después de bgSet.
+STG.amb = [];
+function stageLook(k = 1, L = 1) { if (STG.coneM) STG.coneM.uniforms.k.value = k * L; for (const l of STG.spots || []) l.intensity = l.userData.I * L;
+  const e = lerp(0.15, 1, L); for (const m of STG.envMats || []) m.envMapIntensity = m.userData.envBase * e;
+  scene.environmentIntensity *= lerp(0.35, 1, L); const a = lerp(0.08, 1, L); for (const [u, c0] of STG.amb) u.value.copy(c0).multiplyScalar(a); }
