@@ -56,3 +56,12 @@ Sin logotipos ni marcas (ni en el móvil ni en la máquina).
   31_camera (claves de cámara a distancia humana), 40_hudplan (rótulos de neón).
 - Banco de pruebas: `LABINIT` + `capture.mjs` (fotogramas sueltos a PR 0,3) y hoja de contactos; luego fotogramas de estilo a tamaño real para Javi.
 - Render final con máquinas de ayuda solo si Javi lo aprueba en este vídeo.
+
+## Ritmo (Javi, 1-12: «despacio… la velocidad precisa para que las personas lo vayan entendiendo mientras ocurre»)
+- Cada transformación dura **1,0–1,6 s** con aceleración y frenada suaves (nunca menos de 0,8 s).
+- Cada cosa importante se queda **quieta al menos 1 s** (legible) antes de transformarse en la siguiente.
+- La cámara se mueve **despacio y siempre igual de suave**: sin barridos ni giros bruscos (≤ ≈ 20° por segundo); a distancia de persona.
+  El cambio de sitio lo hace la transformación, no un vuelo rápido de la cámara.
+- La transformación empieza ≈ 0,2 s antes de la palabra que la nombra y termina antes de la siguiente idea.
+- Fuera adornos que metan prisa: sin el globo de «1 empresa»; Alemania una sola vez; el contador de cajas sube a ritmo de lectura.
+- Comprobación: vista previa a 30 fps completa; si algo no se entiende a la primera, se alarga su tramo y se acorta otro, no se acelera.
