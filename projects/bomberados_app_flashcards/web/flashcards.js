@@ -438,7 +438,8 @@ async function buildWorld() {
   const ax2 = new THREE.Mesh(new THREE.BoxGeometry(0.012, CHY * 1.1, 0.012), axM); ax2.position.set(CX0, CY0 + CHY * 0.55, CZ); AXES.add(ax2);
   for (let d = 1; d <= 7; d++) { const k = new THREE.Mesh(new THREE.BoxGeometry(0.01, 0.05, 0.01), axM); k.position.set(CX0 + d * CDX, CY0, CZ); AXES.add(k); }
   CURVE_A = lineTube(curvePts(rFree), 0xff7a1a, 0.018);
-  CURVE_B = lineTube(curvePts(rRev), 0x3ef08a, 0.02);
+  const pb = curvePts(rRev); CURVE_B = lineTube(pb, 0x3ef08a, 0.02);
+  { let L = 0; const cum = [0]; for (let i = 1; i < pb.length; i++) { L += pb[i].distanceTo(pb[i - 1]); cum.push(L); } REVF = REV.map(d => { const x = CX0 + d * CDX; let i = pb.findIndex(p => p.x >= x - 1e-6); return cum[Math.max(0, i)] / L; }); }
   // las tarjetas de los repasos (se giran en el día 1, 3 y 7)
   for (let i = 0; i < 3; i++) { const c = makeCard(i); c.scale.setScalar(0.62); world.add(c); CARDM.push(c); }
   // el calendario (S1): HOY · MAÑANA · EN 3 DÍAS · EN 7 DÍAS, con su tarjeta cada uno
@@ -465,13 +466,23 @@ function shot(t0, a, b, tag, o = {}) { SH.push({ t0, a, b, tag, ...o }); }
 function setupTimes() {
   T = { ...CUE, end: END };
   SH = [];
-  shot(0, [-0.5, 1.68, 2.45, -0.58, 1.52, 0, 44], [-0.42, 1.64, 2.8, -0.5, 1.48, 0, 44], 'cabeza');
-  shot(T.olvidar - 0.1, [0.0, 1.5, 2.9, -0.2, 1.25, 0, 44], [0.2, 1.45, 3.3, 0.0, 1.2, 0, 44], 'arena');
-  shot(T.curva - 0.15, [0.5, 1.3, 5.4, 0.78, 1.12, 0, 42], [0.75, 1.25, 5.7, 0.8, 1.1, 0, 42], 'curva');
-  shot(T.repasas - 0.15, [0.8, 1.25, 5.7, 0.8, 1.12, 0, 42], [0.82, 1.3, 5.8, 0.82, 1.15, 0, 42], 'repasos');
-  shot(T.flash1 - 0.15, [S1X + 0.4, 1.45, 5.0, S1X, 1.35, 0, 44], [S1X - 0.2, 1.35, 4.6, S1X, 1.3, 0, 44], 'calendario');
-  shot(T.crea - 0.15, [S2X - 0.3, 1.6, 5.4, S2X, 1.6, 0, 46], [S2X + 0.3, 1.65, 6.2, S2X, 1.6, 0, 46], 'mazo');
-  shot(T.cuanto - 0.15, [-0.2, 1.6, 3.2, -0.5, 1.35, 0, 44], [-0.4, 1.68, 2.6, -0.6, 1.45, 0, 44], 'pregunta');
+  shot(0, [-0.5, 1.68, 2.45, -0.58, 1.52, 0, 44], [-0.46, 1.66, 2.3, -0.56, 1.52, 0, 44], 'cabeza');
+  shot(T.cabeza - 0.05, [0.35, 1.75, 1.6, -0.2, 1.5, 0, 42], [0.45, 1.7, 1.75, -0.15, 1.45, 0, 42], 'cabeza');            // la nuca: el temario se escapa
+  shot(T.esto - 0.08, [-1.9, 1.62, 1.7, -0.75, 1.6, 0, 40], [-1.85, 1.6, 1.9, -0.7, 1.58, 0, 40], 'cabeza');            // la cara
+  shot(T.olvidar - 0.1, [0.0, 1.5, 2.9, -0.2, 1.25, 0, 44], [0.15, 1.45, 3.15, -0.05, 1.2, 0, 44], 'arena');
+  shot(T.mitad - 0.1, [0.9, 0.5, 2.0, 0.25, 0.4, 0, 42], [0.95, 0.55, 2.2, 0.3, 0.45, 0, 42], 'arena');                    // el montón de arena
+  shot(T.curva - 0.15, [0.5, 1.3, 5.4, 0.78, 1.12, 0, 42], [0.65, 1.28, 5.6, 0.8, 1.1, 0, 42], 'curva');
+  shot(T.truco - 0.1, [0.2, 1.0, 3.4, 0.45, 1.05, 0, 40], [0.3, 1.05, 3.5, 0.5, 1.05, 0, 40], 'curva');
+  shot(T.clave - 0.15, [0.8, 1.25, 5.7, 0.8, 1.12, 0, 42], [0.82, 1.28, 5.75, 0.82, 1.14, 0, 42], 'repasos');
+  shot(T.repasas - 0.1, [0.95, 1.2, 5.6, 0.82, 1.14, 0, 42], [0.85, 1.3, 5.8, 0.82, 1.15, 0, 42], 'repasos');
+  shot(T.flash1 - 0.15, [S1X + 0.4, 1.45, 5.0, S1X, 1.35, 0, 44], [S1X + 0.1, 1.4, 4.8, S1X, 1.32, 0, 44], 'calendario');
+  shot(T.avisan - 0.1, [S1X - 0.5, 1.7, 4.4, S1X, 1.4, 0, 44], [S1X - 0.3, 1.6, 4.3, S1X, 1.35, 0, 44], 'calendario');
+  shot(T.aguante - 0.1, [S1X + 0.6, 1.2, 4.5, S1X, 1.3, 0, 44], [S1X + 0.5, 1.25, 4.7, S1X, 1.3, 0, 44], 'calendario');
+  shot(T.crea - 0.15, [S2X - 0.3, 1.6, 5.4, S2X, 1.6, 0, 46], [S2X - 0.1, 1.6, 5.6, S2X, 1.6, 0, 46], 'mazo');
+  shot(T.importa - 0.1, [S2X + 0.6, 1.8, 5.8, S2X, 1.6, 0, 46], [S2X + 0.4, 1.75, 6.0, S2X, 1.6, 0, 46], 'mazo');
+  shot(T.limite - 0.1, [S2X - 0.4, 1.4, 6.0, S2X, 1.65, 0, 46], [S2X - 0.2, 1.5, 6.3, S2X, 1.65, 0, 46], 'mazo');
+  shot(T.verdad - 0.15, [-0.2, 1.6, 3.2, -0.5, 1.35, 0, 44], [-0.3, 1.64, 2.9, -0.55, 1.4, 0, 44], 'pregunta');
+  shot(T.cuanto - 0.08, [-1.9, 1.62, 1.8, -0.75, 1.6, 0, 40], [-1.8, 1.6, 2.0, -0.7, 1.58, 0, 40], 'pregunta');
   shot(T.flash2 - 0.15, [-0.3, 1.7, 4.0, -0.4, 1.6, 0, 46], [-0.3, 1.8, 4.8, -0.4, 1.7, 0, 46], 'cierre');
 }
 function curShot(t) { let s = SH[0]; for (const x of SH) if (t >= x.t0) s = x; return s; }
@@ -487,7 +498,9 @@ function camAt(t) {
 // la escena en t
 const pulse = (t, t0, w = 0.1) => Math.exp(-Math.pow((t - t0) / w, 2));
 function drawCurve(m, f) { const n = Math.floor(cl(f) * m.userData.total / 6) * 6; m.geometry.setDrawRange(0, n); m.visible = n > 0; }
-function revT(k) { return T.repasas + 0.4 + k * ((T.despacio + 0.4 - T.repasas - 0.4) / 3); }      // cuándo se gira la tarjeta del repaso k
+const DRAW_B = () => [T.repasas + 0.15, T.despacio + 0.85];
+let REVF = [0.15, 0.42, 0.93];
+function revT(k) { const [a, b] = DRAW_B(); return a + REVF[k] * (b - a); }      // cuándo llega la línea al repaso k (y se gira su tarjeta)
 function update(t) {
   const P = camAt(t), tag = curShot(t).tag;
   cam.position.copy(P.p); cam.quaternion.copy(P.q); cam.fov = P.fov; cam.updateProjectionMatrix(); cam.updateMatrixWorld();
@@ -498,21 +511,21 @@ function update(t) {
   WORDM.forEach((m, i) => {
     const u = m.userData, base = HEAD.clone().add(V(0.05 + Math.cos(t * 0.6 + u.ph) * u.r * 0.9, 0.06 + u.y * 0.8 + 0.05 * Math.sin(t * 0.8 + u.ph), u.z + Math.sin(t * 0.6 + u.ph) * u.r * 0.5));
     // se escapa: hacia la nuca y cae con la arena (cada palabra a su hora, entre el gancho y «hoy»)
-    const t0 = 0.4 + u.out * (T.hoy - 0.4), k = pr(t, t0, 1.1);
+    const t0 = 0.3 + u.out * (T.hoy - 0.3), k = pr(t, t0, 1.1);
     let p = base, a = 1;
-    if (k > 0 && t < T.cuanto) { const e = e3(Math.min(1, k * 1.6)), fall = Math.max(0, k * 1.6 - 1); p = base.clone().lerp(NUCA, e).add(V(0.5 * fall, -1.6 * fall * fall, 0)); a = 1 - sm(0.55, 1, k); }
-    if (t >= T.cuanto) { const keep = i % 2 === 0; a = keep ? sm(T.cuanto, T.cuanto + 0.4, t) : 0; p = base; }
-    m.position.copy(p); m.quaternion.copy(cam.quaternion); m.material.opacity = a; m.visible = a > 0.01 && (t < T.flash1 - 0.2 || t >= T.cuanto - 0.2);
+    if (k > 0 && t < T.verdad) { const e = e3(Math.min(1, k * 1.6)), fall = Math.max(0, k * 1.6 - 1); p = base.clone().lerp(NUCA, e).add(V(0.5 * fall, -1.6 * fall * fall, 0)); a = 1 - sm(0.55, 1, k); }
+    if (t >= T.verdad) { const keep = i % 2 === 0; a = keep ? sm(T.verdad, T.verdad + 0.4, t) : 0; p = base; }
+    m.position.copy(p); m.quaternion.copy(cam.quaternion); m.material.opacity = a; m.visible = a > 0.01 && (t < T.flash1 - 0.2 || t >= T.verdad - 0.2);
   });
-  SAND.u.uTime.value = t; SAND.mesh.visible = (t < T.curva + 0.6) || (t >= T.cuanto - 0.2 && t < T.flash2);
+  SAND.u.uTime.value = t; SAND.mesh.visible = (t < T.curva + 0.6) || (t >= T.verdad - 0.2 && t < T.flash2);
   SAND.u.uOpacity.value = leak > 0 ? 1 : 0.35;
   PILE.scale.set(mx(0.3, 1.0, sm(0, T.hoy, t)), mx(0.3, 1.0, sm(0, T.hoy, t)), mx(0.3, 1.0, sm(0, T.hoy, t)));
-  HEADG.visible = PILE.visible = t < T.flash1 - 0.2 || t >= T.cuanto - 0.2;
+  HEADG.visible = PILE.visible = t < T.flash1 - 0.2 || t >= T.verdad - 0.2;
   // la curva sin repasos se dibuja con la arena; luego la de los repasos (diente de sierra)
   const showCurve = t >= T.curva - 0.3 && t < T.flash1 - 0.2;
   AXES.visible = showCurve; AXES.scale.setScalar(1);
   drawCurve(CURVE_A, showCurve ? sm(T.curva - 0.2, T.truco + 0.3, t) : 0);
-  drawCurve(CURVE_B, showCurve ? sm(T.repasas + 0.2, T.despacio + 1.0, t) : 0);
+  drawCurve(CURVE_B, showCurve ? pr(t, DRAW_B()[0], DRAW_B()[1] - DRAW_B()[0]) : 0);
   CURVE_A.material.color.setRGB(2.2, 0.9, 0.2).multiplyScalar(t > T.repasas ? 0.45 : 1);
   CARDM.forEach((c, k) => {
     const d = REV[k], tf = revT(k), on = showCurve && t > tf - 0.6;
@@ -581,18 +594,23 @@ async function overlay(t) {
   const tag = curShot(t).tag;
   const win = (t0, t1) => sm(t0 - 0.12, t0 + 0.08, t) * (1 - sm(t1 - 0.2, t1, t));
   // gancho: SI OPOSITAS A BOMBERO… (segmenta) y el reloj que corre
-  const ka = win(0, T.olvidar);
-  if (ka > 0.01) { g.save(); g.globalAlpha = ka; g.translate(540, 1420); g.scale(0.9 + 0.1 * pop(t, 0, 0.4), 0.9 + 0.1 * pop(t, 0, 0.4)); rr(-360, -58, 720, 116, 58); g.fillStyle = ORANGE; g.fill(); txt('SI OPOSITAS A BOMBERO…', 0, 22, 70, '#0b0c10', 400, 'center', 'Bebas'); g.restore(); }
-  const ke = win(T.esto - 0.05, T.olvidar + 0.2);
-  if (ke > 0.01) { g.save(); g.globalAlpha = ke; g.translate(540, 1580); g.scale(0.7 + 0.3 * pop(t, T.esto - 0.05, 0.35), 0.7 + 0.3 * pop(t, T.esto - 0.05, 0.35)); txt('¿QUÉ LE PASA?', 0, 0, 96, GOLD2, 400, 'center', 'Bebas'); g.restore(); }
+  const pill = (text, col, tc, a, k, y = 1420) => { if (a <= 0.01) return; g.save(); g.globalAlpha = a; g.translate(540, y); g.scale(0.85 + 0.15 * k, 0.85 + 0.15 * k); g.font = '400 70px Bebas'; const w = g.measureText(text).width + 90; rr(-w / 2, -58, w, 116, 58); g.fillStyle = col; g.fill(); txt(text, 0, 22, 70, tc, 400, 'center', 'Bebas'); g.restore(); };
+  pill('SI OPOSITAS A BOMBERO…', ORANGE, '#0b0c10', win(0, T.cabeza), pop(t, 0, 0.4));
+  pill('ALGO TE ROBA EL ESTUDIO', RED2, '#FFFFFF', win(T.cabeza - 0.05, T.esto), pop(t, T.cabeza - 0.05, 0.35));
+  const ke = win(T.esto - 0.05, T.olvidar);
+  if (ke > 0.01) { g.save(); g.globalAlpha = ke; g.translate(540, 1460); g.scale(0.7 + 0.3 * pop(t, T.esto - 0.05, 0.35), 0.7 + 0.3 * pop(t, T.esto - 0.05, 0.35)); txt('¿Y NI TE ENTERAS?', 0, 0, 104, GOLD2, 400, 'center', 'Bebas'); g.restore(); }
+  // la palabra: OLVIDAR (golpe, temblor y separación de colores)
+  const ko = win(T.olvidar - 0.05, T.mitad - 0.2);
+  if (ko > 0.01) { const sh = 10 * Math.exp(-Math.pow((t - T.olvidar) / 0.15, 2)); g.save(); g.globalAlpha = ko; g.translate(540 + sh * Math.sin(t * 90), 980); g.scale(0.8 + 0.2 * pop(t, T.olvidar - 0.05, 0.3), 0.8 + 0.2 * pop(t, T.olvidar - 0.05, 0.3));
+    g.globalCompositeOperation = 'lighter'; txt('OLVIDAR', -6, 0, 230, 'rgba(255,40,40,0.8)', 400, 'center', 'Bebas'); txt('OLVIDAR', 6, 0, 230, 'rgba(40,200,255,0.8)', 400, 'center', 'Bebas'); g.globalCompositeOperation = 'source-over'; txt('OLVIDAR', 0, 0, 230, '#FFFFFF', 400, 'center', 'Bebas'); g.restore(); }
   // olvidar: RECUERDAS 100 % → 40 % y el reloj hasta 24 h
   const kr = win(T.olvidar - 0.1, T.curva - 0.1);
   if (kr > 0.01) {
-    const hrs = 24 * sm(T.olvidar, T.hoy, t), val = 100 * mx(1, 0.4, sm(T.olvidar, T.hoy, t));
+    const hrs = 24 * sm(T.olvidar, T.hoy, t), val = 100 * mx(1, 0.45, sm(T.olvidar, T.hoy, t));
     meter(540, 1440, val, val > 60 ? GREEN2 : val > 45 ? GOLD2 : RED2, kr, 'RECUERDAS');
     clock(860, 640, t, kr, hrs);
     const km = pop(t, T.mitad - 0.05, 0.35);
-    if (km > 0) chip(540, 1650, 'MÁS DE LA MITAD, FUERA', RED2, Math.min(1, km * 2) * kr, 0.85 + 0.15 * km, 60);
+    if (km > 0) chip(540, 1650, 'NI LA MITAD', RED2, Math.min(1, km * 2) * kr, 0.85 + 0.15 * km, 66);
   }
   // la curva del olvido: rótulos de los ejes y de los repasos
   if (tag === 'curva' || tag === 'repasos') {
@@ -601,37 +619,40 @@ async function overlay(t) {
     const [ax, ay] = scr(V(CX0, CY0 + CHY + 0.12, CZ)), [dx, dy] = scr(V(CX0 + 7.4 * CDX, CY0 - 0.1, CZ));
     txt('RECUERDAS', ax + 6, ay - 4, 46, 'rgba(255,255,255,0.85)', 400, 'left', 'Bebas'); txt('DÍAS →', dx, dy + 40, 46, 'rgba(255,255,255,0.85)', 400, 'right', 'Bebas');
     chip(540, 620, 'LA CURVA DEL OLVIDO', ORANGE, sm(T.curva, T.curva + 0.3, t), 1, 66);
-    const kt = pop(t, T.truco - 0.05, 0.35); if (kt > 0 && t < T.repasas) chip(540, 1460, 'Y TIENE TRUCO…', GOLD2, Math.min(1, kt * 2), 0.85 + 0.15 * kt, 70);
+    const kt = pop(t, T.truco - 0.05, 0.35); if (kt > 0 && t < T.clave - 0.1) { const gl = Math.exp(-Math.pow((t - T.truco - 0.05) / 0.12, 2)); g.save(); g.translate(gl * 14 * Math.sin(t * 120), 0); chip(540, 1460, 'Y SE PUEDE HACKEAR', GREEN2, Math.min(1, kt * 2), 0.85 + 0.15 * kt, 72); g.restore(); }
+    const ks = pop(t, T.estudiar - 0.08, 0.3); if (ks > 0 && t < T.repasas - 0.05) { chip(540, 1460, 'ESTUDIAR MÁS', RED2, Math.min(1, ks * 2), 0.9, 70); const st = e3(pr(t, T.estudiar + 0.35, 0.25)); if (st > 0) { g.save(); g.strokeStyle = RED2; g.lineWidth = 12; g.lineCap = 'round'; g.beginPath(); g.moveTo(330, 1500); g.lineTo(330 + 420 * st, 1420); g.stroke(); g.restore(); } }
     for (let k = 0; k < 3; k++) {
       const tf = revT(k); if (t < tf - 0.2) continue;
       const [x, y] = scr(V(CX0 + REV[k] * CDX, CY0 - 0.2, CZ)); chip(cl(x, 150, 930), y, `REPASO ${k + 1}`, GREEN2, pop(t, tf - 0.1, 0.3), 0.8, 44);
     }
-    const kd = pop(t, T.despacio - 0.05, 0.35); if (kd > 0) chip(540, 1460, 'CADA VEZ SE OLVIDA MÁS DESPACIO', GREEN2, Math.min(1, kd * 2), 0.8 + 0.12 * kd, 56);
+    const kd = pop(t, T.repasas - 0.05, 0.35); if (kd > 0) chip(540, 1460, 'REPASAR JUSTO ANTES', GREEN2, Math.min(1, kd * 2), 0.85 + 0.15 * kd, 70);
     g.restore();
   }
   // el calendario
   if (tag === 'calendario') {
     const a = sm(T.flash1 - 0.15, T.flash1 + 0.1, t) * (1 - sm(T.crea - 0.35, T.crea - 0.1, t));
     chip(540, 500, 'FLASHCARDS · BOMBERADOS', ORANGE, a * sm(T.flash1, T.flash1 + 0.3, t), 1, 64);
-    chip(540, 1640, 'TE AVISAN SOLAS DE CUÁNDO REPASAR', GREEN2, a * pop(t, T.avisan - 0.05, 0.35), 0.85, 54);
+    chip(540, 1640, 'TE DICEN CUÁNDO REPASAR', GREEN2, a * pop(t, T.avisan - 0.05, 0.35) * (1 - sm(T.aguante - 0.2, T.aguante, t)), 0.9, 60);
+    chip(540, 1640, 'LA MEMORIA AGUANTA MÁS', GOLD2, a * pop(t, T.aguante - 0.05, 0.35), 0.9, 60);
   }
   // crea / importa / sin límite
   if (tag === 'mazo') {
-    const a = sm(T.crea - 0.15, T.crea + 0.1, t) * (1 - sm(T.cuanto - 0.35, T.cuanto - 0.1, t));
+    const a = sm(T.crea - 0.15, T.crea + 0.1, t) * (1 - sm(T.verdad - 0.35, T.verdad - 0.1, t));
     g.save(); g.globalAlpha = a;
     const kc = pr(t, T.crea, 0.9), s = '¿QUÉ ES UNA BIE?', n = Math.floor(s.length * kc);
     if (t < T.importa + 0.4) { g.save(); g.translate(540, 760); rr(-330, -110, 660, 220, 30); g.fillStyle = '#F6F2E8'; g.fill(); g.lineWidth = 6; g.strokeStyle = ORANGE; g.stroke(); txt('NUEVA TARJETA', 0, -52, 44, ORANGE, 400, 'center', 'Bebas'); txt(s.slice(0, n) + ((t * 2) % 1 < 0.5 ? '|' : ' '), 0, 40, 76, '#16181d', 400, 'center', 'Bebas'); g.restore(); }
     chip(540, 600, 'IMPORTA TUS TARJETAS', CYAN2, pop(t, T.importa - 0.05, 0.35) * (1 - sm(T.limite - 0.3, T.limite, t)), 0.9, 58);
     const kl = pop(t, T.limite - 0.08, 0.4);
-    if (kl > 0) { g.save(); g.translate(540, 1560); g.scale(kl, kl); txt('∞', 0, 40, 220, GOLD2, 700, 'center', 'Inter'); g.restore(); chip(540, 600, 'SIN LÍMITE', GOLD2, Math.min(1, kl * 2), 1, 70); }
+    if (kl > 0) { g.save(); g.translate(540, 1560); g.scale(kl, kl); txt('∞', 0, 40, 220, GOLD2, 700, 'center', 'Inter'); g.restore(); chip(540, 600, 'SIN LÍMITE', GOLD2, Math.min(1, kl * 2) * (1 - sm(T.sitio - 0.2, T.sitio, t)), 1, 70); chip(540, 600, 'TODO EN UN SITIO', ORANGE, pop(t, T.sitio - 0.05, 0.35), 1, 70); }
     g.restore();
   }
   // la pregunta
   if (tag === 'pregunta') {
-    const a = sm(T.cuanto - 0.15, T.cuanto + 0.1, t) * (1 - sm(T.flash2 - 0.3, T.flash2 - 0.05, t));
+    const a = sm(T.verdad - 0.15, T.verdad + 0.1, t) * (1 - sm(T.flash2 - 0.3, T.flash2 - 0.05, t));
     g.save(); g.globalAlpha = a;
-    const kq = pop(t, T.ayer - 0.3, 0.4); if (kq > 0) { g.save(); g.translate(540, 1460); g.scale(kq, kq); txt('¿ %?', 0, 60, 210, GOLD2, 400, 'center', 'Bebas'); g.restore(); }
-    chip(540, 1660, 'COMENTA CUÁNTO TE ACUERDAS', GOLD2, pop(t, T.comenta - 0.05, 0.35), 0.85, 56);
+    chip(540, 1440, 'DIME LA VERDAD', ORANGE, pop(t, T.verdad - 0.05, 0.35) * (1 - sm(T.cuanto - 0.15, T.cuanto, t)), 0.95, 70);
+    chip(540, 1440, '¿CUÁNTO RECUERDAS DE AYER?', GOLD2, pop(t, T.cuanto - 0.05, 0.35), 0.85, 64);
+    const kq = pop(t, T.ayer - 0.15, 0.4); if (kq > 0) { g.save(); g.translate(540, 1640); g.scale(kq, kq); txt('¿ %?', 0, 50, 150, GOLD2, 400, 'center', 'Bebas'); g.restore(); }
     g.restore();
   }
   closing(t);
@@ -660,7 +681,7 @@ window.renderAt = async t => {
   }
   if (N > 1) update(t);
   finMat.uniforms.tSrc.value = accRT.texture; finMat.uniforms.uTime.value = t;
-  const cuts = [T.olvidar - 0.1, T.curva - 0.15, T.flash1 - 0.15, T.crea - 0.15, T.cuanto - 0.15];
+  const cuts = [T.olvidar - 0.1, T.curva - 0.15, T.flash1 - 0.15, T.crea - 0.15, T.verdad - 0.15];
   finMat.uniforms.uFlash.value = Math.max(...cuts.map(c => pulse(t, c, 0.06) * 0.3), pulse(t, T.marca, 0.08) * 0.3);
   finMat.uniforms.uFlashCol.value.setRGB(1, 0.85, 0.6);
   finMat.uniforms.uDim.value = (tag => tag === 'cierre' ? mx(1, 0.5, sm(T.marca - 0.2, T.marca + 0.2, t)) : 1)(s0.tag) * (1 - sm(T.end - 0.3, T.end, t));
@@ -670,7 +691,7 @@ window.renderAt = async t => {
 };
 window.__cam = t => { const P = camAt(t); return [P.p.x, P.p.y, P.p.z].map(v => +v.toFixed(2)).concat([+P.fov.toFixed(1)]); };
 window.__T = () => T;
-window.renderCover = () => window.renderAt(window.COVER_T ?? 1.6);
+window.renderCover = () => window.renderAt(window.COVER_T ?? 1.8);
 
 (async () => {
   try {
