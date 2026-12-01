@@ -448,6 +448,12 @@ datos oficiales, respuesta al final y pregunta de bando al cierre («¿abogado o
   (`camAt` llama al `act` del plano); (2) el desenfoque de movimiento es solo de cámara: en los planos que siguen al chaval hay que bajarlo (`mb`), si no
   él sale borroso; (3) las farolas baratas con intensidad 46 queman la noche: 8 va bien; (4) **la clave de ElevenLabs del entorno sigue en el
   encabezado «Elevenlabs» y la API pide «xi-api-key» → 401**: los efectos del monopatín, la lluvia y la ciudad se sintetizaron en `compose_intento.py`.
+- **«Lotería de Navidad: ¿cuánto te devuelve de verdad tu décimo?» (`projects/loteria_navidad/`, 1-12-2026): elegida por Javi** entre cuatro ideas
+  (coche que cae al agua, motor de avión, robo de Amberes, lotería). Guion de 9 frases (140 palabras, ≈ 48 s) con fuentes en `FUENTES.md`: 205 series
+  y 4.100 millones de emisión en 2026, 70 % a premios (2.870 M€), el Gordo 400.000 € por décimo con 72.000 para Hacienda (20 % de lo que pasa de
+  40.000), 15.304 premios por serie (85 de cada 100 décimos sin nada), y dos cálculos propios: comprarlo todo pierde 1.416,55 millones y cada décimo
+  devuelve de media 13,09 € de 20. La parte que no va a premios se dice «se queda en Loterías, que es del Estado» (la comisión del vendedor, 4 o 4,5 %
+  según la fuente, no se dice). Sin logotipo de Loterías ni el diseño real del décimo. Falta: la voz de Javi. Aplicar `engine/REFERENCIAS.md`.
 - **«Así funciona: el chip» (`projects/chip_euv/`, 1-12-2026): la máquina EUV de 350 millones. ENTREGADO a las 19:12 UTC.** Javi lo eligió entre cinco ideas («algo muy
   demandado… lento y perfecto»), pidió 45 s y el precio en el gancho («Trescientos cincuenta millones de euros: eso es lo que cuesta esta máquina…»), y al
   mandar su voz: «paso a paso de forma progresiva… la distancia de cámara justa con la vista humana… las cosas se van transformando realmente, el móvil
