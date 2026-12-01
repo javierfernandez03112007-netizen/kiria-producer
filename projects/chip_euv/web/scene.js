@@ -1232,7 +1232,7 @@ function buildMachine() { const G = new THREE.Group(), U = G.userData;
 function buildCleanroom() { const G = new THREE.Group();
   const ft = floorTex(); ft.wrapS = ft.wrapT = THREE.RepeatWrapping; ft.repeat.set(40, 40);
   const floor = new THREE.Mesh(new THREE.PlaneGeometry(24, 24), new THREE.MeshStandardMaterial({ map: ft, color: 0x9a9da3, roughness: 0.32, metalness: 0.35, envMapIntensity: 0.4 })); floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true; G.add(floor);
-  const wallM = new THREE.MeshStandardMaterial({ map: panelTex(21, '#8c877d'), color: 0xffffff, roughness: 0.75, envMapIntensity: 0.25 }); wallM.map.wrapS = THREE.RepeatWrapping; wallM.map.repeat.set(6, 1);
+  const wallM = new THREE.MeshStandardMaterial({ map: panelTex(21, '#6b675f'), color: 0xffffff, roughness: 0.75, envMapIntensity: 0.25 }); wallM.map.wrapS = THREE.RepeatWrapping; wallM.map.repeat.set(6, 1);
   const back = new THREE.Mesh(new THREE.PlaneGeometry(24, 4.6), wallM); back.position.set(2, 2.3, -4.2); back.receiveShadow = true; G.add(back);
   const side = new THREE.Mesh(new THREE.PlaneGeometry(14, 4.6), wallM); side.rotation.y = Math.PI / 2; side.position.set(-5.5, 2.3, 2.8); G.add(side);
   // techo de filtros: retícula oscura con paneles de luz ámbar
@@ -1288,7 +1288,7 @@ function buildSilicon(parent) { const G = new THREE.Group(); G.position.copy(SIL
   for (let i = 0; i < 14; i++) { const w = cyl(0.15, 0.15, 0.012, SIL.wafM, 96); w.visible = false; WG.add(w); SIL.waf.push(w); }
   SIL.wire = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.0015, 0.0015), new THREE.MeshBasicMaterial({ color: 0xdfe8ff, toneMapped: false })); SIL.wire.visible = false; WG.add(SIL.wire);
   G.traverse(o => { if (o.isMesh && o !== SIL.grains && !o.userData.noShadow) { o.castShadow = true; o.receiveShadow = true; } });
-  SIL.env = darkEnv(['#6c8cff', '#ffffff', '#ffb36a'], 1.0); useEnv(WG, SIL.env, 1.2);
+  SIL.env = darkEnv(['#6c8cff', '#ffffff', '#ffb36a'], 1.4); useEnv(WG, SIL.env, 2.0);
   return G; }
 const _ms = new THREE.Matrix4(), _qs = new THREE.Quaternion(), _es = new THREE.Euler(), _ps = new THREE.Vector3(), _ss = new THREE.Vector3();
 // fall: 0–1 (la arena cae del chip al montón) · melt: 0–1 (se funde) · scale: tamaño del crisol (0 = no está … 1) · grow: 0–1 (crece el lingote)
@@ -1327,7 +1327,7 @@ function siliconAt(t, s) { const fall = clamp(s.fall ?? 0), melt = clamp(s.melt 
 const EUV = {};
 function glowTex() { return canvasTex(256, 256, (g, w, h) => { const gr = g.createRadialGradient(w / 2, h / 2, 0, w / 2, h / 2, w / 2); gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(0.18, 'rgba(255,255,255,0.75)'); gr.addColorStop(0.5, 'rgba(255,255,255,0.18)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = gr; g.fillRect(0, 0, w, h); }); }
 function buildChamber(parent) { const C = MCH.chamber, G = new THREE.Group(); G.position.copy(C); parent.add(G); EUV.G = G; EUV.C = C;
-  const wallM = new THREE.MeshStandardMaterial({ color: 0x1c1b24, metalness: 0.75, roughness: 0.32, side: THREE.BackSide, envMapIntensity: 0.5 });
+  const wallM = new THREE.MeshStandardMaterial({ color: 0x121118, metalness: 0.6, roughness: 0.45, side: THREE.BackSide, envMapIntensity: 0.5 });
   G.add(new THREE.Mesh(new THREE.SphereGeometry(0.5, 64, 32), wallM));
   const steel = new THREE.MeshStandardMaterial({ color: 0x8a8f98, metalness: 1, roughness: 0.25, envMapIntensity: 0.7 });
   for (let i = -2; i <= 2; i++) { const r = Math.sqrt(0.25 - (i * 0.15) ** 2) - 0.004; const rib = new THREE.Mesh(new THREE.TorusGeometry(r, 0.006, 8, 96), steel); rib.rotation.x = Math.PI / 2; rib.position.y = i * 0.15; G.add(rib); }
@@ -1361,7 +1361,7 @@ const _m4e = new THREE.Matrix4(), _qe = new THREE.Quaternion(), _s3e = new THREE
 function euvFast(t, k = 1) { const E = EUV; E.streaks.visible = true; E.drop.visible = false;
   for (let i = 0; i < E.N; i++) { const u = ((t * 1.6 + i / E.N) % 1), y = 0.27 - u * 0.6; _p3e.set(0, y, 0); _s3e.set(1, 1, 1); _m4e.compose(_p3e, _qe.identity(), _s3e); E.streaks.setMatrixAt(i, _m4e); } E.streaks.instanceMatrix.needsUpdate = true;
   const fl = 0.85 + 0.15 * Math.sin(t * 61) * Math.sin(t * 23); E.glow.material.opacity = 0.55 * k * fl; E.glow.scale.setScalar(0.09 * (0.9 + 0.1 * fl)); E.core.material.opacity = 0.8 * k * fl; E.core.scale.setScalar(0.022);
-  E.light.intensity = 1.6 * k * fl; E.lzM.opacity = 0; E.lzGlow.material.opacity = 0; }
+  E.light.intensity = 0.55 * k * fl; E.lzM.opacity = 0; E.lzGlow.material.opacity = 0; }
 // modo lento: s = { fall: 0–1 (la gota baja hasta el centro), l1: 0–1 (primer disparo), flat: 0–1 (se aplasta), l2: 0–1 (segundo disparo), plasma: 0–1 }
 function euvSlow(s) { const E = EUV; E.streaks.visible = false; E.drop.visible = (s.plasma ?? 0) < 0.6;
   const y = lerp(0.24, 0, eio(clamp(s.fall ?? 1))); E.drop.position.set(0, y, 0);
@@ -1554,8 +1554,8 @@ async function buildScene() { buildTimes();
   const G = new THREE.Group(); scene.add(G); S.G = G;
   S.fab = new THREE.Group(); G.add(S.fab); S.fab.position.set(0, -50, 0); S.mach = buildMachine(); S.fab.add(S.mach); S.room = buildCleanroom(); S.fab.add(S.room);
   buildChamber(S.fab); EUV.fadeMats = []; EUV.G.traverse(o => { if (o.isMesh && o.material && !o.material.blending) {} });
-  S.price = neonSign(2.6, 0.5); S.price.position.set(-0.75, 3.3, 1.05); S.fab.add(S.price);
-  S.dropSign = neonSign(0.24, 0.07); S.dropSign.position.set(0.13, 0.12, 0.12); EUV.G.add(S.dropSign);
+  S.price = neonSign(2.6, 0.5); S.price.position.set(-0.85, 3.3, 1.05); S.price.scale.setScalar(0.82); S.fab.add(S.price);
+  S.dropSign = neonSign(0.2, 0.06); S.dropSign.position.set(0.06, 0.13, 0.16); EUV.G.add(S.dropSign);
   buildCrates(S.fab); S.phoneBig = buildPhone(); S.phoneBig.position.set(1.5, 1.4, 0.4); S.phoneBig.visible = false; S.fab.add(S.phoneBig);
   S.phone = buildPhone(); S.phone.position.copy(FW); G.add(S.phone);
   S.studio = new THREE.Group(); S.studio.position.copy(FW); G.add(S.studio); buildSilicon(S.studio);
@@ -1577,12 +1577,13 @@ BG.wafer = { top: '#0a0c14', bot: '#020204', halo: '#2a3048', haloK: 0.6, haloW:
 BG.vac = { top: '#08061a', bot: '#020106', halo: '#3a2370', haloK: 0.5, haloW: 4, env: 0.6 };
 BG.mirrors = { top: '#06050f', bot: '#010103', halo: '#3a2470', haloK: 0.5, haloW: 4, env: 0.6 };
 BG.chip = { top: '#07091a', bot: '#020208', halo: '#2a1f5a', haloK: 0.6, haloW: 4, env: 0.8 };
-BG.fab = { top: '#140e07', bot: '#040302', halo: '#6a4514', haloK: 0.45, haloW: 3, env: 0.4, fog: ['#22180b', 0.03] };
+BG.fab = { top: '#140e07', bot: '#040302', halo: '#6a4514', haloK: 0.45, haloW: 3, env: 0.4, fog: ['#1a1209', 0.05] };
 BG.dark = { top: '#000000', bot: '#000000', halo: '#000000', haloK: 0, haloW: 4, env: 0.2 };
 const RIG = { chip: { ref: 0.12, key: ['#fff4ea', 4, [-0.5, 0.9, 0.5]], rim: ['#9a7cff', 6, [0.6, 0.4, -0.9]], fill: ['#9fb4d8', 0.2, [0.3, -0.3, 1]], hemi: ['#4a4a78', '#050505', 0.12] },
   mirrors: { ref: 0.12, key: ['#e8e4ff', 4, [-0.5, 0.9, 0.5]], rim: ['#8a63ff', 7, [0.6, 0.4, -0.9]], fill: ['#9fb4d8', 0.15, [0.3, -0.3, 1]], hemi: ['#3a3260', '#050505', 0.1] },
   sand: { ref: 0.1, key: ['#fff1dc', 2.2, [-0.5, 0.8, 0.6]], rim: ['#ffd9a8', 3, [0.6, 0.3, -0.9]], fill: ['#8fa6c8', 0.15, [0.3, -0.2, 1]], hemi: ['#3a4660', '#050505', 0.1] },
   melt: { ref: 0.6, key: ['#fff1dc', 5, [-0.5, 0.8, 0.6]], rim: ['#ffb070', 8, [0.6, 0.3, -0.9]], fill: ['#8fa6c8', 0.15, [0.3, -0.2, 1]], hemi: ['#3a3040', '#050505', 0.1] },
+  wafer: { ref: 0.6, key: ['#f2f6ff', 7, [-0.5, 0.8, 0.7]], rim: ['#9ab8ff', 10, [0.6, 0.4, -0.9]], fill: ['#8fa6c8', 0.2, [0.3, -0.2, 1]], hemi: ['#3a4660', '#050505', 0.12] },
   vac: { ref: 0.12, key: ['#efe8ff', 2.5, [-0.4, 0.8, 0.6]], rim: ['#8a63ff', 5, [0.6, 0.3, -0.9]], fill: ['#8fa6c8', 0.1, [0.3, -0.2, 1]], hemi: ['#2a2450', '#050505', 0.08] },
   fab: { key: ['#ffd9a0', 26, [-0.5, 1.0, 0.6]], rim: ['#9ec0ff', 14, [0.8, 0.5, -0.8]], fill: ['#ffcc80', 0.1, [0.2, 0.6, 1]], hemi: ['#ffc880', '#1a1206', 0.04] },
   phone: { ref: 0.12, key: ['#fff4e8', 6, [-0.6, 0.7, 0.9]], rim: ['#bcd4ff', 5, [0.7, 0.4, -0.9]], fill: ['#9fb4d8', 0.25, [0.3, -0.4, 1]], hemi: ['#4a5a78', '#050505', 0.15] } };
@@ -1613,7 +1614,7 @@ function stageAt(t, st) { NOW = t; const L = window.LAB ? labOf(t) : null; if (L
   S.optics.visible = w === 'mirrors'; S.lab.visible = w === 'chip';
   S.bgU.fwd.value.copy(st.l).sub(st.p).normalize();
   if (zone1) {
-    S.price.position.set(-0.75, 3.3, 1.05); S.price.scale.setScalar(1); neonDraw(S.price, euro(350000000 * (s.price ?? 1)) + ' €', '#ffcf7a'); S.mach.userData.lamps.forEach(m => { m.emissiveIntensity = 2.2 * s.lamps; });
+    S.price.position.set(-0.85, 3.3, 1.05); S.price.scale.setScalar(0.82); neonDraw(S.price, euro(350000000 * (s.price ?? 1)) + ' €', '#ffcf7a'); S.mach.userData.lamps.forEach(m => { m.emissiveIntensity = 2.2 * s.lamps; });
     machineAssembly(S.mach, 1, 0); cratesAt(t, { count: 0 }); S.phoneBig.visible = false;
     // cámara de vacío: rápido (frase 1), se desvanece (móvil, arena), vuelve con la cámara lenta (frase 4)
     EUV.G.visible = s.vacFade > 0.01; EUV.fade.forEach(m => { m.opacity = s.vacFade; m.depthWrite = s.vacFade > 0.98; });
@@ -1631,7 +1632,7 @@ function stageAt(t, st) { NOW = t; const L = window.LAB ? labOf(t) : null; if (L
     else if (t < T.todo) { bgSet(BG.phone); lightRig(FW, 0.12, RIG.phone); }
     else if (t < T.silicio) { bgMix(BG.phone, BG.sand, ramp(t, T.todo, T.arena)); lightRig(_v(FW.x, FW.y - 0.12, FW.z), 0.1, RIG.sand); }
     else if (t < T.corta) { bgMix(BG.sand, BG.melt, ramp(t, T.silicio, T.crece)); lightRig(_v(FW.x, FW.y + 0.2, FW.z), 0.6, RIG.melt); }
-    else { bgMix(BG.melt, BG.wafer, ramp(t, T.corta, T.obleas + 0.4)); lightRig(_v(FW.x, FW.y + 0.45, FW.z + 0.4), 0.6, RIG.melt); }
+    else { bgMix(BG.melt, BG.wafer, ramp(t, T.corta, T.obleas + 0.4)); lightRig(_v(FW.x, FW.y + 0.45, FW.z + 0.4), 0.6, RIG.wafer); }
   } else if (w === 'mirrors') { bgSet(BG.mirrors); lightRig(st.l, 0.3, RIG.mirrors); if (typeof mirrorsAt === 'function') mirrorsAt(t, s.mir); }
   else if (w === 'chip') { bgSet(BG.chip); lightRig(st.l, 0.06, RIG.chip); chipAt(t, s.chip); }
   else { // la máquina se monta (30 años) y viaja en 250 cajas; las cajas forman el móvil

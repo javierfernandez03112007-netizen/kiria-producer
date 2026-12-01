@@ -19,8 +19,8 @@ async function buildScene() { buildTimes();
   const G = new THREE.Group(); scene.add(G); S.G = G;
   S.fab = new THREE.Group(); G.add(S.fab); S.fab.position.set(0, -50, 0); S.mach = buildMachine(); S.fab.add(S.mach); S.room = buildCleanroom(); S.fab.add(S.room);
   buildChamber(S.fab); EUV.fadeMats = []; EUV.G.traverse(o => { if (o.isMesh && o.material && !o.material.blending) {} });
-  S.price = neonSign(2.6, 0.5); S.price.position.set(-0.75, 3.3, 1.05); S.fab.add(S.price);
-  S.dropSign = neonSign(0.24, 0.07); S.dropSign.position.set(0.13, 0.12, 0.12); EUV.G.add(S.dropSign);
+  S.price = neonSign(2.6, 0.5); S.price.position.set(-0.85, 3.3, 1.05); S.price.scale.setScalar(0.82); S.fab.add(S.price);
+  S.dropSign = neonSign(0.2, 0.06); S.dropSign.position.set(0.06, 0.13, 0.16); EUV.G.add(S.dropSign);
   buildCrates(S.fab); S.phoneBig = buildPhone(); S.phoneBig.position.set(1.5, 1.4, 0.4); S.phoneBig.visible = false; S.fab.add(S.phoneBig);
   S.phone = buildPhone(); S.phone.position.copy(FW); G.add(S.phone);
   S.studio = new THREE.Group(); S.studio.position.copy(FW); G.add(S.studio); buildSilicon(S.studio);
@@ -42,12 +42,13 @@ BG.wafer = { top: '#0a0c14', bot: '#020204', halo: '#2a3048', haloK: 0.6, haloW:
 BG.vac = { top: '#08061a', bot: '#020106', halo: '#3a2370', haloK: 0.5, haloW: 4, env: 0.6 };
 BG.mirrors = { top: '#06050f', bot: '#010103', halo: '#3a2470', haloK: 0.5, haloW: 4, env: 0.6 };
 BG.chip = { top: '#07091a', bot: '#020208', halo: '#2a1f5a', haloK: 0.6, haloW: 4, env: 0.8 };
-BG.fab = { top: '#140e07', bot: '#040302', halo: '#6a4514', haloK: 0.45, haloW: 3, env: 0.4, fog: ['#22180b', 0.03] };
+BG.fab = { top: '#140e07', bot: '#040302', halo: '#6a4514', haloK: 0.45, haloW: 3, env: 0.4, fog: ['#1a1209', 0.05] };
 BG.dark = { top: '#000000', bot: '#000000', halo: '#000000', haloK: 0, haloW: 4, env: 0.2 };
 const RIG = { chip: { ref: 0.12, key: ['#fff4ea', 4, [-0.5, 0.9, 0.5]], rim: ['#9a7cff', 6, [0.6, 0.4, -0.9]], fill: ['#9fb4d8', 0.2, [0.3, -0.3, 1]], hemi: ['#4a4a78', '#050505', 0.12] },
   mirrors: { ref: 0.12, key: ['#e8e4ff', 4, [-0.5, 0.9, 0.5]], rim: ['#8a63ff', 7, [0.6, 0.4, -0.9]], fill: ['#9fb4d8', 0.15, [0.3, -0.3, 1]], hemi: ['#3a3260', '#050505', 0.1] },
   sand: { ref: 0.1, key: ['#fff1dc', 2.2, [-0.5, 0.8, 0.6]], rim: ['#ffd9a8', 3, [0.6, 0.3, -0.9]], fill: ['#8fa6c8', 0.15, [0.3, -0.2, 1]], hemi: ['#3a4660', '#050505', 0.1] },
   melt: { ref: 0.6, key: ['#fff1dc', 5, [-0.5, 0.8, 0.6]], rim: ['#ffb070', 8, [0.6, 0.3, -0.9]], fill: ['#8fa6c8', 0.15, [0.3, -0.2, 1]], hemi: ['#3a3040', '#050505', 0.1] },
+  wafer: { ref: 0.6, key: ['#f2f6ff', 7, [-0.5, 0.8, 0.7]], rim: ['#9ab8ff', 10, [0.6, 0.4, -0.9]], fill: ['#8fa6c8', 0.2, [0.3, -0.2, 1]], hemi: ['#3a4660', '#050505', 0.12] },
   vac: { ref: 0.12, key: ['#efe8ff', 2.5, [-0.4, 0.8, 0.6]], rim: ['#8a63ff', 5, [0.6, 0.3, -0.9]], fill: ['#8fa6c8', 0.1, [0.3, -0.2, 1]], hemi: ['#2a2450', '#050505', 0.08] },
   fab: { key: ['#ffd9a0', 26, [-0.5, 1.0, 0.6]], rim: ['#9ec0ff', 14, [0.8, 0.5, -0.8]], fill: ['#ffcc80', 0.1, [0.2, 0.6, 1]], hemi: ['#ffc880', '#1a1206', 0.04] },
   phone: { ref: 0.12, key: ['#fff4e8', 6, [-0.6, 0.7, 0.9]], rim: ['#bcd4ff', 5, [0.7, 0.4, -0.9]], fill: ['#9fb4d8', 0.25, [0.3, -0.4, 1]], hemi: ['#4a5a78', '#050505', 0.15] } };
@@ -78,7 +79,7 @@ function stageAt(t, st) { NOW = t; const L = window.LAB ? labOf(t) : null; if (L
   S.optics.visible = w === 'mirrors'; S.lab.visible = w === 'chip';
   S.bgU.fwd.value.copy(st.l).sub(st.p).normalize();
   if (zone1) {
-    S.price.position.set(-0.75, 3.3, 1.05); S.price.scale.setScalar(1); neonDraw(S.price, euro(350000000 * (s.price ?? 1)) + ' €', '#ffcf7a'); S.mach.userData.lamps.forEach(m => { m.emissiveIntensity = 2.2 * s.lamps; });
+    S.price.position.set(-0.85, 3.3, 1.05); S.price.scale.setScalar(0.82); neonDraw(S.price, euro(350000000 * (s.price ?? 1)) + ' €', '#ffcf7a'); S.mach.userData.lamps.forEach(m => { m.emissiveIntensity = 2.2 * s.lamps; });
     machineAssembly(S.mach, 1, 0); cratesAt(t, { count: 0 }); S.phoneBig.visible = false;
     // cámara de vacío: rápido (frase 1), se desvanece (móvil, arena), vuelve con la cámara lenta (frase 4)
     EUV.G.visible = s.vacFade > 0.01; EUV.fade.forEach(m => { m.opacity = s.vacFade; m.depthWrite = s.vacFade > 0.98; });
@@ -96,7 +97,7 @@ function stageAt(t, st) { NOW = t; const L = window.LAB ? labOf(t) : null; if (L
     else if (t < T.todo) { bgSet(BG.phone); lightRig(FW, 0.12, RIG.phone); }
     else if (t < T.silicio) { bgMix(BG.phone, BG.sand, ramp(t, T.todo, T.arena)); lightRig(_v(FW.x, FW.y - 0.12, FW.z), 0.1, RIG.sand); }
     else if (t < T.corta) { bgMix(BG.sand, BG.melt, ramp(t, T.silicio, T.crece)); lightRig(_v(FW.x, FW.y + 0.2, FW.z), 0.6, RIG.melt); }
-    else { bgMix(BG.melt, BG.wafer, ramp(t, T.corta, T.obleas + 0.4)); lightRig(_v(FW.x, FW.y + 0.45, FW.z + 0.4), 0.6, RIG.melt); }
+    else { bgMix(BG.melt, BG.wafer, ramp(t, T.corta, T.obleas + 0.4)); lightRig(_v(FW.x, FW.y + 0.45, FW.z + 0.4), 0.6, RIG.wafer); }
   } else if (w === 'mirrors') { bgSet(BG.mirrors); lightRig(st.l, 0.3, RIG.mirrors); if (typeof mirrorsAt === 'function') mirrorsAt(t, s.mir); }
   else if (w === 'chip') { bgSet(BG.chip); lightRig(st.l, 0.06, RIG.chip); chipAt(t, s.chip); }
   else { // la máquina se monta (30 años) y viaja en 250 cajas; las cajas forman el móvil
