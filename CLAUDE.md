@@ -13,6 +13,9 @@ Motor: `engine/` (Python: audio, subtítulos, marioneta, dibujo 2D) y `engine/we
 `cues.js`). Cada vídeo vive en `projects/<nombre>/` con `web/` (escena 3D renderizada con Playwright),
 `compose_*.py` (subtítulos, marioneta, voz), `FUENTES.md` y `DESCRIPCION.txt`.
 
+**A partir del vídeo siguiente al del chip** (Javi, 1-12-2026): aplicar `engine/REFERENCIAS.md` (cómo están hechos los reels de referencia: cámara tranquila con un acento por idea,
+transiciones por oscuridad o montaje de piezas, el mensaje dentro de la imagen con texto 3D, etiquetas y contadores, realismo de producto).
+
 Formatos guardados: `engine/FORMATO_CODIGO.md` (algoritmos: monitor con código arriba + barras 3D de plástico abajo,
 sonido sintetizado con `engine/sfx.py`; plantilla `projects/burbuja/`) y `engine/FORMATO_METAFORA.md` (vídeo corto SIN voz: una metáfora visual que se
 entiende sola, frase corta arriba, efectos de sonido; 8–12 s; plantilla `projects/empieza_torcido/`). `engine/FORMATO_DOS_VIDAS.md` quedó descartado (Javi, 28-11).
