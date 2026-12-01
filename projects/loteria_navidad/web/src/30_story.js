@@ -19,7 +19,9 @@ async function buildScene() { buildTimes();
   if (typeof buildTickets === 'function') S.tickets = buildTickets(G);
   if (typeof buildCoins === 'function') S.coins = buildCoins(G);
   if (typeof buildCrowd === 'function') S.crowd = buildCrowd(G);
+  S.cal = buildCalendar(G);
   S.count = neonSign(6.4, 1.3); S.count.position.set(0, STG.H - 1.25, STG.Z0 + 1.6); G.add(S.count);   // el contador grande, colgado sobre el escenario
+  S.count2 = neonSign(1.6, 0.42); G.add(S.count2); S.count2.visible = false;                         // el contador pequeño, junto a lo que se mira de cerca
   S.tags = Array.from({ length: 4 }, () => { const t = tagMake(); G.add(t); t.visible = false; return t; });
 }
 // ---- fondo y luces
@@ -51,6 +53,8 @@ function stageLab(t, st, L) {
   if (S.tickets) { S.tickets.visible = on('ticket'); if (S.tickets.visible) ticketsAt(t, L.ticket || {}); }
   if (S.coins) { S.coins.visible = on('coins'); if (S.coins.visible) coinsAt(t, L.coins || {}); }
   if (S.crowd) { S.crowd.visible = on('crowd'); if (S.crowd.visible) crowdAt(t, L.crowd || {}); }
+  S.cal.visible = on('cal'); if (S.cal.visible) calAt(t, L.cal || {});
+  S.count2.visible = !!L.count2; if (L.count2) { neonDraw(S.count2, L.count2[0], L.count2[1] || '#ffd28a', L.count2[2] || ''); S.count2.position.set(...L.count2At); S.count2.quaternion.copy(cam.quaternion); S.count2.scale.setScalar(L.count2S || 1); }
   S.count.visible = !!L.count; if (L.count) { neonDraw(S.count, L.count[0], L.count[1] || '#ffd28a', L.count[2] || ''); if (L.countAt) S.count.position.set(...L.countAt); }
   S.tags.forEach((tg, i) => { const o = (L.tags || [])[i]; if (!o) { tg.visible = false; return; } tagAt(tg, { ...o, anchor: _v(...o.anchor), at: _v(...o.at) }); });
 }
