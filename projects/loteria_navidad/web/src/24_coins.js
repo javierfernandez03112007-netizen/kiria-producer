@@ -69,10 +69,12 @@ function CNnormal(hc, k) { const w = hc.width, h = hc.height, src = hc.getContex
       D[i] = (-dx * l * 0.5 + 0.5) * 255; D[i + 1] = (dy * l * 0.5 + 0.5) * 255; D[i + 2] = (l * 0.5 + 0.5) * 255; D[i + 3] = 255; } }
   g.putImageData(im, 0, 0); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.NoColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8; return t; }
 // ---- la moneda: un perfil torneado (cara B, canto, cara A); las juntas van repetidas para tener aristas y coordenadas de textura aparte.
-// Las caras llevan coordenadas planas (atlas) y el canto, la franja de las estrías. lo = versión ligera (lluvia).
-function CNgeo(seg, lo) {
+// Las caras llevan coordenadas planas (atlas) y el canto, la franja de las estrías. lo = versión ligera (lluvia); ring = solo listel y canto (la
+// moneda con otra encima: su cara no se ve, y con la profundidad logarítmica no hay descarte temprano: pintarla sería trabajo perdido)
+function CNgeo(seg, lo, ring) {
   const R = CN.R, h = CN.T / 2, hf = h - 0.00015;
-  const F = lo ? [[0, h - 0.00008], [0.93, h], [1, h - 0.0003]] : [[0, hf], [0.904, hf], [0.915, h - 0.00004], [0.925, h], [0.975, h], [0.99, h - 0.00008], [0.998, h - 0.0002], [1, h - 0.00032]];
+  let F = lo ? [[0, h - 0.00008], [0.93, h], [1, h - 0.0003]] : [[0, hf], [0.904, hf], [0.915, h - 0.00004], [0.925, h], [0.975, h], [0.99, h - 0.00008], [0.998, h - 0.0002], [1, h - 0.00032]];
+  if (ring) F = F.slice(1);
   const nb = F.length, bot = F.map(([r, y]) => [r * R, -y]), top = F.slice().reverse().map(([r, y]) => [r * R, y]);
   const pts = [...bot, bot[nb - 1], top[0], ...top], np = pts.length;
   const g = new THREE.LatheGeometry(pts.map(([x, y]) => new THREE.Vector2(x, y)), seg), P = g.attributes.position, UV = g.attributes.uv;
@@ -96,10 +98,11 @@ function CNdissolve(m) {
 function CNplanarUV(g, s) { const P = g.attributes.position, UV = g.attributes.uv; for (let i = 0; i < P.count; i++) UV.setXY(i, P.getX(i) / s + 0.5, P.getZ(i) / s + 0.5); return g; }
 function CNtable() { const G = new THREE.Group(), T = CN.TOP;
   const wt = woodTex('#2c180c', '#120802', '#523019', 9); wt.center.set(0.5, 0.5); wt.rotation = Math.PI / 2; wt.wrapS = wt.wrapT = THREE.RepeatWrapping; wt.repeat.set(3, 1);
-  const wood = new THREE.MeshPhysicalMaterial({ map: wt, color: 0x9a7a66, roughness: 0.42, clearcoat: 0.5, clearcoatRoughness: 0.22, envMapIntensity: 0.35 });
+  const wood = new THREE.MeshStandardMaterial({ map: wt, color: 0x9a7a66, roughness: 0.34, envMapIntensity: 0.4 });
+  // (sin las caras que quedan tapadas: el plato del pie bajo el tablero y el fondo del hueco bajo el terciopelo)
   const ped = lathe([[0.001, 0], [0.18, 0], [0.188, 0.01], [0.182, 0.026], [0.15, 0.04], [0.09, 0.052], [0.062, 0.075], [0.056, 0.1], [0.07, 0.118], [0.07, 0.13], [0.046, 0.15], [0.04, 0.2],
-    [0.033, 0.45], [0.03, 0.62], [0.036, 0.69], [0.052, 0.71], [0.052, 0.725], [0.036, 0.745], [0.032, 0.84], [0.05, 0.86], [0.11, T - 0.05], [0.001, T - 0.048]], 48, wood); G.add(ped);
-  const top = lathe([[0.001, T - 0.05], [0.205, T - 0.05], [0.232, T - 0.046], [0.243, T - 0.034], [0.244, T - 0.02], [0.238, T - 0.01], [0.226, T - 0.006], [0.214, T - 0.006], [0.211, T - 0.012], [0.001, T - 0.012]], 72, wood); G.add(top);
+    [0.033, 0.45], [0.03, 0.62], [0.036, 0.69], [0.052, 0.71], [0.052, 0.725], [0.036, 0.745], [0.032, 0.84], [0.05, 0.86], [0.11, T - 0.05]], 48, wood); G.add(ped);
+  const top = lathe([[0.001, T - 0.05], [0.205, T - 0.05], [0.232, T - 0.046], [0.243, T - 0.034], [0.244, T - 0.02], [0.238, T - 0.01], [0.226, T - 0.006], [0.214, T - 0.006], [0.211, T - 0.012]], 72, wood); G.add(top);
   // terciopelo: brillo de terciopelo (sheen) y pelo fino (mapa de relieve de ruido)
   const nc = cnv(256, 256), ng = nc.getContext('2d'), id = ng.createImageData(256, 256), NZ = noise2(rng(19), 256, 256, 6), R = rng(23);
   for (let i = 0; i < 256 * 256; i++) { const v = 196 + NZ[i] * 40 + R() * 22; id.data[i * 4] = id.data[i * 4 + 1] = id.data[i * 4 + 2] = Math.min(255, v); id.data[i * 4 + 3] = 255; } ng.putImageData(id, 0, 0);
@@ -152,6 +155,9 @@ function buildCoins(parent) { const G = new THREE.Group(); parent.add(G); CN.G =
   // las 20 monedas de la historia (detalladas) y las de la lluvia (ligeras)
   const gh = CNgeo(96, false); CN.dis = new THREE.InstancedBufferAttribute(new Float32Array(CN.N), 1); gh.setAttribute('aDis', CN.dis);
   CN.hero = new THREE.InstancedMesh(gh, CN.mat, CN.N); CN.hero.castShadow = CN.hero.receiveShadow = true; CN.hero.frustumCulled = false; G.add(CN.hero);
+  const gr = CNgeo(96, false, true); gr.setAttribute('aDis', new THREE.InstancedBufferAttribute(new Float32Array(CN.N), 1));      // las tapadas: solo listel y canto
+  CN.heroR = new THREE.InstancedMesh(gr, CN.mat, CN.N); CN.heroR.castShadow = CN.heroR.receiveShadow = true; CN.heroR.frustumCulled = false; G.add(CN.heroR);
+  CN.st = Array.from({ length: CN.N }, () => ({ p: new THREE.Vector3(), q: new THREE.Quaternion(), s: 0, dis: 0 }));
   CN.rain = new THREE.InstancedMesh(CNgeo(20, true), CN.matR, CN.NR); CN.rain.castShadow = true; CN.rain.receiveShadow = true; CN.rain.frustumCulled = false; G.add(CN.rain);
   // sombra de contacto (oclusión) bajo la moneda de abajo de cada montón
   const bt = canvasTex(128, 128, (g, w, h) => { const r = g.createRadialGradient(64, 64, 0, 64, 64, 64); r.addColorStop(0, 'rgba(0,0,0,0.75)'); r.addColorStop(0.42, 'rgba(0,0,0,0.6)'); r.addColorStop(0.62, 'rgba(0,0,0,0.22)'); r.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = r; g.fillRect(0, 0, w, h); });
@@ -170,7 +176,7 @@ function buildCoins(parent) { const G = new THREE.Group(); parent.add(G); CN.G =
   CN.floorKey = null; return G;
 }
 const CNV = { p: new THREE.Vector3(), a: new THREE.Vector3(), b: new THREE.Vector3(), c: new THREE.Vector3(), pos: new THREE.Vector3(), from: new THREE.Vector3(), tgt: new THREE.Vector3(),
-  n: new THREE.Vector3(), v: new THREE.Vector3(), l: new THREE.Vector3(), up: new THREE.Vector3(0, 1, 0), ax: new THREE.Vector3(), q: new THREE.Quaternion(), q2: new THREE.Quaternion(), s: new THREE.Vector3(), m: new THREE.Matrix4(), cam: new THREE.Vector3(), key: new THREE.Vector3(), h: new THREE.Vector3() };
+  n: new THREE.Vector3(), v: new THREE.Vector3(), l: new THREE.Vector3(), up: new THREE.Vector3(0, 1, 0), ax: new THREE.Vector3(), q: new THREE.Quaternion(), q2: new THREE.Quaternion(), s: new THREE.Vector3(), m: new THREE.Matrix4(), cam: new THREE.Vector3(), key: new THREE.Vector3(), h: new THREE.Vector3(), zero: new THREE.Matrix4().makeScale(0, 0, 0) };
 // un destello va un poco por delante de su moneda (hacia la cámara) para que la propia moneda no lo tape
 function CNglint(G, p, s, r, g, b) { CNV.h.subVectors(CNV.cam, p).normalize().multiplyScalar(0.02).add(p); G.put(CNV.h.x, CNV.h.y, CNV.h.z, s, r, g, b); }
 // fundido de la mesa (solo cambia los materiales cuando cambia k)
@@ -230,14 +236,20 @@ function coinsAt(t, s) { const V = CNV, N = CN.N, Tk = CN.T;
         // estela: la moneda un instante antes
         for (let j = 1; j <= 14; j++) { const q = Math.max(0, uh - j * 0.011); path(q, V.b); const f = (1 - j / 15) * 0.8 * clamp(w / 0.08) * Math.min(1, sc); D.put(V.b.x, V.b.y, V.b.z, 0.016 * (1 - j / 17), 2.4 * f * gk, 1.5 * f * gk, 0.5 * f * gk); } } }
     // la moneda
-    V.s.setScalar(vis ? Math.max(0.0001, sc) : 0); CN.hero.setMatrixAt(i, V.m.compose(V.p, V.q, V.s)); CN.dis.array[i] = dis;
+    { const o = CN.st[i]; o.p.copy(V.p); o.q.copy(V.q); o.s = vis ? Math.max(0.0001, sc) : 0; o.dis = dis; CN.dis.array[i] = dis; }
     if (vis && flying) { V.n.set(0, 1, 0).applyQuaternion(V.q); const sp = CNspark(V.p, V.n, 60), d = V.p.distanceTo(V.cam), fk = clamp((d - 0.6) / 1.5) * sc;
       if (fk > 0.01) CNglint(G, V.p, 0.045 + 0.06 * sp, (1.2 + 7 * sp) * fk * gk, (0.85 + 5 * sp) * fk * gk, (0.35 + 2.2 * sp) * fk * gk); }
     // sombra de contacto: solo la moneda que toca la mesa
     const hgt = V.p.y - Tk / 2 - pos.y, bk = vis ? clamp(1 - Math.abs(hgt) / 0.003) * sc : 0;
     CN.blob.setMatrixAt(i, V.m.compose(V.b.set(V.p.x, pos.y + 0.0003, V.p.z), V.q2.identity(), V.s.set(CN.R * 2.9 * bk + 1e-5, 1, CN.R * 2.9 * bk + 1e-5)));
   }
-  CN.hero.instanceMatrix.needsUpdate = true; CN.dis.needsUpdate = true; CN.blob.instanceMatrix.needsUpdate = true;
+  // las que tienen otra entera apoyada encima (plana, centrada a menos del ancho del listel) van sin caras
+  const flat = q => 1 - 2 * (q.x * q.x + q.z * q.z) > 0.9999, Z0 = V.zero;
+  for (let i = 0; i < N; i++) { const a = CN.st[i]; let cov = false;
+    if (Math.abs(a.s - 1) < 1e-3 && flat(a.q)) for (let j = 0; j < N && !cov; j++) { const b = CN.st[j]; if (j === i || Math.abs(b.s - 1) > 1e-3 || b.dis > 0 || !flat(b.q)) continue;
+      cov = Math.abs(b.p.y - a.p.y - Tk) < 0.0004 && Math.hypot(b.p.x - a.p.x, b.p.z - a.p.z) < 0.00085; }
+    V.m.compose(a.p, a.q, V.s.setScalar(a.s)); CN.hero.setMatrixAt(i, cov ? Z0 : V.m); CN.heroR.setMatrixAt(i, cov ? V.m : Z0); }
+  CN.hero.instanceMatrix.needsUpdate = true; CN.heroR.instanceMatrix.needsUpdate = true; CN.dis.needsUpdate = true; CN.blob.instanceMatrix.needsUpdate = true;
   // ---- la lluvia: cada moneda cae con rozamiento del aire (velocidad límite), girando sin parar, toca el suelo plana, bota un poco y se queda
   const rain = clamp(s.rain ?? 0); CN.rain.visible = rain > 0;
   if (rain > 0) { CNfloor(s.floor); const g = 9.8, tau0 = rain * CN.RAIN_T, rsc = s.rainScale ?? 2;

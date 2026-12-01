@@ -52,7 +52,7 @@ _K = {1: {"décimos": GO, "premios…": GO, "perderías": R, "1.400": R, "millon
       9: {"Mándaselo": GO}}
 KEY = {li: {norm(w): c for w, c in d.items()} for li, d in _K.items()}
 SUBS = None
-SUB_Y0 = int(os.environ.get("SUB_Y0", 480))
+SUB_Y0, SUB_TOP = int(os.environ.get("SUB_Y0", 520)), 230
 
 
 def compose(fi):
@@ -60,9 +60,9 @@ def compose(fi):
     img = cv2.imread(os.path.join(FRAMES, f"f{fi:05d}.jpg"))
     if img.shape[1] != W: img = cv2.resize(img, (W, H), interpolation=cv2.INTER_LANCZOS4)
     img = img.astype(np.float32) / 255
-    # el primer trozo («350 millones de») va más abajo: a la altura normal se pisaba con el contador del precio, que sube por ahí en ese momento
+    # debajo de los contadores de neón (que van arriba); en la cuadrícula (frase 7) arriba del todo, porque el «85» en 3D ocupa el centro
     c = next((c for c in SUBS.chunks if c["t0"] <= t < c["t1"]), None)
-    SUBS.y = SUB_Y0 if c is not None and c is SUBS.chunks[0] else 330
+    SUBS.y = SUB_TOP if c is not None and LINES[6]["start"] - 0.1 <= c["t0"] < LINES[6]["end"] else SUB_Y0
     SUBS.draw(img, t, 1 - prog(t, END - 0.5, 0.3))
     return (np.clip(img, 0, 1) * 255 + 0.5).astype(np.uint8).tobytes()
 
@@ -87,12 +87,15 @@ def sample(name, sr):                             # mono, sin el silencio del pr
 
 
 def times():
-    k = lambda w, li, d=0.0: at(w, li) + d
+    k = lambda w, li, n=1: at(w, li, n)
     T = dict(decimos=k("décimos", 1), ganarias=k("ganarías", 1), premios=k("premios…", 1), perderias=k("perderías", 1), n1400=k("1.400", 1),
-             cuanto=k("¿Cuánto", 2), bombo=k("bombo", 3), n100k=k("100.000", 3), cada3=k("cada", 3), n2050=k("2.050", 3),
-             n20=k("20", 4), n14=k("14", 4), n6=k("6", 4), gordo=k("Gordo:", 5), n400k=k("400.000", 5), hacienda=k("Hacienda", 5), n72k=k("72.000.", 5),
-             toca=k("Toca", 6), con6=k("con", 6), anos=k("años.", 6), n85=k("85", 7), no7=k("no", 7), cuanto8=k("¿Cuánto", 8), n13=k("13", 8),
-             pero8=k("pero", 8), manda=k("Mándaselo", 9))
+             cuanto=k("¿Cuánto", 2), tu=k("tu", 2), bombo=k("bombo", 3), n100k=k("100.000", 3), cada3=k("cada", 3), n2050=k("2.050", 3),
+             de4=k("De", 4), n20=k("20", 4), n14=k("14", 4), n6=k("6", 4), loterias=k("Loterías,", 4), gordo=k("Gordo:", 5), n400k=k("400.000", 5),
+             pero5=k("pero", 5), hacienda=k("Hacienda", 5), n72k=k("72.000.", 5), toca=k("Toca", 6), n100k6=k("100.000:", 6), con6=k("con", 6),
+             anos=k("años.", 6), n85=k("85", 7), no7=k("no", 7), ni=k("ni", 7), cuanto8=k("¿Cuánto", 8), media=k("media,", 8), n13=k("13", 8),
+             pero8=k("pero", 8), otro=k("otro.", 8), manda=k("Mándaselo", 9))
+    # cortes (como web/src/30_story.js, buildTimes)
+    T.update(c1=T["n2050"] - 0.14, c2=T["de4"] - 0.2, c4=T["cuanto8"] - 0.22, c3=T["manda"] - 0.22)
     return T
 
 
@@ -108,11 +111,50 @@ def sfx_track(path):
         fo = min(len(x), int(fade * sr)); x[len(x) - fo:] *= np.cos(np.linspace(0, np.pi / 2, fo)) ** 2
         sfx.mix(out, x, max(0.0, t0), g)
 
-    # (provisional: se ajusta a la historia definitiva)
-    put("ade/papeles_vuelan", 0.0, 2.2, 0.2, 0.5)
-    put("cripto/contador", T["decimos"] - 0.6, 1.3, 0.18, 0.2)
-    put("economia/monedas_caen", T["ganarias"] + 0.1, 1.8, 0.24, 0.5)
-    put("economia/caida", T["perderias"], 1.2, 0.22, 0.4)
+    # B1 la montaña: nieve de décimos, el contador que sube, el brillo de «todos los premios», el neón que pasa a rojo y la caída
+    put("ade/papeles_vuelan", 0.0, 1.8, 0.18, 0.5)
+    put("cripto/contador", 0.0, T["decimos"] + 0.3, 0.16, 0.2)
+    put("economia/brillo", T["ganarias"] - 0.1, 1.0, 0.24, 0.4)
+    put("ade/letrero_on", T["perderias"] - 0.08, 0.5, 0.2, 0.15)
+    put("economia/caida", T["perderias"] + 0.05, 1.0, 0.24, 0.4)
+    # B2 se apaga el teatro y tu décimo vuela hacia ti; la etiqueta
+    put("robo_banco/apagado", 7.6, 0.6, 0.22, 0.25)
+    put("economia/whoosh", 8.05, 1.2, 0.26, 0.4)
+    put("tapas/etiqueta", T["tu"] - 0.05, 0.5, 0.16, 0.2)
+    # B3 polvo de oro al bombo, las bolas que ruedan, el letrero
+    put("medicina/dorado", 9.85, 0.8, 0.22, 0.3)
+    put("magisterio/macarrones", 10.25, 1.2, 0.24, 0.5)
+    put("ade/letrero_on", T["n100k"] - 0.12, 0.45, 0.16, 0.15)
+    # B4 la bola cae en la copa; las 2.050 copias en cascada
+    put("magisterio/madera_toc", 13.58, 0.4, 0.34, 0.15)
+    put("ade/papeles", T["n2050"] - 0.05, 1.4, 0.24, 0.4)
+    # B5 tu décimo se hace monedas, se apilan, y se separan 14 y 6
+    put("medicina/dorado", T["de4"] + 0.05, 0.7, 0.2, 0.3)
+    put("economia/monedas_caen", T["de4"] + 0.2, 1.0, 0.28, 0.35)
+    put("economia/resbalan", T["n14"] - 0.05, 0.55, 0.22, 0.2)
+    put("economia/resbalan", T["n6"] - 0.05, 0.55, 0.2, 0.2)
+    # B6 sube el Gordo, la cifra, y Hacienda se lleva su parte
+    put("ade/ascensor", 21.55, 0.95, 0.2, 0.3)
+    put("economia/precio_sube", T["n400k"] - 0.05, 0.75, 0.22, 0.25)
+    put("economia/caida", T["n72k"] - 0.05, 0.65, 0.22, 0.3)
+    # B7 sale el mar de bolas, se enciende la de oro, las hojas del calendario
+    put("magisterio/macarrones_cuenco", 27.6, 1.0, 0.26, 0.4)
+    put("medicina/hallazgo", 28.5, 0.6, 0.26, 0.25)
+    put("robo_banco/calendario", T["con6"] + 0.05, 0.8, 0.22, 0.3)
+    put("robo_banco/calendario", T["con6"] + 1.2, 0.8, 0.18, 0.3)
+    # B8 caen los décimos a la cuadrícula, sale el «85», se apagan los que no ganan y se encienden los que sí
+    put("ade/papeles", 33.4, 1.1, 0.22, 0.4)
+    put("lanzamiento/solido", T["n85"] - 0.1, 0.6, 0.28, 0.25)
+    put("quimica/apagado", T["no7"] - 0.05, 0.9, 0.22, 0.3)
+    put("economia/brillo", T["ni"] - 0.05, 1.0, 0.18, 0.4)
+    # B9 tu décimo sube, se hace monedas, se deshacen 7, el foco busca a otro y las monedas vuelan hasta él
+    put("economia/whoosh", T["cuanto8"] + 0.05, 1.0, 0.2, 0.4)
+    put("economia/monedas_caen", T["media"] + 0.05, 0.9, 0.26, 0.35)
+    put("medicina/dorado", T["n13"] + 0.3, 0.8, 0.2, 0.3)
+    put("promo_web/focos", T["pero8"] - 0.02, 0.6, 0.22, 0.25)
+    put("cripto/monedas", T["pero8"] + 0.1, 1.5, 0.24, 0.4)
+    # B10 vuelta a la montaña
+    put("ade/papeles_vuelan", T["c3"] + 0.05, 1.5, 0.16, 0.5)
     sfx.write(path, out, drive=1.0, level=0.9)
 
 

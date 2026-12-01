@@ -1,0 +1,30 @@
+Si compraras TODOS los décimos de Navidad, ganarías todos los premios… y aun así perderías más de 1.400 millones. 🎄🎟️
+
+🎱 En el bombo hay 100.000 números, y cada uno se vende 2.050 veces (205 series × 10 décimos).
+💶 De cada 20 € que pagas, 14 vuelven en premios. Los otros 6 se quedan en Loterías, que es una empresa del Estado.
+🏆 El Gordo son 400.000 € por décimo… pero Hacienda se queda 72.000 (el 20 % de lo que pasa de 40.000 €).
+⏳ Toca a uno de cada 100.000 décimos: comprando uno al año, tardarías de media 100.000 años.
+❌ 85 de cada 100 décimos no ganan nada, ni siquiera el reintegro.
+👉 ¿Cuánto te devuelve tu décimo? De media, unos 13 € de cada 20… pero casi siempre se los lleva otro.
+
+👇 Mándaselo a quien compra un décimo en cada bar.
+
+📚 Fuentes: Loterías y Apuestas del Estado (programa de premios del sorteo de 2026: 205 series, 2.870 millones en premios), Agencia Tributaria
+(gravamen especial del 20 %), Newtral, Muy Interesante, Bankinter, 101TV, Última Hora y 65ymas. Los 1.416 millones de pérdida, los 13 € de media
+y los «100.000 años» son cálculos nuestros con esas cifras (explicados en las fuentes del proyecto).
+No es asesoramiento financiero. El décimo, el bombo y el teatro son una recreación (sin marcas ni el diseño real).
+
+#loteriadenavidad #loteria #elgordo #navidad #dinero #economia #probabilidad #hacienda #curiosidades #kiriaai
+
+---
+
+NOTAS PARA LA ENTREGA (no publicar):
+- Elegido por Javi el 1-12 («el de la lotería»). Voz de Javi (ElevenLabs, Danny v4). 48,8 s · 1080 × 1920 · 60 fps.
+- Primer vídeo con engine/REFERENCIAS.md: cámara tranquila con un acento por idea, transiciones por oscuridad (bajan los focos del teatro o fundido a
+  negro corto en 4 cortes), el mensaje dentro de la imagen (contadores de neón, etiquetas «• NOMBRE» con línea y «85 DE CADA 100» en 3D) y piezas
+  que se transforman (la montaña se hunde y sale el bombo, el décimo se hace polvo de oro y luego monedas, el Gordo se hunde en el mar de bolas…).
+- Todo en un mismo teatro: montaña de décimos → tu décimo vuela hacia ti → bombo → la bola 07421 → sus 2.050 copias → la mesita (14 / 6) → el Gordo y
+  Hacienda → el mar de 100.000 bolas con una de oro y el calendario → la cuadrícula de 100 → la respuesta (13 €) y las monedas que vuelan a otro del
+  público → vuelta a la montaña (el último fotograma es el primero: se puede ver en bucle).
+- El número 07421 es un ejemplo. Sin logotipos (ni de Loterías ni el diseño real del décimo ni de la moneda de euro).
+- Subtítulos en Impact con palabras clave en color; efectos solo de la biblioteca del canal, uno por suceso. Sin música.

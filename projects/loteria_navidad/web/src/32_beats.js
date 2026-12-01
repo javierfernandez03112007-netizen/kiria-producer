@@ -19,7 +19,7 @@ function buildBeats() { const T = TT;
   // tu décimo, tumbado en la ladera de delante de la montaña (de ahí sale volando en B2), y dónde se para delante de la cámara
   TT.heroA = tkMoundSpot(0.3, -1.05, 0.25); TT.heroB = { pos: [0, 2.0, 6.4], rot: [0.05, -0.12, 0.02], bend: 0.12 };
   // B9: sale de la cuadrícula (una casilla de delante, tumbado boca arriba) y se para encima de la mesita
-  TT.heroC = { pos: [0.1, 0.25, 0.35], rot: [-1.2, Math.PI, 0.1] }; TT.heroD = { pos: [0, 1.2, 1.0], rot: [0.04, Math.PI + 0.1, -0.03], bend: 0.12 };
+  TT.heroC = { pos: [0.1, 0.25, 0.35], rot: [-1.2, Math.PI, 0.1] }; TT.heroD = { pos: [0, 1.12, 1.0], rot: [0.04, Math.PI + 0.1, -0.03], bend: 0.12 };
 }
 // el vuelo del décimo: curva (sube y viene), girando hasta quedar de cara, con aleteo del papel en el aire
 const _hq0 = new THREE.Quaternion(), _hq1 = new THREE.Quaternion(), _he = new THREE.Euler(), _hp = new THREE.Vector3(), _hc = new THREE.Vector3(), _hb = new THREE.Vector3();
@@ -63,13 +63,13 @@ function stateAt(t) { const T = TT, s = { tk: { hero: null }, bm: null, cal: nul
 
   // ---- B5 · (corte c2) la mesita: tu décimo se convierte en 20 monedas; 14 a un lado («PREMIOS»), 6 al otro («LOTERÍAS (ESTADO)»)
   if (t >= T.c2 && t < 22.4) { const tb = 1 - ramp(t, 21.65, 22.2), dis = seg(t, T.de4 + 0.05, T.n20 + 0.55);
-    if (dis < 1) tk.hero = { pos: [0, 1.22, 1.0], rot: [0.04, 0.1, -0.03], bend: 0.1, glow: 0.3, dissolve: dis, dustTo: [0, 0.97, 1.0] };
+    if (dis < 1) tk.hero = { pos: [0, 1.12, 1.0], rot: [0.04, 0.1, -0.03], bend: 0.1, glow: 0.3, dissolve: dis, dustTo: [0, 0.97, 1.0] };
     s.co = { table: tb, stack: seg(t, T.de4 + 0.15, T.n20 + 0.75), splitL: seg(t, T.n14 - 0.05, T.n14 + 0.5), splitR: seg(t, T.n6 - 0.05, T.n6 + 0.5), dim: 1 - tb };
     if (tb < 0.01) s.co = null;
     s.n2 = { txt: '20 €', sub: 'TU DÉCIMO', op: neonOn(t, T.n20 - 0.1) * (1 - ramp(t, 21.4, 21.7)), cam: [15, 0.6] };
     const op = 1 - ramp(t, 21.45, 21.75);
-    s.tags[0] = { text: 'PREMIOS', sub: '14 €', anchor: _v(-0.08, 0.985, 1.0), at: _v(-0.12, 1.1, 1.0), size: 0.05, k: seg(t, T.n14 + 0.1, T.n14 + 0.8), op };
-    s.tags[1] = { text: 'LOTERÍAS (ESTADO)', sub: '6 €', anchor: _v(0.08, 0.966, 1.0), at: _v(-0.02, 1.04, 1.0), size: 0.042, k: seg(t, T.n6 + 0.15, T.loterias + 0.6), op, col: '#ff8a5c' }; }
+    s.tags[0] = { text: 'PREMIOS', sub: '14 €', anchor: _v(-0.08, 0.988, 1.0), at: _v(-0.1, 1.035, 1.0), size: 0.02, k: seg(t, T.n14 + 0.1, T.n14 + 0.8), op };
+    s.tags[1] = { text: 'LOTERÍAS', sub: '6 € (ESTADO)', anchor: _v(0.08, 0.968, 1.0), at: _v(0.045, 1.0, 1.0), size: 0.02, k: seg(t, T.n6 + 0.15, T.loterias + 0.6), op, col: '#ff8a5c' }; }
 
   // ---- B6 · el Gordo: «400.000 €» por décimo… y «• HACIENDA (20 %) −72.000 €» (quedan 328.000)
   if (gordo > 0.001 && t >= 21.8 && t < 27.9) { const dn = seg(t, T.n72k - 0.05, T.n72k + 0.6);
@@ -93,7 +93,7 @@ function stateAt(t) { const T = TT, s = { tk: { hero: null }, bm: null, cal: nul
     if (dis < 1) tk.hero = { pos: f.pos, rot: f.rot, bend: f.bend, glow: 0.6, dissolve: dis, dustTo: [0, 0.97, 1.0] };
     const fly = seg(t, T.pero8 + 0.05, T.otro + 0.1);
     s.cr = { k: 0.22 + 0.78 * ramp(t, T.pero8 - 0.3, T.pero8 + 0.3), spot: seg(t, T.pero8, T.lleva + 0.1), cheer: seg(t, T.otro - 0.1, T.c3), who: [6, 9] };
-    s.co = { table: 1, stack: seg(t, T.media + 0.05, T.n13 + 0.35), vanish: seg(t, T.n13 + 0.3, T.cada8 + 0.6), fly, target: { cheer: s.cr.cheer, who: [6, 9] } };
+    s.co = { table: 1, stack: seg(t, T.media + 0.05, T.n13 + 0.35), vanish: seg(t, T.n13 + 0.3, T.cada8 + 0.6), fly, target: s.cr };
     s.n2 = { txt: euro(countTo(20, 13, seg(t, T.n13 + 0.3, T.cada8 + 0.6))) + ' €', sub: 'DE MEDIA, POR DÉCIMO', op: neonOn(t, T.n13 - 0.15) * (1 - ramp(t, T.pero8 + 0.1, T.pero8 + 0.45)), cam: [15, 0.6] }; }
 
   // ---- B10 · (corte c3) vuelta a la montaña: el mismo plano del principio
@@ -110,13 +110,13 @@ function lightsAt(t, s) { const T = TT, mtn = [_v(0, 1.5, -2.2), 3, RIG.stage];
   if (t < T.c1) return [drum, cup, ramp(t, 12.8, 13.6)];
   const cop = [_v(0, 1.0, -0.6), 1.5, RIG.stage];
   if (t < T.c2) return [cop, cop, 0];
-  const tab = [_v(0, 1.05, 1.0), 0.7, RIG.hero], gor = [_v(0, 1.1, -0.4), 0.7, RIG.stage];
+  const tab = [_v(0, 1.02, 1.0), 0.35, RIG.hero], gor = [_v(0, 1.1, -0.4), 0.7, RIG.stage];
   if (t < 24) return [tab, gor, ramp(t, 21.6, 22.4)];
   const seaHi = [_v(0.3, 0, 0.79), 1.5, RIG.stage];
   if (t < 30) return [gor, seaHi, ramp(t, 27.6, 28.6)];
   const grid = [_v(0, 0.2, -0.3), 1.6, RIG.stage];
   if (t < T.c4) return [seaHi, grid, ramp(t, 32.9, 33.8)];
-  const tab2 = [_v(0, 1.05, 1.0), 0.7, RIG.hero], hall = [_v(-0.6, 0.2, 8.5), 2.5, RIG.stage];
+  const tab2 = [_v(0, 1.02, 1.0), 0.35, RIG.hero], hall = [_v(-0.6, 0.2, 8.5), 2.5, RIG.stage];
   return [tab2, hall, ramp(t, T.pero8 + 0.3, T.lleva)]; }
 
 // ---- fundido a negro en los cortes
