@@ -53,7 +53,7 @@ function buildLights() {
 // las direcciones van en el espacio de la CÁMARA: x = a su derecha, y = arriba, z = hacia la cámara (así el objeto se ve igual de bien lo gire como lo gire)
 const _lv = new THREE.Vector3(), _lf = new THREE.Vector3(), _lr = new THREE.Vector3(), _lu = new THREE.Vector3();
 function lightRig(c, r, R) { const L = S.L; _lf.subVectors(c, cam.position).normalize(); _lr.crossVectors(_lf, _v(0, 1, 0)).normalize(); _lu.crossVectors(_lr, _lf).normalize();
-  const put = (l, spec, dist) => { if (!spec) { l.intensity = 0; return; } l.color.set(spec[0]); l.intensity = spec[1]; const d = spec[2];
+  const put = (l, spec, dist) => { if (!spec) { l.intensity = 0; return; } l.color.set(spec[0]); l.intensity = spec[1] * (R.ref && l.isSpotLight ? (r / R.ref) ** 2 : 1); const d = spec[2];   // con «ref», la luz da lo mismo sea cual sea el tamaño del objeto
     _lv.set(0, 0, 0).addScaledVector(_lr, d[0]).addScaledVector(_lu, d[1]).addScaledVector(_lf, -d[2]).normalize(); l.position.copy(c).addScaledVector(_lv, r * dist); l.target.position.copy(c); };
   put(L.key, R.key, 4); put(L.rim, R.rim, 4); put(L.fill, R.fill, 6);
   if (L.key.isSpotLight) { L.key.distance = r * 12; L.key.shadow.camera.near = r * 0.5; L.key.shadow.camera.far = r * 10; }
