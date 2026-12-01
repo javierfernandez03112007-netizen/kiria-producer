@@ -1,0 +1,428 @@
+[
+ {
+  "text": "Si opositas a bombero y la ruleta se te queda corta… tenemos algo para ti.",
+  "start": 0.0,
+  "end": 5.344,
+  "words": [
+   {
+    "w": "Si",
+    "start": 0.0,
+    "end": 0.199
+   },
+   {
+    "w": "opositas",
+    "start": 0.199,
+    "end": 0.874
+   },
+   {
+    "w": "a",
+    "start": 0.874,
+    "end": 1.072
+   },
+   {
+    "w": "bombero",
+    "start": 1.072,
+    "end": 1.589
+   },
+   {
+    "w": "y",
+    "start": 1.589,
+    "end": 1.787
+   },
+   {
+    "w": "la",
+    "start": 1.787,
+    "end": 1.986
+   },
+   {
+    "w": "ruleta",
+    "start": 1.986,
+    "end": 2.502
+   },
+   {
+    "w": "se",
+    "start": 2.502,
+    "end": 2.701
+   },
+   {
+    "w": "te",
+    "start": 2.701,
+    "end": 2.9
+   },
+   {
+    "w": "queda",
+    "start": 2.9,
+    "end": 3.257
+   },
+   {
+    "w": "corta…",
+    "start": 3.257,
+    "end": 3.615
+   },
+   {
+    "w": "tenemos",
+    "start": 3.915,
+    "end": 4.431
+   },
+   {
+    "w": "algo",
+    "start": 4.431,
+    "end": 4.788
+   },
+   {
+    "w": "para",
+    "start": 4.788,
+    "end": 5.146
+   },
+   {
+    "w": "ti.",
+    "start": 5.146,
+    "end": 5.344
+   }
+  ]
+ },
+ {
+  "text": "BOMBERADOS PRO: tests hechos a tu medida.",
+  "start": 5.644,
+  "end": 8.167,
+  "words": [
+   {
+    "w": "BOMBERADOS",
+    "start": 5.644,
+    "end": 6.319
+   },
+   {
+    "w": "PRO:",
+    "start": 6.319,
+    "end": 6.518
+   },
+   {
+    "w": "tests",
+    "start": 6.698,
+    "end": 6.896
+   },
+   {
+    "w": "hechos",
+    "start": 6.896,
+    "end": 7.254
+   },
+   {
+    "w": "a",
+    "start": 7.254,
+    "end": 7.453
+   },
+   {
+    "w": "tu",
+    "start": 7.453,
+    "end": 7.651
+   },
+   {
+    "w": "medida.",
+    "start": 7.651,
+    "end": 8.167
+   }
+  ]
+ },
+ {
+  "text": "Eliges el tema, el número de preguntas y las posibles respuestas.",
+  "start": 8.467,
+  "end": 12.499,
+  "words": [
+   {
+    "w": "Eliges",
+    "start": 8.467,
+    "end": 8.983
+   },
+   {
+    "w": "el",
+    "start": 8.983,
+    "end": 9.182
+   },
+   {
+    "w": "tema,",
+    "start": 9.182,
+    "end": 9.539
+   },
+   {
+    "w": "el",
+    "start": 9.639,
+    "end": 9.838
+   },
+   {
+    "w": "número",
+    "start": 9.838,
+    "end": 10.354
+   },
+   {
+    "w": "de",
+    "start": 10.354,
+    "end": 10.553
+   },
+   {
+    "w": "preguntas",
+    "start": 10.553,
+    "end": 11.069
+   },
+   {
+    "w": "y",
+    "start": 11.069,
+    "end": 11.268
+   },
+   {
+    "w": "las",
+    "start": 11.268,
+    "end": 11.467
+   },
+   {
+    "w": "posibles",
+    "start": 11.467,
+    "end": 11.983
+   },
+   {
+    "w": "respuestas.",
+    "start": 11.983,
+    "end": 12.499
+   }
+  ]
+ },
+ {
+  "text": "Y estudias exactamente lo que necesitas mejorar.",
+  "start": 12.799,
+  "end": 15.936,
+  "words": [
+   {
+    "w": "Y",
+    "start": 12.799,
+    "end": 12.998
+   },
+   {
+    "w": "estudias",
+    "start": 12.998,
+    "end": 13.514
+   },
+   {
+    "w": "exactamente",
+    "start": 13.514,
+    "end": 14.348
+   },
+   {
+    "w": "lo",
+    "start": 14.348,
+    "end": 14.546
+   },
+   {
+    "w": "que",
+    "start": 14.546,
+    "end": 14.745
+   },
+   {
+    "w": "necesitas",
+    "start": 14.745,
+    "end": 15.42
+   },
+   {
+    "w": "mejorar.",
+    "start": 15.42,
+    "end": 15.936
+   }
+  ]
+ },
+ {
+  "text": "¿Quieres ir un paso más allá? Simulacros en tiempo real, con tu tiempo y tu sistema de corrección.",
+  "start": 16.236,
+  "end": 21.918,
+  "words": [
+   {
+    "w": "¿Quieres",
+    "start": 16.236,
+    "end": 16.593
+   },
+   {
+    "w": "ir",
+    "start": 16.593,
+    "end": 16.792
+   },
+   {
+    "w": "un",
+    "start": 16.792,
+    "end": 16.991
+   },
+   {
+    "w": "paso",
+    "start": 16.991,
+    "end": 17.348
+   },
+   {
+    "w": "más",
+    "start": 17.348,
+    "end": 17.547
+   },
+   {
+    "w": "allá?",
+    "start": 17.547,
+    "end": 17.905
+   },
+   {
+    "w": "Simulacros",
+    "start": 18.005,
+    "end": 18.679
+   },
+   {
+    "w": "en",
+    "start": 18.679,
+    "end": 18.878
+   },
+   {
+    "w": "tiempo",
+    "start": 18.878,
+    "end": 19.236
+   },
+   {
+    "w": "real,",
+    "start": 19.236,
+    "end": 19.434
+   },
+   {
+    "w": "con",
+    "start": 19.534,
+    "end": 19.733
+   },
+   {
+    "w": "tu",
+    "start": 19.733,
+    "end": 19.932
+   },
+   {
+    "w": "tiempo",
+    "start": 19.932,
+    "end": 20.289
+   },
+   {
+    "w": "y",
+    "start": 20.289,
+    "end": 20.488
+   },
+   {
+    "w": "tu",
+    "start": 20.488,
+    "end": 20.687
+   },
+   {
+    "w": "sistema",
+    "start": 20.687,
+    "end": 21.203
+   },
+   {
+    "w": "de",
+    "start": 21.203,
+    "end": 21.402
+   },
+   {
+    "w": "corrección.",
+    "start": 21.402,
+    "end": 21.918
+   }
+  ]
+ },
+ {
+  "text": "Tu oposición, a tu manera.",
+  "start": 22.218,
+  "end": 24.105,
+  "words": [
+   {
+    "w": "Tu",
+    "start": 22.218,
+    "end": 22.417
+   },
+   {
+    "w": "oposición,",
+    "start": 22.417,
+    "end": 23.092
+   },
+   {
+    "w": "a",
+    "start": 23.192,
+    "end": 23.39
+   },
+   {
+    "w": "tu",
+    "start": 23.39,
+    "end": 23.589
+   },
+   {
+    "w": "manera.",
+    "start": 23.589,
+    "end": 24.105
+   }
+  ]
+ },
+ {
+  "text": "Dime: ¿cuántas preguntas le pondrías a tu primer simulacro?",
+  "start": 24.405,
+  "end": 27.802,
+  "words": [
+   {
+    "w": "Dime:",
+    "start": 24.405,
+    "end": 24.762
+   },
+   {
+    "w": "¿cuántas",
+    "start": 24.942,
+    "end": 25.3
+   },
+   {
+    "w": "preguntas",
+    "start": 25.3,
+    "end": 25.816
+   },
+   {
+    "w": "le",
+    "start": 25.816,
+    "end": 26.015
+   },
+   {
+    "w": "pondrías",
+    "start": 26.015,
+    "end": 26.372
+   },
+   {
+    "w": "a",
+    "start": 26.372,
+    "end": 26.571
+   },
+   {
+    "w": "tu",
+    "start": 26.571,
+    "end": 26.77
+   },
+   {
+    "w": "primer",
+    "start": 26.77,
+    "end": 27.127
+   },
+   {
+    "w": "simulacro?",
+    "start": 27.127,
+    "end": 27.802
+   }
+  ]
+ },
+ {
+  "text": "BOMBERADOS PRO.",
+  "start": 28.102,
+  "end": 29.182,
+  "words": [
+   {
+    "w": "BOMBERADOS",
+    "start": 28.102,
+    "end": 28.942
+   },
+   {
+    "w": "PRO.",
+    "start": 28.942,
+    "end": 29.182
+   }
+  ]
+ }
+]
