@@ -1,0 +1,160 @@
+{
+ "formato": "flashcards",
+ "estilo": "app",
+ "voz": {
+  "tempo": 1.0,
+  "count": 0,
+  "count_line": 0,
+  "cortar": false,
+  "pause_def": 0.3
+ },
+ "realce": [
+  "marca"
+ ],
+ "portada": {
+  "titulo": "TU CABEZA ESTÁ HACIENDO ESTO",
+  "etiqueta": "SI OPOSITAS A BOMBERO",
+  "t": 1.6,
+  "oscurecer": true
+ },
+ "mezcla": {
+  "sfx": 0.85,
+  "ganancia": 0.0
+ },
+ "cues": {
+  "si": [
+   "Si",
+   1,
+   1
+  ],
+  "opositas": [
+   "opositas",
+   1,
+   1
+  ],
+  "cabeza": [
+   "cabeza",
+   1,
+   1
+  ],
+  "esto": [
+   "esto.",
+   1,
+   1
+  ],
+  "olvidar": [
+   "Olvidar.",
+   1,
+   2
+  ],
+  "manana": [
+   "Mañana",
+   1,
+   2
+  ],
+  "mitad": [
+   "mitad",
+   1,
+   2
+  ],
+  "hoy": [
+   "hoy.",
+   1,
+   2
+  ],
+  "curva": [
+   "curva",
+   1,
+   3
+  ],
+  "truco": [
+   "truco.",
+   1,
+   3
+  ],
+  "repasas": [
+   "repasas",
+   1,
+   4
+  ],
+  "olvidarlo": [
+   "olvidarlo,",
+   1,
+   4
+  ],
+  "despacio": [
+   "despacio.",
+   1,
+   4
+  ],
+  "flash1": [
+   "flashcards",
+   1,
+   5
+  ],
+  "avisan": [
+   "avisan",
+   1,
+   5
+  ],
+  "cada": [
+   "cada",
+   1,
+   5
+  ],
+  "tarjeta": [
+   "tarjeta.",
+   1,
+   5
+  ],
+  "crea": [
+   "Crea",
+   1,
+   6
+  ],
+  "importa": [
+   "importa",
+   1,
+   6
+  ],
+  "anki": [
+   "Anki.",
+   1,
+   6
+  ],
+  "limite": [
+   "límite.",
+   1,
+   6
+  ],
+  "cuanto": [
+   "¿Cuánto",
+   1,
+   7
+  ],
+  "ayer": [
+   "ayer?",
+   1,
+   7
+  ],
+  "comenta": [
+   "¡Comenta!",
+   1,
+   7
+  ],
+  "flash2": [
+   "Flashcards…",
+   1,
+   8
+  ],
+  "marca": [
+   "BOMBERADOS!",
+   1,
+   8
+  ]
+ },
+ "lema": [
+  "Repasa justo antes",
+  "de olvidarlo"
+ ]
+}

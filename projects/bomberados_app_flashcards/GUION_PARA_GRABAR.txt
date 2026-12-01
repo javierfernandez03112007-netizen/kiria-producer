@@ -1,34 +1,35 @@
-DÍA 3/7 · FLASHCARDS (miércoles 2) — anuncio de Adrián Luna (Élite Bomberos)
+DÍA 3/7 · FLASHCARDS (miércoles 2, vídeo 1) — anuncio de Adrián Luna (Élite Bomberos), ENFOQUE NUEVO (Javi, 1 dic):
+«segmentar e incentivar la curiosidad en los primeros 3 segundos: algo muy vistoso, raro y llamativo, no una explicación normal».
 
-Voz: Danny (Relatable, Expressive and Warm, español peninsular) · Modelo: Eleven v3 · Estabilidad: Natural
-Pega el bloque TAL CUAL (lo que va entre corchetes no se lee; las MAYÚSCULAS son énfasis). Saca 2 o 3 tomas y mándamelas.
-≈ 35 s. Arranque cómplice («¿has usado alguna vez Anki?»), el medio claro y con ritmo; «la curva del olvido», con misterio; lo más fuerte, «¡BOMBERADOS!». (87 palabras)
-Los momentos de venta (★) son lo más fuerte del vídeo. No hay cuenta atrás.
+Voz: Danny (Relatable, Expressive and Warm) · Modelo: Eleven v3 · Estabilidad: Natural. Pega el bloque TAL CUAL.
+≈ 32 s (≤ 45 s). Primera frase SEGMENTA («si opositas a bombero») y abre la intriga («tu cabeza está haciendo ESTO») sobre una
+imagen rara; la respuesta llega en la segunda frase. La app, solo después del «truco».
 
 ----- COPIAR DESDE AQUÍ (Eleven v3) -----
-[curious, intrigued] ¿Has utilizado alguna vez ANKI para memorizar?
-[proud, excited] Pues hemos creado nuestro PROPIO sistema de flashcards… dentro de Bomberados.
-[upbeat] Crea tus propias tarjetas de estudio… [quick] o importa directamente las que ya tienes en Anki.
-[excited] Y lo mejor: Bomberados te indica AUTOMÁTICAMENTE cuándo debes repasar cada tarjeta,
-[mysterious, explaining] con un sistema de repetición espaciada… basado en la CURVA del olvido.
-[confident] Así refuerzas los conceptos JUSTO cuando necesitas volver a recordarlos.
-[fast, upbeat] Puedes crear una biblioteca ILIMITADA de flashcards, organizar tus temas… [satisfied] y tener todo tu material perfectamente ordenado.
+[intrigued, close to the mic] Si opositas a bombero… tu cabeza está haciendo ESTO.
+[serious] Olvidar. Mañana se te habrá ido más de la MITAD de lo que estudies hoy.
+[mysterious] Se llama la curva del olvido… [excited] y tiene truco.
+[explaining, confident] Si repasas justo antes de olvidarlo, cada vez se te olvida más DESPACIO.
+[proud] Eso hacen las flashcards de Bomberados: te avisan SOLAS de cuándo repasar cada tarjeta.
+[quick, upbeat] Crea las tuyas o importa las que ya tienes en Anki. Sin límite.
+[challenging] ¿Cuánto recuerdas de lo que estudiaste ayer? [excited] ¡Comenta!
 [warm] Flashcards… [proud, excited] ¡en BOMBERADOS!
 ----- HASTA AQUÍ -----
 
-Si usas Multilingual v2, el mismo texto sin lo que va entre corchetes.
-(«Ivaspe», «Ceis», «Boe», «once con noventa» van escritos así para que Danny no los deletree ni lea mal la cifra; en los subtítulos salen IVASPE, CEIS, BOE y 11,90 €.)
+QUÉ SE VE (3D, raro desde el primer fotograma)
+1. «Si opositas a bombero… tu cabeza está haciendo ESTO» — PRIMER FOTOGRAMA: una cabeza de cristal, de perfil, llena de palabras
+   del temario que brillan (HIDRANTE, BIE, UNE 23500, ERA, BLEVE, IPCI…) y que se le ESCAPAN por la nuca como arena: caen y se
+   amontonan en el suelo. Un reloj gira a toda velocidad.
+2. «Olvidar. Mañana… más de la mitad» — la arena sigue cayendo; un marcador RECUERDAS 100 % → 45 % y «24 H».
+3. «La curva del olvido… y tiene truco» — la arena dibuja en el aire la CURVA (un tobogán) y las palabras se deslizan por ella.
+4. «Si repasas justo antes de olvidarlo…» — una tarjeta se gira (pregunta → respuesta) justo antes de caer y la línea vuelve
+   arriba; cada repaso cae más despacio (REPASO 1 · 2 · 3) y la curva se queda alta.
+5. «Las flashcards de BOMBERADOS te avisan solas» — las tarjetas vuelan a un calendario: HOY · MAÑANA · EN 3 DÍAS · EN 7 DÍAS.
+6. «Crea las tuyas o importa las de Anki. Sin límite» — se escribe una tarjeta; un archivo vuela y estalla en un abanico de
+   tarjetas; contador ∞ (el nombre de la otra app solo en la voz, nunca en pantalla).
+7. «¿Cuánto recuerdas de lo que estudiaste ayer?» — la cabeza de cristal otra vez, medio vacía: «¿ %?».
+8. «Flashcards… ¡en BOMBERADOS!» — placa dorada con una tarjeta girando encima.
 
-CAMBIOS SOBRE EL TEXTO DE ADRIÁN
-Sin recortes («mediante» → «con»; «flashcards personalizadas» → «flashcards»). AÑADIDO el sello final «Flashcards… en BOMBERADOS» (momento de venta). ≈ 36 s.
-
-QUÉ SE VE (estilo de los anuncios de la app: el móvil con GRABACIONES REALES de la app en primer plano y una escena que se transforma a cada frase)
-1. «¿Has utilizado alguna vez Anki para memorizar?» — PRIMER FOTOGRAMA: una lluvia de tarjetas que caen dando vueltas; una se para en el aire delante de la cámara y se gira sola: pregunta → respuesta (sin el logo de Anki).
-2. «Hemos creado nuestro propio sistema de flashcards dentro de BOMBERADOS» — las tarjetas se ordenan en un mazo que se mete en el móvil (menú BOMBERADOS PRO → Flashcards).
-3. «Crea tus tarjetas… o importa las que ya tienes en Anki» — se escribe una tarjeta nueva en el móvil; luego un archivo .apkg vuela al móvil y suelta 200 tarjetas en abanico (IMPORTADAS 200).
-4. «Te indica automáticamente cuándo repasar cada tarjeta» — un calendario con las tarjetas apareciendo en sus días: HOY, MAÑANA, EN 3 DÍAS, EN 7 DÍAS.
-5. «Repetición espaciada basada en la curva del olvido» — ★ la imagen del vídeo: una gráfica de RECUERDO que cae como un tobogán; en cada repaso (tarjeta que se gira) la línea vuelve al 100 % y cada vez cae más despacio.
-6. «Así refuerzas los conceptos justo cuando necesitas recordarlos» — el último repaso cae justo antes del bajón: la línea se queda arriba, en verde.
-7. «Biblioteca ilimitada, organizar tus temas, todo ordenado» — estantería infinita de mazos por temas (HIDRÁULICA, IPCI, LEGISLACIÓN, CALLEJERO…) con un contador ∞.
-8. ★ «Flashcards… en BOMBERADOS» — placa dorada BOMBERADOS con una tarjeta que gira encima.
-★ = momentos de venta: los más fuertes del vídeo.
+CAMBIOS SOBRE EL TEXTO DE ADRIÁN: su gancho («¿Has utilizado alguna vez Anki…?») pasa a ser un gancho que segmenta y da
+curiosidad (Javi, 1 dic). Se mantiene lo que dice de la app: crear tarjetas, importar las de Anki, aviso automático de
+cuándo repasar (repetición espaciada, curva del olvido), biblioteca sin límite. Sin «prueba gratis» (serie de anuncios).

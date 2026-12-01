@@ -1,0 +1,478 @@
+[
+ {
+  "text": "Si opositas a bombero… tu cabeza está haciendo esto.",
+  "start": 0.0,
+  "end": 3.835,
+  "words": [
+   {
+    "w": "Si",
+    "start": 0.0,
+    "end": 0.199
+   },
+   {
+    "w": "opositas",
+    "start": 0.199,
+    "end": 0.874
+   },
+   {
+    "w": "a",
+    "start": 0.874,
+    "end": 1.072
+   },
+   {
+    "w": "bombero…",
+    "start": 1.072,
+    "end": 1.589
+   },
+   {
+    "w": "tu",
+    "start": 1.889,
+    "end": 2.087
+   },
+   {
+    "w": "cabeza",
+    "start": 2.087,
+    "end": 2.603
+   },
+   {
+    "w": "está",
+    "start": 2.603,
+    "end": 2.961
+   },
+   {
+    "w": "haciendo",
+    "start": 2.961,
+    "end": 3.477
+   },
+   {
+    "w": "esto.",
+    "start": 3.477,
+    "end": 3.835
+   }
+  ]
+ },
+ {
+  "text": "Olvidar. Mañana se te habrá ido más de la mitad de lo que estudies hoy.",
+  "start": 4.135,
+  "end": 8.645,
+  "words": [
+   {
+    "w": "Olvidar.",
+    "start": 4.135,
+    "end": 4.651
+   },
+   {
+    "w": "Mañana",
+    "start": 4.751,
+    "end": 5.267
+   },
+   {
+    "w": "se",
+    "start": 5.267,
+    "end": 5.466
+   },
+   {
+    "w": "te",
+    "start": 5.466,
+    "end": 5.665
+   },
+   {
+    "w": "habrá",
+    "start": 5.665,
+    "end": 6.022
+   },
+   {
+    "w": "ido",
+    "start": 6.022,
+    "end": 6.38
+   },
+   {
+    "w": "más",
+    "start": 6.38,
+    "end": 6.578
+   },
+   {
+    "w": "de",
+    "start": 6.578,
+    "end": 6.777
+   },
+   {
+    "w": "la",
+    "start": 6.777,
+    "end": 6.976
+   },
+   {
+    "w": "mitad",
+    "start": 6.976,
+    "end": 7.333
+   },
+   {
+    "w": "de",
+    "start": 7.333,
+    "end": 7.532
+   },
+   {
+    "w": "lo",
+    "start": 7.532,
+    "end": 7.731
+   },
+   {
+    "w": "que",
+    "start": 7.731,
+    "end": 7.93
+   },
+   {
+    "w": "estudies",
+    "start": 7.93,
+    "end": 8.446
+   },
+   {
+    "w": "hoy.",
+    "start": 8.446,
+    "end": 8.645
+   }
+  ]
+ },
+ {
+  "text": "Se llama la curva del olvido… y tiene truco.",
+  "start": 8.945,
+  "end": 11.986,
+  "words": [
+   {
+    "w": "Se",
+    "start": 8.945,
+    "end": 9.144
+   },
+   {
+    "w": "llama",
+    "start": 9.144,
+    "end": 9.501
+   },
+   {
+    "w": "la",
+    "start": 9.501,
+    "end": 9.7
+   },
+   {
+    "w": "curva",
+    "start": 9.7,
+    "end": 10.057
+   },
+   {
+    "w": "del",
+    "start": 10.057,
+    "end": 10.256
+   },
+   {
+    "w": "olvido…",
+    "start": 10.256,
+    "end": 10.772
+   },
+   {
+    "w": "y",
+    "start": 11.072,
+    "end": 11.271
+   },
+   {
+    "w": "tiene",
+    "start": 11.271,
+    "end": 11.628
+   },
+   {
+    "w": "truco.",
+    "start": 11.628,
+    "end": 11.986
+   }
+  ]
+ },
+ {
+  "text": "Si repasas justo antes de olvidarlo, cada vez se te olvida más despacio.",
+  "start": 12.286,
+  "end": 16.874,
+  "words": [
+   {
+    "w": "Si",
+    "start": 12.286,
+    "end": 12.485
+   },
+   {
+    "w": "repasas",
+    "start": 12.485,
+    "end": 13.001
+   },
+   {
+    "w": "justo",
+    "start": 13.001,
+    "end": 13.358
+   },
+   {
+    "w": "antes",
+    "start": 13.358,
+    "end": 13.716
+   },
+   {
+    "w": "de",
+    "start": 13.716,
+    "end": 13.915
+   },
+   {
+    "w": "olvidarlo,",
+    "start": 13.915,
+    "end": 14.589
+   },
+   {
+    "w": "cada",
+    "start": 14.689,
+    "end": 15.047
+   },
+   {
+    "w": "vez",
+    "start": 15.047,
+    "end": 15.246
+   },
+   {
+    "w": "se",
+    "start": 15.246,
+    "end": 15.444
+   },
+   {
+    "w": "te",
+    "start": 15.444,
+    "end": 15.643
+   },
+   {
+    "w": "olvida",
+    "start": 15.643,
+    "end": 16.159
+   },
+   {
+    "w": "más",
+    "start": 16.159,
+    "end": 16.358
+   },
+   {
+    "w": "despacio.",
+    "start": 16.358,
+    "end": 16.874
+   }
+  ]
+ },
+ {
+  "text": "Eso hacen las flashcards de BOMBERADOS: te avisan solas de cuándo repasar cada tarjeta.",
+  "start": 17.174,
+  "end": 22.517,
+  "words": [
+   {
+    "w": "Eso",
+    "start": 17.174,
+    "end": 17.531
+   },
+   {
+    "w": "hacen",
+    "start": 17.531,
+    "end": 17.889
+   },
+   {
+    "w": "las",
+    "start": 17.889,
+    "end": 18.088
+   },
+   {
+    "w": "flashcards",
+    "start": 18.088,
+    "end": 18.445
+   },
+   {
+    "w": "de",
+    "start": 18.445,
+    "end": 18.644
+   },
+   {
+    "w": "BOMBERADOS:",
+    "start": 18.644,
+    "end": 19.319
+   },
+   {
+    "w": "te",
+    "start": 19.499,
+    "end": 19.697
+   },
+   {
+    "w": "avisan",
+    "start": 19.697,
+    "end": 20.214
+   },
+   {
+    "w": "solas",
+    "start": 20.214,
+    "end": 20.571
+   },
+   {
+    "w": "de",
+    "start": 20.571,
+    "end": 20.77
+   },
+   {
+    "w": "cuándo",
+    "start": 20.77,
+    "end": 21.127
+   },
+   {
+    "w": "repasar",
+    "start": 21.127,
+    "end": 21.644
+   },
+   {
+    "w": "cada",
+    "start": 21.644,
+    "end": 22.001
+   },
+   {
+    "w": "tarjeta.",
+    "start": 22.001,
+    "end": 22.517
+   }
+  ]
+ },
+ {
+  "text": "Crea las tuyas o importa las que ya tienes en Anki. Sin límite.",
+  "start": 22.817,
+  "end": 26.612,
+  "words": [
+   {
+    "w": "Crea",
+    "start": 22.817,
+    "end": 23.016
+   },
+   {
+    "w": "las",
+    "start": 23.016,
+    "end": 23.214
+   },
+   {
+    "w": "tuyas",
+    "start": 23.214,
+    "end": 23.572
+   },
+   {
+    "w": "o",
+    "start": 23.572,
+    "end": 23.771
+   },
+   {
+    "w": "importa",
+    "start": 23.771,
+    "end": 24.287
+   },
+   {
+    "w": "las",
+    "start": 24.287,
+    "end": 24.486
+   },
+   {
+    "w": "que",
+    "start": 24.486,
+    "end": 24.684
+   },
+   {
+    "w": "ya",
+    "start": 24.684,
+    "end": 24.883
+   },
+   {
+    "w": "tienes",
+    "start": 24.883,
+    "end": 25.24
+   },
+   {
+    "w": "en",
+    "start": 25.24,
+    "end": 25.439
+   },
+   {
+    "w": "Anki.",
+    "start": 25.439,
+    "end": 25.797
+   },
+   {
+    "w": "Sin",
+    "start": 25.897,
+    "end": 26.095
+   },
+   {
+    "w": "límite.",
+    "start": 26.095,
+    "end": 26.612
+   }
+  ]
+ },
+ {
+  "text": "¿Cuánto recuerdas de lo que estudiaste ayer? ¡Comenta!",
+  "start": 26.912,
+  "end": 30.03,
+  "words": [
+   {
+    "w": "¿Cuánto",
+    "start": 26.912,
+    "end": 27.269
+   },
+   {
+    "w": "recuerdas",
+    "start": 27.269,
+    "end": 27.786
+   },
+   {
+    "w": "de",
+    "start": 27.786,
+    "end": 27.984
+   },
+   {
+    "w": "lo",
+    "start": 27.984,
+    "end": 28.183
+   },
+   {
+    "w": "que",
+    "start": 28.183,
+    "end": 28.382
+   },
+   {
+    "w": "estudiaste",
+    "start": 28.382,
+    "end": 29.057
+   },
+   {
+    "w": "ayer?",
+    "start": 29.057,
+    "end": 29.414
+   },
+   {
+    "w": "¡Comenta!",
+    "start": 29.514,
+    "end": 30.03
+   }
+  ]
+ },
+ {
+  "text": "Flashcards… ¡en BOMBERADOS!",
+  "start": 30.33,
+  "end": 32.15,
+  "words": [
+   {
+    "w": "Flashcards…",
+    "start": 30.33,
+    "end": 30.77
+   },
+   {
+    "w": "¡en",
+    "start": 31.07,
+    "end": 31.31
+   },
+   {
+    "w": "BOMBERADOS!",
+    "start": 31.31,
+    "end": 32.15
+   }
+  ]
+ }
+]
