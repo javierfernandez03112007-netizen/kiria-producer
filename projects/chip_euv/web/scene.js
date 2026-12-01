@@ -1288,7 +1288,7 @@ function buildSilicon(parent) { const G = new THREE.Group(); G.position.copy(SIL
   for (let i = 0; i < 14; i++) { const w = cyl(0.15, 0.15, 0.012, SIL.wafM, 96); w.visible = false; WG.add(w); SIL.waf.push(w); }
   SIL.wire = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.0015, 0.0015), new THREE.MeshBasicMaterial({ color: 0xdfe8ff, toneMapped: false })); SIL.wire.visible = false; WG.add(SIL.wire);
   G.traverse(o => { if (o.isMesh && o !== SIL.grains && !o.userData.noShadow) { o.castShadow = true; o.receiveShadow = true; } });
-  SIL.env = darkEnv(['#6c8cff', '#ffffff', '#ffb36a'], 1.4); useEnv(WG, SIL.env, 2.0);
+  SIL.env = darkEnv(['#6c8cff', '#ffffff', '#ffb36a'], 1.4); useEnv(WG, SIL.env, 0.9);
   return G; }
 const _ms = new THREE.Matrix4(), _qs = new THREE.Quaternion(), _es = new THREE.Euler(), _ps = new THREE.Vector3(), _ss = new THREE.Vector3();
 // fall: 0–1 (la arena cae del chip al montón) · melt: 0–1 (se funde) · scale: tamaño del crisol (0 = no está … 1) · grow: 0–1 (crece el lingote)
@@ -1318,7 +1318,8 @@ function siliconAt(t, s) { const fall = clamp(s.fall ?? 0), melt = clamp(s.melt 
   SIL.wg.position.set(0, 0.7, 0); SIL.wg.rotation.y = 0;
   SIL.waf.forEach((w, i) => { w.visible = cut > 0.02; if (!w.visible) return; const k = eio(clamp(cut * 1.3 - i * 0.012)), x = (i - (n - 1) / 2) * lerp(0.0125, 0.05, k);
     w.rotation.set(0, 0, Math.PI / 2 + (i - (n - 1) / 2) * 0.06 * k); w.position.set(x, 0, 0);
-    if (i === Math.floor(n / 2)) { const p = eio(pick); w.position.set(lerp(x, 0, p), lerp(0, 0.1, p), lerp(0, 0.55, p)); w.rotation.set(lerp(0, Math.PI / 2, p), 0, lerp(Math.PI / 2, 0, p)); } }); }
+    if (i === Math.floor(n / 2)) { const p = eio(clamp(pick * 1.6)), ld = eio(clamp((pick - 0.62) / 0.38));      // viene a cámara (de cara) y luego baja de canto: «entra en la máquina»
+      w.position.set(lerp(x, 0, p), lerp(0, 0.1, p) - 0.75 * ld, lerp(0, 0.32, p)); w.rotation.set(lerp(0, Math.PI / 2, p) - Math.PI / 2 * 0.9 * ld, 0, lerp(Math.PI / 2, 0, p)); } }); }
 // ---------------------------------------------------------------- «Así funciona: el chip»: DENTRO DE LA MÁQUINA (la fuente de luz)
 // La cámara de vacío (esfera oscura detrás de la ventanilla): arriba la boquilla que suelta las gotas de estaño, abajo el recogedor, detrás el colector
 // (un espejo cóncavo con un agujero en el centro por donde entra el láser). En el centro, el punto donde el láser alcanza cada gota.
@@ -2414,7 +2415,7 @@ function stateAt(t) { const T = TT, s = {};
     s.phoneOn = t > T.segundo + 0.35 && t < T.silicio; s.phoneK = eio(seg(t, T.segundo + 0.35, T.sin + 0.75));
     s.phone = { ry: Math.PI * ramp(t, T.chip - 0.1, T.movil + 0.6), screen: 1 - ramp(t, T.final, T.final + 0.6), xray: ramp(t, T.movil + 0.1, T.final + 0.4), glow: ramp(t, T.final - 0.1, T.final + 0.4) * (1 - ramp(t, T.arena - 0.2, T.arena + 0.4)) };
     s.sil = { fall: seg(t, T.todo - 0.05, T.arena + 0.55), melt: seg(t, T.silicio - 0.05, T.silicio + 0.85), scale: lerp(0.18, 1, ramp(t, T.silicio + 0.1, T.crece - 0.05)) * (t > T.silicio ? 1 : 0),
-      grow: seg(t, T.crece - 0.2, T.cristal + 0.45), cool: seg(t, T.cristal + 0.1, T.corta + 0.3), tilt: seg(t, T.cristal + 0.4, T.corta + 0.15), cut: seg(t, T.corta + 0.05, T.obleas + 0.45), pick: seg(t, T.obleas + 0.3, T.dentro + 0.35), on: t < T.dentro + 0.5 };
+      grow: seg(t, T.crece - 0.2, T.cristal + 0.45), cool: seg(t, T.cristal + 0.1, T.corta + 0.3), tilt: seg(t, T.cristal + 0.4, T.corta + 0.15), cut: seg(t, T.corta + 0.05, T.obleas + 0.45), pick: seg(t, T.obleas + 0.2, T.dentro + 0.55), on: t < T.dentro + 0.6 };
     s.slow = t > T.dentro - 0.4 ? { fall: seg(t, T.dentro - 0.2, T.disparo + 0.35), l1: seg(t, T.disparo + 0.1, T.disparo + 0.55), flat: seg(t, T.disparo + 0.45, T.aplasta + 0.75), l2: seg(t, T.otro, T.otro + 0.45), plasma: seg(t, T.otro + 0.35, T.plasma + 0.2) } : null;
     s.where = t < T.segundo + 0.3 || t > T.dentro - 0.45 ? 'fab' : 'studio'; }
   else if (t < T.Z3) { s.where = 'mirrors'; s.mir = { beam: seg(t, T.luz - 0.23, T.lisos + 0.36), germany: win(t, T.tamano - 0.37, 1.6), bump: win(t, T.bulto - 0.19, 1.7) }; }   // tiempos del módulo de los espejos (26_mirrors.js)
@@ -2428,7 +2429,7 @@ function stateAt(t) { const T = TT, s = {};
   return s; }
 function stageAt(t, st) { NOW = t; const L = window.LAB ? labOf(t) : null; if (L && L.show) return stageLab(t, st, L); const s = stateAt(t), T = TT, w = s.where;
   const zone1 = w === 'fab' || w === 'studio', fab = w === 'fab' || w === 'fab2';
-  S.fab.visible = zone1 || w === 'fab2'; S.mach.visible = fab; S.room.visible = fab; S.price.visible = w === 'fab' && t < T.n50 + 0.6;
+  S.fab.visible = zone1 || w === 'fab2'; S.mach.visible = (w === 'fab' && !s.slow) || w === 'fab2'; S.room.visible = S.mach.visible;   // en la cámara lenta solo se ve la cámara de vacío S.price.visible = w === 'fab' && t < T.n50 + 0.6;
   S.optics.visible = w === 'mirrors'; S.lab.visible = w === 'chip';
   S.bgU.fwd.value.copy(st.l).sub(st.p).normalize();
   if (zone1) {
@@ -2498,7 +2499,7 @@ function buildCam() { const T = TT, M = typeof MIR_CAMS !== 'undefined' ? MIR_CA
     [T.crece, Fp(0, 0.25, 1.15), Fp(0, -0.1, 0), 40],                              // se funde: aparece el crisol
     [T.cristal + 0.4, Fp(0.1, 0.5, 1.6), Fp(0, 0.33, 0), 40],                      // crece el lingote
     [T.obleas, Fp(0.05, 0.6, 1.5), Fp(0, 0.55, 0), 40],                            // se corta en obleas
-    [T.dentro, Fp(0, 0.58, 1.4), Fp(0, 0.52, 0.45), 40],                           // una oblea viene a cámara…
+    [T.dentro - 0.05, Fp(0, 0.56, 1.25), Fp(0, 0.47, 0.3), 40],                    // una oblea viene a cámara y baja de canto…
     [T.dentro + 0.75, Fp(0.08, 0.03, 0.2), Fp(0, 0, 0), 42],                       // …y estamos dentro: la gota a cámara lenta
     [T.aplasta + 0.5, Fp(0.1, 0.02, 0.17), Fp(0, 0, 0), 40],
     [T.plasma + 0.3, Fp(0.12, 0.01, 0.19), Fp(0, 0, 0), 40],
@@ -2521,7 +2522,7 @@ function camAt(t) { const L = window.LAB ? labOf(t) : null; if (L && L.cam) { co
 function prevT(t, dt) { for (const [t0] of CKZ) if (t0 > 0 && t >= t0 && t - dt < t0) return t0; return Math.max(0, t - dt); }
 function whiteAt(t) { return 0; }
 // destellos: el plasma (→ espejos) y el haz (→ oblea)
-function flashAt(t) { if (!TT.Z2) return 0; return 0.85 * bump(t, TT.Z2 - 0.3, TT.Z2 + 0.15, 0.25, 0.3) + 0.35 * bump(t, TT.Z3 - 0.2, TT.Z3 + 0.1, 0.18, 0.25); }
+function flashAt(t) { if (!TT.Z2) return 0; return 0.3 * bump(t, TT.Z2 - 0.28, TT.Z2 + 0.06, 0.24, 0.2) + 0.12 * bump(t, TT.Z3 - 0.18, TT.Z3 + 0.05, 0.15, 0.2); }
 // desenfoque de fondo en los primeros planos (móvil, arena, chip): suave
 function dofAt(t, st) { const f = st.p.distanceTo(st.l), L = window.LAB ? labOf(t) : null; if (L && L.dof !== undefined) return { focus: f, scale: L.dof };
   return { focus: f, scale: f < 0.6 ? 0.025 * f : 0 }; }

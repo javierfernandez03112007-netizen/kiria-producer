@@ -66,7 +66,7 @@ function stateAt(t) { const T = TT, s = {};
     s.phoneOn = t > T.segundo + 0.35 && t < T.silicio; s.phoneK = eio(seg(t, T.segundo + 0.35, T.sin + 0.75));
     s.phone = { ry: Math.PI * ramp(t, T.chip - 0.1, T.movil + 0.6), screen: 1 - ramp(t, T.final, T.final + 0.6), xray: ramp(t, T.movil + 0.1, T.final + 0.4), glow: ramp(t, T.final - 0.1, T.final + 0.4) * (1 - ramp(t, T.arena - 0.2, T.arena + 0.4)) };
     s.sil = { fall: seg(t, T.todo - 0.05, T.arena + 0.55), melt: seg(t, T.silicio - 0.05, T.silicio + 0.85), scale: lerp(0.18, 1, ramp(t, T.silicio + 0.1, T.crece - 0.05)) * (t > T.silicio ? 1 : 0),
-      grow: seg(t, T.crece - 0.2, T.cristal + 0.45), cool: seg(t, T.cristal + 0.1, T.corta + 0.3), tilt: seg(t, T.cristal + 0.4, T.corta + 0.15), cut: seg(t, T.corta + 0.05, T.obleas + 0.45), pick: seg(t, T.obleas + 0.3, T.dentro + 0.35), on: t < T.dentro + 0.5 };
+      grow: seg(t, T.crece - 0.2, T.cristal + 0.45), cool: seg(t, T.cristal + 0.1, T.corta + 0.3), tilt: seg(t, T.cristal + 0.4, T.corta + 0.15), cut: seg(t, T.corta + 0.05, T.obleas + 0.45), pick: seg(t, T.obleas + 0.2, T.dentro + 0.55), on: t < T.dentro + 0.6 };
     s.slow = t > T.dentro - 0.4 ? { fall: seg(t, T.dentro - 0.2, T.disparo + 0.35), l1: seg(t, T.disparo + 0.1, T.disparo + 0.55), flat: seg(t, T.disparo + 0.45, T.aplasta + 0.75), l2: seg(t, T.otro, T.otro + 0.45), plasma: seg(t, T.otro + 0.35, T.plasma + 0.2) } : null;
     s.where = t < T.segundo + 0.3 || t > T.dentro - 0.45 ? 'fab' : 'studio'; }
   else if (t < T.Z3) { s.where = 'mirrors'; s.mir = { beam: seg(t, T.luz - 0.23, T.lisos + 0.36), germany: win(t, T.tamano - 0.37, 1.6), bump: win(t, T.bulto - 0.19, 1.7) }; }   // tiempos del módulo de los espejos (26_mirrors.js)
@@ -80,7 +80,7 @@ function stateAt(t) { const T = TT, s = {};
   return s; }
 function stageAt(t, st) { NOW = t; const L = window.LAB ? labOf(t) : null; if (L && L.show) return stageLab(t, st, L); const s = stateAt(t), T = TT, w = s.where;
   const zone1 = w === 'fab' || w === 'studio', fab = w === 'fab' || w === 'fab2';
-  S.fab.visible = zone1 || w === 'fab2'; S.mach.visible = fab; S.room.visible = fab; S.price.visible = w === 'fab' && t < T.n50 + 0.6;
+  S.fab.visible = zone1 || w === 'fab2'; S.mach.visible = (w === 'fab' && !s.slow) || w === 'fab2'; S.room.visible = S.mach.visible;   // en la cámara lenta solo se ve la cámara de vacío S.price.visible = w === 'fab' && t < T.n50 + 0.6;
   S.optics.visible = w === 'mirrors'; S.lab.visible = w === 'chip';
   S.bgU.fwd.value.copy(st.l).sub(st.p).normalize();
   if (zone1) {

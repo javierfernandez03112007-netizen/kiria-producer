@@ -21,7 +21,7 @@ function buildCam() { const T = TT, M = typeof MIR_CAMS !== 'undefined' ? MIR_CA
     [T.crece, Fp(0, 0.25, 1.15), Fp(0, -0.1, 0), 40],                              // se funde: aparece el crisol
     [T.cristal + 0.4, Fp(0.1, 0.5, 1.6), Fp(0, 0.33, 0), 40],                      // crece el lingote
     [T.obleas, Fp(0.05, 0.6, 1.5), Fp(0, 0.55, 0), 40],                            // se corta en obleas
-    [T.dentro, Fp(0, 0.58, 1.4), Fp(0, 0.52, 0.45), 40],                           // una oblea viene a cámara…
+    [T.dentro - 0.05, Fp(0, 0.56, 1.25), Fp(0, 0.47, 0.3), 40],                    // una oblea viene a cámara y baja de canto…
     [T.dentro + 0.75, Fp(0.08, 0.03, 0.2), Fp(0, 0, 0), 42],                       // …y estamos dentro: la gota a cámara lenta
     [T.aplasta + 0.5, Fp(0.1, 0.02, 0.17), Fp(0, 0, 0), 40],
     [T.plasma + 0.3, Fp(0.12, 0.01, 0.19), Fp(0, 0, 0), 40],
@@ -44,7 +44,7 @@ function camAt(t) { const L = window.LAB ? labOf(t) : null; if (L && L.cam) { co
 function prevT(t, dt) { for (const [t0] of CKZ) if (t0 > 0 && t >= t0 && t - dt < t0) return t0; return Math.max(0, t - dt); }
 function whiteAt(t) { return 0; }
 // destellos: el plasma (→ espejos) y el haz (→ oblea)
-function flashAt(t) { if (!TT.Z2) return 0; return 0.85 * bump(t, TT.Z2 - 0.3, TT.Z2 + 0.15, 0.25, 0.3) + 0.35 * bump(t, TT.Z3 - 0.2, TT.Z3 + 0.1, 0.18, 0.25); }
+function flashAt(t) { if (!TT.Z2) return 0; return 0.3 * bump(t, TT.Z2 - 0.28, TT.Z2 + 0.06, 0.24, 0.2) + 0.12 * bump(t, TT.Z3 - 0.18, TT.Z3 + 0.05, 0.15, 0.2); }
 // desenfoque de fondo en los primeros planos (móvil, arena, chip): suave
 function dofAt(t, st) { const f = st.p.distanceTo(st.l), L = window.LAB ? labOf(t) : null; if (L && L.dof !== undefined) return { focus: f, scale: L.dof };
   return { focus: f, scale: f < 0.6 ? 0.025 * f : 0 }; }
