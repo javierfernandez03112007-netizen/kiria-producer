@@ -1,0 +1,563 @@
+[
+ {
+  "text": "Si opositas a bombero… hay algo que te roba el estudio cada día. Y ni te das cuenta.",
+  "start": 0.0,
+  "end": 5.947,
+  "words": [
+   {
+    "w": "Si",
+    "start": 0.0,
+    "end": 0.319
+   },
+   {
+    "w": "opositas",
+    "start": 0.319,
+    "end": 1.038
+   },
+   {
+    "w": "a",
+    "start": 1.038,
+    "end": 1.197
+   },
+   {
+    "w": "bombero…",
+    "start": 1.197,
+    "end": 2.205
+   },
+   {
+    "w": "hay",
+    "start": 2.205,
+    "end": 2.315
+   },
+   {
+    "w": "algo",
+    "start": 2.315,
+    "end": 2.554
+   },
+   {
+    "w": "que",
+    "start": 2.554,
+    "end": 2.714
+   },
+   {
+    "w": "te",
+    "start": 2.714,
+    "end": 2.874
+   },
+   {
+    "w": "roba",
+    "start": 2.874,
+    "end": 3.273
+   },
+   {
+    "w": "el",
+    "start": 3.273,
+    "end": 3.433
+   },
+   {
+    "w": "estudio",
+    "start": 3.433,
+    "end": 3.911
+   },
+   {
+    "w": "cada",
+    "start": 3.911,
+    "end": 4.151
+   },
+   {
+    "w": "día.",
+    "start": 4.151,
+    "end": 4.889
+   },
+   {
+    "w": "Y",
+    "start": 4.889,
+    "end": 4.988
+   },
+   {
+    "w": "ni",
+    "start": 4.988,
+    "end": 5.109
+   },
+   {
+    "w": "te",
+    "start": 5.109,
+    "end": 5.269
+   },
+   {
+    "w": "das",
+    "start": 5.269,
+    "end": 5.588
+   },
+   {
+    "w": "cuenta.",
+    "start": 5.588,
+    "end": 5.947
+   }
+  ]
+ },
+ {
+  "text": "Estudias hoy… y mañana no recuerdas ni la mitad.",
+  "start": 6.386,
+  "end": 9.32,
+  "words": [
+   {
+    "w": "Estudias",
+    "start": 6.386,
+    "end": 6.945
+   },
+   {
+    "w": "hoy…",
+    "start": 6.945,
+    "end": 7.464
+   },
+   {
+    "w": "y",
+    "start": 7.464,
+    "end": 7.563
+   },
+   {
+    "w": "mañana",
+    "start": 7.563,
+    "end": 7.903
+   },
+   {
+    "w": "no",
+    "start": 7.903,
+    "end": 8.142
+   },
+   {
+    "w": "recuerdas",
+    "start": 8.142,
+    "end": 8.701
+   },
+   {
+    "w": "ni",
+    "start": 8.701,
+    "end": 8.861
+   },
+   {
+    "w": "la",
+    "start": 8.861,
+    "end": 9.02
+   },
+   {
+    "w": "mitad.",
+    "start": 9.02,
+    "end": 9.32
+   }
+  ]
+ },
+ {
+  "text": "Se llama la curva del olvido. Y se puede hackear.",
+  "start": 9.739,
+  "end": 13.531,
+  "words": [
+   {
+    "w": "Se",
+    "start": 9.739,
+    "end": 9.898
+   },
+   {
+    "w": "llama",
+    "start": 9.898,
+    "end": 10.457
+   },
+   {
+    "w": "la",
+    "start": 10.457,
+    "end": 10.697
+   },
+   {
+    "w": "curva",
+    "start": 10.697,
+    "end": 11.176
+   },
+   {
+    "w": "del",
+    "start": 11.176,
+    "end": 11.415
+   },
+   {
+    "w": "olvido.",
+    "start": 11.415,
+    "end": 12.273
+   },
+   {
+    "w": "Y",
+    "start": 12.273,
+    "end": 12.453
+   },
+   {
+    "w": "se",
+    "start": 12.453,
+    "end": 12.613
+   },
+   {
+    "w": "puede",
+    "start": 12.613,
+    "end": 12.932
+   },
+   {
+    "w": "hackear.",
+    "start": 12.932,
+    "end": 13.531
+   }
+  ]
+ },
+ {
+  "text": "La clave no es estudiar más: es repasar justo antes de olvidar.",
+  "start": 13.82,
+  "end": 17.572,
+  "words": [
+   {
+    "w": "La",
+    "start": 13.82,
+    "end": 13.89
+   },
+   {
+    "w": "clave",
+    "start": 13.89,
+    "end": 14.289
+   },
+   {
+    "w": "no",
+    "start": 14.289,
+    "end": 14.449
+   },
+   {
+    "w": "es",
+    "start": 14.449,
+    "end": 14.608
+   },
+   {
+    "w": "estudiar",
+    "start": 14.608,
+    "end": 15.087
+   },
+   {
+    "w": "más:",
+    "start": 15.087,
+    "end": 15.566
+   },
+   {
+    "w": "es",
+    "start": 15.566,
+    "end": 15.726
+   },
+   {
+    "w": "repasar",
+    "start": 15.726,
+    "end": 16.364
+   },
+   {
+    "w": "justo",
+    "start": 16.364,
+    "end": 16.684
+   },
+   {
+    "w": "antes",
+    "start": 16.684,
+    "end": 16.923
+   },
+   {
+    "w": "de",
+    "start": 16.923,
+    "end": 17.163
+   },
+   {
+    "w": "olvidar.",
+    "start": 17.163,
+    "end": 17.572
+   }
+  ]
+ },
+ {
+  "text": "Eso hacen las flashcards de BOMBERADOS: te dicen cuándo repasar cada tarjeta… para que la memoria aguante más y más.",
+  "start": 17.861,
+  "end": 24.048,
+  "words": [
+   {
+    "w": "Eso",
+    "start": 17.861,
+    "end": 18.041
+   },
+   {
+    "w": "hacen",
+    "start": 18.041,
+    "end": 18.28
+   },
+   {
+    "w": "las",
+    "start": 18.28,
+    "end": 18.44
+   },
+   {
+    "w": "flashcards",
+    "start": 18.44,
+    "end": 18.999
+   },
+   {
+    "w": "de",
+    "start": 18.999,
+    "end": 19.078
+   },
+   {
+    "w": "BOMBERADOS:",
+    "start": 19.078,
+    "end": 19.867
+   },
+   {
+    "w": "te",
+    "start": 19.867,
+    "end": 19.957
+   },
+   {
+    "w": "dicen",
+    "start": 19.957,
+    "end": 20.356
+   },
+   {
+    "w": "cuándo",
+    "start": 20.356,
+    "end": 20.675
+   },
+   {
+    "w": "repasar",
+    "start": 20.675,
+    "end": 21.154
+   },
+   {
+    "w": "cada",
+    "start": 21.154,
+    "end": 21.393
+   },
+   {
+    "w": "tarjeta…",
+    "start": 21.393,
+    "end": 22.092
+   },
+   {
+    "w": "para",
+    "start": 22.092,
+    "end": 22.192
+   },
+   {
+    "w": "que",
+    "start": 22.192,
+    "end": 22.351
+   },
+   {
+    "w": "la",
+    "start": 22.351,
+    "end": 22.431
+   },
+   {
+    "w": "memoria",
+    "start": 22.431,
+    "end": 22.83
+   },
+   {
+    "w": "aguante",
+    "start": 22.83,
+    "end": 23.469
+   },
+   {
+    "w": "más",
+    "start": 23.469,
+    "end": 23.629
+   },
+   {
+    "w": "y",
+    "start": 23.629,
+    "end": 23.788
+   },
+   {
+    "w": "más.",
+    "start": 23.788,
+    "end": 24.048
+   }
+  ]
+ },
+ {
+  "text": "Crea las tuyas o importa las que tengas en Anki. Sin límite. Todo en un sitio.",
+  "start": 24.327,
+  "end": 28.737,
+  "words": [
+   {
+    "w": "Crea",
+    "start": 24.327,
+    "end": 24.587
+   },
+   {
+    "w": "las",
+    "start": 24.587,
+    "end": 24.746
+   },
+   {
+    "w": "tuyas",
+    "start": 24.746,
+    "end": 25.065
+   },
+   {
+    "w": "o",
+    "start": 25.065,
+    "end": 25.305
+   },
+   {
+    "w": "importa",
+    "start": 25.305,
+    "end": 25.624
+   },
+   {
+    "w": "las",
+    "start": 25.624,
+    "end": 25.784
+   },
+   {
+    "w": "que",
+    "start": 25.784,
+    "end": 25.864
+   },
+   {
+    "w": "tengas",
+    "start": 25.864,
+    "end": 26.183
+   },
+   {
+    "w": "en",
+    "start": 26.183,
+    "end": 26.343
+   },
+   {
+    "w": "Anki.",
+    "start": 26.343,
+    "end": 26.981
+   },
+   {
+    "w": "Sin",
+    "start": 26.981,
+    "end": 27.221
+   },
+   {
+    "w": "límite.",
+    "start": 27.221,
+    "end": 27.819
+   },
+   {
+    "w": "Todo",
+    "start": 27.819,
+    "end": 28.099
+   },
+   {
+    "w": "en",
+    "start": 28.099,
+    "end": 28.259
+   },
+   {
+    "w": "un",
+    "start": 28.259,
+    "end": 28.418
+   },
+   {
+    "w": "sitio.",
+    "start": 28.418,
+    "end": 28.737
+   }
+  ]
+ },
+ {
+  "text": "Dime la verdad: ¿cuánto recuerdas de lo que estudiaste ayer?",
+  "start": 29.027,
+  "end": 31.821,
+  "words": [
+   {
+    "w": "Dime",
+    "start": 29.027,
+    "end": 29.296
+   },
+   {
+    "w": "la",
+    "start": 29.296,
+    "end": 29.456
+   },
+   {
+    "w": "verdad:",
+    "start": 29.456,
+    "end": 30.055
+   },
+   {
+    "w": "¿cuánto",
+    "start": 30.055,
+    "end": 30.334
+   },
+   {
+    "w": "recuerdas",
+    "start": 30.334,
+    "end": 30.813
+   },
+   {
+    "w": "de",
+    "start": 30.813,
+    "end": 30.893
+   },
+   {
+    "w": "lo",
+    "start": 30.893,
+    "end": 30.973
+   },
+   {
+    "w": "que",
+    "start": 30.973,
+    "end": 31.052
+   },
+   {
+    "w": "estudiaste",
+    "start": 31.052,
+    "end": 31.611
+   },
+   {
+    "w": "ayer?",
+    "start": 31.611,
+    "end": 31.821
+   }
+  ]
+ },
+ {
+  "text": "BOMBERADOS. Flashcards para retener… de verdad.",
+  "start": 32.19,
+  "end": 35.303,
+  "words": [
+   {
+    "w": "BOMBERADOS.",
+    "start": 32.19,
+    "end": 33.198
+   },
+   {
+    "w": "Flashcards",
+    "start": 33.198,
+    "end": 33.846
+   },
+   {
+    "w": "para",
+    "start": 33.846,
+    "end": 34.006
+   },
+   {
+    "w": "retener…",
+    "start": 34.006,
+    "end": 34.724
+   },
+   {
+    "w": "de",
+    "start": 34.724,
+    "end": 34.884
+   },
+   {
+    "w": "verdad.",
+    "start": 34.884,
+    "end": 35.303
+   }
+  ]
+ }
+]

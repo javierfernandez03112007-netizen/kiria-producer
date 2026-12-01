@@ -1563,7 +1563,6 @@ async function overlay(t) {
   const pop = t0 => 1 + 0.16 * pulse(t, t0 + 0.12, 0.18);
   const COV = window.COVER_T !== undefined, s = seg(t), P = planT(t);
   if (COV) {
-    stopwatch(T.veinte + 0.5, 0);
     card(1260, 'A', '1 MINUTO', 1, 0); card(1415, 'B', '10 MINUTOS', 1, 0); card(1570, 'C', '20 MINUTOS', 1, 0);
     g.setTransform(1, 0, 0, 1, 0, 0); return;
   }

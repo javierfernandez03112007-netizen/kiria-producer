@@ -1,0 +1,727 @@
+[
+{
+"w": "Chicos,",
+"start": 0.0,
+"end": 0.32
+},
+{
+"w": "chicas,",
+"start": 0.32,
+"end": 0.64
+},
+{
+"w": "ya",
+"start": 0.64,
+"end": 0.8
+},
+{
+"w": "somos",
+"start": 0.8,
+"end": 1.04
+},
+{
+"w": "más",
+"start": 1.04,
+"end": 1.2
+},
+{
+"w": "de",
+"start": 1.2,
+"end": 1.28
+},
+{
+"w": "10.000",
+"start": 1.28,
+"end": 1.76
+},
+{
+"w": "personas",
+"start": 1.76,
+"end": 2.0
+},
+{
+"w": "en",
+"start": 2.0,
+"end": 2.08
+},
+{
+"w": "la",
+"start": 2.08,
+"end": 2.16
+},
+{
+"w": "comunidad",
+"start": 2.16,
+"end": 2.48
+},
+{
+"w": "de",
+"start": 2.48,
+"end": 2.56
+},
+{
+"w": "Élite",
+"start": 2.56,
+"end": 2.96
+},
+{
+"w": "Bomberos",
+"start": 2.96,
+"end": 3.36
+},
+{
+"w": "y",
+"start": 3.36,
+"end": 3.44
+},
+{
+"w": "Bomberados,",
+"start": 3.44,
+"end": 4.08
+},
+{
+"w": "y",
+"start": 4.08,
+"end": 4.24
+},
+{
+"w": "ya",
+"start": 4.24,
+"end": 4.4
+},
+{
+"w": "hace",
+"start": 4.4,
+"end": 4.64
+},
+{
+"w": "más",
+"start": 4.64,
+"end": 4.8
+},
+{
+"w": "de",
+"start": 4.8,
+"end": 4.88
+},
+{
+"w": "tres",
+"start": 4.88,
+"end": 5.12
+},
+{
+"w": "años",
+"start": 5.12,
+"end": 5.52
+},
+{
+"w": "que",
+"start": 5.52,
+"end": 5.68
+},
+{
+"w": "empezamos",
+"start": 5.68,
+"end": 6.08
+},
+{
+"w": "este",
+"start": 6.08,
+"end": 6.24
+},
+{
+"w": "gran",
+"start": 6.24,
+"end": 6.4
+},
+{
+"w": "proyecto.",
+"start": 6.4,
+"end": 6.72
+},
+{
+"w": "¿Quién",
+"start": 6.72,
+"end": 7.04
+},
+{
+"w": "lo",
+"start": 7.04,
+"end": 7.12
+},
+{
+"w": "iba",
+"start": 7.12,
+"end": 7.44
+},
+{
+"w": "a",
+"start": 7.44,
+"end": 7.68
+},
+{
+"w": "decir?",
+"start": 7.68,
+"end": 7.84
+},
+{
+"w": "Y",
+"start": 7.84,
+"end": 8.16
+},
+{
+"w": "os",
+"start": 8.16,
+"end": 8.48
+},
+{
+"w": "tengo",
+"start": 8.48,
+"end": 8.72
+},
+{
+"w": "que",
+"start": 8.72,
+"end": 8.88
+},
+{
+"w": "decir",
+"start": 8.88,
+"end": 9.12
+},
+{
+"w": "una",
+"start": 9.12,
+"end": 9.28
+},
+{
+"w": "cosa:",
+"start": 9.28,
+"end": 10.0
+},
+{
+"w": "¡Gracias!",
+"start": 10.0,
+"end": 10.852
+},
+{
+"w": "Estoy",
+"start": 10.9,
+"end": 11.06
+},
+{
+"w": "eternamente",
+"start": 11.06,
+"end": 11.46
+},
+{
+"w": "agradecido",
+"start": 11.46,
+"end": 11.78
+},
+{
+"w": "a",
+"start": 11.78,
+"end": 11.86
+},
+{
+"w": "todas",
+"start": 11.86,
+"end": 12.02
+},
+{
+"w": "aquellas",
+"start": 12.02,
+"end": 12.26
+},
+{
+"w": "personas",
+"start": 12.26,
+"end": 12.5
+},
+{
+"w": "que",
+"start": 12.5,
+"end": 12.58
+},
+{
+"w": "habéis",
+"start": 12.58,
+"end": 12.82
+},
+{
+"w": "confiado",
+"start": 12.82,
+"end": 13.22
+},
+{
+"w": "en",
+"start": 13.22,
+"end": 13.3
+},
+{
+"w": "nosotros,",
+"start": 13.3,
+"end": 14.02
+},
+{
+"w": "y",
+"start": 14.02,
+"end": 14.34
+},
+{
+"w": "por",
+"start": 14.34,
+"end": 14.5
+},
+{
+"w": "supuesto,",
+"start": 14.5,
+"end": 14.98
+},
+{
+"w": "a",
+"start": 14.98,
+"end": 15.14
+},
+{
+"w": "todas",
+"start": 15.14,
+"end": 15.54
+},
+{
+"w": "aquellas",
+"start": 15.54,
+"end": 15.86
+},
+{
+"w": "personas",
+"start": 15.86,
+"end": 16.1
+},
+{
+"w": "que",
+"start": 16.1,
+"end": 16.26
+},
+{
+"w": "están",
+"start": 16.26,
+"end": 16.42
+},
+{
+"w": "confiando",
+"start": 16.42,
+"end": 16.74
+},
+{
+"w": "ahora",
+"start": 16.74,
+"end": 16.98
+},
+{
+"w": "mismo,",
+"start": 16.98,
+"end": 17.3
+},
+{
+"w": "están",
+"start": 17.3,
+"end": 17.46
+},
+{
+"w": "en",
+"start": 17.46,
+"end": 17.62
+},
+{
+"w": "Élite",
+"start": 17.62,
+"end": 18.02
+},
+{
+"w": "Bomberos",
+"start": 18.02,
+"end": 18.42
+},
+{
+"w": "o",
+"start": 18.42,
+"end": 18.5
+},
+{
+"w": "Bomberados.",
+"start": 18.5,
+"end": 19.4
+},
+{
+"w": "Y",
+"start": 19.46,
+"end": 19.78
+},
+{
+"w": "el",
+"start": 19.78,
+"end": 20.02
+},
+{
+"w": "único",
+"start": 20.02,
+"end": 20.34
+},
+{
+"w": "objetivo",
+"start": 20.34,
+"end": 20.74
+},
+{
+"w": "es",
+"start": 20.74,
+"end": 20.9
+},
+{
+"w": "hacer…",
+"start": 20.9,
+"end": 21.366
+},
+{
+"w": "el",
+"start": 21.527,
+"end": 21.607
+},
+{
+"w": "camino",
+"start": 21.607,
+"end": 21.847
+},
+{
+"w": "más",
+"start": 21.847,
+"end": 22.007
+},
+{
+"w": "ameno",
+"start": 22.007,
+"end": 22.327
+},
+{
+"w": "y",
+"start": 22.327,
+"end": 22.407
+},
+{
+"w": "haceros",
+"start": 22.407,
+"end": 22.727
+},
+{
+"w": "el",
+"start": 22.727,
+"end": 22.807
+},
+{
+"w": "camino",
+"start": 22.807,
+"end": 23.127
+},
+{
+"w": "más",
+"start": 23.127,
+"end": 23.207
+},
+{
+"w": "fácil.",
+"start": 23.207,
+"end": 23.687
+},
+{
+"w": "Por",
+"start": 23.687,
+"end": 23.927
+},
+{
+"w": "ello,",
+"start": 23.927,
+"end": 24.567
+},
+{
+"w": "vamos",
+"start": 24.567,
+"end": 24.807
+},
+{
+"w": "a",
+"start": 24.807,
+"end": 24.967
+},
+{
+"w": "hacer",
+"start": 24.967,
+"end": 25.207
+},
+{
+"w": "un",
+"start": 25.207,
+"end": 25.367
+},
+{
+"w": "sorteo",
+"start": 25.367,
+"end": 26.087
+},
+{
+"w": "de",
+"start": 26.087,
+"end": 26.327
+},
+{
+"w": "tres",
+"start": 26.327,
+"end": 26.807
+},
+{
+"w": "plazas",
+"start": 26.807,
+"end": 27.367
+},
+{
+"w": "para",
+"start": 27.367,
+"end": 27.527
+},
+{
+"w": "que",
+"start": 27.527,
+"end": 27.687
+},
+{
+"w": "puedan",
+"start": 27.687,
+"end": 27.927
+},
+{
+"w": "probar",
+"start": 27.927,
+"end": 28.247
+},
+{
+"w": "Bomberados",
+"start": 28.247,
+"end": 28.967
+},
+{
+"w": "PRO",
+"start": 28.967,
+"end": 29.127
+},
+{
+"w": "de",
+"start": 29.127,
+"end": 29.207
+},
+{
+"w": "forma",
+"start": 29.207,
+"end": 29.367
+},
+{
+"w": "completamente",
+"start": 29.367,
+"end": 29.687
+},
+{
+"w": "gratuita.",
+"start": 29.687,
+"end": 30.167
+},
+{
+"w": "Os",
+"start": 30.167,
+"end": 30.327
+},
+{
+"w": "voy",
+"start": 30.327,
+"end": 30.407
+},
+{
+"w": "a",
+"start": 30.407,
+"end": 30.487
+},
+{
+"w": "dejar…",
+"start": 30.487,
+"end": 30.781
+},
+{
+"w": "los",
+"start": 30.96,
+"end": 31.2
+},
+{
+"w": "requisitos",
+"start": 31.2,
+"end": 31.84
+},
+{
+"w": "por",
+"start": 31.84,
+"end": 32.0
+},
+{
+"w": "aquí",
+"start": 32.0,
+"end": 32.16
+},
+{
+"w": "abajo",
+"start": 32.16,
+"end": 32.4
+},
+{
+"w": "en",
+"start": 32.4,
+"end": 32.48
+},
+{
+"w": "la",
+"start": 32.48,
+"end": 32.64
+},
+{
+"w": "descripción.",
+"start": 32.64,
+"end": 33.04
+},
+{
+"w": "Y",
+"start": 33.04,
+"end": 33.2
+},
+{
+"w": "señores,",
+"start": 33.2,
+"end": 33.68
+},
+{
+"w": "mucho",
+"start": 33.68,
+"end": 33.92
+},
+{
+"w": "ánimo,",
+"start": 33.92,
+"end": 34.24
+},
+{
+"w": "que",
+"start": 34.24,
+"end": 34.32
+},
+{
+"w": "la",
+"start": 34.32,
+"end": 34.48
+},
+{
+"w": "plaza",
+"start": 34.48,
+"end": 34.72
+},
+{
+"w": "está",
+"start": 34.72,
+"end": 34.88
+},
+{
+"w": "ahí,",
+"start": 34.88,
+"end": 35.04
+},
+{
+"w": "la",
+"start": 35.04,
+"end": 35.2
+},
+{
+"w": "plaza",
+"start": 35.2,
+"end": 35.52
+},
+{
+"w": "es para",
+"start": 35.52,
+"end": 35.68
+},
+{
+"w": "vosotros,",
+"start": 35.68,
+"end": 36.32
+},
+{
+"w": "¡a",
+"start": 36.32,
+"end": 36.48
+},
+{
+"w": "por",
+"start": 36.48,
+"end": 36.72
+},
+{
+"w": "todas!",
+"start": 36.72,
+"end": 37.2
+},
+{
+"w": "que",
+"start": 37.2,
+"end": 37.44
+},
+{
+"w": "con",
+"start": 37.44,
+"end": 37.6
+},
+{
+"w": "constancia,",
+"start": 37.6,
+"end": 38.16
+},
+{
+"w": "disciplina",
+"start": 38.16,
+"end": 38.72
+},
+{
+"w": "y",
+"start": 38.72,
+"end": 38.96
+},
+{
+"w": "motivación",
+"start": 38.96,
+"end": 39.76
+},
+{
+"w": "la",
+"start": 39.76,
+"end": 40.0
+},
+{
+"w": "vais",
+"start": 40.0,
+"end": 40.4
+},
+{
+"w": "a",
+"start": 40.4,
+"end": 40.64
+},
+{
+"w": "conseguir.",
+"start": 40.64,
+"end": 41.54
+}
+]

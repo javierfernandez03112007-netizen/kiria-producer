@@ -1,0 +1,231 @@
+{
+ "formato": "profeia2",
+ "estilo": "app",
+ "voz": {
+  "tempo": 1.0,
+  "count": 0,
+  "count_line": 0,
+  "cortar": false,
+  "pause_def": 0.3
+ },
+ "realce": [
+  "nadie",
+  "marca"
+ ],
+ "portada": {
+  "titulo": "¿NO LO ENCUENTRAS?",
+  "etiqueta": "PROFE IA",
+  "t": 2.4,
+  "oscurecer": true
+ },
+ "mezcla": {
+  "sfx": 0.85,
+  "ganancia": 0.0
+ },
+ "cues": {
+  "no": [
+   "¿No",
+   1,
+   1
+  ],
+  "temario": [
+   "temario?",
+   1,
+   1
+  ],
+  "preguntale": [
+   "¡Pregúntale!",
+   1,
+   1
+  ],
+  "en2": [
+   "En",
+   1,
+   2
+  ],
+  "segundos": [
+   "segundos",
+   1,
+   2
+  ],
+  "respuesta": [
+   "respuesta,",
+   1,
+   2
+  ],
+  "explicacion": [
+   "explicación",
+   1,
+   2
+  ],
+  "pagina": [
+   "página",
+   1,
+   2
+  ],
+  "exacta": [
+   "exacta",
+   1,
+   2
+  ],
+  "sin": [
+   "sin",
+   1,
+   2
+  ],
+  "buscando": [
+   "buscando.",
+   1,
+   2
+  ],
+  "estudias": [
+   "¿Estudias",
+   1,
+   3
+  ],
+  "ivaspe": [
+   "IVASPE,",
+   1,
+   3
+  ],
+  "ceis": [
+   "CEIS",
+   1,
+   3
+  ],
+  "cualquier": [
+   "cualquier",
+   1,
+   3
+  ],
+  "manual": [
+   "manual?",
+   1,
+   3
+  ],
+  "profe1": [
+   "Profe",
+   1,
+   3
+  ],
+  "adapta": [
+   "adapta",
+   1,
+   3
+  ],
+  "material": [
+   "material",
+   1,
+   3
+  ],
+  "utilizando": [
+   "utilizando.",
+   1,
+   3
+  ],
+  "tambien": [
+   "También",
+   1,
+   4
+  ],
+  "consultar": [
+   "consultar",
+   1,
+   4
+  ],
+  "comparar": [
+   "comparar",
+   1,
+   4
+  ],
+  "normativas": [
+   "normativas,",
+   1,
+   4
+  ],
+  "legislacion": [
+   "legislación,",
+   1,
+   4
+  ],
+  "boe": [
+   "BOE",
+   1,
+   4
+  ],
+  "estatuto": [
+   "Estatuto",
+   1,
+   4
+  ],
+  "autonomia": [
+   "Autonomía.",
+   1,
+   4
+  ],
+  "resuelve": [
+   "Resuelve",
+   1,
+   5
+  ],
+  "dudas": [
+   "dudas,",
+   1,
+   5
+  ],
+  "entiende": [
+   "entiende",
+   1,
+   5
+  ],
+  "temario2": [
+   "temario",
+   1,
+   5
+  ],
+  "sigue": [
+   "sigue",
+   1,
+   5
+  ],
+  "sin2": [
+   "sin",
+   1,
+   5
+  ],
+  "atascado": [
+   "atascado.",
+   1,
+   5
+  ],
+  "esto": [
+   "Esto",
+   1,
+   6
+  ],
+  "nadie": [
+   "nadie",
+   1,
+   6
+  ],
+  "profe2": [
+   "Profe",
+   1,
+   6
+  ],
+  "solo": [
+   "¡solo",
+   1,
+   6
+  ],
+  "marca": [
+   "BOMBERADOS!",
+   1,
+   6
+  ]
+ },
+ "lema": [
+  "Respuesta, explicación y la página",
+  "exacta de tu manual"
+ ]
+}

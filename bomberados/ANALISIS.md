@@ -31,6 +31,36 @@ llegó a 106.000 en más de una semana). Desde ahora, todos: exterior y de día 
 **curiosos mirando** cuando pase algo (detrás del cordón, con el móvil, en el balcón) y algo vivo en el plano. Detalle en
 `bomberados/MEMORIA_BOMBERADOS.md` → «ESCENA DE VIDA REAL».
 
+## 📌 Para los próximos vídeos (plan del 1 dic)
+
+1. **Escena de vida real (se confirma):** el ERA, el primero hecho con la regla, va por 56.800 vistas con **46,5 me gusta y
+   7,1 compartidos/1.000**, más que el forestal en las dos. Coincide con el salto de seguidores de Bomberados (≈ 270/día).
+   Exterior, de día, curiosos y algo vivo en el plano en todos.
+2. **Comentarios: volver a las letras A/B/C en pantalla** con «comenta tu letra». El ERA tiene 2 comentarios y el trinquete 0.
+3. **La venta de Élite, con cuidado:** el percutor (16.700) y el trinquete (11.900, aunque es de día) se quedan muy por debajo.
+   Primero el oficio; la venta, dos frases al final. Provisional (2 vídeos).
+4. **Duración:** la regla sigue siendo 30–40 s (Javi, 18 nov). Los «Salva a tu…» salen de 52–54 s. Ver qué hacen cuando
+   tengan cifras antes de cambiar la regla.
+5. Siguen: el mensaje señalado sobre lo real, dron que no para, nada atraviesa nada.
+
+### Lo nuevo del 1 dic (cifras del 30 nov)
+| Vídeo | Vistas | Me gusta/1.000 | Coment./1.000 | Compart./1.000 |
+|---|---|---|---|---|
+| Partes de un incendio forestal | **150.000** | 37,1 | 0,3 | 5,5 |
+| Las 5 reglas de oro | 69.900 | 27,5 | 0,1 | 2,0 |
+| **Las 10 piezas del ERA** (de día, curiosos) | **56.800** | **46,5** | 0,04 | **7,1** |
+| Percutor (venta de Élite) | 16.700 | 13,8 | 0,2 | 0,8 |
+| Trinquete (de día, venta de Élite) | 11.900 | 37,4 | 0 | 3,3 |
+| Cojines de alta presión | 10.600 | 21,8 | 0,2 | 4,2 |
+
+### Seguidores (25 nov 9:42 → 29 nov, ≈ 4 días)
+| Cuenta | 25 nov | 26 nov | 29 nov | Crecimiento | Por día |
+|---|---|---|---|---|---|
+| Bomberados | 4.122 | 4.385 | **5.216** | **+1.094 (+27 %)** | ≈ 270 |
+| Élite Bomberos | 11.487 | 11.853 | 12.115 | +628 (+5 %) | ≈ 155 |
+
+Bomberados pasa de ≈ 35/día a ≈ 270/día. En Notion, el 29 nov de Élite ponía «12,115» y lo he corregido a 12.115.
+
 ## 📌 Para los próximos vídeos (plan del 25 nov)
 
 1. **Escena de vida real (Javi, 25 nov):** exterior y de día, con sol y cielo; suelo, vegetación, calle y coches a escala real.
