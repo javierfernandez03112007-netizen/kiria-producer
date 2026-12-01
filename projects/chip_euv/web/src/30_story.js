@@ -94,7 +94,8 @@ function stageAt(t, st) { NOW = t; const L = window.LAB ? labOf(t) : null; if (L
     S.morphPts.visible = s.morph > 0.001 && s.morph < 0.999; if (S.morphPts.visible) { const a = S.morphPts.geometry.attributes.position, u = eio(s.morph);
       for (let i = 0; i < S.morph.n; i++) { const A = S.morph.a[i], B = S.morph.b[i], ph = ((i * 0.37) % 1) * 0.6, k = eio(clamp((s.morph - ph * 0.4) / 0.6)); a.setXYZ(i, lerp(A[0], B[0], k), lerp(A[1] - t * 0.0, B[1], k), lerp(A[2], B[2], k)); }
       a.needsUpdate = true; S.morphPts.material.opacity = Math.sin(Math.PI * clamp(s.morph)); }
-    S.phone.visible = s.phoneOn; if (s.phoneOn) { S.phone.scale.setScalar(Math.max(0.001, 0.2 + 0.8 * s.phoneK)); S.phone.rotation.set(0, s.phone.ry, 0); phoneState(S.phone, s.phone); }
+    S.phone.visible = s.phoneOn; if (s.phoneOn) { S.phone.scale.setScalar(Math.max(0.001, 0.2 + 0.8 * s.phoneK)); S.phone.rotation.set(0, s.phone.ry, 0); phoneState(S.phone, s.phone);
+      S.phone.position.copy(FW); S.phone.position.y += 0.16 * ramp(t, T.todo + 0.35, T.arena + 0.35); }      // al caer la arena, el móvil se aparta hacia arriba y sale del cuadro
     S.studio.visible = w === 'studio' || (s.sil.on && t > T.todo); siliconAt(t, s.sil);
     // fondo y luces del tramo
     if (w === 'fab' && !s.slow) { bgSet(BG.fab); lightRig(_v(-0.5, -48.6, 0.4), 3.5, RIG.fab); }
@@ -110,7 +111,7 @@ function stageAt(t, st) { NOW = t; const L = window.LAB ? labOf(t) : null; if (L
     EUV.G.visible = false; S.phone.visible = false; S.studio.visible = false; S.morphPts.visible = false; S.dropSign.visible = false;
     machineAssembly(S.mach, s.build, s.pack); cratesAt(t, { count: s.count, gather: s.gather }, _v(1.5, 1.4, 0.4));
     S.phoneBig.visible = s.big > 0.001; S.phoneBig.scale.setScalar(18 * Math.max(0.001, eio(s.big))); if (S.phoneBig.visible) phoneState(S.phoneBig, { screen: 1 });
-    S.price.visible = t > T.n30 - 0.6 && t < T.manda; S.price.position.set(1.4, 3.75, 1.2); S.price.scale.setScalar(1.25); if (S.price.visible) neonDraw(S.price, t < T.maquina7 ? 'CASI ' + s.years + ' AÑOS' : Math.round(s.count) + ' CAJAS', '#ffcf7a');
+    S.price.visible = t > T.n30 - 0.6 && t < T.manda; S.price.position.set(1.4, 3.75, 1.2); S.price.scale.setScalar(1.25); if (S.price.visible) neonDraw(S.price, t < T.maquina7 ? (s.years < 30 ? s.years + ' AÑOS' : 'CASI 30 AÑOS') : Math.round(s.count) + ' CAJAS', '#ffcf7a');
     S.mach.userData.lamps.forEach(m => { m.emissiveIntensity = 2.2 * s.build; }); }
 }
 // el laboratorio (fotogramas sueltos con window.LAB): como antes

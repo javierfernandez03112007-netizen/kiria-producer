@@ -1253,17 +1253,17 @@ const euro = n => Math.round(n).toLocaleString('es-ES').replace(/,/g, '.');
 // Todo en el sitio del móvil (debajo de él): los granos de arena caen del chip y forman un montón; el montón se funde (silicio líquido, naranja) dentro de
 // un crisol que aparece mientras la cámara se aleja; una semilla toca el baño y sube girando: crece el lingote (método Czochralski), al rojo abajo y gris
 // metálico al enfriarse; se tumba, un hilo lo corta en obleas que se separan, y una viene hacia la cámara (espejo con un leve tornasol).
-const SIL = { P0: new THREE.Vector3(0, -0.14, 0), N: 2400 };
+const SIL = { P0: new THREE.Vector3(0, -0.14, 0), N: 5200 };
 function buildSilicon(parent) { const G = new THREE.Group(); G.position.copy(SIL.P0); parent.add(G); SIL.G = G;
   // la mesa oscura donde cae la arena
   const top = new THREE.Mesh(new THREE.CircleGeometry(0.6, 64), new THREE.MeshStandardMaterial({ color: 0x050505, roughness: 0.92, metalness: 0.05, envMapIntensity: 0.2 })); top.rotation.x = -Math.PI / 2; top.receiveShadow = true; G.add(top); SIL.table = top;
   // granos: icosaedros deformados, tonos de cuarzo (blanco translúcido, beige, ámbar)
-  const geo = new THREE.IcosahedronGeometry(0.00145, 0); { const p = geo.attributes.position, R = rng(3); for (let i = 0; i < p.count; i++) p.setXYZ(i, p.getX(i) * (0.75 + R() * 0.5), p.getY(i) * (0.7 + R() * 0.5), p.getZ(i) * (0.75 + R() * 0.5)); geo.computeVertexNormals(); }
+  const geo = new THREE.IcosahedronGeometry(0.00085, 0); { const p = geo.attributes.position, R = rng(3); for (let i = 0; i < p.count; i++) p.setXYZ(i, p.getX(i) * (0.75 + R() * 0.5), p.getY(i) * (0.7 + R() * 0.5), p.getZ(i) * (0.75 + R() * 0.5)); geo.computeVertexNormals(); }
   SIL.grainM = new THREE.MeshPhysicalMaterial({ color: 0xffffff, roughness: 0.55, metalness: 0, clearcoat: 0.25, emissive: 0xff7a1a, emissiveIntensity: 0, envMapIntensity: 0.45 });
   SIL.grains = new THREE.InstancedMesh(geo, SIL.grainM, SIL.N); SIL.grains.castShadow = true; SIL.grains.receiveShadow = true; SIL.grains.frustumCulled = false; G.add(SIL.grains);
   const R = rng(7), cols = ['#c9a46b', '#b48a55', '#d8c091', '#8f6b44', '#a7865c', '#e2d2b0', '#7a5a3a'], c = new THREE.Color();
   SIL.g = []; for (let i = 0; i < SIL.N; i++) { // destino en el montón (cono de 5 cm de radio y 3,5 cm de alto) y origen (el chip, arriba)
-    const r = 0.05 * Math.sqrt(R()), a = R() * Math.PI * 2, h = 0.035 * (1 - r / 0.05) * (0.8 + 0.2 * R()) + 0.0015;
+    const r = 0.042 * Math.sqrt(R()), a = R() * Math.PI * 2, h = 0.03 * (1 - r / 0.042) * (0.8 + 0.2 * R()) + 0.001;
     SIL.g.push({ to: [Math.cos(a) * r, h, Math.sin(a) * r], from: [(R() - 0.5) * 0.014, 0.17 + (R() - 0.5) * 0.004, (R() - 0.5) * 0.014 - 0.0026], d: R() * 0.9, rot: [R() * 6, R() * 6, R() * 6], s: 0.7 + R() * 0.6 });
     SIL.grains.setColorAt(i, c.set(cols[i % cols.length])); }
   SIL.grains.instanceColor.needsUpdate = true;
@@ -2442,7 +2442,8 @@ function stageAt(t, st) { NOW = t; const L = window.LAB ? labOf(t) : null; if (L
     S.morphPts.visible = s.morph > 0.001 && s.morph < 0.999; if (S.morphPts.visible) { const a = S.morphPts.geometry.attributes.position, u = eio(s.morph);
       for (let i = 0; i < S.morph.n; i++) { const A = S.morph.a[i], B = S.morph.b[i], ph = ((i * 0.37) % 1) * 0.6, k = eio(clamp((s.morph - ph * 0.4) / 0.6)); a.setXYZ(i, lerp(A[0], B[0], k), lerp(A[1] - t * 0.0, B[1], k), lerp(A[2], B[2], k)); }
       a.needsUpdate = true; S.morphPts.material.opacity = Math.sin(Math.PI * clamp(s.morph)); }
-    S.phone.visible = s.phoneOn; if (s.phoneOn) { S.phone.scale.setScalar(Math.max(0.001, 0.2 + 0.8 * s.phoneK)); S.phone.rotation.set(0, s.phone.ry, 0); phoneState(S.phone, s.phone); }
+    S.phone.visible = s.phoneOn; if (s.phoneOn) { S.phone.scale.setScalar(Math.max(0.001, 0.2 + 0.8 * s.phoneK)); S.phone.rotation.set(0, s.phone.ry, 0); phoneState(S.phone, s.phone);
+      S.phone.position.copy(FW); S.phone.position.y += 0.16 * ramp(t, T.todo + 0.35, T.arena + 0.35); }      // al caer la arena, el móvil se aparta hacia arriba y sale del cuadro
     S.studio.visible = w === 'studio' || (s.sil.on && t > T.todo); siliconAt(t, s.sil);
     // fondo y luces del tramo
     if (w === 'fab' && !s.slow) { bgSet(BG.fab); lightRig(_v(-0.5, -48.6, 0.4), 3.5, RIG.fab); }
@@ -2458,7 +2459,7 @@ function stageAt(t, st) { NOW = t; const L = window.LAB ? labOf(t) : null; if (L
     EUV.G.visible = false; S.phone.visible = false; S.studio.visible = false; S.morphPts.visible = false; S.dropSign.visible = false;
     machineAssembly(S.mach, s.build, s.pack); cratesAt(t, { count: s.count, gather: s.gather }, _v(1.5, 1.4, 0.4));
     S.phoneBig.visible = s.big > 0.001; S.phoneBig.scale.setScalar(18 * Math.max(0.001, eio(s.big))); if (S.phoneBig.visible) phoneState(S.phoneBig, { screen: 1 });
-    S.price.visible = t > T.n30 - 0.6 && t < T.manda; S.price.position.set(1.4, 3.75, 1.2); S.price.scale.setScalar(1.25); if (S.price.visible) neonDraw(S.price, t < T.maquina7 ? 'CASI ' + s.years + ' AÑOS' : Math.round(s.count) + ' CAJAS', '#ffcf7a');
+    S.price.visible = t > T.n30 - 0.6 && t < T.manda; S.price.position.set(1.4, 3.75, 1.2); S.price.scale.setScalar(1.25); if (S.price.visible) neonDraw(S.price, t < T.maquina7 ? (s.years < 30 ? s.years + ' AÑOS' : 'CASI 30 AÑOS') : Math.round(s.count) + ' CAJAS', '#ffcf7a');
     S.mach.userData.lamps.forEach(m => { m.emissiveIntensity = 2.2 * s.build; }); }
 }
 // el laboratorio (fotogramas sueltos con window.LAB): como antes
