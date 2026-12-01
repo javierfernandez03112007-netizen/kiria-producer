@@ -1,0 +1,495 @@
+[
+ {
+  "text": "Si opositas a bombero… hay un número que dice cuál es tu nivel frente a toda España.",
+  "start": 0.0,
+  "end": 5.742,
+  "words": [
+   {
+    "w": "Si",
+    "start": 0.0,
+    "end": 0.199
+   },
+   {
+    "w": "opositas",
+    "start": 0.199,
+    "end": 0.874
+   },
+   {
+    "w": "a",
+    "start": 0.874,
+    "end": 1.072
+   },
+   {
+    "w": "bombero…",
+    "start": 1.072,
+    "end": 1.589
+   },
+   {
+    "w": "hay",
+    "start": 1.889,
+    "end": 2.087
+   },
+   {
+    "w": "un",
+    "start": 2.087,
+    "end": 2.286
+   },
+   {
+    "w": "número",
+    "start": 2.286,
+    "end": 2.802
+   },
+   {
+    "w": "que",
+    "start": 2.802,
+    "end": 3.001
+   },
+   {
+    "w": "dice",
+    "start": 3.001,
+    "end": 3.358
+   },
+   {
+    "w": "cuál",
+    "start": 3.358,
+    "end": 3.557
+   },
+   {
+    "w": "es",
+    "start": 3.557,
+    "end": 3.756
+   },
+   {
+    "w": "tu",
+    "start": 3.756,
+    "end": 3.955
+   },
+   {
+    "w": "nivel",
+    "start": 3.955,
+    "end": 4.312
+   },
+   {
+    "w": "frente",
+    "start": 4.312,
+    "end": 4.67
+   },
+   {
+    "w": "a",
+    "start": 4.67,
+    "end": 4.868
+   },
+   {
+    "w": "toda",
+    "start": 4.868,
+    "end": 5.226
+   },
+   {
+    "w": "España.",
+    "start": 5.226,
+    "end": 5.742
+   }
+  ]
+ },
+ {
+  "text": "Se llama ranking ELO. Y está en BOMBERADOS.",
+  "start": 6.042,
+  "end": 8.843,
+  "words": [
+   {
+    "w": "Se",
+    "start": 6.042,
+    "end": 6.241
+   },
+   {
+    "w": "llama",
+    "start": 6.241,
+    "end": 6.598
+   },
+   {
+    "w": "ranking",
+    "start": 6.598,
+    "end": 6.956
+   },
+   {
+    "w": "ELO.",
+    "start": 6.956,
+    "end": 7.313
+   },
+   {
+    "w": "Y",
+    "start": 7.413,
+    "end": 7.612
+   },
+   {
+    "w": "está",
+    "start": 7.612,
+    "end": 7.969
+   },
+   {
+    "w": "en",
+    "start": 7.969,
+    "end": 8.168
+   },
+   {
+    "w": "BOMBERADOS.",
+    "start": 8.168,
+    "end": 8.843
+   }
+  ]
+ },
+ {
+  "text": "Cada vez que te enfrentas a otro opositor, tu puntuación se mueve.",
+  "start": 9.143,
+  "end": 13.215,
+  "words": [
+   {
+    "w": "Cada",
+    "start": 9.143,
+    "end": 9.5
+   },
+   {
+    "w": "vez",
+    "start": 9.5,
+    "end": 9.699
+   },
+   {
+    "w": "que",
+    "start": 9.699,
+    "end": 9.898
+   },
+   {
+    "w": "te",
+    "start": 9.898,
+    "end": 10.097
+   },
+   {
+    "w": "enfrentas",
+    "start": 10.097,
+    "end": 10.613
+   },
+   {
+    "w": "a",
+    "start": 10.613,
+    "end": 10.812
+   },
+   {
+    "w": "otro",
+    "start": 10.812,
+    "end": 11.169
+   },
+   {
+    "w": "opositor,",
+    "start": 11.169,
+    "end": 11.844
+   },
+   {
+    "w": "tu",
+    "start": 11.944,
+    "end": 12.143
+   },
+   {
+    "w": "puntuación",
+    "start": 12.143,
+    "end": 12.659
+   },
+   {
+    "w": "se",
+    "start": 12.659,
+    "end": 12.858
+   },
+   {
+    "w": "mueve.",
+    "start": 12.858,
+    "end": 13.215
+   }
+  ]
+ },
+ {
+  "text": "Si ganas a alguien con más puntos que tú, puedes conseguir más puntos. Si pierdes, puedes perderlos.",
+  "start": 13.515,
+  "end": 18.939,
+  "words": [
+   {
+    "w": "Si",
+    "start": 13.515,
+    "end": 13.714
+   },
+   {
+    "w": "ganas",
+    "start": 13.714,
+    "end": 14.071
+   },
+   {
+    "w": "a",
+    "start": 14.071,
+    "end": 14.27
+   },
+   {
+    "w": "alguien",
+    "start": 14.27,
+    "end": 14.627
+   },
+   {
+    "w": "con",
+    "start": 14.627,
+    "end": 14.826
+   },
+   {
+    "w": "más",
+    "start": 14.826,
+    "end": 15.025
+   },
+   {
+    "w": "puntos",
+    "start": 15.025,
+    "end": 15.382
+   },
+   {
+    "w": "que",
+    "start": 15.382,
+    "end": 15.581
+   },
+   {
+    "w": "tú,",
+    "start": 15.581,
+    "end": 15.78
+   },
+   {
+    "w": "puedes",
+    "start": 15.88,
+    "end": 16.237
+   },
+   {
+    "w": "conseguir",
+    "start": 16.237,
+    "end": 16.753
+   },
+   {
+    "w": "más",
+    "start": 16.753,
+    "end": 16.952
+   },
+   {
+    "w": "puntos.",
+    "start": 16.952,
+    "end": 17.31
+   },
+   {
+    "w": "Si",
+    "start": 17.41,
+    "end": 17.608
+   },
+   {
+    "w": "pierdes,",
+    "start": 17.608,
+    "end": 17.966
+   },
+   {
+    "w": "puedes",
+    "start": 18.066,
+    "end": 18.423
+   },
+   {
+    "w": "perderlos.",
+    "start": 18.423,
+    "end": 18.939
+   }
+  ]
+ },
+ {
+  "text": "Así, cada partida cuenta.",
+  "start": 19.239,
+  "end": 20.928,
+  "words": [
+   {
+    "w": "Así,",
+    "start": 19.239,
+    "end": 19.596
+   },
+   {
+    "w": "cada",
+    "start": 19.696,
+    "end": 20.054
+   },
+   {
+    "w": "partida",
+    "start": 20.054,
+    "end": 20.57
+   },
+   {
+    "w": "cuenta.",
+    "start": 20.57,
+    "end": 20.928
+   }
+  ]
+ },
+ {
+  "text": "Mira el ranking de tu provincia, el nacional… y reta a quien quieras.",
+  "start": 21.228,
+  "end": 25.481,
+  "words": [
+   {
+    "w": "Mira",
+    "start": 21.228,
+    "end": 21.585
+   },
+   {
+    "w": "el",
+    "start": 21.585,
+    "end": 21.784
+   },
+   {
+    "w": "ranking",
+    "start": 21.784,
+    "end": 22.142
+   },
+   {
+    "w": "de",
+    "start": 22.142,
+    "end": 22.34
+   },
+   {
+    "w": "tu",
+    "start": 22.34,
+    "end": 22.539
+   },
+   {
+    "w": "provincia,",
+    "start": 22.539,
+    "end": 23.055
+   },
+   {
+    "w": "el",
+    "start": 23.155,
+    "end": 23.354
+   },
+   {
+    "w": "nacional…",
+    "start": 23.354,
+    "end": 23.87
+   },
+   {
+    "w": "y",
+    "start": 24.17,
+    "end": 24.369
+   },
+   {
+    "w": "reta",
+    "start": 24.369,
+    "end": 24.726
+   },
+   {
+    "w": "a",
+    "start": 24.726,
+    "end": 24.925
+   },
+   {
+    "w": "quien",
+    "start": 24.925,
+    "end": 25.124
+   },
+   {
+    "w": "quieras.",
+    "start": 25.124,
+    "end": 25.481
+   }
+  ]
+ },
+ {
+  "text": "Ya no estudias solo.",
+  "start": 25.781,
+  "end": 27.052,
+  "words": [
+   {
+    "w": "Ya",
+    "start": 25.781,
+    "end": 25.98
+   },
+   {
+    "w": "no",
+    "start": 25.98,
+    "end": 26.178
+   },
+   {
+    "w": "estudias",
+    "start": 26.178,
+    "end": 26.695
+   },
+   {
+    "w": "solo.",
+    "start": 26.695,
+    "end": 27.052
+   }
+  ]
+ },
+ {
+  "text": "¿Quién crees que es el número 1 de tu provincia?",
+  "start": 27.352,
+  "end": 29.974,
+  "words": [
+   {
+    "w": "¿Quién",
+    "start": 27.352,
+    "end": 27.551
+   },
+   {
+    "w": "crees",
+    "start": 27.551,
+    "end": 27.749
+   },
+   {
+    "w": "que",
+    "start": 27.749,
+    "end": 27.948
+   },
+   {
+    "w": "es",
+    "start": 27.948,
+    "end": 28.147
+   },
+   {
+    "w": "el",
+    "start": 28.147,
+    "end": 28.346
+   },
+   {
+    "w": "número",
+    "start": 28.346,
+    "end": 28.862
+   },
+   {
+    "w": "1",
+    "start": 28.862,
+    "end": 29.061
+   },
+   {
+    "w": "de",
+    "start": 29.061,
+    "end": 29.259
+   },
+   {
+    "w": "tu",
+    "start": 29.259,
+    "end": 29.458
+   },
+   {
+    "w": "provincia?",
+    "start": 29.458,
+    "end": 29.974
+   }
+  ]
+ },
+ {
+  "text": "BOMBERADOS.",
+  "start": 30.274,
+  "end": 31.114,
+  "words": [
+   {
+    "w": "BOMBERADOS.",
+    "start": 30.274,
+    "end": 31.114
+   }
+  ]
+ }
+]
