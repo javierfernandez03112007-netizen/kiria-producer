@@ -1,579 +1,579 @@
 [
  {
   "text": "Las cuatro puertas abiertas… y sigue atrapado. ¿Cómo puede ser?",
-  "start": 0.0,
-  "end": 3.975,
+  "start": 0.06,
+  "end": 4.707,
   "words": [
    {
     "w": "Las",
-    "start": 0.0,
-    "end": 0.199
+    "start": 0.06,
+    "end": 0.3
    },
    {
     "w": "cuatro",
-    "start": 0.199,
-    "end": 0.556
+    "start": 0.3,
+    "end": 0.7
    },
    {
     "w": "puertas",
-    "start": 0.556,
-    "end": 0.914
+    "start": 0.7,
+    "end": 1.179
    },
    {
     "w": "abiertas…",
-    "start": 0.914,
-    "end": 1.43
+    "start": 1.179,
+    "end": 2.309
    },
    {
     "w": "y",
-    "start": 1.73,
-    "end": 1.929
+    "start": 2.309,
+    "end": 2.449
    },
    {
     "w": "sigue",
-    "start": 1.929,
-    "end": 2.286
+    "start": 2.449,
+    "end": 2.778
    },
    {
     "w": "atrapado.",
-    "start": 2.286,
-    "end": 2.961
+    "start": 2.778,
+    "end": 3.768
    },
    {
     "w": "¿Cómo",
-    "start": 3.061,
-    "end": 3.418
+    "start": 3.768,
+    "end": 4.137
    },
    {
     "w": "puede",
-    "start": 3.418,
-    "end": 3.776
+    "start": 4.137,
+    "end": 4.457
    },
    {
     "w": "ser?",
-    "start": 3.776,
-    "end": 3.975
+    "start": 4.457,
+    "end": 4.707
    }
   ]
  },
  {
   "text": "Atrapado es quien no puede salir solo del coche. Y hay tres tipos.",
-  "start": 4.275,
-  "end": 8.228,
+  "start": 5.217,
+  "end": 9.214,
   "words": [
    {
     "w": "Atrapado",
-    "start": 4.275,
-    "end": 4.95
+    "start": 5.217,
+    "end": 5.816
    },
    {
     "w": "es",
-    "start": 4.95,
-    "end": 5.149
+    "start": 5.816,
+    "end": 5.976
    },
    {
     "w": "quien",
-    "start": 5.149,
-    "end": 5.347
+    "start": 5.976,
+    "end": 6.296
    },
    {
     "w": "no",
-    "start": 5.347,
-    "end": 5.546
+    "start": 6.296,
+    "end": 6.456
    },
    {
     "w": "puede",
-    "start": 5.546,
-    "end": 5.904
+    "start": 6.456,
+    "end": 6.696
    },
    {
     "w": "salir",
-    "start": 5.904,
-    "end": 6.261
+    "start": 6.696,
+    "end": 7.016
    },
    {
     "w": "solo",
-    "start": 6.261,
-    "end": 6.618
+    "start": 7.016,
+    "end": 7.335
    },
    {
     "w": "del",
-    "start": 6.618,
-    "end": 6.817
+    "start": 7.335,
+    "end": 7.495
    },
    {
     "w": "coche.",
-    "start": 6.817,
-    "end": 7.175
+    "start": 7.495,
+    "end": 8.095
    },
    {
     "w": "Y",
-    "start": 7.275,
-    "end": 7.473
+    "start": 8.095,
+    "end": 8.215
    },
    {
     "w": "hay",
-    "start": 7.473,
-    "end": 7.672
+    "start": 8.215,
+    "end": 8.515
    },
    {
     "w": "tres",
-    "start": 7.672,
-    "end": 7.871
+    "start": 8.515,
+    "end": 8.774
    },
    {
     "w": "tipos.",
-    "start": 7.871,
-    "end": 8.228
+    "start": 8.774,
+    "end": 9.214
    }
   ]
  },
  {
   "text": "Mecánico: el coche no le deja. Puertas bloqueadas… sin salida.",
-  "start": 8.528,
-  "end": 12.683,
+  "start": 9.574,
+  "end": 13.601,
   "words": [
    {
     "w": "Mecánico:",
-    "start": 8.528,
-    "end": 9.203
+    "start": 9.574,
+    "end": 10.513
    },
    {
     "w": "el",
-    "start": 9.383,
-    "end": 9.582
+    "start": 10.513,
+    "end": 10.613
    },
    {
     "w": "coche",
-    "start": 9.582,
-    "end": 9.939
+    "start": 10.613,
+    "end": 10.933
    },
    {
     "w": "no",
-    "start": 9.939,
-    "end": 10.138
+    "start": 10.933,
+    "end": 11.093
    },
    {
     "w": "le",
-    "start": 10.138,
-    "end": 10.337
+    "start": 11.093,
+    "end": 11.253
    },
    {
     "w": "deja.",
-    "start": 10.337,
-    "end": 10.694
+    "start": 11.253,
+    "end": 11.863
    },
    {
     "w": "Puertas",
-    "start": 10.794,
-    "end": 11.151
+    "start": 11.863,
+    "end": 12.212
    },
    {
     "w": "bloqueadas…",
-    "start": 11.151,
-    "end": 11.668
+    "start": 12.212,
+    "end": 13.052
    },
    {
     "w": "sin",
-    "start": 11.968,
-    "end": 12.166
+    "start": 13.052,
+    "end": 13.252
    },
    {
     "w": "salida.",
-    "start": 12.166,
-    "end": 12.683
+    "start": 13.252,
+    "end": 13.601
    }
   ]
  },
  {
   "text": "Físico uno: el coche está abierto, pero sus lesiones no le dejan salir.",
-  "start": 12.983,
-  "end": 17.751,
+  "start": 14.051,
+  "end": 18.328,
   "words": [
    {
     "w": "Físico",
-    "start": 12.983,
-    "end": 13.499
+    "start": 14.051,
+    "end": 14.531
    },
    {
     "w": "uno:",
-    "start": 13.499,
-    "end": 13.857
+    "start": 14.531,
+    "end": 15.15
    },
    {
     "w": "el",
-    "start": 14.037,
-    "end": 14.235
+    "start": 15.15,
+    "end": 15.25
    },
    {
     "w": "coche",
-    "start": 14.235,
-    "end": 14.593
+    "start": 15.25,
+    "end": 15.65
    },
    {
     "w": "está",
-    "start": 14.593,
-    "end": 14.95
+    "start": 15.65,
+    "end": 15.89
    },
    {
     "w": "abierto,",
-    "start": 14.95,
-    "end": 15.466
+    "start": 15.89,
+    "end": 16.37
    },
    {
     "w": "pero",
-    "start": 15.566,
-    "end": 15.924
+    "start": 16.37,
+    "end": 16.61
    },
    {
     "w": "sus",
-    "start": 15.924,
-    "end": 16.123
+    "start": 16.61,
+    "end": 16.769
    },
    {
     "w": "lesiones",
-    "start": 16.123,
-    "end": 16.639
+    "start": 16.769,
+    "end": 17.329
    },
    {
     "w": "no",
-    "start": 16.639,
-    "end": 16.838
+    "start": 17.329,
+    "end": 17.489
    },
    {
     "w": "le",
-    "start": 16.838,
-    "end": 17.036
+    "start": 17.489,
+    "end": 17.649
    },
    {
     "w": "dejan",
-    "start": 17.036,
-    "end": 17.394
+    "start": 17.649,
+    "end": 18.049
    },
    {
     "w": "salir.",
-    "start": 17.394,
-    "end": 17.751
+    "start": 18.049,
+    "end": 18.328
    }
   ]
  },
  {
   "text": "Físico dos: el coche le atrapa una parte del cuerpo, como las piernas… o le pilla por fuera.",
-  "start": 18.051,
-  "end": 24.113,
+  "start": 18.688,
+  "end": 24.125,
   "words": [
    {
     "w": "Físico",
-    "start": 18.051,
-    "end": 18.567
+    "start": 18.688,
+    "end": 19.168
    },
    {
     "w": "dos:",
-    "start": 18.567,
-    "end": 18.766
+    "start": 19.168,
+    "end": 19.868
    },
    {
     "w": "el",
-    "start": 18.946,
-    "end": 19.145
+    "start": 19.868,
+    "end": 19.969
    },
    {
     "w": "coche",
-    "start": 19.145,
-    "end": 19.502
+    "start": 19.969,
+    "end": 20.207
    },
    {
     "w": "le",
-    "start": 19.502,
-    "end": 19.701
+    "start": 20.207,
+    "end": 20.367
    },
    {
     "w": "atrapa",
-    "start": 19.701,
-    "end": 20.217
+    "start": 20.367,
+    "end": 20.927
    },
    {
     "w": "una",
-    "start": 20.217,
-    "end": 20.574
+    "start": 20.927,
+    "end": 21.087
    },
    {
     "w": "parte",
-    "start": 20.574,
-    "end": 20.932
+    "start": 21.087,
+    "end": 21.327
    },
    {
     "w": "del",
-    "start": 20.932,
-    "end": 21.131
+    "start": 21.327,
+    "end": 21.487
    },
    {
     "w": "cuerpo,",
-    "start": 21.131,
-    "end": 21.488
+    "start": 21.487,
+    "end": 21.966
    },
    {
     "w": "como",
-    "start": 21.588,
-    "end": 21.946
+    "start": 21.966,
+    "end": 22.206
    },
    {
     "w": "las",
-    "start": 21.946,
-    "end": 22.144
+    "start": 22.206,
+    "end": 22.366
    },
    {
     "w": "piernas…",
-    "start": 22.144,
-    "end": 22.502
+    "start": 22.366,
+    "end": 23.125
    },
    {
     "w": "o",
-    "start": 22.802,
-    "end": 23.001
+    "start": 23.125,
+    "end": 23.215
    },
    {
     "w": "le",
-    "start": 23.001,
-    "end": 23.199
+    "start": 23.215,
+    "end": 23.325
    },
    {
     "w": "pilla",
-    "start": 23.199,
-    "end": 23.557
+    "start": 23.325,
+    "end": 23.725
    },
    {
     "w": "por",
-    "start": 23.557,
-    "end": 23.755
+    "start": 23.725,
+    "end": 23.885
    },
    {
     "w": "fuera.",
-    "start": 23.755,
-    "end": 24.113
+    "start": 23.885,
+    "end": 24.125
    }
   ]
  },
  {
   "text": "Por eso, con las puertas abiertas… puede seguir atrapado.",
-  "start": 24.413,
-  "end": 28.03,
+  "start": 24.475,
+  "end": 27.703,
   "words": [
    {
     "w": "Por",
-    "start": 24.413,
-    "end": 24.612
+    "start": 24.475,
+    "end": 24.685
    },
    {
     "w": "eso,",
-    "start": 24.612,
-    "end": 24.969
+    "start": 24.685,
+    "end": 25.004
    },
    {
     "w": "con",
-    "start": 25.069,
-    "end": 25.268
+    "start": 25.004,
+    "end": 25.164
    },
    {
     "w": "las",
-    "start": 25.268,
-    "end": 25.467
+    "start": 25.164,
+    "end": 25.324
    },
    {
     "w": "puertas",
-    "start": 25.467,
-    "end": 25.824
+    "start": 25.324,
+    "end": 25.884
    },
    {
     "w": "abiertas…",
-    "start": 25.824,
-    "end": 26.34
+    "start": 25.884,
+    "end": 26.493
    },
    {
     "w": "puede",
-    "start": 26.64,
-    "end": 26.998
+    "start": 26.493,
+    "end": 26.843
    },
    {
     "w": "seguir",
-    "start": 26.998,
-    "end": 27.355
+    "start": 26.843,
+    "end": 27.163
    },
    {
     "w": "atrapado.",
-    "start": 27.355,
-    "end": 28.03
+    "start": 27.163,
+    "end": 27.703
    }
   ]
  },
  {
   "text": "Un pie atrapado bajo el pedal, pero las puertas se abren: ¿mecánico, físico uno o físico dos? ¡Comenta!",
-  "start": 28.33,
-  "end": 35.244,
+  "start": 28.182,
+  "end": 34.838,
   "words": [
    {
     "w": "Un",
-    "start": 28.33,
-    "end": 28.529
+    "start": 28.182,
+    "end": 28.371
    },
    {
     "w": "pie",
-    "start": 28.529,
-    "end": 28.727
+    "start": 28.371,
+    "end": 28.602
    },
    {
     "w": "atrapado",
-    "start": 28.727,
-    "end": 29.402
+    "start": 28.602,
+    "end": 29.082
    },
    {
     "w": "bajo",
-    "start": 29.402,
-    "end": 29.76
+    "start": 29.082,
+    "end": 29.322
    },
    {
     "w": "el",
-    "start": 29.76,
-    "end": 29.959
+    "start": 29.322,
+    "end": 29.402
    },
    {
     "w": "pedal,",
-    "start": 29.959,
-    "end": 30.316
+    "start": 29.402,
+    "end": 29.881
    },
    {
     "w": "pero",
-    "start": 30.416,
-    "end": 30.773
+    "start": 29.881,
+    "end": 30.041
    },
    {
     "w": "las",
-    "start": 30.773,
-    "end": 30.972
+    "start": 30.041,
+    "end": 30.201
    },
    {
     "w": "puertas",
-    "start": 30.972,
-    "end": 31.33
+    "start": 30.201,
+    "end": 30.601
    },
    {
     "w": "se",
-    "start": 31.33,
-    "end": 31.528
+    "start": 30.601,
+    "end": 30.761
    },
    {
     "w": "abren:",
-    "start": 31.528,
-    "end": 31.886
+    "start": 30.761,
+    "end": 31.49
    },
    {
     "w": "¿mecánico,",
-    "start": 32.066,
-    "end": 32.741
+    "start": 31.49,
+    "end": 32.28
    },
    {
     "w": "físico",
-    "start": 32.841,
-    "end": 33.357
+    "start": 32.28,
+    "end": 32.759
    },
    {
     "w": "uno",
-    "start": 33.357,
-    "end": 33.714
+    "start": 32.759,
+    "end": 33.169
    },
    {
     "w": "o",
-    "start": 33.714,
-    "end": 33.913
+    "start": 33.169,
+    "end": 33.239
    },
    {
     "w": "físico",
-    "start": 33.913,
-    "end": 34.429
+    "start": 33.239,
+    "end": 33.719
    },
    {
     "w": "dos?",
-    "start": 34.429,
-    "end": 34.628
+    "start": 33.719,
+    "end": 34.318
    },
    {
     "w": "¡Comenta!",
-    "start": 34.728,
-    "end": 35.244
+    "start": 34.318,
+    "end": 34.838
    }
   ]
  },
  {
   "text": "¡Mándaselo a quien quiera ser bombero!",
-  "start": 35.544,
-  "end": 37.689,
+  "start": 35.138,
+  "end": 37.067,
   "words": [
    {
     "w": "¡Mándaselo",
-    "start": 35.544,
-    "end": 36.219
+    "start": 35.138,
+    "end": 35.798
    },
    {
     "w": "a",
-    "start": 36.219,
-    "end": 36.418
+    "start": 35.798,
+    "end": 35.877
    },
    {
     "w": "quien",
-    "start": 36.418,
-    "end": 36.616
+    "start": 35.877,
+    "end": 36.117
    },
    {
     "w": "quiera",
-    "start": 36.616,
-    "end": 36.974
+    "start": 36.117,
+    "end": 36.437
    },
    {
     "w": "ser",
-    "start": 36.974,
-    "end": 37.173
+    "start": 36.437,
+    "end": 36.597
    },
    {
     "w": "bombero!",
-    "start": 37.173,
-    "end": 37.689
+    "start": 36.597,
+    "end": 37.067
    }
   ]
  },
  {
   "text": "¿Opositas? ¡Bomberados! ¡Pruébala gratis cinco días!",
-  "start": 37.989,
-  "end": 41.629,
+  "start": 37.287,
+  "end": 41.054,
   "words": [
    {
     "w": "¿Opositas?",
-    "start": 37.989,
-    "end": 38.829
+    "start": 37.287,
+    "end": 38.276
    },
    {
     "w": "¡Bomberados!",
-    "start": 38.929,
-    "end": 39.769
+    "start": 38.276,
+    "end": 39.415
    },
    {
     "w": "¡Pruébala",
-    "start": 39.869,
-    "end": 40.509
+    "start": 39.415,
+    "end": 39.875
    },
    {
     "w": "gratis",
-    "start": 40.509,
-    "end": 40.949
+    "start": 39.875,
+    "end": 40.355
    },
    {
     "w": "cinco",
-    "start": 40.949,
-    "end": 41.389
+    "start": 40.355,
+    "end": 40.674
    },
    {
     "w": "días!",
-    "start": 41.389,
-    "end": 41.629
+    "start": 40.674,
+    "end": 41.054
    }
   ]
  }
