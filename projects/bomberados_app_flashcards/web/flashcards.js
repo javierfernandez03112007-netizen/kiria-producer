@@ -1,8 +1,9 @@
-// «DÍA 3/7 · Flashcards» (anuncio de la app, guion de Adrián con el gancho nuevo de Javi del 1 dic: segmentar y dar
-// curiosidad en 3 s con algo raro). Una cabeza de cristal llena de palabras del temario que se le escapan por la nuca como
-// arena; la arena dibuja la curva del olvido; los repasos (tarjetas que se giran) la levantan y cada vez cae más despacio;
-// el calendario de repasos; una tarjeta nueva y un mazo importado que estalla en abanico (∞); la cabeza medio vacía.
-// Motor de projects/bomberados_fomo/web/fomo.js (vía ruleta.js).
+// «DÍA 3/7 · Flashcards» (anuncio de la app, guion de Adrián; voz de Javi del 1 dic, 18:10). Versión 2, tras la corrección de
+// Javi: «que la cámara siga en todo momento lo que está pasando, que no se ponga nada borroso, que se vea todo claro y
+// específico, nada fuera de lo normal». Un escritorio de estudio normal visto desde arriba: los apuntes subrayados que se
+// borran, el calendario de mesa (HOY → MAÑANA), la libreta donde se dibuja la curva del olvido y la de los repasos, las
+// tarjetas que se giran en cada repaso y el móvil con la app (el menú real; dentro, pantallas recreadas con su estilo).
+// Sin desenfoque, sin estelas, sin brillos; la cámara viaja de cosa en cosa sin cortes. Motor de ruleta.js (tono neutro).
 import * as THREE from 'three';
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
@@ -111,14 +112,17 @@ const finMat = new THREE.ShaderMaterial({
   vertexShader: VQ, depthTest: false, depthWrite: false,
   fragmentShader: `uniform sampler2D tSrc; uniform float uTime, uExp, uVig, uGrain, uCA, uDim, uFlash; uniform vec3 uFlashCol; varying vec2 vUv;
   vec3 aces(vec3 x){ return clamp((x*(2.51*x+0.03))/(x*(2.43*x+0.59)+0.14), 0.0, 1.0); }
+  vec3 neutral(vec3 c){   // Khronos PBR Neutral: comprime solo las luces y no cambia el tono de los colores
+    float x = min(c.r, min(c.g, c.b)); float off = x < 0.08 ? x - 6.25 * x * x : 0.04; c -= off;
+    float pk = max(c.r, max(c.g, c.b)); if (pk < 0.76) return c;
+    float d = 0.24, np = 1.0 - d * d / (pk + d - 0.76); c *= np / pk;
+    float gg = 1.0 - 1.0 / (0.15 * (pk - np) + 1.0); return mix(c, vec3(np), gg); }
   float h(vec2 p){ return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
   vec3 srgb(vec3 c){ return mix(c * 12.92, 1.055 * pow(c, vec3(1.0/2.4)) - 0.055, step(0.0031308, c)); }
   void main(){
     vec2 d = vUv - 0.5; vec2 o = d * uCA;
     vec3 c = vec3(texture2D(tSrc, vUv - o).r, texture2D(tSrc, vUv).g, texture2D(tSrc, vUv + o).b) * uExp;
-    c = aces(c);
-    float l = dot(c, vec3(0.2126, 0.7152, 0.0722));
-    c = mix(c * vec3(0.92, 1.0, 1.07), c * vec3(1.05, 1.0, 0.93), smoothstep(0.15, 0.75, l));   // sombras frías, luces cálidas
+    c = neutral(c);
     c *= mix(1.0, smoothstep(1.08, 0.3, length(d * vec2(0.92, 1.0))), uVig);
     c = mix(c, uFlashCol, uFlash);
     c *= uDim;
@@ -335,362 +339,494 @@ function mats() {
   M.steel = new THREE.MeshStandardMaterial({ color: 0x5a5e66, metalness: 0.85, roughness: 0.45 });
 }
 
-// ------------------------------------------------------------------ el mundo: la cabeza de cristal (S0), la curva del olvido, el calendario (S1) y el mazo (S2)
-const world = new THREE.Group(); scene.add(world);
-cam.far = 200; cam.updateProjectionMatrix(); dofMat.uniforms.uFar.value = 200;
-function put(geo, mat, x, y, z, parent = world) { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.castShadow = m.receiveShadow = true; parent.add(m); return m; }
-const HEAD = V(-0.75, 1.7, 0);                                // la cabeza mira hacia −x (la nuca, a la derecha de la pantalla)
-const NUCA = V(-0.75 + 0.44, 1.62, 0);
-const CX0 = -0.2, CDX = 0.26, CY0 = 0.55, CHY = 1.15, CZ = 0.05;   // la gráfica: día d → x = CX0 + d·CDX; recuerdo R → y = CY0 + R·CHY
-const S1X = 9, S2X = -9;                                      // calendario (S1) y el mazo sin límite (S2)
-const WORDS = ['HIDRANTE', 'BIE', 'UNE 23500', 'ERA', 'BLEVE', 'IPCI', 'TETRAEDRO', 'ADR', 'PAS', 'EPI', 'LEY 17/2015', 'ESPUMA', 'BAR', 'CO', 'MONÓXIDO', 'CALLEJERO', 'CAUDAL', 'LANZA', 'FLASHOVER', 'BACKDRAFT', 'COLUMNA SECA', 'RCP', 'ARNÉS', 'NUDO'];
-const CARDS = [['¿QUÉ ES UNA BLEVE?', 'EXPLOSIÓN DE UN LÍQUIDO EN EBULLICIÓN QUE SE EXPANDE EN VAPOR'], ['UNE 23500', 'ABASTECIMIENTO DE AGUA CONTRA INCENDIOS'],
-  ['LADOS DEL TETRAEDRO DEL FUEGO', 'COMBUSTIBLE, COMBURENTE, ENERGÍA Y REACCIÓN EN CADENA'], ['UNE-EN 15090', 'CALZADO PARA BOMBEROS']];
-let HEADG, HEADU, WORDM = [], SAND, SAND2, PILE, CURVE_A, CURVE_B, AXES, CARDM = [], CAL = [], FAN = [], FILEBOX, DUST;
 
-const XRAY_V = 'varying vec3 vN; varying vec3 vV; void main(){ vec4 mv = modelViewMatrix * vec4(position, 1.0); vN = normalize(normalMatrix * normal); vV = -mv.xyz; gl_Position = projectionMatrix * mv; }';
-const XRAY_F = 'uniform vec3 uCol; uniform float uA; varying vec3 vN; varying vec3 vV; void main(){ float f = 1.0 - abs(dot(normalize(vN), normalize(vV))); f = pow(f, 2.2); gl_FragColor = vec4(uCol * (0.03 + 1.3 * f) * uA, 1.0); }';
-function glassMat(col, a) { return new THREE.ShaderMaterial({ uniforms: { uCol: { value: new THREE.Color(col) }, uA: { value: a } }, vertexShader: XRAY_V, fragmentShader: XRAY_F, transparent: true, depthWrite: false, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneFactor, side: THREE.DoubleSide, fog: false }); }
-function wordTex(s, col = '#FFE2A0') {
-  return canvasTex(512, 128, (x, w, h) => { x.textAlign = 'center'; fitText(x, s, w - 40, 96, 'Bebas'); x.shadowColor = col; x.shadowBlur = 18; x.fillStyle = col; x.fillText(s, w / 2, 96); x.shadowBlur = 0; x.fillStyle = '#FFFFFF'; x.fillText(s, w / 2, 96); });
+// ------------------------------------------------------------------ el mundo: un escritorio de estudio normal visto desde arriba
+// (apuntes, calendario de mesa, libreta con la gráfica, tarjetas y el móvil). Todo nítido: sin desenfoque, sin estelas, sin brillos.
+const world = new THREE.Group(); scene.add(world);
+cam.near = 0.01; cam.far = 30; cam.updateProjectionMatrix();
+function put(geo, mat, x, y, z, parent = world) { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.castShadow = m.receiveShadow = true; parent.add(m); return m; }
+const std = (c, r = 0.6, mt = 0) => new THREE.MeshStandardMaterial({ color: c, roughness: r, metalness: mt });
+const DY = 0.75;                                                     // altura de la mesa
+const SHEET = V(-0.03, DY + 0.0012, 0.06), SHW = 0.21, SHH = 0.297;  // los apuntes (A4)
+const CAL = V(0.0, DY, -0.2);                                        // el calendario de mesa, detrás de los apuntes
+const PAD = V(0.27, DY + 0.0062, 0.1), PDW = 0.15, PDH = 0.214;      // la libreta (la hoja, encima de la tapa)
+const CW = 0.075, CHH = 0.047;                                       // tarjetas de 7,5 × 4,7 cm
+const STACK = V(0.228, DY, -0.07), DONE = V(0.316, DY, -0.07);       // tarjetas por repasar y ya repasadas
+const PHONE = V(0.27, DY, 0.375), SCW = 0.069, SCH = 0.1418;         // el móvil, debajo de la libreta (y su pantalla)
+let SHEETC, SHEETT, PADC, PADT, PHC, PHT, CALFLIP, CARDS = [], PROIMG, SHEET_KEY = '', PAD_KEY = '';
+
+function mkCanvas(w, h) { const c = document.createElement('canvas'); c.width = w; c.height = h; const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 16; return [c, t]; }
+function rr2(x, X, Y, w, h, r) { x.beginPath(); x.roundRect(X, Y, w, h, r); }
+
+// ---- los apuntes: 8 conceptos de hidráulica subrayados con fosforito; los que «se olvidan» se borran
+const ITEMS = [['Golpe de ariete', 'sobrepresión al cerrar rápido la lanza'], ['Pérdida de carga', 'crece con la longitud de la manguera'],
+  ['Desnivel', 'cada 10 m de altura se pierde ~1 bar'], ['BIE de 25 mm', 'manguera semirrígida'], ['UNE 23500', 'abastecimiento de agua contra incendios'],
+  ['Hidrante', 'toma de agua conectada a la red'], ['Cavitación', 'burbujas de vapor dentro de la bomba'], ['Columna seca', 'tubería vacía que llena la autobomba']];
+let FADES = [];                                                      // [concepto, t0, duración]
+function fadeOf(i, t) { for (const [j, t0, d] of FADES) if (j === i) return sm(t0, t0 + d, t); return 0; }
+function remembered(t) { let s = 0; for (let i = 0; i < ITEMS.length; i++) s += 1 - fadeOf(i, t); return s / ITEMS.length; }
+const ITEM_Y = i => 330 + i * 165;                                   // renglón del concepto i en la hoja (px del lienzo 1240 × 1754)
+function drawSheet(t) {
+  const key = ITEMS.map((_, i) => fadeOf(i, t).toFixed(3)).join(',');
+  if (key === SHEET_KEY) return; SHEET_KEY = key;
+  const x = SHEETC.getContext('2d'), W = SHEETC.width, H = SHEETC.height;
+  x.fillStyle = '#FCFAF4'; x.fillRect(0, 0, W, H);
+  x.fillStyle = '#e9e4d8'; for (const y of [300, 877, 1454]) { x.beginPath(); x.arc(62, y, 22, 0, 7); x.fill(); }     // los agujeros del folio
+  x.strokeStyle = 'rgba(214,64,64,0.35)'; x.lineWidth = 3; x.beginPath(); x.moveTo(140, 0); x.lineTo(140, H); x.stroke();
+  x.fillStyle = '#152038'; x.font = '800 70px Inter'; x.fillText('TEMA 7 · HIDRÁULICA', 180, 165);
+  x.fillStyle = '#FF7A1A'; x.fillRect(180, 190, 600, 8);
+  ITEMS.forEach(([k, d], i) => {
+    const y = ITEM_Y(i), f = fadeOf(i, t), a = 1 - 0.88 * f;
+    x.font = '800 60px Inter'; const kw = x.measureText(k).width;
+    if (f < 1) { x.fillStyle = `rgba(255,214,40,${(0.78 * (1 - f)).toFixed(3)})`; x.fillRect(172, y - 52, kw + 24, 66); }
+    x.fillStyle = `rgba(21,32,56,${a.toFixed(3)})`; x.fillText(k, 184, y);
+    x.font = '500 46px Inter'; x.fillStyle = `rgba(52,60,78,${a.toFixed(3)})`; x.fillText(d, 184, y + 64);
+  });
+  SHEETT.needsUpdate = true;
 }
-function wrapLines(x, s, maxW) { const out = []; let line = ''; for (const wd of s.split(' ')) { const t2 = line ? line + ' ' + wd : wd; if (x.measureText(t2).width > maxW && line) { out.push(line); line = wd; } else line = t2; } if (line) out.push(line); return out; }
-function cardTex(title, body, back) {
-  return canvasTex(640, 400, (x, w, h) => {
-    rrect(x, 4, 4, w - 8, h - 8, 34); x.fillStyle = back ? '#14161b' : '#F6F2E8'; x.fill();
-    x.lineWidth = 8; x.strokeStyle = back ? '#3EF08A' : '#FF7A1A'; x.stroke();
-    x.fillStyle = back ? '#3EF08A' : '#FF7A1A'; rrect(x, 4, 4, w - 8, 70, 34); x.fill(); x.fillRect(4, 40, w - 8, 34);
-    x.fillStyle = back ? '#0b0c10' : '#FFFFFF'; x.textAlign = 'center'; x.font = '400 54px Bebas'; x.fillText(back ? 'RESPUESTA' : 'PREGUNTA', w / 2, 58);
-    x.fillStyle = back ? '#F4F6F8' : '#16181d'; x.font = `400 ${back ? 50 : 66}px Bebas`;
-    const L = wrapLines(x, back ? body : title, w - 80); L.forEach((s, i) => x.fillText(s, w / 2, 170 + i * (back ? 56 : 72) - (L.length - 1) * (back ? 22 : 30)));
-  }, { aniso: 8 });
-}
-function makeCard(i) {
-  const [q, a] = CARDS[i % CARDS.length];
-  const g = new THREE.Group();
-  const front = new THREE.Mesh(new THREE.PlaneGeometry(0.64, 0.4), new THREE.MeshStandardMaterial({ map: cardTex(q, a, false), roughness: 0.5, side: THREE.FrontSide }));
-  const back = new THREE.Mesh(new THREE.PlaneGeometry(0.64, 0.4), new THREE.MeshStandardMaterial({ map: cardTex(q, a, true), roughness: 0.5, side: THREE.FrontSide }));
-  back.rotation.y = Math.PI; back.position.z = -0.003; front.position.z = 0.003;
-  const edge = new THREE.Mesh(new RoundedBoxGeometry(0.645, 0.405, 0.005, 2, 0.002), new THREE.MeshStandardMaterial({ color: 0xdedad0, roughness: 0.7 }));
-  g.add(front, back, edge); g.traverse(o => { if (o.isMesh) o.castShadow = true; });
-  return g;
-}
-function calTex(lab, col) {
-  return canvasTex(512, 640, (x, w, h) => {
-    rrect(x, 6, 6, w - 12, h - 12, 40); x.fillStyle = 'rgba(14,15,19,0.96)'; x.fill(); x.lineWidth = 8; x.strokeStyle = col; x.stroke();
-    x.fillStyle = col; rrect(x, 6, 6, w - 12, 120, 40); x.fill(); x.fillRect(6, 70, w - 12, 56);
-    x.fillStyle = '#0b0c10'; x.textAlign = 'center'; fitText(x, lab, w - 60, 96, 'Bebas'); x.fillText(lab, w / 2, 100);
-  }, { aniso: 8 });
-}
-// la curva: sin repasar (cae a pique) y con repasos (diente de sierra que cada vez cae más despacio)
-const S_FREE = 1 / Math.log(2.5);                              // R(1 día) = 40 %
-const REV = [1, 3, 7], SS = [S_FREE, S_FREE * 2.5, S_FREE * 6.25, S_FREE * 15.6];
-function rFree(d) { return Math.exp(-d / S_FREE); }
-function rRev(d) { let t0 = 0, k = 0; for (; k < REV.length && d >= REV[k]; k++) t0 = REV[k]; return Math.exp(-(d - t0) / SS[k]); }
-function curvePts(f, d1 = 7.6, n = 240) {
-  const P = [];
+
+// ---- la libreta: la curva del olvido (naranja) y la de los repasos (verde), dibujadas a rotulador
+// Estilizada a partir de Ebbinghaus (1885) y Murre y Dros (2015): cae muy deprisa el primer día (a menos de la mitad) y se
+// queda hacia el 25 %; tras cada repaso vuelve arriba y cae más despacio y menos.
+const FL = 0.25, TAU = 0.62;                                         // R(1 día) ≈ 40 %
+function rFree(d) { return FL + (1 - FL) * Math.exp(-d / TAU); }
+const REV = [1, 3, 7], RF = [[FL, TAU], [0.42, 1.6], [0.56, 3.6], [0.7, 9]];
+function rRev(d) { let t0 = 0, k = 0; for (; k < REV.length && d >= REV[k]; k++) t0 = REV[k]; const [f, ta] = RF[k]; return f + (1 - f) * Math.exp(-(d - t0) / ta); }
+const DMAX = 7.5;
+function padPts(f, jumps) {
+  const P = [], n = 420;
   for (let i = 0; i <= n; i++) {
-    const d = d1 * i / n; P.push(V(CX0 + d * CDX, CY0 + f(d) * CHY, CZ));
-    for (const r of REV) if (f === rRev && d < r && d1 * (i + 1) / n >= r) { P.push(V(CX0 + r * CDX, CY0 + f(r - 1e-4) * CHY, CZ)); P.push(V(CX0 + r * CDX, CY0 + CHY, CZ)); }
+    const d = DMAX * i / n; P.push([d, f(d)]);
+    if (jumps) for (const r of REV) if (d < r && DMAX * (i + 1) / n >= r) { P.push([r, f(r - 1e-6)]); P.push([r, 1]); }
   }
+  let L = 0; const cum = [0]; for (let i = 1; i < P.length; i++) { L += Math.hypot((P[i][0] - P[i - 1][0]) / DMAX * 0.95, P[i][1] - P[i - 1][1]); cum.push(L); }
+  return { P, cum, L };
+}
+const PA = padPts(rFree, false), PB = padPts(rRev, true);
+function revFrac(k) { const i = PB.P.findIndex(p => p[0] >= REV[k] - 1e-9); return PB.cum[i + 1] / PB.L; }   // cuando la línea sube en el repaso k
+let DRAW_A = [0, 1], DRAW_B = [0, 1];
+function revT(k) { return DRAW_B[0] + revFrac(k) * (DRAW_B[1] - DRAW_B[0]); }
+const GX0 = 150, GY0 = 1060, GW = 820, GH = 700;                     // la gráfica en el lienzo de la libreta (1050 × 1500)
+const gx = d => GX0 + d / DMAX * GW, gy = r => GY0 - r * GH;
+function headAt(pts, f) {                                            // dónde está la punta de la línea (px del lienzo)
+  const lim = cl(f) * pts.L; let i = 1; while (i < pts.P.length - 1 && pts.cum[i] < lim) i++;
+  const p0 = pts.P[i - 1], p1 = pts.P[i], u = cl((lim - pts.cum[i - 1]) / Math.max(1e-9, pts.cum[i] - pts.cum[i - 1]));
+  return [gx(mx(p0[0], p1[0], u)), gy(mx(p0[1], p1[1], u))];
+}
+function drawPad(t) {
+  const fa = pr(t, DRAW_A[0], DRAW_A[1] - DRAW_A[0]), fb = pr(t, DRAW_B[0], DRAW_B[1] - DRAW_B[0]), ft = pr(t, T.curva - 0.05, 0.7);
+  const key = [fa, fb, ft].map(v => v.toFixed(4)).join(',') + (t > DRAW_B[0] ? 'b' : 'a') + [0, 1, 2].map(k => t > revT(k) - 0.05 ? 1 : 0).join('');
+  if (key === PAD_KEY) return; PAD_KEY = key;
+  const x = PADC.getContext('2d'), W = PADC.width, H = PADC.height;
+  x.fillStyle = '#FFFFFF'; x.fillRect(0, 0, W, H);
+  x.strokeStyle = 'rgba(70,130,190,0.2)'; x.lineWidth = 2;
+  for (let g2 = 25; g2 < W; g2 += 50) { x.beginPath(); x.moveTo(g2, 0); x.lineTo(g2, H); x.stroke(); }
+  for (let g2 = 25; g2 < H; g2 += 50) { x.beginPath(); x.moveTo(0, g2); x.lineTo(W, g2); x.stroke(); }
+  // el título, que se escribe cuando lo dice
+  if (ft > 0) { x.save(); x.beginPath(); x.rect(0, 0, 90 + ft * (W - 90), 230); x.clip(); x.fillStyle = '#1b1d22'; x.font = '800 64px Inter'; x.fillText('La curva del olvido', 95, 150); x.restore(); }
+  // ejes
+  x.strokeStyle = '#1b1d22'; x.lineWidth = 7; x.lineCap = 'round'; x.lineJoin = 'round';
+  x.beginPath(); x.moveTo(GX0, gy(1.1)); x.lineTo(GX0, GY0); x.lineTo(GX0 + GW + 20, GY0); x.stroke();
+  x.fillStyle = '#1b1d22'; x.font = '700 40px Inter'; x.fillText('Recuerdas', GX0 + 18, gy(1.1) + 10); x.textAlign = 'right'; x.fillText('Días', GX0 + GW + 20, GY0 + 100); x.textAlign = 'left';
+  x.font = '600 36px Inter';
+  for (let d = 0; d <= 7; d++) { x.fillRect(gx(d) - 2, GY0 - 10, 4, 20); x.textAlign = 'center'; x.fillText(String(d), gx(d), GY0 + 52); }
+  x.textAlign = 'right'; x.fillText('100 %', GX0 - 16, gy(1) + 12); x.fillText('50 %', GX0 - 16, gy(0.5) + 12); x.textAlign = 'left';
+  x.fillRect(GX0 - 10, gy(1) - 2, 20, 4); x.fillRect(GX0 - 10, gy(0.5) - 2, 20, 4);
+  x.setLineDash([14, 14]); x.lineWidth = 3; x.strokeStyle = 'rgba(27,29,34,0.35)'; x.beginPath(); x.moveTo(GX0, gy(0.5)); x.lineTo(GX0 + GW, gy(0.5)); x.stroke(); x.setLineDash([]);
+  const draw = (pts, f, col, w) => {
+    if (f <= 0) return; const lim = f * pts.L; x.strokeStyle = col; x.lineWidth = w; x.lineCap = 'round'; x.lineJoin = 'round'; x.beginPath();
+    for (let i = 0; i < pts.P.length; i++) {
+      if (i && pts.cum[i] > lim) { const [hx, hy] = headAt(pts, f); x.lineTo(hx, hy); break; }
+      const p = pts.P[i]; i ? x.lineTo(gx(p[0]), gy(p[1])) : x.moveTo(gx(p[0]), gy(p[1]));
+    }
+    x.stroke();
+  };
+  draw(PA, fa, t > DRAW_B[0] ? 'rgba(240,90,10,0.4)' : '#F05A0A', 13);
+  draw(PB, fb, '#12A355', 13);
+  x.font = '800 36px Inter'; x.fillStyle = '#12A355'; x.textAlign = 'center';
+  for (let k = 0; k < 3; k++) if (t > revT(k) - 0.05) x.fillText(`REPASO ${k + 1}`, cl(gx(REV[k]), 190, W - 150), gy(1) - 26);
+  x.textAlign = 'left';
+  PADT.needsUpdate = true;
+}
+
+// ---- el móvil: primero el menú real de la app (Bomberados PRO → Flashcards); dentro, las pantallas recreadas con su estilo
+const UI = { bg: '#0f0f10', card: '#1b1b1d', line: '#2c2c30', text: '#F2F2F4', dim: '#9a9aa2', or: '#F07A2E', orBg: '#3a2214', green: '#3ED07A' };
+let TAPS = [];                                                       // [t, x, y] toques (coordenadas lógicas 720 × 1480)
+function phoneTimes() {
+  const P = {};
+  P.tapMenu = T.flash1 + 0.72; P.toList = P.tapMenu + 0.28;                       // toca «Flashcards»
+  P.tapShow = T.avisan + 0.55; P.flip = P.tapShow + 0.06;                         // «Mostrar respuesta»
+  P.next = T.tarjeta - 0.05;                                                      // próximo repaso: en 3 días
+  P.bars = T.aguante - 0.2;                                                       // 1 → 3 → 7 → 16 días
+  P.toNew = T.crea - 0.12; P.typeQ = T.crea + 0.02; P.typeA = T.crea + 0.5; P.tapSave = T.importa - 0.22;
+  P.toImp = T.importa - 0.02; P.tapImp = T.importa + 0.3; P.impEnd = T.anki + 0.3;
+  P.toDecks = T.limite - 0.25; P.scroll = T.sitio - 0.25;
+  TAPS = [[P.tapMenu, 202, 616], [P.tapShow, 360, 880], [P.tapSave, 360, 810], [P.tapImp, 360, 590]];
   return P;
 }
-function lineTube(pts, col, r) {
-  const curve = new THREE.CurvePath(); for (let i = 0; i + 1 < pts.length; i++) if (pts[i].distanceTo(pts[i + 1]) > 1e-5) curve.add(new THREE.LineCurve3(pts[i], pts[i + 1]));
-  const geo = new THREE.TubeGeometry(curve, pts.length * 2, r, 8, false);
-  const m = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ color: new THREE.Color(col).multiplyScalar(2.2), fog: false, toneMapped: false }));
-  m.userData.total = geo.index.count; geo.setDrawRange(0, 0); world.add(m); return m;
+let PT = {};
+function uiHeader(x, title, sub) {
+  x.fillStyle = UI.text; x.font = '700 30px Inter'; x.fillText('9:41', 52, 64);
+  x.fillStyle = UI.dim; x.font = '600 60px Inter'; x.fillText('‹', 34, 196);
+  x.fillStyle = UI.text; x.font = '700 46px Inter'; x.fillText(title, 96, 188);
+  if (sub) { x.fillStyle = UI.dim; x.font = '500 30px Inter'; x.fillText(sub, 96, 234); }
+  x.fillStyle = UI.line; x.fillRect(0, 270, 720, 2);
+}
+function iconBox(x, X, Y, s) { rr2(x, X, Y, s, s, s * 0.28); x.fillStyle = UI.orBg; x.fill(); x.lineWidth = 2; x.strokeStyle = 'rgba(240,122,46,0.55)'; x.stroke(); }
+function button(x, X, Y, w, h, label, on = 0) {
+  rr2(x, X, Y, w, h, h / 2); x.fillStyle = on > 0 ? '#ff9450' : UI.or; x.fill();
+  x.fillStyle = '#FFFFFF'; x.font = '700 38px Inter'; x.textAlign = 'center'; x.fillText(label, X + w / 2, Y + h / 2 + 13); x.textAlign = 'left';
+}
+function screenMenu(x, t) {                                          // el menú real (recorte de la grabación de la app)
+  x.fillStyle = '#0b0b0c'; x.fillRect(0, 0, 720, 1480);
+  x.fillStyle = UI.text; x.font = '700 30px Inter'; x.fillText('9:41', 52, 64);
+  const w = 700, h = w * PROIMG.height / PROIMG.width, X = 10, Y = 330;
+  x.drawImage(PROIMG, X, Y, w, h);
+  const k = pr(t, PT.tapMenu - 0.05, 0.12) * (1 - pr(t, PT.tapMenu + 0.2, 0.15));
+  if (k > 0) { rr2(x, 56, 499, 293, 235, 24); x.lineWidth = 6; x.strokeStyle = `rgba(240,122,46,${(0.9 * k).toFixed(3)})`; x.stroke(); }
+}
+function screenReview(x, t) {
+  x.fillStyle = UI.bg; x.fillRect(0, 0, 720, 1480);
+  uiHeader(x, 'Flashcards', 'Repaso inteligente');
+  x.fillStyle = UI.dim; x.font = '700 28px Inter'; x.fillText('REPASO DE HOY · HIDRÁULICA', 52, 340);
+  x.fillStyle = UI.text; x.textAlign = 'right'; x.fillText('3 / 12', 668, 340); x.textAlign = 'left';
+  rr2(x, 52, 362, 616, 10, 5); x.fillStyle = UI.line; x.fill(); rr2(x, 52, 362, 616 * 3 / 12, 10, 5); x.fillStyle = UI.or; x.fill();
+  // la tarjeta, que se gira al tocar «Mostrar respuesta»
+  const kf = e3(pr(t, PT.flip, 0.4)), sx = Math.abs(Math.cos(kf * Math.PI)), back = kf > 0.5;
+  x.save(); x.translate(360, 590); x.scale(Math.max(0.02, sx), 1);
+  rr2(x, -308, -195, 616, 390, 34); x.fillStyle = back ? '#16261c' : UI.card; x.fill(); x.lineWidth = 3; x.strokeStyle = back ? 'rgba(62,208,122,0.7)' : UI.line; x.stroke();
+  x.textAlign = 'center'; x.font = '800 28px Inter'; x.fillStyle = back ? UI.green : UI.or; x.fillText(back ? 'RESPUESTA' : 'PREGUNTA', 0, -120);
+  x.fillStyle = UI.text; x.font = '800 54px Inter';
+  if (back) { x.fillText('Boca de incendio', 0, 10); x.fillText('equipada', 0, 76); } else x.fillText('¿Qué es una BIE?', 0, 30);
+  x.textAlign = 'left'; x.restore();
+  // botón «Mostrar respuesta» → «Próximo repaso: en 3 días»
+  const kn = e3(pr(t, PT.next, 0.3)), kbt = e3(pr(t, PT.flip + 0.15, 0.25));
+  if (kbt < 1) { x.save(); x.globalAlpha = 1 - kbt; button(x, 52, 830, 616, 100, 'Mostrar respuesta', pr(t, PT.tapShow - 0.05, 0.1) * (1 - pr(t, PT.tapShow + 0.2, 0.1))); x.restore(); }
+  if (kn > 0) {
+    x.save(); x.globalAlpha = kn; x.translate(0, 30 * (1 - kn));
+    rr2(x, 52, 820, 616, 120, 30); x.fillStyle = '#1d1712'; x.fill(); x.lineWidth = 3; x.strokeStyle = UI.or; x.stroke();
+    x.fillStyle = UI.dim; x.font = '600 30px Inter'; x.fillText('Próximo repaso', 92, 872);
+    x.fillStyle = UI.text; x.font = '800 44px Inter'; x.fillText('en 3 días', 92, 920);
+    x.restore();
+  }
+  // cada repaso, más tiempo hasta el siguiente: 1 · 3 · 7 · 16 días
+  const kb = pr(t, PT.bars, 0.2);
+  if (kb > 0) {
+    x.save(); x.globalAlpha = kb;
+    x.fillStyle = UI.dim; x.font = '700 28px Inter'; x.fillText('CADA REPASO, MÁS TIEMPO', 52, 1002);
+    [[1, 'mañana'], [3, '3 días'], [7, '7 días'], [16, '16 días']].forEach(([d, s], i) => {
+      const k = e3(pr(t, PT.bars + 0.15 + i * 0.32, 0.35)), y = 1024 + i * 44;
+      rr2(x, 52, y, 34 + 430 * (d / 16) * k, 32, 16); x.fillStyle = i === 3 ? UI.green : UI.or; x.fill();
+      if (k > 0.05) { x.globalAlpha = kb * k; x.fillStyle = UI.text; x.font = '700 28px Inter'; x.fillText(s, 52 + 34 + 430 * (d / 16) * k + 16, y + 26); x.globalAlpha = kb; }
+    });
+    x.restore();
+  }
+}
+function field(x, Y, label, s, k, active) {
+  x.fillStyle = UI.dim; x.font = '700 28px Inter'; x.fillText(label, 52, Y);
+  rr2(x, 52, Y + 20, 616, 130, 24); x.fillStyle = UI.card; x.fill(); x.lineWidth = 3; x.strokeStyle = active ? UI.or : UI.line; x.stroke();
+  const n = Math.floor(s.length * cl(k)); x.fillStyle = UI.text; x.font = '700 40px Inter'; x.fillText(s.slice(0, n), 84, Y + 100);
+  if (active) { const w = x.measureText(s.slice(0, n)).width; x.fillStyle = UI.or; x.fillRect(88 + w, Y + 66, 4, 46); }
+}
+function screenNew(x, t) {
+  x.fillStyle = UI.bg; x.fillRect(0, 0, 720, 1480);
+  uiHeader(x, 'Nueva tarjeta', 'Mazo: Hidráulica');
+  const kq = pr(t, PT.typeQ, 0.45), ka = pr(t, PT.typeA, 0.4);
+  field(x, 330, 'PREGUNTA', '¿Qué es un hidrante?', kq, kq < 1);
+  field(x, 530, 'RESPUESTA', 'Toma de agua conectada a la red', ka, kq >= 1 && ka < 1);
+  button(x, 52, 760, 616, 100, 'Guardar tarjeta', pr(t, PT.tapSave - 0.05, 0.1) * (1 - pr(t, PT.tapSave + 0.2, 0.1)));
+  const ks = pr(t, PT.tapSave + 0.05, 0.15);
+  if (ks > 0) { x.save(); x.globalAlpha = ks; rr2(x, 160, 890, 400, 80, 40); x.fillStyle = '#16261c'; x.fill(); x.fillStyle = UI.green; x.font = '700 34px Inter'; x.textAlign = 'center'; x.fillText('✓ Guardada', 360, 942); x.textAlign = 'left'; x.restore(); }
+}
+function screenImport(x, t) {
+  x.fillStyle = UI.bg; x.fillRect(0, 0, 720, 1480);
+  uiHeader(x, 'Importar tarjetas', 'Trae las que ya tienes');
+  rr2(x, 52, 330, 616, 150, 28); x.fillStyle = UI.card; x.fill(); x.lineWidth = 3; x.strokeStyle = UI.line; x.stroke();
+  iconBox(x, 80, 360, 90); x.fillStyle = UI.or; x.fillRect(108, 384, 34, 44); x.fillStyle = UI.orBg; x.fillRect(114, 394, 22, 4); x.fillRect(114, 404, 22, 4); x.fillRect(114, 414, 16, 4);
+  x.fillStyle = UI.text; x.font = '700 38px Inter'; x.fillText('Mis tarjetas de siempre', 196, 398);
+  x.fillStyle = UI.dim; x.font = '600 30px Inter'; x.fillText('320 tarjetas', 196, 446);
+  const kp = sm(PT.tapImp + 0.1, PT.impEnd, t), done = t >= PT.impEnd;
+  if (t < PT.tapImp + 0.1) button(x, 52, 540, 616, 100, 'Importar', pr(t, PT.tapImp - 0.05, 0.1));
+  else {
+    rr2(x, 52, 560, 616, 26, 13); x.fillStyle = UI.line; x.fill(); rr2(x, 52, 560, Math.max(26, 616 * kp), 26, 13); x.fillStyle = done ? UI.green : UI.or; x.fill();
+    x.font = '700 38px Inter';
+    if (done) { x.fillStyle = UI.green; x.fillText('✓ 320 tarjetas importadas', 52, 660); }
+    else { x.fillStyle = UI.text; x.fillText(`Importando… ${Math.round(320 * kp)} / 320`, 52, 660); }
+  }
+}
+const DECKS = [['Hidráulica', 352], ['IPCI', 210], ['Legislación', 540], ['Callejero', 180], ['Teoría del fuego', 150], ['Vehículos', 95],
+  ['Rescate', 120], ['Materias peligrosas', 260], ['Primeros auxilios', 140], ['Construcción', 90], ['Ventilación', 75], ['Nudos y cuerdas', 60]];
+function screenDecks(x, t) {
+  x.fillStyle = UI.bg; x.fillRect(0, 0, 720, 1480);
+  const sc = 300 * e3(pr(t, PT.scroll, 1.0));
+  x.save(); x.beginPath(); x.rect(0, 392, 720, 1088); x.clip(); x.translate(0, -sc);
+  let tot = 0;
+  DECKS.forEach(([s, n], i) => {
+    const k = e3(pr(t, PT.toDecks + 0.2 + i * 0.09, 0.25)); if (k <= 0) return; tot += n * k;
+    const y = 410 + i * 104;
+    x.save(); x.globalAlpha = k; x.translate(40 * (1 - k), 0);
+    rr2(x, 52, y, 616, 88, 22); x.fillStyle = UI.card; x.fill(); x.lineWidth = 2; x.strokeStyle = UI.line; x.stroke();
+    iconBox(x, 70, y + 14, 60); x.fillStyle = UI.or; rr2(x, 86, y + 30, 28, 20, 4); x.fill(); rr2(x, 90, y + 26, 28, 20, 4); x.fill();
+    x.fillStyle = UI.text; x.font = '700 34px Inter'; x.fillText(s, 150, y + 56);
+    x.fillStyle = UI.dim; x.font = '600 28px Inter'; x.textAlign = 'right'; x.fillText(`${n} tarjetas`, 648, y + 54); x.textAlign = 'left';
+    x.restore();
+  });
+  x.restore();
+  uiHeader(x, 'Mis mazos', `${Math.round(tot).toLocaleString('es-ES')} tarjetas`);
+  rr2(x, 52, 296, 616, 72, 36); x.fillStyle = UI.orBg; x.fill(); x.fillStyle = UI.or; x.font = '700 32px Inter'; x.textAlign = 'center'; x.fillText('+ Nuevo mazo', 360, 344); x.textAlign = 'left';
+}
+let PH_KEY = '';
+function drawPhone(t) {
+  t = cl(t, T.flash1 - 1.2, T.verdad + 1);
+  const key = t <= T.flash1 - 1.2 ? 'antes' : t >= T.verdad + 1 ? 'despues' : t.toFixed(4);
+  if (key === PH_KEY) return; PH_KEY = key;
+  const x = PHC.getContext('2d'); x.setTransform(PHC.width / 720, 0, 0, PHC.width / 720, 0, 0);
+  const scr = [[0, screenMenu], [PT.toList, screenReview], [PT.toNew, screenNew], [PT.toImp, screenImport], [PT.toDecks, screenDecks]];
+  let i = 0; for (let j = 0; j < scr.length; j++) if (t >= scr[j][0]) i = j;
+  const ks = i > 0 ? e3(pr(t, scr[i][0], 0.3)) : 1;
+  if (ks < 1) {                                                      // la pantalla nueva entra desde la derecha
+    x.save(); x.translate(-200 * ks, 0); scr[i - 1][1](x, t); x.restore();
+    x.save(); x.translate(720 * (1 - ks), 0); x.shadowColor = 'rgba(0,0,0,0.6)'; x.shadowBlur = 40; x.fillStyle = UI.bg; x.fillRect(0, 0, 720, 1480); x.shadowBlur = 0; scr[i][1](x, t); x.restore();
+  } else scr[i][1](x, t);
+  for (const [t0, X, Y] of TAPS) {                                  // el toque del dedo (como en una grabación de pantalla)
+    const k = pr(t, t0 - 0.06, 0.4); if (k <= 0 || k >= 1) continue;
+    x.beginPath(); x.arc(X, Y, 34 + 40 * k, 0, 7); x.fillStyle = `rgba(255,255,255,${(0.42 * (1 - k)).toFixed(3)})`; x.fill();
+    x.beginPath(); x.arc(X, Y, 30, 0, 7); x.fillStyle = `rgba(255,255,255,${(0.55 * (1 - sm(0.3, 1, k))).toFixed(3)})`; x.fill();
+  }
+  x.setTransform(1, 0, 0, 1, 0, 0);
+  PHT.needsUpdate = true;
+}
+
+// ---- el calendario de mesa (tipo caballete): la hoja de HOY se pasa por encima y queda MAÑANA
+function calTex(day, wd, lab, col) {
+  return canvasTex(512, 500, (x, w, h) => {
+    x.fillStyle = '#FDFBF6'; x.fillRect(0, 0, w, h); x.fillStyle = '#D72D30'; x.fillRect(0, 0, w, 104);
+    x.fillStyle = '#FFFFFF'; x.textAlign = 'center'; x.font = '400 82px Bebas'; x.fillText('DICIEMBRE', w / 2, 82);
+    x.fillStyle = '#16181d'; x.font = '900 220px Inter'; x.fillText(day, w / 2, 318);
+    x.font = '700 46px Inter'; x.fillStyle = '#4b505c'; x.fillText(wd, w / 2, 380);
+    rr2(x, 110, 404, w - 220, 76, 38); x.fillStyle = col; x.fill(); x.fillStyle = '#FFFFFF'; x.font = '400 64px Bebas'; x.fillText(lab, w / 2, 464);
+  }, { aniso: 16 });
+}
+function woodTex() {
+  return canvasTex(2048, 1024, (x, w, h) => {
+    x.fillStyle = '#a97c53'; x.fillRect(0, 0, w, h);
+    for (let i = 0; i < 420; i++) {
+      const y = rnd(i * 3.1) * h, a = 0.03 + 0.07 * rnd(i * 7.7);
+      x.strokeStyle = rnd(i) > 0.5 ? `rgba(110,68,34,${a.toFixed(3)})` : `rgba(236,198,150,${a.toFixed(3)})`; x.lineWidth = 1 + 4 * rnd(i * 2.3);
+      x.beginPath(); x.moveTo(0, y); for (let X = 0; X <= w; X += 64) x.lineTo(X, y + 7 * Math.sin(X * 0.004 + i) + 3 * Math.sin(X * 0.019 + i * 2)); x.stroke();
+    }
+  }, { aniso: 16 });
+}
+function cardTex(q, a, back) {
+  return canvasTex(640, 400, (x, w, h) => {
+    x.fillStyle = back ? '#F4FBF6' : '#FFFDF7'; x.fillRect(0, 0, w, h);
+    x.fillStyle = back ? '#1FA35A' : '#FF7A1A'; x.fillRect(0, 0, w, 16);
+    x.textAlign = 'center'; x.font = '800 30px Inter'; x.fillText(back ? 'RESPUESTA' : 'PREGUNTA', w / 2, 70);
+    x.fillStyle = '#16181d'; x.font = `800 ${back ? 46 : 44}px Inter`;
+    const s = back ? a : q, out = []; let line = '';
+    for (const wd of s.split(' ')) { const t2 = line ? line + ' ' + wd : wd; if (x.measureText(t2).width > w - 70 && line) { out.push(line); line = wd; } else line = t2; } out.push(line);
+    out.forEach((s2, i) => x.fillText(s2, w / 2, 232 + i * 58 - (out.length - 1) * 29));
+  }, { aniso: 16 });
+}
+function makeCard(q, a) {
+  const g2 = new THREE.Group();
+  const f = new THREE.Mesh(new THREE.PlaneGeometry(CW, CHH), new THREE.MeshStandardMaterial({ map: cardTex(q, a, false), roughness: 0.7 })); f.position.y = 0.0004; f.rotation.x = -Math.PI / 2;
+  const b = new THREE.Mesh(new THREE.PlaneGeometry(CW, CHH), new THREE.MeshStandardMaterial({ map: cardTex(q, a, true), roughness: 0.7 })); b.position.y = -0.0004; b.rotation.set(Math.PI / 2, 0, Math.PI);
+  const e = new THREE.Mesh(new THREE.BoxGeometry(CW - 0.0004, 0.0007, CHH - 0.0004), std(0xe8e3d6, 0.8));
+  g2.add(f, b, e); g2.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
+  return g2;
 }
 
 async function buildWorld() {
-  scene.background = new THREE.Color(0x05060a); scene.fog = new THREE.FogExp2(0x05060a, 0.035);
-  world.add(new THREE.HemisphereLight(0x8090c0, 0x1a120c, 0.45));
-  const key = new THREE.SpotLight(0xffc48a, 40, 0, 0.6, 0.7, 1.4); key.position.set(-2.5, 5, 4); key.target.position.set(0, 1.2, 0); key.castShadow = true; key.shadow.mapSize.set(1024, 1024); world.add(key, key.target);
-  const rim = new THREE.SpotLight(0x48d6ff, 30, 0, 0.6, 0.7, 1.4); rim.position.set(3, 4, -4); rim.target.position.set(0, 1.4, 0); world.add(rim, rim.target);
-  const floor = put(new THREE.PlaneGeometry(80, 80), new THREE.MeshStandardMaterial({ color: 0x0b0c10, roughness: 0.3, metalness: 0.35 }), 0, 0, 0); floor.rotation.x = -Math.PI / 2;
-  const grid = []; for (let i = -20; i <= 20; i++) grid.push(V(i * 0.8, 0.01, -16), V(i * 0.8, 0.01, 16), V(-16, 0.01, i * 0.8), V(16, 0.01, i * 0.8));
-  world.add(new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(grid), new THREE.LineBasicMaterial({ color: 0xff7a1a, transparent: true, opacity: 0.22 })));
-  // la cabeza de cristal (de perfil, mirando a −x): cráneo, cara, nariz, barbilla, oreja y cuello
-  HEADG = new THREE.Group(); HEADG.position.copy(HEAD); world.add(HEADG);
-  const gm = glassMat(0x9fe6ff, 0.55), gm2 = glassMat(0x9fe6ff, 0.35);
-  const parts = [[new THREE.SphereGeometry(0.42, 48, 36), gm, [0.05, 0.05, 0], [1.08, 1.0, 0.85]], [new THREE.SphereGeometry(0.3, 40, 30), gm2, [-0.2, -0.22, 0], [0.9, 1.15, 0.78]],
-    [new THREE.ConeGeometry(0.06, 0.17, 20), gm2, [-0.47, -0.13, 0], [1, 1, 1]], [new THREE.SphereGeometry(0.12, 24, 18), gm2, [-0.31, -0.5, 0], [1, 0.8, 1]],
-    [new THREE.CylinderGeometry(0.16, 0.2, 0.55, 32, 1, true), gm2, [0.08, -0.72, 0], [1, 1, 0.9]], [new THREE.TorusGeometry(0.075, 0.022, 10, 24), gm, [0.08, -0.12, 0.33], [0.8, 1.2, 1]]];
-  for (const [geo, m, p, s] of parts) { const k = new THREE.Mesh(geo, m); k.position.set(...p); k.scale.set(...s); HEADG.add(k); if (geo.type === 'ConeGeometry') k.rotation.z = Math.PI / 2; }
-  const inner = new THREE.Mesh(new THREE.SphereGeometry(0.38, 32, 24), new THREE.MeshBasicMaterial({ color: new THREE.Color(0.05, 0.12, 0.18), transparent: true, opacity: 0.5, depthWrite: false, blending: THREE.AdditiveBlending, fog: false }));
-  inner.position.set(0.05, 0.05, 0); inner.scale.set(1.08, 1, 0.85); HEADG.add(inner);
-  // las palabras del temario, dentro de la cabeza
-  WORDS.forEach((s, i) => {
-    const m = new THREE.Mesh(new THREE.PlaneGeometry(0.5, 0.125), new THREE.MeshBasicMaterial({ map: wordTex(s), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false, toneMapped: false }));
-    m.scale.setScalar(0.36 + 0.2 * rnd(i * 3.3)); m.userData = { i, ph: rnd(i * 7.1) * 6.28, r: 0.1 + 0.22 * rnd(i * 2.2), y: (rnd(i * 5.5) - 0.5) * 0.45, z: (rnd(i * 9.9) - 0.5) * 0.3, out: 0.15 + 0.6 * rnd(i * 4.4) };
-    world.add(m); WORDM.push(m);
-  });
-  // la arena que se escapa por la nuca y el montón del suelo
-  SAND = new Parts(900, { jet: true, life: 1.6, v0: 0.9, drag: 0.6, grav: 2.4, spreadA: 0.05, spreadB: 0.05, size: 0.012, grow: 0.2, rot: 0, edge: 0.3, add: true, floor: 0.02,
-    c: [[3.2, 2.2, 0.9], [2.6, 1.6, 0.6], [1.8, 1.0, 0.35], [0.8, 0.4, 0.12]], seed: 61, order: 14 });
-  SAND.u.uDir.value.set(1, -0.25, 0).normalize(); SAND.at(NUCA.x, NUCA.y, NUCA.z); world.add(SAND.mesh);
-  PILE = new THREE.Mesh(new THREE.ConeGeometry(0.4, 0.22, 40, 1), new THREE.MeshStandardMaterial({ color: 0xc9a253, roughness: 0.9, emissive: 0x3a2a08, emissiveIntensity: 0.6 }));
-  PILE.position.set(NUCA.x + 0.62, 0.0, 0); PILE.castShadow = true; world.add(PILE);
-  // la gráfica: ejes, la curva sin repasos (naranja) y con repasos (verde)
-  AXES = new THREE.Group(); world.add(AXES);
-  const axM = new THREE.MeshBasicMaterial({ color: new THREE.Color(0.8, 0.85, 0.9), fog: false });
-  const ax1 = new THREE.Mesh(new THREE.BoxGeometry(7.8 * CDX, 0.012, 0.012), axM); ax1.position.set(CX0 + 3.9 * CDX, CY0, CZ); AXES.add(ax1);
-  const ax2 = new THREE.Mesh(new THREE.BoxGeometry(0.012, CHY * 1.1, 0.012), axM); ax2.position.set(CX0, CY0 + CHY * 0.55, CZ); AXES.add(ax2);
-  for (let d = 1; d <= 7; d++) { const k = new THREE.Mesh(new THREE.BoxGeometry(0.01, 0.05, 0.01), axM); k.position.set(CX0 + d * CDX, CY0, CZ); AXES.add(k); }
-  CURVE_A = lineTube(curvePts(rFree), 0xff7a1a, 0.018);
-  const pb = curvePts(rRev); CURVE_B = lineTube(pb, 0x3ef08a, 0.02);
-  { let L = 0; const cum = [0]; for (let i = 1; i < pb.length; i++) { L += pb[i].distanceTo(pb[i - 1]); cum.push(L); } REVF = REV.map(d => { const x = CX0 + d * CDX; let i = pb.findIndex(p => p.x >= x - 1e-6); return cum[Math.max(0, i)] / L; }); }
-  // las tarjetas de los repasos (se giran en el día 1, 3 y 7)
-  for (let i = 0; i < 3; i++) { const c = makeCard(i); c.scale.setScalar(0.62); world.add(c); CARDM.push(c); }
-  // el calendario (S1): HOY · MAÑANA · EN 3 DÍAS · EN 7 DÍAS, con su tarjeta cada uno
-  [['HOY', '#FF7A1A'], ['MAÑANA', '#FFC83D'], ['EN 3 DÍAS', '#48D6FF'], ['EN 7 DÍAS', '#3EF08A']].forEach(([lab, col], i) => {
-    const p = new THREE.Mesh(new RoundedBoxGeometry(0.9, 1.12, 0.05, 3, 0.03), [0, 1, 2, 3, 4, 5].map(f => f === 4 ? new THREE.MeshStandardMaterial({ map: calTex(lab, col), roughness: 0.5, emissive: 0xffffff, emissiveMap: calTex(lab, col), emissiveIntensity: 0.25 }) : new THREE.MeshStandardMaterial({ color: 0x15161b, roughness: 0.5 })));
-    p.position.set(S1X + (i % 2 ? 0.52 : -0.52), 1.95 - Math.floor(i / 2) * 1.25, 0); p.castShadow = true; world.add(p);
-    const c = makeCard(i); c.scale.setScalar(1.05); world.add(c); CAL.push({ p, c, col });
-  });
-  const s1 = new THREE.SpotLight(0xfff0dc, 40, 0, 0.6, 0.7, 1.4); s1.position.set(S1X + 1.5, 5, 4); s1.target.position.set(S1X, 1.3, 0); world.add(s1, s1.target);
-  // el mazo sin límite (S2): un archivo que vuela y estalla en un abanico de tarjetas
-  FILEBOX = new THREE.Group(); world.add(FILEBOX);
-  const fm = new THREE.MeshStandardMaterial({ color: 0xf2f2ee, roughness: 0.5 }), fm2 = new THREE.MeshStandardMaterial({ color: 0xff7a1a, roughness: 0.5 });
-  const fb = new THREE.Mesh(new RoundedBoxGeometry(0.5, 0.64, 0.06, 2, 0.02), fm); FILEBOX.add(fb);
-  const fl = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.16, 0.065), fm2); fl.position.y = -0.18; FILEBOX.add(fl);
-  for (let i = 0; i < 48; i++) { const c = makeCard(i); c.scale.setScalar(0.55); world.add(c); FAN.push(c); }
-  const s2 = new THREE.SpotLight(0xfff0dc, 40, 0, 0.6, 0.7, 1.4); s2.position.set(S2X - 1.5, 5, 4); s2.target.position.set(S2X, 1.4, 0); world.add(s2, s2.target);
-  DUST = new Parts(200, { life: 6, rise: 0.1, size: 0.02, grow: 0.2, turb: 0.25, rot: 0, edge: 0.5, add: true, c: [[1.6, 1.1, 0.5], [1.2, 0.8, 0.35], [0.8, 0.5, 0.25], [0.3, 0.15, 0.08]], seed: 41, extent: [3, 2, 3], order: 13 });
-  DUST.at(0, 1.6, 0); world.add(DUST.mesh);
+  PROIMG = new Image(); PROIMG.src = '../app/pro_menu.png'; await PROIMG.decode();
+  try { const f5 = new FontFace('Inter', `url(${F}Inter-Medium.otf)`, { weight: '500' }); await f5.load(); document.fonts.add(f5); } catch (e) { }
+  scene.background = new THREE.Color(0xe4ddd2); scene.fog = null;
+  scene.environmentIntensity = 0.5;
+  world.add(new THREE.HemisphereLight(0xfff6ea, 0x8a7a68, 0.85));
+  const sun = new THREE.DirectionalLight(0xfff1dc, 1.7); sun.position.set(-1.0, DY + 1.9, 0.9); sun.target.position.set(0.05, DY, 0.05); sun.castShadow = true;
+  sun.shadow.mapSize.set(2048, 2048); Object.assign(sun.shadow.camera, { left: -0.75, right: 0.75, top: 0.75, bottom: -0.75, near: 0.5, far: 5 });
+  sun.shadow.bias = -0.0002; sun.shadow.normalBias = 0.004; sun.shadow.radius = 3; world.add(sun, sun.target);
+  // la mesa de madera y la pared
+  put(new THREE.BoxGeometry(1.6, 0.04, 1.0), new THREE.MeshStandardMaterial({ map: woodTex(), roughness: 0.55 }), 0.05, DY - 0.02, 0.05);
+  put(new THREE.PlaneGeometry(6, 3), std(0xece6db, 0.95), 0, DY + 1.0, -0.45);
+  // los apuntes
+  [SHEETC, SHEETT] = mkCanvas(1240, 1754);
+  const sh = put(new THREE.PlaneGeometry(SHW, SHH), new THREE.MeshStandardMaterial({ map: SHEETT, roughness: 0.85 }), SHEET.x, SHEET.y, SHEET.z); sh.rotation.set(-Math.PI / 2, 0, 0); sh.castShadow = false;
+  // el calendario de mesa (caballete): dos tablas que se juntan arriba
+  const AL = 0.32, BL = 0.14, HI = BL * Math.cos(AL);
+  const calG = new THREE.Group(); calG.position.set(CAL.x, DY + HI, CAL.z); world.add(calG);
+  const board = s => { const gg = new THREE.Group(); gg.rotation.x = s * AL; calG.add(gg); const m = new THREE.Mesh(new THREE.BoxGeometry(0.15, BL, 0.004), std(0x26292f, 0.5)); m.position.y = -BL / 2; m.castShadow = m.receiveShadow = true; gg.add(m); return gg; };
+  const front = board(-1); board(1);
+  const ring = new THREE.Mesh(new THREE.CylinderGeometry(0.004, 0.004, 0.15, 16), std(0x9aa0a8, 0.3, 0.9)); ring.rotation.z = Math.PI / 2; calG.add(ring);
+  const pgGeo = new THREE.PlaneGeometry(0.13, 0.127);
+  const under = new THREE.Mesh(pgGeo, new THREE.MeshStandardMaterial({ map: calTex('2', 'MIÉRCOLES', 'MAÑANA', '#2a6fdb'), roughness: 0.8 })); under.position.set(0, -0.0675, 0.0032); front.add(under);
+  CALFLIP = new THREE.Group(); calG.add(CALFLIP);
+  const pgTop = new THREE.Mesh(pgGeo, new THREE.MeshStandardMaterial({ map: calTex('1', 'MARTES', 'HOY', '#FF7A1A'), roughness: 0.8 })); pgTop.position.set(0, -0.0675, 0.0042); CALFLIP.add(pgTop);
+  const topB = new THREE.Mesh(pgGeo, std(0xf4f1ea, 0.85)); topB.position.set(0, -0.0675, 0.0038); topB.rotation.y = Math.PI; CALFLIP.add(topB);
+  CALFLIP.userData.al = AL;
+  // la libreta (tapa azul, espiral) y su hoja cuadriculada
+  [PADC, PADT] = mkCanvas(1050, 1500);
+  put(new THREE.BoxGeometry(PDW + 0.008, 0.006, PDH + 0.006), std(0x1f3a7a, 0.6), PAD.x, DY + 0.003, PAD.z);
+  const pd = put(new THREE.PlaneGeometry(PDW, PDH), new THREE.MeshStandardMaterial({ map: PADT, roughness: 0.85 }), PAD.x, PAD.y, PAD.z); pd.rotation.set(-Math.PI / 2, 0, 0); pd.castShadow = false;
+  for (let i = 0; i < 15; i++) { const r = put(new THREE.TorusGeometry(0.0045, 0.0009, 8, 20), std(0xb8bcc4, 0.3, 0.9), PAD.x - PDW / 2 + 0.01 + i * 0.0093, DY + 0.0065, PAD.z - PDH / 2 - 0.001); r.rotation.y = Math.PI / 2; }
+  // tres tarjetas en un montón (en cada repaso se gira la de arriba y pasa a las repasadas)
+  [['¿Qué es el golpe de ariete?', 'Sobrepresión al cerrar rápido la lanza'], ['¿Cuánta presión se pierde por cada 10 m de altura?', 'Cerca de 1 bar'], ['¿Qué es la cavitación?', 'Burbujas de vapor dentro de la bomba']]
+    .forEach(([q, a]) => { const c = makeCard(q, a); world.add(c); CARDS.push(c); });
+  // el móvil
+  [PHC, PHT] = mkCanvas(1080, 2220);
+  const ph = new THREE.Group(); ph.position.copy(PHONE); world.add(ph);
+  const body = new THREE.Mesh(new RoundedBoxGeometry(0.0745, 0.0085, 0.1565, 4, 0.0035), std(0x18191c, 0.32, 0.6)); body.position.y = 0.00425; body.castShadow = body.receiveShadow = true; ph.add(body);
+  const bez = new THREE.Mesh(new THREE.PlaneGeometry(0.0725, 0.1525), new THREE.MeshStandardMaterial({ color: 0x050506, roughness: 0.2 })); bez.rotation.x = -Math.PI / 2; bez.position.y = 0.0086; ph.add(bez);
+  const scrM = new THREE.Mesh(new THREE.PlaneGeometry(SCW, SCH), new THREE.MeshBasicMaterial({ map: PHT, toneMapped: false })); scrM.material.color.setScalar(1.12); scrM.rotation.x = -Math.PI / 2; scrM.position.y = 0.0088; ph.add(scrM);
+  // cosas normales de una mesa de estudio: el manual, la taza, el fosforito, el boli
+  const coverT = canvasTex(512, 712, (x, w, h) => { x.fillStyle = '#8a1c22'; x.fillRect(0, 0, w, h); x.strokeStyle = 'rgba(255,214,92,0.9)'; x.lineWidth = 8; x.strokeRect(46, 46, w - 92, h - 92); x.fillStyle = '#FFFFFF'; x.textAlign = 'center'; x.font = '400 84px Bebas'; x.fillText('MANUAL DEL', w / 2, 270); x.fillStyle = '#FFD65C'; x.font = '400 112px Bebas'; x.fillText('BOMBERO', w / 2, 380); x.fillStyle = 'rgba(255,255,255,0.75)'; x.font = '400 54px Bebas'; x.fillText('HIDRÁULICA', w / 2, 470); });
+  const book = put(new THREE.BoxGeometry(0.19, 0.03, 0.26), [0, 1, 2, 3, 4, 5].map(f => f === 2 ? new THREE.MeshStandardMaterial({ map: coverT, roughness: 0.5 }) : std(f === 1 ? 0x6a1418 : 0xeae3d2, 0.8)), -0.3, DY + 0.015, -0.17); book.rotation.y = 0.18;
+  const mug = new THREE.Group(); mug.position.set(0.47, DY, -0.12); world.add(mug);
+  put(new THREE.CylinderGeometry(0.041, 0.037, 0.095, 40, 1, true), new THREE.MeshStandardMaterial({ color: 0xf3f3ef, roughness: 0.3, side: THREE.DoubleSide }), 0, 0.0475, 0, mug);
+  put(new THREE.CircleGeometry(0.038, 40), std(0x3b2414, 0.15), 0, 0.08, 0, mug).rotation.x = -Math.PI / 2;
+  put(new THREE.CircleGeometry(0.037, 40), std(0xf3f3ef, 0.3), 0, 0.001, 0, mug).rotation.x = -Math.PI / 2;
+  const hdl = put(new THREE.TorusGeometry(0.024, 0.006, 12, 28, Math.PI), std(0xf3f3ef, 0.3), 0.04, 0.05, 0, mug); hdl.rotation.z = -Math.PI / 2;
+  const hl = new THREE.Group(); hl.position.set(0.12, DY + 0.009, 0.25); hl.rotation.y = 0.5; world.add(hl);
+  put(new THREE.CylinderGeometry(0.0085, 0.0085, 0.1, 20), std(0xf2d21b, 0.45), 0, 0, 0, hl).rotation.z = Math.PI / 2;
+  put(new THREE.CylinderGeometry(0.009, 0.009, 0.035, 20), std(0x2a2a2a, 0.5), -0.066, 0, 0, hl).rotation.z = Math.PI / 2;
+  const pen = new THREE.Group(); pen.position.set(0.36, DY + 0.005, 0.245); pen.rotation.y = -0.35; world.add(pen);
+  put(new THREE.CylinderGeometry(0.004, 0.004, 0.135, 14), std(0x1b3f9a, 0.35), 0, 0, 0, pen).rotation.z = Math.PI / 2;
+  put(new THREE.ConeGeometry(0.004, 0.012, 14), std(0xd8d8d8, 0.3, 0.8), 0.0735, 0, 0, pen).rotation.z = -Math.PI / 2;
+  bloom.strength = 0.0; bloom.enabled = false; dof.enabled = false;
 }
 
-// ------------------------------------------------------------------ planos
+// ------------------------------------------------------------------ cámara: va de cosa en cosa (sin cortes) y sigue lo que pasa
 let T = {}, SH = [];
-function shot(t0, a, b, tag, o = {}) { SH.push({ t0, a, b, tag, ...o }); }
+function shot(t0, fn, tag) { SH.push({ t0, fn, tag }); }
+// cámara casi cenital sobre (x, z): altura h, un poco hacia el espectador (dz); devuelve [pos, objetivo, fov]
+const top = (x, z, h, dz = 0.12, fov = 40) => [x, DY + h, z + dz, x, DY, z - 0.004, fov];
+const lerpV = (a, b, k) => a.map((v, i) => mx(v, b[i], k));
 function setupTimes() {
   T = { ...CUE, end: END };
+  FADES = [[2, T.cabeza - 0.05, 0.7], [5, T.esto - 0.75, 0.9], [1, T.manana + 0.55, 0.45], [4, T.manana + 0.85, 0.45], [7, T.manana + 1.15, 0.45]];
+  DRAW_A = [T.curva + 0.15, T.truco - 0.15]; DRAW_B = [T.repasas + 0.15, T.despacio + 0.9];
+  PT = phoneTimes();
   SH = [];
-  shot(0, [-0.5, 1.68, 2.45, -0.58, 1.52, 0, 44], [-0.46, 1.66, 2.3, -0.56, 1.52, 0, 44], 'cabeza');
-  shot(T.cabeza - 0.05, [0.35, 1.75, 1.6, -0.2, 1.5, 0, 42], [0.45, 1.7, 1.75, -0.15, 1.45, 0, 42], 'cabeza');            // la nuca: el temario se escapa
-  shot(T.esto - 0.08, [-1.9, 1.62, 1.7, -0.75, 1.6, 0, 40], [-1.85, 1.6, 1.9, -0.7, 1.58, 0, 40], 'cabeza');            // la cara
-  shot(T.olvidar - 0.1, [0.0, 1.5, 2.9, -0.2, 1.25, 0, 44], [0.15, 1.45, 3.15, -0.05, 1.2, 0, 44], 'arena');
-  shot(T.mitad - 0.1, [0.9, 0.5, 2.0, 0.25, 0.4, 0, 42], [0.95, 0.55, 2.2, 0.3, 0.45, 0, 42], 'arena');                    // el montón de arena
-  shot(T.curva - 0.15, [0.5, 1.3, 5.4, 0.78, 1.12, 0, 42], [0.65, 1.28, 5.6, 0.8, 1.1, 0, 42], 'curva');
-  shot(T.truco - 0.1, [0.2, 1.0, 3.4, 0.45, 1.05, 0, 40], [0.3, 1.05, 3.5, 0.5, 1.05, 0, 40], 'curva');
-  shot(T.clave - 0.15, [0.8, 1.25, 5.7, 0.8, 1.12, 0, 42], [0.82, 1.28, 5.75, 0.82, 1.14, 0, 42], 'repasos');
-  shot(T.repasas - 0.1, [0.95, 1.2, 5.6, 0.82, 1.14, 0, 42], [0.85, 1.3, 5.8, 0.82, 1.15, 0, 42], 'repasos');
-  shot(T.flash1 - 0.15, [S1X + 0.4, 1.45, 5.0, S1X, 1.35, 0, 44], [S1X + 0.1, 1.4, 4.8, S1X, 1.32, 0, 44], 'calendario');
-  shot(T.avisan - 0.1, [S1X - 0.5, 1.7, 4.4, S1X, 1.4, 0, 44], [S1X - 0.3, 1.6, 4.3, S1X, 1.35, 0, 44], 'calendario');
-  shot(T.aguante - 0.1, [S1X + 0.6, 1.2, 4.5, S1X, 1.3, 0, 44], [S1X + 0.5, 1.25, 4.7, S1X, 1.3, 0, 44], 'calendario');
-  shot(T.crea - 0.15, [S2X - 0.3, 1.6, 5.4, S2X, 1.6, 0, 46], [S2X - 0.1, 1.6, 5.6, S2X, 1.6, 0, 46], 'mazo');
-  shot(T.importa - 0.1, [S2X + 0.6, 1.8, 5.8, S2X, 1.6, 0, 46], [S2X + 0.4, 1.75, 6.0, S2X, 1.6, 0, 46], 'mazo');
-  shot(T.limite - 0.1, [S2X - 0.4, 1.4, 6.0, S2X, 1.65, 0, 46], [S2X - 0.2, 1.5, 6.3, S2X, 1.65, 0, 46], 'mazo');
-  shot(T.verdad - 0.15, [-0.2, 1.6, 3.2, -0.5, 1.35, 0, 44], [-0.3, 1.64, 2.9, -0.55, 1.4, 0, 44], 'pregunta');
-  shot(T.cuanto - 0.08, [-1.9, 1.62, 1.8, -0.75, 1.6, 0, 40], [-1.8, 1.6, 2.0, -0.7, 1.58, 0, 40], 'pregunta');
-  shot(T.flash2 - 0.15, [-0.3, 1.7, 4.0, -0.4, 1.6, 0, 46], [-0.3, 1.8, 4.8, -0.4, 1.7, 0, 46], 'cierre');
+  const SX = SHEET.x, SZ = SHEET.z;
+  // 1 · los apuntes: se acerca despacio; se borran dos conceptos
+  shot(0, t => lerpV(top(SX, SZ + 0.008, 0.62, 0.17, 40), top(SX, SZ + 0.004, 0.55, 0.15, 40), e3(pr(t, 0, T.olvidar))), 'apuntes');
+  // 2 · el calendario (HOY → MAÑANA) y, debajo, los apuntes que se siguen borrando
+  const calV = [CAL.x + 0.005, DY + 0.41, CAL.z + 0.4, CAL.x, DY + 0.06, CAL.z + 0.03, 38];
+  shot(T.olvidar - 0.1, t => lerpV(calV, [calV[0], calV[1] - 0.02, calV[2] - 0.03, calV[3], calV[4], calV[5], calV[6]], pr(t, T.olvidar, 1.6)), 'calendario');
+  shot(T.manana + 0.2, t => lerpV(top(SX, SZ + 0.006, 0.6, 0.15, 40), top(SX, SZ + 0.006, 0.57, 0.15, 40), pr(t, T.manana + 0.2, 2.5)), 'apuntes');
+  // 3 · la libreta: se dibuja la curva del olvido; la cámara acompaña la punta de la línea
+  shot(T.curva - 0.2, t => {
+    const [hx] = headAt(PA, pr(t, DRAW_A[0], DRAW_A[1] - DRAW_A[0])), off = (hx / 1050 - 0.5) * PDW * 0.18;
+    return top(PAD.x + off, PAD.z + 0.008, 0.44, 0.12, 40);
+  }, 'libreta');
+  // 4 · los repasos: sube un poco para ver también las tarjetas
+  shot(T.clave - 0.1, t => {
+    const [hx] = headAt(PB, pr(t, DRAW_B[0], DRAW_B[1] - DRAW_B[0])), off = (hx / 1050 - 0.5) * PDW * 0.22 * sm(DRAW_B[0], DRAW_B[0] + 0.5, t);
+    return top(PAD.x + off, PAD.z - 0.045, 0.55, 0.14, 40);
+  }, 'repasos');
+  // 5 · el móvil: arriba en el menú, centrado en la tarjeta, en los campos, en la barra, en la lista
+  const MZ = PHONE.z, px = v => (v / 1480 - 0.5) * SCH;               // fila del lienzo → z de la pantalla
+  const foc = [[T.flash1, 690, 0.19], [PT.toList + 0.15, 640, 0.185], [PT.bars, 880, 0.2], [PT.toNew, 600, 0.19], [PT.toImp, 540, 0.19], [PT.toDecks, 740, 0.21]];
+  shot(T.flash1 - 0.15, t => {
+    let i = 0; for (let j = 0; j < foc.length; j++) if (t >= foc[j][0]) i = j;
+    const a = foc[i], prev = foc[Math.max(0, i - 1)], k = e3(pr(t, a[0], 0.45));
+    return top(PHONE.x, MZ + px(mx(prev[1], a[1], k)), mx(prev[2], a[2], k), 0.012, 40);
+  }, 'movil');
+  // 6 · otra vez los apuntes de ayer (los conceptos borrados)
+  shot(T.verdad - 0.15, t => lerpV(top(SX, SZ + 0.004, 0.56, 0.15, 40), top(SX, SZ + 0.004, 0.5, 0.14, 40), e3(pr(t, T.verdad, T.marca - T.verdad))), 'apuntes2');
+  // 7 · cierre: se ve toda la mesa
+  shot(T.marca - 0.25, t => lerpV([0.1, DY + 0.85, 0.62, 0.1, DY, 0.06, 42], [0.1, DY + 0.95, 0.68, 0.1, DY, 0.06, 42], pr(t, T.marca, 3)), 'cierre');
 }
 function curShot(t) { let s = SH[0]; for (const x of SH) if (t >= x.t0) s = x; return s; }
-function shotEnd(s) { const i = SH.indexOf(s); return i + 1 < SH.length ? SH[i + 1].t0 : T.end; }
 const _m = new THREE.Matrix4();
-function pose(p, tgt, fov) { _m.lookAt(p, tgt, V(0, 1, 0)); return { p: p.clone(), q: new THREE.Quaternion().setFromRotationMatrix(_m), fov, focus: p.distanceTo(tgt), ap: 0, tgt }; }
-function camAt(t) {
-  const s = curShot(t), d = s.dur || (shotEnd(s) - s.t0), k = pr(t, s.t0, d);
-  const u = e3(k) * 0.8 + k * 0.2;
-  const v = s.a.map((a, i) => mx(a, s.b[i], u));
-  return pose(V(v[0], v[1] + 0.015 * Math.sin(t * 1.3), v[2]), V(v[3], v[4], v[5]), v[6]);
+function pose(v) { const p = V(v[0], v[1], v[2]), tg = V(v[3], v[4], v[5]); _m.lookAt(p, tg, V(0, 1, 0)); return { p, q: new THREE.Quaternion().setFromRotationMatrix(_m), fov: v[6] }; }
+const MOVE = 0.75;                                                   // lo que tarda en ir de una cosa a la siguiente
+function camVec(t) {
+  const i = SH.indexOf(curShot(t)), s = SH[i];
+  let v = s.fn(t);
+  if (i > 0) { const u = e3(pr(t, s.t0, MOVE)); if (u < 1) v = lerpV(SH[i - 1].fn(s.t0), v, u); }
+  return v;
 }
-// la escena en t
-const pulse = (t, t0, w = 0.1) => Math.exp(-Math.pow((t - t0) / w, 2));
-function drawCurve(m, f) { const n = Math.floor(cl(f) * m.userData.total / 6) * 6; m.geometry.setDrawRange(0, n); m.visible = n > 0; }
-const DRAW_B = () => [T.repasas + 0.15, T.despacio + 0.85];
-let REVF = [0.15, 0.42, 0.93];
-function revT(k) { const [a, b] = DRAW_B(); return a + REVF[k] * (b - a); }      // cuándo llega la línea al repaso k (y se gira su tarjeta)
+function camAt(t) { return pose(camVec(t)); }
 function update(t) {
-  const P = camAt(t), tag = curShot(t).tag;
+  const P = camAt(t);
   cam.position.copy(P.p); cam.quaternion.copy(P.q); cam.fov = P.fov; cam.updateProjectionMatrix(); cam.updateMatrixWorld();
-  dof.enabled = tag === 'cabeza' || tag === 'pregunta'; dofMat.uniforms.uFocus.value = P.focus; dofMat.uniforms.uAp.value = 0.4;
-  // la cabeza: gira un poco, brilla; las palabras orbitan dentro y se escapan por la nuca
-  HEADG.rotation.y = 0.12 * Math.sin(t * 0.5) + (tag === 'pregunta' ? 0.25 : 0);
-  const leak = t < T.curva ? 1 : (tag === 'pregunta' ? 0.35 : 0);
-  WORDM.forEach((m, i) => {
-    const u = m.userData, base = HEAD.clone().add(V(0.05 + Math.cos(t * 0.6 + u.ph) * u.r * 0.9, 0.06 + u.y * 0.8 + 0.05 * Math.sin(t * 0.8 + u.ph), u.z + Math.sin(t * 0.6 + u.ph) * u.r * 0.5));
-    // se escapa: hacia la nuca y cae con la arena (cada palabra a su hora, entre el gancho y «hoy»)
-    const t0 = 0.3 + u.out * (T.hoy - 0.3), k = pr(t, t0, 1.1);
-    let p = base, a = 1;
-    if (k > 0 && t < T.verdad) { const e = e3(Math.min(1, k * 1.6)), fall = Math.max(0, k * 1.6 - 1); p = base.clone().lerp(NUCA, e).add(V(0.5 * fall, -1.6 * fall * fall, 0)); a = 1 - sm(0.55, 1, k); }
-    if (t >= T.verdad) { const keep = i % 2 === 0; a = keep ? sm(T.verdad, T.verdad + 0.4, t) : 0; p = base; }
-    m.position.copy(p); m.quaternion.copy(cam.quaternion); m.material.opacity = a; m.visible = a > 0.01 && (t < T.flash1 - 0.2 || t >= T.verdad - 0.2);
+  drawSheet(t); drawPad(t); drawPhone(t);
+  // la hoja de HOY se pasa por encima del caballete
+  const al = CALFLIP.userData.al, kf = e3(pr(t, T.manana - 0.12, 0.6));
+  CALFLIP.rotation.x = mx(-al, -(2 * Math.PI - al - 0.04), kf);
+  CALFLIP.visible = kf < 0.999;
+  // las tarjetas: en el repaso k se gira la de arriba y pasa al montón de las repasadas
+  CARDS.forEach((c, j) => {
+    const i = CARDS.length - 1 - j, tf = revT(i), f = e3(pr(t, tf - 0.32, 0.42)), mv = e3(pr(t, tf + 0.3, 0.42));
+    const y0 = DY + 0.0008 + j * 0.0011, y1 = DY + 0.0008 + i * 0.0011;
+    c.position.set(mx(STACK.x, DONE.x, mv), mx(y0, y1, mv) + 0.03 * Math.sin(Math.PI * f) + 0.012 * Math.sin(Math.PI * mv), mx(STACK.z, DONE.z, mv) + 0.002 * (j - 1));
+    c.rotation.set(0, 0.03 * (j - 1) - 0.02 * i * mv, Math.PI * f);
   });
-  SAND.u.uTime.value = t; SAND.mesh.visible = (t < T.curva + 0.6) || (t >= T.verdad - 0.2 && t < T.flash2);
-  SAND.u.uOpacity.value = leak > 0 ? 1 : 0.35;
-  PILE.scale.set(mx(0.3, 1.0, sm(0, T.hoy, t)), mx(0.3, 1.0, sm(0, T.hoy, t)), mx(0.3, 1.0, sm(0, T.hoy, t)));
-  HEADG.visible = PILE.visible = t < T.flash1 - 0.2 || t >= T.verdad - 0.2;
-  // la curva sin repasos se dibuja con la arena; luego la de los repasos (diente de sierra)
-  const showCurve = t >= T.curva - 0.3 && t < T.flash1 - 0.2;
-  AXES.visible = showCurve; AXES.scale.setScalar(1);
-  drawCurve(CURVE_A, showCurve ? sm(T.curva - 0.2, T.truco + 0.3, t) : 0);
-  drawCurve(CURVE_B, showCurve ? pr(t, DRAW_B()[0], DRAW_B()[1] - DRAW_B()[0]) : 0);
-  CURVE_A.material.color.setRGB(2.2, 0.9, 0.2).multiplyScalar(t > T.repasas ? 0.45 : 1);
-  CARDM.forEach((c, k) => {
-    const d = REV[k], tf = revT(k), on = showCurve && t > tf - 0.6;
-    c.visible = on; if (!on) return;
-    const y = CY0 + CHY + 0.3;
-    c.position.set(CX0 + d * CDX, y + 0.04 * Math.sin(t * 2 + k), CZ + 0.12);
-    c.rotation.set(0, Math.PI * e3(pr(t, tf - 0.15, 0.35)), 0); c.scale.setScalar(0.62 * (1 + 0.15 * pulse(t, tf + 0.1, 0.12)));
-  });
-  // el calendario: las tarjetas vuelan a su día
-  CAL.forEach((o, i) => {
-    const vis = tag === 'calendario'; o.p.visible = o.c.visible = vis; if (!vis) return;
-    const tin = T.avisan - 0.35 + i * ((T.tarjeta - T.avisan + 0.2) / 3), k = e3(pr(t, tin, 0.55));
-    const target = o.p.position.clone().add(V(0, -0.12, 0.06));
-    o.c.position.copy(V(S1X + 2.4 * (i % 2 ? 1 : -1), 3.4, 1.5).lerp(target, k)); o.c.position.y += 0.4 * Math.sin(Math.PI * k);
-    o.c.rotation.set(0, (1 - k) * Math.PI * 2.5, (1 - k) * 0.6); o.c.scale.setScalar(0.95 * (0.6 + 0.4 * k));
-    o.p.scale.setScalar(1 + 0.06 * pulse(t, tin + 0.55, 0.1));
-  });
-  // el mazo: el archivo llega, estalla en abanico y no para de salir
-  const mz = tag === 'mazo'; FILEBOX.visible = mz && t < T.importa + 1.1;
-  const kf = e3(pr(t, T.importa - 0.5, 0.6));
-  FILEBOX.position.set(mx(S2X + 3, S2X, kf), mx(3.6, 1.5, kf) + 0.3 * Math.sin(Math.PI * kf), mx(-1, 0.3, kf)); FILEBOX.rotation.set(0.3 * (1 - kf), (1 - kf) * 4 + 0.1 * Math.sin(t * 2), 0.2 * (1 - kf));
-  FILEBOX.scale.setScalar(1.7 * (1 - 0.9 * sm(T.importa + 0.6, T.importa + 1.1, t)));
-  FAN.forEach((c, i) => {
-    const t0 = T.importa + 0.6 + i * 0.035, k = pr(t, t0, 0.9); c.visible = mz && k > 0; if (!c.visible) return;
-    const ang = -1.25 + 2.5 * (i / (FAN.length - 1)), R = 0.9 + 0.5 * (i % 3) * 0.33, e = eO(k);
-    c.position.set(S2X + Math.sin(ang) * R * e, 1.3 + Math.cos(ang) * R * e * 0.75 + 0.1 * (i % 2), 0.3 - 0.01 * i);
-    c.rotation.set(0, 0, -ang * 0.8 * e); c.scale.setScalar(0.55 * (0.3 + 0.7 * e));
-  });
-  DUST.u.uTime.value = t;
-  finMat.uniforms.uExp.value = 0.95;
+  finMat.uniforms.uExp.value = 1.1; finMat.uniforms.uVig.value = 0.3; finMat.uniforms.uGrain.value = 0.01; finMat.uniforms.uCA.value = 0.0;
 }
 
-// ------------------------------------------------------------------ capa 2D
-const GOLD2 = '#FFC83D', RED2 = '#FF4B3E', CYAN2 = '#48D6FF', GREEN2 = '#3EF08A', WHITE = '#F4F6F8', ORANGE = '#FF7A1A';
-function scr(v) { const p = v.clone().project(cam); return [(p.x + 1) / 2 * W2, (1 - p.y) / 2 * H2]; }
-function chip(x, y, text, col, a, s = 1, px = 56) {
+// ------------------------------------------------------------------ capa 2D: rótulos cortos (3–5 palabras), nítidos
+const GOLD2 = '#FFC83D', RED2 = '#FF4B3E', GREEN2 = '#2FD27A', WHITE = '#F4F6F8', ORANGE = '#FF7A1A', BLUE2 = '#4C8DFF';
+function chip(x, y, text, col, a, s = 1, px = 64, under = null) {
   if (a <= 0.005) return;
-  g.save(); g.font = `400 ${px}px Bebas`; const tw = g.measureText(text).width, w = tw + 60, hh = px * 1.45;
+  g.save(); g.font = `400 ${px}px Bebas`; const tw = g.measureText(text).width, w = tw + 70, hh = px * 1.45;
   g.globalAlpha *= a; g.translate(x, y); g.scale(s, s);
-  rr(-w / 2, -hh / 2, w, hh, hh / 2); g.fillStyle = 'rgba(8,10,14,0.88)'; g.fill(); g.strokeStyle = col; g.lineWidth = 4; g.stroke();
-  txt(text, 0, px * 0.36, px, WHITE, 400, 'center', 'Bebas'); g.restore();
-}
-const pop = (t, t0, d = 0.32) => bk(pr(t, t0, d));
-function meter(x, y, val, col, a, lab) {        // RECUERDAS: el porcentaje con su barra
-  if (a <= 0.005) return;
-  g.save(); g.globalAlpha *= a; g.translate(x, y);
-  rr(-300, -95, 600, 190, 36); g.fillStyle = 'rgba(8,10,14,0.88)'; g.fill(); g.strokeStyle = col; g.lineWidth = 5; g.stroke();
-  txt(lab, -260, -34, 50, 'rgba(255,255,255,0.8)', 400, 'left', 'Bebas');
-  txt(`${Math.round(val)} %`, 260, -26, 96, col, 400, 'right', 'Bebas');
-  rr(-260, 22, 520, 34, 17); g.fillStyle = 'rgba(255,255,255,0.12)'; g.fill();
-  rr(-260, 22, 520 * cl(val / 100), 34, 17); g.fillStyle = col; g.fill();
+  rr(-w / 2, -hh / 2, w, hh, hh / 2); g.fillStyle = 'rgba(12,13,16,0.9)'; g.fill(); g.strokeStyle = col; g.lineWidth = 5; g.stroke();
+  txt(text, 0, px * 0.36, px, WHITE, 400, 'center', 'Bebas');
+  if (under) {                                                       // subraya la palabra clave
+    const i = text.indexOf(under);
+    if (i >= 0) { g.font = `400 ${px}px Bebas`; const x0 = -tw / 2 + g.measureText(text.slice(0, i)).width, uw = g.measureText(under).width; g.fillStyle = col; g.fillRect(x0, px * 0.47, uw, 6); }
+  }
   g.restore();
 }
-function clock(x, y, t, a, hours) {
-  if (a <= 0.005) return;
-  g.save(); g.globalAlpha *= a; g.translate(x, y);
-  g.beginPath(); g.arc(0, 0, 70, 0, 7); g.fillStyle = 'rgba(8,10,14,0.88)'; g.fill(); g.lineWidth = 6; g.strokeStyle = GOLD2; g.stroke();
-  const an = hours / 12 * Math.PI * 2; g.lineCap = 'round';
-  g.strokeStyle = WHITE; g.lineWidth = 7; g.beginPath(); g.moveTo(0, 0); g.lineTo(Math.sin(an) * 38, -Math.cos(an) * 38); g.stroke();
-  g.lineWidth = 4; g.beginPath(); g.moveTo(0, 0); g.lineTo(Math.sin(an * 12) * 56, -Math.cos(an * 12) * 56); g.stroke();
-  txt(`${Math.floor(hours)} H`, 0, 128, 58, GOLD2, 400, 'center', 'Bebas');
-  g.restore();
-}
+const pop = (t, t0, d = 0.3) => bk(pr(t, t0, d));
 async function overlay(t) {
   g.setTransform(PRX, 0, 0, PRX, 0, 0); g.clearRect(0, 0, W2, H2); g.globalAlpha = 1;
-  const tag = curShot(t).tag;
-  const win = (t0, t1) => sm(t0 - 0.12, t0 + 0.08, t) * (1 - sm(t1 - 0.2, t1, t));
-  // gancho: SI OPOSITAS A BOMBERO… (segmenta) y el reloj que corre
-  const pill = (text, col, tc, a, k, y = 1420) => { if (a <= 0.01) return; g.save(); g.globalAlpha = a; g.translate(540, y); g.scale(0.85 + 0.15 * k, 0.85 + 0.15 * k); g.font = '400 70px Bebas'; const w = g.measureText(text).width + 90; rr(-w / 2, -58, w, 116, 58); g.fillStyle = col; g.fill(); txt(text, 0, 22, 70, tc, 400, 'center', 'Bebas'); g.restore(); };
-  pill('SI OPOSITAS A BOMBERO…', ORANGE, '#0b0c10', win(0, T.cabeza), pop(t, 0, 0.4));
-  pill('ALGO TE ROBA EL ESTUDIO', RED2, '#FFFFFF', win(T.cabeza - 0.05, T.esto), pop(t, T.cabeza - 0.05, 0.35));
-  const ke = win(T.esto - 0.05, T.olvidar);
-  if (ke > 0.01) { g.save(); g.globalAlpha = ke; g.translate(540, 1460); g.scale(0.7 + 0.3 * pop(t, T.esto - 0.05, 0.35), 0.7 + 0.3 * pop(t, T.esto - 0.05, 0.35)); txt('¿Y NI TE ENTERAS?', 0, 0, 104, GOLD2, 400, 'center', 'Bebas'); g.restore(); }
-  // la palabra: OLVIDAR (golpe, temblor y separación de colores)
-  const ko = win(T.olvidar - 0.05, T.mitad - 0.2);
-  if (ko > 0.01) { const sh = 10 * Math.exp(-Math.pow((t - T.olvidar) / 0.15, 2)); g.save(); g.globalAlpha = ko; g.translate(540 + sh * Math.sin(t * 90), 980); g.scale(0.8 + 0.2 * pop(t, T.olvidar - 0.05, 0.3), 0.8 + 0.2 * pop(t, T.olvidar - 0.05, 0.3));
-    g.globalCompositeOperation = 'lighter'; txt('OLVIDAR', -6, 0, 230, 'rgba(255,40,40,0.8)', 400, 'center', 'Bebas'); txt('OLVIDAR', 6, 0, 230, 'rgba(40,200,255,0.8)', 400, 'center', 'Bebas'); g.globalCompositeOperation = 'source-over'; txt('OLVIDAR', 0, 0, 230, '#FFFFFF', 400, 'center', 'Bebas'); g.restore(); }
-  // olvidar: RECUERDAS 100 % → 40 % y el reloj hasta 24 h
-  const kr = win(T.olvidar - 0.1, T.curva - 0.1);
-  if (kr > 0.01) {
-    const hrs = 24 * sm(T.olvidar, T.hoy, t), val = 100 * mx(1, 0.45, sm(T.olvidar, T.hoy, t));
-    meter(540, 1440, val, val > 60 ? GREEN2 : val > 45 ? GOLD2 : RED2, kr, 'RECUERDAS');
-    clock(860, 640, t, kr, hrs);
-    const km = pop(t, T.mitad - 0.05, 0.35);
-    if (km > 0) chip(540, 1650, 'NI LA MITAD', RED2, Math.min(1, km * 2) * kr, 0.85 + 0.15 * km, 66);
+  const win = (t0, t1) => sm(t0 - 0.1, t0 + 0.08, t) * (1 - sm(t1 - 0.18, t1, t));
+  const Y = 1560, C = (t0, t1, s, col, px = 64, u = null) => chip(540, Y, s, col, win(t0, t1), 0.9 + 0.1 * pop(t, t0 - 0.05), px, u);
+  C(0, T.cabeza - 0.1, 'SI OPOSITAS A BOMBERO…', ORANGE, 66);
+  C(T.cabeza - 0.1, T.esto - 0.8, 'ALGO TE ROBA EL ESTUDIO', RED2, 64, 'ROBA');
+  C(T.esto - 0.8, T.olvidar - 0.1, 'Y NI TE DAS CUENTA', GOLD2, 66);
+  C(T.olvidar - 0.05, T.manana - 0.05, 'ESTUDIAS HOY…', ORANGE, 66, 'HOY');
+  C(T.manana - 0.05, T.manana + 0.5, 'Y MAÑANA…', BLUE2, 66, 'MAÑANA');
+  C(T.manana + 0.5, T.mitad - 0.05, `RECUERDAS: ${Math.round(100 * remembered(t))} %`, GOLD2, 66);
+  C(T.mitad - 0.05, T.curva - 0.2, `NI LA MITAD: ${Math.round(100 * remembered(t))} %`, RED2, 70, 'NI LA MITAD');
+  C(T.curva - 0.05, T.truco - 0.1, 'LA CURVA DEL OLVIDO', ORANGE, 66, 'OLVIDO');
+  C(T.truco - 0.1, T.clave - 0.1, 'SE PUEDE HACKEAR', GREEN2, 68);
+  const ke = win(T.estudiar - 0.05, T.repasas - 0.08);
+  if (ke > 0.01) {
+    chip(540, Y, 'ESTUDIAR MÁS', RED2, ke, 0.95, 68);
+    const st = e3(pr(t, T.estudiar + 0.3, 0.25)); if (st > 0) { g.save(); g.globalAlpha = ke; g.strokeStyle = RED2; g.lineWidth = 10; g.lineCap = 'round'; g.beginPath(); g.moveTo(375, Y + 16); g.lineTo(375 + 330 * st, Y - 16); g.stroke(); g.restore(); }
   }
-  // la curva del olvido: rótulos de los ejes y de los repasos
-  if (tag === 'curva' || tag === 'repasos') {
-    const a = sm(T.curva - 0.2, T.curva + 0.2, t) * (1 - sm(T.flash1 - 0.4, T.flash1 - 0.15, t));
-    g.save(); g.globalAlpha = a;
-    const [ax, ay] = scr(V(CX0, CY0 + CHY + 0.12, CZ)), [dx, dy] = scr(V(CX0 + 7.4 * CDX, CY0 - 0.1, CZ));
-    txt('RECUERDAS', ax + 6, ay - 4, 46, 'rgba(255,255,255,0.85)', 400, 'left', 'Bebas'); txt('DÍAS →', dx, dy + 40, 46, 'rgba(255,255,255,0.85)', 400, 'right', 'Bebas');
-    chip(540, 620, 'LA CURVA DEL OLVIDO', ORANGE, sm(T.curva, T.curva + 0.3, t), 1, 66);
-    const kt = pop(t, T.truco - 0.05, 0.35); if (kt > 0 && t < T.clave - 0.1) { const gl = Math.exp(-Math.pow((t - T.truco - 0.05) / 0.12, 2)); g.save(); g.translate(gl * 14 * Math.sin(t * 120), 0); chip(540, 1460, 'Y SE PUEDE HACKEAR', GREEN2, Math.min(1, kt * 2), 0.85 + 0.15 * kt, 72); g.restore(); }
-    const ks = pop(t, T.estudiar - 0.08, 0.3); if (ks > 0 && t < T.repasas - 0.05) { chip(540, 1460, 'ESTUDIAR MÁS', RED2, Math.min(1, ks * 2), 0.9, 70); const st = e3(pr(t, T.estudiar + 0.35, 0.25)); if (st > 0) { g.save(); g.strokeStyle = RED2; g.lineWidth = 12; g.lineCap = 'round'; g.beginPath(); g.moveTo(330, 1500); g.lineTo(330 + 420 * st, 1420); g.stroke(); g.restore(); } }
-    for (let k = 0; k < 3; k++) {
-      const tf = revT(k); if (t < tf - 0.2) continue;
-      const [x, y] = scr(V(CX0 + REV[k] * CDX, CY0 - 0.2, CZ)); chip(cl(x, 150, 930), y, `REPASO ${k + 1}`, GREEN2, pop(t, tf - 0.1, 0.3), 0.8, 44);
-    }
-    const kd = pop(t, T.repasas - 0.05, 0.35); if (kd > 0) chip(540, 1460, 'REPASAR JUSTO ANTES', GREEN2, Math.min(1, kd * 2), 0.85 + 0.15 * kd, 70);
-    g.restore();
-  }
-  // el calendario
-  if (tag === 'calendario') {
-    const a = sm(T.flash1 - 0.15, T.flash1 + 0.1, t) * (1 - sm(T.crea - 0.35, T.crea - 0.1, t));
-    chip(540, 500, 'FLASHCARDS · BOMBERADOS', ORANGE, a * sm(T.flash1, T.flash1 + 0.3, t), 1, 64);
-    chip(540, 1640, 'TE DICEN CUÁNDO REPASAR', GREEN2, a * pop(t, T.avisan - 0.05, 0.35) * (1 - sm(T.aguante - 0.2, T.aguante, t)), 0.9, 60);
-    chip(540, 1640, 'LA MEMORIA AGUANTA MÁS', GOLD2, a * pop(t, T.aguante - 0.05, 0.35), 0.9, 60);
-  }
-  // crea / importa / sin límite
-  if (tag === 'mazo') {
-    const a = sm(T.crea - 0.15, T.crea + 0.1, t) * (1 - sm(T.verdad - 0.35, T.verdad - 0.1, t));
-    g.save(); g.globalAlpha = a;
-    const kc = pr(t, T.crea, 0.9), s = '¿QUÉ ES UNA BIE?', n = Math.floor(s.length * kc);
-    if (t < T.importa + 0.4) { g.save(); g.translate(540, 760); rr(-330, -110, 660, 220, 30); g.fillStyle = '#F6F2E8'; g.fill(); g.lineWidth = 6; g.strokeStyle = ORANGE; g.stroke(); txt('NUEVA TARJETA', 0, -52, 44, ORANGE, 400, 'center', 'Bebas'); txt(s.slice(0, n) + ((t * 2) % 1 < 0.5 ? '|' : ' '), 0, 40, 76, '#16181d', 400, 'center', 'Bebas'); g.restore(); }
-    chip(540, 600, 'IMPORTA TUS TARJETAS', CYAN2, pop(t, T.importa - 0.05, 0.35) * (1 - sm(T.limite - 0.3, T.limite, t)), 0.9, 58);
-    const kl = pop(t, T.limite - 0.08, 0.4);
-    if (kl > 0) { g.save(); g.translate(540, 1560); g.scale(kl, kl); txt('∞', 0, 40, 220, GOLD2, 700, 'center', 'Inter'); g.restore(); chip(540, 600, 'SIN LÍMITE', GOLD2, Math.min(1, kl * 2) * (1 - sm(T.sitio - 0.2, T.sitio, t)), 1, 70); chip(540, 600, 'TODO EN UN SITIO', ORANGE, pop(t, T.sitio - 0.05, 0.35), 1, 70); }
-    g.restore();
-  }
-  // la pregunta
-  if (tag === 'pregunta') {
-    const a = sm(T.verdad - 0.15, T.verdad + 0.1, t) * (1 - sm(T.flash2 - 0.3, T.flash2 - 0.05, t));
-    g.save(); g.globalAlpha = a;
-    chip(540, 1440, 'DIME LA VERDAD', ORANGE, pop(t, T.verdad - 0.05, 0.35) * (1 - sm(T.cuanto - 0.15, T.cuanto, t)), 0.95, 70);
-    chip(540, 1440, '¿CUÁNTO RECUERDAS DE AYER?', GOLD2, pop(t, T.cuanto - 0.05, 0.35), 0.85, 64);
-    const kq = pop(t, T.ayer - 0.15, 0.4); if (kq > 0) { g.save(); g.translate(540, 1640); g.scale(kq, kq); txt('¿ %?', 0, 50, 150, GOLD2, 400, 'center', 'Bebas'); g.restore(); }
-    g.restore();
-  }
+  C(T.repasas - 0.08, T.flash1 - 0.2, 'REPASA ANTES DE OLVIDAR', GREEN2, 62, 'REPASA');
+  C(T.flash1 - 0.05, T.avisan - 0.1, 'FLASHCARDS DE BOMBERADOS', ORANGE, 62);
+  C(T.avisan - 0.1, T.aguante - 0.1, 'TE DICEN CUÁNDO REPASAR', GREEN2, 62, 'CUÁNDO');
+  C(T.aguante - 0.1, T.crea - 0.15, 'LA MEMORIA AGUANTA MÁS', GREEN2, 62);
+  C(T.crea - 0.1, T.importa - 0.08, 'CREA LAS TUYAS', ORANGE, 66);
+  C(T.importa - 0.08, T.limite - 0.1, 'O IMPORTA LAS QUE TENGAS', ORANGE, 62);
+  C(T.limite - 0.1, T.sitio - 0.1, 'SIN LÍMITE', GOLD2, 76, 'SIN LÍMITE');
+  C(T.sitio - 0.1, T.verdad - 0.2, 'TODO EN UN SITIO', GOLD2, 70);
+  C(T.verdad - 0.1, T.cuanto - 0.08, 'DIME LA VERDAD', ORANGE, 68);
+  C(T.cuanto - 0.08, T.marca - 0.25, '¿CUÁNTO RECUERDAS DE AYER?', GOLD2, 62);
   closing(t);
   g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; g.fillStyle = 'rgba(0,0,0,0.01)'; g.fillRect(0, 0, 2, 2);
 }
 
-// ------------------------------------------------------------------ fotograma
-function subframes(t) {
-  const s = curShot(t);
-  if (Math.abs(t - s.t0) < 1 / 50) return 1;
-  const a = camAt(Math.max(s.t0, t - 1 / 240)), b = camAt(t + 1 / 240);
-  const ang2 = a.q.angleTo(b.q), mv = a.p.distanceTo(b.p) / Math.max(0.5, (a.focus + b.focus) / 2);
-  return Math.max(1, Math.min(3, Math.ceil((ang2 + mv) * H2 / (a.fov * Math.PI / 180) / 22)));
-}
+// ------------------------------------------------------------------ fotograma (un solo pase: sin estelas ni desenfoque)
 window.renderAt = async t => {
-  const N = window.FAST ? 1 : subframes(t);
-  const s0 = curShot(t);
   renderer.setRenderTarget(accRT); renderer.setClearColor(0x000000, 1); renderer.clear();
-  for (let k = 0; k < N; k++) {
-    let tk = N === 1 ? t : t + (k / (N - 1) - 0.5) / 120;
-    if (curShot(tk) !== s0) tk = Math.max(s0.t0, Math.min(tk, shotEnd(s0) - 1e-4));
-    update(tk);
-    composer.render();
-    accMat.uniforms.tSrc.value = composer.readBuffer.texture; accMat.uniforms.uW.value = 1 / N;
-    renderer.setRenderTarget(accRT); renderer.autoClear = false; renderer.render(accScene, quadCam); renderer.autoClear = true;
-  }
-  if (N > 1) update(t);
-  finMat.uniforms.tSrc.value = accRT.texture; finMat.uniforms.uTime.value = t;
-  const cuts = [T.olvidar - 0.1, T.curva - 0.15, T.flash1 - 0.15, T.crea - 0.15, T.verdad - 0.15];
-  finMat.uniforms.uFlash.value = Math.max(...cuts.map(c => pulse(t, c, 0.06) * 0.3), pulse(t, T.marca, 0.08) * 0.3);
-  finMat.uniforms.uFlashCol.value.setRGB(1, 0.85, 0.6);
-  finMat.uniforms.uDim.value = (tag => tag === 'cierre' ? mx(1, 0.5, sm(T.marca - 0.2, T.marca + 0.2, t)) : 1)(s0.tag) * (1 - sm(T.end - 0.3, T.end, t));
-  finMat.uniforms.uCA.value = 0.0025 + 0.002 * (N > 2 ? 1 : 0);
+  update(t);
+  composer.render();
+  accMat.uniforms.tSrc.value = composer.readBuffer.texture; accMat.uniforms.uW.value = 1;
+  renderer.setRenderTarget(accRT); renderer.autoClear = false; renderer.render(accScene, quadCam); renderer.autoClear = true;
+  finMat.uniforms.tSrc.value = accRT.texture; finMat.uniforms.uTime.value = t; finMat.uniforms.uFlash.value = 0;
+  finMat.uniforms.uDim.value = (curShot(t).tag === 'cierre' ? mx(1, 0.5, sm(T.marca - 0.2, T.marca + 0.25, t)) : 1) * (1 - sm(T.end - 0.3, T.end, t));
   renderer.setRenderTarget(null); renderer.render(finScene, quadCam);
   await overlay(t);
 };
-window.__cam = t => { const P = camAt(t); return [P.p.x, P.p.y, P.p.z].map(v => +v.toFixed(2)).concat([+P.fov.toFixed(1)]); };
-window.__T = () => T;
+window.__cam = t => { const P = camAt(t); return [P.p.x, P.p.y, P.p.z].map(v => +v.toFixed(3)).concat([+P.fov.toFixed(1)]); };
+window.__T = () => ({ ...T, rev: [0, 1, 2].map(revT), PT });
 window.renderCover = () => window.renderAt(window.COVER_T ?? 1.8);
 
 (async () => {
@@ -702,5 +838,5 @@ window.renderCover = () => window.renderAt(window.COVER_T ?? 1.8);
     await buildWorld();
     renderer.compile(scene, cam);
     window.READY3D = true;
-  } catch (e) { window.failed = 'flashcards: ' + (e.stack || e); console.log('ERROR', e.stack || e); }
+  } catch (e) { window.failed = 'flashcards v2: ' + (e.stack || e); console.log('ERROR', e.stack || e); }
 })();
