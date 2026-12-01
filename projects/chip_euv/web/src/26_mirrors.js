@@ -49,7 +49,7 @@ void main(){
   float f = abs(dot(normalize(vN), normalize(vV))), a = pow(f, pw) * k;
   a *= smoothstep(0.0, 0.08, d) * (0.9 + 0.1 * sin(vU.y * segL * 26.0 - time * 16.0 + seed));
   gl_FragColor = vec4(col * a, 1.0); }`;
-// el contorno de Alemania: cinta con un núcleo fino y un halo; se dibuja con dos «plumas» que salen del norte (draw 0–1)
+// el contorno de Alemania: núcleo fino (cinta estrecha); se dibuja con dos «plumas» que salen del norte (draw 0–1)
 const MIR_LINE_VS = `#include <common>
 #include <logdepthbuf_pars_vertex>
 attribute float aS; attribute float aD; varying float vS; varying float vD;
@@ -58,7 +58,7 @@ void main(){ vS = aS; vD = aD; gl_Position = projectionMatrix * modelViewMatrix 
 }`;
 const MIR_LINE_FS = `#include <common>
 #include <logdepthbuf_pars_fragment>
-uniform vec3 core, glow; uniform float draw, k; varying float vS; varying float vD;
+uniform vec3 core; uniform float draw, k; varying float vS; varying float vD;
 void main(){
 #include <logdepthbuf_fragment>
   if (vD > draw) discard;
@@ -134,8 +134,9 @@ function mirSoftEnv() { const sc = new THREE.Scene(), G = MIR_G, q = mirQuat(G.N
   const blob = (th, ph, s, col) => { const d = G.N.clone().multiplyScalar(Math.cos(th)).addScaledVector(ex, Math.sin(th) * Math.cos(ph)).addScaledVector(ey, Math.sin(th) * Math.sin(ph));
     const m = new THREE.Mesh(new THREE.PlaneGeometry(s, s), new THREE.MeshBasicMaterial({ map: tex, color: new THREE.Color(...col), transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide }));
     m.position.copy(d.multiplyScalar(8)); m.lookAt(0, 0, 0); sc.add(m); };
-  blob(0.34, 2.4, 7.5, [0.2, 0.12, 0.5]); blob(0.4, -0.55, 6, [0.08, 0.14, 0.42]); blob(0.55, 1.15, 3.2, [0.5, 0.36, 0.24]); blob(0.12, -2.3, 4.5, [0.12, 0.07, 0.3]);
-  blob(0.62, -2.5, 10, [0.22, 0.11, 0.5]); blob(0.75, -1.6, 8, [0.1, 0.13, 0.4]);       // (lo que refleja mientras gira y crece: nunca se queda negro)
+  blob(0.3, 2.55, 6.5, [0.26, 0.25, 0.34]); blob(0.34, 2.4, 7.5, [0.14, 0.08, 0.36]); blob(0.4, -0.55, 6, [0.06, 0.1, 0.32]);      // arriba a la izquierda, un brillo plateado
+  blob(0.55, 1.15, 3.2, [0.3, 0.2, 0.12]); blob(0.12, -2.3, 4.5, [0.08, 0.05, 0.2]);                                           // un toque dorado arriba a la derecha
+  blob(0.62, -2.5, 5, [0.24, 0.12, 0.52]); blob(0.8, -1.2, 4, [0.3, 0.29, 0.42]); blob(0.95, -2.0, 6, [0.08, 0.05, 0.2]);       // (lo que refleja mientras gira y crece: nunca se queda negro)
   { const d = G.N.clone().multiplyScalar(Math.cos(0.3)).addScaledVector(ex, Math.sin(0.3) * Math.cos(2.35)).addScaledVector(ey, Math.sin(0.3) * Math.sin(2.35));     // una tira de luz larga y fina: el «brillo de espejo»
     const m = new THREE.Mesh(new THREE.PlaneGeometry(9, 0.07), new THREE.MeshBasicMaterial({ color: new THREE.Color(0.75, 0.68, 1.0), side: THREE.DoubleSide })); m.position.copy(d.multiplyScalar(8)); m.lookAt(0, 0, 0); m.rotateZ(-0.75); sc.add(m); }
   return PMREM.fromScene(sc, 0.04).texture; }
@@ -240,7 +241,7 @@ function buildMirrors(parent) { const G = new THREE.Group(); G.position.copy(MIR
   MIR.headL = new THREE.PointLight(0x9468ff, 0, 1.4, 2); B.add(MIR.headL); MIR.ifL = new THREE.PointLight(0x9a6bff, 0, 1.6, 2); MIR.ifL.position.copy(L.P[0]); B.add(MIR.ifL);
   // ---- Alemania: un grupo pegado a la cara del espejo 6 (coordenadas del disco unidad); el contorno llega al cargar el mapa
   const m6 = MIR.mir[6], MP = new THREE.Group(); MP.position.z = 0.004; m6.core.add(MP); MIR.map = MP;
-  MIR.lineU = { core: { value: new THREE.Color(1.5, 1.15, 2.6) }, glow: { value: new THREE.Color(0.45, 0.22, 1.0) }, draw: { value: 0 }, k: { value: 1 } };
+  MIR.lineU = { core: { value: new THREE.Color(1.5, 1.15, 2.6) }, draw: { value: 0 }, k: { value: 1 } };
   PENDING.push(loadTopo('/engine/geo/countries-50m.json').then(cs => mirGermany(cs)).catch(e => console.error('ERROR mapa ' + e)));
   MIR.backU = { col: { value: new THREE.Color(0.022, 0.011, 0.05) }, k: { value: 0 } };
   MIR.back = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), mirShader(MIR_BACK_FS, MIR.backU, { normal: true })); MIR.back.renderOrder = -50; MIR.back.frustumCulled = false;
@@ -268,9 +269,10 @@ function buildMirrors(parent) { const G = new THREE.Group(); G.position.copy(MIR
   for (let f = 0; f < 6; f++) { renderer.setRenderTarget(MIR.cubeRT, f); renderer.setClearColor(0x000000, 1); renderer.clear(); } renderer.setRenderTarget(null);
   MIR.senv = mirSoftEnv();
   M.faceS = M.face.clone(); for (const m of [M.face, M.face6, M.faceS, M.bevel, M.bevel6, MIR.wafM]) m.onBeforeCompile = mirClampOBC;
-  for (const [m, e, k] of [[M.face, MIR.cubeRT.texture, 1.6], [M.faceS, menv, 1.3], [M.bevel, menv, 0.8], [M.face6, MIR.senv, 1.1], [M.bevel6, MIR.senv, 0.8], [MIR.wafM, menv, 1.2]]) { m.envMap = e; m.envMapIntensity = k; m.needsUpdate = true; }
+  for (const [m, e, k] of [[M.face, MIR.cubeRT.texture, 1.6], [M.faceS, menv, 0.7], [M.bevel, menv, 0.8], [M.face6, MIR.senv, 1.1], [M.bevel6, MIR.senv, 0.8], [MIR.wafM, menv, 1.2]]) { m.envMap = e; m.envMapIntensity = k; m.needsUpdate = true; }
   T.traverse(o => { if (o.isMesh && o.material && o.material.isMeshStandardMaterial) { o.castShadow = true; o.receiveShadow = true; } });
-  MIR.tmats = new Set(); T.traverse(o => { if (o.isMesh && o.material && o.material.isMeshStandardMaterial) MIR.tmats.add(o.material); });
+  MIR.tmats = new Set(); T.traverse(o => { if (o.isMesh && o.material && o.material.isMeshStandardMaterial) MIR.tmats.add(o.material); }); MIR.tmats.add(M.faceS);
+  for (const m of MIR.tmats) m.userData.base = { c: m.color.clone(), e: m.envMapIntensity, cc: m.clearcoat ?? 0, si: m.specularIntensity ?? 1 };
   return G; }
 
 // el contorno de Alemania (TopoJSON de world-atlas: la tierra firme y las islas) → un núcleo fino (cinta estrecha) + un halo de manchas suaves
@@ -280,7 +282,11 @@ function mirGermany(cs) { const de = cs.find(c => c.name === 'Germany'); if (!de
     const T = cum[n], M = Math.max(8, Math.round(T / st)), out = []; let j = 0;
     for (let k = 0; k < M; k++) { const d = k * T / M; while (cum[j + 1] < d) j++; const u = (d - cum[j]) / Math.max(1e-9, cum[j + 1] - cum[j]), a = R[j], b = R[(j + 1) % n]; out.push([a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u]); } return out; };
   const smooth = (R, w) => R.map((_, i) => { let x = 0, y = 0; for (let k = -w; k <= w; k++) { const q = R[(i + k + R.length) % R.length]; x += q[0]; y += q[1]; } return [x / (2 * w + 1), y / (2 * w + 1)]; });
-  const rings = de.rings.map(r => { const R = r.map(([lo, la]) => mirLL(lo, la)); if (R.length > 2 && Math.hypot(R[0][0] - R[R.length - 1][0], R[0][1] - R[R.length - 1][1]) < 1e-9) R.pop(); return smooth(smooth(resample(R, 0.008), 2), 1); }).sort((a, b) => b.length - a.length);
+  // estuarios y fiordos estrechos (el Elba, el Weser, Kiel…): si el borde vuelve a pasar a menos de 0,012 (≈ 6 km) de sí mismo tras un rodeo largo, se
+  // corta el rodeo (si no, al suavizar, la ría se queda en una raya suelta hacia dentro)
+  const neck = R => { const out = []; for (let i = 0; i < R.length; i++) { out.push(R[i]); let len = 0;
+      for (let j = i + 1; j < Math.min(R.length, i + 160); j++) { len += Math.hypot(R[j][0] - R[j - 1][0], R[j][1] - R[j - 1][1]); if (len > 0.06 && Math.hypot(R[j][0] - R[i][0], R[j][1] - R[i][1]) < 0.012) { i = j - 1; break; } } } return out; };
+  const rings = de.rings.map(r => { let R = r.map(([lo, la]) => mirLL(lo, la)); if (R.length > 2 && Math.hypot(R[0][0] - R[R.length - 1][0], R[0][1] - R[R.length - 1][1]) < 1e-9) R.pop(); if (R.length > 100) R = neck(R); return smooth(smooth(resample(R, 0.008), 2), 1); }).sort((a, b) => b.length - a.length);
   const pos = [], aS = [], aD = [], idx = [], hw = 0.0065, bP = [], bD = [];
   rings.forEach((R, ri) => { const n = R.length; let top = 0; for (let i = 1; i < n; i++) if (R[i][1] > R[top][1]) top = i;
     const base = pos.length / 3;
@@ -341,18 +347,21 @@ function mirrorsAt(t, s) { const L = MIR_L, beam = clamp(s.beam ?? 0), ger = cla
   { const ar = clamp((hd - MIR.Lc[8] + 0.02) / 0.04) * bk; MIR.wfG.visible = ar > 0.002; MIR.wfG.material.opacity = ar; }
   // ---- Alemania: la torre se apaga, el espejo 6 se aplana, gira de frente, crece y sube al centro; el contorno se dibuja encima
   const tk = 1 - ss(seg(ger, 0.1, 0.62)); MIR.T.visible = tk > 0.002;
-  if (MIR.T.visible) { const au = renderer.shadowMap.autoUpdate; renderer.shadowMap.autoUpdate = false;
+  // (MIR.live = false → sin reflejo vivo: las caras usan el entorno fijo; más rápido para vistas previas)
+  const live = MIR.live !== false, fe = live ? MIR.cubeRT.texture : MIR.menv; if (MIR.M.face.envMap !== fe) { MIR.M.face.envMap = fe; MIR.M.face.envMapIntensity = live ? 1.6 : 0.9; MIR.M.face.userData.base.e = MIR.M.face.envMapIntensity; MIR.M.face.needsUpdate = true; }
+  if (MIR.T.visible && live) { const au = renderer.shadowMap.autoUpdate; renderer.shadowMap.autoUpdate = false;
     // (en la captura las caras llevan el entorno fijo: los espejos se reflejan unos en otros sin bucle; sin el halo ancho, que lo velaría todo)
     for (let i = 1; i <= 5; i++) MIR.mir[i].face.material = MIR.M.faceS; for (const sg of MIR.segs) sg.parts[1].me.visible = false;
     MIR.cubeCam.update(renderer, scene);
     for (let i = 1; i <= 5; i++) MIR.mir[i].face.material = MIR.M.face; for (const sg of MIR.segs) sg.parts[1].me.visible = sg.parts[0].me.visible; renderer.shadowMap.autoUpdate = au; }
-  for (const m of MIR.tmats) { const tr = tk < 0.999; if (m.transparent !== tr) { m.transparent = tr; m.needsUpdate = true; } m.opacity = tk; m.depthWrite = tk > 0.5; }
+  // (la torre no se vuelve transparente: se le apaga la luz; color, reflejos y barniz bajan a negro y queda solo el espejo que crece)
+  const tl = tk * tk; for (const m of MIR.tmats) { const B0 = m.userData.base; m.color.copy(B0.c).multiplyScalar(tl); m.envMapIntensity = B0.e * tl; if (m.isMeshPhysicalMaterial) { m.clearcoat = Math.max(1e-4, B0.cc * tl); m.specularIntensity = B0.si * tl; } }
   // (crece de forma exponencial: el mismo «tanto por ciento» cada instante, que es como se ve crecer algo; va por delante de la torre, hacia la cámara)
   const gr = ss(seg(ger, 0.06, 0.86)), m6 = MIR.mir[6], R6 = L.R[6];
   m6.face.morphTargetInfluences[0] = ss(seg(ger, 0.04, 0.4)); MIR.fp[6].morphTargetInfluences[0] = m6.face.morphTargetInfluences[0];
   m6.core.position.copy(m6.P).lerp(MIR_G.C, gr).addScaledVector(MIR_G.N, 0.55 * Math.sin(Math.PI * gr)); m6.core.quaternion.copy(MIR.q6).slerp(MIR.qG, gr); m6.core.scale.setScalar(R6 * Math.pow(MIR_G.R / R6, gr));
   MIR.back.visible = ger > 0.002; MIR.backU.k.value = eio(seg(ger, 0.05, 0.55));
-  MIR.M.face6.envMapRotation.set(0, -0.12 + 0.24 * (0.6 * eio(ger) + 0.4 * eio(bp)), 0);      // el reflejo resbala despacio por el espejo (se nota pulido)
+  MIR.M.face6.envMapRotation.set(0, -0.44 + 0.44 * eio(ger) + 0.1 * eio(bp), 0);      // el reflejo resbala por el espejo mientras gira y crece (se nota pulido)
   MIR.map.visible = ger > 0.3;
   if (MIR.line) { MIR.lineU.draw.value = ss(seg(ger, 0.42, 0.97)); MIR.line.visible = MIR.blobs.visible = MIR.lineU.draw.value > 0.001; MIR.fill.material.opacity = 0.035 * seg(ger, 0.85, 1.0); MIR.fill.visible = ger > 0.85; }
   // ---- la lupa: un punto en el centro de Alemania, de él sale el aro; dentro, la superficie de cerca (se acerca: aumento), la cota y «0,1 mm»

@@ -26,7 +26,7 @@ function buildCam() { const T = TT, M = typeof MIR_CAMS !== 'undefined' ? MIR_CA
     [T.aplasta + 0.5, Fp(0.1, 0.02, 0.17), Fp(0, 0, 0), 40],
     [T.plasma + 0.3, Fp(0.12, 0.01, 0.19), Fp(0, 0, 0), 40],
     [T.Z2, Fp(0.12, 0.01, 0.17), Fp(0, 0, 0), 40]];
-  const dM = [0, -199.7, 0.9, 0, -200, 0, 40], Z2 = M ? [key(T.Z2, M.start), key(T.espejos, M.follow), key(T.lisos + 0.5, M.follow2 || M.follow), key(T.tamano, M.germany), key(T.bulto, M.bump), key(T.Z3, M.bump2 || M.bump)]
+  const dM = [0, -199.7, 0.9, 0, -200, 0, 40], Z2 = M ? [key(T.Z2, M.start), key(T.espejos, M.follow), key(T.lisos + 0.56, M.full || M.follow), key(T.alemania + 0.85, M.germany), key(T.decima + 0.2, M.bump), key(T.Z3, M.bump)]
     : [key(T.Z2, dM), key(T.Z3, dM)];
   const dC = [0, -149.9, 0.16, 0, -150, 0, 40], Z3 = C ? [key(T.Z3, C.wafer), key(T.circuito, C.die), key(T.miles, C.die2 || C.die), key(T.transistores - 0.3, C.city), key(T.una - 0.9, C.cityEnd), key(T.una - 0.3, C.finger), key(T.Z4, C.finger2 || C.finger)]
     : [key(T.Z3, dC), key(T.Z4, dC)];

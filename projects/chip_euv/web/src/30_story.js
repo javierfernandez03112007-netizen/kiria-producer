@@ -67,7 +67,7 @@ function stateAt(t) { const T = TT, s = {};
       grow: seg(t, T.crece - 0.2, T.cristal + 0.45), cool: seg(t, T.cristal + 0.1, T.corta + 0.3), tilt: seg(t, T.cristal + 0.4, T.corta + 0.15), cut: seg(t, T.corta + 0.05, T.obleas + 0.45), pick: seg(t, T.obleas + 0.3, T.dentro + 0.35), on: t < T.dentro + 0.5 };
     s.slow = t > T.dentro - 0.4 ? { fall: seg(t, T.dentro - 0.2, T.disparo + 0.35), l1: seg(t, T.disparo + 0.1, T.disparo + 0.55), flat: seg(t, T.disparo + 0.45, T.aplasta + 0.75), l2: seg(t, T.otro, T.otro + 0.45), plasma: seg(t, T.otro + 0.35, T.plasma + 0.2) } : null;
     s.where = t < T.segundo + 0.3 || t > T.dentro - 0.45 ? 'fab' : 'studio'; }
-  else if (t < T.Z3) { s.where = 'mirrors'; s.mir = { beam: seg(t, T.Z2, T.lisos + 0.5), germany: seg(t, T.tamano - 0.15, T.alemania + 0.9), bump: seg(t, T.bulto - 0.1, T.decima + 0.4) }; }
+  else if (t < T.Z3) { s.where = 'mirrors'; s.mir = { beam: seg(t, T.luz - 0.23, T.lisos + 0.36), germany: win(t, T.tamano - 0.37, 1.6), bump: win(t, T.bulto - 0.19, 1.7) };   // tiempos del módulo de los espejos (26_mirrors.js) }
   else if (t < T.Z4) { s.where = 'chip'; s.chip = { beam: bump(t, T.Z3, T.capa + 1.0, 0.3, 0.4), layers: 6 * seg(t, T.circuito - 0.2, T.miles - 0.1), city: ramp(t, T.miles + 0.2, T.transistores - 0.1) * (1 - ramp(t, T.una - 0.9, T.una - 0.4)), finger: ramp(t, T.una - 0.7, T.una + 0.3) }; }
   else { s.where = 'fab2'; s.build = seg(t, T.Z4 + 0.2, T.trabajo + 0.45); s.years = Math.round(30 * eo(seg(t, T.n30 - 0.5, T.anos + 0.3)));
     s.pack = seg(t, T.maquina7 - 0.1, T.n250 + 0.3); s.count = 250 * eo(seg(t, T.viaja - 0.2, T.cajas + 0.1)); s.gather = seg(t, T.manda - 0.15, T.manda + 1.3); s.big = seg(t, T.manda + 0.2, T.manda + 1.4);
@@ -98,7 +98,7 @@ function stageAt(t, st) { NOW = t; const L = window.LAB ? labOf(t) : null; if (L
     else if (t < T.silicio) { bgMix(BG.phone, BG.sand, ramp(t, T.todo, T.arena)); lightRig(_v(FW.x, FW.y - 0.12, FW.z), 0.1, RIG.sand); }
     else if (t < T.corta) { bgMix(BG.sand, BG.melt, ramp(t, T.silicio, T.crece)); lightRig(_v(FW.x, FW.y + 0.2, FW.z), 0.6, RIG.melt); }
     else { bgMix(BG.melt, BG.wafer, ramp(t, T.corta, T.obleas + 0.4)); lightRig(_v(FW.x, FW.y + 0.45, FW.z + 0.4), 0.6, RIG.wafer); }
-  } else if (w === 'mirrors') { bgSet(BG.mirrors); lightRig(st.l, 0.3, RIG.mirrors); if (typeof mirrorsAt === 'function') mirrorsAt(t, s.mir); }
+  } else if (w === 'mirrors') { bgSet(BG.mirrors); lightRig(st.l, 0.8, RIG.mirrors); if (typeof mirrorsAt === 'function') mirrorsAt(t, s.mir); }
   else if (w === 'chip') { bgSet(BG.chip); lightRig(st.l, 0.06, RIG.chip); chipAt(t, s.chip); }
   else { // la máquina se monta (30 años) y viaja en 250 cajas; las cajas forman el móvil
     bgMix(BG.fab, BG.dark, s.dark); lightRig(_v(1.2, -48.6, 0), 3.5, RIG.fab); S.L.key.intensity *= 1 - s.dark; S.L.rim.intensity *= 1 - s.dark;

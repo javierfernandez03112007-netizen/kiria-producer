@@ -1387,8 +1387,8 @@ const CHP = { O: new THREE.Vector3(0, -150, 0), CO: new THREE.Vector3(0, -152, 0
 // encuadres sugeridos [px, py, pz, lx, ly, lz, fov] en coordenadas del MUNDO (luces: lightRig(mira, r) con r ≈ 0,06; la ciudad, r ≈ 0,1)
 const CHP_CAMS = (() => { const o = CHP.O, c = CHP.CO, W = (p, l, f = 30) => [o.x + p[0], o.y + p[1], o.z + p[2], o.x + l[0], o.y + l[1], o.z + l[2], f],
   C = (p, l, f = 30) => [c.x + p[0], c.y + p[1], c.z + p[2], c.x + l[0], c.y + l[1], c.z + l[2], f];
-  return { wafer: W([0.0, 0.29, 0.41], [0, 0, -0.012]), die: W([0, 0.047, 0.034], [0, 0.0003, 0.0005]), city: C([0, 0.36, 0.64], [0, 0.07, 0.08]),
-    cityEnd: C([0.01, 0.085, -0.34], [0, 0.012, -0.78]), finger: W([0.064, 0.058, 0.082], [-0.004, -0.003, 0.0005]) }; })();
+  return { wafer: W([0.0, 0.29, 0.41], [0, 0, -0.012]), die: W([0, 0.047, 0.034], [0, 0.0003, 0.0005]), city: C([0, 0.34, 0.08], [0, 0.03, -0.17]),
+    cityEnd: C([0.03, 0.11, -0.56], [0, 0.01, -0.8]), finger: W([0.045, 0.065, 0.085], [-0.003, -0.006, 0]) }; })();
 function chpTex(c) { const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t; }
 const chpSs = (a, b, x) => { const t = clamp((x - a) / (b - a)); return t * t * (3 - 2 * t); };
 const chpSmin = (a, b, k) => { const h = clamp(0.5 + 0.5 * (b - a) / k); return lerp(b, a, h) - k * h * (1 - h); };
@@ -1446,12 +1446,13 @@ function chpGlass(o = {}) { return new THREE.MeshPhysicalMaterial({ color: 0x000
   iridescenceThicknessRange: [220, 640], transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, envMapIntensity: 1.5, ...o }); }
 // reflejos de la oblea y del chip: una sala oscura con una caja de luz grande al fondo y arriba (la oblea, que es un espejo, la refleja: gris plata),
 // una tira en el techo y unos paneles de color (violeta del haz, cian, ámbar)
-function chpEnv() { const sc = new THREE.Scene(), dome = new THREE.SphereGeometry(10, 48, 24), pp = dome.attributes.position, col = [], c = new THREE.Color(), top = new THREE.Color('#8e97ad'), hor = new THREE.Color('#15171f'), bot = new THREE.Color('#030305');
+function chpEnv() { const sc = new THREE.Scene(), dome = new THREE.SphereGeometry(10, 48, 24), pp = dome.attributes.position, col = [], c = new THREE.Color(), top = new THREE.Color('#6d7486'), hor = new THREE.Color('#101219'), bot = new THREE.Color('#030305');
   for (let i = 0; i < pp.count; i++) { const y = pp.getY(i) / 10; if (y > 0) c.copy(hor).lerp(top, Math.pow(y, 0.85)); else c.copy(hor).lerp(bot, Math.min(1, -y * 4)); col.push(c.r, c.g, c.b); }
   dome.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); sc.add(new THREE.Mesh(dome, new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.BackSide })));
-  const panel = (dir, w, h, col, k) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ color: new THREE.Color(col).multiplyScalar(k), side: THREE.DoubleSide }));
+  const soft = canvasTex(128, 128, (g, w, h) => { const im = g.createImageData(w, h); for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const u = Math.abs(x / (w - 1) * 2 - 1), v = Math.abs(y / (h - 1) * 2 - 1), a = (1 - chpSs(0.72, 1, u)) * (1 - chpSs(0.6, 1, v)), i = (y * w + x) * 4; im.data[i] = im.data[i + 1] = im.data[i + 2] = 255 * a; im.data[i + 3] = 255; } g.putImageData(im, 0, 0); });
+  const panel = (dir, w, h, col, k) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map: soft, color: new THREE.Color(col).multiplyScalar(k), side: THREE.DoubleSide }));   // cajas de luz de bordes suaves
     const d = new THREE.Vector3(...dir).normalize(); m.position.copy(d).multiplyScalar(8); m.lookAt(0, 0, 0); sc.add(m); };
-  panel([0, 0.5, -1], 6, 2.2, '#e4ebff', 1.2); panel([0, 1, 0.25], 6, 0.9, '#c9d5ff', 0.4); panel([-1, 0.3, -0.25], 2.6, 4.5, '#7a5cff', 0.55);
+  panel([0, 0.5, -1], 8, 2.6, '#e4ebff', 2.5); panel([-0.75, 0.55, -0.75], 4, 2.2, '#e8eeff', 1.4); panel([0, 1, 0.25], 6, 0.9, '#c9d5ff', 0.4); panel([-1, 0.3, -0.25], 2.6, 4.5, '#7a5cff', 0.55);
   panel([1, 0.22, -0.35], 2.2, 4, '#2ad8ff', 0.3); panel([0.55, 0.06, 1], 4, 1.1, '#ff9a4a', 0.25); panel([-0.7, 0.6, 0.6], 3, 1.6, '#ffffff', 0.3);
   return PMREM.fromScene(sc, 0.025).texture; }
 // color espectral (λ en nm → RGB, aproximación de Zucconi) para la difracción
@@ -1512,7 +1513,7 @@ function chpDieLook(px = 1024) { if (CHP_LOOK && CHP_LOOK.width === px) return C
   g.fillStyle = '#6a6f79'; g.fillRect(0, 0, px, px);
   const tone = { cpu: '#7a7e86', cpu2: '#767a83', sram: '#626d6e', gpu: '#7d7a80', npu: '#837d74', isp: '#6e7581' };
   for (const [x0, z0, x1, z1, ty] of CHP_FP) { g.fillStyle = tone[ty]; g.fillRect((x0 + 5) * s, (z0 + 5) * s, (x1 - x0) * s, (z1 - z0) * s); }
-  for (const [L, col] of [[2, 'rgba(140,112,104,0.12)'], [3, 'rgba(150,120,110,0.16)'], [4, 'rgba(160,125,110,0.22)'], [5, 'rgba(170,135,118,0.3)'], [6, 'rgba(205,210,220,0.8)']]) { g.fillStyle = col; for (const [x0, z0, x1, z1] of chpRects(L)) g.fillRect((x0 + 5) * s, (z0 + 5) * s, (x1 - x0) * s, (z1 - z0) * s); }
+  for (const [L, col] of [[2, 'rgba(140,112,104,0.12)'], [3, 'rgba(150,120,110,0.16)'], [4, 'rgba(160,125,110,0.22)'], [5, 'rgba(170,135,118,0.26)'], [6, 'rgba(176,182,192,0.38)']]) { g.fillStyle = col; for (const [x0, z0, x1, z1] of chpRects(L)) g.fillRect((x0 + 5) * s, (z0 + 5) * s, (x1 - x0) * s, (z1 - z0) * s); }
   if (px >= 512) CHP_LOOK = c; return c; }
 // ---------------------------------------------------------------- LA OBLEA, LA MESA Y EL HAZ
 function chpBuildWafer(G) { const W = new THREE.Group(); G.add(W); CHP.W = W;
@@ -1530,7 +1531,7 @@ function chpBuildWafer(G) { const W = new THREE.Group(); G.add(W); CHP.W = W;
   const geo = new THREE.ExtrudeGeometry(sh, { depth: 0.0002, bevelEnabled: true, bevelThickness: 0.00029, bevelSize: 0.0003, bevelSegments: 4, curveSegments: 1 });
   { const uv = geo.attributes.uv, p = geo.attributes.position; for (let i = 0; i < uv.count; i++) uv.setXY(i, p.getX(i) / 0.3 + 0.5, p.getY(i) / 0.3 + 0.5); }
   CHP.dfU = { dfLp: { value: new THREE.Vector3() }, dfLc: { value: new THREE.Color() }, dfK: { value: 0.35 }, dfD: { value: 430 }, dfD2: { value: 5200 }, dfL2: { value: new THREE.Vector3(0, 0.42, -1).normalize() }, dfO: { value: CHP.O.clone() } };
-  const mkTop = (map, o = {}) => { const top = new THREE.MeshPhysicalMaterial({ map, metalness: 1, roughness: 0.07, iridescence: 0.12, iridescenceIOR: 1.45, iridescenceThicknessRange: [260, 520], envMapIntensity: 1, ...o });
+  const mkTop = (map, o = {}) => { const top = new THREE.MeshPhysicalMaterial({ map, metalness: 1, roughness: 0.045, iridescence: 0.12, iridescenceIOR: 1.45, iridescenceThicknessRange: [260, 520], envMapIntensity: 1, ...o });
   top.onBeforeCompile = sh2 => { Object.assign(sh2.uniforms, CHP.dfU); chpWorldPos(sh2);
     sh2.fragmentShader = sh2.fragmentShader.replace('#include <common>', '#include <common>\nuniform vec3 dfLp, dfLc, dfL2, dfO; uniform float dfK, dfD, dfD2;\n' + CHP_SPEC)
       .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
@@ -1582,7 +1583,7 @@ function chpBuildDie(G) { const D = new THREE.Group(); G.add(D); CHP.D = D; cons
   const baseT = chpTex(chpBaseCanvas());
   const siM = new THREE.MeshStandardMaterial({ color: 0x3a3c44, metalness: 0.55, roughness: 0.42 }), topM = new THREE.MeshStandardMaterial({ map: baseT, metalness: 0.5, roughness: 0.3 }), botM = new THREE.MeshStandardMaterial({ color: 0x4a4d55, metalness: 0.6, roughness: 0.55 });
   const base = new THREE.Mesh(new THREE.BoxGeometry(s, 0.0003, s), [siM, siM, topM, botM, siM, siM]); base.position.y = 0.000005 - 0.00015; base.castShadow = true; base.receiveShadow = true; D.add(base); CHP.base = base;
-  const cols = ['#a9705a', '#b27a62', '#b9846a', '#bd8a6d', '#c39475', '#c9ccd2'], via = '#a3a8b0';
+  const cols = ['#a9705a', '#b27a62', '#b9846a', '#bd8a6d', '#c39475', '#aeb3bb'], via = '#a3a8b0';
   CHP.L = []; const R = [1, 2, 3, 4, 5, 6].map(chpRects);
   for (let i = 0; i < 6; i++) { const [y0, y1] = CHP.LY[i];
     if (i < 3) { const t = chpTex(chpLayerCanvas(R[i], cols[i], via));
@@ -1603,17 +1604,17 @@ function chpBuildDie(G) { const D = new THREE.Group(); G.add(D); CHP.D = D; cons
   // el dieléctrico que crece capa a capa (vidrio: solo reflejos, con un velo azulado muy leve) y la pasivación del chip terminado
   CHP.diel = new THREE.Mesh(new THREE.BoxGeometry(s, 1, s), chpGlass({ envMapIntensity: 1.1, iridescence: 0.6 })); CHP.diel.renderOrder = 4; D.add(CHP.diel);
   CHP.dielT = new THREE.Mesh(new THREE.BoxGeometry(s, 1, s), new THREE.MeshStandardMaterial({ color: 0x26304a, transparent: true, opacity: 0.12, roughness: 0.3, depthWrite: false })); CHP.dielT.renderOrder = 3; D.add(CHP.dielT);
-  CHP.topM = CHP.mkTop(chpTex(chpDieLook(1024)), { transparent: true, opacity: 0, depthWrite: false, iridescence: 0.5, iridescenceThicknessRange: [300, 780], clearcoat: 1, clearcoatRoughness: 0.05, roughness: 0.1 });
-  CHP.top = new THREE.Mesh(new THREE.PlaneGeometry(s, s), CHP.topM); CHP.top.rotation.x = -Math.PI / 2; CHP.top.position.y = CHP.LY[5][1] + 0.000012; CHP.top.renderOrder = 5; D.add(CHP.top);
+  CHP.topM = CHP.mkTop(chpTex(chpDieLook(1024)), { transparent: true, opacity: 0, depthWrite: false, iridescence: 0.75, iridescenceThicknessRange: [300, 780], clearcoat: 1, clearcoatRoughness: 0.05, roughness: 0.2, metalness: 0.55 });
+  CHP.topM.userData.envK = 1.7; CHP.top = new THREE.Mesh(new THREE.PlaneGeometry(s, s), CHP.topM); CHP.top.rotation.x = -Math.PI / 2; CHP.top.position.y = CHP.LY[5][1] + 0.000012; CHP.top.renderOrder = 5; D.add(CHP.top);
   return D; }
 
 // ---------------------------------------------------------------- LA CIUDAD DE TRANSISTORES (maqueta: 1 unidad = 1 m de mundo; y = 0 en la superficie del silicio)
 function chpBuildCity(parent) { const C = new THREE.Group(); C.position.copy(CHP.CO); parent.add(C); CHP.C = C;
   const R = rng(2024), X0 = -0.42, X1 = 0.42, Z0 = -1.35, Z1 = 0.6, TZ = [-0.66, -0.42, -0.16, 0.1], GP = 0.018;   // TZ: dónde empieza (z) cada nivel de cobre: terrazas
   const std = (c, met, rou, o = {}) => chpHaze(new THREE.MeshStandardMaterial({ color: c, metalness: met, roughness: rou, ...o }));
-  const M = { si: std(0x262b35, 0.5, 0.36), fin: std(0x9aa6b8, 0.5, 0.25), gate: std(0xc49a4e, 1, 0.3), spc: chpHaze(new THREE.MeshPhysicalMaterial({ color: 0x9aa3b4, roughness: 0.35, clearcoat: 0.6, clearcoatRoughness: 0.15 })),
-    sdn: std(0x6f9bb3, 0.35, 0.3), sdp: std(0xb88a94, 0.35, 0.3), w: std(0x8f969f, 1, 0.3), cu: std(0xffffff, 1, 0.26),
-    sti: chpHaze(new THREE.MeshPhysicalMaterial({ color: 0x0e1422, roughness: 0.16, clearcoat: 0.9, clearcoatRoughness: 0.1 })) };
+  const M = { si: std(0x262b35, 0.5, 0.36), fin: std(0x9aa6b8, 0.5, 0.25), gate: std(0xc49a4e, 1, 0.3), spc: chpHaze(new THREE.MeshPhysicalMaterial({ color: 0x6f7889, roughness: 0.4, clearcoat: 0.5, clearcoatRoughness: 0.2 })),
+    sdn: std(0x5d7f99, 0.4, 0.3), sdp: std(0xa77f8a, 0.4, 0.3), w: std(0xb4bac4, 1, 0.26), cu: std(0xffffff, 1, 0.26),
+    sti: chpHaze(new THREE.MeshPhysicalMaterial({ color: 0x0e1422, roughness: 0.16, clearcoat: 0.9, clearcoatRoughness: 0.1 })) }; M.sti.userData.envK = 0.45; M.si.userData.envK = 0.6;
   const beam = chpBeamGeo(0.22, 2), beamF = chpBeamGeo(0.4, 3), box = new THREE.BoxGeometry(1, 1, 1);
   const sdG = chpFacetGeo([[-0.5, 0], [0.5, 0], [0.56, 0.4], [0.3, 0.92], [-0.3, 0.92], [-0.56, 0.4]]);
   const I = {}, put = (key, geo, mat, x, y, z, sx, sy, sz, ry = 0, col = null) => { (I[key] ||= { geo, mat, L: [] }).L.push([x, y, z, sx, sy, sz, ry, col]); };
@@ -1628,19 +1629,21 @@ function chpBuildCity(parent) { const C = new THREE.Group(); C.position.copy(CHP
   const finOn = (b, z) => finAt[b].some(([a, c]) => z > a && z < c);
   for (let k = 0; k < rows; k++) { const zg = Z0 + (k + 0.5) * GP;
     for (let b = 0; b + 1 < nb; b += 2) { const xa = xb(b) - 0.0165, xc = xb(b + 1) + 0.0165, xm = (xa + xc) / 2, L = xc - xa;
-      put('gate', beam, M.gate, xm, 0.0135, zg, 0.0062, 0.017, L, Math.PI / 2);
-      put('spc', beam, M.spc, xm, 0.0128, zg - 0.0038, 0.0014, 0.0156, L + 0.001, Math.PI / 2); put('spc', beam, M.spc, xm, 0.0128, zg + 0.0038, 0.0014, 0.0156, L + 0.001, Math.PI / 2);
-      if (R() < 0.22) { const yt = zg > TZ[0] ? 0.0365 : 0.03; put('wc', box, M.w, (xb(b) + xb(b + 1)) / 2, (0.022 + yt) / 2, zg, 0.0042, yt - 0.022, 0.0042); } }
+      put('gate', beam, M.gate, xm, 0.012, zg, 0.006, 0.014, L, Math.PI / 2);                                          // puerta: abraza las aletas (de 5 a 19 mm)
+      put('spc', beam, M.spc, xm, 0.0102, zg - 0.0035, 0.001, 0.0104, L + 0.0008, Math.PI / 2); put('spc', beam, M.spc, xm, 0.0102, zg + 0.0035, 0.001, 0.0104, L + 0.0008, Math.PI / 2);   // espaciadores: algo más bajos que la puerta
+      if (R() < 0.12) { const yt = zg > TZ[0] ? 0.0365 : 0.026; put('wc', box, M.w, (xb(b) + xb(b + 1)) / 2, (0.019 + yt) / 2, zg, 0.004, yt - 0.019, 0.004); } }
     if (k + 1 < rows) { const zm = zg + GP / 2; for (let b = 0; b < nb; b++) { if (!finOn(b, zm)) continue;
-        put(b % 2 ? 'sdp' : 'sdn', sdG, b % 2 ? M.sdp : M.sdn, xb(b), 0.005, zm, 0.027, 0.0135, GP - 0.0062 - 0.0036);
-        if (R() < 0.5) { const yt = zm > TZ[0] ? 0.0365 : 0.029; put('wt', beam, M.w, xb(b), (0.0165 + yt) / 2, zm, 0.0042, yt - 0.0165, 0.02, Math.PI / 2); } } } }
+        if (R() < 0.3 && zm < TZ[0]) continue;                                                                          // aquí y allá, la aleta desnuda entre puertas
+        for (let k = 0; k < 3; k++) put(b % 2 ? 'sdp' : 'sdn', sdG, b % 2 ? M.sdp : M.sdn, xb(b) + (k - 1) * 0.0095, 0.005, zm, 0.0072, 0.0128, GP - 0.006 - 0.0038);   // epitaxia: un diamante en cada aleta
+        if (R() < (zm > TZ[0] ? 0.45 : 0.15)) { const yt = zm > TZ[0] ? 0.0365 : 0.024; put('wt', beam, M.w, xb(b), (0.016 + yt) / 2, zm, 0.0034, yt - 0.016, 0.022, Math.PI / 2); } } } }
   // cobre: M1 (a lo largo de z), M2 (x), M3 (z), M4 (x), cada nivel más grueso y más espaciado; vías en los cruces
   const lev = [{ d: 'z', p: 0.012, w: 0.0056, y0: 0.0365, y1: 0.0445, z0: TZ[0], l: [0.03, 0.2], g: [0.008, 0.03] }, { d: 'x', p: 0.014, w: 0.0062, y0: 0.0505, y1: 0.0595, z0: TZ[1], l: [0.04, 0.28], g: [0.01, 0.04] },
     { d: 'z', p: 0.022, w: 0.0092, y0: 0.0665, y1: 0.0785, z0: TZ[2], l: [0.06, 0.3], g: [0.012, 0.05] }, { d: 'x', p: 0.036, w: 0.0165, y0: 0.0855, y1: 0.1015, z0: TZ[3], l: [0.1, 0.45], g: [0.015, 0.05] }];
   const segsOf = lev.map((L, li) => { const out = []; if (L.d === 'z') { for (let x = X0 + L.p / 2; x < X1; x += L.p) { let z = L.z0 + R() * L.g[1]; while (z < Z1) { const z1 = Math.min(Z1, z + L.l[0] + R() * R() * (L.l[1] - L.l[0]) * 1.6); if (z1 - z > 0.01 && R() > 0.06) out.push([x, z, z1]); z = z1 + L.g[0] + R() * (L.g[1] - L.g[0]); } } }
     else { for (let z = L.z0 + L.p / 2; z < Z1; z += L.p) { let x = X0 + R() * L.g[1]; while (x < X1) { const x1 = Math.min(X1, x + L.l[0] + R() * R() * (L.l[1] - L.l[0]) * 1.6); if (x1 - x > 0.01 && R() > 0.06) out.push([z, x, x1]); x = x1 + L.g[0] + R() * (L.g[1] - L.g[0]); } } }
-    for (const s of out) { const c = cuCol[li].clone().multiplyScalar(0.92 + R() * 0.12); if (L.d === 'z') put('cu' + li, beam, M.cu, s[0], (L.y0 + L.y1) / 2, (s[1] + s[2]) / 2, L.w, L.y1 - L.y0, s[2] - s[1], 0, c);
-      else put('cu' + li, beam, M.cu, (s[1] + s[2]) / 2, (L.y0 + L.y1) / 2, s[0], L.w, L.y1 - L.y0, s[2] - s[1], Math.PI / 2, c); }
+    for (const s of out) { const c = cuCol[li].clone().multiplyScalar(0.8 + R() * 0.3), wide = Math.round(((L.d === 'z' ? s[0] - X0 : s[0] - L.z0) / L.p)) % 7 === 3, w = L.w * (wide ? 1.7 : 1);   // cada 7 pistas, un raíl ancho
+      if (L.d === 'z') put('cu' + li, beam, M.cu, s[0], (L.y0 + L.y1) / 2, (s[1] + s[2]) / 2, w, L.y1 - L.y0, s[2] - s[1], 0, c);
+      else put('cu' + li, beam, M.cu, (s[1] + s[2]) / 2, (L.y0 + L.y1) / 2, s[0], w, L.y1 - L.y0, s[2] - s[1], Math.PI / 2, c); }
     return out; });
   for (let li = 0; li + 1 < lev.length; li++) { const A = segsOf[li], B = segsOf[li + 1], La = lev[li], Lb = lev[li + 1];
     const zs = La.d === 'z' ? A : B, xs = La.d === 'z' ? B : A;   // zs: tramos a lo largo de z [x, z0, z1]; xs: a lo largo de x [z, x0, x1]
@@ -1697,7 +1700,9 @@ function chpDorsal(x, z) { let lo = -6, hi = 2; for (let k = 0; k < 40; k++) { c
 // piel: textura de detalle (poros, manchitas), mapa de relieve (poros, líneas finas, arrugas del nudillo, huellas de la yema) — uv cilíndricas
 function chpSkinTex() { const Wt = 1024, Ht = 1024, R = rng(31);
   const det = canvasTex(Wt, Ht, (g, w, h) => { g.fillStyle = '#ffffff'; g.fillRect(0, 0, w, h); const N = noise2(R, 128, 128, 5), im = g.getImageData(0, 0, w, h);
-    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const n = N[((y >> 3) % 128) * 128 + ((x >> 3) % 128)], i = (y * w + x) * 4, k = 0.93 + n * 0.12; im.data[i] = 255 * Math.min(1, k * 1.0); im.data[i + 1] = 255 * Math.min(1, k * 0.975); im.data[i + 2] = 255 * Math.min(1, k * 0.97); }
+    const N2 = noise2(rng(32), 128, 128, 4);
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const n = N[((y >> 3) % 128) * 128 + ((x >> 3) % 128)], n2 = N2[((y >> 1) % 128) * 128 + ((x >> 1) % 128)], i = (y * w + x) * 4, k = 0.88 + n * 0.2 + (n2 - 0.5) * 0.06, rd = Math.max(0, n - 0.55) * 0.25;
+      im.data[i] = 255 * Math.min(1, k * (1.0 + rd * 0.2)); im.data[i + 1] = 255 * Math.min(1, k * (0.975 - rd)); im.data[i + 2] = 255 * Math.min(1, k * (0.97 - rd * 0.8)); }
     g.putImageData(im, 0, 0);
     for (let i = 0; i < 9000; i++) { g.fillStyle = `rgba(${120 + R() * 40 | 0},${60 + R() * 30 | 0},${50 + R() * 20 | 0},${0.05 + R() * 0.08})`; const r = 0.5 + R() * 1.1; g.beginPath(); g.arc(R() * w, R() * h, r, 0, 7); g.fill(); }
     for (let i = 0; i < 260; i++) { g.fillStyle = `rgba(200,70,60,${0.04 + R() * 0.05})`; g.beginPath(); g.arc(R() * w, R() * h, 1 + R() * 3, 0, 7); g.fill(); } });
@@ -1809,7 +1814,7 @@ function chipAt(t, s) { const bm = clamp(s.beam ?? 0), ly = clamp(s.layers ?? 0,
     CHP.dielT.material.opacity = 0.1 + 0.08 * clamp(ly / 6); const fin = chpSs(5.6, 6, ly); CHP.diel.material.iridescence = 0.5 + 0.5 * fin; CHP.diel.material.envMapIntensity = 1.0 + 0.6 * fin; }
   // el haz, la rendija y el campo expuesto
   const B = CHP.beam, bk = bm * (1 - fg); B.visible = bk > 0.002; B.position.set(slitX - CHP.O.x, slitY + 0.000012, 0);
-  { const fl = 0.93 + 0.07 * Math.sin(t * 37); CHP.beamQ.forEach(q => { q.material.opacity = (q.userData.k < 1 ? 0.9 : 0.42) * bk * fl; }); }
+  { const fl = 0.93 + 0.07 * Math.sin(t * 37); CHP.beamQ.forEach(q => { q.material.opacity = (q.userData.k < 1 ? 0.95 : 0.5) * bk * fl; }); }
   CHP.slitM.opacity = bk * (cur >= 0 || ly <= 0 ? 1 : 0.35); CHP.slitGM.opacity = 0.7 * bk;
   CHP.field.visible = bk > 0.002; CHP.fieldM.opacity = 0.1 * bk; CHP.field.position.y = slitY + 0.000004;
   // el abanico mira a la cámara: su anchura aparente depende de por dónde se mire (fino de frente, ancho de lado)
@@ -1929,7 +1934,7 @@ void main(){
   float f = abs(dot(normalize(vN), normalize(vV))), a = pow(f, pw) * k;
   a *= smoothstep(0.0, 0.08, d) * (0.9 + 0.1 * sin(vU.y * segL * 26.0 - time * 16.0 + seed));
   gl_FragColor = vec4(col * a, 1.0); }`;
-// el contorno de Alemania: cinta con un núcleo fino y un halo; se dibuja con dos «plumas» que salen del norte (draw 0–1)
+// el contorno de Alemania: núcleo fino (cinta estrecha); se dibuja con dos «plumas» que salen del norte (draw 0–1)
 const MIR_LINE_VS = `#include <common>
 #include <logdepthbuf_pars_vertex>
 attribute float aS; attribute float aD; varying float vS; varying float vD;
@@ -1938,7 +1943,7 @@ void main(){ vS = aS; vD = aD; gl_Position = projectionMatrix * modelViewMatrix 
 }`;
 const MIR_LINE_FS = `#include <common>
 #include <logdepthbuf_pars_fragment>
-uniform vec3 core, glow; uniform float draw, k; varying float vS; varying float vD;
+uniform vec3 core; uniform float draw, k; varying float vS; varying float vD;
 void main(){
 #include <logdepthbuf_fragment>
   if (vD > draw) discard;
@@ -2014,8 +2019,9 @@ function mirSoftEnv() { const sc = new THREE.Scene(), G = MIR_G, q = mirQuat(G.N
   const blob = (th, ph, s, col) => { const d = G.N.clone().multiplyScalar(Math.cos(th)).addScaledVector(ex, Math.sin(th) * Math.cos(ph)).addScaledVector(ey, Math.sin(th) * Math.sin(ph));
     const m = new THREE.Mesh(new THREE.PlaneGeometry(s, s), new THREE.MeshBasicMaterial({ map: tex, color: new THREE.Color(...col), transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide }));
     m.position.copy(d.multiplyScalar(8)); m.lookAt(0, 0, 0); sc.add(m); };
-  blob(0.34, 2.4, 7.5, [0.2, 0.12, 0.5]); blob(0.4, -0.55, 6, [0.08, 0.14, 0.42]); blob(0.55, 1.15, 3.2, [0.5, 0.36, 0.24]); blob(0.12, -2.3, 4.5, [0.12, 0.07, 0.3]);
-  blob(0.62, -2.5, 10, [0.22, 0.11, 0.5]); blob(0.75, -1.6, 8, [0.1, 0.13, 0.4]);       // (lo que refleja mientras gira y crece: nunca se queda negro)
+  blob(0.3, 2.55, 6.5, [0.26, 0.25, 0.34]); blob(0.34, 2.4, 7.5, [0.14, 0.08, 0.36]); blob(0.4, -0.55, 6, [0.06, 0.1, 0.32]);      // arriba a la izquierda, un brillo plateado
+  blob(0.55, 1.15, 3.2, [0.3, 0.2, 0.12]); blob(0.12, -2.3, 4.5, [0.08, 0.05, 0.2]);                                           // un toque dorado arriba a la derecha
+  blob(0.62, -2.5, 5, [0.24, 0.12, 0.52]); blob(0.8, -1.2, 4, [0.3, 0.29, 0.42]); blob(0.95, -2.0, 6, [0.08, 0.05, 0.2]);       // (lo que refleja mientras gira y crece: nunca se queda negro)
   { const d = G.N.clone().multiplyScalar(Math.cos(0.3)).addScaledVector(ex, Math.sin(0.3) * Math.cos(2.35)).addScaledVector(ey, Math.sin(0.3) * Math.sin(2.35));     // una tira de luz larga y fina: el «brillo de espejo»
     const m = new THREE.Mesh(new THREE.PlaneGeometry(9, 0.07), new THREE.MeshBasicMaterial({ color: new THREE.Color(0.75, 0.68, 1.0), side: THREE.DoubleSide })); m.position.copy(d.multiplyScalar(8)); m.lookAt(0, 0, 0); m.rotateZ(-0.75); sc.add(m); }
   return PMREM.fromScene(sc, 0.04).texture; }
@@ -2120,7 +2126,7 @@ function buildMirrors(parent) { const G = new THREE.Group(); G.position.copy(MIR
   MIR.headL = new THREE.PointLight(0x9468ff, 0, 1.4, 2); B.add(MIR.headL); MIR.ifL = new THREE.PointLight(0x9a6bff, 0, 1.6, 2); MIR.ifL.position.copy(L.P[0]); B.add(MIR.ifL);
   // ---- Alemania: un grupo pegado a la cara del espejo 6 (coordenadas del disco unidad); el contorno llega al cargar el mapa
   const m6 = MIR.mir[6], MP = new THREE.Group(); MP.position.z = 0.004; m6.core.add(MP); MIR.map = MP;
-  MIR.lineU = { core: { value: new THREE.Color(1.5, 1.15, 2.6) }, glow: { value: new THREE.Color(0.45, 0.22, 1.0) }, draw: { value: 0 }, k: { value: 1 } };
+  MIR.lineU = { core: { value: new THREE.Color(1.5, 1.15, 2.6) }, draw: { value: 0 }, k: { value: 1 } };
   PENDING.push(loadTopo('/engine/geo/countries-50m.json').then(cs => mirGermany(cs)).catch(e => console.error('ERROR mapa ' + e)));
   MIR.backU = { col: { value: new THREE.Color(0.022, 0.011, 0.05) }, k: { value: 0 } };
   MIR.back = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), mirShader(MIR_BACK_FS, MIR.backU, { normal: true })); MIR.back.renderOrder = -50; MIR.back.frustumCulled = false;
@@ -2148,9 +2154,10 @@ function buildMirrors(parent) { const G = new THREE.Group(); G.position.copy(MIR
   for (let f = 0; f < 6; f++) { renderer.setRenderTarget(MIR.cubeRT, f); renderer.setClearColor(0x000000, 1); renderer.clear(); } renderer.setRenderTarget(null);
   MIR.senv = mirSoftEnv();
   M.faceS = M.face.clone(); for (const m of [M.face, M.face6, M.faceS, M.bevel, M.bevel6, MIR.wafM]) m.onBeforeCompile = mirClampOBC;
-  for (const [m, e, k] of [[M.face, MIR.cubeRT.texture, 1.6], [M.faceS, menv, 1.3], [M.bevel, menv, 0.8], [M.face6, MIR.senv, 1.1], [M.bevel6, MIR.senv, 0.8], [MIR.wafM, menv, 1.2]]) { m.envMap = e; m.envMapIntensity = k; m.needsUpdate = true; }
+  for (const [m, e, k] of [[M.face, MIR.cubeRT.texture, 1.6], [M.faceS, menv, 0.7], [M.bevel, menv, 0.8], [M.face6, MIR.senv, 1.1], [M.bevel6, MIR.senv, 0.8], [MIR.wafM, menv, 1.2]]) { m.envMap = e; m.envMapIntensity = k; m.needsUpdate = true; }
   T.traverse(o => { if (o.isMesh && o.material && o.material.isMeshStandardMaterial) { o.castShadow = true; o.receiveShadow = true; } });
-  MIR.tmats = new Set(); T.traverse(o => { if (o.isMesh && o.material && o.material.isMeshStandardMaterial) MIR.tmats.add(o.material); });
+  MIR.tmats = new Set(); T.traverse(o => { if (o.isMesh && o.material && o.material.isMeshStandardMaterial) MIR.tmats.add(o.material); }); MIR.tmats.add(M.faceS);
+  for (const m of MIR.tmats) m.userData.base = { c: m.color.clone(), e: m.envMapIntensity, cc: m.clearcoat ?? 0, si: m.specularIntensity ?? 1 };
   return G; }
 
 // el contorno de Alemania (TopoJSON de world-atlas: la tierra firme y las islas) → un núcleo fino (cinta estrecha) + un halo de manchas suaves
@@ -2160,7 +2167,11 @@ function mirGermany(cs) { const de = cs.find(c => c.name === 'Germany'); if (!de
     const T = cum[n], M = Math.max(8, Math.round(T / st)), out = []; let j = 0;
     for (let k = 0; k < M; k++) { const d = k * T / M; while (cum[j + 1] < d) j++; const u = (d - cum[j]) / Math.max(1e-9, cum[j + 1] - cum[j]), a = R[j], b = R[(j + 1) % n]; out.push([a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u]); } return out; };
   const smooth = (R, w) => R.map((_, i) => { let x = 0, y = 0; for (let k = -w; k <= w; k++) { const q = R[(i + k + R.length) % R.length]; x += q[0]; y += q[1]; } return [x / (2 * w + 1), y / (2 * w + 1)]; });
-  const rings = de.rings.map(r => { const R = r.map(([lo, la]) => mirLL(lo, la)); if (R.length > 2 && Math.hypot(R[0][0] - R[R.length - 1][0], R[0][1] - R[R.length - 1][1]) < 1e-9) R.pop(); return smooth(smooth(resample(R, 0.008), 2), 1); }).sort((a, b) => b.length - a.length);
+  // estuarios y fiordos estrechos (el Elba, el Weser, Kiel…): si el borde vuelve a pasar a menos de 0,012 (≈ 6 km) de sí mismo tras un rodeo largo, se
+  // corta el rodeo (si no, al suavizar, la ría se queda en una raya suelta hacia dentro)
+  const neck = R => { const out = []; for (let i = 0; i < R.length; i++) { out.push(R[i]); let len = 0;
+      for (let j = i + 1; j < Math.min(R.length, i + 160); j++) { len += Math.hypot(R[j][0] - R[j - 1][0], R[j][1] - R[j - 1][1]); if (len > 0.06 && Math.hypot(R[j][0] - R[i][0], R[j][1] - R[i][1]) < 0.012) { i = j - 1; break; } } } return out; };
+  const rings = de.rings.map(r => { let R = r.map(([lo, la]) => mirLL(lo, la)); if (R.length > 2 && Math.hypot(R[0][0] - R[R.length - 1][0], R[0][1] - R[R.length - 1][1]) < 1e-9) R.pop(); if (R.length > 100) R = neck(R); return smooth(smooth(resample(R, 0.008), 2), 1); }).sort((a, b) => b.length - a.length);
   const pos = [], aS = [], aD = [], idx = [], hw = 0.0065, bP = [], bD = [];
   rings.forEach((R, ri) => { const n = R.length; let top = 0; for (let i = 1; i < n; i++) if (R[i][1] > R[top][1]) top = i;
     const base = pos.length / 3;
@@ -2221,18 +2232,21 @@ function mirrorsAt(t, s) { const L = MIR_L, beam = clamp(s.beam ?? 0), ger = cla
   { const ar = clamp((hd - MIR.Lc[8] + 0.02) / 0.04) * bk; MIR.wfG.visible = ar > 0.002; MIR.wfG.material.opacity = ar; }
   // ---- Alemania: la torre se apaga, el espejo 6 se aplana, gira de frente, crece y sube al centro; el contorno se dibuja encima
   const tk = 1 - ss(seg(ger, 0.1, 0.62)); MIR.T.visible = tk > 0.002;
-  if (MIR.T.visible) { const au = renderer.shadowMap.autoUpdate; renderer.shadowMap.autoUpdate = false;
+  // (MIR.live = false → sin reflejo vivo: las caras usan el entorno fijo; más rápido para vistas previas)
+  const live = MIR.live !== false, fe = live ? MIR.cubeRT.texture : MIR.menv; if (MIR.M.face.envMap !== fe) { MIR.M.face.envMap = fe; MIR.M.face.envMapIntensity = live ? 1.6 : 0.9; MIR.M.face.userData.base.e = MIR.M.face.envMapIntensity; MIR.M.face.needsUpdate = true; }
+  if (MIR.T.visible && live) { const au = renderer.shadowMap.autoUpdate; renderer.shadowMap.autoUpdate = false;
     // (en la captura las caras llevan el entorno fijo: los espejos se reflejan unos en otros sin bucle; sin el halo ancho, que lo velaría todo)
     for (let i = 1; i <= 5; i++) MIR.mir[i].face.material = MIR.M.faceS; for (const sg of MIR.segs) sg.parts[1].me.visible = false;
     MIR.cubeCam.update(renderer, scene);
     for (let i = 1; i <= 5; i++) MIR.mir[i].face.material = MIR.M.face; for (const sg of MIR.segs) sg.parts[1].me.visible = sg.parts[0].me.visible; renderer.shadowMap.autoUpdate = au; }
-  for (const m of MIR.tmats) { const tr = tk < 0.999; if (m.transparent !== tr) { m.transparent = tr; m.needsUpdate = true; } m.opacity = tk; m.depthWrite = tk > 0.5; }
+  // (la torre no se vuelve transparente: se le apaga la luz; color, reflejos y barniz bajan a negro y queda solo el espejo que crece)
+  const tl = tk * tk; for (const m of MIR.tmats) { const B0 = m.userData.base; m.color.copy(B0.c).multiplyScalar(tl); m.envMapIntensity = B0.e * tl; if (m.isMeshPhysicalMaterial) { m.clearcoat = Math.max(1e-4, B0.cc * tl); m.specularIntensity = B0.si * tl; } }
   // (crece de forma exponencial: el mismo «tanto por ciento» cada instante, que es como se ve crecer algo; va por delante de la torre, hacia la cámara)
   const gr = ss(seg(ger, 0.06, 0.86)), m6 = MIR.mir[6], R6 = L.R[6];
   m6.face.morphTargetInfluences[0] = ss(seg(ger, 0.04, 0.4)); MIR.fp[6].morphTargetInfluences[0] = m6.face.morphTargetInfluences[0];
   m6.core.position.copy(m6.P).lerp(MIR_G.C, gr).addScaledVector(MIR_G.N, 0.55 * Math.sin(Math.PI * gr)); m6.core.quaternion.copy(MIR.q6).slerp(MIR.qG, gr); m6.core.scale.setScalar(R6 * Math.pow(MIR_G.R / R6, gr));
   MIR.back.visible = ger > 0.002; MIR.backU.k.value = eio(seg(ger, 0.05, 0.55));
-  MIR.M.face6.envMapRotation.set(0, -0.12 + 0.24 * (0.6 * eio(ger) + 0.4 * eio(bp)), 0);      // el reflejo resbala despacio por el espejo (se nota pulido)
+  MIR.M.face6.envMapRotation.set(0, -0.44 + 0.44 * eio(ger) + 0.1 * eio(bp), 0);      // el reflejo resbala por el espejo mientras gira y crece (se nota pulido)
   MIR.map.visible = ger > 0.3;
   if (MIR.line) { MIR.lineU.draw.value = ss(seg(ger, 0.42, 0.97)); MIR.line.visible = MIR.blobs.visible = MIR.lineU.draw.value > 0.001; MIR.fill.material.opacity = 0.035 * seg(ger, 0.85, 1.0); MIR.fill.visible = ger > 0.85; }
   // ---- la lupa: un punto en el centro de Alemania, de él sale el aro; dentro, la superficie de cerca (se acerca: aumento), la cota y «0,1 mm»
@@ -2359,7 +2373,7 @@ function stateAt(t) { const T = TT, s = {};
       grow: seg(t, T.crece - 0.2, T.cristal + 0.45), cool: seg(t, T.cristal + 0.1, T.corta + 0.3), tilt: seg(t, T.cristal + 0.4, T.corta + 0.15), cut: seg(t, T.corta + 0.05, T.obleas + 0.45), pick: seg(t, T.obleas + 0.3, T.dentro + 0.35), on: t < T.dentro + 0.5 };
     s.slow = t > T.dentro - 0.4 ? { fall: seg(t, T.dentro - 0.2, T.disparo + 0.35), l1: seg(t, T.disparo + 0.1, T.disparo + 0.55), flat: seg(t, T.disparo + 0.45, T.aplasta + 0.75), l2: seg(t, T.otro, T.otro + 0.45), plasma: seg(t, T.otro + 0.35, T.plasma + 0.2) } : null;
     s.where = t < T.segundo + 0.3 || t > T.dentro - 0.45 ? 'fab' : 'studio'; }
-  else if (t < T.Z3) { s.where = 'mirrors'; s.mir = { beam: seg(t, T.Z2, T.lisos + 0.5), germany: seg(t, T.tamano - 0.15, T.alemania + 0.9), bump: seg(t, T.bulto - 0.1, T.decima + 0.4) }; }
+  else if (t < T.Z3) { s.where = 'mirrors'; s.mir = { beam: seg(t, T.luz - 0.23, T.lisos + 0.36), germany: win(t, T.tamano - 0.37, 1.6), bump: win(t, T.bulto - 0.19, 1.7) };   // tiempos del módulo de los espejos (26_mirrors.js) }
   else if (t < T.Z4) { s.where = 'chip'; s.chip = { beam: bump(t, T.Z3, T.capa + 1.0, 0.3, 0.4), layers: 6 * seg(t, T.circuito - 0.2, T.miles - 0.1), city: ramp(t, T.miles + 0.2, T.transistores - 0.1) * (1 - ramp(t, T.una - 0.9, T.una - 0.4)), finger: ramp(t, T.una - 0.7, T.una + 0.3) }; }
   else { s.where = 'fab2'; s.build = seg(t, T.Z4 + 0.2, T.trabajo + 0.45); s.years = Math.round(30 * eo(seg(t, T.n30 - 0.5, T.anos + 0.3)));
     s.pack = seg(t, T.maquina7 - 0.1, T.n250 + 0.3); s.count = 250 * eo(seg(t, T.viaja - 0.2, T.cajas + 0.1)); s.gather = seg(t, T.manda - 0.15, T.manda + 1.3); s.big = seg(t, T.manda + 0.2, T.manda + 1.4);
@@ -2390,7 +2404,7 @@ function stageAt(t, st) { NOW = t; const L = window.LAB ? labOf(t) : null; if (L
     else if (t < T.silicio) { bgMix(BG.phone, BG.sand, ramp(t, T.todo, T.arena)); lightRig(_v(FW.x, FW.y - 0.12, FW.z), 0.1, RIG.sand); }
     else if (t < T.corta) { bgMix(BG.sand, BG.melt, ramp(t, T.silicio, T.crece)); lightRig(_v(FW.x, FW.y + 0.2, FW.z), 0.6, RIG.melt); }
     else { bgMix(BG.melt, BG.wafer, ramp(t, T.corta, T.obleas + 0.4)); lightRig(_v(FW.x, FW.y + 0.45, FW.z + 0.4), 0.6, RIG.wafer); }
-  } else if (w === 'mirrors') { bgSet(BG.mirrors); lightRig(st.l, 0.3, RIG.mirrors); if (typeof mirrorsAt === 'function') mirrorsAt(t, s.mir); }
+  } else if (w === 'mirrors') { bgSet(BG.mirrors); lightRig(st.l, 0.8, RIG.mirrors); if (typeof mirrorsAt === 'function') mirrorsAt(t, s.mir); }
   else if (w === 'chip') { bgSet(BG.chip); lightRig(st.l, 0.06, RIG.chip); chipAt(t, s.chip); }
   else { // la máquina se monta (30 años) y viaja en 250 cajas; las cajas forman el móvil
     bgMix(BG.fab, BG.dark, s.dark); lightRig(_v(1.2, -48.6, 0), 3.5, RIG.fab); S.L.key.intensity *= 1 - s.dark; S.L.rim.intensity *= 1 - s.dark;
@@ -2441,7 +2455,7 @@ function buildCam() { const T = TT, M = typeof MIR_CAMS !== 'undefined' ? MIR_CA
     [T.aplasta + 0.5, Fp(0.1, 0.02, 0.17), Fp(0, 0, 0), 40],
     [T.plasma + 0.3, Fp(0.12, 0.01, 0.19), Fp(0, 0, 0), 40],
     [T.Z2, Fp(0.12, 0.01, 0.17), Fp(0, 0, 0), 40]];
-  const dM = [0, -199.7, 0.9, 0, -200, 0, 40], Z2 = M ? [key(T.Z2, M.start), key(T.espejos, M.follow), key(T.lisos + 0.5, M.follow2 || M.follow), key(T.tamano, M.germany), key(T.bulto, M.bump), key(T.Z3, M.bump2 || M.bump)]
+  const dM = [0, -199.7, 0.9, 0, -200, 0, 40], Z2 = M ? [key(T.Z2, M.start), key(T.espejos, M.follow), key(T.lisos + 0.56, M.full || M.follow), key(T.alemania + 0.85, M.germany), key(T.decima + 0.2, M.bump), key(T.Z3, M.bump)]
     : [key(T.Z2, dM), key(T.Z3, dM)];
   const dC = [0, -149.9, 0.16, 0, -150, 0, 40], Z3 = C ? [key(T.Z3, C.wafer), key(T.circuito, C.die), key(T.miles, C.die2 || C.die), key(T.transistores - 0.3, C.city), key(T.una - 0.9, C.cityEnd), key(T.una - 0.3, C.finger), key(T.Z4, C.finger2 || C.finger)]
     : [key(T.Z3, dC), key(T.Z4, dC)];
