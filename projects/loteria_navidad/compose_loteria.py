@@ -95,7 +95,7 @@ def times():
              anos=k("años.", 6), n85=k("85", 7), no7=k("no", 7), ni=k("ni", 7), cuanto8=k("¿Cuánto", 8), media=k("media,", 8), n13=k("13", 8),
              pero8=k("pero", 8), otro=k("otro.", 8), manda=k("Mándaselo", 9))
     # cortes (como web/src/30_story.js, buildTimes)
-    T.update(c1=T["n2050"] - 0.14, c2=T["de4"] - 0.2, c4=T["cuanto8"] - 0.22, c3=T["manda"] - 0.22)
+    T.update(c1=T["n2050"] - 0.14, c2=T["de4"] - 0.2, c5=T["gordo"] - 0.2, c4=T["cuanto8"] - 0.22, c3=T["manda"] - 0.22)
     return T
 
 
@@ -134,7 +134,7 @@ def sfx_track(path):
     put("economia/resbalan", T["n14"] - 0.05, 0.55, 0.22, 0.2)
     put("economia/resbalan", T["n6"] - 0.05, 0.55, 0.2, 0.2)
     # B6 sube el Gordo, la cifra, y Hacienda se lleva su parte
-    put("ade/ascensor", 21.55, 0.95, 0.2, 0.3)
+    put("ade/ascensor", T["c5"] + 0.03, 0.95, 0.2, 0.3)
     put("economia/precio_sube", T["n400k"] - 0.05, 0.75, 0.22, 0.25)
     put("economia/caida", T["n72k"] - 0.05, 0.65, 0.22, 0.3)
     # B7 sale el mar de bolas, se enciende la de oro, las hojas del calendario

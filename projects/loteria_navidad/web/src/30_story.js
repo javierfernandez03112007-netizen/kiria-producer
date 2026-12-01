@@ -13,7 +13,7 @@ function buildTimes() { const k = (key, d = 0) => K[key] + d;
     cuanto8: k('cuanto_8'), media: k('media_8'), n13: k('13_8'), cada8: k('cada_8'), pero8: k('pero_8'), lleva: k('lleva_8'), otro: k('otro_8'),
     manda: k('mandaselo_9'), bar: k('bar_9') };
   // cortes de cámara (bajo un fundido a negro corto): a las copias, a la mesa de las monedas y de vuelta a la montaña
-  TT.c1 = TT.n2050 - 0.14; TT.c2 = TT.de4 - 0.2; TT.c4 = TT.cuanto8 - 0.22; TT.c3 = TT.manda - 0.22; }
+  TT.c1 = TT.n2050 - 0.14; TT.c2 = TT.de4 - 0.2; TT.c4 = TT.cuanto8 - 0.22; TT.c3 = TT.manda - 0.22; TT.c5 = TT.gordo - 0.2; }
 async function buildScene() { buildTimes();
   const G = new THREE.Group(); scene.add(G); S.G = G;
   S.stage = buildStage(G);

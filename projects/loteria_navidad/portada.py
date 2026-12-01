@@ -14,7 +14,7 @@ ROOT = os.path.dirname(os.path.abspath(__file__))
 FONT = os.path.join(ROOT, "..", "..", "engine", "fonts", "impact.ttf")
 W, H, MINI_Y = 1080, 1920, 285
 LAB = ("window.LAB={seq:{1:{show:'ticket',cam:[0,2.45,8.6,0,3.85,-2.2,40],rig:[0,1.5,-2.2,3,'stage'],ticket:{hero:null,mountain:1,snow:1,gold:0.45,dim:0.15},"
-       "count:['−1.416.550.000 €','#ff3b30','GANANDO TODOS LOS PREMIOS'],countAt:[0,5.0,-3.2],countS:0.6}}};")
+       "count:['−1.416.550.000 €','#ff3b30','GANANDO TODOS LOS PREMIOS'],countAt:[0,3.66,3.0],countS:0.285}}};")
 LINES = [("SI COMPRAS TODOS", 112, (245, 245, 245), 420), ("LOS DÉCIMOS…", 132, (245, 245, 245), 548)]     # encima del letrero
 
 

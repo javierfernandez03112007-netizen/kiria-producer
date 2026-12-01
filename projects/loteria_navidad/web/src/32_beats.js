@@ -13,7 +13,7 @@ const neonOn = (t, t0, d = 0.28) => { const u = (t - t0) / d; return u <= 0 ? 0 
 // la luz de los focos del teatro (1 = todo encendido): se baja para aislar lo que se mira (transiciones por oscuridad)
 let LK = [];
 function buildBeats() { const T = TT;
-  LK = [[0, 1], [7.62, 1], [8.25, 0.15], [10.1, 0.15], [10.9, 1], [T.c1, 1], [T.c1 + 0.001, 0], [T.c2, 0], [T.c2 + 0.001, 0.38], [21.6, 0.38], [22.4, 1], [27.55, 1],
+  LK = [[0, 1], [7.62, 1], [8.25, 0.15], [10.1, 0.15], [10.9, 1], [T.c1, 1], [T.c1 + 0.001, 0], [T.c2, 0], [T.c2 + 0.001, 0.38], [T.c5, 0.38], [T.c5 + 0.001, 0.9], [22.6, 1], [27.55, 1],
     [28.4, 0.25], [32.95, 0.25], [33.8, 0.8], [T.c4, 0.8], [T.c4 + 0.001, 0.3], [T.c3, 0.3], [T.c3 + 0.001, 1], [END, 1]];
   for (let i = 1; i < LK.length; i++) if (LK[i][0] <= LK[i - 1][0]) console.error('ERROR claves de luz desordenadas: ' + LK[i - 1][0].toFixed(2) + ' → ' + LK[i][0].toFixed(2));
   // tu décimo, tumbado en la ladera de delante de la montaña (de ahí sale volando en B2), y dónde se para delante de la cámara
@@ -41,7 +41,7 @@ function stateAt(t) { const T = TT, s = { tk: { hero: null }, bm: null, cal: nul
   if (t < 8.0) { const red = t >= T.perderias - 0.05;
     s.n1 = red ? { txt: euro(countTo(0, -1416550000, seg(t, T.perderias, T.millones + 0.25))) + ' €', col: '#ff3b30', sub: 'GANANDO TODOS LOS PREMIOS' }
       : { txt: euro(countTo(0, 205000000, seg(t, -0.15, T.decimos + 0.3))), col: '#ffd28a', sub: 'DÉCIMOS' };
-    s.n1.op = (1 - ramp(t, 7.5, 7.9)) * (1 - 0.9 * dip(t, T.perderias - 0.06, 0.1, 0.03)); s.n1.pos = [0, 5.0, -3.2]; s.n1.sc = 0.6; }
+    s.n1.op = (1 - ramp(t, 7.5, 7.9)) * (1 - 0.9 * dip(t, T.perderias - 0.06, 0.1, 0.03)); s.n1.pos = [0, 3.62, 3.0]; s.n1.sc = 0.282; }   // delante de la nieve de décimos (así ningún papel tapa una cifra)
 
   // ---- B2 · tu décimo sale de la montaña y vuela hacia ti; «• TU DÉCIMO · 20 €»; B3: se deshace en polvo de oro que entra en el bombo
   if (t >= 7.7 && t < 10.7) { const f = heroPath(t, 8.05, 9.3, T.heroA, T.heroB);
@@ -50,7 +50,7 @@ function stateAt(t) { const T = TT, s = { tk: { hero: null }, bm: null, cal: nul
     s.tags[0] = { text: 'TU DÉCIMO', sub: '20 €', anchor: A, at: B, size: 0.032, k: seg(t, T.tu - 0.05, T.tu + 0.6), op: 1 - ramp(t, 9.8, 10.0) }; }
 
   // ---- B3–B4 · el bombo gira («100.000 NÚMEROS»), para, y sale la bola 07421 a la copa; B6 el Gordo sube; B7 el mar de 100.000 bolas
-  const drumOn = t >= 9.96 && t < T.c1, gordo = bump4(t, 21.55, 22.45, 27.4, 27.9), sea = bump4(t, 27.72, 28.95, 32.85, 33.55);   // (el Gordo ya ha bajado cuando la ola llega a su sitio)
+  const drumOn = t >= 9.96 && t < T.c1, gordo = bump4(t, T.c5, T.c5 + 0.8, 27.4, 27.9), sea = bump4(t, 27.72, 28.95, 32.85, 33.55);   // (el Gordo ya ha bajado cuando la ola llega a su sitio)
   if (drumOn || gordo > 0.001 || sea > 0.001) { const W = 2.4, sp = clamp((t - 10.2) / 0.7) - clamp((t - 12.45) / 0.7);
     s.bm = { drum: drumOn ? 1 : 0, spin: W * (rampInt(t, 10.2, 10.9) - rampInt(t, 12.45, 13.15)), flow: eio(clamp(sp)), glow: 0.35 * clamp(sp), out: clamp((t - 12.85) / 0.85), num: '07421',
       gordo, sea, gold: ramp(t, 28.5, 29.1), dim: 0.85 }; }
@@ -62,17 +62,16 @@ function stateAt(t) { const T = TT, s = { tk: { hero: null }, bm: null, cal: nul
     s.n2 = { txt: '×' + euro(1 + Math.round(2049 * eo(ck))), sub: 'DÉCIMOS CON TU NÚMERO', op: neonOn(t, T.n2050 - 0.08) * (1 - ramp(t, T.c2 - 0.2, T.c2 - 0.06)), pos: [0.035, 1.32, -1.1], sc: 0.21 }; }
 
   // ---- B5 · (corte c2) la mesita: tu décimo se convierte en 20 monedas; 14 a un lado («PREMIOS»), 6 al otro («LOTERÍAS (ESTADO)»)
-  if (t >= T.c2 && t < 22.4) { const tb = 1 - ramp(t, 21.65, 22.2), dis = seg(t, T.de4 + 0.05, T.n20 + 0.55);
+  if (t >= T.c2 && t < T.c5) { const tb = 1, dis = seg(t, T.de4 + 0.05, T.n20 + 0.55);
     if (dis < 1) tk.hero = { pos: [0, 1.12, 1.0], rot: [0.04, 0.1, -0.03], bend: 0.1, glow: 0.3, dissolve: dis, dustTo: [0, 0.97, 1.0] };
     s.co = { table: tb, stack: seg(t, T.de4 + 0.15, T.n20 + 0.75), splitL: seg(t, T.n14 - 0.05, T.n14 + 0.5), splitR: seg(t, T.n6 - 0.05, T.n6 + 0.5), dim: 1 - tb };
-    if (tb < 0.01) s.co = null;
-    s.n2 = { txt: '20 €', sub: 'TU DÉCIMO', op: neonOn(t, T.n20 - 0.1) * (1 - ramp(t, 21.4, 21.7)), cam: [15, 0.6] };
-    const op = 1 - ramp(t, 21.45, 21.75);
+    s.n2 = { txt: '20 €', sub: 'TU DÉCIMO', op: neonOn(t, T.n20 - 0.1) * (1 - ramp(t, 21.45, 21.75)), cam: [15, 0.6] };
+    const op = 1 - ramp(t, 21.5, 21.8);
     s.tags[0] = { text: 'PREMIOS', sub: '14 €', anchor: _v(-0.08, 0.988, 1.0), at: _v(-0.1, 1.035, 1.0), size: 0.02, k: seg(t, T.n14 + 0.1, T.n14 + 0.8), op };
     s.tags[1] = { text: 'LOTERÍAS', sub: '6 € (ESTADO)', anchor: _v(0.08, 0.968, 1.0), at: _v(0.045, 1.0, 1.0), size: 0.02, k: seg(t, T.n6 + 0.15, T.loterias + 0.6), op, col: '#ff8a5c' }; }
 
   // ---- B6 · el Gordo: «400.000 €» por décimo… y «• HACIENDA (20 %) −72.000 €» (quedan 328.000)
-  if (gordo > 0.001 && t >= 21.8 && t < 27.85) { const dn = seg(t, T.n72k - 0.05, T.n72k + 0.6);
+  if (gordo > 0.001 && t >= T.c5 && t < 27.85) { const dn = seg(t, T.n72k - 0.05, T.n72k + 0.6);
     s.n2 = { txt: euro(dn > 0 ? countTo(400000, 328000, dn) : countTo(0, 400000, seg(t, T.n400k - 0.05, T.n400k + 0.7))) + ' €', sub: 'EL GORDO, POR DÉCIMO',
       op: neonOn(t, T.n400k - 0.12) * (1 - ramp(t, 27.4, 27.7)), cam: [14, 0.78] };
     s.tags[0] = { text: 'HACIENDA (20 %)', sub: '−72.000 €', anchor: _v(-0.045, 1.105, -0.37), at: _v(-0.2, 0.985, -0.3), size: 0.05,
@@ -111,7 +110,7 @@ function lightsAt(t, s) { const T = TT, mtn = [_v(0, 1.5, -2.2), 3, RIG.stage];
   const cop = [_v(0, 1.0, -0.6), 1.5, RIG.stage];
   if (t < T.c2) return [cop, cop, 0];
   const tab = [_v(0, 1.02, 1.0), 0.35, RIG.hero], gor = [_v(0, 1.1, -0.4), 0.7, RIG.stage];
-  if (t < 24) return [tab, gor, ramp(t, 21.6, 22.4)];
+  if (t < 24) return [tab, gor, t >= T.c5 ? 1 : 0];
   const seaHi = [_v(0.3, 0, 0.79), 1.5, RIG.stage];
   if (t < 30) return [gor, seaHi, ramp(t, 27.6, 28.6)];
   const grid = [_v(0, 0.2, -0.3), 1.6, RIG.stage];
@@ -120,7 +119,7 @@ function lightsAt(t, s) { const T = TT, mtn = [_v(0, 1.5, -2.2), 3, RIG.stage];
   return [tab2, hall, ramp(t, T.pero8 + 0.3, T.lleva)]; }
 
 // ---- fundido a negro en los cortes
-function fillAt(t) { const T = TT; return { k: Math.max(dip(t, T.c1), dip(t, T.c2), dip(t, T.c4), dip(t, T.c3)), c: [0, 0, 0] }; }
+function fillAt(t) { const T = TT; return { k: Math.max(dip(t, T.c1), dip(t, T.c2), dip(t, T.c5), dip(t, T.c4), dip(t, T.c3)), c: [0, 0, 0] }; }
 
 // ---- poner un letrero de neón: en el mundo (pos, sc) o delante de la cámara (cam: [grados sobre el centro, ancho del encuadre, distancia])
 function signSet(m, o, w, st) { if (!o || (o.op ?? 1) <= 0.004) { m.visible = false; return; } m.visible = true; neonDraw(m, o.txt, o.col || '#ffd28a', o.sub || ''); m.material.opacity = o.op ?? 1;
