@@ -40,6 +40,9 @@ esto, `CLAUDE.md` y los `.md` de `engine/` son la memoria. Actualízala cuando c
   comprobar si había un render, un recolector (`fetch_all.sh`) o un montaje en marcha (`pgrep -fa capture.mjs`, número de fotogramas, `out/fetch.log`) y
   relanzarlo sin esperar a que pregunte (los guiones saltan los fotogramas ya hechos). El 1-12 un render se paró en el fotograma 117 con un reinicio y no
   se vio hasta 7 horas después.
+- **Antes de entregar, `python3 engine/saltos.py projects/<p>/out/frames`** (saltos de un fotograma al siguiente que la vista previa pequeña esconde; en el
+  chip había 8). Al rehacer tramos en las máquinas de ayuda, que no devuelvan fotogramas viejos: `render_chunk.sh` del chip ya los borra si cambió
+  `web/src` (copiarlo así en los proyectos nuevos) y comprobar que los nuevos no son idénticos byte a byte a los apartados.
 - Plantilla completa: `projects/derecho/` (escena en `web/src/*.js` → `web/build.sh` → `web/scene.js`; `render_local.sh`, `fetch_compose.sh`,
   `compose_der.py`, `portada.py`).
 - Esta máquina hace un trozo con `WK=3 ./render_local.sh A B`; las de ayuda se crean con `create_session` (modelo Sonnet, etiqueta
@@ -445,6 +448,26 @@ datos oficiales, respuesta al final y pregunta de bando al cierre («¿abogado o
   (`camAt` llama al `act` del plano); (2) el desenfoque de movimiento es solo de cámara: en los planos que siguen al chaval hay que bajarlo (`mb`), si no
   él sale borroso; (3) las farolas baratas con intensidad 46 queman la noche: 8 va bien; (4) **la clave de ElevenLabs del entorno sigue en el
   encabezado «Elevenlabs» y la API pide «xi-api-key» → 401**: los efectos del monopatín, la lluvia y la ciudad se sintetizaron en `compose_intento.py`.
+- **«Así funciona: el chip» (`projects/chip_euv/`, 1-12-2026): la máquina EUV de 350 millones.** Javi lo eligió entre cinco ideas («algo muy
+  demandado… lento y perfecto»), pidió 45 s y el precio en el gancho («Trescientos cincuenta millones de euros: eso es lo que cuesta esta máquina…»), y al
+  mandar su voz: «paso a paso de forma progresiva… la distancia de cámara justa con la vista humana… las cosas se van transformando realmente, el móvil
+  como uno de verdad… trabajar en tonalidades oscuras… puedes tardar mucho más con tal de que salga perfecto» y «despacio… la velocidad precisa para que
+  las personas lo vayan entendiendo mientras ocurre». Una sola toma con transformaciones (máquina y contador del precio → ventanilla → gotas → las gotas
+  forman el móvil → rayos X y chip → arena → crisol → lingote → hilos que lo cortan en obleas → láser y plasma a cámara lenta → espejos → Alemania y
+  «0,1 mm» → capas → transistores → chip sobre la uña → la máquina se monta → 250 cajas → móvil). 46,5 s, 2.789 fotogramas a 60 fps. Piezas en `web/src/`
+  (`21_phone.js` móvil real, `22_machine.js`, `23_silicon.js`, `24_euv.js`, `25_chip.js` y `26_mirrors.js` hechos con subagentes, `27_crates.js`,
+  `30_story.js`, `31_camera.js`). Render: aquí y las 6 máquinas (`render-e14-*`). Lecciones: (1) **un reinicio de la sesión mató el render bueno y no lo
+  vi en 7 horas** → regla en «Render en varias máquinas»; (2) **antes de entregar, buscar saltos en los fotogramas finales** (diferencia con el siguiente
+  > 3 × la de los vecinos): la vista previa pequeña escondía 8 (cosas que aparecían o cambiaban de luz en un fotograma: la mesa del estudio dentro de la
+  cámara de vacío, el cambio de juego de luces entre tramos, el crisol, el lingote cambiado por obleas, 3 fotogramas de la pared de la máquina porque
+  `where` y `slow` cambiaban 0,05 s separados, la torre de espejos). Arreglos que sirven siempre: `rigMix` (mezcla dos juegos de luces), fundidos por
+  opacidad con los materiales transparentes DESDE EL PRINCIPIO (cambiar `transparent` en marcha necesita `needsUpdate`), cambio de sitio en un momento
+  oscuro (`dk`, en la pausa entre frases) y los mismos tiempos para lo que va junto. Se rehicieron solo esos tramos (6 máquinas + aquí, `render-e15-*`,
+  ≈ 10 min); (3) **las máquinas de ayuda guardan sus fotogramas viejos y `render_chunk.sh` salta los que existen**: la 1 devolvió el tramo 422–463 sin
+  rehacer (se vio porque eran idénticos byte a byte a los viejos) → ahora `render_chunk.sh` borra sus fotogramas si cambió `web/src`; (4) el subtítulo
+  del primer segundo tapaba el contador del precio → el primer trozo va más abajo (`SUB_Y0`); (5) en los reemplazos con Python, un comentario `//` en
+  medio de una línea se come el resto («Unexpected end of input»): pasó dos veces. Portada: «ESTA MÁQUINA / CUESTA» y debajo el letrero de neón
+  «350.000.000 €» de la propia imagen.
 - **«29N: ¿y ahora qué?» (`projects/elecciones_29n_ahora/`, 30-11-2026, el día después de las generales): ENTREGADO a las 23:05 UTC.** Javi: «el vídeo
   de hoy va a ser sobre las elecciones, ha ganado el PP, qué pasa ahora»; al ver el primer guion (los pasos de la investidura: 23-12, el Rey, 176 / mayoría
   simple, dos meses; guardado en `v1/`) pidió «más corto… no expliques eso, sino qué va a pasar cuando gobiernen PP y Vox, qué hará Pedro Sánchez».

@@ -10,6 +10,10 @@ A=$1; B=$2; X=$3; PFX=${4:-render-e14}; ODD=${ODD:-0}; ALL=${ALL:-0}
 cd "$(dirname "$0")"
 (cd web && npm install --silent >/dev/null 2>&1; ./build.sh)
 mkdir -p out/frames chunks
+# si la escena ha cambiado desde el último render de esta máquina, los fotogramas viejos no valen (SKIP=1 los daría por buenos y se
+# subirían sin rehacer: pasó el 1-12 con el trozo 422–463)
+SRC=$(git rev-parse HEAD:projects/chip_euv/web/src 2>/dev/null)
+if [ "$(cat out/frames/.src 2>/dev/null)" != "$SRC" ]; then find out/frames -name 'f*.jpg' -delete; echo "$SRC" > out/frames/.src; echo "escena nueva: borro los fotogramas viejos"; fi
 if [ "$ODD" = "1" ]; then SEL="i % 2 == 1"; WS="1 3 5"; NW=6; TAG=odd; else SEL="True"; WS="0 1 2"; NW=3; TAG=all; fi
 for attempt in 1 2 3 4; do
   for w in $WS; do FPS=60 SKIP=1 timeout 30000 node web/capture.mjs out/frames --range $A $B $w $NW > out/w$w.log 2>&1 & sleep 5; done
