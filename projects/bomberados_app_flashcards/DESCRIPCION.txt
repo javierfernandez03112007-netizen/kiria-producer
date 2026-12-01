@@ -1,28 +1,27 @@
-🧠 ¿Has utilizado alguna vez Anki para memorizar?
+🧠 Si opositas a bombero, hay algo que te roba el estudio cada día… y ni te das cuenta.
 
-Pues hemos creado nuestro propio sistema de FLASHCARDS dentro de BOMBERADOS:
-✍️ crea tus propias tarjetas de estudio o importa directamente las que ya tienes en Anki,
-⏰ BOMBERADOS te indica automáticamente cuándo repasar cada tarjeta, con un sistema de repetición espaciada basado en la curva del olvido,
-💪 así refuerzas los conceptos justo cuando necesitas volver a recordarlos,
-📚 y puedes crear una biblioteca ilimitada de flashcards, organizar tus temas y tener todo tu material perfectamente ordenado.
+📉 Estudias hoy y mañana no recuerdas ni la mitad: es la CURVA DEL OLVIDO.
+🔁 El truco no es estudiar más: es REPASAR justo antes de olvidar. Cada repaso, se te olvida más despacio.
 
-🚒 Flashcards… en BOMBERADOS. Enlace en la bio.
+🃏 Eso hacen las FLASHCARDS de BOMBERADOS: te dicen cuándo repasar cada tarjeta para que la memoria aguante más y más.
+✍️ Crea las tuyas o importa las que ya tengas en Anki. Sin límite, todo en un sitio.
 
-👇 ¿Cuántas tarjetas tienes ya en Anki? Mándaselo a quien oposite contigo.
+👇 Dime la verdad: ¿cuánto recuerdas de lo que estudiaste ayer?
+📨 Mándaselo a quien oposite contigo.
 
-#bomberos #oposicionesbombero #opositores #oposiciones #flashcards #anki #tecnicasdeestudio #bomberados
+#bomberos #oposicionesbombero #opositores #oposiciones #tecnicasdeestudio #flashcards #bomberados
 
 ---
 
 Versión corta (TikTok):
 
-🧠 ¿Usas Anki? Bomberados tiene sus propias flashcards: crea o importa tus tarjetas de Anki y la app te dice cuándo repasar cada una (repetición espaciada, curva del olvido) 👉 bio. #bomberos #oposicionesbombero #bomberados
+🧠 Si opositas a bombero, mañana no recordarás ni la mitad de lo que estudies hoy. La curva del olvido se puede hackear: repasa justo antes de olvidar. Las flashcards de Bomberados te dicen cuándo 👉 bio. ¿Cuánto recuerdas de ayer? 👇 #bomberos #oposicionesbombero #bomberados
 
 ---
 
 NOTAS PARA LA ENTREGA (no publicar):
-- Serie «DÍA 3/7» de Adrián Luna (Notion, vídeo 1 del miércoles 2). Texto de Adrián casi tal cual + sello final.
-- Anki: solo se nombra (sin su logo). La curva del olvido (Ebbinghaus, 1885) se dibuja como idea, sin cifras inventadas.
-- Comentario fijado: «📌 ¿Cuántas tarjetas tienes ya en Anki? 👇».
-- Faltan grabaciones: TODO lo de flashcards (crear una tarjeta, importar de Anki, la pantalla de «repasar hoy» y la biblioteca). De momento, recreadas al estilo de la app.
-- Sin «prueba gratis 5 días» (orden de la marca para esta serie).
+- DÍA 3/7 de la serie de Adrián (Notion «MIERCOLES 2», vídeo 1). Guion con las pautas de Javi del 1 dic (gancho que segmenta
+  y da curiosidad en 3 s, cortes cada 1–2 s, textos de 3–5 palabras).
+- Comentario fijado sugerido: «📌 ¿Cuánto % te acuerdas de lo que estudiaste ayer? Sé sincero 👇».
+- La curva del olvido: Ebbinghaus (1885), replicado en 2015 (FUENTES.md). «Ni la mitad» se queda corto respecto al dato.
+- Sin «prueba gratis» (serie de anuncios de la app). Anki solo se nombra en la voz y en el texto, nunca en pantalla.
