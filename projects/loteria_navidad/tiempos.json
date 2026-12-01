@@ -1,0 +1,680 @@
+[
+ {
+  "text": "Si compraras todos los décimos de Navidad, ganarías todos los premios… y perderías más de 1.400 millones.",
+  "start": 0.0,
+  "end": 7.68,
+  "words": [
+   {
+    "w": "Si",
+    "start": 0.0,
+    "end": 0.24
+   },
+   {
+    "w": "compraras",
+    "start": 0.24,
+    "end": 0.86
+   },
+   {
+    "w": "todos",
+    "start": 0.86,
+    "end": 1.04
+   },
+   {
+    "w": "los",
+    "start": 1.04,
+    "end": 1.2
+   },
+   {
+    "w": "décimos",
+    "start": 1.2,
+    "end": 1.76
+   },
+   {
+    "w": "de",
+    "start": 1.76,
+    "end": 1.84
+   },
+   {
+    "w": "Navidad,",
+    "start": 1.84,
+    "end": 2.55
+   },
+   {
+    "w": "ganarías",
+    "start": 2.55,
+    "end": 3.27
+   },
+   {
+    "w": "todos",
+    "start": 3.27,
+    "end": 3.59
+   },
+   {
+    "w": "los",
+    "start": 3.59,
+    "end": 3.75
+   },
+   {
+    "w": "premios…",
+    "start": 3.75,
+    "end": 4.68
+   },
+   {
+    "w": "y",
+    "start": 4.68,
+    "end": 4.76
+   },
+   {
+    "w": "perderías",
+    "start": 4.76,
+    "end": 5.56
+   },
+   {
+    "w": "más",
+    "start": 5.56,
+    "end": 5.72
+   },
+   {
+    "w": "de",
+    "start": 5.72,
+    "end": 5.88
+   },
+   {
+    "w": "1.400",
+    "start": 5.88,
+    "end": 7.16
+   },
+   {
+    "w": "millones.",
+    "start": 7.16,
+    "end": 7.68
+   }
+  ]
+ },
+ {
+  "text": "¿Cuánto te devuelve de verdad tu décimo?",
+  "start": 8.03,
+  "end": 9.83,
+  "words": [
+   {
+    "w": "¿Cuánto",
+    "start": 8.03,
+    "end": 8.23
+   },
+   {
+    "w": "te",
+    "start": 8.23,
+    "end": 8.39
+   },
+   {
+    "w": "devuelve",
+    "start": 8.39,
+    "end": 8.87
+   },
+   {
+    "w": "de",
+    "start": 8.87,
+    "end": 8.95
+   },
+   {
+    "w": "verdad",
+    "start": 8.95,
+    "end": 9.27
+   },
+   {
+    "w": "tu",
+    "start": 9.27,
+    "end": 9.51
+   },
+   {
+    "w": "décimo?",
+    "start": 9.51,
+    "end": 9.83
+   }
+  ]
+ },
+ {
+  "text": "En el bombo hay 100.000 números… y cada uno se vende 2.050 veces.",
+  "start": 10.23,
+  "end": 15.56,
+  "words": [
+   {
+    "w": "En",
+    "start": 10.23,
+    "end": 10.324
+   },
+   {
+    "w": "el",
+    "start": 10.324,
+    "end": 10.44
+   },
+   {
+    "w": "bombo",
+    "start": 10.44,
+    "end": 11.0
+   },
+   {
+    "w": "hay",
+    "start": 11.0,
+    "end": 11.24
+   },
+   {
+    "w": "100.000",
+    "start": 11.24,
+    "end": 11.96
+   },
+   {
+    "w": "números…",
+    "start": 11.96,
+    "end": 12.82
+   },
+   {
+    "w": "y",
+    "start": 12.82,
+    "end": 12.91
+   },
+   {
+    "w": "cada",
+    "start": 12.91,
+    "end": 13.12
+   },
+   {
+    "w": "uno",
+    "start": 13.12,
+    "end": 13.44
+   },
+   {
+    "w": "se",
+    "start": 13.44,
+    "end": 13.6
+   },
+   {
+    "w": "vende",
+    "start": 13.6,
+    "end": 14.0
+   },
+   {
+    "w": "2.050",
+    "start": 14.0,
+    "end": 15.12
+   },
+   {
+    "w": "veces.",
+    "start": 15.12,
+    "end": 15.56
+   }
+  ]
+ },
+ {
+  "text": "De cada 20 euros, 14 vuelven en premios. 6 se quedan en Loterías, que es del Estado.",
+  "start": 15.96,
+  "end": 21.65,
+  "words": [
+   {
+    "w": "De",
+    "start": 15.96,
+    "end": 16.071
+   },
+   {
+    "w": "cada",
+    "start": 16.071,
+    "end": 16.33
+   },
+   {
+    "w": "20",
+    "start": 16.33,
+    "end": 16.73
+   },
+   {
+    "w": "euros,",
+    "start": 16.73,
+    "end": 17.26
+   },
+   {
+    "w": "14",
+    "start": 17.26,
+    "end": 17.76
+   },
+   {
+    "w": "vuelven",
+    "start": 17.76,
+    "end": 18.24
+   },
+   {
+    "w": "en",
+    "start": 18.24,
+    "end": 18.4
+   },
+   {
+    "w": "premios.",
+    "start": 18.4,
+    "end": 19.0
+   },
+   {
+    "w": "6",
+    "start": 19.0,
+    "end": 19.38
+   },
+   {
+    "w": "se",
+    "start": 19.38,
+    "end": 19.54
+   },
+   {
+    "w": "quedan",
+    "start": 19.54,
+    "end": 19.94
+   },
+   {
+    "w": "en",
+    "start": 19.94,
+    "end": 20.1
+   },
+   {
+    "w": "Loterías,",
+    "start": 20.1,
+    "end": 20.82
+   },
+   {
+    "w": "que",
+    "start": 20.82,
+    "end": 20.98
+   },
+   {
+    "w": "es",
+    "start": 20.98,
+    "end": 21.14
+   },
+   {
+    "w": "del",
+    "start": 21.14,
+    "end": 21.38
+   },
+   {
+    "w": "Estado.",
+    "start": 21.38,
+    "end": 21.65
+   }
+  ]
+ },
+ {
+  "text": "El Gordo: 400.000 euros por décimo… pero Hacienda se queda 72.000.",
+  "start": 22.05,
+  "end": 27.48,
+  "words": [
+   {
+    "w": "El",
+    "start": 22.05,
+    "end": 22.12
+   },
+   {
+    "w": "Gordo:",
+    "start": 22.12,
+    "end": 22.79
+   },
+   {
+    "w": "400.000",
+    "start": 22.79,
+    "end": 23.95
+   },
+   {
+    "w": "euros",
+    "start": 23.95,
+    "end": 24.27
+   },
+   {
+    "w": "por",
+    "start": 24.27,
+    "end": 24.43
+   },
+   {
+    "w": "décimo…",
+    "start": 24.43,
+    "end": 25.36
+   },
+   {
+    "w": "pero",
+    "start": 25.36,
+    "end": 25.46
+   },
+   {
+    "w": "Hacienda",
+    "start": 25.46,
+    "end": 26.1
+   },
+   {
+    "w": "se",
+    "start": 26.1,
+    "end": 26.18
+   },
+   {
+    "w": "queda",
+    "start": 26.18,
+    "end": 26.58
+   },
+   {
+    "w": "72.000.",
+    "start": 26.58,
+    "end": 27.48
+   }
+  ]
+ },
+ {
+  "text": "Toca uno de cada 100.000: con un décimo al año, tardarías de media 100.000 años.",
+  "start": 27.88,
+  "end": 32.86,
+  "words": [
+   {
+    "w": "Toca",
+    "start": 27.88,
+    "end": 28.32
+   },
+   {
+    "w": "uno",
+    "start": 28.32,
+    "end": 28.56
+   },
+   {
+    "w": "de",
+    "start": 28.56,
+    "end": 28.64
+   },
+   {
+    "w": "cada",
+    "start": 28.64,
+    "end": 28.88
+   },
+   {
+    "w": "100.000:",
+    "start": 28.88,
+    "end": 29.62
+   },
+   {
+    "w": "con",
+    "start": 29.62,
+    "end": 29.7
+   },
+   {
+    "w": "un",
+    "start": 29.7,
+    "end": 29.86
+   },
+   {
+    "w": "décimo",
+    "start": 29.86,
+    "end": 30.26
+   },
+   {
+    "w": "al",
+    "start": 30.26,
+    "end": 30.42
+   },
+   {
+    "w": "año,",
+    "start": 30.42,
+    "end": 30.8
+   },
+   {
+    "w": "tardarías",
+    "start": 30.8,
+    "end": 31.3
+   },
+   {
+    "w": "de",
+    "start": 31.3,
+    "end": 31.46
+   },
+   {
+    "w": "media",
+    "start": 31.46,
+    "end": 31.86
+   },
+   {
+    "w": "100.000",
+    "start": 31.86,
+    "end": 32.58
+   },
+   {
+    "w": "años.",
+    "start": 32.58,
+    "end": 32.86
+   }
+  ]
+ },
+ {
+  "text": "Y 85 de cada 100 décimos no ganan nada: ni siquiera recuperan los 20 euros.",
+  "start": 33.31,
+  "end": 38.62,
+  "words": [
+   {
+    "w": "Y",
+    "start": 33.31,
+    "end": 33.568
+   },
+   {
+    "w": "85",
+    "start": 33.568,
+    "end": 34.17
+   },
+   {
+    "w": "de",
+    "start": 34.17,
+    "end": 34.33
+   },
+   {
+    "w": "cada",
+    "start": 34.33,
+    "end": 34.57
+   },
+   {
+    "w": "100",
+    "start": 34.57,
+    "end": 34.89
+   },
+   {
+    "w": "décimos",
+    "start": 34.89,
+    "end": 35.45
+   },
+   {
+    "w": "no",
+    "start": 35.45,
+    "end": 35.61
+   },
+   {
+    "w": "ganan",
+    "start": 35.61,
+    "end": 36.17
+   },
+   {
+    "w": "nada:",
+    "start": 36.17,
+    "end": 36.58
+   },
+   {
+    "w": "ni",
+    "start": 36.58,
+    "end": 36.66
+   },
+   {
+    "w": "siquiera",
+    "start": 36.66,
+    "end": 37.14
+   },
+   {
+    "w": "recuperan",
+    "start": 37.14,
+    "end": 37.78
+   },
+   {
+    "w": "los",
+    "start": 37.78,
+    "end": 37.94
+   },
+   {
+    "w": "20",
+    "start": 37.94,
+    "end": 38.34
+   },
+   {
+    "w": "euros.",
+    "start": 38.34,
+    "end": 38.62
+   }
+  ]
+ },
+ {
+  "text": "¿Cuánto te devuelve tu décimo? De media, 13 euros de cada 20… pero casi siempre se los lleva otro.",
+  "start": 39.07,
+  "end": 44.975,
+  "words": [
+   {
+    "w": "¿Cuánto",
+    "start": 39.07,
+    "end": 39.26
+   },
+   {
+    "w": "te",
+    "start": 39.26,
+    "end": 39.42
+   },
+   {
+    "w": "devuelve",
+    "start": 39.42,
+    "end": 39.9
+   },
+   {
+    "w": "tu",
+    "start": 39.9,
+    "end": 40.14
+   },
+   {
+    "w": "décimo?",
+    "start": 40.14,
+    "end": 40.65
+   },
+   {
+    "w": "De",
+    "start": 40.65,
+    "end": 40.79
+   },
+   {
+    "w": "media,",
+    "start": 40.79,
+    "end": 41.37
+   },
+   {
+    "w": "13",
+    "start": 41.37,
+    "end": 41.72
+   },
+   {
+    "w": "euros",
+    "start": 41.72,
+    "end": 42.04
+   },
+   {
+    "w": "de",
+    "start": 42.04,
+    "end": 42.2
+   },
+   {
+    "w": "cada",
+    "start": 42.2,
+    "end": 42.44
+   },
+   {
+    "w": "20…",
+    "start": 42.44,
+    "end": 43.238
+   },
+   {
+    "w": "pero",
+    "start": 43.238,
+    "end": 43.377
+   },
+   {
+    "w": "casi",
+    "start": 43.377,
+    "end": 43.695
+   },
+   {
+    "w": "siempre",
+    "start": 43.695,
+    "end": 44.013
+   },
+   {
+    "w": "se",
+    "start": 44.013,
+    "end": 44.171
+   },
+   {
+    "w": "los",
+    "start": 44.171,
+    "end": 44.33
+   },
+   {
+    "w": "lleva",
+    "start": 44.33,
+    "end": 44.727
+   },
+   {
+    "w": "otro.",
+    "start": 44.727,
+    "end": 44.975
+   }
+  ]
+ },
+ {
+  "text": "Mándaselo a quien compra un décimo en cada bar.",
+  "start": 45.442,
+  "end": 47.586,
+  "words": [
+   {
+    "w": "Mándaselo",
+    "start": 45.442,
+    "end": 45.998
+   },
+   {
+    "w": "a",
+    "start": 45.998,
+    "end": 46.077
+   },
+   {
+    "w": "quien",
+    "start": 46.077,
+    "end": 46.236
+   },
+   {
+    "w": "compra",
+    "start": 46.236,
+    "end": 46.554
+   },
+   {
+    "w": "un",
+    "start": 46.554,
+    "end": 46.712
+   },
+   {
+    "w": "décimo",
+    "start": 46.712,
+    "end": 47.03
+   },
+   {
+    "w": "en",
+    "start": 47.03,
+    "end": 47.11
+   },
+   {
+    "w": "cada",
+    "start": 47.11,
+    "end": 47.427
+   },
+   {
+    "w": "bar.",
+    "start": 47.427,
+    "end": 47.586
+   }
+  ]
+ }
+]
