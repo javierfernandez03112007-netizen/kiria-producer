@@ -572,8 +572,6 @@ function modos(t) {
   });
   // hasta 6 jugadores
   const k6 = pop(t, T.seis1 - 0.08, 0.35); if (k6 > 0) chip(540, 1420, 'HASTA 6 JUGADORES', GOLD2, Math.min(1, k6 * 2), 0.8 + 0.25 * k6 + 0.25 * blip(t, T.seis1 + 0.1), 70);
-  const kp = sm(T.preguntados - 0.1, T.preguntados + 0.15, t) * (1 - sm(T.o3 - 0.05, T.o3 + 0.1, t));
-  chip(540, 1420, 'COMO EN PREGUNTADOS', ORANGE, kp, 0.95, 60);
   g.restore();
 }
 // ---- los manuales caen dentro de la ruleta
