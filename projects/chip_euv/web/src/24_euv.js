@@ -39,8 +39,8 @@ const _m4e = new THREE.Matrix4(), _qe = new THREE.Quaternion(), _s3e = new THREE
 // modo rápido: k = intensidad del resplandor (0–1); las estelas caen de la boquilla al recogedor
 function euvFast(t, k = 1) { const E = EUV; E.streaks.visible = true; E.drop.visible = false;
   for (let i = 0; i < E.N; i++) { const u = ((t * 1.6 + i / E.N) % 1), y = 0.27 - u * 0.6; _p3e.set(0, y, 0); _s3e.set(1, 1, 1); _m4e.compose(_p3e, _qe.identity(), _s3e); E.streaks.setMatrixAt(i, _m4e); } E.streaks.instanceMatrix.needsUpdate = true;
-  const fl = 0.85 + 0.15 * Math.sin(t * 61) * Math.sin(t * 23); E.glow.material.opacity = 0.9 * k * fl; E.glow.scale.setScalar(0.16 * (0.9 + 0.1 * fl)); E.core.material.opacity = k * fl; E.core.scale.setScalar(0.035);
-  E.light.intensity = 3.5 * k * fl; E.lzM.opacity = 0; E.lzGlow.material.opacity = 0; }
+  const fl = 0.85 + 0.15 * Math.sin(t * 61) * Math.sin(t * 23); E.glow.material.opacity = 0.55 * k * fl; E.glow.scale.setScalar(0.09 * (0.9 + 0.1 * fl)); E.core.material.opacity = 0.8 * k * fl; E.core.scale.setScalar(0.022);
+  E.light.intensity = 1.6 * k * fl; E.lzM.opacity = 0; E.lzGlow.material.opacity = 0; }
 // modo lento: s = { fall: 0–1 (la gota baja hasta el centro), l1: 0–1 (primer disparo), flat: 0–1 (se aplasta), l2: 0–1 (segundo disparo), plasma: 0–1 }
 function euvSlow(s) { const E = EUV; E.streaks.visible = false; E.drop.visible = (s.plasma ?? 0) < 0.6;
   const y = lerp(0.24, 0, eio(clamp(s.fall ?? 1))); E.drop.position.set(0, y, 0);

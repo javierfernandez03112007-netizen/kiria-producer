@@ -2,7 +2,7 @@
 // Todo en el sitio del móvil (debajo de él): los granos de arena caen del chip y forman un montón; el montón se funde (silicio líquido, naranja) dentro de
 // un crisol que aparece mientras la cámara se aleja; una semilla toca el baño y sube girando: crece el lingote (método Czochralski), al rojo abajo y gris
 // metálico al enfriarse; se tumba, un hilo lo corta en obleas que se separan, y una viene hacia la cámara (espejo con un leve tornasol).
-const SIL = { P0: new THREE.Vector3(0, -0.14, 0), N: 3600 };
+const SIL = { P0: new THREE.Vector3(0, -0.14, 0), N: 2400 };
 function buildSilicon(parent) { const G = new THREE.Group(); G.position.copy(SIL.P0); parent.add(G); SIL.G = G;
   // la mesa oscura donde cae la arena
   const top = new THREE.Mesh(new THREE.CircleGeometry(0.6, 64), new THREE.MeshStandardMaterial({ color: 0x050505, roughness: 0.92, metalness: 0.05, envMapIntensity: 0.2 })); top.rotation.x = -Math.PI / 2; top.receiveShadow = true; G.add(top); SIL.table = top;
@@ -52,6 +52,8 @@ function siliconAt(t, s) { const fall = clamp(s.fall ?? 0), melt = clamp(s.melt 
       _es.set(g.rot[0] + (land ? 0 : t * 6), g.rot[1], g.rot[2] + (land ? 0 : t * 4)); _qs.setFromEuler(_es); _ss.setScalar(g.s * (u > 0 ? 1 : 0.001) * (1 - 0.6 * m)); _ms.compose(_ps, _qs, _ss); SIL.grains.setMatrixAt(i, _ms); }
     SIL.grains.instanceMatrix.needsUpdate = true; SIL.grainM.emissiveIntensity = 2.2 * eio(melt); SIL.grainM.emissive.setRGB(1, 0.42 + 0.1 * melt, 0.08); }
   // el crisol y el baño: aparecen al fundirse (escalan desde el tamaño del montón)
+  const keep = pick > 0.25;                          // al venir la oblea a cámara, se quita lo demás (va a entrar en la máquina)
+  SIL.cr.children.forEach(o => { if (o !== SIL.wg) o.visible = !keep; }); SIL.waf.forEach((w, i) => { if (keep && i !== Math.floor(SIL.waf.length / 2)) w.visible = false; });
   SIL.cr.visible = sc > 0.001; SIL.cr.scale.setScalar(Math.max(0.001, sc)); SIL.cr.position.y = -0.15 * sc; SIL.table.visible = sc < 0.02;   // la mesa de la arena se quita al salir el crisol (si no, el baño y la mesa se pelean)
   SIL.meltM.emissiveIntensity = 2.4 * (1 - 0.3 * cool) * (0.92 + 0.08 * Math.sin(t * 7)); SIL.meltL.intensity = 4 * sc * (1 - cool * 0.5);
   // el lingote: crece hacia arriba desde el baño (la semilla baja, toca y sube)

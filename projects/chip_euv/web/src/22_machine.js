@@ -59,12 +59,12 @@ function buildMachine() { const G = new THREE.Group(), U = G.userData;
 // la sala limpia: suelo técnico, paredes blancas, techo de filtros con luz ámbar
 function buildCleanroom() { const G = new THREE.Group();
   const ft = floorTex(); ft.wrapS = ft.wrapT = THREE.RepeatWrapping; ft.repeat.set(40, 40);
-  const floor = new THREE.Mesh(new THREE.PlaneGeometry(24, 24), new THREE.MeshStandardMaterial({ map: ft, color: 0xffffff, roughness: 0.38, metalness: 0.3, envMapIntensity: 0.5 })); floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true; G.add(floor);
-  const wallM = new THREE.MeshStandardMaterial({ map: panelTex(21, '#d9d6cf'), color: 0xffffff, roughness: 0.6, envMapIntensity: 0.4 }); wallM.map.wrapS = THREE.RepeatWrapping; wallM.map.repeat.set(6, 1);
+  const floor = new THREE.Mesh(new THREE.PlaneGeometry(24, 24), new THREE.MeshStandardMaterial({ map: ft, color: 0x9a9da3, roughness: 0.32, metalness: 0.35, envMapIntensity: 0.4 })); floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true; G.add(floor);
+  const wallM = new THREE.MeshStandardMaterial({ map: panelTex(21, '#8c877d'), color: 0xffffff, roughness: 0.75, envMapIntensity: 0.25 }); wallM.map.wrapS = THREE.RepeatWrapping; wallM.map.repeat.set(6, 1);
   const back = new THREE.Mesh(new THREE.PlaneGeometry(24, 4.6), wallM); back.position.set(2, 2.3, -4.2); back.receiveShadow = true; G.add(back);
   const side = new THREE.Mesh(new THREE.PlaneGeometry(14, 4.6), wallM); side.rotation.y = Math.PI / 2; side.position.set(-5.5, 2.3, 2.8); G.add(side);
   // techo de filtros: retícula oscura con paneles de luz ámbar
-  const lampM = new THREE.MeshBasicMaterial({ color: 0xffc46a }); S.ceilLamp = lampM;
+  const lampM = new THREE.MeshBasicMaterial({ color: 0xc8924a }); S.ceilLamp = lampM;
   for (let i = -4; i <= 8; i++) for (let j = -3; j <= 4; j++) { if ((i + j) % 2) continue; const p = new THREE.Mesh(new THREE.PlaneGeometry(1.1, 0.5), lampM); p.rotation.x = Math.PI / 2; p.position.set(i * 1.2, 4.58, j * 1.2); G.add(p); }
   const ceil = new THREE.Mesh(new THREE.PlaneGeometry(24, 14), new THREE.MeshStandardMaterial({ color: 0x2a2620, roughness: 0.9 })); ceil.rotation.x = Math.PI / 2; ceil.position.set(2, 4.6, 0); G.add(ceil);
   return G; }

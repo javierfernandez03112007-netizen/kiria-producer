@@ -1231,12 +1231,12 @@ function buildMachine() { const G = new THREE.Group(), U = G.userData;
 // la sala limpia: suelo técnico, paredes blancas, techo de filtros con luz ámbar
 function buildCleanroom() { const G = new THREE.Group();
   const ft = floorTex(); ft.wrapS = ft.wrapT = THREE.RepeatWrapping; ft.repeat.set(40, 40);
-  const floor = new THREE.Mesh(new THREE.PlaneGeometry(24, 24), new THREE.MeshStandardMaterial({ map: ft, color: 0xffffff, roughness: 0.38, metalness: 0.3, envMapIntensity: 0.5 })); floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true; G.add(floor);
-  const wallM = new THREE.MeshStandardMaterial({ map: panelTex(21, '#d9d6cf'), color: 0xffffff, roughness: 0.6, envMapIntensity: 0.4 }); wallM.map.wrapS = THREE.RepeatWrapping; wallM.map.repeat.set(6, 1);
+  const floor = new THREE.Mesh(new THREE.PlaneGeometry(24, 24), new THREE.MeshStandardMaterial({ map: ft, color: 0x9a9da3, roughness: 0.32, metalness: 0.35, envMapIntensity: 0.4 })); floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true; G.add(floor);
+  const wallM = new THREE.MeshStandardMaterial({ map: panelTex(21, '#8c877d'), color: 0xffffff, roughness: 0.75, envMapIntensity: 0.25 }); wallM.map.wrapS = THREE.RepeatWrapping; wallM.map.repeat.set(6, 1);
   const back = new THREE.Mesh(new THREE.PlaneGeometry(24, 4.6), wallM); back.position.set(2, 2.3, -4.2); back.receiveShadow = true; G.add(back);
   const side = new THREE.Mesh(new THREE.PlaneGeometry(14, 4.6), wallM); side.rotation.y = Math.PI / 2; side.position.set(-5.5, 2.3, 2.8); G.add(side);
   // techo de filtros: retícula oscura con paneles de luz ámbar
-  const lampM = new THREE.MeshBasicMaterial({ color: 0xffc46a }); S.ceilLamp = lampM;
+  const lampM = new THREE.MeshBasicMaterial({ color: 0xc8924a }); S.ceilLamp = lampM;
   for (let i = -4; i <= 8; i++) for (let j = -3; j <= 4; j++) { if ((i + j) % 2) continue; const p = new THREE.Mesh(new THREE.PlaneGeometry(1.1, 0.5), lampM); p.rotation.x = Math.PI / 2; p.position.set(i * 1.2, 4.58, j * 1.2); G.add(p); }
   const ceil = new THREE.Mesh(new THREE.PlaneGeometry(24, 14), new THREE.MeshStandardMaterial({ color: 0x2a2620, roughness: 0.9 })); ceil.rotation.x = Math.PI / 2; ceil.position.set(2, 4.6, 0); G.add(ceil);
   return G; }
@@ -1253,7 +1253,7 @@ const euro = n => Math.round(n).toLocaleString('es-ES').replace(/,/g, '.');
 // Todo en el sitio del móvil (debajo de él): los granos de arena caen del chip y forman un montón; el montón se funde (silicio líquido, naranja) dentro de
 // un crisol que aparece mientras la cámara se aleja; una semilla toca el baño y sube girando: crece el lingote (método Czochralski), al rojo abajo y gris
 // metálico al enfriarse; se tumba, un hilo lo corta en obleas que se separan, y una viene hacia la cámara (espejo con un leve tornasol).
-const SIL = { P0: new THREE.Vector3(0, -0.14, 0), N: 3600 };
+const SIL = { P0: new THREE.Vector3(0, -0.14, 0), N: 2400 };
 function buildSilicon(parent) { const G = new THREE.Group(); G.position.copy(SIL.P0); parent.add(G); SIL.G = G;
   // la mesa oscura donde cae la arena
   const top = new THREE.Mesh(new THREE.CircleGeometry(0.6, 64), new THREE.MeshStandardMaterial({ color: 0x050505, roughness: 0.92, metalness: 0.05, envMapIntensity: 0.2 })); top.rotation.x = -Math.PI / 2; top.receiveShadow = true; G.add(top); SIL.table = top;
@@ -1303,6 +1303,8 @@ function siliconAt(t, s) { const fall = clamp(s.fall ?? 0), melt = clamp(s.melt 
       _es.set(g.rot[0] + (land ? 0 : t * 6), g.rot[1], g.rot[2] + (land ? 0 : t * 4)); _qs.setFromEuler(_es); _ss.setScalar(g.s * (u > 0 ? 1 : 0.001) * (1 - 0.6 * m)); _ms.compose(_ps, _qs, _ss); SIL.grains.setMatrixAt(i, _ms); }
     SIL.grains.instanceMatrix.needsUpdate = true; SIL.grainM.emissiveIntensity = 2.2 * eio(melt); SIL.grainM.emissive.setRGB(1, 0.42 + 0.1 * melt, 0.08); }
   // el crisol y el baño: aparecen al fundirse (escalan desde el tamaño del montón)
+  const keep = pick > 0.25;                          // al venir la oblea a cámara, se quita lo demás (va a entrar en la máquina)
+  SIL.cr.children.forEach(o => { if (o !== SIL.wg) o.visible = !keep; }); SIL.waf.forEach((w, i) => { if (keep && i !== Math.floor(SIL.waf.length / 2)) w.visible = false; });
   SIL.cr.visible = sc > 0.001; SIL.cr.scale.setScalar(Math.max(0.001, sc)); SIL.cr.position.y = -0.15 * sc; SIL.table.visible = sc < 0.02;   // la mesa de la arena se quita al salir el crisol (si no, el baño y la mesa se pelean)
   SIL.meltM.emissiveIntensity = 2.4 * (1 - 0.3 * cool) * (0.92 + 0.08 * Math.sin(t * 7)); SIL.meltL.intensity = 4 * sc * (1 - cool * 0.5);
   // el lingote: crece hacia arriba desde el baño (la semilla baja, toca y sube)
@@ -1358,8 +1360,8 @@ const _m4e = new THREE.Matrix4(), _qe = new THREE.Quaternion(), _s3e = new THREE
 // modo rápido: k = intensidad del resplandor (0–1); las estelas caen de la boquilla al recogedor
 function euvFast(t, k = 1) { const E = EUV; E.streaks.visible = true; E.drop.visible = false;
   for (let i = 0; i < E.N; i++) { const u = ((t * 1.6 + i / E.N) % 1), y = 0.27 - u * 0.6; _p3e.set(0, y, 0); _s3e.set(1, 1, 1); _m4e.compose(_p3e, _qe.identity(), _s3e); E.streaks.setMatrixAt(i, _m4e); } E.streaks.instanceMatrix.needsUpdate = true;
-  const fl = 0.85 + 0.15 * Math.sin(t * 61) * Math.sin(t * 23); E.glow.material.opacity = 0.9 * k * fl; E.glow.scale.setScalar(0.16 * (0.9 + 0.1 * fl)); E.core.material.opacity = k * fl; E.core.scale.setScalar(0.035);
-  E.light.intensity = 3.5 * k * fl; E.lzM.opacity = 0; E.lzGlow.material.opacity = 0; }
+  const fl = 0.85 + 0.15 * Math.sin(t * 61) * Math.sin(t * 23); E.glow.material.opacity = 0.55 * k * fl; E.glow.scale.setScalar(0.09 * (0.9 + 0.1 * fl)); E.core.material.opacity = 0.8 * k * fl; E.core.scale.setScalar(0.022);
+  E.light.intensity = 1.6 * k * fl; E.lzM.opacity = 0; E.lzGlow.material.opacity = 0; }
 // modo lento: s = { fall: 0–1 (la gota baja hasta el centro), l1: 0–1 (primer disparo), flat: 0–1 (se aplasta), l2: 0–1 (segundo disparo), plasma: 0–1 }
 function euvSlow(s) { const E = EUV; E.streaks.visible = false; E.drop.visible = (s.plasma ?? 0) < 0.6;
   const y = lerp(0.24, 0, eio(clamp(s.fall ?? 1))); E.drop.position.set(0, y, 0);
@@ -1486,6 +1488,39 @@ const WIN_LIT = [];
 function winLitMat(i, zone) { const k = zone + i; if (WIN_LIT[k]) return WIN_LIT[k]; const cols = [0xffc982, 0xffb46a, 0xffe0b0, 0x9fc4ff];
   return WIN_LIT[k] = nightMat(new THREE.MeshStandardMaterial({ color: 0x302418, emissive: cols[i % 4], emissiveIntensity: [2.2, 1.7, 2.6, 1.3][i % 4], roughness: 0.4 }), zone); }
 function lightWindows(root, frac, seed, zone = 'city', glassM = T.glassDark) { const R = rng(seed); root.traverse(o => { if (o.isMesh && o.material === glassM && R() < frac) o.material = winLitMat(Math.floor(R() * 4), zone); }); }
+// ---------------------------------------------------------------- «Así funciona: el chip»: LA MÁQUINA SE MONTA (30 AÑOS) Y VIAJA EN 250 CAJAS
+// Montaje: cada pieza de la máquina llega a su sitio desde fuera, una tras otra (vista despiezada que se cierra). Cajas: la máquina se encoge pieza a pieza
+// y en su lugar aparecen 250 cajas de madera apiladas (se cuentan). Final: las cajas vuelan hacia un punto y de ahí crece el móvil (grande, en la sala).
+const CRT = { N: 250, size: [0.8, 0.62, 0.62] };
+function crateTex() { return canvasTex(512, 512, (g, w, h) => { g.fillStyle = '#b98a55'; g.fillRect(0, 0, w, h); const R = rng(12);
+  for (let i = 0; i < 6; i++) { const y = i * h / 6; g.fillStyle = `rgb(${170 + R() * 30 | 0},${120 + R() * 25 | 0},${70 + R() * 20 | 0})`; g.fillRect(0, y + 3, w, h / 6 - 6); g.strokeStyle = 'rgba(70,45,20,0.35)'; g.lineWidth = 2;
+    for (let k = 0; k < 9; k++) { g.beginPath(); const yy = y + 8 + R() * (h / 6 - 16); g.moveTo(0, yy); g.bezierCurveTo(w * 0.3, yy + R() * 6 - 3, w * 0.7, yy + R() * 6 - 3, w, yy); g.stroke(); } }
+  g.fillStyle = '#7a5530'; g.fillRect(0, 0, w, 26); g.fillRect(0, h - 26, w, 26); g.fillRect(0, 0, 26, h); g.fillRect(w - 26, 0, 26, h);
+  g.strokeStyle = 'rgba(30,22,14,0.8)'; g.lineWidth = 10; g.beginPath(); g.moveTo(w * 0.42, h * 0.62); g.lineTo(w * 0.42, h * 0.38); g.moveTo(w * 0.36, h * 0.45); g.lineTo(w * 0.42, h * 0.36); g.lineTo(w * 0.48, h * 0.45);
+  g.moveTo(w * 0.6, h * 0.62); g.lineTo(w * 0.6, h * 0.38); g.moveTo(w * 0.54, h * 0.45); g.lineTo(w * 0.6, h * 0.36); g.lineTo(w * 0.66, h * 0.45); g.stroke(); }); }
+function buildCrates(parent) { const G = new THREE.Group(); parent.add(G); CRT.G = G;
+  const m = new THREE.MeshStandardMaterial({ map: crateTex(), roughness: 0.82, metalness: 0, envMapIntensity: 0.4 });
+  CRT.mesh = new THREE.InstancedMesh(new THREE.BoxGeometry(...CRT.size), m, CRT.N); CRT.mesh.castShadow = true; CRT.mesh.receiveShadow = true; CRT.mesh.frustumCulled = false; G.add(CRT.mesh);
+  // sitio de cada caja: pila de 10 × 5 × 5 donde estaba la máquina (centro x ≈ 1,5)
+  const [sx, sy, sz] = CRT.size, R = rng(4); CRT.slot = []; let i = 0;
+  for (let y = 0; y < 5; y++) for (let z = 0; z < 5; z++) for (let x = 0; x < 10; x++) { if (i >= CRT.N) break; CRT.slot.push({ p: [1.5 + (x - 4.5) * (sx + 0.04), sy / 2 + y * (sy + 0.02), (z - 2) * (sz + 0.04)], r: (R() - 0.5) * 0.06, d: i / CRT.N, rnd: [R(), R(), R()] }); i++; }
+  // orden de aparición: de abajo arriba
+  return G; }
+// las piezas de la máquina: se guarda su sitio y una dirección «de despiece» para montarla y desmontarla
+function machineParts(M) { if (M.userData.parts) return M.userData.parts; const R = rng(21), parts = [];
+  M.children.forEach((o, i) => { const p0 = o.position.clone(), dir = _v(R() - 0.5, R() * 0.8 + 0.2, R() - 0.5).normalize(); parts.push({ o, p0, s0: o.scale.clone(), dir, d: R() * 0.75 + (p0.y > 2.4 ? 0.2 : 0) }); });
+  M.userData.parts = parts; return parts; }
+// build: 0–1 (montaje; 1 = entera) · pack: 0–1 (se encoge pieza a pieza al convertirse en cajas)
+function machineAssembly(M, build, pack) { const parts = machineParts(M);
+  for (const P of parts) { const a = eio(clamp((build - P.d * 0.7) / 0.3)), k = eio(clamp((pack - P.d * 0.6) / 0.4));
+    P.o.position.copy(P.p0).addScaledVector(P.dir, 6 * (1 - a)); P.o.scale.copy(P.s0).multiplyScalar(Math.max(0.001, (0.15 + 0.85 * a) * (1 - k))); P.o.visible = a > 0.001 && k < 0.999; } }
+const _mc = new THREE.Matrix4(), _qc = new THREE.Quaternion(), _ec = new THREE.Euler(), _pc = new THREE.Vector3(), _sc = new THREE.Vector3();
+// count: 0–250 (cajas que han llegado) · gather: 0–1 (vuelan hacia «to», el centro del móvil grande, y se encogen)
+function cratesAt(t, s, to) { const n = s.count ?? 0, ga = clamp(s.gather ?? 0); CRT.mesh.visible = n > 0.01 && ga < 0.999; if (!CRT.mesh.visible) return;
+  for (let i = 0; i < CRT.N; i++) { const S2 = CRT.slot[i], k = clamp(n - i), e = eo(k), g = eio(clamp((ga - S2.d * 0.5) / 0.5));
+    _pc.set(S2.p[0], S2.p[1] + 1.2 * (1 - e), S2.p[2]); if (to) _pc.lerp(to, g);
+    _ec.set(S2.rnd[0] * 0.6 * g, S2.r + S2.rnd[1] * 3 * g, S2.rnd[2] * 0.6 * g); _qc.setFromEuler(_ec); _sc.setScalar(Math.max(0.001, (k > 0 ? 0.6 + 0.4 * e : 0.001) * (1 - 0.9 * g)));
+    _mc.compose(_pc, _qc, _sc); CRT.mesh.setMatrixAt(i, _mc); } CRT.mesh.instanceMatrix.needsUpdate = true; }
 // ---------------------------------------------------------------- utilidades de geometría (de «Intento 200»)
 // caja con las coordenadas de textura en metros (s = metros por repetición) para que el granito no se estire en las piezas largas
 function gbox(w, h, d, m, x = 0, y = 0, z = 0, s = 1) { const g = new THREE.BoxGeometry(w, h, d), uv = g.attributes.uv, dims = [[d, h], [d, h], [w, d], [w, d], [w, h], [w, h]], o = hash(x * 3.1 + z * 7.7 + y) * 3;
@@ -1499,46 +1534,173 @@ function GAcc() { const A = new Map(), M4 = new THREE.Matrix4(), Q = new THREE.Q
       const mg = mergeGeometries(ok.map(g => { for (const k of Object.keys(g.attributes)) if (!['position', 'normal', 'uv'].includes(k)) g.deleteAttribute(k); return g; })); const me = new THREE.Mesh(mg, m); me.castShadow = cast; me.receiveShadow = true; G.add(me); out.push(me); } A.clear(); return out; } }; }
 
 // ---------------------------------------------------------------- «Así funciona: el chip»: LA HISTORIA (tiempos de la voz de Javi; ver PLAN.md)
+// Zonas: FÁBRICA (y = −50: la máquina, la sala, la cámara de vacío; el móvil y la arena aparecen DENTRO de la cámara de vacío, en su centro F, para que
+// las gotas se conviertan en el móvil sin corte), ESPEJOS (y = −200, 26_mirrors.js), CHIP (y = −150, 25_chip.js). Cambios de zona: un destello de luz
+// (plasma → espejos), el propio haz (espejos → oblea) y un fundido a oscuro (uña → la máquina que se monta).
 let TT = {};
-function buildTimes() { const k = (key, d = 0) => K[key] + d; TT = { end: END }; }
+const FW = new THREE.Vector3(-1.5, 1.45 - 50, 0.55);   // F: centro de la cámara de vacío (mundo) = sitio del móvil y de la arena
+function buildTimes() { const k = (key, d = 0) => K[key] + d;
+  TT = { end: END, euros: k('euros_1'), maquina: k('maquina_1'), dispara: k('dispara_1'), n50: k('50000_1'), gotas: k('gotas_1'), segundo: k('segundo_1'),
+    sin: k('sin_2'), chip: k('chip_2'), movil: k('movil_2'), final: k('final_2'), empresa2: k('empresa_2'),
+    todo: k('todo_3'), arena: k('arena_3'), silicio: k('silicio_3'), crece: k('crece_3'), cristal: k('cristal_3'), corta: k('corta_3'), obleas: k('obleas_3'),
+    dentro: k('dentro_4'), disparo: k('disparo_4'), aplasta: k('aplasta_4'), otro: k('otro_4'), convierte: k('convierte_4'), plasma: k('plasma_4'),
+    luz: k('luz_5'), rebota: k('rebota_5'), espejos: k('espejos_5'), lisos: k('lisos_5'), tamano: k('tamano_5'), alemania: k('alemania_5'), bulto: k('bulto_5'), decima: k('decima_5'),
+    dibuja: k('dibuja_6'), circuito: k('circuito_6'), capa: k('capa_6'), miles: k('miles_6'), transistores: k('transistores_6'), una: k('una_6', 0), una2: k('una_6'),
+    porque: k('por_7'), empresa7: k('empresa_7'), n30: k('30_7'), anos: k('anos_7'), trabajo: k('trabajo_7'), maquina7: k('maquina_7'), viaja: k('viaja_7'), n250: k('250_7'), cajas: k('cajas_7'),
+    manda: k('mandaselo_8') };
+  // las tres zonas y sus cortes
+  TT.Z2 = TT.luz + 0.15; TT.Z3 = TT.dibuja - 0.25; TT.Z4 = TT.porque - 0.2; }
 async function buildScene() { buildTimes();
   const G = new THREE.Group(); scene.add(G); S.G = G;
-  S.phone = buildPhone(); G.add(S.phone); S.studio = new THREE.Group(); G.add(S.studio); buildSilicon(S.studio);
+  S.fab = new THREE.Group(); G.add(S.fab); S.fab.position.set(0, -50, 0); S.mach = buildMachine(); S.fab.add(S.mach); S.room = buildCleanroom(); S.fab.add(S.room);
+  buildChamber(S.fab); EUV.fadeMats = []; EUV.G.traverse(o => { if (o.isMesh && o.material && !o.material.blending) {} });
+  S.price = neonSign(2.6, 0.5); S.price.position.set(-0.75, 3.3, 1.05); S.fab.add(S.price);
+  S.dropSign = neonSign(0.24, 0.07); S.dropSign.position.set(0.13, 0.12, 0.12); EUV.G.add(S.dropSign);
+  buildCrates(S.fab); S.phoneBig = buildPhone(); S.phoneBig.position.set(1.5, 1.4, 0.4); S.phoneBig.visible = false; S.fab.add(S.phoneBig);
+  S.phone = buildPhone(); S.phone.position.copy(FW); G.add(S.phone);
+  S.studio = new THREE.Group(); S.studio.position.copy(FW); G.add(S.studio); buildSilicon(S.studio);
   S.lab = new THREE.Group(); G.add(S.lab); buildChip(S.lab);
   S.optics = new THREE.Group(); G.add(S.optics); if (typeof buildMirrors === 'function') buildMirrors(S.optics);
-  S.fab = new THREE.Group(); G.add(S.fab); S.mach = buildMachine(); S.fab.add(S.mach); S.room = buildCleanroom(); S.fab.add(S.room);
-  buildChamber(S.mach);
-  S.price = neonSign(3.2, 0.62); S.price.position.set(1.2, 3.95, 0.9); S.fab.add(S.price);
-  S.fab.position.set(0, -50, 0);                     // la fábrica, lejos del estudio del móvil (cada sitio en su zona)
+  // las gotas que forman el móvil (puntos brillantes que van del chorro a la superficie del móvil)
+  { const n = 900, geo = new THREE.BufferGeometry(), R = rng(8); S.morph = { n, a: [], b: [] }; geo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(n * 3), 3));
+    for (let i = 0; i < n; i++) { S.morph.a.push([(R() - 0.5) * 0.004, 0.27 - R() * 0.6, (R() - 0.5) * 0.004]); const f = R() < 0.5 ? 1 : -1; S.morph.b.push([(R() - 0.5) * PH_W, (R() - 0.5) * PH_L, f * PH_T / 2]); }
+    S.morphPts = new THREE.Points(geo, new THREE.PointsMaterial({ map: glowTex(), color: 0xd8c8ff, size: 0.006, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false }));
+    S.morphPts.frustumCulled = false; S.morphPts.position.copy(FW); G.add(S.morphPts); }
+  // materiales de la cámara de vacío que se desvanecen al aparecer el móvil
+  EUV.fade = []; EUV.G.traverse(o => { if (o.isMesh && o !== S.dropSign) for (const m of [].concat(o.material)) if (m.blending !== THREE.AdditiveBlending && !EUV.fade.includes(m)) { m.transparent = true; EUV.fade.push(m); } });
 }
-// tramos de fondo y luces (se completan pieza a pieza)
+// ---- fondos y luces de cada tramo
 const BG = { phone: { top: '#0a0e1a', bot: '#020305', halo: '#1a2846', haloK: 0.65, haloW: 5, env: 0.7 } };
+BG.sand = { top: '#120d08', bot: '#030202', halo: '#4a3216', haloK: 0.55, haloW: 4, env: 0.6 };
+BG.melt = { top: '#180a04', bot: '#030101', halo: '#7a3410', haloK: 0.6, haloW: 3, env: 0.6 };
+BG.wafer = { top: '#0a0c14', bot: '#020204', halo: '#2a3048', haloK: 0.6, haloW: 4, env: 0.8 };
+BG.vac = { top: '#08061a', bot: '#020106', halo: '#3a2370', haloK: 0.5, haloW: 4, env: 0.6 };
 BG.mirrors = { top: '#06050f', bot: '#010103', halo: '#3a2470', haloK: 0.5, haloW: 4, env: 0.6 };
 BG.chip = { top: '#07091a', bot: '#020208', halo: '#2a1f5a', haloK: 0.6, haloW: 4, env: 0.8 };
-BG.fab = { top: '#140e07', bot: '#040302', halo: '#6a4514', haloK: 0.45, haloW: 3, env: 0.55, fog: ['#2a1d0c', 0.025] };
+BG.fab = { top: '#140e07', bot: '#040302', halo: '#6a4514', haloK: 0.45, haloW: 3, env: 0.4, fog: ['#22180b', 0.03] };
+BG.dark = { top: '#000000', bot: '#000000', halo: '#000000', haloK: 0, haloW: 4, env: 0.2 };
 const RIG = { chip: { ref: 0.12, key: ['#fff4ea', 4, [-0.5, 0.9, 0.5]], rim: ['#9a7cff', 6, [0.6, 0.4, -0.9]], fill: ['#9fb4d8', 0.2, [0.3, -0.3, 1]], hemi: ['#4a4a78', '#050505', 0.12] },
   mirrors: { ref: 0.12, key: ['#e8e4ff', 4, [-0.5, 0.9, 0.5]], rim: ['#8a63ff', 7, [0.6, 0.4, -0.9]], fill: ['#9fb4d8', 0.15, [0.3, -0.3, 1]], hemi: ['#3a3260', '#050505', 0.1] },
   sand: { ref: 0.1, key: ['#fff1dc', 2.2, [-0.5, 0.8, 0.6]], rim: ['#ffd9a8', 3, [0.6, 0.3, -0.9]], fill: ['#8fa6c8', 0.15, [0.3, -0.2, 1]], hemi: ['#3a4660', '#050505', 0.1] },
-  fab: { key: ['#ffd9a0', 30, [-0.5, 1.0, 0.6]], rim: ['#9ec0ff', 14, [0.8, 0.5, -0.8]], fill: ['#ffcc80', 0.5, [0.2, 0.6, 1]], hemi: ['#ffc880', '#1a1206', 0.35] }, phone: { ref: 0.12, key: ['#fff4e8', 6, [-0.6, 0.7, 0.9]], rim: ['#bcd4ff', 9, [0.7, 0.4, -0.9]], fill: ['#9fb4d8', 0.25, [0.3, -0.4, 1]], hemi: ['#4a5a78', '#050505', 0.15] } };
+  melt: { ref: 0.6, key: ['#fff1dc', 5, [-0.5, 0.8, 0.6]], rim: ['#ffb070', 8, [0.6, 0.3, -0.9]], fill: ['#8fa6c8', 0.15, [0.3, -0.2, 1]], hemi: ['#3a3040', '#050505', 0.1] },
+  vac: { ref: 0.12, key: ['#efe8ff', 2.5, [-0.4, 0.8, 0.6]], rim: ['#8a63ff', 5, [0.6, 0.3, -0.9]], fill: ['#8fa6c8', 0.1, [0.3, -0.2, 1]], hemi: ['#2a2450', '#050505', 0.08] },
+  fab: { key: ['#ffd9a0', 26, [-0.5, 1.0, 0.6]], rim: ['#9ec0ff', 14, [0.8, 0.5, -0.8]], fill: ['#ffcc80', 0.1, [0.2, 0.6, 1]], hemi: ['#ffc880', '#1a1206', 0.04] },
+  phone: { ref: 0.12, key: ['#fff4e8', 6, [-0.6, 0.7, 0.9]], rim: ['#bcd4ff', 5, [0.7, 0.4, -0.9]], fill: ['#9fb4d8', 0.25, [0.3, -0.4, 1]], hemi: ['#4a5a78', '#050505', 0.15] } };
 const labOf = t => { const L0 = window.LAB || {}; return L0.seq ? (L0.seq[Math.round(t)] || {}) : L0; };
-function stageAt(t, st) { NOW = t; const L = labOf(t);
-  const where = L.show || 'phone'; S.phone.visible = where === 'phone' && L.phoneOn !== false; S.fab.visible = where === 'fab'; S.studio.visible = where === 'phone'; S.lab.visible = where === 'chip';
-  if (where === 'chip') chipAt(t, L.chip || {}); S.optics.visible = where === 'mirrors'; if (where === 'mirrors' && typeof mirrorsAt === 'function') mirrorsAt(t, L.mir || {});
-  siliconAt(t, L.sil || {});
-  bgSet(BG[where]); S.bgU.fwd.value.copy(st.l).sub(st.p).normalize();
-  if (where === 'phone' || where === 'chip' || where === 'mirrors') lightRig(L.rigC ? _v(...L.rigC) : _v(0, 0, 0), L.rigR ?? 0.12, RIG[L.rig || 'phone']); else lightRig(_v(1.5, 1.5, 0).add(S.fab.position), 3.5, RIG.fab);
-  if (where === 'fab') { if (L.slow) euvSlow(L.slow); else euvFast(t, L.glow ?? 1); const k = L.price ?? 1; neonDraw(S.price, euro(350000000 * k) + ' €', '#ffcf7a'); S.mach.userData.lamps.forEach((m, i) => { m.emissiveIntensity = (L.lamps ?? 1) * 2.2; }); }
-  const ph = L.phone || {}; S.phone.rotation.set(ph.rx || 0, ph.ry || 0, ph.rz || 0); phoneState(S.phone, { screen: ph.screen ?? 1, xray: ph.xray ?? 0, glow: ph.glow ?? 0 });
+// ---- el estado de la escena en el segundo t (lo mismo que se puede forzar con window.LAB en el laboratorio)
+const ramp = (t, a, b) => eio(seg(t, a, b));
+function stateAt(t) { const T = TT, s = {};
+  if (t < T.Z2) {   // zona 1: fábrica, cámara de vacío, móvil, arena, lingote, oblea, cámara lenta
+    s.price = eo(seg(t, 0.0, T.euros + 0.1)); s.lamps = 0.15 + 0.85 * ramp(t, T.maquina - 0.1, T.maquina + 0.4);
+    s.drop50 = bump(t, T.n50 - 0.1, T.sin + 0.1, 0.35, 0.35);
+    s.morph = seg(t, T.segundo + 0.15, T.sin + 0.75);                              // las gotas forman el móvil
+    s.vacFade = 1 - ramp(t, T.segundo + 0.3, T.sin + 0.6) + ramp(t, T.dentro - 0.45, T.dentro + 0.25);   // la cámara de vacío se va y vuelve
+    s.phoneOn = t > T.segundo + 0.35 && t < T.silicio; s.phoneK = eio(seg(t, T.segundo + 0.35, T.sin + 0.75));
+    s.phone = { ry: Math.PI * ramp(t, T.chip - 0.1, T.movil + 0.6), screen: 1 - ramp(t, T.final, T.final + 0.6), xray: ramp(t, T.movil + 0.1, T.final + 0.4), glow: ramp(t, T.final - 0.1, T.final + 0.4) * (1 - ramp(t, T.arena - 0.2, T.arena + 0.4)) };
+    s.sil = { fall: seg(t, T.todo - 0.05, T.arena + 0.55), melt: seg(t, T.silicio - 0.05, T.silicio + 0.85), scale: lerp(0.18, 1, ramp(t, T.silicio + 0.1, T.crece - 0.05)) * (t > T.silicio ? 1 : 0),
+      grow: seg(t, T.crece - 0.2, T.cristal + 0.45), cool: seg(t, T.cristal + 0.1, T.corta + 0.3), tilt: seg(t, T.cristal + 0.4, T.corta + 0.15), cut: seg(t, T.corta + 0.05, T.obleas + 0.45), pick: seg(t, T.obleas + 0.3, T.dentro + 0.35), on: t < T.dentro + 0.5 };
+    s.slow = t > T.dentro - 0.4 ? { fall: seg(t, T.dentro - 0.2, T.disparo + 0.35), l1: seg(t, T.disparo + 0.1, T.disparo + 0.55), flat: seg(t, T.disparo + 0.45, T.aplasta + 0.75), l2: seg(t, T.otro, T.otro + 0.45), plasma: seg(t, T.otro + 0.35, T.plasma + 0.2) } : null;
+    s.where = t < T.segundo + 0.3 || t > T.dentro - 0.45 ? 'fab' : 'studio'; }
+  else if (t < T.Z3) { s.where = 'mirrors'; s.mir = { beam: seg(t, T.Z2, T.lisos + 0.5), germany: seg(t, T.tamano - 0.15, T.alemania + 0.9), bump: seg(t, T.bulto - 0.1, T.decima + 0.4) }; }
+  else if (t < T.Z4) { s.where = 'chip'; s.chip = { beam: bump(t, T.Z3, T.capa + 1.0, 0.3, 0.4), layers: 6 * seg(t, T.circuito - 0.2, T.miles - 0.1), city: ramp(t, T.miles + 0.2, T.transistores - 0.1) * (1 - ramp(t, T.una - 0.9, T.una - 0.4)), finger: ramp(t, T.una - 0.7, T.una + 0.3) }; }
+  else { s.where = 'fab2'; s.build = seg(t, T.Z4 + 0.2, T.trabajo + 0.45); s.years = Math.round(30 * eo(seg(t, T.n30 - 0.5, T.anos + 0.3)));
+    s.pack = seg(t, T.maquina7 - 0.1, T.n250 + 0.3); s.count = 250 * eo(seg(t, T.viaja - 0.2, T.cajas + 0.1)); s.gather = seg(t, T.manda - 0.15, T.manda + 1.3); s.big = seg(t, T.manda + 0.2, T.manda + 1.4);
+    s.dark = 1 - ramp(t, T.Z4, T.Z4 + 0.6); }
+  return s; }
+function stageAt(t, st) { NOW = t; const L = window.LAB ? labOf(t) : null; if (L && L.show) return stageLab(t, st, L); const s = stateAt(t), T = TT, w = s.where;
+  const zone1 = w === 'fab' || w === 'studio', fab = w === 'fab' || w === 'fab2';
+  S.fab.visible = zone1 || w === 'fab2'; S.mach.visible = fab; S.room.visible = fab; S.price.visible = w === 'fab' && t < T.n50 + 0.6;
+  S.optics.visible = w === 'mirrors'; S.lab.visible = w === 'chip';
+  S.bgU.fwd.value.copy(st.l).sub(st.p).normalize();
+  if (zone1) {
+    S.price.position.set(-0.75, 3.3, 1.05); S.price.scale.setScalar(1); neonDraw(S.price, euro(350000000 * (s.price ?? 1)) + ' €', '#ffcf7a'); S.mach.userData.lamps.forEach(m => { m.emissiveIntensity = 2.2 * s.lamps; });
+    machineAssembly(S.mach, 1, 0); cratesAt(t, { count: 0 }); S.phoneBig.visible = false;
+    // cámara de vacío: rápido (frase 1), se desvanece (móvil, arena), vuelve con la cámara lenta (frase 4)
+    EUV.G.visible = s.vacFade > 0.01; EUV.fade.forEach(m => { m.opacity = s.vacFade; m.depthWrite = s.vacFade > 0.98; });
+    if (s.slow) euvSlow(s.slow); else euvFast(t, 1 - s.morph); if (s.morph > 0) EUV.streaks.visible = false;
+    S.dropSign.visible = s.drop50 > 0.01; if (S.dropSign.visible) { neonDraw(S.dropSign, '50.000 gotas / s', '#c9b2ff'); S.dropSign.material.opacity = s.drop50; }
+    // las gotas forman el móvil
+    S.morphPts.visible = s.morph > 0.001 && s.morph < 0.999; if (S.morphPts.visible) { const a = S.morphPts.geometry.attributes.position, u = eio(s.morph);
+      for (let i = 0; i < S.morph.n; i++) { const A = S.morph.a[i], B = S.morph.b[i], ph = ((i * 0.37) % 1) * 0.6, k = eio(clamp((s.morph - ph * 0.4) / 0.6)); a.setXYZ(i, lerp(A[0], B[0], k), lerp(A[1] - t * 0.0, B[1], k), lerp(A[2], B[2], k)); }
+      a.needsUpdate = true; S.morphPts.material.opacity = Math.sin(Math.PI * clamp(s.morph)); }
+    S.phone.visible = s.phoneOn; if (s.phoneOn) { S.phone.scale.setScalar(Math.max(0.001, 0.2 + 0.8 * s.phoneK)); S.phone.rotation.set(0, s.phone.ry, 0); phoneState(S.phone, s.phone); }
+    S.studio.visible = w === 'studio' || (s.sil.on && t > T.todo); siliconAt(t, s.sil);
+    // fondo y luces del tramo
+    if (w === 'fab' && !s.slow) { bgSet(BG.fab); lightRig(_v(-0.5, -48.6, 0.4), 3.5, RIG.fab); }
+    else if (s.slow) { bgSet(BG.vac); lightRig(FW, 0.12, RIG.vac); }
+    else if (t < T.todo) { bgSet(BG.phone); lightRig(FW, 0.12, RIG.phone); }
+    else if (t < T.silicio) { bgMix(BG.phone, BG.sand, ramp(t, T.todo, T.arena)); lightRig(_v(FW.x, FW.y - 0.12, FW.z), 0.1, RIG.sand); }
+    else if (t < T.corta) { bgMix(BG.sand, BG.melt, ramp(t, T.silicio, T.crece)); lightRig(_v(FW.x, FW.y + 0.2, FW.z), 0.6, RIG.melt); }
+    else { bgMix(BG.melt, BG.wafer, ramp(t, T.corta, T.obleas + 0.4)); lightRig(_v(FW.x, FW.y + 0.45, FW.z + 0.4), 0.6, RIG.melt); }
+  } else if (w === 'mirrors') { bgSet(BG.mirrors); lightRig(st.l, 0.3, RIG.mirrors); if (typeof mirrorsAt === 'function') mirrorsAt(t, s.mir); }
+  else if (w === 'chip') { bgSet(BG.chip); lightRig(st.l, 0.06, RIG.chip); chipAt(t, s.chip); }
+  else { // la máquina se monta (30 años) y viaja en 250 cajas; las cajas forman el móvil
+    bgMix(BG.fab, BG.dark, s.dark); lightRig(_v(1.2, -48.6, 0), 3.5, RIG.fab); S.L.key.intensity *= 1 - s.dark; S.L.rim.intensity *= 1 - s.dark;
+    EUV.G.visible = false; S.phone.visible = false; S.studio.visible = false; S.morphPts.visible = false; S.dropSign.visible = false;
+    machineAssembly(S.mach, s.build, s.pack); cratesAt(t, { count: s.count, gather: s.gather }, _v(1.5, 1.4, 0.4));
+    S.phoneBig.visible = s.big > 0.001; S.phoneBig.scale.setScalar(18 * Math.max(0.001, eio(s.big))); if (S.phoneBig.visible) phoneState(S.phoneBig, { screen: 1 });
+    S.price.visible = t > T.n30 - 0.6 && t < T.manda; S.price.position.set(1.4, 3.75, 1.2); S.price.scale.setScalar(1.25); if (S.price.visible) neonDraw(S.price, t < T.maquina7 ? 'CASI ' + s.years + ' AÑOS' : Math.round(s.count) + ' CAJAS', '#ffcf7a');
+    S.mach.userData.lamps.forEach(m => { m.emissiveIntensity = 2.2 * s.build; }); }
 }
+// el laboratorio (fotogramas sueltos con window.LAB): como antes
+function stageLab(t, st, L) { const where = L.show || 'phone';
+  S.fab.visible = where === 'fab'; S.mach.visible = where === 'fab'; S.room.visible = where === 'fab'; S.optics.visible = where === 'mirrors'; S.lab.visible = where === 'chip';
+  S.phone.visible = where === 'phone' && L.phoneOn !== false; S.studio.visible = where === 'phone'; S.morphPts.visible = false; S.dropSign.visible = false; S.phoneBig.visible = false;
+  S.bgU.fwd.value.copy(st.l).sub(st.p).normalize(); bgSet(BG[L.bg || (where === 'phone' ? 'phone' : where)] || BG.phone);
+  if (where === 'phone') { siliconAt(t, L.sil || {}); const ph = L.phone || {}; S.phone.rotation.set(ph.rx || 0, ph.ry || 0, ph.rz || 0); phoneState(S.phone, { screen: ph.screen ?? 1, xray: ph.xray ?? 0, glow: ph.glow ?? 0 }); }
+  if (where === 'chip') chipAt(t, L.chip || {}); if (where === 'mirrors' && typeof mirrorsAt === 'function') mirrorsAt(t, L.mir || {});
+  if (where === 'fab') { EUV.G.visible = true; EUV.fade.forEach(m => { m.opacity = 1; }); if (L.slow) euvSlow(L.slow); else euvFast(t, L.glow ?? 1); neonDraw(S.price, euro(350000000 * (L.price ?? 1)) + ' €', '#ffcf7a');
+    S.mach.userData.lamps.forEach(m => { m.emissiveIntensity = (L.lamps ?? 1) * 2.2; }); machineAssembly(S.mach, L.build ?? 1, L.pack ?? 0); cratesAt(t, { count: L.count ?? 0, gather: L.gather ?? 0 }, _v(1.5, 1.4, 0.4));
+    const b = L.big ?? 0; S.phoneBig.visible = b > 0.001; S.phoneBig.scale.setScalar(18 * Math.max(0.001, eio(b))); if (S.phoneBig.visible) phoneState(S.phoneBig, { screen: 1 });
+    lightRig(_v(1.5, 1.5, 0).add(S.fab.position), 3.5, RIG.fab); }
+  else lightRig(L.rigC ? _v(...L.rigC) : _v(0, 0, 0), L.rigR ?? 0.12, RIG[L.rig || 'phone']); }
 function fillAt(t) { return { k: 0, c: [0, 0, 0] }; }
-// ---------------------------------------------------------------- «Así funciona: el chip»: LA CÁMARA (a distancia de persona; ver PLAN.md)
-let CK = [];
-function buildCam() { CK = [[0, [0, 0, 0.42], [0, 0, 0], 30], [END, [0, 0, 0.42], [0, 0, 0], 30]]; }
-function camAt(t) { const L = window.LAB ? labOf(t) : null; if (L && L.cam) { const C = L.cam; return { p: _v(C[0], C[1], C[2]), l: _v(C[3], C[4], C[5]), f: C[6] || 30, roll: 0 }; } return camKeys(clamp(t, 0, END), CK); }
-function prevT(t, dt) { return Math.max(0, t - dt); }
+// ---------------------------------------------------------------- «Así funciona: el chip»: LA CÁMARA (a distancia de persona, despacio; ver PLAN.md)
+// Cuatro tramos de claves (uno por zona). Entre zonas, la cámara salta tapada por un destello (plasma → espejos), el haz (espejos → oblea) o el fundido
+// a oscuro (uña → la máquina que se monta). Dentro de cada zona, siempre en movimiento suave.
+let CK = [], CKZ = [];
+const Fp = (x, y, z) => [FW.x + x, FW.y + y, FW.z + z];
+function buildCam() { const T = TT, M = typeof MIR_CAMS !== 'undefined' ? MIR_CAMS : null, C = typeof CHP_CAMS !== 'undefined' ? CHP_CAMS : null;
+  const key = (t, A) => [t, [A[0], A[1], A[2]], [A[3], A[4], A[5]], A[6] || 40];
+  const Z1 = [
+    [0, [0.9, -48.25, 5.4], [-0.95, -47.85, 0.8], 42],                            // la máquina y su precio encima (3/4, a la altura de los ojos)
+    [T.maquina, [0.3, -48.32, 4.3], [-1.25, -48.2, 1.0], 41],
+    [T.dispara + 0.2, [-1.3, -48.5, 2.3], [-1.5, -48.55, 1.2], 40],              // de frente a la ventanilla
+    [T.n50 + 0.5, [-1.5, -48.55, 1.42], [-1.5, -48.55, 0.55], 42],               // entra por la ventanilla
+    [T.gotas + 0.5, [-1.5, -48.55, 1.0], [FW.x, FW.y, FW.z], 44],                 // las gotas cayendo (a 45 cm)
+    [T.segundo + 0.2, [-1.49, -48.54, 0.97], [FW.x, FW.y, FW.z], 40],
+    [T.sin + 0.4, Fp(0, 0.005, 0.4), Fp(0, 0, 0), 30],                            // el móvil, de frente
+    [T.chip, Fp(0.03, 0.01, 0.4), Fp(0, 0, 0), 30],                               // se da la vuelta…
+    [T.movil + 0.6, Fp(-0.05, 0.02, 0.36), Fp(0, 0.02, 0), 30],                   // …por detrás se vuelve transparente
+    [T.final + 0.5, Fp(-0.03, 0.035, 0.24), Fp(0.01, 0.036, 0), 30],              // el chip brilla
+    [T.todo, Fp(0.0, 0.04, 0.17), Fp(0.01, 0.034, 0), 32],
+    [T.arena + 0.3, Fp(0, -0.065, 0.19), Fp(0, -0.125, 0), 40],                   // la arena cae y hace un montón
+    [T.crece, Fp(0, 0.25, 1.15), Fp(0, -0.1, 0), 40],                              // se funde: aparece el crisol
+    [T.cristal + 0.4, Fp(0.1, 0.5, 1.6), Fp(0, 0.33, 0), 40],                      // crece el lingote
+    [T.obleas, Fp(0.05, 0.6, 1.5), Fp(0, 0.55, 0), 40],                            // se corta en obleas
+    [T.dentro, Fp(0, 0.58, 1.4), Fp(0, 0.52, 0.45), 40],                           // una oblea viene a cámara…
+    [T.dentro + 0.75, Fp(0.08, 0.03, 0.2), Fp(0, 0, 0), 42],                       // …y estamos dentro: la gota a cámara lenta
+    [T.aplasta + 0.5, Fp(0.1, 0.02, 0.17), Fp(0, 0, 0), 40],
+    [T.plasma + 0.3, Fp(0.12, 0.01, 0.19), Fp(0, 0, 0), 40],
+    [T.Z2, Fp(0.12, 0.01, 0.17), Fp(0, 0, 0), 40]];
+  const dM = [0, -199.7, 0.9, 0, -200, 0, 40], Z2 = M ? [key(T.Z2, M.start), key(T.espejos, M.follow), key(T.lisos + 0.5, M.follow2 || M.follow), key(T.tamano, M.germany), key(T.bulto, M.bump), key(T.Z3, M.bump2 || M.bump)]
+    : [key(T.Z2, dM), key(T.Z3, dM)];
+  const dC = [0, -149.9, 0.16, 0, -150, 0, 40], Z3 = C ? [key(T.Z3, C.wafer), key(T.circuito, C.die), key(T.miles, C.die2 || C.die), key(T.transistores - 0.3, C.city), key(T.una - 0.9, C.cityEnd), key(T.una - 0.3, C.finger), key(T.Z4, C.finger2 || C.finger)]
+    : [key(T.Z3, dC), key(T.Z4, dC)];
+  const Z4 = [[T.Z4, [6.2, -48.25, 8.6], [1.3, -48.8, 0], 44], [T.trabajo, [5.4, -48.3, 7.8], [1.3, -48.8, 0], 44], [T.n250, [4.8, -48.3, 8.4], [1.5, -48.8, 0], 44],
+    [T.manda + 0.4, [2.4, -48.35, 6.2], [1.5, -48.6, 0.4], 42], [END, [2.1, -48.36, 5.6], [1.5, -48.6, 0.4], 42]];
+  CKZ = [[0, Z1], [T.Z2, Z2], [T.Z3, Z3], [T.Z4, Z4]]; CK = Z1;
+  for (const [, Z] of CKZ) for (let i = 1; i < Z.length; i++) if (Z[i][0] <= Z[i - 1][0]) console.error('ERROR claves de cámara desordenadas: ' + Z[i - 1][0].toFixed(2) + ' → ' + Z[i][0].toFixed(2)); }
+function camAt(t) { const L = window.LAB ? labOf(t) : null; if (L && L.cam) { const C = L.cam; return { p: _v(C[0], C[1], C[2]), l: _v(C[3], C[4], C[5]), f: C[6] || 30, roll: 0 }; }
+  t = clamp(t, 0, END); let Z = CKZ[0][1]; for (const [t0, z] of CKZ) if (t >= t0) Z = z; return camKeys(t, Z); }
+// el desenfoque de movimiento no cruza los cambios de zona
+function prevT(t, dt) { for (const [t0] of CKZ) if (t0 > 0 && t >= t0 && t - dt < t0) return t0; return Math.max(0, t - dt); }
 function whiteAt(t) { return 0; }
-function flashAt(t) { return 0; }
-function dofAt(t, st) { const f = st.p.distanceTo(st.l); return { focus: f, scale: (window.LAB && labOf(t).dof) ?? 0.02 * f }; }
+// destellos: el plasma (→ espejos) y el haz (→ oblea)
+function flashAt(t) { if (!TT.Z2) return 0; return 0.85 * bump(t, TT.Z2 - 0.3, TT.Z2 + 0.15, 0.25, 0.3) + 0.35 * bump(t, TT.Z3 - 0.2, TT.Z3 + 0.1, 0.18, 0.25); }
+// desenfoque de fondo en los primeros planos (móvil, arena, chip): suave
+function dofAt(t, st) { const f = st.p.distanceTo(st.l), L = window.LAB ? labOf(t) : null; if (L && L.dof !== undefined) return { focus: f, scale: L.dof };
+  return { focus: f, scale: f < 0.6 ? 0.025 * f : 0 }; }
 // ---------------------------------------------------------------- «¿Y si tu dinero caducara?»: sin rótulos en el 3D (los subtítulos de la voz se ponen al montar, en Impact)
 function buildHudPlan() { HFONT = MONO; HW = [700, 400]; }
 function hudAt(t) { hudBegin(); }
