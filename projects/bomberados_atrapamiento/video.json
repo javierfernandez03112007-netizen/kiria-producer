@@ -1,0 +1,218 @@
+{
+ "formato": "atrapamiento",
+ "estilo": "app",
+ "voz": {
+  "tempo": 1.0,
+  "count": 0,
+  "count_line": 0,
+  "cortar": false,
+  "pause_def": 0.3
+ },
+ "realce": [
+  "marca",
+  "prueba"
+ ],
+ "portada": {
+  "titulo": "¿CÓMO PUEDE SEGUIR ATRAPADO?",
+  "etiqueta": "NIVELES DE ATRAPAMIENTO",
+  "t": 1.4,
+  "oscurecer": true
+ },
+ "mezcla": {
+  "sfx": 0.85,
+  "ganancia": 0.0
+ },
+ "cues": {
+  "las": [
+   "Las",
+   1,
+   1
+  ],
+  "puertas": [
+   "puertas",
+   1,
+   1
+  ],
+  "abiertas": [
+   "abiertas…",
+   1,
+   1
+  ],
+  "atrapado": [
+   "atrapado.",
+   1,
+   1
+  ],
+  "como": [
+   "¿Cómo",
+   1,
+   1
+  ],
+  "atrapado2": [
+   "Atrapado",
+   1,
+   2
+  ],
+  "salir": [
+   "salir",
+   1,
+   2
+  ],
+  "solo": [
+   "solo",
+   1,
+   2
+  ],
+  "tres": [
+   "tres",
+   1,
+   2
+  ],
+  "tipos": [
+   "tipos.",
+   1,
+   2
+  ],
+  "mecanico": [
+   "Mecánico:",
+   1,
+   3
+  ],
+  "deja": [
+   "deja.",
+   1,
+   3
+  ],
+  "bloqueadas": [
+   "bloqueadas…",
+   1,
+   3
+  ],
+  "salida": [
+   "salida.",
+   1,
+   3
+  ],
+  "fisico1": [
+   "Físico",
+   1,
+   4
+  ],
+  "abierto": [
+   "abierto,",
+   1,
+   4
+  ],
+  "lesiones": [
+   "lesiones",
+   1,
+   4
+  ],
+  "salir4": [
+   "salir.",
+   1,
+   4
+  ],
+  "fisico2": [
+   "Físico",
+   1,
+   5
+  ],
+  "atrapa": [
+   "atrapa",
+   1,
+   5
+  ],
+  "piernas": [
+   "piernas…",
+   1,
+   5
+  ],
+  "pilla": [
+   "pilla",
+   1,
+   5
+  ],
+  "fuera": [
+   "fuera.",
+   1,
+   5
+  ],
+  "poreso": [
+   "Por",
+   1,
+   6
+  ],
+  "abiertas6": [
+   "abiertas…",
+   1,
+   6
+  ],
+  "seguir": [
+   "seguir",
+   1,
+   6
+  ],
+  "pie": [
+   "pie",
+   1,
+   7
+  ],
+  "pedal": [
+   "pedal,",
+   1,
+   7
+  ],
+  "abren": [
+   "abren:",
+   1,
+   7
+  ],
+  "qmec": [
+   "¿mecánico,",
+   1,
+   7
+  ],
+  "qf1": [
+   "físico",
+   1,
+   7
+  ],
+  "qf2": [
+   "físico",
+   2,
+   7
+  ],
+  "comenta": [
+   "¡Comenta!",
+   1,
+   7
+  ],
+  "compartir": [
+   "¡Mándaselo",
+   1,
+   8
+  ],
+  "opositas": [
+   "¿Opositas?",
+   1,
+   9
+  ],
+  "marca": [
+   "¡Bomberados!",
+   1,
+   9
+  ],
+  "prueba": [
+   "¡Pruébala",
+   1,
+   9
+  ],
+  "descripcion": [
+   "¿Opositas?",
+   1,
+   9
+  ]
+ },
+ "lema": "Falla en casa, no en el examen."
+}
