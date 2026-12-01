@@ -9,7 +9,7 @@ Cada punto lleva su prueba y su grado de seguridad: ✅ confirmado (varios víde
 
 ## 1. Tema
 - ✅ **Carreras «por dentro» con un giro legal o de acceso**: la carrera sola no basta (máster habilitante, oposición, MIR, PIR…).
-  Derecho 880 mil, Industrial 522 mil, Mecánica 330 mil, Magisterio 309 mil, Informática 271 mil, Aeroespacial 201 mil. Media de los
+  Derecho 1,02 millones (1-12-2026), Industrial 522 mil, Mecánica 330 mil, Magisterio 309 mil, Informática 271 mil, Aeroespacial 201 mil. Media de los
   «por dentro» de carreras: 287 mil visitas; duelos: 59 mil; curiosidades: 71 mil.
 - ✅ Carreras con mucha gente estudiándolas o con un bulo popular («Magisterio = macarrones»): más gente a quien mandárselo.
 - 🧪 **Actualidad con fecha + «tú» + por dentro** (GTA 6, 11-11): 125.658 en 27 h y 77,8 % pasa de 3 s, el mejor arranque desde
