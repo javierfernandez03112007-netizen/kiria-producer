@@ -1,0 +1,698 @@
+[
+ {
+  "text": "350 millones de euros: eso es lo que cuesta esta máquina… y dispara 50.000 gotas de estaño por segundo.",
+  "start": 0.06,
+  "end": 7.39,
+  "words": [
+   {
+    "w": "350",
+    "start": 0.06,
+    "end": 1.26
+   },
+   {
+    "w": "millones",
+    "start": 1.26,
+    "end": 1.74
+   },
+   {
+    "w": "de",
+    "start": 1.74,
+    "end": 1.9
+   },
+   {
+    "w": "euros:",
+    "start": 1.9,
+    "end": 2.54
+   },
+   {
+    "w": "eso",
+    "start": 2.54,
+    "end": 2.71
+   },
+   {
+    "w": "es",
+    "start": 2.71,
+    "end": 2.79
+   },
+   {
+    "w": "lo",
+    "start": 2.79,
+    "end": 2.95
+   },
+   {
+    "w": "que",
+    "start": 2.95,
+    "end": 3.11
+   },
+   {
+    "w": "cuesta",
+    "start": 3.11,
+    "end": 3.51
+   },
+   {
+    "w": "esta",
+    "start": 3.51,
+    "end": 3.75
+   },
+   {
+    "w": "máquina…",
+    "start": 3.75,
+    "end": 4.54
+   },
+   {
+    "w": "y",
+    "start": 4.54,
+    "end": 4.666
+   },
+   {
+    "w": "dispara",
+    "start": 4.666,
+    "end": 5.1
+   },
+   {
+    "w": "50.000",
+    "start": 5.1,
+    "end": 5.82
+   },
+   {
+    "w": "gotas",
+    "start": 5.82,
+    "end": 6.14
+   },
+   {
+    "w": "de",
+    "start": 6.14,
+    "end": 6.3
+   },
+   {
+    "w": "estaño",
+    "start": 6.3,
+    "end": 6.86
+   },
+   {
+    "w": "por",
+    "start": 6.86,
+    "end": 7.02
+   },
+   {
+    "w": "segundo.",
+    "start": 7.02,
+    "end": 7.39
+   }
+  ]
+ },
+ {
+  "text": "Sin ella, no hay chip en tu móvil. Al final, por qué solo una empresa sabe hacerla.",
+  "start": 7.79,
+  "end": 12.58,
+  "words": [
+   {
+    "w": "Sin",
+    "start": 7.79,
+    "end": 7.92
+   },
+   {
+    "w": "ella,",
+    "start": 7.92,
+    "end": 8.48
+   },
+   {
+    "w": "no",
+    "start": 8.48,
+    "end": 8.56
+   },
+   {
+    "w": "hay",
+    "start": 8.56,
+    "end": 8.8
+   },
+   {
+    "w": "chip",
+    "start": 8.8,
+    "end": 9.2
+   },
+   {
+    "w": "en",
+    "start": 9.2,
+    "end": 9.28
+   },
+   {
+    "w": "tu",
+    "start": 9.28,
+    "end": 9.44
+   },
+   {
+    "w": "móvil.",
+    "start": 9.44,
+    "end": 9.86
+   },
+   {
+    "w": "Al",
+    "start": 9.86,
+    "end": 10.05
+   },
+   {
+    "w": "final,",
+    "start": 10.05,
+    "end": 10.6
+   },
+   {
+    "w": "por",
+    "start": 10.6,
+    "end": 10.71
+   },
+   {
+    "w": "qué",
+    "start": 10.71,
+    "end": 10.95
+   },
+   {
+    "w": "solo",
+    "start": 10.95,
+    "end": 11.27
+   },
+   {
+    "w": "una",
+    "start": 11.27,
+    "end": 11.43
+   },
+   {
+    "w": "empresa",
+    "start": 11.43,
+    "end": 11.91
+   },
+   {
+    "w": "sabe",
+    "start": 11.91,
+    "end": 12.23
+   },
+   {
+    "w": "hacerla.",
+    "start": 12.23,
+    "end": 12.58
+   }
+  ]
+ },
+ {
+  "text": "Todo empieza con arena: silicio que crece como un cristal y se corta en obleas.",
+  "start": 13.03,
+  "end": 17.75,
+  "words": [
+   {
+    "w": "Todo",
+    "start": 13.03,
+    "end": 13.16
+   },
+   {
+    "w": "empieza",
+    "start": 13.16,
+    "end": 13.64
+   },
+   {
+    "w": "con",
+    "start": 13.64,
+    "end": 13.88
+   },
+   {
+    "w": "arena:",
+    "start": 13.88,
+    "end": 14.53
+   },
+   {
+    "w": "silicio",
+    "start": 14.53,
+    "end": 15.2
+   },
+   {
+    "w": "que",
+    "start": 15.2,
+    "end": 15.28
+   },
+   {
+    "w": "crece",
+    "start": 15.28,
+    "end": 15.68
+   },
+   {
+    "w": "como",
+    "start": 15.68,
+    "end": 15.84
+   },
+   {
+    "w": "un",
+    "start": 15.84,
+    "end": 16.0
+   },
+   {
+    "w": "cristal",
+    "start": 16.0,
+    "end": 16.4
+   },
+   {
+    "w": "y",
+    "start": 16.4,
+    "end": 16.56
+   },
+   {
+    "w": "se",
+    "start": 16.56,
+    "end": 16.72
+   },
+   {
+    "w": "corta",
+    "start": 16.72,
+    "end": 17.04
+   },
+   {
+    "w": "en",
+    "start": 17.04,
+    "end": 17.2
+   },
+   {
+    "w": "obleas.",
+    "start": 17.2,
+    "end": 17.75
+   }
+  ]
+ },
+ {
+  "text": "Dentro, un disparo de láser aplasta cada gota… y otro la convierte en plasma.",
+  "start": 18.15,
+  "end": 23.19,
+  "words": [
+   {
+    "w": "Dentro,",
+    "start": 18.15,
+    "end": 18.82
+   },
+   {
+    "w": "un",
+    "start": 18.82,
+    "end": 18.921
+   },
+   {
+    "w": "disparo",
+    "start": 18.921,
+    "end": 19.27
+   },
+   {
+    "w": "de",
+    "start": 19.27,
+    "end": 19.35
+   },
+   {
+    "w": "láser",
+    "start": 19.35,
+    "end": 19.83
+   },
+   {
+    "w": "aplasta",
+    "start": 19.83,
+    "end": 20.47
+   },
+   {
+    "w": "cada",
+    "start": 20.47,
+    "end": 20.71
+   },
+   {
+    "w": "gota…",
+    "start": 20.71,
+    "end": 21.46
+   },
+   {
+    "w": "y",
+    "start": 21.46,
+    "end": 21.53
+   },
+   {
+    "w": "otro",
+    "start": 21.53,
+    "end": 21.93
+   },
+   {
+    "w": "la",
+    "start": 21.93,
+    "end": 22.09
+   },
+   {
+    "w": "convierte",
+    "start": 22.09,
+    "end": 22.65
+   },
+   {
+    "w": "en",
+    "start": 22.65,
+    "end": 22.81
+   },
+   {
+    "w": "plasma.",
+    "start": 22.81,
+    "end": 23.19
+   }
+  ]
+ },
+ {
+  "text": "Su luz rebota en espejos tan lisos que, del tamaño de Alemania, su mayor bulto sería de una décima de milímetro.",
+  "start": 23.59,
+  "end": 30.2,
+  "words": [
+   {
+    "w": "Su",
+    "start": 23.59,
+    "end": 23.66
+   },
+   {
+    "w": "luz",
+    "start": 23.66,
+    "end": 24.06
+   },
+   {
+    "w": "rebota",
+    "start": 24.06,
+    "end": 24.62
+   },
+   {
+    "w": "en",
+    "start": 24.62,
+    "end": 24.7
+   },
+   {
+    "w": "espejos",
+    "start": 24.7,
+    "end": 25.26
+   },
+   {
+    "w": "tan",
+    "start": 25.26,
+    "end": 25.42
+   },
+   {
+    "w": "lisos",
+    "start": 25.42,
+    "end": 26.11
+   },
+   {
+    "w": "que,",
+    "start": 26.11,
+    "end": 26.21
+   },
+   {
+    "w": "del",
+    "start": 26.21,
+    "end": 26.45
+   },
+   {
+    "w": "tamaño",
+    "start": 26.45,
+    "end": 26.77
+   },
+   {
+    "w": "de",
+    "start": 26.77,
+    "end": 26.85
+   },
+   {
+    "w": "Alemania,",
+    "start": 26.85,
+    "end": 27.49
+   },
+   {
+    "w": "su",
+    "start": 27.49,
+    "end": 27.65
+   },
+   {
+    "w": "mayor",
+    "start": 27.65,
+    "end": 27.97
+   },
+   {
+    "w": "bulto",
+    "start": 27.97,
+    "end": 28.37
+   },
+   {
+    "w": "sería",
+    "start": 28.37,
+    "end": 28.69
+   },
+   {
+    "w": "de",
+    "start": 28.69,
+    "end": 28.85
+   },
+   {
+    "w": "una",
+    "start": 28.85,
+    "end": 29.09
+   },
+   {
+    "w": "décima",
+    "start": 29.09,
+    "end": 29.57
+   },
+   {
+    "w": "de",
+    "start": 29.57,
+    "end": 29.73
+   },
+   {
+    "w": "milímetro.",
+    "start": 29.73,
+    "end": 30.2
+   }
+  ]
+ },
+ {
+  "text": "Y dibuja el circuito capa a capa: miles de millones de transistores en menos que una uña.",
+  "start": 30.55,
+  "end": 35.99,
+  "words": [
+   {
+    "w": "Y",
+    "start": 30.55,
+    "end": 30.665
+   },
+   {
+    "w": "dibuja",
+    "start": 30.665,
+    "end": 31.06
+   },
+   {
+    "w": "el",
+    "start": 31.06,
+    "end": 31.14
+   },
+   {
+    "w": "circuito",
+    "start": 31.14,
+    "end": 31.78
+   },
+   {
+    "w": "capa",
+    "start": 31.78,
+    "end": 32.1
+   },
+   {
+    "w": "a",
+    "start": 32.1,
+    "end": 32.26
+   },
+   {
+    "w": "capa:",
+    "start": 32.26,
+    "end": 32.79
+   },
+   {
+    "w": "miles",
+    "start": 32.79,
+    "end": 33.21
+   },
+   {
+    "w": "de",
+    "start": 33.21,
+    "end": 33.37
+   },
+   {
+    "w": "millones",
+    "start": 33.37,
+    "end": 33.77
+   },
+   {
+    "w": "de",
+    "start": 33.77,
+    "end": 33.93
+   },
+   {
+    "w": "transistores",
+    "start": 33.93,
+    "end": 34.73
+   },
+   {
+    "w": "en",
+    "start": 34.73,
+    "end": 34.97
+   },
+   {
+    "w": "menos",
+    "start": 34.97,
+    "end": 35.21
+   },
+   {
+    "w": "que",
+    "start": 35.21,
+    "end": 35.37
+   },
+   {
+    "w": "una",
+    "start": 35.37,
+    "end": 35.69
+   },
+   {
+    "w": "uña.",
+    "start": 35.69,
+    "end": 35.99
+   }
+  ]
+ },
+ {
+  "text": "¿Por qué solo una empresa? Casi 30 años de trabajo… y cada máquina viaja en 250 cajas.",
+  "start": 36.44,
+  "end": 42.93,
+  "words": [
+   {
+    "w": "¿Por",
+    "start": 36.44,
+    "end": 36.54
+   },
+   {
+    "w": "qué",
+    "start": 36.54,
+    "end": 36.78
+   },
+   {
+    "w": "solo",
+    "start": 36.78,
+    "end": 37.02
+   },
+   {
+    "w": "una",
+    "start": 37.02,
+    "end": 37.26
+   },
+   {
+    "w": "empresa?",
+    "start": 37.26,
+    "end": 37.78
+   },
+   {
+    "w": "Casi",
+    "start": 37.78,
+    "end": 38.19
+   },
+   {
+    "w": "30",
+    "start": 38.19,
+    "end": 38.67
+   },
+   {
+    "w": "años",
+    "start": 38.67,
+    "end": 38.99
+   },
+   {
+    "w": "de",
+    "start": 38.99,
+    "end": 39.15
+   },
+   {
+    "w": "trabajo…",
+    "start": 39.15,
+    "end": 39.99
+   },
+   {
+    "w": "y",
+    "start": 39.99,
+    "end": 40.074
+   },
+   {
+    "w": "cada",
+    "start": 40.074,
+    "end": 40.27
+   },
+   {
+    "w": "máquina",
+    "start": 40.27,
+    "end": 40.75
+   },
+   {
+    "w": "viaja",
+    "start": 40.75,
+    "end": 41.15
+   },
+   {
+    "w": "en",
+    "start": 41.15,
+    "end": 41.39
+   },
+   {
+    "w": "250",
+    "start": 41.39,
+    "end": 42.43
+   },
+   {
+    "w": "cajas.",
+    "start": 42.43,
+    "end": 42.93
+   }
+  ]
+ },
+ {
+  "text": "Mándaselo a quien cambia de móvil cada año.",
+  "start": 43.373,
+  "end": 45.299,
+  "words": [
+   {
+    "w": "Mándaselo",
+    "start": 43.373,
+    "end": 43.847
+   },
+   {
+    "w": "a",
+    "start": 43.847,
+    "end": 43.925
+   },
+   {
+    "w": "quien",
+    "start": 43.925,
+    "end": 44.157
+   },
+   {
+    "w": "cambia",
+    "start": 44.157,
+    "end": 44.467
+   },
+   {
+    "w": "de",
+    "start": 44.467,
+    "end": 44.544
+   },
+   {
+    "w": "móvil",
+    "start": 44.544,
+    "end": 44.854
+   },
+   {
+    "w": "cada",
+    "start": 44.854,
+    "end": 45.086
+   },
+   {
+    "w": "año.",
+    "start": 45.086,
+    "end": 45.299
+   }
+  ]
+ }
+]
