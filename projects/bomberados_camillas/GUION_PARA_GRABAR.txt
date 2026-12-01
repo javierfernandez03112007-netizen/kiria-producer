@@ -1,6 +1,6 @@
 «¿SABRÍAS DIFERENCIAR ENTRE ESTOS TIPOS DE CAMILLAS?» — seis camillas de rescate (idea de Adrián, Notion «SÁBADO 5»,
 vídeo 2). Sin familia ni videojuego (Javi, 30 nov): un reto que engancha a cualquiera (como «Los 5 bloqueadores: ¿cuál es
-cuál?», 32.600 vistas) y una idea que se VE: cada camilla, en su rescate de verdad, de día. ≈ 36 s.
+cuál?», 32.600 vistas) y una idea que se VE: cada camilla, en su rescate de verdad, de día. ≈ 36 s. GANCHO NUEVO (Javi, 1 dic): segmenta («Si opositas a bombero») y abre la intriga (una NUNCA sube en vertical); la respuesta, en la 2.ª frase (la de palas).
 
 LA IDEA, EN UNA FRASE: no hay una camilla para todo: cada una sirve para un sitio (el agua y lo vertical, el espacio
 estrecho, el difícil acceso, el coche, el suelo) y la de palas, la más cómoda, nunca sube en vertical.
@@ -10,37 +10,32 @@ Pega el bloque ENTERO, DESDE LA PRIMERA LÍNEA, TAL CUAL (lo que va entre corche
 Saca 2 o 3 tomas y mándamelas. Ojo a cómo dice «nest» y «Neil» (como en inglés: «nest», «nil»).
 
 ----- COPIAR DESDE AQUÍ (Eleven v3) -----
-[intrigued, challenging] SEIS camillas de bomberos… seis rescates distintos. [playful] ¿Sabrías cuál es cuál?
-[clear, confident] La nido: hasta doscientos kilos, vertical u horizontal… y con flotadores.
+[intrigued, conspiratorial] Si opositas a bombero: hay SEIS camillas… [dramatic pause] y una NUNCA puede subir en vertical.
+[clear, revealing] Es la de PALAS: recoge al herido del suelo casi sin moverlo.
+[clear, confident] La nido SÍ: hasta doscientos kilos… y con flotadores.
 [clear] La nest se equilibra fácil, hasta inclinada: para espacios confinados.
 [impressed] La Neil… la REINA de los sitios de difícil acceso.
 [urgent] La jota, para el que está atrapado en un coche.
-[careful, then warning] La de palas lo recoge del suelo casi sin moverlo… [serious] pero NUNCA en vertical.
 [firm] Y el tablero espinal, rígido, le inmoviliza la columna.
-[challenging, playful] Un herido en un barranco: hay que subirle en vertical. ¿A, palas… B, jota… o C, nido? ¡Comenta!
+[challenging, playful] Subir a un herido por un barranco: ¿A, palas… B, jota… o C, nido? ¡Comenta!
 [excited, emphatic] ¡MÁNDASELO a quien quiera ser bombero!
 [energetic] ¿Opositas?… [proud, excited] ¡BOMBERADOS!
 ----- HASTA AQUÍ -----
 
 Si usas Multilingual v2, el mismo texto sin lo que va entre corchetes.
 
-GUION COMPLETO (voz y pantalla) — 3D de día, en un barranco junto a una carretera de montaña, con el dron que no para:
-1. «Seis camillas de bomberos, seis rescates distintos. ¿Sabrías cuál es cuál?» — primer fotograma: una camilla naranja
-   subiendo en vertical por la pared del barranco, colgada de la cuerda, con el río abajo; el dron se abre y aparecen seis
-   camillas en fila sobre la carretera, cada una con un «?».
-2. «La nido…» — la camilla nido (grande, en forma de barca): «200 KG», flechas vertical/horizontal y los flotadores que se
-   le enganchan a los lados; abajo, el río.
-3. «La nest…» — la nest bajando inclinada por la boca estrecha de un depósito (espacio confinado), con el «STEF» que la
-   endereza: «EQUILIBRADO FÁCIL».
-4. «La Neil…» — la neil, que envuelve al herido, entre rocas en una ladera por donde no pasa nadie: «DIFÍCIL ACCESO».
-5. «La jota…» — el coche accidentado en la carretera, con curiosos detrás del cordón: la jota entra por la puerta hasta el
-   conductor.
-6. «La de palas…» — una persona tumbada en el arcén: la camilla se abre en dos, entra por debajo de cada lado y se cierra sin
-   moverla; «NUNCA EN VERTICAL» con la palas tachada colgando.
-7. «Y el tablero espinal…» — la tabla rígida y la columna en rayos X, recta y bloqueada.
-8. «Un herido en un barranco…» — el barranco y tres tarjetas: A PALAS · B JOTA · C NIDO y «💬 COMENTA».
-9. «¡Mándaselo a quien quiera ser bombero!» — el avión de papel.
-10. «¿Opositas? ¡Bomberados!» — la placa de BOMBERADOS.
+GUION COMPLETO (voz y pantalla) — 3D de día, imagen clara (sin desenfoque), un corte cada 1–2 s pegado a la acción:
+1. «Si opositas a bombero: hay seis camillas… y una NUNCA puede subir en vertical.» — la nido subiendo por la pared del
+   barranco («SI OPOSITAS A BOMBERO»); corte al barranco entero con seis tarjetas «?»; corte a la de palas en el asfalto con
+   «NUNCA EN VERTICAL» y su dibujo de pie, tachado.
+2. «Es la de palas…» — las dos mitades se cierran por debajo del herido: «DEL SUELO, CASI SIN MOVERLO».
+3. «La nido sí…» — la nido subiendo en vertical por la pared: «HASTA 200 KG»; los flotadores se le enganchan a los lados.
+4. «La nest…» — la nest se inclina en el trípode y baja en vertical al pozo: «ESPACIO CONFINADO».
+5. «La Neil…» — envuelve al herido en una repisa de la ladera: «DIFÍCIL ACCESO».
+6. «La jota…» — entra por la puerta del coche accidentado hasta el conductor; curiosos detrás de la cinta.
+7. «Y el tablero espinal…» — en la camilla de la ambulancia, la columna recta e iluminada.
+8. «Subir a un herido por un barranco…» — el herido abajo, junto al río, la flecha que sube y A PALAS · B JOTA · C NIDO.
+9. «¡Mándaselo…!» — el avión de papel. 10. «¿Opositas? ¡Bomberados!» — la placa.
 
 Respuesta (comentario fijado): «📌 La C, la nido: sirve para subir en vertical (y aguanta hasta 200 kg). La de palas nunca
 se usa en rescate vertical y la jota es para sacar al herido de un coche.»
