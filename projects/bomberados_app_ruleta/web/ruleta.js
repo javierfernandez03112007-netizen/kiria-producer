@@ -369,14 +369,14 @@ async function buildWorld() {
   // la ruleta: la de la app (recortada de la grabación), con aro dorado, bombillas y su centro con la aguja (que no gira)
   WHEEL = new THREE.Group(); WHEEL.position.copy(WC); world.add(WHEEL);
   WSPIN = new THREE.Group(); WHEEL.add(WSPIN);
-  const wt = await tex('../out/app/ruleta.png');
+  const wt = await tex('../app/ruleta.png');
   WFACE = new THREE.Mesh(new THREE.CircleGeometry(WR, 128), new THREE.MeshStandardMaterial({ map: wt, roughness: 0.35, metalness: 0.05, emissive: 0xffffff, emissiveMap: wt, emissiveIntensity: 0.3, transparent: true }));
   WSPIN.add(WFACE);
   const gold = new THREE.MeshStandardMaterial({ color: 0xd9a400, metalness: 0.9, roughness: 0.25 });
   WSPIN.add(new THREE.Mesh(new THREE.TorusGeometry(WR + 0.06, 0.08, 16, 140), gold));
   for (let i = 0; i < 32; i++) { const a = i / 32 * Math.PI * 2, b = new THREE.Mesh(new THREE.SphereGeometry(0.042, 12, 8), new THREE.MeshBasicMaterial({ color: 0xffe2a0 })); b.position.set(Math.cos(a) * (WR + 0.06), Math.sin(a) * (WR + 0.06), 0.08); WSPIN.add(b); rimBulbs.push(b); }
   const back = new THREE.Mesh(new THREE.CylinderGeometry(WR + 0.1, WR + 0.1, 0.12, 64), new THREE.MeshStandardMaterial({ color: 0x15161a, metalness: 0.6, roughness: 0.4 })); back.rotation.x = Math.PI / 2; back.position.z = -0.08; WSPIN.add(back);
-  const ct = await tex('../out/app/centro.png'), px = 2 * WR / 1024;
+  const ct = await tex('../app/centro.png'), px = 2 * WR / 1024;
   HUB = new THREE.Mesh(new THREE.PlaneGeometry(196 * px, 236 * px), new THREE.MeshBasicMaterial({ map: ct, transparent: true, depthWrite: false }));
   HUB.position.set(0, (118 - 138) * -px, 0.03); HUB.renderOrder = 5; WHEEL.add(HUB);
   POINTER = new THREE.Group(); POINTER.position.set(0, WR + 0.2, 0.12); WHEEL.add(POINTER);
@@ -385,7 +385,7 @@ async function buildWorld() {
   put(new THREE.CylinderGeometry(0.12, 0.16, 2.5, 16), stand, 0, 1.25, -3.42);
   put(new THREE.CylinderGeometry(0.9, 1.0, 0.12, 40), stand, 0, 0.06, -3.42);
   // el móvil del principio (la pantalla de la partida; la ruleta sale de él)
-  TEX_P = await tex('../out/app/pantalla.png'); TEX_V = await tex('../out/app/pantalla_vacia.png');
+  TEX_P = await tex('../app/pantalla.png'); TEX_V = await tex('../app/pantalla_vacia.png');
   PHONE = new THREE.Group(); PHONE.position.copy(PHC); world.add(PHONE);
   PHONE.add(new THREE.Mesh(new RoundedBoxGeometry(PHW, PHH, 0.06, 4, 0.08), new THREE.MeshStandardMaterial({ color: 0x0c0c0e, roughness: 0.3, metalness: 0.6 })));
   PHSCR = new THREE.Mesh(new THREE.PlaneGeometry(SW, SHh), new THREE.MeshBasicMaterial({ map: TEX_P, toneMapped: false }));
@@ -476,7 +476,7 @@ function loadImg(src) { const im = new Image(); im.src = src; return im.decode()
 const IM = {};
 async function loadImages() {
   for (const n of ['boton', 'tema', 'cabecera', 'enunciado', 'opcion0', 'opcion1', 'opcion2', 'opcion3', 'incorrecto', 'buena', 'justificar', 'fuente', 'centro'])
-    IM[n] = await loadImg(`../out/app/${n}.png`);
+    IM[n] = await loadImg(`../app/${n}.png`);
 }
 function scr(v) { const p = v.clone().project(cam); return [(p.x + 1) / 2 * W2, (1 - p.y) / 2 * H2]; }
 function img(im, cx, cy, w, a = 1, rot = 0, sx = 1, glow = null) {

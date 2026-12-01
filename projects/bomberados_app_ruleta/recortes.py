@@ -1,13 +1,15 @@
 # Piezas recortadas de la grabación real de la app (bomberados/app/app_ruleta_1vs1_movil.mp4, 1206×2622) para jugar con
-# ellas en el anuncio (no se pega la pantalla tal cual): out/app/*.png. La foto de la cuenta y el nombre del rival se tapan.
+# ellas en el anuncio (no se pega la pantalla tal cual): app/*.png (en el repo, ya hechas; las máquinas no tienen OpenCV).
+# La foto de la cuenta y el nombre del rival se tapan.
 import os, subprocess
 import numpy as np, cv2
 HERE = os.path.dirname(os.path.abspath(__file__))
 SRC = os.path.join(HERE, "..", "..", "bomberados", "app", "app_ruleta_1vs1_movil.mp4")
-D = os.path.join(HERE, "out", "app"); os.makedirs(D, exist_ok=True)
+D = os.path.join(HERE, "app"); os.makedirs(D, exist_ok=True)
+F = os.path.join(HERE, "out", "app"); os.makedirs(F, exist_ok=True)   # fotogramas enteros (con la foto de la cuenta): fuera del repo
 
 def frame(t):
-    p = f"{D}/f_{t}.png"
+    p = f"{F}/f_{t}.png"
     if not os.path.exists(p):
         subprocess.run(["ffmpeg", "-v", "error", "-y", "-ss", str(t), "-i", SRC, "-frames:v", "1", "-q:v", "1", p], check=True)
     return cv2.imread(p)
