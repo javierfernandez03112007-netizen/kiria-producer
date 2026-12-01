@@ -1,0 +1,505 @@
+[
+ {
+  "text": "Si opositas a bombero… ¿sabrías llegar a cualquier calle de tu ciudad sin GPS?",
+  "start": 0.0,
+  "end": 4.67,
+  "words": [
+   {
+    "w": "Si",
+    "start": 0.0,
+    "end": 0.199
+   },
+   {
+    "w": "opositas",
+    "start": 0.199,
+    "end": 0.874
+   },
+   {
+    "w": "a",
+    "start": 0.874,
+    "end": 1.072
+   },
+   {
+    "w": "bombero…",
+    "start": 1.072,
+    "end": 1.589
+   },
+   {
+    "w": "¿sabrías",
+    "start": 1.889,
+    "end": 2.246
+   },
+   {
+    "w": "llegar",
+    "start": 2.246,
+    "end": 2.603
+   },
+   {
+    "w": "a",
+    "start": 2.603,
+    "end": 2.802
+   },
+   {
+    "w": "cualquier",
+    "start": 2.802,
+    "end": 3.16
+   },
+   {
+    "w": "calle",
+    "start": 3.16,
+    "end": 3.517
+   },
+   {
+    "w": "de",
+    "start": 3.517,
+    "end": 3.716
+   },
+   {
+    "w": "tu",
+    "start": 3.716,
+    "end": 3.915
+   },
+   {
+    "w": "ciudad",
+    "start": 3.915,
+    "end": 4.272
+   },
+   {
+    "w": "sin",
+    "start": 4.272,
+    "end": 4.471
+   },
+   {
+    "w": "GPS?",
+    "start": 4.471,
+    "end": 4.67
+   }
+  ]
+ },
+ {
+  "text": "En muchas oposiciones te lo preguntan: es el callejero.",
+  "start": 4.97,
+  "end": 8.526,
+  "words": [
+   {
+    "w": "En",
+    "start": 4.97,
+    "end": 5.169
+   },
+   {
+    "w": "muchas",
+    "start": 5.169,
+    "end": 5.526
+   },
+   {
+    "w": "oposiciones",
+    "start": 5.526,
+    "end": 6.36
+   },
+   {
+    "w": "te",
+    "start": 6.36,
+    "end": 6.559
+   },
+   {
+    "w": "lo",
+    "start": 6.559,
+    "end": 6.757
+   },
+   {
+    "w": "preguntan:",
+    "start": 6.757,
+    "end": 7.273
+   },
+   {
+    "w": "es",
+    "start": 7.453,
+    "end": 7.652
+   },
+   {
+    "w": "el",
+    "start": 7.652,
+    "end": 7.851
+   },
+   {
+    "w": "callejero.",
+    "start": 7.851,
+    "end": 8.526
+   }
+  ]
+ },
+ {
+  "text": "Y en BOMBERADOS tienes callejeros interactivos de muchos municipios y geografía de distintas zonas de España.",
+  "start": 8.826,
+  "end": 15.498,
+  "words": [
+   {
+    "w": "Y",
+    "start": 8.826,
+    "end": 9.025
+   },
+   {
+    "w": "en",
+    "start": 9.025,
+    "end": 9.223
+   },
+   {
+    "w": "BOMBERADOS",
+    "start": 9.223,
+    "end": 9.898
+   },
+   {
+    "w": "tienes",
+    "start": 9.898,
+    "end": 10.256
+   },
+   {
+    "w": "callejeros",
+    "start": 10.256,
+    "end": 10.931
+   },
+   {
+    "w": "interactivos",
+    "start": 10.931,
+    "end": 11.764
+   },
+   {
+    "w": "de",
+    "start": 11.764,
+    "end": 11.963
+   },
+   {
+    "w": "muchos",
+    "start": 11.963,
+    "end": 12.321
+   },
+   {
+    "w": "municipios",
+    "start": 12.321,
+    "end": 12.996
+   },
+   {
+    "w": "y",
+    "start": 12.996,
+    "end": 13.194
+   },
+   {
+    "w": "geografía",
+    "start": 13.194,
+    "end": 13.71
+   },
+   {
+    "w": "de",
+    "start": 13.71,
+    "end": 13.909
+   },
+   {
+    "w": "distintas",
+    "start": 13.909,
+    "end": 14.425
+   },
+   {
+    "w": "zonas",
+    "start": 14.425,
+    "end": 14.783
+   },
+   {
+    "w": "de",
+    "start": 14.783,
+    "end": 14.982
+   },
+   {
+    "w": "España.",
+    "start": 14.982,
+    "end": 15.498
+   }
+  ]
+ },
+ {
+  "text": "Practica el de tu ayuntamiento, con modos avanzados para ponerte a prueba.",
+  "start": 15.798,
+  "end": 20.505,
+  "words": [
+   {
+    "w": "Practica",
+    "start": 15.798,
+    "end": 16.314
+   },
+   {
+    "w": "el",
+    "start": 16.314,
+    "end": 16.513
+   },
+   {
+    "w": "de",
+    "start": 16.513,
+    "end": 16.712
+   },
+   {
+    "w": "tu",
+    "start": 16.712,
+    "end": 16.91
+   },
+   {
+    "w": "ayuntamiento,",
+    "start": 16.91,
+    "end": 17.744
+   },
+   {
+    "w": "con",
+    "start": 17.844,
+    "end": 18.043
+   },
+   {
+    "w": "modos",
+    "start": 18.043,
+    "end": 18.4
+   },
+   {
+    "w": "avanzados",
+    "start": 18.4,
+    "end": 19.075
+   },
+   {
+    "w": "para",
+    "start": 19.075,
+    "end": 19.433
+   },
+   {
+    "w": "ponerte",
+    "start": 19.433,
+    "end": 19.949
+   },
+   {
+    "w": "a",
+    "start": 19.949,
+    "end": 20.148
+   },
+   {
+    "w": "prueba.",
+    "start": 20.148,
+    "end": 20.505
+   }
+  ]
+ },
+ {
+  "text": "Además, miles de preguntas de cada territorio y exámenes oficiales gratis dentro de la comunidad.",
+  "start": 20.805,
+  "end": 27.061,
+  "words": [
+   {
+    "w": "Además,",
+    "start": 20.805,
+    "end": 21.321
+   },
+   {
+    "w": "miles",
+    "start": 21.421,
+    "end": 21.779
+   },
+   {
+    "w": "de",
+    "start": 21.779,
+    "end": 21.977
+   },
+   {
+    "w": "preguntas",
+    "start": 21.977,
+    "end": 22.494
+   },
+   {
+    "w": "de",
+    "start": 22.494,
+    "end": 22.692
+   },
+   {
+    "w": "cada",
+    "start": 22.692,
+    "end": 23.05
+   },
+   {
+    "w": "territorio",
+    "start": 23.05,
+    "end": 23.725
+   },
+   {
+    "w": "y",
+    "start": 23.725,
+    "end": 23.923
+   },
+   {
+    "w": "exámenes",
+    "start": 23.923,
+    "end": 24.598
+   },
+   {
+    "w": "oficiales",
+    "start": 24.598,
+    "end": 25.273
+   },
+   {
+    "w": "gratis",
+    "start": 25.273,
+    "end": 25.631
+   },
+   {
+    "w": "dentro",
+    "start": 25.631,
+    "end": 25.988
+   },
+   {
+    "w": "de",
+    "start": 25.988,
+    "end": 26.187
+   },
+   {
+    "w": "la",
+    "start": 26.187,
+    "end": 26.386
+   },
+   {
+    "w": "comunidad.",
+    "start": 26.386,
+    "end": 27.061
+   }
+  ]
+ },
+ {
+  "text": "Todo por 11,90 € al mes.",
+  "start": 27.361,
+  "end": 29.601,
+  "words": [
+   {
+    "w": "Todo",
+    "start": 27.361,
+    "end": 27.801
+   },
+   {
+    "w": "por",
+    "start": 27.801,
+    "end": 28.041
+   },
+   {
+    "w": "11,90",
+    "start": 28.041,
+    "end": 28.881
+   },
+   {
+    "w": "€",
+    "start": 28.881,
+    "end": 29.121
+   },
+   {
+    "w": "al",
+    "start": 29.121,
+    "end": 29.361
+   },
+   {
+    "w": "mes.",
+    "start": 29.361,
+    "end": 29.601
+   }
+  ]
+ },
+ {
+  "text": "¿Tu zona no está? Pregúntanos: seguimos ampliando.",
+  "start": 29.901,
+  "end": 33.001,
+  "words": [
+   {
+    "w": "¿Tu",
+    "start": 29.901,
+    "end": 30.1
+   },
+   {
+    "w": "zona",
+    "start": 30.1,
+    "end": 30.457
+   },
+   {
+    "w": "no",
+    "start": 30.457,
+    "end": 30.656
+   },
+   {
+    "w": "está?",
+    "start": 30.656,
+    "end": 31.013
+   },
+   {
+    "w": "Pregúntanos:",
+    "start": 31.113,
+    "end": 31.788
+   },
+   {
+    "w": "seguimos",
+    "start": 31.968,
+    "end": 32.484
+   },
+   {
+    "w": "ampliando.",
+    "start": 32.484,
+    "end": 33.001
+   }
+  ]
+ },
+ {
+  "text": "¿Cuál es tu callejero? Te leo en comentarios.",
+  "start": 33.301,
+  "end": 35.943,
+  "words": [
+   {
+    "w": "¿Cuál",
+    "start": 33.301,
+    "end": 33.5
+   },
+   {
+    "w": "es",
+    "start": 33.5,
+    "end": 33.698
+   },
+   {
+    "w": "tu",
+    "start": 33.698,
+    "end": 33.897
+   },
+   {
+    "w": "callejero?",
+    "start": 33.897,
+    "end": 34.572
+   },
+   {
+    "w": "Te",
+    "start": 34.672,
+    "end": 34.871
+   },
+   {
+    "w": "leo",
+    "start": 34.871,
+    "end": 35.07
+   },
+   {
+    "w": "en",
+    "start": 35.07,
+    "end": 35.268
+   },
+   {
+    "w": "comentarios.",
+    "start": 35.268,
+    "end": 35.943
+   }
+  ]
+ },
+ {
+  "text": "BOMBERADOS.",
+  "start": 36.243,
+  "end": 37.083,
+  "words": [
+   {
+    "w": "BOMBERADOS.",
+    "start": 36.243,
+    "end": 37.083
+   }
+  ]
+ }
+]

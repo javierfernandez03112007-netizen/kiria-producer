@@ -1329,7 +1329,7 @@ function nIdx(t) { for (let i = 10; i >= 1; i--) if (t >= T['n' + i] - 0.1) retu
 function update(t) {
   const P0 = camAt(t);
   cam.position.copy(P0.p); cam.quaternion.copy(P0.q); cam.fov = P0.fov; cam.updateProjectionMatrix(); cam.updateMatrixWorld();
-  dof.enabled = true; dofMat.uniforms.uFocus.value = P0.focus; dofMat.uniforms.uAp.value = mx(0.2, 0.04, sm(1.2, 4.5, P0.focus));
+  dof.enabled = false;                                   // todo nítido (Javi, 1 dic): sin profundidad de campo
   for (const u of TIMED) u.uTime.value = t;
   const ph = (t * 2.6) % 1, on = (ph < 0.12 || (ph > 0.24 && ph < 0.36)) ? 1 : 0;
   beacons.forEach((m, j) => m.material.color.setRGB(0.25 * (1 + 4 * on * (j === 0 ? 1 : 0.4)), 0.5 * (1 + 4 * on), 2.4 * (0.4 + 2.2 * on)));
@@ -1411,6 +1411,23 @@ function hookLens(t) {                // la lupa: la etiqueta de dentro de la bo
   g.lineWidth = 4; g.strokeStyle = 'rgba(220,240,255,0.7)'; g.beginPath(); g.arc(0, 0, R - 10, -2.6, -1.4); g.stroke();
   g.restore();
 }
+function punchText(words, key, a, y, col) {     // rótulo de 3–5 palabras, con la palabra clave subrayada
+  if (a <= 0.01) return;
+  g.save(); g.globalAlpha = cl(a); const s = 0.85 + 0.15 * bk(cl(a * 1.2)); g.translate(540, y); g.scale(s, s);
+  g.font = '400 104px Bebas'; const sp = g.measureText(' ').width, ws = words.map(w => g.measureText(w).width), W = ws.reduce((p, q) => p + q, 0) + sp * (words.length - 1);
+  rr(-W / 2 - 40, -92, W + 80, 150, 30); g.fillStyle = 'rgba(8,10,14,0.82)'; g.fill();
+  let x = -W / 2;
+  words.forEach((w, i) => { const k = w === key; txt(w, x, 18, 104, k ? col : '#FFFFFF', 400, 'left', 'Bebas'); if (k) { g.fillStyle = col; g.fillRect(x, 34, ws[i], 9); } x += ws[i] + sp; });
+  g.restore();
+}
+function hookText(t) {
+  const w1 = sm(-1, 0, t) * (1 - sm(T.esta - 0.2, T.esta - 0.02, t));
+  const w2 = sm(T.esta - 0.1, T.esta + 0.08, t) * (1 - sm(T.cae - 0.2, T.cae - 0.02, t));
+  const w3 = sm(T.cae - 0.1, T.cae + 0.08, t) * (1 - sm(T.unica - 0.25, T.unica - 0.05, t));
+  punchText(['SI', 'OPOSITAS', 'A', 'BOMBERO…'], 'BOMBERO…', w1, 1440, GOLD2);
+  punchText(['ESTA', 'BOTA', 'LLEVA', 'UN', 'NÚMERO'], 'NÚMERO', w2, 1440, GOLD2);
+  punchText(['Y', 'CAE', 'EN', 'TU', 'EXAMEN'], 'EXAMEN', w3, 1440, RED2);
+}
 function summaryList(t) {             // ¿cuántas te sabías? las diez, en lista
   const a = sm(T.cuantas - 0.2, T.cuantas + 0.15, t) * (1 - sm(T.compartir - 0.3, T.compartir - 0.05, t)); if (a <= 0.01) return;
   const X = 80, Y = 470, Wd = 920, Hd = 1150;
@@ -1461,6 +1478,7 @@ function closingElite(t) {            // la placa de ÉLITE BOMBEROS
 async function overlay(t) {
   g.setTransform(PRX, 0, 0, PRX, 0, 0); g.clearRect(0, 0, W2, H2);
   const COV = window.COVER_T !== undefined;
+  hookText(t);
   hookLens(t);
   const n = nIdx(t);
   if (n > 0) {
@@ -1481,7 +1499,7 @@ async function overlay(t) {
 
 // ------------------------------------------------------------------ fotograma
 window.renderAt = async t => {
-  const N = window.FAST ? 1 : Math.min(2, subframes(t));
+  const N = 1;                                           // sin estelas ni subfotogramas (Javi, 1 dic)
   renderer.setRenderTarget(accRT); renderer.setClearColor(0x000000, 1); renderer.clear();
   for (let k = 0; k < N; k++) {
     update(N === 1 ? t : t + (k / (N - 1) - 0.5) / 120);
@@ -1492,10 +1510,10 @@ window.renderAt = async t => {
   if (N > 1) update(t);
   finMat.uniforms.tSrc.value = accRT.texture; finMat.uniforms.uTime.value = t;
   const fl = Math.max(...[T.unica, T.cuantas, T.marca].map(t0 => cl(1 - Math.abs((t - t0 + 0.05) / 0.18))));
-  finMat.uniforms.uFlash.value = 0.18 * fl; finMat.uniforms.uFlashCol.value.setRGB(1.0, 0.92, 0.8);
+  finMat.uniforms.uFlash.value = 0; finMat.uniforms.uFlashCol.value.setRGB(1.0, 0.92, 0.8);
   const sumK = sm(T.cuantas - 0.2, T.cuantas + 0.2, t);
-  finMat.uniforms.uDim.value = mx(1, 0.55, sumK) * mx(1, 0.8, sm(T.compartir - 0.3, T.compartir, t)) * mx(1, 0.8, sm(T.marca - 0.3, T.marca, t)) * sm(0, 0.12, t) * (1 - sm(T.end - 0.3, T.end, t));
-  finMat.uniforms.uCA.value = 0.0025 + 0.002 * (N > 1 ? 1 : 0) + 0.012 * fl;
+  finMat.uniforms.uDim.value = mx(1, 0.55, sumK) * mx(1, 0.8, sm(T.compartir - 0.3, T.compartir, t)) * mx(1, 0.8, sm(T.marca - 0.3, T.marca, t)) * (1 - sm(T.end - 0.3, T.end, t));   // sin fundido de entrada: la bota desde el primer fotograma
+  finMat.uniforms.uCA.value = 0;
   renderer.setRenderTarget(null); renderer.render(finScene, quadCam);
   await overlay(t);
 };
@@ -1513,6 +1531,7 @@ window.renderCover = () => window.renderAt(window.COVER_T ?? 1.4);
     scene.traverse(o => { const u = o.material && o.material.uniforms; if (u && u.uTime && !TIMED.includes(u)) TIMED.push(u); });
     setupTimes();
     update(0);
+    bloom.enabled = false;                                  // sin brillos (Javi, 1 dic)
     renderer.compile(scene, cam);
     window.DBG = { scene, renderer, dof, finMat, world, cam, THREE, update, outside: world };
     window.READY3D = true;

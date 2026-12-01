@@ -1,8 +1,10 @@
 // «¿Un edificio sujeto con estos tubos?» — los puntales de apuntalamiento (ficha de Adrián, Notion «JUEVES 3», vídeo 2).
 // De día, en una calle: un muro de ladrillo que se sale de la fachada, sujeto por tres puntales telescópicos inclinados entre
 // la sopanda (contra el muro) y el durmiente (en la acera); cinta de balizar, autobomba y curiosos. Compresión, sopanda y
-// durmiente, las piezas (en una lupa), el ángulo de 30° a 60°, el A30 (3 m, 17 kN) y «cuanto más largo, menos aguanta»
-// (un puntal-holograma que se estira y se arquea), y la pregunta con dos puntales de 2 y 3 m. Todo depende solo de t.
+// durmiente. Gancho que segmenta («Si opositas a bombero…») y la respuesta en la 2.ª frase: «cuanto más largo, menos aguanta»
+// (dos puntales tumbados en la acera, uno se estira y su barra baja); compresión, sopanda y durmiente, las piezas (en una
+// lupa), el ángulo de 30° a 60°, el A30 (3 m, 17 kN) y la pregunta (2 m o 3 m). Imagen nítida (Javi, 1 dic): sin desenfoque,
+// sin resplandor, sin subfotogramas. Todo depende solo de t.
 import * as THREE from 'three';
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
@@ -1036,26 +1038,15 @@ function makePuntal(L, o = {}) {
   R.set(L);
   return R;
 }
-// material del puntal-holograma (se arquea con uBow a lo largo del eje vertical)
-function holoMat(col) {
-  return new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide,
-    uniforms: { uCol: { value: new THREE.Color(col) }, uA: { value: 0 }, uBow: { value: 0 }, uY0: { value: 0 }, uL: { value: 3 } },
-    vertexShader: `uniform float uBow, uY0, uL; varying vec3 vN; varying vec3 vV;
-      void main(){ vec4 wp = modelMatrix * vec4(position, 1.0); float k = clamp((wp.y - uY0) / uL, 0.0, 1.0); wp.x += uBow * sin(3.14159 * k);
-        vN = normalize(mat3(modelMatrix) * normal); vV = normalize(cameraPosition - wp.xyz); gl_Position = projectionMatrix * viewMatrix * wp; }`,
-    fragmentShader: `uniform vec3 uCol; uniform float uA; varying vec3 vN; varying vec3 vV;
-      void main(){ float f = pow(1.0 - abs(dot(normalize(vN), vV)), 2.0); gl_FragColor = vec4(uCol * (0.6 + 2.4 * f) * uA, 1.0); }` });
-}
-
 // ------------------------------------------------------------------ la escena
 const LEAN = 0.06;                                   // el muro se sale de la fachada (≈ 2,6°)
 const ANG = 58 * Math.PI / 180, PL = 3.0;             // ángulo con el suelo y largo de los puntales del muro (A30 a 3 m)
 const PX = [-1.3, 0, 1.3];
 const DIR = V(0, Math.sin(ANG), -Math.cos(ANG));
 let panel, sopandas = [], durm, puntales = [], tacos = [], A, B, C, truck, beacons = [], sunL, dust, hz = [];
-let lupa, lupaP, holo = [], holoRing = [];
+let lupa, lupaP, lying = [];
 const LUPAK = 2.4, LCLIP = [new THREE.Plane(), new THREE.Plane()];
-const HOLOX = [-3.75, -2.75], HOLOZ = 1.6;
+const LYX = -5.7, LYZ = [1.3, 1.85];
 function wallZ(y) { return Math.tan(LEAN) * y + 0.05; }        // cara de la sopanda (ladrillo + tabla) a la altura y
 function buildWorld() {
   mats();
@@ -1154,11 +1145,9 @@ function buildWorld() {
   lupaP.G.traverse(o => { if (o.isMesh) { o.material = o.material.clone(); o.material.clippingPlanes = LCLIP; } });
   lupa.traverse(o => { if (o.isMesh) { o.castShadow = false; o.receiveShadow = false; } });
   const clip = [new THREE.Plane(V(0, 0, 0), 0)]; lupa.userData.clip = clip;
-  // los puntales-holograma (cuanto más largo, menos aguanta; y la pregunta: 2 m y 3 m)
+  // dos puntales iguales tumbados en la acera (de repuesto): el de delante a 2 m, el de detrás se estira de 2 a 3 m
   for (let i = 0; i < 2; i++) {
-    const m = holoMat(0x48d6ff), R = makePuntal(2.0, { mat: m }); R.G.position.set(HOLOX[i], 0.012, HOLOZ); R.mat = m; R.G.visible = false; world.add(R.G); holo.push(R);
-    const rg = new THREE.Mesh(new THREE.RingGeometry(0.16, 0.24, 40), new THREE.MeshBasicMaterial({ color: 0x48d6ff, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, fog: false }));
-    rg.rotation.x = -Math.PI / 2; rg.position.set(HOLOX[i], 0.012, HOLOZ); world.add(rg); holoRing.push(rg);
+    const R = makePuntal(2.0); R.G.rotation.z = -Math.PI / 2; R.G.position.set(LYX, 0.075, LYZ[i]); world.add(R.G); R.set(2.0, Math.PI / 2); lying.push(R);
   }
 }
 
@@ -1166,17 +1155,20 @@ function buildWorld() {
 let T = {}, KEYS = null, KH = null;
 function setupTimes() {
   T = { ...CUE, end: END };
-  // tramos: gancho · compresión · sopanda y durmiente · piezas · ángulo · A30 · largo/menos · pregunta
-  T.s1 = T.puntales - 0.2; T.s2 = T.sopanda - 0.5; T.s3 = T.tubo - 0.2; T.s4 = T.inclinados - 0.2; T.s5 = T.a30 - 0.3; T.s6 = T.sorprende - 0.4; T.s7 = T.dos - 0.25; T.s8 = T.compartir - 0.1;
+  // orden: gancho · largo/menos (s6) · compresión (s1) · sopanda y durmiente (s2) · piezas (s3) · ángulo (s4) · A30 (s5) · pregunta (s7)
+  T.s6 = T.cuanto - 0.25; T.s1 = T.puntales - 0.4; T.s2 = T.sopanda - 0.5; T.s3 = T.tubo - 0.2; T.s4 = T.inclinados - 0.2; T.s5 = T.a30 - 0.3; T.s7 = T.dos - 0.25; T.s8 = T.compartir - 0.1;
   KEYS = camKeys(); KH = KEYS;
 }
 function camKeys() {
   const k = (t, p, q, fov) => [t, [p[0], p[1], p[2], q[0], q[1], q[2], fov]];
   const K = [
-    k(0, [1.05, 0.75, 2.75], [-0.3, 6.6, 0.3], 50),                         // a ras de acera, mirando hacia arriba el muro que se sale (y el polvo)
-    k(T.cae + 0.25, [1.5, 1.6, 5.0], [-0.1, 4.6, 0.3], 46),
-    k(T.tubos, [2.4, 4.2, 12.0], [0.0, 2.6, 0.6], 40),                       // abierto: el muro, los tres puntales, la cinta y los curiosos
-    k(T.finos + 0.2, [2.2, 3.6, 10.6], [0.0, 2.2, 0.7], 38),
+    k(0, [2.3, 3.2, 9.0], [0.0, 2.4, 0.6], 40),                             // el muro que se sale, los tres puntales, la cinta y los curiosos
+    k(T.tubo0, [1.9, 2.5, 6.6], [0.0, 1.7, 0.9], 38),                       // «este tubo»
+    k(T.edificio, [2.4, 3.9, 10.2], [0.0, 3.0, 0.4], 40),                   // «un edificio que se cae»
+    k(T.cae + 0.25, [2.1, 4.1, 9.8], [-0.2, 3.3, 0.4], 40),
+    k(T.trampa, [0.6, 2.6, 5.4], [-3.0, 0.3, 1.6], 42),                     // a los puntales tumbados en la acera
+    k(T.cuanto, [-0.4, 2.3, 4.0], [-4.1, 0.1, 1.55], 42),                   // cuanto más largo… menos aguanta
+    k(T.aguanta1 + 0.2, [-0.5, 2.4, 4.2], [-4.1, 0.1, 1.55], 42),
     k(T.puntales, [2.6, 2.5, 7.2], [0.0, 1.45, 0.9], 38),                    // compresión
     k(T.aprieta + 0.2, [2.9, 2.3, 6.8], [0.0, 1.4, 0.9], 38),
     k(T.sopanda, [1.7, 3.3, 5.1], [1.2, 2.4, 0.3], 38),                      // arriba, la sopanda
@@ -1187,10 +1179,8 @@ function camKeys() {
     k(T.grados + 0.2, [5.8, 1.7, 2.75], [1.3, 1.15, 0.95], 40),
     k(T.a30, [3.4, 2.3, 7.2], [0.1, 1.4, 1.0], 40),                          // el A30: 3 m, 17 kN
     k(T.kn + 0.3, [3.0, 2.6, 6.6], [0.1, 1.6, 0.9], 40),
-    k(T.sorprende, [-1.5, 2.2, 6.9], [-3.25, 1.6, 1.6], 40),                 // el holograma que se estira
-    k(T.menos + 0.3, [-1.6, 2.3, 7.2], [-3.25, 1.6, 1.6], 40),
-    k(T.dos, [-1.4, 2.1, 7.4], [-3.25, 1.4, 1.6], 40),                       // la pregunta: 2 m y 3 m
-    k(T.comenta, [-1.5, 2.1, 7.0], [-3.25, 1.4, 1.6], 40),
+    k(T.dos, [-0.4, 2.3, 4.0], [-4.1, 0.1, 1.55], 42),                       // la pregunta: los dos puntales tumbados, 2 m y 3 m
+    k(T.comenta, [-0.5, 2.45, 4.3], [-4.1, 0.1, 1.55], 42),
     k(T.compartir + 0.6, [2.8, 5.6, 14.2], [0.0, 2.8, 0.0], 42),             // abierto: compartir y la venta
     k(T.end, [3.6, 7.8, 16.6], [0.0, 3.2, 0.0], 46),
   ];
@@ -1225,21 +1215,17 @@ function camAt(t) {
 // ------------------------------------------------------------------ estado de la escena en t
 const pulse = (t, t0, w = 0.35) => Math.exp(-Math.pow((t - t0) / w, 2));
 let TIMED = [];
-function seg(t) { const S = [T.s1, T.s2, T.s3, T.s4, T.s5, T.s6, T.s7, T.s8]; let i = 0; while (i < S.length && t >= S[i]) i++; return i; }
+function seg(t) { if (t < T.s6) return 0; if (t < T.s1) return 6; if (t < T.s2) return 1; if (t < T.s3) return 2; if (t < T.s4) return 3; if (t < T.s5) return 4; if (t < T.s7) return 5; if (t < T.s8) return 7; return 8; }
 function toLocal(R, w) { R.G.updateMatrixWorld(true); return R.G.worldToLocal(w.clone()); }
 function placeW(R, x, z, tx, tz) { R.G.position.set(x, 0, z); R.G.rotation.y = Math.atan2(-(tx - x), -(tz - z)); }
 const REST = (R) => R.pose(V(-0.335, 0.985, -0.17), V(0.335, 0.985, -0.17), V(-0.36, 1.18, 0.0), V(0.36, 1.16, 0.0));
 const handsAt = (R, wl, wr, eh = 1.16) => R.pose(toLocal(R, wl), toLocal(R, wr), V(-0.38, eh, 0.0), V(0.38, eh, 0.0));
 function nutTurn(t) { return 2.2 * e3(pr(t, T.tuerca - 0.05, T.ajusta + 0.45 - T.tuerca)); }
-function holoLen(t, i) {
-  if (i === 0) return t < T.s7 ? mx(1.9, 3.0, e3(pr(t, T.largo - 0.25, T.menos + 0.2 - T.largo))) : mx(3.0, 2.0, e3(pr(t, T.s7, 0.45)));
-  return 3.0;
-}
-function holoBow(t) { return t < T.s7 ? 0.11 * e3(pr(t, T.menos - 0.05, 0.55)) * (1 + 0.08 * Math.sin(t * 9)) : 0.11 * (1 - e3(pr(t, T.s7, 0.3))); }
+function lyLen(t, i) { return i === 0 ? 2.0 : mx(2.0, 3.0, e3(pr(t, T.largo - 0.25, T.menos + 0.2 - T.largo))); }
 function update(t) {
   const P0 = camAt(t);
   cam.position.copy(P0.p); cam.quaternion.copy(P0.q); cam.fov = P0.fov; cam.updateProjectionMatrix(); cam.updateMatrixWorld();
-  dof.enabled = true; dofMat.uniforms.uFocus.value = P0.focus; dofMat.uniforms.uAp.value = mx(0.2, 0.05, sm(1.2, 4.5, P0.focus));
+  dof.enabled = false; bloom.enabled = false;
   for (const u of TIMED) u.uTime.value = t;
   const ph = (t * 2.6) % 1, on = (ph < 0.12 || (ph > 0.24 && ph < 0.36)) ? 1 : 0;
   beacons.forEach((m, j) => m.material.color.setRGB(0.25 * (1 + 4 * on * (j === 0 ? 1 : 0.4)), 0.5 * (1 + 4 * on), 2.4 * (0.4 + 2.2 * on)));
@@ -1272,17 +1258,8 @@ function update(t) {
     lupa.updateMatrixWorld(true); const upW = V(0, 1, 0).applyQuaternion(lupa.quaternion), rad = 0.47 * lupa.scale.x;
     LCLIP[0].setFromNormalAndCoplanarPoint(upW.clone().negate(), lupa.position.clone().addScaledVector(upW, rad)); LCLIP[1].setFromNormalAndCoplanarPoint(upW, lupa.position.clone().addScaledVector(upW, -rad));
   }
-  // los hologramas
-  for (let i = 0; i < 2; i++) {
-    const R = holo[i], a = i === 0 ? sm(T.sorprende - 0.2, T.sorprende + 0.2, t) * (1 - sm(T.s8 - 0.2, T.s8, t)) : sm(T.dos + 0.0, T.dos + 0.3, t) * (1 - sm(T.s8 - 0.2, T.s8, t));
-    R.G.visible = a > 0.01; holoRing[i].material.opacity = 0.8 * a;
-    if (!R.G.visible) continue;
-    const L2 = holoLen(t, i); R.set(L2, 0);
-    R.mat.uniforms.uA.value = a; R.mat.uniforms.uY0.value = 0.012; R.mat.uniforms.uL.value = L2;
-    R.mat.uniforms.uBow.value = i === 0 ? holoBow(t) : 0;
-    const red = i === 0 ? sm(T.menos - 0.05, T.menos + 0.3, t) * (1 - sm(T.s7, T.s7 + 0.3, t)) : 0;
-    R.mat.uniforms.uCol.value.setRGB(mx(0.28, 1.0, red), mx(0.84, 0.3, red), mx(1.0, 0.24, red));
-  }
+  // los puntales tumbados: el de detrás se estira (cuanto más largo…)
+  for (let i = 0; i < 2; i++) lying[i].set(lyLen(t, i), Math.PI / 2);
   // los bomberos
   const pm = puntales[1];
   pm.G.updateMatrixWorld(true);
@@ -1291,7 +1268,7 @@ function update(t) {
     const h1 = pm.nut.localToWorld(V(0.165, 0, 0)), h2 = pm.nut.localToWorld(V(-0.165, 0, 0));
     const near = h1.x < h2.x ? h1 : h2; handsAt(A, near.clone().add(V(0, 0.02, 0.05)), near.clone().add(V(0, -0.02, -0.04)), 1.1);
   } else REST(A);
-  placeW(B, -1.9, 2.3, -0.4, 0.2); REST(B);
+  placeW(B, -6.3, 2.9, -4.2, 1.6); REST(B);
   placeW(C, -6.6, 5.6, -2, 1.5); REST(C);
   dust.u.uOpacity.value = 0.42;
 }
@@ -1360,6 +1337,7 @@ function chip(x, y, text, col, a, o = {}) {
   if (o.icon === 'warn') { g.fillStyle = col; g.beginPath(); g.moveTo(cx, -16); g.lineTo(cx + 16, 13); g.lineTo(cx - 16, 13); g.closePath(); g.fill(); txt('!', cx, 10, 24, '#0A0C10', 800, 'center'); }
   if (o.icon === 'q') txt('?', cx, px * 0.35, px, col, 400, 'center', 'Bebas');
   txt(text, ic / 2, px * 0.35, px, o.tc || '#F4F6F8', 400, 'center', 'Bebas');
+  if (o.ul) { g.fillStyle = o.ul; g.fillRect(ic / 2 - tw / 2, px * 0.47, tw, Math.max(5, px * 0.09)); }
   g.restore();
 }
 const PW = (R, y) => R.G.localToWorld(V(0, y, 0));        // punto del eje de un puntal (y en metros desde la placa de abajo)
@@ -1432,6 +1410,16 @@ function plumb(t, a) {                                     // la plomada (vertic
   g.strokeStyle = RED2; g.lineWidth = 9; g.shadowColor = RED2; g.shadowBlur = 18; g.beginPath(); g.moveTo(b.x, b.y); g.lineTo(mx(b.x, w.x, k), mx(b.y, w.y, k)); g.stroke();
   g.restore();
 }
+function smallMeter(x, y, k, col, a, text) {               // barra «AGUANTA» pequeña junto a cada puntal
+  if (a <= 0.01) return;
+  x = cl(x, 190, W2 - 190);
+  g.save(); g.globalAlpha = a; g.translate(x, y);
+  rr(-170, -48, 340, 96, 26); g.fillStyle = 'rgba(8,10,14,0.88)'; g.fill(); g.strokeStyle = col; g.lineWidth = 4; g.stroke();
+  txt(text, -150, -8, 38, '#F4F6F8', 400, 'left', 'Bebas'); txt('AGUANTA', 150, -8, 30, 'rgba(226,232,240,0.8)', 400, 'right', 'Bebas');
+  rr(-150, 8, 300, 24, 12); g.fillStyle = 'rgba(255,255,255,0.12)'; g.fill();
+  rr(-150, 8, Math.max(24, 300 * k), 24, 12); g.fillStyle = col; g.fill();
+  g.restore();
+}
 function meter(x, y, k, col, a, text) {                    // barra «AGUANTA»
   if (a <= 0.01) return;
   g.save(); g.globalAlpha = a; g.translate(x, y);
@@ -1447,13 +1435,25 @@ async function overlay(t) {
   const pop = t0 => 1 + 0.16 * pulse(t, t0 + 0.12, 0.18);
   const COV = window.COVER_T !== undefined, s = seg(t);
   if (COV) { g.setTransform(1, 0, 0, 1, 0, 0); return; }
-  // gancho: el muro SE CAE (la plomada frente al borde del muro); ¿esto lo sujeta?
+  // gancho (segmenta y da curiosidad): SI OPOSITAS A BOMBERO · ¿esto sujeta un edificio? · se cae · tiene trampa
   if (s === 0) {
-    plumb(t, 1 - sm(T.tubos - 0.3, T.tubos, t));
-    tag(V(0, 6.6, 0.42), 'SE SALE DE LA FACHADA', RED2, win(T.cae - 0.1, T.tubos + 0.1), 0, 0, { px: 52, icon: 'warn', at: [540, 640], s: pop(T.cae) });
-    const fa = win(T.tubos - 0.05, T.s1 + 0.15);
-    if (fa > 0.01) { for (const R of puntales) { R.G.updateMatrixWorld(true); const p = proj(PW(R, 1.5)); g.save(); g.globalAlpha = fa; g.beginPath(); g.arc(p.x, p.y, 36 * pop(T.tubos), 0, 7); g.strokeStyle = GOLD2; g.lineWidth = 6; g.stroke(); g.restore(); }
-      stamp('¿ESTO LO SUJETA?', 1240, GOLD2, fa, 104, -0.04); }
+    chip(540, 560, 'SI OPOSITAS A BOMBERO', GOLD2, win(T.opositas1 - 0.1, T.s6 + 0.1), { px: 64, s: pop(T.opositas1), ul: GOLD2 });
+    const fa = win(T.tubo0 - 0.05, T.s6 + 0.1);
+    if (fa > 0.01) for (const R of puntales) { R.G.updateMatrixWorld(true); const p = proj(PW(R, 1.5)); g.save(); g.globalAlpha = fa; g.beginPath(); g.arc(p.x, p.y, 36 * pop(T.tubo0), 0, 7); g.strokeStyle = GOLD2; g.lineWidth = 6; g.stroke(); g.restore(); }
+    chip(540, 1240, '¿SUJETA UN EDIFICIO?', WHITE2, win(T.edificio - 0.1, T.trampa - 0.1), { px: 66, s: pop(T.edificio), ul: GOLD2 });
+    plumb(t, sm(T.cae - 0.3, T.cae, t) * (1 - sm(T.trampa - 0.2, T.trampa + 0.1, t)));
+    chip(540, 680, 'SE SALE DEL EDIFICIO', RED2, win(T.cae - 0.1, T.trampa - 0.05), { px: 52, icon: 'warn', s: pop(T.cae) });
+    chip(540, 1240, 'TIENE TRAMPA', RED2, win(T.trampa - 0.1, T.s6 + 0.1), { px: 76, s: pop(T.trampa), ul: RED2 });
+  }
+  // cuanto más largo… menos aguanta (los dos tumbados: el de detrás se estira y su barra baja)
+  if (s === 6) {
+    const ap = sm(T.cuanto - 0.2, T.cuanto + 0.15, t) * (1 - sm(T.s1 - 0.25, T.s1, t)), red = sm(T.menos - 0.1, T.menos + 0.25, t);
+    for (let i = 0; i < 2; i++) {
+      const L2 = lyLen(t, i), p = proj(V(LYX + L2 * 0.5, 0.1, LYZ[i])), k = i === 0 ? 1 : 1 - 0.55 * e3(pr(t, T.largo - 0.25, T.menos + 0.2 - T.largo));
+      smallMeter(p.x, p.y + (i === 0 ? -95 : 95), k, i === 1 && red > 0.5 ? RED2 : GREEN2, ap, (i === 0 ? '2 M' : (L2 > 2.95 ? '3 M' : L2 < 2.05 ? '2 M' : L2.toFixed(1).replace('.', ',') + ' M')));
+    }
+    chip(540, 600, 'MÁS LARGO', CYAN2, win(T.largo - 0.1, T.s1), { px: 66, s: pop(T.largo), ul: CYAN2 });
+    if (red > 0.01) chip(540, 1300, 'MENOS AGUANTA', RED2, red * (1 - sm(T.s1 - 0.25, T.s1, t)), { px: 80, s: pop(T.menos), ul: RED2 });
   }
   // compresión
   if (s === 1) {
@@ -1492,31 +1492,20 @@ async function overlay(t) {
   // A30: 3 m y 17 kN
   if (s === 5) {
     puntales[1].G.updateMatrixWorld(true);
-    tag(PW(puntales[1], 1.0), 'A30', GOLD2, win(T.a30 - 0.05, T.s6), 0, 0, { px: 72, at: [300, 700], s: pop(T.a30) });
-    cota(t, win(T.tres - 0.15, T.s6));
-    const kn = win(T.kn - 0.05, T.s6);
+    tag(PW(puntales[1], 1.0), 'A30', GOLD2, win(T.a30 - 0.05, T.s7), 0, 0, { px: 72, at: [300, 700], s: pop(T.a30) });
+    cota(t, win(T.tres - 0.15, T.s7));
+    const kn = win(T.kn - 0.05, T.s7);
     const top = proj(PW(puntales[1], PL + 0.7)), topI = proj(PW(puntales[1], PL + 0.1));
     arrow2p(top, topI, ORANGE2, kn, 14);
     chip(540, 1260, 'AGUANTA 17 kN', ORANGE2, kn, { px: 74, s: pop(T.kn) });
   }
-  // cuanto más largo… menos aguanta
-  if (s === 6) {
-    const R = holo[0]; const L2 = holoLen(t, 0), ap = sm(T.sorprende - 0.2, T.sorprende + 0.2, t);
-    const top = proj(V(HOLOX[0], 0.012 + L2 + 0.6, HOLOZ)), topI = proj(V(HOLOX[0], 0.012 + L2 + 0.08, HOLOZ));
-    arrow2p(top, topI, ORANGE2, ap, 12);
-    chip(540, 640, 'MISMO PUNTAL, MISMO PESO', WHITE2, win(T.sorprende - 0.1, T.s7) * 0.95, { px: 48 });
-    const k = 1 - 0.55 * e3(pr(t, T.largo - 0.25, T.menos + 0.2 - T.largo)), red = sm(T.menos - 0.1, T.menos + 0.3, t);
-    meter(540, 1290, k, red > 0.5 ? RED2 : GREEN2, ap, 'AGUANTA');
-    chip(540, 1430, 'MÁS LARGO', CYAN2, win(T.largo - 0.1, T.s7), { px: 52, s: pop(T.largo) });
-    if (red > 0.01) stamp('MENOS AGUANTA', 1560, RED2, red * (1 - sm(T.s7 - 0.2, T.s7, t)), 96, -0.04);
-  }
-  // la pregunta
+  // la pregunta: dos iguales tumbados, a 2 m y a 3 m
   if (s === 7) {
-    for (let i = 0; i < 2; i++) { const L2 = holoLen(t, i), p = proj(V(HOLOX[i], 0.012 + L2 + 0.25, HOLOZ)); chip(p.x, Math.min(p.y, 1060) - 10, i === 0 ? '2 M' : '3 M', CYAN2, win(i === 0 ? T.dosm : T.tresm, T.s8 + 0.1) * sm(T.dos, T.dos + 0.3, t), { px: 56 }); }
-    chip(540, 640, '¿CUÁL AGUANTA MÁS?', GOLD2, win(T.cual - 0.05, T.s8 + 0.1), { px: 62, s: pop(T.cual) });
-    card(1180, 'A', 'EL CORTO (2 M)', win(T.corto - 0.1, T.s8 + 0.1), 0);
-    card(1335, 'B', 'EL LARGO (3 M)', win(T.largo2 - 0.1, T.s8 + 0.1), 0);
-    card(1490, 'C', 'IGUAL', win(T.igual - 0.1, T.s8 + 0.1), 0);
+    for (let i = 0; i < 2; i++) { const L2 = lyLen(t, i), p = proj(V(LYX + L2 * 0.5, 0.1, LYZ[i])); chip(p.x, p.y + (i === 0 ? -60 : 60), i === 0 ? '2 M' : '3 M', CYAN2, win(i === 0 ? T.dosm : T.tresm, T.s8 + 0.1), { px: 58, s: pop(i === 0 ? T.dosm : T.tresm) }); }
+    chip(540, 600, '¿CUÁL AGUANTA MÁS?', GOLD2, win(T.cual - 0.05, T.s8 + 0.1), { px: 66, s: pop(T.cual), ul: GOLD2 });
+    card(1180, 'A', 'EL CORTO (2 M)', win(T.cual + 0.15, T.s8 + 0.1), 0);
+    card(1335, 'B', 'EL LARGO (3 M)', win(T.cual + 0.35, T.s8 + 0.1), 0);
+    card(1490, 'C', 'IGUAL', win(T.cual + 0.55, T.s8 + 0.1), 0);
     const ce = win(T.comenta - 0.1, T.s8 + 0.1);
     if (ce > 0.01) { g.save(); g.globalAlpha = ce; g.translate(540, 1660); rr(-300, -46, 600, 92, 46); g.fillStyle = 'rgba(8,10,14,0.9)'; g.fill(); g.strokeStyle = GOLD2; g.lineWidth = 5; g.stroke(); txt('💬  COMENTA TU LETRA', 0, 19, 50, '#F2F5F8', 400, 'center', 'Bebas'); g.restore(); }
   }
@@ -1527,7 +1516,7 @@ async function overlay(t) {
 
 // ------------------------------------------------------------------ fotograma
 window.renderAt = async t => {
-  const N = window.FAST ? 1 : Math.min(2, subframes(t));
+  const N = 1;                                         // sin subfotogramas (Javi, 1 dic: todo nítido)
   renderer.setRenderTarget(accRT); renderer.setClearColor(0x000000, 1); renderer.clear();
   for (let k = 0; k < N; k++) {
     update(N === 1 ? t : t + (k / (N - 1) - 0.5) / 120);
@@ -1537,10 +1526,10 @@ window.renderAt = async t => {
   }
   if (N > 1) update(t);
   finMat.uniforms.tSrc.value = accRT.texture; finMat.uniforms.uTime.value = t;
-  const fl = 0.3 * pulse(t, T.menos + 0.05, 0.12);
+  const fl = 0;
   finMat.uniforms.uFlash.value = fl; finMat.uniforms.uFlashCol.value.setRGB(1.0, 0.5, 0.4);
   finMat.uniforms.uDim.value = mx(1, 0.86, sm(T.compartir - 0.3, T.compartir + 0.3, t)) * (1 - sm(T.end - 0.3, T.end, t));
-  finMat.uniforms.uCA.value = 0.0025 + 0.002 * (N > 1 ? 1 : 0) + 0.01 * fl;
+  finMat.uniforms.uCA.value = 0;
   renderer.setRenderTarget(null); renderer.render(finScene, quadCam);
   await overlay(t);
 };
