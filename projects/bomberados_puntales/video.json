@@ -16,8 +16,8 @@
  "compartir_a": "QUIEN QUIERA SER BOMBERO",
  "compartir_titulo": "¿A QUIÉN SE LO MANDAS?",
  "portada": {
-  "titulo": "¿ESTO SUJETA UN EDIFICIO?",
-  "etiqueta": "APUNTALAMIENTO",
+  "titulo": "CUANTO MÁS LARGO… MENOS AGUANTA",
+  "etiqueta": "SI OPOSITAS A BOMBERO",
   "t": 1.0,
   "oscurecer": true
  },
@@ -26,6 +26,26 @@
   "ganancia": 0.0
  },
  "cues": {
+  "si0": [
+   "Si",
+   1,
+   1
+  ],
+  "opositas1": [
+   "opositas",
+   1,
+   1
+  ],
+  "bombero1": [
+   "bombero:",
+   1,
+   1
+  ],
+  "tubo0": [
+   "tubo",
+   1,
+   1
+  ],
   "edificio": [
    "edificio",
    1,
@@ -36,153 +56,143 @@
    1,
    1
   ],
-  "sujetan": [
-   "sujetan",
+  "trampa": [
+   "trampa.",
    1,
    1
   ],
-  "tubos": [
-   "tubos",
-   1,
-   1
-  ],
-  "finos": [
-   "finos?",
-   1,
-   1
-  ],
-  "puntales": [
-   "puntales",
+  "cuanto": [
+   "Cuanto",
    1,
    2
-  ],
-  "compresion": [
-   "compresión:",
-   1,
-   2
-  ],
-  "peso": [
-   "peso",
-   1,
-   2
-  ],
-  "aprieta": [
-   "aprieta.",
-   1,
-   2
-  ],
-  "sopanda": [
-   "sopanda,",
-   1,
-   3
-  ],
-  "arriba": [
-   "arriba,",
-   1,
-   3
-  ],
-  "durmiente": [
-   "durmiente,",
-   1,
-   3
-  ],
-  "abajo": [
-   "abajo.",
-   1,
-   3
-  ],
-  "tubo": [
-   "tubo",
-   1,
-   4
-  ],
-  "otro": [
-   "otro:",
-   1,
-   4
-  ],
-  "prisionero": [
-   "prisionero",
-   1,
-   4
-  ],
-  "altura": [
-   "altura",
-   1,
-   4
-  ],
-  "tuerca": [
-   "tuerca",
-   1,
-   4
-  ],
-  "ajusta": [
-   "ajusta.",
-   1,
-   4
-  ],
-  "inclinados": [
-   "Inclinados,",
-   1,
-   5
-  ],
-  "treinta": [
-   "30",
-   1,
-   5
-  ],
-  "sesenta": [
-   "60",
-   1,
-   5
-  ],
-  "grados": [
-   "grados.",
-   1,
-   5
-  ],
-  "a30": [
-   "A30",
-   1,
-   6
-  ],
-  "tres": [
-   "3",
-   1,
-   6
-  ],
-  "metros": [
-   "metros",
-   1,
-   6
-  ],
-  "aguanta": [
-   "aguanta",
-   1,
-   6
-  ],
-  "kn": [
-   "17",
-   1,
-   6
-  ],
-  "sorprende": [
-   "sorprende:",
-   1,
-   7
   ],
   "largo": [
    "largo…",
    1,
-   7
+   2
   ],
   "menos": [
    "menos",
    1,
+   2
+  ],
+  "aguanta1": [
+   "aguanta.",
+   1,
+   2
+  ],
+  "puntales": [
+   "puntal",
+   1,
+   3
+  ],
+  "compresion": [
+   "compresión:",
+   1,
+   3
+  ],
+  "peso": [
+   "peso",
+   1,
+   3
+  ],
+  "aprieta": [
+   "aprieta.",
+   1,
+   3
+  ],
+  "sopanda": [
+   "sopanda,",
+   1,
+   4
+  ],
+  "arriba": [
+   "arriba,",
+   1,
+   4
+  ],
+  "durmiente": [
+   "durmiente,",
+   1,
+   4
+  ],
+  "abajo": [
+   "abajo.",
+   1,
+   4
+  ],
+  "tubo": [
+   "tubo",
+   1,
+   5
+  ],
+  "otro": [
+   "otro:",
+   1,
+   5
+  ],
+  "prisionero": [
+   "prisionero",
+   1,
+   5
+  ],
+  "altura": [
+   "altura",
+   1,
+   5
+  ],
+  "tuerca": [
+   "tuerca",
+   1,
+   5
+  ],
+  "ajusta": [
+   "ajusta.",
+   1,
+   5
+  ],
+  "inclinados": [
+   "Inclinado,",
+   1,
+   6
+  ],
+  "treinta": [
+   "30",
+   1,
+   6
+  ],
+  "sesenta": [
+   "60",
+   1,
+   6
+  ],
+  "grados": [
+   "grados.",
+   1,
+   6
+  ],
+  "a30": [
+   "A30",
+   1,
    7
   ],
-  "aguanta2": [
-   "aguanta.",
+  "tres": [
+   "3",
+   1,
+   7
+  ],
+  "metros": [
+   "metros",
+   1,
+   7
+  ],
+  "aguanta": [
+   "aguanta",
+   1,
+   7
+  ],
+  "kn": [
+   "17",
    1,
    7
   ],
@@ -203,21 +213,6 @@
   ],
   "cual": [
    "¿Cuál",
-   1,
-   8
-  ],
-  "corto": [
-   "corto,",
-   1,
-   8
-  ],
-  "largo2": [
-   "largo",
-   1,
-   8
-  ],
-  "igual": [
-   "igual?",
    1,
    8
   ],
