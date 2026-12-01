@@ -1,0 +1,20 @@
+# Fuentes de «Así funciona: el chip» (la máquina de litografía EUV y cómo se fabrica un chip)
+
+Elegida por Javi el 1-12-2026 entre cinco ideas («algo muy demandado… lento y perfecto»). Solo datos comprobados; lo que no se pudo confirmar se quitó del guion.
+
+| Dato del guion | Fuente |
+|---|---|
+| «Cuesta más que un avión»: la máquina EUV de alta apertura (TWINSCAN EXE:5000) cuesta unos 350 millones de euros (≈ 380 M$; Intel habló de «400 y pico»), frente al precio de catálogo de un Airbus A320neo (110,6 M$) o un A350-900 (317,4 M$) | https://www.tomshardware.com/tech-industry/manufacturing/asmls-high-na-chipmaking-tool-will-cost-dollar380-million-the-company-already-has-orders-for-10-to-20-machines-and-is-ramping-up-production · https://www.asml.com/products/euv-lithography-systems/twinscan-exe-5000 · precios de Airbus 2018: https://aviationnews.eu/news/2018/01/airbus-aircraft-2018-average-list-prices/ |
+| 50.000 gotas de estaño por segundo (ASML prepara 100.000) | https://heise.de/-11187649 · https://www.asml.com/en/discover/hot-machines |
+| Dos disparos de láser: el primero aplasta la gota (la deja como un disco) y el segundo, mucho más fuerte, la convierte en plasma | https://www.laserfocusworld.com/articles/2017/08/the-secret-of-euv-generation.html · patente US20060255298A1 (pre-pulse) · https://www.asml.com/en/discover/hot-machines |
+| El plasma da luz ultravioleta extrema (13,5 nm), que absorbe todo, hasta el aire: todo ocurre en el vacío y con espejos, no lentes | https://www.asml.com/en/technology/lithography-principles/lenses-and-mirrors · https://en.wikipedia.org/wiki/Extreme_ultraviolet_lithography |
+| Espejos: si fueran del tamaño de Alemania, su mayor irregularidad mediría una décima de milímetro | ZEISS SMT: https://www.zeiss.com/semiconductor-manufacturing-technology/smt-magazine/so-does-euv-lithography-work.html · https://www.zeiss.com/semiconductor-manufacturing-technology/c/deutscher-zukunftspreis-euv.html |
+| De la arena al silicio: se funde y crece un monocristal (lingote), que se corta en obleas | ASML, «6 crucial steps in semiconductor manufacturing»: https://www.asml.com/en/company/stories/2021/semiconductor-manufacturing-process-steps |
+| Capa a capa, unos tres meses (miles de pasos; más de 90 días) | NIST: https://www.nist.gov/node/1854216 · ASML (enlace de arriba) · Renesas (la fabricación de la oblea, hasta 16–18 semanas): https://www.renesas.com/us/en/blogs/semiconductor-device-manufacturing-process-challenges-and-opportunities |
+| Miles de millones de transistores en menos que una uña (p. ej., el A17 Pro: 19.000 millones en ≈ 1 cm²) | https://tomshardware.com/news/apple-a17-pro-3nm-iphone-15-pro · https://en.wikipedia.org/wiki/Apple_A17_Pro |
+| Solo una empresa del mundo fabrica estas máquinas (ASML, Países Bajos) | https://en.wikipedia.org/wiki/ASML_Holding · https://www.cnbc.com/2022/03/23/inside-asml-the-company-advanced-chipmakers-use-for-euv-lithography.html |
+| Casi 30 años: primeras imágenes EUV en los Países Bajos en 1990; ASML empezó en 1997; las primeras máquinas de producción, a partir de 2016 | https://www.asml.com/en/company/about-asml/history · https://www.asml.com/en/company/stories/2022/making-euv-lab-to-fab · ZEISS, «30 años de EUV» (2025): https://www.zeiss.com/semiconductor-manufacturing-technology/news-and-events/smt-press-releases/2025/euv-30-years.html |
+| Cada máquina viaja en 250 cajas (≈ 150 toneladas; 6 meses y 250 ingenieros para montarla en la fábrica de Intel) | https://www.tomshardware.com/tech-industry/semiconductors/intel-shares-biggest-unboxing-video-ever-as-asmls-dollar380-million-high-na-lithography-machine-is-installed-in-oregon-fab · https://www.datacenterknowledge.com/ai-data-centers/asml-shows-off-380m-165-ton-machine-behind-ai-shift |
+
+Quitado por no poder confirmarlo: la temperatura exacta del plasma (las fuentes dan cifras distintas), la pureza del silicio en «nueves», las «100.000 piezas» y los «40 contenedores y 3 aviones».
+Ilustración (EJEMPLO): la forma de la máquina y de la fábrica son una recreación; sin logotipos ni marcas.
