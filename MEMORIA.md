@@ -36,6 +36,10 @@ esto, `CLAUDE.md` y los `.md` de `engine/` son la memoria. Actualízala cuando c
    y deja el siguiente vídeo con el guion listo en el Calendario (Estado «Guion»). Javi elige y el chat de producción lo hace.
 
 ## Render en varias máquinas (cuando Javi lo aprueba en ese vídeo)
+- **Javi (1-12-2026): «cuando vuelva a pasar, al reiniciarse, cuando vuelva a haber espacio sigues».** Tras CUALQUIER reinicio de la sesión, lo primero:
+  comprobar si había un render, un recolector (`fetch_all.sh`) o un montaje en marcha (`pgrep -fa capture.mjs`, número de fotogramas, `out/fetch.log`) y
+  relanzarlo sin esperar a que pregunte (los guiones saltan los fotogramas ya hechos). El 1-12 un render se paró en el fotograma 117 con un reinicio y no
+  se vio hasta 7 horas después.
 - Plantilla completa: `projects/derecho/` (escena en `web/src/*.js` → `web/build.sh` → `web/scene.js`; `render_local.sh`, `fetch_compose.sh`,
   `compose_der.py`, `portada.py`).
 - Esta máquina hace un trozo con `WK=3 ./render_local.sh A B`; las de ayuda se crean con `create_session` (modelo Sonnet, etiqueta
