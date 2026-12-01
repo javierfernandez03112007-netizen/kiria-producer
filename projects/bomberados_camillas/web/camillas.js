@@ -1438,39 +1438,35 @@ let T = {}, KEYS = null, KH = null;
 function setupTimes() {
   T = { ...CUE, end: END };
   // los tramos: gancho · nido · nest · neil · jota · palas · tablero · pregunta · venta
-  T.s1 = T.nido - 0.2; T.s2 = T.nest - 0.2; T.s3 = T.neil - 0.2; T.s4 = T.jota - 0.2; T.s5 = T.palas - 0.2; T.s6 = T.tablero - 0.2; T.s7 = T.herido - 0.25; T.s8 = T.compartir - 0.1;
+  T.s1 = T.es - 0.15; T.s2 = T.nido - 0.2; T.s3 = T.nest - 0.2; T.s4 = T.neil - 0.2; T.s5 = T.jota - 0.2; T.s6 = T.tablero - 0.2; T.s7 = T.subir - 0.25; T.s8 = T.compartir - 0.1;
   KEYS = camKeys(); KH = KEYS;
 }
-function camKeys() {                     // en coordenadas del mundo
+function camKeys() {                     // PLANOS (Javi, 1 dic: un corte cada 1–2 s, la cámara pegada a lo que pasa): [inicio, puntos clave]
   const k = (t, p, q, fov) => [t, [p[0], p[1], p[2], q[0], q[1], q[2], fov]];
   const c = (t, p, q, fov) => { const a = carW(p[0], p[1], p[2]), b = carW(q[0], q[1], q[2]); return [t, [a.x, a.y, a.z, b.x, b.y, b.z, fov]]; };
-  const K = [
-    k(0, [0.4, -4.4, 11.9], [5.0, -6.0, 8.3], 40),                          // el gancho: la nido colgando de la pared, el río abajo
-    k(T.sabrias, [-6.5, 2.6, 17.0], [5.0, -5.0, 7.6], 46),                  // se abre: el barranco, la carretera y los rescates
-    k(T.nido + 0.1, [8.6, -1.2, 12.9], [5.0, -3.3, 8.2], 40),              // NIDO
-    k(T.flotadores - 0.1, [8.2, -1.0, 12.4], [5.0, -2.7, 8.2], 40),
-    k(T.nest - 0.05, [5.0, 5.2, 11.6], [0.0, 0.8, 7.2], 42),               // por encima del pescante, hacia el pozo
-    k(T.equilibra + 0.1, [2.6, 3.3, 3.4], [-1.0, 1.5, 6.8], 42),           // NEST
-    k(T.confinados, [1.9, 3.0, 4.1], [-1.0, 0.7, 6.8], 42),
-    k(T.neil - 0.25, [6.0, 5.4, 12.6], [10.0, -3.5, 9.4], 46),             // sale al barranco y baja a la ladera
-    k(T.reina, [14.2, -1.6, 14.0], [11.0, -4.4, 9.4], 42),                 // NEIL
-    k(T.dificil + 0.2, [13.6, -2.0, 13.4], [10.9, -4.5, 9.4], 42),
-    k(T.jota + 0.15, [0.5, 6.5, 2.0], [-6.5, 0.6, 1.2], 46),               // sube y cruza a la carretera
-    c(T.atrapado + 0.2, [1.4, 4.0, -3.4], [-0.2, 0.6, -1.0], 42),          // JOTA (en coordenadas del coche)
-    c(T.coche + 0.3, [1.2, 3.7, -3.0], [-0.1, 0.6, -0.9], 42),
-    k(T.palas + 0.25, [-11.0, 2.7, -4.1], [-12.5, 0.15, -1.0], 42),        // PALAS
-    k(T.vertical2, [-11.4, 2.9, -4.4], [-12.6, 0.2, -1.0], 42),
-    k(T.tablero + 0.2, [-14.6, 2.9, -4.4], [-16.0, 0.8, -1.4], 42),        // TABLERO ESPINAL
-    k(T.columna + 0.2, [-13.9, 3.4, -4.5], [-16.0, 0.85, -1.4], 40),
-    k(T.herido + 0.1, [-2.0, 9.5, 7.0], [3.5, -6.0, 9.0], 46),             // vuelve al barranco, alto
-    k(T.barranco + 0.2, [10.5, -4.0, 18.5], [4.2, -13.6, 9.4], 46),          // la pregunta: el herido abajo, junto al río
-    k(T.comenta, [11.0, -3.6, 19.2], [4.2, -13.5, 9.4], 46),
-    k(T.compartir + 0.6, [14.0, 9.0, 22.0], [0.0, -4.0, 6.0], 46),          // abierto: compartir y la venta
-    k(T.end, [16.0, 13.0, 26.0], [0.0, -4.0, 6.0], 48),
+  const S = (t0, t1, a, b) => ({ t0, K: [[t0, a[1]], [Math.max(t1, t0 + 0.3), b[1]]] });
+  return [
+    S(0, T.seis - 0.05, k(0, [0.4, -4.4, 11.9], [5.0, -7.3, 8.3], 40), k(0, [1.0, -4.2, 11.3], [5.0, -7.0, 8.3], 40)),             // la nido sube por la pared
+    S(T.seis - 0.05, T.nunca - 0.1, k(0, [-6.5, 2.6, 17.0], [5.0, -5.0, 7.6], 46), k(0, [-6.0, 3.0, 16.4], [5.0, -5.0, 7.6], 46)), // el barranco entero
+    S(T.nunca - 0.1, T.suelo - 0.1, k(0, [-10.3, 3.4, -4.9], [-12.5, 0.1, -1.0], 42), k(0, [-10.6, 3.2, -4.6], [-12.5, 0.1, -1.0], 42)),   // la de palas
+    S(T.suelo - 0.1, T.s2, k(0, [-11.4, 2.9, -4.1], [-12.5, 0.1, -1.0], 40), k(0, [-11.8, 2.8, -4.0], [-12.6, 0.1, -1.0], 40)),
+    S(T.s2, T.flotadores - 0.15, k(0, [8.6, -2.6, 12.9], [5.0, -4.3, 8.2], 40), k(0, [8.2, -2.3, 12.4], [5.0, -3.9, 8.2], 40)),   // NIDO
+    S(T.flotadores - 0.15, T.s3, k(0, [7.7, -2.3, 11.9], [5.0, -3.7, 8.2], 40), k(0, [7.5, -2.0, 11.7], [5.0, -3.4, 8.2], 40)),
+    S(T.s3, T.confinados - 0.3, k(0, [2.6, 3.3, 3.4], [-1.0, 1.5, 6.8], 42), k(0, [2.3, 3.2, 3.8], [-1.0, 1.4, 6.8], 42)),       // NEST
+    S(T.confinados - 0.3, T.s4, k(0, [1.4, 3.4, 4.6], [-1.0, 0.3, 6.8], 42), k(0, [1.2, 3.6, 4.9], [-1.0, 0.1, 6.8], 42)),
+    S(T.s4, T.dificil - 0.1, k(0, [14.2, -1.6, 14.0], [11.0, -4.4, 9.4], 42), k(0, [13.8, -1.8, 13.6], [11.0, -4.4, 9.4], 42)),   // NEIL
+    S(T.dificil - 0.1, T.s5, k(0, [15.5, 0.5, 16.0], [10.5, -3.0, 8.5], 46), k(0, [15.2, 0.8, 15.6], [10.5, -3.0, 8.5], 46)),
+    S(T.s5, T.coche - 0.1, c(0, [1.4, 4.0, -3.4], [-0.2, 0.6, -1.0], 42), c(0, [1.3, 3.8, -3.2], [-0.2, 0.6, -1.0], 42)),         // JOTA
+    S(T.coche - 0.1, T.s6, c(0, [1.8, 3.4, -3.3], [0.0, 0.65, -0.8], 40), c(0, [1.7, 3.3, -3.2], [0.0, 0.65, -0.8], 40)),
+    S(T.s6, T.columna - 0.1, k(0, [-14.6, 2.9, -4.4], [-16.0, 0.8, -1.4], 42), k(0, [-14.4, 2.9, -4.2], [-16.0, 0.8, -1.4], 42)), // TABLERO
+    S(T.columna - 0.1, T.s7, k(0, [-13.9, 3.4, -4.5], [-16.0, 0.85, -1.4], 40), k(0, [-14.0, 3.3, -4.3], [-16.0, 0.85, -1.4], 40)),
+    S(T.s7, T.comenta - 0.1, k(0, [10.5, -4.0, 18.5], [4.2, -13.6, 9.4], 46), k(0, [10.9, -3.7, 19.0], [4.2, -13.5, 9.4], 46)),   // la pregunta
+    S(T.comenta - 0.1, T.s8, k(0, [8.8, -6.0, 15.6], [4.2, -13.4, 9.6], 42), k(0, [8.9, -5.8, 15.8], [4.2, -13.3, 9.6], 42)),
+    S(T.s8, T.end, k(0, [14.0, 9.0, 22.0], [0.0, -4.0, 6.0], 46), k(0, [16.0, 13.0, 26.0], [0.0, -4.0, 6.0], 48)),               // la venta
   ];
-  for (let i = 1; i < K.length; i++) K[i][0] = Math.max(K[i][0], K[i - 1][0] + 0.25);
-  return K;
 }
+function shotAt(t) { let i = 0; while (i < KH.length - 1 && t >= KH[i + 1].t0) i++; return i; }
+
 function hermite(keys, t) {
   const n = keys.length;
   if (t <= keys[0][0]) return keys[0][1].slice();
@@ -1525,6 +1521,7 @@ function stamp(text, y, col, a, px = 170, rot = -0.06) {
 }
 
 function subframes(t) {
+  if (shotAt(t - 1 / 100) !== shotAt(t + 1 / 100)) return 1;     // en un corte, sin estela
   const a = camAt(t - 1 / 240), b = camAt(t + 1 / 240);
   const ang2 = a.q.angleTo(b.q), mv = a.p.distanceTo(b.p) / Math.max(0.5, (a.focus + b.focus) / 2);
   return Math.max(1, Math.min(4, Math.ceil((ang2 + mv) * H2 / (a.fov * Math.PI / 180) / 22)));
@@ -1532,8 +1529,8 @@ function subframes(t) {
 
 function camAt(t) {
   if (window.COVER_CAM && window.COVER_T !== undefined) { const c = window.COVER_CAM; return pose(V(c[0], c[1], c[2]), V(c[3], c[4], c[5]), c[6]); }   // portada: cámara a medida
-  const v = hermite(KH, t), s = Math.min(1, Math.hypot(v[0] - v[3], v[1] - v[4], v[2] - v[5]) / 2);
-  return pose(V(v[0] + 0.012 * s * Math.sin(t * 0.7), v[1] + 0.01 * s * Math.sin(t * 0.53 + 1), v[2]), V(v[3], v[4], v[5]), v[6]);
+  const v = hermite(KH[shotAt(t)].K, t);
+  return pose(V(v[0], v[1], v[2]), V(v[3], v[4], v[5]), v[6]);
 }
 
 // ------------------------------------------------------------------ estado de la escena en t (todo depende solo de t)
@@ -1577,6 +1574,7 @@ function chip(x, y, text, col, a, o = {}) {
   if (o.icon === 'warn') { g.fillStyle = GOLD2; g.beginPath(); g.moveTo(cx, -16); g.lineTo(cx + 16, 13); g.lineTo(cx - 16, 13); g.closePath(); g.fill(); txt('!', cx, 10, 24, '#0A0C10', 800, 'center'); }
   if (o.icon === 'q') txt('?', cx, px * 0.35, px, col, 400, 'center', 'Bebas');
   txt(text, ic / 2, px * 0.35, px, o.tc || '#F4F6F8', 400, 'center', 'Bebas');
+  if (o.u) { g.fillStyle = col; g.fillRect(ic / 2 - tw / 2, px * 0.35 + 8, tw * cl(a * 1.6), 6); }
   g.restore();
 }
 
@@ -1589,7 +1587,7 @@ let ringW = V(), jotaOut = V();
 function update(t) {
   const P0 = camAt(t);
   cam.position.copy(P0.p); cam.quaternion.copy(P0.q); cam.fov = P0.fov; cam.updateProjectionMatrix(); cam.updateMatrixWorld();
-  dof.enabled = true; dofMat.uniforms.uFocus.value = P0.focus; dofMat.uniforms.uAp.value = mx(0.16, 0.04, sm(1.5, 6.0, P0.focus));
+  dof.enabled = false;               // Javi, 1 dic: todo nítido, sin profundidad de campo
   for (const u of TIMED) u.uTime.value = t;
   // luces de la autobomba, la ambulancia y los coches; curiosos, árboles y el río
   const ph = (t * 2.6) % 1, on = (ph < 0.12 || (ph > 0.24 && ph < 0.36)) ? 1 : 0;
@@ -1603,7 +1601,7 @@ function update(t) {
   waterTex.offset.x = -t * 0.05;
   const s = seg(t);
   // ---- NIDO: sube en vertical; en «horizontal» se tumba (cuatro cuerdas); en «flotadores», los flotadores
-  const tn = Math.min(t, T.s2), yR = -5.0 + 0.36 * tn, hk = e3(pr(t, T.horizontal - 0.15, 0.75));
+  const tn = Math.min(t, T.s3), yR = -6.0 + 0.32 * tn, hk = 0;
   const q = qV.clone().slerp(new THREE.Quaternion(), hk), rl = lerpV(V(-1.55, 0.15, 0), V(0, 1.0, 0), hk);
   ringW.set(NIDO_X, yR, NIDO_Z);
   nido.quaternion.copy(q); nido.position.copy(ringW).sub(rl.clone().applyQuaternion(q));
@@ -1638,7 +1636,7 @@ function update(t) {
     const dW = carW(JD.x, 0, JD.z).sub(carW(0, 0, 0)).setY(0).normalize(), st = o.clone().sub(dW.clone().multiplyScalar(0.5));
     J1.G.position.set(st.x, 0, st.z); J1.G.rotation.y = Math.atan2(-dW.x, -dW.z);
     handsAt(J1, jota.localToWorld(V(-0.7, 0.03, -0.15)), jota.localToWorld(V(-0.7, 0.03, 0.15)), 1.05); }
-  place(J2, 1.35, -1.75, 0.3, -0.7); REST(J2);
+  place(J2, 1.9, -1.3, 0.3, -0.7); REST(J2);
   // ---- PALAS: las dos mitades se cierran por debajo del herido casi sin moverlo
   const ck = e3(pr(t, T.palas + 0.15, Math.max(0.6, T.moverlo - T.palas - 0.1))), off = mx(0.52, 0.088, ck);
   halves[0].position.z = -off; halves[1].position.z = off; palasPerson.position.y = 0.03;
@@ -1655,7 +1653,7 @@ function update(t) {
 }
 
 // ------------------------------------------------------------------ la capa 2D: los seis iconos, los rótulos y la pregunta
-const CAMS = [['NIDO', 'nido', '#FF8A3D'], ['NEST', 'nest', '#FF5A4E'], ['NEIL', 'neil', '#E8D49A'], ['JOTA', 'jota', '#FF4B3E'], ['PALAS', 'palas', '#C9D2DC'], ['TABLERO', 'tablero', '#FFB13D']];
+const CAMS = [['PALAS', 'palas', '#C9D2DC'], ['NIDO', 'nido', '#FF8A3D'], ['NEST', 'nest', '#FF5A4E'], ['NEIL', 'neil', '#E8D49A'], ['JOTA', 'jota', '#FF4B3E'], ['TABLERO', 'tablero', '#FFB13D']];
 function pict(type, sc = 1) {             // pictograma de cada camilla (vista de arriba), centrado en (0,0), ±60 × ±30
   g.save(); g.scale(sc, sc); g.lineJoin = 'round'; g.lineCap = 'round';
   const body = () => { g.fillStyle = '#5A6B7A'; rr(-34, -9, 62, 18, 9); g.fill(); g.beginPath(); g.arc(-42, 0, 9, 0, 7); g.fillStyle = '#C89070'; g.fill(); };
@@ -1669,7 +1667,7 @@ function pict(type, sc = 1) {             // pictograma de cada camilla (vista d
 }
 function iconRow(t) {
   const a = sm(T.camillas - 0.1, T.camillas + 0.25, t) * (1 - sm(T.s7 - 0.35, T.s7 - 0.05, t)); if (a <= 0.01) return;
-  const named = [T.nido, T.nest, T.neil, T.jota, T.palas, T.tablero], cur = seg(t) - 1;
+  const named = [T.palas, T.nido, T.nest, T.neil, T.jota, T.tablero], cur = seg(t) - 1;
   for (let i = 0; i < 6; i++) {
     const x = 540 + (i - 2.5) * 166, y = 560, ap = bk(pr(t, T.camillas + 0.07 * i, 0.35)), nk = pr(t, named[i] - 0.05, 0.3), on = i === cur;
     const s = (0.55 + 0.45 * ap) * (on ? 1.1 + 0.12 * pulse(t, named[i] + 0.12, 0.15) : 0.92);
@@ -1706,12 +1704,12 @@ function spineGlow(t) {                     // la columna, recta y quieta en el 
   g.restore();
 }
 function noVertical(t) {                    // la de palas, de pie y tachada
-  const a = sm(T.nunca - 0.12, T.nunca + 0.1, t) * (1 - sm(T.s6 - 0.3, T.s6, t)); if (a <= 0.01) return;
+  const a = sm(T.nunca - 0.12, T.nunca + 0.1, t) * (1 - sm(T.s2 - 0.3, T.s2, t)); if (a <= 0.01) return;
   const k = bk(pr(t, T.nunca - 0.1, 0.4));
   g.save(); g.globalAlpha = a; g.translate(820, 1010); g.scale(0.6 + 0.4 * k, 0.6 + 0.4 * k);
   rr(-95, -110, 190, 220, 30); g.fillStyle = 'rgba(8,10,14,0.88)'; g.fill(); g.strokeStyle = RED2; g.lineWidth = 5; g.stroke();
   g.save(); g.rotate(-Math.PI / 2); pict('palas', 1.4); g.restore();
-  const xk = pr(t, T.vertical2 - 0.1, 0.25);
+  const xk = pr(t, T.vertical1 - 0.1, 0.25);
   g.strokeStyle = RED2; g.lineWidth = 16; g.lineCap = 'round'; g.shadowColor = RED2; g.shadowBlur = 20;
   g.beginPath(); g.moveTo(-70, -85); g.lineTo(-70 + 140 * cl(xk * 2), -85 + 170 * cl(xk * 2)); g.stroke();
   if (xk > 0.5) { g.beginPath(); g.moveTo(70, -85); g.lineTo(70 - 140 * cl(xk * 2 - 1), -85 + 170 * cl(xk * 2 - 1)); g.stroke(); }
@@ -1727,56 +1725,63 @@ async function overlay(t) {
     g.setTransform(1, 0, 0, 1, 0, 0); return;
   }
   iconRow(t);
-  // NIDO
+  // el gancho: «si opositas a bombero» · «6 camillas» · «una nunca sube en vertical»
+  if (s === 0) {
+    chip(540, 820, 'SI OPOSITAS A BOMBERO', GOLD2, win(0.05, T.seis - 0.05), { px: 66, u: true, s: pop(0.0) });
+    chip(540, 820, '6 CAMILLAS', GOLD2, win(T.seis - 0.05, T.nunca - 0.1), { px: 76, u: true, s: pop(T.seis) });
+    chip(540, 820, '¿CUÁL?', GOLD2, win(T.vertical1 + 0.1, T.s1 + 0.1), { px: 76, s: pop(T.vertical1 + 0.1) });
+  }
   if (s <= 1) {
-    const nk = nido.localToWorld(V(0.0, 0.32, 0.0));
-    tag(nk, 'NIDO', ORANGE2, win(T.nido, T.s2), 0, 0, { px: 66, at: [300, 800], s: pop(T.nido) });
-    chip(790, 800, 'HASTA 200 KG', GOLD2, win(T.kilos - 0.05, T.s2), { px: 54, s: pop(T.kilos) });
-    chip(300, 1240, '↕ VERTICAL', CYAN2, win(T.vertical1 - 0.05, T.s2), { px: 52, s: pop(T.vertical1) });
-    chip(780, 1240, '↔ HORIZONTAL', CYAN2, win(T.horizontal - 0.05, T.s2), { px: 52, s: pop(T.horizontal) });
-    if (fk0(t) > 0.05) tag(nido.localToWorld(V(0.3, 0.13, 0.47)), '+ FLOTADORES', GOLD2, win(T.flotadores, T.s2), 0, 0, { px: 54, at: [540, 1400], s: pop(T.flotadores) });
-  }
-  // NEST
-  if (s === 2) {
-    nest.updateMatrixWorld(true);
-    tag(nest.localToWorld(V(0, 0.3, 0)), 'NEST', RED2, win(T.nest, T.confinados + 0.1), 0, 0, { px: 66, at: [300, 800], s: pop(T.nest) });
-    chip(540, 1240, 'STEF · EQUILIBRADO FÁCIL', GOLD2, win(T.equilibra - 0.05, T.s3), { px: 52, s: pop(T.equilibra) });
-    chip(540, 1350, 'HORIZONTAL · VERTICAL · INCLINADA', CYAN2, win(T.inclinada - 0.05, T.s3), { px: 44, s: pop(T.inclinada) });
-    tag(V(WELL.x, 0.5, WELL.z - 0.4), 'ESPACIO CONFINADO', RED2, win(T.confinados - 0.05, T.s3), 0, 0, { px: 56, at: [600, 960], s: pop(T.confinados), icon: 'warn' });
-  }
-  // NEIL
-  if (s === 3) {
-    tag(neil.localToWorld(V(0.1, 0.4, 0)), 'NEIL', '#E8D49A', win(T.neil, T.s4), 0, 0, { px: 66, at: [300, 800], s: pop(T.neil) });
-    chip(540, 1240, 'LA CAMILLA POR EXCELENCIA', GOLD2, win(T.reina - 0.05, T.s4), { px: 50, s: pop(T.reina) });
-    const da = win(T.dificil - 0.05, T.s4); if (da > 0.01) stamp('DIFÍCIL ACCESO', 1390, ORANGE2, da, 110, -0.04);
-  }
-  // JOTA
-  if (s === 4) {
-    tag(jotaOut, 'JOTA', RED2, win(T.jota, T.s5), 0, 0, { px: 66, at: [300, 800], s: pop(T.jota) });
-    chip(540, 1240, 'ACCIDENTES DE TRÁFICO', GOLD2, win(T.atrapado - 0.05, T.s5), { px: 54, s: pop(T.atrapado) });
-    tag(carW(JIN.x, JIN.y + 0.05, JIN.z), 'LLEGA DENTRO DEL COCHE', CYAN2, win(T.coche - 0.05, T.s5), 0, 0, { px: 50, at: [700, 940], s: pop(T.coche) });
+    noVertical(t);
+    const na = win(T.nunca - 0.05, T.suelo - 0.1); if (na > 0.01) stamp('NUNCA EN VERTICAL', 1330, RED2, na, 104, -0.04);
   }
   // PALAS
+  if (s === 1) {
+    tag(palas.localToWorld(V(0.3, 0.05, -0.2)), 'PALAS', '#C9D2DC', win(T.palas, T.s2), 0, 0, { px: 66, at: [300, 800], s: pop(T.palas), sub: 'CUCHARA O TIJERA' });
+    chip(540, 1300, 'DEL SUELO, SIN MOVERLO', CYAN2, win(T.suelo - 0.05, T.s2), { px: 54, u: true, s: pop(T.suelo) });
+  }
+  // NIDO
+  if (s === 2) {
+    const nk = nido.localToWorld(V(0.0, 0.32, 0.0));
+    tag(nk, 'NIDO', ORANGE2, win(T.nido, T.s3), 0, 0, { px: 66, at: [300, 800], s: pop(T.nido) });
+    chip(780, 800, '↑ SÍ, EN VERTICAL', GREEN2, win(T.nido + 0.15, T.s3), { px: 50, s: pop(T.nido + 0.15) });
+    chip(540, 1240, 'HASTA 200 KG', GOLD2, win(T.kilos - 0.05, T.s3), { px: 60, u: true, s: pop(T.kilos) });
+    if (fk0(t) > 0.05) tag(nido.localToWorld(V(0.3, 0.13, 0.47)), '+ FLOTADORES', GOLD2, win(T.flotadores, T.s3), 0, 0, { px: 54, at: [540, 1400], s: pop(T.flotadores) });
+  }
+  // NEST
+  if (s === 3) {
+    nest.updateMatrixWorld(true);
+    tag(nest.localToWorld(V(0, 0.3, 0)), 'NEST', RED2, win(T.nest, T.confinados + 0.1), 0, 0, { px: 66, at: [300, 800], s: pop(T.nest) });
+    chip(540, 1240, 'EQUILIBRADO FÁCIL (STEF)', GOLD2, win(T.equilibra - 0.05, T.s4), { px: 52, u: true, s: pop(T.equilibra) });
+    chip(540, 1350, 'HASTA INCLINADA', CYAN2, win(T.inclinada - 0.05, T.s4), { px: 50, s: pop(T.inclinada) });
+    tag(V(WELL.x, 0.5, WELL.z - 0.4), 'ESPACIO CONFINADO', RED2, win(T.confinados - 0.05, T.s4), 0, 0, { px: 56, at: [600, 960], s: pop(T.confinados), icon: 'warn' });
+  }
+  // NEIL
+  if (s === 4) {
+    tag(neil.localToWorld(V(0.1, 0.4, 0)), 'NEIL', '#E8D49A', win(T.neil, T.s5), 0, 0, { px: 66, at: [300, 800], s: pop(T.neil) });
+    chip(540, 1240, 'LA CAMILLA POR EXCELENCIA', GOLD2, win(T.reina - 0.05, T.dificil - 0.05), { px: 50, s: pop(T.reina) });
+    const da = win(T.dificil - 0.05, T.s5); if (da > 0.01) stamp('DIFÍCIL ACCESO', 1300, ORANGE2, da, 110, -0.04);
+  }
+  // JOTA
   if (s === 5) {
-    tag(palas.localToWorld(V(0.3, 0.05, -0.2)), 'PALAS', '#C9D2DC', win(T.palas, T.s6), 0, 0, { px: 66, at: [300, 800], s: pop(T.palas), sub: 'CUCHARA O TIJERA' });
-    chip(540, 1240, 'DEL SUELO, CASI SIN MOVERLO', CYAN2, win(T.suelo - 0.05, T.nunca - 0.05), { px: 50, s: pop(T.suelo) });
-    noVertical(t);
-    const na = win(T.nunca - 0.05, T.s6); if (na > 0.01) stamp('NUNCA EN VERTICAL', 1330, RED2, na, 104, -0.04);
+    tag(jotaOut, 'JOTA', RED2, win(T.jota, T.s6), 0, 0, { px: 66, at: [300, 800], s: pop(T.jota) });
+    chip(540, 1240, 'ACCIDENTES DE TRÁFICO', GOLD2, win(T.atrapado - 0.05, T.s6), { px: 54, u: true, s: pop(T.atrapado) });
+    tag(carW(JIN.x, JIN.y + 0.05, JIN.z), 'DENTRO DEL COCHE', CYAN2, win(T.coche - 0.05, T.s6), 0, 0, { px: 52, at: [700, 940], s: pop(T.coche) });
   }
   // TABLERO ESPINAL
   if (s === 6) {
     tag(tabBoard.localToWorld(V(0.7, 0.03, 0.22)), 'TABLERO ESPINAL', '#FFB13D', win(T.tablero, T.s7), 0, 0, { px: 60, at: [380, 800], s: pop(T.tablero) });
-    chip(540, 1240, 'RÍGIDO Y PLANO', GOLD2, win(T.rigido - 0.05, T.columna - 0.05), { px: 54, s: pop(T.rigido) });
-    chip(540, 1240, 'INMOVILIZA LA COLUMNA', CYAN2, win(T.columna - 0.05, T.s7), { px: 54, s: pop(T.columna) });
+    chip(540, 1240, 'RÍGIDO Y PLANO', GOLD2, win(T.rigido - 0.05, T.columna - 0.05), { px: 54, u: true, s: pop(T.rigido) });
+    chip(540, 1240, 'INMOVILIZA LA COLUMNA', CYAN2, win(T.columna - 0.05, T.s7), { px: 54, u: true, s: pop(T.columna) });
     spineGlow(t);
   }
-  // la pregunta: un herido en un barranco, hay que subirle en vertical
+  // la pregunta: subir a un herido por un barranco
   if (s === 7) {
     qPerson.updateMatrixWorld(true);
     const hp = qPerson.localToWorld(V(-0.3, 0.25, 0));
-    tag(hp, 'HERIDO', RED2, win(T.herido, T.s8), 0, 0, { px: 56, at: [300, 760], s: pop(T.herido), icon: 'warn' });
-    const va = win(T.vertical3 - 0.1, T.s8), p = proj(hp);
-    if (p.ok && va > 0.01) { arrow2p({ x: p.x + 60, y: p.y - 40 }, { x: p.x + 60, y: p.y - 40 - 420 * e3(pr(t, T.vertical3 - 0.1, 0.5)) }, CYAN2, va, 12); chip(Math.min(860, p.x + 230), p.y - 260, '↑ EN VERTICAL', CYAN2, va, { px: 52, s: pop(T.vertical3) }); }
+    tag(hp, 'HERIDO', RED2, win(T.subir, T.s8), 0, 0, { px: 56, at: [300, 760], s: pop(T.subir), icon: 'warn' });
+    const va = win(T.subir + 0.15, T.s8), p = proj(hp);
+    if (p.ok && va > 0.01) { arrow2p({ x: p.x + 60, y: p.y - 40 }, { x: p.x + 60, y: p.y - 40 - 420 * e3(pr(t, T.subir + 0.15, 0.5)) }, CYAN2, va, 12); chip(Math.min(860, p.x + 230), p.y - 260, '↑ SUBIRLE', CYAN2, va, { px: 52, s: pop(T.subir + 0.15) }); }
     qcard(1130, 'A', 'palas', 'PALAS', win(T.A - 0.1, T.s8 + 0.1));
     qcard(1285, 'B', 'jota', 'JOTA', win(T.B - 0.1, T.s8 + 0.1));
     qcard(1440, 'C', 'nido', 'NIDO', win(T.C - 0.1, T.s8 + 0.1));
