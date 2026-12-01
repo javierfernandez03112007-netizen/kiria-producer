@@ -8,7 +8,7 @@
 
 👇 Mándaselo a quien cambia de móvil cada año.
 
-📚 Fuentes: ASML, ZEISS, NIST, Tom's Hardware, Heise. La máquina y la fábrica son una recreación (sin marcas).
+📚 Fuentes: ASML, ZEISS, Intel, NIST, Renesas, Apple y Heise. La máquina y la fábrica son una recreación (sin marcas).
 
 #tecnologia #chips #semiconductores #ciencia #asifunciona #moviles #ingenieria #curiosidades #kiriaai
 
@@ -17,8 +17,12 @@
 NOTAS PARA LA ENTREGA (no publicar):
 - «Así funciona»: el chip y la máquina de litografía EUV. Elegido por Javi el 1-12 entre cinco ideas («algo muy demandado… lento y perfecto»); guion
   ajustado a 45 s y con el precio en el gancho a petición suya. Voz de Javi (ElevenLabs, Danny v4). 46,5 s · 1080 × 1920 · 60 fps.
-- Una sola toma con transformaciones: máquina y precio → gotas → el móvil se forma con las gotas → chip → arena → lingote → obleas → láser y plasma a
-  cámara lenta → espejos → Alemania y «0,1 mm» → circuito capa a capa → transistores → chip sobre la uña → la máquina se monta (30 años) → 250 cajas → móvil.
+- Todo seguido, con transformaciones: máquina y precio → gotas → (a oscuras) las gotas forman el móvil → chip → arena → crisol → la semilla baja y crece
+  el lingote → los hilos lo cortan en obleas → láser y plasma a cámara lenta → espejos → Alemania y «0,1 mm» → circuito capa a capa → transistores → chip
+  sobre la uña → la máquina se monta (30 años) → 250 cajas → móvil. Solo tres cambios de sitio: dos tapados por un destello de luz y uno en el cambio de
+  frase («¿Por qué solo una empresa?»).
+- Revisado fotograma a fotograma antes de entregar: se quitaron 8 saltos (cosas que aparecían o cambiaban de luz de golpe) y el corte del lingote va más
+  despacio.
 - Subtítulos en Impact con palabras clave en color; efectos solo de la biblioteca del canal, uno por suceso. Sin música (si quieres canción, muy baja).
 - Ilustración/recreación: la forma de la máquina, la sala, la cámara de vacío, la cadena de espejos y la «ciudad» de transistores. Los datos, en FUENTES.md
   (350 M€ es el precio del modelo nuevo de alta apertura según ASML; depende de la configuración).
