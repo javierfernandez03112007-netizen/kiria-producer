@@ -1380,15 +1380,20 @@ function euvSlow(s) { const E = EUV; E.streaks.visible = false; E.drop.visible =
 //  · LA CIUDAD (CHP.CO = (0, −152, 0), una maqueta de ≈ 1,8 m): los transistores «en grande» para volar por encima a 10–50 cm: sustrato, aletas de
 //    silicio, puertas que las cruzan (con espaciadores), epitaxias de fuente y drenador, contactos y cuatro niveles de cobre con sus vías, cortados en
 //    terrazas (al fondo, todo el cobre; delante, solo los transistores), con calima y contraluz.
+//    Por el cobre corren unas señales cian (la corriente).
 // Encuadres sugeridos (mundo): CHP_CAMS. Estado: chipAt(t, { beam, layers, city, finger, … }) (ver abajo).
-const CHP = { O: new THREE.Vector3(0, -150, 0), CO: new THREE.Vector3(0, -152, 0), die: 0.010, pitch: 0.0102, wr: 0.15,
+const CHP = { O: new THREE.Vector3(0, -150, 0), CO: new THREE.Vector3(0, -152, 0), die: 0.010, pitch: 0.0102, wr: 0.15, vh: [0.019, 0.042],   // vh: alturas del velo (m)
   // altura de cada capa sobre el chip (m): tres finas (lámina dibujada) y tres gruesas (pistas de verdad); exageradas para que se vea que se apilan
   LY: [[0.000018, 0.00003], [0.00006, 0.000072], [0.0001, 0.000112], [0.00015, 0.00021], [0.00027, 0.00034], [0.00042, 0.00052]] };
-// encuadres sugeridos [px, py, pz, lx, ly, lz, fov] en coordenadas del MUNDO (luces: lightRig(mira, r) con r ≈ 0,06; la ciudad, r ≈ 0,1)
+// encuadres sugeridos [px, py, pz, lx, ly, lz, fov] en coordenadas del MUNDO (luces: lightRig(punto mirado, 0,06, RIG.chip), como en 30_story, sirve para todos;
+// en la ciudad, r = 0,08–0,1 da una luz algo más abierta)
 const CHP_CAMS = (() => { const o = CHP.O, c = CHP.CO, W = (p, l, f = 30) => [o.x + p[0], o.y + p[1], o.z + p[2], o.x + l[0], o.y + l[1], o.z + l[2], f],
   C = (p, l, f = 30) => [c.x + p[0], c.y + p[1], c.z + p[2], c.x + l[0], c.y + l[1], c.z + l[2], f];
-  return { wafer: W([0.0, 0.29, 0.41], [0, 0, -0.012]), die: W([0, 0.047, 0.034], [0, 0.0003, 0.0005]), city: C([0, 0.34, 0.08], [0, 0.03, -0.17]),
-    cityEnd: C([0.03, 0.11, -0.56], [0, 0.01, -0.8]), finger: W([0.045, 0.065, 0.085], [-0.003, -0.006, 0]) }; })();
+  // wafer: la oblea y el haz · die → die2: el chip mientras se dibuja (acercándose despacio; die2, a 4,9 cm, aún sin velo) · city → cityEnd: de los niveles de
+  // cobre a los transistores (vuelo) · cityClose: los transistores de cerca · finger → finger2: el chip sobre la uña (a ≈ 12 cm, girando un poco alrededor)
+  return { wafer: W([0.0, 0.29, 0.41], [0, 0, -0.012]), die: W([0, 0.047, 0.034], [0, 0.0003, 0.0005]), die2: W([0.002, 0.04, 0.029], [0, 0.0003, 0.0005]),
+    city: C([0, 0.40, 0.06], [0, 0.03, -0.26]), cityEnd: C([0.03, 0.11, -0.56], [0, 0.01, -0.8]), cityClose: C([0.07, 0.075, -0.76], [0.02, 0.01, -0.88]),
+    finger: W([0.045, 0.065, 0.085], [-0.003, -0.006, 0]), finger2: W([0.066, 0.068, 0.066], [-0.003, -0.006, 0]) }; })();
 function chpTex(c) { const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t; }
 const chpSs = (a, b, x) => { const t = clamp((x - a) / (b - a)); return t * t * (3 - 2 * t); };
 const chpSmin = (a, b, k) => { const h = clamp(0.5 + 0.5 * (b - a) / k); return lerp(b, a, h) - k * h * (1 - h); };
@@ -1425,9 +1430,10 @@ function chpWorldPos(sh) { sh.vertexShader = sh.vertexShader.replace('#include <
   sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vChpW;'); }
 // calima de la ciudad: niebla por distancia a la cámara + fundido (hzFade = 1: todo calima, para que la ciudad salga del fondo). El color de la calima es
 // el del propio fondo en esa dirección (el mismo degradado y halo que la esfera del fondo, S.bgU): lo lejano se funde con el fondo sin horizonte
-const CHP_HZ = { hzK: { value: 0.95 }, hzFade: { value: 0 } };
-function chpHaze(m, add = false) { const prev = m.onBeforeCompile;
-  m.onBeforeCompile = (sh, r) => { if (prev) prev(sh, r); const B = S.bgU; Object.assign(sh.uniforms, CHP_HZ, { bgTop: B.top, bgBot: B.bot, bgHalo: B.halo, bgFwd: B.fwd, bgHK: B.haloK, bgHW: B.haloW });
+// (el mismo sombreador sirve de VELO para la oblea y el dedo: CHP_VL, sin calima por distancia, solo el fundido al color del fondo)
+const CHP_HZ = { hzK: { value: 0.95 }, hzFade: { value: 0 } }, CHP_VL = { hzK: { value: 0 }, hzFade: { value: 0 } };
+function chpHaze(m, add = false, HZ = CHP_HZ) { const prev = m.onBeforeCompile;
+  m.onBeforeCompile = (sh, r) => { if (prev) prev(sh, r); const B = S.bgU; Object.assign(sh.uniforms, HZ, { bgTop: B.top, bgBot: B.bot, bgHalo: B.halo, bgFwd: B.fwd, bgHK: B.haloK, bgHW: B.haloW });
     if (!/vChpW/.test(sh.vertexShader)) chpWorldPos(sh);
     sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform vec3 bgTop, bgBot, bgHalo, bgFwd; uniform float hzK, hzFade, bgHK, bgHW;')
       .replace('#include <fog_fragment>', '#include <fog_fragment>\n{ vec3 dv = normalize(vChpW - cameraPosition); vec3 hc = mix(bgBot, bgTop, smoothstep(0.0, 1.0, dv.y * 0.5 + 0.5)) + bgHalo * bgHK * pow(max(0.0, dot(dv, normalize(bgFwd))), bgHW);' +
@@ -1441,7 +1447,7 @@ function chpLayerMat(o) { const m = new THREE.MeshStandardMaterial(o), U = { gX:
     sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform float gX, gDir, gK, gA, gW; uniform vec3 gCol;')
       .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n{ float b = (gX - vChpW.x) * gDir; totalEmissiveRadiance += gCol * (gK * exp(-max(b, 0.0) / gW) + gA); }'); };
   m.customProgramCacheKey = () => 'chpLayer'; return m; }
-// vidrio que solo refleja (negro y aditivo): el dieléctrico, la pasivación del chip y las capas de la ciudad
+// vidrio que solo refleja (negro y aditivo): el dieléctrico que crece entre capa y capa del chip
 function chpGlass(o = {}) { return new THREE.MeshPhysicalMaterial({ color: 0x000000, metalness: 0, roughness: 0.05, clearcoat: 1, clearcoatRoughness: 0.04, iridescence: 0.85, iridescenceIOR: 1.45,
   iridescenceThicknessRange: [220, 640], transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, envMapIntensity: 1.5, ...o }); }
 // reflejos de la oblea y del chip: una sala oscura con una caja de luz grande al fondo y arriba (la oblea, que es un espejo, la refleja: gris plata),
@@ -1452,7 +1458,7 @@ function chpEnv() { const sc = new THREE.Scene(), dome = new THREE.SphereGeometr
   const soft = canvasTex(128, 128, (g, w, h) => { const im = g.createImageData(w, h); for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const u = Math.abs(x / (w - 1) * 2 - 1), v = Math.abs(y / (h - 1) * 2 - 1), a = (1 - chpSs(0.72, 1, u)) * (1 - chpSs(0.6, 1, v)), i = (y * w + x) * 4; im.data[i] = im.data[i + 1] = im.data[i + 2] = 255 * a; im.data[i + 3] = 255; } g.putImageData(im, 0, 0); });
   const panel = (dir, w, h, col, k) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map: soft, color: new THREE.Color(col).multiplyScalar(k), side: THREE.DoubleSide }));   // cajas de luz de bordes suaves
     const d = new THREE.Vector3(...dir).normalize(); m.position.copy(d).multiplyScalar(8); m.lookAt(0, 0, 0); sc.add(m); };
-  panel([0, 0.5, -1], 8, 2.6, '#e4ebff', 2.5); panel([-0.75, 0.55, -0.75], 4, 2.2, '#e8eeff', 1.4); panel([0, 1, 0.25], 6, 0.9, '#c9d5ff', 0.4); panel([-1, 0.3, -0.25], 2.6, 4.5, '#7a5cff', 0.55);
+  panel([0, 0.5, -1], 7, 2.3, '#e4ebff', 1.85); panel([-0.75, 0.55, -0.75], 4, 2.2, '#e8eeff', 1.4); panel([0, 1, 0.25], 6, 0.9, '#c9d5ff', 0.4); panel([-1, 0.3, -0.25], 2.6, 4.5, '#7a5cff', 0.55);
   panel([1, 0.22, -0.35], 2.2, 4, '#2ad8ff', 0.3); panel([0.55, 0.06, 1], 4, 1.1, '#ff9a4a', 0.25); panel([-0.7, 0.6, 0.6], 3, 1.6, '#ffffff', 0.3);
   return PMREM.fromScene(sc, 0.025).texture; }
 // color espectral (λ en nm → RGB, aproximación de Zucconi) para la difracción
@@ -1555,7 +1561,7 @@ function chpBuildWafer(G) { const W = new THREE.Group(); G.add(W); CHP.W = W;
   const ri = new THREE.Mesh(new THREE.TorusGeometry(0.153, 0.0012, 8, 160), riM); ri.rotation.x = Math.PI / 2; ri.position.y = -0.0008; W.add(ri);
   const st = cyl(0.34, 0.34, 0.03, stM, 128); st.position.y = -0.0128 - 0.015; W.add(st);
   CHP.wafMats = [top, edge, chM, stM, riM, CHP.wafNear];
-  // el haz: un abanico fino de luz violeta que baja hasta la rendija (5 láminas que se cruzan dan volumen) + la rendija y su resplandor sobre el chip
+  // el haz: un abanico fino de luz violeta que baja hasta la rendija (dos tiras que miran siempre a la cámara, con perfil gaussiano) + la rendija y su resplandor
   const B = new THREE.Group(); G.add(B); CHP.beam = B;
   const bt = canvasTex(64, 256, (g, w, h) => { const im = g.createImageData(w, h); for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const u = x / (w - 1) * 2 - 1, v = 1 - y / (h - 1);   // v = 0 abajo
       const a = Math.exp(-u * u * 3.2) * (0.25 + 0.75 * Math.exp(-v * 3.5)) * (1 - chpSs(0.85, 1, v)), i = (y * w + x) * 4; im.data[i] = im.data[i + 1] = im.data[i + 2] = 255 * a; im.data[i + 3] = 255; } g.putImageData(im, 0, 0); });
@@ -1603,7 +1609,7 @@ function chpBuildDie(G) { const D = new THREE.Group(); G.add(D); CHP.D = D; cons
     CHP.L.push({ obj: grp, mats: [m, vm] }); }
   // el dieléctrico que crece capa a capa (vidrio: solo reflejos, con un velo azulado muy leve) y la pasivación del chip terminado
   CHP.diel = new THREE.Mesh(new THREE.BoxGeometry(s, 1, s), chpGlass({ envMapIntensity: 1.1, iridescence: 0.6 })); CHP.diel.renderOrder = 4; D.add(CHP.diel);
-  CHP.dielT = new THREE.Mesh(new THREE.BoxGeometry(s, 1, s), new THREE.MeshStandardMaterial({ color: 0x26304a, transparent: true, opacity: 0.12, roughness: 0.3, depthWrite: false })); CHP.dielT.renderOrder = 3; D.add(CHP.dielT);
+  CHP.dielT = new THREE.Mesh(new THREE.BoxGeometry(s, 1, s), new THREE.MeshStandardMaterial({ color: 0x1d2436, transparent: true, opacity: 0.12, roughness: 0.3, metalness: 0.3, depthWrite: false })); CHP.dielT.renderOrder = 3; D.add(CHP.dielT);
   CHP.topM = CHP.mkTop(chpTex(chpDieLook(1024)), { transparent: true, opacity: 0, depthWrite: false, iridescence: 0.75, iridescenceThicknessRange: [300, 780], clearcoat: 1, clearcoatRoughness: 0.05, roughness: 0.2, metalness: 0.55 });
   CHP.topM.userData.envK = 1.7; CHP.top = new THREE.Mesh(new THREE.PlaneGeometry(s, s), CHP.topM); CHP.top.rotation.x = -Math.PI / 2; CHP.top.position.y = CHP.LY[5][1] + 0.000012; CHP.top.renderOrder = 5; D.add(CHP.top);
   return D; }
@@ -1649,10 +1655,15 @@ function chpBuildCity(parent) { const C = new THREE.Group(); C.position.copy(CHP
     const zs = La.d === 'z' ? A : B, xs = La.d === 'z' ? B : A;   // zs: tramos a lo largo de z [x, z0, z1]; xs: a lo largo de x [z, x0, x1]
     for (const a of zs) for (const b of xs) { if (b[0] <= a[1] || b[0] >= a[2] || a[0] <= b[1] || a[0] >= b[2]) continue; if (R() > 0.16) continue;
       const vw = Math.min(La.w, Lb.w) * 0.9; put('via', box, M.cu, a[0], (La.y1 + Lb.y0) / 2, b[0], vw, Lb.y0 - La.y1 + 0.001, vw, 0, cuCol[li + 1]); } }
-  // terrazas: láminas de vidrio (dieléctrico) en cada nivel, cortadas donde empieza cada terraza
   // el dieléctrico entre niveles: una lámina oscura y translúcida bajo cada nivel de cobre (lo de debajo se ve, más apagado), cortada en cada terraza
   [[0.034, 0.22], [0.0475, 0.34], [0.0628, 0.38], [0.0818, 0.4]].forEach(([y, op], k) => { const m = chpHaze(new THREE.MeshStandardMaterial({ color: 0x020308, transparent: true, opacity: op, roughness: 0.7, metalness: 0, depthWrite: false }));
     const f = new THREE.Mesh(new THREE.PlaneGeometry(X1 - X0 + 0.04, Z1 - TZ[k]), m); f.rotation.x = -Math.PI / 2; f.position.set((X0 + X1) / 2, y, (TZ[k] + Z1) / 2); f.renderOrder = 2 + k; C.add(f); });
+  // señales: destellos cian que corren por algunas pistas de M1 y M2 cerca del camino de la cámara (la corriente; s.pulse)
+  { const cand = []; segsOf[0].forEach(q => { if (Math.abs(q[0]) < 0.2 && q[2] - q[1] > 0.06 && q[1] > -0.7) cand.push({ d: 'z', c: q[0], a: q[1], b: q[2], y: (lev[0].y0 + lev[0].y1) / 2 + 0.0045, w: lev[0].w }); });
+    segsOf[1].forEach(q => { if (q[0] > -0.42 && q[0] < 0.25 && q[2] - q[1] > 0.06 && Math.abs((q[1] + q[2]) / 2) < 0.25) cand.push({ d: 'x', c: q[0], a: q[1], b: q[2], y: (lev[1].y0 + lev[1].y1) / 2 + 0.0047, w: lev[1].w }); });
+    const RP = rng(77), NPU = 56; CHP.pulses = []; for (let i = 0; i < NPU && cand.length; i++) { const q = cand[Math.floor(RP() * cand.length)]; CHP.pulses.push({ ...q, ph: RP(), sp: (0.25 + RP() * 0.35) / (q.b - q.a), dir: RP() < 0.5 ? 1 : -1 }); }
+    CHP.pulseM = new THREE.MeshBasicMaterial({ color: new THREE.Color(0x35c8ff).multiplyScalar(1.5), transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false });
+    CHP.pulse = new THREE.InstancedMesh(new THREE.SphereGeometry(0.5, 12, 8), CHP.pulseM, CHP.pulses.length); CHP.pulse.frustumCulled = false; CHP.pulse.renderOrder = 9; C.add(CHP.pulse); }
   // crea las instancias
   const _m = new THREE.Matrix4(), _q2 = new THREE.Quaternion(), _p2 = new THREE.Vector3(), _s2 = new THREE.Vector3(), up = new THREE.Vector3(0, 1, 0);
   CHP.cityN = 0;
@@ -1662,10 +1673,10 @@ function chpBuildCity(parent) { const C = new THREE.Group(); C.position.copy(CHP
 
 // ---------------------------------------------------------------- LA YEMA DEL DEDO (mm; la punta hacia −z, el dorso hacia +y; la uña con su centro en x = z = 0)
 // UNA sola superficie (campo de distancias → «marching cubes»): falange distal con la yema llena, la punta redonda, el nudillo de la última articulación y parte
-// de la falange media; la uña va metida en un lecho algo hundido con los pliegues de piel a los lados y el de la cutícula, un poco levantado.
+// de la falange media. La uña (lámina aparte, abombada) asoma entre los pliegues de piel: los laterales y el de la cutícula montan sobre sus bordes.
 const CHP_FG = { zs: -3.2, Lt: 8.3 };
-// abertura de la uña (mm): mitad de anchura W(z) (algo más estrecha en la raíz), raíz en arco zP(x) (la cutícula) y final del lecho zD(x) (hiponiquio)
-const chpNW = z => 6.7 - 0.45 * chpSs(-2, 6.5, z), chpNP = x => 6.9 - 2.3 * (x / 6.7) ** 2, chpND = x => -5.0 + 0.8 * (x / 6.7) ** 2;
+// abertura de la uña (mm): mitad de anchura W(z) (algo más estrecha en la raíz) y raíz en arco zP(x) (la cutícula); el lecho acaba en z ≈ −5 (hiponiquio)
+const chpNW = z => 6.7 - 0.45 * chpSs(-2, 6.5, z), chpNP = x => 6.9 - 2.3 * (x / 6.7) ** 2;
 function chpFingerSD(x, y, z, base) { const F = CHP_FG, kn = Math.exp(-(((z - 15.5) / 3.6) ** 2)), u = clamp((z - 13) / 12);
   const a = 7.8 + 0.5 * u + 0.3 * kn, bd = 5.95 + 0.35 * u + 0.35 * kn, bp = 6.35 + 0.5 * u;
   let yc = -5.95, s = 1;
@@ -1709,12 +1720,13 @@ function chpSkinTex() { const Wt = 1024, Ht = 1024, R = rng(31);
   det.wrapS = det.wrapT = THREE.RepeatWrapping;
   const hc = document.createElement('canvas'); hc.width = Wt; hc.height = Ht; const g = hc.getContext('2d'); g.fillStyle = '#808080'; g.fillRect(0, 0, Wt, Ht);
   const V = z => (1 - (z + 14) / 64) * Ht, U = u => u * Wt;                                                          // uv → lienzo
-  for (let i = 0; i < 22000; i++) { g.strokeStyle = `rgba(${R() < 0.5 ? '100,100,100' : '160,160,160'},${0.06 + R() * 0.08})`; g.lineWidth = 0.7; const x = R() * Wt, y = R() * Ht, a = (R() < 0.5 ? 0.7 : -0.7) + (R() - 0.5) * 0.9, l = 2 + R() * 5;
-    g.beginPath(); g.moveTo(x, y); g.lineTo(x + Math.cos(a) * l, y + Math.sin(a) * l); g.stroke(); }                     // líneas finas de la piel (en rombos)
+  for (let i = 0; i < 46000; i++) { g.strokeStyle = `rgba(${R() < 0.6 ? '105,105,105' : '150,150,150'},${0.05 + R() * 0.06})`; g.lineWidth = 0.6 + R() * 0.5; let x = R() * Wt, y = R() * Ht, a = (R() < 0.5 ? 0.6 : -0.6) + (R() < 0.5 ? 0 : Math.PI) + (R() - 0.5) * 0.7;
+    g.beginPath(); g.moveTo(x, y); for (let k = 0; k < 3; k++) { a += (R() - 0.5) * 0.8; x += Math.cos(a) * (0.8 + R() * 1.4); y += Math.sin(a) * (0.8 + R() * 1.4); g.lineTo(x, y); } g.stroke(); }   // microrrelieve en rombos
   for (let i = 0; i < 26000; i++) { g.fillStyle = `rgba(40,40,40,${0.25 + R() * 0.35})`; g.beginPath(); g.arc(R() * Wt, R() * Ht, 0.5 + R() * 0.9, 0, 7); g.fill(); }   // poros
   // arrugas del dorso sobre la última articulación (z ≈ 11–17 mm), solo por arriba (u ≈ 0,3–0,7)
-  for (let k = 0; k < 7; k++) { const z = 11.3 + k * 0.85 + (R() - 0.5) * 0.3, y = V(z); for (const [c, lw, dy] of [['rgba(30,30,30,0.55)', 2.2, 0], ['rgba(200,200,200,0.35)', 1.6, 2.4]]) { g.strokeStyle = c; g.lineWidth = lw;
-      g.beginPath(); for (let u = 0.3; u <= 0.7; u += 0.01) { const x = U(u), yy = y + dy + Math.sin(u * 40 + k) * 1.6 + (u - 0.5) ** 2 * 60 * (k % 2 ? 1 : -1); if (u === 0.3) g.moveTo(x, yy); else g.lineTo(x, yy); } g.stroke(); } }
+  for (let k = 0; k < 9; k++) { const z = 11.0 + k * 0.7 + (R() - 0.5) * 0.4, y = V(z), u0 = 0.3 + R() * 0.08, u1 = 0.62 + R() * 0.08, ph = R() * 9, am = 1 + R() * 2.5, cu = (R() - 0.5) * 80;
+    for (const [c, lw, dy] of [['rgba(45,45,45,0.4)', 1.4 + R() * 1.2, 0], ['rgba(185,185,185,0.25)', 1.2, 2.2]]) { g.strokeStyle = c; g.lineWidth = lw;
+      g.beginPath(); for (let u = u0; u <= u1; u += 0.006) { const x = U(u), yy = y + dy + Math.sin(u * 31 + ph) * am + Math.sin(u * 87 + ph * 2) * 0.7 + (u - 0.5) ** 2 * cu; if (u === u0) g.moveTo(x, yy); else g.lineTo(x, yy); } g.stroke(); } }   // arrugas del nudillo, irregulares
   // huellas: crestas en arcos alrededor del centro de la yema (cara de abajo: u ≈ 1 ≡ 0)
   for (const cu of [0, 1]) { const cx = U(cu), cy = V(-4.6); for (let k = 2; k < 46; k++) { g.strokeStyle = 'rgba(40,40,40,0.4)'; g.lineWidth = 2.4; g.beginPath(); g.ellipse(cx + Math.sin(k) * 2, cy, k * 9.6, k * 6.9, 0.15, 0, Math.PI * 2); g.stroke(); } }
   const nrm = normalFrom(hc, 2.0); return { det, nrm }; }
@@ -1758,20 +1770,20 @@ function chpBuildFinger(G) { const F = new THREE.Group(), FI = new THREE.Group()
     cc.lerp(dark, 0.2 * dors * Math.exp(-(((z - 14.3) / 2.4) ** 2)));                                              // el nudillo, algo más oscuro
     cc.lerp(cut, 0.6 * dors * Math.exp(-(((eP - 0.05) / 0.12) ** 2)) * chpSs(-0.5, 0.2, eP - eL));                // la cutícula, clara y fina
     cc.multiplyScalar(1 - 0.28 * dors * Math.exp(-((en / 0.12) ** 2)) * chpSs(-6.5, -3, z));                       // el surco donde la piel toca la uña
-    const nn = NZ[(((z + 14) * 1.6 | 0) & 63) * 64 + ((x * 3 + 64) & 63)]; cc.multiplyScalar(0.94 + nn * 0.12);
+    const nn = NZ[(((z + 14) * 1.6 | 0) & 63) * 64 + ((x * 3 + 64) & 63)]; cc.multiplyScalar(0.91 + nn * 0.18); cc.lerp(red, 0.18 * dors * Math.exp(-(((z - 14) / 3.5) ** 2)));
     COL[v * 3] = cc.r; COL[v * 3 + 1] = cc.g; COL[v * 3 + 2] = cc.b; }
   const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); geo.setIndex(I);
   geo.setAttribute('normal', new THREE.BufferAttribute(N, 3)); geo.setAttribute('color', new THREE.BufferAttribute(COL, 3)); geo.setAttribute('uv', new THREE.BufferAttribute(UV, 2));
   const tx = chpSkinTex();
-  CHP.skinM = chpSkinSSS(new THREE.MeshPhysicalMaterial({ vertexColors: true, map: tx.det, normalMap: tx.nrm, normalScale: new THREE.Vector2(0.4, 0.4), roughness: 0.46, sheen: 0.16, sheenColor: new THREE.Color(0xffd0c0),
-    sheenRoughness: 0.5, clearcoat: 0.14, clearcoatRoughness: 0.34, specularIntensity: 0.5, emissive: 0x100605, emissiveIntensity: 0.1 }));
+  CHP.skinM = chpSkinSSS(new THREE.MeshPhysicalMaterial({ vertexColors: true, map: tx.det, normalMap: tx.nrm, normalScale: new THREE.Vector2(0.34, 0.34), roughness: 0.46, sheen: 0.16, sheenColor: new THREE.Color(0xffd0c0),
+    sheenRoughness: 0.5, clearcoat: 0.2, clearcoatRoughness: 0.3, clearcoatNormalMap: tx.nrm, clearcoatNormalScale: new THREE.Vector2(0.6, 0.6), specularIntensity: 0.5, emissive: 0x100605, emissiveIntensity: 0.1 }));   // brillo graso de la piel, roto por el microrrelieve
   CHP.skinM.userData.envK = 0.4;
   const skin = new THREE.Mesh(geo, CHP.skinM); skin.castShadow = true; skin.receiveShadow = true; FI.add(skin);
   // la uña: lámina curva de 0,5 mm que sigue el dorso, metida bajo los pliegues por los lados y por la raíz; el borde libre sigue recto más allá de la yema
-  const nu = 44, nv = 72, zR = u => chpNP(u * 7) + 0.7, zE = u => -6.55 + 1.0 * u * u, CHP_ZF = -4.6;
+  const nu = 44, nv = 72, zR = u => chpNP(u * 7) + 0.7, zE = u => -6.55 + 1.0 * u * u, zF = -4.6;
   const top = [], bot = [], uvs = [], crown = (u, x, z) => 0.5 + 0.15 * (1 - u * u) - 0.6 * chpSs(0.88, 1, Math.abs(u)) - 0.6 * chpSs(chpNP(x) - 0.1, chpNP(x) + 0.4, z);
   for (let j = 0; j <= nv; j++) for (let i = 0; i <= nu; i++) { const u = i / nu * 2 - 1, v = j / nv, z = lerp(zR(u), zE(u), v), x = u * (chpNW(Math.max(z, -5)) + 0.35) * (z < -5 ? lerp(1, 0.96, chpSs(-5, -6.6, z)) : 1);
-    let y; if (z >= CHP_ZF) y = chpDorsal(x, z) + crown(u, x, z); else { const y0 = chpDorsal(x, CHP_ZF) + crown(u, x, CHP_ZF), y1 = chpDorsal(x, CHP_ZF + 0.5) + crown(u, x, CHP_ZF + 0.5); y = y0 + (y0 - y1) / 0.5 * (CHP_ZF - z) * 0.85; }   // el borde libre sigue recto
+    let y; if (z >= zF) y = chpDorsal(x, z) + crown(u, x, z); else { const y0 = chpDorsal(x, zF) + crown(u, x, zF), y1 = chpDorsal(x, zF + 0.5) + crown(u, x, zF + 0.5); y = y0 + (y0 - y1) / 0.5 * (zF - z) * 0.85; }   // el borde libre sigue recto
     top.push(x, y, z); bot.push(x, y - 0.5, z); uvs.push((u + 1) / 2, v); }
   const ng = new THREE.BufferGeometry(), NV = (nu + 1) * (nv + 1), pos = new Float32Array(NV * 6), uv2 = new Float32Array(NV * 4); pos.set(top, 0); pos.set(bot, NV * 3); uv2.set(uvs, 0); uv2.set(uvs, NV * 2);
   const idx = [], id = (i, j) => j * (nu + 1) + i;
@@ -1793,21 +1805,36 @@ function chpBuildFinger(G) { const F = new THREE.Group(), FI = new THREE.Group()
 function buildChip(parent) { const G = new THREE.Group(); G.position.copy(CHP.O); parent.add(G); CHP.G = G;
   CHP.env = chpEnv();
   chpBuildWafer(G); chpBuildDie(G); chpBuildFinger(G);
+  // el velo: todo lo de la oblea, el chip y el dedo puede fundirse con el fondo (al picar hacia la ciudad o al volver de ella)
+  { const seen = new Set(); CHP.veilAdd = []; G.traverse(o => { for (const m of [].concat(o.material || [])) { if (seen.has(m)) continue; seen.add(m);
+      if (m.isMeshStandardMaterial) chpHaze(m, m.blending === THREE.AdditiveBlending, CHP_VL); else if (m.isMeshBasicMaterial) CHP.veilAdd.push(m); } }); }
   useEnv(G, CHP.env, 1);
   chpBuildCity(parent); useEnv(CHP.C, CHP.env, 0.9);
   return G; }
-// estado: beam 0–1 (el haz y la rendija) · layers 0–6 (capas dibujadas: la capa i se dibuja mientras layers va de i a i+1) · city 0–1 (la ciudad sale de la
-// calima; con 1 la oblea se oculta) · finger 0–1 (la oblea se desvanece y queda el chip sobre la uña) · wafer (opcional: fuerza la oblea 0/1) · on
-function chipAt(t, s) { const bm = clamp(s.beam ?? 0), ly = clamp(s.layers ?? 0, 0, 6), ct = clamp(s.city ?? 0), fg = clamp(s.finger ?? 0), on = s.on !== false;
-  const wv = s.wafer ?? (ct < 0.999 ? 1 : 0); CHP.G.visible = on && wv > 0.001; CHP.C.visible = on && ct > 0.001;
+// estado: beam 0–1 (el haz, la rendija y el campo expuesto) · layers 0–6 (capas dibujadas: la capa i la barre la rendija mientras layers va de i a i+1;
+// las pares de izquierda a derecha, las impares de vuelta) · city 0–1 (la ciudad sale del color del fondo; con 1 se oculta la oblea) · finger 0–1 (la oblea
+// se desvanece, 0–0,6, y aparece la yema con el chip encima, 0,25–0,85; el chip se cubre de su pasivación gris plata) · pulse 0–1 (señales por el cobre,
+// 1 por defecto) · wafer (opcional: fuerza la oblea visible/oculta) · on · en el laboratorio: dieOff (sin el chip, para ver la uña), dieTop (pasivación)
+const _chpM = new THREE.Matrix4(), _chpQ = new THREE.Quaternion(), _chpP = new THREE.Vector3(), _chpS = new THREE.Vector3(), _chpY = new THREE.Vector3(0, 1, 0);
+function chipAt(t, s) { s = s || {}; const bm = clamp(s.beam ?? 0), ly = clamp(s.layers ?? 0, 0, 6), ct = clamp(s.city ?? 0), fg = clamp(s.finger ?? 0), on = s.on !== false;
+  // velo automático: si la cámara baja a menos de ≈ 3 cm del plano de la oblea, todo se funde con el fondo (antes de que el plano cercano de la cámara,
+  // a 2 cm, corte el chip); por debajo de la oblea, no se dibuja. s.veil lo fuerza (0–1); s.autoVeil = false lo apaga
+  const hc = cam.position.y - CHP.O.y, veil = Math.max(s.autoVeil === false ? 0 : 1 - chpSs(CHP.vh[0], CHP.vh[1], hc), clamp(s.veil ?? 0)); CHP_VL.hzFade.value = veil;
+  const wv = s.wafer ?? (ct < 0.999 ? 1 : 0); CHP.G.visible = on && wv > 0.001 && veil < 0.999 && hc > -0.001; CHP.C.visible = on && ct > 0.001;
   CHP_HZ.hzFade.value = 1 - eio(ct);
+  // las señales por el cobre (aparecen con la ciudad)
+  { const pk = (s.pulse ?? 1) * chpSs(0.5, 1, ct); CHP.pulse.visible = pk > 0.01 && CHP.C.visible; CHP.pulseM.opacity = 0.85 * pk;
+    if (CHP.pulse.visible) CHP.pulses.forEach((q, i) => { const u = ((q.ph + t * q.sp) % 1 + 1) % 1, v = q.dir > 0 ? u : 1 - u, a = lerp(q.a, q.b, v), f = Math.sin(Math.PI * u);
+      if (q.d === 'z') _chpP.set(q.c, q.y, a); else _chpP.set(a, q.y, q.c); _chpQ.setFromAxisAngle(_chpY, q.d === 'z' ? 0 : Math.PI / 2);
+      _chpS.set(q.w * 0.5 * f + 1e-5, q.w * 0.3 * f + 1e-5, 0.03 * f + 1e-5); _chpM.compose(_chpP, _chpQ, _chpS); CHP.pulse.setMatrixAt(i, _chpM); });
+    CHP.pulse.instanceMatrix.needsUpdate = true; }
   // las capas: cada una la descubre la rendija al pasar (de izquierda a derecha las impares, de vuelta las pares)
   const x0 = CHP.O.x - CHP.die / 2 - 0.0003, span = CHP.die + 0.0006; let slitX = x0, slitY = CHP.LY[0][1], cur = -1;
   CHP.L.forEach((L, i) => { const p = clamp(ly - i), dir = i % 2 === 0 ? 1 : -1, xs = dir > 0 ? x0 + span * p : x0 + span * (1 - p);
     L.obj.visible = p > 0.0005; const U = L.mats[0].userData.U, pl = L.mats[0].clippingPlanes[0]; pl.normal.set(-dir, 0, 0); pl.constant = dir * xs;
     U.gX.value = xs; U.gDir.value = dir; U.gK.value = p < 1 ? 2.2 * Math.max(bm, 0.3) : 0; U.gW.value = 0.00045; U.gA.value = p >= 1 ? 0.12 * Math.exp(-(ly - i - 1) * 4) * bm : 0;
     if (p > 0 && p < 1) { slitX = xs; slitY = CHP.LY[i][1]; cur = i; } });
-  if (cur < 0) { if (ly >= 6) { slitX = x0 + span; slitY = CHP.LY[5][1]; } else { const i = Math.floor(ly); slitX = i % 2 === 0 ? x0 : x0 + span; slitY = CHP.LY[Math.max(0, i - 1)][1]; } }
+  if (cur < 0) { const i = Math.floor(ly); slitX = i % 2 === 0 ? x0 : x0 + span; slitY = CHP.LY[clamp(i - 1, 0, 5)][1]; }   // entre capa y capa (y al final), donde acabó la anterior
   // el dieléctrico crece con las capas
   { const i = Math.min(5, Math.floor(ly)), p = clamp(ly - i), yTop = ly <= 0 ? 0.00001 : lerp(i > 0 ? CHP.LY[i - 1][1] + 0.000008 : 0.00001, CHP.LY[i][1] + 0.000008, eio(p));
     for (const d of [CHP.diel, CHP.dielT]) { d.visible = ly > 0.02; d.scale.y = Math.max(0.000001, yTop - 0.000006); d.position.y = 0.000006 + d.scale.y / 2; }
@@ -1826,7 +1853,22 @@ function chipAt(t, s) { const bm = clamp(s.beam ?? 0), ly = clamp(s.layers ?? 0,
   CHP.W.visible = fw > 0.002; for (const m of CHP.wafMats) { m.transparent = fw < 0.999; m.opacity = fw; m.depthWrite = fw > 0.5; }
   CHP.finger.visible = ff > 0.002; for (const m of CHP.fingerMats) { m.transparent = ff < 0.999; m.opacity = ff; }
   CHP.finger.position.y = -0.0025 * (1 - eo(ff)); CHP.D.visible = !s.dieOff;
-  const tk = Math.max(0.3 * chpSs(5.7, 6, ly), chpSs(0.15, 0.7, fg), s.dieTop ?? 0); CHP.top.visible = tk > 0.002; CHP.topM.opacity = tk; CHP.topM.depthWrite = tk > 0.98; }
+  const tk = Math.max(0.3 * chpSs(5.7, 6, ly), chpSs(0.15, 0.7, fg), s.dieTop ?? 0); CHP.top.visible = tk > 0.002; CHP.topM.opacity = tk; CHP.topM.depthWrite = tk > 0.98;
+  const solid = Math.max(chpSs(0.15, 0.7, fg), s.dieTop ?? 0); CHP.dielT.material.opacity = lerp(CHP.dielT.material.opacity, 0.93, solid); CHP.dielT.material.depthWrite = solid > 0.98;
+  if (veil > 0) for (const m of CHP.veilAdd) m.opacity *= 1 - veil; }
+// ---- las dos transiciones con la ciudad, listas para camAt (u 0→1 en el tramo que se quiera; devuelven la cámara y los valores de city / finger que tocan)
+// Acercarse o alejarse en escala logarítmica a lo largo del eje de un encuadre (la mira fija): el zum se ve constante, como un objetivo que entra.
+// A mitad (u = 0,5) todo es color de fondo (el velo por un lado, la calima de la ciudad por otro) y la cámara cambia de sitio sin que se note.
+// chpDive: del chip (CHP_CAMS.die2) se mete en él hasta fundirse y, ya en la ciudad, baja hacia CHP_CAMS.city mientras la ciudad sale del fondo.
+// chpRise: de la ciudad (CHP_CAMS.cityEnd) se aleja mientras se funde y, junto al chip sobre la uña, se aleja de 3 cm a CHP_CAMS.finger (el velo se levanta solo).
+function chpAxisCam(E, d) { const l = _v(E[3], E[4], E[5]), dir = _v(E[0], E[1], E[2]).sub(l).normalize(); return { p: l.clone().addScaledVector(dir, d), l, f: E[6] || 30, roll: 0 }; }
+const chpCamDist = E => Math.hypot(E[0] - E[3], E[1] - E[4], E[2] - E[5]), chpLog = (a, b, u) => a * Math.pow(b / a, u);
+function chpDive(u) { u = clamp(u); const E = CHP_CAMS.die2, C = CHP_CAMS.city;
+  if (u < 0.5) { const k = u / 0.5; return { cam: chpAxisCam(E, chpLog(chpCamDist(E), 0.021, k * k)), city: 0, finger: 0 }; }
+  const k = (u - 0.5) / 0.5, e = 1 - (1 - k) * (1 - k); return { cam: chpAxisCam(C, chpLog(chpCamDist(C) * 4, chpCamDist(C), e)), city: chpSs(0, 0.75, k), finger: 0 }; }
+function chpRise(u) { u = clamp(u); const E = CHP_CAMS.cityEnd, F = CHP_CAMS.finger;
+  if (u < 0.5) { const k = u / 0.5; return { cam: chpAxisCam(E, chpLog(chpCamDist(E), chpCamDist(E) * 4, k * k)), city: 1 - chpSs(0.25, 1, k), finger: 1 }; }
+  const k = (u - 0.5) / 0.5, e = 1 - (1 - k) * (1 - k); return { cam: chpAxisCam(F, chpLog(0.03, chpCamDist(F), e)), city: 0, finger: 1 }; }
 // ---------------------------------------------------------------- LA NOCHE (día 4): luna y estrellas, farolas que alumbran de verdad el suelo y las fachadas,
 // ventanas encendidas y zonas que se pueden apagar (el apagón de la calle de la ferretería).
 // Las farolas no son luces de three.js (cien luces serían lentísimas): son «luces baratas» solo difusas que se suman en el sombreador de
@@ -2320,7 +2362,9 @@ function buildTimes() { const k = (key, d = 0) => K[key] + d;
     porque: k('por_7'), empresa7: k('empresa_7'), n30: k('30_7'), anos: k('anos_7'), trabajo: k('trabajo_7'), maquina7: k('maquina_7'), viaja: k('viaja_7'), n250: k('250_7'), cajas: k('cajas_7'),
     manda: k('mandaselo_8') };
   // las tres zonas y sus cortes
-  TT.Z2 = TT.luz + 0.15; TT.Z3 = TT.dibuja - 0.25; TT.Z4 = TT.porque - 0.2; }
+  TT.Z2 = TT.luz + 0.15; TT.Z3 = TT.dibuja - 0.25; TT.Z4 = TT.porque - 0.2;
+  TT.una2 = WORDS.filter(w => w.li === 6).slice(-1)[0].start - 0.03;        // «uña» (la última palabra de la frase 6; «una» y «uña» se normalizan igual)
+  TT.d0 = TT.miles - 0.07; TT.d1 = TT.d0 + 1.1; TT.r0 = TT.una2 - 0.98; TT.r1 = TT.una2 + 0.07; }   // bajada a los transistores y subida a la uña (25_chip.js)
 async function buildScene() { buildTimes();
   const G = new THREE.Group(); scene.add(G); S.G = G;
   S.fab = new THREE.Group(); G.add(S.fab); S.fab.position.set(0, -50, 0); S.mach = buildMachine(); S.fab.add(S.mach); S.room = buildCleanroom(); S.fab.add(S.room);
@@ -2373,8 +2417,11 @@ function stateAt(t) { const T = TT, s = {};
       grow: seg(t, T.crece - 0.2, T.cristal + 0.45), cool: seg(t, T.cristal + 0.1, T.corta + 0.3), tilt: seg(t, T.cristal + 0.4, T.corta + 0.15), cut: seg(t, T.corta + 0.05, T.obleas + 0.45), pick: seg(t, T.obleas + 0.3, T.dentro + 0.35), on: t < T.dentro + 0.5 };
     s.slow = t > T.dentro - 0.4 ? { fall: seg(t, T.dentro - 0.2, T.disparo + 0.35), l1: seg(t, T.disparo + 0.1, T.disparo + 0.55), flat: seg(t, T.disparo + 0.45, T.aplasta + 0.75), l2: seg(t, T.otro, T.otro + 0.45), plasma: seg(t, T.otro + 0.35, T.plasma + 0.2) } : null;
     s.where = t < T.segundo + 0.3 || t > T.dentro - 0.45 ? 'fab' : 'studio'; }
-  else if (t < T.Z3) { s.where = 'mirrors'; s.mir = { beam: seg(t, T.luz - 0.23, T.lisos + 0.36), germany: win(t, T.tamano - 0.37, 1.6), bump: win(t, T.bulto - 0.19, 1.7) };   // tiempos del módulo de los espejos (26_mirrors.js) }
-  else if (t < T.Z4) { s.where = 'chip'; s.chip = { beam: bump(t, T.Z3, T.capa + 1.0, 0.3, 0.4), layers: 6 * seg(t, T.circuito - 0.2, T.miles - 0.1), city: ramp(t, T.miles + 0.2, T.transistores - 0.1) * (1 - ramp(t, T.una - 0.9, T.una - 0.4)), finger: ramp(t, T.una - 0.7, T.una + 0.3) }; }
+  else if (t < T.Z3) { s.where = 'mirrors'; s.mir = { beam: seg(t, T.luz - 0.23, T.lisos + 0.36), germany: win(t, T.tamano - 0.37, 1.6), bump: win(t, T.bulto - 0.19, 1.7) }; }   // tiempos del módulo de los espejos (26_mirrors.js)
+  else if (t < T.Z4) { s.where = 'chip'; let city = 0, finger = 0;
+    if (t >= T.d0 && t < T.d1 && typeof chpDive === 'function') city = chpDive((t - T.d0) / (T.d1 - T.d0)).city; else if (t >= T.d1 && t < T.r0) city = 1;
+    else if (t >= T.r0 && t < T.r1 && typeof chpRise === 'function') { const R = chpRise((t - T.r0) / (T.r1 - T.r0)); city = R.city; finger = R.finger; } else if (t >= T.r1) finger = 1;
+    s.chip = { beam: bump(t, T.Z3, T.capa + 1.0, 0.3, 0.4), layers: 6 * seg(t, T.Z3 + 0.15, T.d0 - 0.05), city, finger }; }
   else { s.where = 'fab2'; s.build = seg(t, T.Z4 + 0.2, T.trabajo + 0.45); s.years = Math.round(30 * eo(seg(t, T.n30 - 0.5, T.anos + 0.3)));
     s.pack = seg(t, T.maquina7 - 0.1, T.n250 + 0.3); s.count = 250 * eo(seg(t, T.viaja - 0.2, T.cajas + 0.1)); s.gather = seg(t, T.manda - 0.15, T.manda + 1.3); s.big = seg(t, T.manda + 0.2, T.manda + 1.4);
     s.dark = 1 - ramp(t, T.Z4, T.Z4 + 0.6); }
@@ -2457,14 +2504,18 @@ function buildCam() { const T = TT, M = typeof MIR_CAMS !== 'undefined' ? MIR_CA
     [T.Z2, Fp(0.12, 0.01, 0.17), Fp(0, 0, 0), 40]];
   const dM = [0, -199.7, 0.9, 0, -200, 0, 40], Z2 = M ? [key(T.Z2, M.start), key(T.espejos, M.follow), key(T.lisos + 0.56, M.full || M.follow), key(T.alemania + 0.85, M.germany), key(T.decima + 0.2, M.bump), key(T.Z3, M.bump)]
     : [key(T.Z2, dM), key(T.Z3, dM)];
-  const dC = [0, -149.9, 0.16, 0, -150, 0, 40], Z3 = C ? [key(T.Z3, C.wafer), key(T.circuito, C.die), key(T.miles, C.die2 || C.die), key(T.transistores - 0.3, C.city), key(T.una - 0.9, C.cityEnd), key(T.una - 0.3, C.finger), key(T.Z4, C.finger2 || C.finger)]
+  const dC = [0, -149.9, 0.16, 0, -150, 0, 40], Z3 = C ? [key(T.Z3, C.wafer), key(T.circuito, C.die), key(T.d0, C.die2 || C.die), key(T.d1, C.city), key(T.r0, C.cityEnd), key(T.r1, C.finger), key(T.Z4, C.finger2 || C.finger)]
     : [key(T.Z3, dC), key(T.Z4, dC)];
   const Z4 = [[T.Z4, [6.2, -48.25, 8.6], [1.3, -48.8, 0], 44], [T.trabajo, [5.4, -48.3, 7.8], [1.3, -48.8, 0], 44], [T.n250, [4.8, -48.3, 8.4], [1.5, -48.8, 0], 44],
     [T.manda + 0.4, [2.4, -48.35, 6.2], [1.5, -48.6, 0.4], 42], [END, [2.1, -48.36, 5.6], [1.5, -48.6, 0.4], 42]];
   CKZ = [[0, Z1], [T.Z2, Z2], [T.Z3, Z3], [T.Z4, Z4]]; CK = Z1;
   for (const [, Z] of CKZ) for (let i = 1; i < Z.length; i++) if (Z[i][0] <= Z[i - 1][0]) console.error('ERROR claves de cámara desordenadas: ' + Z[i - 1][0].toFixed(2) + ' → ' + Z[i][0].toFixed(2)); }
 function camAt(t) { const L = window.LAB ? labOf(t) : null; if (L && L.cam) { const C = L.cam; return { p: _v(C[0], C[1], C[2]), l: _v(C[3], C[4], C[5]), f: C[6] || 30, roll: 0 }; }
-  t = clamp(t, 0, END); let Z = CKZ[0][1]; for (const [t0, z] of CKZ) if (t >= t0) Z = z; return camKeys(t, Z); }
+  t = clamp(t, 0, END); const T = TT;
+  // la bajada a los transistores y la subida a la uña las lleva el módulo del chip (cambia de mundo cuando el cuadro es solo fondo)
+  if (t >= T.d0 && t < T.d1 && typeof chpDive === 'function') return chpDive((t - T.d0) / (T.d1 - T.d0)).cam;
+  if (t >= T.r0 && t < T.r1 && typeof chpRise === 'function') return chpRise((t - T.r0) / (T.r1 - T.r0)).cam;
+  let Z = CKZ[0][1]; for (const [t0, z] of CKZ) if (t >= t0) Z = z; return camKeys(t, Z); }
 // el desenfoque de movimiento no cruza los cambios de zona
 function prevT(t, dt) { for (const [t0] of CKZ) if (t0 > 0 && t >= t0 && t - dt < t0) return t0; return Math.max(0, t - dt); }
 function whiteAt(t) { return 0; }

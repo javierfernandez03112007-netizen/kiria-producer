@@ -14,7 +14,9 @@ function buildTimes() { const k = (key, d = 0) => K[key] + d;
     porque: k('por_7'), empresa7: k('empresa_7'), n30: k('30_7'), anos: k('anos_7'), trabajo: k('trabajo_7'), maquina7: k('maquina_7'), viaja: k('viaja_7'), n250: k('250_7'), cajas: k('cajas_7'),
     manda: k('mandaselo_8') };
   // las tres zonas y sus cortes
-  TT.Z2 = TT.luz + 0.15; TT.Z3 = TT.dibuja - 0.25; TT.Z4 = TT.porque - 0.2; }
+  TT.Z2 = TT.luz + 0.15; TT.Z3 = TT.dibuja - 0.25; TT.Z4 = TT.porque - 0.2;
+  TT.una2 = WORDS.filter(w => w.li === 6).slice(-1)[0].start - 0.03;        // «uña» (la última palabra de la frase 6; «una» y «uña» se normalizan igual)
+  TT.d0 = TT.miles - 0.07; TT.d1 = TT.d0 + 1.1; TT.r0 = TT.una2 - 0.98; TT.r1 = TT.una2 + 0.07; }   // bajada a los transistores y subida a la uña (25_chip.js)
 async function buildScene() { buildTimes();
   const G = new THREE.Group(); scene.add(G); S.G = G;
   S.fab = new THREE.Group(); G.add(S.fab); S.fab.position.set(0, -50, 0); S.mach = buildMachine(); S.fab.add(S.mach); S.room = buildCleanroom(); S.fab.add(S.room);
@@ -67,8 +69,11 @@ function stateAt(t) { const T = TT, s = {};
       grow: seg(t, T.crece - 0.2, T.cristal + 0.45), cool: seg(t, T.cristal + 0.1, T.corta + 0.3), tilt: seg(t, T.cristal + 0.4, T.corta + 0.15), cut: seg(t, T.corta + 0.05, T.obleas + 0.45), pick: seg(t, T.obleas + 0.3, T.dentro + 0.35), on: t < T.dentro + 0.5 };
     s.slow = t > T.dentro - 0.4 ? { fall: seg(t, T.dentro - 0.2, T.disparo + 0.35), l1: seg(t, T.disparo + 0.1, T.disparo + 0.55), flat: seg(t, T.disparo + 0.45, T.aplasta + 0.75), l2: seg(t, T.otro, T.otro + 0.45), plasma: seg(t, T.otro + 0.35, T.plasma + 0.2) } : null;
     s.where = t < T.segundo + 0.3 || t > T.dentro - 0.45 ? 'fab' : 'studio'; }
-  else if (t < T.Z3) { s.where = 'mirrors'; s.mir = { beam: seg(t, T.luz - 0.23, T.lisos + 0.36), germany: win(t, T.tamano - 0.37, 1.6), bump: win(t, T.bulto - 0.19, 1.7) };   // tiempos del módulo de los espejos (26_mirrors.js) }
-  else if (t < T.Z4) { s.where = 'chip'; s.chip = { beam: bump(t, T.Z3, T.capa + 1.0, 0.3, 0.4), layers: 6 * seg(t, T.circuito - 0.2, T.miles - 0.1), city: ramp(t, T.miles + 0.2, T.transistores - 0.1) * (1 - ramp(t, T.una - 0.9, T.una - 0.4)), finger: ramp(t, T.una - 0.7, T.una + 0.3) }; }
+  else if (t < T.Z3) { s.where = 'mirrors'; s.mir = { beam: seg(t, T.luz - 0.23, T.lisos + 0.36), germany: win(t, T.tamano - 0.37, 1.6), bump: win(t, T.bulto - 0.19, 1.7) }; }   // tiempos del módulo de los espejos (26_mirrors.js)
+  else if (t < T.Z4) { s.where = 'chip'; let city = 0, finger = 0;
+    if (t >= T.d0 && t < T.d1 && typeof chpDive === 'function') city = chpDive((t - T.d0) / (T.d1 - T.d0)).city; else if (t >= T.d1 && t < T.r0) city = 1;
+    else if (t >= T.r0 && t < T.r1 && typeof chpRise === 'function') { const R = chpRise((t - T.r0) / (T.r1 - T.r0)); city = R.city; finger = R.finger; } else if (t >= T.r1) finger = 1;
+    s.chip = { beam: bump(t, T.Z3, T.capa + 1.0, 0.3, 0.4), layers: 6 * seg(t, T.Z3 + 0.15, T.d0 - 0.05), city, finger }; }
   else { s.where = 'fab2'; s.build = seg(t, T.Z4 + 0.2, T.trabajo + 0.45); s.years = Math.round(30 * eo(seg(t, T.n30 - 0.5, T.anos + 0.3)));
     s.pack = seg(t, T.maquina7 - 0.1, T.n250 + 0.3); s.count = 250 * eo(seg(t, T.viaja - 0.2, T.cajas + 0.1)); s.gather = seg(t, T.manda - 0.15, T.manda + 1.3); s.big = seg(t, T.manda + 0.2, T.manda + 1.4);
     s.dark = 1 - ramp(t, T.Z4, T.Z4 + 0.6); }
