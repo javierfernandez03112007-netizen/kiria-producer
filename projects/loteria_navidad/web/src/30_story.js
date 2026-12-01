@@ -11,7 +11,9 @@ function buildTimes() { const k = (key, d = 0) => K[key] + d;
     toca: k('toca_6'), n100k6: k('100000_6'), con6: k('con_6'), ano: k('ano_6'), tardarias: k('tardarias_6'), anos: k('anos_6'),
     y7: k('y_7'), n85: k('85_7'), no7: k('no_7'), nada: k('nada_7'), ni: k('ni_7'), recuperan: k('recuperan_7'),
     cuanto8: k('cuanto_8'), media: k('media_8'), n13: k('13_8'), cada8: k('cada_8'), pero8: k('pero_8'), lleva: k('lleva_8'), otro: k('otro_8'),
-    manda: k('mandaselo_9'), bar: k('bar_9') }; }
+    manda: k('mandaselo_9'), bar: k('bar_9') };
+  // cortes de cámara (bajo un fundido a negro corto): a las copias, a la mesa de las monedas y de vuelta a la montaña
+  TT.c1 = TT.n2050 - 0.14; TT.c2 = TT.de4 - 0.2; TT.c4 = TT.cuanto8 - 0.22; TT.c3 = TT.manda - 0.22; }
 async function buildScene() { buildTimes();
   const G = new THREE.Group(); scene.add(G); S.G = G;
   S.stage = buildStage(G);
@@ -23,6 +25,8 @@ async function buildScene() { buildTimes();
   S.count = neonSign(6.4, 1.3); S.count.position.set(0, STG.H - 1.25, STG.Z0 + 1.6); G.add(S.count);   // el contador grande, colgado sobre el escenario
   S.count2 = neonSign(1.6, 0.42); G.add(S.count2); S.count2.visible = false;                         // el contador pequeño, junto a lo que se mira de cerca
   S.tags = Array.from({ length: 4 }, () => { const t = tagMake(); G.add(t); t.visible = false; return t; });
+  // «85 DE CADA 100» en 3D (sale del suelo detrás de la cuadrícula)
+  S.t85 = text3('85', 0.5, 0.12, text3Mats('#ffd28a', 1.6)); S.t100 = text3('DE CADA 100', 0.12, 0.05, text3Mats('#ffd28a', 1.6)); G.add(S.t85, S.t100); S.t85.visible = S.t100.visible = false;
 }
 // ---- fondo y luces
 const BG = { stage: { top: '#0c0605', bot: '#020101', halo: '#3c1209', haloK: 0.5, haloW: 3, env: 0.5 }, dark: { top: '#000000', bot: '#000000', halo: '#000000', haloK: 0, haloW: 4, env: 0.15 } };
@@ -40,11 +44,7 @@ function rigMix(A, B, k) { if (k <= 0.001) return lightRig(...A); if (k >= 0.999
   _RGN.forEach((n, j) => { const l = S.L[n], o = _RGS[j]; l.color.lerpColors(o.c, l.color.clone(), k); l.intensity = lerp(o.i, l.intensity, k); l.position.lerpVectors(o.p, l.position.clone(), k);
     if (l.target) l.target.position.lerpVectors(o.q, l.target.position.clone(), k); if (o.d && l.distance) l.distance = lerp(o.d, l.distance, k); if (l.groundColor) l.groundColor.lerpColors(o.g, l.groundColor.clone(), k); });
   sc.near = lerp(n0, sc.near, k); sc.far = lerp(f0, sc.far, k); }
-// ---- el estado de cada pieza en el segundo t (se rellena tramo a tramo; ver PLAN.md)
-function stateAt(t) { const T = TT, s = {}; return s; }
-function stageAt(t, st) { NOW = t; const L = window.LAB ? labOf(t) : null; if (L && L.show) return stageLab(t, st, L);
-  S.bgU.fwd.value.copy(st.l).sub(st.p).normalize(); bgSet(BG.stage); lightRig(st.l, Math.max(0.3, st.p.distanceTo(st.l) * 0.6), RIG.stage); stageLook(1);
-  for (const tg of S.tags) tg.visible = false; S.count.visible = false; }
+// (el estado de cada pieza en cada segundo y stageAt están en 32_beats.js)
 // ---- el laboratorio (fotogramas sueltos con window.LAB = { seq: { segundo: { show, cam, bg, rig: [cx, cy, cz, r, 'stage'|'close'], count: [texto, color, sub], tags: [...], bombo: {...}, ticket: {...}, coins: {...}, crowd: {...} } } })
 function stageLab(t, st, L) {
   S.bgU.fwd.value.copy(st.l).sub(st.p).normalize(); bgSet(BG[L.bg || 'stage']);
@@ -59,7 +59,7 @@ function stageLab(t, st, L) {
   S.count2.visible = !!L.count2; if (L.count2) { neonDraw(S.count2, L.count2[0], L.count2[1] || '#ffd28a', L.count2[2] || ''); if (L.count2Cam) camSign(S.count2, ...L.count2Cam, 1.6); else { S.count2.position.set(...L.count2At); S.count2.scale.setScalar(L.count2S || 1); } S.count2.quaternion.copy(cam.quaternion); }
   S.count.visible = !!L.count; if (L.count) { neonDraw(S.count, L.count[0], L.count[1] || '#ffd28a', L.count[2] || ''); if (L.countAt) S.count.position.set(...L.countAt); S.count.scale.setScalar(L.countS || 1); }
   S.tags.forEach((tg, i) => { const o = (L.tags || [])[i]; if (!o) { tg.visible = false; return; } tagAt(tg, { ...o, anchor: _v(...o.anchor), at: _v(...o.at) }); });
-  txt3Lab(L.txt3);
+  txt3Lab(L.txt3); S.t85.visible = S.t100.visible = false;
 }
 // texto 3D del laboratorio: L.txt3 = [{ s, at: [x, y, z], size, depth, col, k, rx, ry, face }] (face: de cara a la cámara)
 const _T3 = {};

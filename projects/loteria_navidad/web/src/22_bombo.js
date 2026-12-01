@@ -217,8 +217,9 @@ function buildBombo(parent) { const G = new THREE.Group(); parent.add(G); BMB.G 
   // ---- las bolas (SC: centro de la esfera, no gira; PF: el «marco del montón», que se inclina al girar)
   const SC = new THREE.Group(); SC.position.y = BMB.C.y; D.add(SC); BMB.SC = SC;
   const PF = new THREE.Group(); SC.add(PF); BMB.PF = PF;
-  const bt = bmbCTex(bmbAtlasCanvas()); bt.anisotropy = 4;
-  BMB.ballM = bmbAtlas(bmbVDepth(bmbLit(new THREE.MeshStandardMaterial({ map: bt, roughness: 0.44, metalness: 0, envMapIntensity: 0.7 }), BMB.LU)));
+  const bt = bmbCTex(bmbAtlasCanvas()); bt.anisotropy = 1;                     // (bolas pequeñas: el filtrado anisótropo solo cuesta)
+  // (Phong y no PBR: hay miles de píxeles de bolas y el escenario tiene siete luces; el boj es casi mate y de lejos no se nota)
+  BMB.ballM = bmbAtlas(bmbVDepth(bmbLit(new THREE.MeshPhongMaterial({ map: bt, specular: 0x3a3428, shininess: 34, emissive: 0x2a1f12, emissiveMap: bt }), BMB.LU)));
   // capa pegada a la jaula: puntos de Fibonacci en la esfera (casi hexagonal) con algo de desorden; van con la jaula
   const NW = Math.round(4 * Math.PI * RC * RC / (0.866 * (1.04 * d) ** 2)), WP = BMB.WP = new Float32Array(NW * 3), WQ = BMB.WQ = new Float32Array(NW * 4), WC = BMB.WC = new Float32Array(NW * 3), WN = BMB.WN = new Uint8Array(NW);
   for (let i = 0; i < NW; i++) { const y = 1 - 2 * (i + 0.5) / NW, r = Math.sqrt(1 - y * y), th = i * 2.399963229728653, j = 0.25 * d / RC;
@@ -234,7 +235,7 @@ function buildBombo(parent) { const G = new THREE.Group(); parent.add(G); BMB.G 
   BMB.tmp = { P: new Float32Array(NB * 3), Q: new Float32Array(NB * 4), S: new Float32Array(NB), C: new Float32Array(NB * 3), K: new Float32Array(NB), N: new Float32Array(NB), I: new Uint32Array(NB) };
   BMB.cellA = new THREE.InstancedBufferAttribute(new Float32Array(NB), 1); BMB.cellA.setUsage(THREE.DynamicDrawUsage); for (const g of BMB.ballG) g.setAttribute('bmbCell', BMB.cellA);
   BMB.balls.instanceMatrix.setUsage(THREE.DynamicDrawUsage); BMB.balls.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(NB * 3), 3); BMB.balls.instanceColor.setUsage(THREE.DynamicDrawUsage);
-  BMB.balls.castShadow = false; BMB.balls.receiveShadow = true; BMB.balls.frustumCulled = false; SC.add(BMB.balls);
+  BMB.balls.castShadow = false; BMB.balls.receiveShadow = false; BMB.balls.frustumCulled = false; SC.add(BMB.balls);   // (la sombra de las varillas sobre ellas no se notaba)
   // el resto del montón: un casquete oscuro detrás de la capa de la jaula, con tapa bajo las dos capas de arriba
   { const rp = RC - 0.75 * d, yc = BMB.FILL - 1.45 * d, a0 = Math.asin(yc / rp), prof = [[0, -rp]];
     for (let k = 1; k <= 24; k++) { const a = lerp(-Math.PI / 2, a0, k / 24); prof.push([rp * Math.cos(a), rp * Math.sin(a)]); } prof.push([0, yc]);

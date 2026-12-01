@@ -13,14 +13,14 @@ function neonDraw(m, txt, col = '#ffd28a', sub = '') { const U = m.userData, key
   g.shadowColor = col; g.shadowBlur = h * 0.18; g.fillStyle = col; g.fillText(txt, w / 2, y); g.shadowBlur = h * 0.06; g.fillStyle = '#fffaf0'; g.fillText(txt, w / 2, y);
   if (sub) { fitFont(g, sub, 800, h * 0.27, w * 0.9); g.shadowColor = 'rgba(0,0,0,0.9)'; g.shadowBlur = h * 0.06; g.fillStyle = '#fffaf0'; g.fillText(sub, w / 2, h * 0.8); g.shadowColor = col; g.shadowBlur = h * 0.1; g.globalAlpha = 0.55; g.fillStyle = col; g.fillText(sub, w / 2, h * 0.8); g.globalAlpha = 1; } U.t.needsUpdate = true; }
 function fitFont(c, s, weight, px, maxW) { c.font = `${weight} ${px}px Inter`; const w = c.measureText(s).width; if (w > maxW) c.font = `${weight} ${Math.floor(px * maxW / w)}px Inter`; }
-const euro = n => (n < 0 ? '−' : '') + Math.round(Math.abs(n)).toLocaleString('es-ES').replace(/,/g, '.').replace(/ /g, '.');
+const euro = n => (n < 0 && Math.round(Math.abs(n)) > 0 ? '−' : '') + String(Math.round(Math.abs(n))).replace(/\B(?=(\d{3})+(?!\d))/g, '.');   // 2.050 (con punto también en 4 cifras)
 // cifra que sube o baja en directo: de a a b mientras u va de 0 a 1 (frena al llegar)
 const countTo = (a, b, u) => a + (b - a) * eo(clamp(u));
 
 // ---- etiqueta «• NOMBRE» (+ valor debajo) con una línea fina desde la pieza (ancla) hasta la etiqueta; siempre de cara a la cámara.
 // Aparece así: la línea crece (k 0–0,3), el nombre se escribe letra a letra (0,3–0,8) y el valor sale al final (0,8–1). op: para apagarla.
 const _tR = new THREE.Vector3(), _tU = new THREE.Vector3(), _tA = new THREE.Vector3(), _tB = new THREE.Vector3();
-function tagMake(w = 1.0, h = 0.3) { const px = 1024, c = document.createElement('canvas'); c.width = px; c.height = Math.round(px * h / w);
+function tagMake(w = 1.8, h = 0.3) { const px = 2048, c = document.createElement('canvas'); c.width = px; c.height = Math.round(px * h / w);
   const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 8;
   const pl = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map: tex, transparent: true, toneMapped: false, depthWrite: false }));
   pl.renderOrder = 21; pl.frustumCulled = false; pl.add(depthOnly(pl.geometry, tex));
