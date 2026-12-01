@@ -383,7 +383,7 @@ function spineTex(c) {
 }
 function pagesTex(vertical) {
   return canvasTex(256, 256, (x, w, h) => {
-    x.fillStyle = '#EDE6D2'; x.fillRect(0, 0, w, h);
+    x.fillStyle = '#CFC5AE'; x.fillRect(0, 0, w, h);
     for (let i = 0; i < 110; i++) { x.fillStyle = `rgba(110,92,64,${0.07 + 0.13 * rnd(i * 3.3)})`; const p = i / 110 * 256; if (vertical) x.fillRect(p, 0, 1.1, h); else x.fillRect(0, p, w, 1.1); }
   });
 }
@@ -398,7 +398,7 @@ function docRowY(i) { return 250 + 38 * (1 + Math.floor(i / 5)) + 30 * i; }     
 function docTex(title, sub, seed, hl) {
   return canvasTex(660, 930, (x, w, h) => {
     if (!hl) {
-      x.fillStyle = '#F6F3EA'; x.fillRect(0, 0, w, h);
+      x.fillStyle = '#E2DCCD'; x.fillRect(0, 0, w, h);
       x.fillStyle = '#16181d'; x.textAlign = 'left'; x.font = '400 104px Bebas'; x.fillText(title, 50, 128);
       x.font = '700 25px Inter'; x.fillStyle = '#6a6e78'; x.fillText(sub, 54, 172);
       x.fillStyle = '#c8371f'; x.fillRect(50, 196, w - 100, 6);
@@ -422,16 +422,16 @@ void main(){
   vec3 n = normalize(vN);
   float a = atan(n.y, n.x) / 6.2831 + uTime * 0.11 + 0.07 * sin(n.y * 3.0 + uTime * 1.3) + 0.05 * sin(n.x * 4.0 - uTime);
   float r = length(n.xy);
-  vec3 c = hsv(a, 0.9 * smoothstep(0.05, 0.85, r), 1.0);
-  c = mix(c, vec3(1.0), pow(max(dot(n, normalize(vec3(0.35, 0.3, 1.0))), 0.0), 7.0) * 0.75);
+  vec3 c = hsv(a, 0.95 - 0.45 * exp(-r * r * 10.0), 1.0);
+  c = mix(c, vec3(1.0), pow(max(dot(n, normalize(vec3(0.35, 0.3, 1.0))), 0.0), 18.0) * 0.6);
   c *= 0.75 + 0.25 * smoothstep(1.0, 0.6, r);
   gl_FragColor = vec4(c * uBright, 1.0);
 }`;
 
 async function buildWorld() {
   scene.background = new THREE.Color(0x06070a); scene.fog = new THREE.FogExp2(0x06070a, 0.045);
-  world.add(new THREE.HemisphereLight(0x8a96b8, 0x1a120c, 0.5));
-  const key = new THREE.SpotLight(0xffc48a, 70, 0, 0.55, 0.7, 1.4); key.position.set(-2.2, 4.6, 3.2); key.target.position.set(0, 1.2, -0.8);
+  world.add(new THREE.HemisphereLight(0x8a96b8, 0x1a120c, 0.35));
+  const key = new THREE.SpotLight(0xffc48a, 42, 0, 0.55, 0.7, 1.4); key.position.set(-2.2, 4.6, 3.2); key.target.position.set(0, 1.2, -0.8);
   key.castShadow = true; key.shadow.mapSize.set(1024, 1024); key.shadow.bias = -0.0004; world.add(key, key.target);
   const rim = new THREE.SpotLight(0x48d6ff, 45, 0, 0.6, 0.7, 1.4); rim.position.set(2.6, 3.6, -4.2); rim.target.position.set(0, 1.2, -0.5); world.add(rim, rim.target);
   const warm = new THREE.PointLight(0xff7a2a, 6, 0, 2); warm.position.set(-1.6, 0.6, 1.2); world.add(warm);
@@ -472,7 +472,7 @@ async function buildWorld() {
     const hl = new THREE.Mesh(new THREE.PlaneGeometry(0.6, 0.85), new THREE.MeshBasicMaterial({ map: docTex(ti, su, sd, true), transparent: true, opacity: 0, depthWrite: false, toneMapped: false }));
     hl.position.z = 0.0055; d.add(hl); DOCHL.push(hl);
   });
-  const s2 = new THREE.SpotLight(0xfff0dc, 55, 0, 0.55, 0.7, 1.4); s2.position.set(S2X - 1.2, 4, 3.2); s2.target.position.set(S2X, 1.2, 0); world.add(s2, s2.target);
+  const s2 = new THREE.SpotLight(0xfff0dc, 16, 0, 0.55, 0.7, 1.4); s2.position.set(S2X - 1.2, 4, 3.2); s2.target.position.set(S2X, 1.2, 0); world.add(s2, s2.target);
   // el orbe
   ORBU = { uTime: { value: 0 }, uBright: { value: 1.7 } };
   ORB = new THREE.Mesh(new THREE.SphereGeometry(0.13, 64, 48), new THREE.ShaderMaterial({ uniforms: ORBU, vertexShader: ORBV, fragmentShader: ORBF }));
@@ -481,7 +481,7 @@ async function buildWorld() {
     blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneFactor, vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
     fragmentShader: `uniform float uA, uTime; varying vec2 vUv; vec3 hsv(float h){ return clamp(abs(mod(h * 6.0 + vec3(0.0, 4.0, 2.0), 6.0) - 3.0) - 1.0, 0.0, 1.0); }
     void main(){ vec2 d = vUv - 0.5; float r = length(d) * 2.0; float a = exp(-r * r * 5.0) * smoothstep(1.0, 0.7, r);
-      vec3 c = mix(vec3(1.0), hsv(atan(d.y, d.x) / 6.2831 + uTime * 0.11), 0.6); gl_FragColor = vec4(c * a * uA * 0.55, 0.0); }` }));
+      vec3 c = mix(vec3(1.0), hsv(atan(d.y, d.x) / 6.2831 + uTime * 0.11), 0.85); gl_FragColor = vec4(c * a * uA * 0.22, 0.0); }` }));
   HALO.renderOrder = 20; world.add(HALO);
   ORBL = new THREE.PointLight(0xc080ff, 0, 2.5, 2); world.add(ORBL);
   DUST = new Parts(240, { life: 6, rise: 0.1, acc: 0, size: 0.022, grow: 0.2, turb: 0.25, rot: 0, edge: 0.5, add: true, c: [[2.0, 1.3, 0.6], [1.5, 0.9, 0.4], [1.0, 0.6, 0.3], [0.4, 0.2, 0.1]], seed: 41, extent: [3, 2, 3], order: 13 });
@@ -494,19 +494,19 @@ let TAU, TAUF;
 function setupBooks() {
   // nube alrededor del orbe, sin tapar la línea cámara-orbe; los libros se separan un poco entre sí
   const camP = V(0, 1.4, 1.75), P = [];
-  for (let i = 0; i < NB; i++) P.push(V((rnd(i * 3.1 + 5) - 0.5) * 1.5, O1.y + (rnd(i * 5.9 + 2) - 0.5) * 2.1, -1.15 + rnd(i * 8.3 + 1) * 1.65));
+  for (let i = 0; i < NB; i++) P.push(V((rnd(i * 3.1 + 5) - 0.5) * 1.6, O1.y + (rnd(i * 5.9 + 2) - 0.5) * 2.2, -1.55 + rnd(i * 8.3 + 1) * 1.5));
   for (let it = 0; it < 60; it++) {
     for (let i = 0; i < NB; i++) {
       for (let j = 0; j < NB; j++) if (i !== j) { const d = P[i].clone().sub(P[j]); const L = d.length(); if (L < 0.42) P[i].add(d.normalize().multiplyScalar((0.42 - L) * 0.5)); }
       const toO = O1.clone().sub(camP).normalize(), toP = P[i].clone().sub(camP), along = toP.dot(toO);
-      const perp = toP.clone().sub(toO.clone().multiplyScalar(along)), need = Math.tan(0.2) * along;
+      const perp = toP.clone().sub(toO.clone().multiplyScalar(along)), need = Math.tan(0.27) * along;
       if (along > 0 && perp.length() < need) P[i].add(perp.normalize().multiplyScalar(need - perp.length() + 0.01));
-      P[i].z = cl(P[i].z, -1.25, 0.55); P[i].y = cl(P[i].y, 0.3, 2.6);
+      P[i].z = cl(P[i].z, -1.65, 0.1); P[i].y = cl(P[i].y, 0.3, 2.6);
     }
   }
   BOOKS.forEach((B, i) => {
     B.h = 0.04 + i * BD * 1.02 + BD / 2;
-    B.jx = (rnd(i * 1.3) - 0.5) * 0.05; B.ry = (rnd(i * 2.9) - 0.5) * 0.6;
+    B.jx = (rnd(i * 1.3) - 0.5) * 0.05; B.ry = (rnd(i * 2.9) - 0.5) * 0.12; B.rz = Math.PI / 2 + (rnd(i * 3.7) - 0.5) * 0.5;
     B.pf = P[i]; B.ef = V((rnd(i * 4.4) - 0.5) * 3.2, (rnd(i * 7.7) - 0.5) * 3.2, (rnd(i * 9.1) - 0.5) * 2.4);
     B.us = 0.12 + 0.62 * (1 - i / (NB - 1));                   // los de arriba se separan antes
     B.slot = V(-((SHELF_N - 1) / 2) * SHELF_DX + (i % SHELF_N) * SHELF_DX, SHELF_Y[Math.floor(i / SHELF_N)] + BH * B.m.scale.y / 2 + 0.001, SHELF_Z + 0.03);
@@ -519,9 +519,9 @@ function bookAt(B, t) {
   const u = cl(TAU(t) / TAUF);
   const th = 1.05 * Math.pow(u, 1.5);                           // la torre se vuelca hacia la cámara
   const y0 = B.h * Math.cos(th), z0 = TOWER.z + B.h * Math.sin(th);
-  const k = sm(B.us, 1, u), ke = e3(k);
+  const k = sm(B.us, 1, u), ke = k;
   const pos = V(mx(TOWER.x + B.jx, B.pf.x, ke), mx(y0, B.pf.y, ke) + 0.35 * Math.sin(Math.PI * k) * (1 - B.us), mx(z0, B.pf.z, ke) + 0.25 * Math.sin(Math.PI * k));
-  let ex = mx(-Math.PI / 2 + th, B.ef.x, ke), ey = mx(B.ry, B.ef.y, ke), ez = mx(0, B.ef.z, ke);
+  let ex = mx(-Math.PI / 2 + th, B.ef.x, ke), ey = mx(B.ry, B.ef.y, ke), ez = mx(B.rz, B.ef.z, ke);
   // congelados: flotan
   const fl = sm(T.preguntale, T.preguntale + 1.2, t);
   pos.y += fl * 0.018 * Math.sin(t * 0.9 + B.ph); pos.x += fl * 0.01 * Math.sin(t * 0.6 + B.ph * 2); ex += fl * 0.04 * Math.sin(t * 0.5 + B.ph);
@@ -594,13 +594,13 @@ function setupTimes() {
   shot(0, [0.05, 1.2, 2.05, 0, 1.62, -1.0, 52], [0.0, 1.3, 1.85, 0, 1.5, -0.6, 50], 'hook');
   shot(T.preguntale - 0.03, [0.0, 1.38, 1.8, 0, 1.42, 0, 46], [0.0, 1.41, 1.45, 0, 1.42, 0, 44], 'pregunta');
   shot(T.en2 - 0.05, [0.3, 1.52, 1.75, 0, 1.42, -0.2, 50], [-0.3, 1.48, 1.6, 0, 1.42, -0.2, 50], 'respuesta');
-  shot(T.estudias - 0.1, [S1X + 0.45, 1.42, 2.75, S1X, 1.3, 0, 46], [S1X - 0.3, 1.36, 2.45, S1X, 1.3, 0, 46], 'manuales');
+  shot(T.estudias - 0.1, [S1X + 0.4, 1.4, 2.55, S1X, 1.3, 0, 46], [S1X - 0.28, 1.35, 2.3, S1X, 1.3, 0, 46], 'manuales');
   shot(T.tambien - 0.1, [S2X - 0.35, 1.32, 2.95, S2X, 1.22, 0, 46], [S2X + 0.3, 1.28, 2.65, S2X, 1.22, 0, 46], 'normas');
   shot(T.resuelve - 0.1, [0, 1.42, 3.0, 0, 1.12, -2.5, 46], [0, 1.3, 2.45, 0, 1.08, -2.5, 46], 'estanteria');
   shot(T.esto - 0.1, [0, 1.3, 2.35, 0, 1.2, -2.0, 46], [0, 1.36, 2.85, 0, 1.25, -2.0, 46], 'cierre');
   // el tiempo de la montaña: corre, y con «¡Pregúntale!» se congela
   const keys = [[0, 1], [T.preguntale - 0.1, 1], [T.preguntale + 0.25, 0]];
-  const span = warp(keys, 0)(T.preguntale + 0.3), base = 0.3 / 0.7 * span;
+  const span = warp(keys, 0)(T.preguntale + 0.3), base = 0.38 / 0.62 * span;
   TAU = warp(keys, base); TAUF = base + span;
   ORB_LAND = [T.adapta - 0.05, T.adapta + 0.62, T.material - 0.05];
 }
@@ -626,14 +626,14 @@ function update(t) {
   ORB.rotation.y = t * 0.3;
   HALO.position.copy(o.p); HALO.quaternion.copy(cam.quaternion); HALO.scale.setScalar(0.13 * 7 * Math.max(0.001, o.s)); HALO.visible = ORB.visible;
   HALO.material.uniforms.uA.value = 1 + 1.5 * blip(t, T.preguntale, 0.15) + 0.6 * punchAt(t);
-  ORBL.position.copy(o.p); ORBL.intensity = 4 * o.s; ORBL.color.setHSL((t * 0.11) % 1, 0.8, 0.6);
-  ORBU.uTime.value = t; ORBU.uBright.value = 1.6 + 1.2 * blip(t, T.preguntale, 0.15);
+  ORBL.position.copy(o.p); ORBL.intensity = 1.2 * o.s; ORBL.color.setHSL((t * 0.11) % 1, 0.8, 0.6);
+  ORBU.uTime.value = t; ORBU.uBright.value = 1.05 + 0.8 * blip(t, T.preguntale, 0.15);
   DUST.u.uTime.value = t;
   // profundidad de campo: enfocado en lo que importa
-  dof.enabled = tag === 'hook' || tag === 'pregunta' || tag === 'estanteria';
+  dof.enabled = tag === 'hook' || tag === 'pregunta' || tag === 'respuesta' || tag === 'estanteria';
   const foc = tag === 'estanteria' ? P.p.distanceTo(V(0, 1.1, SHELF_Z)) : P.p.distanceTo(tag === 'hook' ? V(0, 1.4, -0.6) : O1);
   dofMat.uniforms.uFocus.value = foc; dofMat.uniforms.uAp.value = tag === 'estanteria' ? 0.35 : 0.55;
-  finMat.uniforms.uExp.value = 1.0;
+  finMat.uniforms.uExp.value = 0.92;
 }
 function punchAt(t) { return Math.max(blip(t, T.nadie, 0.12), blip(t, T.marca, 0.12)); }
 
@@ -675,7 +675,7 @@ function box(x, y, w, h, col, k, label) {               // recuadro que se encie
   g.save(); g.globalAlpha *= k;
   rr(x, y, w, h, 18); g.fillStyle = col + '22'; g.fill();
   g.shadowColor = col; g.shadowBlur = 30; g.lineWidth = 6; g.strokeStyle = col; g.stroke(); g.shadowBlur = 0;
-  if (label) { g.font = '400 46px Bebas'; const tw = g.measureText(label).width; rr(x + 16, y - 30, tw + 40, 56, 28); g.fillStyle = col; g.fill(); txt(label, x + 36, y + 13, 46, '#0b0c10', 400, 'left', 'Bebas'); }
+  if (label) { g.font = '400 46px Bebas'; const tw = g.measureText(label).width, lx = x + w - tw - 56; rr(lx, y - 30, tw + 40, 56, 28); g.fillStyle = col; g.fill(); txt(label, lx + 20, y + 13, 46, '#0b0c10', 400, 'left', 'Bebas'); }
   g.restore();
 }
 function check(x, y, r, col, k) {                        // ✓ en un círculo
@@ -728,7 +728,7 @@ function respuesta(t) {
     g.save(); g.globalAlpha *= Math.min(1, kr * 2) * (1 - 0.8 * pgk);
     img(IM.respuesta, 540, cy, w * Math.min(1, kr), 1);
     box(x0 + 16, top + 0.27 * h, w - 32, 0.22 * h, GREEN2, sm(T.respuesta + 0.05, T.respuesta + 0.3, t), 'RESPUESTA');
-    check(x0 + w - 62, top + 0.38 * h, 34, GREEN2, pop(t, T.respuesta + 0.2, 0.3));
+    check(x0 + w - 62, top + 0.425 * h, 34, GREEN2, pop(t, T.respuesta + 0.2, 0.3));
     box(x0 + 16, top + 0.505 * h, w - 32, 0.42 * h, CYAN2, sm(T.explicacion, T.explicacion + 0.3, t), 'EXPLICACIÓN');
     g.restore();
   }
@@ -755,11 +755,11 @@ function respuesta(t) {
     // la lupa: el renglón marcado, en grande
     const lk = e3(pr(t, T.exacta + 0.8, 0.35)) * (1 - lo);
     if (lk > 0) {
-      const pw = 980, ph = pw * (0.072 * IM.pagina.height) / (0.45 * IM.pagina.width), py = 1585;
+      const pw = 980, ph = pw * (0.058 * IM.pagina.height) / (0.45 * IM.pagina.width), py = 1585;
       g.save(); g.globalAlpha *= lk; g.translate(540, py); g.scale(0.85 + 0.15 * lk, 0.85 + 0.15 * lk);
       g.shadowColor = 'rgba(255,214,60,0.7)'; g.shadowBlur = 40; rr(-pw / 2, -ph / 2, pw, ph, 22); g.fillStyle = '#fff'; g.fill(); g.shadowBlur = 0;
       g.save(); rr(-pw / 2, -ph / 2, pw, ph, 22); g.clip();
-      g.drawImage(IM.pagina, 0.045 * IM.pagina.width, 0.152 * IM.pagina.height, 0.45 * IM.pagina.width, 0.072 * IM.pagina.height, -pw / 2, -ph / 2, pw, ph);
+      g.drawImage(IM.pagina, 0.045 * IM.pagina.width, 0.155 * IM.pagina.height, 0.45 * IM.pagina.width, 0.058 * IM.pagina.height, -pw / 2, -ph / 2, pw, ph);
       g.globalCompositeOperation = 'multiply'; g.fillStyle = 'rgba(255,214,60,0.85)'; g.fillRect(-pw / 2 + 0.02 * pw, -ph / 2 + 0.08 * ph, 0.95 * pw, 0.8 * ph); g.restore();
       g.lineWidth = 6; g.strokeStyle = GOLD2; rr(-pw / 2, -ph / 2, pw, ph, 22); g.stroke();
       g.restore();
@@ -768,8 +768,8 @@ function respuesta(t) {
   // sin perder tiempo buscando: el contador del principio, tachado
   const kq = sm(T.sin - 0.05, T.sin + 0.2, t);
   if (kq > 0) {
-    counter(540, 1585, t, kq, T.preguntale + 0.3, pr(t, T.sin + 0.35, 0.3));
     const kk = pop(t, T.buscando - 0.05, 0.35);
+    counter(540, 1585, t, kq * (1 - 0.75 * sm(T.buscando - 0.05, T.buscando + 0.15, t)), T.preguntale + 0.3, pr(t, T.sin + 0.35, 0.3));
     if (kk > 0) { g.save(); g.translate(540, 1585); g.rotate(-0.05); chip(40, 0, 'EN SEGUNDOS', GREEN2, Math.min(1, kk * 2), 0.8 + 0.3 * kk, 92); check(-250 * (0.8 + 0.3 * kk), 0, 46, GREEN2, kk); g.restore(); }
   }
   g.restore();
@@ -795,7 +795,7 @@ function manuales(t) {
     chip(cl(x, 250, 830), y + 40, `RESPONDE CON ${names[k]}`, GOLD2, on, 0.75 + 0.15 * bk(pr(t, ORB_LAND[k], 0.3)), 50);
   }
   const km = pop(t, T.material - 0.05, 0.35);
-  if (km > 0) chip(540, 1460, 'SE ADAPTA A TU MANUAL', ORANGE, Math.min(1, km * 2), 0.8 + 0.25 * km, 70);
+  if (km > 0) chip(470, 600, 'SE ADAPTA A TU MANUAL', ORANGE, Math.min(1, km * 2), 0.8 + 0.25 * km, 70);
   g.restore();
 }
 // ---- BOE y Estatuto: comparar
@@ -891,7 +891,7 @@ function whip(t) {
 }
 async function overlay(t) {
   g.setTransform(PRX, 0, 0, PRX, 0, 0); g.clearRect(0, 0, W2, H2); g.globalAlpha = 1;
-  counter(540, 1560, t, sm(0, 0.08, t) * (1 - sm(T.preguntale + 0.25, T.preguntale + 0.5, t)), t > T.preguntale + 0.25 ? T.preguntale + 0.25 : null);
+  counter(540, 1560, t, (1 - sm(T.preguntale + 0.25, T.preguntale + 0.5, t)), t > T.preguntale + 0.25 ? T.preguntale + 0.25 : null);
   preguntale(t);
   respuesta(t);
   manuales(t);
