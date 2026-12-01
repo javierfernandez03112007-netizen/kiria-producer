@@ -1,7 +1,7 @@
 🧠 Si opositas a bombero, hay algo que te roba el estudio cada día… y ni te das cuenta.
 
 📉 Estudias hoy y mañana no recuerdas ni la mitad: es la CURVA DEL OLVIDO.
-🔁 El truco no es estudiar más: es REPASAR justo antes de olvidar. Cada repaso, se te olvida más despacio.
+🔁 La clave no es estudiar más: es REPASAR justo antes de olvidar. Cada repaso, se te olvida más despacio.
 
 🃏 Eso hacen las FLASHCARDS de BOMBERADOS: te dicen cuándo repasar cada tarjeta para que la memoria aguante más y más.
 ✍️ Crea las tuyas o importa las que ya tengas en Anki. Sin límite, todo en un sitio.
@@ -25,3 +25,5 @@ NOTAS PARA LA ENTREGA (no publicar):
 - Comentario fijado sugerido: «📌 ¿Cuánto % te acuerdas de lo que estudiaste ayer? Sé sincero 👇».
 - La curva del olvido: Ebbinghaus (1885), replicado en 2015 (FUENTES.md). «Ni la mitad» se queda corto respecto al dato.
 - Sin «prueba gratis» (serie de anuncios de la app). Anki solo se nombra en la voz y en el texto, nunca en pantalla.
+- Vídeo v2 (1 dic, ≈ 19:10): escritorio de estudio normal tras la corrección de Javi; portada en 5,95 s (apuntes con dos
+  conceptos borrados). Las pantallas de dentro de las flashcards son recreadas (falta grabación real).
