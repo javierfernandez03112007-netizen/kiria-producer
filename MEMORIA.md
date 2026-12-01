@@ -448,7 +448,7 @@ datos oficiales, respuesta al final y pregunta de bando al cierre («¿abogado o
   (`camAt` llama al `act` del plano); (2) el desenfoque de movimiento es solo de cámara: en los planos que siguen al chaval hay que bajarlo (`mb`), si no
   él sale borroso; (3) las farolas baratas con intensidad 46 queman la noche: 8 va bien; (4) **la clave de ElevenLabs del entorno sigue en el
   encabezado «Elevenlabs» y la API pide «xi-api-key» → 401**: los efectos del monopatín, la lluvia y la ciudad se sintetizaron en `compose_intento.py`.
-- **«Así funciona: el chip» (`projects/chip_euv/`, 1-12-2026): la máquina EUV de 350 millones.** Javi lo eligió entre cinco ideas («algo muy
+- **«Así funciona: el chip» (`projects/chip_euv/`, 1-12-2026): la máquina EUV de 350 millones. ENTREGADO a las 19:12 UTC.** Javi lo eligió entre cinco ideas («algo muy
   demandado… lento y perfecto»), pidió 45 s y el precio en el gancho («Trescientos cincuenta millones de euros: eso es lo que cuesta esta máquina…»), y al
   mandar su voz: «paso a paso de forma progresiva… la distancia de cámara justa con la vista humana… las cosas se van transformando realmente, el móvil
   como uno de verdad… trabajar en tonalidades oscuras… puedes tardar mucho más con tal de que salga perfecto» y «despacio… la velocidad precisa para que
