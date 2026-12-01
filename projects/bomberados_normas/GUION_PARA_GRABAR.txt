@@ -12,7 +12,7 @@ Los números van escritos en letra para que los lea bien. Las normas, a buen rit
 Saca 2 o 3 tomas y mándamelas.
 
 ----- COPIAR DESDE AQUÍ (Eleven v3) -----
-[intrigued, urgent] Esta bota lleva un número dentro… [dramatic pause] y cae MUCHÍSIMO en el examen de bombero.
+[intrigued, close to the mic] Si opositas a bombero… esta bota lleva un número dentro. [dramatic pause] Y cae MUCHÍSIMO en tu examen.
 [confident] Y no es la única. Apunta las diez:
 [clear, brisk] une en catorce mil cuarenta y tres… une en catorce mil cuarenta y cuatro.
 [clear, brisk] une en catorce mil trescientos treinta y nueve… une en catorce mil trescientos ochenta y cuatro.
@@ -27,8 +27,9 @@ Saca 2 o 3 tomas y mándamelas.
 Si usas Multilingual v2, el mismo texto sin lo que va entre corchetes.
 
 GUION COMPLETO (voz y pantalla) — 3D de día, en un parque de bomberos de verdad, con el dron que no para:
-1. «Esta bota lleva un número dentro… y cae muchísimo en el examen de bombero.» — la bota de bombero, de cerca, en el
-   suelo del parque; una lupa muestra la etiqueta de dentro y el número se enciende: «EN 15090».
+1. «Si opositas a bombero… esta bota lleva un número dentro. Y cae muchísimo en tu examen.» — la bota de bombero, de cerca
+   y nítida, en el suelo del parque; rótulos «SI OPOSITAS A BOMBERO…», «ESTA BOTA LLEVA UN NÚMERO», «Y CAE EN TU EXAMEN»;
+   una lupa muestra la etiqueta de dentro: «EN 15090».
 2. «Y no es la única. Apunta las diez:» — el dron se abre: el parque entero, de día (la autoescala en la
    puerta, los hidrantes en la acera, el depósito de agua, bomberos y gente que pasa); arriba, el contador 0/10.
 3. «UNE-EN 14043… UNE-EN 14044.» — la autoescala: la escalera gira y sube a la vez (14043:2014) y luego por pasos, un

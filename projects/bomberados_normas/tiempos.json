@@ -1,366 +1,376 @@
 [
  {
-  "text": "Esta bota lleva un número dentro… y cae muchísimo en el examen de bombero.",
+  "text": "Si opositas a bombero… esta bota lleva un número dentro. Y cae muchísimo en tu examen.",
   "start": 0.0,
-  "end": 5.146,
+  "end": 6.119,
   "words": [
    {
-    "w": "Esta",
+    "w": "Si",
     "start": 0.0,
-    "end": 0.357
+    "end": 0.199
    },
    {
-    "w": "bota",
-    "start": 0.357,
-    "end": 0.715
+    "w": "opositas",
+    "start": 0.199,
+    "end": 0.874
    },
    {
-    "w": "lleva",
-    "start": 0.715,
+    "w": "a",
+    "start": 0.874,
     "end": 1.072
    },
    {
-    "w": "un",
+    "w": "bombero…",
     "start": 1.072,
-    "end": 1.271
+    "end": 1.589
+   },
+   {
+    "w": "esta",
+    "start": 1.889,
+    "end": 2.246
+   },
+   {
+    "w": "bota",
+    "start": 2.246,
+    "end": 2.603
+   },
+   {
+    "w": "lleva",
+    "start": 2.603,
+    "end": 2.961
+   },
+   {
+    "w": "un",
+    "start": 2.961,
+    "end": 3.16
    },
    {
     "w": "número",
-    "start": 1.271,
-    "end": 1.787
+    "start": 3.16,
+    "end": 3.676
    },
    {
-    "w": "dentro…",
-    "start": 1.787,
-    "end": 2.145
+    "w": "dentro.",
+    "start": 3.676,
+    "end": 4.033
    },
    {
-    "w": "y",
-    "start": 2.445,
-    "end": 2.643
+    "w": "Y",
+    "start": 4.133,
+    "end": 4.332
    },
    {
     "w": "cae",
-    "start": 2.643,
-    "end": 2.842
+    "start": 4.332,
+    "end": 4.531
    },
    {
     "w": "muchísimo",
-    "start": 2.842,
-    "end": 3.517
+    "start": 4.531,
+    "end": 5.206
    },
    {
     "w": "en",
-    "start": 3.517,
-    "end": 3.716
+    "start": 5.206,
+    "end": 5.404
    },
    {
-    "w": "el",
-    "start": 3.716,
-    "end": 3.915
+    "w": "tu",
+    "start": 5.404,
+    "end": 5.603
    },
    {
-    "w": "examen",
-    "start": 3.915,
-    "end": 4.431
-   },
-   {
-    "w": "de",
-    "start": 4.431,
-    "end": 4.63
-   },
-   {
-    "w": "bombero.",
-    "start": 4.63,
-    "end": 5.146
+    "w": "examen.",
+    "start": 5.603,
+    "end": 6.119
    }
   ]
  },
  {
   "text": "Y no es la única. Apunta las diez:",
-  "start": 5.446,
-  "end": 7.771,
+  "start": 6.419,
+  "end": 8.744,
   "words": [
    {
     "w": "Y",
-    "start": 5.446,
-    "end": 5.645
+    "start": 6.419,
+    "end": 6.618
    },
    {
     "w": "no",
-    "start": 5.645,
-    "end": 5.843
+    "start": 6.618,
+    "end": 6.816
    },
    {
     "w": "es",
-    "start": 5.843,
-    "end": 6.042
+    "start": 6.816,
+    "end": 7.015
    },
    {
     "w": "la",
-    "start": 6.042,
-    "end": 6.241
+    "start": 7.015,
+    "end": 7.214
    },
    {
     "w": "única.",
-    "start": 6.241,
-    "end": 6.757
+    "start": 7.214,
+    "end": 7.73
    },
    {
     "w": "Apunta",
-    "start": 6.857,
-    "end": 7.373
+    "start": 7.83,
+    "end": 8.346
    },
    {
     "w": "las",
-    "start": 7.373,
-    "end": 7.572
+    "start": 8.346,
+    "end": 8.545
    },
    {
     "w": "diez:",
-    "start": 7.572,
-    "end": 7.771
+    "start": 8.545,
+    "end": 8.744
    }
   ]
  },
  {
   "text": "UNE-EN 14043… UNE-EN 14044.",
-  "start": 8.071,
-  "end": 12.182,
+  "start": 9.044,
+  "end": 13.155,
   "words": [
    {
     "w": "UNE-EN",
-    "start": 8.071,
-    "end": 8.587
+    "start": 9.044,
+    "end": 9.56
    },
    {
     "w": "14043…",
-    "start": 8.587,
-    "end": 9.897
+    "start": 9.56,
+    "end": 10.87
    },
    {
     "w": "UNE-EN",
-    "start": 10.197,
-    "end": 10.713
+    "start": 11.17,
+    "end": 11.686
    },
    {
     "w": "14044.",
-    "start": 10.713,
-    "end": 12.182
+    "start": 11.686,
+    "end": 13.155
    }
   ]
  },
  {
   "text": "UNE-EN 14339… UNE-EN 14384.",
-  "start": 12.482,
-  "end": 17.545,
+  "start": 13.455,
+  "end": 18.518,
   "words": [
    {
     "w": "UNE-EN",
-    "start": 12.482,
-    "end": 12.998
+    "start": 13.455,
+    "end": 13.971
    },
    {
     "w": "14339…",
-    "start": 12.998,
-    "end": 14.784
+    "start": 13.971,
+    "end": 15.757
    },
    {
     "w": "UNE-EN",
-    "start": 15.084,
-    "end": 15.6
+    "start": 16.057,
+    "end": 16.573
    },
    {
     "w": "14384.",
-    "start": 15.6,
-    "end": 17.545
+    "start": 16.573,
+    "end": 18.518
    }
   ]
  },
  {
   "text": "UNE-EN 14387… UNE-EN 15090.",
-  "start": 17.845,
-  "end": 22.115,
+  "start": 18.818,
+  "end": 23.088,
   "words": [
    {
     "w": "UNE-EN",
-    "start": 17.845,
-    "end": 18.361
+    "start": 18.818,
+    "end": 19.334
    },
    {
     "w": "14387…",
-    "start": 18.361,
-    "end": 20.306
+    "start": 19.334,
+    "end": 21.279
    },
    {
     "w": "UNE-EN",
-    "start": 20.606,
-    "end": 21.122
+    "start": 21.579,
+    "end": 22.095
    },
    {
     "w": "15090.",
-    "start": 21.122,
-    "end": 22.115
+    "start": 22.095,
+    "end": 23.088
    }
   ]
  },
  {
   "text": "UNE 23400-1… UNE 23500.",
-  "start": 22.415,
-  "end": 26.367,
+  "start": 23.388,
+  "end": 27.34,
   "words": [
    {
     "w": "UNE",
-    "start": 22.415,
-    "end": 22.772
+    "start": 23.388,
+    "end": 23.745
    },
    {
     "w": "23400-1…",
-    "start": 22.772,
-    "end": 24.558
+    "start": 23.745,
+    "end": 25.531
    },
    {
     "w": "UNE",
-    "start": 24.858,
-    "end": 25.216
+    "start": 25.831,
+    "end": 26.189
    },
    {
     "w": "23500.",
-    "start": 25.216,
-    "end": 26.367
+    "start": 26.189,
+    "end": 27.34
    }
   ]
  },
  {
   "text": "UNE-EN 60903… y UNE-EN 15182-1.",
-  "start": 26.667,
-  "end": 31.611,
+  "start": 27.64,
+  "end": 32.584,
   "words": [
    {
     "w": "UNE-EN",
-    "start": 26.667,
-    "end": 27.183
+    "start": 27.64,
+    "end": 28.156
    },
    {
     "w": "60903…",
-    "start": 27.183,
-    "end": 28.652
+    "start": 28.156,
+    "end": 29.625
    },
    {
     "w": "y",
-    "start": 28.952,
-    "end": 29.15
+    "start": 29.925,
+    "end": 30.123
    },
    {
     "w": "UNE-EN",
-    "start": 29.15,
-    "end": 29.667
+    "start": 30.123,
+    "end": 30.64
    },
    {
     "w": "15182-1.",
-    "start": 29.667,
-    "end": 31.611
+    "start": 30.64,
+    "end": 32.584
    }
   ]
  },
  {
   "text": "¿Cuántas te sabías? ¡Comenta tu número!",
-  "start": 31.911,
-  "end": 34.156,
+  "start": 32.884,
+  "end": 35.129,
   "words": [
    {
     "w": "¿Cuántas",
-    "start": 31.911,
-    "end": 32.268
+    "start": 32.884,
+    "end": 33.241
    },
    {
     "w": "te",
-    "start": 32.268,
-    "end": 32.467
+    "start": 33.241,
+    "end": 33.44
    },
    {
     "w": "sabías?",
-    "start": 32.467,
-    "end": 32.825
+    "start": 33.44,
+    "end": 33.798
    },
    {
     "w": "¡Comenta",
-    "start": 32.925,
-    "end": 33.441
+    "start": 33.898,
+    "end": 34.414
    },
    {
     "w": "tu",
-    "start": 33.441,
-    "end": 33.64
+    "start": 34.414,
+    "end": 34.613
    },
    {
     "w": "número!",
-    "start": 33.64,
-    "end": 34.156
+    "start": 34.613,
+    "end": 35.129
    }
   ]
  },
  {
   "text": "¡Guárdalo para repasar!",
-  "start": 34.456,
-  "end": 36.176,
+  "start": 35.429,
+  "end": 37.149,
   "words": [
    {
     "w": "¡Guárdalo",
-    "start": 34.456,
-    "end": 35.096
+    "start": 35.429,
+    "end": 36.069
    },
    {
     "w": "para",
-    "start": 35.096,
-    "end": 35.536
+    "start": 36.069,
+    "end": 36.509
    },
    {
     "w": "repasar!",
-    "start": 35.536,
-    "end": 36.176
+    "start": 36.509,
+    "end": 37.149
    }
   ]
  },
  {
   "text": "Este tema lo tenemos en… ¡Élite Bomberos!",
-  "start": 36.476,
-  "end": 40.056,
+  "start": 37.449,
+  "end": 41.029,
   "words": [
    {
     "w": "Este",
-    "start": 36.476,
-    "end": 36.916
+    "start": 37.449,
+    "end": 37.889
    },
    {
     "w": "tema",
-    "start": 36.916,
-    "end": 37.356
+    "start": 37.889,
+    "end": 38.329
    },
    {
     "w": "lo",
-    "start": 37.356,
-    "end": 37.596
+    "start": 38.329,
+    "end": 38.569
    },
    {
     "w": "tenemos",
-    "start": 37.596,
-    "end": 38.236
+    "start": 38.569,
+    "end": 39.209
    },
    {
     "w": "en…",
-    "start": 38.236,
-    "end": 38.476
+    "start": 39.209,
+    "end": 39.449
    },
    {
     "w": "¡Élite",
-    "start": 38.776,
-    "end": 39.416
+    "start": 39.749,
+    "end": 40.389
    },
    {
     "w": "Bomberos!",
-    "start": 39.416,
-    "end": 40.056
+    "start": 40.389,
+    "end": 41.029
    }
   ]
  }
