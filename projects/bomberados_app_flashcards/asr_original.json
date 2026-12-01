@@ -1,0 +1,507 @@
+[
+ {
+  "w": "Si",
+  "start": 0.0,
+  "end": 0.32
+ },
+ {
+  "w": "opositas",
+  "start": 0.32,
+  "end": 1.04
+ },
+ {
+  "w": "a",
+  "start": 1.04,
+  "end": 1.2
+ },
+ {
+  "w": "bombero,",
+  "start": 1.2,
+  "end": 2.08
+ },
+ {
+  "w": "hay",
+  "start": 2.08,
+  "end": 2.32
+ },
+ {
+  "w": "algo",
+  "start": 2.32,
+  "end": 2.56
+ },
+ {
+  "w": "que",
+  "start": 2.56,
+  "end": 2.72
+ },
+ {
+  "w": "te",
+  "start": 2.72,
+  "end": 2.88
+ },
+ {
+  "w": "roba",
+  "start": 2.88,
+  "end": 3.28
+ },
+ {
+  "w": "el",
+  "start": 3.28,
+  "end": 3.44
+ },
+ {
+  "w": "estudio",
+  "start": 3.44,
+  "end": 3.92
+ },
+ {
+  "w": "cada",
+  "start": 3.92,
+  "end": 4.16
+ },
+ {
+  "w": "día.",
+  "start": 4.16,
+  "end": 4.72
+ },
+ {
+  "w": "Y",
+  "start": 4.72,
+  "end": 4.88
+ },
+ {
+  "w": "ni",
+  "start": 4.88,
+  "end": 5.12
+ },
+ {
+  "w": "te",
+  "start": 5.12,
+  "end": 5.28
+ },
+ {
+  "w": "das",
+  "start": 5.28,
+  "end": 5.6
+ },
+ {
+  "w": "cuenta.",
+  "start": 5.6,
+  "end": 6.32
+ },
+ {
+  "w": "Estudias",
+  "start": 6.32,
+  "end": 6.96
+ },
+ {
+  "w": "hoy",
+  "start": 6.96,
+  "end": 7.36
+ },
+ {
+  "w": "y",
+  "start": 7.36,
+  "end": 7.52
+ },
+ {
+  "w": "mañana",
+  "start": 7.52,
+  "end": 7.92
+ },
+ {
+  "w": "no",
+  "start": 7.92,
+  "end": 8.16
+ },
+ {
+  "w": "recuerdas",
+  "start": 8.16,
+  "end": 8.72
+ },
+ {
+  "w": "ni",
+  "start": 8.72,
+  "end": 8.88
+ },
+ {
+  "w": "la",
+  "start": 8.88,
+  "end": 9.04
+ },
+ {
+  "w": "mitad.",
+  "start": 9.04,
+  "end": 9.76
+ },
+ {
+  "w": "Se",
+  "start": 9.76,
+  "end": 9.92
+ },
+ {
+  "w": "llama",
+  "start": 9.92,
+  "end": 10.48
+ },
+ {
+  "w": "la",
+  "start": 10.48,
+  "end": 10.72
+ },
+ {
+  "w": "curva",
+  "start": 10.72,
+  "end": 11.2
+ },
+ {
+  "w": "del",
+  "start": 11.2,
+  "end": 11.44
+ },
+ {
+  "w": "olvido.",
+  "start": 11.44,
+  "end": 12.24
+ },
+ {
+  "w": "Y",
+  "start": 12.24,
+  "end": 12.48
+ },
+ {
+  "w": "se",
+  "start": 12.48,
+  "end": 12.64
+ },
+ {
+  "w": "puede",
+  "start": 12.64,
+  "end": 12.96
+ },
+ {
+  "w": "hackear.",
+  "start": 12.96,
+  "end": 13.76
+ },
+ {
+  "w": "La",
+  "start": 13.76,
+  "end": 13.92
+ },
+ {
+  "w": "clave",
+  "start": 13.92,
+  "end": 14.32
+ },
+ {
+  "w": "no",
+  "start": 14.32,
+  "end": 14.48
+ },
+ {
+  "w": "es",
+  "start": 14.48,
+  "end": 14.64
+ },
+ {
+  "w": "estudiar",
+  "start": 14.64,
+  "end": 15.12
+ },
+ {
+  "w": "más,",
+  "start": 15.12,
+  "end": 15.52
+ },
+ {
+  "w": "es",
+  "start": 15.52,
+  "end": 15.76
+ },
+ {
+  "w": "repasar",
+  "start": 15.76,
+  "end": 16.4
+ },
+ {
+  "w": "justo",
+  "start": 16.4,
+  "end": 16.72
+ },
+ {
+  "w": "antes",
+  "start": 16.72,
+  "end": 16.96
+ },
+ {
+  "w": "de",
+  "start": 16.96,
+  "end": 17.2
+ },
+ {
+  "w": "olvidar.",
+  "start": 17.2,
+  "end": 17.76
+ },
+ {
+  "w": "Eso",
+  "start": 17.76,
+  "end": 18.08
+ },
+ {
+  "w": "hacen",
+  "start": 18.08,
+  "end": 18.32
+ },
+ {
+  "w": "las",
+  "start": 18.32,
+  "end": 18.48
+ },
+ {
+  "w": "flashcards",
+  "start": 18.48,
+  "end": 19.04
+ },
+ {
+  "w": "de",
+  "start": 19.04,
+  "end": 19.12
+ },
+ {
+  "w": "bomberados.",
+  "start": 19.12,
+  "end": 19.84
+ },
+ {
+  "w": "Te",
+  "start": 19.84,
+  "end": 20.0
+ },
+ {
+  "w": "dicen",
+  "start": 20.0,
+  "end": 20.4
+ },
+ {
+  "w": "cuándo",
+  "start": 20.4,
+  "end": 20.72
+ },
+ {
+  "w": "repasar",
+  "start": 20.72,
+  "end": 21.2
+ },
+ {
+  "w": "cada",
+  "start": 21.2,
+  "end": 21.44
+ },
+ {
+  "w": "tarjeta",
+  "start": 21.44,
+  "end": 22.0
+ },
+ {
+  "w": "para",
+  "start": 22.0,
+  "end": 22.24
+ },
+ {
+  "w": "que",
+  "start": 22.24,
+  "end": 22.4
+ },
+ {
+  "w": "la",
+  "start": 22.4,
+  "end": 22.48
+ },
+ {
+  "w": "memoria",
+  "start": 22.48,
+  "end": 22.88
+ },
+ {
+  "w": "aguante",
+  "start": 22.88,
+  "end": 23.52
+ },
+ {
+  "w": "más",
+  "start": 23.52,
+  "end": 23.68
+ },
+ {
+  "w": "y",
+  "start": 23.68,
+  "end": 23.84
+ },
+ {
+  "w": "más.",
+  "start": 23.84,
+  "end": 24.24
+ },
+ {
+  "w": "Crea",
+  "start": 24.24,
+  "end": 24.64
+ },
+ {
+  "w": "las",
+  "start": 24.64,
+  "end": 24.8
+ },
+ {
+  "w": "tuyas",
+  "start": 24.8,
+  "end": 25.12
+ },
+ {
+  "w": "o",
+  "start": 25.12,
+  "end": 25.36
+ },
+ {
+  "w": "importa",
+  "start": 25.36,
+  "end": 25.68
+ },
+ {
+  "w": "las",
+  "start": 25.68,
+  "end": 25.84
+ },
+ {
+  "w": "que",
+  "start": 25.84,
+  "end": 25.92
+ },
+ {
+  "w": "tengas",
+  "start": 25.92,
+  "end": 26.24
+ },
+ {
+  "w": "en",
+  "start": 26.24,
+  "end": 26.4
+ },
+ {
+  "w": "Anki.",
+  "start": 26.4,
+  "end": 27.04
+ },
+ {
+  "w": "Sin",
+  "start": 27.04,
+  "end": 27.28
+ },
+ {
+  "w": "límite,",
+  "start": 27.28,
+  "end": 27.84
+ },
+ {
+  "w": "todo",
+  "start": 27.84,
+  "end": 28.16
+ },
+ {
+  "w": "en",
+  "start": 28.16,
+  "end": 28.32
+ },
+ {
+  "w": "un",
+  "start": 28.32,
+  "end": 28.48
+ },
+ {
+  "w": "sitio.",
+  "start": 28.48,
+  "end": 28.96
+ },
+ {
+  "w": "Dime",
+  "start": 28.96,
+  "end": 29.36
+ },
+ {
+  "w": "la",
+  "start": 29.36,
+  "end": 29.52
+ },
+ {
+  "w": "verdad.",
+  "start": 29.52,
+  "end": 29.92
+ },
+ {
+  "w": "¿Cuánto",
+  "start": 29.92,
+  "end": 30.4
+ },
+ {
+  "w": "recuerdas",
+  "start": 30.4,
+  "end": 30.88
+ },
+ {
+  "w": "de",
+  "start": 30.88,
+  "end": 30.96
+ },
+ {
+  "w": "lo",
+  "start": 30.96,
+  "end": 31.04
+ },
+ {
+  "w": "que",
+  "start": 31.04,
+  "end": 31.12
+ },
+ {
+  "w": "estudiaste",
+  "start": 31.12,
+  "end": 31.68
+ },
+ {
+  "w": "ayer?",
+  "start": 31.68,
+  "end": 32.24
+ },
+ {
+  "w": "Bomberados.",
+  "start": 32.24,
+  "end": 33.2
+ },
+ {
+  "w": "Flascards",
+  "start": 33.2,
+  "end": 33.92
+ },
+ {
+  "w": "para",
+  "start": 33.92,
+  "end": 34.08
+ },
+ {
+  "w": "retener,",
+  "start": 34.08,
+  "end": 34.8
+ },
+ {
+  "w": "de",
+  "start": 34.8,
+  "end": 34.96
+ },
+ {
+  "w": "verdad.",
+  "start": 34.96,
+  "end": 35.553
+ }
+]

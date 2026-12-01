@@ -1,0 +1,222 @@
+{
+ "formato": "normas",
+ "estilo": "app",
+ "voz": {
+  "tempo": 1.0,
+  "count": 0,
+  "count_line": 0,
+  "cortar": false,
+  "pause_def": 0.3
+ },
+ "realce": [
+  "compartir",
+  "marca"
+ ],
+ "portada": {
+  "titulo": "10 NORMAS QUE CAEN",
+  "etiqueta": "EXAMEN DE BOMBERO",
+  "t": 2.6,
+  "oscurecer": true
+ },
+ "mezcla": {
+  "sfx": 0.85,
+  "ganancia": 0.0
+ },
+ "cues": {
+  "bota": [
+   "bota",
+   1,
+   1
+  ],
+  "numero": [
+   "número",
+   1,
+   1
+  ],
+  "dentro": [
+   "dentro",
+   1,
+   1
+  ],
+  "cae": [
+   "cae",
+   1,
+   1
+  ],
+  "bombero": [
+   "bombero",
+   1,
+   1
+  ],
+  "unica": [
+   "única",
+   1,
+   2
+  ],
+  "apunta": [
+   "Apunta",
+   1,
+   2
+  ],
+  "diez": [
+   "diez",
+   1,
+   2
+  ],
+  "n1": [
+   "UNE-EN",
+   1,
+   3
+  ],
+  "c1": [
+   "14043",
+   1,
+   3
+  ],
+  "n2": [
+   "UNE-EN",
+   2,
+   3
+  ],
+  "c2": [
+   "14044",
+   1,
+   3
+  ],
+  "n3": [
+   "UNE-EN",
+   1,
+   4
+  ],
+  "c3": [
+   "14339",
+   1,
+   4
+  ],
+  "n4": [
+   "UNE-EN",
+   2,
+   4
+  ],
+  "c4": [
+   "14384",
+   1,
+   4
+  ],
+  "n5": [
+   "UNE-EN",
+   1,
+   5
+  ],
+  "c5": [
+   "14387",
+   1,
+   5
+  ],
+  "n6": [
+   "UNE-EN",
+   2,
+   5
+  ],
+  "c6": [
+   "15090",
+   1,
+   5
+  ],
+  "n7": [
+   "UNE",
+   1,
+   6
+  ],
+  "c7": [
+   "23400-1",
+   1,
+   6
+  ],
+  "n8": [
+   "UNE",
+   2,
+   6
+  ],
+  "c8": [
+   "23500",
+   1,
+   6
+  ],
+  "n9": [
+   "UNE-EN",
+   1,
+   7
+  ],
+  "c9": [
+   "60903",
+   1,
+   7
+  ],
+  "n10": [
+   "UNE-EN",
+   2,
+   7
+  ],
+  "c10": [
+   "15182-1",
+   1,
+   7
+  ],
+  "cuantas": [
+   "Cuántas",
+   1,
+   8
+  ],
+  "sabias": [
+   "sabías",
+   1,
+   8
+  ],
+  "comenta": [
+   "Comenta",
+   1,
+   8
+  ],
+  "numero2": [
+   "número",
+   1,
+   8
+  ],
+  "compartir": [
+   "Guárdalo",
+   1,
+   9
+  ],
+  "repasar": [
+   "repasar",
+   1,
+   9
+  ],
+  "tenemos": [
+   "tenemos",
+   1,
+   10
+  ],
+  "marca": [
+   "Élite",
+   1,
+   10
+  ],
+  "bomberos": [
+   "Bomberos",
+   1,
+   10
+  ],
+  "examen": [
+   "examen",
+   1,
+   1
+  ],
+  "tema": [
+   "tema",
+   1,
+   10
+  ]
+ }
+}

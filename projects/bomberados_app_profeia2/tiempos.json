@@ -1,0 +1,449 @@
+[
+ {
+  "text": "¿No encuentras algo en el temario? ¡Pregúntale!",
+  "start": 0.0,
+  "end": 2.653,
+  "words": [
+   {
+    "w": "¿No",
+    "start": 0.0,
+    "end": 0.319
+   },
+   {
+    "w": "encuentras",
+    "start": 0.319,
+    "end": 0.798
+   },
+   {
+    "w": "algo",
+    "start": 0.798,
+    "end": 0.957
+   },
+   {
+    "w": "en",
+    "start": 0.957,
+    "end": 1.037
+   },
+   {
+    "w": "el",
+    "start": 1.037,
+    "end": 1.117
+   },
+   {
+    "w": "temario?",
+    "start": 1.117,
+    "end": 1.865
+   },
+   {
+    "w": "¡Pregúntale!",
+    "start": 1.865,
+    "end": 2.653
+   }
+  ]
+ },
+ {
+  "text": "En segundos tendrás la respuesta, una explicación y la página exacta donde aparece, sin perder tiempo buscando.",
+  "start": 2.992,
+  "end": 9.085,
+  "words": [
+   {
+    "w": "En",
+    "start": 2.992,
+    "end": 3.112
+   },
+   {
+    "w": "segundos",
+    "start": 3.112,
+    "end": 3.51
+   },
+   {
+    "w": "tendrás",
+    "start": 3.51,
+    "end": 3.909
+   },
+   {
+    "w": "la",
+    "start": 3.909,
+    "end": 4.069
+   },
+   {
+    "w": "respuesta,",
+    "start": 4.069,
+    "end": 4.627
+   },
+   {
+    "w": "una",
+    "start": 4.627,
+    "end": 4.867
+   },
+   {
+    "w": "explicación",
+    "start": 4.867,
+    "end": 5.635
+   },
+   {
+    "w": "y",
+    "start": 5.635,
+    "end": 5.744
+   },
+   {
+    "w": "la",
+    "start": 5.744,
+    "end": 5.904
+   },
+   {
+    "w": "página",
+    "start": 5.904,
+    "end": 6.303
+   },
+   {
+    "w": "exacta",
+    "start": 6.303,
+    "end": 6.782
+   },
+   {
+    "w": "donde",
+    "start": 6.782,
+    "end": 7.101
+   },
+   {
+    "w": "aparece,",
+    "start": 7.101,
+    "end": 7.749
+   },
+   {
+    "w": "sin",
+    "start": 7.749,
+    "end": 7.978
+   },
+   {
+    "w": "perder",
+    "start": 7.978,
+    "end": 8.298
+   },
+   {
+    "w": "tiempo",
+    "start": 8.298,
+    "end": 8.617
+   },
+   {
+    "w": "buscando.",
+    "start": 8.617,
+    "end": 9.085
+   }
+  ]
+ },
+ {
+  "text": "¿Estudias con IVASPE, CEIS o cualquier otro manual? El Profe IA adapta sus respuestas al material que estás utilizando.",
+  "start": 9.454,
+  "end": 15.697,
+  "words": [
+   {
+    "w": "¿Estudias",
+    "start": 9.454,
+    "end": 9.813
+   },
+   {
+    "w": "con",
+    "start": 9.813,
+    "end": 9.973
+   },
+   {
+    "w": "IVASPE,",
+    "start": 9.973,
+    "end": 10.611
+   },
+   {
+    "w": "CEIS",
+    "start": 10.611,
+    "end": 11.09
+   },
+   {
+    "w": "o",
+    "start": 11.09,
+    "end": 11.249
+   },
+   {
+    "w": "cualquier",
+    "start": 11.249,
+    "end": 11.569
+   },
+   {
+    "w": "otro",
+    "start": 11.569,
+    "end": 11.808
+   },
+   {
+    "w": "manual?",
+    "start": 11.808,
+    "end": 12.426
+   },
+   {
+    "w": "El",
+    "start": 12.426,
+    "end": 12.576
+   },
+   {
+    "w": "Profe",
+    "start": 12.576,
+    "end": 12.925
+   },
+   {
+    "w": "IA",
+    "start": 12.925,
+    "end": 13.244
+   },
+   {
+    "w": "adapta",
+    "start": 13.244,
+    "end": 13.723
+   },
+   {
+    "w": "sus",
+    "start": 13.723,
+    "end": 13.882
+   },
+   {
+    "w": "respuestas",
+    "start": 13.882,
+    "end": 14.281
+   },
+   {
+    "w": "al",
+    "start": 14.281,
+    "end": 14.441
+   },
+   {
+    "w": "material",
+    "start": 14.441,
+    "end": 14.76
+   },
+   {
+    "w": "que",
+    "start": 14.76,
+    "end": 14.92
+   },
+   {
+    "w": "estás",
+    "start": 14.92,
+    "end": 15.159
+   },
+   {
+    "w": "utilizando.",
+    "start": 15.159,
+    "end": 15.697
+   }
+  ]
+ },
+ {
+  "text": "También puedes consultar y comparar normativas, legislación, el BOE o tu Estatuto de Autonomía.",
+  "start": 15.987,
+  "end": 21.043,
+  "words": [
+   {
+    "w": "También",
+    "start": 15.987,
+    "end": 16.196
+   },
+   {
+    "w": "puedes",
+    "start": 16.196,
+    "end": 16.515
+   },
+   {
+    "w": "consultar",
+    "start": 16.515,
+    "end": 16.994
+   },
+   {
+    "w": "y",
+    "start": 16.994,
+    "end": 17.153
+   },
+   {
+    "w": "comparar",
+    "start": 17.153,
+    "end": 17.552
+   },
+   {
+    "w": "normativas,",
+    "start": 17.552,
+    "end": 18.27
+   },
+   {
+    "w": "legislación,",
+    "start": 18.27,
+    "end": 18.989
+   },
+   {
+    "w": "el",
+    "start": 18.989,
+    "end": 19.228
+   },
+   {
+    "w": "BOE",
+    "start": 19.228,
+    "end": 19.806
+   },
+   {
+    "w": "o",
+    "start": 19.806,
+    "end": 19.905
+   },
+   {
+    "w": "tu",
+    "start": 19.905,
+    "end": 20.026
+   },
+   {
+    "w": "Estatuto",
+    "start": 20.026,
+    "end": 20.504
+   },
+   {
+    "w": "de",
+    "start": 20.504,
+    "end": 20.584
+   },
+   {
+    "w": "Autonomía.",
+    "start": 20.584,
+    "end": 21.043
+   }
+  ]
+ },
+ {
+  "text": "Resuelve tus dudas, entiende mejor el temario y sigue estudiando sin quedarte atascado.",
+  "start": 21.402,
+  "end": 26.089,
+  "words": [
+   {
+    "w": "Resuelve",
+    "start": 21.402,
+    "end": 21.941
+   },
+   {
+    "w": "tus",
+    "start": 21.941,
+    "end": 22.1
+   },
+   {
+    "w": "dudas,",
+    "start": 22.1,
+    "end": 22.679
+   },
+   {
+    "w": "entiende",
+    "start": 22.679,
+    "end": 23.137
+   },
+   {
+    "w": "mejor",
+    "start": 23.137,
+    "end": 23.377
+   },
+   {
+    "w": "el",
+    "start": 23.377,
+    "end": 23.456
+   },
+   {
+    "w": "temario",
+    "start": 23.456,
+    "end": 24.115
+   },
+   {
+    "w": "y",
+    "start": 24.115,
+    "end": 24.228
+   },
+   {
+    "w": "sigue",
+    "start": 24.228,
+    "end": 24.494
+   },
+   {
+    "w": "estudiando",
+    "start": 24.494,
+    "end": 25.052
+   },
+   {
+    "w": "sin",
+    "start": 25.052,
+    "end": 25.212
+   },
+   {
+    "w": "quedarte",
+    "start": 25.212,
+    "end": 25.611
+   },
+   {
+    "w": "atascado.",
+    "start": 25.611,
+    "end": 26.089
+   }
+  ]
+ },
+ {
+  "text": "Esto no lo tiene nadie más. Profe IA… ¡solo en BOMBERADOS!",
+  "start": 26.408,
+  "end": 30.836,
+  "words": [
+   {
+    "w": "Esto",
+    "start": 26.408,
+    "end": 26.728
+   },
+   {
+    "w": "no",
+    "start": 26.728,
+    "end": 26.887
+   },
+   {
+    "w": "lo",
+    "start": 26.887,
+    "end": 27.126
+   },
+   {
+    "w": "tiene",
+    "start": 27.126,
+    "end": 27.525
+   },
+   {
+    "w": "nadie",
+    "start": 27.525,
+    "end": 27.924
+   },
+   {
+    "w": "más.",
+    "start": 27.924,
+    "end": 28.592
+   },
+   {
+    "w": "Profe",
+    "start": 28.592,
+    "end": 29.073
+   },
+   {
+    "w": "IA…",
+    "start": 29.073,
+    "end": 29.53
+   },
+   {
+    "w": "¡solo",
+    "start": 29.53,
+    "end": 29.919
+   },
+   {
+    "w": "en",
+    "start": 29.919,
+    "end": 30.114
+   },
+   {
+    "w": "BOMBERADOS!",
+    "start": 30.114,
+    "end": 30.836
+   }
+  ]
+ }
+]

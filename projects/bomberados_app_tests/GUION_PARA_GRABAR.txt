@@ -1,0 +1,34 @@
+DÍA 4/7 · TESTS PERSONALIZADOS · BOMBERADOS PRO (jueves 3) — anuncio de Adrián Luna, ENFOQUE NUEVO (pautas de Javi del 1 dic)
+
+Voz: Danny (Relatable, Expressive and Warm, español peninsular) · Modelo: Eleven v3 · Estabilidad: Natural
+Pega el bloque TAL CUAL (lo que va entre corchetes no se lee; las MAYÚSCULAS son énfasis). Saca 2 o 3 tomas y mándamelas.
+Pautas de Javi (1 dic): la 1.ª frase segmenta («Si opositas a bombero…») y deja una intriga que se resuelve en la 2.ª;
+20–35 s; rótulos de 3–5 palabras; cierre con pregunta directa; la imagen, normal y clara (la cámara sigue lo que pasa, nada borroso).
+≈ 30 s (74 palabras). Lo más fuerte, la marca del final (★). Sin cuenta atrás.
+
+----- COPIAR DESDE AQUÍ (Eleven v3) -----
+[intrigued, close to the mic] Si opositas a bombero y la ruleta se te queda CORTA… [teasing] tenemos algo para ti.
+[proud, excited] Bomberados Pro: [confident] tests hechos a TU medida.
+[quick, rhythmic] Eliges el tema, el número de preguntas… y las posibles respuestas.
+[confident] Y estudias EXACTAMENTE lo que necesitas mejorar.
+[teasing] ¿Quieres ir un paso más allá? [intense] Simulacros en tiempo real, [fast] con tu tiempo… y tu sistema de corrección.
+[warm, emphatic] Tu oposición… a TU manera.
+[challenging] Dime: ¿cuántas preguntas le pondrías a tu primer simulacro?
+[proud, excited] ¡BOMBERADOS PRO!
+----- HASTA AQUÍ -----
+
+Si usas Multilingual v2, el mismo texto sin lo que va entre corchetes.
+(«once con noventa» y «noventa» van escritos así para que Danny no lea mal la cifra; en los subtítulos salen 11,90 € y 90.)
+
+ROTULOS (3–5 palabras por golpe, *naranja*): ¿LA RULETA SE QUEDA *CORTA*? / TESTS A *TU MEDIDA* / TEMA · PREGUNTAS · RESPUESTAS / LO QUE *TE FALLA* / SIMULACRO *EN TIEMPO REAL* / TIEMPO · *CORRECCIÓN* / A *TU MANERA* / ¿CUÁNTAS PREGUNTAS *PONDRÍAS*?
+
+QUÉ SE VE (todo claro y normal: plató oscuro con la rejilla de la app, el móvil con la app en acción, la cámara siguiendo lo que pasa, sin desenfoque)
+1. «Si opositas a bombero y la ruleta se te queda corta…» — PRIMER FOTOGRAMA: el móvil de pie con la ruleta de la app girando (grabación real) y la ruleta 3D detrás; la ruleta encoge hasta quedarse pequeña al lado de un rótulo ¿LA RULETA SE QUEDA CORTA?
+2. «BOMBERADOS PRO: tests hechos a tu medida» — la placa dorada BOMBERADOS PRO se coloca encima del móvil.
+3. «Eliges el tema, el número de preguntas y las posibles respuestas» — GRABACIÓN REAL del modo estudio: se marcan los temas y el número de preguntas sube 20 → 30 → 50; tres tarjetas al lado, una por palabra: TEMA ✓, PREGUNTAS 50, RESPUESTAS A B C D.
+4. «Y estudias exactamente lo que necesitas mejorar» — GRABACIÓN REAL: preguntas con acierto en verde y fallo en rojo; el fallo se marca con un círculo naranja.
+5. «¿Un paso más allá? Simulacros en tiempo real, con tu tiempo y tu sistema de corrección» — el móvil gira a lo ancho y pasa a la GRABACIÓN REAL del simulacro (versión web): número de preguntas, tiempo y penalización; un reloj de examen 3D (100 PREGUNTAS · 01:59:59 bajando).
+6. «Tu oposición, a tu manera» — tres sesiones distintas una al lado de otra (10 PREGUNTAS · 15 MIN / 50 · SIN TIEMPO / 100 · EXAMEN).
+7. «¿Cuántas preguntas le pondrías a tu primer simulacro?» — rótulo grande con 💬 y los números 20 · 50 · 100.
+8. ★ «BOMBERADOS PRO» — placa dorada BOMBERADOS PRO.
+★ = momentos de venta: los más fuertes del vídeo.

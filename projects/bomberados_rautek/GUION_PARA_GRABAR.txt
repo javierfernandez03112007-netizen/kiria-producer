@@ -1,0 +1,49 @@
+«¿Y ESTE LO SACA SOLO?» — la maniobra de Rautek (idea de Adrián, Élite Bomberos; Notion «DOMINGO 6», vídeo 2:
+«Explicación método Rautek»). Sin familia ni videojuego (Javi, 30 nov): una contradicción que cualquiera ve en la escena
+(siempre los vemos sacar a la gente entre varios y en tabla… y este lo saca solo, agarrándole la mandíbula) y una idea que
+sorprende. Mismo escenario que los planes de extracción, pero aquí el protagonista es UN SOLO rescatador. ≈ 37–39 s.
+
+LA IDEA, EN UNA FRASE: Rautek no es la forma más suave de sacar a alguien, es la más rápida: un bombero solo, sin tabla, y
+por eso solo cuando no hay otra (el coche arde, va a caer o al herido se le ha parado el corazón).
+
+Voz: Danny (Relatable, Expressive and Warm, español peninsular) · Modelo: Eleven v3 · Estabilidad: Natural
+Pega el bloque ENTERO, DESDE LA PRIMERA LÍNEA, TAL CUAL (lo que va entre corchetes no se lee; las MAYÚSCULAS son énfasis).
+Saca 2 o 3 tomas y mándamelas.
+
+----- COPIAR DESDE AQUÍ (Eleven v3) -----
+[intrigued, urgent] Para sacar a alguien de un coche hacen falta VARIOS bomberos y una tabla… [surprised] ¿y este lo saca SOLO, de la mandíbula?
+[clear] Es la maniobra de Rautek. [serious] Solo si no hay otra:
+[tense, fast] el coche ARDE, va a caer… [dramatic pause] o se le ha parado el corazón.
+[firm, steady] Uno: libera sus piernas.
+[firm] Dos: tus brazos, bajo sus axilas.
+[firm] Tres: coges su antebrazo.
+[intense] Cuatro: la otra mano, FUERTE en la mandíbula… [urgent] ¡y FUERA!
+[impressed, slower] No es la más suave: es la más RÁPIDA.
+[challenging, playful] ¿Cuándo la usas? A: le duele la espalda. B: está nervioso. C: el motor arde. ¡Comenta!
+[excited, emphatic] ¡MÁNDASELO a quien quiera ser bombero!
+[energetic] ¿Opositas?… [proud, excited] ¡BOMBERADOS!
+----- HASTA AQUÍ -----
+
+Si usas Multilingual v2, el mismo texto sin lo que va entre corchetes.
+
+GUION COMPLETO (voz y pantalla) — 3D de día, la misma carretera del accidente, con el dron que no para:
+1. «Para sacar a alguien de un coche hacen falta varios bomberos y una tabla…» — el coche empotrado, curiosos grabando; en
+   fantasma, cuatro bomberos con la tabla larga junto a la puerta (lo normal). «¿y este lo saca solo, de la mandíbula?» — los
+   fantasmas desaparecen: queda UN bombero, y un círculo marca su mano en la mandíbula del herido.
+2. «Es la maniobra de Rautek. Solo si no hay otra:» — rótulo MANIOBRA DE RAUTEK · 1 RESCATADOR.
+3. «el coche arde, va a caer… o se le ha parado el corazón.» — tres iconos sobre la escena: 🔥 llamas en el capó, ⚠️ el coche
+   al borde del terraplén, ❤️ un corazón que deja de latir (PARADA).
+4. «Uno: libera sus piernas.» — PASO 1: las piernas salen de debajo del salpicadero (flecha).
+5. «Dos: tus brazos, bajo sus axilas.» — PASO 2: los brazos del bombero entran por debajo de las axilas.
+6. «Tres: coges su antebrazo.» — PASO 3: una mano agarra el antebrazo del herido, cruzado sobre el pecho.
+7. «Cuatro: la otra mano, fuerte en la mandíbula… ¡y fuera!» — PASO 4: la otra mano en la mandíbula y lo saca a rastras,
+   pegado a su pecho, hasta el suelo, lejos del coche.
+8. «No es la más suave: es la más rápida.» — al lado, en fantasma, el rescate con tabla (lento) frente a Rautek (rápido).
+9. «¿Cuándo la usas? A… B… C…» — tres tarjetas y «💬 COMENTA».
+10. «¡Mándaselo a quien quiera ser bombero!» — el avión de papel.
+11. «¿Opositas? ¡Bomberados!» — la placa de BOMBERADOS.
+
+Respuesta (comentario fijado): «📌 La C. Si el coche arde no hay tiempo para la tabla: Rautek y fuera. Si solo le duele la
+espalda o está nervioso, no hay prisa vital: se le saca entre varios y con cuidado.»
+
+Fuente (FUENTES.md): la ficha de la maniobra de Rautek que mandó Adrián (Élite Bomberos) en Notion, «DOMINGO 6», vídeo 2.

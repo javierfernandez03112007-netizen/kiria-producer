@@ -1,0 +1,190 @@
+{
+ "formato": "flashcards",
+ "estilo": "app",
+ "voz": {
+  "tempo": 1.0,
+  "count": 0,
+  "count_line": 0,
+  "cortar": false,
+  "pause_def": 0.3
+ },
+ "realce": [
+  "marca"
+ ],
+ "portada": {
+  "titulo": "TE ESTÁ ROBANDO EL ESTUDIO",
+  "etiqueta": "SI OPOSITAS A BOMBERO",
+  "t": 1.8,
+  "oscurecer": true
+ },
+ "mezcla": {
+  "sfx": 0.85,
+  "ganancia": 0.0
+ },
+ "cues": {
+  "si": [
+   "Si",
+   1,
+   1
+  ],
+  "opositas": [
+   "opositas",
+   1,
+   1
+  ],
+  "cabeza": [
+   "roba",
+   1,
+   1
+  ],
+  "estudio": [
+   "estudio",
+   1,
+   1
+  ],
+  "esto": [
+   "cuenta.",
+   1,
+   1
+  ],
+  "olvidar": [
+   "Estudias",
+   1,
+   2
+  ],
+  "manana": [
+   "mañana",
+   1,
+   2
+  ],
+  "mitad": [
+   "mitad.",
+   1,
+   2
+  ],
+  "hoy": [
+   "mitad.",
+   1,
+   2
+  ],
+  "curva": [
+   "curva",
+   1,
+   3
+  ],
+  "truco": [
+   "hackear.",
+   1,
+   3
+  ],
+  "clave": [
+   "clave",
+   1,
+   4
+  ],
+  "estudiar": [
+   "estudiar",
+   1,
+   4
+  ],
+  "repasas": [
+   "repasar",
+   1,
+   4
+  ],
+  "olvidarlo": [
+   "olvidar.",
+   1,
+   4
+  ],
+  "despacio": [
+   "olvidar.",
+   1,
+   4
+  ],
+  "flash1": [
+   "flashcards",
+   1,
+   5
+  ],
+  "avisan": [
+   "dicen",
+   1,
+   5
+  ],
+  "cada": [
+   "cada",
+   1,
+   5
+  ],
+  "tarjeta": [
+   "tarjeta…",
+   1,
+   5
+  ],
+  "aguante": [
+   "aguante",
+   1,
+   5
+  ],
+  "crea": [
+   "Crea",
+   1,
+   6
+  ],
+  "importa": [
+   "importa",
+   1,
+   6
+  ],
+  "anki": [
+   "Anki.",
+   1,
+   6
+  ],
+  "limite": [
+   "límite.",
+   1,
+   6
+  ],
+  "sitio": [
+   "sitio.",
+   1,
+   6
+  ],
+  "verdad": [
+   "verdad:",
+   1,
+   7
+  ],
+  "cuanto": [
+   "¿cuánto",
+   1,
+   7
+  ],
+  "ayer": [
+   "ayer?",
+   1,
+   7
+  ],
+  "comenta": [
+   "ayer?",
+   1,
+   7
+  ],
+  "flash2": [
+   "BOMBERADOS.",
+   1,
+   8
+  ],
+  "marca": [
+   "BOMBERADOS.",
+   1,
+   8
+  ]
+ },
+ "lema": [
+  "Flashcards para retener",
+  "de verdad"
+ ]
+}

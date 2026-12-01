@@ -1,0 +1,593 @@
+[
+ {
+  "text": "¿Y si preparar tu oposición a bombero fuera tan divertido como jugar al Trivial?",
+  "start": 0.0,
+  "end": 4.716,
+  "words": [
+   {
+    "w": "¿Y",
+    "start": 0.0,
+    "end": 0.319
+   },
+   {
+    "w": "si",
+    "start": 0.319,
+    "end": 0.479
+   },
+   {
+    "w": "preparar",
+    "start": 0.479,
+    "end": 0.877
+   },
+   {
+    "w": "tu",
+    "start": 0.877,
+    "end": 1.037
+   },
+   {
+    "w": "oposición",
+    "start": 1.037,
+    "end": 1.516
+   },
+   {
+    "w": "a",
+    "start": 1.516,
+    "end": 1.675
+   },
+   {
+    "w": "bombero",
+    "start": 1.675,
+    "end": 2.473
+   },
+   {
+    "w": "fuera",
+    "start": 2.473,
+    "end": 2.872
+   },
+   {
+    "w": "tan",
+    "start": 2.872,
+    "end": 3.031
+   },
+   {
+    "w": "divertido",
+    "start": 3.031,
+    "end": 3.59
+   },
+   {
+    "w": "como",
+    "start": 3.59,
+    "end": 3.829
+   },
+   {
+    "w": "jugar",
+    "start": 3.829,
+    "end": 4.148
+   },
+   {
+    "w": "al",
+    "start": 4.148,
+    "end": 4.308
+   },
+   {
+    "w": "Trivial?",
+    "start": 4.308,
+    "end": 4.716
+   }
+  ]
+ },
+ {
+  "text": "Con la ruleta de BOMBERADOS tienes una forma mucho más dinámica y activa de estudiar.",
+  "start": 5.065,
+  "end": 9.174,
+  "words": [
+   {
+    "w": "Con",
+    "start": 5.065,
+    "end": 5.155
+   },
+   {
+    "w": "la",
+    "start": 5.155,
+    "end": 5.265
+   },
+   {
+    "w": "ruleta",
+    "start": 5.265,
+    "end": 5.664
+   },
+   {
+    "w": "de",
+    "start": 5.664,
+    "end": 5.744
+   },
+   {
+    "w": "BOMBERADOS",
+    "start": 5.744,
+    "end": 6.461
+   },
+   {
+    "w": "tienes",
+    "start": 6.461,
+    "end": 6.781
+   },
+   {
+    "w": "una",
+    "start": 6.781,
+    "end": 6.94
+   },
+   {
+    "w": "forma",
+    "start": 6.94,
+    "end": 7.259
+   },
+   {
+    "w": "mucho",
+    "start": 7.259,
+    "end": 7.498
+   },
+   {
+    "w": "más",
+    "start": 7.498,
+    "end": 7.658
+   },
+   {
+    "w": "dinámica",
+    "start": 7.658,
+    "end": 8.137
+   },
+   {
+    "w": "y",
+    "start": 8.137,
+    "end": 8.216
+   },
+   {
+    "w": "activa",
+    "start": 8.216,
+    "end": 8.615
+   },
+   {
+    "w": "de",
+    "start": 8.615,
+    "end": 8.775
+   },
+   {
+    "w": "estudiar.",
+    "start": 8.775,
+    "end": 9.174
+   }
+  ]
+ },
+ {
+  "text": "Puedes jugar solo, competir 1 contra 1 como en Preguntados… o en directo contra otros opositores, en partidas de hasta 6 jugadores.",
+  "start": 9.443,
+  "end": 16.612,
+  "words": [
+   {
+    "w": "Puedes",
+    "start": 9.443,
+    "end": 9.732
+   },
+   {
+    "w": "jugar",
+    "start": 9.732,
+    "end": 10.051
+   },
+   {
+    "w": "solo,",
+    "start": 10.051,
+    "end": 10.45
+   },
+   {
+    "w": "competir",
+    "start": 10.45,
+    "end": 10.849
+   },
+   {
+    "w": "1",
+    "start": 10.849,
+    "end": 11.088
+   },
+   {
+    "w": "contra",
+    "start": 11.088,
+    "end": 11.327
+   },
+   {
+    "w": "1",
+    "start": 11.327,
+    "end": 11.567
+   },
+   {
+    "w": "como",
+    "start": 11.567,
+    "end": 11.726
+   },
+   {
+    "w": "en",
+    "start": 11.726,
+    "end": 11.886
+   },
+   {
+    "w": "Preguntados…",
+    "start": 11.886,
+    "end": 12.654
+   },
+   {
+    "w": "o",
+    "start": 12.654,
+    "end": 12.763
+   },
+   {
+    "w": "en",
+    "start": 12.763,
+    "end": 12.923
+   },
+   {
+    "w": "directo",
+    "start": 12.923,
+    "end": 13.322
+   },
+   {
+    "w": "contra",
+    "start": 13.322,
+    "end": 13.641
+   },
+   {
+    "w": "otros",
+    "start": 13.641,
+    "end": 13.88
+   },
+   {
+    "w": "opositores,",
+    "start": 13.88,
+    "end": 14.678
+   },
+   {
+    "w": "en",
+    "start": 14.678,
+    "end": 14.837
+   },
+   {
+    "w": "partidas",
+    "start": 14.837,
+    "end": 15.316
+   },
+   {
+    "w": "de",
+    "start": 15.316,
+    "end": 15.396
+   },
+   {
+    "w": "hasta",
+    "start": 15.396,
+    "end": 15.715
+   },
+   {
+    "w": "6",
+    "start": 15.715,
+    "end": 16.034
+   },
+   {
+    "w": "jugadores.",
+    "start": 16.034,
+    "end": 16.612
+   }
+  ]
+ },
+ {
+  "text": "Tienes preguntas de cualquier manual: IVASPE, bomberos de Andalucía, exámenes oficiales, legislación…",
+  "start": 16.872,
+  "end": 22.436,
+  "words": [
+   {
+    "w": "Tienes",
+    "start": 16.872,
+    "end": 17.151
+   },
+   {
+    "w": "preguntas",
+    "start": 17.151,
+    "end": 17.55
+   },
+   {
+    "w": "de",
+    "start": 17.55,
+    "end": 17.709
+   },
+   {
+    "w": "cualquier",
+    "start": 17.709,
+    "end": 18.108
+   },
+   {
+    "w": "manual:",
+    "start": 18.108,
+    "end": 18.776
+   },
+   {
+    "w": "IVASPE,",
+    "start": 18.776,
+    "end": 19.384
+   },
+   {
+    "w": "bomberos",
+    "start": 19.384,
+    "end": 19.783
+   },
+   {
+    "w": "de",
+    "start": 19.783,
+    "end": 19.863
+   },
+   {
+    "w": "Andalucía,",
+    "start": 19.863,
+    "end": 20.581
+   },
+   {
+    "w": "exámenes",
+    "start": 20.581,
+    "end": 21.06
+   },
+   {
+    "w": "oficiales,",
+    "start": 21.06,
+    "end": 21.698
+   },
+   {
+    "w": "legislación…",
+    "start": 21.698,
+    "end": 22.436
+   }
+  ]
+ },
+ {
+  "text": "¡Gira la ruleta y consigue los 6 cascos!",
+  "start": 22.665,
+  "end": 24.978,
+  "words": [
+   {
+    "w": "¡Gira",
+    "start": 22.665,
+    "end": 22.974
+   },
+   {
+    "w": "la",
+    "start": 22.974,
+    "end": 23.054
+   },
+   {
+    "w": "ruleta",
+    "start": 23.054,
+    "end": 23.532
+   },
+   {
+    "w": "y",
+    "start": 23.532,
+    "end": 23.612
+   },
+   {
+    "w": "consigue",
+    "start": 23.612,
+    "end": 24.091
+   },
+   {
+    "w": "los",
+    "start": 24.091,
+    "end": 24.25
+   },
+   {
+    "w": "6",
+    "start": 24.25,
+    "end": 24.49
+   },
+   {
+    "w": "cascos!",
+    "start": 24.49,
+    "end": 24.978
+   }
+  ]
+ },
+ {
+  "text": "Y todas las preguntas están justificadas, con la página del manual para que aprendas de cada respuesta.",
+  "start": 25.228,
+  "end": 30.413,
+  "words": [
+   {
+    "w": "Y",
+    "start": 25.228,
+    "end": 25.367
+   },
+   {
+    "w": "todas",
+    "start": 25.367,
+    "end": 25.606
+   },
+   {
+    "w": "las",
+    "start": 25.606,
+    "end": 25.766
+   },
+   {
+    "w": "preguntas",
+    "start": 25.766,
+    "end": 26.324
+   },
+   {
+    "w": "están",
+    "start": 26.324,
+    "end": 26.564
+   },
+   {
+    "w": "justificadas,",
+    "start": 26.564,
+    "end": 27.371
+   },
+   {
+    "w": "con",
+    "start": 27.371,
+    "end": 27.441
+   },
+   {
+    "w": "la",
+    "start": 27.441,
+    "end": 27.601
+   },
+   {
+    "w": "página",
+    "start": 27.601,
+    "end": 27.92
+   },
+   {
+    "w": "del",
+    "start": 27.92,
+    "end": 28.079
+   },
+   {
+    "w": "manual",
+    "start": 28.079,
+    "end": 28.668
+   },
+   {
+    "w": "para",
+    "start": 28.668,
+    "end": 28.797
+   },
+   {
+    "w": "que",
+    "start": 28.797,
+    "end": 28.957
+   },
+   {
+    "w": "aprendas",
+    "start": 28.957,
+    "end": 29.515
+   },
+   {
+    "w": "de",
+    "start": 29.515,
+    "end": 29.595
+   },
+   {
+    "w": "cada",
+    "start": 29.595,
+    "end": 29.914
+   },
+   {
+    "w": "respuesta.",
+    "start": 29.914,
+    "end": 30.413
+   }
+  ]
+ },
+ {
+  "text": "Y todo esto por solo 11,90 € al mes.",
+  "start": 30.742,
+  "end": 34.341,
+  "words": [
+   {
+    "w": "Y",
+    "start": 30.742,
+    "end": 30.951
+   },
+   {
+    "w": "todo",
+    "start": 30.951,
+    "end": 31.27
+   },
+   {
+    "w": "esto",
+    "start": 31.27,
+    "end": 31.849
+   },
+   {
+    "w": "por",
+    "start": 31.849,
+    "end": 31.988
+   },
+   {
+    "w": "solo",
+    "start": 31.988,
+    "end": 32.507
+   },
+   {
+    "w": "11,90",
+    "start": 32.507,
+    "end": 33.145
+   },
+   {
+    "w": "€",
+    "start": 33.145,
+    "end": 33.903
+   },
+   {
+    "w": "al",
+    "start": 33.903,
+    "end": 34.062
+   },
+   {
+    "w": "mes.",
+    "start": 34.062,
+    "end": 34.341
+   }
+  ]
+ },
+ {
+  "text": "BOMBERADOS. ¡Estudiar para ser bombero nunca había sido tan accesible!",
+  "start": 34.631,
+  "end": 38.908,
+  "words": [
+   {
+    "w": "BOMBERADOS.",
+    "start": 34.631,
+    "end": 35.817
+   },
+   {
+    "w": "¡Estudiar",
+    "start": 35.817,
+    "end": 36.296
+   },
+   {
+    "w": "para",
+    "start": 36.296,
+    "end": 36.455
+   },
+   {
+    "w": "ser",
+    "start": 36.455,
+    "end": 36.615
+   },
+   {
+    "w": "bombero",
+    "start": 36.615,
+    "end": 37.253
+   },
+   {
+    "w": "nunca",
+    "start": 37.253,
+    "end": 37.492
+   },
+   {
+    "w": "había",
+    "start": 37.492,
+    "end": 37.811
+   },
+   {
+    "w": "sido",
+    "start": 37.811,
+    "end": 38.051
+   },
+   {
+    "w": "tan",
+    "start": 38.051,
+    "end": 38.29
+   },
+   {
+    "w": "accesible!",
+    "start": 38.29,
+    "end": 38.908
+   }
+  ]
+ }
+]

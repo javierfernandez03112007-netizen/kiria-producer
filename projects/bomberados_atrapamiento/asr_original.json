@@ -1,0 +1,512 @@
+[
+ {
+  "w": "Las",
+  "start": 0.16,
+  "end": 0.4
+ },
+ {
+  "w": "cuatro",
+  "start": 0.4,
+  "end": 0.8
+ },
+ {
+  "w": "puertas",
+  "start": 0.8,
+  "end": 1.28
+ },
+ {
+  "w": "abiertas.",
+  "start": 1.28,
+  "end": 2.16
+ },
+ {
+  "w": "Y",
+  "start": 2.16,
+  "end": 2.48
+ },
+ {
+  "w": "sigue",
+  "start": 2.48,
+  "end": 2.88
+ },
+ {
+  "w": "atrapado.",
+  "start": 2.88,
+  "end": 3.76
+ },
+ {
+  "w": "¿Cómo",
+  "start": 3.76,
+  "end": 4.24
+ },
+ {
+  "w": "puede",
+  "start": 4.24,
+  "end": 4.56
+ },
+ {
+  "w": "ser?",
+  "start": 4.56,
+  "end": 5.2
+ },
+ {
+  "w": "Atrapado",
+  "start": 5.2,
+  "end": 5.92
+ },
+ {
+  "w": "es",
+  "start": 5.92,
+  "end": 6.08
+ },
+ {
+  "w": "quien",
+  "start": 6.08,
+  "end": 6.4
+ },
+ {
+  "w": "no",
+  "start": 6.4,
+  "end": 6.56
+ },
+ {
+  "w": "puede",
+  "start": 6.56,
+  "end": 6.8
+ },
+ {
+  "w": "salir",
+  "start": 6.8,
+  "end": 7.12
+ },
+ {
+  "w": "solo",
+  "start": 7.12,
+  "end": 7.44
+ },
+ {
+  "w": "del",
+  "start": 7.44,
+  "end": 7.6
+ },
+ {
+  "w": "coche.",
+  "start": 7.6,
+  "end": 8.16
+ },
+ {
+  "w": "Y",
+  "start": 8.16,
+  "end": 8.32
+ },
+ {
+  "w": "hay",
+  "start": 8.32,
+  "end": 8.56
+ },
+ {
+  "w": "tres",
+  "start": 8.56,
+  "end": 8.88
+ },
+ {
+  "w": "tipos.",
+  "start": 8.88,
+  "end": 9.6
+ },
+ {
+  "w": "Mecánico.",
+  "start": 9.6,
+  "end": 10.56
+ },
+ {
+  "w": "El",
+  "start": 10.56,
+  "end": 10.72
+ },
+ {
+  "w": "coche",
+  "start": 10.72,
+  "end": 11.04
+ },
+ {
+  "w": "no",
+  "start": 11.04,
+  "end": 11.2
+ },
+ {
+  "w": "le",
+  "start": 11.2,
+  "end": 11.36
+ },
+ {
+  "w": "deja.",
+  "start": 11.36,
+  "end": 11.92
+ },
+ {
+  "w": "Puertas",
+  "start": 11.92,
+  "end": 12.32
+ },
+ {
+  "w": "bloqueadas,",
+  "start": 12.32,
+  "end": 13.12
+ },
+ {
+  "w": "sin",
+  "start": 13.12,
+  "end": 13.36
+ },
+ {
+  "w": "salida.",
+  "start": 13.36,
+  "end": 14.08
+ },
+ {
+  "w": "Físico",
+  "start": 14.08,
+  "end": 14.64
+ },
+ {
+  "w": "1.",
+  "start": 14.64,
+  "end": 15.2
+ },
+ {
+  "w": "El",
+  "start": 15.2,
+  "end": 15.36
+ },
+ {
+  "w": "coche",
+  "start": 15.36,
+  "end": 15.76
+ },
+ {
+  "w": "está",
+  "start": 15.76,
+  "end": 16.0
+ },
+ {
+  "w": "abierto,",
+  "start": 16.0,
+  "end": 16.48
+ },
+ {
+  "w": "pero",
+  "start": 16.48,
+  "end": 16.72
+ },
+ {
+  "w": "sus",
+  "start": 16.72,
+  "end": 16.88
+ },
+ {
+  "w": "lesiones",
+  "start": 16.88,
+  "end": 17.44
+ },
+ {
+  "w": "no",
+  "start": 17.44,
+  "end": 17.6
+ },
+ {
+  "w": "le",
+  "start": 17.6,
+  "end": 17.76
+ },
+ {
+  "w": "dejan",
+  "start": 17.76,
+  "end": 18.16
+ },
+ {
+  "w": "salir.",
+  "start": 18.16,
+  "end": 18.8
+ },
+ {
+  "w": "Físico",
+  "start": 18.8,
+  "end": 19.28
+ },
+ {
+  "w": "2.",
+  "start": 19.28,
+  "end": 19.84
+ },
+ {
+  "w": "El",
+  "start": 19.84,
+  "end": 20.0
+ },
+ {
+  "w": "coche",
+  "start": 20.0,
+  "end": 20.32
+ },
+ {
+  "w": "le",
+  "start": 20.32,
+  "end": 20.48
+ },
+ {
+  "w": "atrapa",
+  "start": 20.48,
+  "end": 21.04
+ },
+ {
+  "w": "una",
+  "start": 21.04,
+  "end": 21.2
+ },
+ {
+  "w": "parte",
+  "start": 21.2,
+  "end": 21.44
+ },
+ {
+  "w": "del",
+  "start": 21.44,
+  "end": 21.6
+ },
+ {
+  "w": "cuerpo,",
+  "start": 21.6,
+  "end": 22.08
+ },
+ {
+  "w": "como",
+  "start": 22.08,
+  "end": 22.32
+ },
+ {
+  "w": "las",
+  "start": 22.32,
+  "end": 22.48
+ },
+ {
+  "w": "piernas,",
+  "start": 22.48,
+  "end": 23.12
+ },
+ {
+  "w": "o",
+  "start": 23.12,
+  "end": 23.28
+ },
+ {
+  "w": "le",
+  "start": 23.28,
+  "end": 23.44
+ },
+ {
+  "w": "pilla",
+  "start": 23.44,
+  "end": 23.84
+ },
+ {
+  "w": "por",
+  "start": 23.84,
+  "end": 24.0
+ },
+ {
+  "w": "fuera.",
+  "start": 24.0,
+  "end": 24.56
+ },
+ {
+  "w": "Por",
+  "start": 24.56,
+  "end": 24.8
+ },
+ {
+  "w": "eso,",
+  "start": 24.8,
+  "end": 25.12
+ },
+ {
+  "w": "con",
+  "start": 25.12,
+  "end": 25.28
+ },
+ {
+  "w": "las",
+  "start": 25.28,
+  "end": 25.44
+ },
+ {
+  "w": "puertas,",
+  "start": 25.44,
+  "end": 26.56
+ },
+ {
+  "w": "puede",
+  "start": 26.56,
+  "end": 26.96
+ },
+ {
+  "w": "seguir",
+  "start": 26.96,
+  "end": 27.28
+ },
+ {
+  "w": "atrapado.",
+  "start": 27.28,
+  "end": 28.16
+ },
+ {
+  "w": "Un",
+  "start": 28.16,
+  "end": 28.32
+ },
+ {
+  "w": "pie",
+  "start": 28.32,
+  "end": 28.72
+ },
+ {
+  "w": "atrapado",
+  "start": 28.72,
+  "end": 29.2
+ },
+ {
+  "w": "bajo",
+  "start": 29.2,
+  "end": 29.44
+ },
+ {
+  "w": "el",
+  "start": 29.44,
+  "end": 29.52
+ },
+ {
+  "w": "pedal,",
+  "start": 29.52,
+  "end": 30.0
+ },
+ {
+  "w": "pero",
+  "start": 30.0,
+  "end": 30.16
+ },
+ {
+  "w": "las",
+  "start": 30.16,
+  "end": 30.32
+ },
+ {
+  "w": "puertas",
+  "start": 30.32,
+  "end": 30.72
+ },
+ {
+  "w": "se",
+  "start": 30.72,
+  "end": 30.88
+ },
+ {
+  "w": "abren.",
+  "start": 30.88,
+  "end": 31.6
+ },
+ {
+  "w": "Mecánico,",
+  "start": 31.6,
+  "end": 32.4
+ },
+ {
+  "w": "físico",
+  "start": 32.4,
+  "end": 32.88
+ },
+ {
+  "w": "1",
+  "start": 32.88,
+  "end": 33.2
+ },
+ {
+  "w": "o",
+  "start": 33.2,
+  "end": 33.36
+ },
+ {
+  "w": "físico",
+  "start": 33.36,
+  "end": 33.84
+ },
+ {
+  "w": "2.",
+  "start": 33.84,
+  "end": 34.32
+ },
+ {
+  "w": "¡Comen!",
+  "start": 34.32,
+  "end": 35.2
+ },
+ {
+  "w": "Mándaselo",
+  "start": 35.2,
+  "end": 35.92
+ },
+ {
+  "w": "a",
+  "start": 35.92,
+  "end": 36.0
+ },
+ {
+  "w": "quien",
+  "start": 36.0,
+  "end": 36.24
+ },
+ {
+  "w": "quiera",
+  "start": 36.24,
+  "end": 36.56
+ },
+ {
+  "w": "ser",
+  "start": 36.56,
+  "end": 36.72
+ },
+ {
+  "w": "bombero.",
+  "start": 36.72,
+  "end": 37.36
+ },
+ {
+  "w": "Opositas",
+  "start": 37.36,
+  "end": 38.4
+ },
+ {
+  "w": "Bomberados.",
+  "start": 38.4,
+  "end": 39.44
+ },
+ {
+  "w": "Pruébala",
+  "start": 39.44,
+  "end": 40.0
+ },
+ {
+  "w": "gratis",
+  "start": 40.0,
+  "end": 40.48
+ },
+ {
+  "w": "cinco",
+  "start": 40.48,
+  "end": 40.8
+ },
+ {
+  "w": "días.",
+  "start": 40.8,
+  "end": 41.404
+ }
+]
