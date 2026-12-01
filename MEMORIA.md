@@ -453,7 +453,19 @@ datos oficiales, respuesta al final y pregunta de bando al cierre («¿abogado o
   y 4.100 millones de emisión en 2026, 70 % a premios (2.870 M€), el Gordo 400.000 € por décimo con 72.000 para Hacienda (20 % de lo que pasa de
   40.000), 15.304 premios por serie (85 de cada 100 décimos sin nada), y dos cálculos propios: comprarlo todo pierde 1.416,55 millones y cada décimo
   devuelve de media 13,09 € de 20. La parte que no va a premios se dice «se queda en Loterías, que es del Estado» (la comisión del vendedor, 4 o 4,5 %
-  según la fuente, no se dice). Sin logotipo de Loterías ni el diseño real del décimo. Falta: la voz de Javi. Aplicar `engine/REFERENCIAS.md`.
+  según la fuente, no se dice). Sin logotipo de Loterías ni el diseño real del décimo. Voz de Javi recibida (48,8 s; no dijo «Al final te lo digo»).
+  Primer vídeo con `engine/REFERENCIAS.md`. Todo en un teatro (`21_stage.js`: telón, embocadura dorada, lucecitas, focos fijos y `stageLook(k, L)`, que
+  con L baja apaga focos, reflejos y la luz «a mano» de los papelitos = transiciones por oscuridad). Piezas hechas con 3 subagentes en carpetas aparte
+  (`web_bombo/`, `web_tickets/`, `web_coins/`, fuera de git): `22_bombo.js` (bombo, bola 07421 a la copa, mar de 100.000 bolas trazado por rayos con una
+  de oro, el Gordo en su pedestal), `23_ticket.js` (décimo propio, montaña de 9.500, nieve, 2.050 copias, cuadrícula 10 × 10), `24_coins.js` (moneda de
+  1 € de diseño propio, mesita, pila, 14/6, se deshacen 7, vuelan 13), `25_crowd.js` (patio de butacas con muñecos y el foco que elige a uno).
+  Historia en `32_beats.js` (B1–B10) y cámara en `31_camera.js`, con 4 cortes bajo fundido a negro corto (`fillAt`, `prevT` no cruza cortes).
+  Fotogramas de estilo enviados a las 23:22 UTC (`out/estilo/`). Lecciones: (1) **un subagente se quedó 40 min esperando un permiso** (un heredoc con
+  `${…}`): pedirles editar con Write/Edit y no meter `$`/comillas raras en `bash -c`; (2) **el desenfoque (dof) emborrona los rótulos** porque no escriben
+  profundidad: `depthOnly()` (copia que solo escribe profundidad donde la letra es opaca); (3) **el texto 3D con Inter-Black.otf salía roto**: las OTF
+  (CFF) llevan los contornos al revés → `TTFLoader.reversed = true`; (4) `toLocaleString('es-ES')` no pone punto en 4 cifras («2050») → `euro()` con
+  regex; (5) las etiquetas «• NOMBRE» cortaban textos largos: lienzo de 1,8 × 0,3; (6) `bump`, `rigAt` ya existían en el motor: comprobar nombres
+  con `node --check` del scene.js unido; (7) letreros pegados a la cámara: `camSign(m, grados, dist, ancho)`.
 - **«Así funciona: el chip» (`projects/chip_euv/`, 1-12-2026): la máquina EUV de 350 millones. ENTREGADO a las 19:12 UTC.** Javi lo eligió entre cinco ideas («algo muy
   demandado… lento y perfecto»), pidió 45 s y el precio en el gancho («Trescientos cincuenta millones de euros: eso es lo que cuesta esta máquina…»), y al
   mandar su voz: «paso a paso de forma progresiva… la distancia de cámara justa con la vista humana… las cosas se van transformando realmente, el móvil

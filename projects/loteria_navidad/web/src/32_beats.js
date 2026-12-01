@@ -50,7 +50,7 @@ function stateAt(t) { const T = TT, s = { tk: { hero: null }, bm: null, cal: nul
     s.tags[0] = { text: 'TU DÉCIMO', sub: '20 €', anchor: A, at: B, size: 0.032, k: seg(t, T.tu - 0.05, T.tu + 0.6), op: 1 - ramp(t, 9.8, 10.0) }; }
 
   // ---- B3–B4 · el bombo gira («100.000 NÚMEROS»), para, y sale la bola 07421 a la copa; B6 el Gordo sube; B7 el mar de 100.000 bolas
-  const drumOn = t >= 9.96 && t < T.c1, gordo = bump4(t, 21.55, 22.45, 27.45, 28.1), sea = bump4(t, 27.6, 28.9, 32.85, 33.55);
+  const drumOn = t >= 9.96 && t < T.c1, gordo = bump4(t, 21.55, 22.45, 27.4, 27.9), sea = bump4(t, 27.72, 28.95, 32.85, 33.55);   // (el Gordo ya ha bajado cuando la ola llega a su sitio)
   if (drumOn || gordo > 0.001 || sea > 0.001) { const W = 2.4, sp = clamp((t - 10.2) / 0.7) - clamp((t - 12.45) / 0.7);
     s.bm = { drum: drumOn ? 1 : 0, spin: W * (rampInt(t, 10.2, 10.9) - rampInt(t, 12.45, 13.15)), flow: eio(clamp(sp)), glow: 0.35 * clamp(sp), out: clamp((t - 12.85) / 0.85), num: '07421',
       gordo, sea, gold: ramp(t, 28.5, 29.1), dim: 0.85 }; }
@@ -72,7 +72,7 @@ function stateAt(t) { const T = TT, s = { tk: { hero: null }, bm: null, cal: nul
     s.tags[1] = { text: 'LOTERÍAS', sub: '6 € (ESTADO)', anchor: _v(0.08, 0.968, 1.0), at: _v(0.045, 1.0, 1.0), size: 0.02, k: seg(t, T.n6 + 0.15, T.loterias + 0.6), op, col: '#ff8a5c' }; }
 
   // ---- B6 · el Gordo: «400.000 €» por décimo… y «• HACIENDA (20 %) −72.000 €» (quedan 328.000)
-  if (gordo > 0.001 && t >= 21.8 && t < 27.9) { const dn = seg(t, T.n72k - 0.05, T.n72k + 0.6);
+  if (gordo > 0.001 && t >= 21.8 && t < 27.85) { const dn = seg(t, T.n72k - 0.05, T.n72k + 0.6);
     s.n2 = { txt: euro(dn > 0 ? countTo(400000, 328000, dn) : countTo(0, 400000, seg(t, T.n400k - 0.05, T.n400k + 0.7))) + ' €', sub: 'EL GORDO, POR DÉCIMO',
       op: neonOn(t, T.n400k - 0.12) * (1 - ramp(t, 27.4, 27.7)), cam: [14, 0.78] };
     s.tags[0] = { text: 'HACIENDA (20 %)', sub: '−72.000 €', anchor: _v(-0.045, 1.105, -0.37), at: _v(-0.2, 0.985, -0.3), size: 0.05,

@@ -138,7 +138,7 @@ def sfx_track(path):
     put("economia/precio_sube", T["n400k"] - 0.05, 0.75, 0.22, 0.25)
     put("economia/caida", T["n72k"] - 0.05, 0.65, 0.22, 0.3)
     # B7 sale el mar de bolas, se enciende la de oro, las hojas del calendario
-    put("magisterio/macarrones_cuenco", 27.6, 1.0, 0.26, 0.4)
+    put("magisterio/macarrones_cuenco", 27.72, 1.0, 0.26, 0.4)
     put("medicina/hallazgo", 28.5, 0.6, 0.26, 0.25)
     put("robo_banco/calendario", T["con6"] + 0.05, 0.8, 0.22, 0.3)
     put("robo_banco/calendario", T["con6"] + 1.2, 0.8, 0.18, 0.3)
