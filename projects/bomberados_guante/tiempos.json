@@ -1,0 +1,570 @@
+[
+ {
+  "text": "Un coche eléctrico accidentado… y lo primero que hace el bombero es… ¡inflar un guante!",
+  "start": 0.0,
+  "end": 5.962,
+  "words": [
+   {
+    "w": "Un",
+    "start": 0.0,
+    "end": 0.199
+   },
+   {
+    "w": "coche",
+    "start": 0.199,
+    "end": 0.556
+   },
+   {
+    "w": "eléctrico",
+    "start": 0.556,
+    "end": 1.231
+   },
+   {
+    "w": "accidentado…",
+    "start": 1.231,
+    "end": 2.065
+   },
+   {
+    "w": "y",
+    "start": 2.365,
+    "end": 2.563
+   },
+   {
+    "w": "lo",
+    "start": 2.563,
+    "end": 2.762
+   },
+   {
+    "w": "primero",
+    "start": 2.762,
+    "end": 3.278
+   },
+   {
+    "w": "que",
+    "start": 3.278,
+    "end": 3.477
+   },
+   {
+    "w": "hace",
+    "start": 3.477,
+    "end": 3.835
+   },
+   {
+    "w": "el",
+    "start": 3.835,
+    "end": 4.033
+   },
+   {
+    "w": "bombero",
+    "start": 4.033,
+    "end": 4.55
+   },
+   {
+    "w": "es…",
+    "start": 4.55,
+    "end": 4.748
+   },
+   {
+    "w": "¡inflar",
+    "start": 5.048,
+    "end": 5.406
+   },
+   {
+    "w": "un",
+    "start": 5.406,
+    "end": 5.604
+   },
+   {
+    "w": "guante!",
+    "start": 5.604,
+    "end": 5.962
+   }
+  ]
+ },
+ {
+  "text": "¿Por qué?",
+  "start": 6.262,
+  "end": 6.659,
+  "words": [
+   {
+    "w": "¿Por",
+    "start": 6.262,
+    "end": 6.461
+   },
+   {
+    "w": "qué?",
+    "start": 6.461,
+    "end": 6.659
+   }
+  ]
+ },
+ {
+  "text": "Es de goma y aguanta mil voltios… pero con un agujerito que ni se ve, no aguanta nada.",
+  "start": 6.959,
+  "end": 12.841,
+  "words": [
+   {
+    "w": "Es",
+    "start": 6.959,
+    "end": 7.158
+   },
+   {
+    "w": "de",
+    "start": 7.158,
+    "end": 7.356
+   },
+   {
+    "w": "goma",
+    "start": 7.356,
+    "end": 7.714
+   },
+   {
+    "w": "y",
+    "start": 7.714,
+    "end": 7.913
+   },
+   {
+    "w": "aguanta",
+    "start": 7.913,
+    "end": 8.429
+   },
+   {
+    "w": "mil",
+    "start": 8.429,
+    "end": 8.628
+   },
+   {
+    "w": "voltios…",
+    "start": 8.628,
+    "end": 8.985
+   },
+   {
+    "w": "pero",
+    "start": 9.285,
+    "end": 9.642
+   },
+   {
+    "w": "con",
+    "start": 9.642,
+    "end": 9.841
+   },
+   {
+    "w": "un",
+    "start": 9.841,
+    "end": 10.04
+   },
+   {
+    "w": "agujerito",
+    "start": 10.04,
+    "end": 10.874
+   },
+   {
+    "w": "que",
+    "start": 10.874,
+    "end": 11.072
+   },
+   {
+    "w": "ni",
+    "start": 11.072,
+    "end": 11.271
+   },
+   {
+    "w": "se",
+    "start": 11.271,
+    "end": 11.47
+   },
+   {
+    "w": "ve,",
+    "start": 11.47,
+    "end": 11.669
+   },
+   {
+    "w": "no",
+    "start": 11.769,
+    "end": 11.967
+   },
+   {
+    "w": "aguanta",
+    "start": 11.967,
+    "end": 12.483
+   },
+   {
+    "w": "nada.",
+    "start": 12.483,
+    "end": 12.841
+   }
+  ]
+ },
+ {
+  "text": "Y esos cables naranjas llevan hasta ochocientos voltios.",
+  "start": 13.141,
+  "end": 16.318,
+  "words": [
+   {
+    "w": "Y",
+    "start": 13.141,
+    "end": 13.34
+   },
+   {
+    "w": "esos",
+    "start": 13.34,
+    "end": 13.697
+   },
+   {
+    "w": "cables",
+    "start": 13.697,
+    "end": 14.055
+   },
+   {
+    "w": "naranjas",
+    "start": 14.055,
+    "end": 14.571
+   },
+   {
+    "w": "llevan",
+    "start": 14.571,
+    "end": 14.928
+   },
+   {
+    "w": "hasta",
+    "start": 14.928,
+    "end": 15.286
+   },
+   {
+    "w": "ochocientos",
+    "start": 15.286,
+    "end": 15.961
+   },
+   {
+    "w": "voltios.",
+    "start": 15.961,
+    "end": 16.318
+   }
+  ]
+ },
+ {
+  "text": "Por eso, antes de cada uso… se infla.",
+  "start": 16.618,
+  "end": 19.401,
+  "words": [
+   {
+    "w": "Por",
+    "start": 16.618,
+    "end": 16.817
+   },
+   {
+    "w": "eso,",
+    "start": 16.817,
+    "end": 17.174
+   },
+   {
+    "w": "antes",
+    "start": 17.274,
+    "end": 17.632
+   },
+   {
+    "w": "de",
+    "start": 17.632,
+    "end": 17.83
+   },
+   {
+    "w": "cada",
+    "start": 17.83,
+    "end": 18.188
+   },
+   {
+    "w": "uso…",
+    "start": 18.188,
+    "end": 18.545
+   },
+   {
+    "w": "se",
+    "start": 18.845,
+    "end": 19.044
+   },
+   {
+    "w": "infla.",
+    "start": 19.044,
+    "end": 19.401
+   }
+  ]
+ },
+ {
+  "text": "Y ahora tú: tu guante pierde un poquito de aire. ¿A, le pones cinta aislante? ¿B, te pones otro encima? ¿O C, lo tiras? ¡Comenta tu letra!",
+  "start": 19.701,
+  "end": 28.963,
+  "words": [
+   {
+    "w": "Y",
+    "start": 19.701,
+    "end": 19.9
+   },
+   {
+    "w": "ahora",
+    "start": 19.9,
+    "end": 20.416
+   },
+   {
+    "w": "tú:",
+    "start": 20.416,
+    "end": 20.615
+   },
+   {
+    "w": "tu",
+    "start": 20.795,
+    "end": 20.993
+   },
+   {
+    "w": "guante",
+    "start": 20.993,
+    "end": 21.351
+   },
+   {
+    "w": "pierde",
+    "start": 21.351,
+    "end": 21.708
+   },
+   {
+    "w": "un",
+    "start": 21.708,
+    "end": 21.907
+   },
+   {
+    "w": "poquito",
+    "start": 21.907,
+    "end": 22.423
+   },
+   {
+    "w": "de",
+    "start": 22.423,
+    "end": 22.622
+   },
+   {
+    "w": "aire.",
+    "start": 22.622,
+    "end": 22.979
+   },
+   {
+    "w": "¿A,",
+    "start": 23.079,
+    "end": 23.278
+   },
+   {
+    "w": "le",
+    "start": 23.378,
+    "end": 23.577
+   },
+   {
+    "w": "pones",
+    "start": 23.577,
+    "end": 23.934
+   },
+   {
+    "w": "cinta",
+    "start": 23.934,
+    "end": 24.292
+   },
+   {
+    "w": "aislante?",
+    "start": 24.292,
+    "end": 24.808
+   },
+   {
+    "w": "¿B,",
+    "start": 24.908,
+    "end": 25.107
+   },
+   {
+    "w": "te",
+    "start": 25.207,
+    "end": 25.405
+   },
+   {
+    "w": "pones",
+    "start": 25.405,
+    "end": 25.763
+   },
+   {
+    "w": "otro",
+    "start": 25.763,
+    "end": 26.12
+   },
+   {
+    "w": "encima?",
+    "start": 26.12,
+    "end": 26.637
+   },
+   {
+    "w": "¿O",
+    "start": 26.737,
+    "end": 26.935
+   },
+   {
+    "w": "C,",
+    "start": 26.935,
+    "end": 27.134
+   },
+   {
+    "w": "lo",
+    "start": 27.234,
+    "end": 27.433
+   },
+   {
+    "w": "tiras?",
+    "start": 27.433,
+    "end": 27.79
+   },
+   {
+    "w": "¡Comenta",
+    "start": 27.89,
+    "end": 28.406
+   },
+   {
+    "w": "tu",
+    "start": 28.406,
+    "end": 28.605
+   },
+   {
+    "w": "letra!",
+    "start": 28.605,
+    "end": 28.963
+   }
+  ]
+ },
+ {
+  "text": "Es la UNE-EN 60903… y cae muchísimo en el examen.",
+  "start": 29.263,
+  "end": 33.931,
+  "words": [
+   {
+    "w": "Es",
+    "start": 29.263,
+    "end": 29.462
+   },
+   {
+    "w": "la",
+    "start": 29.462,
+    "end": 29.66
+   },
+   {
+    "w": "UNE-EN",
+    "start": 29.66,
+    "end": 30.177
+   },
+   {
+    "w": "60903…",
+    "start": 30.177,
+    "end": 31.645
+   },
+   {
+    "w": "y",
+    "start": 31.945,
+    "end": 32.144
+   },
+   {
+    "w": "cae",
+    "start": 32.144,
+    "end": 32.343
+   },
+   {
+    "w": "muchísimo",
+    "start": 32.343,
+    "end": 33.018
+   },
+   {
+    "w": "en",
+    "start": 33.018,
+    "end": 33.216
+   },
+   {
+    "w": "el",
+    "start": 33.216,
+    "end": 33.415
+   },
+   {
+    "w": "examen.",
+    "start": 33.415,
+    "end": 33.931
+   }
+  ]
+ },
+ {
+  "text": "¡Mándaselo a quien quiera ser bombero!",
+  "start": 34.231,
+  "end": 36.871,
+  "words": [
+   {
+    "w": "¡Mándaselo",
+    "start": 34.231,
+    "end": 35.071
+   },
+   {
+    "w": "a",
+    "start": 35.071,
+    "end": 35.311
+   },
+   {
+    "w": "quien",
+    "start": 35.311,
+    "end": 35.551
+   },
+   {
+    "w": "quiera",
+    "start": 35.551,
+    "end": 35.991
+   },
+   {
+    "w": "ser",
+    "start": 35.991,
+    "end": 36.231
+   },
+   {
+    "w": "bombero!",
+    "start": 36.231,
+    "end": 36.871
+   }
+  ]
+ },
+ {
+  "text": "Este tema lo tenemos en… ¡Élite Bomberos!",
+  "start": 37.171,
+  "end": 40.751,
+  "words": [
+   {
+    "w": "Este",
+    "start": 37.171,
+    "end": 37.611
+   },
+   {
+    "w": "tema",
+    "start": 37.611,
+    "end": 38.051
+   },
+   {
+    "w": "lo",
+    "start": 38.051,
+    "end": 38.291
+   },
+   {
+    "w": "tenemos",
+    "start": 38.291,
+    "end": 38.931
+   },
+   {
+    "w": "en…",
+    "start": 38.931,
+    "end": 39.171
+   },
+   {
+    "w": "¡Élite",
+    "start": 39.471,
+    "end": 40.111
+   },
+   {
+    "w": "Bomberos!",
+    "start": 40.111,
+    "end": 40.751
+   }
+  ]
+ }
+]
