@@ -373,7 +373,7 @@ class Persona {
       }
       case 'movil': {       // grabando con el móvil delante de la cara (mano derecha)
         piernas(0, 0, 0, 0, 0.05); brazosAbajo(0.12, 0.1); cabeza(0, -0.1);
-        mano = ['R', V(-0.06, this.info.H * 0.79, this.info.cz + 0.36)]; break;
+        mano = ['R', V(-0.07, this.info.H * 0.855, this.info.cz + 0.27)]; break;
       }
       case 'manos_boca': {
         piernas(0, 0, 0, 0, 0.05); brazosAbajo();
