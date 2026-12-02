@@ -6,7 +6,7 @@ set -e
 cd "$(dirname "$0")"
 python3 fetch_assets.py "$@"
 ls cache/mh_hombre.json cache/mh_mujer.json cache/mh_hombre_ancho.json cache/mh_hombre_alto.json >/dev/null 2>&1 || python3 bake_mh.py
-cd prueba
+cd prueba/web
 [ -f node_modules/three/build/three.module.js ] && exit 0
 for i in 1 2 3; do npm install --no-save --no-package-lock --silent three@0.170.0 >/dev/null 2>&1 && exit 0; sleep $((2 ** i)); done
 echo "no pude instalar three"; exit 1
