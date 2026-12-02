@@ -1,14 +1,15 @@
 // «¿Un edificio sujeto con estos tubos?» — los puntales de apuntalamiento (ficha de Adrián, Notion «JUEVES 3», vídeo 2).
 // De día, en una calle: un muro de ladrillo que se sale de la fachada, sujeto por tres puntales telescópicos inclinados entre
 // la sopanda (contra el muro) y el durmiente (en la acera); cinta de balizar, autobomba y curiosos. Compresión, sopanda y
-// durmiente. Gancho que segmenta («Si opositas a bombero…») y la respuesta en la 2.ª frase: «cuanto más largo, menos aguanta»
-// (dos puntales tumbados en la acera, uno se estira y su barra baja); compresión, sopanda y durmiente, las piezas (en una
-// lupa), el ángulo de 30° a 60°, el A30 (3 m, 17 kN) y la pregunta (2 m o 3 m). Imagen nítida (Javi, 1 dic): sin desenfoque,
+// durmiente (ladrillo, baldosa, asfalto y tablones PBR y el HDRI de una calle, de Poly Haven, CC0). Gancho que segmenta («Si opositas a bombero…») y la respuesta en la 2.ª frase: «cuanto más largo, menos aguanta»
+// (dos puntales tumbados en la acera, uno se estira y su barra baja); compresión, sopanda y durmiente, las piezas (primer
+// plano de verdad), el ángulo de 30° a 60°, el A30 (3 m, 17 kN) y la pregunta (2 m o 3 m). Imagen nítida (Javi, 1 dic): sin desenfoque,
 // sin resplandor, sin subfotogramas. Todo depende solo de t.
 import * as THREE from 'three';
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { RGBELoader } from 'three/addons/loaders/RGBELoader.js';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 
 // ------------------------------------------------------------------ utilidades
@@ -969,41 +970,57 @@ const std = (c, r = 0.6, mt = 0) => new THREE.MeshStandardMaterial({ color: c, r
 const lerpV = (a, b, k) => a.clone().lerp(b, k);
 function onGround(obj, wx, wz, dy = 0) { obj.position.set(wx, -dy, wz); }
 
-// ------------------------------------------------------------------ fachada de ladrillo visto (huecos en metros, grietas)
-const PXM = 100;
+// ------------------------------------------------------------------ texturas y luz de Poly Haven (CC0): ladrillo, baldosa, asfalto, tablones y el HDRI de una calle a mediodía
+const IMG = {}, PBR = {}; let HDR = null;
+const PBRN = { brick: 'red_brick_03', tiles: 'concrete_tiles', asph: 'asphalt_01', wood: 'weathered_brown_planks' };
+async function loadAssets() {
+  const tl = new THREE.TextureLoader(), jobs = [];
+  for (const [k, n] of Object.entries(PBRN)) {
+    PBR[k] = {};
+    for (const [m, suf] of [['map', 'diff'], ['nor', 'nor_gl'], ['rough', 'rough']]) {
+      const url = `./tex/${n}_${suf}_1k.jpg`;
+      jobs.push(tl.loadAsync(url).then(t => { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8; if (m === 'map') t.colorSpace = THREE.SRGBColorSpace; PBR[k][m] = t; }));
+      if (k === 'brick') jobs.push(new Promise((ok, ko) => { const im = new Image(); im.onload = () => ok(im); im.onerror = ko; im.src = url; }).then(im => { IMG[m] = im; }));
+    }
+  }
+  jobs.push(new RGBELoader().loadAsync('./tex/wide_street_01_2k.hdr').then(t => { t.mapping = THREE.EquirectangularReflectionMapping; HDR = t; }));
+  await Promise.all(jobs);
+}
+function pbr(k, rx, ry, o = {}) {           // material PBR con su repetición (metros de suelo o pared por cada textura)
+  const c = t => { const u = t.clone(); u.needsUpdate = true; u.repeat.set(rx, ry); return u; };
+  return new THREE.MeshStandardMaterial({ map: c(PBR[k].map), normalMap: c(PBR[k].nor), roughnessMap: c(PBR[k].rough), roughness: o.rough ?? 1, metalness: 0, color: o.color ?? 0xffffff, normalScale: new THREE.Vector2(o.ns ?? 1, o.ns ?? 1) });
+}
+
+// ------------------------------------------------------------------ fachada de ladrillo visto (ladrillo PBR de Poly Haven; huecos en metros, grietas)
+const PXM = 200;
 function brickMat(w, h, o = {}) {
   const W = Math.round(w * PXM), H = Math.round(h * PXM), sd = o.seed || 1;
+  const tile = (x, im) => { const ox = rnd(sd) * PXM, oy = rnd(sd * 3) * PXM; for (let yy = H + oy; yy > -PXM; yy -= PXM) for (let xx = -ox; xx < W; xx += PXM) x.drawImage(im, xx, yy - PXM, PXM, PXM); };
   const draw = (x, em) => {
-    x.fillStyle = em ? '#000' : '#b7aa96'; x.fillRect(0, 0, W, H);                    // llaga (mortero)
-    if (!em) {
-      const bw = 24, bh = 7.5;
-      for (let r = 0, y = H; y > -bh; r++, y -= bh) for (let c = -1; c * bw < W; c++) {
-        const X = c * bw + (r % 2 ? bw / 2 : 0), v = rnd(r * 31.7 + c * 7.3 + sd);
-        x.fillStyle = `rgb(${150 + 40 * v | 0},${72 + 22 * v | 0},${50 + 14 * v | 0})`; x.fillRect(X + 1, y - bh + 1, bw - 1.6, bh - 1.6);
-      }
-      for (let i = 0; i < W * H / 60; i++) { x.fillStyle = `rgba(${rnd(i + sd) < 0.5 ? '0,0,0' : '255,240,220'},0.05)`; x.fillRect(rnd(i * 2.9 + sd) * W, rnd(i * 5.1 + sd) * H, 2, 2); }
-      const sg = x.createLinearGradient(0, H, 0, H - 120); sg.addColorStop(0, 'rgba(40,30,25,0.35)'); sg.addColorStop(1, 'rgba(40,30,25,0)'); x.fillStyle = sg; x.fillRect(0, H - 120, W, 120);   // suciedad de abajo
-    }
+    tile(x, IMG.map);                                                                   // ladrillo de verdad (foto)
+    const sg = x.createLinearGradient(0, H, 0, H - 240); sg.addColorStop(0, 'rgba(40,30,25,0.35)'); sg.addColorStop(1, 'rgba(40,30,25,0)'); x.fillStyle = sg; x.fillRect(0, H - 240, W, 240);   // suciedad de abajo
     for (const q of o.wins || []) {                                                     // [x0, y0, w, h, tipo]
       const X = q[0] * PXM, Y = H - (q[1] + q[3]) * PXM, ww = q[2] * PXM, hh = q[3] * PXM;
-      if (em) { x.fillStyle = '#000'; x.fillRect(X, Y, ww, hh); continue; }
-      x.fillStyle = '#d9d4c8'; x.fillRect(X - 8, Y - 8, ww + 16, hh + 16);              // recercado
-      x.fillStyle = '#cfc9bb'; x.fillRect(X - 14, Y + hh + 2, ww + 28, 10);             // vierteaguas
-      if (q[4] === 'persiana') { for (let k = 0; k < hh; k += 6) { x.fillStyle = k % 12 ? '#8d9196' : '#7b7f84'; x.fillRect(X, Y + k, ww, 6); } continue; }
-      if (q[4] === 'puerta') { x.fillStyle = '#4a3324'; x.fillRect(X, Y, ww, hh); x.fillStyle = '#3a271b'; x.fillRect(X + ww / 2 - 1, Y, 3, hh); continue; }
-      const gr = x.createLinearGradient(0, Y, 0, Y + hh); gr.addColorStop(0, '#9fb3c6'); gr.addColorStop(1, '#3a4652'); x.fillStyle = gr; x.fillRect(X, Y, ww, hh);
-      x.fillStyle = 'rgba(245,245,240,0.9)'; x.fillRect(X + ww / 2 - 3, Y, 6, hh); x.fillRect(X, Y, ww, 6); x.fillRect(X, Y + hh - 6, ww, 6); x.fillRect(X, Y, 6, hh); x.fillRect(X + ww - 6, Y, 6, hh);
-      if (rnd(q[0] * 3 + q[1] + sd) < 0.6) { x.fillStyle = '#d8cfb0'; x.fillRect(X + 6, Y + 6, ww - 12, hh * 0.3); }
+      x.fillStyle = '#d9d4c8'; x.fillRect(X - 16, Y - 16, ww + 32, hh + 32);            // recercado
+      x.fillStyle = '#cfc9bb'; x.fillRect(X - 28, Y + hh + 4, ww + 56, 20);             // vierteaguas
+      if (q[4] === 'persiana') { for (let k = 0; k < hh; k += 12) { x.fillStyle = k % 24 ? '#8d9196' : '#7b7f84'; x.fillRect(X, Y + k, ww, 12); x.fillStyle = 'rgba(0,0,0,0.25)'; x.fillRect(X, Y + k + 10, ww, 2); } continue; }
+      if (q[4] === 'puerta') { x.fillStyle = '#4a3324'; x.fillRect(X, Y, ww, hh); x.fillStyle = '#3a271b'; x.fillRect(X + ww / 2 - 2, Y, 5, hh); continue; }
+      const gr = x.createLinearGradient(0, Y, 0, Y + hh); gr.addColorStop(0, '#5f7184'); gr.addColorStop(1, '#1e262e'); x.fillStyle = gr; x.fillRect(X, Y, ww, hh);
+      x.fillStyle = 'rgba(245,245,240,0.95)'; x.fillRect(X + ww / 2 - 6, Y, 12, hh); x.fillRect(X, Y, ww, 12); x.fillRect(X, Y + hh - 12, ww, 12); x.fillRect(X, Y, 12, hh); x.fillRect(X + ww - 12, Y, 12, hh);
+      if (rnd(q[0] * 3 + q[1] + sd) < 0.6) { x.fillStyle = '#d8cfb0'; x.fillRect(X + 12, Y + 12, ww - 24, hh * 0.3); }
     }
     for (const cr of o.cracks || []) {                                                  // grieta: puntos en metros
       if (em) continue;
-      for (const [lw, col] of [[7, 'rgba(25,18,14,0.35)'], [3, 'rgba(18,12,10,0.95)']]) {
+      for (const [lw, col] of [[12, 'rgba(25,18,14,0.35)'], [5, 'rgba(18,12,10,0.95)']]) {
         x.beginPath(); cr.forEach(([cx, cy], i) => { const X = cx * PXM, Y = H - cy * PXM; i ? x.lineTo(X, Y) : x.moveTo(X, Y); }); x.strokeStyle = col; x.lineWidth = lw; x.lineJoin = 'round'; x.stroke();
       }
     }
   };
   const map = canvasTex(W, H, x => draw(x, false), { aniso: 8 });
-  return new THREE.MeshStandardMaterial({ map, roughness: 0.92 });
+  const flatW = (x, col) => { for (const q of o.wins || []) { const X = q[0] * PXM, Y = H - (q[1] + q[3]) * PXM; x.fillStyle = q[4] === 'persiana' || q[4] === 'puerta' ? col[0] : col[1]; x.fillRect(X - 16, Y - 16, q[2] * PXM + 32, q[3] * PXM + 32); } };
+  const nor = canvasTex(W, H, x => { tile(x, IMG.nor); flatW(x, ['#8080ff', '#8080ff']); }, { aniso: 8, srgb: false });
+  const rough = canvasTex(W, H, x => { tile(x, IMG.rough); flatW(x, ['#8c8c8c', '#1a1a1a']); }, { aniso: 8, srgb: false });
+  return new THREE.MeshStandardMaterial({ map, normalMap: nor, roughnessMap: rough, roughness: 1, normalScale: new THREE.Vector2(1.2, 1.2) });
 }
 function crack(x0, y0, x1, y1, n, sd) { const P = []; for (let i = 0; i <= n; i++) { const k = i / n; P.push([mx(x0, x1, k) + (i && i < n ? (rnd(i * 3.1 + sd) - 0.5) * 0.25 : 0), mx(y0, y1, k) + (i && i < n ? (rnd(i * 5.7 + sd) - 0.5) * 0.15 : 0)]); } return P; }
 function wallBox(w, h, d, front, side) { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), [side, side, side, side, front, side]); m.castShadow = m.receiveShadow = true; return m; }
@@ -1044,24 +1061,20 @@ const ANG = 58 * Math.PI / 180, PL = 3.0;             // ángulo con el suelo y 
 const PX = [-1.3, 0, 1.3];
 const DIR = V(0, Math.sin(ANG), -Math.cos(ANG));
 let panel, sopandas = [], durm, puntales = [], tacos = [], A, B, C, truck, beacons = [], sunL, dust, hz = [];
-let lupa, lupaP, lying = [];
-const LUPAK = 2.4, LCLIP = [new THREE.Plane(), new THREE.Plane()];
+let lying = [];
 const LYX = -5.7, LYZ = [1.3, 1.85];
 function wallZ(y) { return Math.tan(LEAN) * y + 0.05; }        // cara de la sopanda (ladrillo + tabla) a la altura y
 function buildWorld() {
   mats();
   NOISE = NOISE || noiseTex();
   const SUN2 = V(0.34, 0.74, 0.58).normalize();
-  const HZ = new THREE.Color(0.7, 0.71, 0.72);
-  scene.background = HZ.clone(); scene.fog = new THREE.FogExp2(HZ.clone(), 0.012); scene.environmentIntensity = 0.45;
+  const HZ = new THREE.Color(0.74, 0.76, 0.78);
+  const pm = new THREE.PMREMGenerator(renderer);
+  scene.environment = pm.fromEquirectangular(HDR).texture; scene.environmentIntensity = 0.9;   // luz del cielo de verdad (HDRI)
+  scene.background = HDR; scene.backgroundIntensity = 1.0; scene.backgroundRotation.set(0, 1.2, 0); scene.environmentRotation.set(0, 1.2, 0);
+  scene.fog = new THREE.FogExp2(HZ.clone(), 0.006);
   cam.far = 300; cam.updateProjectionMatrix();
-  const sky = new THREE.Mesh(new THREE.SphereGeometry(250, 32, 16), new THREE.ShaderMaterial({ side: THREE.BackSide, depthWrite: false, fog: false, uniforms: { uSun: { value: SUN2 } },
-    vertexShader: 'varying vec3 vD; void main(){ vD = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
-    fragmentShader: `varying vec3 vD; uniform vec3 uSun; void main(){ float h = clamp(vD.y, 0.0, 1.0);
-      vec3 c = mix(vec3(0.78, 0.78, 0.76), vec3(0.33, 0.52, 0.78), pow(h, 0.5)); float s = max(dot(vD, uSun), 0.0);
-      c += vec3(1.0, 0.86, 0.62) * (pow(s, 300.0) * 6.0 + pow(s, 8.0) * 0.25); gl_FragColor = vec4(c, 1.0); }` }));
-  sky.renderOrder = -1; sky.frustumCulled = false; world.add(sky);
-  world.add(new THREE.HemisphereLight(0xb4c6dc, 0x5e5448, 1.15));
+  world.add(new THREE.HemisphereLight(0xb4c6dc, 0x5e5448, 0.25));
   sunL = new THREE.DirectionalLight(0xfff0dc, 2.8); sunL.position.copy(SUN2).multiplyScalar(60); sunL.target.position.set(0, 0, 1.5);
   sunL.castShadow = true; sunL.shadow.mapSize.set(2048, 2048);
   Object.assign(sunL.shadow.camera, { left: -9, right: 9, top: 11, bottom: -6, near: 20, far: 110 }); sunL.shadow.camera.updateProjectionMatrix();
@@ -1072,12 +1085,12 @@ function buildWorld() {
   const asph = canvasTex(512, 512, (x) => { x.fillStyle = '#4c4e52'; x.fillRect(0, 0, 512, 512);
     for (let i = 0; i < 16000; i++) { const v = 55 + rnd(i) * 45; x.fillStyle = `rgba(${v},${v},${v + 2},0.5)`; x.fillRect(rnd(i * 3.1) * 512, rnd(i * 5.3) * 512, 2, 2); } }, { aniso: 8 });
   asph.wrapS = asph.wrapT = THREE.RepeatWrapping; asph.repeat.set(40, 20);
-  flat(new THREE.PlaneGeometry(240, 120), new THREE.MeshStandardMaterial({ map: asph, roughness: 0.88 }), -0.01).position.z = 20;
+  flat(new THREE.PlaneGeometry(240, 120), pbr('asph', 240 / 2.08, 120 / 2.08), -0.01).position.z = 20;
   const tiles = canvasTex(512, 512, (x) => { x.fillStyle = '#a9a7a0'; x.fillRect(0, 0, 512, 512);
     for (let i = 0; i < 8; i++) for (let j = 0; j < 8; j++) { const v = rnd(i * 8 + j); x.fillStyle = `rgb(${172 + 18 * v | 0},${170 + 16 * v | 0},${162 + 14 * v | 0})`; x.fillRect(i * 64 + 2, j * 64 + 2, 60, 60);
       for (let k = 0; k < 40; k++) { x.fillStyle = 'rgba(0,0,0,0.06)'; x.fillRect(i * 64 + 2 + rnd(k + i * 99 + j) * 58, j * 64 + 2 + rnd(k * 3 + j * 77 + i) * 58, 2, 2); } } }, { aniso: 8 });
   tiles.wrapS = tiles.wrapT = THREE.RepeatWrapping; tiles.repeat.set(60, 2.4);
-  for (const [z0, z1] of [[-0.5, 3.3], [12.7, 17.8]]) flat(new THREE.PlaneGeometry(120, z1 - z0), new THREE.MeshStandardMaterial({ map: tiles, roughness: 0.85 }), 0.004).position.z = (z0 + z1) / 2;
+  for (const [z0, z1] of [[-0.5, 3.3], [12.7, 17.8]]) flat(new THREE.PlaneGeometry(120, z1 - z0), pbr('tiles', 120 / 1.85, (z1 - z0) / 1.85), 0.004).position.z = (z0 + z1) / 2;
   for (const z of [3.3, 12.7]) { const c2 = new THREE.Mesh(new THREE.BoxGeometry(120, 0.12, 0.18), std(0x9d9a92, 0.8)); c2.position.set(0, 0.0, z); c2.receiveShadow = true; world.add(c2); }
   const line = std(0xe6e6de, 0.6);
   for (let x = -60; x < 60; x += 6) { const l = flat(new THREE.PlaneGeometry(3, 0.12), line, 0.006); l.position.set(x, 0.006, 8.0); }
@@ -1098,7 +1111,7 @@ function buildWorld() {
     cracks: [crack(0.6, 2.6, 0.1, 4.0, 6, 1), crack(1.9, 6.0, 2.4, 6.98, 4, 5), crack(3.7, 2.6, 4.3, 3.6, 5, 8), crack(0.7, 6.0, 0.4, 6.95, 4, 12)] });
   const pw = wallBox(4.38, 7, 0.35, pM, side); pw.position.set(0, 3.5, 0); panel.add(pw);
   // sopandas (tablones verticales contra el muro) y tacos; el durmiente en la acera, con su calzo
-  const wood = new THREE.MeshStandardMaterial({ color: 0xb98a55, roughness: 0.82 }), woodD = new THREE.MeshStandardMaterial({ color: 0x9a6e40, roughness: 0.85 });
+  const wood = pbr('wood', 0.25, 2.0, { color: 0xe0c49a }), woodD = pbr('wood', 2.0, 0.15, { color: 0xc8a57a });
   for (const m of [wood, woodD]) { m.emissive = new THREE.Color(0xffb020); m.emissiveIntensity = 0; }
   const topY = 0.08 + PL * Math.sin(ANG);
   for (const x of PX) {
@@ -1137,14 +1150,6 @@ function buildWorld() {
   // el polvo que cae de la rendija de arriba del muro
   dust = new Parts(46, { life: 2.6, rise: -0.25, acc: -0.55, size: 0.12, grow: 2.2, turb: 0.12, opacity: 0.42, c: [[0.86, 0.8, 0.72], [0.8, 0.75, 0.68], [0.74, 0.7, 0.64], [0.7, 0.67, 0.62]], seed: 15, extent: [2.0, 0.04, 0.08], order: 11, wind: V(0.05, 0, 0.12) });
   dust.at(0, 6.95, 0.33); world.add(dust.mesh);
-  // la lupa (piezas del puntal en grande, flotando encima del puntal del centro)
-  lupa = new THREE.Group(); world.add(lupa);
-  const glass = new THREE.Mesh(new THREE.CircleGeometry(0.5, 48), new THREE.MeshBasicMaterial({ color: 0xdff4ff, transparent: true, opacity: 0.1, depthWrite: false, fog: false })); lupa.add(glass);
-  const rim = new THREE.Mesh(new THREE.TorusGeometry(0.5, 0.022, 10, 64), new THREE.MeshStandardMaterial({ color: 0x1b1e22, roughness: 0.35, metalness: 0.6 })); lupa.add(rim);
-  lupaP = makePuntal(2.6); lupaP.G.scale.setScalar(LUPAK); lupaP.G.position.set(0, -LO * LUPAK, 0.06); lupa.add(lupaP.G);
-  lupaP.G.traverse(o => { if (o.isMesh) { o.material = o.material.clone(); o.material.clippingPlanes = LCLIP; } });
-  lupa.traverse(o => { if (o.isMesh) { o.castShadow = false; o.receiveShadow = false; } });
-  const clip = [new THREE.Plane(V(0, 0, 0), 0)]; lupa.userData.clip = clip;
   // dos puntales iguales tumbados en la acera (de repuesto): el de delante a 2 m, el de detrás se estira de 2 a 3 m
   for (let i = 0; i < 2; i++) {
     const R = makePuntal(2.0); R.G.rotation.z = -Math.PI / 2; R.G.position.set(LYX, 0.075, LYZ[i]); world.add(R.G); R.set(2.0, Math.PI / 2); lying.push(R);
@@ -1173,8 +1178,9 @@ function camKeys() {
     k(T.aprieta + 0.2, [2.9, 2.3, 6.8], [0.0, 1.4, 0.9], 38),
     k(T.sopanda, [1.7, 3.3, 5.1], [1.2, 2.4, 0.3], 38),                      // arriba, la sopanda
     k(T.durmiente, [1.9, 1.8, 5.0], [1.1, 0.4, 1.7], 38),                    // abajo, el durmiente
-    k(T.tubo, [2.4, 2.1, 5.0], [0.35, 1.65, 1.1], 40),                       // las piezas, con la lupa
-    k(T.tuerca, [2.2, 2.0, 4.7], [0.35, 1.6, 1.1], 40),
+    k(T.tubo, [0.95, 1.62, 2.25], [0.0, 1.45, 1.06], 36),                    // primer plano de verdad: la tuerca, el tubo interior y el prisionero
+    k(T.tuerca, [0.85, 1.52, 2.1], [0.0, 1.38, 1.06], 34),
+    k(T.ajusta + 0.35, [1.1, 1.6, 2.5], [0.0, 1.4, 1.06], 36),
     k(T.inclinados, [6.0, 1.6, 2.6], [1.3, 1.15, 0.95], 40),                  // de lado: el ángulo
     k(T.grados + 0.2, [5.8, 1.7, 2.75], [1.3, 1.15, 0.95], 40),
     k(T.a30, [3.4, 2.3, 7.2], [0.1, 1.4, 1.0], 40),                          // el A30: 3 m, 17 kN
@@ -1244,20 +1250,9 @@ function update(t) {
   sopandas[0].material.emissiveIntensity = 0.55 * gS * (0.75 + 0.25 * Math.sin(t * 9));
   durm.material.emissiveIntensity = 0.55 * gD * (0.75 + 0.25 * Math.sin(t * 9));
   // el puntal del centro: la tuerca gira (A la mueve)
-  const nr = nutTurn(t);
-  puntales[1].set(PL, nr);
-  // la lupa: el tubo interior sube, entra el prisionero, la tuerca aprieta
-  const la = sm(T.tubo - 0.15, T.tubo + 0.2, t) * (1 - sm(T.s4 - 0.3, T.s4, t));
-  lupa.visible = la > 0.01;
-  if (lupa.visible) {
-    const nw = puntales[1].G.localToWorld(V(0, puntales[1].nutY, 0));
-    lupa.position.copy(nw).add(V(0.78, 0.98, 0.6)); lupa.quaternion.copy(cam.quaternion); lupa.scale.setScalar(0.25 + 0.75 * bk(la));
-    const up = 1 - e3(pr(t, T.otro - 0.3, T.prisionero - T.otro + 0.15));
-    lupaP.set(2.6, nr, 1 - e3(pr(t, T.prisionero, 0.45)), -0.09 * up);
-    lupaP.G.position.y = -lupaP.nutY * LUPAK;
-    lupa.updateMatrixWorld(true); const upW = V(0, 1, 0).applyQuaternion(lupa.quaternion), rad = 0.47 * lupa.scale.x;
-    LCLIP[0].setFromNormalAndCoplanarPoint(upW.clone().negate(), lupa.position.clone().addScaledVector(upW, rad)); LCLIP[1].setFromNormalAndCoplanarPoint(upW, lupa.position.clone().addScaledVector(upW, -rad));
-  }
+  // al ajustarlo (primer plano): el tubo interior sube un poco, entra el prisionero y la tuerca aprieta
+  const nr = nutTurn(t), up = 1 - e3(pr(t, T.otro - 0.3, T.prisionero - T.otro + 0.15));
+  puntales[1].set(PL, nr, (t > T.s3 - 0.3 && t < T.s4) ? 1 - e3(pr(t, T.prisionero, 0.45)) : 0, (t > T.s3 - 0.3 && t < T.s4) ? -0.035 * up : 0);
   // los puntales tumbados: el de detrás se estira (cuanto más largo…)
   for (let i = 0; i < 2; i++) lying[i].set(lyLen(t, i), Math.PI / 2);
   // los bomberos
@@ -1286,6 +1281,7 @@ function label(x, y, text, col, a, o = {}) {
   const cx = -w / 2 + 46, ty = sub ? -h / 2 + px * 1.02 : px * 0.36;
   if (icon === 'warn') { g.beginPath(); g.moveTo(cx, -20); g.lineTo(cx + 21, 17); g.lineTo(cx - 21, 17); g.closePath(); g.fillStyle = col; g.fill(); txt('!', cx, 13, 30, '#0b0d10', 400, 'center', 'Bebas'); }
   txt(text, icon ? 24 : 0, ty, px, '#F4F6F8', 400, 'center', 'Bebas');
+  if (o.ul) { const tw2 = (g.font = `400 ${px}px Bebas`, g.measureText(text).width); g.fillStyle = o.ul; g.fillRect((icon ? 24 : 0) - tw2 / 2, ty + px * 0.12, tw2, Math.max(5, px * 0.08)); }
   if (sub) txt(sub, icon ? 24 : 0, ty + px * 0.66, Math.round(px * 0.56), 'rgba(226,232,240,0.82)', 400, 'center', 'Bebas');
   g.restore();
 }
@@ -1388,17 +1384,6 @@ function cota(t, a) {                                      // la cota de 3 m a l
   const m = { x: (p0.x + p1.x) / 2, y: (p0.y + p1.y) / 2 };
   chip(m.x + 150, m.y, '3 M', WHITE2, a * sm(T.tres - 0.05, T.tres + 0.2, t), { px: 64, s: 1 + 0.15 * pulse(t, T.tres + 0.1, 0.15) });
 }
-function lupaCone(a) {                                     // el «cono» de la lupa hasta la pieza de verdad
-  if (a <= 0.01 || !lupa.visible) return;
-  const c = proj(lupa.position), e = proj(lupa.position.clone().add(V(0.5 * lupa.scale.x, 0, 0).applyQuaternion(cam.quaternion)));
-  const r = Math.hypot(e.x - c.x, e.y - c.y), R = puntales[1], n = proj(R.G.localToWorld(V(0, R.nutY, 0)));
-  const ang = Math.atan2(n.y - c.y, n.x - c.x);
-  g.save(); g.globalAlpha = a * 0.9;
-  g.beginPath(); g.moveTo(c.x + r * Math.cos(ang + 1.25), c.y + r * Math.sin(ang + 1.25)); g.lineTo(n.x, n.y); g.lineTo(c.x + r * Math.cos(ang - 1.25), c.y + r * Math.sin(ang - 1.25)); g.closePath();
-  g.fillStyle = 'rgba(200,235,255,0.10)'; g.fill(); g.strokeStyle = 'rgba(220,240,255,0.5)'; g.lineWidth = 3; g.stroke();
-  g.beginPath(); g.arc(n.x, n.y, 26, 0, 7); g.strokeStyle = CYAN2; g.lineWidth = 4; g.stroke();
-  g.restore();
-}
 function plumb(t, a) {                                     // la plomada (vertical, discontinua) y el borde del muro, que se sale
   if (a <= 0.01) return;
   panel.updateMatrixWorld(true);
@@ -1468,21 +1453,17 @@ async function overlay(t) {
     tag(V(1.3, 3.1, wallZ(3.1) + 0.03), 'SOPANDA', GOLD2, win(T.sopanda - 0.05, T.s3), 0, 0, { px: 64, at: [300, 700], s: pop(T.sopanda), sub: 'ARRIBA, CONTRA EL MURO' });
     tag(durm.position.clone().add(V(1.55, 0.05, 0)), 'DURMIENTE', GOLD2, win(T.durmiente - 0.05, T.s3), 0, 0, { px: 64, at: [330, 1250], s: pop(T.durmiente), sub: 'ABAJO, EN EL SUELO' });
   }
-  // las piezas, en la lupa
+  // las piezas, en primer plano sobre el puntal de verdad
   if (s === 3) {
-    const la = sm(T.tubo - 0.15, T.tubo + 0.2, t) * (1 - sm(T.s4 - 0.3, T.s4, t));
-    lupaCone(la);
-    if (lupa.visible) {
-      lupa.updateMatrixWorld(true);
-      const LP = (y, x = 0) => lupaP.G.localToWorld(V(x, y, 0));
-      const ny = lupaP.nutY;
-      tag(LP(ny - 0.11, 0.03), 'TUBO EXTERIOR', '#E25A3A', win(T.tubo - 0.05, T.s4) * la, 0, 0, { px: 46, at: [250, 1290] });
-      tag(LP(ny + 0.12, -0.024), 'TUBO INTERIOR', '#C9D1DA', win(T.otro - 0.1, T.s4) * la, 0, 0, { px: 46, at: [250, 690] });
-      tag(LP(ny + 0.039, 0).add(V(0, 0, 0)), 'PRISIONERO', CYAN2, win(T.prisionero - 0.05, T.s4) * la, 0, 0, { px: 50, at: [830, 690], s: pop(T.prisionero) });
-      tag(LP(ny, 0.05), 'TUERCA', GOLD2, win(T.tuerca - 0.05, T.s4) * la, 0, 0, { px: 50, at: [840, 1290], s: pop(T.tuerca) });
-      chip(540, 1440, 'MARCA LA ALTURA', CYAN2, win(T.altura - 0.05, T.tuerca - 0.05) * la, { px: 46 });
-      chip(540, 1440, 'LA AJUSTA', GOLD2, win(T.ajusta - 0.1, T.s4) * la, { px: 46 });
-    }
+    const R = puntales[1], la = sm(T.tubo - 0.15, T.tubo + 0.2, t) * (1 - sm(T.s4 - 0.3, T.s4, t)); R.G.updateMatrixWorld(true);
+    const ny = R.nutY, P = (y, x = 0, z = 0) => R.G.localToWorld(V(x, y, z));
+    tag(P(ny - 0.3, 0.03), 'TUBO EXTERIOR', '#E25A3A', win(T.tubo - 0.05, T.s4) * la, 0, 0, { px: 50, at: [300, 1330] });
+    tag(P(ny + 0.32, 0.024), 'TUBO INTERIOR', '#C9D1DA', win(T.otro - 0.1, T.s4) * la, 0, 0, { px: 50, at: [300, 640] });
+    R.pin.updateMatrixWorld(true);
+    tag(R.pin.localToWorld(V(0, 0, 0.08)), 'PRISIONERO', CYAN2, win(T.prisionero - 0.05, T.s4) * la, 0, 0, { px: 54, at: [800, 640], s: pop(T.prisionero), ul: CYAN2 });
+    tag(P(ny, 0.05), 'TUERCA', GOLD2, win(T.tuerca - 0.05, T.s4) * la, 0, 0, { px: 54, at: [800, 1330], s: pop(T.tuerca), ul: GOLD2 });
+    chip(540, 1480, 'MARCA LA ALTURA', CYAN2, win(T.altura - 0.05, T.tuerca - 0.05) * la, { px: 50 });
+    chip(540, 1480, 'LA AJUSTA', GOLD2, win(T.ajusta - 0.1, T.s4) * la, { px: 50 });
   }
   // el ángulo
   if (s === 4) {
@@ -1542,6 +1523,7 @@ window.renderCover = () => window.renderAt(window.COVER_T ?? 1.4);
     while (!_r2d) await new Promise(r => setTimeout(r, 30));
     await document.fonts.ready;
     NOISE = noiseTex();
+    await loadAssets();
     buildWorld();
     world.updateMatrixWorld(true);
     scene.traverse(o => { const u = o.material && o.material.uniforms; if (u && u.uTime && !TIMED.includes(u)) TIMED.push(u); });

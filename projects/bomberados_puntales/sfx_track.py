@@ -48,7 +48,7 @@ def sfx_track(path):
     put(_pitch(tic, 0.6), c["sopanda"] - 0.02, -26, 0.1)
     put(_pitch(toque, 0.6), c["durmiente"] - 0.04, -26, 0.4)
     put(_pitch(tic, 0.5), c["durmiente"] - 0.02, -26, 0.1)
-    # la lupa: aparece; el tubo interior sube; entra el prisionero (clic); la tuerca gira (carraca) y aprieta
+    # primer plano del puntal (la cámara se acerca): el tubo interior sube; entra el prisionero (clic); la tuerca gira (carraca) y aprieta
     put(w2, c["tubo"] - 0.25, -27, 0.7)
     put(_pitch(_load("flip"), 1.1), c["tubo"] - 0.1, -27, 0.4)
     put(mono(blip(280, 520, c["prisionero"] - c["otro"] + 0.15)), c["otro"] - 0.3, -33, c["prisionero"] - c["otro"] + 0.15, 0.02, 0.05)
