@@ -19,7 +19,7 @@ function buildBeats() { const T = TT;
   // tu décimo, tumbado en la ladera de delante de la montaña (de ahí sale volando en B2), y dónde se para delante de la cámara
   TT.heroA = tkMoundSpot(0.3, -1.05, 0.25); TT.heroB = { pos: [0, 2.0, 6.4], rot: [0.05, -0.12, 0.02], bend: 0.12 };
   // B9: sale de la cuadrícula (una casilla de delante, tumbado boca arriba) y se para encima de la mesita
-  TT.heroC = { pos: [0.1, 0.25, 0.35], rot: [-1.2, Math.PI, 0.1] }; TT.heroD = { pos: [0, 1.12, 1.0], rot: [0.04, Math.PI + 0.1, -0.03], bend: 0.12 };
+  TT.heroC = { pos: [0.0, 0.45, 1.35], rot: [-0.9, Math.PI, 0.15] }; TT.heroD = { pos: [0, 1.12, 1.0], rot: [0.04, Math.PI + 0.1, -0.03], bend: 0.12 };
 }
 // el vuelo del décimo: curva (sube y viene), girando hasta quedar de cara, con aleteo del papel en el aire
 const _hq0 = new THREE.Quaternion(), _hq1 = new THREE.Quaternion(), _he = new THREE.Euler(), _hp = new THREE.Vector3(), _hc = new THREE.Vector3(), _hb = new THREE.Vector3();
@@ -45,12 +45,12 @@ function stateAt(t) { const T = TT, s = { tk: { hero: null }, bm: null, cal: nul
 
   // ---- B2 · tu décimo sale de la montaña y vuela hacia ti; «• TU DÉCIMO · 20 €»; B3: se deshace en polvo de oro que entra en el bombo
   if (t >= 7.7 && t < 10.7) { const f = heroPath(t, 8.05, 9.3, T.heroA, T.heroB);
-    tk.hero = { pos: f.pos, rot: f.rot, bend: f.bend, glow: 0.6 * ramp(t, 7.7, 8.1), dissolve: seg(t, 9.85, 10.65), dustTo: [0, 1.5, -1.6] };
+    tk.hero = { pos: f.pos, rot: f.rot, bend: f.bend, glow: 0.6 * ramp(t, 7.7, 8.1), dissolve: seg(t, 9.8, 10.32), dustTo: [0, 1.5, -1.6] };
     const H = _v(...f.pos), A = H.clone().add(_v(0.02, 0.0375, 0.002)), B = H.clone().add(_v(-0.02, 0.115, 0.01));
     s.tags[0] = { text: 'TU DÉCIMO', sub: '20 €', anchor: A, at: B, size: 0.032, k: seg(t, T.tu - 0.05, T.tu + 0.6), op: 1 - ramp(t, 9.8, 10.0) }; }
 
   // ---- B3–B4 · el bombo gira («100.000 NÚMEROS»), para, y sale la bola 07421 a la copa; B6 el Gordo sube; B7 el mar de 100.000 bolas
-  const drumOn = t >= 9.96 && t < T.c1, gordo = bump4(t, T.c5, T.c5 + 0.8, 27.4, 27.9), sea = bump4(t, 27.72, 28.95, 32.85, 33.55);   // (el Gordo ya ha bajado cuando la ola llega a su sitio)
+  const drumOn = t >= 9.96 && t < T.c1, gordo = bump4(t, T.c5, T.c5 + 0.8, 27.3, 27.95), sea = bump4(t, 27.72, 28.95, 32.85, 33.55);   // (el Gordo ya ha bajado cuando la ola llega a su sitio)
   if (drumOn || gordo > 0.001 || sea > 0.001) { const W = 2.4, sp = clamp((t - 10.2) / 0.7) - clamp((t - 12.45) / 0.7);
     s.bm = { drum: drumOn ? 1 : 0, spin: W * (rampInt(t, 10.2, 10.9) - rampInt(t, 12.45, 13.15)), flow: eio(clamp(sp)), glow: 0.35 * clamp(sp), out: clamp((t - 12.85) / 0.85), num: '07421',
       gordo, sea, gold: ramp(t, 28.5, 29.1), dim: 0.85 }; }
@@ -59,7 +59,7 @@ function stateAt(t) { const T = TT, s = { tk: { hero: null }, bm: null, cal: nul
   // ---- B4 · (corte c1) tu décimo en lo oscuro y detrás sus 2.050 copias
   if (copiesOn) { const ck = seg(t, T.n2050 - 0.05, T.n2050 + 1.4);
     tk.hero = { pos: [0, 1.0, -0.6], rot: [0.05, -0.12, 0.02], bend: 0.12, glow: 0.35 }; tk.copies = ck; tk.copiesAt = [0, 1.0, -0.6]; tk.copiesRot = [0.05, -0.12, 0.02];
-    s.n2 = { txt: '×' + euro(1 + Math.round(2049 * eo(ck))), sub: 'DÉCIMOS CON TU NÚMERO', op: neonOn(t, T.n2050 - 0.08) * (1 - ramp(t, T.c2 - 0.2, T.c2 - 0.06)), pos: [0.035, 1.32, -1.1], sc: 0.21 }; }
+    s.n2 = { txt: '×' + euro(1 + Math.round(2049 * eo(ck))), sub: 'DÉCIMOS CON TU NÚMERO', op: neonOn(t, T.n2050 - 0.08) * (1 - ramp(t, T.c2 - 0.2, T.c2 - 0.06)), cam: [15, 0.8] }; }
 
   // ---- B5 · (corte c2) la mesita: tu décimo se convierte en 20 monedas; 14 a un lado («PREMIOS»), 6 al otro («LOTERÍAS (ESTADO)»)
   if (t >= T.c2 && t < T.c5) { const tb = 1, dis = seg(t, T.de4 + 0.05, T.n20 + 0.55);
@@ -74,7 +74,7 @@ function stateAt(t) { const T = TT, s = { tk: { hero: null }, bm: null, cal: nul
   if (gordo > 0.001 && t >= T.c5 && t < 27.85) { const dn = seg(t, T.n72k - 0.05, T.n72k + 0.6);
     s.n2 = { txt: euro(dn > 0 ? countTo(400000, 328000, dn) : countTo(0, 400000, seg(t, T.n400k - 0.05, T.n400k + 0.7))) + ' €', sub: 'EL GORDO, POR DÉCIMO',
       op: neonOn(t, T.n400k - 0.12) * (1 - ramp(t, 27.4, 27.7)), cam: [14, 0.78] };
-    s.tags[0] = { text: 'HACIENDA (20 %)', sub: '−72.000 €', anchor: _v(-0.045, 1.105, -0.37), at: _v(-0.2, 0.985, -0.3), size: 0.05,
+    s.tags[0] = { text: 'HACIENDA (20 %)', sub: '−72.000 €', anchor: _v(-0.045, 1.105, -0.37), at: _v(-0.165, 0.985, -0.3), size: 0.046,
       k: seg(t, T.hacienda - 0.05, T.hacienda + 0.5) * 0.8 + 0.2 * seg(t, T.n72k - 0.05, T.n72k + 0.3), op: 1 - ramp(t, 27.4, 27.7), col: '#ff5a4a' }; }
 
   // ---- B7 · «1 DE CADA 100.000» (la bola de oro) y «100.000 AÑOS» (hojas del calendario que se arrancan)
@@ -88,7 +88,7 @@ function stateAt(t) { const T = TT, s = { tk: { hero: null }, bm: null, cal: nul
     s.t3 = { y85: lerp(-0.75, 0.32, eo(seg(t, T.n85 - 0.12, T.n85 + 0.45))), y100: lerp(-0.45, 0.0, eo(seg(t, T.n85 + 0.1, T.n85 + 0.6))) }; }
 
   // ---- B9 · «¿Cuánto te devuelve tu décimo?»: sale de la cuadrícula, se vuelve 20 monedas, se deshacen 7 (quedan 13) y vuelan a otro del público
-  if (t >= T.c4 && t < T.c3) { const f = heroPath(t, T.cuanto8 + 0.05, T.cuanto8 + 1.25, T.heroC, T.heroD, 0.35), dis = seg(t, T.media - 0.05, T.media + 0.7);
+  if (t >= T.c4 && t < T.c3) { const f = heroPath(t, T.cuanto8 - 0.05, T.cuanto8 + 1.2, T.heroC, T.heroD, 0.3), dis = seg(t, T.media - 0.05, T.media + 0.7);
     if (dis < 1) tk.hero = { pos: f.pos, rot: f.rot, bend: f.bend, glow: 0.6, dissolve: dis, dustTo: [0, 0.97, 1.0] };
     const fly = seg(t, T.pero8 + 0.05, T.otro + 0.1);
     s.cr = { k: 0.22 + 0.78 * ramp(t, T.pero8 - 0.3, T.pero8 + 0.3), spot: seg(t, T.pero8, T.lleva + 0.1), cheer: seg(t, T.otro - 0.1, T.c3), who: [6, 9] };
