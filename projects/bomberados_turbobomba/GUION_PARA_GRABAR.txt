@@ -1,7 +1,7 @@
 «ESTA BOMBA NO TIENE MOTOR: LA MUEVE EL AGUA» — la turbobomba (idea de Adrián, Notion «VIERNES 4», vídeo 2:
 «Explicación turbobomba»). Sin familia ni videojuego (Javi, 30 nov): una contradicción que engancha a cualquiera y una idea
 que sorprende, vista en una escena real de día (garaje inundado, la autobomba fuera, vecinos mirando) con la turbobomba en
-rayos X dentro de una lupa flotando encima de su sitio. ≈ 36–38 s.
+rayos X dentro de una lupa flotando encima de su sitio. ≈ 38–40 s.
 
 LA IDEA, EN UNA FRASE: la turbobomba no tiene motor: el agua limpia del camión, a presión, mueve una turbina, y un eje mueve
 la bomba que saca el agua sucia (la limpia vuelve al camión).
@@ -11,34 +11,34 @@ Pega el bloque ENTERO, DESDE LA PRIMERA LÍNEA, TAL CUAL (lo que va entre corche
 Saca 2 o 3 tomas y mándamelas.
 
 ----- COPIAR DESDE AQUÍ (Eleven v3) -----
-[intrigued, urgent] Para sacar el agua de un garaje inundado… [dramatic pause] los bomberos usan MÁS agua.
+[intrigued, urgent] Si opositas a bombero: para vaciar un garaje inundado… [dramatic pause] se usa MÁS agua.
 [surprised, clear] Esta bomba no tiene MOTOR: la mueve el agua.
-[clear, steady] Arriba, el agua limpia del camión, a presión, hace girar una turbina.
-[clear] Un eje la une a la bomba de abajo, que echa fuera el agua sucia.
+[clear, steady] Arriba, el agua del camión, a presión, mueve una turbina.
+[clear] Un eje la une a la bomba de abajo, que saca el agua sucia.
 [satisfied] Y la limpia vuelve al camión.
-[clear, confident] Como va sumergida, no aspira: no hay que cebarla.
+[clear, confident] Va sumergida, así que no aspira: no hay que cebarla.
 [impressed] A diez bares, saca unos MIL QUINIENTOS litros por minuto.
-[challenging, playful] Si el camión deja de mandar agua… ¿A, sigue achicando? ¿B, se para? ¿C, aspira sola? ¡Comenta!
+[serious, then playful] Y cae en el examen: si el camión deja de mandar agua… ¿A, sigue achicando? ¿B, se para? ¿C, aspira sola? ¡Comenta!
 [excited, emphatic] ¡MÁNDASELO a quien quiera ser bombero!
 [energetic] ¿Opositas?… [proud, excited] ¡BOMBERADOS!
 ----- HASTA AQUÍ -----
 
 Si usas Multilingual v2, el mismo texto sin lo que va entre corchetes.
 
-GUION COMPLETO (voz y pantalla) — 3D de día, en una calle de verdad, con el dron que no para:
-1. «Para sacar el agua de un garaje inundado… los bomberos usan más agua.» — la rampa de un garaje comunitario inundada hasta
-   arriba (coches con el agua por las ventanillas), la autobomba en la calle, vecinos mirando y alguno grabando; dos mangueras
-   bajan de la autobomba al agua y una tercera sale escupiendo agua marrón a la alcantarilla. Rótulo «¿MÁS AGUA?».
-2. «Esta bomba no tiene motor: la mueve el agua.» — encima del punto donde se hunden las mangueras aparece la LUPA de cristal
-   con la turbobomba en rayos X; «SIN MOTOR» con el enchufe tachado.
-3. «Arriba, el agua limpia…» — en la lupa, el agua limpia (azul) entra por arriba (1, de lado) y la turbina gira: «TURBINA».
-4. «Un eje la une a la bomba de abajo…» — el eje se ilumina y gira el impulsor de abajo: el agua sucia (marrón) entra por
-   abajo (3) y sale (4) por la manguera hasta la alcantarilla: «BOMBA».
-5. «Y la limpia vuelve al camión.» — el azul sale por 2 y vuelve por su manguera a la autobomba: el circuito se cierra.
-6. «Como va sumergida, no aspira: no hay que cebarla.» — la lupa muestra el agua alrededor del cuerpo: «SUMERGIDA · SIN CEBAR».
-7. «A diez bares, saca unos mil quinientos litros por minuto.» — manómetro a 10 bar y contador «1.500 L/MIN»; el nivel del
-   garaje baja a ojos vistas.
-8. «Si el camión deja de mandar agua…» — la manguera azul se queda floja; tres tarjetas: A SIGUE ACHICANDO · B SE PARA ·
+GUION COMPLETO (voz y pantalla) — v2 (2 dic): imagen normal y nítida (sin desenfoque ni brillos), cielo y luz reales (HDRI de
+Poly Haven), un corte cada 1–2 s con la cámara siempre en lo que pasa, rótulos de 3–5 palabras con la clave subrayada:
+1. «Si opositas a bombero: para vaciar un garaje inundado… se usa más agua.» — la rampa de un garaje inundada (agua marrón con
+   cosas flotando), la autobomba en la calle, vecinos detrás de la cinta; dos mangueras bajan de la autobomba al agua y una
+   tercera escupe agua marrón a la alcantarilla. «SI OPOSITAS A BOMBERO» y «¿MÁS AGUA?».
+2. «Esta bomba no tiene motor: la mueve el agua.» — bajo el agua: la turbobomba entera en el fondo de la rampa, con sus tres
+   mangueras; «SIN MOTOR»; la carcasa se abre en un corte limpio (media carcasa fuera) y se ve por dentro.
+3. «Arriba, el agua del camión…» — el agua limpia (azul) entra por la boca 1, de lado, y gira la turbina: «TURBINA».
+4. «Un eje la une a la bomba de abajo…» — el eje y el rodete de abajo: el agua sucia (marrón) entra por la rejilla de abajo (3)
+   y sale por la boca 4: «BOMBA».
+5. «Y la limpia vuelve al camión.» — fuera: la manguera de vuelta (2) hasta la autobomba, con la flecha.
+6. «Va sumergida…» — bajo el agua, la superficie por encima: «SUMERGIDA · NO ASPIRA · SIN CEBAR».
+7. «A diez bares…» — el cuadro de la bomba (10 BAR) y «1.500 L/MIN»; el agua del garaje baja.
+8. «Y cae en el examen: si el camión deja de mandar agua…» — la manguera de ida sin agua; A SIGUE ACHICANDO · B SE PARA ·
    C ASPIRA SOLA y «💬 COMENTA».
 9. «¡Mándaselo a quien quiera ser bombero!» — el avión de papel.
 10. «¿Opositas? ¡Bomberados!» — la placa de BOMBERADOS.
