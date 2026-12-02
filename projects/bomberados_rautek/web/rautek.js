@@ -661,7 +661,7 @@ function makeHero(o = {}) {
   const tape = new THREE.MeshStandardMaterial({ color: 0xe0d96f, roughness: 0.35, metalness: 0.15, emissive: 0x6b6624, emissiveIntensity: 1.0 });
   const tapeS = new THREE.MeshStandardMaterial({ color: 0xd0d4da, roughness: 0.22, metalness: 0.6, emissive: 0x3a3c42, emissiveIntensity: 1.0 });
   R.tape = [tape, tapeS]; R.legM = { navy, rubber, tape, tapeS };
-  const helm = new THREE.MeshStandardMaterial({ color: o.helmet ?? 0xe8be2c, roughness: 0.2, metalness: 0.05 });
+  const helm = new THREE.MeshPhysicalMaterial({ color: o.helmet ?? 0xe8be2c, roughness: 0.28, metalness: 0.0, clearcoat: 1.0, clearcoatRoughness: 0.08 });
   const chrome = new THREE.MeshStandardMaterial({ color: 0xe6e8ec, metalness: 1.0, roughness: 0.14 });
   const hi = (key, base) => { const m = base.clone(); m.emissive = new THREE.Color(o.hiCol ?? 0x2a9fd0); m.emissiveIntensity = 0; R.mats[key] = R.mats[key] || []; R.mats[key].push(m); return m; };
   const add = (geo, mat, x, y, z, rx = 0, ry = 0, rz = 0, sx = 1, sy = 1, sz = 1, parent = G) => {
@@ -675,7 +675,19 @@ function makeHero(o = {}) {
     add(new THREE.CylinderGeometry(0.091, 0.091, 0.032, 22, 1, true), tape, 0.11 * s, 0.35, 0);
   }
   add(new RoundedBoxGeometry(0.52, 0.22, 0.33, 3, 0.07), jacket, 0, 0.9, 0);                  // faldón del chaquetón
-  R.torso = add(new RoundedBoxGeometry(0.5, 0.64, 0.31, 4, 0.11), jacket, 0, 1.22, 0);        // torso
+  R.torso = add(new RoundedBoxGeometry(0.5, 0.64, 0.31, 7, 0.14), jacket, 0, 1.22, 0);        // torso
+  add(new THREE.TorusGeometry(0.1, 0.036, 10, 28), jacket, 0, 1.53, 0.0, Math.PI / 2, 0, 0);          // cuello alto del chaquetón
+  const flap = std(0x141924, 0.85); flap.normalMap = jacket.normalMap;
+  add(new RoundedBoxGeometry(0.07, 0.6, 0.02, 2, 0.008), flap, 0, 1.2, -0.158);                          // tapeta de la cremallera
+  for (let k = 0; k < 4; k++) add(new THREE.CylinderGeometry(0.008, 0.008, 0.006, 12), chrome, 0, 1.0 + k * 0.13, -0.17, Math.PI / 2, 0, 0);
+  for (const s of [-1, 1]) {                                                                           // bolsillos de pecho con solapa
+    add(new RoundedBoxGeometry(0.13, 0.14, 0.025, 2, 0.01), jacket, 0.13 * s, 1.27, -0.157);
+    add(new RoundedBoxGeometry(0.14, 0.045, 0.03, 2, 0.01), flap, 0.13 * s, 1.335, -0.16);
+    add(new RoundedBoxGeometry(0.15, 0.12, 0.035, 2, 0.012), jacket, 0.15 * s, 1.0, -0.15);              // bolsillos bajos
+  }
+  { const tt = canvasTex(512, 96, (x) => { x.clearRect(0, 0, 512, 96); x.fillStyle = '#e8eaee'; x.font = '700 78px Arial'; x.textAlign = 'center'; x.fillText('BOMBEROS', 256, 78); });
+    const tm = new THREE.MeshStandardMaterial({ map: tt, transparent: true, roughness: 0.25, metalness: 0.5, emissive: 0x3a3c42, emissiveMap: tt, emissiveIntensity: 1, depthWrite: false });
+    const lab = add(new THREE.PlaneGeometry(0.38, 0.072), tm, 0, 1.26, 0.158, 0, 0, 0); lab.castShadow = false; }   // rótulo reflectante en la espalda
   for (const [y, m] of [[0.94, tape], [0.985, tapeS], [1.37, tape]]) add(new RoundedBoxGeometry(0.515, 0.036, 0.325, 2, 0.016), m, 0, y, 0);
   for (const s of [-1, 1]) add(new THREE.SphereGeometry(0.1, 16, 12), jacket, 0.262 * s, 1.465, 0);       // hombros
   // cabeza: verdugo, capucha, casco, cubrenucas
@@ -688,7 +700,7 @@ function makeHero(o = {}) {
   add(new RoundedBoxGeometry(0.026, 0.026, 0.3, 2, 0.012), helm, 0, 1.868, 0.012);
   add(new THREE.CylinderGeometry(0.16, 0.175, 0.13, 22, 1, true, Math.PI * 0.18, Math.PI * 0.64), rubber, 0, 1.61, 0.03, 0, -Math.PI / 2, 0);
   if (o.noEra) {                       // sin ERA (rescate en tráfico): pantalla facial ahumada bajada y cinturón
-    const shield = new THREE.MeshStandardMaterial({ color: 0x3a3018, roughness: 0.05, metalness: 0.7, transparent: true, opacity: 0.9 });
+    const shield = new THREE.MeshPhysicalMaterial({ color: 0xb8924a, roughness: 0.06, metalness: 1.0, clearcoat: 1, envMapIntensity: 1.5 });
     add(new THREE.CylinderGeometry(0.175, 0.17, 0.2, 32, 1, true, Math.PI * 0.6, Math.PI * 0.8), shield, 0, 1.63, 0.0, 0.08, 0, 0);
     add(new THREE.TorusGeometry(0.176, 0.008, 6, 40, Math.PI * 0.8), helm, 0, 1.73, 0.0, Math.PI / 2, 0, Math.PI * 0.1 + Math.PI);
     add(new RoundedBoxGeometry(0.54, 0.065, 0.35, 2, 0.02), std(0x161719, 0.7), 0, 0.93, 0.0);
@@ -813,9 +825,15 @@ function makeHero(o = {}) {
     const fo = add(new THREE.CylinderGeometry(0.062, 0.057, 1, 14), jacket, 0, 0, 0);
     const band = add(new THREE.CylinderGeometry(0.0625, 0.0625, 0.03, 14, 1, true), tape, 0, 0, 0);
     const glove = new THREE.Group(); G.add(glove);
-    const gmat = std(0x16171a, 0.82);
+    const gmat = std(0x1d1b19, 0.7); gmat.normalMap = fabricNormal(); gmat.normalScale = new THREE.Vector2(0.5, 0.5);
+    const gback = std(0xc9a227, 0.55);
     add(new RoundedBoxGeometry(0.085, 0.1, 0.045, 2, 0.02), gmat, 0, -0.045, 0, 0, 0, 0, 1, 1, 1, glove);         // palma
-    add(new RoundedBoxGeometry(0.08, 0.06, 0.05, 2, 0.022), gmat, 0, -0.105, 0.006, 0.5, 0, 0, 1, 1, 1, glove);   // dedos (cerrados)
+    for (let f = 0; f < 4; f++) {                                                                       // cuatro dedos, doblados
+      const fx = (-0.03 + f * 0.02) * s, L = f === 0 || f === 3 ? 0.032 : 0.038;
+      add(new THREE.CapsuleGeometry(0.0105, L, 4, 8), gmat, fx, -0.108, -0.004, 0.25, 0, 0, 1, 1, 1, glove);
+      add(new THREE.CapsuleGeometry(0.0098, L * 0.8, 4, 8), gmat, fx, -0.142, 0.018, 1.2, 0, 0, 1, 1, 1, glove);
+    }
+    add(new RoundedBoxGeometry(0.07, 0.07, 0.012, 2, 0.005), gback, 0, -0.05, -0.024, 0, 0, 0, 1, 1, 1, glove);   // refuerzo del dorso
     add(new THREE.CapsuleGeometry(0.014, 0.035, 4, 8), gmat, -0.046 * s, -0.05, -0.012, 0, 0, 0.5 * s, 1, 1, 1, glove);   // pulgar
     add(new THREE.CylinderGeometry(0.06, 0.064, 0.06, 14), gmat, 0, 0.02, 0, 0, 0, 0, 1, 1, 1, glove);         // puño del guante
     R.arms.push({ s, up, el, fo, band, glove });
@@ -978,81 +996,128 @@ function capsule(a, b, r, m, p) { const k = new THREE.Mesh(new THREE.CapsuleGeom
 // ------------------------------------------------------------------ el coche accidentado: el techo se abate hacia delante (bisagra arriba del parabrisas), la puerta del conductor se abre,
 // el respaldo del conductor se tumba; dentro, el herido sentado (cabeza caída o erguida, o con la mano en el cuello)
 function makeRescueCar(col) {
+  // turismo de 4 puertas (genérico, sin marca ni matrícula): carrocería con perfil curvo y pasos de rueda, pintura con barniz,
+  // cristales que reflejan el cielo, faros, pilotos, retrovisores, neumáticos con dibujo y llantas; el morro, abollado contra
+  // el guardarraíl. La puerta del conductor (bisagra delante) y el hueco del conductor, como en la plantilla.
   const G = new THREE.Group(), R = { G };
-  const paint = new THREE.MeshStandardMaterial({ color: col, roughness: 0.3, metalness: 0.5 });
-  const dark = std(0x111214, 0.85), trim = std(0x26282c, 0.7), seatM = std(0x2b2e34, 0.9), chrome = new THREE.MeshStandardMaterial({ color: 0xd8dbe0, metalness: 1, roughness: 0.2 });
-  const glassM = new THREE.MeshStandardMaterial({ color: 0x1b2632, roughness: 0.04, metalness: 0.5, transparent: true, opacity: 0.42, depthWrite: false, side: THREE.DoubleSide });
+  const paint = new THREE.MeshPhysicalMaterial({ color: col, metalness: 0.55, roughness: 0.34, clearcoat: 1.0, clearcoatRoughness: 0.05, envMapIntensity: 1.2 });
+  const plastic = new THREE.MeshStandardMaterial({ color: 0x17181a, roughness: 0.78, metalness: 0.0 });
+  const trim = std(0x26282c, 0.75), seatM = std(0x2f3237, 0.95), dark = std(0x0e0f11, 0.85);
+  seatM.normalMap = fabricNormal(); seatM.normalScale = new THREE.Vector2(0.6, 0.6);
+  const chrome = new THREE.MeshStandardMaterial({ color: 0xdfe2e6, metalness: 1, roughness: 0.12 });
+  const glassM = new THREE.MeshPhysicalMaterial({ color: 0x182430, roughness: 0.02, metalness: 0.0, transmission: 0, transparent: true, opacity: 0.38, clearcoat: 1, envMapIntensity: 1.6, depthWrite: false, side: THREE.DoubleSide });
   const add = (geo, mat, x, y, z, rx = 0, ry = 0, rz = 0, p = G) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.rotation.set(rx, ry, rz); m.castShadow = true; m.receiveShadow = true; p.add(m); return m; };
-  const bar = (a, b, r, mat, p = G) => { const m = new THREE.Mesh(new THREE.CylinderGeometry(r, r, 1, 10), mat); between(m, a, b); m.castShadow = true; p.add(m); return m; };
-  // carrocería: delante, detrás, el lado del acompañante, el estribo del conductor y el suelo
-  add(new RoundedBoxGeometry(1.5, 0.62, 1.78, 4, 0.14), paint, 1.36, 0.61, 0);
-  add(new RoundedBoxGeometry(1.62, 0.62, 1.78, 4, 0.14), paint, -1.29, 0.61, 0);
-  add(new THREE.BoxGeometry(1.12, 0.62, 0.06), paint, 0.07, 0.61, SW - 0.03);
-  add(new THREE.BoxGeometry(1.12, 0.14, 0.12), paint, 0.07, 0.37, -SW + 0.06);
-  add(new THREE.BoxGeometry(1.12, 0.06, 1.7), dark, 0.07, 0.33, 0);
-  add(new THREE.BoxGeometry(4.24, 0.12, 1.82), std(0x0d0d0f, 0.9), 0, 0.3, 0);
-  // el capó, levantado y arrugado por el golpe, y la esquina delantera derecha abollada contra el guardarraíl
-  add(new THREE.BoxGeometry(1.25, 0.05, 1.62), paint, 1.42, 0.97, -0.02, 0.0, 0, -0.1);
-  add(new THREE.BoxGeometry(0.5, 0.05, 0.7), paint, 1.75, 1.06, 0.45, 0.25, 0, -0.35);
-  add(new RoundedBoxGeometry(0.4, 0.5, 0.5, 2, 0.1), std(0x22242a, 0.8), 2.0, 0.6, 0.66, 0, 0.5, 0.1);
-  // montantes delanteros y parabrisas (se quedan); los cortes de los demás montantes (muñones)
-  for (const s of [-1, 1]) bar(V(0.62, 0.92, s * 0.8), V(0.31, 1.385, s * 0.78), 0.05, paint);
-  for (const s of [-1, 1]) { bar(V(-0.48, 0.92, s * 0.83), V(-0.48, 1.0, s * 0.83), 0.06, paint); bar(V(-1.28, 0.92, s * 0.83), V(-1.24, 1.0, s * 0.83), 0.085, paint); }
+  const bar = (a, b, r, mat, p = G) => { const m = new THREE.Mesh(new THREE.CylinderGeometry(r, r, 1, 12), mat); between(m, a, b); m.castShadow = true; p.add(m); return m; };
+  // perfil lateral → pieza extruida a lo ancho (z), con bordes redondeados; arch: [centro x, radio] de cada paso de rueda
+  const prof = (pts, arches, width, z0 = 0, bev = 0.06) => {
+    const s = new THREE.Shape(); s.moveTo(pts[0][0], pts[0][1]);
+    const bottom = pts[0][1];
+    for (let i = 1; i < pts.length; i++) s.lineTo(pts[i][0], pts[i][1]);
+    // vuelta por abajo (de derecha a izquierda) con los arcos de rueda
+    const a0 = Math.asin(cl((bottom - 0.33) / 0.37, -1, 1)), rtl = pts[pts.length - 1][0] > pts[0][0];
+    const xs = arches.slice().sort((a, b) => rtl ? b[0] - a[0] : a[0] - b[0]);
+    for (const [cx, r] of xs) {
+      if (rtl) { s.lineTo(cx + r, bottom); s.absarc(cx, 0.33, r, a0, Math.PI - a0, false); }
+      else { s.lineTo(cx - r, bottom); s.absarc(cx, 0.33, r, Math.PI - a0, a0, true); }
+    }
+    s.lineTo(pts[0][0], pts[0][1]);
+    const g = new THREE.ExtrudeGeometry(s, { depth: width - 2 * bev, bevelEnabled: true, bevelThickness: bev, bevelSize: bev * 0.8, bevelSegments: 5, curveSegments: 28 });
+    g.translate(0, 0, -(width - 2 * bev) / 2 + z0); g.computeVertexNormals(); return g;
+  };
+  // morro (x 0.62 → 2.14): paragolpes, faros, capó hasta el parabrisas
+  const front = prof([[0.62, 0.27], [0.62, 0.97], [1.15, 0.94], [1.75, 0.89], [2.02, 0.83], [2.12, 0.74], [2.15, 0.56], [2.12, 0.38], [2.04, 0.27]], [[1.3, 0.37]], 1.78);
+  // el golpe: la esquina delantera derecha (z > 0) se hunde y se arruga
+  { const p = front.attributes.position; for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i), z = p.getZ(i);
+      const k = sm(1.55, 2.15, x) * sm(-0.2, 0.85, z); if (k <= 0) continue;
+      const n = Math.sin(x * 23.1 + z * 17.3) * Math.cos(y * 19.7 + x * 7.1);
+      p.setX(i, x - 0.24 * k - 0.025 * k * n); p.setY(i, y + 0.03 * k * n + 0.04 * k * sm(0.7, 0.95, y)); p.setZ(i, z - 0.05 * k * sm(0.8, 0.9, z)); }
+    front.computeVertexNormals(); }
+  add(front, paint, 0, 0, 0);
+  // trasera (x −2.14 → −0.5): maletero
+  add(prof([[-0.5, 0.27], [-0.5, 0.97], [-1.25, 0.99], [-1.9, 0.97], [-2.08, 0.9], [-2.15, 0.7], [-2.14, 0.42], [-2.06, 0.27]], [[-1.3, 0.37]], 1.78), paint, 0, 0, 0);
+  // costado del acompañante (dos puertas) y estribo del conductor; suelo y bajos
+  add(prof([[-0.5, 0.27], [-0.5, 0.97], [0.62, 0.97], [0.62, 0.27]], [], 0.07, 0, 0.02), paint, 0, 0, SW - 0.035);
+  add(new RoundedBoxGeometry(1.12, 0.16, 0.12, 3, 0.04), paint, 0.06, 0.36, -SW + 0.06);
+  add(new THREE.BoxGeometry(4.1, 0.08, 1.66), dark, 0, 0.3, 0);
+  add(new THREE.BoxGeometry(1.12, 0.06, 1.7), trim, 0.07, 0.33, 0);
+  for (const x of [1.3, -1.3]) add(new THREE.BoxGeometry(0.8, 0.36, 1.5), dark, x, 0.5, 0);            // pasos de rueda por dentro
+  // juntas de puertas y del capó (líneas oscuras), manillas
+  const seam = std(0x0a0b0c, 0.9);
+  for (const x of [-0.49, 0.06, 0.61]) add(new THREE.BoxGeometry(0.008, 0.6, 0.004), seam, x, 0.64, SW + 0.002);
+  for (const x of [-0.25, 0.34]) add(new RoundedBoxGeometry(0.16, 0.03, 0.03, 2, 0.01), chrome, x, 0.86, SW + 0.012);
+  // paragolpes de plástico, rejilla, faros y pilotos
+  add(new RoundedBoxGeometry(0.16, 0.2, 1.74, 3, 0.06), plastic, 2.04, 0.42, -0.02, 0, 0.0, 0);
+  add(new RoundedBoxGeometry(0.16, 0.2, 1.74, 3, 0.06), plastic, -2.07, 0.42, 0);
+  add(new RoundedBoxGeometry(0.06, 0.14, 0.62, 2, 0.03), dark, 2.08, 0.66, -0.08);
+  add(new THREE.BoxGeometry(0.02, 0.012, 0.6), chrome, 2.105, 0.735, -0.08);
+  const lens = new THREE.MeshPhysicalMaterial({ color: 0xffffff, roughness: 0.02, transparent: true, opacity: 0.35, clearcoat: 1, depthWrite: false });
+  const lampIn = new THREE.MeshStandardMaterial({ color: 0xe8e8e8, metalness: 1, roughness: 0.15, emissive: 0xfff2d8, emissiveIntensity: 0.25 });
+  for (const z of [-0.62, 0.55]) { const broken = z > 0; add(new RoundedBoxGeometry(0.1, 0.13, 0.34, 3, 0.04), broken ? dark : lampIn, broken ? 1.88 : 2.07, 0.75, z); if (!broken) add(new RoundedBoxGeometry(0.11, 0.14, 0.35, 3, 0.045), lens, 2.08, 0.75, z); }
+  const tail = new THREE.MeshPhysicalMaterial({ color: 0x8a0a0a, roughness: 0.1, clearcoat: 1, emissive: 0x3a0000, emissiveIntensity: 1 });
+  for (const z of [-0.62, 0.62]) add(new RoundedBoxGeometry(0.06, 0.14, 0.34, 3, 0.04), tail, -2.12, 0.8, z);
+  // matrículas en blanco (franja azul, sin números)
+  const plateT = canvasTex(256, 56, (x) => { x.fillStyle = '#f4f4f0'; x.fillRect(0, 0, 256, 56); x.fillStyle = '#1d3f9a'; x.fillRect(0, 0, 24, 56); x.strokeStyle = '#222'; x.lineWidth = 3; x.strokeRect(1.5, 1.5, 253, 53); });
+  const plateM = new THREE.MeshStandardMaterial({ map: plateT, roughness: 0.4, metalness: 0.2 });
+  add(new THREE.PlaneGeometry(0.52, 0.11), plateM, -2.155, 0.55, 0, 0, -Math.PI / 2, 0);
+  add(new THREE.PlaneGeometry(0.52, 0.11), plateM, 2.135, 0.47, -0.1, 0, Math.PI / 2, 0.06);
+  // intermitentes de emergencia (las esquinas)
+  for (const [x, z] of [[2.06, 0.84], [2.08, -0.84], [-2.1, 0.84], [-2.1, -0.84]]) { const b = add(new RoundedBoxGeometry(0.08, 0.06, 0.12, 2, 0.02), new THREE.MeshBasicMaterial({ color: 0x3a2200 }), x, 0.7, z); hz.push(b.material); }
+  // el capó, levantado y arrugado por el golpe
+  add(new RoundedBoxGeometry(0.95, 0.03, 0.9, 2, 0.012), paint, 1.62, 0.97, 0.42, 0.16, 0.08, -0.14);
+  // montantes, parabrisas, techo, lunas y ventanillas (del acompañante y trasera del conductor)
+  for (const s of [-1, 1]) { bar(V(0.62, 0.95, s * 0.8), V(0.31, 1.385, s * 0.76), 0.04, paint); bar(V(-0.49, 0.96, s * 0.83), V(-0.5, 1.39, s * 0.78), 0.045, paint); bar(V(-1.28, 0.98, s * 0.83), V(-1.0, 1.39, s * 0.78), 0.07, paint); }
   const quad = (pts, p = G) => { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pts.flat(), 3)); g.setIndex([0, 1, 2, 0, 2, 3]); g.computeVertexNormals(); const m = new THREE.Mesh(g, glassM); m.renderOrder = 5; p.add(m); return m; };
-  quad([[0.64, 0.93, 0.78], [0.64, 0.93, -0.78], [0.31, 1.385, -0.77], [0.31, 1.385, 0.77]]);           // parabrisas
-  // el techo (con los montantes B y C cortados por arriba): gira sobre la bisagra de arriba del parabrisas
+  quad([[0.64, 0.95, 0.78], [0.64, 0.95, -0.78], [0.31, 1.385, -0.76], [0.31, 1.385, 0.76]]);           // parabrisas
+  quad([[-1.3, 0.99, 0.8], [-1.3, 0.99, -0.8], [-1.02, 1.385, -0.77], [-1.02, 1.385, 0.77]]);           // luna trasera
+  quad([[0.6, 0.97, 0.85], [-0.47, 0.97, 0.85], [-0.48, 1.38, 0.79], [0.3, 1.38, 0.79]]);               // ventanillas del acompañante
+  quad([[-0.52, 0.97, 0.85], [-1.26, 0.99, 0.85], [-1.02, 1.38, 0.79], [-0.52, 1.38, 0.79]]);
+  quad([[-0.52, 0.97, -0.85], [-1.26, 0.99, -0.85], [-1.02, 1.38, -0.79], [-0.52, 1.38, -0.79]]);       // trasera del conductor
   const roof = new THREE.Group(); roof.position.copy(ROOF_H); G.add(roof); R.roof = roof;
-  const rl = (x, y, z) => V(x - ROOF_H.x, y - ROOF_H.y, z - ROOF_H.z);
-  add(new RoundedBoxGeometry(1.75, 0.07, 1.6, 2, 0.03), paint, -0.27 - ROOF_H.x, 1.415 - ROOF_H.y, 0, 0, 0, 0, roof);
-  for (const s of [-1, 1]) {
-    bar(rl(-0.48, 1.0, s * 0.83), rl(-0.5, 1.39, s * 0.8), 0.06, paint, roof);
-    bar(rl(-1.24, 1.0, s * 0.83), rl(-1.0, 1.39, s * 0.8), 0.085, paint, roof);
-    bar(rl(0.3, 1.39, s * 0.78), rl(-1.0, 1.39, s * 0.8), 0.04, paint, roof);
-  }
-  quad([rl(-1.3, 1.0, 0.8), rl(-1.3, 1.0, -0.8), rl(-1.02, 1.385, -0.78), rl(-1.02, 1.385, 0.78)].map(v => [v.x, v.y, v.z]), roof);     // luna trasera
-  // dentro: salpicadero, volante, asientos (el respaldo del conductor se tumba)
-  add(new THREE.BoxGeometry(0.36, 0.24, 1.6), trim, 0.55, 0.97, 0);
-  const wheelS = add(new THREE.TorusGeometry(0.17, 0.02, 8, 28), dark, 0.3, 1.04, -0.4, 0, Math.PI / 2, 0); wheelS.rotation.set(0, Math.PI / 2, 0); wheelS.rotateX(-0.45);
-  bar(V(0.3, 1.04, -0.4), V(0.45, 0.95, -0.4), 0.025, dark);
+  add(new RoundedBoxGeometry(1.78, 0.06, 1.62, 3, 0.03), paint, -0.27 - ROOF_H.x, 1.41 - ROOF_H.y, 0, 0, 0, 0, roof);
+  for (const s of [-1, 1]) add(new RoundedBoxGeometry(1.5, 0.025, 0.025, 2, 0.01), dark, -0.3 - ROOF_H.x, 1.45 - ROOF_H.y, s * 0.62, 0, 0, 0, roof);   // barras del techo
+  // retrovisores
+  for (const s of [-1, 1]) { add(new RoundedBoxGeometry(0.06, 0.1, 0.17, 2, 0.03), paint, 0.56, 1.03, s * 0.98); add(new THREE.BoxGeometry(0.06, 0.03, 0.06), plastic, 0.58, 1.0, s * 0.9); }
+  // dentro: salpicadero, volante, asientos con reposacabezas
+  add(new RoundedBoxGeometry(0.4, 0.24, 1.6, 3, 0.06), trim, 0.55, 0.97, 0);
+  const wheelS = add(new THREE.TorusGeometry(0.17, 0.022, 10, 36), dark, 0.3, 1.04, -0.4); wheelS.rotation.set(0, Math.PI / 2, 0); wheelS.rotateX(-0.45);
+  bar(V(0.3, 1.04, -0.4), V(0.45, 0.95, -0.4), 0.028, dark);
   for (const z of [-0.42, 0.42]) {
-    add(new RoundedBoxGeometry(0.5, 0.13, 0.5, 2, 0.05), seatM, -0.13, 0.5, z);
+    add(new RoundedBoxGeometry(0.5, 0.13, 0.5, 3, 0.05), seatM, -0.13, 0.5, z);
     const sb = new THREE.Group(); sb.position.set(-0.36, 0.56, z); G.add(sb);
-    add(new RoundedBoxGeometry(0.12, 0.62, 0.5, 2, 0.05), seatM, -0.07 + 0.06, 0.29, 0, 0, 0, 0.2, sb);
-    add(new RoundedBoxGeometry(0.1, 0.16, 0.26, 2, 0.04), seatM, -0.14 + 0.06, 0.66, 0, 0, 0, 0.2, sb);
+    add(new RoundedBoxGeometry(0.12, 0.62, 0.5, 3, 0.05), seatM, -0.01, 0.29, 0, 0, 0, 0.2, sb);
+    add(new RoundedBoxGeometry(0.1, 0.16, 0.26, 3, 0.04), seatM, -0.08, 0.66, 0, 0, 0, 0.2, sb);
     if (z < 0) R.seatBack = sb;
   }
-  // ruedas
-  const rimM = new THREE.MeshStandardMaterial({ color: 0xb8bcc4, metalness: 0.9, roughness: 0.3 });
+  add(new RoundedBoxGeometry(0.42, 0.5, 1.5, 3, 0.06), seatM, -1.05, 0.72, 0, 0, 0, 0.15);                 // asiento trasero
+  // ruedas: neumático (perfil girado, con dibujo), llanta de 5 radios y disco
+  const tread = canvasTex(64, 512, (x) => { x.fillStyle = '#808080'; x.fillRect(0, 0, 64, 512); x.fillStyle = '#202020'; for (let i = 0; i < 512; i += 16) { x.fillRect(0, i, 64, 5); x.fillRect(28, i + 8, 8, 8); } });
+  tread.wrapS = tread.wrapT = THREE.RepeatWrapping;
+  const tyreM = new THREE.MeshStandardMaterial({ color: 0x141414, roughness: 0.92, bumpMap: tread, bumpScale: 2.5 });
+  const rimM = new THREE.MeshStandardMaterial({ color: 0xbfc3c9, metalness: 0.95, roughness: 0.25 });
+  const tp = []; for (let i = 0; i <= 16; i++) { const a = -Math.PI / 2 + Math.PI * i / 16; tp.push(new THREE.Vector2(0.215 + 0.105 * Math.cos(a) * 1.0, 0.11 * Math.sin(a))); }
+  const tyreG = new THREE.LatheGeometry(tp.map(v => new THREE.Vector2(v.x, v.y)).reverse(), 40); tyreG.rotateX(Math.PI / 2);
   for (const [x, z] of [[1.3, 0.75], [-1.3, 0.75], [1.3, -0.75], [-1.3, -0.75]]) {
-    const w = new THREE.Group(); w.position.set(x, 0.32, z); G.add(w);
-    add(new THREE.CylinderGeometry(0.32, 0.32, 0.22, 28), M.rubber, 0, 0, 0, Math.PI / 2, 0, 0, w);
-    add(new THREE.CylinderGeometry(0.21, 0.21, 0.225, 24), rimM, 0, 0, 0, Math.PI / 2, 0, 0, w);
+    const w = new THREE.Group(); w.position.set(x, 0.32, z); w.rotation.y = x > 0 && z > 0 ? 0.25 : 0; G.add(w);     // la delantera derecha, girada por el golpe
+    const ty = new THREE.Mesh(tyreG, tyreM); ty.rotation.x = Math.PI / 2; ty.castShadow = ty.receiveShadow = true; w.add(ty);
+    const sgn = Math.sign(z);
+    add(new THREE.CylinderGeometry(0.205, 0.205, 0.03, 32), rimM, 0, 0, sgn * 0.085, Math.PI / 2, 0, 0, w);
+    add(new THREE.CylinderGeometry(0.17, 0.17, 0.035, 32), dark, 0, 0, sgn * 0.09, Math.PI / 2, 0, 0, w);
+    for (let k = 0; k < 5; k++) { const a = k / 5 * Math.PI * 2; const sp = add(new THREE.BoxGeometry(0.045, 0.17, 0.03), rimM, Math.cos(a) * 0.09, Math.sin(a) * 0.09, sgn * 0.1, 0, 0, a - Math.PI / 2, w); sp.castShadow = false; }
+    add(new THREE.CylinderGeometry(0.045, 0.045, 0.04, 20), rimM, 0, 0, sgn * 0.105, Math.PI / 2, 0, 0, w);
   }
-  for (const z of [-0.6, 0.6]) { add(new THREE.BoxGeometry(0.04, 0.1, 0.3), GLOW(0xfff4dd, 0.9), 2.12, 0.74, z); add(new THREE.BoxGeometry(0.04, 0.1, 0.3), GLOW(0x9a1010, 1.0), -2.11, 0.76, z); }
-  for (const [x, z] of [[2.1, 0.84], [2.1, -0.84], [-2.1, 0.84], [-2.1, -0.84]]) { const b = add(new THREE.BoxGeometry(0.12, 0.08, 0.14), new THREE.MeshBasicMaterial({ color: 0x3a2200 }), x, 0.72, z); hz.push(b.material); }
-  // la puerta del conductor (sin marco de ventanilla: el cristal ya está fuera)
+  // la puerta del conductor (sin cristal: está roto), con su panel, manilla y bolsillo
   const door = new THREE.Group(); door.position.copy(HINGE); G.add(door);
-  add(new RoundedBoxGeometry(1.1, 0.62, 0.055, 3, 0.02), paint, -0.55, 0.61, -0.03, 0, 0, 0, door);
-  add(new THREE.BoxGeometry(1.03, 0.55, 0.02), trim, -0.55, 0.62, 0.006, 0, 0, 0, door);
-  add(new THREE.BoxGeometry(0.16, 0.03, 0.025), chrome, -0.86, 0.83, -0.07, 0, 0, 0, door);
+  const dShape = new THREE.Shape(); dShape.moveTo(0, 0.3); dShape.lineTo(0, 0.95); dShape.lineTo(-1.1, 0.95); dShape.lineTo(-1.1, 0.38); dShape.quadraticCurveTo(-1.08, 0.3, -1.0, 0.3); dShape.lineTo(0, 0.3);
+  const dG = new THREE.ExtrudeGeometry(dShape, { depth: 0.03, bevelEnabled: true, bevelThickness: 0.02, bevelSize: 0.015, bevelSegments: 4 }); dG.translate(0, 0, -0.065);
+  add(dG, paint, 0, 0, 0, 0, 0, 0, door);
+  add(new THREE.BoxGeometry(1.03, 0.55, 0.02), trim, -0.55, 0.62, 0.0, 0, 0, 0, door);
+  add(new RoundedBoxGeometry(0.16, 0.03, 0.03, 2, 0.01), chrome, -0.86, 0.86, -0.085, 0, 0, 0, door);
+  add(new RoundedBoxGeometry(0.5, 0.08, 0.05, 2, 0.02), dark, -0.5, 0.48, 0.02, 0, 0, 0, door);
+  for (let i = 0; i < 9; i++) add(new THREE.BoxGeometry(0.03 + 0.03 * rnd(i), 0.02, 0.02 + 0.02 * rnd(i + 3)), glassM, -0.15 - 0.9 * rnd(i * 2.3), 0.955, -0.035, 0, rnd(i * 5) * 2, 0, door);   // restos de cristal en el marco
   R.door = door;
-  // el herido, sentado (por encima del asiento, la cabeza por debajo del techo)
-  const P = new THREE.Group(); G.add(P); R.seat = P;
-  const jacket = std(JACKET, 0.85), jeans = std(JEANS, 0.85), skin = std(SKIN, 0.6), hair = std(HAIR, 0.9);
-  capsule(V(-0.2, 0.68, -0.42), V(-0.1, 1.06, -0.42), 0.15, jacket, P);
-  for (const z of [-0.32, -0.52]) { capsule(V(-0.12, 0.64, z), V(0.24, 0.66, z), 0.075, jeans, P); capsule(V(0.26, 0.63, z), V(0.36, 0.42, z), 0.065, jeans, P); const sh = new THREE.Mesh(new RoundedBoxGeometry(0.2, 0.08, 0.1, 2, 0.03), std(0x1c1c1e, 0.6)); sh.position.set(0.42, 0.4, z); P.add(sh); }
-  const armL = new THREE.Group(), armR = new THREE.Group(), armN = new THREE.Group(); P.add(armL, armR, armN);
-  for (const [z, g] of [[-0.23, armR], [-0.61, armL]]) { capsule(V(-0.1, 1.02, z), V(0.02, 0.82, z), 0.05, jacket, g); capsule(V(0.04, 0.8, z), V(0.2, 0.72, z), 0.045, jacket, g); const hd = new THREE.Mesh(new THREE.SphereGeometry(0.045, 10, 8), skin); hd.position.set(0.24, 0.71, z); g.add(hd); }
-  // la mano izquierda en el cuello (dolor cervical; la que se ve desde la ventanilla)
-  capsule(V(-0.1, 1.02, -0.6), V(0.06, 0.9, -0.68), 0.05, jacket, armN); capsule(V(0.07, 0.9, -0.68), V(0.0, 1.1, -0.52), 0.045, jacket, armN);
-  const hn = new THREE.Mesh(new THREE.SphereGeometry(0.047, 10, 8), skin); hn.position.set(-0.01, 1.13, -0.5); armN.add(hn); armN.visible = false;
-  R.armR = armR; R.armL = armL; R.armN = armN;
-  capsule(V(-0.07, 1.08, -0.42), V(-0.03, 1.15, -0.42), 0.045, skin, P);
-  const head = new THREE.Group(); head.position.set(-0.01, 1.2, -0.42); P.add(head);
-  const hm = new THREE.Mesh(new THREE.SphereGeometry(0.1, 18, 14), skin); hm.scale.set(1, 1.12, 0.92); head.add(hm);
-  const hr = new THREE.Mesh(new THREE.SphereGeometry(0.104, 18, 14, 0, Math.PI * 2, 0, 1.6), hair); hr.rotation.set(0, 0, 0.35); hr.position.set(-0.02, 0.012, 0); head.add(hr);
-  R.head = head;
-  G.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
+  // (el herido sentado de la plantilla no se usa: hay otro articulado)
+  const P = new THREE.Group(); G.add(P); R.seat = P; P.visible = false;
+  G.traverse(o => { if (o.isMesh && o.material !== glassM && o.material !== lens) { o.castShadow = true; o.receiveShadow = true; } });
   return R;
 }
 // el herido tumbado (boca arriba, la cabeza hacia −x): en la tabla o en el suelo
