@@ -8,7 +8,7 @@
   del auxiliador bajo las axilas del herido. 3. Coger uno de los antebrazos de la víctima con una mano. 4. Sujetar
   fuertemente la mandíbula con la otra para extraer a la víctima del vehículo.»
   - «lo saca solo» / «un solo rescatador» → «realizado por un único rescatador».
-  - «Solo si no hay otra: el coche arde, va a caer… o se le ha parado el corazón» → «situaciones de máxima urgencia como:
+  - «solo se hace si no hay tiempo: el coche arde, va a caer… o se le ha parado el corazón» → «situaciones de máxima urgencia como:
     vehículo ardiendo; vehículo a punto de caer y no poderlo asegurar; paciente en parada cardiorrespiratoria».
   - «Uno: libera sus piernas. Dos: tus brazos, bajo sus axilas. Tres: coges su antebrazo. Cuatro: la otra mano, fuerte en
     la mandíbula… ¡y fuera!» → los cuatro pasos de la ficha.
@@ -17,8 +17,8 @@
     inminente de muerte, p. ej. parada) la extracción es inmediata por la vía más rápida y «se prescinde de los dispositivos
     que limitan la movilidad espinal si retrasan el rescate»; al herido estable se le saca con tabla espinal y la menor
     angulación posible.
-- «Para sacar a alguien de un coche hacen falta varios bomberos y una tabla» → lo habitual (plan estable: tabla espinal,
-  extracción controlada, misma tabla de Adrián), por contraste con «un único rescatador».
+- «Con tabla: más suave» (rótulo) → lo habitual con el herido estable (plan estable: tabla espinal, extracción controlada,
+  misma tabla de Adrián), por contraste con «un único rescatador».
 - La pregunta del final: solo «el motor arde» es una de las situaciones de máxima urgencia de la ficha (vehículo ardiendo).
   Dolor de espalda o nervios, sin riesgo vital inmediato → no se usa Rautek. Respuesta: C.
 - La escena es inventada (EJEMPLO): una carretera, un coche genérico, sin marcas ni matrículas reales.

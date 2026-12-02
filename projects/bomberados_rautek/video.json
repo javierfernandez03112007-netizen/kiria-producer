@@ -25,36 +25,6 @@
   "ganancia": 0.0
  },
  "cues": {
-  "coche": [
-   "coche",
-   1,
-   1
-  ],
-  "varios": [
-   "varios",
-   1,
-   1
-  ],
-  "tabla": [
-   "tabla",
-   1,
-   1
-  ],
-  "este": [
-   "este",
-   1,
-   1
-  ],
-  "solo": [
-   "solo",
-   1,
-   1
-  ],
-  "mandibula": [
-   "mandíbula",
-   1,
-   1
-  ],
   "rautek": [
    "Rautek",
    1,
@@ -156,7 +126,7 @@
    9
   ],
   "comenta": [
-   "Comenta",
+   "arde",
    1,
    9
   ],
@@ -170,15 +140,50 @@
    1,
    11
   ],
-  "opositas": [
+  "otra": [
+   "tiempo",
+   1,
+   2
+  ],
+  "es2": [
+   "Es",
+   1,
+   2
+  ],
+  "no8": [
+   "No",
+   1,
+   8
+  ],
+  "acierta": [
+   "quien",
+   1,
+   10
+  ],
+  "descripcion": [
    "Opositas",
    1,
    11
   ],
-  "otra": [
-   "otra",
+  "bombero1": [
+   "bombero",
    1,
-   2
+   1
+  ],
+  "este": [
+   "este",
+   1,
+   1
+  ],
+  "solo": [
+   "solo",
+   1,
+   1
+  ],
+  "mandibula": [
+   "mandíbula",
+   1,
+   1
   ]
  }
 }

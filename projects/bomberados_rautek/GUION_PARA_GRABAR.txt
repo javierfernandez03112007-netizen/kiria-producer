@@ -11,15 +11,15 @@ Pega el bloque ENTERO, DESDE LA PRIMERA LÍNEA, TAL CUAL (lo que va entre corche
 Saca 2 o 3 tomas y mándamelas.
 
 ----- COPIAR DESDE AQUÍ (Eleven v3) -----
-[intrigued, urgent] Para sacar a alguien de un coche hacen falta VARIOS bomberos y una tabla… [surprised] ¿y este lo saca SOLO, de la mandíbula?
-[clear] Es la maniobra de Rautek. [serious] Solo si no hay otra:
+[intrigued, urgent] Si quieres ser bombero, fíjate: este lo saca ÉL SOLO… [surprised] y de la mandíbula.
+[clear] Es la maniobra de Rautek, [serious] y solo se hace si no hay tiempo:
 [tense, fast] el coche ARDE, va a caer… [dramatic pause] o se le ha parado el corazón.
 [firm, steady] Uno: libera sus piernas.
 [firm] Dos: tus brazos, bajo sus axilas.
 [firm] Tres: coges su antebrazo.
 [intense] Cuatro: la otra mano, FUERTE en la mandíbula… [urgent] ¡y FUERA!
 [impressed, slower] No es la más suave: es la más RÁPIDA.
-[challenging, playful] ¿Cuándo la usas? A: le duele la espalda. B: está nervioso. C: el motor arde. ¡Comenta!
+[challenging, playful] ¿Cuándo la usas? A: le duele la espalda. B: está nervioso. C: el motor arde.
 [excited, emphatic] ¡MÁNDASELO a quien quiera ser bombero!
 [energetic] ¿Opositas?… [proud, excited] ¡BOMBERADOS!
 ----- HASTA AQUÍ -----
@@ -27,10 +27,10 @@ Saca 2 o 3 tomas y mándamelas.
 Si usas Multilingual v2, el mismo texto sin lo que va entre corchetes.
 
 GUION COMPLETO (voz y pantalla) — 3D de día, la misma carretera del accidente, con el dron que no para:
-1. «Para sacar a alguien de un coche hacen falta varios bomberos y una tabla…» — el coche empotrado, curiosos grabando; en
-   fantasma, cuatro bomberos con la tabla larga junto a la puerta (lo normal). «¿y este lo saca solo, de la mandíbula?» — los
-   fantasmas desaparecen: queda UN bombero, y un círculo marca su mano en la mandíbula del herido.
-2. «Es la maniobra de Rautek. Solo si no hay otra:» — rótulo MANIOBRA DE RAUTEK · 1 RESCATADOR.
+1. «Si quieres ser bombero, fíjate: este lo saca él solo… y de la mandíbula.» — primer fotograma: un bombero solo saca a
+   rastras a un herido de un coche empotrado, con el capó ardiendo y curiosos grabando; rótulo «1 SOLO BOMBERO» y un
+   círculo en su mano, en la mandíbula del herido («¿DE LA MANDÍBULA?»). (Versión del 1 dic: la 1.ª frase segmenta.)
+2. «Es la maniobra de Rautek, y solo se hace si no hay tiempo:» — rótulo MANIOBRA DE RAUTEK · 1 RESCATADOR.
 3. «el coche arde, va a caer… o se le ha parado el corazón.» — tres iconos sobre la escena: 🔥 llamas en el capó, ⚠️ el coche
    al borde del terraplén, ❤️ un corazón que deja de latir (PARADA).
 4. «Uno: libera sus piernas.» — PASO 1: las piernas salen de debajo del salpicadero (flecha).
