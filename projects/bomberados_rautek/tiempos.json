@@ -1,588 +1,558 @@
 [
  {
-  "text": "Para sacar a alguien de un coche hacen falta varios bomberos y una tabla… ¿y este lo saca solo, de la mandíbula?",
+  "text": "Si quieres ser bombero, fíjate: este lo saca él solo… y de la mandíbula.",
   "start": 0.0,
-  "end": 7.47,
+  "end": 5.108,
   "words": [
    {
-    "w": "Para",
+    "w": "Si",
     "start": 0.0,
-    "end": 0.357
+    "end": 0.199
    },
    {
-    "w": "sacar",
-    "start": 0.357,
-    "end": 0.715
+    "w": "quieres",
+    "start": 0.199,
+    "end": 0.556
    },
    {
-    "w": "a",
-    "start": 0.715,
-    "end": 0.914
+    "w": "ser",
+    "start": 0.556,
+    "end": 0.755
    },
    {
-    "w": "alguien",
-    "start": 0.914,
+    "w": "bombero,",
+    "start": 0.755,
     "end": 1.271
    },
    {
-    "w": "de",
-    "start": 1.271,
-    "end": 1.47
-   },
-   {
-    "w": "un",
-    "start": 1.47,
-    "end": 1.669
-   },
-   {
-    "w": "coche",
-    "start": 1.669,
-    "end": 2.026
-   },
-   {
-    "w": "hacen",
-    "start": 2.026,
-    "end": 2.383
-   },
-   {
-    "w": "falta",
-    "start": 2.383,
-    "end": 2.741
-   },
-   {
-    "w": "varios",
-    "start": 2.741,
-    "end": 3.098
-   },
-   {
-    "w": "bomberos",
-    "start": 3.098,
-    "end": 3.615
-   },
-   {
-    "w": "y",
-    "start": 3.615,
-    "end": 3.813
-   },
-   {
-    "w": "una",
-    "start": 3.813,
-    "end": 4.171
-   },
-   {
-    "w": "tabla…",
-    "start": 4.171,
-    "end": 4.528
-   },
-   {
-    "w": "¿y",
-    "start": 4.828,
-    "end": 5.027
+    "w": "fíjate:",
+    "start": 1.371,
+    "end": 1.887
    },
    {
     "w": "este",
-    "start": 5.027,
-    "end": 5.384
+    "start": 2.067,
+    "end": 2.425
    },
    {
     "w": "lo",
-    "start": 5.384,
-    "end": 5.583
+    "start": 2.425,
+    "end": 2.623
    },
    {
     "w": "saca",
-    "start": 5.583,
-    "end": 5.941
+    "start": 2.623,
+    "end": 2.981
    },
    {
-    "w": "solo,",
-    "start": 5.941,
-    "end": 6.298
+    "w": "él",
+    "start": 2.981,
+    "end": 3.18
+   },
+   {
+    "w": "solo…",
+    "start": 3.18,
+    "end": 3.537
+   },
+   {
+    "w": "y",
+    "start": 3.837,
+    "end": 4.036
    },
    {
     "w": "de",
-    "start": 6.398,
-    "end": 6.597
+    "start": 4.036,
+    "end": 4.235
    },
    {
     "w": "la",
-    "start": 6.597,
-    "end": 6.796
+    "start": 4.235,
+    "end": 4.433
    },
    {
-    "w": "mandíbula?",
-    "start": 6.796,
-    "end": 7.47
+    "w": "mandíbula.",
+    "start": 4.433,
+    "end": 5.108
    }
   ]
  },
  {
-  "text": "Es la maniobra de Rautek. Solo si no hay otra:",
-  "start": 7.77,
-  "end": 10.651,
+  "text": "Es la maniobra de Rautek, y solo se hace si no hay tiempo:",
+  "start": 5.408,
+  "end": 9.044,
   "words": [
    {
     "w": "Es",
-    "start": 7.77,
-    "end": 7.969
+    "start": 5.408,
+    "end": 5.607
    },
    {
     "w": "la",
-    "start": 7.969,
-    "end": 8.167
+    "start": 5.607,
+    "end": 5.805
    },
    {
     "w": "maniobra",
-    "start": 8.167,
-    "end": 8.684
+    "start": 5.805,
+    "end": 6.322
    },
    {
     "w": "de",
-    "start": 8.684,
-    "end": 8.882
+    "start": 6.322,
+    "end": 6.52
    },
    {
-    "w": "Rautek.",
-    "start": 8.882,
-    "end": 9.24
+    "w": "Rautek,",
+    "start": 6.52,
+    "end": 6.878
    },
    {
-    "w": "Solo",
-    "start": 9.34,
-    "end": 9.697
+    "w": "y",
+    "start": 6.978,
+    "end": 7.177
+   },
+   {
+    "w": "solo",
+    "start": 7.177,
+    "end": 7.534
+   },
+   {
+    "w": "se",
+    "start": 7.534,
+    "end": 7.733
+   },
+   {
+    "w": "hace",
+    "start": 7.733,
+    "end": 8.09
    },
    {
     "w": "si",
-    "start": 9.697,
-    "end": 9.896
+    "start": 8.09,
+    "end": 8.289
    },
    {
     "w": "no",
-    "start": 9.896,
-    "end": 10.095
+    "start": 8.289,
+    "end": 8.488
    },
    {
     "w": "hay",
-    "start": 10.095,
-    "end": 10.293
+    "start": 8.488,
+    "end": 8.686
    },
    {
-    "w": "otra:",
-    "start": 10.293,
-    "end": 10.651
+    "w": "tiempo:",
+    "start": 8.686,
+    "end": 9.044
    }
   ]
  },
  {
-  "text": "El coche arde, va a caer… o se le ha parado el corazón.",
-  "start": 10.951,
-  "end": 14.887,
+  "text": "el coche arde, va a caer… o se le ha parado el corazón.",
+  "start": 9.344,
+  "end": 13.28,
   "words": [
    {
-    "w": "El",
-    "start": 10.951,
-    "end": 11.15
+    "w": "el",
+    "start": 9.344,
+    "end": 9.543
    },
    {
     "w": "coche",
-    "start": 11.15,
-    "end": 11.507
+    "start": 9.543,
+    "end": 9.9
    },
    {
     "w": "arde,",
-    "start": 11.507,
-    "end": 11.865
+    "start": 9.9,
+    "end": 10.258
    },
    {
     "w": "va",
-    "start": 11.965,
-    "end": 12.163
+    "start": 10.358,
+    "end": 10.556
    },
    {
     "w": "a",
-    "start": 12.163,
-    "end": 12.362
+    "start": 10.556,
+    "end": 10.755
    },
    {
     "w": "caer…",
-    "start": 12.362,
-    "end": 12.561
+    "start": 10.755,
+    "end": 10.954
    },
    {
     "w": "o",
-    "start": 12.861,
-    "end": 13.06
+    "start": 11.254,
+    "end": 11.453
    },
    {
     "w": "se",
-    "start": 13.06,
-    "end": 13.258
+    "start": 11.453,
+    "end": 11.651
    },
    {
     "w": "le",
-    "start": 13.258,
-    "end": 13.457
+    "start": 11.651,
+    "end": 11.85
    },
    {
     "w": "ha",
-    "start": 13.457,
-    "end": 13.656
+    "start": 11.85,
+    "end": 12.049
    },
    {
     "w": "parado",
-    "start": 13.656,
-    "end": 14.172
+    "start": 12.049,
+    "end": 12.565
    },
    {
     "w": "el",
-    "start": 14.172,
-    "end": 14.371
+    "start": 12.565,
+    "end": 12.764
    },
    {
     "w": "corazón.",
-    "start": 14.371,
-    "end": 14.887
+    "start": 12.764,
+    "end": 13.28
    }
   ]
  },
  {
   "text": "Uno: libera sus piernas.",
-  "start": 15.187,
-  "end": 16.797,
+  "start": 13.58,
+  "end": 15.19,
   "words": [
    {
     "w": "Uno:",
-    "start": 15.187,
-    "end": 15.544
+    "start": 13.58,
+    "end": 13.937
    },
    {
     "w": "libera",
-    "start": 15.724,
-    "end": 16.241
+    "start": 14.117,
+    "end": 14.634
    },
    {
     "w": "sus",
-    "start": 16.241,
-    "end": 16.439
+    "start": 14.634,
+    "end": 14.832
    },
    {
     "w": "piernas.",
-    "start": 16.439,
-    "end": 16.797
+    "start": 14.832,
+    "end": 15.19
    }
   ]
  },
  {
   "text": "Dos: tus brazos, bajo sus axilas.",
-  "start": 17.097,
-  "end": 19.204,
+  "start": 15.49,
+  "end": 17.597,
   "words": [
    {
     "w": "Dos:",
-    "start": 17.097,
-    "end": 17.296
+    "start": 15.49,
+    "end": 15.689
    },
    {
     "w": "tus",
-    "start": 17.476,
-    "end": 17.674
+    "start": 15.869,
+    "end": 16.067
    },
    {
     "w": "brazos,",
-    "start": 17.674,
-    "end": 18.032
+    "start": 16.067,
+    "end": 16.425
    },
    {
     "w": "bajo",
-    "start": 18.132,
-    "end": 18.489
+    "start": 16.525,
+    "end": 16.882
    },
    {
     "w": "sus",
-    "start": 18.489,
-    "end": 18.688
+    "start": 16.882,
+    "end": 17.081
    },
    {
     "w": "axilas.",
-    "start": 18.688,
-    "end": 19.204
+    "start": 17.081,
+    "end": 17.597
    }
   ]
  },
  {
   "text": "Tres: coges su antebrazo.",
-  "start": 19.504,
-  "end": 21.114,
+  "start": 17.897,
+  "end": 19.507,
   "words": [
    {
     "w": "Tres:",
-    "start": 19.504,
-    "end": 19.703
+    "start": 17.897,
+    "end": 18.096
    },
    {
     "w": "coges",
-    "start": 19.883,
-    "end": 20.24
+    "start": 18.276,
+    "end": 18.633
    },
    {
     "w": "su",
-    "start": 20.24,
-    "end": 20.439
+    "start": 18.633,
+    "end": 18.832
    },
    {
     "w": "antebrazo.",
-    "start": 20.439,
-    "end": 21.114
+    "start": 18.832,
+    "end": 19.507
    }
   ]
  },
  {
   "text": "Cuatro: la otra mano, fuerte en la mandíbula… ¡y fuera!",
-  "start": 21.414,
-  "end": 25.251,
+  "start": 19.807,
+  "end": 23.644,
   "words": [
    {
     "w": "Cuatro:",
-    "start": 21.414,
-    "end": 21.771
+    "start": 19.807,
+    "end": 20.164
    },
    {
     "w": "la",
-    "start": 21.951,
-    "end": 22.15
+    "start": 20.344,
+    "end": 20.543
    },
    {
     "w": "otra",
-    "start": 22.15,
-    "end": 22.508
+    "start": 20.543,
+    "end": 20.901
    },
    {
     "w": "mano,",
-    "start": 22.508,
-    "end": 22.865
+    "start": 20.901,
+    "end": 21.258
    },
    {
     "w": "fuerte",
-    "start": 22.965,
-    "end": 23.323
+    "start": 21.358,
+    "end": 21.716
    },
    {
     "w": "en",
-    "start": 23.323,
-    "end": 23.521
+    "start": 21.716,
+    "end": 21.914
    },
    {
     "w": "la",
-    "start": 23.521,
-    "end": 23.72
+    "start": 21.914,
+    "end": 22.113
    },
    {
     "w": "mandíbula…",
-    "start": 23.72,
-    "end": 24.395
+    "start": 22.113,
+    "end": 22.788
    },
    {
     "w": "¡y",
-    "start": 24.695,
-    "end": 24.894
+    "start": 23.088,
+    "end": 23.287
    },
    {
     "w": "fuera!",
-    "start": 24.894,
-    "end": 25.251
+    "start": 23.287,
+    "end": 23.644
    }
   ]
  },
  {
   "text": "No es la más suave: es la más rápida.",
-  "start": 25.551,
-  "end": 27.996,
+  "start": 23.944,
+  "end": 26.389,
   "words": [
    {
     "w": "No",
-    "start": 25.551,
-    "end": 25.75
+    "start": 23.944,
+    "end": 24.143
    },
    {
     "w": "es",
-    "start": 25.75,
-    "end": 25.948
+    "start": 24.143,
+    "end": 24.341
    },
    {
     "w": "la",
-    "start": 25.948,
-    "end": 26.147
+    "start": 24.341,
+    "end": 24.54
    },
    {
     "w": "más",
-    "start": 26.147,
-    "end": 26.346
+    "start": 24.54,
+    "end": 24.739
    },
    {
     "w": "suave:",
-    "start": 26.346,
-    "end": 26.703
+    "start": 24.739,
+    "end": 25.096
    },
    {
     "w": "es",
-    "start": 26.883,
-    "end": 27.082
+    "start": 25.276,
+    "end": 25.475
    },
    {
     "w": "la",
-    "start": 27.082,
-    "end": 27.281
+    "start": 25.475,
+    "end": 25.674
    },
    {
     "w": "más",
-    "start": 27.281,
-    "end": 27.48
+    "start": 25.674,
+    "end": 25.873
    },
    {
     "w": "rápida.",
-    "start": 27.48,
-    "end": 27.996
+    "start": 25.873,
+    "end": 26.389
    }
   ]
  },
  {
-  "text": "¿Cuándo la usas? A: le duele la espalda. B: está nervioso. C: el motor arde. ¡Comenta!",
-  "start": 28.296,
-  "end": 34.32,
+  "text": "¿Cuándo la usas? A: le duele la espalda. B: está nervioso. C: el motor arde.",
+  "start": 26.689,
+  "end": 32.097,
   "words": [
    {
     "w": "¿Cuándo",
-    "start": 28.296,
-    "end": 28.653
+    "start": 26.689,
+    "end": 27.046
    },
    {
     "w": "la",
-    "start": 28.653,
-    "end": 28.852
+    "start": 27.046,
+    "end": 27.245
    },
    {
     "w": "usas?",
-    "start": 28.852,
-    "end": 29.21
+    "start": 27.245,
+    "end": 27.603
    },
    {
     "w": "A:",
-    "start": 29.31,
-    "end": 29.508
+    "start": 27.703,
+    "end": 27.901
    },
    {
     "w": "le",
-    "start": 29.688,
-    "end": 29.887
+    "start": 28.081,
+    "end": 28.28
    },
    {
     "w": "duele",
-    "start": 29.887,
-    "end": 30.245
+    "start": 28.28,
+    "end": 28.638
    },
    {
     "w": "la",
-    "start": 30.245,
-    "end": 30.443
+    "start": 28.638,
+    "end": 28.836
    },
    {
     "w": "espalda.",
-    "start": 30.443,
-    "end": 30.959
+    "start": 28.836,
+    "end": 29.352
    },
    {
     "w": "B:",
-    "start": 31.059,
-    "end": 31.258
+    "start": 29.452,
+    "end": 29.651
    },
    {
     "w": "está",
-    "start": 31.438,
-    "end": 31.796
+    "start": 29.831,
+    "end": 30.189
    },
    {
     "w": "nervioso.",
-    "start": 31.796,
-    "end": 32.312
+    "start": 30.189,
+    "end": 30.705
    },
    {
     "w": "C:",
-    "start": 32.412,
-    "end": 32.611
+    "start": 30.805,
+    "end": 31.004
    },
    {
     "w": "el",
-    "start": 32.791,
-    "end": 32.989
+    "start": 31.184,
+    "end": 31.382
    },
    {
     "w": "motor",
-    "start": 32.989,
-    "end": 33.347
+    "start": 31.382,
+    "end": 31.74
    },
    {
     "w": "arde.",
-    "start": 33.347,
-    "end": 33.704
-   },
-   {
-    "w": "¡Comenta!",
-    "start": 33.804,
-    "end": 34.32
+    "start": 31.74,
+    "end": 32.097
    }
   ]
  },
  {
   "text": "¡Mándaselo a quien quiera ser bombero!",
-  "start": 34.62,
-  "end": 37.26,
+  "start": 32.397,
+  "end": 35.037,
   "words": [
    {
     "w": "¡Mándaselo",
-    "start": 34.62,
-    "end": 35.46
+    "start": 32.397,
+    "end": 33.237
    },
    {
     "w": "a",
-    "start": 35.46,
-    "end": 35.7
+    "start": 33.237,
+    "end": 33.477
    },
    {
     "w": "quien",
-    "start": 35.7,
-    "end": 35.94
+    "start": 33.477,
+    "end": 33.717
    },
    {
     "w": "quiera",
-    "start": 35.94,
-    "end": 36.38
+    "start": 33.717,
+    "end": 34.157
    },
    {
     "w": "ser",
-    "start": 36.38,
-    "end": 36.62
+    "start": 34.157,
+    "end": 34.397
    },
    {
     "w": "bombero!",
-    "start": 36.62,
-    "end": 37.26
+    "start": 34.397,
+    "end": 35.037
    }
   ]
  },
  {
   "text": "¿Opositas? ¡Bomberados!",
-  "start": 37.56,
-  "end": 39.34,
+  "start": 35.337,
+  "end": 37.117,
   "words": [
    {
     "w": "¿Opositas?",
-    "start": 37.56,
-    "end": 38.4
+    "start": 35.337,
+    "end": 36.177
    },
    {
     "w": "¡Bomberados!",
-    "start": 38.5,
-    "end": 39.34
+    "start": 36.277,
+    "end": 37.117
    }
   ]
  }
