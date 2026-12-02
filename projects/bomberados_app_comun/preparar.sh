@@ -13,6 +13,10 @@ ex ia app_ia_por_dentro_2026-11-03.mp4 600
 ex estudio app_modo_estudio.mov 600
 ex simu app_simulacro_examen_web.mov 900
 ex grupo app_test_grupo_movil.mp4 600
+# Poly Haven (CC0): luz y fondo de la casa del opositor y objetos escaneados (serie realista, regla de Javi del 2 dic)
+PH="python3 ph_get.py"
+$PH hdri lythwood_room 2k && $PH jpg lythwood_room || exit 1
+for m in WoodenTable_02 office_notepads desk_lamp_arm_01 potted_plant_01 stationery_supplies alarm_clock_01 WoodenChair_01; do $PH model $m 1k >/dev/null || exit 1; done
 cd web || exit 1
 [ -f node_modules/three/build/three.module.js ] && exit 0
 for i in 1 2 3; do npm install --no-save --no-package-lock --silent three@0.170.0 >/dev/null 2>&1 && exit 0; sleep $((2 ** i)); done

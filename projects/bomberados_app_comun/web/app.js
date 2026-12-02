@@ -12,6 +12,8 @@ import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
+import { RGBELoader } from 'three/addons/loaders/RGBELoader.js';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 export { THREE, RoundedBoxGeometry };
 
 // ------------------------------------------------------------------ utilidades
@@ -86,6 +88,51 @@ export const grade = new ShaderPass({
   }` });
 composer.addPass(grade);
 composer.addPass(new OutputPass());
+
+// ------------------------------------------------------------------ MODO REALISTA (regla de Javi del 2 dic, «EL GIRO»): sitio real de día
+// Luz y reflejos de un HDRI de Poly Haven (CC0), fondo con su foto 8k, tono neutro, sombras suaves; sin resplandor, sin estelas.
+// Recursos en out/ph/ (los baja preparar.sh con ph_get.py).
+export const PH = new URL('../out/ph/', import.meta.url).href;
+export const REAL = { on: false };
+export async function realism({ hdri, jpg, rotY = 0, exposure = 1.0, envInt = 1.0, bgInt = 1.0 }) {
+  REAL.on = true;
+  bloom.enabled = false;
+  grade.uniforms.uVig.value = 0.25; grade.uniforms.uGrain.value = 0.02; grade.uniforms.uCA.value = 0.0;
+  renderer.toneMapping = THREE.NeutralToneMapping; renderer.toneMappingExposure = exposure;
+  renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  const hdr = await new RGBELoader().loadAsync(PH + hdri); hdr.mapping = THREE.EquirectangularReflectionMapping;
+  scene.environment = new THREE.PMREMGenerator(renderer).fromEquirectangular(hdr).texture; scene.environmentIntensity = envInt;
+  const bg = await new THREE.TextureLoader().loadAsync(PH + jpg);
+  bg.mapping = THREE.EquirectangularReflectionMapping; bg.colorSpace = THREE.SRGBColorSpace; bg.anisotropy = 8;
+  scene.background = bg; scene.backgroundIntensity = bgInt;
+  scene.backgroundRotation.set(0, rotY, 0); scene.environmentRotation.set(0, rotY, 0);
+  scene.fog = null;
+}
+const gltfL = new GLTFLoader();
+export async function model(id, o = {}) {                         // objeto escaneado de Poly Haven (out/ph/<id>/<id>.gltf)
+  const gl = await gltfL.loadAsync(`${PH}${id}/${id}.gltf`);
+  const m = gl.scene;
+  m.traverse(c => { if (c.isMesh) { c.castShadow = o.cast ?? true; c.receiveShadow = true; if (c.material.map) c.material.map.anisotropy = 8; } });
+  if (o.scale) m.scale.setScalar(o.scale);
+  if (o.pos) m.position.set(...o.pos);
+  if (o.rotY) m.rotation.y = o.rotY;
+  scene.add(m);
+  const box = new THREE.Box3().setFromObject(m); m.userData.box = box;
+  return m;
+}
+// placa BOMBERADOS en 2D (cierre de la serie realista: sin objetos dorados flotando en la casa)
+export function plate2D(t, t0, sub = '', y = 900, tEnd = 1e9) {
+  const a = cl((t - t0 + 0.1) / 0.3) * (1 - cl((t - tEnd + 0.15) / 0.15)); if (a <= 0) return;
+  const s = mx(0.6, 1, bk(cl((t - t0 + 0.1) / 0.55)));
+  g.save(); g.globalAlpha = a; g.translate(540, y); g.scale(s, s);
+  g.font = '400 150px Bebas'; const tw = g.measureText('BOMBERADOS').width + (sub ? 200 : 0);
+  const pw = tw + 110, ph = 210; rr(g, -pw / 2, -ph / 2, pw, ph, 32);
+  const pg = g.createLinearGradient(0, -ph / 2, 0, ph / 2); pg.addColorStop(0, '#FFD65C'); pg.addColorStop(1, '#E88C1E');
+  g.fillStyle = pg; g.shadowColor = 'rgba(0,0,0,0.55)'; g.shadowBlur = 40; g.fill(); g.shadowBlur = 0;
+  T2(g, 'BOMBERADOS', sub ? -100 : 0, 54, 150, '#160F05');
+  if (sub) { rr(g, pw / 2 - 230, -62, 180, 124, 24); g.fillStyle = '#160F05'; g.fill(); T2(g, sub, pw / 2 - 140, 42, 110, '#FFD65C'); }
+  g.restore();
+}
 
 // ------------------------------------------------------------------ texturas de lienzo
 export function canvasTex(w, h, draw, o = {}) {
