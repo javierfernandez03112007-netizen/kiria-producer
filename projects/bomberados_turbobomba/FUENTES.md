@@ -20,14 +20,16 @@
 ## Frase a frase
 | Voz | De dónde sale |
 |---|---|
-| «…los bomberos usan más agua» | La turbina se mueve con agua a presión que manda la autobomba (entrada 1) y vuelve a ella (salida 2). No se dice que se eche más agua al garaje: el circuito limpio vuelve al camión. |
+| «…se usa más agua» | La turbina se mueve con agua a presión que manda la autobomba (entrada 1) y vuelve a ella (salida 2). No se dice que se eche más agua al garaje: el circuito limpio vuelve al camión. |
 | «Esta bomba no tiene motor: la mueve el agua» | «se comporta como una turbina movida por agua a presión… transforma la energía hidráulica en energía motora». |
-| «Arriba, el agua limpia del camión, a presión, hace girar una turbina» | «La parte superior (agua limpia) se comporta como una turbina movida por agua a presión»; «1: entrada de agua desde la bomba». |
-| «Un eje la une a la bomba de abajo, que echa fuera el agua sucia» | «La parte inferior (agua sucia) está solidaria a la parte superior a través de un eje y se comporta como una bomba»; «3: entrada de agua sucia… 4: salida del líquido a achicar». |
+| «Arriba, el agua del camión, a presión, mueve una turbina» | «La parte superior (agua limpia) se comporta como una turbina movida por agua a presión»; «1: entrada de agua desde la bomba». |
+| «Un eje la une a la bomba de abajo, que saca el agua sucia» | «La parte inferior (agua sucia) está solidaria a la parte superior a través de un eje y se comporta como una bomba»; «3: entrada de agua sucia… 4: salida del líquido a achicar». |
 | «Y la limpia vuelve al camión» | «2: salida de agua de retorno a la bomba». |
-| «Como va sumergida, no aspira: no hay que cebarla» | «NO aspira, ya que trabaja sumergida. Esto elimina el inconveniente del cebado». |
+| «Va sumergida, así que no aspira: no hay que cebarla» | «NO aspira, ya que trabaja sumergida. Esto elimina el inconveniente del cebado». |
 | «A diez bares, saca unos mil quinientos litros por minuto» | «Trabaja entre 2 y 10 bar y da a 10 bar unos 1500 l/min». |
 | Pregunta: si el camión deja de mandar agua → **B, se para** | Deducción directa de la ficha: la única energía que la mueve es el agua a presión de la entrada 1 (turbina) y la bomba de abajo va unida por el eje. Sin esa agua, no gira. «C, aspira sola» es falsa por «NO aspira». |
+
+- Cielo y luz: HDRI «wide_street_02» y texturas «asphalt_02», «concrete_floor_02», «patterned_paving» de Poly Haven (CC0), en `assets/ph/`.
 
 ## En pantalla (sin voz, de la misma ficha)
 Números de las bocas 1–4, «TURBINA» / «BOMBA» / «EJE», «RACORES 70 mm», «2–10 BAR», «MÁX. 20 m».
