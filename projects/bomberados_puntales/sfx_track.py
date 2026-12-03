@@ -19,7 +19,7 @@ def sfx_track(path):
 
     # tramos (como setupTimes de puntales.js)
     # orden: gancho · largo/menos (s6) · compresión (s1) · sopanda (s2) · piezas (s3) · ángulo (s4) · A30 (s5) · pregunta (s7)
-    s6, s1, s2, s3, s4 = c["cuanto"] - 0.25, c["puntales"] - 0.4, c["sopanda"] - 0.5, c["tubo"] - 0.2, c["inclinados"] - 0.2
+    s6, s1, s2, s3, s4 = c["cuanto"] - 0.25, c["puntal"] - 0.4, c["sopanda"] - 0.5, c["tubo"] - 0.2, c["inclinado"] - 0.2
     s5, s7 = c["a30"] - 0.3, c["dos"] - 0.25
     # la calle: ciudad, la autobomba al ralentí, la radio; el polvo que cae del muro (siseo seco, muy bajo, todo el rato)
     put(_loop(_load("ciudad"), END + 0.5), 0.0, -35, fin + 0.3, 0.3, 0.4, track=amb)
@@ -28,7 +28,7 @@ def sfx_track(path):
     put(_lp_mono(hiss(fin + 0.5, 3), mono), 0.0, -42, fin + 0.3, 0.3, 0.4, track=amb)
     # gancho: «si opositas a bombero» (toque), el muro cruje y suelta cascotes, «¿sujeta un edificio?», «tiene trampa»
     put("tension", 0.0, -29, s6, 0.05, 0.3)
-    put(_pitch(nota, 1.2), c["opositas1"] - 0.05, -26, 0.5)
+    put(_pitch(nota, 1.2), c["este"] - 0.05, -26, 0.5)
     put(mono(boom(1.2, 42)), 0.02, -22, 1.1, 0.002, 0.5)
     put("caida", 0.1, -26, 1.4, 0.005, 0.4)
     put(_pitch(golpe, 0.55), c["cae"] - 0.04, -23, 0.6, 0.002, 0.3)
@@ -38,7 +38,7 @@ def sfx_track(path):
     put(_pitch(golpe, 1.1), c["edificio"] - 0.02, -25, 0.4, 0.002, 0.2)
     put(_pitch(_load("fallo"), 0.9), c["trampa"] - 0.05, -26, 0.5)
     # compresión: el peso aprieta el puntal (latido metálico de las flechas)
-    put(_pitch(toque, 1.0), c["puntales"] - 0.04, -26, 0.4)
+    put(_pitch(toque, 1.0), c["puntal"] - 0.04, -26, 0.4)
     put(_pitch(_load("pesas"), 0.8), c["compresion"] - 0.05, -25, 0.7, 0.003, 0.3)
     for kk in range(int((s2 - c["compresion"]) / 0.9) + 1):
         put(mono(boom(0.35, 70)), c["compresion"] + 0.9 * kk, -30, 0.3, 0.002, 0.15)
@@ -62,7 +62,7 @@ def sfx_track(path):
     put(_pitch(nota, 1.1), c["altura"] - 0.03, -29, 0.5)
     # el ángulo: el arco se dibuja, 30°, 60°, y los tachados
     put(_pitch(wh, 1.1), s4 - 0.1, -28, 0.6)
-    put(mono(blip(300, 700, 0.5)), c["inclinados"] - 0.1, -31, 0.5, 0.01, 0.1)
+    put(mono(blip(300, 700, 0.5)), c["inclinado"] - 0.1, -31, 0.5, 0.01, 0.1)
     put(_pitch(nota, 1.0), c["treinta"] - 0.03, -25, 0.5)
     put(_pitch(nota, 1.33), c["sesenta"] - 0.03, -25, 0.5)
     put(_pitch(_load("fallo"), 1.2), c["grados"] - 0.05, -31, 0.4)
