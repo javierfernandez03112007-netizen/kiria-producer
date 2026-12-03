@@ -1,0 +1,792 @@
+[
+ {
+  "text": "Frenas de golpe, el pedal vibra… y es tu coche soltando el freno. Hasta 15 veces por segundo.",
+  "start": 0.06,
+  "end": 6.18,
+  "words": [
+   {
+    "w": "Frenas",
+    "start": 0.06,
+    "end": 0.54
+   },
+   {
+    "w": "de",
+    "start": 0.54,
+    "end": 0.62
+   },
+   {
+    "w": "golpe,",
+    "start": 0.62,
+    "end": 1.14
+   },
+   {
+    "w": "el",
+    "start": 1.14,
+    "end": 1.21
+   },
+   {
+    "w": "pedal",
+    "start": 1.21,
+    "end": 1.69
+   },
+   {
+    "w": "vibra…",
+    "start": 1.69,
+    "end": 2.5
+   },
+   {
+    "w": "y",
+    "start": 2.5,
+    "end": 2.617
+   },
+   {
+    "w": "es",
+    "start": 2.617,
+    "end": 2.76
+   },
+   {
+    "w": "tu",
+    "start": 2.76,
+    "end": 2.92
+   },
+   {
+    "w": "coche",
+    "start": 2.92,
+    "end": 3.32
+   },
+   {
+    "w": "soltando",
+    "start": 3.32,
+    "end": 3.8
+   },
+   {
+    "w": "el",
+    "start": 3.8,
+    "end": 3.88
+   },
+   {
+    "w": "freno.",
+    "start": 3.88,
+    "end": 4.43
+   },
+   {
+    "w": "Hasta",
+    "start": 4.43,
+    "end": 4.69
+   },
+   {
+    "w": "15",
+    "start": 4.69,
+    "end": 5.17
+   },
+   {
+    "w": "veces",
+    "start": 5.17,
+    "end": 5.57
+   },
+   {
+    "w": "por",
+    "start": 5.57,
+    "end": 5.73
+   },
+   {
+    "w": "segundo.",
+    "start": 5.73,
+    "end": 6.18
+   }
+  ]
+ },
+ {
+  "text": "¿Y qué tienes que hacer tú cuando vibra? Al final te lo digo.",
+  "start": 6.53,
+  "end": 9.3,
+  "words": [
+   {
+    "w": "¿Y",
+    "start": 6.53,
+    "end": 6.62
+   },
+   {
+    "w": "qué",
+    "start": 6.62,
+    "end": 6.73
+   },
+   {
+    "w": "tienes",
+    "start": 6.73,
+    "end": 6.97
+   },
+   {
+    "w": "que",
+    "start": 6.97,
+    "end": 7.13
+   },
+   {
+    "w": "hacer",
+    "start": 7.13,
+    "end": 7.37
+   },
+   {
+    "w": "tú",
+    "start": 7.37,
+    "end": 7.61
+   },
+   {
+    "w": "cuando",
+    "start": 7.61,
+    "end": 7.85
+   },
+   {
+    "w": "vibra?",
+    "start": 7.85,
+    "end": 8.36
+   },
+   {
+    "w": "Al",
+    "start": 8.36,
+    "end": 8.45
+   },
+   {
+    "w": "final",
+    "start": 8.45,
+    "end": 8.77
+   },
+   {
+    "w": "te",
+    "start": 8.77,
+    "end": 8.93
+   },
+   {
+    "w": "lo",
+    "start": 8.93,
+    "end": 9.09
+   },
+   {
+    "w": "digo.",
+    "start": 9.09,
+    "end": 9.3
+   }
+  ]
+ },
+ {
+  "text": "Una rueda bloqueada se arrastra… y una rueda que se arrastra no obedece al volante.",
+  "start": 9.7,
+  "end": 14.68,
+  "words": [
+   {
+    "w": "Una",
+    "start": 9.7,
+    "end": 9.78
+   },
+   {
+    "w": "rueda",
+    "start": 9.78,
+    "end": 10.18
+   },
+   {
+    "w": "bloqueada",
+    "start": 10.18,
+    "end": 10.74
+   },
+   {
+    "w": "se",
+    "start": 10.74,
+    "end": 10.98
+   },
+   {
+    "w": "arrastra…",
+    "start": 10.98,
+    "end": 11.91
+   },
+   {
+    "w": "y",
+    "start": 11.91,
+    "end": 11.991
+   },
+   {
+    "w": "una",
+    "start": 11.991,
+    "end": 12.18
+   },
+   {
+    "w": "rueda",
+    "start": 12.18,
+    "end": 12.5
+   },
+   {
+    "w": "que",
+    "start": 12.5,
+    "end": 12.66
+   },
+   {
+    "w": "se",
+    "start": 12.66,
+    "end": 12.82
+   },
+   {
+    "w": "arrastra",
+    "start": 12.82,
+    "end": 13.38
+   },
+   {
+    "w": "no",
+    "start": 13.38,
+    "end": 13.54
+   },
+   {
+    "w": "obedece",
+    "start": 13.54,
+    "end": 14.1
+   },
+   {
+    "w": "al",
+    "start": 14.1,
+    "end": 14.26
+   },
+   {
+    "w": "volante.",
+    "start": 14.26,
+    "end": 14.68
+   }
+  ]
+ },
+ {
+  "text": "El ABS lo evita. Tan bien, que en la Fórmula 1 está prohibido desde 1994.",
+  "start": 15.08,
+  "end": 21.18,
+  "words": [
+   {
+    "w": "El",
+    "start": 15.08,
+    "end": 15.23
+   },
+   {
+    "w": "ABS",
+    "start": 15.23,
+    "end": 16.11
+   },
+   {
+    "w": "lo",
+    "start": 16.11,
+    "end": 16.27
+   },
+   {
+    "w": "evita.",
+    "start": 16.27,
+    "end": 16.91
+   },
+   {
+    "w": "Tan",
+    "start": 16.91,
+    "end": 17.032
+   },
+   {
+    "w": "bien,",
+    "start": 17.032,
+    "end": 17.34
+   },
+   {
+    "w": "que",
+    "start": 17.34,
+    "end": 17.58
+   },
+   {
+    "w": "en",
+    "start": 17.58,
+    "end": 17.74
+   },
+   {
+    "w": "la",
+    "start": 17.74,
+    "end": 17.82
+   },
+   {
+    "w": "Fórmula",
+    "start": 17.82,
+    "end": 18.3
+   },
+   {
+    "w": "1",
+    "start": 18.3,
+    "end": 18.62
+   },
+   {
+    "w": "está",
+    "start": 18.62,
+    "end": 18.78
+   },
+   {
+    "w": "prohibido",
+    "start": 18.78,
+    "end": 19.34
+   },
+   {
+    "w": "desde",
+    "start": 19.34,
+    "end": 19.66
+   },
+   {
+    "w": "1994.",
+    "start": 19.66,
+    "end": 21.18
+   }
+  ]
+ },
+ {
+  "text": "Cada rueda lleva una corona dentada y un sensor que cuenta sus dientes al pasar.",
+  "start": 21.58,
+  "end": 25.86,
+  "words": [
+   {
+    "w": "Cada",
+    "start": 21.58,
+    "end": 21.71
+   },
+   {
+    "w": "rueda",
+    "start": 21.71,
+    "end": 22.11
+   },
+   {
+    "w": "lleva",
+    "start": 22.11,
+    "end": 22.43
+   },
+   {
+    "w": "una",
+    "start": 22.43,
+    "end": 22.59
+   },
+   {
+    "w": "corona",
+    "start": 22.59,
+    "end": 22.99
+   },
+   {
+    "w": "dentada",
+    "start": 22.99,
+    "end": 23.55
+   },
+   {
+    "w": "y",
+    "start": 23.55,
+    "end": 23.71
+   },
+   {
+    "w": "un",
+    "start": 23.71,
+    "end": 23.87
+   },
+   {
+    "w": "sensor",
+    "start": 23.87,
+    "end": 24.19
+   },
+   {
+    "w": "que",
+    "start": 24.19,
+    "end": 24.35
+   },
+   {
+    "w": "cuenta",
+    "start": 24.35,
+    "end": 24.83
+   },
+   {
+    "w": "sus",
+    "start": 24.83,
+    "end": 24.99
+   },
+   {
+    "w": "dientes",
+    "start": 24.99,
+    "end": 25.31
+   },
+   {
+    "w": "al",
+    "start": 25.31,
+    "end": 25.47
+   },
+   {
+    "w": "pasar.",
+    "start": 25.47,
+    "end": 25.86
+   }
+  ]
+ },
+ {
+  "text": "Si una se frena de golpe, el ordenador sabe que va a bloquearse.",
+  "start": 26.21,
+  "end": 29.74,
+  "words": [
+   {
+    "w": "Si",
+    "start": 26.21,
+    "end": 26.312
+   },
+   {
+    "w": "una",
+    "start": 26.312,
+    "end": 26.55
+   },
+   {
+    "w": "se",
+    "start": 26.55,
+    "end": 26.71
+   },
+   {
+    "w": "frena",
+    "start": 26.71,
+    "end": 27.11
+   },
+   {
+    "w": "de",
+    "start": 27.11,
+    "end": 27.19
+   },
+   {
+    "w": "golpe,",
+    "start": 27.19,
+    "end": 27.73
+   },
+   {
+    "w": "el",
+    "start": 27.73,
+    "end": 27.83
+   },
+   {
+    "w": "ordenador",
+    "start": 27.83,
+    "end": 28.39
+   },
+   {
+    "w": "sabe",
+    "start": 28.39,
+    "end": 28.63
+   },
+   {
+    "w": "que",
+    "start": 28.63,
+    "end": 28.79
+   },
+   {
+    "w": "va",
+    "start": 28.79,
+    "end": 29.03
+   },
+   {
+    "w": "a",
+    "start": 29.03,
+    "end": 29.11
+   },
+   {
+    "w": "bloquearse.",
+    "start": 29.11,
+    "end": 29.74
+   }
+  ]
+ },
+ {
+  "text": "Y abre una válvula: le quita presión a esa rueda, la deja girar… y vuelve a apretar.",
+  "start": 30.09,
+  "end": 35.33,
+  "words": [
+   {
+    "w": "Y",
+    "start": 30.09,
+    "end": 30.219
+   },
+   {
+    "w": "abre",
+    "start": 30.219,
+    "end": 30.52
+   },
+   {
+    "w": "una",
+    "start": 30.52,
+    "end": 30.68
+   },
+   {
+    "w": "válvula:",
+    "start": 30.68,
+    "end": 31.34
+   },
+   {
+    "w": "le",
+    "start": 31.34,
+    "end": 31.41
+   },
+   {
+    "w": "quita",
+    "start": 31.41,
+    "end": 31.81
+   },
+   {
+    "w": "presión",
+    "start": 31.81,
+    "end": 32.13
+   },
+   {
+    "w": "a",
+    "start": 32.13,
+    "end": 32.29
+   },
+   {
+    "w": "esa",
+    "start": 32.29,
+    "end": 32.45
+   },
+   {
+    "w": "rueda,",
+    "start": 32.45,
+    "end": 33.05
+   },
+   {
+    "w": "la",
+    "start": 33.05,
+    "end": 33.19
+   },
+   {
+    "w": "deja",
+    "start": 33.19,
+    "end": 33.51
+   },
+   {
+    "w": "girar…",
+    "start": 33.51,
+    "end": 34.26
+   },
+   {
+    "w": "y",
+    "start": 34.26,
+    "end": 34.395
+   },
+   {
+    "w": "vuelve",
+    "start": 34.395,
+    "end": 34.71
+   },
+   {
+    "w": "a",
+    "start": 34.71,
+    "end": 34.87
+   },
+   {
+    "w": "apretar.",
+    "start": 34.87,
+    "end": 35.33
+   }
+  ]
+ },
+ {
+  "text": "Y ese temblor es su bomba devolviendo el líquido de frenos… hacia tu pie.",
+  "start": 35.73,
+  "end": 39.83,
+  "words": [
+   {
+    "w": "Y",
+    "start": 35.73,
+    "end": 35.808
+   },
+   {
+    "w": "ese",
+    "start": 35.808,
+    "end": 35.99
+   },
+   {
+    "w": "temblor",
+    "start": 35.99,
+    "end": 36.63
+   },
+   {
+    "w": "es",
+    "start": 36.63,
+    "end": 36.79
+   },
+   {
+    "w": "su",
+    "start": 36.79,
+    "end": 36.95
+   },
+   {
+    "w": "bomba",
+    "start": 36.95,
+    "end": 37.27
+   },
+   {
+    "w": "devolviendo",
+    "start": 37.27,
+    "end": 37.83
+   },
+   {
+    "w": "el",
+    "start": 37.83,
+    "end": 37.99
+   },
+   {
+    "w": "líquido",
+    "start": 37.99,
+    "end": 38.31
+   },
+   {
+    "w": "de",
+    "start": 38.31,
+    "end": 38.47
+   },
+   {
+    "w": "frenos…",
+    "start": 38.47,
+    "end": 39.18
+   },
+   {
+    "w": "hacia",
+    "start": 39.18,
+    "end": 39.51
+   },
+   {
+    "w": "tu",
+    "start": 39.51,
+    "end": 39.67
+   },
+   {
+    "w": "pie.",
+    "start": 39.67,
+    "end": 39.83
+   }
+  ]
+ },
+ {
+  "text": "Así que, cuando vibre: pisa a fondo, no sueltes… y esquiva con el volante.",
+  "start": 40.33,
+  "end": 45.294,
+  "words": [
+   {
+    "w": "Así",
+    "start": 40.33,
+    "end": 40.62
+   },
+   {
+    "w": "que,",
+    "start": 40.62,
+    "end": 40.94
+   },
+   {
+    "w": "cuando",
+    "start": 40.94,
+    "end": 41.26
+   },
+   {
+    "w": "vibre:",
+    "start": 41.26,
+    "end": 41.95
+   },
+   {
+    "w": "pisa",
+    "start": 41.95,
+    "end": 42.36
+   },
+   {
+    "w": "a",
+    "start": 42.36,
+    "end": 42.44
+   },
+   {
+    "w": "fondo,",
+    "start": 42.44,
+    "end": 42.979
+   },
+   {
+    "w": "no",
+    "start": 42.979,
+    "end": 43.205
+   },
+   {
+    "w": "sueltes…",
+    "start": 43.205,
+    "end": 44.033
+   },
+   {
+    "w": "y",
+    "start": 44.033,
+    "end": 44.166
+   },
+   {
+    "w": "esquiva",
+    "start": 44.166,
+    "end": 44.624
+   },
+   {
+    "w": "con",
+    "start": 44.624,
+    "end": 44.781
+   },
+   {
+    "w": "el",
+    "start": 44.781,
+    "end": 44.86
+   },
+   {
+    "w": "volante.",
+    "start": 44.86,
+    "end": 45.294
+   }
+  ]
+ },
+ {
+  "text": "Mándaselo a quien levanta el pie cuando el pedal vibra.",
+  "start": 45.727,
+  "end": 48.21,
+  "words": [
+   {
+    "w": "Mándaselo",
+    "start": 45.727,
+    "end": 46.279
+   },
+   {
+    "w": "a",
+    "start": 46.279,
+    "end": 46.358
+   },
+   {
+    "w": "quien",
+    "start": 46.358,
+    "end": 46.594
+   },
+   {
+    "w": "levanta",
+    "start": 46.594,
+    "end": 46.988
+   },
+   {
+    "w": "el",
+    "start": 46.988,
+    "end": 47.067
+   },
+   {
+    "w": "pie",
+    "start": 47.067,
+    "end": 47.303
+   },
+   {
+    "w": "cuando",
+    "start": 47.303,
+    "end": 47.461
+   },
+   {
+    "w": "el",
+    "start": 47.461,
+    "end": 47.54
+   },
+   {
+    "w": "pedal",
+    "start": 47.54,
+    "end": 47.855
+   },
+   {
+    "w": "vibra.",
+    "start": 47.855,
+    "end": 48.21
+   }
+  ]
+ }
+]

@@ -1,0 +1,155 @@
+// «El ABS: frenas de golpe, el pedal vibra… y es tu coche soltando el freno»: escena REALISTA con el kit de Bomberados
+// (bomberados/plantillas/realismo): luz de fotos HDRI reales, materiales PBR, sin desenfoque ni brillos, tono neutro.
+// Contrato con capture.mjs: window.ready / window.failed / window.renderAt(t) / window.glLost / window.dbgEval.
+//
+// Cada pieza vive en su archivo (rueda.js, carretera.js, pie.js, cabina.js, f1.js, modulo.js) y exporta:
+//   build(S)                    → crea sus mallas DENTRO de un THREE.Group propio (S.scene.add(G)) y devuelve { G }
+//   plano(S, nombre, tl, o)     → posa su plano «nombre» en el segundo tl desde que empieza el plano (o.dur = duración del plano)
+//                                 y coloca la cámara S.cam. Devuelve { entorno, rotulos?, fundido?, exposicion? }
+// Laboratorio (para probar una pieza suelta): window.LAB = { pieza: 'pie', plano: 'vibra', o: { dur: 2 } } → renderAt(t) pinta ese
+// plano en tl = t. Con LAB.cargar = ['pie', 'rueda'] solo se cargan esas piezas.
+import * as THREE from 'three';
+import * as R from '../../../bomberados/plantillas/realismo/realismo.js';
+import { PLANOS, planoEn, FIN } from './historia.js';
+
+const V = (x, y, z) => new THREE.Vector3(x, y, z);
+const PR = window.PR || 1, W = 1080, H = 1920;
+const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+renderer.setPixelRatio(PR); renderer.setSize(W, H); document.body.appendChild(renderer.domElement);
+R.prepararRenderer(renderer, { exposicion: 1.0 });
+const scene = new THREE.Scene();
+const cam = new THREE.PerspectiveCamera(35, W / H, 0.005, 900); scene.add(cam);
+const S = { scene, cam, renderer, R, V, THREE, P: {} };
+window.S = S;
+window.END = FIN;
+
+// ------------------------------------------------------------------ ENTORNOS (luz de fotos HDRI reales)
+// noche: plaza con el suelo mojado y farolas (vignaioli_night) · estudio: tubos de luz y caja de luz (ferndale_studio_11), fondo negro ·
+// circuito: curva del circuito de Zwartkops a media tarde, con el sol como luz con sombras.
+const ENTORNOS = {
+  noche: { hdri: 'vignaioli_night', rot: 0, int: 1.0, sol: 0, recorte: 1e9, fondo: 'hdri' },
+  estudio: { hdri: 'ferndale_studio_11', rot: 0, int: 0.9, sol: 0, recorte: 1e9, fondo: 0x000000 },
+  circuito: { hdri: 'zwartkops_curve_afternoon', rot: 0, int: 1.0, sol: 1, recorte: 24, fondo: 'hdri', sombraTam: 14 },
+};
+const ENT = {};
+async function cargarEntornos(nombres) {
+  for (const n of nombres) {
+    const d = ENTORNOS[n];
+    const e = await R.entorno(renderer, scene, { hdri: d.hdri, rotacion: d.rot, intensidad: d.int, sol: d.sol || 0, recorte: d.recorte, sombraTam: d.sombraTam || 10, sombraRes: 2048 });
+    if (!isFinite(e.sol.intensity) || !(d.sol > 0)) { e.sol.intensity = 0; e.sol.castShadow = false; }
+    e.sol.visible = false; e.def = d; ENT[n] = e;
+  }
+}
+// usar(nombre, { rot, int, fondo, fondoInt, sol }) → cambia la luz de la escena (lo que no se pasa, del entorno)
+S.entorno = (n, o = {}) => {
+  const e = ENT[n]; if (!e) return;
+  for (const k in ENT) ENT[k].sol.visible = false;
+  const d = { ...e.def, ...o }, rot = d.rot || 0;
+  scene.environment = e.env; scene.environmentIntensity = d.int ?? 1; scene.environmentRotation.set(0, rot, 0);
+  if (d.fondo === 'hdri') { scene.background = e.hdr; scene.backgroundRotation.set(0, rot, 0); scene.backgroundIntensity = d.fondoInt ?? d.int ?? 1; scene.backgroundBlurriness = 0; }
+  else { scene.background = new THREE.Color(d.fondo ?? 0x000000); }
+  if ((d.sol || 0) > 0) { e.sol.visible = true; e.sol.intensity = e.sol.userData.i0 ?? (e.sol.userData.i0 = e.sol.intensity); e.sol.intensity *= d.sol / (e.def.sol || 1); }
+  return e;
+};
+
+// ------------------------------------------------------------------ RÓTULOS: texto limpio dentro de la imagen (sin brillos)
+// { txt, sub, pos: Vector3 (mundo), w: ancho (m), op, punto: true → «• TEXTO», linea: Vector3 (mundo) → línea fina desde el texto a la pieza,
+//   grande: true → número grande (contador), alin: 'izq'|'centro'|'der' }
+let FUENTE_OK = false;
+async function cargarFuente() {
+  try {
+    for (const [f, w] of [['Inter-Bold.otf', 700], ['Inter-Black.otf', 900], ['Inter-SemiBold.otf', 600]]) {
+      const ff = new FontFace('InterK', `url(../../../engine/fonts/${f})`, { weight: String(w) }); await ff.load(); document.fonts.add(ff);
+    }
+    FUENTE_OK = true;
+  } catch (e) { console.error('ERROR fuente', e); }
+}
+const ROT = [];
+function rotuloMesh() {
+  const c = document.createElement('canvas'); c.width = 1024; c.height = 256; const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4;
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(1, 0.25), new THREE.MeshBasicMaterial({ map: tex, transparent: true, depthWrite: false, depthTest: false, toneMapped: false }));
+  m.renderOrder = 30; m.visible = false; scene.add(m);
+  const lg = new THREE.BufferGeometry().setFromPoints([V(0, 0, 0), V(0, 0, 0)]);
+  const ln = new THREE.Line(lg, new THREE.LineBasicMaterial({ color: 0xffffff, transparent: true, depthTest: false, toneMapped: false }));
+  ln.renderOrder = 29; ln.visible = false; ln.frustumCulled = false; scene.add(ln);
+  return { m, c, tex, ln, key: '' };
+}
+function rotuloSet(L, o) {
+  if (!o || (o.op ?? 1) <= 0.003) { L.m.visible = false; L.ln.visible = false; return; }
+  const key = [o.txt, o.sub, o.punto, o.grande, o.alin].join('|');
+  if (L.key !== key) {
+    L.key = key; const g = L.c.getContext('2d'), w = L.c.width, h = L.c.height; g.clearRect(0, 0, w, h);
+    const F = FUENTE_OK ? 'InterK' : 'Arial', al = o.alin || 'centro';
+    g.textAlign = al === 'izq' ? 'left' : al === 'der' ? 'right' : 'center'; g.textBaseline = 'middle';
+    const x0 = al === 'izq' ? 24 : al === 'der' ? w - 24 : w / 2;
+    g.shadowColor = 'rgba(0,0,0,0.6)'; g.shadowBlur = 14; g.shadowOffsetY = 3; g.fillStyle = '#ffffff';
+    const txt = (o.punto ? '• ' : '') + o.txt;
+    g.font = o.grande ? `900 190px ${F}` : `700 ${o.sub ? 104 : 118}px ${F}`;
+    g.fillText(txt, x0, o.sub ? h * 0.36 : h * 0.52);
+    if (o.sub) { g.font = `600 58px ${F}`; g.fillStyle = 'rgba(255,255,255,0.86)'; g.fillText(o.sub, x0, h * 0.82); }
+    L.tex.needsUpdate = true;
+  }
+  const op = o.op ?? 1;
+  L.m.visible = true; L.m.material.opacity = op; L.m.position.copy(o.pos); L.m.quaternion.copy(cam.quaternion); L.m.scale.setScalar(o.w ?? 0.3);
+  if (o.linea) {
+    const p = L.ln.geometry.attributes.position, a = o.lineaDesde || o.pos;
+    p.setXYZ(0, a.x, a.y, a.z); p.setXYZ(1, o.linea.x, o.linea.y, o.linea.z); p.needsUpdate = true;
+    L.ln.visible = true; L.ln.material.opacity = op * 0.9;
+  } else L.ln.visible = false;
+}
+
+// fundido a negro (un plano negro pegado a la cámara)
+let FILL = null;
+function buildFundido() {
+  FILL = new THREE.Mesh(new THREE.PlaneGeometry(4, 4), new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0, depthTest: false, depthWrite: false, toneMapped: false }));
+  FILL.position.z = -0.02; FILL.renderOrder = 999; FILL.frustumCulled = false; cam.add(FILL);
+}
+
+// ------------------------------------------------------------------ PIEZAS
+const TODAS = ['rueda', 'carretera', 'pie', 'cabina', 'f1', 'modulo'];
+async function cargarPiezas(lista) {
+  for (const n of lista) {
+    try { const M = await import(`./${n}.js`); const P = await M.build(S); S.P[n] = { M, ...P }; if (P && P.G) P.G.visible = false; }
+    catch (e) { console.error(`ERROR pieza ${n}: ${e.stack || e}`); if (window.LAB) throw e; }
+  }
+}
+function ocultarTodo() { for (const n in S.P) if (S.P[n].G) S.P[n].G.visible = false; }
+
+async function build() {
+  await cargarFuente();
+  const L = window.LAB;
+  await cargarEntornos(L && L.entornos ? L.entornos : Object.keys(ENTORNOS));
+  for (let i = 0; i < 6; i++) ROT.push(rotuloMesh());
+  buildFundido();
+  await cargarPiezas(L && L.cargar ? L.cargar : L ? [L.pieza] : TODAS);
+}
+
+let ultimoEnt = '';
+function pintarPlano(pieza, nombre, tl, o) {
+  ocultarTodo();
+  const P = S.P[pieza];
+  if (!P) { scene.background = new THREE.Color(0x101010); return { entorno: '' }; }
+  if (P.G) P.G.visible = true;
+  const r = P.M.plano(S, nombre, tl, o || {}) || {};
+  if (r.entorno) { S.entorno(r.entorno, r.entornoOpc || {}); ultimoEnt = r.entorno; }
+  renderer.toneMappingExposure = r.exposicion ?? 1.0;
+  for (let i = 0; i < ROT.length; i++) rotuloSet(ROT[i], r.rotulos && r.rotulos[i]);
+  FILL.material.opacity = r.fundido || 0;
+  return r;
+}
+
+window.renderAt = t => {
+  const L = window.LAB;
+  if (L) {
+    pintarPlano(L.pieza, L.plano, t + (L.t0 || 0), { dur: 3, ...(L.o || {}) });
+    if (L.cam) { cam.position.set(L.cam[0], L.cam[1], L.cam[2]); cam.lookAt(L.cam[3], L.cam[4], L.cam[5]); if (L.cam[6]) { cam.fov = L.cam[6]; cam.updateProjectionMatrix(); } }
+  } else {
+    const p = planoEn(t);
+    pintarPlano(p.pieza, p.nombre, t - p.a, { dur: p.b - p.a, t, ...(p.o || {}) });
+  }
+  renderer.render(scene, cam);
+};
+window.glLost = () => renderer.getContext().isContextLost();
+window.dbgEval = s => eval(s);
+window.PLANOS = PLANOS;
+build().then(R.listo).then(() => { renderer.compile(scene, cam); window.ready = true; }).catch(e => { console.error('ERROR', e.stack || e); window.failed = String(e.stack || e); });
