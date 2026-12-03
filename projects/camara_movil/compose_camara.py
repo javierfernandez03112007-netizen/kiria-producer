@@ -114,8 +114,10 @@ def sfx_track(path):
     out = np.zeros(int((END + 1) * sr))
     T = times()
 
-    def put(name, t0, dur, g=1.0, fade=0.08, start=0.0):
-        x = sample(name, sr)[int(start * sr):][:max(1, int(dur * sr))].copy()
+    def put(name, t0, dur, g=1.0, fade=0.08, start=0.0, rate=1.0):
+        x = sample(name, sr)[int(start * sr):]
+        if rate != 1.0: x = np.interp(np.arange(0, len(x) - 1, rate), np.arange(len(x)), x)   # (más agudo y más corto)
+        x = x[:max(1, int(dur * sr))].copy()
         fi = min(len(x), int(0.004 * sr)); x[:fi] *= np.linspace(0, 1, fi)
         fo = min(len(x), int(fade * sr)); x[len(x) - fo:] *= np.cos(np.linspace(0, np.pi / 2, fo)) ** 2
         sfx.mix(out, x, max(0.0, t0), g)
@@ -129,7 +131,14 @@ def sfx_track(path):
         put("lanzamiento/tap", a + i * (b - a) / 6.999, 0.06, 0.2, 0.03)
     # la vuelta al móvil hasta la lente y el fundido a negro
     put("economia/whoosh_largo", T["final"] - 0.1, T["d1"] - T["final"] + 0.3, 0.2, 0.4)
-    # (el sensor: se añaden sus efectos cuando esté el tramo)
+    # B3 el sensor (web/sensor.js, storyParams): el módulo se desmonta, entramos en el chip, corte a la uña, las 12 casillas una a una
+    # (cada una un poco más aguda) y las etiquetas; al final, de vuelta
+    put("robot_neuronas/despiece", T["sensor"] - 0.04, 1.0, 0.22, 0.3)
+    put("cerradura/zambullida", T["sensor"] + 0.96, 0.7, 0.18, 0.25)
+    put("medicina/pop", T["una"], 0.3, 0.26, 0.1)
+    for i in range(12):
+        put("magisterio/pop", T["n12"] + 0.04 + i * 1.38 / 12, 0.1, 0.15 + 0.004 * i, 0.04, rate=1 + 0.035 * i)
+    put("lanzamiento/tarjeta", T["camara"] - 0.05, 0.3, 0.2, 0.1)
     put("robo_banco/vuelve", T["d2"] - 0.35, 0.5, 0.18, 0.2)
     # B4 una foto sola: se oscurece, le sale grano, y al lado la movida
     put("lanzamiento/tarjeta", T["con4"] - 0.1, 0.3, 0.26, 0.1)
