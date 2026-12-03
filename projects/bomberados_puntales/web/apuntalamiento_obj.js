@@ -45,32 +45,34 @@ function normalTex(A, w, h, k) {                   // mapa de normales (convenci
 }
 
 // ------------------------------------------------------------------ MADERA procedural
-function texTablon(seed) {      // cara de tablón de pino aserrado, algo envejecido: 0,32 m × 2 m (se repite a lo largo)
-  const W = 256, H = 2048, Wm = 0.32, Hm = 2, A = new Float32Array(W * H), C = new Float32Array(W * H * 3);
-  const nud = Array.from({ length: 6 }, (_, k) => [0.05 + hash(k, 1, seed) * 0.22, hash(k, 2, seed) * Hm, 0.005 + hash(k, 3, seed) ** 2 * 0.015]);
+function texTablon(seed) {      // cara de tablón de pino aserrado, algo envejecido: 0,24 m × 2 m (se repite a lo largo)
+  const W = 256, H = 2048, Wm = 0.24, Hm = 2, A = new Float32Array(W * H), C = new Float32Array(W * H * 3);
+  const nud = Array.from({ length: 3 }, (_, k) => [0.03 + hash(k, 1, seed) * 0.18, (k + 0.2 + hash(k, 2, seed) * 0.6) * Hm / 3, 0.004 + hash(k, 3, seed) * 0.007]);
   for (let y = 0; y < H; y++) {
     const Y = (y / H) * Hm, ph = (Y / Hm) * 6.2832;
-    const hp = 0.05 + 0.022 * Math.sin(ph + seed) + 0.01 * Math.sin(2 * ph + seed * 2.3), cx = Wm * (0.5 + 0.2 * Math.sin(ph + seed * 1.7));
+    const hp = 0.065 + 0.016 * Math.sin(ph + seed) + 0.006 * Math.sin(2 * ph + seed * 2.3), cx = Wm * (0.5 + 0.22 * Math.sin(ph + seed * 1.7));
     for (let x = 0; x < W; x++) {
       const X = (x / W) * Wm, i = y * W + x;
-      let r = Math.hypot(X - cx, hp) + 0.004 * (fbm(X * 30, Y * 3, 3, 0, 6, seed) - 0.5), kn = 0;
+      let r = Math.hypot(X - cx, hp) + 0.0025 * (fbm(X * 40, Y * 4, 3, 0, 8, seed) - 0.5), core = 0, rim = 0;
       for (const [kx, ky, kr] of nud) {
         let dy = Y - ky; dy -= Hm * Math.round(dy / Hm);
-        const d2 = ((X - kx) / kr) ** 2 + (dy / (kr * 1.7)) ** 2;
-        if (d2 < 60) { r += kr * 0.8 * Math.exp(-d2 * 0.25); kn = Math.max(kn, Math.exp(-d2 * 0.8)); }
+        const d2 = ((X - kx) / kr) ** 2 + (dy / (kr * 2.3)) ** 2;
+        if (d2 < 80) { const d = Math.sqrt(d2) + 0.12 * (vn(X * 900, Y * 900, 0, 0, seed + 4) - 0.5); r += kr * 1.1 * Math.exp(-d2 * 0.15); core = Math.max(core, 1 - sm(0.8, 1.0, d)); rim = Math.max(rim, Math.exp(-(((d - 1.0) / 0.16) ** 2))); }
       }
-      const ring = r / 0.0058, f = ring - Math.floor(ring), late = sm(0.55, 0.82, f) * (1 - sm(0.93, 1, f));
-      const fib = vn(X * 600, Y * 20, 0, 40, seed + 5) * 0.55 + vn(X * 200, Y * 6, 0, 12, seed + 6) * 0.45;
-      const bl = fbm(X * 10, Y * 2, 3, 0, 4, seed + 9), saw = Math.sin(((Y + 0.9 * (X - 0.16) ** 2) / 0.004) * 6.2832);
-      const lk = late * 0.7, v = 0.84 + 0.24 * fib + 0.16 * (bl - 0.5) + 0.016 * saw;
-      let cr = mix(0.82, 0.62, lk) * v, cg = mix(0.69, 0.45, lk) * v, cb = mix(0.49, 0.27, lk) * v;
-      const gr = cl(0.12 + 0.6 * (bl - 0.45)); cr = mix(cr, 0.6, gr); cg = mix(cg, 0.58, gr); cb = mix(cb, 0.54, gr);   // gris de intemperie
-      const k2 = kn ** 1.3 * 0.9; cr = mix(cr, 0.33, k2); cg = mix(cg, 0.19, k2); cb = mix(cb, 0.1, k2);              // nudos
+      const ring = r / 0.0047 + 0.8 * fbm(r * 90, 0.5, 2, 0, 0, seed + 2), f = ring - Math.floor(ring), late = sm(0.64, 0.87, f) * (1 - sm(0.955, 1, f));
+      const fib = fbm(X * 380, Y * 9, 2, 0, 18, seed + 5), bl = fbm(X * 9, Y * 2, 3, 0, 4, seed + 9), bw = fbm(X * 5, Y * 1.2, 3, 0, 2.4 * 0 + 2, seed + 11);
+      const saw = Math.sin(((Y + 0.9 * (X - 0.12) ** 2) / 0.004) * 6.2832) * (0.5 + 0.5 * vn(X * 30, Y * 5, 0, 10, seed + 3));
+      const lk = late * 0.62, v = 0.92 + 0.16 * (fib - 0.5) + 0.12 * (bl - 0.5) + 0.012 * saw;
+      let cr = mix(0.79, 0.64, lk) * v, cg = mix(0.71, 0.5, lk) * v, cb = mix(0.56, 0.34, lk) * v;
+      const gr = cl(0.3 + 0.9 * (bw - 0.5)); cr = mix(cr, 0.63, gr); cg = mix(cg, 0.61, gr); cb = mix(cb, 0.57, gr);   // gris de intemperie
+      cr = mix(cr, 0.3, rim * 0.6); cg = mix(cg, 0.18, rim * 0.6); cb = mix(cb, 0.1, rim * 0.6);                   // nudo: borde oscuro
+      cr = mix(cr, 0.47, core * 0.85); cg = mix(cg, 0.29, core * 0.85); cb = mix(cb, 0.15, core * 0.85);              // nudo: dentro
+      if (hash(x, y, seed + 13) < 0.0015) { cr *= 0.7; cg *= 0.7; cb *= 0.7; }                                       // motas de suciedad
       C[i * 3] = cl(cr); C[i * 3 + 1] = cl(cg); C[i * 3 + 2] = cl(cb);
-      A[i] = late * 0.45 + fib * 0.6 + saw * 0.1 - kn * 0.5;
+      A[i] = late * 0.35 + fib * 0.35 + saw * 0.06 - core * 0.3 + rim * 0.15;
     }
   }
-  return { map: arrTex(C, W, H), nor: normalTex(A, W, H, 1.1) };
+  return { map: arrTex(C, W, H), nor: normalTex(A, W, H, 0.9) };
 }
 function texTesta(seed) {       // testa (corte) de tablón: anillos en arco (la médula queda fuera), sierra y una fenda
   const W = 128, H = 64, A = new Float32Array(W * H), C = new Float32Array(W * H * 3);
@@ -80,11 +82,11 @@ function texTesta(seed) {       // testa (corte) de tablón: anillos en arco (la
     const r = Math.hypot(X - px, Y - py) + 0.0015 * (fbm(X * 80, Y * 80, 3, 0, 0, seed) - 0.5), ring = r / 0.0058, f = ring - Math.floor(ring);
     const late = sm(0.5, 0.8, f) * (1 - sm(0.92, 1, f)), a = Math.atan2(Y - py, X - px);
     const fen = (1 - sm(0.0003, 0.0009, r * Math.abs(Math.sin(a - ak)))) * (1 - sm(0.05, 0.075, Y));
-    const saw = Math.sin(((X * 0.8 + Y * 0.6) / 0.003) * 6.2832) * 0.5 + 0.5, nz = fbm(X * 60, Y * 60, 3, 0, 0, seed + 1);
-    const v = (0.84 + 0.22 * nz) * (0.96 + 0.06 * saw);
-    let cr = mix(0.72, 0.5, late) * v, cg = mix(0.56, 0.34, late) * v, cb = mix(0.37, 0.2, late) * v;
+    const saw = Math.sin(((X * 0.8 + Y * 0.6) / 0.0022 + 3 * fbm(X * 20, Y * 20, 2, 0, 0, seed + 2)) * 6.2832) * 0.5 + 0.5, nz = fbm(X * 60, Y * 60, 3, 0, 0, seed + 1);
+    const v = (0.86 + 0.18 * nz) * (0.985 + 0.025 * saw);
+    let cr = mix(0.7, 0.54, late * 0.8) * v, cg = mix(0.58, 0.4, late * 0.8) * v, cb = mix(0.42, 0.26, late * 0.8) * v;
     cr = mix(cr, 0.14, fen); cg = mix(cg, 0.1, fen); cb = mix(cb, 0.07, fen);
-    C[i * 3] = cl(cr); C[i * 3 + 1] = cl(cg); C[i * 3 + 2] = cl(cb); A[i] = late * 0.3 + saw * 0.4 + nz * 0.3 - fen * 1.5;
+    C[i * 3] = cl(cr); C[i * 3 + 1] = cl(cg); C[i * 3 + 2] = cl(cb); A[i] = late * 0.3 + saw * 0.12 + nz * 0.3 - fen * 1.5;
   }
   return { map: arrTex(C, W, H), nor: normalTex(A, W, H, 1.0) };
 }
@@ -94,9 +96,9 @@ function texTronco(seed) {      // rollizo pelado: fibra, nudos, restos de corte
   const gri = Array.from({ length: 3 }, (_, k) => [hash(k, 4, seed), hash(k, 5, seed) * 2, 0.35 + hash(k, 6, seed) * 0.6]);
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
     const X = x / W, Y = (y / H) * 2, i = y * W + x;
-    const fib = vn(X * 128, Y * 24, 128, 48, seed) * 0.55 + vn(X * 40, Y * 6, 40, 12, seed + 1) * 0.45;
+    const fib = fbm(X * 96, Y * 10, 2, 96, 20, seed) * 0.6 + vn(X * 32, Y * 5, 32, 10, seed + 1) * 0.4;
     const bl = fbm(X * 4, Y * 1.5, 3, 4, 3, seed + 2), b = fbm(X * 6, Y * 3, 4, 6, 6, seed + 3);
-    const cort = sm(0.64, 0.68, b), cz = fbm(X * 64, Y * 16, 2, 64, 32, seed + 4);
+    const cort = sm(0.68, 0.71, b) * 0.85, cz = fbm(X * 64, Y * 16, 2, 64, 32, seed + 4);
     let kn = 0, kr = 0;
     for (const [nx, ny, nr] of nud) {
       let dx = X - nx; dx -= Math.round(dx); let dy = Y - ny; dy -= 2 * Math.round(dy / 2);
@@ -110,9 +112,9 @@ function texTronco(seed) {      // rollizo pelado: fibra, nudos, restos de corte
       const w = 0.0016 * Math.sin((dy / gl) * Math.PI);
       g = Math.max(g, 1 - sm(w * 0.4, w + 0.0004, Math.abs(dx * 0.5)));
     }
-    const v = 0.86 + 0.22 * fib + 0.14 * (bl - 0.5);
-    let cr = 0.8 * v, cg = 0.68 * v, cb = 0.49 * v;
-    const gr = cl(0.2 + 0.7 * (bl - 0.45)); cr = mix(cr, 0.62, gr); cg = mix(cg, 0.6, gr); cb = mix(cb, 0.55, gr);
+    const v = 0.9 + 0.2 * (fib - 0.5) + 0.14 * (bl - 0.5);
+    let cr = 0.78 * v, cg = 0.69 * v, cb = 0.53 * v;
+    const gr = cl(0.3 + 0.8 * (bl - 0.45)); cr = mix(cr, 0.62, gr); cg = mix(cg, 0.6, gr); cb = mix(cb, 0.55, gr);
     const kk = kn * 0.9; cr = mix(cr, 0.36, kk); cg = mix(cg, 0.22, kk); cb = mix(cb, 0.12, kk);
     cr *= 1 - kr * 0.12; cg *= 1 - kr * 0.14; cb *= 1 - kr * 0.16;
     if (cort > 0) { const c2 = 0.6 + 0.6 * cz; cr = mix(cr, 0.3 * c2, cort); cg = mix(cg, 0.21 * c2, cort); cb = mix(cb, 0.14 * c2, cort); }
@@ -146,14 +148,14 @@ function maderas() {
   if (_MAD) return _MAD;
   const t = texTablon(3), e = texTesta(5), r = texTronco(7), re = texTrozaTesta(11);
   const M = (tx, rough, ns) => new THREE.MeshStandardMaterial({ map: tx.map, normalMap: tx.nor, normalScale: new THREE.Vector2(ns, ns), roughness: rough });
-  return (_MAD = { lado: M(t, 0.86, 0.55), testa: M(e, 0.92, 0.6), rollizo: M(r, 0.84, 0.6), rollizoTesta: M(re, 0.9, 0.6) });
+  return (_MAD = { lado: M(t, 0.84, 0.35), testa: M(e, 0.92, 0.45), rollizo: M(r, 0.84, 0.45), rollizoTesta: M(re, 0.9, 0.45) });
 }
-// geometría de madera: grupo 0 = caras con fibra (UV: 0,32 m de ancho, 2 m a lo largo), grupo 1 = testas (UV: 0,24 × 0,12 m)
+// geometría de madera: grupo 0 = caras con fibra (UV: 0,24 m de ancho, 2 m a lo largo), grupo 1 = testas (UV: 0,24 × 0,12 m)
 function maderaGeo(geo, eje, seed) {
   const g = geo.index ? geo.toNonIndexed() : geo, p = g.attributes.position, nA = g.attributes.normal, n = p.count;
   g.computeBoundingBox(); const c = g.boundingBox.getCenter(V()), s = g.boundingBox.getSize(V());
   const A = 'xyz'.indexOf(eje), O = [0, 1, 2].filter(k => k !== A).sort((a, b) => s.getComponent(b) - s.getComponent(a));
-  const oU = hash(seed, 7) * 0.12 - 0.06, oV = hash(seed, 8) * 2, tri = [[], []], a = V(), b = V(), d = V(), fn = V(), e1 = V();
+  const oU = hash(seed, 7) * 0.08 - 0.04, oV = hash(seed, 8) * 2, tri = [[], []], a = V(), b = V(), d = V(), fn = V(), e1 = V();
   const cara = t => { a.fromBufferAttribute(p, t); b.fromBufferAttribute(p, t + 1); d.fromBufferAttribute(p, t + 2); return fn.subVectors(b, a).cross(e1.subVectors(d, a)).normalize(); };
   for (let t = 0; t < n; t += 3) tri[Math.abs(cara(t).getComponent(A)) > 0.75 ? 1 : 0].push(t);
   const P2 = new Float32Array(n * 3), N2 = new Float32Array(n * 3), U2 = new Float32Array(n * 2), q = [0, 0, 0];
@@ -164,7 +166,7 @@ function maderaGeo(geo, eje, seed) {
       const i = t + k; q[0] = p.getX(i) - c.x; q[1] = p.getY(i) - c.y; q[2] = p.getZ(i) - c.z;
       P2[o * 3] = p.getX(i); P2[o * 3 + 1] = p.getY(i); P2[o * 3 + 2] = p.getZ(i);
       N2[o * 3] = nA.getX(i); N2[o * 3 + 1] = nA.getY(i); N2[o * 3 + 2] = nA.getZ(i);
-      if (gi) { U2[o * 2] = q[O[0]] / 0.24 + 0.5; U2[o * 2 + 1] = q[O[1]] / 0.12 + 0.5; } else { U2[o * 2] = q[B] / 0.32 + 0.5 + oU; U2[o * 2 + 1] = q[A] / 2 + oV; }
+      if (gi) { U2[o * 2] = q[O[0]] / 0.24 + 0.5; U2[o * 2 + 1] = q[O[1]] / 0.12 + 0.5; } else { U2[o * 2] = q[B] / 0.24 + 0.5 + oU; U2[o * 2 + 1] = q[A] / 2 + oV; }
     }
   }
   const out = new THREE.BufferGeometry();
@@ -253,8 +255,8 @@ export function makeApuntalamiento(R, opts = {}) {
   const mPiedra = R.pbr('hormigon', { color: 0xe6dccb, normal: 0.6 });  // alféizares (piedra artificial)
   const mZocalo = R.pbr('fachada2', { color: 0xbab2a5 });                // zócalo de mortero, manchado
   const mLadP = ladrilloMat(R.pbr('ladrillo', {}));                      // mochetas, testeros, ladrillos caídos
-  const mFondo = R.pbr('ladrillo', { color: 0x5a4c44 });                 // la hoja de dentro (se ve por los huecos)
-  const mCelLado = new THREE.MeshStandardMaterial({ color: 0x5e4134, roughness: 1 });
+  const mFondo = R.pbr('ladrillo', { color: 0x2c2522 });                 // la hoja de dentro (se ve por los huecos)
+  const mCelLado = new THREE.MeshStandardMaterial({ color: 0x3e2c24, roughness: 1 });
   const mPint = new THREE.MeshStandardMaterial({ color: 0xe7e3d9, roughness: 0.52 });
   const mAcero = new THREE.MeshStandardMaterial({ color: 0xa7abae, metalness: 0.85, roughness: 0.4 });
   const mClavo = new THREE.MeshStandardMaterial({ color: 0x5d6064, metalness: 0.75, roughness: 0.45 });
@@ -289,11 +291,11 @@ export function makeApuntalamiento(R, opts = {}) {
   }));
   for (const c of celdas) {
     if (c.st === 2) continue;
-    const enc = L => (L.some(n => n.st !== c.st) ? (c.st === 1 ? 0.0035 : 0.0015) : 0);
-    c.sL = enc(c.nb.L); c.sR = enc(c.nb.R); c.sB = enc(c.nb.B); c.sT = enc(c.nb.T);
     const f = c.st === 1 ? dEn : dFu, e = 0.004, w = c.st === 1 ? 1 : sm(0, 0.3, Math.min(c.cx - ZX0, ZX1 - c.cx, c.cy - ZY0, ZY1 - c.cy));
-    c.z = f(c.cx, c.cy) + (hash(c.cx * 91.3, c.cy * 47.1, 3) - 0.5) * (c.st === 1 ? 0.003 : 0.0008 * w);
-    const gx = (f(c.cx + e, c.cy) - f(c.cx - e, c.cy)) / (2 * e), gy = (f(c.cx, c.cy + e) - f(c.cx, c.cy - e)) / (2 * e), j = c.st === 1 ? 0.012 : 0.003 * w;
+    c.z = f(c.cx, c.cy) + (hash(c.cx * 91.3, c.cy * 47.1, 3) - 0.5) * (c.st === 1 ? 0.005 : 0.0008 * w);
+    const enc = L => (L.some(n => n.st !== c.st) ? (c.st === 1 ? 0.0045 + 0.12 * c.z : 0.003) : 0);
+    c.sL = enc(c.nb.L); c.sR = enc(c.nb.R); c.sB = enc(c.nb.B); c.sT = enc(c.nb.T);
+    const gx = (f(c.cx + e, c.cy) - f(c.cx - e, c.cy)) / (2 * e), gy = (f(c.cx, c.cy + e) - f(c.cx, c.cy - e)) / (2 * e), j = c.st === 1 ? 0.02 : 0.003 * w;
     c.n = V(-gx + (hash(c.cx * 13.7, c.cy * 7.9, 4) - 0.5) * j, -gy + (hash(c.cx * 5.3, c.cy * 17.3, 5) - 0.5) * j, 1).normalize();
     if (c.st === 1) for (const [lado, L] of Object.entries(c.nb)) for (const n of L) if (n.st === 0) {   // tramos de grieta (para el lienzo)
       if (lado === 'L') seg.push([c.xa, c.ya, c.xa, c.yb]); else if (lado === 'R') seg.push([c.xb, c.ya, c.xb, c.yb]);
@@ -353,23 +355,30 @@ export function makeApuntalamiento(R, opts = {}) {
     }
     out.push(pts[pts.length - 1]); return out;
   };
+  const trazaVar = (g, pts, w, col, sd) => {        // trazo de ancho variable (bordes de la grieta rotos)
+    g.strokeStyle = col; g.lineJoin = g.lineCap = 'round';
+    for (let k = 0; k < pts.length - 1; k++) { g.beginPath(); g.moveTo(PX(pts[k][0]), PY(pts[k][1])); g.lineTo(PX(pts[k + 1][0]), PY(pts[k + 1][1])); g.lineWidth = w(pts[k][0], pts[k][1]) * (0.7 + 0.6 * vn(k * 0.7, sd, 0, 0, 77)) * S; g.stroke(); }
+  };
   const traza = (g, pts, w, col) => { if (pts.length < 2) return; g.beginPath(); pts.forEach(([x, y], k) => (k ? g.lineTo(PX(x), PY(y)) : g.moveTo(PX(x), PY(y)))); g.lineWidth = w; g.strokeStyle = col; g.lineJoin = g.lineCap = 'round'; g.stroke(); };
   const tCrack = lienzoTex(CW, CH, g => {
     g.clearRect(0, 0, CW, CH);
     // borde del paño: mortero desconchado y polvo claro, con el hueco oscuro en medio
-    for (const [x0, y0, x1, y1] of seg) traza(g, rotaJ([[x0, y0], [x1, y1]], 0.003, x0 * 97 + y0 * 31), 0.014 * S, 'rgba(201,188,166,0.32)');
-    for (const [x0, y0, x1, y1] of seg) traza(g, rotaJ([[x0, y0], [x1, y1]], 0.002, x0 * 53 + y0 * 71), 0.0045 * S, 'rgba(24,17,12,0.88)');
-    for (const [x0, y0, x1, y1] of seg) for (let k = 0; k < 3; k++) if (hash(x0 * 7 + k, y0 * 13, 9) < 0.35) {
+    for (const [x0, y0, x1, y1] of seg) traza(g, rotaJ([[x0, y0], [x1, y1]], 0.005, x0 * 97 + y0 * 31), 0.034 * S, 'rgba(40,30,24,0.2)');
+    for (const [x0, y0, x1, y1] of seg) traza(g, rotaJ([[x0, y0], [x1, y1]], 0.004, x0 * 41 + y0 * 37), 0.019 * S, 'rgba(196,182,160,0.28)');
+    for (const [x0, y0, x1, y1] of seg) for (let k = 0; k < 5; k++) if (hash(x0 * 7 + k, y0 * 13, 9) < 0.5) {      // bordes desconchados
       const t = hash(x0 * 3 + k, y0 * 5, 10), x = mix(x0, x1, t), y = mix(y0, y1, t);
-      g.fillStyle = 'rgba(40,30,24,0.55)'; g.beginPath(); g.ellipse(PX(x), PY(y), (0.004 + hash(k, x0, 11) * 0.008) * S, (0.003 + hash(k, y0, 12) * 0.005) * S, 0, 0, 6.283); g.fill();
+      g.fillStyle = 'rgba(32,24,19,0.7)'; g.beginPath(); g.ellipse(PX(x), PY(y), (0.005 + hash(k, x0, 11) * 0.012) * S, (0.004 + hash(k, y0, 12) * 0.007) * S, hash(k, x0, 13) * 3, 0, 6.283); g.fill();
     }
+    const anchoG = (x, y) => 0.013 + 0.6 * dEn(x, y);   // hueco + bordes rotos; se abre más donde el paño sale más
+    for (const [x0, y0, x1, y1] of seg) trazaVar(g, rotaJ([[x0, y0], [x1, y1]], 0.0025, x0 * 53 + y0 * 71), (x, y) => anchoG(x, y) + 0.01, 'rgba(38,28,22,0.5)', x0 * 13 + y0 * 7);
+    for (const [x0, y0, x1, y1] of seg) trazaVar(g, rotaJ([[x0, y0], [x1, y1]], 0.0025, x0 * 53 + y0 * 71), anchoG, 'rgba(11,8,6,0.96)', x0 * 31 + y0 * 17);
     // grietas finas que siguen por las juntas desde las esquinas del paño
     const finas = [[-1.0, 3.47, -1, 1, 4, 1], [1.05, 3.47, 1, 1, 4, 2], [1.47, 2.4, 1, -1, 5, 3], [-1.44, 2.3, -1, -1, 9, 4], [0.38, 0.93, 1, -1, 4, 5], [-0.3, 0.93, -1, -1, 4, 6], [0.3, 2.0, 1, 1, 8, 7], [-0.5, 1.7, -1, 1, 7, 8]];
-    for (const [x, y, dx, dy, n, sd] of finas) { const P = rotaJ(caminoJuntas(x, y, dx, dy, n, sd), 0.0015, sd); traza(g, P, 0.0032 * S, 'rgba(60,46,36,0.35)'); traza(g, P, 0.0016 * S, 'rgba(22,16,12,0.8)'); }
+    for (const [x, y, dx, dy, n, sd] of finas) { const P = rotaJ(caminoJuntas(x, y, dx, dy, n, sd), 0.0015, sd); traza(g, P, 0.006 * S, 'rgba(50,38,30,0.3)'); traza(g, P, 0.0027 * S, 'rgba(18,13,10,0.88)'); }
     // dos grietas en diagonal que parten ladrillos
     for (const [x0, y0, x1, y1, sd] of [[-0.95, 1.62, -1.52, 0.68, 21], [1.18, 2.95, 1.57, 3.58, 22], [0.62, 1.05, 0.98, 0.66, 23]]) {
       const P = []; for (let k = 0; k <= 40; k++) { const t = k / 40; P.push([mix(x0, x1, t) + (vn(t * 9, sd, 0, 0, sd) - 0.5) * 0.05, mix(y0, y1, t) + (hash(k, sd, 3) - 0.5) * 0.004]); }
-      traza(g, P, 0.004 * S, 'rgba(70,52,40,0.3)'); traza(g, P, 0.0022 * S, 'rgba(18,13,10,0.85)');
+      traza(g, P, 0.007 * S, 'rgba(60,45,35,0.3)'); traza(g, P, 0.0034 * S, 'rgba(14,10,8,0.9)');
     }
     // polvo de ladrillo que ha caído por la fachada bajo los huecos
     for (const c of celdas.filter(c => c.st === 2)) {
@@ -416,7 +425,7 @@ export function makeApuntalamiento(R, opts = {}) {
   // ---------------------------------------------------------------- ventanas: mochetas, recercado, alféizar, carpintería y cristal
   const tInt = lienzoTex(256, 512, g => {      // lo que se ve detrás del cristal: penumbra y visillos
     const gr = g.createLinearGradient(0, 0, 0, 512); gr.addColorStop(0, '#0d0f11'); gr.addColorStop(1, '#16171a'); g.fillStyle = gr; g.fillRect(0, 0, 256, 512);
-    for (const [x0, x1] of [[0, 92], [164, 256]]) for (let x = x0; x < x1; x++) { const k = 0.5 + 0.5 * Math.sin(x * 0.42) * Math.sin(x * 0.11 + 1); g.fillStyle = `rgba(${150 + 40 * k | 0},${146 + 38 * k | 0},${136 + 34 * k | 0},0.5)`; g.fillRect(x, 0, 1, 420 + 30 * Math.sin(x * 0.05)); }
+    for (const [x0, x1] of [[0, 84], [176, 256]]) for (let x = x0; x < x1; x++) { const k = 0.5 + 0.5 * Math.sin(x * 0.42) * Math.sin(x * 0.11 + 1), gr = g.createLinearGradient(0, 0, 0, 512); gr.addColorStop(0, `rgba(${150 + 40 * k | 0},${146 + 38 * k | 0},${136 + 34 * k | 0},0.55)`); gr.addColorStop(1, `rgba(${90 + 30 * k | 0},${88 + 28 * k | 0},${82 + 24 * k | 0},0.5)`); g.fillStyle = gr; g.fillRect(x, 0, 1, 512); }
   }, { rep: false });
   const mCristal = new THREE.MeshPhysicalMaterial({ color: 0xffffff, map: tInt, roughness: 0.04, metalness: 0, ior: 1.52, specularIntensity: 1 });
   const ventana = (w, D = 0.16) => {
@@ -456,7 +465,7 @@ export function makeApuntalamiento(R, opts = {}) {
       const gb = g.createLinearGradient(0, 360, 0, 512); gb.addColorStop(0, 'rgba(60,55,48,0)'); gb.addColorStop(1, 'rgba(60,55,48,0.45)'); g.fillStyle = gb; g.fillRect(0, 360, 256, 152);
       for (let i = 0; i < 40; i++) { g.fillStyle = `rgba(${120 + hash(i, 4, 32) * 30 | 0},70,40,${0.15 + hash(i, 5, 32) * 0.25})`; g.beginPath(); g.ellipse(hash(i, 6, 32) * 256, 470 + hash(i, 7, 32) * 42, 2 + hash(i, 8, 32) * 7, 1 + hash(i, 9, 32) * 4, 0, 0, 6.283); g.fill(); }
     }, { rep: false });
-    const mP = new THREE.MeshStandardMaterial({ map: tP, metalness: 0.45, roughness: 0.52 });
+    const mP = new THREE.MeshStandardMaterial({ map: tP, metalness: 0.2, roughness: 0.58 });
     const pg = new THREE.PlaneGeometry(W - 0.05, H - 0.06, 1, 34 * 8), p = pg.attributes.position, LA = (H - 0.06) / 34;
     for (let i = 0; i < p.count; i++) { const s = ((p.getY(i) + (H - 0.06) / 2) % LA) / LA; p.setZ(i, 0.009 * Math.pow(Math.sin(Math.PI * cl(s * 1.08 - 0.04)), 0.7)); }
     pg.computeVertexNormals(); pg.translate(cx, (H - 0.06) / 2 + 0.06, -0.085); add(pg, mP, 'persiana');
@@ -515,7 +524,7 @@ export function makeApuntalamiento(R, opts = {}) {
     // al final, la estaca clavada y dos cuñas encontradas entre ella y la testa del durmiente
     const zE = 2.5 + 0.056;
     const eg = new THREE.BoxGeometry(0.07, 0.36, 0.07, 2, 1, 2); { const p = eg.attributes.position; for (let k = 0; k < p.count; k++) if (p.getY(k) > 0.17) { const r = Math.hypot(p.getX(k), p.getZ(k)); p.setY(k, p.getY(k) - (r > 0.03 ? 0.008 : 0) + (hash(k, i, 5) - 0.5) * 0.004); p.setX(k, p.getX(k) * 1.04); p.setZ(k, p.getZ(k) * 1.04); } eg.computeVertexNormals(); }
-    const est = pieza(eg, 'y', 70 + i, null, `estaca${i}`);
+    const est = pieza(eg, 'y', 173 + i * 7, null, `estaca${i}`);
     est.position.set(xs + (hash(i, 6) - 0.5) * 0.03, 0.12, zE + 0.035); est.rotation.set(0.035, 0, -0.02 + hash(i, 7) * 0.04);
     const xa = xs - 0.15, xb = xs + 0.11, sl = x => 2.5 + 0.043 + ((x - xa) / (xb - xa)) * (0.012 - 0.043);
     pieza(prismaXZ([[xa, 2.5], [xb, 2.5], [xb, sl(xb)], [xa, sl(xa)]], 0.062, 0.0), 'x', 80 + i, null, `cuna${i}a`);
@@ -576,12 +585,21 @@ export function makeApuntalamiento(R, opts = {}) {
       }
       g.putImageData(im, 0, 0);
     }, { rep: false });
-    const mPolvo = new THREE.MeshStandardMaterial({ map: tPolvo, transparent: true, depthWrite: false, roughness: 1, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
-    const pp = add(new THREE.PlaneGeometry(4, 1).rotateX(-Math.PI / 2).translate(0, 0.0015, 0.5), mPolvo, 'polvo'); pp.castShadow = false;
+    const calco = (map, o = {}) => new THREE.MeshStandardMaterial({ map, transparent: true, depthWrite: false, roughness: 1, polygonOffset: true, polygonOffsetFactor: -0.5, polygonOffsetUnits: -1, ...o });
+    const pp = add(new THREE.PlaneGeometry(4, 1).rotateX(-Math.PI / 2).translate(0, 0.002, 0.5), calco(tPolvo), 'polvo'); pp.castShadow = false;
     // tierra alrededor de cada estaca (se levantó la baldosa)
-    const tTierra = lienzoTex(128, 128, g => { const gr = g.createRadialGradient(64, 64, 6, 64, 64, 60); gr.addColorStop(0, 'rgba(52,40,30,0.95)'); gr.addColorStop(0.55, 'rgba(70,56,42,0.8)'); gr.addColorStop(1, 'rgba(90,76,60,0)'); g.fillStyle = gr; g.fillRect(0, 0, 128, 128); }, { rep: false });
-    const mT = new THREE.MeshStandardMaterial({ map: tTierra, transparent: true, depthWrite: false, roughness: 1, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
-    XS.forEach(xs => { const t = add(new THREE.PlaneGeometry(0.2, 0.2).rotateX(-Math.PI / 2).translate(xs, 0.0018, 2.59), mT); t.castShadow = false; });
+    const tTierra = lienzoTex(128, 128, g => {
+      g.clearRect(0, 0, 128, 128);
+      for (let k = 0; k < 14; k++) { const a = k / 14 * 6.283, r = 30 + hash(k, 1, 61) * 22; g.fillStyle = `rgba(${44 + hash(k, 2, 61) * 20 | 0},${34 + hash(k, 3, 61) * 14 | 0},${26 + hash(k, 4, 61) * 10 | 0},0.9)`; g.beginPath(); g.ellipse(64 + Math.cos(a) * r * 0.45, 64 + Math.sin(a) * r * 0.45, r * 0.55, r * 0.35, a, 0, 6.283); g.fill(); }
+      for (let k = 0; k < 60; k++) { const v = hash(k, 5, 61); g.fillStyle = `rgba(${80 + v * 70 | 0},${70 + v * 62 | 0},${60 + v * 54 | 0},0.9)`; g.fillRect(20 + hash(k, 8, 61) * 88, 20 + hash(k, 9, 61) * 88, 1 + hash(k, 10, 61) * 4, 1 + hash(k, 11, 61) * 3); }
+    }, { rep: false });
+    XS.forEach(xs => { const t = add(new THREE.PlaneGeometry(0.2, 0.2).rotateX(-Math.PI / 2).translate(xs, 0.0025, 2.59), calco(tTierra)); t.castShadow = false; });
+    // sombra de contacto (oclusión) bajo lo que apoya en la acera
+    const tAO = lienzoTex(64, 64, g => { g.fillStyle = '#000'; g.fillRect(0, 0, 64, 64); g.filter = 'blur(5px)'; g.fillStyle = '#fff'; g.fillRect(12, 12, 40, 40); }, { rep: false, srgb: false });   // alphaMap: canal verde
+    const mAO = new THREE.MeshBasicMaterial({ color: 0x000000, alphaMap: tAO, transparent: true, opacity: 0.42, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -0.5, polygonOffsetUnits: -1 });
+    const ao = (x, z, w, d, ry = 0) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w * 1.6, d * 1.6).rotateX(-Math.PI / 2).rotateY(ry).translate(x, 0.0015, z), mAO); m.receiveShadow = false; m.renderOrder = -1; G.add(m); };
+    XS.forEach(xs => { ao(xs, 1.3, 0.24, 2.44); ao(xs, 2.59, 0.1, 0.1); });
+    for (const x of XT) ao(x, 1.45, 0.11, 0.82);
   }
 
   // ---------------------------------------------------------------- PLOMADA (opcional): cuelga de un brazo sobre la imposta
@@ -611,6 +629,6 @@ export function makeApuntalamiento(R, opts = {}) {
     posteLocal: centro(poste), rollizoLocal: centro(rollizo), virotilloLocal: centro(virotillo),
     sopandas, durmientes, poste, rollizo, virotillo, plomada,
     frenteMuro: frente,                                                           // z del frente del muro en (x, y)
-    zona: { x0: ZX0, x1: ZX1, y0: ZY0, y1: ZY1, abombadoMax: Math.max(...celdas.filter(c => c.st === 1).map(c => c.z)) },
+    zona: { x0: ZX0, x1: ZX1, y0: ZY0, y1: ZY1, abombadoMax: Math.max(...celdas.filter(c => c.st === 1).map(c => c.z)), ladrillos: celdas.length, enPano: celdas.filter(c => c.st === 1).length, caidos: celdas.filter(c => c.st === 2).length, tramosGrieta: seg.length },
   };
 }

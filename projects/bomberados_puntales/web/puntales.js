@@ -67,7 +67,7 @@ function colocar(P, a, b) {
 }
 
 async function build() {
-  const E = await R.entorno(renderer, scene, { hdri: 'wide_street_01', rotacion: 4.34, sombraTam: 26 });
+  const E = await R.entorno(renderer, scene, { hdri: 'wide_street_01', rotacion: -0.25, sombraTam: 26 });
   E.seguir(V(0, 0, 2));
   await R.cargarCuerpos();
   // suelo: acera delante de la fachada, bordillo, calzada y la acera de enfrente
