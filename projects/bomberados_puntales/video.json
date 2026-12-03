@@ -17,8 +17,8 @@
  "compartir_titulo": "¿A QUIÉN SE LO MANDAS?",
  "portada": {
   "titulo": "CUANTO MÁS LARGO… MENOS AGUANTA",
-  "etiqueta": "SI OPOSITAS A BOMBERO",
-  "t": 1.0,
+  "etiqueta": "PUNTALES",
+  "t": 6.6,
   "oscurecer": true
  },
  "mezcla": {
@@ -26,18 +26,8 @@
   "ganancia": 0.0
  },
  "cues": {
-  "si0": [
-   "Si",
-   1,
-   1
-  ],
-  "opositas1": [
-   "opositas",
-   1,
-   1
-  ],
-  "bombero1": [
-   "bombero:",
+  "este": [
+   "Este",
    1,
    1
   ],
@@ -81,7 +71,7 @@
    1,
    2
   ],
-  "puntales": [
+  "puntal": [
    "puntal",
    1,
    3
@@ -121,125 +111,150 @@
    1,
    4
   ],
+  "madera": [
+   "madera:",
+   1,
+   5
+  ],
+  "postes": [
+   "postes,",
+   1,
+   5
+  ],
+  "rollizos": [
+   "rollizos…",
+   1,
+   5
+  ],
+  "virotillos": [
+   "virotillos",
+   1,
+   5
+  ],
+  "ventanas": [
+   "ventanas.",
+   1,
+   5
+  ],
+  "telescopicos": [
+   "telescópicos,",
+   1,
+   5
+  ],
   "tubo": [
    "tubo",
    1,
-   5
+   6
   ],
   "otro": [
    "otro:",
    1,
-   5
+   6
   ],
   "prisionero": [
    "prisionero",
    1,
-   5
+   6
   ],
   "altura": [
    "altura",
    1,
-   5
+   6
   ],
   "tuerca": [
    "tuerca",
    1,
-   5
+   6
   ],
   "ajusta": [
    "ajusta.",
    1,
-   5
+   6
   ],
-  "inclinados": [
+  "inclinado": [
    "Inclinado,",
    1,
-   6
+   7
   ],
   "treinta": [
    "30",
    1,
-   6
+   7
   ],
   "sesenta": [
    "60",
    1,
-   6
+   7
   ],
   "grados": [
    "grados.",
    1,
-   6
+   7
   ],
   "a30": [
    "A30",
    1,
-   7
+   8
   ],
   "tres": [
    "3",
    1,
-   7
-  ],
-  "metros": [
-   "metros",
-   1,
-   7
+   8
   ],
   "aguanta": [
    "aguanta",
    1,
-   7
+   8
   ],
   "kn": [
    "17",
    1,
-   7
+   8
   ],
   "dos": [
    "Dos",
    1,
-   8
+   9
   ],
   "dosm": [
    "2",
    1,
-   8
+   9
   ],
   "tresm": [
    "3.",
    1,
-   8
+   9
   ],
   "cual": [
    "¿Cuál",
    1,
-   8
+   9
   ],
   "comenta": [
    "¡Comenta!",
    1,
-   8
+   9
   ],
   "compartir": [
    "¡Mándaselo",
    1,
-   9
+   10
   ],
-  "acierta": [
+  "quien": [
    "quien",
    1,
-   9
+   10
   ],
   "descripcion": [
    "¿Opositas?",
    1,
-   10
+   11
   ],
   "marca": [
    "¡Bomberados!",
    1,
-   10
+   11
   ]
  }
 }

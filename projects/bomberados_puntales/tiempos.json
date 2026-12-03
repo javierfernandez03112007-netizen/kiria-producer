@@ -1,536 +1,598 @@
 [
  {
-  "text": "Si opositas a bombero: este tubo sujeta un edificio que se cae… y tiene trampa.",
-  "start": 0.0,
-  "end": 5.683,
+  "text": "Este tubo sujeta un edificio que se cae… y tiene trampa.",
+  "start": 0.06,
+  "end": 4.453,
   "words": [
    {
-    "w": "Si",
-    "start": 0.0,
-    "end": 0.199
-   },
-   {
-    "w": "opositas",
-    "start": 0.199,
-    "end": 0.874
-   },
-   {
-    "w": "a",
-    "start": 0.874,
-    "end": 1.072
-   },
-   {
-    "w": "bombero:",
-    "start": 1.072,
-    "end": 1.589
-   },
-   {
-    "w": "este",
-    "start": 1.769,
-    "end": 2.126
+    "w": "Este",
+    "start": 0.06,
+    "end": 0.379
    },
    {
     "w": "tubo",
-    "start": 2.126,
-    "end": 2.483
+    "start": 0.379,
+    "end": 0.779
    },
    {
     "w": "sujeta",
-    "start": 2.483,
-    "end": 3.0
+    "start": 0.779,
+    "end": 1.418
    },
    {
     "w": "un",
-    "start": 3.0,
-    "end": 3.198
+    "start": 1.418,
+    "end": 1.498
    },
    {
     "w": "edificio",
-    "start": 3.198,
-    "end": 3.873
+    "start": 1.498,
+    "end": 1.977
    },
    {
     "w": "que",
-    "start": 3.873,
-    "end": 4.072
+    "start": 1.977,
+    "end": 2.137
    },
    {
     "w": "se",
-    "start": 4.072,
-    "end": 4.271
+    "start": 2.137,
+    "end": 2.296
    },
    {
     "w": "cae…",
-    "start": 4.271,
-    "end": 4.47
+    "start": 2.296,
+    "end": 3.175
    },
    {
     "w": "y",
-    "start": 4.77,
-    "end": 4.968
+    "start": 3.175,
+    "end": 3.335
    },
    {
     "w": "tiene",
-    "start": 4.968,
-    "end": 5.326
+    "start": 3.335,
+    "end": 3.814
    },
    {
     "w": "trampa.",
-    "start": 5.326,
-    "end": 5.683
+    "start": 3.814,
+    "end": 4.453
    }
   ]
  },
  {
   "text": "Cuanto más largo… menos aguanta.",
-  "start": 5.983,
-  "end": 8.07,
+  "start": 4.812,
+  "end": 7.029,
   "words": [
    {
     "w": "Cuanto",
-    "start": 5.983,
-    "end": 6.34
+    "start": 4.812,
+    "end": 5.172
    },
    {
     "w": "más",
-    "start": 6.34,
-    "end": 6.539
+    "start": 5.172,
+    "end": 5.411
    },
    {
     "w": "largo…",
-    "start": 6.539,
-    "end": 6.897
+    "start": 5.411,
+    "end": 6.05
    },
    {
     "w": "menos",
-    "start": 7.197,
-    "end": 7.554
+    "start": 6.05,
+    "end": 6.529
    },
    {
     "w": "aguanta.",
-    "start": 7.554,
-    "end": 8.07
+    "start": 6.529,
+    "end": 7.029
    }
   ]
  },
  {
   "text": "Es un puntal y trabaja a compresión: el peso lo aprieta.",
-  "start": 8.37,
-  "end": 12.006,
+  "start": 7.448,
+  "end": 11.232,
   "words": [
    {
     "w": "Es",
-    "start": 8.37,
-    "end": 8.569
+    "start": 7.448,
+    "end": 7.568
    },
    {
     "w": "un",
-    "start": 8.569,
-    "end": 8.767
+    "start": 7.568,
+    "end": 7.727
    },
    {
     "w": "puntal",
-    "start": 8.767,
-    "end": 9.125
+    "start": 7.727,
+    "end": 8.287
    },
    {
     "w": "y",
-    "start": 9.125,
-    "end": 9.324
+    "start": 8.287,
+    "end": 8.446
    },
    {
     "w": "trabaja",
-    "start": 9.324,
-    "end": 9.84
+    "start": 8.446,
+    "end": 8.846
    },
    {
     "w": "a",
-    "start": 9.84,
-    "end": 10.039
+    "start": 8.846,
+    "end": 9.005
    },
    {
     "w": "compresión:",
-    "start": 10.039,
-    "end": 10.555
+    "start": 9.005,
+    "end": 9.954
    },
    {
     "w": "el",
-    "start": 10.735,
-    "end": 10.933
+    "start": 9.954,
+    "end": 10.044
    },
    {
     "w": "peso",
-    "start": 10.933,
-    "end": 11.291
+    "start": 10.044,
+    "end": 10.443
    },
    {
     "w": "lo",
-    "start": 11.291,
-    "end": 11.49
+    "start": 10.443,
+    "end": 10.603
    },
    {
     "w": "aprieta.",
-    "start": 11.49,
-    "end": 12.006
+    "start": 10.603,
+    "end": 11.232
    }
   ]
  },
  {
   "text": "Va entre la sopanda, arriba, y el durmiente, abajo.",
-  "start": 12.306,
-  "end": 15.823,
+  "start": 11.651,
+  "end": 15.056,
   "words": [
    {
     "w": "Va",
-    "start": 12.306,
-    "end": 12.505
+    "start": 11.651,
+    "end": 11.801
    },
    {
     "w": "entre",
-    "start": 12.505,
-    "end": 12.862
+    "start": 11.801,
+    "end": 12.041
    },
    {
     "w": "la",
-    "start": 12.862,
-    "end": 13.061
+    "start": 12.041,
+    "end": 12.28
    },
    {
     "w": "sopanda,",
-    "start": 13.061,
-    "end": 13.577
+    "start": 12.28,
+    "end": 12.999
    },
    {
     "w": "arriba,",
-    "start": 13.677,
-    "end": 14.193
+    "start": 12.999,
+    "end": 13.678
    },
    {
     "w": "y",
-    "start": 14.293,
-    "end": 14.492
+    "start": 13.678,
+    "end": 13.768
    },
    {
     "w": "el",
-    "start": 14.492,
-    "end": 14.691
+    "start": 13.768,
+    "end": 13.878
    },
    {
     "w": "durmiente,",
-    "start": 14.691,
-    "end": 15.207
+    "start": 13.878,
+    "end": 14.636
    },
    {
     "w": "abajo.",
-    "start": 15.307,
-    "end": 15.823
+    "start": 14.636,
+    "end": 15.056
+   }
+  ]
+ },
+ {
+  "text": "Los hay de madera: postes, rollizos… y virotillos para las ventanas. Y telescópicos, como este.",
+  "start": 15.445,
+  "end": 21.525,
+  "words": [
+   {
+    "w": "Los",
+    "start": 15.445,
+    "end": 15.635
+   },
+   {
+    "w": "hay",
+    "start": 15.635,
+    "end": 15.794
+   },
+   {
+    "w": "de",
+    "start": 15.794,
+    "end": 15.954
+   },
+   {
+    "w": "madera:",
+    "start": 15.954,
+    "end": 16.553
+   },
+   {
+    "w": "postes,",
+    "start": 16.553,
+    "end": 17.152
+   },
+   {
+    "w": "rollizos…",
+    "start": 17.152,
+    "end": 17.871
+   },
+   {
+    "w": "y",
+    "start": 17.871,
+    "end": 18.111
+   },
+   {
+    "w": "virotillos",
+    "start": 18.111,
+    "end": 18.75
+   },
+   {
+    "w": "para",
+    "start": 18.75,
+    "end": 18.909
+   },
+   {
+    "w": "las",
+    "start": 18.909,
+    "end": 19.069
+   },
+   {
+    "w": "ventanas.",
+    "start": 19.069,
+    "end": 19.928
+   },
+   {
+    "w": "Y",
+    "start": 19.928,
+    "end": 20.028
+   },
+   {
+    "w": "telescópicos,",
+    "start": 20.028,
+    "end": 20.986
+   },
+   {
+    "w": "como",
+    "start": 20.986,
+    "end": 21.226
+   },
+   {
+    "w": "este.",
+    "start": 21.226,
+    "end": 21.525
    }
   ]
  },
  {
   "text": "Un tubo dentro de otro: el prisionero marca la altura y la tuerca la ajusta.",
-  "start": 16.123,
-  "end": 21.189,
+  "start": 21.895,
+  "end": 26.347,
   "words": [
    {
     "w": "Un",
-    "start": 16.123,
-    "end": 16.322
+    "start": 21.895,
+    "end": 22.024
    },
    {
     "w": "tubo",
-    "start": 16.322,
-    "end": 16.679
+    "start": 22.024,
+    "end": 22.424
    },
    {
     "w": "dentro",
-    "start": 16.679,
-    "end": 17.037
+    "start": 22.424,
+    "end": 22.743
    },
    {
     "w": "de",
-    "start": 17.037,
-    "end": 17.235
+    "start": 22.743,
+    "end": 22.903
    },
    {
     "w": "otro:",
-    "start": 17.235,
-    "end": 17.593
+    "start": 22.903,
+    "end": 23.542
    },
    {
     "w": "el",
-    "start": 17.773,
-    "end": 17.972
+    "start": 23.542,
+    "end": 23.622
    },
    {
     "w": "prisionero",
-    "start": 17.972,
-    "end": 18.646
+    "start": 23.622,
+    "end": 24.181
    },
    {
     "w": "marca",
-    "start": 18.646,
-    "end": 19.004
+    "start": 24.181,
+    "end": 24.5
    },
    {
     "w": "la",
-    "start": 19.004,
-    "end": 19.203
+    "start": 24.5,
+    "end": 24.66
    },
    {
     "w": "altura",
-    "start": 19.203,
-    "end": 19.719
+    "start": 24.66,
+    "end": 24.98
    },
    {
     "w": "y",
-    "start": 19.719,
-    "end": 19.918
+    "start": 24.98,
+    "end": 25.139
    },
    {
     "w": "la",
-    "start": 19.918,
-    "end": 20.116
+    "start": 25.139,
+    "end": 25.219
    },
    {
     "w": "tuerca",
-    "start": 20.116,
-    "end": 20.474
+    "start": 25.219,
+    "end": 25.778
    },
    {
     "w": "la",
-    "start": 20.474,
-    "end": 20.673
+    "start": 25.778,
+    "end": 25.938
    },
    {
     "w": "ajusta.",
-    "start": 20.673,
-    "end": 21.189
+    "start": 25.938,
+    "end": 26.347
    }
   ]
  },
  {
   "text": "Inclinado, entre 30 y 60 grados.",
-  "start": 21.489,
-  "end": 23.892,
+  "start": 26.737,
+  "end": 29.183,
   "words": [
    {
     "w": "Inclinado,",
-    "start": 21.489,
-    "end": 22.164
+    "start": 26.737,
+    "end": 27.535
    },
    {
     "w": "entre",
-    "start": 22.264,
-    "end": 22.621
+    "start": 27.535,
+    "end": 27.855
    },
    {
     "w": "30",
-    "start": 22.621,
-    "end": 22.979
+    "start": 27.855,
+    "end": 28.254
    },
    {
     "w": "y",
-    "start": 22.979,
-    "end": 23.178
+    "start": 28.254,
+    "end": 28.414
    },
    {
     "w": "60",
-    "start": 23.178,
-    "end": 23.535
+    "start": 28.414,
+    "end": 28.813
    },
    {
     "w": "grados.",
-    "start": 23.535,
-    "end": 23.892
+    "start": 28.813,
+    "end": 29.183
    }
   ]
  },
  {
   "text": "Un A30 llega a 3 metros y aguanta 17 kilonewtons.",
-  "start": 24.192,
-  "end": 27.767,
+  "start": 29.502,
+  "end": 33.186,
   "words": [
    {
     "w": "Un",
-    "start": 24.192,
-    "end": 24.391
+    "start": 29.502,
+    "end": 29.692
    },
    {
     "w": "A30",
-    "start": 24.391,
-    "end": 24.907
+    "start": 29.692,
+    "end": 30.171
    },
    {
     "w": "llega",
-    "start": 24.907,
-    "end": 25.264
+    "start": 30.171,
+    "end": 30.491
    },
    {
     "w": "a",
-    "start": 25.264,
-    "end": 25.463
+    "start": 30.491,
+    "end": 30.571
    },
    {
     "w": "3",
-    "start": 25.463,
-    "end": 25.662
+    "start": 30.571,
+    "end": 30.89
    },
    {
     "w": "metros",
-    "start": 25.662,
-    "end": 26.019
+    "start": 30.89,
+    "end": 31.209
    },
    {
     "w": "y",
-    "start": 26.019,
-    "end": 26.218
+    "start": 31.209,
+    "end": 31.369
    },
    {
     "w": "aguanta",
-    "start": 26.218,
-    "end": 26.734
+    "start": 31.369,
+    "end": 31.848
    },
    {
     "w": "17",
-    "start": 26.734,
-    "end": 27.092
+    "start": 31.848,
+    "end": 32.328
    },
    {
     "w": "kilonewtons.",
-    "start": 27.092,
-    "end": 27.767
+    "start": 32.328,
+    "end": 33.186
    }
   ]
  },
  {
   "text": "Dos iguales: uno a 2 metros y otro a 3. ¿Cuál aguanta más? ¡Comenta!",
-  "start": 28.067,
-  "end": 32.658,
+  "start": 33.456,
+  "end": 38.108,
   "words": [
    {
     "w": "Dos",
-    "start": 28.067,
-    "end": 28.266
+    "start": 33.456,
+    "end": 33.765
    },
    {
     "w": "iguales:",
-    "start": 28.266,
-    "end": 28.782
+    "start": 33.765,
+    "end": 34.514
    },
    {
     "w": "uno",
-    "start": 28.962,
-    "end": 29.319
+    "start": 34.514,
+    "end": 34.724
    },
    {
     "w": "a",
-    "start": 29.319,
-    "end": 29.518
+    "start": 34.724,
+    "end": 34.804
    },
    {
     "w": "2",
-    "start": 29.518,
-    "end": 29.717
+    "start": 34.804,
+    "end": 35.043
    },
    {
     "w": "metros",
-    "start": 29.717,
-    "end": 30.074
+    "start": 35.043,
+    "end": 35.443
    },
    {
     "w": "y",
-    "start": 30.074,
-    "end": 30.273
+    "start": 35.443,
+    "end": 35.602
    },
    {
     "w": "otro",
-    "start": 30.273,
-    "end": 30.63
+    "start": 35.602,
+    "end": 35.842
    },
    {
     "w": "a",
-    "start": 30.63,
-    "end": 30.829
+    "start": 35.842,
+    "end": 36.002
    },
    {
     "w": "3.",
-    "start": 30.829,
-    "end": 31.028
+    "start": 36.002,
+    "end": 36.601
    },
    {
     "w": "¿Cuál",
-    "start": 31.128,
-    "end": 31.327
+    "start": 36.601,
+    "end": 36.721
    },
    {
     "w": "aguanta",
-    "start": 31.327,
-    "end": 31.843
+    "start": 36.721,
+    "end": 37.2
    },
    {
     "w": "más?",
-    "start": 31.843,
-    "end": 32.042
+    "start": 37.2,
+    "end": 37.629
    },
    {
     "w": "¡Comenta!",
-    "start": 32.142,
-    "end": 32.658
+    "start": 37.629,
+    "end": 38.108
    }
   ]
  },
  {
   "text": "¡Mándaselo a quien quiera ser bombero!",
-  "start": 32.958,
-  "end": 35.598,
+  "start": 38.418,
+  "end": 40.455,
   "words": [
    {
     "w": "¡Mándaselo",
-    "start": 32.958,
-    "end": 33.798
+    "start": 38.418,
+    "end": 39.117
    },
    {
     "w": "a",
-    "start": 33.798,
-    "end": 34.038
+    "start": 39.117,
+    "end": 39.197
    },
    {
     "w": "quien",
-    "start": 34.038,
-    "end": 34.278
+    "start": 39.197,
+    "end": 39.436
    },
    {
     "w": "quiera",
-    "start": 34.278,
-    "end": 34.718
+    "start": 39.436,
+    "end": 39.836
    },
    {
     "w": "ser",
-    "start": 34.718,
-    "end": 34.958
+    "start": 39.836,
+    "end": 39.995
    },
    {
     "w": "bombero!",
-    "start": 34.958,
-    "end": 35.598
+    "start": 39.995,
+    "end": 40.455
    }
   ]
  },
  {
   "text": "¿Opositas? ¡Bomberados!",
-  "start": 35.898,
-  "end": 37.678,
+  "start": 40.774,
+  "end": 42.491,
   "words": [
    {
     "w": "¿Opositas?",
-    "start": 35.898,
-    "end": 36.738
+    "start": 40.774,
+    "end": 41.573
    },
    {
     "w": "¡Bomberados!",
-    "start": 36.838,
-    "end": 37.678
+    "start": 41.573,
+    "end": 42.491
    }
   ]
  }
