@@ -119,9 +119,8 @@ async function build() {
   for (const lx of [-9, 9, 25]) await add('street_lamp_01', lx, 3.15, Math.PI);
   for (const lx of [-17, 1, 17]) await add('street_lamp_01', lx, 10.85, 0);
   await add('metal_trash_can', -6.2, 3.0, 0.3); await add('fire_hydrant', 6.4, 3.1, 0.4); await add('utility_box_01', -12, 0.5, 0);
-  await add('concrete_road_barrier', -4.6, 3.0, Math.PI / 2, 1, SW); await add('concrete_road_barrier', 4.9, 3.0, Math.PI / 2, 1, SW);
   // la autobomba en la calzada
-  const ab = R.autobomba({ luces: true }); ab.position.set(-6.5, 0, 6.2); scene.add(ab);
+  const ab = R.autobomba({ luces: true }); ab.position.set(-10.2, 0, 6.4); scene.add(ab);
   // cordón de balizamiento: aísla la zona del muro (de x = −4,6 a 5,4) y los curiosos detrás
   const poste = new THREE.MeshStandardMaterial({ color: 0x777777, metalness: 0.7, roughness: 0.4 });
   const cintaTex = (() => { const c = document.createElement('canvas'); c.width = 256; c.height = 16; const x2 = c.getContext('2d'); for (let i = 0; i < 8; i++) { x2.fillStyle = i % 2 ? '#f2f2f2' : '#d61f1f'; x2.beginPath(); x2.moveTo(i * 32, 0); x2.lineTo(i * 32 + 32, 0); x2.lineTo(i * 32 + 16, 16); x2.lineTo(i * 32 - 16, 16); x2.fill(); } const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = THREE.RepeatWrapping; return t; })();
@@ -180,7 +179,7 @@ function setupTimes() {
   const mid = (a, b) => a.clone().add(b).multiplyScalar(0.5);
   SH = [];
   // 0 · «este tubo sujeta un edificio que se cae…»: de cerca en el tubo y se abre a la fachada apuntalada
-  shot(-1, t => { const k = e3(pr(t, 0.3, T.trampa - 0.5)); const a = look(P1(), V(0.35, 0.1, 0.55), 38); const b = [0.6, 2.4, 9.2, 0.0, 2.4, 0.0, 44]; return lerpA(a, b, k); }, 'fachada');
+  shot(-1, t => { const k = e3(pr(t, 0.3, T.trampa - 0.5)); const a = look(P1().add(V(0, 0.25, 0)), V(0.62, 0.18, 0.95), 40); const b = [0.6, 2.4, 9.2, 0.0, 2.4, 0.0, 44]; return lerpA(a, b, k); }, 'fachada');
   // 1 · «cuanto más largo… menos aguanta»: los dos puntales tumbados en la acera
   shot(T.cuanto - 0.3, t => { const c = mid(LY0, LY1).add(V(1.2, 0, 0)); return lerpA(look(c, V(0.4, 1.9, 2.4), 40), look(c, V(0.3, 1.7, 2.1), 40), pr(t, T.cuanto, 3)); }, 'tumbados');
   // 2 · «trabaja a compresión»: el puntal del medio, entero
@@ -204,7 +203,7 @@ function setupTimes() {
     return lerpA(b, c, e3(pr(t, T.tuerca - 0.25, 0.6)));
   }, 'partes');
   // 6 · «inclinado, entre 30 y 60 grados»: de lado (desde +X), el puntal de la derecha
-  shot(T.inclinado - 0.3, t => { const c = mid(W(PUN[2].G, PUN[2].plateBottomLocal), W(PUN[2].G, PUN[2].plateTopLocal)); return lerpA(look(c, V(3.3, 0.15, 0.35), 42), look(c, V(3.0, 0.15, 0.3), 42), pr(t, T.inclinado, 3)); }, 'angulo');
+  shot(T.inclinado - 0.3, t => { const c = mid(W(PUN[2].G, PUN[2].plateBottomLocal), W(PUN[2].G, PUN[2].plateTopLocal)); return lerpA(look(c.clone().add(V(0, 0.15, 0.25)), V(4.0, 0.3, 0.05), 46), look(c.clone().add(V(0, 0.15, 0.25)), V(3.8, 0.3, 0.05), 46), pr(t, T.inclinado, 3)); }, 'angulo');
   // 7 · «un A30 llega a 3 m y aguanta 17 kN»: el puntal tumbado de 3 m
   shot(T.a30 - 0.3, t => { const c = LY1.clone().add(V(1.5, 0, 0)); return lerpA(look(c, V(0.2, 1.6, 1.7), 40), look(c, V(0.15, 1.45, 1.5), 40), pr(t, T.a30, 3.5)); }, 'a30');
   // 8 · la pregunta: los dos tumbados, 2 m y 3 m (abajo en el plano; las letras arriba)
@@ -240,7 +239,7 @@ function punchText(words, keys, a, y, col, px = 100) {
   words.forEach((w, i) => { const kk = keys.includes(w); txt(w, x, px * 0.18, px, kk ? col : '#FFFFFF', 400, 'left', 'Bebas'); if (kk) { g.fillStyle = col; g.fillRect(x, px * 0.33, ws[i], 9); } x += ws[i] + sp; });
   g.restore();
 }
-const win = (t, t0, t1) => sm(t0 - 0.1, t0 + 0.08, t) * (1 - sm(t1 - 0.18, t1, t));
+const win = (t, t0, t1) => sm(t0, t0 + 0.12, t) * (1 - sm(t1 - 0.12, t1, t));     // sin solaparse con el rótulo siguiente
 function captions(t) {
   const C = [
     [['¿SUJETA', 'UN', 'EDIFICIO?'], ['EDIFICIO?'], -1, T.trampa - 0.1, GOLD2],
@@ -298,19 +297,22 @@ function bars(t) {                                                    // AGUANTA
     g.restore();
   });
 }
-function transportador(t) {                                           // el ángulo con el suelo: verde de 30° a 60°
+function transportador(t) {                                           // el ángulo con el suelo: verde de 30° a 60° (el puntal, a 55°)
   const a = win(t, T.inclinado - 0.05, T.a30 - 0.25); if (a <= 0.01) return;
   const P = PUN[2], b = W(P.G, P.plateBottomLocal), top = W(P.G, P.plateTopLocal);
-  const pb = proj(b), pt = proj(top), ph = proj(b.clone().add(V(0, 0, 1.2))); if (!pb.ok || !pt.ok || !ph.ok) return;
-  const base = Math.atan2(ph.y - pb.y, ph.x - pb.x), sgn = Math.sign(Math.atan2(pt.y - pb.y, pt.x - pb.x) - base) || -1, R0 = 230;
-  const k = e3(pr(t, T.inclinado, 0.6));
-  g.save(); g.globalAlpha = a; g.lineWidth = 6;
-  g.beginPath(); g.moveTo(pb.x, pb.y); g.arc(pb.x, pb.y, R0, base + sgn * Math.PI / 6, base + sgn * Math.PI / 3 * k, sgn < 0); g.closePath(); g.fillStyle = 'rgba(47,210,122,0.35)'; g.fill();
-  g.strokeStyle = '#FFFFFF'; g.beginPath(); g.arc(pb.x, pb.y, R0, base, base + sgn * Math.PI / 2, sgn < 0); g.stroke();
-  [[30, GREEN2], [60, GREEN2], [15, RED2], [75, RED2]].forEach(([d, col]) => {
-    const an = base + sgn * d * Math.PI / 180, x = pb.x + Math.cos(an) * (R0 + 60), y = pb.y + Math.sin(an) * (R0 + 60);
-    g.strokeStyle = col; g.beginPath(); g.moveTo(pb.x + Math.cos(an) * (R0 - 20), pb.y + Math.sin(an) * (R0 - 20)); g.lineTo(pb.x + Math.cos(an) * (R0 + 20), pb.y + Math.sin(an) * (R0 + 20)); g.stroke();
-    txt(d === 15 || d === 75 ? `✕${d}°` : `${d}°`, x, y + 18, 54, col, 400, 'center', 'Bebas');
+  const pb = proj(b), pt = proj(top), ph = proj(b.clone().add(V(0, 0, -1.0))); if (!pb.ok || !pt.ok || !ph.ok) return;
+  const base = Math.atan2(ph.y - pb.y, ph.x - pb.x), st = Math.atan2(pt.y - pb.y, pt.x - pb.x);
+  let dd = st - base; while (dd > Math.PI) dd -= 2 * Math.PI; while (dd < -Math.PI) dd += 2 * Math.PI;
+  const sg = Math.sign(dd) || -1, R0 = 300, k = e3(pr(t, T.inclinado, 0.6)), A = d => base + sg * d * Math.PI / 180;
+  g.save(); g.globalAlpha = a; g.lineCap = 'round';
+  g.strokeStyle = '#FFFFFF'; g.lineWidth = 6; g.beginPath(); g.moveTo(pb.x, pb.y); g.lineTo(pb.x + Math.cos(base) * (R0 + 40), pb.y + Math.sin(base) * (R0 + 40)); g.stroke();
+  g.beginPath(); g.moveTo(pb.x, pb.y); g.arc(pb.x, pb.y, R0, A(30), A(30 + 30 * k), sg < 0); g.closePath(); g.fillStyle = 'rgba(47,210,122,0.45)'; g.fill();
+  g.strokeStyle = 'rgba(255,255,255,0.9)'; g.lineWidth = 5; g.beginPath(); g.arc(pb.x, pb.y, R0, A(0), A(90), sg < 0); g.stroke();
+  [[30, GREEN2, '30°'], [60, GREEN2, '60°'], [15, RED2, '✕'], [75, RED2, '✕']].forEach(([d, col, s2]) => {
+    const an = A(d); g.strokeStyle = col; g.lineWidth = 7;
+    g.beginPath(); g.moveTo(pb.x + Math.cos(an) * (R0 - 26), pb.y + Math.sin(an) * (R0 - 26)); g.lineTo(pb.x + Math.cos(an) * (R0 + 26), pb.y + Math.sin(an) * (R0 + 26)); g.stroke();
+    const x = pb.x + Math.cos(an) * (R0 + 70), y = pb.y + Math.sin(an) * (R0 + 70);
+    rr(x - 58, y - 38, 116, 72, 18); g.fillStyle = 'rgba(8,10,14,0.85)'; g.fill(); txt(s2, x, y + 20, 58, col, 400, 'center', 'Bebas');
   });
   g.restore();
 }
