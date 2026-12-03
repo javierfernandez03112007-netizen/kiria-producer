@@ -33,9 +33,9 @@ const cam = new THREE.PerspectiveCamera(38, W2 / H2, 0.015, 400);
 
 // ------------------------------------------------------------------ el mundo
 let E, FF, GLV, CAR, AB, HAZ = () => {}, PEOPLE = [];
-const CARPOS = V(0.0, 0, 2.45), CARROT = -0.35;                       // el coche mira a +X con el morro hacia la acera (+Z)
+const CARPOS = V(0.0, 0, 2.41), CARROT = -0.35;                       // el coche mira a +X con el morro hacia la acera (+Z)
 const FFPOS = V(1.15, 0, 0.55), FFROT = Math.PI + 0.32;               // el bombero, de rodillas en la calzada, mirando a cámara
-const HANDS = V(0, 0.93, 0.42);                                       // donde sujeta el guante (espacio del cuerpo)
+const HANDS = V(0, 0.76, 0.43);                                       // donde sujeta el guante (espacio del cuerpo)
 const mirar = (P, x, z) => { P.G.rotation.y = Math.atan2(x - P.G.position.x, z - P.G.position.z); };
 function plano(w, d, mat, x, y, z, m = 1) { const g2 = R.uvMundo(new THREE.PlaneGeometry(w, d).rotateX(-Math.PI / 2), m); const p = new THREE.Mesh(g2, mat); p.position.set(x, y, z); p.receiveShadow = true; scene.add(p); return p; }
 function caja(w, h, d, mat, x, y, z, m = 1) { const g2 = R.uvMundo(new THREE.BoxGeometry(w, h, d), m); const b = new THREE.Mesh(g2, mat); b.position.set(x, y, z); b.castShadow = b.receiveShadow = true; scene.add(b); return b; }
@@ -87,12 +87,12 @@ async function build() {
   };
   let x = -60, k = 0; while (x < 60) { const w = 9 + (k * 37 % 7); edificio(x, w, 12 + (k * 53 % 4) * 3, 6.5, -1, k); x += w; k++; }
   x = -60; k = 2; while (x < 60) { const w = 10 + (k * 29 % 6); edificio(x, w, 15 + (k * 41 % 3) * 3, -6.5, 1, k); x += w; k++; }
-  // el coche eléctrico, empotrado en una farola (espejado en Z para que la abolladura mire a cámara)
+  // el coche eléctrico, con el morro empotrado en la farola del bordillo de enfrente (la abolladura queda del lado de la acera)
   CAR = makeEV ? makeEV(R, { color: 0xc9d3dc }) : stubEV();
-  CAR.G.position.copy(CARPOS); CAR.G.rotation.y = CARROT; CAR.G.scale.z = -1; scene.add(CAR.G); CAR.G.updateMatrixWorld(true);
+  CAR.G.position.copy(CARPOS); CAR.G.rotation.y = CARROT; scene.add(CAR.G); CAR.G.updateMatrixWorld(true);
   HAZ = on => CAR.setHazards && CAR.setHazards(on);
   const add = async (n, px, pz, ry = 0, s = 1, py = 0.14) => { const o = await R.objeto(n); o.position.set(px, py, pz); o.rotation.y = ry; o.scale.setScalar(s); scene.add(o); return o; };
-  const post = CAR.G.localToWorld(V(2.3, 0, 0.45));
+  const post = CAR.G.localToWorld((CAR.postLocal || V(2.3, 0, 0.45)).clone());
   const lamp = await add('street_lamp_01', post.x, post.z, Math.PI + 0.08); lamp.rotation.z = -0.035;      // la farola, algo torcida por el golpe
   for (const lx of [-16, -32, 14, 30]) await add('street_lamp_01', lx, 6.1, Math.PI);
   for (const lx of [-8, 8, 24]) await add('street_lamp_01', lx, -6.1, 0);
@@ -119,7 +119,7 @@ async function build() {
   }
   // el bombero, de rodillas junto al morro, y el guante en sus manos (el guante va pegado a su cuerpo)
   FF = R.bombero({ traje: 'marino', cuerpo: 'hombre' });
-  const fp = CAR.G.localToWorld(V(1.75, 0, 1.55)); FF.G.position.set(fp.x, 0, fp.z); FF.G.rotation.y = FFROT; scene.add(FF.G);   // junto a la rueda delantera, del lado de la cámara
+  const fp = CAR.G.localToWorld(V(1.75, 0, -1.55)); FF.G.position.set(fp.x, 0, fp.z); FF.G.rotation.y = FFROT; scene.add(FF.G);   // junto a la rueda delantera, del lado de la cámara
   GLV = makeGlove ? makeGlove() : stubGlove();
   FF.G.add(GLV.G);
   // una caja de guantes abierta en el suelo, a su lado
@@ -153,9 +153,9 @@ function poseFF(t) {
   const gL = GLV.gripL || V(0.05, 0.05, 0), gR = GLV.gripR || V(-0.05, 0.05, 0);
   const mid = gL.clone().add(gR).multiplyScalar(0.5), ancho = Math.max(0.07, Math.abs(gL.x - gR.x));
   const hands = HANDS.clone().add(V(0, 0.27 * e3(face) + 0.006 * Math.sin(t * 2.1), -0.1 * e3(face)));
-  FF.posar('rodilla', { manos: hands, ancho, inclina: 0.2 - 0.12 * face, cabeza: [0, mx(0.42, 0.1, face)] });
+  FF.posar('rodilla', { manos: hands, ancho: ancho + 0.02, inclina: 0.2 - 0.12 * face, cabeza: [0, mx(0.42, 0.1, face)] });
   GLV.G.rotation.set(-0.08 - 0.25 * face, 0, 0);
-  GLV.G.position.copy(hands).sub(mid.clone().applyEuler(GLV.G.rotation));   // las manos, en el puño enrollado
+  GLV.G.position.copy(hands).sub(mid.clone().add(V(0, -0.032, 0)).applyEuler(GLV.G.rotation));   // las manos, debajo del puño enrollado (no tapan la etiqueta)
 }
 function setupTimes() {
   T = { ...CUE, end: END };
@@ -167,15 +167,15 @@ function setupTimes() {
   // 0 · el guante hinchándose en las manos del bombero; detrás, el coche empotrado y los curiosos
   shot(-1, t => { poseFF(t); return lerpA(look(GC().add(V(0, 0.04, 0)), V(-0.2, 0.08, -1.05)), look(GC().add(V(0, 0.03, 0)), V(-0.17, 0.07, -0.92)), pr(t, 0, T.primero)); }, 'guante');
   // 1 · «lo primero que hace el bombero es…»: se ve todo (coche, bombero, curiosos)
-  shot(T.primero - 0.15, t => { poseFF(t); return lerpA([0.05, 1.5, -2.9, 1.25, 0.95, 1.9, 40], [0.25, 1.4, -2.6, 1.2, 0.95, 1.8, 40], pr(t, T.primero, 2)); }, 'calle');
+  shot(T.primero - 0.15, t => { poseFF(t); const F = FF.G.position; return lerpA([F.x - 1.35, 1.4, F.z - 2.7, F.x + 0.35, 0.85, F.z + 1.1, 40], [F.x - 1.15, 1.32, F.z - 2.4, F.x + 0.35, 0.85, F.z + 1.0, 40], pr(t, T.primero, 2)); }, 'calle');
   // 2 · «¡inflar un guante!» y «¿por qué?»
   shot(T.inflar - 0.3, t => { poseFF(t); return lerpA(look(GC(), V(-0.09, 0.06, -0.74)), look(GC(), V(-0.07, 0.05, -0.62)), pr(t, T.inflar, T.goma - T.inflar)); }, 'guante');
   // 3 · la etiqueta del puño: «aguanta mil voltios»
   shot(T.goma - 0.3, t => { poseFF(t); return look(GL(), GLN().multiplyScalar(0.27 - 0.03 * pr(t, T.goma, 2)).add(V(-0.03, 0.03, 0))); }, 'etiqueta');
   // 4 · el agujerito: el guante pierde aire
-  shot(T.agujerito - 0.3, t => { poseFF(t); return look(GH(), GHN().multiplyScalar(0.1 - 0.02 * pr(t, T.agujerito, 2.5)).add(V(0, 0.015, 0)), 36); }, 'agujero');
+  shot(T.agujerito - 0.3, t => { poseFF(t); const h = GH(); return look(h.clone().add(V(0, -0.012, 0)), GHN().multiplyScalar(0.19 - 0.04 * pr(t, T.agujerito, 2.5)).add(V(-0.03, 0.02, 0)), 34); }, 'agujero');
   // 5 · los cables naranjas del coche
-  shot(T.cables - 0.3, t => { poseFF(t); return lerpA(look(CB(), V(-0.35, 0.6, -0.62), 40), look(CB(), V(-0.25, 0.48, -0.5), 40), pr(t, T.cables, T.poreso - T.cables)); }, 'cables');
+  shot(T.cables - 0.3, t => { poseFF(t); const k = pr(t, T.cables, T.poreso - T.cables), c = CB(), p = W(CAR.G, V(mx(2.05, 1.85, k), mx(1.62, 1.45, k), mx(-0.62, -0.5, k))); return [p.x, p.y, p.z, c.x, c.y, c.z, 40]; }, 'cables');
   // 6 · «por eso, antes de cada uso… se infla»: otro guante, que se acerca a la visera
   shot(T.poreso - 0.3, t => { poseFF(t); return look(W(FF.G, V(0, 0.92, 0.2)), V(-0.2, 0.12, -1.25), 38); }, 'bombero');
   // 7 · la pregunta: el guante pierde un poco de aire (abajo en el plano; las letras van arriba)
@@ -183,7 +183,7 @@ function setupTimes() {
   // 8 · la norma: la etiqueta otra vez
   shot(T.une - 0.3, t => { poseFF(t); return look(GL().add(V(0, 0.04, 0)), GLN().multiplyScalar(0.3).add(V(-0.04, 0.03, 0)), 38); }, 'etiqueta');
   // 9 · ¡mándaselo! y la venta: la cámara se aleja y se ve toda la calle
-  shot(T.compartir - 0.25, t => { poseFF(t); const k = e3(pr(t, T.compartir, T.end - T.compartir)); return lerpA([0.3, 1.55, -2.2, 1.2, 0.9, 1.9, 40], [-1.6, 3.3, -6.2, 0.6, 1.0, 2.3, 42], k); }, 'cierre');
+  shot(T.compartir - 0.25, t => { poseFF(t); const F = FF.G.position, k = e3(pr(t, T.compartir, T.end - T.compartir)); return lerpA([F.x - 1.3, 1.5, F.z - 2.5, F.x + 0.2, 0.9, F.z + 1.2, 40], [F.x - 3.0, 3.2, F.z - 6.6, F.x - 0.2, 1.0, F.z + 1.6, 42], k); }, 'cierre');
 }
 const MOVE = 0.7;
 function camVec(t) {
