@@ -9,8 +9,7 @@ Tu móvil empieza a hacer la foto antes de que pulses el botón. 📸
 
 👇 Mándaselo a quien compra el móvil por los megapíxeles.
 
-📚 Fuentes: Apple (presentación de Deep Fusion, 2019; contada por AppleInsider, Trusted Reviews, How-To Geek y CNBC), el blog de Google Research
-(HDR+ y Visión nocturna en los Pixel: usan las fotos de antes de pulsar y las alinean) y DPReview (sensor principal del iPhone 17 Pro: 71,5 mm²).
+📚 Fuentes: Apple (presentación de Deep Fusion, 2019; contada por AppleInsider, Trusted Reviews, How-To Geek y CNBC), el blog de Google Research (HDR+ y Visión nocturna en los Pixel: usan las fotos de antes de pulsar y las alinean) y DPReview (sensor principal del iPhone 17 Pro: 71,5 mm²).
 «Al menos 12 veces» es un cálculo nuestro: un sensor de fotograma completo mide 36 × 24 = 864 mm², y 864 / 71,5 ≈ 12.
 El móvil, la calle, las fotos, el sensor y el pulgar son una recreación en 3D (móvil genérico, sin marca).
 
