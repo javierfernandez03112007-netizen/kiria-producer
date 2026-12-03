@@ -448,6 +448,25 @@ datos oficiales, respuesta al final y pregunta de bando al cierre («¿abogado o
   (`camAt` llama al `act` del plano); (2) el desenfoque de movimiento es solo de cámara: en los planos que siguen al chaval hay que bajarlo (`mb`), si no
   él sale borroso; (3) las farolas baratas con intensidad 46 queman la noche: 8 va bien; (4) **la clave de ElevenLabs del entorno sigue en el
   encabezado «Elevenlabs» y la API pide «xi-api-key» → 401**: los efectos del monopatín, la lluvia y la ciudad se sintetizaron en `compose_intento.py`.
+- **«Tu móvil empieza a hacer la foto antes de que pulses el botón» (`projects/camara_movil/`, 3-12-2026): primer vídeo de la línea «era tecnológica»
+  (automoción, informática y mentalidad).** Javi: «estos vídeos no están siendo nada realistas»; mirar cómo lo hacen @alyxianews y @speedy_devv (no lo que
+  funcionó antes: otro nicho) y «hazlo realista» como el chat de Bomberados (su kit de realismo). Eligió «la cámara del móvil». Guion de 10 frases (≈ 48,7 s)
+  con fuentes en `FUENTES.md` (Deep Fusion de Apple, HDR+ y Visión nocturna de Google, sensor de 71,5 mm² según DPReview; CÁLCULO 864 / 71,5 ≈ 12). Voz de
+  Javi (ElevenLabs, Danny v4). Escena con `bomberados/plantillas/realismo` (HDRI con el sol recortado y pasado a luz con sombras, materiales de Poly Haven,
+  sin desenfoque ni brillos, tono neutro): calle al atardecer, móvil genérico en un trípode de mesa y las fotos que salen de él, renderizadas de verdad desde
+  la lente en su instante (las cortas oscuras y con grano, la larga = media de 10 instantes); el sensor, en un estudio negro (`web/sensor.js`, de un
+  subagente: el módulo se desmonta, corte por coincidencia del chip a la uña de un pulgar, 12 sensores de móvil sobre uno de 36 × 24 mm). Revisión de Javi a
+  los primeros fotogramas: «quítale el pelo de la cara… parece de miedo… céntrate en lo importante, la cámara, el teléfono… literalmente real, perfecto y
+  profesional» → nadie de cerca (solo una persona que cruza lejos) y en la calle solo farolas. Vista previa a las 11:47 UTC; Javi: «Vamos». Render final aquí
+  (≈ 17 fotogramas/min a 60 fps y PR 1: ≈ 2 h 50 min). Lecciones: (1) **móvil de verdad** (`web/movil.js`): marco con canto (`placa`, ExtrudeGeometry con
+  bisel), cristales metidos en el marco, bandas de antena a ras, isla de cristal con lentes (anillo de acero con perfil girado, aro negro, fondo del tubo con
+  escalones, casquete con iridiscencia, tapa de zafiro aditiva), flash con anillos de Fresnel; la isla va arriba a la izquierda vista por detrás; un color
+  claro (crema) al sol queda plano → titanio azul oscuro; (2) **`lineTo` + `absarc` deja puntos a 1e-18 que three.js no junta y el bisel de ExtrudeGeometry
+  sale en cuña en las rectas** (un escalón en el canto de la isla en los primeros planos) → `rrShape` con las esquinas a mano y sin puntos casi repetidos;
+  (3) borde de un rectángulo redondeado en un shader: `length(max(e, 0)) + min(max(e.x, e.y), 0) − r` (solo con el `max`, dentro valía −r y se pintaba toda
+  la foto de amarillo); (4) **la clave de ElevenLabs sigue sin llegar a `xi-api-key`** (con una falsa: «Invalid API key»; sin ella: «needs_authorization»):
+  efectos solo de la biblioteca; no hay obturador → `gafas/clic`; (5) la sombra del sol del kit (26 m en 4.096 px) son 6 mm por píxel: no dibuja detalles del
+  móvil, solo el móvil entero sobre la mesa; (6) Javi, 3-12: «el de la lotería ya está hecho» → se paró su render final (abajo).
 - **«Lotería de Navidad: ¿cuánto te devuelve de verdad tu décimo?» (`projects/loteria_navidad/`, 1-12-2026): elegida por Javi** entre cuatro ideas
   (coche que cae al agua, motor de avión, robo de Amberes, lotería). Guion de 9 frases (140 palabras, ≈ 48 s) con fuentes en `FUENTES.md`: 205 series
   y 4.100 millones de emisión en 2026, 70 % a premios (2.870 M€), el Gordo 400.000 € por décimo con 72.000 para Hacienda (20 % de lo que pasa de
@@ -465,7 +484,9 @@ datos oficiales, respuesta al final y pregunta de bando al cierre («¿abogado o
   profundidad: `depthOnly()` (copia que solo escribe profundidad donde la letra es opaca); (3) **el texto 3D con Inter-Black.otf salía roto**: las OTF
   (CFF) llevan los contornos al revés → `TTFLoader.reversed = true`; (4) `toLocaleString('es-ES')` no pone punto en 4 cifras («2050») → `euro()` con
   regex; (5) las etiquetas «• NOMBRE» cortaban textos largos: lienzo de 1,8 × 0,3; (6) `bump`, `rigAt` ya existían en el motor: comprobar nombres
-  con `node --check` del scene.js unido; (7) letreros pegados a la cámara: `camSign(m, grados, dist, ancho)`.
+  con `node --check` del scene.js unido; (7) letreros pegados a la cámara: `camSign(m, grados, dist, ancho)`. **3-12: Javi dijo «el de la lotería ya está
+  hecho»** (ya tenía la descripción y la miniatura): el render final de 60 fps se paró con 2.529 de 2.927 fotogramas en `out/frames`; si algún día hace
+  falta, `bash render_final.sh` (salta los que ya existen) → `compose_loteria.py` → `engine/saltos.py`.
 - **«Así funciona: el chip» (`projects/chip_euv/`, 1-12-2026): la máquina EUV de 350 millones. ENTREGADO a las 19:12 UTC.** Javi lo eligió entre cinco ideas («algo muy
   demandado… lento y perfecto»), pidió 45 s y el precio en el gancho («Trescientos cincuenta millones de euros: eso es lo que cuesta esta máquina…»), y al
   mandar su voz: «paso a paso de forma progresiva… la distancia de cámara justa con la vista humana… las cosas se van transformando realmente, el móvil
