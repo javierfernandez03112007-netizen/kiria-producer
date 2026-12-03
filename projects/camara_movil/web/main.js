@@ -53,10 +53,9 @@ async function build() {
 }
 const toWorld = rel => S.movilG.localToWorld(rel.isVector3 ? rel.clone() : V(...rel));
 
-function camPov(o) {   // en primera persona: desde los ojos de la fotógrafa (un poco delante de la cara) mirando al móvil
-  const f = S.foto, P = f.mundo('head'), fw = V(-1, 0, 0).applyAxisAngle(V(0, 1, 0), f.G.rotation.y + Math.PI / 2), M = S.movilG.position;
-  cam.position.copy(P).addScaledVector(fw, o[0]).add(V(0, o[1], 0)).add(V(0, 0, o[2] || 0));
-  const look = M.clone().addScaledVector(fw, o[3] || 0).add(V(0, o[4] || 0, 0)); cam.lookAt(look); const fov = o[5] || 50; if (cam.fov !== fov) { cam.fov = fov; cam.updateProjectionMatrix(); } }
+function camPov(o) {   // cámara en el marco del móvil: o = [x, y, z, mira x, mira y, mira z, fov] (pantalla +z, arriba +y)
+  const M = S.movilG; M.updateMatrixWorld(); cam.position.copy(M.localToWorld(V(o[0], o[1], o[2])));
+  cam.up.set(0, 1, 0); cam.lookAt(M.localToWorld(V(o[3], o[4], o[5]))); const fov = o[6] || 50; if (cam.fov !== fov) { cam.fov = fov; cam.updateProjectionMatrix(); } }
 function camSet(c) { cam.position.set(c[0], c[1], c[2]); cam.lookAt(c[3], c[4], c[5]); if (cam.fov !== (c[6] || 40)) { cam.fov = c[6] || 40; cam.updateProjectionMatrix(); } }
 
 let thumbK = -1;
@@ -71,7 +70,7 @@ window.renderAt = t => {
   } else {   // la historia
     const st = historiaAt(S, t);
     if (st.sensor && SEN && SEN.sensorAt) { SEN.sensorAt(S, t, st.sensor); if (SEN.sensorCam) camSet(SEN.sensorCam(st.sensor.t)); }
-    else { if (SEN && SEN.sensorAt) SEN.sensorAt(S, t, { show: 0 }); camPov(st.pov || [0.12, 0.1, 0.02, 0, 0.12, 50]); if (st.sensor) st.fill = 1;
+    else { if (SEN && SEN.sensorAt) SEN.sensorAt(S, t, { show: 0 }); camPov(st.pov || [0, 0.11, 0.3, 0, 0.06, 0, 55]); if (st.sensor) st.fill = 1;
       if (st.zoom && st.zoom.k > 0.001) {   // acercarse a un punto de la pila de fotos (de cara a ella) hasta ver los píxeles
         const P = toWorld(st.zoom.rel), D = cam.position.clone().sub(P), d0 = D.length(), k = st.zoom.k * st.zoom.k * (3 - 2 * st.zoom.k);
         cam.position.copy(P).addScaledVector(D.normalize(), d0 * Math.pow(0.012 / d0, k)); cam.lookAt(P); } }

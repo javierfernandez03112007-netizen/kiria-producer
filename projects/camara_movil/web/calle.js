@@ -47,7 +47,6 @@ export async function buildCalle(renderer, scene) {
   const add = async (n, x, z, ry = 0, s = 1, y = CALLE.ACERA) => { const o = await R.objeto(n); o.position.set(x, y, z); o.rotation.y = ry; o.scale.setScalar(s); scene.add(o); return o; };
   for (const lx of [-30, -14, 2, 18]) await add('street_lamp_01', lx, 6.0, Math.PI);
   for (const lx of [-38, -22, -6, 10]) await add('street_lamp_01', lx, -6.0, 0);
-  await add('metal_trash_can', -9.2, 6.0, 0.3); await add('utility_box_01', -16, -6.1, 0); await add('potted_plant_02', -4.2, 6.1, 1); await add('potted_plant_02', -25, 6.1, 0.4);
-  await add('modular_street_seating', -12, 5.9, 0); await add('power_box_01', 6, 6.2, Math.PI);
+  // (Javi: menos cosas en el entorno: solo las farolas)
   return E;
 }

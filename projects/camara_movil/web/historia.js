@@ -32,6 +32,10 @@ export function buildTiempos(lines) {
   T.d2 = (lines[2].end + lines[3].start) / 2;            // y de vuelta a la calle (entre la 3 y la 4)
 }
 
+// ---- la vuelta al móvil hasta la lente (posiciones y puntos a los que mira, en el marco del móvil)
+const LENTE = V(-0.0247, 0.0617, -0.004);
+const ORB = new THREE.CatmullRomCurve3([V(0.016, 0.095, 0.34), V(0.3, 0.085, 0.1), V(0.07, 0.075, -0.24), V(-0.0247, 0.0617, -0.016)]);
+const ORBL = new THREE.CatmullRomCurve3([V(0, 0.06, 0), V(0, 0.04, 0), V(-0.02, 0.06, -0.004), LENTE.clone()]);
 // ---- dónde va cada tarjeta (en el marco del móvil: x a la derecha, y arriba, z hacia ti)
 const queue = j => V(0.006 * Math.sin(j * 2.1), 0.128 + 0.02 * j, -0.03 - 0.05 * j);          // la cola de la ráfaga: de la más nueva (j = 0) hacia el fondo
 const grid = (i, cols, cx, cy, h, z = -0.02) => { const c = i % cols, r = Math.floor(i / cols), w = h * 0.75; return V(cx + (c - (cols - 1) / 2) * (w + 0.006), cy - r * (h + 0.006), z); };
@@ -51,9 +55,12 @@ export function historiaAt(S, t) {
   if (enSensor) { st.sensor = { show: 1, t: t - T.d1 }; return st; }
 
   // ---- la cámara en primera persona (pov: [delante, arriba, lado, mira delante, mira arriba, fov])
-  const P0 = [0.05, 0.1, 0.02, 0, 0.06, 60], PC = [0.05, 0.1, 0.02, 0.0, 0.085, 54], PS = [0.05, 0.1, 0.02, 0, 0.05, 60];
+  // (en el marco del móvil: detrás de la pantalla, algo por encima; el móvil abajo y las fotos arriba)
+  const P0 = [0.012, 0.1, 0.33, 0, 0.065, 0, 52], PC = [0.01, 0.12, 0.3, 0, 0.12, 0, 50], PS = [0.016, 0.095, 0.34, 0, 0.06, 0, 52];
   let pov = P0;
-  if (t < T.d1) pov = lerpA(P0, PS, sm(t, T.cual, T.final));            // B1–B2: deriva lenta hacia abajo
+  if (t < T.d1) { pov = lerpA(P0, PS, sm(t, T.cual, T.final));            // B1–B2: deriva lenta hacia abajo
+    // «…al final te lo digo»: la cámara rodea el móvil hasta su cara de atrás y entra en la lente principal (oscuridad → corte al sensor)
+    const t0 = T.final - 0.1; if (t > t0) { const u = ss(seg(t, t0, T.d1)), K = ORB.getPoint(u), Lk = ORBL.getPoint(u); pov = [K.x, K.y, K.z, Lk.x, Lk.y, Lk.z, lerp(52, 40, u)]; } }
   else if (t < T.cortas - 0.3) pov = P0;
   else if (t < T.coloca) pov = lerpA(P0, PC, sm(t, T.cortas - 0.3, T.cortas + 0.4));     // B7: más cerca de las dos fotos
   else pov = lerpA(PC, P0, sm(t, T.coloca, T.coloca + 0.8));

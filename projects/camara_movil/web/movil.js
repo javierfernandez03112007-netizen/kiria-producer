@@ -56,6 +56,12 @@ export function makeMovil(renderer) {
         #include <colorspace_fragment>
       }`, toneMapped: true });
   const SW = MV.W - 0.0042, SH = MV.H - 0.0042, screen = new THREE.Mesh(new THREE.PlaneGeometry(SW, SH), screenMat); screen.position.z = MV.T / 2 + 0.00045; G.add(screen);
+  // el cristal de delante: solo sus reflejos (negro sumado: el cielo y los edificios se reflejan encima de la pantalla, como en uno de verdad)
+  const reflejo = new THREE.Mesh(new RoundedBoxGeometry(MV.W - 0.0014, MV.H - 0.0014, 0.0002, 4, MV.R * 0.35), new THREE.MeshPhysicalMaterial({ color: 0x000000, roughness: 0.06, metalness: 0, clearcoat: 1, clearcoatRoughness: 0.04,
+    transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, envMapIntensity: 0.55 }));
+  reflejo.position.z = MV.T / 2 + 0.0006; reflejo.renderOrder = 3; G.add(reflejo);
+  // la cámara de delante (agujero en la pantalla)
+  const frontal = new THREE.Mesh(new THREE.CircleGeometry(0.0019, 32), new THREE.MeshPhysicalMaterial({ color: 0x020203, roughness: 0.1, clearcoat: 1 })); frontal.position.set(0, MV.H / 2 - 0.0068, MV.T / 2 + 0.00055); G.add(frontal);
   // isla de cámaras: placa de cristal, dos lentes con anillo metálico y tratamiento, flash y micrófono
   const isla = new THREE.Mesh(new RoundedBoxGeometry(0.029, 0.029, 0.0016, 4, 0.0062), new THREE.MeshPhysicalMaterial({ color: 0x262a30, roughness: 0.15, clearcoat: 1 }));
   isla.position.set(-0.0185, 0.0555, -MV.T / 2 - 0.0008); G.add(isla);
