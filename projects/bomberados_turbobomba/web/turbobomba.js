@@ -6,8 +6,8 @@
 import * as THREE from 'three';
 import * as R from '../../../bomberados/plantillas/realismo/realismo.js';
 
-let makeTurbobomba = null, makeGaraje = null;
-try { ({ makeTurbobomba } = await import('./turbobomba_obj.js')); } catch (e) { console.log('aviso: sin turbobomba_obj.js (provisional)'); }
+let makeTurbobomba = null, makeGaraje = null, makeRacorBarcelona = null;
+try { ({ makeTurbobomba, makeRacorBarcelona } = await import('./turbobomba_obj.js')); } catch (e) { console.log('aviso: sin turbobomba_obj.js (provisional)'); }
 try { ({ makeGaraje } = await import('./garaje_obj.js')); } catch (e) { console.log('aviso: sin garaje_obj.js (provisional)'); }
 
 // ------------------------------------------------------------------ utilidades
@@ -25,13 +25,14 @@ renderer.setPixelRatio(PRX); renderer.setSize(W2, H2);
 renderer.domElement.style.zIndex = 1; document.body.appendChild(renderer.domElement);
 cv.style.zIndex = 2;
 R.prepararRenderer(renderer, { exposicion: 0.92 });
+renderer.localClippingEnabled = true;                                 // el corte de la turbobomba
 const scene = new THREE.Scene();
 const cam = new THREE.PerspectiveCamera(40, W2 / H2, 0.02, 400);
 
 // ------------------------------------------------------------------ el mundo
 // La fachada con la rampa del garaje está en z = 0 (mira a +Z); acera de z = 0 a 3,5 (a 0,14 m); calzada de 3,5 a 10,5.
 const SW = 0.14;
-let GA, TB, AB, FF, FF2, HOSES = [], PEOPLE = [];
+let GA, TB, AB, FF, FF2, HOSES = [], PEOPLE = [], CHORRO = null;
 function plano(w, d, mat, x, y, z, m = 1) { const g2 = R.uvMundo(new THREE.PlaneGeometry(w, d).rotateX(-Math.PI / 2), m); const p = new THREE.Mesh(g2, mat); p.position.set(x, y, z); p.receiveShadow = true; scene.add(p); return p; }
 function caja(w, h, d, mat, x, y, z, m = 1) { const g2 = R.uvMundo(new THREE.BoxGeometry(w, h, d), m); const b = new THREE.Mesh(g2, mat); b.position.set(x, y, z); b.castShadow = b.receiveShadow = true; scene.add(b); return b; }
 const mirar = (P, x, z) => { P.G.rotation.y = Math.atan2(x - P.G.position.x, z - P.G.position.z); };
@@ -121,10 +122,22 @@ async function build() {
   HOSES.push(manguera(camino(1, P2, d2), 0.036, mat));
   const dr = W(GA.G, GA.streetDrainLocal);
   HOSES.push(manguera([P4.clone(), P4.clone().addScaledVector(d4, 0.2), V(-0.4, floor(-4.0) + 0.05, -4.0), V(-0.6, floor(-1.5) + 0.05, -1.5), V(-0.8, SW + 0.05, 0.6), V(-1.6, SW + 0.04, 2.6), dr.clone().add(V(0.25, 0.08, -0.2)), dr.clone().add(V(0, 0.05, 0))], 0.036, mat));
-  if (GA.sumergir) { GA.sumergir(TB.G); HOSES.forEach(h => GA.sumergir(h)); }
+  if (makeRacorBarcelona) {
+    const mAlu = new THREE.MeshStandardMaterial({ color: 0xb9bcc0, metalness: 0.9, roughness: 0.35 }), mGoma = new THREE.MeshStandardMaterial({ color: 0x141414, roughness: 0.8 });
+    [[TB.port1Local, TB.port1Dir, 0], [TB.port2Local, TB.port2Dir, 1], [TB.port4Local, TB.port4Dir, 2]].forEach(([pl, dl, i]) => {
+      const rc = makeRacorBarcelona(mAlu, mGoma), p = W(TB.G, pl), d = Wd(TB.G, dl).negate();
+      rc.position.copy(p); rc.quaternion.setFromUnitVectors(V(0, 0, 1), d); rc.rotateZ(Math.PI / 2); scene.add(rc); HOSES[i].userData.racor = rc;
+    });
+  }
+  { const dr = W(GA.G, GA.streetDrainLocal), a = dr.clone().add(V(0.25, 0.1, -0.2)), cu = new THREE.CatmullRomCurve3([a, a.clone().lerp(dr, 0.5).add(V(0, 0.03, 0)), dr.clone().add(V(-0.05, -0.02, 0.05))]);
+    const ct = document.createElement('canvas'); ct.width = 64; ct.height = 128; const x2 = ct.getContext('2d'); x2.fillStyle = '#5a4528'; x2.fillRect(0, 0, 64, 128);
+    for (let i = 0; i < 90; i++) { x2.fillStyle = `rgba(${150 + (i * 37) % 80},${120 + (i * 23) % 60},80,0.35)`; x2.fillRect((i * 29) % 64, (i * 53) % 128, 3 + i % 5, 10 + i % 14); }
+    const tx = new THREE.CanvasTexture(ct); tx.colorSpace = THREE.SRGBColorSpace; tx.wrapS = tx.wrapT = THREE.RepeatWrapping; tx.repeat.set(1, 3);
+    CHORRO = new THREE.Mesh(new THREE.TubeGeometry(cu, 24, 0.03, 10, false), new THREE.MeshPhysicalMaterial({ map: tx, roughness: 0.15, transparent: true, opacity: 0.9 })); scene.add(CHORRO); }
+  if (GA.sumergir) { GA.sumergir(TB.G); HOSES.forEach(h => GA.sumergir(h)); HOSES.forEach(h => h.userData.racor && GA.sumergir(h.userData.racor)); }
   // bomberos: uno en lo alto de la rampa sujetando las mangueras; otro junto a la autobomba
-  FF = R.bombero({ traje: 'marino', cuerpo: 'hombre' }); FF.G.position.set(1.35, SW, 0.9); mirar(FF, 0.4, -3); FF.posar('agachado', { manos: V(0, 0.32, 0.5) }); scene.add(FF.G);
-  FF2 = R.bombero({ era: false, traje: 'marino', cuerpo: 'hombre_alto' }); FF2.G.position.set(2.6, 0, 4.9); mirar(FF2, 0.4, -1); FF2.posar('señalando', { hacia: V(0.1, 0.1, 1) }); scene.add(FF2.G);
+  FF = R.bombero({ traje: 'marino', cuerpo: 'hombre' }); FF.G.position.set(-1.25, SW, 1.05); mirar(FF, -0.3, -3); FF.posar('agachado', { manos: V(0, 0.32, 0.5) }); scene.add(FF.G);
+  FF2 = R.bombero({ era: false, traje: 'marino', cuerpo: 'hombre_alto' }); FF2.G.position.set(6.4, 0, 4.2); mirar(FF2, 0.4, -1); FF2.posar('señalando', { hacia: V(0.1, 0.1, 1) }); scene.add(FF2.G);
   // curiosos en la acera, detrás de la cinta
   const poste = new THREE.MeshStandardMaterial({ color: 0x777777, metalness: 0.7, roughness: 0.4 });
   const cintaTex = (() => { const c = document.createElement('canvas'); c.width = 256; c.height = 16; const x2 = c.getContext('2d'); for (let i = 0; i < 8; i++) { x2.fillStyle = i % 2 ? '#f2f2f2' : '#d61f1f'; x2.beginPath(); x2.moveTo(i * 32, 0); x2.lineTo(i * 32 + 32, 0); x2.lineTo(i * 32 + 16, 16); x2.lineTo(i * 32 - 16, 16); x2.fill(); } const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = THREE.RepeatWrapping; return t; })();
@@ -137,7 +150,7 @@ async function build() {
   for (const [s, pose, px, pz] of C) { const c = R.curioso({ seed: s }); c.G.position.set(px, SW, pz); mirar(c, 0.5, -1.5); c.posar(pose, { hacia: V(0.4, -0.1, 1) }); scene.add(c.G); PEOPLE.push(c); }
   const add = async (n, px, pz, ry = 0, s = 1, py = SW) => { const o = await R.objeto(n); o.position.set(px, py, pz); o.rotation.y = ry; o.scale.setScalar(s); scene.add(o); return o; };
   for (const lx of [-14, 14, 30]) await add('street_lamp_01', lx, 3.0, Math.PI);
-  await add('metal_trash_can', 6.5, 2.9, 0.3); await add('fire_hydrant', -7.0, 3.1, 0.4);
+  await add('metal_trash_can', -8.5, 2.9, 0.3); await add('fire_hydrant', -7.0, 3.1, 0.4);
 }
 
 // ------------------------------------------------------------------ tiempos, cámara y animación
@@ -146,8 +159,12 @@ const lerpA = (a, b, k) => a.map((v, i) => mx(v, b[i], k));
 function shot(t0, fn, tag) { SH.push({ t0, fn, tag }); }
 function curShot(t) { let s = SH[0]; for (const x of SH) if (t >= x.t0) s = x; return s; }
 const look = (tg, off, fov = 40) => { const p = tg.clone().add(off); return [p.x, p.y, p.z, tg.x, tg.y, tg.z, fov]; };
+function vueltas(t) {                                                // giro acumulado (determinista): 1,8 vueltas/s tras arrancar en 1 s
+  const a = T.bomba - 0.5, d = 1.0, w = 1.8;
+  if (t < a) return 0; if (t < a + d) return w * (t - a) * (t - a) / (2 * d); return w * (d / 2 + (t - a - d));
+}
 function estado(t) {
-  const rps = 7 * sm(T.bomba - 0.5, T.bomba + 0.5, t);
+  const rps = 1.8 * sm(T.bomba - 0.5, T.bomba + 0.5, t);
   const corte = e3(pr(t, T.arriba - 0.1, 0.8)) * (1 - e3(pr(t, T.diez - 0.6, 0.5))) + e3(pr(t, T.a - 0.4, 0.6)) * (1 - e3(pr(t, T.compartir - 0.4, 0.4)));
   let res = null;
   if (t > T.turbina - 0.3 && t < T.eje - 0.2) res = 'turbina'; else if (t > T.eje - 0.1 && t < T.abajo - 0.1) res = 'eje'; else if (t > T.abajo - 0.1 && t < T.limpia - 0.2) res = 'bomba';
@@ -155,8 +172,10 @@ function estado(t) {
 }
 function animar(t) {
   const s = estado(t);
-  TB.set && TB.set(t, { turbina: s.rps, corte: s.corte, resaltar: s.res });
-  GA.setNivel && GA.setNivel(mx(-0.25, -0.62, e3(pr(t, T.diez - 0.3, T.examen - T.diez + 3))));
+  TB.set && TB.set(t, { turbina: s.rps, vueltas: vueltas(t), corte: s.corte, resaltar: s.res });
+  if (CHORRO) { CHORRO.material.map.offset.y = -t * 2.2; CHORRO.visible = t > T.bomba + 0.5; }
+  const h4 = HOSES[2], vis = s.corte < 0.05; if (h4) { h4.visible = vis; if (h4.userData.racor) h4.userData.racor.visible = vis; }
+  GA.setNivel && GA.setNivel(mx(-0.25, -0.4, e3(pr(t, T.diez - 0.3, T.examen - T.diez))));
 }
 function setupTimes() {
   T = { ...CUE, end: END };
@@ -165,9 +184,9 @@ function setupTimes() {
   const lado = () => Wd(TB.G, V(0, 0, 1)).setY(0).normalize();        // de frente al corte (el lado abierto mira a +Z local)
   SH = [];
   // 0 · «para vaciar un garaje inundado…»: desde la acera, la rampa inundada con las mangueras que bajan
-  shot(-1, t => lerpA([2.4, SW + 1.75, 2.6, -0.1, SW - 0.7, -4.0, 44], [2.0, SW + 1.6, 2.1, -0.1, SW - 0.8, -4.2, 44], pr(t, 0, T.mas)), 'rampa');
+  shot(-1, t => lerpA([0.45, SW + 1.9, 2.5, 0.0, SW - 0.95, -4.2, 44], [0.4, SW + 1.75, 2.0, 0.0, SW - 1.0, -4.4, 44], pr(t, 0, T.mas)), 'rampa');
   // 1 · «…se usa MÁS agua»: la autobomba y sus mangueras que van a la rampa
-  shot(T.mas - 0.3, t => lerpA([-1.8, 3.3, 8.8, 3.2, 0.4, 2.6, 46], [-1.5, 3.1, 8.4, 3.0, 0.4, 2.6, 46], pr(t, T.mas, 1.5)), 'autobomba');
+  shot(T.mas - 0.3, t => lerpA([-1.8, 2.5, 1.4, 5.6, 0.8, 4.9, 46], [-1.5, 2.4, 1.7, 5.5, 0.8, 4.9, 46], pr(t, T.mas, 1.5)), 'autobomba');
   // 2 · «esta bomba no tiene motor»: bajo el agua, la turbobomba en el fondo
   shot(T.bomba - 0.3, t => { const p = PU(); return lerpA(look(p, lado().multiplyScalar(1.1).add(V(0.25, 0.25, 0))), look(p, lado().multiplyScalar(0.95).add(V(0.2, 0.2, 0))), pr(t, T.bomba, 3)); }, 'bomba');
   // 3 · «arriba… mueve una turbina»: se abre el corte y nos acercamos a la turbina
@@ -175,14 +194,14 @@ function setupTimes() {
   // 4 · «un eje la une a la bomba de abajo, que saca el agua sucia»: bajamos por el eje al rodete
   shot(T.eje - 0.3, t => { const k = e3(pr(t, T.eje, T.abajo - T.eje + 0.4)); const p = SHF().lerp(IM(), k); return look(p, lado().multiplyScalar(0.58).add(V(0.12, 0.06, 0)), 38); }, 'eje');
   // 5 · «y la limpia vuelve al camión»: la boca 2 con su manguera
-  shot(T.limpia - 0.3, t => { const p2 = W(TB.G, TB.port2Local), d2 = Wd(TB.G, TB.port2Dir); return look(p2.clone().addScaledVector(d2, 0.25), lado().multiplyScalar(0.75).add(V(0, 0.2, 0)).addScaledVector(d2, 0.2), 40); }, 'vuelta');
+  shot(T.limpia - 0.3, t => { const p2 = W(TB.G, TB.port2Local), d2 = Wd(TB.G, TB.port2Dir); return look(PU().addScaledVector(d2, 0.15), lado().multiplyScalar(1.0).add(V(0, 0.18, 0)).addScaledVector(d2, 0.3), 42); }, 'vuelta');
   // 6 · «va sumergida, así que no aspira»: más lejos, con la superficie del agua por encima
-  shot(T.sumergida - 0.3, t => { const p = PU().add(V(0, 0.35, 0)); return lerpA(look(p, lado().multiplyScalar(1.5).add(V(0.3, -0.1, 0)), 46), look(p, lado().multiplyScalar(1.7).add(V(0.3, -0.15, 0)), 46), pr(t, T.sumergida, 3)); }, 'sumergida');
+  shot(T.sumergida - 0.3, t => { const p = PU().add(V(0, 0.35, 0)); return lerpA(look(p, lado().multiplyScalar(1.05).add(V(0.25, -0.12, 0)), 46), look(p, lado().multiplyScalar(1.2).add(V(0.25, -0.16, 0)), 46), pr(t, T.sumergida, 3)); }, 'sumergida');
   // 7 · «a diez bares, 1.500 L/min»: fuera, el agua sucia sale al imbornal y la rampa se vacía
-  shot(T.diez - 0.3, t => { const dr = W(GA.G, GA.streetDrainLocal); return lerpA(look(dr.clone().add(V(0.6, 0.2, -1.6)), V(1.6, 1.9, 2.6), 44), look(dr.clone().add(V(0.7, 0.1, -2.0)), V(1.4, 2.1, 2.9), 44), pr(t, T.diez, 4)); }, 'imbornal');
+  shot(T.diez - 0.3, t => { const dr = W(GA.G, GA.streetDrainLocal); return lerpA(look(dr.clone().add(V(-0.3, 0.1, -0.4)), V(1.1, 1.5, 2.0), 44), look(dr.clone().add(V(-0.3, 0.1, -0.4)), V(0.95, 1.35, 1.8), 44), pr(t, T.diez, 4)); }, 'imbornal');
   // 8 · «si el camión deja de mandar agua»: la manguera de ida, en la autobomba; luego la pregunta, bajo el agua
-  shot(T.examen - 0.3, t => lerpA([6.9, 1.5, 2.4, 5.3, 0.7, 4.8, 40], [6.7, 1.4, 2.6, 5.2, 0.65, 4.8, 40], pr(t, T.examen, 2.5)), 'ida');
-  shot(T.a - 0.35, t => { const p = PU().add(V(0, 0.32, 0)); return lerpA(look(p, lado().multiplyScalar(1.25).add(V(0.2, 0.15, 0)), 44), look(p, lado().multiplyScalar(1.1).add(V(0.2, 0.15, 0)), 44), pr(t, T.a, 5)); }, 'pregunta');
+  shot(T.examen - 0.3, t => { const h = HOSES[0].userData.curve.getPoint(0.1); return lerpA(look(h, V(0.8, 1.6, -2.5), 42), look(h, V(0.7, 1.45, -2.25), 42), pr(t, T.examen, 2.5)); }, 'ida');
+  shot(T.a - 0.35, t => { const p = PU().add(V(0, 0.2, 0)); return lerpA(look(p, lado().multiplyScalar(1.15).add(V(0.2, 0.0, 0)), 44), look(p, lado().multiplyScalar(1.0).add(V(0.2, 0.0, 0)), 44), pr(t, T.a, 5)); }, 'pregunta');
   // 9 · ¡mándaselo! y la marca: la calle entera
   shot(T.compartir - 0.3, t => lerpA([-1.2, 2.0, 7.0, 0.6, 0.6, 0.0, 44], [-2.6, 4.0, 11.5, 0.4, 0.8, 0.0, 46], e3(pr(t, T.compartir, T.end - T.compartir))), 'cierre');
 }
