@@ -67,16 +67,18 @@ function manguera(pts, r = 0.036, mat) {
 }
 
 async function build() {
-  const E = await R.entorno(renderer, scene, { hdri: 'wide_street_01', rotacion: -0.25, sombraTam: 30 });
+  const E = await R.entorno(renderer, scene, { hdri: 'wide_street_01', rotacion: -1.29, sombraTam: 30 });
   E.seguir(V(0.5, 0, 0.5));
   await R.cargarCuerpos();
   const asf = R.pbr('asfalto', { rep: [1, 1] }), acera = R.pbr('acera', { rep: [1, 1] });
-  plano(140, 7, asf, 0, 0, 7.0, 3.5);
-  plano(140, 2.9, acera, 0, SW, 2.05, 2.0); plano(140, 3, acera, 0, SW, 12.0, 2.0);
+  for (const sx of [-1, 1]) {                                          // fuera de la franja del módulo (x ±10)
+    plano(60, 6, asf, sx * 40, 0, 6.4, 3.5); plano(60, 3.4, acera, sx * 40, SW, 1.7, 2.0);
+  }
+  plano(140, 0.4, asf, 0, -0.001, 9.6, 3.5); plano(140, 3, acera, 0, SW, 11.3, 2.0);
   const bord = R.pbr('hormigon', { rep: [1, 1], color: 0xcfcac2 });
-  caja(140, 0.15, 0.25, bord, 0, 0.075, 3.55, 0.8); caja(140, 0.15, 0.25, bord, 0, 0.075, 10.45, 0.8);
+  caja(60, 0.15, 0.25, bord, -40, 0.075, 3.4, 0.8); caja(60, 0.15, 0.25, bord, 40, 0.075, 3.4, 0.8); caja(140, 0.15, 0.25, bord, 0, 0.075, 9.8, 0.8);
   const pint = new THREE.MeshStandardMaterial({ color: 0xe8e6df, roughness: 0.7 });
-  for (let x = -68; x < 70; x += 6) { const m = new THREE.Mesh(new THREE.PlaneGeometry(3, 0.14).rotateX(-Math.PI / 2), pint); m.position.set(x, 0.004, 7.0); m.receiveShadow = true; scene.add(m); }
+  for (let x = -68; x < 70; x += 6) { if (Math.abs(x) < 12) continue; const m = new THREE.Mesh(new THREE.PlaneGeometry(3, 0.14).rotateX(-Math.PI / 2), pint); m.position.set(x, 0.004, 6.4); m.receiveShadow = true; scene.add(m); }
   // edificios vecinos y los de enfrente
   const cristal = new THREE.MeshPhysicalMaterial({ color: 0x1a2128, roughness: 0.03, metalness: 0.95 });
   const marco = new THREE.MeshStandardMaterial({ color: 0xe9e6e0, roughness: 0.5 });
@@ -98,18 +100,19 @@ async function build() {
     }
   };
   GA = makeGaraje ? await makeGaraje(R, {}) : stubGaraje();
+  window.GA = GA;
   GA.G.position.set(0, SW, 0); scene.add(GA.G); GA.G.updateMatrixWorld(true);
-  const xw = GA.anchoFachada || 5.0;                                   // hasta dónde llega la fachada del módulo
+  const xw = makeGaraje ? 10.0 : 5.0;                                   // hasta dónde llega la fachada del módulo
   let x = -60, k = 0; while (x < -xw) { const w = Math.min(9 + (k * 37 % 7), -xw - x); edificio(x, w, 12 + (k * 53 % 4) * 3, 0, 1, k); x += w; k++; }
   x = xw; k = 5; while (x < 60) { const w = 9 + (k * 37 % 7); edificio(x, w, 12 + (k * 53 % 4) * 3, 0, 1, k); x += w; k++; }
-  x = -60; k = 2; while (x < 60) { const w = 10 + (k * 29 % 6); edificio(x, w, 15 + (k * 41 % 3) * 3, 13.5, -1, k); x += w; k++; }
+  x = -60; k = 2; while (x < 60) { const w = 10 + (k * 29 % 6); edificio(x, w, 15 + (k * 41 % 3) * 3, 12.8, -1, k); x += w; k++; }
   // la turbobomba en el fondo de la rampa, bajo el agua
   TB = makeTurbobomba ? makeTurbobomba(R, {}) : stubTurbo();
-  const pp = W(GA.G, GA.pumpLocal); TB.G.position.copy(pp); TB.G.rotation.y = 0.5; scene.add(TB.G); TB.G.updateMatrixWorld(true);
+  const pp = W(GA.G, GA.pumpLocal); TB.G.position.copy(pp); TB.G.rotation.set(GA.pendiente ? -Math.atan(GA.pendiente(GA.pumpLocal.z)) : 0, 0.5, 0, 'YXZ'); scene.add(TB.G); TB.G.updateMatrixWorld(true);
   // la autobomba, en la calzada junto a la rampa
   AB = R.autobomba({ luces: true }); AB.position.set(8.2, 0, 6.0); scene.add(AB);
   // las tres mangueras: ida (1), vuelta (2) y la del agua sucia (4) hasta el imbornal
-  const mat = HOSE_MAT(), floor = z => SW + 0.187 * Math.min(0, z - 0.5);   // suelo de la rampa (aprox.)
+  const mat = HOSE_MAT(), floor = z => GA.pisoY ? SW + GA.pisoY(z) : SW + 0.187 * Math.min(0, z - 0.5);   // suelo de la rampa
   const P1 = W(TB.G, TB.port1Local), P2 = W(TB.G, TB.port2Local), P4 = W(TB.G, TB.port4Local);
   const d1 = Wd(TB.G, TB.port1Dir), d2 = Wd(TB.G, TB.port2Dir), d4 = Wd(TB.G, TB.port4Dir);
   const camino = (xr, Pp, dd) => [V(5.2 + xr * 0.35, 0.95, 4.82), V(4.9 + xr * 0.35, 0.05, 4.45), V(3.0 + xr * 0.2, 0.05, 3.9), V(1.2 + xr * 0.25, SW + 0.04, 2.2), V(0.6 + xr * 0.3, SW + 0.05, 0.4),
@@ -118,6 +121,7 @@ async function build() {
   HOSES.push(manguera(camino(1, P2, d2), 0.036, mat));
   const dr = W(GA.G, GA.streetDrainLocal);
   HOSES.push(manguera([P4.clone(), P4.clone().addScaledVector(d4, 0.2), V(-0.4, floor(-4.0) + 0.05, -4.0), V(-0.6, floor(-1.5) + 0.05, -1.5), V(-0.8, SW + 0.05, 0.6), V(-1.6, SW + 0.04, 2.6), dr.clone().add(V(0.25, 0.08, -0.2)), dr.clone().add(V(0, 0.05, 0))], 0.036, mat));
+  if (GA.sumergir) { GA.sumergir(TB.G); HOSES.forEach(h => GA.sumergir(h)); }
   // bomberos: uno en lo alto de la rampa sujetando las mangueras; otro junto a la autobomba
   FF = R.bombero({ traje: 'marino', cuerpo: 'hombre' }); FF.G.position.set(1.35, SW, 0.9); mirar(FF, 0.4, -3); FF.posar('agachado', { manos: V(0, 0.32, 0.5) }); scene.add(FF.G);
   FF2 = R.bombero({ era: false, traje: 'marino', cuerpo: 'hombre_alto' }); FF2.G.position.set(2.6, 0, 4.9); mirar(FF2, 0.4, -1); FF2.posar('señalando', { hacia: V(0.1, 0.1, 1) }); scene.add(FF2.G);
@@ -132,7 +136,7 @@ async function build() {
   const C = [[1, 'movil', -4.2, 0.9], [2, 'brazos_cruzados', -4.8, 1.6], [3, 'señalando', -4.3, 2.5], [4, 'manos_boca', -5.4, 1.1], [5, 'movil', -5.1, 2.8], [6, 'manos_bolsillos', -6.0, 2.0], [7, 'movil', -4.5, 3.2]];
   for (const [s, pose, px, pz] of C) { const c = R.curioso({ seed: s }); c.G.position.set(px, SW, pz); mirar(c, 0.5, -1.5); c.posar(pose, { hacia: V(0.4, -0.1, 1) }); scene.add(c.G); PEOPLE.push(c); }
   const add = async (n, px, pz, ry = 0, s = 1, py = SW) => { const o = await R.objeto(n); o.position.set(px, py, pz); o.rotation.y = ry; o.scale.setScalar(s); scene.add(o); return o; };
-  for (const lx of [-12, 8, 24]) await add('street_lamp_01', lx, 3.15, Math.PI);
+  for (const lx of [-14, 14, 30]) await add('street_lamp_01', lx, 3.0, Math.PI);
   await add('metal_trash_can', 6.5, 2.9, 0.3); await add('fire_hydrant', -7.0, 3.1, 0.4);
 }
 
