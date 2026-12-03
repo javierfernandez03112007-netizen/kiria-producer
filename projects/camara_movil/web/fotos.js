@@ -36,13 +36,13 @@ export function buildFotos(S) {
       vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
       fragmentShader: `uniform sampler2D img; uniform float gain, grano, seed, op, borde; uniform vec2 res; varying vec2 vUv;
         float h(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7)) + seed) * 43758.5453); }
-        void main(){ vec2 q = abs(vUv - 0.5) * vec2(0.75, 1.0); vec2 c = vec2(0.375, 0.5) - 0.03; float d = length(max(q - c, 0.0)) - 0.03;
+        void main(){ vec2 q = abs(vUv - 0.5) * vec2(0.75, 1.0); vec2 c = vec2(0.375, 0.5) - 0.03, e = q - c; float d = length(max(e, 0.0)) + min(max(e.x, e.y), 0.0) - 0.03;   // (distancia con signo de verdad: negativa hacia dentro)
           float a = 1.0 - smoothstep(-0.002, 0.002, d); if (a < 0.01) discard;
           vec3 col = texture2D(img, vUv).rgb * gain;
           float edge = smoothstep(-0.016, -0.011, d); col = mix(col, vec3(0.92, 0.91, 0.88) * 1.3, edge);   // borde blanco fino
           vec2 px = floor(vUv * res); float n = h(px) - 0.5, n2 = h(px + 17.3) - 0.5, n3 = h(px + 41.9) - 0.5;
           col += grano * (vec3(n) * 0.75 + vec3(n2, n3, -n2) * 0.25) * (0.35 + sqrt(max(col, 0.0)) * 0.65);   // grano de luminancia y color, más en las sombras
-          float b = smoothstep(-0.012, -0.004, d) * borde; col = mix(col, vec3(1.0, 0.9, 0.35), b);           // marco amarillo (la que se elige)
+          float b = smoothstep(-0.034, -0.03, d) * borde; col = mix(col, vec3(1.0, 0.84, 0.29) * 1.15, b);   // marco amarillo grueso (la que se elige; el amarillo de la app)
           gl_FragColor = vec4(max(col, 0.0), a * op);
           #include <tonemapping_fragment>
           #include <colorspace_fragment>

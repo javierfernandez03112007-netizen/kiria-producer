@@ -33,9 +33,11 @@ export function buildTiempos(lines) {
 }
 
 // ---- la vuelta al móvil hasta la lente (posiciones y puntos a los que mira, en el marco del móvil)
-const LENTE = V(-0.0247, 0.0617, -0.004);
-const ORB = new THREE.CatmullRomCurve3([V(0.016, 0.095, 0.34), V(0.3, 0.085, 0.1), V(0.07, 0.075, -0.24), V(-0.0247, 0.0617, -0.016)]);
-const ORBL = new THREE.CatmullRomCurve3([V(0, 0.06, 0), V(0, 0.04, 0), V(-0.02, 0.06, -0.004), LENTE.clone()]);
+// (la isla va arriba a la izquierda vista por detrás: x > 0 en el marco del móvil; la lente principal es la de arriba)
+const LENTE = V(0.0244, 0.0617, -0.0067);
+// (rodea por el lado de la fachada, x < 0: así detrás del móvil se ve la calle con el sol y no la persiana de la tienda)
+const ORB = new THREE.CatmullRomCurve3([V(0.016, 0.095, 0.34), V(-0.3, 0.085, 0.1), V(-0.1, 0.075, -0.22), V(0.0244, 0.0617, -0.02)]);
+const ORBL = new THREE.CatmullRomCurve3([V(0, 0.06, 0), V(0, 0.04, 0), V(0.0, 0.06, -0.004), LENTE.clone()]);
 // ---- dónde va cada tarjeta (en el marco del móvil: x a la derecha, y arriba, z hacia ti)
 const queue = j => V(0.006 * Math.sin(j * 2.1), 0.128 + 0.02 * j, -0.03 - 0.05 * j);          // la cola de la ráfaga: de la más nueva (j = 0) hacia el fondo
 const grid = (i, cols, cx, cy, h, z = -0.02) => { const c = i % cols, r = Math.floor(i / cols), w = h * 0.75; return V(cx + (c - (cols - 1) / 2) * (w + 0.006), cy - r * (h + 0.006), z); };
@@ -80,7 +82,7 @@ export function historiaAt(S, t) {
       const age = (() => { let c = 0; for (let q = k + 1; q < n; q++) if (salida(q) <= t) c++; return c; })();
       const pq = OUT.clone().lerp(queue(age), e), pg = grid(k, 3, 0, 0.17, 0.048);
       const sel = Math.floor(seg(t, T.cual + 0.3, T.final - 0.1) * 6.999);
-      st.cards.push({ k, rel: pq.lerp(pg, g), h: lerp(0.045, 0.062, e), borde: (t > T.cual + 0.3 && t < T.final && sel === k) ? 1 : 0, op: 1 - sm(t, T.d1 - 0.25, T.d1 - 0.05) }); }
+      st.cards.push({ k, rel: pq.lerp(pg, g), h: lerp(0.045, 0.062, e), borde: (t > T.cual + 0.3 && t < T.final && sel === k) ? 1 : 0, op: 1 - sm(t, T.final - 0.1, T.final + 0.35) }); }   // (se van al empezar la vuelta al móvil)
   } else if (t < T.mientras) {
     // B4: una sola foto: oscura y con grano (corta) y, al lado, movida (larga)
     const a = sm(t, T.con4 - 0.1, T.sola), b = sm(t, T.movida4 - 0.1, T.movida4 + 0.2), fo = 1 - sm(t, T.mientras - 0.3, T.mientras);
@@ -111,7 +113,8 @@ export function historiaAt(S, t) {
       st.cards.push({ k, rel: from.lerp(V(0, 0.165, -0.02 - i * 0.002), g).add(off), h: lerp(0.045, 0.1, g), gain: k === 24 ? 1.0 : 0.5, grano: k === 24 ? 0 : 0.22, op: (1 - dissolve) * lerp(1, i === 8 ? 1 : 0.55, g) }); }
     if (t > T.n24 - 0.1) { const u = seg(t, T.n24, T.segundo + 0.1), n = Math.round(24e6 * eo(u)); st.hud = { txt: String(n).replace(/\B(?=(\d{3})+(?!\d))/g, '.'), sub: 'PÍXELES, UNO A UNO', y: 0.36, op: sm(t, T.n24 - 0.1, T.n24 + 0.1) * (1 - sm(t, T.guardas - 0.2, T.guardas)) }; }
     // «compara píxel a píxel»: la cámara se acerca a la pila hasta ver los píxeles y vuelve
-    st.zoom = { rel: V(0.008, 0.172, -0.02), k: sm(t, T.compara - 0.1, T.pixel + 0.5) * (1 - sm(t, T.millones + 0.3, T.segundo + 0.4)) };
+    st.zoom = { rel: V(0.0053, 0.163, -0.02),   // (en la persona que cruza: se ven sus píxeles contra la acera clara)
+      k: sm(t, T.compara - 0.1, T.pixel + 0.5) * (1 - sm(t, T.millones + 0.3, T.segundo + 0.4)) };
   }
   if (t >= T.ninguna) {
     // B9: la foto nueva (clara, nítida y limpia) aparece donde estaban las nueve y baja a la miniatura de la app

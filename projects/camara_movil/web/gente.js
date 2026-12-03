@@ -16,7 +16,7 @@ const PASAN = [[21, -15.5, -2.6, -15.5, 9, 0.0, 1.35]];
 
 function mesa(scene) {
   const G = new THREE.Group(); G.position.copy(MESA.pos); scene.add(G);
-  const marmol = new THREE.MeshPhysicalMaterial({ color: 0xe9e6e1, roughness: 0.18, clearcoat: 0.6, clearcoatRoughness: 0.12 });
+  const marmol = new THREE.MeshPhysicalMaterial({ color: 0x2f3032, roughness: 0.42, clearcoat: 0.35, clearcoatRoughness: 0.2 });   // tablero compacto gris oscuro (no deslumbra: el blanco al sol se comía la mirada)
   const hierro = new THREE.MeshStandardMaterial({ color: 0x1b1c1e, roughness: 0.45, metalness: 0.85 });
   const tapa = new THREE.Mesh(new THREE.CylinderGeometry(MESA.r, MESA.r, 0.025, 64), marmol); tapa.position.y = MESA.alto - 0.0125; G.add(tapa);
   const canto = new THREE.Mesh(new THREE.TorusGeometry(MESA.r, 0.006, 8, 96).rotateX(Math.PI / 2), hierro); canto.position.y = MESA.alto - 0.02; G.add(canto);
@@ -56,7 +56,7 @@ export async function buildGente(S) {
   mesa(S.scene); tripode(S.scene);
   S.pasan = PASAN.map(([seed, x0, z0, x1, z1, t0, v]) => { const p = R.curioso({ seed }); S.scene.add(p.G); return { p, x0, z0, x1, z1, t0, v }; });
   // el móvil (movil.js): en la pinza, en vertical, la pantalla hacia +x (hacia nosotros) y la cámara hacia −x (calle abajo, al sol)
-  S.movil = makeMovil(S.renderer); S.scene.add(S.movil.G); S.movilG = S.movil.G;
+  S.movil = makeMovil(S.renderer, window.TONO ? { tono: window.TONO[0], marco: window.TONO[1] } : {}); S.scene.add(S.movil.G); S.movilG = S.movil.G;
   S.movilG.position.copy(MOVIL_POS); S.movilG.rotation.set(0, Math.PI / 2, 0); S.movilG.rotateX(-0.04);
   S.foto = { G: new THREE.Group() };   // (ya no hay fotógrafa: queda el hueco para el código que la ocultaba)
 }

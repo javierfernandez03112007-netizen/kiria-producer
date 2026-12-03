@@ -8,7 +8,8 @@ const V = (x, y, z) => new THREE.Vector3(x, y, z);
 export const CALLE = { HDRI: 'tears_of_steel_bridge', ROT: -2.612 - 0.16, ACERA: 0.14 };   // el sol un poco a la izquierda del eje de la calle
 
 export async function buildCalle(renderer, scene) {
-  const E = await R.entorno(renderer, scene, { hdri: CALLE.HDRI, rotacion: CALLE.ROT, sombraTam: 26, intensidad: 1 });
+  const E = await R.entorno(renderer, scene, { hdri: CALLE.HDRI, rotacion: CALLE.ROT, sombraTam: 26, sombraRes: 4096, intensidad: 1 });
+  E.sol.shadow.normalBias = 0.006; E.sol.shadow.bias = -0.0002;   // (más fino que el del kit: aquí hay cosas de milímetros, como el móvil y el trípode)
   E.seguir(V(-4, 0, 3.5));
   const plano = (w, d, mat, x, y, z, m = 1) => { const g = R.uvMundo(new THREE.PlaneGeometry(w, d).rotateX(-Math.PI / 2), m); const p = new THREE.Mesh(g, mat); p.position.set(x, y, z); p.receiveShadow = true; scene.add(p); return p; };
   const caja = (w, h, d, mat, x, y, z, m = 1) => { const g = R.uvMundo(new THREE.BoxGeometry(w, h, d), m); const b = new THREE.Mesh(g, mat); b.position.set(x, y, z); b.castShadow = b.receiveShadow = true; scene.add(b); return b; };
@@ -22,7 +23,7 @@ export async function buildCalle(renderer, scene) {
   for (let x = -178; x < 60; x += 6) { const m = new THREE.Mesh(new THREE.PlaneGeometry(3, 0.14).rotateX(-Math.PI / 2), pint); m.position.set(x, 0.004, 0); m.receiveShadow = true; scene.add(m); }
   // fachadas: revoco y ladrillo PBR, ventanas de cristal que reflejan el cielo real, balcones, bajos con persiana o escaparate encendido
   const cristal = new THREE.MeshPhysicalMaterial({ color: 0x1a2128, roughness: 0.03, metalness: 0.95 });
-  const escaparate = new THREE.MeshStandardMaterial({ color: 0x2a2520, roughness: 0.2, metalness: 0.3, emissive: 0xffc98a, emissiveIntensity: 0.55 });
+  const escaparate = new THREE.MeshPhysicalMaterial({ color: 0x0c0e11, roughness: 0.04, metalness: 0, clearcoat: 1, clearcoatRoughness: 0.03, emissive: 0x4a3420, emissiveIntensity: 0.35 });   // cristal oscuro que refleja la calle, con la tienda encendida al fondo
   const marco = new THREE.MeshStandardMaterial({ color: 0xe9e6e0, roughness: 0.5 });
   const hierro = new THREE.MeshStandardMaterial({ color: 0x1d1e20, roughness: 0.5, metalness: 0.6 });
   const pers = R.pbr('chapa', { sinColor: true, color: 0xb4b6b8, metal: 0.7, rough: 0.6 });
