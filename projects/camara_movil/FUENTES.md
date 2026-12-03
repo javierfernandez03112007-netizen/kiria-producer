@@ -26,7 +26,11 @@ Las páginas se buscaron el 3-12-2026. Los cálculos propios van marcados **CÁL
 - Sensor «de fotógrafo» (fotograma completo): 36 × 24 mm = 864 mm².
 - «**Al menos 12 veces más pequeño**» → **CÁLCULO**: 864 / 71,5 = 12,1. Los móviles de gama alta llevan de los sensores más grandes; en los
   demás la diferencia es mayor (de ahí «al menos»).
-- «**Más pequeño que una uña**»: 71,5 mm² son unos 9,8 × 7,3 mm.
+- «**Más pequeño que una uña**»: 71,5 mm² son unos 9,8 × 7,3 mm → **CÁLCULO** con la proporción 4:3 del sensor: √(71,5 × 4/3) = 9,76 y
+  9,76 × 3/4 = 7,32. Son las medidas que salen en pantalla («9,8 × 7,3 mm» y «36 × 24 mm»).
+- Las 12 casillas de la comparación (4 × 3 sensores de 9,8 × 7,3 mm) ocupan 39,2 × 21,9 mm = 858 mm², la misma superficie que el de 36 × 24
+  (864 mm²) con menos de un 1 % de diferencia; por eso sobresalen un poco por los lados y no llegan del todo arriba y abajo (**CÁLCULO**).
+- Recreación en 3D: el módulo de la cámara, el chip, el pulgar y los dos sensores son modelos genéricos (sin marca).
 
 ## Notas
 - La marca se dice solo como atribución («en un iPhone…», que es como Apple lo describe). En la imagen, móvil genérico sin logotipo.
