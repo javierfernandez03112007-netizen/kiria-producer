@@ -466,7 +466,13 @@ datos oficiales, respuesta al final y pregunta de bando al cierre («¿abogado o
   (3) borde de un rectángulo redondeado en un shader: `length(max(e, 0)) + min(max(e.x, e.y), 0) − r` (solo con el `max`, dentro valía −r y se pintaba toda
   la foto de amarillo); (4) **la clave de ElevenLabs sigue sin llegar a `xi-api-key`** (con una falsa: «Invalid API key»; sin ella: «needs_authorization»):
   efectos solo de la biblioteca; no hay obturador → `gafas/clic`; (5) la sombra del sol del kit (26 m en 4.096 px) son 6 mm por píxel: no dibuja detalles del
-  móvil, solo el móvil entero sobre la mesa; (6) Javi, 3-12: «el de la lotería ya está hecho» → se paró su render final (abajo).
+  móvil, solo el móvil entero sobre la mesa; (6) Javi, 3-12: «el de la lotería ya está hecho» → se paró su render final (abajo); (7) **`saltos.py`
+  sobre el render final encontró 4 saltos que la vista previa (30 fps, pequeña) no dejaba ver**: la cola de fotos saltaba en cada foto nueva (la «edad»
+  contaba entera → contar a medias la que está saliendo), el acercamiento del segundo 35 miraba al punto de golpe (`cam.lookAt` → girar con `slerp` mientras
+  se acerca) y dos cambios de grupo de tarjetas eran de golpe (→ la larga crece desde su hueco y las otras se desvanecen; al apilar, las dos grandes se
+  juntan y las otras siete vuelven a salir del móvil). **Para rehacer solo lo que cambia: comparar fotograma a fotograma el estado de `historiaAt` del código
+  viejo (`git show HEAD:…` a un `.mjs`) y del nuevo con node** → 589 fotogramas exactos; se rehicieron en `out/redo` mientras se acababa el resto. Ojo: los
+  `timeout` de `render_final.sh` van en su propio grupo de procesos (matar el grupo del script no los para: matar `-pgid` de cada `timeout`).
 - **«Lotería de Navidad: ¿cuánto te devuelve de verdad tu décimo?» (`projects/loteria_navidad/`, 1-12-2026): elegida por Javi** entre cuatro ideas
   (coche que cae al agua, motor de avión, robo de Amberes, lotería). Guion de 9 frases (140 palabras, ≈ 48 s) con fuentes en `FUENTES.md`: 205 series
   y 4.100 millones de emisión en 2026, 70 % a premios (2.870 M€), el Gordo 400.000 € por décimo con 72.000 para Hacienda (20 % de lo que pasa de
