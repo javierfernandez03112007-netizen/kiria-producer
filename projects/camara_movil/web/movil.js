@@ -17,9 +17,14 @@ export const MV = { W: PW, H: PH, T: PT + 2 * GL, R: PR, PREV: [0.21, 0.205 + 0.
 
 function canvasTex(w, h, draw) { const c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d'); draw(g, w, h); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; t.userData = { c, g, draw }; return t; }
 const rr = (g, x, y, w, h, r) => { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); };
-function rrShape(w, h, r) { const s = new THREE.Shape(), x = -w / 2, y = -h / 2;
-  s.moveTo(x + r, y); s.lineTo(x + w - r, y); s.absarc(x + w - r, y + r, r, -Math.PI / 2, 0, false); s.lineTo(x + w, y + h - r); s.absarc(x + w - r, y + h - r, r, 0, Math.PI / 2, false);
-  s.lineTo(x + r, y + h); s.absarc(x + r, y + h - r, r, Math.PI / 2, Math.PI, false); s.lineTo(x, y + r); s.absarc(x + r, y + r, r, Math.PI, Math.PI * 1.5, false); return s; }
+// (los puntos a mano: con lineTo + absarc, el principio de cada arco caía a 1e-18 del final de la recta, three.js no los juntaba y el bisel de
+// ExtrudeGeometry salía en cuña en las rectas: en los primeros planos de la isla se veía un escalón en el canto)
+function rrShape(w, h, r, seg = 32) { const x0 = -w / 2, y0 = -h / 2, x1 = w / 2, y1 = h / 2, P = [];
+  const esquina = (cx, cy, a0) => { for (let i = 0; i <= seg; i++) { const a = a0 + i / seg * Math.PI / 2; P.push(new THREE.Vector2(cx + r * Math.cos(a), cy + r * Math.sin(a))); } };
+  esquina(x1 - r, y0 + r, -Math.PI / 2); esquina(x1 - r, y1 - r, 0); esquina(x0 + r, y1 - r, Math.PI / 2); esquina(x0 + r, y0 + r, Math.PI);
+  const Q = []; for (const p of P) if (!Q.length || Q[Q.length - 1].distanceTo(p) > 1e-7) Q.push(p);
+  if (Q[0].distanceTo(Q[Q.length - 1]) < 1e-7) Q.pop();
+  return new THREE.Shape(Q); }
 // placa redondeada: w × h en el plano xy, grosor d centrado en z = 0, radio de esquina r, canto redondeado b (los grupos: 0 = caras, 1 = canto)
 function placa(w, h, d, r, b, hueco = null) { const s = rrShape(w - 2 * b, h - 2 * b, Math.max(0.0002, r - b)); if (hueco) s.holes.push(new THREE.Path(rrShape(...hueco).getPoints(64).reverse()));
   const g = new THREE.ExtrudeGeometry(s, { depth: Math.max(0.00002, d - 2 * b), bevelEnabled: b > 0, bevelSize: b, bevelThickness: b, bevelSegments: 6, curveSegments: 40 }); g.translate(0, 0, -(d - 2 * b) / 2); g.computeVertexNormals(); return g; }
