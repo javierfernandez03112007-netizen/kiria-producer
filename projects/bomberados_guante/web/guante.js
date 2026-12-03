@@ -35,7 +35,7 @@ const cam = new THREE.PerspectiveCamera(38, W2 / H2, 0.015, 400);
 let E, FF, GLV, CAR, AB, HAZ = () => {}, PEOPLE = [];
 const CARPOS = V(0.0, 0, 2.45), CARROT = -0.35;                       // el coche mira a +X con el morro hacia la acera (+Z)
 const FFPOS = V(1.15, 0, 0.55), FFROT = Math.PI + 0.32;               // el bombero, de rodillas en la calzada, mirando a cámara
-const HANDS = V(0, 0.74, 0.36);                                       // donde sujeta el guante (espacio del cuerpo)
+const HANDS = V(0, 0.93, 0.42);                                       // donde sujeta el guante (espacio del cuerpo)
 const mirar = (P, x, z) => { P.G.rotation.y = Math.atan2(x - P.G.position.x, z - P.G.position.z); };
 function plano(w, d, mat, x, y, z, m = 1) { const g2 = R.uvMundo(new THREE.PlaneGeometry(w, d).rotateX(-Math.PI / 2), m); const p = new THREE.Mesh(g2, mat); p.position.set(x, y, z); p.receiveShadow = true; scene.add(p); return p; }
 function caja(w, h, d, mat, x, y, z, m = 1) { const g2 = R.uvMundo(new THREE.BoxGeometry(w, h, d), m); const b = new THREE.Mesh(g2, mat); b.position.set(x, y, z); b.castShadow = b.receiveShadow = true; scene.add(b); return b; }
@@ -149,35 +149,39 @@ function gloveState(t) {
 }
 function poseFF(t) {
   const [k, roll, face] = gloveState(t);
-  const hands = HANDS.clone().add(V(0, 0.27 * e3(face) + 0.006 * Math.sin(t * 2.1), -0.1 * e3(face)));
-  FF.posar('rodilla', { manos: hands, ancho: 0.105, inclina: 0.2 - 0.12 * face, cabeza: [0, mx(0.42, 0.1, face)] });
   GLV.set(k, roll);
-  const grip = GLV.gripLocal ? GLV.gripLocal.y : 0.05;
-  GLV.G.position.set(HANDS.x, hands.y - grip, hands.z + 0.02); GLV.G.rotation.set(-0.08 - 0.25 * face, 0, 0);
+  const gL = GLV.gripL || V(0.05, 0.05, 0), gR = GLV.gripR || V(-0.05, 0.05, 0);
+  const mid = gL.clone().add(gR).multiplyScalar(0.5), ancho = Math.max(0.07, Math.abs(gL.x - gR.x));
+  const hands = HANDS.clone().add(V(0, 0.27 * e3(face) + 0.006 * Math.sin(t * 2.1), -0.1 * e3(face)));
+  FF.posar('rodilla', { manos: hands, ancho, inclina: 0.2 - 0.12 * face, cabeza: [0, mx(0.42, 0.1, face)] });
+  GLV.G.rotation.set(-0.08 - 0.25 * face, 0, 0);
+  GLV.G.position.copy(hands).sub(mid.clone().applyEuler(GLV.G.rotation));   // las manos, en el puño enrollado
 }
 function setupTimes() {
   T = { ...CUE, end: END };
   const GC = () => W(GLV.G, V(0, 0.2, 0)), GL = () => W(GLV.G, GLV.labelLocal), GH = () => W(GLV.G, GLV.holeLocal), CB = () => W(CAR.G, CAR.cablesLocal);
+  const N = (n, o) => (n || V(0, 0, 1)).clone().transformDirection(o.matrixWorld);          // normal local → mundo
+  const GLN = () => N(GLV.labelNormal, GLV.G), GHN = () => N(GLV.holeNormal, GLV.G);
   const look = (tg, off, fov = 38) => { const p = tg.clone().add(off); return [p.x, p.y, p.z, tg.x, tg.y, tg.z, fov]; };
   SH = [];
   // 0 · el guante hinchándose en las manos del bombero; detrás, el coche empotrado y los curiosos
-  shot(-1, t => { poseFF(t); return lerpA(look(GC(), V(-0.12, 0.08, -0.78)), look(GC(), V(-0.1, 0.07, -0.66)), pr(t, 0, T.primero)); }, 'guante');
+  shot(-1, t => { poseFF(t); return lerpA(look(GC().add(V(0, 0.04, 0)), V(-0.2, 0.08, -1.05)), look(GC().add(V(0, 0.03, 0)), V(-0.17, 0.07, -0.92)), pr(t, 0, T.primero)); }, 'guante');
   // 1 · «lo primero que hace el bombero es…»: se ve todo (coche, bombero, curiosos)
   shot(T.primero - 0.15, t => { poseFF(t); return lerpA([0.05, 1.5, -2.9, 1.25, 0.95, 1.9, 40], [0.25, 1.4, -2.6, 1.2, 0.95, 1.8, 40], pr(t, T.primero, 2)); }, 'calle');
   // 2 · «¡inflar un guante!» y «¿por qué?»
-  shot(T.inflar - 0.3, t => { poseFF(t); return lerpA(look(GC(), V(-0.06, 0.06, -0.56)), look(GC(), V(-0.05, 0.05, -0.47)), pr(t, T.inflar, T.goma - T.inflar)); }, 'guante');
+  shot(T.inflar - 0.3, t => { poseFF(t); return lerpA(look(GC(), V(-0.09, 0.06, -0.74)), look(GC(), V(-0.07, 0.05, -0.62)), pr(t, T.inflar, T.goma - T.inflar)); }, 'guante');
   // 3 · la etiqueta del puño: «aguanta mil voltios»
-  shot(T.goma - 0.3, t => { poseFF(t); return look(GL(), V(-0.035, 0.03, -0.26 + 0.02 * pr(t, T.goma, 2))); }, 'etiqueta');
+  shot(T.goma - 0.3, t => { poseFF(t); return look(GL(), GLN().multiplyScalar(0.27 - 0.03 * pr(t, T.goma, 2)).add(V(-0.03, 0.03, 0))); }, 'etiqueta');
   // 4 · el agujerito: el guante pierde aire
-  shot(T.agujerito - 0.3, t => { poseFF(t); const h = GH(), c = GC(), d = h.clone().sub(c).setY(0).normalize(); return look(h, d.multiplyScalar(0.06).add(V(0, 0.03, -0.1)), 36); }, 'agujero');
+  shot(T.agujerito - 0.3, t => { poseFF(t); return look(GH(), GHN().multiplyScalar(0.1 - 0.02 * pr(t, T.agujerito, 2.5)).add(V(0, 0.015, 0)), 36); }, 'agujero');
   // 5 · los cables naranjas del coche
   shot(T.cables - 0.3, t => { poseFF(t); return lerpA(look(CB(), V(-0.35, 0.6, -0.62), 40), look(CB(), V(-0.25, 0.48, -0.5), 40), pr(t, T.cables, T.poreso - T.cables)); }, 'cables');
   // 6 · «por eso, antes de cada uso… se infla»: otro guante, que se acerca a la visera
   shot(T.poreso - 0.3, t => { poseFF(t); return look(W(FF.G, V(0, 0.92, 0.2)), V(-0.2, 0.12, -1.25), 38); }, 'bombero');
   // 7 · la pregunta: el guante pierde un poco de aire (abajo en el plano; las letras van arriba)
-  shot(T.tu - 0.3, t => { poseFF(t); const g2 = GC(); return lerpA(look(g2.clone().add(V(0, 0.2, 0)), V(-0.08, 0.1, -0.95)), look(g2.clone().add(V(0, 0.22, 0)), V(-0.06, 0.08, -0.85)), pr(t, T.tu, T.une - T.tu)); }, 'pregunta');
+  shot(T.tu - 0.3, t => { poseFF(t); const g2 = GC(); return lerpA(look(g2.clone().add(V(0, 0.17, 0)), V(-0.1, 0.05, -1.12)), look(g2.clone().add(V(0, 0.17, 0)), V(-0.08, 0.05, -1.0)), pr(t, T.tu, T.une - T.tu)); }, 'pregunta');
   // 8 · la norma: la etiqueta otra vez
-  shot(T.une - 0.3, t => { poseFF(t); return look(GL().add(V(0, 0.035, 0)), V(-0.04, 0.02, -0.3), 38); }, 'etiqueta');
+  shot(T.une - 0.3, t => { poseFF(t); return look(GL().add(V(0, 0.04, 0)), GLN().multiplyScalar(0.3).add(V(-0.04, 0.03, 0)), 38); }, 'etiqueta');
   // 9 · ¡mándaselo! y la venta: la cámara se aleja y se ve toda la calle
   shot(T.compartir - 0.25, t => { poseFF(t); const k = e3(pr(t, T.compartir, T.end - T.compartir)); return lerpA([0.3, 1.55, -2.2, 1.2, 0.9, 1.9, 40], [-1.6, 3.3, -6.2, 0.6, 1.0, 2.3, 42], k); }, 'cierre');
 }
