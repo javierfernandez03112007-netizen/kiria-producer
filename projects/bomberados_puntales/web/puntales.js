@@ -164,13 +164,15 @@ const look = (tg, off, fov = 40) => { const p = tg.clone().add(off); return [p.x
 // los dos puntales tumbados en la acera: uno a 2 m y el otro, que se estira de 2 a 3 m
 const LY0 = V(-3.9, SW + 0.075, 2.55), LY1 = V(-3.9, SW + 0.075, 3.05);
 function animar(t) {
-  const L1 = mx(2.0, 3.0, e3(pr(t, T.largo - 0.1, 0.9)));
+  const kx = e3(pr(t, T.largo - 0.1, 0.9)), L1 = mx(2.0, 3.0, kx);
   colocar(LY[0], LY0, LY0.clone().add(V(2.0, 0, 0)));
   colocar(LY[1], LY1, LY1.clone().add(V(L1, 0, 0)));
+  LY[1].setPin && LY[1].setPin(kx > 0.001 && kx < 0.999 ? 1 : 0);       // al estirarlo, el prisionero fuera
   // el prisionero entra y la tuerca gira (puntal del medio)
   PUN[1].setPin && PUN[1].setPin(1 - e3(pr(t, T.prisionero - 0.15, 0.7)));
   PUN[1].setNut && PUN[1].setNut(2.2 * e3(pr(t, T.tuerca - 0.1, 1.2)));
   colocarBombero(t);
+  for (const P of [...PUN, ...LY]) P.setDownWorld && P.setDownWorld();   // la cadena del prisionero cuelga hacia abajo
 }
 function setupTimes() {
   T = { ...CUE, end: END };
