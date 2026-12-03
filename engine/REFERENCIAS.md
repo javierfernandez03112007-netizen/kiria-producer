@@ -48,3 +48,25 @@ Medidas sacadas de los propios vídeos (fotogramas a 30 por segundo, puntos de i
 
 Medición (para repetirla sobre cualquier vídeo): fotogramas a 30 fps recortando la interfaz de la app, puntos ORB entre fotogramas seguidos y
 `cv2.estimateAffinePartial2D` → zoom (% por segundo), desplazamiento (anchos por segundo) y giro (° por segundo); cortes = diferencia media > 4 × mediana.
+
+## @speedy_devv (Javi, 3-12-2026: «mira cómo hacen ellos las cosas»)
+Instagram no deja ver nada sin iniciar sesión (ni con navegador). Lo que sigue sale de lo que escribe el propio autor (Hugues, @speedy_devv) en
+medium.com y getkeyframes.com (leído el 3-12; él vende su carpeta de instrucciones, así que sus cifras son suyas) y del resumen de postiz.com.
+- **Formato desde el 28-9**: sin presentador; **una voz explica UNA cosa**, el subtítulo la sigue palabra a palabra y debajo todo es dibujo animado
+  **del objeto, la interfaz y los números de verdad**, sin cortes. Hecho con Claude Code + Remotion. Mediana de vistas: de 3.075 a ≈ 70.000.
+- **Tema**: algo que el que mira **toca cada día** y cuya **explicación obvia es falsa**. Sus éxitos: la pantalla táctil (por qué nota un dedo y no
+  un bolígrafo: 13,5–18 M), el teclado del móvil (cómo aciertas teclas más pequeñas que tu pulgar: 10 M), la batería del portátil (1,7 M). Un
+  vídeo de Cloudflare Workers, igual de bien hecho, se quedó en 244: «la materia pone el techo».
+- **Primer fotograma (0,3 s)**: el objeto ya en pantalla y moviéndose, con un contraste que se nota en la propia mano («un roce del dedo funciona;
+  un bolígrafo apretando, no»). Nada de título, logo ni fondo vacío.
+- **Ritmo antes que aspecto**: la imagen cambia **en la palabra que nombra la idea** (ni antes ni después): una frase del vídeo de la pantalla lleva
+  seis imágenes («cristal», «rejilla», «filas», «cruces», «carga», «comprueba»). Nada se queda quieto mientras habla la voz. **Primero la voz** y
+  luego todo encajado en ella.
+- **Lo de verdad, redibujado** (la página, la pieza, la interfaz real), no iconos ni rectángulos con brillo. Fuente para cada dato y revisión de
+  cada fotograma («un dibujo puede estar mal y parecer bien»).
+- **Duración**: 78–127 s; la gente se queda 30–47 s de media (el de 13,5 M: 30,5 s de 84).
+- Otras cuentas del mismo tipo (postiz.com, 16-11): neuronvisuals (monigotes blancos sobre negro, 8–16 s sin voz, dos etiquetas tipo
+  «PERFECTIONIST / ACTION TAKER», el que gana se vuelve amarillo al final: 265 M de vistas), charles.zhengg (explicaciones en 3D: cómo funciona
+  internet, cómo sabe tu móvil dónde estás), scroll.engineer (tecnología de cada día, 1–3 al día), zackdfilms (3D «cómo funciona»).
+- @alyxianews: solo conocemos el reel del Porsche (arriba, referencia 3). Para estudiar más, Javi puede mandar grabaciones de pantalla.
+
