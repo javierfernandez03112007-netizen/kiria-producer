@@ -458,7 +458,8 @@ datos oficiales, respuesta al final y pregunta de bando al cierre («¿abogado o
   subagente: el módulo se desmonta, corte por coincidencia del chip a la uña de un pulgar, 12 sensores de móvil sobre uno de 36 × 24 mm). Revisión de Javi a
   los primeros fotogramas: «quítale el pelo de la cara… parece de miedo… céntrate en lo importante, la cámara, el teléfono… literalmente real, perfecto y
   profesional» → nadie de cerca (solo una persona que cruza lejos) y en la calle solo farolas. Vista previa a las 11:47 UTC; Javi: «Vamos». Render final aquí
-  (≈ 17 fotogramas/min a 60 fps y PR 1: ≈ 2 h 50 min). Lecciones: (1) **móvil de verdad** (`web/movil.js`): marco con canto (`placa`, ExtrudeGeometry con
+  (≈ 17 fotogramas/min a 60 fps y PR 1: ≈ 2 h 50 min, más ≈ 1 h para rehacer los saltos de la lección 7). **Entregado el 3-12 a las 15:08 UTC**
+  (`out/camara_movil.mp4`: 48,65 s, 1080 × 1920 a 60 fps, −15,4 LUFS, pico −2,0 dBTP; portada y miniatura con `portada.py`; texto en `DESCRIPCION.txt`). Lecciones: (1) **móvil de verdad** (`web/movil.js`): marco con canto (`placa`, ExtrudeGeometry con
   bisel), cristales metidos en el marco, bandas de antena a ras, isla de cristal con lentes (anillo de acero con perfil girado, aro negro, fondo del tubo con
   escalones, casquete con iridiscencia, tapa de zafiro aditiva), flash con anillos de Fresnel; la isla va arriba a la izquierda vista por detrás; un color
   claro (crema) al sol queda plano → titanio azul oscuro; (2) **`lineTo` + `absarc` deja puntos a 1e-18 que three.js no junta y el bisel de ExtrudeGeometry
