@@ -30,6 +30,8 @@ const ENTORNOS = {
   noche: { hdri: 'vignaioli_night', rot: 0, int: 1.0, sol: 0, recorte: 1e9, fondo: 'hdri' },
   estudio: { hdri: 'ferndale_studio_11', rot: 0, int: 0.9, sol: 0, recorte: 1e9, fondo: 0x000000 },
   circuito: { hdri: 'zwartkops_curve_afternoon', rot: 0, int: 1.0, sol: 1, recorte: 24, fondo: 'hdri', sombraTam: 14 },
+  softbox: { hdri: 'studio_small_09', rot: 0, int: 1.0, sol: 0, recorte: 1e9, fondo: 0x000000 },
+  mono: { hdri: 'monochrome_studio_02', rot: 0, int: 1.0, sol: 0, recorte: 1e9, fondo: 0x000000 },
 };
 const ENT = {};
 async function cargarEntornos(nombres) {
@@ -84,7 +86,9 @@ function rotuloSet(L, o) {
     const x0 = al === 'izq' ? 24 : al === 'der' ? w - 24 : w / 2;
     g.shadowColor = 'rgba(0,0,0,0.6)'; g.shadowBlur = 14; g.shadowOffsetY = 3; g.fillStyle = '#ffffff';
     const txt = (o.punto ? '• ' : '') + o.txt;
-    g.font = o.grande ? `900 190px ${F}` : `700 ${o.sub ? 104 : 118}px ${F}`;
+    let fs = o.grande ? 190 : o.sub ? 104 : 118;
+    g.font = `${o.grande ? 900 : 700} ${fs}px ${F}`;
+    const ancho = g.measureText(txt).width; if (ancho > w - 56) { fs = Math.floor(fs * (w - 56) / ancho); g.font = `${o.grande ? 900 : 700} ${fs}px ${F}`; }   // que quepa entero
     g.fillText(txt, x0, o.sub ? h * 0.36 : h * 0.52);
     if (o.sub) { g.font = `600 58px ${F}`; g.fillStyle = 'rgba(255,255,255,0.86)'; g.fillText(o.sub, x0, h * 0.82); }
     L.tex.needsUpdate = true;

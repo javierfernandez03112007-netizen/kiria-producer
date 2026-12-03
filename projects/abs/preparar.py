@@ -14,7 +14,7 @@ spec = importlib.util.spec_from_file_location("kit_fetch", KIT)
 K = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(K)
 
-HDRIS = ["vignaioli_night", "ferndale_studio_11", "zwartkops_curve_afternoon"]
+HDRIS = ["vignaioli_night", "ferndale_studio_11", "zwartkops_curve_afternoon", "studio_small_09", "monochrome_studio_02"]
 TEXTURES = {"asfalto_fino": "asphalt_track", "asfalto_limpio": "clean_asphalt", "moqueta": "dirty_carpet"}
 RES = "2k"
 
