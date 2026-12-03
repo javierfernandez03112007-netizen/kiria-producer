@@ -73,7 +73,9 @@ window.renderAt = t => {
     else { if (SEN && SEN.sensorAt) SEN.sensorAt(S, t, { show: 0 }); camPov(st.pov || [0, 0.11, 0.3, 0, 0.06, 0, 55]); if (st.sensor) st.fill = 1;
       if (st.zoom && st.zoom.k > 0.001) {   // acercarse a un punto de la pila de fotos (de cara a ella) hasta ver los píxeles
         const P = toWorld(st.zoom.rel), D = cam.position.clone().sub(P), d0 = D.length(), k = st.zoom.k * st.zoom.k * (3 - 2 * st.zoom.k);
-        cam.position.copy(P).addScaledVector(D.normalize(), d0 * Math.pow(0.012 / d0, k)); cam.lookAt(P); } }
+        // (la cámara gira hacia el punto poco a poco mientras empieza a acercarse: antes miraba al punto de golpe y la imagen saltaba)
+        const q0 = cam.quaternion.clone(), r = Math.min(1, k / 0.4), kr = r * r * (3 - 2 * r);
+        cam.position.copy(P).addScaledVector(D.normalize(), d0 * Math.pow(0.012 / d0, k)); cam.lookAt(P); cam.quaternion.slerpQuaternions(q0, cam.quaternion.clone(), kr); } }
     pulgar(S, st.press);
     fotosAt(S, t, st.cards.map(c => ({ ...c, pos: toWorld(c.rel) })), poseAt);
     LABELS.forEach((l, i) => { const o = st.labels[i]; labelSet(l, o ? { ...o, pos: toWorld(o.rel) } : null); });

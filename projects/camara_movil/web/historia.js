@@ -47,6 +47,9 @@ const OUT = V(0, 0.07, -0.004);                    // la boca: el borde de arrib
 function salida(k) { const A = [-0.12, 0.5, T.foto, T.antes, T.pulses, T.boton];   // la primera ya va saliendo en el fotograma 0 (el gancho)
   if (k < A.length) return A[k];
   return T.fotos5 + (k - A.length) * 0.26; }
+// «edad» de la foto k en la cola: cuántas más nuevas han salido ya, contando a medias la que está saliendo (así la cola se corre poco a poco
+// al salir cada foto nueva; antes contaba enteras y la cola daba un salto en cada foto). ok(q) dice cuáles cuentan.
+function edad(k, n, t, ok = () => true) { let c = 0; for (let q = k + 1; q < n; q++) if (ok(q)) c += eo(seg(t, salida(q), salida(q) + 0.28)); return c; }
 
 // ---- el estado en el segundo t
 export function historiaAt(S, t) {
@@ -79,7 +82,7 @@ export function historiaAt(S, t) {
     // B1: salen las primeras, a la cola, sin haber pulsado. B2: se ponen en dos filas y una marca amarilla las recorre («¿cuál?»)
     const g = sm(t, T.cual - 0.1, T.cual + 0.45), n = 6;
     for (let k = 0; k < n; k++) { const t0 = salida(k); if (t < t0) continue; const e = eo(seg(t, t0, t0 + 0.28)), j = 0;
-      const age = (() => { let c = 0; for (let q = k + 1; q < n; q++) if (salida(q) <= t) c++; return c; })();
+      const age = edad(k, n, t);
       const pq = OUT.clone().lerp(queue(age), e), pg = grid(k, 3, 0, 0.17, 0.048);
       const sel = Math.floor(seg(t, T.cual + 0.3, T.final - 0.1) * 6.999);
       st.cards.push({ k, rel: pq.lerp(pg, g), h: lerp(0.045, 0.062, e), borde: (t > T.cual + 0.3 && t < T.final && sel === k) ? 1 : 0, op: 1 - sm(t, T.final - 0.1, T.final + 0.35) }); }   // (se van al empezar la vuelta al móvil)
@@ -91,7 +94,7 @@ export function historiaAt(S, t) {
   } else if (t < T.cortas - 0.3) {
     // B5–B6: la ráfaga sin parar (las viejas se van tirando) y, al pulsar, se quedan las 8 últimas en dos filas de 4 y sale la larga
     for (let k = 6; k < 24; k++) { const t0 = salida(k); if (t < t0 || t0 >= fin) continue;
-      let age = 0; for (let q = k + 1; q < 24; q++) if (salida(q) <= t && salida(q) < fin) age++;
+      const age = edad(k, 24, t, q => salida(q) < fin);
       const e = eo(seg(t, t0, t0 + 0.28)), drop = sm(age, 7, 8);
       const keep = k >= ult - 8, gk = sm(t, T.ultimas - 0.1, T.ultimas + 0.5) * (keep ? 1 : 0);
       const pq = OUT.clone().lerp(queue(Math.min(age, 9)), e).add(V(0, -0.12 * drop * drop, 0));
@@ -101,16 +104,25 @@ export function historiaAt(S, t) {
     // la larga, después de pulsar
     if (t > T.larga6 - 0.05) { const e = eo(seg(t, T.larga6 - 0.05, T.larga6 + 0.3)); st.cards.push({ k: 24, rel: OUT.clone().lerp(grid(8, 3, 0, 0.18, 0.038), e), h: lerp(0.03, 0.038, e), gain: 1.0, borde: sm(t, T.larga6, T.larga6 + 0.2) * (1 - sm(t, T.despues + 0.3, T.despues + 0.6)) }); }
   } else if (t < T.coloca) {
-    // B7: una corta (nítida pero oscura) junto a la larga (clara pero movida)
-    st.cards.push({ k: 20, rel: V(-0.042, 0.165, -0.02), h: 0.1, gain: 0.5, grano: 0.22, borde: sm(t, T.cortas, T.cortas + 0.2) * (1 - sm(t, T.larga7 - 0.2, T.larga7)) });
-    st.cards.push({ k: 24, rel: V(0.042, 0.165, -0.02), h: 0.1, gain: 1.0, borde: sm(t, T.larga7, T.larga7 + 0.2) });
+    // B7: una corta (nítida pero oscura) junto a la larga (clara pero movida). Entrada sin saltos: la larga sale de su hueco en la rejilla y
+    // crece hasta su sitio, la corta aparece creciendo un poco y las ocho cortas de la rejilla se desvanecen (en los mismos huecos de la lista
+    // que en B6, para que no les cambie el grano)
+    const m = eo(seg(t, T.cortas - 0.3, T.cortas + 0.05)), a = eo(seg(t, T.cortas - 0.22, T.cortas + 0.04)), fo = sm(t, T.cortas - 0.3, T.cortas - 0.17);
+    st.cards.push({ k: 20, rel: V(-0.042, 0.165, -0.02), h: 0.1 * lerp(0.85, 1, a), gain: 0.5, grano: 0.22, op: sm(t, T.cortas - 0.22, T.cortas - 0.06), borde: sm(t, T.cortas, T.cortas + 0.2) * (1 - sm(t, T.larga7 - 0.2, T.larga7)) });
+    st.cards.push({ k: 24, rel: grid(8, 3, 0, 0.18, 0.038).lerp(V(0.042, 0.165, -0.02), m), h: lerp(0.038, 0.1, m), gain: 1.0, borde: sm(t, T.larga7, T.larga7 + 0.2) });
+    if (fo < 1) { st.cards.push({ k: 8, rel: OUT.clone(), op: 0 });
+      for (let k = ult - 8; k < ult; k++) st.cards.push({ k, rel: grid(k - (ult - 8), 3, 0, 0.18, 0.038), h: 0.038 * (1 - 0.15 * fo), gain: 0.5, grano: 0.22, op: 1 - fo }); }
   } else if (t < T.ninguna + 0.6) {
-    // B8: las nueve se ponen una encima de otra, descolocadas por el pulso, se alinean y se comparan píxel a píxel
+    // B8: las nueve se ponen una encima de otra, descolocadas por el pulso, se alinean y se comparan píxel a píxel. Las dos grandes de B7 (la
+    // corta 20 y la larga) se deslizan juntas al centro; las otras siete vuelven a salir del móvil, una detrás de otra, y caen encima
     const g = sm(t, T.coloca, T.encima + 0.4), mis = sm(t, T.pulso - 0.1, T.pulso + 0.2) * (1 - sm(t, T.movido, T.movido + 0.4));
-    for (let i = 0; i < 9; i++) { const k = i < 8 ? 16 + i : 24, from = grid(i, 3, 0, 0.18, 0.038);
+    for (let i = 0; i < 9; i++) { const k = i < 8 ? 16 + i : 24, grande = i === 4 || i === 8;
+      const t0 = T.coloca + (i < 4 ? i : i - 1) * 0.08, gi = grande ? g : eo(seg(t, t0, t0 + 0.4));
+      const from = grande ? V(i === 4 ? -0.042 : 0.042, 0.165, -0.02) : OUT.clone(), h0 = grande ? 0.1 : 0.045;
       const off = V(Math.sin(i * 2.3) * 0.006, Math.cos(i * 1.7) * 0.005, 0).multiplyScalar(mis);
       const dissolve = sm(t, T.ninguna - 0.05 + i * 0.03, T.ninguna + 0.35 + i * 0.03);
-      st.cards.push({ k, rel: from.lerp(V(0, 0.165, -0.02 - i * 0.002), g).add(off), h: lerp(0.045, 0.1, g), gain: k === 24 ? 1.0 : 0.5, grano: k === 24 ? 0 : 0.22, op: (1 - dissolve) * lerp(1, i === 8 ? 1 : 0.55, g) }); }
+      st.cards.push({ k, rel: from.lerp(V(0, 0.165, -0.02 - i * 0.002), gi).add(off), h: lerp(h0, 0.1, gi), gain: k === 24 ? 1.0 : 0.5, grano: k === 24 ? 0 : 0.22,
+        op: (grande || t >= t0 ? 1 : 0) * (1 - dissolve) * lerp(1, i === 8 ? 1 : 0.55, g), borde: i === 8 ? 1 - sm(t, T.coloca, T.coloca + 0.25) : 0 }); }
     if (t > T.n24 - 0.1) { const u = seg(t, T.n24, T.segundo + 0.1), n = Math.round(24e6 * eo(u)); st.hud = { txt: String(n).replace(/\B(?=(\d{3})+(?!\d))/g, '.'), sub: 'PÍXELES, UNO A UNO', y: 0.36, op: sm(t, T.n24 - 0.1, T.n24 + 0.1) * (1 - sm(t, T.guardas - 0.2, T.guardas)) }; }
     // «compara píxel a píxel»: la cámara se acerca a la pila hasta ver los píxeles y vuelve
     st.zoom = { rel: V(0.0053, 0.163, -0.02),   // (en la persona que cruza: se ven sus píxeles contra la acera clara)
