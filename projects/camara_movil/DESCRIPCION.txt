@@ -12,7 +12,7 @@ Tu móvil empieza a hacer la foto antes de que pulses el botón. 📸
 📚 Fuentes: Apple (presentación de Deep Fusion, 2019; contada por AppleInsider, Trusted Reviews, How-To Geek y CNBC), el blog de Google Research
 (HDR+ y Visión nocturna en los Pixel: usan las fotos de antes de pulsar y las alinean) y DPReview (sensor principal del iPhone 17 Pro: 71,5 mm²).
 «Al menos 12 veces» es un cálculo nuestro: un sensor de fotograma completo mide 36 × 24 = 864 mm², y 864 / 71,5 ≈ 12.
-El móvil, la calle y las fotos son una recreación en 3D (móvil genérico, sin marca).
+El móvil, la calle, las fotos, el sensor y el pulgar son una recreación en 3D (móvil genérico, sin marca).
 
 #fotografia #movil #smartphone #camara #fotografiamovil #tecnologia #iphone #curiosidades #ciencia #kiriaai
 
@@ -20,8 +20,9 @@ El móvil, la calle y las fotos son una recreación en 3D (móvil genérico, sin
 
 NOTAS PARA LA ENTREGA (no publicar):
 - Primer vídeo de la línea nueva «tecnología y automoción» (Javi, 3-12: «estos vídeos no están siendo nada realistas»). Método de @speedy_devv
-  (engine/REFERENCIAS.md): un objeto de todos los días cuya explicación obvia es falsa; la imagen cambia en la palabra que la nombra; sin cortes
-  (solo dos fundidos a negro: dentro de la lente y de vuelta).
+  (engine/REFERENCIAS.md): un objeto de todos los días cuya explicación obvia es falsa; la imagen cambia en la palabra que la nombra. En la calle,
+  sin cortes; fundido a negro dentro de la lente, el sensor en un estudio negro (el módulo de la cámara se desmonta, corte por coincidencia del
+  chip a la uña de un pulgar, y la comparación: 12 sensores de móvil caben en uno de 36 × 24 mm) y fundido de vuelta a la calle.
 - Realismo con el kit de Bomberados (bomberados/plantillas/realismo): calle con la luz de un HDRI real (sol recortado y pasado a luz con sombras),
   materiales escaneados de Poly Haven, sin desenfoque ni brillos, tono neutro. Tras la revisión de Javi del 3-12: sin personas de cerca (solo una
   que cruza lejos) y menos objetos; el protagonista es el móvil (en un trípode de mesa) y su cámara.
