@@ -1,0 +1,30 @@
+Frenas de golpe, el pedal vibra… y es tu coche soltando el freno. 🚗
+
+⚡ El ABS suelta y vuelve a apretar el freno de cada rueda hasta 15 veces por segundo.
+🛞 Una rueda bloqueada se arrastra, y una rueda que se arrastra no obedece al volante: aunque gires, el coche sigue recto.
+🏎️ Funciona tan bien que en la Fórmula 1 está prohibido desde 1994 (junto con las demás ayudas electrónicas).
+🧲 Cada rueda lleva una corona dentada y un sensor que cuenta sus dientes al pasar.
+🧠 Si una rueda se frena de golpe, el ordenador sabe que va a bloquearse: abre una válvula, le quita presión, la deja girar… y vuelve a apretar.
+📳 Ese temblor del pedal es su bomba devolviendo el líquido de frenos hacia tu pie.
+
+✅ Cuando vibre: pisa a fondo, no sueltes… y esquiva con el volante. Si tu coche es manual, pisa también el embrague (lo recomienda la DGT).
+
+👇 Mándaselo a quien levanta el pie cuando el pedal vibra.
+
+📚 Fuentes: manual técnico de Toyota (publicado por la NHTSA) y formación técnica de Lexus y BMW («hasta 15 veces por segundo»), Bosch (cómo funciona el ABS), manuales de Honda y Volvo (la vibración del pedal es normal), la DGT (en una frenada de emergencia, pisar a fondo sin aflojar aunque vibre), Formula1.com (prohibición de las ayudas electrónicas para 1994), Wikipedia (sensor de velocidad de rueda), Samsara (qué hace la centralita), Saab (la bomba de retorno) y el Departamento de Transporte de EE. UU. (no bombees el pedal: el ABS ya lo hace).
+Ojo: en grava suelta o nieve el ABS puede alargar la frenada; lo que hace siempre es dejarte girar mientras frenas.
+La rueda, el pedal, el módulo del ABS, el fórmula, la carretera y el coche son una recreación en 3D (genéricos, sin marca).
+
+#coches #abs #frenos #seguridadvial #conduccion #automocion #formula1 #f1 #mecanica #curiosidades #kiriaai
+
+---
+
+NOTAS PARA LA ENTREGA (no publicar):
+- Segundo vídeo de la línea «tecnología y automoción» (método de @speedy_devv, engine/REFERENCIAS.md): algo que todos notan al volante y casi
+  nadie sabe qué es; la imagen cambia en la palabra que la nombra; la respuesta («pisa a fondo, no sueltes… y esquiva») se guarda para el final.
+- Realismo con el kit de Bomberados: calle mojada de noche con la luz de un HDRI real (el suelo dorado de la foto, oscurecido y enfriado),
+  materiales escaneados de Poly Haven, lluvia y salpicaduras, sin desenfoque ni brillos, tono neutro. La rueda, la pinza y el buje en un
+  estudio negro; sin caras ni personas de cerca (solo la zapatilla en el pedal).
+- El coche está quieto y el mundo se mueve: la velocidad, la frenada, el giro (modelo de bicicleta) y los latidos de la pinza salen de la misma
+  cuenta, así que la rueda bloqueada patina de verdad, sigue recto aunque gire y con el ABS esquiva la valla.
+- Voz de Javi (ElevenLabs). Subtítulos en Impact con palabras clave en color; efectos solo de la biblioteca del canal, uno por suceso. Sin música.

@@ -203,7 +203,7 @@ function materiales() {
   const M = {};
   M.flanco = new THREE.MeshPhysicalMaterial({ color: 0x232323, roughness: 0.78, metalness: 0, normalMap: T.flanco, normalScale: new THREE.Vector2(1, 1), side: THREE.DoubleSide });
   M.banda = new THREE.MeshPhysicalMaterial({ color: 0x262626, roughness: 0.85, roughnessMap: T.bandaRough, metalness: 0, normalMap: T.banda, normalScale: new THREE.Vector2(1.5, 1.5), side: THREE.DoubleSide });
-  M.llanta = new THREE.MeshPhysicalMaterial({ color: 0xc8ccd0, metalness: 0.85, roughness: 0.3, clearcoat: 1, clearcoatRoughness: 0.05, side: THREE.DoubleSide });
+  M.llanta = new THREE.MeshPhysicalMaterial({ color: 0x55585d, metalness: 1, roughness: 0.3, clearcoat: 1, clearcoatRoughness: 0.05, side: THREE.DoubleSide });   // grafito: en plata salía blanca, como de plástico
   M.llantaDentro = new THREE.MeshStandardMaterial({ color: 0x57534e, metalness: 0.7, roughness: 0.66, side: THREE.DoubleSide });   // con polvo de freno
   M.tapa = new THREE.MeshPhysicalMaterial({ color: 0x3a3d41, metalness: 0.8, roughness: 0.35, clearcoat: 1, clearcoatRoughness: 0.08, side: THREE.DoubleSide });
   M.tornillo = new THREE.MeshStandardMaterial({ color: 0xc2c5c8, metalness: 1, roughness: 0.22 });
@@ -237,7 +237,7 @@ function neumatico(M) {
   sombras(G); return G;
 }
 
-// ------------------------------------------------------------------ LLANTA de aleación de 16": 5 radios dobles, cóncava, pintada en plata
+// ------------------------------------------------------------------ LLANTA de aleación de 16": 5 radios dobles, cóncava, en gris grafito
 function llanta(M) {
   const G = new THREE.Group();
   // aro: pestaña de fuera (plata) y el resto del aro (por dentro, con polvo de freno)

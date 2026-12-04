@@ -299,6 +299,7 @@ export async function build(S) {
   // EL COCHE: rueda (con su disco y pinza, sin la suspensión) y carrocería
   CAR = new THREE.Group(); G.add(CAR);
   RU = crearRueda(S, { trasera: false }); RU.G.position.set(0, R, 0); G.add(RU.G);
+  RU.M.pista.color.setHex(0x8c8c8c); RU.M.pista.roughness = 0.42;   // en la calle, el disco del estudio brillaba como un plato blanco
   CAR.add(carroceria(S, M));
   // EL MUNDO: carretera, bordillo, acera, farolas y una valla de hormigón (para el plano de la esquiva)
   MUNDO = new THREE.Group(); G.add(MUNDO);
