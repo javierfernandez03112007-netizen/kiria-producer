@@ -338,11 +338,16 @@ function coche(M, U) {
 // Material del suelo con desplazamiento (uScroll) y desenfoque de movimiento (uBlur m) a lo largo de x: varias muestras con textureGrad.
 function sueloMat(base, o, U) {
   base.aoMap = null; base.transparent = true; base.depthWrite = true;
+  // filtro anisótropo más corto que el del kit (8): el suelo es lo más caro del plano en SwiftShader y el desenfoque de movimiento ya
+  // promedia a lo largo de x; de 8 a 4/2 casi no se nota de lejos y el fotograma tarda bastante menos (son texturas clonadas: no toca a otras piezas)
+  for (const [k, a] of [['map', 4], ['normalMap', 2], ['roughnessMap', 2]]) if (base[k]) base[k].anisotropy = a;
   base.onBeforeCompile = s => {
+    const X = globalThis.F1X || '';   // PRUEBA (medir costes; se quita)
     Object.assign(s.uniforms, { uScroll: U.uScroll, uBlur: U.uBlur, uLock: U.uLock, uTile: { value: o.tile }, tMacro: { value: TX.macro }, tGoma: { value: TX.goma } });
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vWP; varying vec3 vWN;')
       .replace('#include <fog_vertex>', '#include <fog_vertex>\nvWP = (modelMatrix * vec4(transformed, 1.0)).xyz; vWN = normalize(mat3(modelMatrix) * objectNormal);');
     s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
+      ${X.includes('sinExtra') ? '#define SIN_EXTRA' : ''}
       varying vec3 vWP; varying vec3 vWN; uniform float uScroll, uBlur, uTile; uniform vec2 uLock; uniform sampler2D tMacro, tGoma;
       vec3 gNor; float gRou;
       vec2 nrm2(vec2 v) { float l = length(v); return l > 1e-12 ? v / l : vec2(1.0, 0.0); }
@@ -353,18 +358,21 @@ function sueloMat(base, o, U) {
         vec2 dX = dFdx(suv), dY = dFdy(suv);
         float det = dX.x * dY.y - dX.y * dY.x;
         vec2 pp = vec2(dY.y * bU.x - dY.x * bU.y, -dX.y * bU.x + dX.x * bU.y) / (abs(det) > 1e-14 ? det : 1e-14);
-        float n = clamp(ceil(length(pp) / 3.0), 1.0, 8.0);
-        vec2 seg = bU / n, gx = dX, gy = dY;
-        if (abs(dot(nrm2(seg), nrm2(dX))) > abs(dot(nrm2(seg), nrm2(dY)))) gx += seg; else gy += seg;
+        // color: n muestras a lo largo de lo que recorre la pista en un fotograma, cada una filtrando su tramo (gradiente alargado en la dirección
+        // del movimiento); relieve y rugosidad: una sola muestra con el gradiente de todo el recorrido (su detalle se promedia igual)
+        float n = ${X.includes('n1') ? '1.0' : 'clamp(ceil(length(pp) / 6.0), 1.0, 5.0)'};
+        vec2 seg = bU / n, gx = dX, gy = dY, gx1 = dX, gy1 = dY;
+        bool ejeX = abs(dot(nrm2(seg), nrm2(dX))) > abs(dot(nrm2(seg), nrm2(dY)));
+        if (ejeX) { gx += seg; gx1 += bU; } else { gy += seg; gy1 += bU; }
         float jit = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715))));
-        vec4 cS = vec4(0.0); vec3 nS = vec3(0.0); float rS = 0.0;
-        for (int i = 0; i < 8; i++) {
+        vec4 cS = vec4(0.0);
+        for (int i = 0; i < 5; i++) {
           if (float(i) >= n) break;
-          vec2 uv = suv + seg * (float(i) + jit);
-          cS += textureGrad(map, uv, gx, gy); nS += textureGrad(normalMap, uv, gx, gy).xyz; rS += textureGrad(roughnessMap, uv, gx, gy).g;
+          cS += textureGrad(map, suv + seg * (float(i) + jit), gx, gy);
         }
-        cS /= n; nS /= n; rS /= n;
-        gNor = nS; gRou = rS;
+        cS /= n;
+        vec2 uvm = suv + bU * 0.5;
+        ${X.includes('sinNR') ? 'gNor = vec3(0.5, 0.5, 1.0); gRou = 0.9;' : 'gNor = textureGrad(normalMap, uvm, gx1, gy1).xyz; gRou = textureGrad(roughnessMap, uvm, gx1, gy1).g;'}
         vec4 sampledDiffuseColor = cS;
         float X1 = vWP.x + uScroll, X0 = X1 - uBlur, Z = vWP.z;
         ${o.color || ''}
@@ -377,7 +385,7 @@ function sueloMat(base, o, U) {
         vec3 Nw = normalize(vWN), Tw = normalize(vec3(1.0, 0.0, 0.0) - Nw * Nw.x), Bw = cross(Tw, Nw);
         normal = normalize((viewMatrix * vec4(normalize(Tw * mapN.x + Bw * mapN.y + Nw * mapN.z), 0.0)).xyz); }`);
   };
-  base.customProgramCacheKey = () => 'suelo_' + o.nombre;
+  base.customProgramCacheKey = () => 'suelo_' + o.nombre + (globalThis.F1X || '');
   return base;
 }
 // caja (filtro) de una onda cuadrada de periodo P sobre [X0, X1]: fracción del tramo en la primera mitad del periodo
@@ -398,24 +406,29 @@ function pista(R, U) {
     sampledDiffuseColor.rgb = mix(sampledDiffuseColor.rgb, vec3(0.022), gom); gRou = mix(gRou, 0.62, gom);
     // frenadas de otros coches: rayas negras largas por donde pasan las ruedas en la zona de frenada
     float fr = 0.0;
-    for (int k = 0; k < 6; k++) {
+    #ifndef SIN_EXTRA
+    if (abs(Z - 0.03) < 1.45) for (int k = 0; k < 4; k++) {
       float fk = float(k);
-      float zc = (k < 3 ? -0.80 : 0.86) + (fract(fk * 0.618) - 0.5) * 0.45 + 0.05 * sin(X1 * 0.031 + fk * 2.1);
+      float zc = (k < 2 ? -0.80 : 0.86) + (fract(fk * 0.618) - 0.5) * 0.45 + 0.05 * sin(X1 * 0.031 + fk * 2.1);
       float w = 0.10 + 0.05 * fract(fk * 0.37);
       float lat = 1.0 - smoothstep(w * 0.55, w, abs(Z - zc));
       float lar = smoothstep(0.52, 0.70, texture2D(tGoma, vec2(X1 / (19.0 + 6.0 * fk) + fk * 0.13, 0.31 + fk * 0.11)).b);
-      fr = max(fr, lat * lar * (0.30 + 0.35 * fract(fk * 0.71)) * (0.75 + 0.25 * texture2D(tGoma, vec2(X1 / 2.3, Z / 0.4)).g));
+      fr = max(fr, lat * lar * (0.30 + 0.35 * fract(fk * 0.71)) * (0.70 + 0.30 * texture2D(tGoma, vec2(0.13 * fk + X1 / 300.0, Z / 0.5)).b));
     }
+    #endif
     sampledDiffuseColor.rgb = mix(sampledDiffuseColor.rgb, vec3(0.010), fr); gRou = mix(gRou, 0.55, fr);
     // línea blanca (pintura gastada)
     float ln = smoothstep(${Z_LINEA0.toFixed(3)}, ${(Z_LINEA0 + 0.006).toFixed(3)}, Z) * (1.0 - smoothstep(${(Z_LINEA1 - 0.006).toFixed(3)}, ${Z_LINEA1.toFixed(3)}, Z));
     ln *= 0.75 + 0.25 * smoothstep(0.2, 0.7, gm.g);
     sampledDiffuseColor.rgb = mix(sampledDiffuseColor.rgb, vec3(0.62, 0.62, 0.60) * (0.85 + 0.3 * cS.r / 0.015), ln); gRou = mix(gRou, 0.62, ln);
-    // marca negra de la rueda bloqueada: de donde se bloqueó a la huella (coordenada X de la pista)
+    // marca negra de la rueda bloqueada: de donde se bloqueó a la huella (coordenada X de la pista); goma en rayas finas a lo largo de la
+    // marcha (varían con z y casi nada con x: así no hace falta desenfocarlas) y algo más oscura en los bordes (los hombros del neumático)
+    #ifndef SIN_EXTRA
     float cov = (X1 - X0 > 1e-4) ? clamp((min(X1, uLock.y) - max(X0, uLock.x)) / (X1 - X0), 0.0, 1.0) : step(uLock.x, X1) * step(X1, uLock.y);
     float zz = abs(Z + ${ZW.toFixed(3)});
-    float lat = (1.0 - smoothstep(0.095, 0.125, zz)) * (0.55 + 0.45 * smoothstep(0.25, 0.75, texture2D(tGoma, vec2(X1 / 6.0, Z / 0.9)).g));
-    float mk = cov * lat * smoothstep(uLock.x, uLock.x + 0.9, X1) * 0.85;
+    float str = texture2D(tGoma, vec2(0.71 + X1 / 400.0, (Z + ${ZW.toFixed(3)}) / 0.45)).b;
+    float lat = (1.0 - smoothstep(0.090, 0.125, zz)) * (0.60 + 0.40 * smoothstep(0.25, 0.70, str)) * (0.85 + 0.15 * smoothstep(0.05, 0.10, zz));
+    float mk = cov * lat * smoothstep(uLock.x, uLock.x + 0.9, X1) * 0.90;
     sampledDiffuseColor.rgb = mix(sampledDiffuseColor.rgb, vec3(0.006), mk); gRou = mix(gRou, 0.48, mk);` }, U);
   const ga = new THREE.PlaneGeometry(300, Z_DER - Z_LINEA0, 1, 1).rotateX(-Math.PI / 2); ga.translate(0, 0, (Z_DER + Z_LINEA0) / 2);
   const ma = new THREE.Mesh(ga, asf); ma.receiveShadow = true; ma.renderOrder = -3; G.add(ma);
@@ -425,9 +438,9 @@ function pista(R, U) {
     vec3 pc = mix(vec3(0.27, 0.035, 0.032), vec3(0.50, 0.50, 0.48), wb);
     float lum = dot(cS.rgb, vec3(0.333)) / 0.13;
     // pintura algo gastada (variación suave) y goma de los coches que lo pisan: rayas finas y largas en el sentido de la marcha, más hacia la pista
-    float gm = texture2D(tGoma, vec2(X1 / 40.0, Z / 0.6)).b * texture2D(tGoma, vec2(X1 / 13.0 + 0.4, Z / 2.1)).g;
+    float gm = texture2D(tGoma, vec2(X1 / 40.0, Z / 0.6)).b * texture2D(tGoma, vec2(X1 / 25.0 + 0.4, Z / 1.5)).b;
     float pis = smoothstep(${(Z_PIANO1).toFixed(3)}, ${(Z_LINEA0).toFixed(3)}, Z);
-    pc *= (0.93 + 0.10 * texture2D(tMacro, vec2(X1, Z) / 7.0).r) * mix(1.0, lum, 0.10) * (1.0 - 0.30 * smoothstep(0.40, 0.66, gm) * (0.2 + 0.8 * pis));
+    pc *= (0.93 + 0.10 * texture2D(tMacro, vec2(X1, Z) / 7.0).r) * mix(1.0, lum, 0.10) * (1.0 - 0.30 * smoothstep(0.30, 0.55, gm) * (0.2 + 0.8 * pis));
     sampledDiffuseColor.rgb = pc; gRou = mix(0.55, gRou, 0.35);` }, U);
   { const nz = 28, P = [], I = [], W0 = Z_LINEA0, W1 = Z_PIANO1;
     for (let k = 0; k <= nz; k++) { const u = k / nz, z = lerp(W0, W1, u), y = 0.030 * Math.pow(Math.sin(Math.PI * u), 0.45) + 0.0004; for (const x of [-150, 150]) P.push(x, y, z); }
@@ -609,7 +622,7 @@ const tmp = {};
 function camara(t, mF) {
   const k = eio(Math.pow(cl((t - mF) / 1.3), 0.6));      // arranca suave, va deprisa al principio y frena despacio
   const dist = lerp(2.75, 2.02, k) - 0.02 * t;
-  const az = lerp(-148, -140, cl(t / 4.6)) * D2R;
+  const az = lerp(-147, -141, cl(t / 4.6)) * D2R;
   const T = V(0.0, lerp(0.40, 0.42, k), -0.80);
   return { pos: V(T.x + Math.cos(az) * dist, lerp(0.86, 0.78, k), T.z + Math.sin(az) * dist), T };
 }
