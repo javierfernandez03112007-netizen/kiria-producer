@@ -903,7 +903,7 @@ function planoValvula(S, tl, m, dur) {
   const cam = S.cam, rot = [], d = 0.25;
   const opV = sm(tl, mv - 0.03, mv + 0.15);
   // (abajo a la izquierda, sobre lo oscuro bajo el motor: encima del corte, gris claro, el blanco no se leía bien)
-  if (opV > 0) rot.push({ txt: 'VÁLVULA', punto: true, pos: enPantalla(cam, -0.60, -0.46, d), w: anchoPant(cam, 0.40, d), op: opV, linea: W(XA, YOUT, 0.0030), lineaDesde: enPantalla(cam, -0.40, -0.43, d) });
+  if (opV > 0) rot.push({ txt: 'VÁLVULA', punto: true, pos: enPantalla(cam, -0.60, 0.16, d), w: anchoPant(cam, 0.40, d), op: opV, linea: W(XA, YOUT, 0.0030), lineaDesde: enPantalla(cam, -0.40, 0.13, d) });   // arriba a la izquierda, sobre el negro: abajo chocaba con los subtítulos
   // «presión»: barra a la derecha, arriba, que baja (sin cifras)
   const opP = sm(tl, mp - 0.03, mp + 0.12);
   if (opP > 0) {
@@ -950,7 +950,7 @@ function planoBomba(S, tl, m, dur) {
   camara(S, orbita(tgt, lerp(0.37, 0.33, k1) - 0.010 * Math.min(tl, ml), az, lerp(0.19, 0.14, k1)), tgt, 30); luces(az, { kAz: -1.05, kEl: 0.95 });
   const cam = S.cam, rot = [], d = 0.25;
   const opB = sm(tl, mb - 0.03, mb + 0.15) * (1 - sm(tl, ml + 0.25, ml + 0.55));
-  if (opB > 0) rot.push({ txt: 'BOMBA', punto: true, pos: enPantalla(cam, -0.42, -0.36, d), w: anchoPant(cam, 0.36, d), op: opB, linea: W(-0.012, YP + 0.002, ZB), lineaDesde: enPantalla(cam, -0.42, -0.325, d) });
+  if (opB > 0) rot.push({ txt: 'BOMBA', punto: true, pos: enPantalla(cam, -0.42, -0.29, d), w: anchoPant(cam, 0.36, d), op: opB, linea: W(-0.012, YP + 0.002, ZB), lineaDesde: enPantalla(cam, -0.42, -0.255, d) });   // un poco más arriba: rozaba los subtítulos
   const opL = sm(tl, ml - 0.03, ml + 0.15);
   if (opL > 0) rot.push({ txt: 'LÍQUIDO DE FRENOS', punto: true, pos: enPantalla(cam, 0.30, 0.60, d), w: anchoPant(cam, 0.52, d), op: opL,
     linea: MOD.localToWorld(Ln.curva.getPointAt(lerp(0.08, 0.21, k1)).clone()), lineaDesde: enPantalla(cam, 0.30, 0.565, d) });   // señala un punto del tubo que está en cuadro
