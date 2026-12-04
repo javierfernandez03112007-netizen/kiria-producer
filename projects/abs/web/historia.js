@@ -17,9 +17,9 @@ export const PLANOS = [
   { a: 6.40, b: 9.55, pieza: 'pie', nombre: 'duda', m: { tu: 7.37, vibra: 7.85, final: 8.45 } },
   // «Una rueda bloqueada se arrastra…» — la rueda quieta y el asfalto pasando por debajo: patina sobre el agua
   { a: 9.55, b: 11.85, pieza: 'carretera', nombre: 'bloqueo', m: { bloqueada: 10.18, arrastra: 10.98 } },
-  // «y una rueda que se arrastra no obedece al volante.» — vista del conductor: el volante gira y el coche sigue recto hacia el obstáculo
-  { a: 11.85, b: 14.95, pieza: 'cabina', nombre: 'recto', m: { arrastra: 12.82, no: 13.38, volante: 14.26 } },
-  // «El ABS lo evita.» — la rueda vuelve a girar a golpecitos; rótulo «ABS»
+  // «y una rueda que se arrastra no obedece al volante.» — detrás de la rueda: por delante, una valla; la rueda gira en «no» y el coche sigue recto
+  { a: 11.85, b: 14.95, pieza: 'carretera', nombre: 'recto', m: { arrastra: 12.82, no: 13.38, volante: 14.26 } },
+  // «El ABS lo evita.» — la rueda vuelve a girar a golpecitos, el coche gira y la valla se aparta; rótulo «ABS»
   { a: 14.95, b: 16.80, pieza: 'carretera', nombre: 'abs', m: { abs: 15.23, evita: 16.27 } },
   // «Tan bien, que en la Fórmula 1 está prohibido desde 1994.» — rueda delantera de un fórmula en el circuito: se bloquea y humea; «1994»
   { a: 16.80, b: 21.40, pieza: 'f1', nombre: 'bloqueo', m: { formula: 17.82, prohibido: 18.78, ano: 19.66 } },
@@ -37,8 +37,8 @@ export const PLANOS = [
   { a: 39.10, b: 40.15, pieza: 'pie', nombre: 'patada', m: { pie: 39.67 } },
   // «Así que, cuando vibre: pisa a fondo, no sueltes…» — el pie pisa hasta el fondo y se queda, aunque tiemble
   { a: 40.15, b: 43.95, pieza: 'pie', nombre: 'afondo', m: { vibre: 41.26, pisa: 41.95, fondo: 42.44, sueltes: 43.20 } },
-  // «y esquiva con el volante.» — vista del conductor: gira y el coche esquiva el obstáculo frenando
-  { a: 43.95, b: 45.60, pieza: 'cabina', nombre: 'esquiva', m: { esquiva: 44.17, volante: 44.86 } },
+  // «y esquiva con el volante.» — detrás de la rueda: gira, frena a golpecitos y la valla se aparta del camino
+  { a: 43.95, b: 45.60, pieza: 'carretera', nombre: 'esquiva', m: { esquiva: 44.17, volante: 44.86 } },
   // «Mándaselo a quien levanta el pie cuando el pedal vibra.» — la rueda de noche girando a golpecitos; acaba como el primer fotograma
   { a: 45.60, b: FIN, pieza: 'carretera', nombre: 'final', m: { pie: 47.07, vibra: 47.85 } },
 ];

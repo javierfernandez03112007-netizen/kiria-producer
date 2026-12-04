@@ -32,6 +32,7 @@ const ENTORNOS = {
   circuito: { hdri: 'zwartkops_curve_afternoon', rot: 0, int: 1.0, sol: 1, recorte: 24, fondo: 'hdri', sombraTam: 14 },
   softbox: { hdri: 'studio_small_09', rot: 0, int: 1.0, sol: 0, recorte: 1e9, fondo: 0x000000 },
   mono: { hdri: 'monochrome_studio_02', rot: 0, int: 1.0, sol: 0, recorte: 1e9, fondo: 0x000000 },
+  calle: { hdri: 'hansaplatz', rot: 0, int: 1.0, sol: 0, recorte: 1e9, fondo: 'hdri' },   // plaza de una ciudad de noche (Hamburgo): la carretera mojada
 };
 const ENT = {};
 async function cargarEntornos(nombres) {
@@ -110,7 +111,7 @@ function buildFundido() {
 }
 
 // ------------------------------------------------------------------ PIEZAS
-const TODAS = ['rueda', 'carretera', 'pie', 'cabina', 'f1', 'modulo'];
+const TODAS = ['rueda', 'carretera', 'pie', 'f1', 'modulo'];
 async function cargarPiezas(lista) {
   for (const n of lista) {
     try { const M = await import(`./${n}.js`); const P = await M.build(S); S.P[n] = { M, ...P }; if (P && P.G) P.G.visible = false; }
@@ -142,16 +143,51 @@ function pintarPlano(pieza, nombre, tl, o) {
   return r;
 }
 
+// DESENFOQUE DE MOVIMIENTO (solo si el plano lo pide con mb: n): la media de n subfotogramas repartidos en medio fotograma
+// (obturador de 180° a 60 fps), como una cámara de verdad: lo que gira deprisa (los radios a tiempo real) se emborrona
+let MB = null;
+function mbPreparar() {
+  if (MB) return MB;
+  const s = renderer.getDrawingBufferSize(new THREE.Vector2());
+  const rt = new THREE.WebGLRenderTarget(s.x, s.y, { type: THREE.HalfFloatType, samples: 4 }), acc = new THREE.WebGLRenderTarget(s.x, s.y, { type: THREE.HalfFloatType, depthBuffer: false });
+  const vs = 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }';
+  const suma = new THREE.ShaderMaterial({ uniforms: { t: { value: rt.texture }, k: { value: 1 } }, vertexShader: vs,
+    fragmentShader: 'uniform sampler2D t; uniform float k; varying vec2 vUv; void main(){ gl_FragColor = vec4(texture2D(t, vUv).rgb * k, 1.0); }',
+    blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneFactor, blendEquation: THREE.AddEquation, depthTest: false, depthWrite: false, toneMapped: false });
+  const fin = new THREE.ShaderMaterial({ uniforms: { t: { value: acc.texture } }, vertexShader: vs,
+    fragmentShader: 'uniform sampler2D t; varying vec2 vUv; void main(){ gl_FragColor = vec4(texture2D(t, vUv).rgb, 1.0);\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n}', depthTest: false, depthWrite: false });
+  const q = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), suma); q.frustumCulled = false;
+  const qs = new THREE.Scene(); qs.add(q);
+  MB = { rt, acc, suma, fin, q, qs, qc: new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1) };
+  return MB;
+}
+function renderMB(n, pinta) {
+  const M = mbPreparar(), ac = renderer.autoClear, cc = renderer.getClearColor(new THREE.Color()), ca = renderer.getClearAlpha();
+  renderer.setRenderTarget(M.acc); renderer.setClearColor(0x000000, 1); renderer.clear(); renderer.setClearColor(cc, ca);
+  for (let i = 0; i < n; i++) {
+    pinta((i / (n - 1) - 0.5) * (0.5 / 60));
+    renderer.setRenderTarget(M.rt); renderer.render(scene, cam);
+    M.q.material = M.suma; M.suma.uniforms.k.value = 1 / n;
+    renderer.autoClear = false; renderer.setRenderTarget(M.acc); renderer.render(M.qs, M.qc); renderer.autoClear = ac;
+  }
+  M.q.material = M.fin; renderer.setRenderTarget(null); renderer.render(M.qs, M.qc);
+}
+
 window.renderAt = t => {
   const L = window.LAB;
-  if (L) {
-    pintarPlano(L.pieza, L.plano, t + (L.t0 || 0), { dur: 3, ...(L.o || {}) });
-    if (L.cam) { cam.position.set(L.cam[0], L.cam[1], L.cam[2]); cam.lookAt(L.cam[3], L.cam[4], L.cam[5]); if (L.cam[6]) { cam.fov = L.cam[6]; cam.updateProjectionMatrix(); } }
-  } else {
-    const p = planoEn(t);
-    pintarPlano(p.pieza, p.nombre, t - p.a, { dur: p.b - p.a, t, ...(p.o || {}) });
-  }
-  renderer.render(scene, cam);
+  const pinta = (dt = 0) => {
+    let r;
+    if (L) {
+      r = pintarPlano(L.pieza, L.plano, t + dt + (L.t0 || 0), { dur: 3, ...(L.o || {}) });
+      if (L.cam) { cam.position.set(L.cam[0], L.cam[1], L.cam[2]); cam.lookAt(L.cam[3], L.cam[4], L.cam[5]); if (L.cam[6]) { cam.fov = L.cam[6]; cam.updateProjectionMatrix(); } }
+    } else {
+      const p = planoEn(t);
+      r = pintarPlano(p.pieza, p.nombre, t - p.a + dt, { dur: p.b - p.a, t: t + dt, ...(p.o || {}) });
+    }
+    return r;
+  };
+  const r = pinta(0);
+  if (r && r.mb > 1) renderMB(r.mb, pinta); else renderer.render(scene, cam);
 };
 window.glLost = () => renderer.getContext().isContextLost();
 window.dbgEval = s => eval(s);

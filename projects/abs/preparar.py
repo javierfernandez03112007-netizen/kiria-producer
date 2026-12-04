@@ -14,7 +14,8 @@ spec = importlib.util.spec_from_file_location("kit_fetch", KIT)
 K = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(K)
 
-HDRIS = ["vignaioli_night", "ferndale_studio_11", "zwartkops_curve_afternoon", "studio_small_09", "monochrome_studio_02"]
+HDRIS = ["vignaioli_night", "ferndale_studio_11", "zwartkops_curve_afternoon", "studio_small_09", "monochrome_studio_02", "hansaplatz"]
+FONDOS = ["hansaplatz"]   # la misma foto en JPG de 8k (más nítida) para el fondo de la carretera: <nombre>_fondo.jpg
 TEXTURES = {"asfalto_fino": "asphalt_track", "asfalto_limpio": "clean_asphalt", "moqueta": "dirty_carpet"}
 RES = "2k"
 
@@ -24,6 +25,9 @@ def main():
     for h in HDRIS:
         f = K.api("files/" + h)["hdri"]["2k"]["hdr"]
         n += K.fetch(f["url"], os.path.join(K.CACHE, "ph", "hdri", h + "_2k.hdr"), f["size"])
+    for h in FONDOS:
+        t = K.api("files/" + h)["tonemapped"]
+        n += K.fetch(t["url"], os.path.join(K.CACHE, "ph", "hdri", h + "_fondo.jpg"), t["size"])
     for name, pid in TEXTURES.items():
         d = K.api("files/" + pid)
         for key, short in (("Diffuse", "diff"), ("nor_gl", "nor"), ("Rough", "rough"), ("AO", "ao")):
