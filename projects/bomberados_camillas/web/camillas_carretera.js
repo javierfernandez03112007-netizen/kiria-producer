@@ -4,7 +4,7 @@
 //   import { makePalas, makeTablero, makeJota, makeCoche } from './camillas_carretera.js';
 //   const P = makePalas(R, { paciente: true });  scene.add(P.G);  P.set({ abrir: 1 });   // 1 separadas … 0 cerradas
 //   const T = makeTablero(R, { paciente: true, inmovilizador: true });  scene.add(T.G);   // T.columnaLocal: la columna
-//   const J = makeJota(R, {});  J.set({ entrar: 0.6 });                                    // por la puerta del coche
+//   const J0 = makeJota(R, {});  J0.set({ entrar: 0.6 });                                  // suelta, sin coche
 //   const C = makeCoche(R, {});  scene.add(C.G);  C.set({ puerta: 1 });                  // conductor sentado, morro en la bionda
 //   const J = makeJota(R, { dentro: C.jotaPose.dentro, radio: C.jotaPose.radio });        // la Jota por la puerta del coche:
 //   C.G.add(J.G); J.G.position.copy(C.jotaPose.pos); J.G.quaternion.copy(C.jotaPose.quat); J.set({ entrar: 1 });
