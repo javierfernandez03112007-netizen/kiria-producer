@@ -227,7 +227,7 @@ function mecanizado(w, R, f, P, sem, o) {
 function texturas() {
   if (TX) return TX; TX = {};
   // caras del bloque (planeadas con un plato grande: arcos muy abiertos) y caras del corte (plato de Ø 90 mm en una sola pasada: sin costura a la vista)
-  { const t = mecanizado(1024, 0.065, 0.0006, 0.2, 41, { r0: 0.30, rb: 0.08, rg: 0.12, re: 0, cb: 0.04, cg: 0.05, ce: 0, k: 0.35, f0: 0.5 }); TX.aluR = t.r; TX.aluC = t.c; TX.aluN = t.n; }
+  { const t = mecanizado(1024, 0.065, 0.0006, 0.2, 41, { r0: 0.32, rb: 0.08, rg: 0.04, re: 0, cb: 0.04, cg: 0.025, ce: 0, k: 0.35, f0: 0.5 }); TX.aluR = t.r; TX.aluC = t.c; TX.aluN = t.n; }
   { const t = mecanizado(1024, 0.045, 0.0005, 0.09, 43, { r0: 0.26, rb: 0.08, rg: 0.03, re: 0.03, cb: 0.04, cg: 0.02, ce: 0.015, k: 0.35, f0: 0.3 }); TX.corteR = t.r; TX.corteC = t.c; TX.corteN = t.n; }
   // plástico de la centralita: grano fino del molde
   { const n = ruido(256, 256, 1.3, 2, 51); TX.grano = normalMap(n, 256, 256, 1.4); }
@@ -295,7 +295,7 @@ function materiales() {
   M.tinteAcu = tinte({});
   M.burbuja = new THREE.MeshStandardMaterial({ color: 0xffe8c0, metalness: 0, roughness: 0.55 });
   M.luzLiq = { A: null, B: null };
-  M.luzT = new THREE.MeshBasicMaterial({ color: 0x4a2a0c, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false });   // la luz que dispersa el líquido del tubo
+  M.luzT = new THREE.MeshBasicMaterial({ color: 0x3c220a, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false });   // la luz que dispersa el líquido del tubo
   for (const q of ['A', 'B']) M.luzLiq[q] = new THREE.MeshBasicMaterial({ color: LUZ_LIQ, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false });
   for (const [a, b] of [[M.acero, M.aceroC], [M.zinc, M.aceroC], [M.lata, M.aceroC], [M.aceroOsc, M.aceroOscC], [M.tubo, M.tuboC], [M.ecu, M.ecuC], [M.ecuIn, M.ecuC], [M.conector, M.ecuC],
     [M.goma, M.gomaC], [M.soporte, M.soporteC], [M.esparrago, M.aceroOscC], [M.cobre, M.cobreC], [M.bobina, M.bobinaC], [M.pcb, M.pcbC], [M.chip, M.ecuC], [M.pin, M.aceroC]]) TAPA_DE.set(a, b);
@@ -736,9 +736,14 @@ export async function build(S) {
     linea(todo, sg < 0 ? 'MC1' : 'MC2', [[x, yF1, ZB], a.toArray(), c.toArray()], 0.014, sg < 0 ? 'AB' : 'B', 'SAB'); }
   const T = mascaras();
   M.aluArriba.alphaMap = T.arriba; M.aluArriba.needsUpdate = true;
-  // paredes de los taladros (agrupadas por los planos en que se ven)
+  // paredes de los taladros, agrupadas por los planos en que se ven. En un plano de corte, solo las de los taladros que ese plano corta: los
+  // demás quedan dentro del metal, detrás de la tapa, y dibujarlos (sin descarte temprano por el recorte) costaba ~1/3 del fotograma
+  const corta = (t, q) => { const n = CORTE[q].n, d0 = n.dot(t.p0) + CORTE[q].c, nd = n.dot(t.dir), k = Math.sqrt(Math.max(0, 1 - nd * nd)); let lo = 1, hi = -1;
+    for (const [r, s] of t.perfil) { const d = d0 + nd * s; lo = Math.min(lo, d - r * k); hi = Math.max(hi, d + r * k); }
+    return lo <= 0.0015 && hi >= -0.0015; };
   const porVis = {};
-  for (const t of TALADROS) (porVis[t.vis] ||= []).push(orientar(hueco(t.perfil, t.n), t.p0, t.dir));
+  for (const t of TALADROS) { const v = (t.vis.includes('S') ? 'S' : '') + ['A', 'B'].filter(q => t.vis.includes(q) && corta(t, q)).join('');
+    if (v) (porVis[v] ||= []).push(orientar(hueco(t.perfil, t.n), t.p0, t.dir)); }
   for (const v in porVis) { const m = new THREE.Mesh(mergeGeometries(porVis[v]), M.taladro); m.receiveShadow = true; MOD.add(m); ver(m, v); }
   liquido(MOD, T);
   hacerTapas(T);
@@ -762,7 +767,9 @@ export async function build(S) {
 }
 
 // ------------------------------------------------------------------ estado por plano
+let Q_ACT = '', SOMBRA = '';   // el corte puesto ahora; la clave del último mapa de sombras
 function cortar(q) {
+  Q_ACT = q;
   MOD.updateMatrixWorld(true);
   if (!q) PLANO.set(V(1, 0, 0), 100); else PLANO.set(CORTE[q].n.clone(), CORTE[q].c).applyMatrix4(MOD.matrixWorld);
   for (const [o, v] of VIS) o.visible = v.includes(q || 'S');
@@ -789,6 +796,10 @@ function luces(az, o = {}) {
   pon(LUZ.rim, az + (o.rAz ?? 2.55), o.rEl ?? 0.30, 1.10);
   pon(LUZ.top, az + (o.tAz ?? PI), o.tEl ?? 1.20, 1.10);
   LUZ.key.intensity = o.kI ?? 9; LUZ.rim.intensity = o.rI ?? 6; LUZ.top.intensity = o.tI ?? 4;
+  // el mapa de sombras solo se rehace si cambian la luz, el corte o el giro del módulo (el temblor y las piezas que se mueven por dentro no
+  // cambian nada que se vea): rehacerlo en cada fotograma costaba casi un tercio del tiempo
+  const k = [LUZ.key.position.x, LUZ.key.position.y, LUZ.key.position.z].map(v => v.toFixed(4)).join(',') + MOD.rotation.y.toFixed(2) + Q_ACT;
+  LUZ.key.shadow.autoUpdate = false; if (k !== SOMBRA) { LUZ.key.shadow.needsUpdate = true; SOMBRA = k; }
 }
 
 // ------------------------------------------------------------------ cámara y rótulos
@@ -831,14 +842,15 @@ export function plano(S, nombre, tl, o = {}) {
 
 // «Si una se frena (0,66) de golpe (1,14), el ordenador (1,78) sabe que va a bloquearse (3,06).»
 const AZS = 1.20;   // el módulo entero, en tres cuartos: la cara de la centralita a la izquierda y el costado del bloque (con el conector) a la derecha
+const GIRO_S = -0.8;   // módulo, cámara y luces girados en el estudio: la cara de arriba no se quema y el costado queda de aluminio claro
 function planoSistema(S, tl, m, dur) {
-  MOD.position.set(0, H0, 0); MOD.rotation.set(0, 0, 0); cortar('');
+  MOD.position.set(0, H0, 0); MOD.rotation.set(0, GIRO_S, 0); cortar('');
   poseBomba(0); LIQ.bu.visible = false;
   const mf = m.frena ?? 0.66, mo = m.ordenador ?? 1.78, mb = m.bloquearse ?? 3.06;
   // cámara: deriva lenta hacia el módulo; en «ordenador», empujón (que frena suave) hacia la centralita, girando un poco para verla de frente
   const k1 = eo(sm(tl, mo - 0.04, mo + 1.10));
   const T1 = W(0.012, -0.004, 0.020), T2 = W(0.010, 0.002, 0.030), tgt = T1.clone().lerp(T2, k1);
-  const az = lerp(AZS, AZS - 0.45, k1), el = lerp(0.40, 0.30, k1), dist = lerp(0.60 - 0.012 * tl, 0.40, k1);
+  const az = lerp(AZS, AZS - 0.45, k1) + GIRO_S, el = lerp(0.40, 0.30, k1), dist = lerp(0.60 - 0.012 * tl, 0.40, k1);
   camara(S, orbita(tgt, dist, az, el), tgt, 30); luces(az);
   // velocidades (km/h, contadores ilustrativos): las cuatro frenan juntas; la DEL. IZQ. cae de golpe en «frena»
   const base = 50 - 3.0 * tl, kf = eo(cl((tl - mf) / 0.42)), vFL = tl < mf ? base : lerp(base, 9 - 1.4 * Math.max(0, tl - mf - 0.42), kf);
@@ -855,7 +867,7 @@ function planoSistema(S, tl, m, dur) {
   }
   // «el ordenador»: la centralita
   const opC = sm(tl, mo - 0.02, mo + 0.18);
-  if (opC > 0) rot.push({ txt: 'CENTRALITA', punto: true, pos: enPantalla(cam, 0.36, -0.22, d), w: anchoPant(cam, 0.46, d), op: opC, linea: W(0.020, -0.012, ECU.z2 + 0.0005), lineaDesde: enPantalla(cam, 0.36, -0.255, d) });
+  if (opC > 0) rot.push({ txt: 'CENTRALITA', punto: true, pos: enPantalla(cam, 0.36, -0.22, d), w: anchoPant(cam, 0.46, d), op: opC, linea: W(0.0, 0.012, ECU.z2 + 0.0005), lineaDesde: enPantalla(cam, 0.24, -0.185, d) });
   // «va a bloquearse»
   if (destaca > 0) rot.push({ txt: 'VA A BLOQUEARSE', pos: enPantalla(cam, -0.50, 0.685, d), w: anchoPant(cam, 0.46, d), op: destaca });
   return { ...ENT, rotulos: rot, exposicion: 1.0 };
@@ -934,7 +946,7 @@ function planoBomba(S, tl, m, dur) {
   camara(S, orbita(tgt, lerp(0.37, 0.33, k1) - 0.010 * Math.min(tl, ml), az, lerp(0.19, 0.14, k1)), tgt, 30); luces(az, { kAz: -1.05, kEl: 0.95 });
   const cam = S.cam, rot = [], d = 0.25;
   const opB = sm(tl, mb - 0.03, mb + 0.15) * (1 - sm(tl, ml + 0.25, ml + 0.55));
-  if (opB > 0) rot.push({ txt: 'BOMBA', punto: true, pos: enPantalla(cam, -0.40, -0.25, d), w: anchoPant(cam, 0.36, d), op: opB, linea: W(-0.012, YP + 0.002, ZB), lineaDesde: enPantalla(cam, -0.40, -0.215, d) });
+  if (opB > 0) rot.push({ txt: 'BOMBA', punto: true, pos: enPantalla(cam, -0.42, -0.36, d), w: anchoPant(cam, 0.36, d), op: opB, linea: W(-0.012, YP + 0.002, ZB), lineaDesde: enPantalla(cam, -0.42, -0.325, d) });
   const opL = sm(tl, ml - 0.03, ml + 0.15);
   if (opL > 0) rot.push({ txt: 'LÍQUIDO DE FRENOS', punto: true, pos: enPantalla(cam, 0.30, 0.60, d), w: anchoPant(cam, 0.52, d), op: opL,
     linea: MOD.localToWorld(Ln.curva.getPointAt(lerp(0.08, 0.21, k1)).clone()), lineaDesde: enPantalla(cam, 0.30, 0.565, d) });   // señala un punto del tubo que está en cuadro
