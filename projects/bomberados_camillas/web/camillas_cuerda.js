@@ -605,6 +605,11 @@ function perfilNido(d, H) {
   return { b, yf, df, aAltura };
 }
 
+// Marco local: centro del fondo en el origen (camilla horizontal), eje largo X (216 cm), cabeza hacia −X, cara del herido
+// hacia +Y, su izquierda en −Z. set({ flotadores, eslinga, vertical }) (0..1): flotadores que llegan desde fuera; eslinga
+// 0 = argolla tendida sobre el herido, 1 = ramales tensos con la argolla a ~1,25 m sobre el fondo; vertical 1 = colgada de
+// la cabecera (con la eslinga tensa, la argolla no se mueve). Devuelve argollaLocal (donde se engancha la cuerda),
+// argollaCentro, anclajesLocal[4] (mosquetones de la eslinga), pacienteLocal, fondoLocal, tris y colisiones.
 export function makeNido(R, opts = {}) {
   const M = materiales(), P = piezas();
   const G = new THREE.Group(); G.name = 'NIDO';
