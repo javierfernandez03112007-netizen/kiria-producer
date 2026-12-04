@@ -143,9 +143,9 @@ async function build() {
   const p0 = B.asfaltoHerido;
   { const f = bom('hombre'); f.G.position.set(p0.x + 0.1, 0, p0.z - 0.75); mirar(f, p0.x + 0.1, p0.z); f.posar('agachado', { manos: V(0, 0.18, 0.55) }); }
   { const f = bom('hombre_alto'); f.G.position.set(p0.x - 0.3, 0, p0.z + 0.75); mirar(f, p0.x - 0.3, p0.z); f.posar('agachado', { manos: V(0, 0.18, 0.55) }); }
-  { const t0 = B.tableroSitio; const f = bom('hombre_ancho'); const hp = W(TA.G, TA.cabezaLocal || V(-0.9, 0.2, 0)); f.G.position.copy(hp).add(V(-0.55, 0, 0)).setY(0); mirar(f, hp.x, hp.z); f.posar('rodilla', { manos: V(0, 0.3, 0.45) }); }
+  { const f = bom('hombre_ancho'); const hp = W(TA.G, TA.cabezaLocal || V(0.9, 0.2, 0)), lado = Wd(TA.G, V(0, 0, 1)).setY(0).normalize(); f.G.position.copy(hp).addScaledVector(lado, 0.8).add(Wd(TA.G, V(-0.35, 0, 0))).setY(0); mirar(f, hp.x, hp.z); f.posar('rodilla', { manos: V(0, 0.3, 0.45) }); }
   { const dp = W(CO.G, CO.puertaLocal || V(0, 0.8, -1)); const f = bom('hombre'); const out = Wd(CO.G, V(0, 0, -1)).setY(0).normalize();
-    f.G.position.copy(dp).addScaledVector(out, 0.95).setY(0); mirar(f, dp.x, dp.z); f.posar('agachado', { manos: V(0, 0.55, 0.55) }); }
+    f.G.position.copy(dp).addScaledVector(out, 1.35).addScaledVector(Wd(CO.G, V(1, 0, 0)).setY(0).normalize(), 1.25).setY(0); mirar(f, dp.x, dp.z); f.posar('agachado', { manos: V(0, 0.55, 0.55) }); }
   { const a = B.paredArriba; const f = bom('hombre_alto'); f.G.position.set(a.x - 0.4, a.y, a.z - 2.2); mirar(f, a.x, a.z + 1); f.posar('sujetar', { manos: V(0, 1.0, 0.45) }); AFR.bombero = f; }
   { const b = B.pozoBoca; const f = bom('hombre'); f.G.position.set(b.x - 1.25, b.y, b.z - 0.5); mirar(f, b.x, b.z); f.posar('sujetar', { manos: V(0, 1.05, 0.4) }); TRI.bombero = f; }
   { const h = HR.G.position; const f = bom('mujer'); f.G.position.set(h.x + 0.2, h.y, h.z + 0.8); mirar(f, h.x, h.z); f.posar('agachado', { manos: V(0, 0.2, 0.5), suelo: h.y }); }
@@ -189,7 +189,7 @@ function animar(t) {
   // nest: cuelga del trípode del pozo
   { const s = nestEstado(t); NE.set && NE.set({ inclinacion: s.inc }); NE.G.updateMatrixWorld(true);
     const ar = NE.argollaLocal || V(0, 1.2, 0), p = V(B.pozoBoca.x, s.yA, B.pozoBoca.z);
-    NE.G.position.copy(p).sub(ar); NE.G.rotation.y = Math.PI / 2;
+    NE.G.position.copy(p).sub(ar); NE.G.rotation.y = -Math.PI / 2;
     NE.G.updateMatrixWorld(true); const aw = W(NE.G, ar); NE.G.position.add(p.clone().sub(aw));
     TRI.cuerda.userData.set(W(NE.G, ar), TRI.head.clone().add(V(0, -0.12, 0))); }
 }
@@ -202,23 +202,24 @@ function setupTimes() {
   // 0 · «Si opositas a bombero»: la nido colgada en la pared, sobre el río (el primer segundo)
   shot(-1, t => look(NIc(), V(1.7, 1.0, 2.7), 42), 'nido0');
   // 1 · «hay seis camillas…»: el dron se abre: carretera, coche, autobomba, barranco
-  shot(T.seis - 0.3, t => { const tg = V(5, -4.5, 3.5); return lerpA(look(tg, V(-17, 12, 24), 50), look(tg, V(-19, 15, 27), 50), pr(t, T.seis, 3)); }, 'dron');
+  shot(T.seis - 0.3, t => { const tg = V(5, -4.0, 1.5); return lerpA(look(tg, V(-27, 15, 17), 52), look(tg, V(-30, 17, 19), 52), pr(t, T.seis, 3)); }, 'dron');
   // 2 · «…y una NUNCA puede subir en vertical»: la de palas, en el asfalto
-  shot(T.nunca - 0.3, t => lerpA(look(PAc(), V(1.2, 1.9, 2.2), 40), look(PAc(), V(1.0, 1.75, 2.0), 40), pr(t, T.nunca, 2)), 'nunca');
+  shot(T.nunca - 0.3, t => lerpA(look(PAc(), V(2.3, 1.9, 0.7), 42), look(PAc(), V(2.1, 1.75, 0.6), 42), pr(t, T.nunca, 2)), 'nunca');
   // 3 · «Es la de palas: recoge al herido del suelo casi sin moverlo»: las mitades se cierran por debajo
-  shot(T.es - 0.3, t => lerpA(look(PAc(), V(0.6, 1.45, 1.35), 40), look(PAc(), V(-0.2, 1.3, 1.25), 40), pr(t, T.es, T.nido - T.es)), 'palas');
+  shot(T.es - 0.3, t => lerpA(look(PAc(), V(1.6, 1.4, 0.45), 42), look(PAc(), V(1.35, 1.25, -0.25), 42), pr(t, T.es, T.nido - T.es)), 'palas');
   // 4 · «La nido sí: hasta 200 kilos… y con flotadores»: sube por la pared
   shot(T.nido - 0.3, t => lerpA(look(NIc(), V(-2.0, 0.5, 2.6), 42), look(NIc(), V(-1.6, 0.9, 2.3), 42), pr(t, T.nido, T.nest - T.nido)), 'nido');
   // 5 · «La nest se equilibra fácil, hasta inclinada: para espacios confinados»: el pozo en corte
   shot(T.nest - 0.3, t => look(NEc(), V(0.4, 0.4, 3.4), 46), 'nest');
   // 6 · «La Neil… la reina de los sitios de difícil acceso»: la repisa
-  shot(T.neil - 0.3, t => lerpA(look(NLc(), V(1.4, 1.3, 2.2), 42), look(NLc(), V(0.9, 1.6, 2.4), 42), pr(t, T.neil, T.jota - T.neil)), 'neil');
+  shot(T.neil - 0.3, t => lerpA(look(NLc(), V(1.3, 1.5, 2.3), 42), look(NLc().add(V(0, -1.5, 0)), V(4.0, 2.4, 11.0), 46), e3(pr(t, T.reina + 0.2, T.jota - T.reina - 0.5))), 'neil');
   // 7 · «La jota, para el que está atrapado en un coche»: la puerta del conductor
-  shot(T.jota - 0.3, t => { const d = door(); return look(d.clone().add(V(0, -0.15, 0)), fuera().multiplyScalar(2.1).addScaledVector(haciaX(), 0.9).add(V(0, 0.55, 0)), 44); }, 'jota');
+  shot(T.jota - 0.3, t => { const d = door(); return look(d.clone().add(V(0, -0.2, 0)), fuera().multiplyScalar(1.9).addScaledVector(haciaX(), -1.1).add(V(0, 0.75, 0)), 46); }, 'jota');
   // 8 · «Y el tablero espinal, rígido, le inmoviliza la columna»
-  shot(T.tablero - 0.3, t => lerpA(look(TAc(), V(0.9, 1.7, 1.2), 40), look(TAc(), V(0.6, 1.55, 1.0), 40), pr(t, T.tablero, T.subir - T.tablero)), 'tablero');
+  shot(T.tablero - 0.3, t => lerpA(look(TAc(), V(0.5, 1.6, -1.7), 42), look(TAc(), V(0.3, 1.45, -1.45), 42), pr(t, T.tablero, T.subir - T.tablero)), 'tablero');
   // 9 · «Subir a un herido por un barranco: ¿A, palas; B, jota; o C, nido?»: desde la orilla, la pared hacia arriba
-  shot(T.subir - 0.3, t => { const h = HR.G.position.clone(); return lerpA([h.x + 2.6, h.y + 1.1, h.z + 4.2, h.x - 0.6, h.y + 4.0, h.z - 1.2, 50], [h.x + 2.4, h.y + 1.0, h.z + 3.8, h.x - 0.6, h.y + 4.6, h.z - 1.2, 50], pr(t, T.subir, T.compartir - T.subir)); }, 'pregunta');
+  shot(T.subir - 0.3, t => { const h = HR.G.position.clone(), c = h.clone().add(V(1.8, 2.4, 9.5)), k = e3(pr(t, T.subir + 0.2, T.barranco - T.subir + 0.6));
+    const tg = h.clone().add(V(-0.3, 0.6, -0.5)).lerp(h.clone().add(V(-0.6, 9.0, -2.6)), k); return [c.x, c.y, c.z, tg.x, tg.y, tg.z, 55]; }, 'pregunta');
   // 10 · ¡mándaselo! y la marca: el barranco entero
   shot(T.compartir - 0.3, t => { const tg = V(3, -5, 4); return lerpA(look(tg, V(-14, 9, 22), 50), look(tg, V(-20, 14, 30), 52), e3(pr(t, T.compartir, T.end - T.compartir))); }, 'cierre');
 }
@@ -226,7 +227,7 @@ const MOVE = 0.75;
 function camVec(t) {
   const i = SH.indexOf(curShot(t)), s = SH[i];
   let v = s.fn(t);
-  if (i > 0) { const u = e3(pr(t, s.t0, MOVE)); if (u < 1) v = lerpA(SH[i - 1].fn(s.t0), v, u); }
+  if (i > 0) { const a = SH[i - 1].fn(s.t0), d = Math.hypot(a[0] - v[0], a[1] - v[1], a[2] - v[2]); if (d < 5) { const u = e3(pr(t, s.t0, MOVE)); if (u < 1) v = lerpA(a, v, u); } }
   return v;
 }
 const _m = new THREE.Matrix4();
@@ -326,14 +327,14 @@ function card(y, L, text, a) {
 }
 async function overlay(t) {
   g.setTransform(PRX, 0, 0, PRX, 0, 0); g.clearRect(0, 0, W2, H2); g.globalAlpha = 1;
+  // la pregunta: una flecha que sube por la pared desde el herido
+  { const a = win(t, T.subir + 0.1, T.compartir - 0.2); if (a > 0.01) { const h = proj(HR.G.position.clone().add(V(0, 0.4, 0))), top = proj(V(B.cuerdaArriba.x - 0.8, B.paredArriba.y - 0.6, B.cuerdaArriba.z)); if (h.ok && top.ok) { const k = e3(pr(t, T.subir + 0.1, 1.2)), y0 = Math.min(h.y - 60, 1880), ty = Math.max(top.y, 990), tx = top.x; arrow2(h.x, y0, mx(h.x, tx, k), mx(y0, ty, k), GOLD2, a, 26); } } }
   captions(t);
   interrogantes(t);
   callout(t, T.nunca - 0.05, T.es - 0.15, W(PA.G, PA.pacienteLocal || V()), '✕ VERTICAL', RED2, 200, -330);
   callout(t, T.kilos - 0.3, T.flotadores - 0.2, W(NI.G, NI.pacienteLocal || V()), '200 KG', GREEN2, 230, -300);
   callout(t, T.flotadores - 0.15, T.nest - 0.2, NI.flotadorLocal ? W(NI.G, NI.flotadorLocal) : W(NI.G, (NI.pacienteLocal || V()).clone().add(V(0, 0, 0.36))), 'FLOTADORES', GREEN2, 230, -260);
   columna(t);
-  // la pregunta: una flecha que sube por la pared desde el herido
-  { const a = win(t, T.subir + 0.1, T.compartir - 0.2); if (a > 0.01) { const h = proj(HR.G.position.clone().add(V(0, 0.4, 0))), top = proj(V(B.cuerdaArriba.x - 1.0, B.paredArriba.y - 1.0, B.cuerdaArriba.z)); if (h.ok && top.ok) { const k = e3(pr(t, T.subir + 0.1, 0.8)); arrow2(h.x, h.y - 60, mx(h.x, top.x, k), mx(h.y - 60, top.y, k), GOLD2, a, 18); } } }
   const q1 = T.compartir - 0.2;
   card(560, 'A', 'PALAS', win(t, T.A - 0.05, q1));
   card(700, 'B', 'JOTA', win(t, T.B - 0.05, q1));
