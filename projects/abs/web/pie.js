@@ -5,8 +5,10 @@
 // acolchado), calcetín y el bajo del pantalón. Todo a su medida real, en metros.
 // Ejes del coche: x hacia delante, y arriba, z hacia la derecha del conductor (el túnel). La moqueta del suelo, en y = 0.
 // Ejes de la zapatilla: X del talón (0) a la punta (LZ), Y arriba (0 = suelo bajo el talón), Z hacia fuera (lado del dedo pequeño).
-// Planos (historia.js): 'vibra', 'duda', 'patada', 'afondo'. Luz de noche: el HDRI 'noche' muy bajo (reflejos), una luz fría que entra por
-// la ventanilla del conductor (con sombra), un contraluz frío muy suave y un rebote cálido flojo desde la consola.
+// Planos (historia.js): 'vibra', 'duda', 'patada', 'afondo'. Luz de noche: el HDRI 'noche' muy bajo solo para la escena; los reflejos salen
+// de un entorno propio (entornoCoche: hueco oscuro con el parabrisas, la ventanilla y el salpicadero) para que no tiñan de amarillo; una luz
+// fría de arriba (farola por el parabrisas, con sombra), un contraluz frío y un relleno muy flojo, y una viñeta. Sin colores cálidos.
+// Desenfoque de movimiento: solo en la patada (mb 3, ≈ 11 fotogramas); o.mb = n lo activa en los golpes de vibra/duda/afondo.
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
@@ -144,6 +146,20 @@ function texturas() {
   return TX;
 }
 
+// ------------------------------------------------------------------ reflejos
+// Lo que se refleja en el hueco de los pedales de noche (en vez de la plaza del HDRI, que por debajo es un suelo mojado lleno de farolas):
+// casi negro, la ventanilla del conductor fría arriba a la izquierda, el parabrisas delante y un resplandor cálido muy flojo del salpicadero.
+function entornoCoche(renderer) {
+  const sc = new THREE.Scene();
+  sc.add(new THREE.Mesh(new THREE.SphereGeometry(10, 32, 16), new THREE.MeshBasicMaterial({ color: new THREE.Color(0.003, 0.0035, 0.0045), side: THREE.BackSide })));
+  const panel = (w, h, col, pos) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ color: col, side: DS })); m.position.copy(pos); m.lookAt(0, 0, 0); sc.add(m); };
+  panel(5, 3, new THREE.Color(1.0, 1.08, 1.25), V(0.5, 4.5, -6));      // ventanilla del conductor
+  panel(6, 2.5, new THREE.Color(0.25, 0.27, 0.32), V(6, 4, 0));        // parabrisas
+  panel(4, 0.6, new THREE.Color(0.08, 0.047, 0.024), V(5, 1.2, 1.5));  // resplandor del salpicadero
+  const pm = new THREE.PMREMGenerator(renderer), rt = pm.fromScene(sc, 0.02); pm.dispose();
+  return rt.texture;
+}
+
 // ------------------------------------------------------------------ materiales
 function materiales(S) {
   const T = texturas(), R = S.R, M = {};
@@ -163,18 +179,20 @@ function materiales(S) {
   // pedales
   M.acero = new THREE.MeshStandardMaterial({ color: 0x1e1f21, metalness: 0.4, roughness: 0.4, normalMap: rep(T.granoN, 4), normalScale: new THREE.Vector2(0.2, 0.2), side: DS });   // chapa de acero pintada de negro
   M.aceroClaro = new THREE.MeshStandardMaterial({ color: 0x9a9ea3, metalness: 1, roughness: 0.3 });
-  M.gomaPedal = new THREE.MeshStandardMaterial({ map: T.pedalC, roughnessMap: T.pedalR, roughness: 1, metalness: 0, envMapIntensity: 0.6 });
-  M.gomaPedalBase = new THREE.MeshStandardMaterial({ color: 0x1b1b1c, roughness: 0.92, metalness: 0, envMapIntensity: 0.6 });
+  M.gomaPedal = new THREE.MeshStandardMaterial({ map: T.pedalC, roughnessMap: T.pedalR, roughness: 1, metalness: 0 });
+  M.gomaPedalBase = new THREE.MeshStandardMaterial({ color: 0x1b1b1c, roughness: 0.92, metalness: 0 });
   M.plasticoNegro = new THREE.MeshStandardMaterial({ color: 0x161617, roughness: 0.55, metalness: 0, normalMap: rep(T.granoN, 5), normalScale: new THREE.Vector2(0.35, 0.35) });
   // interior
-  M.moqueta = gris(R.pbr('moqueta', { rep: [1 / 0.32, 1 / 0.32], color: 0x8c8c8c }), 'm'); M.moqueta.vertexColors = true;
-  M.alfombrilla = gris(R.pbr('moqueta', { rep: [1 / 0.26, 1 / 0.26], color: 0x6e6e6e }), 'a');
+  M.moqueta = gris(R.pbr('moqueta', { rep: [1 / 0.32, 1 / 0.32], color: 0x8c8c8c, ao: false }), 'm'); M.moqueta.vertexColors = true;
+  M.alfombrilla = gris(R.pbr('moqueta', { rep: [1 / 0.26, 1 / 0.26], color: 0x6e6e6e, ao: false }), 'a');
   M.ribete = new THREE.MeshStandardMaterial({ color: 0x1c1c1d, normalMap: T.tejidoN, normalScale: new THREE.Vector2(0.6, 0.6), roughness: 0.85 });
   M.talonera = new THREE.MeshStandardMaterial({ color: 0x141415, roughness: 0.62, metalness: 0, normalMap: rep(T.granoN, 6), normalScale: new THREE.Vector2(0.3, 0.3) });
   M.guarnecido = new THREE.MeshStandardMaterial({ color: 0x151617, roughness: 0.62, metalness: 0, normalMap: rep(T.granoN, 12), normalScale: new THREE.Vector2(0.45, 0.45), side: DS });
   M.sombra = (() => { const c = document.createElement('canvas'); c.width = c.height = 128; const g = c.getContext('2d'), rg = g.createRadialGradient(64, 64, 0, 64, 64, 64);
     rg.addColorStop(0, 'rgba(0,0,0,0.8)'); rg.addColorStop(0.45, 'rgba(0,0,0,0.38)'); rg.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = rg; g.fillRect(0, 0, 128, 128);
     return new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(c), transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4, toneMapped: false }); })();
+  const env = entornoCoche(S.renderer);
+  for (const k in M) if (M[k].isMeshStandardMaterial) M[k].envMap = env;
   return M;
 }
 
@@ -502,13 +520,13 @@ function interior(M) {
     for (let i = 0; i <= ns; i++) { const fila = [], fuv = [];
       for (let j = 0; j <= nz; j++) { const [s, z] = redondo(lerp(sA, sB, i / ns), lerp(zB, zA, j / nz), rr); fila.push(en(s, z, HM)); fuv.push([s, z]); }
       P.push(fila); UV.push(fuv); }
-    const m = new THREE.Mesh(rejilla(P, UV), M.alfombrilla); m.receiveShadow = true; G.add(m);
+    const m = new THREE.Mesh(rejilla(P, UV), M.alfombrilla); m.receiveShadow = true; m.renderOrder = -1; G.add(m);
     const pts = [], nb = 260;
     for (let k = 0; k < nb; k++) { const a = k / nb * Math.PI * 2, cs = Math.cos(a), sn = Math.sin(a);
       const s = (sA + sB) / 2 + Math.sign(cs) * Math.min(Math.abs(cs) * 2.2, 1) * (sB - sA) / 2, z = (zA + zB) / 2 + Math.sign(sn) * Math.min(Math.abs(sn) * 2.2, 1) * (zB - zA) / 2;
       const [s2, z2] = redondo(s, z, rr); pts.push(en(s2, z2, HM - 0.0012)); }
     pts.push(pts[0].clone());
-    const r = new THREE.Mesh(cinta(pts, marcos(pts, V(0, 1, 0)), pts.map(() => [0.0046, 0.0046, 2]), 12, [0.03 / 0.004, 1 / 0.004]), M.ribete); r.receiveShadow = true; G.add(r); }
+    const r = new THREE.Mesh(cinta(pts, marcos(pts, V(0, 1, 0)), pts.map(() => [0.0046, 0.0046, 2]), 12, [0.03 / 0.004, 1 / 0.004]), M.ribete); r.renderOrder = -1; r.receiveShadow = true; G.add(r); }
   // talonera de goma con nervios en diagonal (bajo el talón del conductor)
   { const t0 = sDeX(0.015), t1 = sDeX(0.215), z0 = -0.075, z1 = 0.168, P = [], UV = [], ns = 150, nz = 170, rad = 0.016;
     for (let i = 0; i <= ns; i++) { const fila = [], fuv = [];
@@ -517,7 +535,7 @@ function interior(M) {
         const borde = Math.min(s - t0, t1 - s, z - z0, z1 - z, rad - Math.max(0, l - rad) + 0.004), e = sm(borde, 0, 0.004), nerv = Math.pow(0.5 + 0.5 * Math.cos(((s * 0.8 + z * 0.6) / 0.0068) * Math.PI * 2), 2);
         fila.push(en(s, z, HM + 0.0004 + e * (0.0011 + 0.0012 * nerv))); fuv.push([s * 8, z * 8]); }
       P.push(fila); UV.push(fuv); }
-    const m = new THREE.Mesh(rejilla(P, UV), M.talonera); m.receiveShadow = true; G.add(m); }
+    const m = new THREE.Mesh(rejilla(P, UV), M.talonera); m.receiveShadow = true; m.renderOrder = -2; G.add(m); }
   // guarnecido de la puerta (sólo se ve desde el lado del túnel)
   const puerta = new THREE.Group(); G.add(puerta);
   { const P = [], UV = [];
@@ -576,8 +594,11 @@ export async function build(S) {
   const G = new THREE.Group(); S.scene.add(G);
   const M = materiales(S);
   const zap = zapatilla(M); zap.G.matrixAutoUpdate = false; G.add(zap.G);
+  // orden de pintado de delante hacia atrás (la prueba de profundidad se salta lo tapado: en SwiftShader es lo que más ahorra)
+  const orden = (o, k) => o.traverse(c => { if (c.isMesh) c.renderOrder = k; });
   const ped = pedal(M); G.add(ped.G);
   const acel = acelerador(M); G.add(acel);
+  orden(zap.G, -4); orden(ped.G, -3); orden(acel, -2);
   const int = interior(M); G.add(int.G);
   const luz = luces(); G.add(luz.G);
   const mancha = new THREE.Mesh(new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), M.sombra); mancha.renderOrder = 2; G.add(mancha);
@@ -652,7 +673,14 @@ function enPantalla(S, nx, ny, ref) {
 }
 
 export function plano(S, nombre, tl, o = {}) {
-  const m = o.m || {}, dur = o.dur || 3, MB = o.mb ?? 4;   // desenfoque de movimiento (subfotogramas) mientras el pedal tiembla
+  const r = plano0(S, nombre, tl, o);
+  if (o.oculta) for (const k of o.oculta) { if (k === 'sombra') Z.luz.ventana.castShadow = false; else if (Z[k]) (Z[k].isObject3D ? Z[k] : Z[k].G).visible = false; }   // laboratorio: medir lo que cuesta cada parte
+  return r;
+}
+function plano0(S, nombre, tl, o) {
+  // desenfoque de movimiento (main.js: mb = subfotogramas): solo en la patada (≈ 11 fotogramas). Para los golpes del ABS se puede
+  // encender con o.mb (p. ej. 3), pero multiplica el tiempo de render y apenas se nota con golpes de 4 mm
+  const m = o.m || {}, dur = o.dur || 3, MB = o.mb ?? 0;
   if (nombre === 'vibra') {
     // «el pedal (0,09) vibra… (0,57)»: la zapatilla pisando el freno; en «vibra» el pedal empieza a dar golpes contra la suela
     visibles();
@@ -663,7 +691,7 @@ export function plano(S, nombre, tl, o = {}) {
     camara(S, orbita(c, lerp(0.82, 0.78, eio(u)), Math.PI - 0.18 - 0.03 * u, 0.05), c, 36);
     // «• PEDAL DE FRENO» arriba, con su línea fina hasta el brazo del pedal
     ponerVineta(S);
-    const ancla = Z.ped.en(0.025, -0.017).applyMatrix4(Z.ped.G.matrixWorld), a = ancla.clone().project(S.cam), nx = cl(a.x + 0.12, -0.22, 0.22);
+    const ancla = Z.ped.brazo(0.35).applyMatrix4(Z.ped.G.matrixWorld), nx = -0.40;   // el texto, quieto en la pantalla; la línea sigue al brazo
     const L = enPantalla(S, nx, 0.62, ancla), D = enPantalla(S, nx, 0.575, ancla);
     return { ...ent(o), mb: env > 0.01 ? MB : 0, rotulos: [{ txt: 'PEDAL DE FRENO', punto: true, pos: L.p, w: 0.50 * L.ancho, op: sm(tl, mp - 0.02, mp + 0.2), linea: ancla, lineaDesde: D.p }] };
   }
@@ -688,7 +716,7 @@ export function plano(S, nombre, tl, o = {}) {
     poner({ th: TH_PISADO - 0.030 * golpe - AMP * vib, levanta: k < 0 ? 0 : 0.010 * Math.sin(cl(k / 0.25) * Math.PI) * Math.exp(-k / 0.35), cab: -0.004 * vib });
     const c = V(0.266, 0.150, 0.0), u = tl / dur;
     camara(S, orbita(c, lerp(0.44, 0.42, eio(u)), Math.PI - 0.30, 0.10), c, 30); ponerVineta(S);
-    return { ...ent(o), mb: MB };
+    return { ...ent(o), mb: o.mb ?? (k > -0.01 && k < 0.17 ? 3 : 0) };
   }
   if (nombre === 'afondo') {
     // «Así que, cuando vibre (1,11): pisa (1,80) a fondo (2,29), no sueltes… (3,05)»: el pie empuja el pedal hasta el fondo y se queda
