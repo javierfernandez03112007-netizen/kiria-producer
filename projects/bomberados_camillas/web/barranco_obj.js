@@ -1562,6 +1562,9 @@ reflectedLight.indirectDiffuse *= bVisC; reflectedLight.indirectSpecular *= bVis
       if (it.pinos) { it.d = dPinos; continue; }
       _c.copy(it.s.center); if (it.mw) { it.m.updateMatrixWorld(); _c.applyMatrix4(it.m.matrixWorld); }
       it.d = Math.max(0, _c.distanceTo(cam.position) - it.s.radius);
+      // lo enorme (montes del fondo, faldones) al final: con la cámara dentro de su esfera saldría el primero y se
+      // sombrearía entero aunque luego lo tape la pared
+      if (it.s.radius > 150) it.d = 1e5 + it.s.radius;
     }
     ORDEN.sort((a, b) => a.d - b.d).forEach((it, k) => { it.m.renderOrder = 10 + k; });
   }
