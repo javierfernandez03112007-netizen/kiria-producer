@@ -649,7 +649,8 @@ function poner({ th, thPie = th, gap = 0, levanta = 0, cab = 0, gui = 0, ala = 0
 // ------------------------------------------------------------------ cámara
 function camara(S, p, m, fov) { S.cam.position.copy(p); S.cam.up.set(0, 1, 0); S.cam.lookAt(m); if (S.cam.fov !== fov) { S.cam.fov = fov; S.cam.updateProjectionMatrix(); } }
 const orbita = (c, r, az, el) => V(c.x + r * Math.cos(el) * Math.sin(az), c.y + r * Math.sin(el), c.z + r * Math.cos(el) * Math.cos(az));
-const ENT = { entorno: 'noche', entornoOpc: { int: 0.10, rot: 2.2, fondo: 0x000000 } };
+// exposición 2,2: con 1,0 la media del cuadro era 14–19 de 255 (la calle va por 40): en el móvil se veía casi negro
+const ENT = { entorno: 'noche', entornoOpc: { int: 0.10, rot: 2.2, fondo: 0x000000 }, exposicion: 2.2 };
 // laboratorio: o.luz = { env, ki, kp, kt, ka, ci, cp, ct, wi } cambia las luces para probar
 function ent(o) {
   const L = o.luz; if (!L) return ENT;
