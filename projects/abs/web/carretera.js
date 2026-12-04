@@ -275,7 +275,14 @@ export async function build(S) {
     tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 8;
     const g = new THREE.SphereGeometry(400, 160, 80), p = g.attributes.position, uv = g.attributes.uv;
     for (let i = 0; i < p.count; i++) { _d.set(p.getX(i), p.getY(i), p.getZ(i)).normalize(); uv.setXY(i, Math.atan2(_d.z, _d.x) / (Math.PI * 2) + 0.5, Math.asin(cl(_d.y, -1, 1)) / Math.PI + 0.5); }
-    FONDO = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ map: tex, side: THREE.BackSide, depthWrite: false, toneMapped: false, color: new THREE.Color(0.5, 0.5, 0.5) }));
+    const mf = new THREE.MeshBasicMaterial({ map: tex, side: THREE.BackSide, depthWrite: false, toneMapped: false, color: new THREE.Color(0.5, 0.5, 0.5) });
+    mf.onBeforeCompile = sh => {
+      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying float vLat;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvLat = normalize(position).y;');
+      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vLat;')
+        .replace('#include <map_fragment>', '#include <map_fragment>\n{ float k = smoothstep(-0.174, -0.05, vLat); float l = dot(diffuseColor.rgb, vec3(0.2126, 0.7152, 0.0722)); diffuseColor.rgb = mix(mix(vec3(l), diffuseColor.rgb, 0.5) * 0.32, diffuseColor.rgb, k); }');
+    };
+    mf.customProgramCacheKey = () => 'fondoABS';
+    FONDO = new THREE.Mesh(g, mf);
     FONDO.renderOrder = -10; FONDO.frustumCulled = false; G.add(FONDO); }
   // LUZ DEL ENTORNO: la misma foto de la plaza, pero con el suelo (lo que queda por debajo del horizonte) oscuro, frío y mojado como
   // nuestra carretera: el adoquinado claro y amarillo de la foto teñía de dorado todo lo que lo «ve» (la goma, la llanta, la pintura desde abajo)
@@ -324,7 +331,7 @@ export async function build(S) {
   LLUVIA = gotas(NLL, M.agua); G.add(LLUVIA);
   SPRAY = gotas(NA + NB + NC, M.agua); G.add(SPRAY);
   { const w = 128, n = ruido(w, w, 14, 3, 51), c = document.createElement('canvas'); c.width = c.height = w; const g = c.getContext('2d'), im = g.createImageData(w, w);
-    for (let y = 0; y < w; y++) for (let x = 0; x < w; x++) { const dx = (x + 0.5) / w * 2 - 1, dy = (y + 0.5) / w * 2 - 1, a = sm(1 - Math.hypot(dx, dy), 0, 0.75) * (0.35 + 0.65 * n[y * w + x]), i = (y * w + x) * 4; im.data[i] = im.data[i + 1] = im.data[i + 2] = 255; im.data[i + 3] = a * 255; }
+    for (let y = 0; y < w; y++) for (let x = 0; x < w; x++) { const dx = (x + 0.5) / w * 2 - 1, dy = (y + 0.5) / w * 2 - 1, a = sm(1 - Math.hypot(dx, dy), 0, 0.9) * (0.7 + 0.3 * n[y * w + x]), i = (y * w + x) * 4; im.data[i] = im.data[i + 1] = im.data[i + 2] = 255; im.data[i + 3] = a * 255; }
     g.putImageData(im, 0, 0); const t = new THREE.CanvasTexture(c);
     BRUMA = new THREE.InstancedMesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: t, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }), NBR);
     BRUMA.instanceMatrix.setUsage(THREE.DynamicDrawUsage); BRUMA.frustumCulled = false; BRUMA.renderOrder = 5; G.add(BRUMA); }
@@ -373,7 +380,7 @@ function aplicar(S, E) {
   // farolas cada 25 m en la acera (z = 2,05); las tres más cercanas por delante dan luz, la primera con sombra
   const k0 = Math.floor((ps.x - 25) / 25);
   FAROLAS.forEach((f, i) => { f.position.set((k0 + i) * 25 + 3.5, 0.13, 2.05); f.rotation.y = Math.PI / 2; });
-  const ord = FAROLAS.map(f => f.position).filter(p => p.x > ps.x - 22).sort((a, b) => Math.abs(a.x - ps.x - 4) - Math.abs(b.x - ps.x - 4));
+  const lx = ps.x + (E.luzX ?? 4), ord = FAROLAS.map(f => f.position).filter(p => p.x > ps.x - 30).sort((a, b) => Math.abs(a.x - lx) - Math.abs(b.x - lx));
   LUCES.forEach((L, i) => { const p = ord[i + 1] || ord[0]; L.position.set(p.x, 3.27, p.z); });
   { const p = ord[0]; SOMBRA.position.set(p.x, 3.25, p.z); SOMBRA.target.position.set(ps.x, 0, ps.z); }
   // la valla
@@ -403,17 +410,17 @@ function bruma(E, cam) {
   for (let i = 0; i < NBR; i++) {
     const ph = rnd(i * 4.13 + 61), age = (((E.T + ph * LB) % LB) + LB) % LB, gen = Math.floor((E.T + ph * LB) / LB), sd2 = i * 23.9 + gen * 41.7;
     const Tb = E.T - age, v = enT(H, Tb, H.v), w = enT(H, Tb, H.w), patina = cl((v - w) / Math.max(v, 1));
-    const dens = (E.spray ?? 1) * cl(v / 10) * (0.6 + 0.6 * patina);
+    const dens = (E.spray ?? 1) * cl(v / 10) * sm(w, 2, 6);
     if (dens <= 0.02 || v < 1) { _m.makeScale(0, 0, 0); BRUMA.setMatrixAt(i, _m); continue; }
     const tipo = rnd(sd2 + 1);
     if (tipo < 0.55) { const al = 0.1 + 0.9 * rnd(sd2 + 2), z = lerp(-0.09, 0.10, rnd(sd2 + 3)), a = -Math.PI / 2 - al; p0.set(Math.cos(a) * (R + 0.01), R + Math.sin(a) * (R + 0.01), z); v0.set(-w * Math.cos(al), w * Math.sin(al) * 0.8, (z / 0.1) * 0.15 * w); }
     else { const lado = rnd(sd2 + 2) < 0.8 ? 1 : -1; p0.set(lerp(-0.08, 0.10, rnd(sd2 + 3)), 0.01, lado * 0.11); v0.set(-v * 0.9, v * (0.05 + 0.15 * rnd(sd2 + 4)), lado * v * (0.1 + 0.25 * rnd(sd2 + 5))); }
     const kd = 9 + 10 * rnd(sd2 + 6), vt = new THREE.Vector3(-v, -0.4, 0);
     vuelo(pp, p0, v0, vt, kd, age);
-    const x = pp.x * cd + pp.z * sdr, z = -pp.x * sdr + pp.z * cd; pp.set(x, Math.max(0.02, pp.y) + (E.bote || 0), z);
-    const tam = 0.05 + 0.20 * sm(age, 0, LB) + 0.05 * rnd(sd2 + 7);
+    const x = pp.x * cd + pp.z * sdr, z = -pp.x * sdr + pp.z * cd; pp.set(x, Math.max(0.06, pp.y) + (E.bote || 0), z);
+    const tam = 0.03 + 0.10 * sm(age, 0, LB) + 0.03 * rnd(sd2 + 7);
     _m.compose(pp, cam.quaternion, _s.set(tam, tam, tam)); BRUMA.setMatrixAt(i, _m);
-    brilloGota(_col, pp, cam.position).multiplyScalar(0.045 * dens * (1 - sm(age, LB * 0.5, LB)) * sm(age, 0, 0.04));
+    brilloGota(_col, pp, cam.position).multiplyScalar(0.014 * dens * (1 - sm(age, LB * 0.5, LB)) * sm(age, 0, 0.04));
     BRUMA.setColorAt(i, _col);
   }
   BRUMA.instanceMatrix.needsUpdate = true; if (BRUMA.instanceColor) BRUMA.instanceColor.needsUpdate = true;
@@ -501,12 +508,12 @@ function spray(E, camP) {
 const V50 = 13.9;    // 50 km/h
 // cámaras (en la carrocería: se mueven con ella): A = detrás de la rueda, a ras de suelo, mirando hacia delante (el primer y el último plano);
 // A1 = como A pero más cerca, a la altura de la pinza; A2 = más atrás, más alta y más hacia dentro: la rueda y la calle por delante (la valla);
-// B = de tres cuartos por delante, la rueda entera; C = por delante y a ras de suelo, la huella del neumático y la ola de agua
+// B = de tres cuartos por delante, la rueda entera; C = detrás y a ras de suelo, la huella del neumático (empuja hacia ella)
 const camA = () => ({ p: V(-1.45, 0.30, 1.25), m: V(0.10, 0.40, -0.10), fov: 46 });
 const camA1 = () => ({ p: V(-0.92, 0.44, 0.86), m: V(-0.06, 0.40, -0.02), fov: 40 });
 const camA2 = () => ({ p: V(-2.15, 0.60, 0.80), m: V(2.6, 0.30, -0.12), fov: 50 });
 const camB = () => ({ p: V(1.05, 0.52, 1.00), m: V(-0.03, 0.36, -0.02), fov: 42 });
-const camC = () => ({ p: V(1.00, 0.20, 0.95), m: V(-0.06, 0.22, -0.02), fov: 40 });
+const camC = () => ({ p: V(-0.90, 0.25, 0.90), m: V(0.10, 0.20, -0.10), fov: 38 });
 const mezclaCam = (a, b, k) => ({ p: a.p.clone().lerp(b.p, k), m: a.m.clone().lerp(b.m, k), fov: lerp(a.fov, b.fov, k) });
 // un punto del cuadro: a d metros delante de la cámara, en (nx, ny) ∈ [−1, 1]; y el ancho del cuadro a esa distancia
 const _f = new THREE.Vector3(), _u = new THREE.Vector3(), _r = new THREE.Vector3();
@@ -563,9 +570,10 @@ const PLANOS = {
     const mb = m.bloqueada ?? 0.63, ma = m.arrastra ?? 1.43;
     const f = t => ({ k: 1 / 10, v: 11, w: 11 * (1 - sm(t, mb - 0.14, mb + 0.02)) });
     const c = cine(f, dur, tl);
-    const k = eio(sm(tl, ma - 0.1, ma + 0.75)), cam = mezclaCam(camC(), { p: V(0.70, 0.15, 0.68), m: V(-0.02, 0.15, 0.0), fov: 40 }, k);
+    const k = eio(sm(tl, ma - 0.1, ma + 0.75)), cam = mezclaCam(camC(), { p: V(-0.62, 0.13, 0.66), m: V(0.22, 0.12, -0.05), fov: 40 }, k);
     return { ...c, P: null, rumbo: 0, pinza: sm(tl, mb - 0.2, mb - 0.1), hunde: 0.03, cam,
-      rot: () => { const pr = RU.anclas.centro().add(V(0.05, 0.22, 0.11)), pt = pr.clone().add(V(0.06, 0.20, 0.12)); return [rot('BLOQUEADA', pt.clone().add(V(0, 0.012, 0)), 0.17, sm(tl, mb, mb + 0.15) * (1 - sm(tl, ma + 0.25, ma + 0.45)), { punto: true, linea: pr, lineaDesde: pt })]; } };
+      rot: cm => { const pr = RU.anclas.centro().add(V(0, 0, 0.09)), pt = enCuadro(cm, 0.12, 0.84, 1.3);
+        return [rot('BLOQUEADA', pt.clone().add(V(0, 0.014, 0)), anchoCuadro(cm, 1.3) * 0.42, sm(tl, mb, mb + 0.15) * (1 - sm(tl, ma + 0.2, ma + 0.4)), { punto: true, linea: pr, lineaDesde: pt })]; } };
   },
   // «y una rueda que se arrastra (0,97) no (1,53) obedece al volante (2,41).» — por delante, una valla; la rueda gira en «no» y el coche sigue recto
   recto(tl, m, dur) {

@@ -528,8 +528,9 @@ export function plano(S, nombre, tl, o = {}) {
     const t1 = Math.max(0, Math.min(tl, ma) - (mg - 0.1)), t2 = Math.max(0, tl - ma);
     const ang = -(Math.PI * 2) * (1.6 * Math.max(0, t1 - 0.12) + 0.25 * Math.min(t2, 0.15));
     RU.set({ giro: ang, pinza: Math.max(1 - suelta, aprieta), hueco: 0.0028, sinRueda: true });
-    const u = tl / (o.dur || 2.5), obj = C.clone().add(V(-0.025, 0.035, 0.0));
-    const az = lerp(0.62, 0.50, u), dist = lerp(1.08, 0.96, eo(u));
+    // encuadre: la pinza (a las 10, detrás del eje) y el disco en el centro del cuadro, sin cortar la pinza por el borde
+    const u = tl / (o.dur || 2.5), obj = C.clone().add(V(-0.065, 0.045, 0.0));
+    const az = lerp(0.26, 0.14, u), dist = lerp(1.10, 0.98, eo(u));
     camara(S, orbita(obj, dist, az, 0.20), obj, 30);
     const pp = RU.anclas.pinzaFuera(), pl = pp.clone().add(V(0.03, 0.12, 0.02));
     const rot = [{ txt: 'PINZA', punto: true, pos: pl.clone().add(V(0, 0.012, 0)), w: 0.10, op: sm(tl, 0.05, 0.3), linea: pp, lineaDesde: pl }];
