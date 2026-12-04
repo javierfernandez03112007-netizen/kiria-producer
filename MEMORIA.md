@@ -490,7 +490,12 @@ datos oficiales, respuesta al final y pregunta de bando al cierre («¿abogado o
   (posición en la pantalla) y nunca a la altura de los subtítulos (y ≈ 1.430); (6) **un render lanzado suelto (`nohup … &`) muere cuando la sesión se queda
   sin turno**: el 4-12 a las 09:00 se paró en el fotograma 55 y la máquina se reinició a las 10:30 → lanzarlo con la tarea de fondo de Bash
   (`run_in_background`, máximo 2 h, relanzar al acabar; `SKIP=1` salta lo hecho) y dejar una comprobación con `send_later`. Javi no ha aprobado máquinas
-  de ayuda para este vídeo («Sigue»): render entero aquí.
+  de ayuda para este vídeo («Sigue»): render entero aquí. **Entregado el 4-12 a las ≈ 14:50 UTC** (`out/abs.mp4`: 49,4 s, 2.964 fotogramas a 60 fps,
+  −14,9 LUFS, pico −2,3 dBFS; portada y miniatura del fotograma 48). Render final en esta máquina: ≈ 4 h 10 min en tres tandas de 2 h (3 procesos,
+  ≈ 8 fotogramas/min en los planos con desenfoque de movimiento y ≈ 16 en el resto); el montaje, 2,5 min. `saltos.py`: 17 saltos, todos cortes de plano
+  buscados (+ el latido del pedal a 15 Hz justo antes del plano quieto de «a fondo», que sale marcado porque los vecinos quietos bajan la mediana).
+  Javi lo pidió con prisa («lo necesito casi ya»): con 4 núcleos, un vídeo así tarda medio día en renderizarse → para el siguiente, avisar de la hora
+  de entrega al empezar el render.
 - **«Lotería de Navidad: ¿cuánto te devuelve de verdad tu décimo?» (`projects/loteria_navidad/`, 1-12-2026): elegida por Javi** entre cuatro ideas
   (coche que cae al agua, motor de avión, robo de Amberes, lotería). Guion de 9 frases (140 palabras, ≈ 48 s) con fuentes en `FUENTES.md`: 205 series
   y 4.100 millones de emisión en 2026, 70 % a premios (2.870 M€), el Gordo 400.000 € por décimo con 72.000 para Hacienda (20 % de lo que pasa de
