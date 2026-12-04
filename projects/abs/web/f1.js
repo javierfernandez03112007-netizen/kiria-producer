@@ -429,7 +429,8 @@ function pista(R, U) {
     float str = texture2D(tGoma, vec2(0.71 + X1 / 400.0, (Z + ${ZW.toFixed(3)}) / 0.45)).b;
     float lat = (1.0 - smoothstep(0.090, 0.125, zz)) * (0.60 + 0.40 * smoothstep(0.25, 0.70, str)) * (0.85 + 0.15 * smoothstep(0.05, 0.10, zz));
     float mk = cov * lat * smoothstep(uLock.x, uLock.x + 0.9, X1) * 0.90;
-    sampledDiffuseColor.rgb = mix(sampledDiffuseColor.rgb, vec3(0.006), mk); gRou = mix(gRou, 0.48, mk);` }, U);
+    sampledDiffuseColor.rgb = mix(sampledDiffuseColor.rgb, vec3(0.006), mk); gRou = mix(gRou, 0.48, mk);
+    #endif` }, U);
   const ga = new THREE.PlaneGeometry(300, Z_DER - Z_LINEA0, 1, 1).rotateX(-Math.PI / 2); ga.translate(0, 0, (Z_DER + Z_LINEA0) / 2);
   const ma = new THREE.Mesh(ga, asf); ma.receiveShadow = true; ma.renderOrder = -3; G.add(ma);
   // PIANO rojo y blanco (bordillo de 1 m de ancho y 3 cm de alto, con la cara redondeada), rayas de 1 m

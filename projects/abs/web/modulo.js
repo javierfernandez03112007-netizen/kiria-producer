@@ -695,7 +695,14 @@ function hacerTapas(T) {
   // el líquido de dentro de los tubos cortados a lo largo
   for (const [nombre, q] of [['FL', 'A'], ['MC1', 'B'], ['MC2', 'B'], ['MC1', 'A']]) {
     const Ln = LINEAS[nombre]; if (!Ln || !Ln.liq) continue;
-    const geo = mergeGeometries([Ln.liq, ...[0, 1].map(t => { const c = new THREE.CircleGeometry(TB.Ri * 0.985, 18), p = Ln.curva.getPointAt(t), d = Ln.curva.getTangentAt(t); c.applyQuaternion(new THREE.Quaternion().setFromUnitVectors(Z1, t ? d : d.clone().negate())); c.translate(p.x, p.y, p.z); return c; })].map(g => { g.deleteAttribute('uv'); g.deleteAttribute('normal'); return g; }));
+    // cerrado por los dos extremos con abanicos hechos con los mismos vértices del tubo (si no, el corte a lo largo no cierra el contorno)
+    const fin = k => { const P = Ln.liq.attributes.position, R = Ln.liq.parameters.radialSegments + 1, i0 = k ? P.count - R : 0, pos = [], idx = [];
+      const c = V(); for (let j = 0; j < R - 1; j++) c.add(V(P.getX(i0 + j), P.getY(i0 + j), P.getZ(i0 + j))); c.divideScalar(R - 1); pos.push(c.x, c.y, c.z);
+      for (let j = 0; j < R; j++) pos.push(P.getX(i0 + j), P.getY(i0 + j), P.getZ(i0 + j));
+      for (let j = 0; j < R - 1; j++) idx.push(0, j + 1, j + 2);
+      const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); return g; };
+    const cuerpo = Ln.liq.clone(); cuerpo.deleteAttribute('uv'); cuerpo.deleteAttribute('normal');
+    const geo = mergeGeometries([cuerpo, fin(0), fin(1)]);
     const pl = new THREE.Plane(CORTE[q].n.clone(), CORTE[q].c), g = tapa(geo, pl); if (!g) continue;
     g.translate(...CORTE[q].n.clone().multiplyScalar(0.00012).toArray());
     const t = new THREE.Mesh(g, M.tinteT); t.renderOrder = 2; t.userData.corte = q; t.visible = false; Ln.m.add(t); TAPAS.push(t);
