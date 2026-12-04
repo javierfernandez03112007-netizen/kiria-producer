@@ -19,7 +19,18 @@
 //   Río: lámina a y = B.rioY(x) ≈ −14,2 (baja 2 mm por metro hacia −X: el agua corre hacia −X), entre z ≈ 10 y 20.
 //
 // ANCLAJES (THREE.Vector3 en coordenadas del mundo; G está en el origen sin girar):
-//   cocheSitio {pos, rotY}      coche contra la bionda doblada (objeto con el morro hacia +X local; rotY gira en Y)
+//   bionda { zG, yCrestas, yCentro, y0, y1, x0, x1, postesZ, golpe, caraZ(x), apoyar(obj, pLocal, nLocal, x) }
+//                               la recta de la bionda: entre x0 = −110 y x1 = 110 la cara de las crestas (lado carretera)
+//                               es el plano z = zG = 4,62; crestas a y = 0,5225 y 0,6775 (centro 0,6; la onda de 0,445 a
+//                               0,755). golpe {x: 1, zG ≈ 5,11, plano: [0,1, 1,9], x0: −3, x1: 5}: el tramo empujado
+//                               ≈ 0,5 m hacia +Z por el coche, con la cara PLANA (z = golpe.zG) entre plano[0] y plano[1]
+//                               y pliegues en las esquinas del morro; opts.golpe = false lo quita (bionda recta entera,
+//                               golpe = null). caraZ(x): z de la cara en cualquier x (con golpe y curva).
+//                               apoyar(obj, pL, nL, x = 1): gira obj en Y para que su normal local nL apunte a +Z y lo
+//                               mueve para que su punto local pL quede en la cara: B.bionda.apoyar(C.G, C.biondaLocal,
+//                               C.biondaNormal) con el coche de camillas_carretera.js (makeCoche).
+//   cocheSitio {pos, rotY}      = apoyar() con el coche por defecto de makeCoche (morro hacia +X local; rotY ≈ −1,33: el
+//                               coche casi de frente contra la bionda, cruzado en el carril del barranco)
 //   autobombaSitio {pos, rotY}  autobomba del kit (8,5 m, morro +X) en el carril del barranco, detrás del coche
 //   asfaltoHerido               sitio libre en el asfalto (carril de la montaña) para un herido tumbado a lo largo de X
 //   tableroSitio                sitio libre en el asfalto para la camilla de la ambulancia con el tablero espinal
@@ -29,7 +40,11 @@
 //                               de 2,2 × 0,6 a lo largo de X); normalPared (0,0,1)
 //   repisa                      centro de la repisa (≈ 1,1 m de fondo × 4,4 m a lo largo de X, a y ≈ −7,2)
 //   pozoBoca, pozoFondo         centro de la boca (Ø 0,8 m) y del fondo (≈ 4,6 m más abajo); pozoRadio
-//   B.set(t, cam, renderer): agua (solo depende de t), sombras ajustadas a la cámara, cielo, árboles cerca/lejos.
+//   B.set(t, cam, renderer): agua (solo depende de t), sombras ajustadas a la cámara, cielo, árboles cerca/lejos y el
+//                               orden de pintado (de delante a atrás salvo con la cámara junto al río). Las mallas del
+//                               barranco llevan renderOrder ≥ 10: lo de la escena con renderOrder 0 se pinta antes.
+//   B.luzCielo(p): fracción de cielo que ve p (0…1; en el pozo, la que entra por la boca): envMapIntensity de lo encajonado.
+//   B.alturaSuelo(x, z): altura del suelo en (x, z) (la superficie de arriba: carretera, desmonte, orilla, laderas).
 //   B.pozoCorte(true|false): corta la tierra delante del pozo (hacia +Z) para ver el pozo entero de lado.
 import * as THREE from 'three';
 import { mergeGeometries, mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
@@ -79,7 +94,7 @@ function yBerma(u, n) {
 }
 export const yBorde = u => yBerma(u, nBorde(u));
 // lado de la montaña: cuneta, apartadero del pozo y desmonte (talud de roca)
-const apartadero = u => sm(9.5, 14.5, u) * (1 - sm(26.5, 31, u));
+const apartadero = u => sm(7, 14.5, u) * (1 - sm(26, 35, u));     // (entradas largas: el desmonte no hace caras de lado)
 const hayCuneta = u => u < 10 || u > 30.5;
 const nTalud = u => N_CUN - 0.15 * n1(u / 4) - 5.6 * apartadero(u);
 const hTal = u => 7.5 + 6 * (fbm1(u / 23 + 11) - 0.5);
@@ -878,19 +893,23 @@ export async function makeBarranco(R, opts = {}) {
   marca('carretera y cuneta');
 
   // ---------------------------------------------------------------- BIONDA (barrera de doble onda) con el tramo doblado
-  const golpe = u => Math.exp(-(((u - U_IMP) / 1.75) ** 2)), pliegue = u => Math.exp(-(((u - U_IMP - 0.35) / 0.45) ** 2));
+  // el golpe: la bionda empujada ≈ 0,48 m hacia +Z con un tramo PLANO del ancho del morro (x = U_IMP ± 0,9), donde se
+  // apoya el morro aplastado del coche (B.bionda.apoyar), y un pliegue en cada esquina del morro. opts.golpe = false: recta.
+  const GOLPE_ON = o.golpe !== false;
+  const golpe = u => (GOLPE_ON ? Math.exp(-((Math.max(0, Math.abs(u - U_IMP) - 0.9) / 1.3) ** 2)) : 0);
+  const pliegue = u => (GOLPE_ON ? Math.exp(-(((Math.abs(u - U_IMP) - 1.0) / 0.35) ** 2)) : 0);
   const YC = 0.6;
   const bionda = (() => {
     const NS = 26, perfil = [];
     for (let k = 0; k < NS; k++) { const s = k / (NS - 1), c = Math.cos(4 * Math.PI * s); perfil.push([0.155 - 0.31 * s, 0.083 * (0.5 + 0.5 * Math.sign(c) * Math.pow(Math.abs(c), 0.62)), s]); }
     perfil[0][1] += 0.012; perfil[NS - 1][1] += 0.012;
-    const cols = []; for (let u = -152; u <= 152; u += (Math.abs(u - U_IMP) < 4.5 ? 0.08 : 0.5)) cols.push(u);
+    const cols = []; for (let u = -152; u <= 152; u += (GOLPE_ON && Math.abs(u - U_IMP) < 4.5 ? 0.08 : 0.5)) cols.push(u);
     const NIb = cols.length, P = new Float32Array(NIb * NS * 3), UV = new Float32Array(NIb * NS * 2), VV = new Float32Array(NIb * NS).fill(0.85);
     const transf = (u, a, b) => {   // (a: altura relativa al centro de la onda, b: fondo) → mundo, con la deformación del golpe
-      const g = golpe(u), kk = pliegue(u), th = 0.4 * g + 0.15 * kk, crush = 1 - 0.55 * kk - 0.2 * g;
+      const g = golpe(u), kk = pliegue(u), th = 0.2 * g + 0.12 * kk, crush = 1 - 0.5 * kk - 0.2 * g;
       b = (b - 0.042) * crush;
       const a2 = a * Math.cos(th) - b * Math.sin(th), b2 = a * Math.sin(th) + b * Math.cos(th);
-      return mundo(u, YC - 0.09 * g - 0.04 * kk + a2, N_ONDA + 0.042 + b2 + 0.48 * g + 0.12 * kk);
+      return mundo(u, YC - 0.09 * g - 0.04 * kk + a2, N_ONDA + 0.042 + b2 + 0.48 * g + 0.06 * kk);
     };
     for (let i = 0; i < NIb; i++) for (let j = 0; j < NS; j++) {
       const [x, y, z] = transf(cols[i], perfil[j][0], perfil[j][1]), k = i * NS + j;
@@ -1082,7 +1101,7 @@ export async function makeBarranco(R, opts = {}) {
     im.castShadow = sombra; im.receiveShadow = true; im.frustumCulled = false; im.name = nombre; G.add(im); return im;
   };
   const matriz = (x, y, z, rx, ry, rz, sx, sy = sx, sz = sx) => new THREE.Matrix4().compose(V(x, y, z), new THREE.Quaternion().setFromEuler(new THREE.Euler(rx, ry, rz)), V(sx, sy, sz));
-  const libreCamilla = (u, n) => !(Math.abs(u - U_CUERDA) < 2.0 && n < nPie(U_CUERDA) + 2.2);   // el sitio de la camilla al pie de la cuerda, limpio
+  const libreCamilla = (u, n) => !(Math.abs(u - U_CUERDA) < 3.0 && n < nPie(U_CUERDA) + 3.2);   // el sitio de la camilla al pie de la cuerda, limpio
   const enRio = [];       // bloques dentro del agua (para la espuma)
   {
     const R0 = [geoRoca(1, false), geoRoca(2, false), geoRoca(3, false)], R1 = [geoRoca(4, true), geoRoca(5, true)];
@@ -1323,11 +1342,12 @@ export async function makeBarranco(R, opts = {}) {
         let esp = 0;
         // espuma: pegada a los bolos (almohada aguas arriba) y en estela aguas abajo (el agua va hacia −X); y en lo muy somero
         for (const [bu, bn, br] of enRio) {
-          const d = Math.hypot(u - bu, n - bn), core = sm(br + 0.55, br * 0.85, d);
-          const estela = u < bu ? Math.exp(-(((n - bn) / (0.45 + 0.12 * (bu - u))) ** 2)) * Math.exp(-(bu - u) / 2.6) * sm(br * 0.6, br + 0.3, bu - u + br) : 0;
-          esp = Math.max(esp, core, 0.75 * estela);
+          // (poca: el río va lento; una almohada fina aguas arriba del bolo y una estela rota aguas abajo)
+          const d = Math.hypot(u - bu, n - bn), core = sm(br + 0.3, br * 0.95, d) * (0.3 + 0.7 * sm(-0.3, 0.7, (u - bu) / Math.max(d, 1e-3)));
+          const estela = u < bu ? Math.exp(-(((n - bn) / (0.35 + 0.1 * (bu - u))) ** 2)) * Math.exp(-(bu - u) / 2.2) * sm(br * 0.6, br + 0.3, bu - u + br) : 0;
+          esp = Math.max(esp, 0.6 * core, 0.4 * estela);
         }
-        esp = Math.max(esp, 0.45 * sm(0.12, 0.02, prof) * sm(-0.05, 0.02, prof));
+        esp = Math.max(esp, 0.3 * sm(0.12, 0.02, prof) * sm(-0.05, 0.02, prof));
         PR[k] = prof; ES[k] = esp; VV[k] = Math.abs(u) < 150 ? visCielo(u, r + 0.05, n, 0, 1, 0) : 0.9;
       }
     }
@@ -1352,8 +1372,8 @@ float aW = 1.0 - exp(-prof * 1.2);
 // espuma en hilos a lo largo de la corriente (texturas estiradas en X que corren con el agua)
 float tx1 = texture2D(tOla, vec2(vW.x * 0.11 + uT * 0.33, vW.z * 1.3)).a, tx2 = texture2D(tOla, vec2(vW.x * 0.37 + uT * 0.85, vW.z * 2.9 + 0.3)).a;
 float pat = tx1 * 0.55 + tx2 * 0.45;
-float esp = clamp(smoothstep(0.78 - 0.5 * vEsp, 0.9 - 0.42 * vEsp, pat) * min(vEsp * 1.6, 1.0), 0.0, 1.0);
-diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.8, 0.82, 0.8), esp);`)
+float esp = clamp(smoothstep(0.8 - 0.45 * vEsp, 0.93 - 0.4 * vEsp, pat) * min(vEsp * 1.3, 1.0), 0.0, 1.0);
+diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.72, 0.75, 0.73), esp);`)
         .replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>
 roughnessFactor = mix(roughnessFactor, 0.55, esp);`)
         .replace('#include <normal_fragment_maps>', `{ vec2 p = vW.xz;
@@ -1469,10 +1489,33 @@ void main() {
 
   // ================================================================ ANCLAJES
   const yB = yBorde(U_CUERDA), nB = nBorde(U_CUERDA), nCu = nB + 1.15;
+  // cara de la bionda (las crestas, del lado de la carretera) a lo largo de x: media de las dos crestas
+  const caraBionda = x => (bionda.transf(x, 0.0775, 0)[2] + bionda.transf(x, -0.0775, 0)[2]) / 2;
+  // pone un objeto (p. ej. el coche de camillas_carretera.js) con su plano local (punto pL, normal nL hacia fuera) sobre la
+  // cara de la bionda en x: gira en Y para que nL apunte a +Z y lo mueve para que pL caiga en la cara (y del objeto = 0)
+  function apoyar(obj, pL, nL, x = U_IMP) {
+    const th = Math.atan2(nL.z, nL.x) - Math.PI / 2, c = Math.cos(th), s = Math.sin(th);
+    obj.rotation.set(0, th, 0);
+    obj.position.set(x - (pL.x * c + pL.z * s), 0, caraBionda(x) - (-pL.x * s + pL.z * c));
+    return obj;
+  }
+  // el coche de camillas_carretera.js por defecto (morro x = 2,33, hundido 0,15, angBionda 0,24): su sitio exacto
+  const sitioCoche = apoyar(new THREE.Object3D(), V(2.33 - 0.15, 0.6, 0), V(Math.cos(0.24), 0, Math.sin(0.24)));
   const B = {
     G, E, U, LOG, texturas: tex,
     carreteraY: 0, rioY, normalPared: V(0, 0, 1),
-    cocheSitio: { pos: V(U_IMP - 1.95, 0, 3.5), rotY: -0.33 },
+    cocheSitio: { pos: sitioCoche.position.clone(), rotY: sitioCoche.rotation.y },
+    // la bionda: en el tramo recto (x de x0 a x1) la cara de las crestas es el plano z = zG; crestas a yCrestas, la onda
+    // entre y0 e y1. Más allá de ±110 sigue curvándose hacia +Z hasta ±152. golpe: el tramo empujado por el coche (cara
+    // plana a z = golpe.zG entre golpe.plano[0] y [1]; deformada entre golpe.x0 y x1); null con opts.golpe = false.
+    // caraZ(x): z de la cara en cualquier x. apoyar(obj, pLocal, nLocal, x = golpe.x): ver arriba (para el coche:
+    // B.bionda.apoyar(C.G, C.biondaLocal, C.biondaNormal)).
+    bionda: {
+      zG: N_ONDA, yCrestas: [YC - 0.0775, YC + 0.0775], yCentro: YC, y0: YC - 0.155, y1: YC + 0.155, x0: -110, x1: 110,
+      postesZ: N_POSTE - 0.03,       // postes en las x pares: cada 2 m si |x| < 40, cada 4 m más allá
+      golpe: GOLPE_ON ? { x: U_IMP, zG: caraBionda(U_IMP), plano: [U_IMP - 0.9, U_IMP + 0.9], x0: U_IMP - 4, x1: U_IMP + 4 } : null,
+      caraZ: caraBionda, apoyar,
+    },
     autobombaSitio: { pos: V(-11.6, 0, 1.62), rotY: 0 },
     asfaltoHerido: V(6.5, 0, -1.65),
     tableroSitio: V(-4.2, 0, -1.85),
@@ -1491,8 +1534,11 @@ void main() {
     pozoCorte(on) { U.uCorte.value.w = on ? 1 : 0; tapasCorte.visible = !!on; if (pozo.marco) pozo.marco.visible = !on; },
     set,
   };
-  // pozo cortado: las piezas del pozo (materiales con parche) también se cortan; una sola vez por material
+  // pozo cortado: las piezas del pozo (materiales con parche) también se cortan; una sola vez por material. Sus sombras
+  // también (la mitad de delante, quitada, ya no tapa el sol: con el corte entra la luz como en una zanja abierta)
+  const dCorte = depthParche({ corte: true }, U);
   pozo.GP.traverse(m => {
+    if (m.isMesh && m.castShadow && !m.customDepthMaterial) m.customDepthMaterial = dCorte;
     const mt = m.isMesh && m.geometry.attributes.aVis ? m.material : null;
     if (!mt || mt.userData.corte) return;
     mt.userData.corte = true;
@@ -1568,6 +1614,10 @@ reflectedLight.indirectDiffuse *= bVisC; reflectedLight.indirectSpecular *= bVis
     }
     ORDEN.sort((a, b) => a.d - b.d).forEach((it, k) => { it.m.renderOrder = 10 + k; });
   }
+  ORDEN.forEach(it => { it.r0 = it.m.renderOrder; });
+  // abajo, junto al río, sale más barato el orden normal de three.js (por material): la pared, que lo tapa casi todo,
+  // se pinta la primera (medido: 0,88 s frente a 1,15 s); arriba y desde el aire, de delante a atrás (1,47 s frente a 1,76 s)
+  function sinOrden() { for (const it of ORDEN) it.m.renderOrder = it.r0; }
   function set(t, cam, rend) {
     if (!sondaHecha && rend && o.sonda !== false) capturarSonda(rend);
     U.uT.value = t;
@@ -1576,7 +1626,7 @@ reflectedLight.indirectDiffuse *= bVisC; reflectedLight.indirectSpecular *= bVis
       repartirArboles(cam);
       if (E) ajustarSombra(cam);
       if (cielo) cielo.position.copy(cam.position);
-      ordenar(cam);
+      if (cam.position.y > rioY(cam.position.x) + 4) ordenar(cam); else sinOrden();
     }
   }
   repartirArboles({ position: V(0, 5, 0) });
