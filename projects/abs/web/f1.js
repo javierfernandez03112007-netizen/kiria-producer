@@ -25,6 +25,16 @@ const ZD = -0.012, RDE = 0.132, RDI = 0.090, EDI = 0.030;   // disco de carbono 
 const AC = Math.PI * 0.30;         // pinza (local; +x local = hacia atrás del coche): atrás y arriba
 const T_FRENO = 0.28, T_BLOQ = 0.60;
 const SHUTTER = 1 / 60;            // obturador (s de pantalla): un fotograma a 60 fps (cámara lenta = 360°)
+// En «1994» el tiempo se frena todavía más (rampa de velocidad, de 1/12 a ≈ 1/55): el humo se queda colgado en el aire y el «1994», que está
+// quieto en el mundo (de pie en la pista, por delante), apenas se mueve en el cuadro y se lee bien.
+const RAMPA = { a: -0.30, b: 0.25, min: 0.22 };   // inicio y fin de la rampa respecto a la marca «ano», y ritmo final
+const ALTO_TXT = 1.20;             // alto de las cifras de «1994» (m)
+function tiempo(t, mA) {           // segundo de pantalla → τ (tiempo de la acción, en segundos de la cámara lenta 1/12) y su ritmo dτ/dt
+  const a0 = mA + RAMPA.a, a1 = mA + RAMPA.b, w = a1 - a0, k = 1 - RAMPA.min;
+  let I = 0;
+  if (t >= a1) I = w / 2 + (t - a1); else if (t > a0) { const x = (t - a0) / w; I = w * (x ** 3 - x ** 4 / 2); }
+  return { tau: t - k * I, r: 1 - k * sm(t, a0, a1) };
+}
 
 export const vel = t => K * V0 - DEC * K * K * Math.max(0, t - T_FRENO);          // m/s de pantalla
 export const rec = t => K * V0 * t - 0.5 * DEC * K * K * Math.max(0, t - T_FRENO) ** 2;
@@ -110,14 +120,14 @@ function materiales() {
   const M = {};
   M.banda = new THREE.MeshStandardMaterial({ color: 0x2f2f2f, map: T.bandaC, roughness: 1, roughnessMap: T.bandaR, metalness: 0, normalMap: T.bandaN, normalScale: new THREE.Vector2(0.45, 0.45) });
   M.flanco = new THREE.MeshStandardMaterial({ color: 0x2b2b2b, roughness: 1, roughnessMap: T.flancoR, metalness: 0, normalMap: T.flancoN, normalScale: new THREE.Vector2(1.0, 1.0) });
-  M.llanta = new THREE.MeshPhysicalMaterial({ color: 0x46494d, metalness: 0.55, roughness: 1, roughnessMap: rep(T.llantaR, 3), normalMap: rep(T.granoN, 6), normalScale: new THREE.Vector2(0.15, 0.15), clearcoat: 0.35, clearcoatRoughness: 0.22 });
+  M.llanta = new THREE.MeshPhysicalMaterial({ color: 0x5d6064, metalness: 0.6, roughness: 1.1, roughnessMap: rep(T.llantaR, 3), normalMap: rep(T.granoN, 6), normalScale: new THREE.Vector2(0.15, 0.15), clearcoat: 0.15, clearcoatRoughness: 0.35 });
   M.aro = new THREE.MeshStandardMaterial({ color: 0xffffff, map: rep(T.polvo, 4), metalness: 0.45, roughness: 0.6, normalMap: rep(T.granoN, 6), normalScale: new THREE.Vector2(0.3, 0.3) });
   M.titanio = new THREE.MeshStandardMaterial({ color: 0xa3a6aa, metalness: 1, roughness: 0.3 });
   M.aluminio = new THREE.MeshStandardMaterial({ color: 0x7c7f83, metalness: 0.9, roughness: 0.45, normalMap: rep(T.granoN, 4), normalScale: new THREE.Vector2(0.25, 0.25) });
   M.pinza = new THREE.MeshPhysicalMaterial({ color: 0x8b8f94, metalness: 0.75, roughness: 0.36, normalMap: rep(T.granoN, 4), normalScale: new THREE.Vector2(0.12, 0.12), clearcoat: 0.3, clearcoatRoughness: 0.3 });
   M.disco = new THREE.MeshStandardMaterial({ color: 0xffffff, map: T.discoC, metalness: 0.15, roughness: 0.52, normalMap: T.discoN, normalScale: new THREE.Vector2(0.5, 0.5), side: THREE.DoubleSide });
   M.canto = new THREE.MeshStandardMaterial({ color: 0xffffff, map: T.cantoC, metalness: 0.05, roughness: 0.7 });
-  M.carbono = new THREE.MeshPhysicalMaterial({ color: 0xffffff, map: T.carbC, roughness: 1, roughnessMap: T.carbR, metalness: 0, normalMap: T.carbN, normalScale: new THREE.Vector2(0.35, 0.35), clearcoat: 1, clearcoatRoughness: 0.06 });
+  M.carbono = new THREE.MeshPhysicalMaterial({ color: 0xffffff, map: T.carbC, roughness: 1, roughnessMap: T.carbR, metalness: 0, normalMap: T.carbN, normalScale: new THREE.Vector2(0.12, 0.12), clearcoat: 1, clearcoatRoughness: 0.08 });
   M.pintura = new THREE.MeshPhysicalMaterial({ color: 0x2a2c2f, metalness: 0.3, roughness: 0.42, clearcoat: 1, clearcoatRoughness: 0.05 });
   M.oscuro = new THREE.MeshStandardMaterial({ color: 0x0b0b0c, roughness: 0.85 });
   return M;
@@ -171,8 +181,8 @@ function llanta(M) {
   const rad = [];
   for (let k = 0; k < 6; k++) {
     const ak = Math.PI / 2 + k * Math.PI / 3;
-    rad.push(barrido(s => { const r = lerp(0.056, 0.113, s); return { x: Math.cos(ak) * r, y: Math.sin(ak) * r, z: zS(r), w: lerp(0.0108, 0.0094, s), h: 0.0078, rc: 0.0045, copa: 0.0012 }; }, 14, 5));
-    for (const sg of [-1, 1]) rad.push(barrido(s => { const r = lerp(0.100, 0.1525, s), a = ak + sg * lerp(0.012, 0.235, Math.pow(s, 0.85)); return { x: Math.cos(a) * r, y: Math.sin(a) * r, z: zS(r), w: lerp(0.0082, 0.0068, s), h: 0.0072, rc: 0.004, copa: 0.001 }; }, 22, 5));
+    rad.push(barrido(s => { const r = lerp(0.056, 0.118, s); return { x: Math.cos(ak) * r, y: Math.sin(ak) * r, z: zS(r), w: lerp(0.0165, 0.0140, s), h: 0.0100, rc: 0.0055, copa: 0.0015 }; }, 14, 5));
+    for (const sg of [-1, 1]) rad.push(barrido(s => { const r = lerp(0.098, 0.1530, s), a = ak + sg * lerp(0.020, 0.225, Math.pow(s, 0.8)); return { x: Math.cos(a) * r, y: Math.sin(a) * r, z: zS(r), w: lerp(0.0115, 0.0100, s) + 0.004 * sm(s, 0.8, 1), h: 0.0088, rc: 0.0045, copa: 0.0012 }; }, 22, 5));
   }
   G.add(new THREE.Mesh(mergeGeometries(rad), M.llanta));
   // centro de la llanta (por donde entra el eje) y la tuerca central hexagonal con su arandela, la punta del eje y el pasador
@@ -181,9 +191,6 @@ function llanta(M) {
   { const g = toCreasedNormals(torno([[0.0388, 0.0950], [0.0388, 0.1185], [0.0352, 0.1222], [0.0190, 0.1222]], 6), 0.6); g.rotateZ(Math.PI / 6); G.add(new THREE.Mesh(g, M.titanio)); }
   G.add(new THREE.Mesh(torno([[0.0172, 0.1215], [0.0172, 0.1290], [0.0150, 0.1318], [0.0, 0.1322]], 32), M.titanio));
   { const p = new THREE.Mesh(new THREE.CylinderGeometry(0.0028, 0.0028, 0.050, 12).rotateZ(Math.PI / 2), M.titanio); p.position.z = 0.1268; p.rotation.z = 0.4; G.add(p); }
-  // válvula entre dos radios
-  { const a = Math.PI / 2 + Math.PI / 6, v = new THREE.Mesh(new THREE.CylinderGeometry(0.0035, 0.0045, 0.022, 14), M.titanio);
-    v.position.set(Math.cos(a) * 0.143, Math.sin(a) * 0.143, 0.095); v.rotation.z = a - Math.PI / 2; v.rotateX(0.5); G.add(v); }
   return G;
 }
 
@@ -276,7 +283,7 @@ function perfilAla(xa, ya, cuerda, esp, inc, comba = 0.02, n = 18) {
     const yc = -comba * 4 * u * (1 - u);
     up.push([u, yc + yt]); lo.push([u, yc - yt]);
   }
-  const ci = Math.cos(inc), si = Math.sin(inc), P = p => { const x = -p[0] * cuerda, y = p[1] * cuerda; return [xa + x * ci - y * si * -1 * -1, ya + (-x) * si + y * ci]; };
+  const ci = Math.cos(inc), si = Math.sin(inc), P = p => { const x = -p[0] * cuerda, y = p[1] * cuerda; return [xa + x * ci + y * si, ya - x * si + y * ci]; };
   const pts = [...up.map(P), ...lo.slice(1, -1).reverse().map(P)];
   return aShape(pts);
 }
@@ -289,6 +296,8 @@ function coche(M, U) {
   const spin = new THREE.Group(); rueda.add(spin);
   const neu = neumatico(M); spin.add(neu, llanta(M), frenoGira(M));
   rueda.add(frenoFijo(M));
+  // la carrocería (con la suspensión) va aparte: al frenar se hunde de morro unos milímetros
+  const carro = new THREE.Group(); G.add(carro);
   // suspensión: trapecios, bieleta de dirección y tirante; rótulas y horquillas de titanio
   const W = p => p.clone();   // ya en coordenadas del coche
   const Uo = V(0.000, 0.445, -0.735), Lo = V(0.000, 0.180, -0.735);
@@ -299,30 +308,30 @@ function coche(M, U) {
     [V(-0.050, 0.585, -0.130), V(-0.012, 0.200, -0.700), 0.036, 0.024],
   ];
   const bg = susp.map(([a, b, c, g]) => barra(W(a), W(b), c, g));
-  G.add(new THREE.Mesh(mergeGeometries(bg), M.carbono));
+  carro.add(new THREE.Mesh(mergeGeometries(bg), M.carbono));
   const fit = [];
   for (const [a, b] of susp) {
     const d = b.clone().sub(a).normalize();
     for (const [p, s] of [[a, 1], [b, -1]]) { const cyl = new THREE.CylinderGeometry(0.0085, 0.0085, 0.034, 16); cyl.applyQuaternion(new THREE.Quaternion().setFromUnitVectors(V(0, 1, 0), d)); cyl.translate(p.x + d.x * 0.012 * s, p.y + d.y * 0.012 * s, p.z + d.z * 0.012 * s); fit.push(cyl); }
   }
   for (const p of [Uo, Lo]) fit.push(new THREE.SphereGeometry(0.016, 20, 12).translate(p.x, p.y, p.z));
-  G.add(new THREE.Mesh(mergeGeometries(fit.map(g => { g.deleteAttribute('uv'); return g.index ? g.toNonIndexed() : g; })), M.titanio));
+  carro.add(new THREE.Mesh(mergeGeometries(fit.map(g => { g.deleteAttribute('uv'); return g.index ? g.toNonIndexed() : g; })), M.titanio));
   // chasis y morro alto (pintura gris grafito, sin colores de equipo ni logotipos)
   const secs = [
     { x: -1.40, yc: 0.40, w: 0.245, h: 0.300, e: 4.0 }, { x: -0.70, yc: 0.385, w: 0.205, h: 0.285, e: 4.0 }, { x: -0.10, yc: 0.372, w: 0.170, h: 0.268, e: 3.8 },
     { x: 0.30, yc: 0.385, w: 0.152, h: 0.230, e: 3.5 }, { x: 0.65, yc: 0.400, w: 0.132, h: 0.180, e: 3.1 }, { x: 0.95, yc: 0.390, w: 0.112, h: 0.135, e: 2.8 },
     { x: 1.20, yc: 0.365, w: 0.092, h: 0.098, e: 2.5 }, { x: 1.40, yc: 0.335, w: 0.068, h: 0.064, e: 2.3 }, { x: 1.52, yc: 0.315, w: 0.044, h: 0.040, e: 2.1 }, { x: 1.565, yc: 0.307, w: 0.022, h: 0.020, e: 2.0 }];
-  G.add(new THREE.Mesh(casco(secs), M.pintura));
+  carro.add(new THREE.Mesh(casco(secs), M.pintura));
   // alerón delantero: plano principal y flap de carbono pintado, derivas a los lados y dos pilonos bajo el morro
   const ala = [];
-  { const g = ext(perfilAla(1.30, 0.082, 0.40, 0.085, -0.05, 0.03), 1.44, 0.002, 2, 18); g.translate(0, 0, -0.72); ala.push(g); }
-  { const g = ext(perfilAla(0.93, 0.118, 0.25, 0.08, -0.40, 0.04), 1.44, 0.002, 2, 18); g.translate(0, 0, -0.72); ala.push(g); }
+  { const g = ext(perfilAla(1.30, 0.082, 0.40, 0.085, 0.05, 0.03), 1.44, 0.002, 2, 18); g.translate(0, 0, -0.72); ala.push(g); }
+  { const g = ext(perfilAla(0.93, 0.112, 0.25, 0.08, 0.42, 0.04), 1.44, 0.002, 2, 18); g.translate(0, 0, -0.72); ala.push(g); }
   for (const z of [-0.06, 0.05]) { const g = ext(aShape(contorno([[[1.24, 0.08], [1.24, 0.30]], [[1.24, 0.30], [1.00, 0.33]], [[1.00, 0.33], [0.98, 0.10]], [[0.98, 0.10], [1.24, 0.08]]], 0.02)), 0.010, 0.002, 2, 8); g.translate(0, 0, z); ala.push(g); }
   for (const sg of [-1, 1]) { const g = ext(aShape(contorno([[[0.62, 0.042], [1.33, 0.042]], [[1.33, 0.042], [1.37, 0.20], [1.33, 0.29]], [[1.33, 0.29], [0.70, 0.315]], [[0.70, 0.315], [0.62, 0.042]]], 0.025)), 0.010, 0.0025, 2, 10);
     g.translate(0, 0, sg < 0 ? -0.735 : 0.725); ala.push(g); }
-  G.add(new THREE.Mesh(mergeGeometries(ala.map(g => { g.deleteAttribute('uv'); return g; })), M.pintura));
+  carro.add(new THREE.Mesh(mergeGeometries(ala.map(g => { g.deleteAttribute('uv'); return g; })), M.pintura));
   sombras(G);
-  return { G, rueda, spin, neu };
+  return { G, carro, rueda, spin, neu };
 }
 
 // ------------------------------------------------------------------ PISTA: asfalto, línea blanca, piano rojo y blanco, hierba (el coche está quieto: la pista se desliza)
@@ -336,7 +345,8 @@ function sueloMat(base, o, U) {
     s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
       varying vec3 vWP; varying vec3 vWN; uniform float uScroll, uBlur, uTile; uniform vec2 uLock; uniform sampler2D tMacro, tGoma;
       vec3 gNor; float gRou;
-      vec2 nrm2(vec2 v) { float l = length(v); return l > 1e-12 ? v / l : vec2(1.0, 0.0); }`)
+      vec2 nrm2(vec2 v) { float l = length(v); return l > 1e-12 ? v / l : vec2(1.0, 0.0); }
+      ${GLSL_RAYAS}`)
       .replace('#include <map_fragment>', `{
         vec2 suv = vec2(vWP.x + uScroll, vWP.z) / uTile;
         vec2 bU = vec2(-uBlur / uTile, 0.0);
@@ -375,16 +385,28 @@ const GLSL_RAYAS = `
   float rayaF(float X, float P) { return P * (floor(X / P) * 0.5 + min(fract(X / P), 0.5)); }
   float rayas(float X0, float X1, float P) { return (X1 - X0 > 1e-4) ? (rayaF(X1, P) - rayaF(X0, P)) / (X1 - X0) : step(fract(X1 / P), 0.5); }`;
 
-const Z_LINEA0 = -1.600, Z_LINEA1 = -1.480, Z_PIANO1 = -2.600;   // línea blanca del borde, piano de 1 m, hierba
+// el coche entra en la frenada pegado al borde izquierdo: rueda (cara de fuera en z = −0,99), línea blanca, piano de 1 m y hierba
+const Z_LINEA0 = -1.380, Z_LINEA1 = -1.270, Z_PIANO1 = -2.380, Z_DER = 12.0;
 function pista(R, U) {
   const G = new THREE.Group();
-  // ASFALTO de circuito (asphalt_track, Poly Haven), a tamaño real (2 m por baldosa de textura); con marcas de goma y la línea blanca
+  // ASFALTO de circuito (asphalt_track, Poly Haven), a tamaño real (2 m por baldosa de textura); con goma de la trazada, frenadas viejas y la línea blanca
   const asf = sueloMat(R.pbr('asfalto_fino', { color: 0xffffff, normal: 1.0 }), { nombre: 'asfalto', tile: 2.0, color: `
-    sampledDiffuseColor.rgb *= vec3(5.2, 6.4, 6.9) * (0.88 + 0.24 * texture2D(tMacro, vec2(X1, Z) / 31.0).r);
-    float banda = smoothstep(2.4, 1.0, abs(Z + 0.1));
+    sampledDiffuseColor.rgb *= vec3(6.0, 6.5, 6.6) * (0.90 + 0.20 * texture2D(tMacro, vec2(X1, Z) / 31.0).r);
+    float banda = smoothstep(2.6, 1.0, abs(Z - 0.2));
     vec3 gm = texture2D(tGoma, vec2(X1 / 90.0, Z / 7.0)).rgb;
-    float gom = banda * gm.r * 0.65;
-    sampledDiffuseColor.rgb = mix(sampledDiffuseColor.rgb, vec3(0.012), gom); gRou = mix(gRou, 0.58, gom);
+    float gom = banda * gm.r * 0.40;
+    sampledDiffuseColor.rgb = mix(sampledDiffuseColor.rgb, vec3(0.022), gom); gRou = mix(gRou, 0.62, gom);
+    // frenadas de otros coches: rayas negras largas por donde pasan las ruedas en la zona de frenada
+    float fr = 0.0;
+    for (int k = 0; k < 6; k++) {
+      float fk = float(k);
+      float zc = (k < 3 ? -0.80 : 0.86) + (fract(fk * 0.618) - 0.5) * 0.45 + 0.05 * sin(X1 * 0.031 + fk * 2.1);
+      float w = 0.10 + 0.05 * fract(fk * 0.37);
+      float lat = 1.0 - smoothstep(w * 0.55, w, abs(Z - zc));
+      float lar = smoothstep(0.52, 0.70, texture2D(tGoma, vec2(X1 / (19.0 + 6.0 * fk) + fk * 0.13, 0.31 + fk * 0.11)).b);
+      fr = max(fr, lat * lar * (0.30 + 0.35 * fract(fk * 0.71)) * (0.75 + 0.25 * texture2D(tGoma, vec2(X1 / 2.3, Z / 0.4)).g));
+    }
+    sampledDiffuseColor.rgb = mix(sampledDiffuseColor.rgb, vec3(0.010), fr); gRou = mix(gRou, 0.55, fr);
     // línea blanca (pintura gastada)
     float ln = smoothstep(${Z_LINEA0.toFixed(3)}, ${(Z_LINEA0 + 0.006).toFixed(3)}, Z) * (1.0 - smoothstep(${(Z_LINEA1 - 0.006).toFixed(3)}, ${Z_LINEA1.toFixed(3)}, Z));
     ln *= 0.75 + 0.25 * smoothstep(0.2, 0.7, gm.g);
@@ -395,15 +417,17 @@ function pista(R, U) {
     float lat = (1.0 - smoothstep(0.095, 0.125, zz)) * (0.55 + 0.45 * smoothstep(0.25, 0.75, texture2D(tGoma, vec2(X1 / 6.0, Z / 0.9)).g));
     float mk = cov * lat * smoothstep(uLock.x, uLock.x + 0.9, X1) * 0.85;
     sampledDiffuseColor.rgb = mix(sampledDiffuseColor.rgb, vec3(0.006), mk); gRou = mix(gRou, 0.48, mk);` }, U);
-  const ga = new THREE.PlaneGeometry(300, 12 - Z_LINEA0, 1, 1).rotateX(-Math.PI / 2); ga.translate(0, 0, (12 + Z_LINEA0) / 2);
+  const ga = new THREE.PlaneGeometry(300, Z_DER - Z_LINEA0, 1, 1).rotateX(-Math.PI / 2); ga.translate(0, 0, (Z_DER + Z_LINEA0) / 2);
   const ma = new THREE.Mesh(ga, asf); ma.receiveShadow = true; ma.renderOrder = -3; G.add(ma);
   // PIANO rojo y blanco (bordillo de 1 m de ancho y 3 cm de alto, con la cara redondeada), rayas de 1 m
   const pia = sueloMat(R.pbr('hormigon', { color: 0xffffff, normal: 0.8 }), { nombre: 'piano', tile: 1.5, color: `
     float wb = rayas(X0, X1, 2.0);
-    vec3 pc = mix(vec3(0.40, 0.030, 0.026), vec3(0.60, 0.60, 0.58), wb);
+    vec3 pc = mix(vec3(0.27, 0.035, 0.032), vec3(0.50, 0.50, 0.48), wb);
     float lum = dot(cS.rgb, vec3(0.333)) / 0.13;
-    vec3 gm = texture2D(tGoma, vec2(X1 / 40.0, Z / 3.0)).rgb;
-    pc *= mix(1.0, lum, 0.35) * (1.0 - 0.45 * smoothstep(0.55, 0.9, gm.r));
+    // pintura algo gastada (variación suave) y goma de los coches que lo pisan: rayas finas y largas en el sentido de la marcha, más hacia la pista
+    float gm = texture2D(tGoma, vec2(X1 / 40.0, Z / 0.6)).b * texture2D(tGoma, vec2(X1 / 13.0 + 0.4, Z / 2.1)).g;
+    float pis = smoothstep(${(Z_PIANO1).toFixed(3)}, ${(Z_LINEA0).toFixed(3)}, Z);
+    pc *= (0.93 + 0.10 * texture2D(tMacro, vec2(X1, Z) / 7.0).r) * mix(1.0, lum, 0.10) * (1.0 - 0.30 * smoothstep(0.40, 0.66, gm) * (0.2 + 0.8 * pis));
     sampledDiffuseColor.rgb = pc; gRou = mix(0.55, gRou, 0.35);` }, U);
   { const nz = 28, P = [], I = [], W0 = Z_LINEA0, W1 = Z_PIANO1;
     for (let k = 0; k <= nz; k++) { const u = k / nz, z = lerp(W0, W1, u), y = 0.030 * Math.pow(Math.sin(Math.PI * u), 0.45) + 0.0004; for (const x of [-150, 150]) P.push(x, y, z); }
@@ -414,7 +438,7 @@ function pista(R, U) {
   // HIERBA a los dos lados
   const hie = sueloMat(R.pbr('hierba', { color: 0xffffff, normal: 1.0 }), { nombre: 'hierba', tile: 1.6, color: `
     sampledDiffuseColor.rgb *= vec3(1.10, 1.85, 2.6) * (0.85 + 0.3 * texture2D(tMacro, vec2(X1, Z) / 23.0).r);` }, U);
-  for (const [z0, z1] of [[-150, Z_PIANO1], [12, 150]]) { const g = new THREE.PlaneGeometry(300, z1 - z0).rotateX(-Math.PI / 2); g.translate(0, -0.002, (z0 + z1) / 2); const m = new THREE.Mesh(g, hie); m.receiveShadow = true; m.renderOrder = -3; G.add(m); }
+  for (const [z0, z1] of [[-150, Z_PIANO1], [Z_DER, 150]]) { const g = new THREE.PlaneGeometry(300, z1 - z0).rotateX(-Math.PI / 2); g.translate(0, -0.002, (z0 + z1) / 2); const m = new THREE.Mesh(g, hie); m.receiveShadow = true; m.renderOrder = -3; G.add(m); }
   return G;
 }
 
@@ -442,17 +466,24 @@ const HUMO_FS = `
     vec2 uv = vT * 0.34 + off + ev * vec2(0.020, -0.013);
     vec3 n = texture2D(tN, uv).rgb;
     vec3 n2 = texture2D(tN, uv * 2.1 + 0.37 - ev * vec2(0.03, 0.02)).rgb;
-    float edge = sqrt(r2) + (n.r - 0.5) * 0.70 + (n2.g - 0.5) * 0.28;
-    float dens = (1.0 - smoothstep(0.25, 0.97, edge)) * (0.50 + 0.70 * n.g * n2.b + 0.2 * n2.g);
+    float edge = sqrt(r2) + (n.r - 0.5) * 0.80 + (n2.g - 0.5) * 0.34;
+    float dens = (1.0 - smoothstep(0.10, 0.95, edge)) * (0.25 + 1.05 * n.g * n2.b + 0.25 * n2.g);
+    dens *= 1.0 - smoothstep(0.55, 1.0, sqrt(r2));     // siempre llega a cero antes del borde del disco (si no, se ven arcos duros)
     float a = clamp(dens * op, 0.0, 1.0);
     // se funde con el suelo y con el neumático en vez de cortarse en seco
     vec3 ro = cameraPosition, rd = normalize(vW - ro); float tf = length(vW - ro), soft = 0.30 * vD.x + 0.02;
     if (rd.y < -1e-3) a *= clamp((-ro.y / rd.y - tf) / soft, 0.0, 1.0);
-    { vec2 o2 = ro.xy - uRueda.xy; float A = dot(rd.xy, rd.xy), B = 2.0 * dot(o2, rd.xy), C = dot(o2, o2) - uRueda.w * uRueda.w, D = B * B - 4.0 * A * C;
-      if (D > 0.0) { float th = (-B - sqrt(D)) / (2.0 * A); float zh = ro.z + rd.z * th;
-        if (th > tf && abs(zh - uRueda.z) < 0.146) a *= clamp((th - tf) / soft, 0.0, 1.0); }
-      float tp = (uRueda.z - 0.146 - ro.z) / rd.z; vec3 hp = ro + rd * tp;
-      if (tp > tf && length(hp.xy - uRueda.xy) < uRueda.w) a *= clamp((tp - tf) / soft, 0.0, 1.0); }
+    // la rueda como un cilindro algo más grande que la real (cubre los hombros redondeados y la huella aplastada): el humo se apaga al
+    // acercarse a ella y no se pinta dentro del margen (así nunca se ve el corte duro del humo contra la goma)
+    { const float RRm = 0.3225 + 0.016, HW = 0.146 + 0.014;
+      vec2 o2 = ro.xy - uRueda.xy, d2 = rd.xy; float A = dot(d2, d2), B = dot(o2, d2), C = dot(o2, o2) - RRm * RRm, D = B * B - A * C;
+      if (D > 0.0 && A > 1e-8) {
+        float sq = sqrt(D), t0 = (-B - sq) / A, t1 = (-B + sq) / A, s0, s1;
+        if (abs(rd.z) > 1e-6) { float za = (uRueda.z - HW - ro.z) / rd.z, zb = (uRueda.z + HW - ro.z) / rd.z; s0 = min(za, zb); s1 = max(za, zb); }
+        else if (abs(ro.z - uRueda.z) < HW) { s0 = -1e9; s1 = 1e9; } else { s0 = 1e9; s1 = -1e9; }
+        float en = max(t0, s0), ex = min(t1, s1);
+        if (en < ex && ex > 0.0) a *= (tf > en) ? 0.0 : clamp((en - tf) / soft, 0.0, 1.0);
+      } }
     if (a < 0.002) discard;
     // luz: normal de bola con el relieve del ruido; sombra propia mirando hacia el sol
     vec3 N = normalize(vec3(vQ * 0.85 + (vec2(n.b, n2.r) - 0.5) * 1.1, sqrt(max(0.0, 1.0 - r2)) + 0.3));
@@ -495,7 +526,7 @@ function particula(i, t, out) {
   const s = (0.045 + 0.035 * r1) + (0.30 + 0.30 * r5) * (1 - Math.exp(-a / 0.75)) + 0.06 * a;
   out.y = Math.max(y0 + subida, s * 0.35);
   out.s = s * (0.7 + 0.3 * A);
-  out.op = A * (0.50 + 0.35 * r3) * sm(a, 0, 0.05) * (1 - sm(a, vida * 0.55, vida)) * (0.30 + 0.70 * Math.exp(-a / 1.1));
+  out.op = A * (0.40 + 0.30 * r3) * sm(a, 0, 0.05) * (1 - sm(a, vida * 0.5, vida)) * (0.25 + 0.75 * Math.exp(-a / 0.9));
   out.rot = r4 * 6.283 + a * (r1 - 0.5) * 0.9;
   out.age = a;
   return true;
@@ -507,7 +538,7 @@ function solVisible(p, dir) {
   const B = 2 * (ox * dir.x + oy * dir.y), C = ox * ox + oy * oy - RN * RN, D = B * B - 4 * A * C;
   if (D <= 0) return 1;
   const t1 = (-B - Math.sqrt(D)) / (2 * A), t2 = (-B + Math.sqrt(D)) / (2 * A);
-  for (const t of [t1, t2]) if (t > 0) { const z = p.z + dir.z * t; if (Math.abs(z - C0.z) < 0.146) return 0.25; }
+  for (const t of [t1, t2]) if (t > 0) { const z = p.z + dir.z * t; if (Math.abs(z - C0.z) < 0.146) return 0.4; }
   return 1;
 }
 
@@ -516,21 +547,33 @@ async function fuente() {
   try { const L = new TTFLoader(); L.reversed = true; const json = await L.loadAsync('../../../engine/fonts/Inter-Black.otf'); return new Font(json); }
   catch (e) { console.error('ERROR fuente 3D Inter, uso helvetiker', e); return await new FontLoader().loadAsync('./node_modules/three/examples/fonts/helvetiker_bold.typeface.json'); }
 }
-function texto1994(font, M) {
-  const G = new THREE.Group(), size = 1.0, depth = 0.22, cifras = [];
-  const opt = { font, size, depth, curveSegments: 10, bevelEnabled: true, bevelThickness: 0.022, bevelSize: 0.016, bevelOffset: 0, bevelSegments: 4 };
-  const res = font.data.resolution, gl = font.data.glyphs;
+function texto1994(font, M, size, depth) {
+  const G = new THREE.Group(), cifras = [], sombrasT = [];
+  const opt = { font, size, depth, curveSegments: 12, bevelEnabled: true, bevelThickness: 0.05, bevelSize: 0.035, bevelOffset: 0, bevelSegments: 5 };
+  const res = font.data.resolution, gl = font.data.glyphs, hueco = 0.03 * size;
   let x = 0; const xs = [];
-  for (const ch of '1994') { xs.push(x); x += gl[ch].ha * size / res + 0.02; }
-  const ancho = x - 0.02;
+  for (const ch of '1994') { xs.push(x); x += gl[ch].ha * size / res + hueco; }
+  const ancho = x - hueco;
+  // sombra plana sobre el asfalto (el «1994» está lejos de la sombra del sol, que solo cubre el coche): la geometría aplastada contra el
+  // suelo en la dirección del sol; con depthFunc Less cada píxel se oscurece una sola vez aunque se solapen los triángulos
+  const ms = new THREE.ShaderMaterial({
+    uniforms: { uSol: { value: V(0, 1, 0) }, uA: { value: 0.6 } },
+    vertexShader: `uniform vec3 uSol; void main() { vec4 w = modelMatrix * vec4(position, 1.0); w.y = max(w.y, 0.0);
+      w.xz -= uSol.xz * (w.y / uSol.y); w.y = 0.005; gl_Position = projectionMatrix * viewMatrix * w; }`,
+    fragmentShader: `uniform float uA; void main() { gl_FragColor = vec4(0.0, 0.0, 0.0, uA); }`,
+    transparent: true, depthWrite: true, depthFunc: THREE.LessDepth });
+  let alto = 0;
   for (let i = 0; i < 4; i++) {
     const g = new TextGeometry('1994'[i], opt); g.computeBoundingBox();
     const bb = g.boundingBox, cx = (bb.min.x + bb.max.x) / 2;
-    g.translate(-cx, 0, -depth / 2);
+    g.translate(-cx, -bb.min.y, -depth / 2);
+    alto = Math.max(alto, bb.max.y - bb.min.y);
     const piv = new THREE.Group(); piv.position.set(xs[i] + cx - ancho / 2, 0, 0);
-    const m = new THREE.Mesh(g, M.texto); m.castShadow = true; m.receiveShadow = true; piv.add(m); G.add(piv); cifras.push(piv);
+    const m = new THREE.Mesh(g, M.texto); m.castShadow = false; m.receiveShadow = true; piv.add(m);
+    const sh = new THREE.Mesh(g, ms); sh.frustumCulled = false; sh.renderOrder = -1; piv.add(sh);
+    G.add(piv); cifras.push(piv);
   }
-  return { G, cifras, ancho };
+  return { G, cifras, ancho, alto, ms };
 }
 
 // ------------------------------------------------------------------ build
@@ -541,58 +584,81 @@ export async function build(S) {
   const M = materiales();
   const UA = { uC: { value: C0.clone() }, uA: { value: V(0, 0, -1) }, uSq: { value: 0.007 } };
   aplastar(M.banda, UA, 'banda'); aplastar(M.flanco, UA, 'flanco');
-  M.texto = new THREE.MeshPhysicalMaterial({ color: 0xd9dadc, metalness: 0.55, roughness: 0.26, clearcoat: 0.6, clearcoatRoughness: 0.12 });
+  { const gn = TX.granoN.clone(); gn.repeat.set(1.5, 1.5); gn.needsUpdate = true;
+    M.texto = new THREE.MeshPhysicalMaterial({ color: 0xe3e4e6, metalness: 0.6, roughness: 0.3, normalMap: gn, normalScale: new THREE.Vector2(0.12, 0.12), clearcoat: 0.5, clearcoatRoughness: 0.15 }); }
   const car = coche(M, UA); G.add(car.G);
+  // relleno suave desde el lado de la cámara que entra en la llanta (el reflector de una sesión de coches): se ven el disco y la pinza
+  const rel = new THREE.SpotLight(0xfff3e6, 2.6, 0, 0.17, 0.75, 2);
+  rel.position.set(-1.25, 0.55, -2.05); rel.target.position.set(0.02, 0.30, -0.86); G.add(rel, rel.target);
   const US = { uScroll: { value: 0 }, uBlur: { value: 0 }, uLock: { value: new THREE.Vector2(1e9, 1e9) } };
   const suelo = pista(R, US); G.add(suelo);
   const humo = crearHumo(); G.add(humo.m);
   const font = await fuente();
-  const txt = texto1994(font, M); G.add(txt.G);
+  const txt = texto1994(font, M, ALTO_TXT / 0.727, 0.55); G.add(txt.G);
   P = { G, car, US, humo, txt, M, sol: null };
   return { G };
 }
 
 // ------------------------------------------------------------------ plano «bloqueo»
-const ROT = 2.95;        // giro del HDRI: el sol detrás y a la izquierda de la cámara
+const D2R = Math.PI / 180;
+const ROT0 = 1.76;              // giro del HDRI: delante, el horizonte abierto del circuito; el sol, a la izquierda y algo por delante del coche
+const DERIVA = 3.5 * D2R;       // lo que «pasa» el fondo lejano (a cientos de metros) mientras el coche avanza ≈ 21 m
+const DIST_TXT = 18, GIRO_TXT = 30 * D2R, LADO_TXT = -2.3 * D2R;   // «1994»: a 18 m de la cámara, girado 30° hacia el sol, un poco a la izquierda
 const tmp = {};
-function ponerSol(S, centro) {
-  const E = S.entorno('circuito', { rot: ROT });
+// cámara de seguimiento baja, por detrás y por fuera de la rueda: deriva lenta alrededor de la rueda y un solo empujón en «Fórmula 1»
+function camara(t, mF) {
+  const k = eio(Math.pow(cl((t - mF) / 1.3), 0.6));      // arranca suave, va deprisa al principio y frena despacio
+  const dist = lerp(2.75, 2.02, k) - 0.02 * t;
+  const az = lerp(-148, -140, cl(t / 4.6)) * D2R;
+  const T = V(0.0, lerp(0.40, 0.42, k), -0.80);
+  return { pos: V(T.x + Math.cos(az) * dist, lerp(0.86, 0.78, k), T.z + Math.sin(az) * dist), T };
+}
+function ponerSol(S, centro, rot) {
+  const E = S.entorno('circuito', { rot });
   if (!E) return null;
-  const L = E.sol, d = E.dir.clone().applyAxisAngle(V(0, 1, 0), ROT).normalize();
+  const L = E.sol, d = E.dir.clone().applyAxisAngle(V(0, 1, 0), ROT0).normalize();
   L.target.position.copy(centro); L.position.copy(centro).addScaledVector(d, 60);
-  const c = L.shadow.camera; c.left = c.bottom = -3.2; c.right = c.top = 3.2; c.near = 50; c.far = 70; c.updateProjectionMatrix();
+  const c = L.shadow.camera; c.left = c.bottom = -3.0; c.right = c.top = 3.0; c.near = 50; c.far = 70; c.updateProjectionMatrix();
   L.shadow.bias = -0.00025; L.shadow.normalBias = 0.006; L.shadow.radius = 3;
   return { E, L, d };
 }
+// (laboratorio) capture.mjs esconde los errores de compilación de shaders: aquí se avisa de los de esta pieza con «ERROR …»
+const avisados = new Set();
+function revisarShaders(S) {
+  for (const p of (S.renderer.info.programs || [])) {
+    const dg = p.diagnostics; if (!dg || dg.runnable || avisados.has(p)) continue;
+    avisados.add(p); console.error('ERROR shader f1 (' + p.name + '): ' + (dg.vertexShader.log + ' ' + dg.fragmentShader.log).slice(0, 600));
+  }
+}
 
 export function plano(S, nombre, tl, o = {}) {
+  revisarShaders(S);
   const m = o.m || {}, dur = o.dur || 4.6;
   const mF = m.formula ?? 1.02, mP = m.prohibido ?? 1.98, mA = m.ano ?? 2.86;
-  const t = tl;
-  // pista que pasa, rueda que gira y se bloquea
-  const s = rec(t), v = vel(t);
+  const t = tl, { tau, r } = tiempo(t, mA), tauFin = tiempo(dur, mA).tau;
+  // pista que pasa, rueda que gira y se bloquea (todo con el tiempo de la acción τ)
+  const s = rec(tau), v = vel(tau) * r;
   P.US.uScroll.value = s;
   P.US.uBlur.value = v * SHUTTER;
   const tL = T_BLOQ - 0.08;   // la goma empieza a marcar el suelo un poco antes del bloqueo total
-  P.US.uLock.value.set(t > tL ? rec(tL) + 0.08 : 1e9, t > tL ? s + 0.08 : 1e9);
-  P.car.spin.rotation.z = giroRueda(t);
-  // sol (dirección según el giro del HDRI) y su sombra centrada en la rueda
-  const sol = ponerSol(S, V(0.2, 0.3, -0.9));
-  // humo
+  P.US.uLock.value.set(tau > tL ? rec(tL) + 0.08 : 1e9, tau > tL ? s + 0.08 : 1e9);
+  P.car.spin.rotation.z = giroRueda(tau);
+  const hund = sm(tau, T_FRENO, T_FRENO + 0.16);          // el morro se hunde al frenar
+  P.car.carro.position.y = -0.011 * hund; P.car.carro.rotation.z = -0.0045 * hund;
+  // sol (dirección según el giro del HDRI) y su sombra centrada en la rueda; el fondo lejano pasa despacio
+  const sol = ponerSol(S, V(0.15, 0.3, -0.75), ROT0 - DERIVA * s / rec(tauFin));
   const H = P.humo, lista = [];
-  const cam = S.cam;
-  // cámara: plano bajo de seguimiento, por detrás y por fuera de la rueda, mirando hacia delante (la pista que viene, el morro, el alerón)
-  const pos = V(-1.80, 0.74, -2.06), mira = V(0.28, 0.30, -0.70);
-  cam.position.copy(pos); cam.up.set(0, 1, 0); cam.lookAt(mira); if (cam.fov !== 44) { cam.fov = 44; cam.updateProjectionMatrix(); }
+  const cam = S.cam, cp = camara(t, mF);
+  cam.position.copy(cp.pos); cam.up.set(0, 1, 0); cam.lookAt(cp.T); if (cam.fov !== 44) { cam.fov = 44; cam.updateProjectionMatrix(); }
   cam.updateMatrixWorld(true);
   if (sol) {
     const I = sol.L.intensity, c = sol.L.color;
     H.U.uSol.value.copy(sol.d);
     H.U.uSolC.value.setRGB(c.r * I / Math.PI, c.g * I / Math.PI, c.b * I / Math.PI);
   }
-  H.U.uCielo.value.setRGB(0.20, 0.235, 0.29); H.U.uSuelo.value.setRGB(0.17, 0.16, 0.15);
+  H.U.uCielo.value.setRGB(0.24, 0.26, 0.29); H.U.uSuelo.value.setRGB(0.20, 0.19, 0.18);
   for (let i = 0; i < NH; i++) {
-    if (!particula(i, t, tmp)) continue;
+    if (!particula(i, tau, tmp)) continue;
     const p = V(tmp.x, tmp.y, tmp.z);
     lista.push({ p, s: tmp.s, op: tmp.op, rot: tmp.rot, age: tmp.age, seed: rnd(i * 9.7 + 0.3), vis: sol ? solVisible(p, sol.d) : 1, d: p.distanceToSquared(cam.position) });
   }
@@ -601,16 +667,22 @@ export function plano(S, nombre, tl, o = {}) {
     H.aP.setXYZ(k, q.p.x, q.p.y, q.p.z); H.aD.setXYZW(k, q.s, q.rot, q.op, q.seed); H.aL.setXY(k, q.vis, q.age); }
   H.g.instanceCount = lista.length;
   H.aP.needsUpdate = H.aD.needsUpdate = H.aL.needsUpdate = true;
-  // «1994»: de pie en la pista, por delante y a la derecha; las cifras suben del suelo una tras otra en «1994»
-  const T = P.txt;
-  T.G.position.set(9.0, 0, 3.2); T.G.rotation.y = -2.1; T.G.scale.setScalar(1.25);
-  for (let i = 0; i < 4; i++) { const k = eo(cl((t - mA - i * 0.07) / 0.32)); T.cifras[i].position.y = lerp(-1.3, 0.0, k); T.cifras[i].visible = k > 0.001; }
+  // «1994»: cifras grandes de pie en la pista, por delante; están quietas en el mundo (pasan con el asfalto) y suben del suelo una tras otra
+  // en «1994». Su sitio se calcula con la cámara en ese momento: centradas en el cuadro, encima de la rueda.
+  const T = P.txt, c0 = camara(mA, mF), f = c0.T.clone().sub(c0.pos); f.y = 0; f.normalize().applyAxisAngle(V(0, 1, 0), -LADO_TXT);
+  const base = c0.pos.clone().addScaledVector(f, DIST_TXT);
+  T.G.position.set(base.x + rec(tiempo(mA, mA).tau) - s, 0, base.z);
+  { const azCam = Math.atan2(-f.z, -f.x), azSol = sol ? Math.atan2(sol.d.z, sol.d.x) : azCam;
+    let dif = azSol - azCam; dif = Math.atan2(Math.sin(dif), Math.cos(dif));
+    T.G.rotation.y = Math.PI / 2 - (azCam + Math.sign(dif) * Math.min(Math.abs(dif), GIRO_TXT)); }
+  for (let i = 0; i < 4; i++) { const k = eo(cl((t - mA - i * 0.08) / 0.40)); T.cifras[i].position.y = lerp(-(T.alto + 0.15), 0.0, k); T.cifras[i].visible = k > 0.001; }
+  if (sol) T.ms.uniforms.uSol.value.copy(sol.d);
   // rótulo «ABS PROHIBIDO» arriba, fijo en el cuadro
   const rot = [];
   const opR = sm(t, mP - 0.04, mP + 0.22);
   if (opR > 0) { const f = V(0, 0, -1).applyQuaternion(cam.quaternion), up = V(0, 1, 0).applyQuaternion(cam.quaternion), d = 3;
     const hv = Math.tan(THREE.MathUtils.degToRad(cam.fov / 2)) * d, wv = hv * cam.aspect;
-    rot.push({ txt: 'ABS PROHIBIDO', pos: cam.position.clone().addScaledVector(f, d).addScaledVector(up, hv * 0.74), w: wv * 1.45, op: opR }); }
-  const fundido = sm(t, dur - 0.16, dur);
-  return { entorno: 'circuito', entornoOpc: { rot: ROT }, rotulos: rot, fundido, exposicion: 1.0 };
+    rot.push({ txt: 'ABS PROHIBIDO', pos: cam.position.clone().addScaledVector(f, d).addScaledVector(up, hv * 0.80), w: wv * 1.45, op: opR }); }
+  const fundido = sm(t, dur - 0.20, dur);
+  return { entorno: 'circuito', entornoOpc: { rot: ROT0 - DERIVA * s / rec(tauFin) }, rotulos: rot, fundido, exposicion: 1.0 };
 }

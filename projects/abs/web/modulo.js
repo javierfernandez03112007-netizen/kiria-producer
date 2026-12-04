@@ -31,6 +31,10 @@ const CORTE = { A: { n: V(1, 0, 0), c: -XA }, B: { n: V(0, 0, -1), c: ZB } };   
 const LIENZO = { A: { u: 'z', v: 'y', u0: -0.024, u1: 0.048, v0: -0.042, v1: 0.042 }, B: { u: 'x', v: 'y', u0: -0.052, u1: 0.052, v0: -0.042, v1: 0.042 } };
 const PXM = 20000;                                                 // píxeles por metro de las máscaras del corte (0,05 mm)
 const PLANO = new THREE.Plane(V(1, 0, 0), 100);                    // el plano de recorte (en el mundo); lejos = sin corte
+// líquido de frenos (DOT 4, ámbar): se pinta como un FILTRO que tiñe lo que hay detrás (la pared del taladro) según el espesor de líquido
+// que atraviesa la mirada: opacidad = 1 − e^(−KLIQ·espesor). Así se ve líquido dentro de un canal, no pintura naranja.
+const TINTE = 0xd8963a, KLIQ = 480;
+const BAR = { w: 0.0042, h: 0.024, lt: 0.0002 };                  // indicador de PRESIÓN (medidas a 0,25 m de la cámara)
 
 // ------------------------------------------------------------------ geometría
 // normales con pliegue (como toCreasedNormals, pero soldando vértices a 0,5 µm: las piezas son de milímetros)
@@ -186,6 +190,16 @@ function trazado(E, Rb, paso = 0.002) {
   for (let i = 1; i < out.length; i++) { const a = out[i - 1], b = out[i], k = Math.ceil(a.distanceTo(b) / paso); for (let j = 1; j <= k; j++) den.push(a.clone().lerp(b, j / k)); }
   return den;
 }
+// sección de una chapa doblada: línea media por las esquinas E [[a, b]] con radio Rb, espesor t → contorno cerrado (Vector2)
+function chapa(E, Rb, t, paso = 0.0008) {
+  const Q = []; for (const p of trazado(E.map(([a, b]) => V(a, b, 0)), Rb, paso)) if (!Q.length || Q[Q.length - 1].distanceTo(p) > 1e-7) Q.push(p);
+  const L = [], R = [];
+  for (let i = 0; i < Q.length; i++) {
+    const a = Q[Math.max(0, i - 1)], b = Q[Math.min(Q.length - 1, i + 1)], d = b.clone().sub(a).normalize(), nx = -d.y * t / 2, ny = d.x * t / 2;
+    L.push(new THREE.Vector2(Q[i].x + nx, Q[i].y + ny)); R.push(new THREE.Vector2(Q[i].x - nx, Q[i].y - ny));
+  }
+  return [...L, ...R.reverse()];
+}
 
 // ------------------------------------------------------------------ texturas (procedurales, una vez)
 let TX = null;
@@ -229,16 +243,16 @@ const TAPA_DE = new Map();
 function materiales() {
   const T = texturas(), k = v => new THREE.Vector2(v, v), C = { clippingPlanes: [PLANO], clipShadows: true };
   const std = (o, clip = true) => new THREE.MeshStandardMaterial({ ...o, ...(clip ? C : {}) });
-  const phy = (o, clip = true) => new THREE.MeshPhysicalMaterial({ ...o, ...(clip ? C : {}) });
   const rep = (t, a) => { const c = t.clone(); c.repeat.set(a, a); c.needsUpdate = true; return c; };
   M = {};
-  M.alu = phy({ color: 0xc6c9cd, metalness: 1, roughness: 0.38, roughnessMap: T.aluR, normalMap: T.aluN, normalScale: k(0.22), anisotropy: 0.35 });
-  M.aluArriba = phy({ color: 0xc6c9cd, metalness: 1, roughness: 0.38, roughnessMap: T.aluR, normalMap: T.aluN, normalScale: k(0.22), anisotropy: 0.35, alphaTest: 0.5, alphaToCoverage: true });
+  // (MeshStandard en todo: el Physical con anisotropía costaba ~2 s por fotograma en SwiftShader)
+  M.alu = std({ color: 0xc2c5c9, metalness: 1, roughness: 0.40, roughnessMap: T.aluR, normalMap: T.aluN, normalScale: k(0.25) });
+  M.aluArriba = std({ color: 0xc2c5c9, metalness: 1, roughness: 0.40, roughnessMap: T.aluR, normalMap: T.aluN, normalScale: k(0.25), alphaTest: 0.5, alphaToCoverage: true });
   M.aluCorte = {};
-  for (const q of ['A', 'B']) M.aluCorte[q] = phy({ color: 0xd2d5d8, metalness: 1, roughness: 0.32, roughnessMap: T.corteR, normalMap: T.corteN, normalScale: k(0.18), alphaTest: 0.5, alphaToCoverage: true }, false);
-  M.taladro = std({ color: 0x8f9296, metalness: 1, roughness: 0.46, envMapIntensity: 0.6 });
+  for (const q of ['A', 'B']) M.aluCorte[q] = std({ color: 0xcfd2d5, metalness: 1, roughness: 0.30, roughnessMap: T.corteR, normalMap: T.corteN, normalScale: k(0.24), alphaTest: 0.5, alphaToCoverage: true }, false);
+  M.taladro = std({ color: 0x86898d, metalness: 1, roughness: 0.42, envMapIntensity: 0.45 });
   M.acero = std({ color: 0x9da1a5, metalness: 1, roughness: 0.28 });
-  M.aceroC = std({ color: 0xb4b7ba, metalness: 1, roughness: 0.30, normalMap: T.corteN, normalScale: k(0.12) }, false);
+  M.aceroC = std({ color: 0xa4a8ac, metalness: 1, roughness: 0.18 }, false);
   M.aceroOsc = std({ color: 0x5c5f63, metalness: 1, roughness: 0.42 });
   M.aceroOscC = std({ color: 0x8a8d90, metalness: 1, roughness: 0.38 }, false);
   M.zinc = std({ color: 0xbabdc0, metalness: 1, roughness: 0.27 });
@@ -251,7 +265,7 @@ function materiales() {
   M.pin = std({ color: 0xcfcdc5, metalness: 1, roughness: 0.30 });
   M.goma = std({ color: 0x0f0f0f, metalness: 0, roughness: 0.80 });
   M.gomaC = std({ color: 0x151515, metalness: 0, roughness: 0.85 }, false);
-  M.soporte = phy({ color: 0x18191b, metalness: 0.25, roughness: 0.42, clearcoat: 0.35, clearcoatRoughness: 0.3 });
+  M.soporte = std({ color: 0x141517, metalness: 0, roughness: 0.44 });
   M.soporteC = std({ color: 0x8e9194, metalness: 1, roughness: 0.36 }, false);
   M.cobre = std({ color: 0x9a5a2e, metalness: 1, roughness: 0.34 });
   M.cobreC = std({ color: 0xffffff, map: T.cobre, metalness: 1, roughness: 0.30 }, false);
@@ -262,17 +276,20 @@ function materiales() {
   M.chip = std({ color: 0x0e0e0f, metalness: 0, roughness: 0.45 });
   M.lata = std({ color: 0xb4b8bc, metalness: 1, roughness: 0.30, normalMap: T.lataN, normalScale: k(0.35) });
   M.oscuro = std({ color: 0x060606, metalness: 0, roughness: 0.9 });
-  M.fluido = {};
-  for (const q of ['A', 'B']) M.fluido[q] = new THREE.MeshStandardMaterial({ color: 0xa8640f, metalness: 0, roughness: 0.06, transparent: true, opacity: 0.80, depthWrite: false });
-  M.fluidoT = new THREE.MeshStandardMaterial({ color: 0xa8640f, metalness: 0, roughness: 0.06, transparent: true, opacity: 0.80, depthWrite: false });
-  M.burbuja = new THREE.MeshStandardMaterial({ color: 0xfff1de, metalness: 0.7, roughness: 0.12 });
+  // el líquido: filtro multiplicativo (destino × lerp(1, TINTE, alfa)); sin luz propia, sin transmission
+  const tinte = o => new THREE.MeshBasicMaterial({ color: TINTE, transparent: true, premultipliedAlpha: true, blending: THREE.CustomBlending,
+    blendSrc: THREE.DstColorFactor, blendDst: THREE.OneMinusSrcAlphaFactor, blendEquation: THREE.AddEquation, depthWrite: false, toneMapped: false, ...o });
+  M.tinte = { A: tinte({}), B: tinte({}) };
+  M.tinteT = tinte({ opacity: 0.62 });
+  M.tinteAcu = tinte({});
+  M.burbuja = new THREE.MeshStandardMaterial({ color: 0xfff4e4, metalness: 0, roughness: 0.3 });
   for (const [a, b] of [[M.acero, M.aceroC], [M.zinc, M.aceroC], [M.lata, M.aceroC], [M.aceroOsc, M.aceroOscC], [M.tubo, M.tuboC], [M.ecu, M.ecuC], [M.ecuIn, M.ecuC], [M.conector, M.ecuC],
     [M.goma, M.gomaC], [M.soporte, M.soporteC], [M.cobre, M.cobreC], [M.bobina, M.bobinaC], [M.pcb, M.pcbC], [M.chip, M.ecuC], [M.pin, M.aceroC]]) TAPA_DE.set(a, b);
   return M;
 }
 
 // ------------------------------------------------------------------ registro de piezas (taladros, piezas que se cortan, visibilidad por plano)
-const TALADROS = [], CORTABLES = [], VIS = [], TAPAS = [];
+const TALADROS = [], CORTABLES = [], VIS = [], TAPAS = [], LIQEXTRA = [];   // LIQEXTRA: huecos con líquido que no son taladros del bloque
 let MOD = null, G = null;
 const ver = (o, v) => { VIS.push([o, v]); return o; };          // v = planos en los que se ve: 'S' (entero), 'A', 'B'
 function grupo(padre, v) { const g = new THREE.Group(); padre.add(g); if (v) ver(g, v); return g; }
@@ -368,6 +385,7 @@ function valvula(P, y, escape) {
   taladro(p0, dir, [[0.0061, 0], [0.0061, 0.0035], [0.0051, 0.0040], [0.0051, 0.0165], [0.0041, 0.0170], [0.0041, 0.0220], [0, 0.0245]]);
   const ax = escape ? 0.005 : 0.0090;   // agujero del eje: el de escape baja al acumulador, el de admisión al canal del cilindro maestro
   taladro(V(XA, y, MB.Z - 0.0215), dir, [[0.0012, 0], [0.0012, ax], [0, ax + 0.0007]]);
+  LIQEXTRA.push({ p0, dir, perfil: [[0.0031, -0.0178], [0.0031, 0.0005]], q: 'A' });   // dentro de la cúpula de la válvula también hay líquido
   solido(g, [[0.0016, -0.0012], [0.0031, -0.0012], [0.0031, 0.0], [0.0060, 0.0003], [0.0060, 0.0034], [0.0050, 0.0039], [0.0050, 0.0129], [0.0016, 0.0129]], M.acero, p0, dir);
   solido(g, [[0.0016, 0.0150], [0.0050, 0.0150], [0.0050, 0.0163], [0.0040, 0.0168], [0.0040, 0.0216], [0.0005, 0.0216], [0.0005, 0.0206], [0.0016, 0.0200]], M.acero, p0, dir);
   solido(g, [[0.0031, -0.0012], [0.0036, -0.0012], [0.0036, -0.0160], [0.0033, -0.0172], [0.0024, -0.0180], [0, -0.0183], [0, -0.0178], [0.0021, -0.0175], [0.0029, -0.0168], [0.0031, -0.0158]], M.acero, p0, dir);
@@ -488,9 +506,8 @@ function centralita(P) {
   malla(g, tapaE, M.ecu, { planos: 'A' });
   const panel = extr(d => ({ c: rr(-E.X + 0.009 + d, E.y0 + 0.009 + d, E.X - 0.009 - d, E.y1 - 0.009 - d, 0.004 - d) }), E.z2 - 0.0004, E.z2 + 0.0005, 0.00035, 3);
   malla(g, panel, M.ecu, { planos: 'A' });
-  // nervios en los costados y respiradero con membrana
-  for (const sg of [-1, 1]) for (const y of [-0.030, -0.010, 0.010, 0.030]) { if (sg > 0 && Math.abs(y + 0.001) < 0.025) continue; malla(g, extr(d => ({ c: rr(-0.0009 + d, y - 0.0006 + d, 0.0009 - d, y + 0.0006 - d, 0.0004) }), 0, 0.017, 0.0003, 2).rotateY(sg * PI / 2).translate(sg * E.X, 0, E.z0 + 0.0015 + (sg > 0 ? 0.017 : 0)).translate(0, 0, sg > 0 ? -0.017 : 0), M.ecu, { corte: false }); }
-  solido(g, [[0, 0], [0.0042, 0], [0.0042, 0.0010], [0.0038, 0.0014], [0, 0.0014]], M.ecu, V(-0.040, 0.028, E.z2 - 0.0002), Z1, { corte: false });
+  // respiradero con su membrana
+  solido(g,[[0, 0], [0.0042, 0], [0.0042, 0.0010], [0.0038, 0.0014], [0, 0.0014]], M.ecu, V(-0.040, 0.028, E.z2 - 0.0002), Z1, { corte: false });
   { const m = new THREE.Mesh(new THREE.CircleGeometry(0.0031, 40), M.oscuro); m.position.set(-0.040, 0.028, E.z2 + 0.00125); g.add(m); }
   // junta entre la caja y el bloque
   malla(g, extr(d => ({ c: rr(-MB.X + 0.0015 + d, -MB.Y + 0.0015 + d, MB.X - 0.0015 - d, MB.Y - 0.0015 - d, 0.003 - d), h: [rr(-MB.X + 0.0035 - d, -MB.Y + 0.0035 - d, MB.X - 0.0035 + d, MB.Y - 0.0035 + d, 0.002 + d)] }), MB.Z - 0.0001, E.z0 + 0.0001, 0), M.goma, { planos: 'A' });
@@ -515,21 +532,21 @@ function centralita(P) {
 }
 
 // ------------------------------------------------------------------ SOPORTE de chapa (negro) con tres tacos de goma
+// Perfil de sombrero (chapa de 2 mm con pintura negra de cataforesis): placa arriba con los 3 agujeros de los tacos, dos alas dobladas hacia
+// abajo y dos patas hacia fuera que apoyan en el suelo (donde iría atornillado a la carrocería).
 function soporte(P) {
-  const g = grupo(P), yt = -0.052, ye = -0.002, tacos = [[-0.025, ZB], [0.025, ZB], [0, 0.014]];
-  const placa = extr(d => ({ c: rr(-0.062 + d, -0.034 + d, 0.062 - d, 0.026 - d, 0.006 - d), h: [...tacos.map(([x, z]) => { const p = []; for (let i = 0; i < 40; i++) { const a = -i / 40 * 2 * PI; p.push(new THREE.Vector2(x + Math.cos(a) * (0.0052 + d), z + Math.sin(a) * (0.0052 + d))); } return p; }),
-    ...[-1, 1].map(sg => { const p = []; for (let i = 0; i < 32; i++) { const a = -i / 32 * 2 * PI; p.push(new THREE.Vector2(sg * 0.054 + Math.cos(a) * (0.0042 + d), -0.004 + Math.sin(a) * (0.0042 + d))); } return p; })] }), 0, -ye, 0.0005, 2);
-  placa.rotateX(PI / 2); placa.translate(0, yt, 0); malla(g, placa, M.soporte);
-  // pestañas dobladas hacia abajo, delante y detrás (con su radio de doblado)
-  for (const [zc, sg] of [[0.026, 1], [-0.034, -1]]) {
-    const p = []; const c = [zc, yt - 0.003];
-    for (let i = 0; i <= 8; i++) { const a = PI / 2 - i / 8 * PI / 2; p.push(new THREE.Vector2(c[0] + sg * Math.cos(a) * 0.003, c[1] + Math.sin(a) * 0.003)); }
-    p.push(new THREE.Vector2(zc + sg * 0.003, -0.066), new THREE.Vector2(zc + sg * 0.001, -0.066));
-    for (let i = 8; i >= 0; i--) { const a = PI / 2 - i / 8 * PI / 2; p.push(new THREE.Vector2(c[0] + sg * Math.cos(a) * 0.001, c[1] + Math.sin(a) * 0.001)); }
-    if (sg < 0) p.reverse();
-    const ge = extr(() => ({ c: p }), -0.056, 0.056, 0.0004, 2); ge.rotateY(PI / 2);   // perfil en (z, y) extruido a lo largo de x
-    const pos = ge.attributes.position; for (let i = 0; i < pos.count; i++) { const x = pos.getX(i), y = pos.getY(i), z = pos.getZ(i); pos.setXYZ(i, -z, y, x); }
-    ge.computeBoundingSphere(); const gg = pliegue(ge, 0.6); malla(g, gg, M.soporte);
+  const g = grupo(P), tacos = [[-0.025, ZB], [0.025, ZB], [0, 0.014]], t = 0.002, yP = -0.053, yS = -H0 + t / 2, Rb = 0.003, xL = 0.056;
+  const zF = 0.027, zT = -0.034, za = zT + Rb, zb = zF - Rb;   // esquinas de los dobleces y dónde empiezan
+  // la placa (lo plano, entre los dos dobleces), con los agujeros de los tacos
+  const sh = new THREE.Shape([new THREE.Vector2(-xL, za), new THREE.Vector2(xL, za), new THREE.Vector2(xL, zb), new THREE.Vector2(-xL, zb)]);
+  for (const [x, z] of tacos) { const p = []; for (let i = 0; i < 40; i++) { const a = -i / 40 * 2 * PI; p.push(new THREE.Vector2(x + Math.cos(a) * 0.0052, z + Math.sin(a) * 0.0052)); } sh.holes.push(new THREE.Path(p)); }
+  const placa = new THREE.ExtrudeGeometry(sh, { depth: t, bevelEnabled: false, curveSegments: 1 });
+  placa.rotateX(PI / 2); placa.translate(0, yP + t / 2, 0); malla(g, pliegue(placa, 0.6), M.soporte);
+  // alas y patas: la sección (z, y) extruida a lo largo de x; (a, b, c) → (xL − c, b, a) es un giro (no invierte las caras)
+  for (const E of [[[zb, yP], [zF, yP], [zF, yS], [zF + 0.013, yS]], [[za, yP], [zT, yP], [zT, yS], [zT - 0.013, yS]]]) {
+    const ge = new THREE.ExtrudeGeometry(new THREE.Shape(chapa(E, Rb, t)), { depth: 2 * xL, bevelEnabled: false, curveSegments: 1 });
+    const pos = ge.attributes.position; for (let i = 0; i < pos.count; i++) { const a = pos.getX(i), b = pos.getY(i), c = pos.getZ(i); pos.setXYZ(i, xL - c, b, a); }
+    malla(g, pliegue(ge, 0.5), M.soporte);
   }
   for (const [x, z] of tacos) {   // taco de goma (con la cintura en el agujero de la chapa), casquillo, espárrago y tuerca
     const p0 = V(x, -0.057, z), up = V(0, 1, 0);
@@ -547,8 +564,8 @@ function mascaras() {
     const Lz = LIENZO[q], W = Math.round((Lz.u1 - Lz.u0) * PXM), H = Math.round((Lz.v1 - Lz.v0) * PXM), n = CORTE[q].n, c = CORTE[q].c;
     const px = p => [(p[Lz.u] - Lz.u0) * PXM, (1 - (p[Lz.v] - Lz.v0) / (Lz.v1 - Lz.v0)) * H];
     const lienzo = (fondo) => { const cv = document.createElement('canvas'); cv.width = W; cv.height = H; const g = cv.getContext('2d'); g.fillStyle = fondo; g.fillRect(0, 0, W, H); return { cv, g }; };
-    const A = lienzo('#fff'), F = lienzo('#000');
-    const dibuja = (g, t, s0 = -1, s1 = 1) => {
+    const A = lienzo('#fff');
+    const dibuja =(g, t, s0 = -1, s1 = 1) => {
       const d0 = n.dot(t.p0) + c, nd = n.dot(t.dir);
       if (Math.abs(nd) < 1e-6) {          // eje paralelo al plano: polígono (medio ancho = cuerda a la distancia d0)
         const rmax = Math.max(...t.perfil.map(p => p[0])); if (Math.abs(d0) >= rmax) return;
@@ -563,10 +580,39 @@ function mascaras() {
       }
     };
     A.g.fillStyle = '#000'; for (const t of TALADROS) dibuja(A.g, t, -1, 1);
-    F.g.fillStyle = '#fff'; for (const t of TALADROS) if (!t.seco) { const [s0, s1] = t.liq || [-1, 1]; dibuja(F.g, t, s0, s1); }
-    if (q === 'A') {   // dentro de las camisas de las válvulas también hay líquido; el acumulador, por debajo del pistón, está seco (lo llena una hoja aparte)
-      for (const y of [YIN, YOUT]) { const [x0, y0] = px(V(XA, y + 0.0031, MB.Z + 0.0175)), [x1, y1] = px(V(XA, y - 0.0031, MB.Z)); F.g.fillRect(x0, y0, x1 - x0, y1 - y0); }
+    // líquido: espesor de líquido que hay detrás de cada punto del corte (en un canal cortado por su eje, √(r² − w²) + d0; en un taladro
+    // que se aleja de la cámara, su largo) → opacidad del filtro ámbar. El acumulador, por debajo del pistón, está seco (lo llena una hoja aparte).
+    const D = new Float32Array(W * H);
+    for (const t of [...TALADROS.filter(t => !t.seco), ...LIQEXTRA.filter(t => t.q.includes(q))]) {
+      const d0 = n.dot(t.p0) + c, nd = n.dot(t.dir), [s0, s1] = t.liq || [-1, 1];
+      const ss = t.perfil.map(p => p[1]), sMin = Math.max(s0, Math.min(...ss)), sMax = Math.min(s1, Math.max(...ss)); if (sMax <= sMin) continue;
+      const NS = Math.ceil((sMax - sMin) / 2e-5) + 1, RS = new Float32Array(NS);
+      for (let k = 0; k < NS; k++) {
+        const s = sMin + (sMax - sMin) * k / (NS - 1); let r = 0;
+        for (let i = 0; i < t.perfil.length - 1; i++) { const [ra, sa] = t.perfil[i], [rb, sb] = t.perfil[i + 1]; if (s >= Math.min(sa, sb) - 1e-9 && s <= Math.max(sa, sb) + 1e-9) r = Math.max(r, Math.abs(sb - sa) < 1e-12 ? Math.max(ra, rb) : lerp(ra, rb, (s - sa) / (sb - sa))); }
+        RS[k] = r;
+      }
+      const rAt = s => RS[Math.round((s - sMin) / (sMax - sMin) * (NS - 1))];
+      const pu = t.p0[Lz.u], pv = t.p0[Lz.v], du = t.dir[Lz.u], dv = t.dir[Lz.v], rmax = Math.max(...RS);
+      let caja, f;
+      if (Math.abs(nd) < 1e-6) {
+        if (Math.abs(d0) >= rmax) continue;
+        const e0 = [pu + du * sMin, pv + dv * sMin], e1 = [pu + du * sMax, pv + dv * sMax];
+        caja = [Math.min(e0[0], e1[0]) - rmax, Math.max(e0[0], e1[0]) + rmax, Math.min(e0[1], e1[1]) - rmax, Math.max(e0[1], e1[1]) + rmax];
+        f = (u, v) => { const a = u - pu, b = v - pv, s = a * du + b * dv; if (s < sMin || s > sMax) return 0; const w = b * du - a * dv, r = rAt(s), h2 = r * r - w * w; return h2 <= d0 * d0 ? 0 : Math.sqrt(h2) + d0; };
+      } else if (Math.abs(nd) > 0.999) {
+        const sp = -d0 / nd; if (sp < sMin || sp > sMax) continue;
+        const r = rAt(sp), largo = nd > 0 ? sMax - sp : sp - sMin, cu = pu + du * sp, cv = pv + dv * sp;
+        caja = [cu - r, cu + r, cv - r, cv + r];
+        f = (u, v) => (u - cu) * (u - cu) + (v - cv) * (v - cv) < r * r ? largo : 0;
+      } else continue;
+      const i0 = Math.max(0, Math.floor((caja[0] - Lz.u0) * PXM)), i1 = Math.min(W - 1, Math.ceil((caja[1] - Lz.u0) * PXM));
+      const j0 = Math.max(0, Math.floor((Lz.v1 - caja[3]) * PXM)), j1 = Math.min(H - 1, Math.ceil((Lz.v1 - caja[2]) * PXM));
+      for (let j = j0; j <= j1; j++) { const v = Lz.v1 - (j + 0.5) / PXM; for (let i = i0; i <= i1; i++) { const e = f(Lz.u0 + (i + 0.5) / PXM, v); if (e > D[j * W + i]) D[j * W + i] = e; } }
     }
+    const F = lienzo('#000'), im = F.g.createImageData(W, H);
+    for (let i = 0; i < W * H; i++) { const a = D[i] > 0 ? (1 - Math.exp(-KLIQ * D[i])) * 255 : 0; im.data[4 * i] = im.data[4 * i + 1] = im.data[4 * i + 2] = a; im.data[4 * i + 3] = 255; }
+    F.g.putImageData(im, 0, 0);
     const tex = cv => { const t = new THREE.CanvasTexture(cv); t.channel = 1; t.anisotropy = 4; t.generateMipmaps = true; return t; };
     T[q] = { hueco: tex(A.cv), liq: tex(F.cv) };
   }
@@ -593,12 +639,16 @@ function liquido(P, T) {
     }
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('uv1', new THREE.Float32BufferAttribute(uv1, 2)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv1, 2));
     g.computeVertexNormals(); if (g.attributes.normal.getX(0) * -n.x + g.attributes.normal.getY(0) * -n.y + g.attributes.normal.getZ(0) * -n.z < 0) { const p = g.attributes.position; for (let i = 0; i < 6; i += 3) { const t = [p.getX(i + 1), p.getY(i + 1), p.getZ(i + 1)]; p.setXYZ(i + 1, p.getX(i + 2), p.getY(i + 2), p.getZ(i + 2)); p.setXYZ(i + 2, ...t); } g.computeVertexNormals(); }
-    M.fluido[q].alphaMap = T[q].liq; M.fluido[q].needsUpdate = true;
-    const m = new THREE.Mesh(g, M.fluido[q]); m.renderOrder = 2; P.add(m); ver(m, q); LIQ[q] = m;
+    M.tinte[q].alphaMap = T[q].liq; M.tinte[q].needsUpdate = true;
+    const m = new THREE.Mesh(g, M.tinte[q]); m.renderOrder = 2; P.add(m); ver(m, q); LIQ[q] = m;
   }
-  // el líquido que entra en el acumulador (encima del pistón): una hoja que crece hacia abajo
-  { const g = new THREE.PlaneGeometry(2 * LPA.r, 1).rotateY(-PI / 2).translate(XA + 0.00016, -0.5, LPA.z); const m = new THREE.Mesh(g, M.fluidoT); m.renderOrder = 2; P.add(m); ver(m, 'A'); LIQ.acu = m; }
-  // burbujas diminutas que arrastra el líquido (se ven moverse por los canales cortados)
+  // el líquido que entra en el acumulador (encima del pistón): una hoja que crece hacia abajo; su espesor, el de un cilindro cortado por el eje
+  { const cv = document.createElement('canvas'); cv.width = 64; cv.height = 2; const g2 = cv.getContext('2d'), im = g2.createImageData(64, 2);
+    for (let i = 0; i < 128; i++) { const w = ((i % 64) + 0.5) / 32 - 1, a = (1 - Math.exp(-KLIQ * LPA.r * Math.sqrt(Math.max(0, 1 - w * w)))) * 255; im.data[4 * i] = im.data[4 * i + 1] = im.data[4 * i + 2] = a; im.data[4 * i + 3] = 255; }
+    g2.putImageData(im, 0, 0); M.tinteAcu.alphaMap = new THREE.CanvasTexture(cv);
+    const g = new THREE.PlaneGeometry(2 * LPA.r, 1).translate(0, -0.5, 0).rotateY(-PI / 2).translate(XA + 0.00016, 0, LPA.z);
+    const m = new THREE.Mesh(g, M.tinteAcu); m.renderOrder = 2; P.add(m); ver(m, 'A'); LIQ.acu = m; }
+  // partículas diminutas que arrastra el líquido (se ven moverse por los canales cortados)
   const bu = new THREE.InstancedMesh(new THREE.SphereGeometry(1, 10, 8), M.burbuja, NB); bu.frustumCulled = false; bu.castShadow = false; P.add(bu); LIQ.bu = bu;
   const z = new THREE.Matrix4().makeScale(0, 0, 0); for (let i = 0; i < NB; i++) bu.setMatrixAt(i, z);
 }
@@ -625,7 +675,7 @@ function hacerTapas(T) {
     const geo = mergeGeometries([Ln.liq, ...[0, 1].map(t => { const c = new THREE.CircleGeometry(TB.Ri * 0.985, 18), p = Ln.curva.getPointAt(t), d = Ln.curva.getTangentAt(t); c.applyQuaternion(new THREE.Quaternion().setFromUnitVectors(Z1, t ? d : d.clone().negate())); c.translate(p.x, p.y, p.z); return c; })].map(g => { g.deleteAttribute('uv'); g.deleteAttribute('normal'); return g; }));
     const pl = new THREE.Plane(CORTE[q].n.clone(), CORTE[q].c), g = tapa(geo, pl); if (!g) continue;
     g.translate(...CORTE[q].n.clone().multiplyScalar(0.00012).toArray());
-    const t = new THREE.Mesh(g, M.fluidoT); t.renderOrder = 2; t.userData.corte = q; t.visible = false; Ln.m.add(t); TAPAS.push(t);
+    const t = new THREE.Mesh(g, M.tinteT); t.renderOrder = 2; t.userData.corte = q; t.visible = false; Ln.m.add(t); TAPAS.push(t);
   }
 }
 
@@ -646,11 +696,12 @@ export async function build(S) {
   motor(todo);
   centralita(todo);
   soporte(todo);
-  // tubos: los cuatro de las ruedas suben y se van hacia delante (por encima de la centralita); los del cilindro maestro, a los lados
-  const yF0 = MB.Y - PU(0).sF, yF1 = MB.Y - PU(1).sF, dir = (x, y, z, l) => { const v = V(x, y, z).normalize().multiplyScalar(l); return v; };
-  const L4 = [['FL', XR.FL, 0.067, dir(0, 0.574, 0.819, 0.30)], ['RL', XR.RL, 0.075, dir(0, 0.56, 0.83, 0.30)], ['RR', XR.RR, 0.081, dir(0.12, 0.55, 0.83, 0.30)], ['FR', XR.FR, 0.070, dir(0.38, 0.52, 0.76, 0.30)]];
+  // tubos: los cuatro de las ruedas suben y se van hacia atrás, por encima del motor (hacia las ruedas; el de la DEL. IZQ. sin salir del
+  // plano x = XA, para verse cortado a lo largo); los dos del cilindro maestro suben y se abren a los lados
+  const yF0 = MB.Y - PU(0).sF, yF1 = MB.Y - PU(1).sF, dir = (x, y, z, l) => V(x, y, z).normalize().multiplyScalar(l);
+  const L4 = [['FL', XR.FL, 0.070, dir(0, 0.64, -0.77, 0.34)], ['RL', XR.RL, 0.078, dir(0, 0.60, -0.80, 0.34)], ['RR', XR.RR, 0.086, dir(0.06, 0.62, -0.78, 0.34)], ['FR', XR.FR, 0.073, dir(0.22, 0.60, -0.77, 0.34)]];
   for (const [n, x, yc, d] of L4) linea(todo, n, [[x, yF0, ZR], [x, yc, ZR], [x + d.x, yc + d.y, ZR + d.z]], 0.012, n === 'FL' ? 'A' : '', 'SA');
-  for (const sg of [-1, 1]) { const x = sg * XM, a = V(x, 0.072, ZB), b = a.clone().add(V(sg * 0.94, 0.34, 0).normalize().multiplyScalar(0.05)), c = b.clone().add(V(sg * 0.5, 0.866, 0).multiplyScalar(0.32));
+  for (const sg of [-1, 1]) { const x = sg * XM, a = V(x, 0.064, ZB), b = a.clone().add(V(sg * 0.94, 0.34, 0).normalize().multiplyScalar(0.05)), c = b.clone().add(V(sg * 0.5, 0.866, 0).multiplyScalar(0.32));
     linea(todo, sg < 0 ? 'MC1' : 'MC2', [[x, yF1, ZB], a.toArray(), b.toArray(), c.toArray()], 0.014, sg < 0 ? 'AB' : 'B', 'SAB'); }
   const T = mascaras();
   M.aluArriba.alphaMap = T.arriba; M.aluArriba.needsUpdate = true;
@@ -669,12 +720,13 @@ export async function build(S) {
   const rim = new THREE.SpotLight(0xdde6ff, 6, 0, 0.40, 0.9, 2); rim.position.set(0.75, 0.40 + H0, -0.70); rim.target.position.copy(C);
   const top = new THREE.SpotLight(0xfff8f0, 4, 0, 0.40, 0.9, 2); top.position.set(0.10, 1.05 + H0, -0.35); top.target.position.copy(C);
   G.add(key, key.target, rim, rim.target, top, top.target); Object.assign(LUZ, { key, rim, top });
-  // indicador de presión (barra blanca limpia, como los rótulos)
+  // indicador de presión (marco blanco fino y su relleno, limpio como los rótulos); medidas para verse a 0,25 m de la cámara
   const mb = new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, depthTest: false, depthWrite: false, toneMapped: false });
-  const bar = new THREE.Group(), marco = [];
-  for (const [w, h, x, y] of [[1, 0.07, 0, 0.0], [1, 0.07, 0, 3.93], [0.07, 4, -0.465, 1.965], [0.07, 4, 0.465, 1.965]]) marco.push(new THREE.PlaneGeometry(w, h).translate(x, y + 0.035 - 0.035, 0));
-  const fm = new THREE.Mesh(mergeGeometries(marco), mb), rl = new THREE.Mesh(new THREE.PlaneGeometry(0.66, 3.66).translate(0, 1.83, 0), mb.clone());
-  rl.position.y = 0.17; fm.renderOrder = rl.renderOrder = 31; bar.add(fm, rl); bar.visible = false; G.add(bar); LUZ.bar = { bar, rl, fm };
+  const bar = new THREE.Group(), lt = BAR.lt, bw = BAR.w, bh = BAR.h;
+  const fm = new THREE.Mesh(mergeGeometries([new THREE.PlaneGeometry(bw, lt).translate(0, lt / 2, 0), new THREE.PlaneGeometry(bw, lt).translate(0, bh - lt / 2, 0),
+    new THREE.PlaneGeometry(lt, bh).translate(-bw / 2 + lt / 2, bh / 2, 0), new THREE.PlaneGeometry(lt, bh).translate(bw / 2 - lt / 2, bh / 2, 0)]), mb);
+  const rl = new THREE.Mesh(new THREE.PlaneGeometry(bw - 4 * lt, 1).translate(0, 0.5, 0), mb.clone()); rl.position.y = 2 * lt;
+  fm.renderOrder = rl.renderOrder = 31; bar.add(fm, rl); bar.visible = false; G.add(bar); LUZ.bar = { bar, rl, fm };
   return { G };
 }
 
@@ -685,21 +737,26 @@ function cortar(q) {
   for (const [o, v] of VIS) o.visible = v.includes(q || 'S');
   for (const t of TAPAS) t.visible = t.userData.corte === q;
 }
-// la bomba en el ángulo θ de la excéntrica
+// la bomba en el ángulo θ de la excéntrica (abre 0–1: si está bombeando, las bolas de salida se levantan en la carrera de empuje)
 function poseBomba(th, abre = 0) {
+  const c = Math.cos(th), s = Math.sin(th);
   BOM.ex.rotation.z = th;
-  BOM.ani.position.set(EXC.e * Math.cos(th), YP + EXC.e * Math.sin(th), 0);
-  BOM.ani.position.x -= 0; BOM.ani.position.y -= YP; BOM.ani.position.y += 0;
-  BOM.ani.position.set(EXC.e * Math.cos(th), EXC.e * Math.sin(th), 0);
-  BOM.ag.rotation.z = th * 0.45;
-  BOM.ag.position.set(0, YP, 0);
+  BOM.ani.position.set(EXC.e * c, YP + EXC.e * s, 0);   // el aro exterior no gira (lo sujetan los pistones): se traslada con el muñón
+  BOM.ag.rotation.z = th * 0.45;                         // las agujas ruedan entre muñón y aro
   for (const sg of [-1, 1]) {
-    const L = BOM.lado[sg], dx = EXC.e * Math.cos(th) - EXC.e; L.pg.position.x = dx;
-    const tipNow = L.tip + dx, finPiston = tipNow + sg * 0.016, sPiston = Math.abs(sg * MB.X - finPiston);
-    L.mu.scale.z = (sPiston - L.sAs) / L.L0;
-    const comp = sg < 0 ? Math.max(0, -Math.sin(th)) : Math.max(0, Math.sin(th));   // la bola de salida se levanta mientras el pistón empuja
-    L.bg.position.y = 0.0006 * comp * abre; L.mb.scale.z = (0.0039 - 0.0006 * comp * abre) / 0.0039;
+    const L = BOM.lado[sg], dx = EXC.e * (c - 1); L.pg.position.x = dx;
+    L.mu.scale.z = (Math.abs(sg * MB.X - (L.tip + dx + sg * 0.016)) - L.sAs) / L.L0;
+    const emp = Math.max(0, -sg * s);                    // el izquierdo empuja (hacia −x) con sen θ > 0; el derecho, con sen θ < 0
+    L.bg.position.y = 0.0006 * emp * abre; L.mb.scale.z = (0.0039 - 0.0006 * emp * abre) / 0.0039;
   }
+}
+// luces del estudio según dónde está la cámara: principal arriba a su izquierda (la que da sombra), contraluz detrás a la derecha, cenital detrás
+function luces(az, o = {}) {
+  const C = V(0, H0, 0), pon = (L, a, e, r) => { L.position.copy(orbita(C, r, a, e)); L.target.position.copy(C); L.target.updateMatrixWorld(); };
+  pon(LUZ.key, az + (o.kAz ?? -0.85), o.kEl ?? 0.80, 1.25);
+  pon(LUZ.rim, az + (o.rAz ?? 2.55), o.rEl ?? 0.30, 1.10);
+  pon(LUZ.top, az + (o.tAz ?? PI), o.tEl ?? 1.20, 1.10);
+  LUZ.key.intensity = o.kI ?? 9; LUZ.rim.intensity = o.rI ?? 6; LUZ.top.intensity = o.tI ?? 4;
 }
 
 // ------------------------------------------------------------------ cámara y rótulos
@@ -741,36 +798,39 @@ export function plano(S, nombre, tl, o = {}) {
 }
 
 // «Si una se frena (0,66) de golpe (1,14), el ordenador (1,78) sabe que va a bloquearse (3,06).»
+const AZS = 0.95;   // el módulo entero, en tres cuartos: la cara de la centralita a la izquierda y el costado del bloque (con el conector) a la derecha
 function planoSistema(S, tl, m, dur) {
   MOD.position.set(0, H0, 0); MOD.rotation.set(0, 0, 0); cortar('');
   poseBomba(0); LIQ.bu.visible = false;
   const mf = m.frena ?? 0.66, mo = m.ordenador ?? 1.78, mb = m.bloquearse ?? 3.06;
-  // cámara: tres cuartos desde delante a la derecha y arriba, deriva lenta; en «ordenador», empujón hacia la centralita
-  const k1 = eo(sm(tl, mo - 0.02, mo + 1.05));
-  const T1 = W(0.002, 0.010, 0.004), T2 = W(0.030, 0.004, 0.040), tgt = T1.clone().lerp(T2, k1);
-  const dist = lerp(0.62 - 0.010 * tl, 0.30, k1), az = lerp(0.60, 0.82, k1), el = lerp(0.40, 0.28, k1);
-  camara(S, orbita(tgt, dist, az, el), tgt, 30);
-  // velocidades (km/h, ilustrativas): las cuatro frenan juntas; la DEL. IZQ. cae de golpe en «frena»
-  const base = 50 - 3.0 * tl, kf = eo(cl((tl - mf) / 0.42)), vFL = tl < mf ? base : lerp(base, 9 - 1.2 * Math.max(0, tl - mf - 0.42), kf);
+  // cámara: deriva lenta hacia el módulo; en «ordenador», empujón (que frena suave) hacia la centralita, girando un poco para verla de frente
+  const k1 = eo(sm(tl, mo - 0.04, mo + 1.10));
+  const T1 = W(0.004, 0.002, 0.004), T2 = W(0.014, 0.004, 0.034), tgt = T1.clone().lerp(T2, k1);
+  const az = lerp(AZS, AZS - 0.34, k1), el = lerp(0.40, 0.30, k1), dist = lerp(0.60 - 0.012 * tl, 0.32, k1);
+  camara(S, orbita(tgt, dist, az, el), tgt, 30); luces(az);
+  // velocidades (km/h, contadores ilustrativos): las cuatro frenan juntas; la DEL. IZQ. cae de golpe en «frena»
+  const base = 50 - 3.0 * tl, kf = eo(cl((tl - mf) / 0.42)), vFL = tl < mf ? base : lerp(base, 9 - 1.4 * Math.max(0, tl - mf - 0.42), kf);
   const vel = { FL: vFL, FR: base + 0.3, RL: base - 0.4, RR: base - 0.2 };
   const d = 0.25, cam = S.cam, rot = [];
-  const destaca = sm(tl, mb - 0.05, mb + 0.15), atenua = 1 - 0.45 * sm(tl, mo, mo + 0.3) - 0.25 * destaca;
-  const lugar = { FL: ['DEL. IZQ.', -0.56, 0.78], FR: ['DEL. DCHA.', 0.56, 0.78], RL: ['TRAS. IZQ.', -0.30, 0.50], RR: ['TRAS. DCHA.', 0.30, 0.50] };
-  for (const n of ['FL', 'FR', 'RL', 'RR']) {
-    const [sub, sx, sy] = lugar[n], esFL = n === 'FL', esc = esFL ? 1 + 0.12 * destaca : 1, op = sm(tl, 0.0, 0.12) * (esFL ? 1 : atenua);
+  // en «ordenador» las otras tres se apagan un poco; en «bloquearse» se van y queda la que se bloquea, con su aviso encima
+  const destaca = sm(tl, mb - 0.05, mb + 0.15), atenua = (1 - 0.45 * sm(tl, mo, mo + 0.3)) * (1 - destaca);
+  const lugar = { RL: ['TRAS. IZQ.', -0.30, 0.80], RR: ['TRAS. DCHA.', 0.30, 0.80], FL: ['DEL. IZQ.', -0.58, 0.56], FR: ['DEL. DCHA.', 0.58, 0.56] };
+  for (const n of ['FL', 'RL', 'RR', 'FR']) {
+    const [sub, sx, sy] = lugar[n], esFL = n === 'FL', esc = esFL ? 1 + 0.10 * destaca : 1, op = sm(tl, 0.0, 0.12) * (esFL ? 1 : atenua);
     const pu = PUERTOS.find(p => Math.abs(p.x - XR[n]) < 1e-6 && p.k === 0), destino = MOD.localToWorld(pu.tope.clone());
     rot.push({ txt: String(Math.max(0, Math.round(vel[n]))), sub: sub + ' · KM/H', grande: true, pos: enPantalla(cam, sx, sy, d), w: anchoPant(cam, 0.40 * esc, d), op,
-      linea: destino, lineaDesde: enPantalla(cam, sx, sy - 0.105 * esc, d) });
+      linea: destino, lineaDesde: enPantalla(cam, sx, sy - 0.062 * esc, d) });
   }
   // «el ordenador»: la centralita
   const opC = sm(tl, mo - 0.02, mo + 0.18);
-  if (opC > 0) { const pc = W(0.030, -0.020, ECU.z2), pl = enPantalla(cam, 0.42, -0.30, d); rot.push({ txt: 'CENTRALITA', punto: true, pos: pl, w: anchoPant(cam, 0.46, d), op: opC, linea: pc, lineaDesde: enPantalla(cam, 0.42, -0.345, d) }); }
+  if (opC > 0) rot.push({ txt: 'CENTRALITA', punto: true, pos: enPantalla(cam, 0.36, -0.22, d), w: anchoPant(cam, 0.46, d), op: opC, linea: W(0.020, -0.012, ECU.z2 + 0.0005), lineaDesde: enPantalla(cam, 0.36, -0.255, d) });
   // «va a bloquearse»
-  if (destaca > 0) rot.push({ txt: 'VA A BLOQUEARSE', pos: enPantalla(cam, -0.40, 0.585, d), w: anchoPant(cam, 0.62, d), op: destaca });
+  if (destaca > 0) rot.push({ txt: 'VA A BLOQUEARSE', pos: enPantalla(cam, -0.50, 0.685, d), w: anchoPant(cam, 0.46, d), op: destaca });
   return { ...ENT, rotulos: rot, exposicion: 1.0 };
 }
 
 // «Y abre (0,27) una válvula (0,73): le quita (1,46) presión (1,86) a esa rueda (2,50),»
+const AZV = -PI / 2 + 0.26;   // de frente al corte x = XA (desde −x), un poco desde el lado de la centralita
 function planoValvula(S, tl, m, dur) {
   MOD.position.set(0, H0, 0); MOD.rotation.set(0, 0, 0); cortar('A');
   poseBomba(0.6);
@@ -782,35 +842,36 @@ function planoValvula(S, tl, m, dur) {
   // caudal: empieza al abrirse y es fuerte en «quita presión»; el acumulador se llena (su pistón baja contra el muelle)
   const q = t => 0.25 * sm(t, ma, ma + 0.15) + 0.75 * sm(t, mq - 0.15, mq + 0.15) - 0.6 * sm(t, mr, mr + 0.5);
   let av = 0; for (let t = 0; t < tl; t += 1 / 120) av += q(t) / 120;
-  const llen = cl(av / 1.7), yb = -ACU_CARRERA * eo(llen);
+  const llen = cl(av / 1.7), yb = -ACU_CARRERA * eo(llen), top = ACU_Y0 + 0.0060;
   ACU.pg.position.y = yb; ACU.mu.scale.z = (ACU.L0 + yb) / ACU.L0;
-  LIQ.acu.position.y = 0; LIQ.acu.scale.y = Math.max(1e-5, -yb); LIQ.acu.position.y = ACU_Y0 + 0.0060 + yb - (ACU_Y0 + 0.0060 + yb) + (ACU_Y0 + 0.0060) - 0.0000;
-  { const top = ACU_Y0 + 0.0060, bot = top + yb; LIQ.acu.scale.y = Math.max(1e-5, top - bot); LIQ.acu.position.y = top + 0.5 * 0; LIQ.acu.position.y = top; }
-  // burbujas: bajan por el tubo de la rueda, por el canal, cruzan la válvula de escape y caen al acumulador
+  LIQ.acu.position.y = top; LIQ.acu.scale.y = Math.max(1e-5, -yb);   // el líquido ocupa lo que deja el pistón al bajar
+  // partículas: bajan por el tubo de la rueda, por el canal, cruzan la válvula de escape y caen al acumulador
   const fl = LINEAS.FL, ruta = [];
-  for (let i = 60; i >= 0; i--) ruta.push(fl.curva.getPointAt(Math.min(1, i / 60 * 0.42)));
+  for (let i = 60; i >= 0; i--) ruta.push(fl.curva.getPointAt(Math.min(1, i / 60 * 0.40)));
   ruta.push(V(XA, MB.Y - PU(0).sA - 0.0016, ZR), V(XA, YOUT + 0.0018, ZR), V(XA, YOUT, 0.0060), V(XA, YOUT, 0.0010), V(XA, YOUT, -0.0030), V(XA, -0.0175, -0.0030), V(XA, -0.0195, LPA.z));
-  const wv = ruta.map((p, i) => i < 61 ? 0.0011 : 0.0009);
+  const wv = ruta.map((p, i) => i < 61 ? 0.0010 : 0.0008);
   LIQ.bu.visible = true;
-  burbujas([{ pts: ruta, n: 70, sem: 1, av: av * 0.11, w: wv, lat: dl => V(1, 0, 0).cross(dl).normalize(), n0: V(1, 0, 0), prof: 0.00005, rad: 0.00034 }], sm(tl, ma, ma + 0.2));
-  // cámara: la sección de frente, un poco desde delante y arriba; empujón suave hacia las válvulas en «abre»
-  const k1 = eo(sm(tl, ma - 0.05, ma + 1.0)), tgt = W(XA, lerp(0.006, 0.000, k1), lerp(0.010, 0.008, k1));
-  camara(S, orbita(tgt, lerp(0.40, 0.33, k1) - 0.006 * tl, -PI / 2 + 0.30, 0.13), tgt, 30);
-  const cam = S.cam, rot = [];
+  burbujas([{ pts: ruta, n: 64, sem: 1, av: av * 0.11, w: wv, lat: dl => V(1, 0, 0).cross(dl).normalize(), n0: V(1, 0, 0), prof: 0.00036, rad: 0.00030 }], sm(tl, ma, ma + 0.2));
+  // cámara: la sección de frente, un poco desde delante y desde arriba; en «abre», empujón suave hacia las válvulas
+  const k1 = eo(sm(tl, ma - 0.04, ma + 1.0)), tgt = W(XA, lerp(0.012, 0.002, k1), lerp(0.012, 0.008, k1));
+  camara(S, orbita(tgt, lerp(0.44, 0.335, k1) - 0.008 * tl, AZV, 0.12), tgt, 30); luces(AZV, { kAz: -0.70, kEl: 0.72 });
+  const cam = S.cam, rot = [], d = 0.25;
   const opV = sm(tl, mv - 0.03, mv + 0.15);
-  if (opV > 0) { const p = W(XA, YOUT, 0.0010), pl = W(XA, -0.050, -0.050); rot.push({ txt: 'VÁLVULA', punto: true, pos: pl.clone().add(V(0, -0.006, 0)), w: 0.040, op: opV, linea: p, lineaDesde: pl }); }
+  if (opV > 0) rot.push({ txt: 'VÁLVULA', punto: true, pos: enPantalla(cam, -0.46, -0.25, d), w: anchoPant(cam, 0.40, d), op: opV, linea: W(XA, YOUT, 0.0030), lineaDesde: enPantalla(cam, -0.46, -0.215, d) });
+  // «presión»: barra a la derecha, arriba, que baja (sin cifras)
   const opP = sm(tl, mp - 0.03, mp + 0.12);
   if (opP > 0) {
-    const nivel = lerp(0.92, 0.18, eo(sm(tl, mp, mp + 0.8))), base = W(XA, MB.Y + 0.020, -0.030), alto = 0.034, ancho = 0.0075;
-    const b = LUZ.bar; b.bar.visible = true; b.bar.position.copy(base); b.bar.quaternion.copy(cam.quaternion); b.bar.scale.set(ancho, alto / 4, 1);
-    b.rl.scale.y = Math.max(0.001, nivel); b.fm.material.opacity = opP; b.rl.material.opacity = opP * 0.92;
-    const arriba = base.clone().add(V(0, 1, 0).applyQuaternion(cam.quaternion).multiplyScalar(alto + 0.007));
-    rot.push({ txt: 'PRESIÓN', sub: 'RUEDA DEL. IZQ.', pos: arriba, w: 0.046, op: opP });
+    const nivel = lerp(0.90, 0.16, eo(sm(tl, mp + 0.05, mp + 0.85))), b = LUZ.bar, sx = 0.56, sy = 0.30;
+    b.bar.visible = true; b.bar.position.copy(enPantalla(cam, sx, sy, d)); b.bar.quaternion.copy(cam.quaternion);
+    b.rl.scale.y = Math.max(1e-4, (BAR.h - 4 * BAR.lt) * nivel); b.fm.material.opacity = opP; b.rl.material.opacity = opP * 0.9;
+    rot.push({ txt: 'PRESIÓN', sub: 'RUEDA DEL. IZQ.', pos: enPantalla(cam, sx, sy + BAR.h / (Math.tan(cam.fov * PI / 360) * d) + 0.075, d), w: anchoPant(cam, 0.40, d), op: opP,
+      linea: MOD.localToWorld(LINEAS.FL.curva.getPointAt(0.05).clone()), lineaDesde: enPantalla(cam, sx - 0.06, sy + 0.02, d) });
   }
   return { ...ENT, rotulos: rot, exposicion: 1.0 };
 }
 
 // «Y ese temblor (0,44) es su bomba (1,40) devolviendo (1,72) el líquido de frenos (2,44)…»
+const AZB = 0.40;   // de frente al corte z = ZB (desde el lado de la centralita, que no está), un poco desde la derecha
 function planoBomba(S, tl, m, dur) {
   const mt = m.temblor ?? 0.44, mb = m.bomba ?? 1.40, md = m.devolviendo ?? 1.72, ml = m.liquido ?? 2.44;
   // el motor arranca en «temblor»: la excéntrica gira ≈ 7 vueltas por segundo (más deprisa no se vería en vídeo)
@@ -821,23 +882,29 @@ function planoBomba(S, tl, m, dur) {
   MOD.rotation.set(A * 2.2 * Math.sin(f * 29 * tl + 1.1), A * 1.8 * Math.sin(f * 41 * tl), A * 2.5 * Math.sin(f * 33 * tl + 2.4));
   cortar('B');
   poseBomba(th, sm(tl, mt, mt + 0.2));
-  // burbujas: del pistón izquierdo (y del derecho) suben por la salida, pasan la bola, van al puerto y salen por el tubo hacia el pedal
-  let av = 0; for (let t = 0; t < tl; t += 1 / 240) { const th2 = 2 * PI * 7.0 * Math.max(0, t - mt); av += (0.35 + 0.65 * Math.max(0, -Math.sin(th2))) * sm(t, md - 0.15, md + 0.15) / 240; }
+  // partículas: de cada pistón suben por la salida, pasan la bola, van al puerto del cilindro maestro y salen por su tubo hacia el pedal,
+  // a empujones (cada carrera del pistón)
+  let av = 0; for (let t = 0; t < tl; t += 1 / 240) { const th2 = 2 * PI * 7.0 * Math.max(0, t - mt); av += (0.30 + 0.70 * Math.max(0, Math.sin(th2))) * sm(t, md - 0.15, md + 0.15) / 240; }
   const rutas = [];
   for (const sg of [-1, 1]) {
-    const Ln = LINEAS[sg < 0 ? 'MC1' : 'MC2'], r = [V(sg * 0.028, YP, ZB), V(sg * 0.026, YP + 0.003, ZB), V(sg * 0.026, 0.008, ZB), V(sg * XM, 0.008, ZB), V(sg * XM, MB.Y - PU(1).sF, ZB)];
+    const Ln = LINEAS[sg < 0 ? 'MC1' : 'MC2'], r = [V(sg * 0.027, YP, ZB), V(sg * 0.026, YP + 0.0035, ZB), V(sg * 0.026, 0.008, ZB), V(sg * XM, 0.008, ZB), V(sg * XM, MB.Y - PU(1).sF, ZB)];
     for (let i = 1; i <= 90; i++) r.push(Ln.curva.getPointAt(i / 90 * 0.62));
-    rutas.push({ pts: r, n: sg < 0 ? 80 : 50, sem: sg < 0 ? 3 : 7, av: av * 0.16, w: r.map((p, i) => i < 2 ? 0.0012 : i < 5 ? 0.0008 : 0.0010), lat: dl => V(0, 0, 1).cross(dl).normalize(), n0: V(0, 0, -1), prof: 0.00005, rad: 0.00036 });
+    rutas.push({ pts: r, n: sg < 0 ? 72 : 44, sem: sg < 0 ? 3 : 7, av: av * 0.16, w: r.map((p, i) => i < 2 ? 0.0010 : i < 5 ? 0.0007 : 0.0010), lat: dl => V(0, 0, 1).cross(dl).normalize(), n0: V(0, 0, -1), prof: 0.00036, rad: 0.00032 });
   }
   LIQ.bu.visible = true; burbujas(rutas, sm(tl, md - 0.1, md + 0.15));
-  // cámara: la sección de la bomba de frente; en «líquido de frenos» sigue el tubo que sale hacia arriba a la izquierda
+  // cámara: la sección de la bomba, en tres cuartos suaves; en «líquido de frenos» sigue el tubo que sale hacia arriba a la izquierda
   const k1 = eio(sm(tl, ml - 0.05, Math.min(dur, ml + 1.15))), Ln = LINEAS.MC1;
-  const t0 = W(-0.004, -0.002, ZB), t1 = MOD.localToWorld(Ln.curva.getPointAt(0.30).clone()), tgt = t0.clone().lerp(t1, k1);
-  camara(S, orbita(tgt, lerp(0.40, 0.30, k1) - 0.008 * Math.min(tl, ml), lerp(0.22, 0.12, k1), lerp(0.14, 0.10, k1)), tgt, 30);
-  const rot = [];
-  const opB = sm(tl, mb - 0.03, mb + 0.15) * (1 - sm(tl, ml + 0.3, ml + 0.6));
-  if (opB > 0) { const p = W(-0.011, YP + 0.004, ZB), pl = W(-0.030, -0.052, ZB); rot.push({ txt: 'BOMBA', punto: true, pos: pl.clone().add(V(0, -0.0055, 0)), w: 0.036, op: opB, linea: p, lineaDesde: pl }); }
+  const t0 = W(-0.002, -0.004, ZB), t1 = MOD.localToWorld(Ln.curva.getPointAt(0.32).clone()), tgt = t0.clone().lerp(t1, k1);
+  const az = lerp(AZB, AZB - 0.12, k1);
+  camara(S, orbita(tgt, lerp(0.42, 0.33, k1) - 0.008 * Math.min(tl, ml), az, lerp(0.17, 0.10, k1)), tgt, 30); luces(az, { kAz: -0.80, kEl: 0.75 });
+  const cam = S.cam, rot = [], d = 0.25;
+  const opB = sm(tl, mb - 0.03, mb + 0.15) * (1 - sm(tl, ml + 0.25, ml + 0.55));
+  if (opB > 0) rot.push({ txt: 'BOMBA', punto: true, pos: enPantalla(cam, -0.40, -0.25, d), w: anchoPant(cam, 0.36, d), op: opB, linea: W(-0.012, YP + 0.002, ZB), lineaDesde: enPantalla(cam, -0.40, -0.215, d) });
   const opL = sm(tl, ml - 0.03, ml + 0.15);
-  if (opL > 0) { const p = MOD.localToWorld(Ln.curva.getPointAt(0.34).clone()), pl = p.clone().add(V(0.030, 0.018, 0)); rot.push({ txt: 'LÍQUIDO DE FRENOS', punto: true, pos: pl.clone().add(V(0.004, 0.005, 0)), w: 0.060, op: opL, linea: p, lineaDesde: pl }); }
+  if (opL > 0) rot.push({ txt: 'LÍQUIDO DE FRENOS', punto: true, pos: enPantalla(cam, 0.30, 0.42, d), w: anchoPant(cam, 0.52, d), op: opL,
+    linea: MOD.localToWorld(Ln.curva.getPointAt(0.40).clone()), lineaDesde: enPantalla(cam, 0.30, 0.385, d) });
   return { ...ENT, rotulos: rot, exposicion: 1.0 };
 }
+
+// para depurar desde la consola del laboratorio (window.dbgEval): S.P.modulo.M.DBG
+export const DBG = { get M() { return M; }, get MOD() { return MOD; }, LIQ, LUZ, TAPAS, VIS, BOM, VAL, ACU, TX: () => TX };

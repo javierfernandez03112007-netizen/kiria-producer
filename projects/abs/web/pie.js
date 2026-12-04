@@ -110,7 +110,7 @@ function texturas() {
       h[i] = v * (0.85 + 0.15 * rnd(cx * 31 + cy * 17)) + 0.12 * f[i];
       c[i] = (0.6 + 0.4 * v) * claro * (0.94 + 0.12 * f[i]);
     }
-    TX.puntoN = normalMap(h, w, H, 2.0); TX.puntoC = texDe(c, w, H, v => [0.245 * v, 0.252 * v, 0.265 * v], true);
+    TX.puntoN = normalMap(h, w, H, 2.0); TX.puntoC = texDe(c, w, H, v => [0.25 * v, 0.247 * v, 0.243 * v], true);
   }
   // REFUERZOS (piel sintética): grano y costura a 2,3 mm del borde. u: 37,5 mm a lo largo; v: 64 mm desde el borde (arriba del lienzo = borde)
   { const w = 512, H = 1024, g = ruido(w, H, 5, 3, 61), g2 = ruido(w, H, 48, 3, 67), h = new Float32Array(w * H), c = new Uint8Array(w * H);
@@ -140,7 +140,7 @@ function texturas() {
   { const w = 256, n = ruido(w, w, 12, 3, 91), c = new Float32Array(w * w);
     for (let y = 0; y < w; y++) for (let x = 0; x < w; x++) { const u = x / w - 0.5, v = (1 - y / w) - 0.46, e = Math.hypot(u / 0.33, v / 0.30); c[y * w + x] = (1 - sm(e, 0.5, 1.05)) * (0.7 + 0.3 * n[y * w + x]); }
     TX.pedalC = texDe(c, w, w, k => { const b = lerp(0.085, 0.15, k); return [b, b, b]; }, true);
-    TX.pedalR = texDe(c, w, w, k => lerp(0.80, 0.42, k)); }
+    TX.pedalR = texDe(c, w, w, k => lerp(0.82, 0.56, k)); }
   return TX;
 }
 
@@ -149,8 +149,8 @@ function materiales(S) {
   const T = texturas(), R = S.R, M = {};
   const rep = (t, a, b = a) => { const c = t.clone(); c.repeat.set(a, b); c.needsUpdate = true; return c; };
   const gris = (m, k, sat = 0) => { m.onBeforeCompile = s => { s.fragmentShader = s.fragmentShader.replace('#include <map_fragment>', '#include <map_fragment>\n  diffuseColor.rgb = mix(vec3(dot(diffuseColor.rgb, vec3(0.2126, 0.7152, 0.0722))), diffuseColor.rgb, ' + sat.toFixed(3) + ');'); }; m.customProgramCacheKey = () => 'gris' + k; return m; };
-  M.punto = new THREE.MeshPhysicalMaterial({ map: T.puntoC, normalMap: T.puntoN, normalScale: new THREE.Vector2(0.9, 0.9), roughness: 0.86, metalness: 0, sheen: 0.7, sheenRoughness: 0.5, sheenColor: new THREE.Color(0x60646c), side: DS });
-  M.refuerzo = new THREE.MeshPhysicalMaterial({ map: T.refC, normalMap: T.refN, roughnessMap: T.refR, roughness: 1, metalness: 0, clearcoat: 0.15, clearcoatRoughness: 0.45, side: DS });
+  M.punto = new THREE.MeshStandardMaterial({ map: T.puntoC, normalMap: T.puntoN, normalScale: new THREE.Vector2(0.9, 0.9), roughness: 0.84, metalness: 0, side: DS });   // punto (sin «sheen»: en SwiftShader cuesta mucho)
+  M.refuerzo = new THREE.MeshStandardMaterial({ map: T.refC, normalMap: T.refN, roughnessMap: T.refR, roughness: 0.92, metalness: 0, side: DS });
   M.espuma = new THREE.MeshStandardMaterial({ roughness: 0.62, metalness: 0, side: DS });          // mapas: en zapatilla()
   M.goma = new THREE.MeshStandardMaterial({ roughness: 1, metalness: 0, side: DS });
   M.gomaCanto = new THREE.MeshStandardMaterial({ color: 0x1b1b1c, roughness: 0.78, metalness: 0, side: DS });
@@ -158,20 +158,20 @@ function materiales(S) {
   M.ojal = new THREE.MeshStandardMaterial({ color: 0x3a3b3e, metalness: 0.7, roughness: 0.42 });
   M.agujero = new THREE.MeshBasicMaterial({ color: 0x050505 });
   M.forro = new THREE.MeshStandardMaterial({ color: 0x18181a, roughness: 0.95, side: DS });
-  M.calcetin = new THREE.MeshPhysicalMaterial({ color: 0x45464a, normalMap: T.canaleN, normalScale: new THREE.Vector2(0.8, 0.8), roughness: 0.95, sheen: 0.5, sheenRoughness: 0.6, sheenColor: new THREE.Color(0x55575c), side: DS });
+  M.calcetin = new THREE.MeshStandardMaterial({ color: 0x45464a, normalMap: T.canaleN, normalScale: new THREE.Vector2(0.8, 0.8), roughness: 0.95, side: DS });
   M.vaquero = gris(R.pbr('vaquero', { rep: [1.3, 4], color: 0x8a8f9a, normal: 1.0 }), 'v', 0.45); M.vaquero.side = DS;
   // pedales
-  M.acero = new THREE.MeshPhysicalMaterial({ color: 0x1c1d1f, metalness: 0.35, roughness: 0.48, clearcoat: 0.25, clearcoatRoughness: 0.5, normalMap: rep(T.granoN, 4), normalScale: new THREE.Vector2(0.2, 0.2), side: DS });   // chapa de acero pintada de negro
+  M.acero = new THREE.MeshStandardMaterial({ color: 0x1e1f21, metalness: 0.4, roughness: 0.4, normalMap: rep(T.granoN, 4), normalScale: new THREE.Vector2(0.2, 0.2), side: DS });   // chapa de acero pintada de negro
   M.aceroClaro = new THREE.MeshStandardMaterial({ color: 0x9a9ea3, metalness: 1, roughness: 0.3 });
-  M.gomaPedal = new THREE.MeshStandardMaterial({ map: T.pedalC, roughnessMap: T.pedalR, roughness: 1, metalness: 0, normalMap: rep(T.granoN, 2), normalScale: new THREE.Vector2(0.35, 0.35) });
-  M.gomaPedalBase = new THREE.MeshStandardMaterial({ color: 0x1e1e1f, roughness: 0.86, metalness: 0, normalMap: rep(T.granoN, 2), normalScale: new THREE.Vector2(0.4, 0.4) });
+  M.gomaPedal = new THREE.MeshStandardMaterial({ map: T.pedalC, roughnessMap: T.pedalR, roughness: 1, metalness: 0, envMapIntensity: 0.6 });
+  M.gomaPedalBase = new THREE.MeshStandardMaterial({ color: 0x1b1b1c, roughness: 0.92, metalness: 0, envMapIntensity: 0.6 });
   M.plasticoNegro = new THREE.MeshStandardMaterial({ color: 0x161617, roughness: 0.55, metalness: 0, normalMap: rep(T.granoN, 5), normalScale: new THREE.Vector2(0.35, 0.35) });
   // interior
   M.moqueta = gris(R.pbr('moqueta', { rep: [1 / 0.32, 1 / 0.32], color: 0x8c8c8c }), 'm'); M.moqueta.vertexColors = true;
   M.alfombrilla = gris(R.pbr('moqueta', { rep: [1 / 0.26, 1 / 0.26], color: 0x6e6e6e }), 'a');
   M.ribete = new THREE.MeshStandardMaterial({ color: 0x1c1c1d, normalMap: T.tejidoN, normalScale: new THREE.Vector2(0.6, 0.6), roughness: 0.85 });
   M.talonera = new THREE.MeshStandardMaterial({ color: 0x141415, roughness: 0.62, metalness: 0, normalMap: rep(T.granoN, 6), normalScale: new THREE.Vector2(0.3, 0.3) });
-  M.guarnecido = new THREE.MeshStandardMaterial({ color: 0x1f2022, roughness: 0.74, metalness: 0, normalMap: rep(T.granoN, 12), normalScale: new THREE.Vector2(0.45, 0.45), side: DS });
+  M.guarnecido = new THREE.MeshStandardMaterial({ color: 0x151617, roughness: 0.62, metalness: 0, normalMap: rep(T.granoN, 12), normalScale: new THREE.Vector2(0.45, 0.45), side: DS });
   M.sombra = (() => { const c = document.createElement('canvas'); c.width = c.height = 128; const g = c.getContext('2d'), rg = g.createRadialGradient(64, 64, 0, 64, 64, 64);
     rg.addColorStop(0, 'rgba(0,0,0,0.8)'); rg.addColorStop(0.45, 'rgba(0,0,0,0.38)'); rg.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = rg; g.fillRect(0, 0, 128, 128);
     return new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(c), transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4, toneMapped: false }); })();
@@ -202,21 +202,24 @@ function zapatilla(M) {
   // ---- texturas que dependen del contorno
   // ENTRESUELA: u = vuelta al contorno (0–1), v = altura sobre la suela (0–48 mm). Arrugas donde dobla el pie y en el talón, suciedad abajo.
   { const w = 2048, H = 192, h = new Float32Array(w * H), su = new Float32Array(w * H), g = ruido(w, H, 2, 2, 101), gg = ruido(w, H, 28, 3, 103), ond = ruido(w, 8, 40, 2, 107);
+    // arrugas de la espuma: trazos cortos y algo torcidos donde dobla el pie (antepié, por los dos lados) y unos pocos en el talón
+    const uDeX = (X, lado) => { const n = lado > 0 ? iP : NP - iP; for (let k = 0; k < n; k++) { const i = lado > 0 ? k : iP + k, a = C[i % NP], b = C[(i + 1) % NP]; if ((a.x - X) * (b.x - X) <= 0 && a.x !== b.x) return (i + (X - a.x) / (b.x - a.x)) / NP; } return 0; };
+    const ARR = []; let sem = 3;
+    const al = () => rnd(sem += 1.37);
+    for (const lado of [1, -1]) for (let k = 0; k < 7; k++) { const X = lerp(0.168, 0.246, (k + 0.5 * al()) / 7.2); ARR.push({ u: uDeX(X, lado), L: lerp(0.010, 0.026, al()), f: lerp(0.22, 0.86, al()), pend: (al() - 0.5) * 0.16, d: lerp(0.45, 1.0, al()) * (1 - 0.5 * sm(Math.abs(X - 0.205), 0.02, 0.045)) }); }
+    for (let k = 0; k < 5; k++) ARR.push({ u: ((al() - 0.5) * 0.16 + 1) % 1, L: lerp(0.016, 0.034, al()), f: lerp(0.3, 0.8, al()), pend: (al() - 0.5) * 0.1, d: lerp(0.25, 0.55, al()) });
     for (let x = 0; x < w; x++) {
-      const o = C[Math.floor(x / w * NP)], X = o.x;
-      const zf = sm(X, 0.15, 0.185) * (1 - sm(X, 0.235, 0.265)), zt = (1 - sm(X, 0.025, 0.085)) * 0.75;
-      const top = Th(X), base = Ho(X), arr = [];
-      if (zf > 0.01) for (let k = 0; k < 4; k++) arr.push([lerp(base + 0.0035, top - 0.004, k / 3) + 0.0009 * Math.sin(x / w * Math.PI * 2 * (17 + k * 3) + k * 1.9), zf * (0.55 + 0.45 * rnd(k * 5.1 + 1)) * sm(ond[(k % 8) * w + x], 0.25, 0.6)]);
-      if (zt > 0.01) for (let k = 0; k < 3; k++) arr.push([lerp(base + 0.006, top - 0.006, k / 2) + 0.0007 * Math.sin(x / w * Math.PI * 2 * (11 + k * 4) + k), zt * (0.5 + 0.5 * rnd(k * 3.3 + 7)) * sm(ond[((k + 4) % 8) * w + x], 0.3, 0.65)]);
+      const u = x / w, o = C[Math.floor(u * NP)], X = o.x, top = Th(X), base = Ho(X), act = [];
+      for (const r of ARR) { const du = (((u - r.u) % 1 + 1.5) % 1 - 0.5) * PER; if (Math.abs(du) < r.L / 2) act.push([lerp(base + 0.0022, top - 0.0025, r.f) + r.pend * du + 0.00025 * Math.sin(du * 900 + r.f * 9), r.d * Math.pow(Math.sin(Math.PI * (du / r.L + 0.5)), 0.7)]); }
       for (let y = 0; y < H; y++) {
         const i = y * w + x, alt = (1 - (y + 0.5) / H) * 0.048;
         let v = 0.10 * g[i], val = 0;
-        for (const [yc, d] of arr) { const e = (alt - yc) / 0.00055; v -= d * Math.exp(-e * e); v += 0.35 * d * Math.exp(-Math.pow((alt - yc - 0.0011) / 0.0009, 2)); val += d * Math.exp(-e * e * 0.3); }
-        h[i] = v; su[i] = 0.55 * (1 - sm(alt, base + 0.0006, base + 0.006)) + 0.22 * sm(gg[i], 0.55, 0.85) + 0.25 * cl(val);
+        for (const [yc, d] of act) { const e = (alt - yc) / 0.0005; v -= 0.6 * d * Math.exp(-e * e); v += 0.12 * d * Math.exp(-Math.pow((alt - yc - 0.0009) / 0.0008, 2)); val += d * Math.exp(-e * e * 0.35); }
+        h[i] = v; su[i] = 0.55 * (1 - sm(alt, base + 0.0006, base + 0.006)) + 0.22 * sm(gg[i], 0.55, 0.85) + 0.06 * cl(val);
       }
     }
     M.espuma.normalMap = normalMap(h, w, H, 2.6); M.espuma.normalScale = new THREE.Vector2(1, 1);
-    M.espuma.map = texDe(su, w, H, (s, i) => { const b = 0.80 * (0.97 + 0.05 * g[i]) * (1 - 0.32 * s); return [b, b * 0.992, b * 0.965 - 0.02 * s]; }, true);
+    M.espuma.map = texDe(su, w, H, (s, i) => { const b = 0.66 * (0.97 + 0.05 * g[i]) * (1 - 0.32 * s); return [b, b * 0.992, b * 0.965 - 0.02 * s]; }, true);
   }
   // SUELA por debajo: tacos hexagonales al tresbolillo, surcos de flexión, surco del talón y la espuma a la vista en el puente
   { const w = 1024, H = 512, h = new Float32Array(w * H), m = new Uint8Array(w * H), g = ruido(w, H, 3, 2, 111);
@@ -282,13 +285,14 @@ function zapatilla(M) {
   for (let i = 1; i <= iP; i++) bp[i] = Math.max(bp[i], bp[i - 1]);
   for (let i = iP + 1; i < NP; i++) bp[i] = Math.min(bp[i], bp[i - 1]);
   for (let i = 0; i < NP; i++) {
-    const o = C[i], Bi = U.B[i], T = enLinea(i <= iP ? LL : LM, bp[i]), wd = sm(bp[i], bOF - 0.015, bOF + 0.045);
+    const o = C[i], Bi = U.B[i], T = enLinea(i <= iP ? LL : LM, bp[i]), wd = sm(bp[i], bOF - 0.06, bOF + 0.11);
     const h = Math.max(0.005, T.y - Bi.y), hd = Math.hypot(T.x - Bi.x, T.z - Bi.z);
     const hdir = hd > 1e-5 ? V((Bi.x - T.x) / hd, 0, (Bi.z - T.z) / hd) : V(o.nx, 0, o.nz);
     U.C1.push(Bi.clone().add(V(o.nx * 0.0032, 0.52 * h, o.nz * 0.0032)));
     U.C2.push(T.clone().add(V(0, -0.36 * h, 0)).addScaledVector(hdir, 0.15 * hd).lerp(T.clone().addScaledVector(hdir, 0.58 * hd), wd));
     U.T.push(T); U.zeta.push(cl((Bi.z - cz(Bi.x)) / Math.max(0.004, hw(Bi.x) - IN), -1, 1));
   }
+  for (let it = 0; it < 8; it++) { const Q = U.C2.map(q => q.clone()); for (let i = 0; i < NP; i++) U.C2[i].copy(Q[(i - 1 + NP) % NP]).add(Q[(i + 1) % NP]).multiplyScalar(0.25).addScaledVector(Q[i], 0.5); }
   const sup = (a, s) => { const i0 = ((Math.floor(a) % NP) + NP) % NP, i1 = (i0 + 1) % NP, f = a - Math.floor(a), L = A => A[i0].clone().lerp(A[i1], f);
     return bez(L(U.B), L(U.C1), L(U.C2), L(U.T), s); };
   const supN = (a, s) => { const da = sup(a + 0.25, s).sub(sup(a - 0.25, s)), ds = sup(a, Math.min(1, s + 0.01)).sub(sup(a, Math.max(0, s - 0.01))); return da.cross(ds).normalize(); };
@@ -375,7 +379,7 @@ function zapatilla(M) {
     for (let i = 0; i < pts.length; i++) {
       if (i) sA += pts[i].distanceTo(pts[i - 1]);
       const u = i / (pts.length - 1), fin = Math.sqrt(Math.max(0, 1 - Math.pow(sm(u, 0.80, 1.0), 2)));
-      const a = 0.0040 * Math.pow(fin, 0.5) + 0.0003, c = 0.0205 * Math.pow(fin, 0.3) + 0.0003, k = 10 * sm(u, 0.2, 0.6), { n, b } = mar[i], fila = [], fuv = [];
+      const a = 0.0040 * Math.pow(fin, 0.5) + 0.0003, c = lerp(0.0205, 0.0162, sm(u, 0.35, 0.95)) * Math.pow(fin, 0.35) + 0.0003, k = 10 * sm(u, 0.2, 0.6), { n, b } = mar[i], fila = [], fuv = [];
       for (let j = 0; j <= m; j++) { const f = -j / m * Math.PI * 2, cf = Math.cos(f), sf = Math.sin(f);
         const nn = Math.sign(cf) * Math.pow(Math.abs(cf), 2 / 3) * a, bb = Math.sign(sf) * Math.pow(Math.abs(sf), 2 / 3) * c;
         fila.push(pts[i].clone().addScaledVector(n, nn - k * bb * bb).addScaledVector(b, bb)); fuv.push([(bb + 0.03) / TK, sA / TK]); }
@@ -432,24 +436,24 @@ function pedal(M) {
   const pad = PAD0.clone().sub(PV), en = (t, n) => pad.clone().addScaledVector(T0, t).addScaledVector(N0, n);
   const Pg = new THREE.Group(); Pg.matrixAutoUpdate = false; Pg.matrix.makeBasis(V(0, 0, 1), T0, N0).setPosition(pad); G.add(Pg);
   const W = 0.094, H = 0.080;
-  const plano = g => { const p = g.attributes.position, uv = g.attributes.uv; for (let i = 0; i < p.count; i++) uv.setXY(i, p.getX(i) / W + 0.5, p.getY(i) / H + 0.5); return g; };
-  // goma: base con el canto redondeado y 7 estrías (tapa la chapa por delante y por los lados)
-  Pg.add(new THREE.Mesh(plano(new RoundedBoxGeometry(W, H, 0.0125, 3, 0.0034).translate(0, 0, -0.0088)), M.gomaPedalBase));
-  const est = []; for (let k = 0; k < 7; k++) est.push(new RoundedBoxGeometry(W - 0.009, 0.0062, 0.0042, 2, 0.0018).translate(0, -0.0315 + k * 0.0105, -0.0021));
+  // UV por la cara que mira cada vértice (la cara de la goma lleva el desgaste; los cantos, el borde sin gastar)
+  const plano = g => { const p = g.attributes.position, n = g.attributes.normal, uv = g.attributes.uv;
+    for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i), ax = Math.abs(n.getX(i)), ay = Math.abs(n.getY(i)), az = Math.abs(n.getZ(i));
+      if (az >= ax && az >= ay) uv.setXY(i, x / W + 0.5, y / H + 0.5); else if (ax >= ay) uv.setXY(i, 0.015, y / H + 0.5); else uv.setXY(i, x / W + 0.5, 0.015); }
+    return g; };
+  // goma de 10 mm con el canto redondeado y 8 estrías de 2,4 mm (tapa la chapa por delante y por los lados)
+  Pg.add(new THREE.Mesh(plano(new RoundedBoxGeometry(W, H, 0.010, 3, 0.003).translate(0, 0, -0.0074)), M.gomaPedalBase));
+  const est = []; for (let k = 0; k < 8; k++) est.push(new RoundedBoxGeometry(W - 0.012, 0.0058, 0.0034, 2, 0.0014).translate(0, (k - 3.5) * 0.0092, -0.0017));
   Pg.add(new THREE.Mesh(plano(mergeGeometries(est)), M.gomaPedal));
-  Pg.add(new THREE.Mesh(new RoundedBoxGeometry(W - 0.012, H - 0.012, 0.004, 2, 0.0015).translate(0, 0, -0.0168), M.acero));
+  Pg.add(new THREE.Mesh(new RoundedBoxGeometry(W - 0.010, H - 0.010, 0.004, 2, 0.0015).translate(0, 0, -0.0145), M.acero));
   // brazo de chapa de 8 mm: sale por detrás de la goma, se aparta del pie y sube hasta el eje
   const q0 = en(0, -0.011), q1 = en(0.09, -0.048), q2 = en(0.30, 0.025), q3 = V(0, 0, 0);
   G.add(new THREE.Mesh(barrido(s => { const p = bez(q0, q1, q2, q3, s); return { x: p.x, y: p.y, z: 0, w: lerp(0.0125, 0.0170, s), h: 0.0042, rc: 0.0017 }; }, 72, 5), M.acero));
-  // refuerzo soldado entre el brazo y la chapa
-  { const s = new THREE.Shape(); s.moveTo(-0.018, 0); s.lineTo(0.018, 0); s.lineTo(0.004, 0.026); s.lineTo(-0.004, 0.026); s.closePath();
-    const g = new THREE.ExtrudeGeometry(s, { depth: 0.003, bevelEnabled: true, bevelThickness: 0.0008, bevelSize: 0.0008, bevelSegments: 2 }); g.translate(0, 0, -0.0015);
-    const m = new THREE.Mesh(g, M.acero); m.matrixAutoUpdate = false; m.matrix.makeBasis(V(0, 0, 1).cross(T0).negate(), T0, V(0, 0, 1)).setPosition(en(0.0, -0.0185)); }
   // casquillo del eje
   G.add(new THREE.Mesh(new THREE.CylinderGeometry(0.0150, 0.0150, 0.030, 32).rotateX(Math.PI / 2), M.acero));
   G.add(new THREE.Mesh(new THREE.CylinderGeometry(0.0075, 0.0075, 0.070, 20).rotateX(Math.PI / 2), M.aceroClaro));
   sombras(G);
-  return { G, en };
+  return { G, en, brazo: s => bez(q0, q1, q2, q3, s) };
 }
 
 // ------------------------------------------------------------------ ACELERADOR de suelo (plástico negro, bisagra abajo)
@@ -492,7 +496,7 @@ function interior(M) {
     const g = rejilla(P, UV); g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
     const m = new THREE.Mesh(g, M.moqueta); m.receiveShadow = true; G.add(m); }
   // alfombrilla: rectángulo redondeado en (s, z), 6,5 mm de grueso, con ribete
-  const sA = sDeX(-0.44), sB = sDeX(0.43), zA = -0.272, zB = 0.236, rr = 0.04;
+  const sA = sDeX(-0.44), sB = sDeX(0.232), zA = -0.272, zB = 0.236, rr = 0.04;
   const redondo = (s, z, r) => { const cs = cl(s, sA + r, sB - r), czz = cl(z, zA + r, zB - r), ds = s - cs, dz = z - czz, l = Math.hypot(ds, dz); return l > r ? [cs + ds / l * r, czz + dz / l * r] : [s, z]; };
   { const P = [], UV = [], ns = 90, nz = 50;
     for (let i = 0; i <= ns; i++) { const fila = [], fuv = [];
@@ -542,14 +546,28 @@ function interior(M) {
 // ------------------------------------------------------------------ LUCES (dentro del grupo de la pieza)
 function luces() {
   const G = new THREE.Group();
-  // la luz fría de la calle que entra por la ventanilla del conductor (arriba a la izquierda), con sombra
-  const ventana = new THREE.SpotLight(0xccd6f0, 6.0, 0, 0.42, 0.9, 2); ventana.position.set(0.02, 1.10, -0.95); ventana.target.position.set(0.22, 0.10, 0.03);
+  // luz de arriba: la farola que entra por el parabrisas y la ventanilla, fría, con sombra (modela la zapatilla de arriba abajo)
+  const ventana = new THREE.SpotLight(0xdfe5f2, 9.0, 0, 0.30, 0.8, 2); ventana.position.set(0.20, 1.20, -0.25); ventana.target.position.set(0.25, 0.12, 0.0);
   ventana.castShadow = true; ventana.shadow.mapSize.set(1024, 1024); ventana.shadow.camera.near = 0.6; ventana.shadow.camera.far = 2.6; ventana.shadow.bias = -0.0004; ventana.shadow.normalBias = 0.0015;
-  // contraluz frío muy suave (por el parabrisas / la otra ventanilla) y rebote cálido de la consola
-  const contra = new THREE.SpotLight(0xc0cae6, 1.0, 0, 0.55, 1, 2); contra.position.set(0.85, 0.70, 0.55); contra.target.position.set(0.22, 0.17, 0.0);
-  const calido = new THREE.PointLight(0xffc496, 0.014, 0, 2); calido.position.set(0.28, 0.42, 0.30);
-  G.add(ventana, ventana.target, contra, contra.target, calido);
-  return { G, ventana, contra, calido };
+  // contraluz frío desde delante (recorta el brazo del pedal, la goma y la puntera), relleno muy flojo desde el lado de la puerta y un
+  // rebote cálido casi nada desde la consola
+  const contra = new THREE.SpotLight(0xc8d2ee, 3.0, 0, 0.55, 1, 2); contra.position.set(0.75, 0.70, -0.30); contra.target.position.set(0.27, 0.15, 0.0);
+  const relleno = new THREE.SpotLight(0xb8c4e0, 1.2, 0, 0.6, 1, 2); relleno.position.set(0.20, 0.35, -1.10); relleno.target.position.set(0.25, 0.15, 0.0);
+  G.add(ventana, ventana.target, contra, contra.target, relleno, relleno.target);
+  return { G, ventana, contra, relleno };
+}
+
+// viñeta suave de objetivo (oscurece las esquinas; sin brillos): un plano pegado delante de la cámara, solo en los planos de esta pieza
+function vineta() {
+  const c = document.createElement('canvas'); c.width = c.height = 256; const g = c.getContext('2d'), rg = g.createRadialGradient(128, 128, 40, 128, 128, 182);
+  rg.addColorStop(0, 'rgba(0,0,0,0)'); rg.addColorStop(0.55, 'rgba(0,0,0,0.18)'); rg.addColorStop(1, 'rgba(0,0,0,0.75)'); g.fillStyle = rg; g.fillRect(0, 0, 256, 256);
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(c), transparent: true, depthTest: false, depthWrite: false, toneMapped: false }));
+  m.renderOrder = 20; m.frustumCulled = false; return m;
+}
+function ponerVineta(S, k = 1) {
+  const v = Z.vin, d = 0.02, h = 2 * d * Math.tan(THREE.MathUtils.degToRad(S.cam.fov / 2)), w = h * S.cam.aspect;
+  S.cam.updateMatrixWorld(); const F = new THREE.Vector3(0, 0, -1).applyQuaternion(S.cam.quaternion);
+  v.position.copy(S.cam.position).addScaledVector(F, d); v.quaternion.copy(S.cam.quaternion); v.scale.set(w * 1.04, h * 1.04, 1); v.material.opacity = k; v.visible = k > 0;
 }
 
 // ------------------------------------------------------------------ build
@@ -563,7 +581,8 @@ export async function build(S) {
   const int = interior(M); G.add(int.G);
   const luz = luces(); G.add(luz.G);
   const mancha = new THREE.Mesh(new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), M.sombra); mancha.renderOrder = 2; G.add(mancha);
-  Z = { G, M, zap, ped, acel, int, luz, mancha };
+  const vin = vineta(); G.add(vin);
+  Z = { G, M, zap, ped, acel, int, luz, mancha, vin };
   return { G };
 }
 
@@ -580,7 +599,7 @@ function marcoPad(th) {
 }
 // coloca el pedal (th) y la zapatilla: apoyada en la goma según thPie, separada «gap», girada alrededor del talón «levanta» (rad, + = la punta sube)
 function poner({ th, thPie = th, gap = 0, levanta = 0, cab = 0, gui = 0, ala = 0 }) {
-  Z.ped.G.rotation.z = th;
+  Z.ped.G.rotation.z = th; Z.ped.G.updateMatrixWorld(true);
   const { Pc, n, tg } = marcoPad(thPie);
   const Mx = new THREE.Matrix4().makeTranslation(Pc.x + n.x * gap, Pc.y + n.y * gap, ZPIE)
     .multiply(new THREE.Matrix4().makeBasis(tg, n, V(0, 0, 1)))
@@ -609,66 +628,83 @@ function poner({ th, thPie = th, gap = 0, levanta = 0, cab = 0, gui = 0, ala = 0
 // ------------------------------------------------------------------ cámara
 function camara(S, p, m, fov) { S.cam.position.copy(p); S.cam.up.set(0, 1, 0); S.cam.lookAt(m); if (S.cam.fov !== fov) { S.cam.fov = fov; S.cam.updateProjectionMatrix(); } }
 const orbita = (c, r, az, el) => V(c.x + r * Math.cos(el) * Math.sin(az), c.y + r * Math.sin(el), c.z + r * Math.cos(el) * Math.cos(az));
-const ENT = { entorno: 'noche', entornoOpc: { int: 0.22, rot: 2.2, fondo: 0x000000 } };
+const ENT = { entorno: 'noche', entornoOpc: { int: 0.10, rot: 2.2, fondo: 0x000000 } };
+// laboratorio: o.luz = { env, ki, kp, kt, ka, ci, cp, ct, wi } cambia las luces para probar
+function ent(o) {
+  const L = o.luz; if (!L) return ENT;
+  const l = Z.luz, set = (v, a) => a && v.set(a[0], a[1], a[2]);
+  set(l.ventana.position, L.kp); set(l.ventana.target.position, L.kt); if (L.ki !== undefined) l.ventana.intensity = L.ki; if (L.ka) l.ventana.angle = L.ka;
+  set(l.contra.position, L.cp); set(l.contra.target.position, L.ct); if (L.ci !== undefined) l.contra.intensity = L.ci; if (L.ri !== undefined) l.relleno.intensity = L.ri;
+  l.G.updateMatrixWorld(true);
+  return { ...ENT, entornoOpc: { ...ENT.entornoOpc, ...(L.env !== undefined ? { int: L.env } : {}), ...(L.rot !== undefined ? { rot: L.rot } : {}) } };
+}
 function visibles({ puerta = false } = {}) {
+  Z.vin.visible = true;
   Z.int.G.visible = true; Z.int.puerta.visible = puerta; Z.ped.G.visible = true; Z.acel.visible = true; Z.luz.G.visible = true; Z.mancha.visible = true;
 }
 
+// punto del mundo que se ve en (nx, ny) de la pantalla (−1…1) a la misma profundidad que «ref», y el ancho de la pantalla (m) a esa profundidad
+function enPantalla(S, nx, ny, ref) {
+  S.cam.updateMatrixWorld();
+  const e = S.cam.matrixWorld.elements, Rr = V(e[0], e[1], e[2]), Uu = V(e[4], e[5], e[6]), F = V(-e[8], -e[9], -e[10]);
+  const dz = ref.clone().sub(S.cam.position).dot(F), ty = Math.tan(THREE.MathUtils.degToRad(S.cam.fov / 2)) * dz, tx = ty * S.cam.aspect;
+  return { p: S.cam.position.clone().addScaledVector(F, dz).addScaledVector(Rr, nx * tx).addScaledVector(Uu, ny * ty), ancho: 2 * tx };
+}
+
 export function plano(S, nombre, tl, o = {}) {
-  const m = o.m || {}, dur = o.dur || 3;
+  const m = o.m || {}, dur = o.dur || 3, MB = o.mb ?? 4;   // desenfoque de movimiento (subfotogramas) mientras el pedal tiembla
   if (nombre === 'vibra') {
     // «el pedal (0,09) vibra… (0,57)»: la zapatilla pisando el freno; en «vibra» el pedal empieza a dar golpes contra la suela
     visibles();
     const mp = m.pedal ?? 0.09, mv = m.vibra ?? 0.57;
-    const p = pulso(tl) * sm(tl, mv - 0.03, mv + 0.05);
-    const th = TH_PISADO + 0.008 * (1 - eo(cl(tl / 0.4))) - AMP * p;
-    poner({ th, cab: -0.006 * p });
-    const c = V(0.235, 0.19, 0.0), u = tl / dur;
-    camara(S, orbita(c, lerp(0.74, 0.70, eio(u)), lerp(-2.30, -2.24, u), lerp(0.05, 0.07, u)), c, 32);
-    const ancla = Z.ped.en(0.20, -0.002).applyMatrix4(Z.ped.G.matrixWorld);
-    const R = new THREE.Vector3().setFromMatrixColumn(S.cam.matrixWorld, 0), Up = new THREE.Vector3().setFromMatrixColumn(S.cam.matrixWorld, 1);
-    const pl = ancla.clone().addScaledVector(R, -0.05).addScaledVector(Up, 0.075);
-    return { ...ENT, rotulos: [{ txt: 'PEDAL DE FRENO', punto: true, pos: pl.clone().addScaledVector(Up, 0.010), w: 0.15, op: sm(tl, mp - 0.02, mp + 0.2), linea: ancla, lineaDesde: pl }] };
+    const env = sm(tl, mv - 0.03, mv + 0.04), p = pulso(tl) * env;
+    poner({ th: TH_PISADO + 0.006 * (1 - eo(cl(tl / 0.4))) - AMP * p, cab: -0.004 * p });
+    const c = V(0.235, 0.150, 0.0), u = tl / dur;
+    camara(S, orbita(c, lerp(0.82, 0.78, eio(u)), Math.PI - 0.18 - 0.03 * u, 0.05), c, 36);
+    // «• PEDAL DE FRENO» arriba, con su línea fina hasta el brazo del pedal
+    ponerVineta(S);
+    const ancla = Z.ped.en(0.025, -0.017).applyMatrix4(Z.ped.G.matrixWorld), a = ancla.clone().project(S.cam), nx = cl(a.x + 0.12, -0.22, 0.22);
+    const L = enPantalla(S, nx, 0.62, ancla), D = enPantalla(S, nx, 0.575, ancla);
+    return { ...ent(o), mb: env > 0.01 ? MB : 0, rotulos: [{ txt: 'PEDAL DE FRENO', punto: true, pos: L.p, w: 0.50 * L.ancho, op: sm(tl, mp - 0.02, mp + 0.2), linea: ancla, lineaDesde: D.p }] };
   }
   if (nombre === 'duda') {
     // «¿Y qué tienes que hacer tú (0,97) cuando vibra (1,45)? Al final te lo digo (2,05)»: el pedal sigue golpeando; el pie se levanta
     // un poco (lo que hace casi todo el mundo) y se queda dudando encima
     visibles();
     const mt = m.tu ?? 0.97, mvb = m.vibra ?? 1.45, mf = m.final ?? 2.05;
-    const lev = eio(sm(tl, mt - 0.2, mvb + 0.05)), duda = Math.sin((tl - mf) * Math.PI * 2 * 0.75) * sm(tl, mf - 0.25, mf + 0.35);
-    const p = pulso(tl), thBase = TH_PISADO - 0.032 * lev;
-    poner({ th: thBase - AMP * p, thPie: thBase - AMP * p * (1 - sm(lev, 0, 0.3)), levanta: 0.088 * lev + 0.014 * duda, gui: 0.03 * duda * lev });
-    const c = V(0.215, 0.165, 0.0), u = tl / dur;
-    camara(S, orbita(c, lerp(0.86, 0.82, eio(u)), lerp(-1.82, -1.76, u), 0.03), c, 34);
-    return { ...ENT };
+    const lev = eio(sm(tl, mt - 0.22, mvb + 0.02)), duda = Math.sin((tl - mf + 0.1) * Math.PI * 2 * 0.7) * sm(tl, mf - 0.2, mf + 0.4);
+    const p = pulso(tl), thBase = TH_PISADO - 0.03 * lev;
+    poner({ th: thBase - AMP * p, thPie: thBase - AMP * p * (1 - sm(lev, 0, 0.25)), levanta: 0.115 * lev + 0.018 * duda * lev, gui: 0.025 * duda * lev });
+    const c = V(0.225, 0.155, 0.0), u = tl / dur;
+    camara(S, orbita(c, lerp(0.94, 0.90, eio(u)), Math.PI + 0.22, 0.08), c, 34); ponerVineta(S);
+    return { ...ent(o), mb: MB };
   }
   if (nombre === 'patada') {
     // «hacia tu pie (0,57)»: primer plano de la goma contra la suela; en «pie» el pedal da una patada hacia arriba y sigue temblando
     visibles();
     const mpie = m.pie ?? 0.57, k = tl - mpie;
-    const golpe = k < 0 ? 0 : k < 0.035 ? Math.sin(k / 0.035 * Math.PI / 2) : Math.exp(-(k - 0.035) / 0.09);
-    const vib = pulso(tl) * (0.45 + 0.55 * sm(tl, mpie, mpie + 0.05));
-    const th = TH_PISADO - 0.024 * golpe - AMP * vib, rebote = k < 0 ? 0 : 0.012 * Math.sin(cl(k / 0.24) * Math.PI) * Math.exp(-k / 0.35);
-    poner({ th, levanta: rebote, cab: -0.004 * vib });
-    const c = V(0.255, 0.205, 0.0), u = tl / dur;
-    camara(S, orbita(c, lerp(0.40, 0.385, eio(u)), -2.45, 0.10), c, 30);
-    return { ...ENT };
+    const golpe = k < 0 ? 0 : k < 0.035 ? Math.sin(k / 0.035 * Math.PI / 2) : Math.exp(-(k - 0.035) / 0.10);
+    const vib = pulso(tl) * (0.5 + 0.5 * sm(tl, mpie, mpie + 0.05));
+    poner({ th: TH_PISADO - 0.030 * golpe - AMP * vib, levanta: k < 0 ? 0 : 0.010 * Math.sin(cl(k / 0.25) * Math.PI) * Math.exp(-k / 0.35), cab: -0.004 * vib });
+    const c = V(0.266, 0.150, 0.0), u = tl / dur;
+    camara(S, orbita(c, lerp(0.44, 0.42, eio(u)), Math.PI - 0.30, 0.10), c, 30); ponerVineta(S);
+    return { ...ent(o), mb: MB };
   }
   if (nombre === 'afondo') {
     // «Así que, cuando vibre (1,11): pisa (1,80) a fondo (2,29), no sueltes… (3,05)»: el pie empuja el pedal hasta el fondo y se queda
     // ahí, firme, aunque el pedal siga temblando; la cámara se acerca una vez
     visibles();
     const mvi = m.vibre ?? 1.11, mpi = m.pisa ?? 1.80, mfo = m.fondo ?? 2.29;
-    const baja = eo(sm(tl, mpi - 0.06, mfo - 0.12)), thBase = lerp(TH_PISADO - 0.012, TH_FONDO, baja);
-    const p = pulso(tl) * sm(tl, mvi - 0.03, mvi + 0.05) * (1 - 0.3 * baja);
-    poner({ th: thBase - AMP * p, cab: -0.012 * baja - 0.004 * p });
-    const c = V(0.235, 0.175, 0.0), emp = eo(sm(tl, mpi - 0.05, mpi + 1.05));
-    camara(S, orbita(c, lerp(0.92, 0.66, emp), lerp(-2.05, -2.15, emp), lerp(0.16, 0.11, emp)), c, 33);
-    return { ...ENT };
+    const baja = eo(sm(tl, mpi - 0.05, mfo - 0.10)), thBase = lerp(TH_PISADO - 0.010, TH_FONDO, baja);
+    const env = sm(tl, mvi - 0.03, mvi + 0.04), p = pulso(tl) * env * (1 - 0.25 * baja);
+    poner({ th: thBase - AMP * p, cab: -0.004 * p });
+    const c = V(0.255, 0.150, 0.0), emp = eo(sm(tl, mpi - 0.05, mpi + 1.1));
+    camara(S, orbita(c, lerp(0.95, 0.64, emp), Math.PI - lerp(0.32, 0.26, emp), lerp(-0.04, -0.01, emp)), c, 33); ponerVineta(S);
+    return { ...ent(o), mb: env > 0.01 ? MB : 0 };
   }
   if (nombre === 'zapatilla') {
     // laboratorio: la zapatilla sola, plana, con luz de estudio (o.az, o.el, o.dist)
-    Z.int.G.visible = false; Z.ped.G.visible = false; Z.acel.visible = false; Z.luz.G.visible = false; Z.mancha.visible = false;
+    Z.int.G.visible = false; Z.ped.G.visible = false; Z.acel.visible = false; Z.luz.G.visible = false; Z.mancha.visible = false; Z.vin.visible = false;
     Z.zap.G.matrix.identity(); Z.zap.G.matrixWorldNeedsUpdate = true;
     const c = V(0.15, 0.05, 0), vs = o.vistas || [[o.az ?? 0.9, o.el ?? 0.3, o.dist ?? 0.9]], v = vs[Math.min(vs.length - 1, Math.floor(tl + 1e-6))];
     camara(S, orbita(v[3] ? V(v[3], v[4], v[5]) : c, v[2], v[0], v[1]), v[3] ? V(v[3], v[4], v[5]) : c, v[6] || 30);
@@ -676,8 +712,9 @@ export function plano(S, nombre, tl, o = {}) {
   }
   // vista general (laboratorio)
   visibles({ puerta: o.puerta });
-  poner({ th: o.th ?? TH_PISADO, levanta: o.lev || 0 });
+  const Mx = poner({ th: o.th ?? TH_PISADO, levanta: o.lev || 0 });
+  if (o.debug) { const f = v => v.toArray().map(x => +x.toFixed(3)).join(','); console.error('ERROR dbg talon ' + f(V(0, 0.0075, 0).applyMatrix4(Mx)) + ' bola ' + f(BOLA.clone().applyMatrix4(Mx)) + ' punta ' + f(V(LZ, 0.01, 0).applyMatrix4(Mx)) + ' tobillo ' + f(V(0.07, 0.09, 0).applyMatrix4(Mx)) + ' pad ' + f(marcoPad(o.th ?? TH_PISADO).Pc)); }
   const vs = o.vistas || [[o.az ?? -2.0, o.el ?? 0.1, o.dist ?? 0.9]], v = vs[Math.min(vs.length - 1, Math.floor(tl + 1e-6))], c = v[3] !== undefined ? V(v[3], v[4], v[5]) : V(0.23, 0.18, 0.0);
-  camara(S, orbita(c, v[2], v[0], v[1]), c, v[6] || 34);
-  return { ...ENT, entornoOpc: { ...ENT.entornoOpc, ...(o.ent || {}) } };
+  camara(S, orbita(c, v[2], v[0], v[1]), c, v[6] || 34); ponerVineta(S);
+  return { ...ent(o), entornoOpc: { ...ENT.entornoOpc, ...(o.ent || {}) } };
 }
