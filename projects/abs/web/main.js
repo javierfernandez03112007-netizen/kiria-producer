@@ -164,12 +164,16 @@ function mbPreparar() {
 function renderMB(n, pinta) {
   const M = mbPreparar(), ac = renderer.autoClear, cc = renderer.getClearColor(new THREE.Color()), ca = renderer.getClearAlpha();
   renderer.setRenderTarget(M.acc); renderer.setClearColor(0x000000, 1); renderer.clear(); renderer.setClearColor(cc, ca);
+  const su = renderer.shadowMap.autoUpdate;
   for (let i = 0; i < n; i++) {
+    // el reflejo del asfalto y las sombras, solo en el primer instante (en 1/120 s apenas cambian; así cada fotograma cuesta mucho menos)
+    S.mbSub = i > 0; renderer.shadowMap.autoUpdate = su && i === 0;
     pinta((i / (n - 1) - 0.5) * (0.5 / 60));
     renderer.setRenderTarget(M.rt); renderer.render(scene, cam);
     M.q.material = M.suma; M.suma.uniforms.k.value = 1 / n;
     renderer.autoClear = false; renderer.setRenderTarget(M.acc); renderer.render(M.qs, M.qc); renderer.autoClear = ac;
   }
+  S.mbSub = false; renderer.shadowMap.autoUpdate = su;
   M.q.material = M.fin; renderer.setRenderTarget(null); renderer.render(M.qs, M.qc);
 }
 

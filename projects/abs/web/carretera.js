@@ -105,6 +105,7 @@ function espejo(S, malla) {
   const plano = new THREE.Plane(), clip = new THREE.Vector4(), q = new THREE.Vector4();
   let encima = null;
   malla.onBeforeRender = (renderer, scene, camera) => {
+    if (S.mbSub && rt.texture.image) return;   // desenfoque de movimiento: el reflejo del primer instante vale para los demás
     cp.setFromMatrixPosition(camera.matrixWorld);
     if (cp.y <= 0.001) return;
     rot.extractRotation(camera.matrixWorld);
