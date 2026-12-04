@@ -474,6 +474,23 @@ datos oficiales, respuesta al final y pregunta de bando al cierre («¿abogado o
   juntan y las otras siete vuelven a salir del móvil). **Para rehacer solo lo que cambia: comparar fotograma a fotograma el estado de `historiaAt` del código
   viejo (`git show HEAD:…` a un `.mjs`) y del nuevo con node** → 589 fotogramas exactos; se rehicieron en `out/redo` mientras se acababa el resto. Ojo: los
   `timeout` de `render_final.sh` van en su propio grupo de procesos (matar el grupo del script no los para: matar `-pgid` de cada `timeout`).
+- **«El ABS» (`projects/abs/`, 3/4-12-2026): segundo vídeo de la línea «era tecnológica»** (Javi lo eligió: «El ABS (Recomendado)»). Gancho «Frenas de
+  golpe, el pedal vibra… y es tu coche soltando el freno. Hasta 15 veces por segundo.» + «¿Y qué tienes que hacer tú cuando vibra? Al final te lo digo.»;
+  respuesta «pisa a fondo, no sueltes… y esquiva con el volante»; cierre «Mándaselo a quien levanta el pie cuando el pedal vibra». Fuentes en `FUENTES.md`
+  (Toyota/NHTSA, Lexus y BMW «hasta 15», Bosch, DGT, F1 1994, Saab, NHTSA). Voz de Javi (ElevenLabs), 49,4 s. Planos en `web/historia.js` (17), cada
+  pieza en su archivo: `carretera.js` (calle mojada de noche: el coche quieto y el mundo se mueve; `cine()` integra velocidad, frenada, giro con modelo de
+  bicicleta y los latidos de la pinza a 15 Hz reales con `relojReal`; valla que el coche no esquiva con la rueda bloqueada y sí con ABS), `rueda.js`
+  (rueda 205/55 R16 de estudio: llanta, disco, pinza, buje con corona dentada y sensor), y de tres subagentes en paralelo: `pie.js` (zapatilla en el pedal
+  de noche), `modulo.js` (módulo del ABS: velocidades de las 4 ruedas, válvula y bomba en corte) y `f1.js` (fórmula de 1994 bloqueando con humo en el
+  circuito de Zwartkops, «1994» en 3D). Lecciones: (1) **la llanta plateada salía blanca como de plástico** bajo las farolas → gris grafito (metal 1,
+  rugosidad 0,3); el disco del estudio en la calle brillaba como un plato (→ más oscuro solo en la calle); (2) el HDRI de la plaza tenía el suelo claro y
+  amarillo y teñía todo de dorado → entorno propio con el suelo oscurecido, desaturado y enfriado; (3) **desenfoque de movimiento** (`mb: n` en el plano:
+  n instantes en medio fotograma, obturador de 180°) con el reflejo del asfalto y las sombras solo en el primer instante; (4) planos del pie con media
+  14–19 de 255 → exposición 2,2 (en el móvil se veían negros): **medir la media de cada plano** en la vista previa; (5) rótulos con `enPantalla`/`enCuadro`
+  (posición en la pantalla) y nunca a la altura de los subtítulos (y ≈ 1.430); (6) **un render lanzado suelto (`nohup … &`) muere cuando la sesión se queda
+  sin turno**: el 4-12 a las 09:00 se paró en el fotograma 55 y la máquina se reinició a las 10:30 → lanzarlo con la tarea de fondo de Bash
+  (`run_in_background`, máximo 2 h, relanzar al acabar; `SKIP=1` salta lo hecho) y dejar una comprobación con `send_later`. Javi no ha aprobado máquinas
+  de ayuda para este vídeo («Sigue»): render entero aquí.
 - **«Lotería de Navidad: ¿cuánto te devuelve de verdad tu décimo?» (`projects/loteria_navidad/`, 1-12-2026): elegida por Javi** entre cuatro ideas
   (coche que cae al agua, motor de avión, robo de Amberes, lotería). Guion de 9 frases (140 palabras, ≈ 48 s) con fuentes en `FUENTES.md`: 205 series
   y 4.100 millones de emisión en 2026, 70 % a premios (2.870 M€), el Gordo 400.000 € por décimo con 72.000 para Hacienda (20 % de lo que pasa de
