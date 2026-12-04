@@ -472,10 +472,7 @@ if (length(vW.xz - uPozo.xz) < uPozo.w && vW.y > uPozo.y - 2.5) discard;
 #ifdef B_CORTE
 if (uCorte.w > 0.5 && abs(vW.x - uCorte.x) < uCorte.y && vW.z > uCorte.z && vW.z < uCorte.z + 9.0 && vW.y < 1.5) discard;
 #endif
-#ifdef B_ASF
-float asfBorde = 4.35 - 0.09 * bRuido(vec2(vUN.x * 1.3, 0.5)) - 0.05 * bRuido(vec2(vUN.x * 6.1, 2.5));
-if (vUN.y > asfBorde) discard;
-#endif`);
+`);
     if (o.mez) f = f.replace('#include <map_fragment>', `#ifdef USE_MAP
   vec3 cA = texture2D(map, vMapUv).rgb;
   vec3 cB = texture2D(tColB, vMapUv * uRelB + vec2(0.37, 0.61)).rgb;
@@ -516,17 +513,19 @@ float asfU = vUN.x, asfN = vUN.y, asfW = fwidth(asfN) * 0.7 + 0.0015;
 #define BANDA(a, b) (smoothstep(a - asfW, a + asfW, asfN) * (1.0 - smoothstep(b - asfW, b + asfW, asfN)))
 float asfLum = dot(diffuseColor.rgb, vec3(0.333));
 float asfPin = BANDA(-0.05, 0.05) + BANDA(3.30, 3.45) + BANDA(-3.45, -3.30);
-asfPin *= clamp(0.25 + 1.6 * smoothstep(0.08, 0.3, asfLum + 0.18 * bFbm(vec2(asfU * 2.1, asfN * 7.0))), 0.0, 1.0);
+if (asfPin > 0.0) asfPin *= clamp(0.25 + 1.6 * smoothstep(0.08, 0.3, asfLum + 0.18 * bFbm(vec2(asfU * 2.1, asfN * 7.0))), 0.0, 1.0);
 // rodadas: algo más oscuras y lisas por donde pisan las ruedas
 float asfRod = 0.0; for (int k = 0; k < 4; k++) { float c = (k < 2 ? -1.65 : 1.65) + (k % 2 == 0 ? -0.82 : 0.82); asfRod += 1.0 - smoothstep(0.12, 0.42, abs(asfN - c)); }
 diffuseColor.rgb *= 1.0 - 0.07 * asfRod;
 // frenada del coche (dos marcas de goma que se van hacia la bionda) y la mancha de líquido bajo el morro
-float asfS = clamp((asfU - ${fx(U_IMP - 21)}) / 19.5, 0.0, 1.0), asfC = mix(1.6, 4.05, asfS * asfS);
-float asfFr = 0.0; for (int k = 0; k < 2; k++) { float c = asfC + (k == 0 ? -0.78 : 0.78); asfFr += 1.0 - smoothstep(0.05, 0.11, abs(asfN - c)); }
-asfFr *= smoothstep(${fx(U_IMP - 21)}, ${fx(U_IMP - 17)}, asfU) * (1.0 - smoothstep(${fx(U_IMP - 1.6)}, ${fx(U_IMP - 0.6)}, asfU)) * (0.55 + 0.45 * bRuido(vec2(asfU * 0.8, asfN * 50.0)));
-diffuseColor.rgb *= 1.0 - 0.6 * asfFr;
-float asfMan = 1.0 - smoothstep(0.25, 0.75, length(vec2(asfU - ${fx(U_IMP - 0.2)}, (asfN - 3.75) * 1.4)) + 0.35 * bFbm(vec2(asfU, asfN) * 2.5));
-diffuseColor.rgb *= 1.0 - 0.45 * asfMan;
+float asfFr = 0.0, asfMan = 0.0;
+if (asfU > ${fx(U_IMP - 21.5)} && asfU < ${fx(U_IMP + 1.5)} && asfN > 0.4) {
+  float asfS = clamp((asfU - ${fx(U_IMP - 21)}) / 19.5, 0.0, 1.0), asfC = mix(1.6, 4.05, asfS * asfS);
+  for (int k = 0; k < 2; k++) { float c = asfC + (k == 0 ? -0.78 : 0.78); asfFr += 1.0 - smoothstep(0.05, 0.11, abs(asfN - c)); }
+  asfFr *= smoothstep(${fx(U_IMP - 21)}, ${fx(U_IMP - 17)}, asfU) * (1.0 - smoothstep(${fx(U_IMP - 1.6)}, ${fx(U_IMP - 0.6)}, asfU)) * (0.55 + 0.45 * bRuido(vec2(asfU * 0.8, asfN * 50.0)));
+  asfMan = 1.0 - smoothstep(0.25, 0.75, length(vec2(asfU - ${fx(U_IMP - 0.2)}, (asfN - 3.75) * 1.4)) + 0.35 * bFbm(vec2(asfU, asfN) * 2.5));
+}
+diffuseColor.rgb *= (1.0 - 0.6 * asfFr) * (1.0 - 0.45 * asfMan);
 diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.80, 0.80, 0.77), asfPin);`).replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>
 roughnessFactor = mix(roughnessFactor, 0.55, asfPin); roughnessFactor *= 1.0 - 0.08 * asfRod; roughnessFactor = mix(roughnessFactor, 0.18, asfMan);`)
       .replace('#include <normal_fragment_maps>', `#ifdef USE_NORMALMAP_TANGENTSPACE
@@ -609,13 +608,17 @@ function sepFilas(P, NI, NJ, US) {
 // filas ya separadas se quedan siempre; los conjuntos están anidados) y la columna que un trozo comparte con otro más
 // grueso se pone sobre los segmentos del grueso (sin grietas).
 const LOD_S = { 1: 0, 2: 0.45, 4: 1.4, 8: 4 };
+// los trozos son baldosas de ≤ paso columnas × ≤ PASO_J filas: el recorte por la cámara y por la sombra quita las lejanas
+const PASO_J = 40;
 function trozos(NI, NJ, attrs, giro, j0 = 0, j1 = NJ - 1, paso = 48, lod = null) {
   const out = [], P = attrs.find(a => a[0] === 'position')[1];
   const nivel = (c0, c1) => { if (!lod) return 1; let a = 1e9; for (let c = c0; c <= c1; c++) a = Math.min(a, Math.abs(lod.u[c])); return a < 30 ? 1 : a < 75 ? 2 : a < 180 ? 4 : 8; };
   const filas = m => { const F = []; for (let j = j0; j <= j1; j++) if (m === 1 || j === j0 || j === j1 || (j - j0) % m === 0 || lod.sep[j] >= LOD_S[m] || (j < j1 && lod.sep[j + 1] >= LOD_S[m])) F.push(j); return F; };
   const T = []; for (let c0 = 0; c0 < NI - 1; c0 += paso) { const c1 = Math.min(c0 + paso, NI - 1); T.push([c0, c1, nivel(c0, c1)]); }
   T.forEach(([c0, c1, m], q) => {
-    const F = filas(m), ni = c1 - c0 + 1, nj = F.length, g = new THREE.BufferGeometry();
+    const FT = filas(m), Fv0 = q > 0 && T[q - 1][2] > m ? filas(T[q - 1][2]) : null, Fv1 = q < T.length - 1 && T[q + 1][2] > m ? filas(T[q + 1][2]) : null;
+    for (let g0 = 0; g0 < FT.length - 1; g0 += PASO_J) {
+    const F = FT.slice(g0, Math.min(g0 + PASO_J, FT.length - 1) + 1), ni = c1 - c0 + 1, nj = F.length, g = new THREE.BufferGeometry();
     for (const [nombre, A, k] of attrs) {
       const a = new Float32Array(ni * nj * k);
       for (let i = 0; i < ni; i++) for (let j = 0; j < nj; j++) { const s = ((c0 + i) * NJ + F[j]) * k, d = (i * nj + j) * k; for (let w = 0; w < k; w++) a[d + w] = A[s + w]; }
@@ -623,9 +626,9 @@ function trozos(NI, NJ, attrs, giro, j0 = 0, j1 = NJ - 1, paso = 48, lod = null)
     }
     // costuras con trozos más gruesos
     const pos = g.attributes.position.array;
-    for (const [col, mv] of [[c0, q > 0 ? T[q - 1][2] : m], [c1, q < T.length - 1 ? T[q + 1][2] : m]]) {
-      if (mv <= m) continue;
-      const Fv = filas(mv), i = col - c0;
+    for (const [col, Fv] of [[c0, Fv0], [c1, Fv1]]) {
+      if (!Fv) continue;
+      const i = col - c0;
       for (let t = 0; t < Fv.length - 1; t++) {
         const ja = Fv[t], jb = Fv[t + 1], pa = (col * NJ + ja) * 3, pb = (col * NJ + jb) * 3;
         F.forEach((j, jj) => { if (j <= ja || j >= jb) return; const r = (j - ja) / (jb - ja), d = (i * nj + jj) * 3; for (let w = 0; w < 3; w++) pos[d + w] = mix(P[pa + w], P[pb + w], r); });
@@ -638,6 +641,7 @@ function trozos(NI, NJ, attrs, giro, j0 = 0, j1 = NJ - 1, paso = 48, lod = null)
     }
     g.setIndex(ni * nj > 65000 ? new THREE.Uint32BufferAttribute(idx, 1) : new THREE.Uint16BufferAttribute(idx, 1));
     g.computeBoundingSphere(); g.computeBoundingBox(); g.userData.nivel = m; out.push(g);
+    }
   });
   return out;
 }
@@ -824,11 +828,12 @@ export async function makeBarranco(R, opts = {}) {
 
   // ---------------------------------------------------------------- CARRETERA: asfalto (marcas viales, rodadas y frenada en el shader)
   {
-    const FN = [-3.85, -3.45, -3.3, 0, 3.3, 3.45, 4.0, 4.42], NJ = FN.length;
+    // la última fila es el borde roto del asfalto (va en la geometría, no con discard)
+    const FN = [-3.85, -3.45, -3.3, 0, 3.3, 3.45, 4.0, 4.42], NJ = FN.length, bordeAsf = u => 4.36 - 0.1 * n1(u * 1.3) - 0.04 * n1(u * 3.7 + 5);
     const yR = n => n < -3.3 ? -0.012 * (-3.3 - n) / 0.55 : n > 3.3 ? -0.012 * (n - 3.3) / 1.05 : 0;
     const P = new Float32Array(NI * NJ * 3), UV = new Float32Array(NI * NJ * 2), UN = new Float32Array(NI * NJ * 2), VV = new Float32Array(NI * NJ);
     for (let i = 0; i < NI; i++) for (let j = 0; j < NJ; j++) {
-      const u = US[i], n = FN[j], y = yR(n), [x, , z] = mundo(u, y, n), k = i * NJ + j;
+      const u = US[i], n = j === NJ - 1 ? bordeAsf(u) : FN[j], y = yR(n), [x, , z] = mundo(u, y, n), k = i * NJ + j;
       P[k * 3] = x; P[k * 3 + 1] = y; P[k * 3 + 2] = z; UV[k * 2] = u; UV[k * 2 + 1] = n; UN[k * 2] = u; UN[k * 2 + 1] = n;
       VV[k] = Math.abs(u) < 150 ? visCielo(u, y + 0.03, n, 0, 1, 0) : 0.95;
     }
@@ -1219,10 +1224,23 @@ export async function makeBarranco(R, opts = {}) {
     return { cerca: [mk(cerca.madera, mCorteza, true), mk(cerca.hojas, mHoja, true)], lejos: [mk(lejos.madera, mCorteza, true), mk(lejos.hojas, mHoja, true)] };
   });
   const _m = new THREE.Matrix4(), _q = new THREE.Quaternion(), _e = new THREE.Euler();
+  // cada fotograma: los pinos que se ven (o cuya sombra puede caer en lo que se ve) pasan a las instancias de cerca (< 65 m)
+  // o de lejos; el resto no se pinta. Solo depende de la cámara.
+  const _fr = new THREE.Frustum(), _pm = new THREE.Matrix4(), _sph = new THREE.Sphere();
+  let dPinos = 1e9;
   function repartirArboles(cam) {
-    const cnt = pinos.map(() => [0, 0]);
+    const cnt = pinos.map(() => [0, 0]), conFr = !!cam.isCamera;
+    if (conFr) { cam.updateMatrixWorld(); _pm.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse.copy(cam.matrixWorld).invert()); _fr.setFromProjectionMatrix(_pm); }
+    const dS = E ? V(-E.dir.x, 0, -E.dir.z).normalize().multiplyScalar(0.5 / Math.max(0.2, Math.tan(Math.asin(cl(E.dir.y, -1, 1))))) : V(0, 0, 0);
+    dPinos = 1e9;
     for (const a of arboles) {
+      const H = a.s * VAR[a.v][1];
+      if (conFr) {
+        _sph.center.set(a.x, a.y + 0.55 * H, a.z); _sph.radius = 0.62 * H;
+        if (!_fr.intersectsSphere(_sph)) { _sph.center.set(a.x + dS.x * H, a.y, a.z + dS.z * H); _sph.radius = 0.9 * H; if (!_fr.intersectsSphere(_sph)) continue; }
+      }
       const d = Math.hypot(a.x - cam.position.x, a.y - cam.position.y, a.z - cam.position.z), lod = d < 65 ? 0 : 1, P = pinos[a.v], k = cnt[a.v][lod]++;
+      dPinos = Math.min(dPinos, d - 0.6 * H);
       _m.compose(V(a.x, a.y, a.z), _q.setFromEuler(_e.set(0, a.ry, 0)), V(a.s, a.s, a.s));
       for (const im of (lod ? P.lejos : P.cerca)) { im.setMatrixAt(k, _m); im.geometry.attributes.aVis.array[k] = a.vis; im.setColorAt(k, a.col); }
     }
@@ -1383,7 +1401,7 @@ void main() {
 }`, side: THREE.BackSide, depthWrite: false, depthTest: true,
     });
     // se pinta el último de los opacos: solo se sombrean los píxeles donde no hay nada (prueba de profundidad temprana)
-    cielo = new THREE.Mesh(new THREE.SphereGeometry(2900, 64, 32), mC); cielo.frustumCulled = false; cielo.renderOrder = 1000; cielo.name = 'cielo'; G.add(cielo);
+    cielo = new THREE.Mesh(new THREE.SphereGeometry(2900, 64, 32), mC); cielo.frustumCulled = false; cielo.renderOrder = 1e6; cielo.name = 'cielo'; G.add(cielo);
   }
   {
     const radios = []; for (let r = 360; r < 2750; r *= 1.045) radios.push(r); radios.push(2750);
@@ -1530,6 +1548,23 @@ reflectedLight.indirectDiffuse *= bVisC; reflectedLight.indirectSpecular *= bVis
     agua.uA.uBoxMin.value.set(-90, rioY(0) - 0.3, nPie(0) - 0.3); agua.uA.uBoxMax.value.set(90, 45, nAgua1(0) + 12);
     sondaHecha = true;
   }
+  // orden de pintado de delante a atrás (los píxeles tapados no se sombrean): baldosas por la distancia a su esfera,
+  // las instancias por la de su conjunto. Lo demás de la escena (renderOrder 0) va antes; el cielo, el último.
+  const ORDEN = [];
+  G.traverse(m => {
+    if (!m.isMesh || m === cielo || m.material.transparent) return;
+    if (m.isInstancedMesh) { if (m.name !== 'pinos') { m.computeBoundingSphere(); ORDEN.push({ m, s: m.boundingSphere }); } else ORDEN.push({ m, pinos: true }); }
+    else { if (!m.geometry.boundingSphere) m.geometry.computeBoundingSphere(); ORDEN.push({ m, s: m.geometry.boundingSphere, mw: m.matrixWorld }); }
+  });
+  const _c = V(0, 0, 0);
+  function ordenar(cam) {
+    for (const it of ORDEN) {
+      if (it.pinos) { it.d = dPinos; continue; }
+      _c.copy(it.s.center); if (it.mw) { it.m.updateMatrixWorld(); _c.applyMatrix4(it.m.matrixWorld); }
+      it.d = Math.max(0, _c.distanceTo(cam.position) - it.s.radius);
+    }
+    ORDEN.sort((a, b) => a.d - b.d).forEach((it, k) => { it.m.renderOrder = 10 + k; });
+  }
   function set(t, cam, rend) {
     if (!sondaHecha && rend && o.sonda !== false) capturarSonda(rend);
     U.uT.value = t;
@@ -1538,6 +1573,7 @@ reflectedLight.indirectDiffuse *= bVisC; reflectedLight.indirectSpecular *= bVis
       repartirArboles(cam);
       if (E) ajustarSombra(cam);
       if (cielo) cielo.position.copy(cam.position);
+      ordenar(cam);
     }
   }
   repartirArboles({ position: V(0, 5, 0) });

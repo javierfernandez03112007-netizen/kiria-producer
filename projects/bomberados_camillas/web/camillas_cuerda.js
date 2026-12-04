@@ -385,12 +385,13 @@ function herido(R, o = {}) {
   const P = R.curioso({ seed: o.seed ?? 4, movil: false, ...(o.ropa || {}) });
   P.posar('depie');
   if (o.brazos === 'cruzados') {
-    // antebrazos cruzados sobre el vientre (el izquierdo más alto): la camilla queda tan estrecha como los hombros
+    // manos sobre el vientre (antebrazos apoyados, el izquierdo algo más arriba, sin montarse): la camilla queda tan
+    // estrecha como los hombros y no más alta que el pecho
     for (const [s, sg] of [['L', 1], ['R', -1]]) {
-      P.apuntar([`upperarm01.${s}`, `upperarm02.${s}`], n3(sg * 0.1, -1, 0.26));
-      P.apuntar([`lowerarm01.${s}`, `lowerarm02.${s}`], sg > 0 ? n3(-1, 0.42, 0.45) : n3(1, -0.05, 0.5));
-      P.apuntar([`wrist.${s}`], sg > 0 ? n3(-1, 0.3, 0.2) : n3(1, -0.05, 0.25));
-      P.puño(s, 0.4);
+      P.apuntar([`upperarm01.${s}`, `upperarm02.${s}`], n3(sg * 0.05, -1, 0.1));
+      P.apuntar([`lowerarm01.${s}`, `lowerarm02.${s}`], sg > 0 ? n3(-1, 0.3, 0.3) : n3(1, -0.12, 0.32));
+      P.apuntar([`wrist.${s}`], sg > 0 ? n3(-1, 0.25, -0.1) : n3(1, -0.1, -0.1));
+      P.puño(s, 0.35);
     }
   } else for (const [s, sg] of [['L', 1], ['R', -1]]) {
     P.apuntar([`upperarm01.${s}`, `upperarm02.${s}`], n3(sg * (o.abre ?? 0.06), -1, -0.03));
@@ -1431,27 +1432,37 @@ export function makeNest(R, opts = {}) {
   const cen = V(); for (let i = 0; i < nC * 3; i += 3) cen.add(V(nube[i], nube[i + 1], nube[i + 2])); cen.divideScalar(nC);
   let xS = XC + 0.3; for (let x = XC + 0.15; x < XC + 0.6; x += 0.01) { let w = 0; for (let i = 0; i < nube.length; i += 3) if (Math.abs(nube[i] - x) < 0.006) w = Math.max(w, Math.abs(nube[i + 2])); if (w > 0.17) { xS = x; break; } }
   const xN = xS - 0.05, xH = XC + 0.95, xPie = xMax + 0.006, xF = xMax + 0.035, TR = 0.07;
-  // tres tramos rectos (cabeza, tronco, piernas) unidos por transiciones de 7 cm; cada uno con su contorno (envolvente de
-  // su trozo de herido) y el ancho de las alas: hasta lo más alto menos «gap»
+  // rodilla (hueso de la pierna) y comienzo de los pies (donde el herido sube de golpe: pies contra el reposapiés)
+  const yAlto = x0 => { let m = 0; for (let i = 0; i < nube.length; i += 3) if (nube[i] >= x0 && nube[i] < x0 + 0.01) m = Math.max(m, nube[i + 1]); return m; };
+  let xK = XC + 1.38;
+  if (out.persona) { cuerpo.updateMatrixWorld(true); const b = out.persona.bone, k = ['lowerleg01.L', 'lowerleg01.R'].filter(n => b[n]).map(n => b[n].getWorldPosition(V()).x); if (k.length) xK = k.reduce((a, v) => a + v, 0) / k.length; }
+  let xUp = xMax - 0.16; { const y0 = yAlto(xK + 0.06); for (let x = xK + 0.08; x < xMax; x += 0.01) if (yAlto(x) > y0 + 0.05) { xUp = x; break; } }
+  // tramos rectos (cabeza, tronco, muslos, espinillas, pies) unidos por transiciones; cada uno con su contorno (envolvente
+  // de su trozo de herido) y el ancho de las alas: hasta lo más alto menos «gap»
   const TRAMOS = [
-    { x0: XC - 0.04, x1: xN, gap: 0.07, v: [xMin - 0.01, xN + TR] },
-    { x0: xN + TR, x1: xH, gap: 0.018, v: [xN - 0.02, xH + 0.03] },
-    { x0: xH + TR, x1: xF, gap: 0.018, v: [xH - 0.01, xMax + 0.01] },
+    { x0: XC - 0.04, x1: xN - 0.06, gap: 0.07, v: [xMin - 0.01, xN] },
+    { x0: xN + 0.08, x1: xH, gap: 0.018, v: [xN - 0.02, xH + 0.03] },
+    { x0: xH + TR, x1: xK - 0.06, gap: 0.018, v: [xH - 0.01, xK] },
+    { x0: xK + 0.04, x1: xUp - 0.12, gap: 0.018, v: [xK - 0.02, xUp - 0.04] },
+    { x0: xUp - 0.02, x1: xF, gap: 0.018, v: [xUp - 0.06, xMax + 0.01] },
   ].map(t => {
     const sc = contornoSeccion(seccionX(nube, t.v[0], t.v[1]), HOL, YB), cam = sc.izq, q = doblar(cam, 1, cam.s, sc.yB);
     let ym = -1e9, a = 1e9, b = -1e9; for (const pp of q) ym = Math.max(ym, pp[1]); q.forEach((pp, i) => { if (pp[1] >= ym - 0.004) { a = Math.min(a, cam.s[i]); b = Math.max(b, cam.s[i]); } });
     const topeI = (a + b) / 2, topeD = cam.L - topeI;
-    return { ...t, sc, topeI, topeD, wI: topeI - t.gap, wD: topeD - t.gap, ym };
+    return { ...t, sc, topeI, topeD, wI: Math.max(topeI - t.gap, 0.32), wD: Math.max(topeD - t.gap, 0.32), ym };
   });
   const WB = 0.27;   // fondo rígido: 27 cm de arco a cada lado del centro (sube por los costados)
   const NFb = 14, NFa = 12;
   // filas: x y, para cada fila, el tramo (o los dos de una transición y su mezcla)
   const xs = [], tr = [];
-  { const T = TRAMOS; xs.push(T[0].x0, T[0].x1); tr.push([0, 0], [0, 0]);
-    for (let i = 1; i <= 3; i++) { xs.push(mix(T[0].x1, T[1].x0, i / 4)); tr.push([0, i / 4]); }
-    xs.push(T[1].x0); tr.push([1, 0]); for (let x = T[1].x0 + 0.2; x < T[1].x1 - 0.05; x += 0.2) { xs.push(x); tr.push([1, 0]); } xs.push(T[1].x1); tr.push([1, 0]);
-    for (let i = 1; i <= 3; i++) { xs.push(mix(T[1].x1, T[2].x0, i / 4)); tr.push([1, i / 4]); }
-    xs.push(T[2].x0); tr.push([2, 0]); for (let x = T[2].x0 + 0.2; x < T[2].x1 - 0.05; x += 0.2) { xs.push(x); tr.push([2, 0]); } xs.push(T[2].x1); tr.push([2, 0]); }
+  { const T = TRAMOS, nI = k => Math.max(3, Math.round((T[k + 1].x0 - T[k].x1) / 0.022));
+    T.forEach((Tk, k) => {
+      xs.push(Tk.x0); tr.push([k, 0]);
+      for (let x = Tk.x0 + 0.2; x < Tk.x1 - 0.05; x += 0.2) { xs.push(x); tr.push([k, 0]); }
+      xs.push(Tk.x1); tr.push([k, 0]);
+      if (k < T.length - 1) for (let i = 1, n = nI(k); i <= n; i++) { xs.push(mix(Tk.x1, T[k + 1].x0, i / (n + 1))); tr.push([k, i / (n + 1)]); }
+    });
+  }
   // arcos de cada fila (fondo y alas) y sus puntos (mezcla de los dos tramos en las transiciones)
   const arcosFondo = () => { const a = []; for (let j = 0; j <= NFb; j++) a.push(-WB + 2 * WB * j / NFb); return a; };
   const arcosAla = (T, lado) => { const a = [], w = lado < 0 ? T.wI : T.wD; for (let j = 0; j <= NFa; j++) { const s = WB + (w - WB) * j / NFa; a.push(lado < 0 ? -s : s); } return lado < 0 ? a.reverse() : a; };
@@ -1481,7 +1492,7 @@ export function makeNest(R, opts = {}) {
   }
   // reposapiés: placa negra de 10 mm con la forma del contorno de las piernas (algo metida)
   {
-    const T = TRAMOS[2], fila = filaArcos(T.sc, 1, [...arcosAla(T, -1), ...arcosFondo().slice(1), ...arcosAla(T, 1).slice(1)]);
+    const T = TRAMOS[TRAMOS.length - 1], fila = filaArcos(T.sc, 1, [...arcosAla(T, -1), ...arcosFondo().slice(1), ...arcosAla(T, 1).slice(1)]);
     const sh = new THREE.Shape(); fila.forEach(([z, y, nz, ny], i) => { const zz = z - nz * 0.006, yy = Math.max(YB - 0.004, y - ny * 0.006); if (i) sh.lineTo(zz, yy); else sh.moveTo(zz, yy); });
     const g = new THREE.ExtrudeGeometry(sh, { depth: 0.01, bevelEnabled: true, bevelThickness: 0.002, bevelSize: 0.002, bevelSegments: 1, curveSegments: 2 });
     g.rotateY(-Math.PI / 2); g.translate(xPie + 0.012, 0, 0); uvMetros(g, 1, 1); malla(g, mBase);
@@ -1493,22 +1504,38 @@ export function makeNest(R, opts = {}) {
     const g = new THREE.ExtrudeGeometry(sh, { depth: 0.012, bevelEnabled: true, bevelThickness: 0.003, bevelSize: 0.003, bevelSegments: 2, curveSegments: 2 });
     g.rotateY(-Math.PI / 2); g.translate(T.x0, 0, 0); uvMetros(g, 1, 1); malla(g, mBase);
   }
-  // asas: lazos de cinta negra cosidos a los costados (tres por lado)
+  // reparto a lo largo (sin que se pisen): cinchas, asas y anillas laterales (xr: a la altura del c.d.g. del herido)
+  const T0 = TRAMOS[0], T1 = TRAMOS[1], NT = TRAMOS.length, TF = TRAMOS[NT - 1], xr = cen.x;
+  const XCIN = [[XC + 0.1, 0], [T1.x0 + 0.07, 1], [xr - 0.07, 1], [xr + 0.09, 1]];
+  for (let k = 2; k < NT - 1; k++) XCIN.push([(TRAMOS[k].x0 + TRAMOS[k].x1) / 2, k]);
+  XCIN.push([TF.x1 - 0.11, NT - 1]);
+  // asas: una por tramo (tronco, muslos, espinillas) en el hueco libre más largo entre cinchas y la anilla lateral
+  const ASAS = [];
+  for (let k = 1; k < NT - 1; k++) {
+    const T = TRAMOS[k], obst = XCIN.filter(c => c[1] === k).map(c => [c[0] - 0.0125, c[0] + 0.0125]);
+    if (xr > T.x0 && xr < T.x1) obst.push([xr - 0.045, xr + 0.045]);
+    obst.sort((a, b) => a[0] - b[0]);
+    let a = T.x0 + 0.01, mejor = null;
+    for (const [o0, o1] of [...obst, [T.x1 - 0.01, 1e9]]) { const b = o0 - 0.02; if (b - a > 0.1 && (!mejor || b - a > mejor[1] - mejor[0])) mejor = [a, b]; a = Math.max(a, o1 + 0.02); }
+    if (mejor) ASAS.push([(mejor[0] + mejor[1]) / 2, k, Math.min(0.065, (mejor[1] - mejor[0]) / 2)]);
+  }
+  if (opts.depurar) console.log(`ERROR depurar NEST XC=${XC} xS=${xS.toFixed(3)} xN=${xN.toFixed(3)} xH=${xH.toFixed(3)} xr=${xr.toFixed(3)} cen=${cen.toArray().map(v => v.toFixed(3))} xMin=${xMin.toFixed(3)} xMax=${xMax.toFixed(3)} tramos=${TRAMOS.map(T => `[${T.x0.toFixed(3)},${T.x1.toFixed(3)} w=${T.wI.toFixed(3)} ym=${T.ym.toFixed(3)} L=${T.sc.izq.L.toFixed(3)}]`).join(' ')} cinchas=${XCIN.map(c => c[0].toFixed(3)).join(',')} asas=${ASAS.map(a => a[0].toFixed(3) + '±' + a[2].toFixed(3)).join(',')}`);
+  if (opts.depurar) { const hist = {}; for (let i = 0; i < nube.length; i += 3) { const k = Math.floor(nube[i] * 20) / 20; if (!hist[k] || nube[i + 1] > hist[k][0]) hist[k] = [nube[i + 1], nube[i + 2]]; } console.log('ERROR depurar NEST ymax por x: ' + Object.keys(hist).sort((a, b) => a - b).map(k => `${(+k).toFixed(2)}:${hist[k][0].toFixed(3)}@${hist[k][1].toFixed(2)}`).join(' ')); }
+  // asas: lazos de cinta negra a los costados (cosidos planos 2,5 cm en cada punta)
   {
-    const Ba = new Bld();
-    for (const [xq, k] of [[xN + TR + 0.12, 1], [(xN + TR + xH) / 2 + 0.06, 1], [xH + TR + 0.25, 2]]) for (const lado of [-1, 1]) {
+    const Ba = new Bld(), X = V(1, 0, 0);
+    for (const [xq, k, h] of ASAS) if (h > 0.03) for (const lado of [-1, 1]) {
       const T = TRAMOS[k], cam = lado < 0 ? T.sc.izq : T.sc.der, arcs = []; for (let s = 0; s < cam.L / 2; s += 0.004) arcs.push(s);
       const q = doblar(cam, 1, arcs, T.sc.yB); let iq = 0; for (let i = 0; i < q.length; i++) if (q[i][1] >= 0.075) { iq = i; break; }
-      const [z, y, nz, ny] = q[iq], n = V(0, ny, nz), p0 = V(xq - 0.07, y, z).addScaledVector(n, 0.0035), p1 = V(xq + 0.07, y, z).addScaledVector(n, 0.0035), pts = [];
-      for (let i = 0; i <= 12; i++) { const t = i / 12, p = p0.clone().lerp(p1, t); p.addScaledVector(n, 0.032 * Math.sin(Math.PI * t) ** 0.7).add(V(0, -0.025 * Math.sin(Math.PI * t), 0)); pts.push(p); }
-      // ejes del perfil: B (grueso) hacia fuera del costado, A = B × T (así A × B = T y las caras miran bien)
+      const [z, y, nz, ny] = q[iq], n = V(0, ny, nz).normalize(), c0 = V(xq, y, z).addScaledVector(n, 0.0035), pts = [c0.clone().addScaledVector(X, -h)];
+      for (let i = 0; i <= 12; i++) { const t = i / 12, s = Math.sin(Math.PI * t); pts.push(c0.clone().addScaledVector(X, -h + 0.025 + (2 * h - 0.05) * t).addScaledVector(n, 0.03 * s ** 0.7).add(V(0, -0.022 * s, 0))); }
+      pts.push(c0.clone().addScaledVector(X, h));
       const Tg = marcos(pts, n).T, A = Tg.map(t => n.clone().cross(t).normalize()), B = Tg.map((t, i) => t.clone().cross(A[i]));
       barrer(Ba, pts, A, B, perfilCinta(0.025, 0.0016));
     }
     malla(Ba.geo(), mNegra);
   }
   // cinchas amarillas: del borde del fondo de un lado, por encima, al del otro; hebilla arriba (en el hueco de las alas)
-  const XCIN = [[XC + 0.1, 0], [xN + TR + 0.1, 1], [xN + TR + 0.3, 1], [(xN + TR + xH) / 2 + 0.17, 1], [xH + TR + 0.1, 2], [xH + TR + 0.36, 2], [xF - 0.12, 2]];
   {
     const Bc = new Bld(), heb = [], X = V(1, 0, 0);
     for (const [xq, k] of XCIN) {
@@ -1524,25 +1551,75 @@ export function makeNest(R, opts = {}) {
     malla(Bc.geo(), mCinta);
     malla(mergeGeometries(heb.map(Mh => P.hebilla.clone().applyMatrix4(Mh))), M.alu);
   }
-  // anillas laterales (a la altura del c.d.g.) y de cabeza, con sus cintas negras cosidas al fondo
-  const xr = cen.x, Tr = TRAMOS[xr < TRAMOS[1].x1 ? 1 : 2];
+  // anillas de acero: dos laterales (a la altura del c.d.g.) y una de cabeza (encima del protector). Cada una cuelga de
+  // una gaza de cinta negra de 25 mm que rodea su barra y vuelve a la pared (en la de cabeza, pasa por dos ranuras)
+  const RA = 0.03, RSA = 0.0055, Tr = TRAMOS[xr < T1.x1 ? 1 : 2];
   const Bn = new Bld(), anillas = [];
-  const gAn = uvMetros(new THREE.TorusGeometry(0.03, 0.0055, 8, 32), TAU * 0.03, TAU * 0.0055);
+  const gAn = uvMetros(new THREE.TorusGeometry(RA, RSA, 8, 32), TAU * RA, TAU * RSA);
+  // gaza alrededor de una barra en b (tangente e1 × e2); e2 = de la pared hacia la barra; e1 = a lo largo de la pared
+  const gaza = (b, e1, e2, dw, sep, plana) => {
+    const w = e1.clone().cross(e2).normalize(), rho = RSA + 0.003, pared = b.clone().addScaledVector(e2, -dw), pts = [];
+    if (plana) pts.push(pared.clone().addScaledVector(e1, -sep - 0.03));
+    pts.push(pared.clone().addScaledVector(e1, -sep));
+    for (let i = 0; i <= 10; i++) { const f = Math.PI * (1 - i / 10); pts.push(b.clone().addScaledVector(e1, rho * Math.cos(f)).addScaledVector(e2, rho * Math.sin(f))); }
+    pts.push(pared.clone().addScaledVector(e1, sep));
+    if (plana) pts.push(pared.clone().addScaledVector(e1, sep + 0.03));
+    const Tg = marcos(pts).T; barrer(Bn, pts, pts.map(() => w), Tg.map(t => t.clone().cross(w)), perfilCinta(0.025, 0.0016));
+  };
   for (const lado of [-1, 1]) {
-    // punto del costado a 9 cm de altura
     const cam = lado < 0 ? Tr.sc.izq : Tr.sc.der, arcs = []; for (let s = 0; s < cam.L / 2; s += 0.004) arcs.push(s);
-    const q = doblar(cam, 1, arcs, Tr.sc.yB); let iq = 0; for (let i = 0; i < q.length; i++) if (q[i][1] >= 0.11) { iq = i; break; }
-    const [z, y, nz, ny] = q[iq], p = V(xr, y, z), n = V(0, ny, nz);
-    const c = p.clone().addScaledVector(n, 0.034); anillas.push({ c, n, lado });
-    // cinta de la anilla: lazo que sale del costado
-    for (const dx of [-0.011, 0.011]) cintaX(Bn, [p.clone().add(V(dx, -0.04, 0)).addScaledVector(n, 0.003), p.clone().add(V(dx, 0, 0)).addScaledVector(n, 0.004), c.clone().add(V(dx, 0, 0)).addScaledVector(n, -0.03)], 0.02, 0.0016);
+    const q = doblar(cam, 1, arcs, Tr.sc.yB); let iq = 0; for (let i = 0; i < q.length; i++) if (q[i][1] >= 0.15) { iq = i; break; }
+    const [z, y, nz, ny] = q[iq], n = V(0, ny, nz).normalize(), b = V(xr, y, z).addScaledVector(n, 0.0135);
+    gaza(b, V(1, 0, 0), n, 0.011, 0.014, true);
+    anillas.push({ c: b.clone().addScaledVector(n, RA), eje: V(1, 0, 0), lado });
   }
-  const anH = { c: V(XC - 0.075, YB + 0.13, 0), n: V(-1, 0, 0) };
-  { const T = TRAMOS[0], f = filaArcos(T.sc, 1, [-T.wI + 0.03, T.wD - 0.03]); for (const [z, y] of f) cintaX(Bn, [V(T.x0 + 0.005, y, z), V(T.x0 - 0.015, y * 0.7 + anH.c.y * 0.3, z * 0.6), anH.c.clone().add(V(0.028, 0, Math.sign(z) * 0.006))], 0.02, 0.0016); }
+  let yTop = -1e9; for (const [z, y] of filaArcos(T0.sc, 1, [-0.02, 0, 0.02].map(a => a + T0.topeI - T0.sc.izq.L / 2))) yTop = Math.max(yTop, y);
+  yTop = Math.max(yTop, T0.ym) + 0.004;
+  const bH = V(T0.x0 - 0.006, yTop + 0.012, 0);
+  gaza(bH, V(0, 0, 1), V(0, 1, 0), 0.016, 0.012, false);
+  const anH = { c: bH.clone().add(V(0, RA, 0)), eje: V(0, 0, 1) };
   malla(Bn.geo(), mNegra);
-  for (const a of [...anillas, anH]) { const k = malla(gAn, M.acero); k.position.copy(a.c); k.quaternion.setFromUnitVectors(V(0, 0, 1), a === anH ? V(0, 1, 0) : V(0, 0, 1)); }
-  // ---- STEF: destorcedor encima del eje de las anillas laterales; ramales laterales fijos (1 m) y ramal de cabeza
-  const LS = opts.largoRamal ?? 1.0, zr = Math.abs(anillas[0].c.z), yr = (anillas[0].c.y + anillas[1].c.y) / 2;
+  for (const a of [...anillas, anH]) { const k = malla(gAn, M.acero); k.position.copy(a.c); k.quaternion.setFromUnitVectors(V(0, 0, 1), a.eje); }
+  // contorno exterior de la camilla cerrada en cada x (polígono [z, y]; en las transiciones, mezcla): las cuerdas lo rodean
+  const NPOL = 48, polis = TRAMOS.map(T => { const a = []; for (let j = 0; j < NPOL; j++) a.push(T.sc.izq.L * j / NPOL); return doblar(T.sc.izq, 1, a, T.sc.yB).map(([z, y]) => [z, y]); });
+  const sgPol = (() => { let A = 0; const Q = polis[1]; for (let j = 0; j < NPOL; j++) { const a = Q[j], b = Q[(j + 1) % NPOL]; A += a[0] * b[1] - b[0] * a[1]; } return A > 0 ? 1 : -1; })();
+  const mezclaPol = (k, u) => polis[k].map((p, j) => [mix(p[0], polis[k + 1][j][0], u), mix(p[1], polis[k + 1][j][1], u)]);
+  const poliEn = x => {
+    if (x < T0.x0 - 0.02 || x > xPie + 0.03) return null;
+    for (let k = 0; k < NT; k++) { const T = TRAMOS[k]; if (x <= T.x1 || k === NT - 1) return polis[k]; if (x < TRAMOS[k + 1].x0) return mezclaPol(k, sst(0, 1, (x - T.x1) / (TRAMOS[k + 1].x0 - T.x1))); }
+  };
+  // distancia con signo al contorno en su x (> 0 fuera) y normal del lado más cercano
+  const distPol = (l, nrm) => {
+    const Q = poliEn(l.x); if (!Q) return 1e9;
+    let best = -1e9;
+    for (let j = 0; j < Q.length; j++) {
+      const a = Q[j], b = Q[(j + 1) % Q.length], ez = b[0] - a[0], ey = b[1] - a[1], L = Math.hypot(ez, ey); if (L < 1e-6) continue;
+      const nz = sgPol * ey / L, ny = -sgPol * ez / L, d = (l.z - a[0]) * nz + (l.y - a[1]) * ny;
+      if (d > best) { best = d; if (nrm) nrm.set(0, ny, nz); }
+    }
+    return best;
+  };
+  // saca el punto local l fuera del contorno agrandado m; true si estaba dentro
+  const nPol = V();
+  const empujar = (l, m) => { const d = distPol(l, nPol); if (d >= m) return false; l.addScaledVector(nPol, m - d); return true; };
+  if (opts.depurar) { let n = 0, peor = 0; const l = V(); for (let i = 0; i < nube.length; i += 3) { const d = distPol(l.set(nube[i], nube[i + 1], nube[i + 2])); if (d > 0 && d < 1e8) { n++; peor = Math.max(peor, d); } } console.log(`ERROR depurar NEST puntos del herido fuera de la tela: ${n} (peor ${(peor * 1000).toFixed(1)} mm)`); }
+  // camino tenso de a a b (coordenadas de G) rodeando la camilla (Mc: matriz del cuerpo; Mi: su inversa)
+  const rodear = (a, b, Mc, Mi, m, n = 30) => {
+    const pts = []; for (let i = 0; i <= n; i++) pts.push(a.clone().lerp(b, i / n));
+    const l = V(); let toca = false;
+    for (let i = 1; i < n && !toca; i++) toca = empujar(l.copy(pts[i]).applyMatrix4(Mi), m);
+    if (!toca) return [a.clone(), b.clone()];
+    for (let it = 0; it < 150; it++) {
+      if (it) for (let i = 1; i < n; i++) pts[i].lerp(pts[i - 1].clone().add(pts[i + 1]).multiplyScalar(0.5), 0.85);
+      for (let i = 1; i < n; i++) { l.copy(pts[i]).applyMatrix4(Mi); if (empujar(l, m)) pts[i].copy(l.applyMatrix4(Mc)); }
+    }
+    return pts;
+  };
+  const largo = pts => { let s = 0; for (let i = 1; i < pts.length; i++) s += pts[i].distanceTo(pts[i - 1]); return s; };
+  const puntoA = (pts, s0) => { let s = 0; for (let i = 0; i < pts.length - 1; i++) { const L = pts[i].distanceTo(pts[i + 1]); if (s + L >= s0) return pts[i].clone().lerp(pts[i + 1], cl((s0 - s) / (L || 1))); s += L; } return pts[pts.length - 1].clone(); };
+  const trozo = (pts, s0, s1) => { const o = [puntoA(pts, s0)]; let s = 0; for (let i = 1; i < pts.length; i++) { s += pts[i].distanceTo(pts[i - 1]); if (s > s0 && s < s1) o.push(pts[i].clone()); } o.push(puntoA(pts, s1)); return o; };
+  // ---- STEF: destorcedor encima del eje de las anillas laterales; ramales laterales fijos y ramal de cabeza por la polea
+  const LS = opts.largoRamal ?? 1.15, zr = Math.abs(anillas[0].c.z), yr = (anillas[0].c.y + anillas[1].c.y) / 2;
   const pivote = V(xr, yr, 0), S = V(xr, yr + Math.sqrt(LS * LS - zr * zr), 0);
   const stef = new THREE.Group(); stef.name = 'STEF'; G.add(stef);
   const dest = malla(geoDestorcedor(), M.acero, stef); dest.position.copy(S).add(V(0, 0.026, 0));
@@ -1556,6 +1633,14 @@ export function makeNest(R, opts = {}) {
     const ch2 = ch.clone(); ch2.position.z = -0.009; polea.add(ch2);
     const ru = malla(uvMetros(new THREE.CylinderGeometry(0.022, 0.022, 0.012, 20), 0.14, 0.012), M.aceroOscuro, polea); ru.rotation.x = Math.PI / 2; }
   const yMosq = S.y - 0.024 - 0.05;       // fondo del mosquetón del destorcedor: ahí llegan los ramales
+  // mosquetón enganchado en una anilla (centro c, eje e) y tirado hacia d: su plano, perpendicular al de la anilla
+  const colgarMosq = (k, c, e, d) => {
+    const u = d.clone().addScaledVector(e, -d.dot(e)); if (u.lengthSq() < 1e-6) u.copy(d); u.normalize();
+    const m0 = c.clone().addScaledVector(u, RA - RSA - 0.0055).addScaledVector(d, 0.052);
+    let x = e.clone().addScaledVector(d, -e.dot(d)); if (x.lengthSq() < 1e-6) x = V(0, 0, 1).cross(d); x.normalize();
+    k.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(x, d, x.clone().cross(d))); k.position.copy(m0);
+    return m0;
+  };
   const st = { inclinacion: NaN };
   out.pacienteLocal = V(); out.pivoteLocal = pivote.clone(); out.cabezaLocal = V();
   out.set = (o = {}) => {
@@ -1563,27 +1648,31 @@ export function makeNest(R, opts = {}) {
     // la camilla gira alrededor del eje de las anillas laterales (paralelo a Z por el pivote)
     const q = new THREE.Quaternion().setFromAxisAngle(V(0, 0, 1), -th);
     cuerpo.quaternion.copy(q); cuerpo.position.copy(pivote).sub(pivote.clone().applyQuaternion(q)); cuerpo.updateMatrix();
-    const Mc = cuerpo.matrix, Br = new Bld();
-    // ramales laterales: de cada anilla (con su mosquetón) al mosquetón del destorcedor
+    const Mc = cuerpo.matrix, Mi = Mc.clone().invert(), Br = new Bld(), mR = 0.0052 + 0.006;
+    const cuerda = (ruta, ojos) => {      // cuerda de 10,5 mm; con «ojos», gazas cosidas (más gruesas) de 9 cm en las puntas
+      tubo(Br, ruta, 0.0052, 8, 0.033); const L = largo(ruta);
+      if (ojos & 1) tubo(Br, trozo(ruta, 0, 0.09), 0.0068, 8, 0.033);
+      if (ojos & 2) tubo(Br, trozo(ruta, L - 0.09, L), 0.0068, 8, 0.033);
+    };
+    // ramales laterales: de cada anilla (con su mosquetón) al mosquetón del destorcedor, rodeando la camilla si hace falta
     const fin = V(S.x, yMosq + 0.012, 0);
     anillas.forEach((a, i) => {
-      const c = a.c.clone().applyMatrix4(Mc), d = fin.clone().sub(c).normalize();
-      const m0 = c.clone().addScaledVector(d, 0.045);         // centro del mosquetón (cuelga de la anilla)
-      const x = V(0, 0, 1).cross(d).normalize(); mosqL[i].quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(x, d, x.clone().cross(d))); mosqL[i].position.copy(m0);
-      const a0 = m0.clone().addScaledVector(d, 0.04), a1 = fin.clone().add(V(0, 0, Math.sign(c.z) * 0.006));
-      tubo(Br, [a0, a1], 0.0052, 8, 0.033);
-      tubo(Br, [a0, a0.clone().lerp(a1, 0.09 / a0.distanceTo(a1))], 0.0068, 8, 0.033);     // costura del ojo (más gruesa)
-      tubo(Br, [a1.clone().lerp(a0, 0.09 / a0.distanceTo(a1)), a1], 0.0068, 8, 0.033);
+      const c = a.c.clone().applyMatrix4(Mc), e = a.eje.clone().transformDirection(Mc), a1 = fin.clone().add(V(0, 0, Math.sign(c.z) * 0.006));
+      const d = puntoA(rodear(c, a1, Mc, Mi, mR), 0.16).sub(c).normalize();
+      const m0 = colgarMosq(mosqL[i], c, e, d);
+      cuerda(rodear(m0.clone().addScaledVector(d, 0.041), a1, Mc, Mi, mR), 3);
     });
-    // ramal de cabeza: de la anilla de cabeza a la polea (junto al destorcedor) y la cola que cuelga del bloqueador
-    const h = anH.c.clone().applyMatrix4(Mc), pp = S.clone().add(V(-0.05, -0.05, 0));
+    // ramal de cabeza: de la anilla de cabeza a la roldana (junto al destorcedor), por encima de ella, y la cola que
+    // cuelga del bloqueador (se acorta si tocaría la camilla)
+    const h = anH.c.clone().applyMatrix4(Mc), eh = anH.eje.clone().transformDirection(Mc), pp = S.clone().add(V(-0.05, -0.05, 0));
     polea.position.copy(pp);
-    const d = pp.clone().sub(h).normalize(), mh = h.clone().addScaledVector(d, 0.045);
-    { const x = V(0, 0, 1).cross(d).normalize(); mosqH.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(x, d, x.clone().cross(d))); mosqH.position.copy(mh); }
-    const e0 = mh.clone().addScaledVector(d, 0.04), e1 = pp.clone().addScaledVector(d, -0.022);
-    tubo(Br, [e0, e1], 0.0052, 8, 0.033); tubo(Br, [e0, e0.clone().addScaledVector(d, 0.09)], 0.0068, 8, 0.033);
-    const cola = [pp.clone().add(V(0.022, 0, 0)), pp.clone().add(V(0.022, -0.06, 0)), pp.clone().add(V(0.03, -0.26, 0.01))];
-    tubo(Br, cola, 0.0052, 8, 0.033);
+    const ent = pp.clone().add(V(-0.022, 0, 0)), dh = puntoA(rodear(h, ent, Mc, Mi, mR), 0.16).sub(h).normalize();
+    const mh = colgarMosq(mosqH, h, eh, dh);
+    const ruta = rodear(mh.clone().addScaledVector(dh, 0.041), ent, Mc, Mi, mR);
+    for (let i = 1; i < 12; i++) { const f = Math.PI * (1 - i / 12); ruta.push(pp.clone().add(V(0.022 * Math.cos(f), 0.022 * Math.sin(f), 0))); }
+    const l = V();
+    for (let i = 0; i <= 10; i++) { const t = i / 10, p = pp.clone().add(V(0.022 + 0.012 * t * t, -0.3 * t, 0.03 * t * t)); if (i > 2 && empujar(l.copy(p).applyMatrix4(Mi), mR)) break; ruta.push(p); }
+    cuerda(ruta, 1);
     { const k = cuerdas; if (k.geometry) k.geometry.dispose(); k.geometry = Br.geo(); }
     out.pacienteLocal.copy(cen).applyMatrix4(Mc); out.cabezaLocal.set(XC, cen.y, 0).applyMatrix4(Mc);
     out.tris = tris(G);
