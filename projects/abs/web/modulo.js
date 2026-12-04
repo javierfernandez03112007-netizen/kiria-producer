@@ -685,12 +685,13 @@ function hacerTapas(T) {
     const uv1 = []; const pp = gb.attributes.position; for (let i = 0; i < pp.count; i++) { const p = V(pp.getX(i), pp.getY(i), pp.getZ(i)); uv1.push((p[Lz.u] - Lz.u0) / (Lz.u1 - Lz.u0), (p[Lz.v] - Lz.v0) / (Lz.v1 - Lz.v0)); }
     gb.setAttribute('uv1', new THREE.Float32BufferAttribute(uv1, 2));
     M.aluCorte[q].alphaMap = T[q].hueco; M.aluCorte[q].needsUpdate = true;
-    const m = new THREE.Mesh(gb, M.aluCorte[q]); m.receiveShadow = true; m.userData.corte = q; m.visible = false; MOD.add(m); TAPAS.push(m);
+    // (las tapas no reciben sombra: todo lo que podría hacérsela está delante del corte, recortado; así cada fotograma cuesta ~10 % menos)
+    const m = new THREE.Mesh(gb, M.aluCorte[q]); m.userData.corte = q; m.visible = false; MOD.add(m); TAPAS.push(m);
   }
   for (const { m, mc, planos } of CORTABLES) for (const q of planos) {
     const rel = inv.clone().multiply(m.matrixWorld), pl = new THREE.Plane(CORTE[q].n.clone(), CORTE[q].c).applyMatrix4(rel.clone().invert());
     const g = tapa(m.geometry, pl); if (!g) continue;
-    const t = new THREE.Mesh(g, mc || TAPA_DE.get(m.material) || M.aceroC); t.receiveShadow = true; t.userData.corte = q; t.visible = false; m.add(t); TAPAS.push(t);
+    const t = new THREE.Mesh(g, mc || TAPA_DE.get(m.material) || M.aceroC); t.userData.corte = q; t.visible = false; m.add(t); TAPAS.push(t);
   }
   // el líquido de dentro de los tubos cortados a lo largo
   for (const [nombre, q] of [['FL', 'A'], ['MC1', 'B'], ['MC2', 'B'], ['MC1', 'A']]) {
@@ -744,7 +745,7 @@ export async function build(S) {
   const porVis = {};
   for (const t of TALADROS) { const v = (t.vis.includes('S') ? 'S' : '') + ['A', 'B'].filter(q => t.vis.includes(q) && corta(t, q)).join('');
     if (v) (porVis[v] ||= []).push(orientar(hueco(t.perfil, t.n), t.p0, t.dir)); }
-  for (const v in porVis) { const m = new THREE.Mesh(mergeGeometries(porVis[v]), M.taladro); m.receiveShadow = true; MOD.add(m); ver(m, v); }
+  for (const v in porVis) { const m = new THREE.Mesh(mergeGeometries(porVis[v]), M.taladro); MOD.add(m); ver(m, v); }
   liquido(MOD, T);
   hacerTapas(T);
   // estudio: suelo negro mate que recoge la sombra de contacto; luz principal con sombra arriba a la izquierda, contraluces detrás
@@ -901,7 +902,8 @@ function planoValvula(S, tl, m, dur) {
   camara(S, orbita(tgt, lerp(0.44, 0.335, k1) - 0.008 * tl, AZV, 0.12), tgt, 30); luces(AZV, { kAz: -1.05, kEl: 0.95 });
   const cam = S.cam, rot = [], d = 0.25;
   const opV = sm(tl, mv - 0.03, mv + 0.15);
-  if (opV > 0) rot.push({ txt: 'VÁLVULA', punto: true, pos: enPantalla(cam, -0.46, -0.25, d), w: anchoPant(cam, 0.40, d), op: opV, linea: W(XA, YOUT, 0.0030), lineaDesde: enPantalla(cam, -0.46, -0.215, d) });
+  // (abajo a la izquierda, sobre lo oscuro bajo el motor: encima del corte, gris claro, el blanco no se leía bien)
+  if (opV > 0) rot.push({ txt: 'VÁLVULA', punto: true, pos: enPantalla(cam, -0.60, -0.46, d), w: anchoPant(cam, 0.40, d), op: opV, linea: W(XA, YOUT, 0.0030), lineaDesde: enPantalla(cam, -0.40, -0.43, d) });
   // «presión»: barra a la derecha, arriba, que baja (sin cifras)
   const opP = sm(tl, mp - 0.03, mp + 0.12);
   if (opP > 0) {
@@ -915,14 +917,16 @@ function planoValvula(S, tl, m, dur) {
 }
 
 // «Y ese temblor (0,44) es su bomba (1,40) devolviendo (1,72) el líquido de frenos (2,44)…»
+const VB = 3.0;
 const AZB = 0.62;   // de frente al corte z = ZB (desde el lado de la centralita, que no está), un poco desde la derecha
 // el módulo (y con él la cámara y las luces) girado en el estudio: así la cara del corte refleja la zona del estudio que le da un degradado
 // de gris metálico, en vez de la caja de luz entera (que la dejaba blanca y plana)
 const GIRO_B = 2.0;
 function planoBomba(S, tl, m, dur) {
   const mt = m.temblor ?? 0.44, mb = m.bomba ?? 1.40, md = m.devolviendo ?? 1.72, ml = m.liquido ?? 2.44;
-  // el motor arranca en «temblor»: la excéntrica gira ≈ 7 vueltas por segundo (más deprisa no se vería en vídeo)
-  let th = 0; for (let t = 0; t < tl; t += 1 / 240) th += 2 * PI * 7.0 * sm(t, mt - 0.04, mt + 0.25) / 240;
+  // el motor arranca en «temblor». La excéntrica de verdad gira a miles de rpm; aquí VB = 3 vueltas por segundo (36° por fotograma), para que
+  // se vea a los pistones empujar a golpes en vez de un salto distinto en cada fotograma (a 7 v/s parecía un parpadeo)
+  let th = 0; for (let t = 0; t < tl; t += 1 / 240) th += 2 * PI * VB * sm(t, mt - 0.04, mt + 0.25) / 240;
   // temblor del módulo entero (décimas de milímetro), con la frecuencia de la bomba y vibración del motor
   const A = 0.00030 * sm(tl, mt - 0.02, mt + 0.12), f = 2 * PI;
   MOD.position.set(A * (0.55 * Math.sin(f * 31 * tl) + 0.35 * Math.sin(f * 47 * tl + 1.3) + 0.4 * Math.sin(th)), H0 + A * (0.5 * Math.sin(f * 37 * tl + 0.7) + 0.35 * Math.sin(f * 53 * tl + 2.1) + 0.3 * Math.cos(th)), A * 0.6 * Math.sin(f * 43 * tl + 0.4));
@@ -931,7 +935,7 @@ function planoBomba(S, tl, m, dur) {
   poseBomba(th, sm(tl, mt, mt + 0.2));
   // partículas: de cada pistón suben por la salida, pasan la bola, van al puerto del cilindro maestro y salen por su tubo hacia el pedal,
   // a empujones (cada carrera del pistón)
-  let av = 0; for (let t = 0; t < tl; t += 1 / 240) { const th2 = 2 * PI * 7.0 * Math.max(0, t - mt); av += (0.30 + 0.70 * Math.max(0, Math.sin(th2))) * sm(t, md - 0.15, md + 0.15) / 240; }
+  let av = 0; for (let t = 0; t < tl; t += 1 / 240) { const th2 = 2 * PI * VB * Math.max(0, t - mt); av += (0.30 + 0.70 * Math.max(0, Math.sin(th2))) * sm(t, md - 0.15, md + 0.15) / 240; }
   const rutas = [];
   for (const sg of [-1, 1]) {
     const Ln = LINEAS[sg < 0 ? 'MC1' : 'MC2'], r = [V(sg * 0.027, YP, ZB), V(sg * 0.026, YP + 0.0035, ZB), V(sg * 0.026, 0.008, ZB), V(sg * XM, 0.008, ZB), V(sg * XM, MB.Y - PU(1).sF, ZB)];
