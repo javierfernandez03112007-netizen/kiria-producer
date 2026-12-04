@@ -256,25 +256,25 @@ function punchText(words, keys, a, y, col, px = 100) {
 const win = (t, t0, t1) => sm(t0, t0 + 0.12, t) * (1 - sm(t1 - 0.12, t1, t));
 function captions(t) {
   const C = [
-    [['SI', 'OPOSITAS', 'A', 'BOMBERO'], ['OPOSITAS'], -1, T.seis - 0.1, GOLD2],
-    [['6', 'CAMILLAS'], ['6'], T.seis - 0.05, T.nunca - 0.1, CYAN2],
+    [['SI', 'OPOSITAS', 'A', 'BOMBERO'], ['OPOSITAS'], -1, T.seis - 0.3, GOLD2],
+    [['6', 'CAMILLAS'], ['6'], T.seis - 0.05, T.nunca - 0.3, CYAN2],
     [['UNA', 'NUNCA', 'SUBE', 'EN', 'VERTICAL'], ['NUNCA'], T.nunca - 0.05, T.es - 0.1, RED2],
     [['LA', 'DE', 'PALAS'], ['PALAS'], T.es - 0.05, T.suelo - 0.25, ORANGE2],
-    [['DEL', 'SUELO,', 'CASI', 'SIN', 'MOVERLO'], ['SUELO,'], T.suelo - 0.25, T.nido - 0.1, ORANGE2],
+    [['DEL', 'SUELO,', 'CASI', 'SIN', 'MOVERLO'], ['SUELO,'], T.suelo - 0.25, T.nido - 0.3, ORANGE2],
     [['LA', 'NIDO', 'SÍ'], ['NIDO'], T.nido - 0.05, T.kilos - 0.35, GREEN2],
     [['HASTA', '200', 'KG'], ['200'], T.kilos - 0.35, T.flotadores - 0.15, GREEN2],
-    [['Y', 'CON', 'FLOTADORES'], ['FLOTADORES'], T.flotadores - 0.15, T.nest - 0.1, GREEN2],
+    [['Y', 'CON', 'FLOTADORES'], ['FLOTADORES'], T.flotadores - 0.15, T.nest - 0.3, GREEN2],
     [['LA', 'NEST'], ['NEST'], T.nest - 0.05, T.equilibra - 0.1, CYAN2],
     [['SE', 'EQUILIBRA', 'FÁCIL'], ['EQUILIBRA'], T.equilibra - 0.05, T.confinados - 0.35, CYAN2],
-    [['ESPACIOS', 'CONFINADOS'], ['CONFINADOS'], T.confinados - 0.35, T.neil - 0.1, CYAN2],
+    [['ESPACIOS', 'CONFINADOS'], ['CONFINADOS'], T.confinados - 0.35, T.neil - 0.3, CYAN2],
     [['LA', 'NEIL'], ['NEIL'], T.neil - 0.05, T.dificil - 0.35, GOLD2],
-    [['DIFÍCIL', 'ACCESO'], ['DIFÍCIL'], T.dificil - 0.35, T.jota - 0.1, GOLD2],
+    [['DIFÍCIL', 'ACCESO'], ['DIFÍCIL'], T.dificil - 0.35, T.jota - 0.3, GOLD2],
     [['LA', 'JOTA'], ['JOTA'], T.jota - 0.05, T.atrapado - 0.1, ORANGE2],
-    [['ATRAPADO', 'EN', 'UN', 'COCHE'], ['COCHE'], T.atrapado - 0.1, T.tablero - 0.1, ORANGE2],
+    [['ATRAPADO', 'EN', 'UN', 'COCHE'], ['COCHE'], T.atrapado - 0.1, T.tablero - 0.3, ORANGE2],
     [['TABLERO', 'ESPINAL'], ['TABLERO', 'ESPINAL'], T.tablero - 0.05, T.columna - 0.45, CYAN2],
-    [['INMOVILIZA', 'LA', 'COLUMNA'], ['COLUMNA'], T.columna - 0.45, T.subir - 0.1, CYAN2],
+    [['INMOVILIZA', 'LA', 'COLUMNA'], ['COLUMNA'], T.columna - 0.45, T.subir - 0.3, CYAN2],
     [['¿CON', 'CUÁL', 'LO', 'SUBES?'], ['SUBES?'], T.subir - 0.05, T.comenta - 0.05, GOLD2],
-    [['COMENTA', 'TU', 'LETRA'], ['LETRA'], T.comenta - 0.05, T.compartir - 0.15, GOLD2],
+    [['COMENTA', 'TU', 'LETRA'], ['LETRA'], T.comenta - 0.05, T.compartir - 0.3, GOLD2],
   ];
   for (const [w, kk, t0, t1, col] of C) punchText(w, kk, win(t, t0, t1), TY, col);
 }
