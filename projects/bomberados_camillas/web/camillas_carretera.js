@@ -16,7 +16,7 @@
 //   JOTA: origen en la «boca» (el punto del umbral de la puerta por donde pasa la tabla, en la cara de abajo); entra hacia +X.
 //   COCHE: el de coche_ev.js (morro hacia +X, ancho en Z, la puerta del conductor en −Z: conducción a la izquierda, como en
 //   España; el suelo en y = 0, el origen en el centro de la planta). 4,55 × 1,83 × 1,50 m, batalla 2,80 m.
-// Fuentes de las medidas (solo texto, sin marcas): camilla de palas de aluminio tipo «Model 65» (165–201 cm, 43 cm de
+// Fuentes de las medidas (solo texto, sin marcas): camilla de palas de aluminio de las habituales (165–201 cm, 43 cm de
 // ancho, ≈ 6 cm de alto, se separa por la cabeza y por los pies, 3 cinchas de nailon con hebilla metálica); tablero espinal
 // de polietileno de 184 × 44,5 × 5 cm con 16 asas; tabla de rescate «Jota» (tabla CURVA de tablero marino fenólico, 183 ×
 // 43 × 1,8 cm, 5,5 kg, asas con hueco para las cinchas, pensada para sacar al herido del coche sin cortar techo ni puertas).
