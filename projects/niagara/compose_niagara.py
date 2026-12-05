@@ -66,6 +66,10 @@ def compose(fi):
 def init():
     global SUBS
     SUBS = Subs(LINES, KEY, {}, y=SUB_Y0, size=96, style="accent", accent=hex_bgr(WH), stroke=8, face="impact")
+    # la frase de Tesla («Treinta años después… en el Niágara») ya sale escrita en el aire, palabra a palabra (web/cataratas.js, plano
+    # «sueno»): sin subtítulo abajo, para no leerla dos veces a la vez
+    a, b = at("Treinta", 8), LINES[7]["words"][-1]["end"]
+    SUBS.chunks = [c for c in SUBS.chunks if not (a <= c["words"][0]["start"] <= b)]
 
 
 # ---------------------------------------------------------------- efectos
