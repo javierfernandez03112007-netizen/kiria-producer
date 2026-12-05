@@ -1,0 +1,16 @@
+Cuando vuelas, dentro del motor hay unas palas girando en un fuego que debería derretirlas. 🔥✈️
+
+🔥 Los gases que salen de la cámara de combustión están unos 200 °C por encima del punto de fusión del metal de esas palas.
+⚙️ La turbina de alta presión de un motor grande tiene 68 palas, y cada una da en el despegue la potencia de un Fórmula 1 (unos 900 CV).
+🌀 Giran a 12.500 vueltas por minuto: la fuerza que tira de cada una es como colgarle un autobús de dos pisos.
+💎 Cada pala es un solo cristal de metal: se funde en un horno al vacío y un tubo en espiral deja pasar un único cristal, que crece hasta llenar la pala.
+🕳️ Por dentro está hueca: el aire del compresor corre por sus canales y sale por agujeros de menos de un milímetro.
+🛡️ Ese aire la envuelve en una capa que la protege, y debajo lleva una capa de cerámica: el fuego no llega a tocar el metal.
+
+👇 Mándaselo a quien le da miedo volar.
+
+📚 Fuentes: Rolls-Royce (Trent 1000: los álabes de la turbina de alta presión trabajan 200 °C por encima de su punto de fusión), Universidad de Birmingham (de 200 a 300 °C por encima; unas 10 toneladas por álabe), Aviation Week (Trent XWB: 68 álabes, unos 900 CV cada uno en el despegue, 12.500 vueltas por minuto), Universidad de Cambridge (como colgar un autobús de dos pisos de cada álabe; capa de cerámica y refrigeración por aire), SupplyChain247 (el álabe crece como un solo cristal en un horno de vacío), patentes de fundición (el selector en espiral) y de refrigeración de álabes (aire del compresor; agujeros de 0,2 a 0,8 mm).
+Las cifras son de un motor grande de avión de pasajeros (el Rolls-Royce Trent XWB del Airbus A350); otros motores tienen otras.
+El motor, la turbina, el horno y la pala son una recreación en 3D (genéricos, sin marca).
+
+#aviones #avion #motor #turbina #aviacion #ingenieria #tecnologia #fabricacion #curiosidades #ciencia #kiriaai
