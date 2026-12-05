@@ -1137,7 +1137,8 @@ function planoPlano(S, tl, m, dur) {
   return { entorno: 'nublado', entornoOpc: { int: 1.0, rot: 0 } };
 }
 // 3 · «Tesla escribió: “Treinta años después, vi mis ideas hechas realidad en el Niágara”.»
-const ROT_ALBA = { v: null }, ROT_T = 0.9 + Math.PI / 2;   // la turbina, con la entrada del agua hacia atrás
+const ROT_ALBA = { v: null }, ROT_T = 0.9 + 3 * Math.PI / 2;   // la turbina, con la boca de la entrada del agua a la derecha y de cara (de
+// perfil, la entrada parecía el asa de una jarra; probadas las cuatro vueltas el 5-12)
 function planoSueno(S, tl, m, dur) {
   const tTr = m.treinta ?? 1.36, tId = m.ideas ?? 3.17, tRe = m.realidad ?? 3.97, tNi = m.niagara ?? 4.61;
   const T = 40 + tl;
