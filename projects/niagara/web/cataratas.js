@@ -690,7 +690,7 @@ function crearRueda(S) {
   const mojado = { barata: true, fMap: `{ float hum = smoothstep(9.0, 1.0, vHzW.y); diffuseColor.rgb *= mix(1.0, 0.6, hum); }`,
     fRough: `roughnessFactor *= mix(1.0, 0.7, smoothstep(9.0, 1.0, vHzW.y));` };
   const MAD = parche(aniso(S.R.pbr('madera', { rep: [1, 1], color: 0x3e3127, rough: 0.88, normal: 1.3 }), 2, true), 'madera', mojado);
-  const HIE = parche(aniso(S.R.pbr('hierro', { rep: [1, 1], color: 0x3a3430, metal: 0.45, rough: 0.78, normal: 0.9 }), 2, true), 'hierro', mojado);
+  const HIE = parche(aniso(S.R.pbr('hierro', { rep: [1, 1], color: 0x23201e, metal: 0.0, rough: 0.72, normal: 0.9 }), 2, true), 'hierro', mojado);
   const PIE = parche(aniso(S.R.pbr('muro', { rep: [1, 1], color: 0x4c4a46, rough: 0.8, normal: 1.2 }), 2, true), 'pila', mojado);
   const mad = [], hie = [];
   // las dos coronas (laterales) con sus flejes
@@ -1058,7 +1058,7 @@ function poseRueda(T) { return pose(V(RU.x, RU.y + 0.6, RU.z - 1.0), (48 + 0.35 
 function poseLejos(t) { return pose(V(RU.x - 10, 46, -100), (24 + 0.5 * t) * RAD, 9.5 * RAD, 640 * Math.exp(0.012 * t), 42); }
 const AMB = {
   nublado: { luz: [0.86, 0.88, 0.91], sombra: [0.48, 0.51, 0.55], niebla: [0.62, 0.64, 0.66], verde: 1 },
-  alba: { luz: [1.0, 0.80, 0.66], sombra: [0.42, 0.40, 0.47], niebla: [0.60, 0.55, 0.56], verde: 1.1 },
+  alba: { luz: [0.90, 0.83, 0.86], sombra: [0.46, 0.43, 0.52], niebla: [0.66, 0.61, 0.66], verde: 1.1 },
 };
 function mundo(S, T, amb = 'nublado', o = {}) {
   const a = AMB[amb];
@@ -1072,7 +1072,7 @@ function mundo(S, T, amb = 'nublado', o = {}) {
   U.uRueda.value.set(RU.x, RU.z, conRueda ? RU.A + 1.0 : -100, 9.0);
   NIEBLA_BAJA = o.nieblaBaja ?? true; NUBE.visible = !NIEBLA_BAJA; COMP.visible = NIEBLA_BAJA;
   const lejos = S.cam.position.distanceTo(V(RU.x, RU.y, RU.z)) > 230;
-  MESETA.visible = lejos; ARB.visible = lejos; RIOB.visible = lejos || S.cam.position.z > 160;
+  MESETA.visible = lejos; ARB.visible = false; RIOB.visible = lejos || S.cam.position.z > 160;
   ponerNiebla(S, T + 100, o);
   ponerChorros(S, ang);
 }
@@ -1123,7 +1123,7 @@ function planoPlano(S, tl, m, dur) {
   poner(S, P);
   // el papel tapa la foto en «tío»; las líneas se dibujan encima, pieza a pieza
   const kP = sm(tl, tTio, tTio + 0.45);
-  if (kP < 1) mundo(S, T, 'nublado', { ang });
+  if (kP < 1) mundo(S, T, 'nublado', { ang, rocio: 0.0004, porTipo: [0.3, 0.6, 0.6, 0, 0.5] });
   PAPEL.visible = kP > 0; PAPEL.material.uniforms.uOp.value = kP; PAPEL.material.uniforms.uPx.value = S.renderer.getPixelRatio();
   BP.visible = tl > tTio - 0.05;
   BP.position.set(RU.x, RU.y, RU.z); BP.userData.gira.rotation.x = ang;
@@ -1173,7 +1173,14 @@ function planoSueno(S, tl, m, dur) {
   CITA.m.visible = tl > tTr - 0.1; CITA.m.position.copy(enCam(dC, 0, hC * 0.29)); CITA.m.quaternion.copy(S.cam.quaternion);
   CITA.m.scale.setScalar(hC * 0.5625 * 0.9);
   // LA RUEDA SOÑADA: aparece en «ideas» (líneas), en «realidad» se tumba, encoge y vuela a la turbina, que se hace de verdad
-  const pT = enCam(10, 0.1, -0.55), pG = enCam(82, 0, 1.5);
+  const fC = c.m.clone().sub(c.p).normalize(), rC = new THREE.Vector3().crossVectors(fC, V(0, 1, 0)).normalize(), uC = new THREE.Vector3().crossVectors(rC, fC);
+  if (!TURB.userData.caja) {   // tamaño de la turbina (girada como se ve) para encuadrarla
+    TURB.position.set(0, 0, 0); TURB.rotation.set(0, 0.9, 0); TURB.updateMatrixWorld(true);
+    const b = new THREE.Box3().setFromObject(TURB), cB = b.getCenter(new THREE.Vector3()), sB = b.getSize(new THREE.Vector3());
+    TURB.userData.caja = { cB, sB, d: Math.min(40, Math.max(6, Math.max(sB.y / 0.34, Math.max(sB.x, sB.z) / 0.34 / 0.5625) / (2 * Math.tan(20 * RAD)))) };
+  }
+  const CJ = TURB.userData.caja, dT = CJ.d;
+  const pT = c.p.clone().addScaledVector(fC, dT).addScaledVector(uC, -0.08 * dT * 2 * Math.tan(20 * RAD)), pG = enCam(82, 0, 1.5);
   const kA = sm(tl, tId - 0.05, tId + 0.45), kR = eio(cl((tl - tRe + 0.05) / 0.62));
   GH.visible = kA > 0 && kR < 0.999;
   if (GH.visible) {
@@ -1184,9 +1191,9 @@ function planoSueno(S, tl, m, dur) {
   const kT = cl((tl - tRe - 0.18) / 0.55);
   TURB.visible = kT > 0;
   if (TURB.visible) {
-    TURB.position.copy(pT).add(V(0, -1.25, 0)); TURB.rotation.set(0, 0.9, 0); TURB.updateMatrixWorld();
+    TURB.position.copy(pT).sub(CJ.cB); TURB.rotation.set(0, 0.9, 0); TURB.updateMatrixWorld();
     TURB.userData.girar && TURB.userData.girar(T * 1.4);
-    CLIP.constant = TURB.position.y - 0.7 + 4.2 * eio(kT);   // de abajo arriba
+    CLIP.constant = pT.y - CJ.sB.y / 2 - 0.1 + (CJ.sB.y + 0.2) * eio(kT);   // se hace de abajo arriba
   }
   const fu = sm(tl, 0, 0.4);    // entra desde lo oscuro (sale de la noche de Buffalo)
   return { entorno: 'alba', entornoOpc: { sol: 0, rot, int: 1.0, fondoInt: 1.0 }, exposicion: 1.15 * fu };
