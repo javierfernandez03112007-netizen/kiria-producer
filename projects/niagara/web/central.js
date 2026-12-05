@@ -905,7 +905,7 @@ export async function build(S) {
   ROCA = malla(G, new THREE.BufferGeometry(), M.rocaCorte); rocaCorte(1e4);
   for (const zu of UNI) {
     tuberia(G, M, zu); cojinetes(G, M, zu);
-    const tur = turbina1895(S, 'alto', { corte: true }); tur.position.set(XT, YT, zu); G.add(tur);
+    const tur = turbina1895(S, zu === 0 ? 'alto' : 'bajo', { corte: true }); tur.position.set(XT, YT, zu); G.add(tur);
     const eje = ejeUnidad(G, M, zu), gen = generador(G, M, zu);
     UNID.push({ zu, tur, eje, gen });
   }
@@ -942,7 +942,7 @@ export async function build(S) {
   { const n = 260; AG.gotas = new THREE.InstancedMesh(new THREE.SphereGeometry(1, 8, 6), M.gota, n); AG.gotas.frustumCulled = false; AG.gotas.castShadow = false; G.add(AG.gotas);
     AG.gd = Array.from({ length: n }, (_, i) => ({ a: rnd(i * 1.3) * PI, f: rnd(i * 2.7 + 1), v: 2.2 + 3.2 * rnd(i * 4.1 + 2), r: 0.018 + 0.035 * rnd(i * 5.9 + 3), y: rnd(i * 7.7 + 4) })); }
   // luces: foco principal con sombra y foco de relleno (se colocan en cada plano)
-  LUZ.key = new THREE.SpotLight(0xfff1e0, 0, 0, 0.55, 0.85, 0); LUZ.key.castShadow = true; LUZ.key.shadow.mapSize.set(2048, 2048);
+  LUZ.key = new THREE.SpotLight(0xfff1e0, 0, 0, 0.55, 0.85, 0); LUZ.key.castShadow = false; LUZ.key.shadow.mapSize.set(1024, 1024);
   LUZ.key.shadow.bias = -0.0003; LUZ.key.shadow.normalBias = 0.03; LUZ.key.shadow.camera.near = 1; LUZ.key.shadow.camera.far = 80;
   LUZ.fill = new THREE.SpotLight(0xdde6f2, 0, 0, 0.8, 0.9, 0);
   G.add(LUZ.key, LUZ.key.target, LUZ.fill, LUZ.fill.target);
