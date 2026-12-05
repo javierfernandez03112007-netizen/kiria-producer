@@ -496,6 +496,16 @@ datos oficiales, respuesta al final y pregunta de bando al cierre («¿abogado o
   buscados (+ el latido del pedal a 15 Hz justo antes del plano quieto de «a fondo», que sale marcado porque los vecinos quietos bajan la mediana).
   Javi lo pidió con prisa («lo necesito casi ya»): con 4 núcleos, un vídeo así tarda medio día en renderizarse → para el siguiente, avisar de la hora
   de entrega al empezar el render.
+- **«La turbina» (`projects/turbina/`, 5-12-2026): tercer vídeo de la línea «era tecnológica».** Javi, tras el ABS: «la parte que más me gusta es
+  cuando se muestra el motor y se ve cómo funciona por dentro… vamos a hacer otra cosa centrándonos sobre todo en lo que hay por dentro» y «no tiene
+  que ser de coche: cosas que usamos día a día, máquinas de fábricas, ingenieros, cohetes, motores… lo que quieras» → **elegí yo** el motor de avión
+  por dentro: las palas de la turbina de alta presión giran en gases 200 °C por encima de su punto de fusión (paradoja + «tú»: «Cuando vuelas…»),
+  re-hooks «la potencia de un Fórmula 1» y «un solo cristal de metal» (la máquina de fábrica: horno de vacío y selector en espiral), respuesta «la
+  pala está hueca… el fuego nunca toca el metal», cierre «Mándaselo a quien le da miedo volar». Guion de 10 frases (157 palabras, ≈ 55 s) con fuentes
+  en `FUENTES.md` (las webs no abren desde aquí: citas de los fragmentos del buscador). Escena: base copiada del ABS (`main.js`, `capture.mjs`,
+  `util.js` = utilidades de `rueda.js`), cuatro piezas hechas a la vez por subagentes (`motor.js` ventanilla/corte/final, `turbina.js`
+  fuego/palas/fusion/disco/autobus, `horno.js` cristal, `pala.js` hueca/aire/capa) y **un álabe compartido en `alabe.js`** para que sea el mismo
+  en todos los planos. Tiempos provisionales en `historia.js` hasta la voz.
 - **«Lotería de Navidad: ¿cuánto te devuelve de verdad tu décimo?» (`projects/loteria_navidad/`, 1-12-2026): elegida por Javi** entre cuatro ideas
   (coche que cae al agua, motor de avión, robo de Amberes, lotería). Guion de 9 frases (140 palabras, ≈ 48 s) con fuentes en `FUENTES.md`: 205 series
   y 4.100 millones de emisión en 2026, 70 % a premios (2.870 M€), el Gordo 400.000 € por décimo con 72.000 para Hacienda (20 % de lo que pasa de
