@@ -506,6 +506,20 @@ datos oficiales, respuesta al final y pregunta de bando al cierre («¿abogado o
   `util.js` = utilidades de `rueda.js`), cuatro piezas hechas a la vez por subagentes (`motor.js` ventanilla/corte/final, `turbina.js`
   fuego/palas/fusion/disco/autobus, `horno.js` cristal, `pala.js` hueca/aire/capa) y **un álabe compartido en `alabe.js`** para que sea el mismo
   en todos los planos. Tiempos provisionales en `historia.js` hasta la voz.
+  **DESCARTADO por Javi el 5-12** antes de grabar: «No me gusta, algo distinto, con otro enfoque al contarlo, que no se cuente así». Le ofrecí
+  cuatro enfoques (viaje en segunda persona, historia real en orden, la vida de una pala, un segundo a cámara lenta) y eligió **«Historia real en
+  orden»** + **otro tema**; su ejemplo: «una central hidráulica: al pasar el agua, cómo transmite ese movimiento a energía». Se pararon las cuatro
+  piezas a medias; quedan como borradores en `projects/turbina/web/` (`alabe.js`, `motor.js`, `turbina.js`, `horno.js`, `pala.js`) por si se
+  aprovecha algo. **Lección: después de tres guiones seguidos con «¿…? Al final te lo digo» + lista de datos (cámara, ABS, turbina), Javi pidió otra
+  forma de contar: una historia real en orden, con la máquina por dentro de fondo. Variar la estructura, no solo el tema.**
+- **«La central del Niágara» (`projects/niagara/`, 5-12-2026): cuarto vídeo de la línea «era tecnológica», primera «historia real en orden» con
+  la máquina por dentro.** Tema de Javi (central hidráulica: cómo el agua se vuelve electricidad) contado con la historia de Tesla: de niño imaginó
+  una rueda gigante movida por las cataratas y le dijo a su tío que iría a América a construirla («My Inventions», 1919) → 1895, la central Adams
+  con su sistema de corriente alterna → por dentro: el agua cae por un pozo de más de 40 m, la turbina, el eje larguísimo, los imanes que giran
+  junto al cobre y empujan los electrones → 1896, la corriente llega a Buffalo (≈ 40 km) → «Treinta años después, vi mis ideas hechas realidad en
+  el Niágara» → hoy la mayor parte de tu electricidad sale de lo mismo (REE 2025: todo menos la fotovoltaica, 18,4 %) → «Mándaselo a quien todavía
+  tiene un sueño de niño». Sin «al final te lo digo». 10 frases, 154 palabras dichas, fuentes en `FUENTES.md` (lo que el guion NO dice a propósito:
+  que Tesla inventara el generador o la alterna, o construyera la central). Plan de imagen frase a frase en `guion.txt`.
 - **«Lotería de Navidad: ¿cuánto te devuelve de verdad tu décimo?» (`projects/loteria_navidad/`, 1-12-2026): elegida por Javi** entre cuatro ideas
   (coche que cae al agua, motor de avión, robo de Amberes, lotería). Guion de 9 frases (140 palabras, ≈ 48 s) con fuentes en `FUENTES.md`: 205 series
   y 4.100 millones de emisión en 2026, 70 % a premios (2.870 M€), el Gordo 400.000 € por décimo con 72.000 para Hacienda (20 % de lo que pasa de

@@ -1,0 +1,37 @@
+«La central del Niágara» — guion del 5-12-2026 (historia real contada en orden, con la central por dentro)
+
+Enfoque (Javi, 5-12): «Historia real en orden» + otro tema; su ejemplo: «una central hidráulica: al pasar el agua, cómo transmite ese
+movimiento a energía». Nada de lista de datos ni «¿por qué? al final te lo digo»: la intriga la pone la historia (un niño promete algo
+imposible… ¿lo consigue?) y la mitad del vídeo es la central por dentro: el agua, la turbina, el eje, los imanes y el cobre.
+154 palabras dichas (≈ 52–55 s con la voz de Javi). Fuentes de cada frase en FUENTES.md.
+
+FRASE → LO QUE SE VE (cada cosa aparece en la palabra que la nombra)
+
+1. «De niño, Nikola Tesla imaginó una rueda gigante movida por las cataratas del Niágara.»
+   PRIMER FOTOGRAMA (lo raro): una rueda de agua del tamaño de un edificio girando debajo de la cortina de agua de las cataratas, entre la
+   niebla. «rueda gigante» → la rueda gira; «cataratas» → la cámara se aparta y se ve la catarata entera con la rueda debajo, diminuta.
+2. «Y le dijo a su tío que iría a América a construirla.»
+   La rueda se queda quieta y se vuelve dibujo de líneas (plano de ingeniería, solo aristas); «construirla» → el dibujo se arma pieza a pieza.
+3. «En 1895 se inauguró allí una central gigante con su sistema de corriente alterna.»
+   «1895» en 3D sobre el río; el dibujo se convierte en el edificio de piedra de la central junto al río (recreación, sin rótulos reales);
+   «corriente alterna» → rótulo «• CORRIENTE ALTERNA».
+4. «Dentro, el agua del río cae por un pozo de más de 40 metros y empuja las palas de una turbina.»
+   «Dentro» → el edificio se corta por la mitad (como el módulo del ABS): debajo, el pozo. «cae» → el agua baja por la tubería; la cámara
+   baja con ella y un contador sube «40 m»; «turbina» → en el fondo, el agua choca con las palas curvas y la turbina empieza a girar.
+5. «La turbina mueve un eje larguísimo, y el eje, unos imanes enormes junto a cables de cobre.»
+   «eje» → la cámara sube por el eje vertical que gira, desde el fondo del pozo hasta la sala de arriba; «imanes» → el generador abierto:
+   la corona de imanes girando; «cobre» → las bobinas de cobre, quietas, a un dedo de los imanes.
+6. «Cada vez que un imán pasa junto al cobre, empuja sus electrones: eso es la corriente.»
+   Muy cerca: un imán pasa junto a una bobina; «electrones» → dentro del hilo de cobre, puntitos que se empujan unos a otros; «corriente» →
+   salen en fila por el cable (sin brillos ni halos: puntos mates).
+7. «Al año siguiente, esa corriente llegó hasta Buffalo, a unos 40 kilómetros.»
+   «1896» en 3D; el cable sale de la central y corre por postes de madera sobre la nieve, de noche; contador «40 km»; «Buffalo» → la
+   ciudad a lo lejos.
+8. «Tesla escribió: “Treinta años después, vi mis ideas hechas realidad en el Niágara”.»
+   Vuelta a las cataratas al amanecer: la rueda gigante del principio aparece encima, transparente, y se convierte en la turbina de verdad
+   (el sueño → la máquina). La frase entre comillas en 3D, en el aire, junto a la catarata.
+9. «Hoy, la mayor parte de la electricidad de tu casa sale de lo mismo: imanes que giran junto a cables de cobre.»
+   Una lámpara de casa se enciende; la cámara entra por el enchufe y el cable hasta un generador de hoy abierto: «imanes que giran» →
+   la corona de imanes; «cobre» → las bobinas. Rótulo «la mayor parte».
+10. «Mándaselo a quien todavía tiene un sueño de niño.»
+   La cámara se aleja hasta las cataratas con la rueda gigante debajo: el último fotograma enlaza con el primero (bucle).
