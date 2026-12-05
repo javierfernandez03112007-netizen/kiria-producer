@@ -83,18 +83,19 @@ def sample(name, sr):                             # mono, sin el silencio del pr
 
 
 def times():
-    """Las marcas de web/historia.js (segundos absolutos de cada palabra)."""
+    """Las marcas de web/historia.js (segundos absolutos de cada palabra). Igual que allí: «metros» y «kilometros» son el «40»
+    que se oye (el contador llega a 40 ahí) y «cobre» en las frases 5 y 9 es «cables» («cables de cobre»)."""
     k = lambda w, li, n=1: at(w, li, n)
     return dict(imagino=k("imaginó", 1), rueda=k("rueda", 1), cataratas=k("cataratas", 1), niagara1=k("Niágara", 1),
                 tio=k("tío", 2), america=k("América", 2), construirla=k("construirla", 2),
                 anio=k("1895", 3), inauguro=k("inauguró", 3), central=k("central", 3), alterna=k("alterna", 3),
-                dentro=k("Dentro", 4), agua=k("agua", 4), cae=k("cae", 4), pozo=k("pozo", 4), metros=k("metros", 4), empuja4=k("empuja", 4),
+                dentro=k("Dentro", 4), agua=k("agua", 4), cae=k("cae", 4), pozo=k("pozo", 4), metros=k("40", 4), empuja4=k("empuja", 4),
                 palas=k("palas", 4), turbina4=k("turbina", 4),
-                eje=k("eje", 5), larguisimo=k("larguísimo", 5), imanes5=k("imanes", 5), cobre5=k("cobre", 5),
+                eje=k("eje", 5), larguisimo=k("larguísimo", 5), imanes5=k("imanes", 5), cobre5=k("cables", 5),
                 iman6=k("imán", 6), cobre6=k("cobre", 6), empuja6=k("empuja", 6), electrones=k("electrones", 6), corriente6=k("corriente", 6),
-                al7=k("Al", 7), corriente7=k("corriente", 7), buffalo=k("Buffalo", 7), kilometros=k("kilómetros", 7),
+                al7=k("Al", 7), corriente7=k("corriente", 7), buffalo=k("Buffalo", 7), kilometros=k("40", 7),
                 escribio=k("escribió", 8), treinta=k("Treinta", 8), ideas=k("ideas", 8), realidad=k("realidad", 8), niagara8=k("Niágara", 8),
-                hoy=k("Hoy", 9), casa=k("casa", 9), mismo=k("mismo", 9), imanes9=k("imanes", 9), giran=k("giran", 9), cobre9=k("cobre", 9),
+                hoy=k("Hoy", 9), casa=k("casa", 9), mismo=k("mismo", 9), imanes9=k("imanes", 9), giran=k("giran", 9), cobre9=k("cables", 9),
                 manda=k("Mándaselo", 10), sueno=k("sueño", 10))
 
 
