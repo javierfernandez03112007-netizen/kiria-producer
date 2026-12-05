@@ -20,6 +20,8 @@ FONDOS = ["overcast_soil_puresky", "kloofendal_48d_partly_cloudy_puresky", "qwan
 TEXTURES = {   # nombre corto → id de Poly Haven (diff, nor, rough, ao a 2k)
     "roca": "rock_face", "roca_musgo": "mossy_rock", "piedra": "castle_brick_07", "muro": "stone_wall",
     "hierro": "rusty_metal_02", "madera": "weathered_planks", "corteza": "bark_willow", "nieve": "snow_02",
+    # central.js: sillares grises de cara rugosa (el edificio de 1895), tejado de pizarra y roca volada (las paredes del pozo)
+    "sillar": "rough_block_wall", "pizarra": "roof_slates_03", "cantera": "quarry_wall_02",
 }
 RES = "2k"
 
