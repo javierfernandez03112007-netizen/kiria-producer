@@ -1142,7 +1142,7 @@ function planoPlano(S, tl, m, dur) {
   return { entorno: 'nublado', entornoOpc: { int: 1.0, rot: 0 } };
 }
 // 3 · «Tesla escribió: “Treinta años después, vi mis ideas hechas realidad en el Niágara”.»
-const ROT_ALBA = { v: null };
+const ROT_ALBA = { v: null }, ROT_T = 0.9 + Math.PI / 2;   // la turbina, con la entrada del agua hacia atrás
 function planoSueno(S, tl, m, dur) {
   const tTr = m.treinta ?? 1.36, tId = m.ideas ?? 3.17, tRe = m.realidad ?? 3.97, tNi = m.niagara ?? 4.61;
   const T = 40 + tl;
@@ -1175,11 +1175,11 @@ function planoSueno(S, tl, m, dur) {
   // LA RUEDA SOÑADA: aparece en «ideas» (líneas), en «realidad» se tumba, encoge y vuela a la turbina, que se hace de verdad
   const fC = c.m.clone().sub(c.p).normalize(), rC = new THREE.Vector3().crossVectors(fC, V(0, 1, 0)).normalize(), uC = new THREE.Vector3().crossVectors(rC, fC);
   if (!TURB.userData.caja) {   // tamaño de la turbina (girada como se ve) para encuadrarla
-    TURB.position.set(0, 0, 0); TURB.rotation.set(0, 0.9, 0); TURB.updateMatrixWorld(true);
+    TURB.position.set(0, 0, 0); TURB.rotation.set(0, ROT_T, 0); TURB.updateMatrixWorld(true);
     const b = new THREE.Box3().setFromObject(TURB), cB = b.getCenter(new THREE.Vector3()), sB = b.getSize(new THREE.Vector3());
     TURB.userData.caja = { cB, sB, d: Math.min(40, Math.max(6, Math.max(sB.y / 0.34, Math.max(sB.x, sB.z) / 0.34 / 0.5625) / (2 * Math.tan(20 * RAD)))) };
   }
-  const CJ = TURB.userData.caja, dT = CJ.d;
+  const CJ = TURB.userData.caja, dT = CJ.d * 0.6;
   const pT = c.p.clone().addScaledVector(fC, dT).addScaledVector(uC, -0.08 * dT * 2 * Math.tan(20 * RAD)), pG = enCam(82, 0, 1.5);
   const kA = sm(tl, tId - 0.05, tId + 0.45), kR = eio(cl((tl - tRe + 0.05) / 0.62));
   GH.visible = kA > 0 && kR < 0.999;
@@ -1191,7 +1191,7 @@ function planoSueno(S, tl, m, dur) {
   const kT = cl((tl - tRe - 0.18) / 0.55);
   TURB.visible = kT > 0;
   if (TURB.visible) {
-    TURB.position.copy(pT).sub(CJ.cB); TURB.rotation.set(0, 0.9, 0); TURB.updateMatrixWorld();
+    TURB.position.copy(pT).sub(CJ.cB); TURB.rotation.set(0, ROT_T, 0); TURB.updateMatrixWorld();
     TURB.userData.girar && TURB.userData.girar(T * 1.4);
     CLIP.constant = pT.y - CJ.sB.y / 2 - 0.1 + (CJ.sB.y + 0.2) * eio(kT);   // se hace de abajo arriba
   }
