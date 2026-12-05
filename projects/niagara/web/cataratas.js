@@ -1008,6 +1008,14 @@ function mundo(S, T, amb = 'nublado', o = {}) {
 }
 function ocultar() { BP.visible = false; PAPEL.visible = false; GH.visible = false; TURB.visible = false; CITA.m.visible = false; LUZ.visible = false; W.visible = false; }
 export function plano(S, nombre, tl, o = {}) {
+  const r = plano0(S, nombre, tl, o);
+  if (globalThis.CAT_OFF) {   // laboratorio: apagar piezas para medir lo que cuestan (EVAL="CAT_OFF=['NUBE']")
+    const D = { LAM, RIOA, RIOB, PARED, MESETA, ARB, RUE: RUE.G, CHO, NUBE };
+    for (const k of globalThis.CAT_OFF) if (D[k]) D[k].visible = false;
+  }
+  return r;
+}
+function plano0(S, nombre, tl, o) {
   const m = o.m || {}, dur = o.dur || 4;
   camaraLejos(S); ocultar();
   if (nombre === 'rueda') return planoRueda(S, tl, m, dur);

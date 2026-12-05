@@ -31,12 +31,19 @@ const TU = { r1: 1.10, r2: 1.34, y0: -0.27, y1: 0.16, n: 30, gv0: 0.70, gv1: 1.0
 const ZT = { tubo: 0.29, gor: 0.225 };                // tubo fijo central y gorrón del eje que lo cruza
 const RE = 0.42;                                     // eje hueco de chapa remachada (Ø 0,84 m)
 const NIV = [-39, -29.5, -20, -10.5];                // cojinetes del eje (vigas que cruzan el pozo)
+const YM = YT + 0.02;                                 // altura de la muesca de la turbina (corte horizontal por la mitad de las palas)
 const GEN = { ra0: 1.02, ra1: 1.38, ya0: 1.20, ya1: 2.25, rp0: 1.40, rp1: 1.66, ry1: 1.90, yy0: 0.98, yy1: 2.48, polos: 12, ranuras: 72 };   // generador (desde el suelo de la sala)
 
 // ------------------------------------------------------------------ plano del corte (compartido por todos los materiales que se cortan)
 const PLANO = new THREE.Plane(V(0, 0, -1), 1e4);     // se queda z ≤ zc (constante = zc); lejos = sin corte
 const UPLANO = { value: new THREE.Vector4(0, 0, -1, 1e4) };
-function ponCorte(zc) { PLANO.constant = zc; UPLANO.value.set(PLANO.normal.x, PLANO.normal.y, PLANO.normal.z, PLANO.constant); }
+// MUESCA de la turbina: con clipIntersection solo se quita lo que está a la vez delante del corte (z > zc) y por encima de PLANO_H
+// (y > yh): el cuarto de delante y de arriba. Así, delante del corte, el rodete y el distribuidor quedan cortados en horizontal y se ven
+// desde arriba (las palas curvas y el agua que pasa entre ellas). yh = −1e4: sin muesca (corte vertical normal).
+const PLANO_H = new THREE.Plane(V(0, -1, 0), -1e4);
+const UPLANO_H = { value: new THREE.Vector4(0, -1, 0, -1e4) };
+function ponCorte(zc, yh = -1e4) { PLANO.constant = zc; UPLANO.value.set(PLANO.normal.x, PLANO.normal.y, PLANO.normal.z, PLANO.constant);
+  PLANO_H.constant = yh; UPLANO_H.value.set(0, -1, 0, yh); }
 
 // ------------------------------------------------------------------ geometría
 // normales con pliegue soldando vértices a 0,5 mm (las piezas son de metros)
@@ -236,11 +243,11 @@ float vn(vec3 x){ vec3 i = floor(x), f = fract(x); f = f * f * (3.0 - 2.0 * f);
   return mix(mix(mix(hq(i), hq(i + vec3(1,0,0)), f.x), mix(hq(i + vec3(0,1,0)), hq(i + vec3(1,1,0)), f.x), f.y),
              mix(mix(hq(i + vec3(0,0,1)), hq(i + vec3(1,0,1)), f.x), mix(hq(i + vec3(0,1,1)), hq(i + vec3(1,1,1)), f.x), f.y), f.z); }`;
 function cortable(m, cap = 0x8c8c8a, o = {}) {
-  m.side = THREE.DoubleSide; m.clippingPlanes = [PLANO]; m.clipShadows = true;
+  m.side = THREE.DoubleSide; m.clippingPlanes = o.muesca ? [PLANO, PLANO_H] : [PLANO]; m.clipIntersection = !!o.muesca; m.clipShadows = true;
   const capC = new THREE.Color(cap), tipo = o.tipo || 0;   // tipo 1: bobina (vueltas de hilo de cobre vistas de lado)
   const cm = (o.metal ?? (m.metalness > 0.5 ? 0.45 : 0)).toFixed(2), cr = (o.rough ?? (m.metalness > 0.5 ? 0.42 : 0.86)).toFixed(2);
   m.onBeforeCompile = s => {
-    s.uniforms.uCapC = { value: capC }; s.uniforms.uPlano = UPLANO;
+    s.uniforms.uCapC = { value: capC }; s.uniforms.uPlano = UPLANO; s.uniforms.uPlanoH = UPLANO_H;
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vWP;')
       .replace('#include <worldpos_vertex>', `#include <worldpos_vertex>
         #ifdef USE_INSTANCING
@@ -249,8 +256,10 @@ function cortable(m, cap = 0x8c8c8a, o = {}) {
           vWP = (modelMatrix * vec4(transformed, 1.0)).xyz;
         #endif`);
     s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
-        varying vec3 vWP; uniform vec3 uCapC; uniform vec4 uPlano; ${NOISE_GLSL}
-        vec3 capPos(){ vec3 rd = normalize(vWP - cameraPosition); float t = -(dot(uPlano.xyz, cameraPosition) + uPlano.w) / dot(uPlano.xyz, rd); return cameraPosition + rd * t; }`)
+        varying vec3 vWP; uniform vec3 uCapC; uniform vec4 uPlano, uPlanoH; vec3 gCapN; ${NOISE_GLSL}
+        vec3 capPos(){ vec3 rd = normalize(vWP - cameraPosition); float t = -(dot(uPlano.xyz, cameraPosition) + uPlano.w) / dot(uPlano.xyz, rd); gCapN = -uPlano.xyz;
+          ${o.muesca ? 'float th = -(dot(uPlanoH.xyz, cameraPosition) + uPlanoH.w) / dot(uPlanoH.xyz, rd); if (th > 0.0 && (th < t || t < 0.0)) { t = th; gCapN = -uPlanoH.xyz; }' : ''}
+          return cameraPosition + rd * t; }`)
       .replace('#include <color_fragment>', `#include <color_fragment>
         if (!gl_FrontFacing) { vec3 pc = capPos(); float g = 0.55 * vn(pc * 9.0) + 0.3 * vn(pc * 31.0) + 0.15 * vn(pc * 97.0);
           vec3 cc = uCapC * (0.88 + 0.2 * g);
@@ -258,30 +267,30 @@ function cortable(m, cap = 0x8c8c8a, o = {}) {
           diffuseColor.rgb = cc; }`)
       .replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>\nif (!gl_FrontFacing) roughnessFactor = ${tipo === 1 ? '0.45' : cr};`)
       .replace('#include <metalnessmap_fragment>', `#include <metalnessmap_fragment>\nif (!gl_FrontFacing) metalnessFactor = ${tipo === 1 ? '0.6' : cm};`)
-      .replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\nif (!gl_FrontFacing) normal = normalize((viewMatrix * vec4(-uPlano.xyz, 0.0)).xyz);')
+      .replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\nif (!gl_FrontFacing) normal = normalize((viewMatrix * vec4(gCapN, 0.0)).xyz);')
       .replace('#include <aomap_fragment>', 'if (gl_FrontFacing) {\n#include <aomap_fragment>\n}')
       .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\nif (!gl_FrontFacing) totalEmissiveRadiance = vec3(0.0);')
       .replace('#include <lights_fragment_begin>', THREE.ShaderChunk.lights_fragment_begin.replaceAll('directLight.visible && receiveShadow', 'directLight.visible && receiveShadow && gl_FrontFacing'))
       ;
   };
-  m.customProgramCacheKey = () => 'cortable' + tipo + cm + cr;
+  m.customProgramCacheKey = () => 'cortable' + tipo + cm + cr + (o.muesca ? 'M' : '');
   return m;
 }
 // solo recorte (sin caras de corte): superficies abiertas, remaches, piezas que no se ven cortadas
-function recortado(m) { m.clippingPlanes = [PLANO]; m.clipShadows = true; return m; }
+function recortado(m, muesca = false) { m.clippingPlanes = muesca ? [PLANO, PLANO_H] : [PLANO]; m.clipIntersection = muesca; m.clipShadows = true; return m; }
 
 const MATS = {};
 function mat(nombre, f) { return MATS[nombre] || (MATS[nombre] = f()); }
 // materiales de la turbina: cortables (en la escena de la central) o enteros (para otras piezas)
 function matsTurbina(corte) {
-  const T = texturas(), k = corte ? 'C' : 'E', fin = m => corte ? cortable(m, m.userData.cap ?? 0x5d5f61) : m;
+  const T = texturas(), k = corte ? 'C' : 'E', fin = m => corte ? cortable(m, m.userData.cap ?? 0x5d5f61, { muesca: true }) : m;
   const std = (o, cap) => { const m = new THREE.MeshStandardMaterial(o); m.userData.cap = cap; return fin(m); };
   return {
     fundido: mat('fundido' + k, () => std({ color: 0xffffff, map: T.fundido, metalness: 0.65, roughness: 1, roughnessMap: T.fundidoR, normalMap: T.granoN, normalScale: new THREE.Vector2(0.35, 0.35) }, 0x6a6b6d)),
-    rodete: mat('rodete' + k, () => std({ color: 0xe8e4df, map: T.fundido, metalness: 0.75, roughness: 0.85, roughnessMap: T.fundidoR, normalMap: T.granoN, normalScale: new THREE.Vector2(0.3, 0.3) }, 0x747577)),
+    rodete: mat('rodete' + k, () => std({ color: 0xa8a49c, metalness: 0.9, roughness: 0.4, normalMap: T.granoN, normalScale: new THREE.Vector2(0.22, 0.22) }, 0x8a8985)),
     acero: mat('acero' + k, () => std({ color: 0x8e9195, metalness: 1, roughness: 0.36 }, 0x7c7e80)),
     bronce: mat('bronce' + k, () => std({ color: 0x8a6a3c, metalness: 1, roughness: 0.42 }, 0x7a6448)),
-    tornillo: mat('tornillo' + k, () => { const m = new THREE.MeshStandardMaterial({ color: 0x3e4042, metalness: 1, roughness: 0.5 }); return corte ? recortado(m) : m; }),
+    tornillo: mat('tornillo' + k, () => { const m = new THREE.MeshStandardMaterial({ color: 0x3e4042, metalness: 1, roughness: 0.5 }); return corte ? recortado(m, true) : m; }),
     // lo que gira con el eje no se corta (norma de los planos: los ejes no se seccionan; así se ve girar)
     ejeAcero: mat('ejeAcero', () => new THREE.MeshStandardMaterial({ color: 0x9a9da1, metalness: 1, roughness: 0.34 })),
     ejeFundido: mat('ejeFundido', () => new THREE.MeshStandardMaterial({ color: 0xffffff, map: texturas().fundido, metalness: 0.65, roughness: 1, roughnessMap: texturas().fundidoR, normalMap: texturas().granoN, normalScale: new THREE.Vector2(0.35, 0.35) })),
@@ -294,7 +303,7 @@ function matsTurbina(corte) {
 // arriba (se ven desde arriba). Distribuidor (fijo): suelo con 24 palas directrices curvas, tubo central, caja cilíndrica con su tapa,
 // la prensaestopas y la entrada lateral (por +x) con su brida. o.corte: materiales del corte de la central; o.entrada: con el trozo de
 // tubo de entrada (true por defecto).
-const TB_SENT = 1;   // sentido de giro (visto desde arriba, antihorario)
+const TB_SENT = 1;   // sentido de giro: las directrices echan el agua hacia +ψ (ψ = atan2(z, x): horario visto desde arriba) y el rodete gira hacia allí
 function geoPalas(n, r1, r2, y0, y1, e, curva, fase = 0, bisel = 0.006) {
   // línea media en planta: φ(r) = curva · ((r − r1)/(r2 − r1))^1.4; grueso e (más fino en los cantos)
   const N = 14, sh = [], L = [], R = [];
@@ -364,21 +373,36 @@ export function turbina1895(S, detalle = 'alto', o = {}) {
     G.userData.brida = V(x1, yi, 0);
   }
   G.userData.rodete = rod;
-  G.userData.girar = a => { rod.rotation.y = a * TB_SENT; };
+  G.userData.girar = a => { rod.rotation.y = -a * TB_SENT; };
   return G;
 }
 
 
 // ------------------------------------------------------------------ LA ESCENA: texturas y materiales
+// ruido de valor suave que se repite sin costuras, con celdas de ex × ey píxeles (octavas: celdas a la mitad, amplitud a la mitad); 0–1
+function ruidoAniso(w, H, ex, ey, oct, sem) {
+  const o = new Float32Array(w * H);
+  for (let k = 0; k < oct; k++) {
+    const gw = Math.max(2, Math.round(w / ex * (1 << k))), gh = Math.max(2, Math.round(H / ey * (1 << k))), a = 1 / (1 << k), G = new Float32Array(gw * gh);
+    for (let i = 0; i < G.length; i++) G[i] = rnd(i * 1.37 + k * 101 + sem * 977);
+    for (let y = 0; y < H; y++) for (let x = 0; x < w; x++) {
+      const fx = x / w * gw, fy = y / H * gh, ix = Math.floor(fx), iy = Math.floor(fy), tx = fx - ix, ty = fy - iy, sx = tx * tx * (3 - 2 * tx), sy = ty * ty * (3 - 2 * ty);
+      const g = (i, j) => G[((iy + j) % gh) * gw + (ix + i) % gw];
+      o[y * w + x] += a * lerp(lerp(g(0, 0), g(1, 0), sx), lerp(g(0, 1), g(1, 1), sx), sy);
+    }
+  }
+  let mn = 1e9, mx = -1e9; for (const v of o) { mn = Math.min(mn, v); mx = Math.max(mx, v); }
+  for (let i = 0; i < o.length; i++) o[i] = (o[i] - mn) / (mx - mn);
+  return o;
+}
 function texturasEscena() {
   const T = texturas(); if (T.aguaN) return T;
   // superficie del río y del canal (olas pequeñas que se repiten sin costura)
   { const w = 512, a = ruido(w, w, 22, 4, 51), b = ruido(w, w, 7, 3, 57), h = new Float32Array(w * w); for (let i = 0; i < w * w; i++) h[i] = 0.65 * a[i] + 0.35 * b[i];
     T.aguaN = normalMap(h, w, w, 4.0); }
-  // espuma (blanco a manchas, estirado a lo largo del flujo: v)
-  { const w = 256, H = 512, a = ruido(w, H, 10, 4, 61), b = ruido(w, H, 3, 2, 67), c = new Float32Array(w * H);
-    for (let y = 0; y < H; y++) for (let x = 0; x < w; x++) { const i = y * w + x; c[i] = sm(0.55 * a[i] + 0.45 * b[(Math.floor(y / 4) * w + x) % (w * H)], 0.42, 0.78); }
-    T.espuma = texDe(c, w, H, v => v); }
+  // espuma: chorretones (celdas largas a lo largo de v, la caída) para la falda y manchas grandes y suaves para la poza
+  { const a = ruidoAniso(256, 256, 7, 70, 4, 61); T.espuma = texDe(a.map(v => sm(v, 0.5, 0.8)), 256, 256, v => v);
+    const b = ruidoAniso(256, 256, 44, 44, 4, 67); T.espumaP = texDe(b.map(v => sm(v, 0.55, 0.85)), 256, 256, v => v); }
   // chapa de la tubería: gris pardo con chorretones de óxido a lo largo
   { const w = 256, H = 512, a = ruido(w, H, 30, 4, 71), b = ruido(w, H, 6, 3, 73), c = new Float32Array(w * H);
     for (let y = 0; y < H; y++) for (let x = 0; x < w; x++) { const i = y * w + x; c[i] = 0.6 * a[i] + 0.4 * b[(Math.floor(y / 8) * w + x) % (w * H)]; }
@@ -428,9 +452,15 @@ function materialesEscena(S) {
   const agua = (c, rep, ns) => { const n = T.aguaN.clone(); n.needsUpdate = true; n.repeat.set(rep, rep); return recortado(new THREE.MeshStandardMaterial({ color: c, roughness: 0.07, metalness: 0, normalMap: n, normalScale: V2(ns) })); };
   MAT.rio = agua(0x0b2a26, 1 / 9, 0.55); MAT.canal = agua(0x0c2a26, 1 / 5, 0.45); MAT.poza = agua(0x0a1c1a, 1 / 4, 0.5); MAT.poza.envMapIntensity = 0.4;
   // espuma (capa blanca con transparencia que corre con el agua)
-  const esp = (rep) => { const a = T.espuma.clone(); a.needsUpdate = true; a.repeat.set(...rep);
+  const esp = (rep, t = T.espuma) => { const a = t.clone(); a.needsUpdate = true; a.repeat.set(...rep);
     return recortado(new THREE.MeshStandardMaterial({ color: 0xe8ecea, roughness: 0.75, alphaMap: a, transparent: true, depthWrite: false, opacity: 0, side: THREE.DoubleSide })); };
-  MAT.espumaPoza = esp([1 / 9, 1 / 14]); MAT.falda = esp([3, 1]); MAT.espumaCanal = esp([1 / 4, 1 / 4]);
+  MAT.espumaPoza = esp([1 / 8, 1 / 8], T.espumaP); MAT.falda = recortado(esp([3, 1]), true); MAT.espumaCanal = esp([1 / 4, 1 / 4]);
+  MAT.falda.onBeforeCompile = s => {
+    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vWP;').replace('#include <worldpos_vertex>', '#include <worldpos_vertex>\nvWP = (modelMatrix * vec4(transformed, 1.0)).xyz;');
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vWP;')
+      .replace('#include <alphamap_fragment>', `#include <alphamap_fragment>\nif (vWP.z > 0.0) diffuseColor.a *= smoothstep(${(YT - 1.6).toFixed(2)}, ${(YT - 0.6).toFixed(2)}, vWP.y);`);
+  };
+  MAT.falda.customProgramCacheKey = () => 'faldaK';
   MAT.gota = recortado(new THREE.MeshStandardMaterial({ color: 0xdfe6e6, roughness: 0.6 }));
   // roca cortada (la cara del corte del terreno): gris mate como las demás caras de corte, con el grano de la piedra, estratos de caliza
   // y la capa de tierra de arriba
@@ -457,10 +487,10 @@ function materialesEscena(S) {
 // la turbina), PLANA (canal, poza). El frente del agua avanza con uFrente.
 function matsAguaCorte(modo, o = {}) {
   const U = { uT: UA.uT, uLuz: UA.uLuz, uFrente: { value: 1e5 }, uVel: { value: o.vel ?? 9 }, uSigma: { value: new THREE.Vector3(...(o.sigma || [1.45, 0.42, 0.5])) },
-    uAire: { value: o.aire ?? 0.5 }, uEsp: { value: 0 }, uC: { value: new THREE.Vector3() }, uSup: { value: 0 } };
+    uAire: { value: o.aire ?? 0.5 }, uEsp: { value: 0 }, uC: { value: new THREE.Vector3() }, uSup: { value: 0 }, uAng: { value: 0 } };
   const vs = `attribute float aS; attribute float aW; attribute float aR; varying float vS, vW, vR; varying vec3 vP;
     void main(){ vS = aS; vW = aW; vR = aR; vP = (modelMatrix * vec4(position, 1.0)).xyz; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`;
-  const fs = `uniform float uT, uLuz, uFrente, uVel, uAire, uEsp, uSup; uniform vec3 uSigma, uC; varying float vS, vW, vR; varying vec3 vP;
+  const fs = `uniform float uT, uLuz, uFrente, uVel, uAire, uEsp, uSup, uAng; uniform vec3 uSigma, uC; varying float vS, vW, vR; varying vec3 vP;
     ${NOISE_GLSL}
     void main(){
       float s = vS, w = clamp(vW, -1.0, 1.0), prof, q, qw, fr;
@@ -471,8 +501,12 @@ function matsAguaCorte(modo, o = {}) {
         s = length(l - vec2(${(TU.rc).toFixed(3)}, ${(YI - YT).toFixed(3)}));
         q = l.y > 0.2 ? (s * 0.7 - uT * 3.5) : (ax * 2.0 - uT * 9.0); qw = l.y > 0.2 ? l.x * 2.0 : l.y * 6.0;
         fr = uFrente - 0.5 * vn(vec3(atan(l.y - ${(YI - YT).toFixed(3)}, l.x - ${TU.rc.toFixed(3)}) * 2.0, uT * 4.0, 3.0));
-      #elif defined(PLANA)
-        prof = vR; q = vP.x * 0.5 + uT * uVel * 0.12; qw = vP.y * 1.4 + uT * 0.3; fr = uFrente;
+      #elif defined(PLANTA)
+        // en planta (muesca): radial hasta las directrices, luego a lo largo de las directrices (fijas) y de las palas del rodete (giran)
+        vec2 l = vec2(vP.x - uC.x, vP.z - uC.z); float r = length(l), psi = atan(l.y, l.x);
+        float tv = clamp((r - ${TU.gv0.toFixed(3)}) / ${(TU.gv1 - TU.gv0).toFixed(3)}, 0.0, 1.0), tb = clamp((r - ${TU.r1.toFixed(3)}) / ${(TU.r2 - TU.r1).toFixed(3)}, 0.0, 1.0);
+        float c = r < 1.08 ? psi - 0.85 * pow(tv, 1.4) : psi - uAng + 0.62 * pow(tb, 1.4);
+        s = r; w = 0.0; prof = vR; q = r * 3.2 - uT * uVel; qw = c * 7.64; fr = uFrente;
       #else
         prof = vR * sqrt(max(0.03, 1.0 - w * w)); q = s - uT * uVel; qw = w * 2.6;
         fr = uFrente - 0.6 * w * w - 0.7 * vn(vec3(w * 2.5, uT * 6.0, 2.0));
@@ -481,6 +515,8 @@ function matsAguaCorte(modo, o = {}) {
       float n1 = vn(vec3(q * 0.42, qw, 1.7)), n2 = vn(vec3(q * 1.5, qw * 2.7, 4.1)), n3 = vn(vec3(q * 3.8, qw * 6.0, 7.3));
       #if defined(CAJA)
         float ef = smoothstep(1.2, 0.0, fr - s);
+      #elif defined(PLANTA)
+        float ef = smoothstep(0.35, 0.0, fr - s);
       #else
         float ef = smoothstep(3.0, 0.0, fr - s);
       #endif
@@ -489,15 +525,23 @@ function matsAguaCorte(modo, o = {}) {
       float esp = clamp(ef * (0.45 + 0.7 * n2) + burb + pared + uEsp * smoothstep(0.35, 0.75, n2 * 0.7 + n3 * 0.3), 0.0, 1.0);
       #if defined(PLANA)
         esp = clamp(esp + uSup * smoothstep(0.45, 0.0, uC.y - vP.y) * (0.3 + 0.7 * n2), 0.0, 1.0);
+      #elif defined(PLANTA)
+        esp = clamp(esp + 0.55 * smoothstep(0.5, 0.82, n2 * 0.75 + n3 * 0.25), 0.0, 1.0);
       #endif
       vec3 tr = exp(-uSigma * prof * (0.75 + 0.5 * n1));
       #ifdef TINTE
         gl_FragColor = vec4(mix(tr, vec3(0.05), esp * 0.92), 1.0);
+        #include <colorspace_fragment>
       #else
         vec3 disp = (1.0 - tr) * vec3(0.085, 0.19, 0.18) * (0.7 + 0.6 * n1);
-        gl_FragColor = vec4((disp + vec3(0.82, 0.86, 0.86) * esp * (0.75 + 0.25 * n2)) * uLuz, 1.0);
+        vec3 add = (disp + vec3(0.82, 0.86, 0.86) * esp * (0.75 + 0.25 * n2)) * uLuz;
+        // la suma se hace en el espacio de la salida: en el lienzo (sRGB) se suma lo que «add» aclararía un fondo oscuro típico (0,02);
+        // en el RT lineal del desenfoque de movimiento, «add» tal cual
+        gl_FragColor = vec4(linearToOutputTexel(vec4(add + 0.02, 1.0)).rgb - linearToOutputTexel(vec4(vec3(0.02), 1.0)).rgb, 1.0);
+        #ifdef PLANTA
+          gl_FragColor = vec4(r < 0.7 ? 0.8 : 0.0, r > 0.7 && r < 1.08 ? 0.8 : 0.0, r > 1.08 ? 0.8 : 0.0, 1.0);
+        #endif
       #endif
-      #include <colorspace_fragment>
     }`;
   const d = { [modo]: 1 };
   const tinte = new THREE.ShaderMaterial({ uniforms: U, vertexShader: vs, fragmentShader: fs, defines: { ...d, TINTE: 1 }, transparent: true, depthWrite: false, toneMapped: false, side: THREE.DoubleSide,
@@ -713,7 +757,7 @@ function rocaCorte(zc) {
   if (AG.mCanal) {
     for (const m of AG.mCanal) { m.position.z = zc - 0.003; m.visible = zc > -84.6 && zc < CANAL.z1; }
     for (const m of AG.mPoza) { m.position.z = zc; m.visible = zc > POZO.z0 - 9 && zc < POZO.z1; }
-    for (const m of [...AG.mTubo, ...AG.mCaja]) m.visible = zc < 1.5;
+    for (const m of [...AG.mTubo, ...AG.mCaja, ...AG.mPlanta]) m.visible = zc < 1.5;
   }
   if (ROCA_Z === zc) return; ROCA_Z = zc;
   const X = [-150, 160], Y = [-130, 0], huecos = [];
@@ -857,11 +901,17 @@ export async function build(S) {
   AG.caja = matsAguaCorte('CAJA', { aire: 0.7 }); AG.caja.U.uC.value.set(XT, YT, 0);
   { const ri = TU.rc - TU.ec / 2, gs = [];
     // (6 cm detrás del corte: así las caras de corte de las palas, que se pintan en su cara de atrás, quedan delante del agua)
-    for (const sg of [-1, 1]) { gs.push(laminaRect(XT + sg * 0.29, YT - 0.165, XT + sg * ri, YT + TU.ycB + 0.3, -0.06, 1), laminaRect(XT + sg * ri, YT + TU.y0, XT + sg * 1.42, YT + 0.17, -0.06, 1)); }
+    for (const sg of [-1, 1]) { gs.push(laminaRect(XT + sg * 0.29, YM, XT + sg * ri, YT + TU.ycB + 0.3, -0.06, 1), laminaRect(XT + sg * ri, YM, XT + sg * 1.42, YT + 0.17, -0.06, 1)); }
     for (const g of gs) for (const k of ['aS', 'aW', 'aR']) g.deleteAttribute(k);
     const g = mergeGeometries(gs.map(x => x.toNonIndexed())), n = g.attributes.position.count;
     for (const k of ['aS', 'aW', 'aR']) g.setAttribute(k, new THREE.Float32BufferAttribute(new Float32Array(n), 1));
     AG.mCaja = dosPasadas(G, g, AG.caja); }
+  // en planta, en el fondo de los canales de la muesca (debajo de las palas: así las palas tapan el agua)
+  AG.planta = matsAguaCorte('PLANTA', { vel: 7, aire: 0.5, sigma: [3.6, 1.25, 1.35] }); AG.planta.U.uC.value.set(XT, YT, 0);
+  { const anillo = (r0, r1, y, prof) => { const g = new THREE.RingGeometry(r0, r1, 96, 2, PI, PI); g.rotateX(-PI / 2); g.translate(XT, y, 0);
+      const n = g.attributes.position.count; g.setAttribute('aS', new THREE.Float32BufferAttribute(new Float32Array(n), 1)); g.setAttribute('aW', new THREE.Float32BufferAttribute(new Float32Array(n), 1));
+      g.setAttribute('aR', new THREE.Float32BufferAttribute(new Float32Array(n).fill(prof), 1)); g.deleteAttribute('normal'); g.deleteAttribute('uv'); return g.toNonIndexed(); };
+    AG.mPlanta = dosPasadas(G, mergeGeometries([anillo(0.292, 1.08, YT - 0.162, YM - YT + 0.162), anillo(1.08, TU.r2, YT + TU.y0 + 0.003, YM - YT - TU.y0)]), AG.planta); }
   AG.canal = matsAguaCorte('PLANA', { vel: 2, aire: 0.15, sigma: [0.9, 0.3, 0.33] });
   AG.mCanal = dosPasadas(G, laminaRect(CANAL.x0, CANAL.fondo, CANAL.x1, CANAL.agua, 0, 6), AG.canal); AG.canal.U.uFrente.value = 1e5;
   AG.poza = matsAguaCorte('PLANA', { vel: 1, aire: 0.3, sigma: [1.1, 0.36, 0.4] }); AG.poza.U.uC.value.set(0, -50.25, 0);
@@ -908,11 +958,12 @@ function estado(tl, e) {
   M.rio.normalMap.offset.set(tl * 0.17, tl * 0.03); M.canal.normalMap.offset.set(tl * 0.02, -tl * 0.11); M.poza.normalMap.offset.set(0.1 * Math.sin(tl), tl * 0.35);
   for (const [i, u] of UNID.entries()) {
     const a = i === 0 ? e.ang : [0.4, 1.7, 2.9][i];
-    u.tur.userData.girar(a); u.eje.rotation.y = a; u.gen.rot.rotation.y = a;
+    u.tur.userData.girar(a); u.eje.rotation.y = u.gen.rot.rotation.y = -a * TB_SENT;
   }
   TOMA[0].position.y = 2.75 * e.compuerta;
   AG.tubo.U.uFrente.value = e.frente; AG.caja.U.uFrente.value = e.caja;
   const sp = e.chorro;
+  AG.planta.U.uFrente.value = e.planta ?? (e.caja > 5 ? 10 : -1); AG.planta.U.uAng.value = e.ang; AG.planta.U.uEsp.value = 0.3 * sp;
   AG.caja.U.uEsp.value = 0.35 * sp; AG.poza.U.uSup.value = 0.25 + 0.75 * sp;
   M.espumaPoza.opacity = 0.25 + 0.6 * sp; M.espumaPoza.alphaMap.offset.set(0.02 * Math.sin(tl * 2), tl * 0.45);
   M.falda.opacity = 0.8 * sp; M.falda.alphaMap.offset.set(tl * 0.35, -tl * 2.4); AG.falda.visible = sp > 0.01;
@@ -937,7 +988,8 @@ function agua(tl, m) {
   else if (tl < tLl) s = s40 + (sCaja - s40) * eo((tl - me) / (tLl - me));
   else s = sCaja + 30;
   const caja = tl < tLl - 0.05 ? -1 : 0.2 + 7 * eo((tl - tLl + 0.05) / Math.max(0.2, em - 0.3 - tLl));
-  return { frente: s, caja, prof: Math.max(0, YTOMA - c.yEn(Math.min(s, c.sFin))), compuerta: sm(tl, ag - 0.12, ag + 0.42), chorro: sm(tl, em - 0.32, em + 0.2), ang: giro(tl, em - 0.3, em + 0.9, OM) };
+  const planta = tl < tLl + 0.2 ? -1 : 0.29 + (TU.r2 + 0.2 - 0.29) * sm(tl, tLl + 0.25, em);   // el agua se abre paso por las directrices y las palas
+  return { frente: s, caja, planta, prof: Math.max(0, YTOMA - c.yEn(Math.min(s, c.sFin))), compuerta: sm(tl, ag - 0.12, ag + 0.42), chorro: sm(tl, em - 0.32, em + 0.2), ang: giro(tl, em - 0.3, em + 0.9, OM) };
 }
 function luces(S, foco, k, kRel = 0.5) {   // foco de modelado delante del corte (arriba a la izquierda) y relleno (abajo a la derecha)
   LUZ.key.intensity = 3.2 * k; LUZ.fill.intensity = 1.6 * k * kRel;
@@ -974,18 +1026,23 @@ export function plano(S, nombre, tl, o = {}) {
     const dn = m.dentro ?? 0.15, ag = m.agua ?? 0.9, ca = m.cae ?? 1.6, me = m.metros ?? 3.1, em = m.empuja ?? 4.3, pa = m.palas ?? 4.9, tu = m.turbina ?? 5.5;
     const w = agua(tl, m); estado(tl, w);
     // el corte barre del frente del edificio hasta z = 0
-    const kc = eio((tl - dn) / 0.7), zc = lerp(58, 0, kc); ponCorte(zc); rocaCorte(zc);
+    const kc = eio((tl - dn) / 0.7), zc = lerp(58, 0, kc); ponCorte(zc, YM); rocaCorte(zc);
     // cámara
     const WS = P_(V(2.5, -1.5, 60), V(2.5, -2.5, 0), 40), IE = P_(V(5.8, -3.6, 17.5), V(5.2, -5.6, 0), 40);
     const c = TUB[0], yF = c.yEn(Math.min(w.frente, c.sFin)), yc = Math.max(-44.6, Math.min(-4.2, yF + 0.9));
-    const SG = P_(V(1.1, yc + 0.9, 13.8), V(1.1, yc - 1.1, 0), 40), BP = P_(V(0.35, -45.2, 10.8), V(-0.25, -46.85, 0), 40), RP_ = P_(V(1.55, -43.75, 4.9), V(-1.3, -47.35, -0.5), 42);
+    const SG = P_(V(1.1, yc + 0.9, 13.8), V(1.1, yc - 1.1, 0), 40);
+    // abajo: la turbina entera (el agua entra y llena la caja), luego desde arriba, en la muesca: las palas y el agua entre ellas
+    const BP = P_(V(0.4, -45.3, 9.0), V(-0.6, -46.7, 0), 40), BP2 = P_(V(0.25, -45.05, 8.2), V(-0.6, -46.8, 0), 40);
+    const PAL = P_(V(XT + 1.2, YT + 2.4, 3.6), V(XT + 0.5, YT + 0.05, 0.3), 40), PAL2 = P_(V(XT + 2.1, YT + 2.6, 5.2), V(XT + 0.6, YT + 0.35, 0), 40);
     let C;
     if (tl < dn) C = CAM_C2;
     else if (tl < dn + 0.75) C = mezcla(CAM_C2, WS, eio((tl - dn) / 0.75));
     else if (tl < ca) C = mezcla(WS, IE, eio((tl - dn - 0.75) / Math.max(0.3, ca - dn - 0.75)));
     else if (tl < me - 0.1) C = mezcla(IE, SG, eio((tl - ca) / 0.4));
-    else if (tl < pa - 0.25) C = mezcla(SG, BP, eio((tl - me + 0.1) / 0.55));
-    else C = mezcla(BP, RP_, eio((tl - pa + 0.25) / 0.8));
+    else if (tl < me + 0.45) C = mezcla(SG, BP, eio((tl - me + 0.1) / 0.55));
+    else if (tl < em) C = mezcla(BP, BP2, sm(tl, me + 0.45, em));
+    else if (tl < pa + 0.1) C = mezcla(BP2, PAL, eio((tl - em) / Math.max(0.3, pa + 0.1 - em)));
+    else C = mezcla(PAL, PAL2, eio((tl - pa - 0.1) / Math.max(0.5, dur - pa - 0.1)));
     pose(S, C.p, C.m, C.fov);
     const prof = sm(C.p.y, 2, -12);   // 0 fuera, 1 dentro del pozo
     cerca(S, prof > 0.5 ? 0.1 : 0.5, prof > 0.5 ? 500 : 6000);
@@ -998,13 +1055,13 @@ export function plano(S, nombre, tl, o = {}) {
       const op = sm(tl, ca - 0.05, ca + 0.15) * (1 - sm(tl, pa - 0.45, pa - 0.15));
       r.rotulos.push(rotulo(S, tl < me + 0.12 ? `${Math.round(Math.min(40, w.prof))} m` : 'MÁS DE 40 m', 0, 0.6, { grande: true, w: tl < me + 0.12 ? 0.62 : 0.95, d: 8, op }));
     }
-    if (tl > tu - 0.1) r.rotulos.push(rotulo(S, 'TURBINA', 0.05, 0.48, { punto: true, w: 0.62, d: 4, op: sm(tl, tu - 0.05, tu + 0.25), linea: V(XT + 0.75, YT + 0.17, -1.0) }));
+    if (tl > tu - 0.1) r.rotulos.push(rotulo(S, 'TURBINA', 0.05, 0.48, { punto: true, w: 0.62, d: 4, op: sm(tl, tu - 0.05, tu + 0.25), linea: V(XT + 1.0, YM, 0.62) }));
     return r;
   }
   if (nombre === 'eje') {
     const ej = m.eje ?? 1.2, im = m.imanes ?? 3.3, en = m.enormes ?? 3.9, co = m.cobre ?? 4.7;
     estado(tl, { ang: 1.3 + OM * tl, compuerta: 1, frente: 1e4, caja: 10, chorro: 1 });
-    ponCorte(0); rocaCorte(0);
+    ponCorte(0, YM); rocaCorte(0);
     const E0 = P_(V(2.1, -44.0, 5.3), V(-1.3, -45.5, -0.3), 42), E0b = P_(V(2.0, -43.7, 5.1), V(-1.3, -43.9, 0), 42);
     const yr = lerp(-43.7, -0.6, eio((tl - ej) / 1.75));
     const SUB = P_(V(1.95, yr, 5.0), V(-1.3, yr + 1.8, -0.1), 42);
@@ -1027,7 +1084,7 @@ export function plano(S, nombre, tl, o = {}) {
     return r;
   }
   // laboratorio: vistas sueltas
-  ponCorte(nombre === 'corte' ? 0 : 1e4); rocaCorte(nombre === 'corte' ? 0 : 1e4);
+  ponCorte(nombre === 'corte' ? 0 : 1e4, YM); rocaCorte(nombre === 'corte' ? 0 : 1e4);
   estado(tl, { ang: tl * OM, compuerta: 1, frente: 1e4, caja: 10, chorro: 1 });
   pose(S, V(60, 40, 120), V(0, -10, 0), 40); cerca(S, 0.5, 6000);
   if (e) e.seguir(V(0, 0, 0)); luces(S, V(), 0);

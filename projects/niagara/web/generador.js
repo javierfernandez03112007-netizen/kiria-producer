@@ -446,7 +446,8 @@ function formaEstator() {
 }
 function construirGenerador(G) {
   GG = new THREE.Group(); GG.position.set(0, GN.H, 0); G.add(GG);
-  const { RB, RY, RH, LC: Lc, NS, ws, ds, NP, RR } = GN, sombra = m => { m.castShadow = true; m.receiveShadow = true; return m; };
+  const { RB, RY, RH, LC: Lc, NS, ws, ds, NP, RR } = GN, sombra = m => { m.castShadow = true; m.receiveShadow = true; return m; }, recibe = m => { m.receiveShadow = true; return m; };
+  // orden de pintado (SwiftShader descarta lo tapado sin sombrearlo si lo de delante va antes): carcasa y cabezas de delante primero
   // ESTATOR: 17 paquetes de chapa con canales de ventilación de 8 mm
   { const sh = new THREE.Shape(formaEstator().map(p => new THREE.Vector2(p[0], p[1]))), n = 17, e = 0.008, p = (Lc - (n - 1) * e) / n, gs = [];
     const base = new THREE.ExtrudeGeometry(sh, { depth: p, bevelEnabled: false, curveSegments: 1 });
@@ -466,7 +467,7 @@ function construirGenerador(G) {
       for (const r of [rT, rBt]) gb.push(caja(r, a, 0.022, 0.040, LB));
       gc.push(caja(RB + 0.003, a, ws, 0.006, Lc));
     }
-    GG.add(sombra(new THREE.Mesh(mergeGeometries(gb), M.barra)), new THREE.Mesh(mergeGeometries(gc), M.cuna), new THREE.Mesh(mergeGeometries(gm), M.barra), new THREE.Mesh(mergeGeometries(gcu), M.cobreG)); }
+    GG.add(recibe(new THREE.Mesh(mergeGeometries(gb), M.barra)), new THREE.Mesh(mergeGeometries(gc), M.cuna), new THREE.Mesh(mergeGeometries(gm), M.barra), new THREE.Mesh(mergeGeometries(gcu), M.cobreG)); }
   // CABEZAS DE BOBINA (las barras que salen por delante y por detrás y se doblan en cesta): instancias por ranura, recortadas por el corte
   { const planos = [new THREE.Plane(V(-1, 0, 0), 0), new THREE.Plane(V(0, -1, 0), GN.H)];
     M.cabeza = new THREE.MeshStandardMaterial({ color: 0x7e4026, metalness: 0.6, roughness: 0.34, clippingPlanes: planos, clipIntersection: true });
@@ -478,17 +479,17 @@ function construirGenerador(G) {
     for (const sgZ of [1, -1]) {
       const gT = barrido3(camino(rT, 1, sgZ), sec, V(1, 0, 0), {}), gB = barrido3(camino(rBt, -1, sgZ), sec, V(1, 0, 0), {});
       const fin = camino(rT, 1, sgZ)[NC], nar = new THREE.BoxGeometry(0.085, 0.026, 0.03).translate((rT + rBt) / 2 + 0.05, 0, fin.z + sgZ * 0.012).rotateZ(D);   // la grapa de cobre de la punta
-      const ins = (geo, mat) => { const m = new THREE.InstancedMesh(geo, mat, NS); const q = new THREE.Matrix4(); for (let k = 0; k < NS; k++) m.setMatrixAt(k, q.makeRotationZ(k / NS * 2 * PI)); m.receiveShadow = true; GG.add(m); return m; };
+      const ins = (geo, mat) => { const m = new THREE.InstancedMesh(geo, mat, NS); const q = new THREE.Matrix4(); for (let k = 0; k < NS; k++) m.setMatrixAt(k, q.makeRotationZ(k / NS * 2 * PI)); m.receiveShadow = true; m.renderOrder = sgZ > 0 ? -2 : 1; GG.add(m); return m; };
       const gTB = mergeGeometries([gT, gB]); ins(gTB, M.cabeza); ins(gTB, M.cabezaDentro); ins(nar, M.cabezaCu);
     } }
   // CARCASA pintada (3/4 de tubo con sus nervios y bridas) y sus caras cortadas
   { const perfil = [[RY, -0.53], [RH + 0.03, -0.53], [RH + 0.03, -0.50], [RH, -0.50], [RH, 0.50], [RH + 0.03, 0.50], [RH + 0.03, 0.53], [RY, 0.53]];
     const g = torno(perfil, 120, { a0: PI / 2, a1: 2 * PI }); g.computeVertexNormals();
-    GG.add(sombra(new THREE.Mesh(g, M.pintura)));
+    { const m = sombra(new THREE.Mesh(g, M.pintura)); m.renderOrder = -2; GG.add(m); }
     for (const a of [PI / 2, 2 * PI]) { const s = new THREE.Shape(perfil.map(([r, z]) => new THREE.Vector2(r, z))); const gc = new THREE.ShapeGeometry(s); gc.rotateX(PI / 2); gc.rotateZ(a);
       const m = new THREE.Mesh(gc, Object.assign(M.corte, { side: THREE.DoubleSide })); GG.add(m); }
     const ner = []; for (let k = 0; k < 18; k++) { const a = PI / 2 + (k + 0.5) / 18 * 1.5 * PI; ner.push(new THREE.BoxGeometry(0.05, 0.018, 1.0).translate(RH + 0.025, 0, 0).rotateZ(a)); }
-    GG.add(sombra(new THREE.Mesh(mergeGeometries(ner), M.pintura)));
+    { const m = sombra(new THREE.Mesh(mergeGeometries(ner), M.pintura)); m.renderOrder = -2; GG.add(m); }
     // patas, bancada y la caja de bornes con su cable
     const pat = []; for (const sx of [-1, 1]) for (const z of [-0.36, 0.36]) pat.push(new THREE.BoxGeometry(0.16, 0.55, 0.12).translate(sx * 0.80, -GN.H + 0.15 + 0.275, z));
     pat.push(new THREE.BoxGeometry(0.42, GN.H - 0.15 - 0.2, 0.28).translate(0, -GN.H + 0.15 + (GN.H - 0.35) / 2, -1.05));
@@ -519,11 +520,11 @@ function construirGenerador(G) {
     for (let k = 0; k < 6; k++) { const a = k / 6 * 2 * PI, h = new THREE.Path(); h.absarc(0.215 * Math.cos(a), 0.215 * Math.sin(a), 0.05, 0, 2 * PI, true); disco.holes.push(h); }
     for (const z of [-0.47, 0.44]) { const g = new THREE.ExtrudeGeometry(disco, { depth: 0.03, bevelEnabled: true, bevelThickness: 0.003, bevelSize: 0.003, bevelSegments: 1, curveSegments: 48 }); g.translate(0, 0, z); gp.push(g); }
     ROT.add(sombra(new THREE.Mesh(mergeGeometries(gp.map(g => g.index ? g.toNonIndexed() : g).map(g => { g.deleteAttribute('uv'); return g; })), M.polo)));
-    ROT.add(sombra(new THREE.Mesh(mergeGeometries(gb), M.espirasR)), sombra(new THREE.Mesh(mergeGeometries(ga), M.aislR)));
-    ROT.add(sombra(new THREE.Mesh(mergeGeometries(gd.map(g => g.index ? g.toNonIndexed() : g).map(g => { g.deleteAttribute('uv'); return g; })), M.cobreG)));
+    ROT.add(recibe(new THREE.Mesh(mergeGeometries(gb), M.espirasR)), recibe(new THREE.Mesh(mergeGeometries(ga), M.aislR)));
+    ROT.add(recibe(new THREE.Mesh(mergeGeometries(gd.map(g => g.index ? g.toNonIndexed() : g).map(g => { g.deleteAttribute('uv'); return g; })), M.cobreG)));
     const eje = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.11, 2.2, 48).rotateX(PI / 2).translate(0, 0, -0.15), M.ejeG); ROT.add(sombra(eje));
     // brida de acoplamiento en la punta del eje (con sus tornillos: se ve girar)
-    const br = torno([[0.105, 0.90], [0.16, 0.90], [0.165, 0.93], [0.235, 0.94], [0.24, 0.945], [0.24, 0.99], [0.235, 0.995], [0.0005, 0.995]], 72); ROT.add(sombra(new THREE.Mesh(br, M.ejeG)));
+    const br = torno([[0.105, 0.90], [0.16, 0.90], [0.165, 0.93], [0.235, 0.94], [0.24, 0.945], [0.24, 0.99], [0.235, 0.995], [0.0005, 0.995]], 72); { const m = sombra(new THREE.Mesh(br, M.ejeG)); m.renderOrder = -2; ROT.add(m); }
     const tor = []; for (let k = 0; k < 8; k++) { const a = k / 8 * 2 * PI; tor.push(new THREE.CylinderGeometry(0.017, 0.017, 0.022, 6).rotateX(PI / 2).translate(0.195 * Math.cos(a), 0.195 * Math.sin(a), 1.005)); }
     ROT.add(new THREE.Mesh(mergeGeometries(tor), M.tornillo)); }
   // suelo del estudio y el cable que sale de la caja de bornes por el suelo hacia la cámara
@@ -541,6 +542,8 @@ function construirGenerador(G) {
 }
 
 // ================================================================== BUILD
+const SIN_IBL_DIFUSO = sh => { sh.fragmentShader = sh.fragmentShader.replace('#include <lights_fragment_maps>',
+  '#if defined( USE_ENVMAP ) && defined( RE_IndirectSpecular )\n\tradiance += getIBLRadiance( geometryViewDir, geometryNormal, material.roughness );\n#endif'); };
 let G = null, GH = null, GGEN = null;
 export async function build(S) {
   S.renderer.localClippingEnabled = true;
@@ -549,6 +552,9 @@ export async function build(S) {
   construirElectrones(G);
   GH = new THREE.Group(); G.add(GH); construirCasa(GH);
   GGEN = new THREE.Group(); G.add(GGEN); construirGenerador(GGEN);
+  // SwiftShader: la luz del HDRI (IBL) es más de la mitad del coste de cada píxel. En un metal puro (metalness 1) la parte difusa del IBL se
+  // multiplica por 0 (no tiene color difuso), así que no se calcula: la imagen es idéntica y el fotograma cuesta bastante menos
+  G.traverse(o => { const m = o.material; if (!m) return; for (const mm of [].concat(m)) if (mm.isMeshStandardMaterial && mm.metalness >= 0.95 && !mm.metalnessMap) mm.onBeforeCompile = SIN_IBL_DIFUSO; });
   // sin filtro anisótropo: en SwiftShader es lo que más cuesta (≈ 30 % del fotograma) y aquí apenas se nota
   G.traverse(o => { const m = o.material; if (!m) return; for (const mm of [].concat(m)) for (const k of ['map', 'normalMap', 'roughnessMap', 'emissiveMap']) if (mm[k]) mm[k].anisotropy = 1; });
   return { G };
