@@ -22,6 +22,8 @@ TEXTURES = {   # nombre corto → id de Poly Haven (diff, nor, rough, ao a 2k)
     "hierro": "rusty_metal_02", "madera": "weathered_planks", "corteza": "bark_willow", "nieve": "snow_02",
     # central.js: sillares grises de cara rugosa (el edificio de 1895), tejado de pizarra y roca volada (las paredes del pozo)
     "sillar": "rough_block_wall", "pizarra": "roof_slates_03", "cantera": "quarry_wall_02",
+    # central.js: la hierba de alrededor de la central vista desde lo alto (verde, con matas y alguna piedra)
+    "pradera": "aerial_grass_rock",
 }
 RES = "2k"
 

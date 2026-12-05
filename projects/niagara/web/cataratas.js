@@ -76,7 +76,7 @@ function dataTex(w, h, f, o = {}) {   // f(i) → [r, g, b, a] (0–1); textura 
   const t = new THREE.DataTexture(d, w, h, THREE.RGBAFormat);
   t.wrapS = t.wrapT = o.clamp ? THREE.ClampToEdgeWrapping : THREE.RepeatWrapping;
   t.magFilter = THREE.LinearFilter; t.minFilter = o.mip === false ? THREE.LinearFilter : THREE.LinearMipmapLinearFilter;
-  t.generateMipmaps = o.mip !== false; t.anisotropy = 8; t.needsUpdate = true;
+  t.generateMipmaps = o.mip !== false; t.anisotropy = o.aniso ?? 1; t.needsUpdate = true;   // anisótropo: hasta 8 lecturas trilineales en SwiftShader
   return t;
 }
 
@@ -170,14 +170,14 @@ function texturas() {
   TX = {};
   const N = 512;
   const a = ruidoA(N, N, 32, 4, 4, 1, 0.55), b = ruidoA(N, N, 12, 3, 4, 2, 0.6), c = ruidoA(N, N, 8, 8, 5, 3, 0.55), d = ruidoA(N, N, 32, 32, 3, 4, 0.5);
-  TX.ruido = dataTex(N, N, i => [a[i], b[i], c[i], d[i]]);
+  TX.ruido = dataTex(N, N, i => [a[i], b[i], c[i], d[i]], { aniso: 2 });
   // ENCAJE de la espuma sobre el agua oscura: los bordes de unas celdas torcidas (Worley F2 − F1), roto a trozos; y manchas
   { const w1 = ruidoA(N, N, 5, 5, 3, 31, 0.5), w2 = ruidoA(N, N, 5, 5, 3, 37, 0.5), nn = ruidoA(N, N, 9, 9, 4, 41, 0.55);
     const A = worley(N, 13, 1, [w1, w2], 1.5), B = worley(N, 5, 2, [w2, w1], 0.9);
     TX.encaje = dataTex(N, N, i => {
       const l1 = 1 - sm(A.F2[i] - A.F1[i], 0.0, 0.07 + 0.09 * nn[i]), l2 = 1 - sm(B.F2[i] - B.F1[i], 0.0, 0.06);
       return [l1 * sm(nn[i], 0.28, 0.62), l2 * sm(nn[i], 0.2, 0.5), sm(0.55 - A.F1[i], 0.0, 0.4), nn[i]];
-    }); }
+    }, { aniso: 4 }); }
   // bocanadas de niebla (atlas 2 × 2): A = densidad, R = luz que le llega desde arriba (lo de abajo de cada nube, más oscuro)
   { const T = 256, W = 512, D = new Float32Array(W * W * 2);
     for (let tile = 0; tile < 4; tile++) {
@@ -253,13 +253,14 @@ function esRio(x, z) { if (z > 95) return 0; return sm(x - orillaL(z), -22, 22) 
 // ------------------------------------------------------------------ MATERIALES DEL AGUA
 // la LÁMINA (la cortina y el río de arriba, la misma malla en (s, τ)): verde oscura y lisa en el borde (más tiempo donde es gruesa), rayas
 // blancas que se mueven con el agua y la rompen, columnas y grumos con relieve; abajo, agua pulverizada que se funde con la niebla
-const AGUA_DECL_V = 'attribute vec3 aAgua; varying vec3 vAgua; uniform sampler2D tR; uniform float uT;';
-const AGUA_DECL_F = 'varying vec3 vAgua; uniform sampler2D tR; uniform float uT, uVerde; float gEsp, gH;';
+const AGUA_DECL_V = 'attribute vec3 aAgua; varying vec3 vAgua; varying float vCol; uniform sampler2D tR; uniform float uT;';
+const AGUA_DECL_F = 'varying vec3 vAgua; varying float vCol; uniform sampler2D tR; uniform float uT, uVerde; float gEsp, gH;';
 function matLamina() {
   const m = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.5, metalness: 0, side: THREE.DoubleSide, envMapIntensity: 1.0 });
   return parche(m, 'lamina', { barata: true,
     vDecl: AGUA_DECL_V,
     vBegin: `vAgua = aAgua;
+      vCol = textureLod(tR, vec2(aAgua.x / 140.0, 0.31 + (aAgua.y - uT) / 60.0), 0.0).g;     // columnas a lo largo de la cresta (lentas: por vértice)
       { float tau = aAgua.y, tt = tau - uT;
         float amp = 0.08 + 1.1 * smoothstep(0.35, 2.6, tau);           // la lámina se abomba y se agrieta al caer
         float b = textureLod(tR, vec2(aAgua.x / 34.0, tt / 2.4), 0.0).b - 0.5, b2 = textureLod(tR, vec2(aAgua.x / 13.0 + 0.3, tt / 1.1), 0.0).b - 0.5;
@@ -271,7 +272,7 @@ function matLamina() {
           vec4 a1 = texture2D(tR, vec2(s / 31.0, tt / 3.4));
           vec4 a2 = texture2D(tR, vec2(s / 9.0 + a1.b * 0.25, tt / 1.25));
           vec4 a3 = texture2D(tR, vec2(s / 2.7 + a2.b * 0.18, tt / 0.48));
-          float col = texture2D(tR, vec2(s / 140.0, 0.31 + tt / 60.0)).g;     // columnas a lo largo de la cresta
+          float col = vCol;
           float st = a1.r * 0.45 + a2.r * 0.35 + a3.r * 0.2;                   // rayas que bajan con el agua
           float gru = a2.b * 0.55 + a3.b * 0.45;                               // grumos que bajan
           float tg = mix(0.10, 1.05, gr) + (col - 0.5) * 0.7 * gr;            // cuándo se rompe la lámina lisa (tarde donde es gruesa)
@@ -305,7 +306,7 @@ function matLamina() {
 }
 // EL RÍO DE ABAJO: la poza hierve de espuma junto a la cortina y alrededor de la rueda; luego manchas y encaje de espuma sobre agua verde
 // casi negra, que corren con el agua (dos fases) y se van río abajo en regueros
-const RIO_DECL = `uniform sampler2D tR, tE, tCampo; uniform float uT; uniform vec4 uCampo, uRueda;
+const RIO_DECL = `uniform sampler2D tR, tE, tCampo; uniform float uT; uniform vec4 uCampo, uRueda; varying vec4 vRio; varying float vReg;
   vec4 campoEn(vec2 p) { vec2 u = (p - uCampo.xy) / uCampo.zw; if (u.x < 0.0 || u.y < 0.0 || u.x > 1.0 || u.y > 1.0) return vec4(0.5, 1.0, 1.0, 0.0); return texture2D(tCampo, u); }`;
 function matRio() {
   const m = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.2, metalness: 0, envMapIntensity: 1.0 });
@@ -316,18 +317,22 @@ function matRio() {
         float amp = 1.2 * (1.0 - smoothstep(4.0, 55.0, q));
         float T = 4.0, f0 = fract(uT / T), f1 = fract(uT / T + 0.5), w0 = 1.0 - abs(2.0 * f0 - 1.0);
         float h0 = textureLod(tR, (wp.xz - fl * 5.0 * f0 * T) / 46.0, 0.0).b, h1 = textureLod(tR, (wp.xz - fl * 5.0 * f1 * T) / 46.0 + vec2(0.37, 0.61), 0.0).b;
-        transformed.y += (mix(h1, h0, w0) - 0.45) * amp * 2.0; }`,
+        transformed.y += (mix(h1, h0, w0) - 0.45) * amp * 2.0;
+        // para el fragmento (lento: por vértice): q, dirección del agua, manchas (dos fases) y regueros
+        float vel = mix(5.5, 1.6, smoothstep(0.0, 160.0, q)), TT = 6.0, g0 = fract(uT / TT), g1 = fract(uT / TT + 0.5), wv = 1.0 - abs(2.0 * g0 - 1.0);
+        mat2 Rm = mat2(0.83, -0.56, 0.56, 0.83); vec2 pr = Rm * wp.xz, flr = Rm * fl;
+        float blob = mix(textureLod(tR, (pr - flr * vel * g1 * TT) / 53.0 + vec2(0.21, 0.73), 0.0).b, textureLod(tR, (pr - flr * vel * g0 * TT) / 53.0, 0.0).b, wv);
+        vRio = vec4(q, fl, blob); vReg = textureLod(tR, vec2(wp.x / 70.0, (wp.z - uT * 1.8) / 380.0), 0.0).g; }`,
     fDecl: RIO_DECL + 'float gEspR, gHR;',
-    fMap: `{ vec2 p = vHzW.xz; vec4 F = campoEn(p); float q = F.b * 200.0 - 20.0;
-        vec2 fl = normalize(mix(F.rg * 2.0 - 1.0, vec2(0.0, 1.0), smoothstep(15.0, 90.0, q)) + 1e-4);
+    fMap: `{ vec2 p = vHzW.xz; float q = vRio.x; vec2 fl = normalize(vRio.yz + 1e-4);
         float vel = mix(5.5, 1.6, smoothstep(0.0, 160.0, q));
         float TT = 6.0, f0 = fract(uT / TT), f1 = fract(uT / TT + 0.5), w0 = 1.0 - abs(2.0 * f0 - 1.0);
         mat2 Rm = mat2(0.83, -0.56, 0.56, 0.83);                              // girado: que no se vea la cuadrícula
         vec2 pr = Rm * p, flr = Rm * fl, o0 = pr - flr * vel * f0 * TT, o1 = pr - flr * vel * f1 * TT;
         vec4 E = mix(texture2D(tE, o1 / 29.0 + vec2(0.37, 0.61)), texture2D(tE, o0 / 29.0), w0);
-        float blob = mix(texture2D(tR, o1 / 53.0 + vec2(0.21, 0.73)).b, texture2D(tR, o0 / 53.0).b, w0);
+        float blob = vRio.w;
         float lej = smoothstep(60.0, 220.0, q);
-        float reg = texture2D(tR, vec2(p.x / 70.0, (p.y - uT * 1.8) / 380.0)).g;     // regueros largos río abajo
+        float reg = vReg;     // regueros largos río abajo
         float cub = mix(1.0, 0.34, smoothstep(5.0, 30.0, q));
         cub = mix(cub, 0.12, smoothstep(50.0, 200.0, q));
         vec2 dr = abs(p - uRueda.xy) - uRueda.zw; float dR = length(max(dr, 0.0)) + min(max(dr.x, dr.y), 0.0);
@@ -348,30 +353,33 @@ function matRio() {
 
 // ------------------------------------------------------------------ GEOMETRÍA DE LAS CATARATAS
 // la lámina: (s, τ); τ < 0 = el río de arriba (q = −τ·v0 metros río arriba del borde), τ ≥ 0 = la caída
-function geoLamina() {
+function geoLamina(conRueda = true) {   // sin rueda (el Niágara de verdad, «sueno»): sin lengua ni agua que se queda la rueda
   const QS = [7500, 6000, 4800, 3800, 3000, 2400, 1900, 1500, 1200, 950, 750, 580, 450, 350, 270, 210, 160, 120, 90, 65, 45, 30, 18, 10, 5, 2];
   const NT = 60;
   const P = [], A = [], I = [];
   const filas = QS.length + NT + 1;
   for (let i = 0; i < CR.N; i++) {
-    const p = CR.p[i], n = CR.n[i], wl = Math.exp(-(((CR.s[i] - LENGUA.s) / LENGUA.sig) ** 2));
+    const p = CR.p[i], n = CR.n[i], wl = conRueda ? Math.exp(-(((CR.s[i] - LENGUA.s) / LENGUA.sig) ** 2)) : 0;
     const v0 = lerp(CR.v0[i], LENGUA.v0, wl), K = lerp(K_AIRE, LENGUA.K, wl), gr = Math.max(CR.gr[i], wl);
     for (const q of QS) { const tau = -q / CR.v0[i]; P.push(p.x - n.x * q, yAguaArriba(q), p.z - n.z * q); A.push(CR.s[i], tau, gr); }
     let tope = null;
     for (let j = 0; j <= NT; j++) {
       const tau = (TAU_FONDO + 0.5) * Math.pow(j / NT, 1.55), [off, y] = caida(v0, tau, K);
       const x = p.x + n.x * off, z = p.z + n.z * off;
-      if (!tope && Math.abs(x - RU.x) < RU.A + 0.3 && (y - RU.y) ** 2 + (z - RU.z) ** 2 < (RU.R - 0.3) ** 2) tope = [x, y, z];
+      if (conRueda && !tope && Math.abs(x - RU.x) < RU.A + 0.3 && (y - RU.y) ** 2 + (z - RU.z) ** 2 < (RU.R - 0.3) ** 2) tope = [x, y, z];
       if (tope) P.push(...tope); else P.push(x, y, z);
       A.push(CR.s[i], tau, gr);
     }
   }
-  for (let i = 0; i < CR.N - 1; i++) for (let j = 0; j < filas - 1; j++) { const a = i * filas + j, b = (i + 1) * filas + j; I.push(a, a + 1, b, b, a + 1, b + 1); }
+  // primero la caída y después el río de arriba (desde abajo, el río queda detrás de la cortina: así no se pinta dos veces)
+  const J0 = QS.length - 1;
+  for (const [ja, jb] of [[J0, filas - 1], [0, J0]]) for (let i = 0; i < CR.N - 1; i++) for (let j = ja; j < jb; j++) { const a = i * filas + j, b = (i + 1) * filas + j; I.push(a, a + 1, b, b, a + 1, b + 1); }
   const g = new THREE.BufferGeometry();
   g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('aAgua', new THREE.Float32BufferAttribute(A, 3));
   g.setIndex(I); g.computeVertexNormals();
   // las normales deben mirar hacia fuera (arriba en el río, hacia el cañón en la caída)
-  { const nn = g.attributes.normal; let sy = 0; for (let i = 0; i < CR.N; i++) sy += nn.getY(i * filas + 3); if (sy < 0) { g.index.array.reverse(); g.computeVertexNormals(); } }
+  { const nn = g.attributes.normal; let sy = 0; for (let i = 0; i < CR.N; i++) sy += nn.getY(i * filas + 3);
+    if (sy < 0) { const ia = g.index.array; for (let k = 0; k < ia.length; k += 3) { const t = ia[k + 1]; ia[k + 1] = ia[k + 2]; ia[k + 2] = t; } g.computeVertexNormals(); } }   // (sin cambiar el orden)
   return g;
 }
 // campo del río de abajo (textura): RG = dirección del agua que sale de la cortina, B = distancia a la cortina (q, −20 … 180 m)
@@ -528,6 +536,57 @@ function crearNiebla(G) {
   const add = (tipo, n) => { for (let k = 0; k < n; k++, i++) NUBES.push({ tipo, i, a: rnd(i * 3.17 + 1), b: rnd(i * 5.91 + 2), c: rnd(i * 7.43 + 3), d: rnd(i * 2.71 + 4), e: rnd(i * 9.13 + 5) }); };
   add(0, 95); add(1, 90); add(2, 60); add(3, 20); add(4, 45);
 }
+// LA NIEBLA A MEDIA RESOLUCIÓN: cientos de capas transparentes a resolución completa con MSAA eran lo más caro en SwiftShader (≈ 9 s de CPU
+// por fotograma). Las bocanadas se pintan en un render target pequeño sin MSAA, contra la profundidad de lo opaco (pasada solo de
+// profundidad), y se componen encima de una vez (alfa premultiplicado; el tono y el sRGB, al componer)
+const NIEBLA_RES = 0.5;
+let NRT = null, COMP = null, DEPTH_MAT = null, PINTANDO = false, NIEBLA_BAJA = true;
+const _vN = new THREE.Vector2(), _cc = new THREE.Color();
+function crearComposicion(padre) {
+  NRT = new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, depthBuffer: true, stencilBuffer: false });
+  DEPTH_MAT = new THREE.MeshBasicMaterial({ colorWrite: false, side: THREE.DoubleSide });
+  const m = new THREE.ShaderMaterial({
+    uniforms: { tNiebla: { value: NRT.texture } },
+    vertexShader: 'varying vec2 vUv; void main() { vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }',
+    fragmentShader: `uniform sampler2D tNiebla; varying vec2 vUv;
+      void main() {
+        vec4 n = texture2D(tNiebla, vUv); if (n.a < 0.002) discard;
+        gl_FragColor = vec4(n.rgb / n.a, 1.0);
+        #include <tonemapping_fragment>
+        #include <colorspace_fragment>
+        gl_FragColor = vec4(gl_FragColor.rgb * n.a, n.a);
+      }`,
+    transparent: true, depthTest: false, depthWrite: false,
+    blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor,
+    blendSrcAlpha: THREE.OneFactor, blendDstAlpha: THREE.OneMinusSrcAlphaFactor,
+  });
+  COMP = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), m); COMP.frustumCulled = false; COMP.renderOrder = 10; padre.add(COMP);
+  COMP.onBeforeRender = (r, sc, cam) => {
+    if (PINTANDO) return;
+    PINTANDO = true;
+    const rt0 = r.getRenderTarget(), ac0 = r.autoClear, su0 = r.shadowMap.autoUpdate, ca0 = r.getClearAlpha(); r.getClearColor(_cc);
+    r.getDrawingBufferSize(_vN);
+    const w = Math.max(2, Math.round(_vN.x * NIEBLA_RES)), h = Math.max(2, Math.round(_vN.y * NIEBLA_RES));
+    if (NRT.width !== w || NRT.height !== h) NRT.setSize(w, h);
+    r.setRenderTarget(NRT); r.autoClear = false; r.shadowMap.autoUpdate = false;
+    r.setClearColor(0x000000, 0); r.clear(true, true, false);
+    // 1) profundidad de lo opaco de las cataratas (todo lo demás, apagado un momento)
+    const vs = sc.children.map(c => c.visible), vg = G.children.map(c => c.visible), vw = [CHO.visible, COMP.visible, NUBE.visible];
+    sc.children.forEach(c => { c.visible = c === G; }); G.children.forEach(c => { c.visible = c === W && vg[G.children.indexOf(c)]; });
+    CHO.visible = COMP.visible = NUBE.visible = false;
+    const bg = sc.background, ov = sc.overrideMaterial; sc.background = null; sc.overrideMaterial = DEPTH_MAT;
+    r.render(sc, cam);
+    sc.overrideMaterial = ov; sc.background = bg;
+    sc.children.forEach((c, i) => { c.visible = vs[i]; }); G.children.forEach((c, i) => { c.visible = vg[i]; });
+    // la turbina («sueno»), con su corte: su profundidad (y su color, que se borra)
+    if (TURB && TURB.visible) { r.render(TURB, cam); r.clear(true, false, false); }
+    // 2) las bocanadas, solas
+    NUBE.visible = true; r.render(NUBE, cam);
+    [CHO.visible, COMP.visible, NUBE.visible] = vw;
+    r.setRenderTarget(rt0); r.autoClear = ac0; r.shadowMap.autoUpdate = su0; r.setClearColor(_cc, ca0);
+    PINTANDO = false;
+  };
+}
 const _m4 = new THREE.Matrix4(), _q = new THREE.Quaternion(), _s3 = new THREE.Vector3(), _p3 = new THREE.Vector3();
 const ORDEN = [];
 function ponerNiebla(S, T, k = {}) {
@@ -564,6 +623,7 @@ function ponerNiebla(S, T, k = {}) {
       tam = 22 + 26 * P.e; op = 0.10 * sm(u, 0, 0.2) * (1 - sm(u, 0.7, 1)); tono = 0.5; asp = 2.6;
     }
     op *= dens * (k.porTipo ? k.porTipo[P.tipo] : 1);
+    if (globalThis.CAT_NOTIPO && globalThis.CAT_NOTIPO.includes(P.tipo)) continue;
     if (op <= 0.003) continue;
     const d2 = (x - cp.x) ** 2 + (y - cp.y) ** 2 + (z - cp.z) ** 2;
     if (d2 < 9) continue;
@@ -619,14 +679,19 @@ function aroHierro(r, x0, x1, grueso = 0.03, n = 200) {   // fleje de hierro alr
   const g = torno([[r, x0], [r + grueso, x0 + 0.005], [r + grueso, x1 - 0.005], [r, x1]], n);
   g.rotateY(Math.PI / 2); return g;   // el eje de torno (z) pasa a ser x
 }
+function aniso(m, a = 2, ligero = false) {
+  for (const k of ['map', 'normalMap', 'roughnessMap', 'aoMap']) if (m[k]) { m[k].anisotropy = a; m[k].needsUpdate = true; }
+  if (ligero) { m.aoMap = null; m.roughnessMap = null; }   // dos lecturas de textura menos por píxel (la rugosidad la da «mojado»)
+  return m;
+}
 function crearRueda(S) {
   const Rw = RU.R, r0 = RU.r0, A = RU.A, G = new THREE.Group(), giro = new THREE.Group(); G.add(giro);
   // madera mojada: oscura, con brillo húmedo; más oscura y más brillante abajo (la salpica la poza)
-  const mojado = { fMap: `{ float hum = smoothstep(9.0, 1.0, vHzW.y); diffuseColor.rgb *= mix(1.0, 0.6, hum); }`,
+  const mojado = { barata: true, fMap: `{ float hum = smoothstep(9.0, 1.0, vHzW.y); diffuseColor.rgb *= mix(1.0, 0.6, hum); }`,
     fRough: `roughnessFactor *= mix(1.0, 0.7, smoothstep(9.0, 1.0, vHzW.y));` };
-  const MAD = parche(S.R.pbr('madera', { rep: [1, 1], color: 0x3e3127, rough: 0.88, normal: 1.3 }), 'madera', mojado);
-  const HIE = parche(S.R.pbr('hierro', { rep: [1, 1], color: 0x3a3430, metal: 0.45, rough: 0.78, normal: 0.9 }), 'hierro', mojado);
-  const PIE = parche(S.R.pbr('muro', { rep: [1, 1], color: 0x4c4a46, rough: 0.8, normal: 1.2 }), 'pila', mojado);
+  const MAD = parche(aniso(S.R.pbr('madera', { rep: [1, 1], color: 0x3e3127, rough: 0.88, normal: 1.3 }), 2, true), 'madera', mojado);
+  const HIE = parche(aniso(S.R.pbr('hierro', { rep: [1, 1], color: 0x3a3430, metal: 0.45, rough: 0.78, normal: 0.9 }), 2, true), 'hierro', mojado);
+  const PIE = parche(aniso(S.R.pbr('muro', { rep: [1, 1], color: 0x4c4a46, rough: 0.8, normal: 1.2 }), 2, true), 'pila', mojado);
   const mad = [], hie = [];
   // las dos coronas (laterales) con sus flejes
   for (const sg of [-1, 1]) {
@@ -886,6 +951,7 @@ function citaPintar(al) {   // al = alfa de cada palabra (en orden)
 }
 
 // ------------------------------------------------------------------ BUILD
+let GEO_LAM = null;
 let G, W, RUE, LAM, RIOA, RIOB, PARED, MESETA, ARB, CAM0 = null, TURB = null, CLIP = null, LUZ = null;
 async function cargarTurbina(S) {
   let fab = null;
@@ -910,13 +976,14 @@ export async function build(S) {
   U.tCampo.value = campoRio();
   G = new THREE.Group(); S.scene.add(G);
   W = new THREE.Group(); G.add(W);    // el mundo de las cataratas (se oculta en el plano de ingeniería)
-  LAM = new THREE.Mesh(geoLamina(), matLamina()); W.add(LAM);
+  GEO_LAM = [geoLamina(false), geoLamina(true)];
+  LAM = new THREE.Mesh(GEO_LAM[1], matLamina()); W.add(LAM);
   // el río de abajo: cerca de la catarata, malla fina (se mueve la espuma); río abajo, una grande
   const mr = matRio();
   { const g = new THREE.PlaneGeometry(560, 350, 150, 96); g.rotateX(-Math.PI / 2); g.translate(0, 0, -25); RIOA = new THREE.Mesh(g, mr); W.add(RIOA); }
-  { const g = new THREE.PlaneGeometry(900, 2400, 30, 80); g.rotateX(-Math.PI / 2); g.translate(0, -0.02, 150 + 1200); RIOB = new THREE.Mesh(g, mr); W.add(RIOB); }
+  { const g = new THREE.PlaneGeometry(900, 2400, 90, 240); g.rotateX(-Math.PI / 2); g.translate(0, -0.02, 150 + 1200); RIOB = new THREE.Mesh(g, mr); W.add(RIOB); }
   // paredes del cañón y meseta
-  const roca = parche(S.R.pbr('roca', { rep: [1, 1], color: 0x7a7570, rough: 0.9, normal: 1.3 }), 'roca', { barata: true,
+  const roca = parche(aniso(S.R.pbr('roca', { rep: [1, 1], color: 0x7a7570, rough: 0.9, normal: 1.3 })), 'roca', { barata: true,
     fMap: `{ float y = vHzW.y; float talud = smoothstep(26.0, 14.0, y); float hum = smoothstep(9.0, 0.0, y);
         float gris = dot(diffuseColor.rgb, vec3(0.3, 0.5, 0.2)); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(gris) * vec3(1.0, 0.97, 0.93), 0.55);
         diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.040, 0.055, 0.028), talud * 0.8);
@@ -929,7 +996,7 @@ export async function build(S) {
   ARB = crearArboles(S, W);
   RUE = crearRueda(S); W.add(RUE.G);
   crearChorros(W);
-  crearNiebla(W);
+  crearNiebla(W); crearComposicion(W);
   crearPlano(G);
   crearCita(G);
   // la turbina de 1895 (central.js) para el plano «sueno»
@@ -1000,7 +1067,10 @@ function mundo(S, T, amb = 'nublado', o = {}) {
   U.uT.value = T + 100;
   const ang = o.ang ?? -RU.w * T;
   RUE.giro.rotation.x = ang;
-  W.visible = true;
+  W.visible = true; LAM.visible = RIOA.visible = PARED.visible = true;
+  const conRueda = !o.sinRueda; RUE.G.visible = CHO.visible = conRueda; LAM.geometry = GEO_LAM[conRueda ? 1 : 0];
+  U.uRueda.value.set(RU.x, RU.z, conRueda ? RU.A + 1.0 : -100, 9.0);
+  NIEBLA_BAJA = o.nieblaBaja ?? true; NUBE.visible = !NIEBLA_BAJA; COMP.visible = NIEBLA_BAJA;
   const lejos = S.cam.position.distanceTo(V(RU.x, RU.y, RU.z)) > 230;
   MESETA.visible = lejos; ARB.visible = lejos; RIOB.visible = lejos || S.cam.position.z > 160;
   ponerNiebla(S, T + 100, o);
@@ -1010,8 +1080,12 @@ function ocultar() { BP.visible = false; PAPEL.visible = false; GH.visible = fal
 export function plano(S, nombre, tl, o = {}) {
   const r = plano0(S, nombre, tl, o);
   if (globalThis.CAT_OFF) {   // laboratorio: apagar piezas para medir lo que cuestan (EVAL="CAT_OFF=['NUBE']")
-    const D = { LAM, RIOA, RIOB, PARED, MESETA, ARB, RUE: RUE.G, CHO, NUBE };
-    for (const k of globalThis.CAT_OFF) if (D[k]) D[k].visible = false;
+    const D = { LAM, RIOA, RIOB, PARED, MESETA, ARB, RUE: RUE.G, CHO, NUBE, COMP };
+    for (const k of globalThis.CAT_OFF) { if (D[k]) D[k].visible = false; if (k === 'NUBE') COMP.visible = false; }
+    if (globalThis.CAT_BASICO) {   // laboratorio: materiales planos (¿cuesta el sombreado o la geometría?)
+      if (!globalThis.CAT_MB) globalThis.CAT_MB = new THREE.MeshBasicMaterial({ color: 0x777777, side: THREE.DoubleSide });
+      for (const k of globalThis.CAT_BASICO) D[k] && D[k].traverse(o => { if (o.isMesh) { o.userData.m0 = o.userData.m0 || o.material; o.material = globalThis.CAT_MB; } });
+    }
   }
   return r;
 }
@@ -1081,7 +1155,7 @@ function planoSueno(S, tl, m, dur) {
   const P = pose(V(RU.x + 4, 20, -120), 9 * RAD, -2.8 * RAD, 255 - 2.2 * tl, 40);
   const c = aCam(P); camara(S, c.p, c.m, c.fov);
   S.cam.updateMatrixWorld();
-  mundo(S, T, 'alba');
+  mundo(S, T, 'alba', { sinRueda: true, porTipo: [1, 1, 0, 0.6, 1] });
   if (e) {
     const d = e.dir.clone().applyAxisAngle(V(0, 1, 0), rot);
     LUZ.visible = true; LUZ.color.copy(e.sol.color); LUZ.intensity = (e.sol.userData.i0 ?? e.sol.intensity) * 0.9;

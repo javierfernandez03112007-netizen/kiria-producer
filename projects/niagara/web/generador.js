@@ -188,6 +188,11 @@ function texturas() {
     for (let y = 0; y < W; y++) for (let x = 0; x < W; x++) { const a = (x + y) / P, b = (x - y + W) / P, fa = a - Math.floor(a), fb = b - Math.floor(b), arriba = (Math.floor(a) + Math.floor(b)) % 2 === 0;
       h[y * W + x] = arriba ? Math.sin(PI * fa) * (0.7 + 0.3 * Math.sin(PI * fb)) : Math.sin(PI * fb) * (0.7 + 0.3 * Math.sin(PI * fa)); }
     TX.trenza = normalMap(blur(h, W, W, 1), W, W, 2.0); }
+  // PAQUETES DE CHAPA del estator moderno: v = a lo largo del eje (17 paquetes y 16 canales de ventilación de 8 mm), u = alrededor (grano)
+  { const W = 64, H = 1024, n = ruido(W, H, 6, 3, 41), h = new Float32Array(W * H), C = [], P = (1 - 16 * 0.008) / 17;
+    for (let y = 0; y < H; y++) { const z = y / H, k = Math.floor(z / (P + 0.008)), f = z - k * (P + 0.008), canal = f > P && k < 16;
+      for (let x = 0; x < W; x++) { const i = y * W + x; h[i] = canal ? 0 : 0.6 + 0.05 * n[i]; const v = canal ? 0.08 : (0.26 + 0.04 * n[i]) * (0.94 + 0.08 * rnd(k * 3.1 + 1)); C.push([v, v * 1.01, v * 1.05]); } }
+    TX.canalesN = normalMap(h, W, H, 1.2); TX.canalesC = texF(W, H, (x, y) => C[y * W + x], true); }
   // PINTURA de la pared (rodillo) y GRANO fino (plástico, piel de naranja de la pintura de la máquina)
   { const w = 512; TX.pared = normalMap(ruido(w, w, 3, 3, 61), w, w, 0.5); TX.piel = normalMap(ruido(256, 256, 2.5, 2, 71), 256, 256, 0.7); }
   // ROBLE (tapa del aparador): vetas a lo largo de x
@@ -244,13 +249,14 @@ function materiales() {
   M.libro2 = std({ color: 0x8b7e68, metalness: 0, roughness: 0.75 });
   M.hojas = std({ color: 0xe0d8c8, metalness: 0, roughness: 0.9 });
   // --- generador moderno
-  M.chapaG = std({ color: 0x5b5f64, metalness: 1, roughness: 0.42, normalMap: rep(T.grano, 6), normalScale: k2(0.2) });
+  M.chapaG = std({ color: 0xffffff, map: T.canalesC, metalness: 1, roughness: 0.5, normalMap: T.canalesN, normalScale: k2(0.6) });
   M.barra = std({ color: 0x4a2a18, metalness: 0, roughness: 0.38 });            // barras del estator: aislante de mica con barniz pardo
   M.cuna = std({ color: 0x2a2f2a, metalness: 0, roughness: 0.5 });               // cuñas de las ranuras
   M.cobreG = std({ color: 0xffffff, map: T.cobreC, metalness: 1, roughness: 1, roughnessMap: T.cobreR });
   M.espirasR = std({ color: 0xffffff, map: T.espirasC, metalness: 1, roughness: 0.34, normalMap: T.espirasN, normalScale: k2(0.6) });
-  M.polo = std({ color: 0x4b4f54, metalness: 1, roughness: 0.4, normalMap: rep(T.grano, 4), normalScale: k2(0.2) });
+  M.polo = std({ color: 0x4b4f54, metalness: 1, roughness: 0.5, normalMap: rep(T.grano, 4), normalScale: k2(0.2) });
   M.ejeG = std({ color: 0x9a9ea3, metalness: 1, roughness: 0.28 });
+  M.brida = std({ color: 0x8e9195, metalness: 1, roughness: 0.46, normalMap: rep(T.grano, 2), normalScale: k2(0.15) });
   M.pintura = std({ color: 0x3d4a56, metalness: 0.15, roughness: 0.5, normalMap: rep(T.piel, 8), normalScale: k2(0.2) });
   M.corte = std({ color: 0x8c9095, metalness: 1, roughness: 0.38, normalMap: rep(T.grano, 6), normalScale: k2(0.15) });
   M.aislR = std({ color: 0x2b2420, metalness: 0, roughness: 0.6 });               // collares de las bobinas del rotor
@@ -268,8 +274,8 @@ const E1 = {
   PASO: 0.127,                 // paso entre barras (72 ranuras)
   YW0: -0.085, YW1: 0.075,     // ventana pelada de la barra del centro
   YB: -0.235,                  // donde acaban las ranuras: las barras doblan (la del centro sigue recta: es la salida de la bobina)
-  YK: -0.262,                  // el borne de latón que une la barra con el cable (de YK hacia abajo, 61 mm)
-  YC0: -0.45, YC1: -0.34,      // ventana del cable (la trenza abierta)
+  YK: -0.125,                  // el borne de latón que une la barra con el cable (de YK hacia abajo, 61 mm)
+  YC0: -0.31, YC1: -0.20,      // ventana del cable (la trenza abierta)
   CA: 0.007, CG: 0.0095, CT: 0.0122,   // cable: alma de cobre, goma y trenza de algodón (radios)
   V: 0.05,                     // velocidad del polo (m/s; la máquina de verdad va a 40 m/s)
 };
@@ -325,7 +331,9 @@ function construirElectrones(G) {
   { const g = new THREE.CylinderGeometry(RC, RC, E1.YW1 - E1.YW0 + 0.006, 48, 1, true); g.translate(0, (E1.YW0 + E1.YW1) / 2, 0);
     uvPor(g, (x, y, z) => [Math.atan2(x, z) * RC * 6, y * 6]);
     LE.piel = new THREE.Mesh(g, M.piel); LE.piel.renderOrder = 5; GE.add(LE.piel);
-    LE.dentro = new THREE.Mesh(g, M.dentro); GE.add(LE.dentro); }
+    LE.dentro = new THREE.Mesh(g, M.dentro); GE.add(LE.dentro);
+    // el cobre sigue (opaco) bajo la cinta: tapa de abajo de la ventana (si no, se ven los electrones de dentro del forro)
+    const t = new THREE.Mesh(new THREE.CircleGeometry(RC, 40).rotateX(-PI / 2), M.cobre); t.position.set(0, E1.YW0 + 0.0004, 0); GE.add(t); }
   // el borne de latón (manguito engastado: barra de Ø 25 arriba, cable de Ø 17 abajo)
   { const g = torno([[0.0005, 0], [0.0163, 0], [0.0172, 0.0015], [0.0172, 0.0085], [0.0165, 0.0095], [0.0165, 0.0115], [0.0172, 0.0125], [0.0172, 0.0185], [0.0165, 0.0195], [0.0165, 0.0215],
       [0.0172, 0.0225], [0.0172, 0.031], [0.0138, 0.040], [0.0138, 0.058], [0.0127, 0.061], [0.0005, 0.061]], 48);
@@ -350,7 +358,8 @@ function construirElectrones(G) {
     // el alma de cobre en la ventana: piel translúcida e interior
     const g = new THREE.CylinderGeometry(E1.CA, E1.CA, E1.YC1 - E1.YC0 + 0.01, 32, 1, true); g.translate(XC, (E1.YC0 + E1.YC1) / 2, ZCAB);
     uvPor(g, (x, y, z) => [Math.atan2(x - XC, z - ZCAB) * 0.03, y * 6]);
-    LE.piel2 = new THREE.Mesh(g, M.piel); LE.piel2.renderOrder = 5; GE.add(LE.piel2); GE.add(new THREE.Mesh(g, M.dentro)); }
+    LE.piel2 = new THREE.Mesh(g, M.piel); LE.piel2.renderOrder = 5; GE.add(LE.piel2); GE.add(new THREE.Mesh(g, M.dentro));
+    for (const [y, s] of [[E1.YC0 + 0.0004, -1], [E1.YC1 - 0.0004, 1]]) { const t = new THREE.Mesh(new THREE.CircleGeometry(E1.CA, 32).rotateX(s * PI / 2), M.cobre); t.position.set(XC, y, ZCAB); GE.add(t); } }
   // ---------------- LOS ELECTRONES (una sola malla instanciada)
   { const d = 0.0046, R = E1.RC - 0.0012;
     for (let s = E1.YW0 - 0.014, l = 0; s < E1.YW1 + 0.014; s += d * 0.82, l++)
@@ -449,10 +458,10 @@ function construirGenerador(G) {
   const { RB, RY, RH, LC: Lc, NS, ws, ds, NP, RR } = GN, sombra = m => { m.castShadow = true; m.receiveShadow = true; return m; }, recibe = m => { m.receiveShadow = true; return m; };
   // orden de pintado (SwiftShader descarta lo tapado sin sombrearlo si lo de delante va antes): carcasa y cabezas de delante primero
   // ESTATOR: 17 paquetes de chapa con canales de ventilación de 8 mm
-  { const sh = new THREE.Shape(formaEstator().map(p => new THREE.Vector2(p[0], p[1]))), n = 17, e = 0.008, p = (Lc - (n - 1) * e) / n, gs = [];
-    const base = new THREE.ExtrudeGeometry(sh, { depth: p, bevelEnabled: false, curveSegments: 1 });
-    for (let i = 0; i < n; i++) gs.push(base.clone().translate(0, 0, -Lc / 2 + i * (p + e)));
-    const g = mergeGeometries(gs); g.computeVertexNormals(); GG.add(sombra(new THREE.Mesh(g, M.chapaG))); }
+  //   (una sola extrusión: los canales son rayas de la textura; 17 paquetes sueltos eran 34 tapas una encima de otra que SwiftShader pintaba todas)
+  { const sh = new THREE.Shape(formaEstator().map(p => new THREE.Vector2(p[0], p[1])));
+    const g = new THREE.ExtrudeGeometry(sh, { depth: Lc, bevelEnabled: false, curveSegments: 1 }); g.translate(0, 0, -Lc / 2); g.computeVertexNormals();
+    uvPor(g, (x, y, z) => [Math.atan2(y, x) * 2, z / Lc + 0.5]); GG.add(sombra(new THREE.Mesh(g, M.chapaG))); }
   // BARRAS en las ranuras (dos por ranura: aislante pardo) y cuñas; en las dos medias ranuras del corte, el cobre a la vista
   const rT = RB + 0.006 + 0.021, rBt = rT + 0.043, LB = Lc + 0.05;
   { const gb = [], gc = [], gcu = [], gm = [];
@@ -470,7 +479,7 @@ function construirGenerador(G) {
     GG.add(recibe(new THREE.Mesh(mergeGeometries(gb), M.barra)), new THREE.Mesh(mergeGeometries(gc), M.cuna), new THREE.Mesh(mergeGeometries(gm), M.barra), new THREE.Mesh(mergeGeometries(gcu), M.cobreG)); }
   // CABEZAS DE BOBINA (las barras que salen por delante y por detrás y se doblan en cesta): instancias por ranura, recortadas por el corte
   { const planos = [new THREE.Plane(V(-1, 0, 0), 0), new THREE.Plane(V(0, -1, 0), GN.H)];
-    M.cabeza = new THREE.MeshStandardMaterial({ color: 0x7e4026, metalness: 0.6, roughness: 0.34, clippingPlanes: planos, clipIntersection: true });
+    M.cabeza = new THREE.MeshStandardMaterial({ color: 0x9a5a36, metalness: 1, roughness: 0.36, clippingPlanes: planos, clipIntersection: true });
     M.cabezaDentro = new THREE.MeshLambertMaterial({ color: 0x6a3420, side: THREE.BackSide, clippingPlanes: planos, clipIntersection: true });   // la cara cortada (barata)
     M.cabezaCu = new THREE.MeshStandardMaterial({ color: 0xffffff, map: TX.cobreC, metalness: 1, roughness: 0.3, clippingPlanes: planos, clipIntersection: true });
     const D = 12.5 / 360 * 2 * PI, sec = rrPts(0.040, 0.022, 0.005, 1), NC = 16;
@@ -518,13 +527,13 @@ function construirGenerador(G) {
     const gl = new THREE.ExtrudeGeometry(llanta, { depth: Lc, bevelEnabled: false, curveSegments: 96 }); gl.translate(0, 0, -Lc / 2); gp.push(gl);
     const disco = new THREE.Shape(); disco.absarc(0, 0, 0.31, 0, 2 * PI, false); const he = new THREE.Path(); he.absarc(0, 0, 0.115, 0, 2 * PI, true); disco.holes.push(he);
     for (let k = 0; k < 6; k++) { const a = k / 6 * 2 * PI, h = new THREE.Path(); h.absarc(0.215 * Math.cos(a), 0.215 * Math.sin(a), 0.05, 0, 2 * PI, true); disco.holes.push(h); }
-    for (const z of [-0.47, 0.44]) { const g = new THREE.ExtrudeGeometry(disco, { depth: 0.03, bevelEnabled: true, bevelThickness: 0.003, bevelSize: 0.003, bevelSegments: 1, curveSegments: 48 }); g.translate(0, 0, z); gp.push(g); }
+    for (const z of [0.44, -0.47]) { const g = new THREE.ExtrudeGeometry(disco, { depth: 0.03, bevelEnabled: true, bevelThickness: 0.003, bevelSize: 0.003, bevelSegments: 1, curveSegments: 48 }); g.translate(0, 0, z); gp.push(g); }
     ROT.add(sombra(new THREE.Mesh(mergeGeometries(gp.map(g => g.index ? g.toNonIndexed() : g).map(g => { g.deleteAttribute('uv'); return g; })), M.polo)));
     ROT.add(recibe(new THREE.Mesh(mergeGeometries(gb), M.espirasR)), recibe(new THREE.Mesh(mergeGeometries(ga), M.aislR)));
     ROT.add(recibe(new THREE.Mesh(mergeGeometries(gd.map(g => g.index ? g.toNonIndexed() : g).map(g => { g.deleteAttribute('uv'); return g; })), M.cobreG)));
     const eje = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.11, 2.2, 48).rotateX(PI / 2).translate(0, 0, -0.15), M.ejeG); ROT.add(sombra(eje));
     // brida de acoplamiento en la punta del eje (con sus tornillos: se ve girar)
-    const br = torno([[0.105, 0.90], [0.16, 0.90], [0.165, 0.93], [0.235, 0.94], [0.24, 0.945], [0.24, 0.99], [0.235, 0.995], [0.0005, 0.995]], 72); { const m = sombra(new THREE.Mesh(br, M.ejeG)); m.renderOrder = -2; ROT.add(m); }
+    const br = torno([[0.105, 0.90], [0.16, 0.90], [0.165, 0.93], [0.235, 0.94], [0.24, 0.945], [0.24, 0.99], [0.235, 0.995], [0.0005, 0.995]], 72); { const m = sombra(new THREE.Mesh(br, M.brida)); m.renderOrder = -2; ROT.add(m); }
     const tor = []; for (let k = 0; k < 8; k++) { const a = k / 8 * 2 * PI; tor.push(new THREE.CylinderGeometry(0.017, 0.017, 0.022, 6).rotateX(PI / 2).translate(0.195 * Math.cos(a), 0.195 * Math.sin(a), 1.005)); }
     ROT.add(new THREE.Mesh(mergeGeometries(tor), M.tornillo)); }
   // suelo del estudio y el cable que sale de la caja de bornes por el suelo hacia la cámara
@@ -534,11 +543,11 @@ function construirGenerador(G) {
     const cu = new THREE.CatmullRomCurve3(pts, false, 'centripetal'); LG.cable = cu;
     const m = new THREE.Mesh(new THREE.TubeGeometry(cu, 300, 0.036, 16, false), M.goma); m.castShadow = m.receiveShadow = true; G.add(m); LG.cableM = m; }
   // luces del estudio
-  const key = new THREE.SpotLight(0xfff3e6, 260, 0, 0.36, 0.7, 2); key.position.set(-3.2, 6.8, 6.2); key.target.position.set(0.2, 1.0, 0.2); key.castShadow = true;
-  key.shadow.mapSize.set(2048, 2048); key.shadow.bias = -0.0002; key.shadow.normalBias = 0.01; key.shadow.camera.near = 5; key.shadow.camera.far = 16;
+  const key = new THREE.SpotLight(0xfff3e6, 290, 0, 0.36, 0.7, 2); key.position.set(-3.2, 6.8, 6.2); key.target.position.set(0.2, 1.0, 0.2); key.castShadow = true;
+  key.shadow.mapSize.set(1024, 1024); key.shadow.bias = -0.0003; key.shadow.normalBias = 0.012; key.shadow.camera.near = 5; key.shadow.camera.far = 16;
   const rim = new THREE.SpotLight(0xdbe5ff, 160, 0, 0.45, 0.8, 2); rim.position.set(5.0, 3.6, -5.0); rim.target.position.set(0, 1.3, 0);
-  const top = new THREE.SpotLight(0xfff8f0, 110, 0, 0.5, 0.9, 2); top.position.set(1.2, 7.5, 1.0); top.target.position.set(0.3, 1.3, 0.2);
-  G.add(key, key.target, rim, rim.target, top, top.target); LG.luces = { key, rim, top };
+  // (sin foco cenital: apenas se notaba y cada foco es ≈ 10 % del coste del fotograma)
+  G.add(key, key.target, rim, rim.target); LG.luces = { key, rim };
 }
 
 // ================================================================== BUILD
@@ -605,7 +614,7 @@ function planoElectrones(S, tl, m, dur) {
     ELM.instanceMatrix.needsUpdate = true;
   }
   // CÁMARA: deriva lenta mirando el polo y la barra; en «cobre», empujón hasta la ventana; en «corriente», se aparta y baja: la barra y el cable
-  const F0 = { t: V(-0.09, 0.0, -0.08), az: 0.58, el: 0.34, d: 1.25 }, F1 = { t: V(0, -0.006, 0.0), az: 0.36, el: 0.07, d: 0.40 }, F2 = { t: V(0, -0.34, 0), az: 0.34, el: 0.06, d: 0.55 };
+  const F0 = { t: V(-0.09, 0.0, -0.08), az: 0.58, el: 0.34, d: 1.25 }, F1 = { t: V(0, -0.006, 0.0), az: 0.36, el: 0.07, d: 0.40 }, F2 = { t: V(0, -0.165, 0), az: 0.34, el: 0.06, d: 0.58 };
   const k1 = eo(sm(tl, mc - 0.02, mc + 1.2)), k2v = eio(sm(tl, mr - 0.05, Math.max(mr + 0.6, dur)));
   const fr = (a, b, c) => lerp(lerp(a, b, k1), c, k2v);
   const tgt = lerpV(lerpV(F0.t, F1.t, k1), F2.t, k2v);
@@ -615,11 +624,11 @@ function planoElectrones(S, tl, m, dur) {
   const cam = S.cam, dd = 0.25, rot = [];
   GE.updateMatrixWorld(true);
   const opI = sm(tl, mi - 0.03, mi + 0.15) * (1 - sm(tl, mc + 0.2, mc + 0.5));
-  if (opI > 0) rot.push({ txt: 'IMÁN', punto: true, pos: enPantalla(cam, -0.40, 0.62, dd), w: anchoPant(cam, 0.30, dd), op: opI, linea: PG.localToWorld(V(0.06, E1.AV - 0.03, -(E1.RP + 0.11))), lineaDesde: enPantalla(cam, -0.40, 0.585, dd) });
+  if (opI > 0) rot.push({ txt: 'IMÁN', punto: true, pos: enPantalla(cam, -0.40, 0.62, dd), w: anchoPant(cam, 0.46, dd), op: opI, linea: PG.localToWorld(V(0.06, E1.AV - 0.03, -(E1.RP + 0.11))), lineaDesde: enPantalla(cam, -0.40, 0.585, dd) });
   const opC = sm(tl, mc - 0.03, mc + 0.15) * (1 - sm(tl, mr - 0.1, mr + 0.2));
-  if (opC > 0) rot.push({ txt: 'COBRE', punto: true, pos: enPantalla(cam, 0.44, 0.52, dd), w: anchoPant(cam, 0.34, dd), op: opC, linea: V(0.010, 0.05, 0.007), lineaDesde: enPantalla(cam, 0.44, 0.485, dd) });
+  if (opC > 0) rot.push({ txt: 'COBRE', punto: true, pos: enPantalla(cam, 0.44, 0.52, dd), w: anchoPant(cam, 0.46, dd), op: opC, linea: V(0.010, 0.05, 0.007), lineaDesde: enPantalla(cam, 0.44, 0.485, dd) });
   const opE = sm(tl, ml - 0.03, ml + 0.15);
-  if (opE > 0) rot.push({ txt: 'ELECTRONES', punto: true, pos: enPantalla(cam, -0.30, 0.42, dd), w: anchoPant(cam, 0.50, dd), op: opE, linea: lerpV(V(-0.004, 0.0, 0.006), V(XC - 0.002, (E1.YC0 + E1.YC1) / 2, ZCAB + 0.003), k2v), lineaDesde: enPantalla(cam, -0.30, 0.385, dd) });
+  if (opE > 0) rot.push({ txt: 'ELECTRONES', punto: true, pos: enPantalla(cam, -0.30, 0.42, dd), w: anchoPant(cam, 0.46, dd), op: opE, linea: lerpV(V(-0.004, 0.0, 0.006), V(XC - 0.002, (E1.YC0 + E1.YC1) / 2, ZCAB + 0.003), k2v), lineaDesde: enPantalla(cam, -0.30, 0.385, dd) });
   return { entorno: 'softbox', entornoOpc: { int: 0.55, rot: 2.2 }, rotulos: rot, exposicion: 1.0 };
 }
 
@@ -667,9 +676,9 @@ function planoGenerador(S, tl, Tc, mm, mi, mg, mco, dur) {
   const opM = sm(tl, mm - 0.03, mm + 0.2);
   rot.push({ txt: 'LA MAYOR PARTE', pos: enPantalla(cam, 0, 0.74, d), w: anchoPant(cam, 0.78, d), op: opM });
   const opI = sm(tl, mi - 0.03, mi + 0.15);
-  if (opI > 0) rot.push({ txt: 'IMANES', punto: true, pos: enPantalla(cam, -0.46, 0.50, d), w: anchoPant(cam, 0.42, d), op: opI, linea: GG.localToWorld(V(-0.40, 0.23, 0.53)), lineaDesde: enPantalla(cam, -0.46, 0.46, d) });
+  if (opI > 0) rot.push({ txt: 'IMANES', punto: true, pos: enPantalla(cam, -0.46, 0.50, d), w: anchoPant(cam, 0.46, d), op: opI, linea: GG.localToWorld(V(-0.40, 0.23, 0.53)), lineaDesde: enPantalla(cam, -0.46, 0.46, d) });
   const opC = sm(tl, mco - 0.03, mco + 0.15);
-  if (opC > 0) rot.push({ txt: 'COBRE', punto: true, pos: enPantalla(cam, 0.40, 0.42, d), w: anchoPant(cam, 0.38, d), op: opC, linea: GG.localToWorld(V(0.68, -0.25, 0.64)), lineaDesde: enPantalla(cam, 0.40, 0.38, d) });
+  if (opC > 0) rot.push({ txt: 'COBRE', punto: true, pos: enPantalla(cam, 0.40, 0.42, d), w: anchoPant(cam, 0.46, d), op: opC, linea: GG.localToWorld(V(0.68, -0.25, 0.64)), lineaDesde: enPantalla(cam, 0.40, 0.38, d) });
   const fundido = 1 - sm(tl, Tc, Tc + 0.2);
   return { entorno: 'softbox', entornoOpc: { int: 0.55, rot: 0.6 }, rotulos: rot, fundido, exposicion: 1.0 };
 }
