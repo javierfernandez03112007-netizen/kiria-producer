@@ -524,6 +524,12 @@ datos oficiales, respuesta al final y pregunta de bando al cierre («¿abogado o
   por 4 subagentes en paralelo; **el límite de uso de 5 h de la cuenta las cortó ≈ 15:00 UTC** (se reanudan con SendMessage al agente, no de cero).
   **Javi (16:50): «Abre las máquinas, y hazlo antes»** → «Lanzamiento · render 1–6», ramas `render-nia-1…`, `render_chunk.sh` (PREP=1 prepara
   three.js y las texturas) y `fetch_all.sh`; sin vista previa a baja resolución: render bueno directo y revisión de sus fotogramas.
+  **Las máquinas de ayuda son rapidísimas: 217–331 fotogramas a 60 fps en 1–3 min cada una (la central incluida)**; con las piezas listas, el
+  render entero en ≈ 10 min con 6 máquinas (se reparten por tramos de la historia y las piezas acabadas se renderizan mientras se termina la
+  última). `capture.mjs` esconde los errores de compilación de los shaders y en modo completo una pieza rota se salta sin avisar: revisar la hoja
+  de cada pieza antes de mandar a renderizar. **Si una frase sale escrita en la escena (la cita de Tesla en el aire, palabra a palabra), quitar
+  su subtítulo de abajo** (`compose_niagara.py`, filtro de `SUBS.chunks`): leer lo mismo dos veces a la vez sobra. `saltos.py`: 16 avisos, todos
+  buscados (cortes entre planos, la lámpara que se enciende en «Hoy», la cámara que entra por el enchufe).
 - **«Lotería de Navidad: ¿cuánto te devuelve de verdad tu décimo?» (`projects/loteria_navidad/`, 1-12-2026): elegida por Javi** entre cuatro ideas
   (coche que cae al agua, motor de avión, robo de Amberes, lotería). Guion de 9 frases (140 palabras, ≈ 48 s) con fuentes en `FUENTES.md`: 205 series
   y 4.100 millones de emisión en 2026, 70 % a premios (2.870 M€), el Gordo 400.000 € por décimo con 72.000 para Hacienda (20 % de lo que pasa de
