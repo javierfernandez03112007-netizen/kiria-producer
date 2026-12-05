@@ -1,0 +1,822 @@
+[
+ {
+  "text": "De niño, Nikola Tesla imaginó una rueda gigante movida por las cataratas del Niágara.",
+  "start": 0.0,
+  "end": 5.0,
+  "words": [
+   {
+    "w": "De",
+    "start": 0.0,
+    "end": 0.24
+   },
+   {
+    "w": "niño,",
+    "start": 0.24,
+    "end": 0.75
+   },
+   {
+    "w": "Nikola",
+    "start": 0.75,
+    "end": 1.1
+   },
+   {
+    "w": "Tesla",
+    "start": 1.1,
+    "end": 1.66
+   },
+   {
+    "w": "imaginó",
+    "start": 1.66,
+    "end": 2.06
+   },
+   {
+    "w": "una",
+    "start": 2.06,
+    "end": 2.22
+   },
+   {
+    "w": "rueda",
+    "start": 2.22,
+    "end": 2.62
+   },
+   {
+    "w": "gigante",
+    "start": 2.62,
+    "end": 3.02
+   },
+   {
+    "w": "movida",
+    "start": 3.02,
+    "end": 3.5
+   },
+   {
+    "w": "por",
+    "start": 3.5,
+    "end": 3.58
+   },
+   {
+    "w": "las",
+    "start": 3.58,
+    "end": 3.74
+   },
+   {
+    "w": "cataratas",
+    "start": 3.74,
+    "end": 4.38
+   },
+   {
+    "w": "del",
+    "start": 4.38,
+    "end": 4.54
+   },
+   {
+    "w": "Niágara.",
+    "start": 4.54,
+    "end": 5.0
+   }
+  ]
+ },
+ {
+  "text": "Y le dijo a su tío que iría a América a construirla.",
+  "start": 5.3,
+  "end": 8.1,
+  "words": [
+   {
+    "w": "Y",
+    "start": 5.3,
+    "end": 5.379
+   },
+   {
+    "w": "le",
+    "start": 5.379,
+    "end": 5.458
+   },
+   {
+    "w": "dijo",
+    "start": 5.458,
+    "end": 5.65
+   },
+   {
+    "w": "a",
+    "start": 5.65,
+    "end": 5.73
+   },
+   {
+    "w": "su",
+    "start": 5.73,
+    "end": 5.89
+   },
+   {
+    "w": "tío",
+    "start": 5.89,
+    "end": 6.21
+   },
+   {
+    "w": "que",
+    "start": 6.21,
+    "end": 6.37
+   },
+   {
+    "w": "iría",
+    "start": 6.37,
+    "end": 6.77
+   },
+   {
+    "w": "a",
+    "start": 6.77,
+    "end": 6.93
+   },
+   {
+    "w": "América",
+    "start": 6.93,
+    "end": 7.33
+   },
+   {
+    "w": "a",
+    "start": 7.33,
+    "end": 7.49
+   },
+   {
+    "w": "construirla.",
+    "start": 7.49,
+    "end": 8.1
+   }
+  ]
+ },
+ {
+  "text": "En 1895 se inauguró allí una central gigante con su sistema de corriente alterna.",
+  "start": 8.55,
+  "end": 14.33,
+  "words": [
+   {
+    "w": "En",
+    "start": 8.55,
+    "end": 8.64
+   },
+   {
+    "w": "1895",
+    "start": 8.64,
+    "end": 10.24
+   },
+   {
+    "w": "se",
+    "start": 10.24,
+    "end": 10.4
+   },
+   {
+    "w": "inauguró",
+    "start": 10.4,
+    "end": 11.04
+   },
+   {
+    "w": "allí",
+    "start": 11.04,
+    "end": 11.36
+   },
+   {
+    "w": "una",
+    "start": 11.36,
+    "end": 11.52
+   },
+   {
+    "w": "central",
+    "start": 11.52,
+    "end": 12.0
+   },
+   {
+    "w": "gigante",
+    "start": 12.0,
+    "end": 12.48
+   },
+   {
+    "w": "con",
+    "start": 12.48,
+    "end": 12.72
+   },
+   {
+    "w": "su",
+    "start": 12.72,
+    "end": 12.88
+   },
+   {
+    "w": "sistema",
+    "start": 12.88,
+    "end": 13.2
+   },
+   {
+    "w": "de",
+    "start": 13.2,
+    "end": 13.36
+   },
+   {
+    "w": "corriente",
+    "start": 13.36,
+    "end": 13.84
+   },
+   {
+    "w": "alterna.",
+    "start": 13.84,
+    "end": 14.33
+   }
+  ]
+ },
+ {
+  "text": "Dentro, el agua del río cae por un pozo de más de 40 metros y empuja las palas de una turbina.",
+  "start": 14.73,
+  "end": 20.53,
+  "words": [
+   {
+    "w": "Dentro,",
+    "start": 14.73,
+    "end": 15.43
+   },
+   {
+    "w": "el",
+    "start": 15.43,
+    "end": 15.52
+   },
+   {
+    "w": "agua",
+    "start": 15.52,
+    "end": 15.73
+   },
+   {
+    "w": "del",
+    "start": 15.73,
+    "end": 15.89
+   },
+   {
+    "w": "río",
+    "start": 15.89,
+    "end": 16.21
+   },
+   {
+    "w": "cae",
+    "start": 16.21,
+    "end": 16.53
+   },
+   {
+    "w": "por",
+    "start": 16.53,
+    "end": 16.69
+   },
+   {
+    "w": "un",
+    "start": 16.69,
+    "end": 16.77
+   },
+   {
+    "w": "pozo",
+    "start": 16.77,
+    "end": 17.17
+   },
+   {
+    "w": "de",
+    "start": 17.17,
+    "end": 17.33
+   },
+   {
+    "w": "más",
+    "start": 17.33,
+    "end": 17.49
+   },
+   {
+    "w": "de",
+    "start": 17.49,
+    "end": 17.65
+   },
+   {
+    "w": "40",
+    "start": 17.65,
+    "end": 18.05
+   },
+   {
+    "w": "metros",
+    "start": 18.05,
+    "end": 18.7
+   },
+   {
+    "w": "y",
+    "start": 18.7,
+    "end": 18.84
+   },
+   {
+    "w": "empuja",
+    "start": 18.84,
+    "end": 19.32
+   },
+   {
+    "w": "las",
+    "start": 19.32,
+    "end": 19.48
+   },
+   {
+    "w": "palas",
+    "start": 19.48,
+    "end": 19.8
+   },
+   {
+    "w": "de",
+    "start": 19.8,
+    "end": 19.88
+   },
+   {
+    "w": "una",
+    "start": 19.88,
+    "end": 20.12
+   },
+   {
+    "w": "turbina.",
+    "start": 20.12,
+    "end": 20.53
+   }
+  ]
+ },
+ {
+  "text": "La turbina mueve un eje larguísimo, y el eje, unos imanes enormes junto a cables de cobre.",
+  "start": 20.88,
+  "end": 26.24,
+  "words": [
+   {
+    "w": "La",
+    "start": 20.88,
+    "end": 21.011
+   },
+   {
+    "w": "turbina",
+    "start": 21.011,
+    "end": 21.46
+   },
+   {
+    "w": "mueve",
+    "start": 21.46,
+    "end": 21.78
+   },
+   {
+    "w": "un",
+    "start": 21.78,
+    "end": 21.94
+   },
+   {
+    "w": "eje",
+    "start": 21.94,
+    "end": 22.34
+   },
+   {
+    "w": "larguísimo,",
+    "start": 22.34,
+    "end": 23.1
+   },
+   {
+    "w": "y",
+    "start": 23.1,
+    "end": 23.177
+   },
+   {
+    "w": "el",
+    "start": 23.177,
+    "end": 23.27
+   },
+   {
+    "w": "eje,",
+    "start": 23.27,
+    "end": 23.85
+   },
+   {
+    "w": "unos",
+    "start": 23.85,
+    "end": 24.05
+   },
+   {
+    "w": "imanes",
+    "start": 24.05,
+    "end": 24.61
+   },
+   {
+    "w": "enormes",
+    "start": 24.61,
+    "end": 25.01
+   },
+   {
+    "w": "junto",
+    "start": 25.01,
+    "end": 25.25
+   },
+   {
+    "w": "a",
+    "start": 25.25,
+    "end": 25.41
+   },
+   {
+    "w": "cables",
+    "start": 25.41,
+    "end": 25.81
+   },
+   {
+    "w": "de",
+    "start": 25.81,
+    "end": 25.89
+   },
+   {
+    "w": "cobre.",
+    "start": 25.89,
+    "end": 26.24
+   }
+  ]
+ },
+ {
+  "text": "Cada vez que un imán pasa junto al cobre, empuja sus electrones: eso es la corriente.",
+  "start": 26.59,
+  "end": 31.75,
+  "words": [
+   {
+    "w": "Cada",
+    "start": 26.59,
+    "end": 26.73
+   },
+   {
+    "w": "vez",
+    "start": 26.73,
+    "end": 26.89
+   },
+   {
+    "w": "que",
+    "start": 26.89,
+    "end": 27.05
+   },
+   {
+    "w": "un",
+    "start": 27.05,
+    "end": 27.21
+   },
+   {
+    "w": "imán",
+    "start": 27.21,
+    "end": 27.61
+   },
+   {
+    "w": "pasa",
+    "start": 27.61,
+    "end": 27.93
+   },
+   {
+    "w": "junto",
+    "start": 27.93,
+    "end": 28.17
+   },
+   {
+    "w": "al",
+    "start": 28.17,
+    "end": 28.25
+   },
+   {
+    "w": "cobre,",
+    "start": 28.25,
+    "end": 28.78
+   },
+   {
+    "w": "empuja",
+    "start": 28.78,
+    "end": 29.37
+   },
+   {
+    "w": "sus",
+    "start": 29.37,
+    "end": 29.53
+   },
+   {
+    "w": "electrones:",
+    "start": 29.53,
+    "end": 30.41
+   },
+   {
+    "w": "eso",
+    "start": 30.41,
+    "end": 30.91
+   },
+   {
+    "w": "es",
+    "start": 30.91,
+    "end": 31.05
+   },
+   {
+    "w": "la",
+    "start": 31.05,
+    "end": 31.21
+   },
+   {
+    "w": "corriente.",
+    "start": 31.21,
+    "end": 31.75
+   }
+  ]
+ },
+ {
+  "text": "Al año siguiente, esa corriente llegó hasta Buffalo, a unos 40 kilómetros.",
+  "start": 32.2,
+  "end": 36.42,
+  "words": [
+   {
+    "w": "Al",
+    "start": 32.2,
+    "end": 32.314
+   },
+   {
+    "w": "año",
+    "start": 32.314,
+    "end": 32.58
+   },
+   {
+    "w": "siguiente,",
+    "start": 32.58,
+    "end": 33.26
+   },
+   {
+    "w": "esa",
+    "start": 33.26,
+    "end": 33.46
+   },
+   {
+    "w": "corriente",
+    "start": 33.46,
+    "end": 33.86
+   },
+   {
+    "w": "llegó",
+    "start": 33.86,
+    "end": 34.18
+   },
+   {
+    "w": "hasta",
+    "start": 34.18,
+    "end": 34.42
+   },
+   {
+    "w": "Buffalo,",
+    "start": 34.42,
+    "end": 35.07
+   },
+   {
+    "w": "a",
+    "start": 35.07,
+    "end": 35.15
+   },
+   {
+    "w": "unos",
+    "start": 35.15,
+    "end": 35.39
+   },
+   {
+    "w": "40",
+    "start": 35.39,
+    "end": 35.79
+   },
+   {
+    "w": "kilómetros.",
+    "start": 35.79,
+    "end": 36.42
+   }
+  ]
+ },
+ {
+  "text": "Tesla escribió: «Treinta años después, vi mis ideas hechas realidad en el Niágara».",
+  "start": 36.82,
+  "end": 41.84,
+  "words": [
+   {
+    "w": "Tesla",
+    "start": 36.82,
+    "end": 37.22
+   },
+   {
+    "w": "escribió:",
+    "start": 37.22,
+    "end": 38.03
+   },
+   {
+    "w": "«Treinta",
+    "start": 38.03,
+    "end": 38.5
+   },
+   {
+    "w": "años",
+    "start": 38.5,
+    "end": 38.82
+   },
+   {
+    "w": "después,",
+    "start": 38.82,
+    "end": 39.52
+   },
+   {
+    "w": "vi",
+    "start": 39.52,
+    "end": 39.68
+   },
+   {
+    "w": "mis",
+    "start": 39.68,
+    "end": 39.84
+   },
+   {
+    "w": "ideas",
+    "start": 39.84,
+    "end": 40.24
+   },
+   {
+    "w": "hechas",
+    "start": 40.24,
+    "end": 40.64
+   },
+   {
+    "w": "realidad",
+    "start": 40.64,
+    "end": 41.04
+   },
+   {
+    "w": "en",
+    "start": 41.04,
+    "end": 41.12
+   },
+   {
+    "w": "el",
+    "start": 41.12,
+    "end": 41.28
+   },
+   {
+    "w": "Niágara».",
+    "start": 41.28,
+    "end": 41.84
+   }
+  ]
+ },
+ {
+  "text": "Hoy, la mayor parte de la electricidad de tu casa sale de lo mismo: imanes que giran junto a cables de cobre.",
+  "start": 42.34,
+  "end": 48.34,
+  "words": [
+   {
+    "w": "Hoy,",
+    "start": 42.34,
+    "end": 42.86
+   },
+   {
+    "w": "la",
+    "start": 42.86,
+    "end": 42.93
+   },
+   {
+    "w": "mayor",
+    "start": 42.93,
+    "end": 43.25
+   },
+   {
+    "w": "parte",
+    "start": 43.25,
+    "end": 43.49
+   },
+   {
+    "w": "de",
+    "start": 43.49,
+    "end": 43.65
+   },
+   {
+    "w": "la",
+    "start": 43.65,
+    "end": 43.81
+   },
+   {
+    "w": "electricidad",
+    "start": 43.81,
+    "end": 44.37
+   },
+   {
+    "w": "de",
+    "start": 44.37,
+    "end": 44.53
+   },
+   {
+    "w": "tu",
+    "start": 44.53,
+    "end": 44.69
+   },
+   {
+    "w": "casa",
+    "start": 44.69,
+    "end": 45.01
+   },
+   {
+    "w": "sale",
+    "start": 45.01,
+    "end": 45.33
+   },
+   {
+    "w": "de",
+    "start": 45.33,
+    "end": 45.49
+   },
+   {
+    "w": "lo",
+    "start": 45.49,
+    "end": 45.65
+   },
+   {
+    "w": "mismo:",
+    "start": 45.65,
+    "end": 46.19
+   },
+   {
+    "w": "imanes",
+    "start": 46.19,
+    "end": 46.69
+   },
+   {
+    "w": "que",
+    "start": 46.69,
+    "end": 46.77
+   },
+   {
+    "w": "giran",
+    "start": 46.77,
+    "end": 47.25
+   },
+   {
+    "w": "junto",
+    "start": 47.25,
+    "end": 47.49
+   },
+   {
+    "w": "a",
+    "start": 47.49,
+    "end": 47.57
+   },
+   {
+    "w": "cables",
+    "start": 47.57,
+    "end": 47.97
+   },
+   {
+    "w": "de",
+    "start": 47.97,
+    "end": 48.05
+   },
+   {
+    "w": "cobre.",
+    "start": 48.05,
+    "end": 48.34
+   }
+  ]
+ },
+ {
+  "text": "Mándaselo a quien todavía tiene un sueño de niño.",
+  "start": 48.784,
+  "end": 51.127,
+  "words": [
+   {
+    "w": "Mándaselo",
+    "start": 48.784,
+    "end": 49.357
+   },
+   {
+    "w": "a",
+    "start": 49.357,
+    "end": 49.435
+   },
+   {
+    "w": "quien",
+    "start": 49.435,
+    "end": 49.669
+   },
+   {
+    "w": "todavía",
+    "start": 49.669,
+    "end": 50.057
+   },
+   {
+    "w": "tiene",
+    "start": 50.057,
+    "end": 50.291
+   },
+   {
+    "w": "un",
+    "start": 50.291,
+    "end": 50.369
+   },
+   {
+    "w": "sueño",
+    "start": 50.369,
+    "end": 50.68
+   },
+   {
+    "w": "de",
+    "start": 50.68,
+    "end": 50.835
+   },
+   {
+    "w": "niño.",
+    "start": 50.835,
+    "end": 51.127
+   }
+  ]
+ }
+]

@@ -18,10 +18,12 @@ from engine.audio import silences  # noqa: E402
 
 SR = 44100
 TEMPO = 1.0           # Javi (11-11-2026): la voz a su velocidad natural, sin acelerarla; solo se recortan los silencios largos
-PAUSE = {1: 0.35, 2: 0.4, 3: 0.4, 4: 0.4, 5: 0.35, 6: 0.35, 7: 0.4, 8: 0.5, 9: 0.45}   # pausas entre frases (s); más larga antes de la respuesta («Así que, cuando vibre») y del cierre
+PAUSE = {1: 0.3, 2: 0.45, 3: 0.4, 4: 0.35, 5: 0.35, 6: 0.45, 7: 0.4, 8: 0.5, 9: 0.45}   # pausas entre frases (s): más largas en los saltos de
+# tiempo («En 1895», «Al año siguiente»), antes de «Hoy» y antes del cierre
 PAUSE_DEF = 0.4
 INNER_MAX = 0.2      # silencios internos (comas, puntos dentro de la frase) como máximo
 INNER_LONG = 0.45     # silencio tras «…» dentro de la frase: pausa dramática
+INNER_COLON = 0.3     # silencio tras «:» («Tesla escribió:», «electrones:», «lo mismo:»): un respiro antes de lo que viene
 MIN_PAUSE = {}
 
 
@@ -100,6 +102,8 @@ def main():
             k = max((i for i in range(len(st)) if st[i] < a), default=None)
             if k is not None and (sw[k][1].endswith("…")):
                 want = INNER_LONG
+            elif k is not None and sw[k][1].endswith(":"):
+                want = INNER_COLON
         if b - a > want:
             cuts.append((a, b, want))
     # silencio que falta entre frases pegadas: se mete en el punto más callado entre la última palabra y la siguiente frase
