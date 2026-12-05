@@ -659,8 +659,9 @@ function planoCasa(S, tl, mh, mc, Tc) {
 }
 function planoGenerador(S, tl, Tc, mm, mi, mg, mco, dur) {
   GH.visible = false; GGEN.visible = true;
-  // el rotor gira desde antes (≈ 0,9 vueltas por segundo)
-  ROT.rotation.z = -2 * PI * 0.9 * tl;
+  // el rotor está quieto (se leen los imanes) y arranca en «giran» hasta ≈ 0,9 vueltas por segundo
+  let ang = 0; for (let t = mg - 0.1; t < tl; t += 1 / 240) ang += sm(t, mg - 0.1, mg + 0.5) / 240;
+  ROT.rotation.z = -2 * PI * 0.9 * ang;
   // cámara: entra pegada al cable del suelo y llega frenando al generador abierto; en «cobre», empujón hacia las cabezas de bobina
   const ka = eo(sm(tl, Tc, mi + 0.15)), kc = eo(sm(tl, mco - 0.03, Math.min(dur, mco + 1.0)));
   const T0 = V(0.15, 1.0, 0.3), Q0 = orbita(T0, 8.6, 0.50, 0.12);
