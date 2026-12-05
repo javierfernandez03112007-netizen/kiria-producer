@@ -623,7 +623,6 @@ function ponerNiebla(S, T, k = {}) {
       tam = 22 + 26 * P.e; op = 0.10 * sm(u, 0, 0.2) * (1 - sm(u, 0.7, 1)); tono = 0.5; asp = 2.6;
     }
     op *= dens * (k.porTipo ? k.porTipo[P.tipo] : 1);
-    if (globalThis.CAT_NOTIPO && globalThis.CAT_NOTIPO.includes(P.tipo)) continue;
     if (op <= 0.003) continue;
     const d2 = (x - cp.x) ** 2 + (y - cp.y) ** 2 + (z - cp.z) ** 2;
     if (d2 < 9) continue;
@@ -1082,10 +1081,6 @@ export function plano(S, nombre, tl, o = {}) {
   if (globalThis.CAT_OFF) {   // laboratorio: apagar piezas para medir lo que cuestan (EVAL="CAT_OFF=['NUBE']")
     const D = { LAM, RIOA, RIOB, PARED, MESETA, ARB, RUE: RUE.G, CHO, NUBE, COMP };
     for (const k of globalThis.CAT_OFF) { if (D[k]) D[k].visible = false; if (k === 'NUBE') COMP.visible = false; }
-    if (globalThis.CAT_BASICO) {   // laboratorio: materiales planos (¿cuesta el sombreado o la geometría?)
-      if (!globalThis.CAT_MB) globalThis.CAT_MB = new THREE.MeshBasicMaterial({ color: 0x777777, side: THREE.DoubleSide });
-      for (const k of globalThis.CAT_BASICO) D[k] && D[k].traverse(o => { if (o.isMesh) { o.userData.m0 = o.userData.m0 || o.material; o.material = globalThis.CAT_MB; } });
-    }
   }
   return r;
 }
