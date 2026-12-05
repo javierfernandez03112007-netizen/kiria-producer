@@ -329,7 +329,7 @@ async function overlay(t) {
   g.setTransform(PRX, 0, 0, PRX, 0, 0); g.clearRect(0, 0, W2, H2); g.globalAlpha = 1;
   // la pregunta: una flecha que sube por la pared desde el herido
   { const a = win(t, T.subir + 0.1, T.compartir - 0.2); if (a > 0.01) { const h = proj(HR.G.position.clone().add(V(0, 0.4, 0))), top = proj(V(B.cuerdaArriba.x - 0.8, B.paredArriba.y - 0.6, B.cuerdaArriba.z)); if (h.ok && top.ok) { const k = e3(pr(t, T.subir + 0.1, 1.2)), y0 = Math.min(h.y - 60, 1880), ty = Math.max(top.y, 990), tx = top.x; arrow2(h.x, y0, mx(h.x, tx, k), mx(y0, ty, k), GOLD2, a, 26); } } }
-  captions(t);
+  if (!window.SIN_TEXTOS) captions(t);   // la portada lleva su propio titular
   interrogantes(t);
   callout(t, T.nunca - 0.05, T.es - 0.15, W(PA.G, PA.pacienteLocal || V()), '✕ VERTICAL', RED2, 200, -330);
   callout(t, T.kilos - 0.3, T.flotadores - 0.2, W(NI.G, NI.pacienteLocal || V()), '200 KG', GREEN2, 230, -300);
@@ -347,7 +347,7 @@ async function overlay(t) {
 
 window.renderAt = async t => { update(t); renderer.render(scene, cam); await overlay(t); };
 window.__T = () => T;
-window.renderCover = () => window.renderAt(window.COVER_T ?? 1.0);
+window.renderCover = () => { window.SIN_TEXTOS = true; return window.renderAt(window.COVER_T ?? 1.0); };
 window.DBG = { scene, cam, THREE, update, get B() { return B; }, get NI() { return NI; }, get NE() { return NE; }, get CO() { return CO; } };
 
 (async () => {
