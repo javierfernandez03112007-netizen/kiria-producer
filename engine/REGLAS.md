@@ -1,6 +1,6 @@
 # Reglas del motor kiria.ai (todas obligatorias en cada vídeo)
 
-## Las tres reglas de retención
+## Las cuatro reglas de retención
 1. **El primer segundo es lo más raro del vídeo.** Nada de título, «hola» ni logo: una imagen imposible o
    inesperada que obligue a parar el dedo (un billete que se derrite, una casa que respira, una moneda que se
    aplasta en dónut…). El tema se entiende después. La primera frase de la voz es un **hook** sacado de
@@ -12,6 +12,13 @@
    billete, gota, anillo, píldora, corazón… y `squash` para el aplastamiento elástico).
 3. **La respuesta llega al final.** El guion abre una pregunta en los primeros segundos y no la responde hasta
    el cierre (bucle abierto). En medio se dan pistas, nunca la respuesta. Plantilla: `engine/GUION.md`.
+4. **El tiempo en pantalla va según la importancia (Javi, 6-12-2026).** Nada de planos monótonos: la cámara de dron mirando un edificio
+   por fuera durante segundos aburre. **Lo poco importante** (situar un lugar o una fecha, pasar de una idea a otra) **dura muy poco: ≈ 1 s
+   por plano, 1,5 s como mucho**; si su frase dura más, se cubre con varios planos cortos distintos, nunca con uno largo, y en el guion se
+   dice en pocas palabras. **Lo importante** (la pieza o la idea que explica el vídeo) se lleva el tiempo: grande en pantalla, clara,
+   explicada paso a paso y visualmente correcta (que funcione como de verdad). En el plan de imagen, cada frase va marcada **CLAVE** o
+   **RELLENO** antes de construir nada. Lo que no: en «La central del Niágara», 6,2 s dando vueltas al edificio por fuera y 4,6 s de paisaje
+   de noche para «Buffalo»; tocaba ≈ 1 s por fuera y entrar a los generadores.
 
 ## Honestidad
 - No inventar cifras. Cada dato con fuente en `FUENTES.md`; los ejemplos propios, marcados «EJEMPLO».

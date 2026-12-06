@@ -530,6 +530,12 @@ datos oficiales, respuesta al final y pregunta de bando al cierre («¿abogado o
   de cada pieza antes de mandar a renderizar. **Si una frase sale escrita en la escena (la cita de Tesla en el aire, palabra a palabra), quitar
   su subtítulo de abajo** (`compose_niagara.py`, filtro de `SUBS.chunks`): leer lo mismo dos veces a la vez sobra. `saltos.py`: 16 avisos, todos
   buscados (cortes entre planos, la lámpara que se enciende en «Hoy», la cámara que entra por el enchufe).
+  **ENTREGADO el 5-12 a las 16:10 UTC** (52,3 s, 3.139 fotogramas a 60 fps, −15,0 LUFS; portada, miniatura 4:5, descripción).
+  **Javi (6-12): «Esta dinámica me gusta mucho, ya tenemos casi el punto»** → pasa a ser la línea principal (`engine/FORMATO_HISTORIA_REAL.md`).
+  Y una regla nueva: **evitar las escenas monótonas («cuando se queda la cámara modo dron mirando la casa desde fuera»): «cosas poco
+  importantes, muy poco tiempo, como relleno; cosas importantes, claras, bien explicadas y visualmente correctas»** → regla 4 de
+  `engine/REGLAS.md` (relleno ≈ 1 s por plano, 1,5 s como mucho; cada frase del plan de imagen marcada CLAVE o RELLENO). En el Niágara
+  fallaron el edificio de la central por fuera (6,2 s) y el paisaje de Buffalo (4,6 s).
 - **«Lotería de Navidad: ¿cuánto te devuelve de verdad tu décimo?» (`projects/loteria_navidad/`, 1-12-2026): elegida por Javi** entre cuatro ideas
   (coche que cae al agua, motor de avión, robo de Amberes, lotería). Guion de 9 frases (140 palabras, ≈ 48 s) con fuentes en `FUENTES.md`: 205 series
   y 4.100 millones de emisión en 2026, 70 % a premios (2.870 M€), el Gordo 400.000 € por décimo con 72.000 para Hacienda (20 % de lo que pasa de

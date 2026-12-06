@@ -18,3 +18,5 @@ Comprobación antes de grabar la voz:
 - ¿El vídeo cumple la promesa del hook? ¿Su dato, si lo lleva, tiene fuente?
 - ¿La pregunta está antes del segundo 4 y la respuesta después del 45?
 - ¿Cada frase tiene un objeto o transformación concreta (lista «palabra → forma»)?
+- ¿Cada frase está marcada **CLAVE** o **RELLENO** (regla 4 de `REGLAS.md`)? Lo de relleno, en pocas palabras y con planos de ≈ 1 s; el
+  tiempo, para lo que explica el vídeo.
