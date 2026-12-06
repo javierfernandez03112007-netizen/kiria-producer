@@ -161,10 +161,13 @@ void main() {
   float y = vXY.y / h, yy = clamp(y, 0.0, 1.0), x = vXY.x;
   float sc = 1.0 / (0.15 + 0.2 * h);              // teselas de ruido por metro
   float sp = 1.2 + 1.7 * sqrt(h);                 // velocidad de subida (m/s)
-  vec3 q = vec3(x * sc * 1.3 + s * 5.3, (vXY.y - uT * sp) * sc * 0.62, uT * 0.5 + s * 9.7);
-  vec2 n1 = texture(tRu, q * 0.5).rg;
-  vec2 n2 = texture(tRu, q * 1.45 + vec3((n1 - 0.5) * 0.6, 0.23 * uT)).rg;
-  float n3 = texture(tRu, q * 3.3 + vec3(0.37, -0.9 * uT, 0.31 * uT)).r;
+  // las formas grandes suben a la velocidad del gas; el detalle fino sube más despacio (sin desenfoque de movimiento,
+  // si subiera igual cambiaría por completo de un fotograma al siguiente a 60 fps)
+  float adv = uT * sp * sc * 0.62;
+  vec3 q = vec3(x * sc * 1.3 + s * 5.3, vXY.y * sc * 0.62, uT * 0.5 + s * 9.7);
+  vec2 n1 = texture(tRu, (q - vec3(0.0, adv, 0.0)) * 0.5).rg;
+  vec2 n2 = texture(tRu, q * 1.45 + vec3((n1 - 0.5) * 0.6, 0.23 * uT) - vec3(0.0, adv * 0.75, 0.0)).rg;
+  float n3 = texture(tRu, q * 3.3 + vec3(0.37, -adv * 1.1, 0.31 * uT)).r;
   float cx = (n1.r - 0.5) * 2.0 * w * pow(yy, 1.15);           // vaivén del eje de la lengua
   float hw = w * (1.0 - 0.82 * pow(yy, 0.75)) + 0.006;          // semiancho: ancho en la rendija, fino arriba
   float e = abs(x - cx) / hw;
