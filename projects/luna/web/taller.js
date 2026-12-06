@@ -58,7 +58,7 @@ function texturas() {
     const W = 512, H = 512, b = ruido(W, H, 24, 3, 5), h = new Float32Array(W * H);
     const fila = new Float32Array(H); for (let y = 0; y < H; y++) fila[y] = rnd(y * 1.713 + 0.3);
     for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const s = fila[y] * 0.6 + fila[(y + 1) % H] * 0.25 + fila[(y + H - 1) % H] * 0.15; h[y * W + x] = s * 0.75 + b[y * W + x] * 0.25; }
-    TX.cepN = normalMap(h, W, H, 1.2); TX.cepR = texDe(h, W, H, v => 0.30 + 0.16 * v);
+    TX.cepN = normalMap(h, W, H, 1.2); TX.cepR = texDe(h, W, H, v => 0.30 + 0.08 * v);
   }
   // grano de la ferrita
   {
@@ -90,10 +90,10 @@ function matsModulo() {
   const T = texturas();
   const rep = (t, x, y) => { const c = t.clone(); c.repeat.set(x, y); c.needsUpdate = true; return c; };
   return {
-    alu: new THREE.MeshStandardMaterial({ color: 0xb9bcbf, metalness: 1, roughness: 1, roughnessMap: rep(T.cepR, 1, 1), normalMap: rep(T.cepN, 1, 1), normalScale: new THREE.Vector2(0.35, 0.35) }),
-    aluTapa: new THREE.MeshStandardMaterial({ color: 0xa9adb1, metalness: 1, roughness: 1, roughnessMap: rep(T.cepR, 1, 1), normalMap: rep(T.cepN, 1, 1), normalScale: new THREE.Vector2(0.3, 0.3) }),
-    ferrita: new THREE.MeshStandardMaterial({ color: 0x29292b, roughness: 1, roughnessMap: rep(T.ferR, 6, 2), normalMap: rep(T.ferN, 6, 2), normalScale: new THREE.Vector2(0.5, 0.5), metalness: 0.15 }),
-    cobre: new THREE.MeshPhysicalMaterial({ color: 0xd98a5c, metalness: 1, roughness: 0.3, clearcoat: 1, clearcoatRoughness: 0.12 }),
+    alu: new THREE.MeshStandardMaterial({ color: 0xbcbfc2, metalness: 1, roughness: 1, roughnessMap: rep(T.cepR, 1, 1), normalMap: rep(T.cepN, 1, 1), normalScale: new THREE.Vector2(0.1, 0.1) }),
+    aluTapa: new THREE.MeshStandardMaterial({ color: 0xaeb2b6, metalness: 1, roughness: 1, roughnessMap: rep(T.cepR, 1, 1), normalMap: rep(T.cepN, 1, 1), normalScale: new THREE.Vector2(0.1, 0.1) }),
+    ferrita: new THREE.MeshStandardMaterial({ color: 0x2c2c2e, roughness: 1, roughnessMap: rep(T.ferR, 6, 2), normalMap: rep(T.ferN, 6, 2), normalScale: new THREE.Vector2(0.45, 0.45), metalness: 0.2 }),
+    cobre: new THREE.MeshPhysicalMaterial({ color: 0xe0956a, metalness: 1, roughness: 0.28, clearcoat: 1, clearcoatRoughness: 0.1 }),
     fenol: new THREE.MeshStandardMaterial({ color: 0x5b3b25, roughness: 0.45, metalness: 0 }),
     acero: new THREE.MeshStandardMaterial({ color: 0xc9ccd0, metalness: 1, roughness: 0.28 }),
     estano: new THREE.MeshStandardMaterial({ color: 0xd6d8da, metalness: 1, roughness: 0.22 }),
@@ -159,14 +159,17 @@ function muestrear(T, paso) {
 // userData: { W, H, D, tapa(k) (0 = sin tapa/abierta y oculta … 1 = cerrada), nucleo(r, i) → Vector3 (local), mats }
 export function moduloCuerdas(S, detalle = 'alto', o = {}) {
   const alto = detalle !== 'bajo', M = matsModulo(), G = new THREE.Group(); G.name = 'moduloCuerdas';
-  // bastidor de aluminio cepillado con el hueco
+  // bastidor de aluminio cepillado: cuatro barras con las aristas biseladas (o.abierto: sin la de arriba, como en el útil de tejer)
   {
-    const s = new THREE.Shape(), rr = 0.003, w = MW / 2 - 0.0006, h = MH / 2 - 0.0006;
-    s.moveTo(-w + rr, -h); s.lineTo(w - rr, -h); s.quadraticCurveTo(w, -h, w, -h + rr); s.lineTo(w, h - rr); s.quadraticCurveTo(w, h, w - rr, h); s.lineTo(-w + rr, h); s.quadraticCurveTo(-w, h, -w, h - rr); s.lineTo(-w, -h + rr); s.quadraticCurveTo(-w, -h, -w + rr, -h);
-    const hole = new THREE.Path(), iw = IW / 2 + 0.0006, ih = IH / 2 + 0.0006;
-    hole.moveTo(-iw, -ih); hole.lineTo(-iw, ih); hole.lineTo(iw, ih); hole.lineTo(iw, -ih); hole.lineTo(-iw, -ih); s.holes.push(hole);
-    const g = ext(s, MOD.ESP - 0.0012, 0.0006, 2, 6, 0.6); g.translate(0, 0, -(MOD.ESP - 0.0012) / 2); S.R.uvMundo(g, 0.06);
-    const m = new THREE.Mesh(g, M.alu); m.castShadow = m.receiveShadow = true; G.add(m);
+    const barra = (w, h, x, y) => {
+      const s = new THREE.Shape(), a = w / 2 - 0.0006, b = h / 2 - 0.0006, rr = 0.0012;
+      s.moveTo(-a + rr, -b); s.lineTo(a - rr, -b); s.quadraticCurveTo(a, -b, a, -b + rr); s.lineTo(a, b - rr); s.quadraticCurveTo(a, b, a - rr, b); s.lineTo(-a + rr, b); s.quadraticCurveTo(-a, b, -a, b - rr); s.lineTo(-a, -b + rr); s.quadraticCurveTo(-a, -b, -a + rr, -b);
+      const g = ext(s, MOD.ESP - 0.0012, 0.0006, 2, 4, 0.6); g.translate(x, y, -(MOD.ESP - 0.0012) / 2); S.R.uvMundo(g, 0.03);
+      const m = new THREE.Mesh(g, M.alu); m.castShadow = m.receiveShadow = true; G.add(m); return m;
+    };
+    for (const sx of [-1, 1]) barra(MOD.BAR, MH, sx * (MW / 2 - MOD.BAR / 2), 0);
+    barra(MW - 2 * MOD.BAR + 0.0004, MOD.BAR, 0, -(MH / 2 - MOD.BAR / 2));
+    if (!o.abierto) barra(MW - 2 * MOD.BAR + 0.0004, MOD.BAR, 0, MH / 2 - MOD.BAR / 2);
     // regletas de terminales (pertinax) en las barras laterales, con las patillas estañadas donde acaban los hilos
     const rg = new THREE.BoxGeometry(0.0035, IH - 0.002, MOD.ESP * 0.7);
     for (const sx of [-1, 1]) { const r = new THREE.Mesh(rg, M.fenol); r.position.set(sx * (IW / 2 - 0.00175), 0, 0); r.castShadow = r.receiveShadow = true; G.add(r); }
@@ -178,6 +181,7 @@ export function moduloCuerdas(S, detalle = 'alto', o = {}) {
     // tornillos de las esquinas (cabeza cilíndrica con ranura)
     const cab = torno([[0.0001, 0.0011], [0.0016, 0.0011], [0.0019, 0.0008], [0.0019, 0], [0.0001, 0]], 24);
     for (const sx of [-1, 1]) for (const sy of [-1, 1]) {
+      if (o.abierto && sy > 0) continue;
       const t = new THREE.Mesh(cab, M.acero); t.position.set(sx * (MW / 2 - MOD.BAR / 2), sy * (MH / 2 - MOD.BAR / 2), MOD.ESP / 2); t.castShadow = true; G.add(t);
       const ra = new THREE.Mesh(new THREE.BoxGeometry(0.0034, 0.00045, 0.0006), new THREE.MeshStandardMaterial({ color: 0x1a1a1a, roughness: 0.6 })); ra.position.copy(t.position).add(V(0, 0, 0.0011)); ra.rotation.z = (sx * sy) * 0.6; G.add(ra);
     }
@@ -404,7 +408,7 @@ function handGeo() {
   }
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setIndex(I);
   const n = P.length / 3, N = new Float32Array(n * 3), COL = new Float32Array(n * 3), UV = new Float32Array(n * 2), SI = new Uint16Array(n * 4), SW = new Float32Array(n * 4), e = h * 0.5;
-  const base = new THREE.Color(0xd9a088), red = new THREE.Color(0xcf7c6e), pale = new THREE.Color(0xe4b39c), cc = new THREE.Color();
+  const base = new THREE.Color(0xd3a491), red = new THREE.Color(0xcc8678), pale = new THREE.Color(0xdcb5a4), cc = new THREE.Color();
   const ssm = (a, b, x) => { const t = cl((x - a) / (b - a)); return t * t * (3 - 2 * t); };
   for (let v = 0; v < n; v++) {
     const x = P[v * 3], y = P[v * 3 + 1], z = P[v * 3 + 2];
@@ -438,7 +442,7 @@ function matsMano() {
     for (let i = 0; i < 2100; i++) { g.fillStyle = 'rgba(110,50,38,0.06)'; g.fillRect(hash(i * 9.1) * w, hash(i * 3.9) * h, 1.1, 1.1); } });
   const nail = canvasTex(64, 128, (g, w, h) => { const gr = g.createLinearGradient(0, h, 0, 0); gr.addColorStop(0, '#e6bfb2'); gr.addColorStop(0.16, '#e0aa9c'); gr.addColorStop(0.8, '#e3ae9f'); gr.addColorStop(0.9, '#efd6cc'); gr.addColorStop(1, '#f4e4dc'); g.fillStyle = gr; g.fillRect(0, 0, w, h); });
   SKM = {
-    piel: new THREE.MeshPhysicalMaterial({ map, vertexColors: true, roughness: 0.52, sheen: 0.5, sheenRoughness: 0.5, sheenColor: new THREE.Color(0xffa98a), emissive: 0x4a1408, emissiveIntensity: 0.18 }),
+    piel: new THREE.MeshPhysicalMaterial({ map, vertexColors: true, roughness: 0.55, sheen: 0.4, sheenRoughness: 0.5, sheenColor: new THREE.Color(0xf2b9a2), emissive: 0x3a1208, emissiveIntensity: 0.08 }),
     una: new THREE.MeshPhysicalMaterial({ map: nail, roughness: 0.3, clearcoat: 0.6, clearcoatRoughness: 0.15 }),
   };
   return SKM;
@@ -475,7 +479,7 @@ function manoReal(S, izq = false, matManga) {
   // antebrazo (sigue al corte del campo) y manga
   { const ya = HAND_Y0, x0 = 0.02 * (0.16 - ya) / 2.36, r0 = 0.235 + 0.035 * (0.16 - ya) / 2.36;
     const arm = new THREE.Mesh(new THREE.CylinderGeometry(r0, r0 + 0.03, 2.4, 48, 1, true), M.piel); arm.scale.z = 0.66; arm.position.set(x0, ya - 1.2, 0); arm.receiveShadow = true; g.add(arm);
-    const c = arm.geometry.attributes.position.count, col = new Float32Array(c * 3), cc = new THREE.Color(0xd9a088); for (let i = 0; i < c; i++) { col[i * 3] = cc.r; col[i * 3 + 1] = cc.g; col[i * 3 + 2] = cc.b; } arm.geometry.setAttribute('color', new THREE.BufferAttribute(col, 3));
+    const c = arm.geometry.attributes.position.count, col = new Float32Array(c * 3), cc = new THREE.Color(0xd3a491); for (let i = 0; i < c; i++) { col[i * 3] = cc.r; col[i * 3 + 1] = cc.g; col[i * 3 + 2] = cc.b; } arm.geometry.setAttribute('color', new THREE.BufferAttribute(col, 3));
     const mg = new THREE.Mesh(geoManga(), matManga); mg.position.x = 0.01; mg.castShadow = true; mg.receiveShadow = true; g.add(mg); }
   // uñas
   const nailMesh = (r, L2) => { const geo2 = new THREE.CylinderGeometry(r * 0.74, r * 0.78, L2 * 0.66, 20, 1, true, -0.9, 1.8); geo2.scale(1, 1, 0.92); const nm = new THREE.Mesh(geo2, M.una); nm.position.y = L2 * 0.6; return nm; };
@@ -574,9 +578,14 @@ function cieloTaller(S) {
   // tejados y chimeneas de la fábrica de enfrente (silueta casi negra, algunas ventanas encendidas)
   const sil = new THREE.MeshStandardMaterial({ color: 0x07080a, roughness: 0.95 }), lit = new THREE.MeshBasicMaterial({ color: 0x8a6a40 });
   const bx = (w, h, d, x, y, z, m = sil) => { const b = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); b.position.set(x, y, z); g.add(b); return b; };
-  for (let i = 0; i < 9; i++) { const x = -26 + i * 6.2 + rnd(i) * 2, h = 3 + rnd(i * 3.3) * 5; bx(5 + rnd(i * 2) * 3, h, 4, x, h / 2, -38 - rnd(i * 5) * 6); }
-  bx(0.9, 16, 0.9, 7, 8, -44); bx(1.2, 13, 1.2, -12, 6.5, -46);
-  for (let i = 0; i < 14; i++) bx(0.5, 0.35, 0.05, -24 + rnd(i * 7.1) * 48, 1 + rnd(i * 3.9) * 3.5, -35.6, lit);
+  // (el taller está en un tercer piso: los tejados de enfrente quedan a la altura del horizonte)
+  const Y0 = -12;
+  for (let i = 0; i < 11; i++) {
+    const x = -34 + i * 6.4 + rnd(i) * 2, h = 9 + rnd(i * 3.3) * 5, w = 5 + rnd(i * 2) * 3, z = -52 - rnd(i * 5) * 8; bx(w, h, 5, x, Y0 + h / 2, z);
+    for (let k = 0; k < 2; k++) if (rnd(i * 9.1 + k) < 0.6) bx(0.6, 0.45, 0.05, x + (rnd(i * 3.7 + k) - 0.5) * (w - 1), Y0 + h - 1.5 - rnd(i * 5.3 + k) * 4, z + 2.53, lit);
+  }
+  bx(1.1, 22, 1.1, 9, Y0 + 11, -60); bx(1.4, 19, 1.4, -15, Y0 + 9.5, -63);
+  { const dep = new THREE.Mesh(new THREE.CylinderGeometry(2.2, 2.2, 3, 24), sil); dep.position.set(-4, Y0 + 17, -58); g.add(dep); for (const sx of [-1, 1]) bx(0.25, 5, 0.25, -4 + sx * 1.6, Y0 + 13, -58); }
   LUNA_V = lunaCielo(S, { seg: 112 }); g.add(LUNA_V);
   return g;
 }
@@ -598,49 +607,59 @@ function aguja() {
 export async function build(S) {
   G = new THREE.Group(); G.name = 'taller'; S.scene.add(G);
   GT = new THREE.Group(); G.add(GT);
-  GT.add(salaTaller(S)); GT.add(cieloTaller(S));
-  MODT = moduloCuerdas(S, 'alto', { hilos: [32, 32, 32, 32, 32, 32, 26, 12] }); MODT.position.copy(POS_MOD); GT.add(MODT);
+  ANI.sala = salaTaller(S); GT.add(ANI.sala); ANI.cielo = cieloTaller(S); GT.add(ANI.cielo);
+  MODT = moduloCuerdas(S, 'alto', { abierto: true, hilos: [32, 32, 32, 32, 32, 32, 26, 12] }); MODT.position.copy(POS_MOD); GT.add(MODT);
   // aguja + hilo que se está tejiendo
   AGUJA = aguja(); GT.add(AGUJA);
   HILO_A = new THREE.Mesh(new THREE.CylinderGeometry(HR * 1.3, HR * 1.3, 1, 8, 1), MODT.userData.mats.cobre); HILO_A.castShadow = true; GT.add(HILO_A);
   // manos (izquierda = derecha en un espejo) con manga de algodón
-  const tela = S.R.pbr('tela_traje', { sinColor: true, color: 0xebe6dc, rough: 0.95, normal: 0.7, rep: [5, 9] });
+  const tela = S.R.pbr('tela_traje', { sinColor: true, color: 0xe6e1d6, rough: 0.95, normal: 0.6, rep: [5, 9] });
   MANO_D = manoReal(S, false, tela); MANO_D.scale.setScalar(0.093); GT.add(MANO_D);
   ESPEJO = new THREE.Group(); ESPEJO.scale.x = -1; GT.add(ESPEJO);
   MANO_I = manoReal(S, true, tela); MANO_I.scale.setScalar(0.093); ESPEJO.add(MANO_I);
-  // luces del taller (de noche): el flexo cálido con sombra y la luz fría de la Luna por la ventana
-  const fl = new THREE.SpotLight(0xffd6a6, 2.2, 0, 0.62, 0.75, 2); fl.position.set(-0.10, YB + 0.40, -0.06); fl.target.position.copy(POS_MOD).add(V(0.02, 0.02, 0.02));
-  fl.castShadow = true; fl.shadow.mapSize.set(2048, 2048); fl.shadow.bias = -0.00008; fl.shadow.normalBias = 0.0015; fl.shadow.camera.near = 0.05; fl.shadow.camera.far = 2.5; fl.shadow.radius = 3;
+  // luces del taller (de noche): el flexo cálido con sombra, el contraluz frío de la Luna por la ventana y un relleno suave
+  const fl = new THREE.SpotLight(0xffd9ae, 3.2, 0, 0.55, 0.8, 2); fl.position.set(-0.16, YB + 0.40, 0.04); fl.target.position.copy(POS_MOD).add(V(0.0, 0.03, 0.0));
+  fl.castShadow = true; fl.shadow.mapSize.set(2048, 2048); fl.shadow.bias = -0.00006; fl.shadow.normalBias = 0.0012; fl.shadow.camera.near = 0.08; fl.shadow.camera.far = 1.6; fl.shadow.radius = 3;
   GT.add(fl, fl.target);
-  const lu = new THREE.DirectionalLight(0xaebedd, 0.35); lu.position.set(0.4, 2.3, -3.0); lu.target.position.copy(POS_MOD); GT.add(lu, lu.target);
-  const rel = new THREE.SpotLight(0xe6ecf5, 0.5, 0, 0.8, 0.9, 2); rel.position.set(0.5, YB + 0.5, 0.6); rel.target.position.copy(POS_MOD); GT.add(rel, rel.target);
+  const lu = new THREE.DirectionalLight(0xb3c3e2, 1.1); lu.position.copy(POS_MOD).add(V(0.25, 1.1, -2.2)); lu.target.position.copy(POS_MOD); GT.add(lu, lu.target);
+  const rel = new THREE.SpotLight(0xe9edf3, 0.9, 0, 0.7, 0.95, 2); rel.position.set(0.45, YB + 0.18, 0.55); rel.target.position.copy(POS_MOD); GT.add(rel, rel.target);
   LUCES = { fl, lu, rel };
   GA = new THREE.Group(); GA.visible = false; G.add(GA);
   GL = new THREE.Group(); GL.visible = false; G.add(GL);
+  ANI.metales = [MODT.userData.mats.cobre, MODT.userData.mats.alu, MODT.userData.mats.acero, MODT.userData.mats.estano, AGUJA.children[0].material];
   return { G };
+}
+// reflejos más fuertes solo en los metales (el resto de la sala, con el entorno muy bajo: es de noche)
+function brilloMetales(S, ent, opc, k) {
+  const e = S.entorno(ent, opc); if (!e) return;
+  for (const m of ANI.metales) { if (m.envMap !== e.env) { m.envMap = e.env; m.needsUpdate = true; } m.envMapIntensity = k; m.envMapRotation.set(0, opc.rot || 0, 0); }
 }
 
 // ================================================================== TEJIDO (la aguja y el hilo en la fila de arriba; w = reloj del tejido, s)
 // La aguja entra por la derecha y avanza hacia la izquierda por dentro de los núcleos de la fila de arriba, con el hilo asomando por la
 // punta; la mano derecha la empuja (pinza de pulgar e índice) y la izquierda espera al otro lado para coger el hilo.
 const HJ = 20;                                        // hueco del haz que ocupa el hilo nuevo
+const VAG = 0.0022;                                   // la aguja avanza 2,2 mm/s
 function tejido(w) {
   const yr = POS_MOD.y + yF(FILA_H) + slotY(HJ), zr = POS_MOD.z + slotZ(HJ);
-  const xp = POS_MOD.x + xN(15) - 0.0011 * w;          // punta de la aguja (avanza 1,1 mm/s hacia −x)
+  const xp = POS_MOD.x + xN(15) - VAG * w;            // punta de la aguja
   AGUJA.position.set(xp, yr, zr); AGUJA.rotation.set(0, 0, 0);
-  // hilo que asoma por la punta (2,5 mm)
   HILO_A.position.set(xp - 0.00125, yr, zr); HILO_A.rotation.set(0, 0, PI / 2); HILO_A.scale.set(1, 0.0025, 1);
   return { xp, yr, zr };
 }
+// poses de las manos (ajustables desde el laboratorio con LAB.manos)
+const POSE = {
+  D: { ang: [0.5, 0.55, 1.0, 1.25, 1.4], sep: [0.1, 0.05, -0.02, -0.05, -0.08], F: [-0.55, 0.2, -0.8], B: [0.3, 0.92, -0.05], dx: 0.022, dz: 0.0 },
+  I: { ang: [0.35, 0.35, 0.9, 1.1, 1.25], sep: [0.2, 0.05, 0, -0.04, -0.08], F: [0.55, 0.2, -0.8], B: [-0.3, 0.92, -0.05], dx: -0.02, dz: 0.004 },
+};
 function posaManos(w, tj) {
-  // derecha: pinza de pulgar e índice sobre la aguja, 4,5 cm detrás de la punta
-  posaMano(MANO_D, [0.55, 0.62, 0.95, 1.15, 1.3], [0.15, -0.05, -0.05, -0.02, 0.02]);
-  const pD = V(tj.xp + 0.046, tj.yr, tj.zr + 0.0004);
-  colocaMano(MANO_D, pD, V(-1, -0.12, -0.35), V(0.05, 0.55, 0.85), pinza);
-  // izquierda: al otro lado de los núcleos, con el índice y el pulgar listos para coger el hilo
-  posaMano(MANO_I, [0.45, 0.5, 0.85, 1.05, 1.2], [0.2, 0, 0, 0, 0]);
-  const pI = V(tj.xp - 0.022, tj.yr + 0.002, tj.zr + 0.006);
-  colocaMano(MANO_I, V(-pI.x, pI.y, pI.z), V(-1, -0.1, -0.3), V(0.05, 0.6, 0.8), pinza);   // (en el espejo: x cambiado)
+  const L = (typeof window !== 'undefined' && window.LAB && window.LAB.manos) || {};
+  const PD = { ...POSE.D, ...(L.D || {}) }, PI_ = { ...POSE.I, ...(L.I || {}) };
+  posaMano(MANO_D, PD.ang, PD.sep);
+  colocaMano(MANO_D, V(tj.xp + PD.dx, tj.yr, tj.zr + PD.dz), V(...PD.F), V(...PD.B), pinza);
+  posaMano(MANO_I, PI_.ang, PI_.sep);
+  const pI = V(tj.xp + PI_.dx, tj.yr + 0.001, tj.zr + PI_.dz);
+  colocaMano(MANO_I, V(-pI.x, pI.y, pI.z), V(-PI_.F[0], PI_.F[1], PI_.F[2]), V(-PI_.B[0], PI_.B[1], PI_.B[2]), pinza);   // en el espejo: x cambiada
 }
 
 // ================================================================== PLANOS
@@ -650,52 +669,64 @@ export function plano(S, nombre, tl, o = {}) {
   if (nombre === 'final') return planoFinal(S, tl, m, dur);
   if (nombre === 'tejer') return planoTejer(S, tl, m, dur);
   if (nombre === 'anillo') return planoAnillo(S, tl, m, dur);
+  if (nombre === 'prueba_manos') return planoPruebaManos(S, tl, m, dur, o);
   return planoGancho(S, tl, m, dur);
 }
-function verTaller() { GT.visible = true; GA.visible = false; GL.visible = false; }
-const RET = (o = {}) => ({ entorno: 'nave', entornoOpc: { int: 0.22, rot: 0.6 }, rotulos: [], exposicion: 1.0, ...o });
-// cámara del primer fotograma (muy cerca de la fila de arriba, un poco por debajo, mirando a la ventana) con su deriva lenta (w en s)
+function verTaller() { GT.visible = true; GA.visible = false; GL.visible = false; ANI.sala.visible = true; ANI.cielo.visible = true; }
+const ENT_T = { int: 0.3, rot: 0.6 };
+function retTaller(S, o = {}) { brilloMetales(S, 'nave', ENT_T, 1.1); return { entorno: 'nave', entornoOpc: ENT_T, rotulos: [], exposicion: 1.0, ...o }; }
+// cámara del primer fotograma: a la altura de la fila de arriba, 14 cm delante, mirando un poco hacia arriba (la ventana y la Luna), con su
+// deriva lenta (w en s)
 function camCerca(w) {
-  const c = POS_MOD.clone().add(V(xN(14) + 0.004, yF(FILA_H) - 0.016, 0.105)), mira = POS_MOD.clone().add(V(xN(14) - 0.004, yF(FILA_H) + 0.034, -0.4));
-  c.add(V(-0.0006 * w, 0.0002 * w, -0.0018 * w));
-  return { p: c, m: mira, fov: 44 };
+  const f = POS_MOD.clone().add(V(xN(15), yF(FILA_H), 0)), c = f.clone().add(V(0.004, -0.003, 0.14)), d = V(-0.03, 0.085, -1).normalize();
+  c.add(V(-0.0012 * w, 0.0002 * w, -0.0024 * w));
+  return { p: c, m: c.clone().addScaledVector(d, 0.5), fov: 44 };
 }
-// cámara apartada (por encima del hombro derecho de la tejedora): el módulo entero, las dos manos y la ventana
-function camLejos() { return { p: POS_MOD.clone().add(V(0.12, 0.14, 0.36)), m: POS_MOD.clone().add(V(-0.01, 0.03, -0.1)), fov: 40 }; }
+// cámara apartada (por encima del hombro derecho de la tejedora): el módulo entero y las dos manos
+function camLejos() { return { p: POS_MOD.clone().add(V(0.11, 0.16, 0.44)), m: POS_MOD.clone().add(V(-0.008, 0.004, -0.03)), fov: 44 }; }
 function mezclaCam(S, A, B, k) { ponCamara(S, lerpV(A.p, B.p, k), lerpV(A.m, B.m, k), lerp(A.fov, B.fov, k)); }
-function luzLuna(dirCam) {
-  // la Luna grande detrás de la ventana: en la dirección de la cámara a la ventana, un poco hacia arriba; 14° de diámetro aparente
-  const c = POS_MOD.clone().add(V(0.0, 0.02, 0.1)), d = V(-0.06, 0.36, -1).normalize(), D = 45;
-  LUNA_V.position.copy(c).addScaledVector(d, D); LUNA_V.scale.setScalar(D * Math.tan(7.2 * D2));
+// la Luna grande detrás de la ventana: 16° sobre el horizonte vista desde la mesa, 12° de diámetro aparente
+function ponLuna(elev = 16, diam = 12, az = -3) {
+  const c = POS_MOD.clone().add(V(0.0, 0.03, 0.14)), d = V(Math.sin(az * D2) * Math.cos(elev * D2), Math.sin(elev * D2), -Math.cos(az * D2) * Math.cos(elev * D2)), D = 45;
+  LUNA_V.position.copy(c).addScaledVector(d, D); LUNA_V.scale.setScalar(D * Math.tan(diam / 2 * D2));
   LUNA_V.rotation.set(0, 0, 0); LUNA_V.lookAt(c);   // la cara visible (+z local) hacia el taller
-  LUNA_V.userData.sol(V(-0.55, 0.15, 1).applyQuaternion(LUNA_V.quaternion)); LUNA_V.userData.brillo(1.25);
+  LUNA_V.userData.sol(V(-0.5, 0.12, 1).applyQuaternion(LUNA_V.quaternion)); LUNA_V.userData.brillo(1.2);
 }
 
 function planoGancho(S, tl, m, dur) {
-  verTaller(); luzLuna();
-  const tT = m.tejio ?? 2.9;
+  verTaller(); ponLuna();
+  const tT = m.tejio ?? 2.24;
   const tj = tejido(tl); posaManos(tl, tj);
-  const k = eo(cl((tl - tT) / 1.4));
+  const k = eo(cl((tl - tT) / Math.min(1.1, Math.max(0.5, dur - tT))));
   mezclaCam(S, camCerca(tl), camLejos(), k);
-  return RET();
+  return retTaller(S);
 }
 function planoFinal(S, tl, m, dur) {
-  verTaller(); luzLuna();
-  const w = tl - dur, tL = m.luna ?? 2.2;
+  verTaller(); ponLuna();
+  const w = tl - dur, tL = m.luna ?? 1.95;
   const tj = tejido(w); posaManos(w, tj);
-  const k = eio(cl((tl - tL + 0.6) / (dur - tL + 0.6)));
+  const k = eio(cl((tl - tL + 0.5) / Math.max(0.6, dur - tL + 0.5)));
   mezclaCam(S, camLejos(), camCerca(w), k);
-  return RET();
+  return retTaller(S);
 }
 function planoTejer(S, tl, m, dur) {
-  verTaller(); luzLuna();
+  verTaller(); ponLuna();
   const tj = tejido(tl + 3); posaManos(tl + 3, tj);
   mezclaCam(S, camLejos(), camLejos(), 0);
-  return RET();
+  return retTaller(S);
 }
 function planoAnillo(S, tl, m, dur) {
-  verTaller(); luzLuna();
+  verTaller(); ponLuna();
   const tj = tejido(tl); posaManos(tl, tj);
   mezclaCam(S, camCerca(tl), camCerca(tl), 0);
-  return RET();
+  return retTaller(S);
+}
+// laboratorio: las manos desde varios sitios (t = 0: cámara del primer fotograma; 1: de lado; 2: desde arriba; 3: desde atrás)
+function planoPruebaManos(S, tl, m, dur, o) {
+  verTaller(); ponLuna();
+  const tj = tejido(0); posaManos(0, tj);
+  const f = V(tj.xp + 0.01, tj.yr, tj.zr), v = Math.round(tl);
+  const P = [camCerca(0).p, f.clone().add(V(0.0, 0.02, 0.2)), f.clone().add(V(0.02, 0.2, 0.06)), f.clone().add(V(0.16, 0.05, 0.12))][v] || camCerca(0).p;
+  ponCamara(S, P, v === 0 ? camCerca(0).m : f, v === 0 ? 44 : 36);
+  return retTaller(S);
 }

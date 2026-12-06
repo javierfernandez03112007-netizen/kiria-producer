@@ -69,7 +69,7 @@ function texturas() {
   if (TX) return TX; TX = {};
   // metal dorado mate (cromatado del AGC): grano fino en el relieve y manchas suaves de rugosidad (huellas, roce)
   { const n = ruido(512, 512, 1.5, 2, 11); TX.granoN = normalMap(blur(n, 512, 512, 1), 512, 512, 0.8); }
-  { const m = ruido(256, 256, 90, 3, 13); TX.manchasR = texDe(m, 256, 256, v => 0.27 + 0.07 * v); }
+  { const m = ruido(256, 256, 90, 3, 13); TX.manchasR = texDe(m, 256, 256, v => 0.29 + 0.03 * v); }
   // bloques: pintura en polvo (piel de naranja muy fina)
   { const n = ruido(256, 256, 3, 2, 17); TX.polvoN = normalMap(blur(n, 256, 256, 1), 256, 256, 0.8); }
   // lámina dorada arrugada del módulo lunar provisional
@@ -78,7 +78,7 @@ function texturas() {
   { const n = ruido(512, 512, 10, 5, 23); TX.lunaC = texDe(n, 512, 512, v => 0.42 + 0.16 * v, true); TX.lunaN = normalMap(n, 512, 512, 3); }
   return TX;
 }
-const ORO = new THREE.Color(0.32, 0.215, 0.085), ROJO = new THREE.Color(0.175, 0.046, 0.033);   // lineales (en sRGB ≈ #9a8052 y #743c32)
+const ORO = new THREE.Color(0.30, 0.22, 0.095), ROJO = new THREE.Color(0.175, 0.046, 0.033);   // lineales (latón: sRGB ≈ #958155; rojo apagado ≈ #743c32)
 function materiales() {
   const T = texturas();
   const oro = (o = {}) => new THREE.MeshStandardMaterial({ color: o.color || ORO.clone(), metalness: 1, roughness: o.rough ?? 1, roughnessMap: T.manchasR,
@@ -203,7 +203,7 @@ const PLAN = [
 // despedidos (con un poco de giro propio en el aire)
 const VUELCO = {
   der: { p: V(cx(2) + 0.006, CJ.h + BQ.b / 2, Do / 2 + 0.006), piv: V(0, CJ.h, Do / 2), eje: V(1, 0, 0), giro: 1.1, yaw: -0.10 },
-  izq: { p: V(cx(0) - 0.005, CJ.h + BQ.b / 2, Do / 2 + 0.004), piv: V(0, CJ.h, Do / 2), eje: V(1, 0, 0), giro: -0.8, yaw: 0.14 },
+  izq: { p: V(cx(0) + 0.005, CJ.h + BQ.b / 2, Do / 2 + 0.004), piv: V(0, CJ.h, Do / 2), eje: V(1, 0, 0), giro: -0.8, yaw: 0.14 },
 };
 const _qy = new THREE.Quaternion(), _Y = V(0, 1, 0);
 function poseVuelco(B, tau, out) {
@@ -249,6 +249,12 @@ function lmProvisional() {
   g.userData.motor = () => {};
   return g;
 }
+// caja de lo que se ve (sin el chorro ni el polvo del motor de luna.js, que están apagados y ocupan decenas de metros)
+function cajaVisible(obj) {
+  const bb = new THREE.Box3(), b = new THREE.Box3(); obj.updateMatrixWorld(true);
+  obj.traverseVisible(o => { if (o.isMesh && !o.isInstancedMesh && o.geometry) { if (!o.geometry.boundingBox) o.geometry.computeBoundingBox(); bb.union(b.copy(o.geometry.boundingBox).applyMatrix4(o.matrixWorld)); } });
+  return bb;
+}
 function sueloProvisional() {
   const geo = new THREE.PlaneGeometry(900, 900, 1, 1).rotateX(-PI / 2);
   const c = TX.lunaC.clone(), n = TX.lunaN.clone(); for (const t of [c, n]) { t.repeat.set(60, 60); t.needsUpdate = true; }
@@ -266,11 +272,12 @@ export async function build(S) {
   { const c = document.createElement('canvas'); c.width = c.height = 512; const x = c.getContext('2d'), rg = x.createRadialGradient(256, 256, 0, 256, 256, 256);
     rg.addColorStop(0, '#141415'); rg.addColorStop(0.35, '#09090a'); rg.addColorStop(1, '#000000'); x.fillStyle = rg; x.fillRect(0, 0, 512, 512);
     const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
-    const suelo = new THREE.Mesh(new THREE.CircleGeometry(2.4, 96).rotateX(-PI / 2), new THREE.MeshStandardMaterial({ color: 0xffffff, map: t, roughness: 0.8, metalness: 0 }));
+    const suelo = new THREE.Mesh(new THREE.CircleGeometry(2.4, 96).rotateX(-PI / 2), new THREE.MeshLambertMaterial({ color: 0xffffff, map: t }));
     suelo.receiveShadow = true; GA.add(suelo); }
   const CA = V(0, 0.09, 0);
   const kA = new THREE.SpotLight(0xfff2e4, 34, 0, 0.42, 0.85, 2); kA.position.copy(orbita(CA, 2.6, 0.1, 0.95)); kA.target.position.copy(CA); kA.castShadow = true;
   kA.shadow.mapSize.set(2048, 2048); kA.shadow.bias = -0.00005; kA.shadow.normalBias = 0.001; kA.shadow.camera.near = 1.5; kA.shadow.camera.far = 4;
+  kA.shadow.autoUpdate = false; kA.shadow.needsUpdate = true;   // en el ordenador no se mueve nada: la sombra se calcula una vez
   const rA = new THREE.SpotLight(0xdde6ff, 30, 0, 0.5, 0.9, 2); rA.position.copy(orbita(CA, 2.4, 2.9, 0.35)); rA.target.position.copy(CA);
   const tA = new THREE.SpotLight(0xfff8f0, 12, 0, 0.5, 0.9, 2); tA.position.copy(orbita(CA, 2.2, -1.9, 1.15)); tA.target.position.copy(CA);
   GA.add(kA, kA.target, rA, rA.target, tA, tA.target);
@@ -287,18 +294,21 @@ export async function build(S) {
   let Lm = null;
   try { Lm = await import('./luna.js'); } catch (e) { Lm = null; }
   try { if (Lm && Lm.moduloLunar) LM = Lm.moduloLunar(S, 'alto'); } catch (e) { console.error('ERROR ordenador: moduloLunar de luna.js falló; uso el provisional', e); LM = null; }
+  LUZ.real = !!LM;
   if (!LM) LM = lmProvisional();
+  if (LM.userData.polvo) LM.userData.polvo.cam = S.cam;
   GL.add(LM);
-  { const bb = new THREE.Box3().setFromObject(LM), c = bb.getCenter(V()), sz = bb.getSize(V());
+  { const bb = cajaVisible(LM), c = bb.getCenter(V()), sz = bb.getSize(V());
     LUZ.lmC = c; LUZ.lmR = Math.max(sz.x, sz.z, sz.y) / 2; }
   let suelo = null;
   try { if (Lm && Lm.sueloLunar) suelo = Lm.sueloLunar(S); } catch (e) { console.error('ERROR ordenador: sueloLunar de luna.js falló; uso el provisional', e); suelo = null; }
   if (!suelo) suelo = sueloProvisional();
   GL.add(suelo);
-  const sol = new THREE.DirectionalLight(0xfffaf2, 4.2); sol.castShadow = true; sol.shadow.mapSize.set(2048, 2048);
+  // el Sol como en luna.js (3,4 y 13° sobre el horizonte); con el suelo provisional, algo más fuerte
+  const sol = new THREE.DirectionalLight(0xfffaf2, LUZ.real ? 3.4 : 4.2); sol.castShadow = true; sol.shadow.mapSize.set(2048, 2048);
   const sc = sol.shadow.camera; sc.left = sc.bottom = -7; sc.right = sc.top = 7; sc.near = 1; sc.far = 120; sol.shadow.bias = -0.0003; sol.shadow.normalBias = 0.03;
   GL.add(sol, sol.target);
-  Object.assign(LUZ, { kA, kC, sol, solDir: V(-0.80, 0.20, 0.56).normalize() });
+  Object.assign(LUZ, { kA, kC, sol, solDir: V(-0.80, 0.225, 0.56).normalize() });
   return { G };
 }
 
@@ -332,7 +342,7 @@ export function plano(S, nombre, tl, o = {}) {
 
 // 1) «El ordenador»: el AGC entero en tres cuartos, en el estudio; la cámara se acerca a los módulos (cada vez más deprisa) y entra en lo oscuro
 function planoOrdenador(S, tl, T) {
-  const k = Math.pow(cl(tl / T.tIn), 1.8);
+  const k = Math.pow(cl(tl / T.tIn), 2.2);   // tranquilo al principio (se ve la caja entera), deprisa al final (ya en lo oscuro)
   const tgt = V(lerp(0.0, -0.150, k), lerp(0.080, 0.166, k), lerp(0.0, 0.0, k));
   camara(S, orbita(tgt, lerp(2.05, 0.14, k), lerp(1.22, 1.10, k), lerp(0.66, 1.15, k)), tgt, 30);
   const fundido = sm(tl, T.tIn - 0.22, T.tIn - 0.04);
@@ -351,15 +361,18 @@ function planoCaja(S, tl, T) {
   for (const t of CAJA.tram) { const imp = t.i === IMP[0] && t.j === IMP[1]; t.piv.rotation.x = imp ? 0 : t.s * ab; }
   // bloques
   const out = { pos: V(), q: new THREE.Quaternion() };
+  let rapido = false;   // ¿algún bloque a la vista cae a más de ≈ 0,8 m/s? → desenfoque de movimiento
   for (const B of CAJA.bloques) {
     const m = B.m, tLand = T.lleg[B.t], tau = tl - tLand;
     m.visible = true;
+    if (tau < 0 && tau > -0.28 && -tau * GRAV > 0.8) rapido = true;   // los últimos 0,28 s de la caída: ya dentro del cuadro
     if (B.rebosa) {
       const P = VUELCO[B.rebosa].p;
       if (tau < 0) { out.pos.copy(P).add(V(0, 0.5 * GRAV * tau * tau, 0)); out.q.identity(); }
       else poseVuelco(B, tau, out);
       m.position.copy(out.pos); m.quaternion.copy(out.q);
       if (out.pos.y < -0.45 || out.pos.y > 0.7) m.visible = false;
+      else if (tau > 0.2 && out.pos.y > -0.2) rapido = true;
       continue;
     }
     const y0 = YB + B.n * BQ.b, P = V(cx(B.i) + (B.dx || 0), y0, cz(B.j) + (B.dz || 0));
@@ -374,18 +387,20 @@ function planoCaja(S, tl, T) {
     const suelto = !(B.i === IMP[0] && B.j === IMP[1]);
     if (suelto && tl > mSo) {
       const s = Math.max(0, tl - mSo - 0.015 - 0.045 * rnd(B.i * 3.3 + B.j * 1.7 + 0.4) - 0.03 * B.n);
-      y -= 0.5 * GRAV * s * s;
+      y -= 0.5 * GRAV * s * s; if (s * GRAV > 0.8 && y > -0.2) rapido = true;
       rx += (B.j === 0 ? -1 : 1) * 3.2 * s * s * (1 + 0.3 * B.n); rz += (rnd(B.i * 5 + B.n) - 0.5) * 2.0 * s * s;
     }
     if (tau < 0 && y > 0.75) m.visible = false;
     if (y < -0.45) m.visible = false;
     m.position.set(P.x, y, P.z); m.quaternion.setFromEuler(_e.set(rx, ry, rz));
   }
-  // cámara: tres cuartos desde delante y arriba, a la deriva lenta; en «justo», empujón suave hacia el bloque que queda
-  const kd = cl((tl - T.tIn) / Math.max(0.5, mJ - T.tIn)), kj = eo(sm(tl, mJ - 0.05, mJ + 0.85));
-  const BI = V(cx(IMP[0]), YB + BQ.b / 2, cz(IMP[1]));
-  const tgt = V(0, 0.050, -0.004).lerp(V(BI.x, BI.y + 0.004, BI.z - 0.004), kj);
-  camara(S, orbita(tgt, lerp(lerp(0.74, 0.69, kd), 0.34, kj), lerp(0.30, 0.20, kj), lerp(0.64, 0.86, kj)), tgt, 30);
+  // cámara: tres cuartos desde delante y arriba, a la deriva lenta. Dos acentos, cada uno con su idea: en «programa» se acerca un poco al
+  // bloque importante (el programa sabe cuál es); en «justo», empujón hacia el único que queda (lo más rápido, en la palabra)
+  const kd = cl((tl - T.tIn) / Math.max(0.5, mP - T.tIn)), kp = eio(sm(tl, mP, mSo - 0.15)), kj = eio(sm(tl, (T.mI + mJ) / 2, mJ + 0.6));
+  const BI = V(cx(IMP[0]), YB + BQ.b / 2, cz(IMP[1])), T1 = V(BI.x, BI.y + 0.004, BI.z - 0.004);
+  const tgt = V(0, 0.050, -0.004).lerp(T1, 0.25 * kp).lerp(T1, kj);
+  const dist = lerp(lerp(lerp(0.775, 0.745, kd), 0.635, kp), 0.45, kj);
+  camara(S, orbita(tgt, dist, lerp(0.30, 0.22, kj), lerp(lerp(0.64, 0.66, kp), 0.82, kj)), tgt, 30);
   // rótulo «• GUIAR LA NAVE» con su línea al bloque, desde «programa»
   const cam = S.cam, d = 0.25, rot = [], op = sm(tl, mP - 0.02, mP + 0.16);
   if (op > 0) {
@@ -394,7 +409,7 @@ function planoCaja(S, tl, T) {
       linea: bI.localToWorld(V(0, BQ.b / 2, 0)), lineaDesde: enPantalla(cam, 0, 0.705, d) });
   }
   const fundido = 1 - sm(tl, T.tIn, T.tIn + 0.14);
-  return { entorno: 'softbox', entornoOpc: { int: 0.45, rot: 2.3 }, rotulos: rot, fundido, exposicion: 1.0 };
+  return { entorno: 'softbox', entornoOpc: { int: 0.45, rot: 2.3 }, rotulos: rot, fundido, exposicion: 1.0, mb: rapido ? 3 : 0 };
 }
 
 // 3) «para posarse»: el módulo lunar sigue bajando tranquilo; la cámara a su altura, a un lado, con el suelo debajo y el horizonte arriba
@@ -402,11 +417,12 @@ function planoCaja(S, tl, T) {
 function planoLuna(S, tl, T) {
   const s = tl - T.tLM, R = LUZ.lmR || 4.5, alt = 30 - 1.2 * s;
   LM.position.set(-LUZ.lmC.x, alt - LUZ.lmC.y, -LUZ.lmC.z); LM.rotation.set(0, 0, 0);   // el centro de su caja, a la altura alt
-  if (LM.userData.motor) LM.userData.motor(1);
-  const C = V(0, alt, 0), dist = R * 5.2, camY = 30 - 0.18 * R - 0.55 * s;
-  camara(S, V(-dist * 0.55, camY, dist * 0.84), V(0, camY + 0.08 * R + 0.3 * R, 0), 35);
+  if (LM.userData.motor) LM.userData.motor(1, { t: tl });           // motor de descenso encendido (en el vacío casi no se ve)
+  if (LM.userData.sondasSuelo) LM.userData.sondasSuelo(-1000);     // sondas rectas: aún lejos del suelo
+  const C = V(0, alt, 0), dist = R * 7.0, camY = 30 - 1.6 * R - 0.25 * s, pitch = 0.122;   // cámara 7° hacia arriba: horizonte abajo
+  camara(S, V(-dist * 0.55, camY, dist * 0.84), V(0, camY + Math.tan(pitch) * dist, 0), 35);
   const sol = LUZ.sol; sol.target.position.copy(C); sol.position.copy(C).addScaledVector(LUZ.solDir, 60); sol.target.updateMatrixWorld();
-  return { entorno: 'softbox', entornoOpc: { int: 0.04, rot: 0, fondo: 0x000000 }, rotulos: [], fundido: 0, exposicion: 1.0 };
+  return { entorno: 'softbox', entornoOpc: { int: LUZ.real ? 0 : 0.04, rot: 0, fondo: 0x000000 }, rotulos: [], fundido: 0, exposicion: 1.0 };
 }
 
 export const DBG = { get CAJA() { return CAJA; }, get M() { return M; }, LUZ };
