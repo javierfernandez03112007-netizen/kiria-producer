@@ -925,11 +925,17 @@ export function plano(S, nombre, tl, o = {}) {
 // El módulo está SIEMPRE en el aire (solo se posa en «aterriza»): las sondas cuelgan y su sombra cae en el suelo, lejos, debajo. El Sol,
 // algo más alto que al posarse (esto es minutos antes), para que esa sombra quepa en el cuadro con el módulo.
 const SOL_ELA = 20 * PI / 180;
+// capas del polvo: en el primer plano del plato (cámara a medio metro del suelo) solo la de abajo, pegada al suelo; las de 0,12 y 0,32 m
+// cortaban el plato y la rótula con una raya dura (Javi, 6-12: «que no haya cosas que atraviesen»). En los demás planos, las tres.
+function capasPolvo(cerca) {
+  const c = LM.userData.polvo.capas;
+  c[0].position.y = cerca ? 0.012 : 0.03; c[1].visible = c[2].visible = !cerca;
+}
 function planoAlarma(S, tl, m, dur) {
   const mA = m.anio ?? 1.19, mM = m.minutos ?? 3.09, mP = m.posarse ?? 3.60, mL = m.luna ?? 4.32, mAl = m.alarma ?? 5.68, mC = m.codigo ?? 6.44;
   const tCab = mAl - 0.04;
   if (tl >= tCab) return planoDSKY(S, tl - tCab, mAl - tCab, mC - tCab, dur - tCab);
-  G.visible = true; GL.visible = true; CAB.C.visible = false;
+  G.visible = true; GL.visible = true; CAB.C.visible = false; capasPolvo(false);
   const rot = [];
   if (tl < mM - 0.04) {
     // 1) «1969»: el módulo baja hacia la cámara con el motor encendido, recortado contra el cielo negro, por encima del horizonte curvo;
@@ -992,11 +998,13 @@ function planoAterriza(S, tl, m, dur) {
   G.visible = true; GL.visible = true; CAB.C.visible = false;
   const rot = [];
   const tToque = mH, tApaga = mH + 0.06;
-  // altura de los platos: baja frenando y toca en «houston»; se hunde 3 cm en el polvo
-  const alt = tl < tToque ? 1.25 * Math.pow(1 - tl / tToque, 1.35) : -0.03 * sm(tl, tToque, tToque + 0.25);
+  // altura de los platos: baja frenando y toca en «houston»; se hunde 1,2 cm en el polvo (justo hasta la capa de polvo de abajo: así
+  // la capa no corta el plato)
+  const alt = tl < tToque ? 1.25 * Math.pow(1 - tl / tToque, 1.35) : -0.012 * sm(tl, tToque, tToque + 0.25);
   const apagado = tl >= tApaga ? tl - tApaga : -1;   // tras el apagado, motor(1, {apagado}): el polvo que ya salió sigue su vuelo
   LM.position.set(0, alt, 0); LM.rotation.set(0, 0, 0);
   LM.userData.motor(1, { t: tl, alt: Math.max(0, alt), apagado }); LM.userData.sondasSuelo(0);
+  capasPolvo(tl < mB - 0.03);
   if (tl < mB - 0.03) {
     // 1) el plato de la pata derecha baja sobre el polvo; la sonda ya se arrastra; toca en «houston»; el polvo se va
     const F = V(-PATA.r, 0, 0), k = sm(tl, 0, mB);

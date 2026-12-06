@@ -194,9 +194,10 @@ function cajaTareas() {
 const PLAN = [
   { i: 0, j: 1, n: 0, t: 'a0' }, { i: 2, j: 0, n: 0, t: 'a1' }, { i: 1, j: 1, n: 0, t: 'a2', imp: true },
   { i: 2, j: 1, n: 0, t: 'a3' }, { i: 0, j: 0, n: 0, t: 'a4' }, { i: 1, j: 0, n: 0, t: 'a5' },
-  // los de encima (torres a los lados del importante) no caen perfectos: unos milímetros movidos y algo girados
-  { i: 0, j: 1, n: 1, t: 'b0', dx: 0.003, dz: -0.002, yaw: 0.09 }, { i: 2, j: 1, n: 1, t: 'b1', dx: -0.004, dz: 0.003, yaw: -0.12 },
-  { i: 0, j: 1, n: 2, t: 'b2', dx: -0.002, dz: 0.001, yaw: -0.05 },
+  // los de encima (torres a los lados del importante) no caen perfectos: algo girados. Girados y movidos, como mucho lo que cabe en su
+  // celda (5 cm en 5,4): al soltarlos caen por su trampilla sin rozar el bloque importante, su trampilla cerrada ni las paredes
+  { i: 0, j: 1, n: 1, t: 'b0', dx: 0.0002, yaw: 0.05 }, { i: 2, j: 1, n: 1, t: 'b1', dx: -0.0002, yaw: -0.05 },
+  { i: 0, j: 1, n: 2, t: 'b2', yaw: -0.03 },
   { rebosa: 'der', t: 'c0' }, { rebosa: 'izq', t: 'c1' },
 ];
 // vuelco de los que rebosan (por el borde de delante, hacia la cámara): caen con el centro un poco más allá del canto, giran sobre él y salen
@@ -356,8 +357,9 @@ function planoCaja(S, tl, T) {
   // color: se tiñe de rojo apagado cuando ya no cabe nada; vuelve al dorado cuando suelta lo que sobra
   const kr = sm(tl, mS - 0.02, mS + 0.30) * (1 - sm(tl, mSo + 0.30, mSo + 0.85));
   M.caja.color.copy(ORO).lerp(ROJO, kr);
-  // trampillas: se abren de golpe en «soltó» (todas menos la del bloque importante) y se cierran cuando ya ha caído todo
-  const ab = 1.15 * eo(cl((tl - mSo) / 0.10)) * (1 - eio(cl((tl - (mSo + 0.55)) / 0.30)));
+  // trampillas: se abren de golpe en «soltó» (todas menos la del bloque importante) hasta quedar colgando en vertical (abiertas del todo:
+  // el bloque cae sin rozarlas) y se cierran cuando ya ha caído todo
+  const ab = (PI / 2 - 0.01) * eo(cl((tl - mSo) / 0.10)) * (1 - eio(cl((tl - (mSo + 0.55)) / 0.30)));
   for (const t of CAJA.tram) { const imp = t.i === IMP[0] && t.j === IMP[1]; t.piv.rotation.x = imp ? 0 : t.s * ab; }
   // bloques
   const out = { pos: V(), q: new THREE.Quaternion() };
@@ -378,21 +380,25 @@ function planoCaja(S, tl, T) {
     const y0 = YB + B.n * BQ.b, P = V(cx(B.i) + (B.dx || 0), y0, cz(B.j) + (B.dz || 0));
     let y = y0, rx = 0, rz = 0, ry = B.yaw || 0;
     if (tau < 0) { y = y0 + 0.5 * GRAV * tau * tau; ry += 0.25 * (rnd(B.i * 7 + B.j * 3 + B.n) - 0.5) * sm(-tau, 0.02, 0.25); }
-    else {   // al llegar: un saltito de pocos milímetros y un leve cabeceo que se apagan
+    else {   // al llegar: un saltito de pocos milímetros y un leve cabeceo que se apagan (subido lo que baja la esquina al cabecear: no se
+      // mete en el bloque de debajo ni en el fondo)
       const a = Math.exp(-tau / 0.045);
-      y += 0.0035 * a * Math.abs(Math.sin(tau * 2 * PI / 0.085));
-      rx = 0.05 * a * Math.sin(tau * 2 * PI / 0.07 + B.i); rz = 0.04 * a * Math.sin(tau * 2 * PI / 0.08 + B.j);
+      rx = 0.03 * a * Math.sin(tau * 2 * PI / 0.07 + B.i); rz = 0.025 * a * Math.sin(tau * 2 * PI / 0.08 + B.j);
+      y += 0.0035 * a * Math.abs(Math.sin(tau * 2 * PI / 0.085)) + 0.5 * BQ.b * (Math.abs(Math.sin(rx)) + Math.abs(Math.sin(rz)));
     }
     // «soltó»: los de las celdas que se abren caen fuera (los de encima, detrás de los de abajo)
+    // (vuelcan con el pie hacia el centro de la caja y se apartan 3 mm de su pared: así no rozan la trampilla, que cuelga de esa pared)
     const suelto = !(B.i === IMP[0] && B.j === IMP[1]);
+    let dzs = 0;
     if (suelto && tl > mSo) {
       const s = Math.max(0, tl - mSo - 0.015 - 0.045 * rnd(B.i * 3.3 + B.j * 1.7 + 0.4) - 0.03 * B.n);
       y -= 0.5 * GRAV * s * s; if (s * GRAV > 0.8 && y > -0.2) rapido = true;
-      rx += (B.j === 0 ? -1 : 1) * 3.2 * s * s * (1 + 0.3 * B.n); rz += (rnd(B.i * 5 + B.n) - 0.5) * 2.0 * s * s;
+      rx += (B.j === 0 ? 1 : -1) * 3.2 * s * s * (1 + 0.3 * B.n); rz += (rnd(B.i * 5 + B.n) - 0.5) * 2.0 * s * s;
+      dzs = (B.j === 0 ? -1 : 1) * 0.003 * sm(s, 0, 0.07);
     }
     if (tau < 0 && y > 0.75) m.visible = false;
     if (y < -0.45) m.visible = false;
-    m.position.set(P.x, y, P.z); m.quaternion.setFromEuler(_e.set(rx, ry, rz));
+    m.position.set(P.x, y, P.z + dzs); m.quaternion.setFromEuler(_e.set(rx, ry, rz));
   }
   // cámara: tres cuartos desde delante y arriba, a la deriva lenta. Dos acentos, cada uno con su idea: en «programa» se acerca un poco al
   // bloque importante (el programa sabe cuál es); en «justo», empujón hacia el único que queda (lo más rápido, en la palabra)
@@ -409,7 +415,9 @@ function planoCaja(S, tl, T) {
       linea: bI.localToWorld(V(0, BQ.b / 2, 0)), lineaDesde: enPantalla(cam, 0, 0.705, d) });
   }
   const fundido = 1 - sm(tl, T.tIn, T.tIn + 0.14);
-  return { entorno: 'softbox', entornoOpc: { int: 0.45, rot: 2.3 }, rotulos: rot, fundido, exposicion: 1.0, mb: rapido ? 3 : 0 };
+  // sin desenfoque de movimiento: con 3 subfotogramas los bloques que caen salían repetidos y transparentes, como si se atravesaran
+  void rapido;
+  return { entorno: 'softbox', entornoOpc: { int: 0.45, rot: 2.3 }, rotulos: rot, fundido, exposicion: 1.0 };
 }
 
 // 3) «para posarse»: el módulo lunar sigue bajando tranquilo; la cámara a su altura, a un lado, con el suelo debajo y el horizonte arriba
