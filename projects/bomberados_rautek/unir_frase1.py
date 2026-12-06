@@ -16,7 +16,11 @@ sys.path.insert(0, REPO)
 from engine.audio import silences  # noqa: E402
 
 SR = 44100
-PAUSA = 0.40          # entre la frase 1 y «La maniobra…» (las pausas entre frases de la toma: 0,35–0,6 s)
+# La toma va SIEMPRE en el mismo sitio (su t = 0 en OFF s): todo lo que hay desde «La maniobra…» se renderizó antes de que
+# llegara la frase 1, con estos tiempos. La frase 1 llena el hueco: si es corta, queda más pausa antes de «La maniobra…»;
+# si es larga, se acelera un poco (como mucho ×1,12) para dejar 0,25 s de pausa.
+OFF = 5.87
+PAUSA_MIN = 0.25
 
 
 def load(p):
@@ -41,14 +45,22 @@ def main():
         t0 = max(0.0, w1[0]["start"] - 0.06)
         t1 = sp1 + 0.05                               # hasta que acaba la voz
     seg = x1[int(t0 * SR):int(t1 * SR)]
-    off = len(seg) / SR + PAUSA
-    y = np.concatenate([seg, np.zeros(int(PAUSA * SR), np.float32), x2])
-    words = [dict(w=w["w"], start=round(w["start"] - t0, 3), end=round(w["end"] - t0, 3)) for w in w1]
+    k = 1.0
+    if len(seg) / SR > OFF - PAUSA_MIN:            # larga: se acelera (sin cambiar el tono) hasta que quepa
+        k = (len(seg) / SR) / (OFF - PAUSA_MIN)
+        if k > 1.12:
+            sys.exit(f"la frase 1 dura {len(seg) / SR:.2f} s: no cabe en {OFF - PAUSA_MIN:.2f} s ni acelerándola ×1,12")
+        seg = np.frombuffer(subprocess.run(["ffmpeg", "-v", "error", "-f", "f32le", "-ar", str(SR), "-ac", "1", "-i", "-", "-af",
+                                            f"atempo={k:.4f}", "-f", "f32le", "-"], input=seg.tobytes(), capture_output=True,
+                                           check=True).stdout, np.float32)
+    off = OFF
+    y = np.concatenate([seg, np.zeros(int(OFF * SR) - len(seg), np.float32), x2])
+    words = [dict(w=w["w"], start=round((w["start"] - t0) / k, 3), end=round((w["end"] - t0) / k, 3)) for w in w1]
     words += [dict(w=w["w"], start=round(w["start"] + off, 3), end=round(w["end"] + off, 3)) for w in w2]
     json.dump(words, open(os.path.join(HERE, "asr_original.json"), "w"), ensure_ascii=False, indent=1)
     subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "f32le", "-ar", str(SR), "-ac", "1", "-i", "-", "-c:a", "libmp3lame",
                     "-b:a", "192k", os.path.join(HERE, "assets", "voz_original.mp3")], input=y.tobytes(), check=True)
-    print(f"frase 1: {t0:.2f}–{t1:.2f} s ({t1 - t0:.2f} s) · {' '.join(w['w'] for w in w1)}")
+    print(f"frase 1: {t0:.2f}–{t1:.2f} s ({t1 - t0:.2f} s, ×{k:.3f}) · pausa antes de la toma {OFF - len(seg) / SR:.2f} s · {' '.join(w['w'] for w in w1)}")
     print(f"la toma empieza en {off:.2f} s · total {len(y) / SR:.2f} s")
 
 
