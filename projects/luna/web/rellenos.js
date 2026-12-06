@@ -841,6 +841,10 @@ function escenaImpresora(S) {
   caja(1.10, 0.012, 0.03, 0, 1.0, 0.36, osc, 0.004);
   for (const [x, c] of [[0.42, 0xffb347], [0.47, 0x7cff8a], [0.52, 0xff6a5a]]) { const l = new THREE.Mesh(new THREE.CircleGeometry(0.009, 20), new THREE.MeshBasicMaterial({ color: c })); l.position.set(x, 0.86, 0.3615); G.add(l); }
   for (let i = 0; i < 4; i++) caja(0.032, 0.022, 0.012, 0.40 + i * 0.045, 0.80, 0.364, new THREE.MeshStandardMaterial({ color: i === 3 ? 0xa83a32 : 0xe6e2d6, roughness: 0.4 }), 0.003);
+  // rejilla de ventilación en el costado
+  const rejilla = canvasTex(128, 256, (g, w, h) => { g.fillStyle = '#a29d91'; g.fillRect(0, 0, w, h); for (let y = 8; y < h - 8; y += 11) { g.fillStyle = '#232527'; g.fillRect(10, y, w - 20, 5); g.fillStyle = 'rgba(255,255,255,0.3)'; g.fillRect(10, y + 5, w - 20, 1); } });
+  const rej = new THREE.Mesh(new THREE.PlaneGeometry(0.30, 0.44), new THREE.MeshStandardMaterial({ map: rejilla, roughness: 0.6, metalness: 0.2 }));
+  rej.position.set(0.6262, 0.40, 0.02); rej.rotation.y = PI / 2; G.add(rej);
   // la cesta de varilla delante
   const alambre = new THREE.MeshStandardMaterial({ color: 0x9a9da0, metalness: 1, roughness: 0.35 });
   { const z0 = 0.50, z1 = 0.83, x0 = -0.22, x1 = 0.22, yb = 0.05, yt = 0.20, tb = (a, b) => { const L = a.distanceTo(b), m = new THREE.Mesh(new THREE.CylinderGeometry(0.0035, 0.0035, L, 6), alambre); m.position.copy(a).lerp(b, 0.5); m.lookAt(b); m.rotateX(PI / 2); m.castShadow = true; G.add(m); };

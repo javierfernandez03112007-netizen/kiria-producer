@@ -625,11 +625,11 @@ const yemaPulgar = h => h.userData.thumb.bones[2].localToWorld(V(0, TL2 * 0.85, 
 // la membrana entre el pulgar y el índice, por el lado del índice (donde descansa la aguja, como un lápiz)
 const membrana = h => { const f = h.userData.fingers[0]; return f.bones[0].localToWorld(V(-f.r * 1.05, 0.06, f.r * 0.2)); };
 const pinza = h => yemaIndice(h).add(yemaPulgar(h)).multiplyScalar(0.5);
-// coloca la mano que sujeta la aguja: la pinza (entre las yemas del índice y del pulgar) en p, el eje pinza → membrana a lo largo de dir (la
-// aguja, hacia atrás) y el dorso girado «roll» (rad) alrededor de la aguja desde «arriba». (El padre de la mano no está girado.)
-function colocaAguja(h, p, dir, roll = 0) {
+// coloca la mano que sujeta la aguja: la pinza (entre las yemas del índice y del pulgar) en p, la aguja (hacia atrás: nh, en el espacio de
+// la mano) a lo largo de dir y el dorso girado «roll» (rad) alrededor de la aguja desde «arriba». (El padre de la mano no está girado.)
+function colocaAguja(h, p, dir, nh, roll = 0) {
   h.position.set(0, 0, 0); h.quaternion.identity(); h.updateWorldMatrix(true, true);
-  const a = pinza(h), e1 = membrana(h).sub(a).normalize(), e2 = V(0, 0, 1).sub(e1.clone().multiplyScalar(e1.z)).normalize(), e3 = new THREE.Vector3().crossVectors(e1, e2);
+  const a = pinza(h), e1 = V(...nh).normalize(), e2 = V(0, 0, 1).sub(e1.clone().multiplyScalar(e1.z)).normalize(), e3 = new THREE.Vector3().crossVectors(e1, e2);
   const f1 = dir.clone().normalize(), up = V(0, 1, 0).sub(f1.clone().multiplyScalar(f1.y)).normalize().applyAxisAngle(f1, roll), f3 = new THREE.Vector3().crossVectors(f1, up);
   const R = new THREE.Matrix4().makeBasis(f1, up, f3).multiply(new THREE.Matrix4().makeBasis(e1, e2, e3).transpose());
   h.quaternion.setFromRotationMatrix(R); h.position.copy(p).sub(a.applyMatrix4(R)); h.updateMatrixWorld(true);
@@ -853,19 +853,20 @@ function tejido(d) {
   }
   return { tip, c, d };
 }
-// poses de las manos (ajustables desde el laboratorio con LAB.manos = { D: {...}, I: {...} }). La derecha sujeta la aguja como un lápiz
-// (pinza de índice y pulgar a 5,5 cm de la punta, el corazón debajo y los otros dos recogidos); la izquierda descansa en la mesa
+// poses de las manos (ajustables desde el laboratorio con LAB.manos = { D: {...}, I: {...} }). La derecha sujeta la aguja desde arriba, como
+// un dardo: pinza de las yemas del índice y del pulgar a 5 cm de la punta, los otros dedos recogidos; la izquierda descansa en la mesa
 const POSE = {
-  D: { ang: [{ abd: 0.5, add: -0.4, rot: 0.86, f1: 0, f2: 0 }, [0.9, 1.2, 0.4], [0.8, 1.05, 0.5], [0.95, 1.2, 0.6], [1.05, 1.3, 0.65]], sep: [0, 0.02, -0.02, -0.06, -0.1], off: 0.055, roll: 0 },
+  D: { ang: [{ abd: 0.5, add: -0.4, rot: 0.86, f1: 0, f2: 0 }, [0.9, 1.2, 0.4], [0.8, 1.05, 0.5], [0.95, 1.2, 0.6], [1.05, 1.3, 0.65]], sep: [0, 0.02, -0.02, -0.06, -0.1],
+    off: 0.05, nh: [0.05, -1, 0.15], roll: 0 },
   I: { ang: [{ abd: 0.2, add: 0.05, rot: 0, f1: 0.15, f2: 0.1 }, [0.3, 0.35, 0.15], [0.35, 0.4, 0.18], [0.4, 0.45, 0.2], [0.45, 0.5, 0.22]], sep: [0, 0.05, 0, -0.05, -0.1],
-    F: [0.3, -0.12, -0.95], B: [0.05, 1, 0.12], p: [-0.17, YB + 0.0012, -0.04] },
+    F: [0.25, -0.1, -0.96], B: [0.05, 1, 0.1], p: [-0.085, YB + 0.0012, -0.035] },
 };
 const refIzq = h => { const f = h.userData.fingers[1]; return f.bones[2].localToWorld(V(0, f.L[2] * 0.6, -f.r * 0.62)); };
 function posaManos(tj) {
   const L = (typeof window !== 'undefined' && window.LAB && window.LAB.manos) || {};
   const PD = { ...POSE.D, ...(L.D || {}) }, PL = { ...POSE.I, ...(L.I || {}) };
   posaMano(MANO_D, PD.ang, PD.sep);
-  colocaAguja(MANO_D, tj.tip.clone().addScaledVector(NDIR, PD.off), NDIR, PD.roll);
+  colocaAguja(MANO_D, tj.tip.clone().addScaledVector(NDIR, PD.off), NDIR, PD.nh, PD.roll);
   posaMano(MANO_I, PL.ang, PL.sep);
   colocaMano(MANO_I, V(-PL.p[0], PL.p[1], PL.p[2]), V(-PL.F[0], PL.F[1], PL.F[2]), V(-PL.B[0], PL.B[1], PL.B[2]), refIzq);   // (en el espejo: x cambiada)
 }
