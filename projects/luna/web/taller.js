@@ -273,6 +273,7 @@ function texLuna() {
     [7.5, -30.9, 8, 6, 0, 0.84], [-10, -23, 5.5, 5, 0, 0.84], [-21.3, -16.6, 11, 9, 0, 0.84], [-24.4, -38.6, 6.5, 6.5, 0, 0.95],   // Islas, Conocido, Nubes, Humores
     [18, -57, 15, 25, 5, 0.95], [-2, -52, 12, 10, 0, 0.9], [38, -48, 12, 9, 0, 0.92], [5, -40, 8, 8, 0, 0.86], [27, -45, 7, 6, 0, 0.9],  // océano de las Tormentas
     [57, -20, 20, 4, 0, 0.8], [56, 15, 22, 4.5, 0, 0.8],                                                            // Frío
+    [12, -38, 9, 9, 0, 0.88], [-12, -36, 7, 6, 0, 0.86], [22, 8, 5, 4, 0, 0.85], [-4, 45, 5, 6, 0, 0.92],             // lo que une los mares
     [-1.3, 87.5, 5, 5, 0, 0.7], [13.3, 86.1, 5, 4, 0, 0.6], [-38.9, 93, 8, 6, 0, 0.6], [57, 80, 4, 3, 0, 0.6],     // los del borde
     [-5.2, -68.6, 2.8, 2.8, 0, 1.12], [51.6, -9.4, 1.6, 1.6, 0, 1.1],                                               // Grimaldi, Platón (fondo oscuro)
   ];
@@ -280,16 +281,16 @@ function texLuna() {
   for (const [la, lo, ae, an, gi, k] of MARES) {
     const c = Math.cos(gi * D2), s = Math.sin(gi * D2), A = ae * D2, B = an * D2;
     zona(la * D2, lo * D2, Math.max(A, B) * 1.5, (i, d, dE, dN) => {
-      const u = dE * c + dN * s, v = -dE * s + dN * c, rho = Math.hypot(u / A, v / B) + (n1[i] - 0.5) * 0.36 + (n2[i] - 0.5) * 0.16 + (n4[i] - 0.5) * 0.08;
-      const m = 1 - sm(rho, 0.8, 1.12);
+      const u = dE * c + dN * s, v = -dE * s + dN * c, rho = Math.hypot(u / A, v / B) + (n1[i] - 0.5) * 1.25 + (n2[i] - 0.5) * 0.6 + (n4[i] - 0.5) * 0.2;
+      const m = 1 - sm(rho, 0.84, 1.02);
       if (m > mar[i]) { mar[i] = m; osc[i] = k; }
     });
   }
   // 2) tierras altas (claras, con manchas a varias escalas) y mares (gris oscuro que varía: coladas más oscuras, bordes algo más claros)
   for (let i = 0; i < N; i++) {
     const m = Math.min(1, mar[i]), k = osc[i] || 0.9;
-    const alta = 0.7 + 0.12 * (n1[i] - 0.5) + 0.08 * (n2[i] - 0.5) + 0.05 * (n4[i] - 0.5);
-    const baja = 0.5 - 0.13 * k + 0.07 * (n3[i] - 0.5) + 0.04 * (n2[i] - 0.5);
+    const alta = 0.66 + 0.3 * (n1[i] - 0.5) + 0.24 * (n2[i] - 0.5) + 0.12 * (n4[i] - 0.5);
+    const baja = 0.35 - 0.12 * (k - 0.9) + 0.2 * (n1[i] - 0.5) + 0.14 * (n2[i] - 0.5) + 0.12 * (n3[i] - 0.5);
     alb[i] = lerp(alta, baja, m);
     alt[i] = -0.3 * m + 0.22 * (n1[i] - 0.5) * (1 - m);
   }
@@ -310,7 +311,7 @@ function texLuna() {
     const r = Math.min(4.5, 0.32 / Math.sqrt(Math.max(0.004, rnd(n * 1.37 + 0.9))));
     const i0 = Math.floor(yOf(la * D2)) * W + Math.floor(((xOf(lo * D2) % W) + W) % W);
     if (mar[i0] > 0.5 && rnd(n * 5.3) < 0.85) continue;
-    crater(la, lo, r, rnd(n * 9.7) < 0.03 ? 0.3 + rnd(n * 2.2) * 0.4 : 0);
+    crater(la, lo, r, rnd(n * 9.7) < 0.09 ? 0.3 + rnd(n * 2.2) * 0.5 : 0);
   }
   // con nombre: Copérnico, Tycho, Kepler, Aristarco (el punto más claro), Clavius, Langreno, Petavio, Teófilo, Ptolomeo, Proclo…
   const NOMBRADOS = [[9.6, -20.1, 1.55, 0.7], [-43.3, -11.2, 1.45, 0.75], [8.1, -38, 0.55, 0.8], [23.7, -47.4, 0.6, 1.2], [-58.4, -14.4, 3.8, 0],
@@ -394,7 +395,8 @@ const hash = x => { const s = Math.sin(x * 127.1 + 311.7) * 43758.5453; return s
 const HD = {
   F: [{ x: -0.29, y: 0.86, a: 5, L: [0.405, 0.245, 0.205], r: 0.077 }, { x: -0.095, y: 0.9, a: 0, L: [0.44, 0.275, 0.215], r: 0.08 },
       { x: 0.10, y: 0.87, a: -4, L: [0.415, 0.26, 0.205], r: 0.076 }, { x: 0.275, y: 0.795, a: -9, L: [0.33, 0.205, 0.19], r: 0.066 }],
-  T: [[-0.24, 0.12, -0.04], [-0.43, 0.39, 0.01], [-0.55, 0.575, 0.045], [-0.63, 0.73, 0.065]], TR: [0.105, 0.092, 0.085, 0.074],
+  // pulgar: CMC, MCP, IP, yema (metacarpiano de 4,3 cm y falanges de 3,0 y 2,8 cm: la yema llega a la mitad de la primera falange del índice)
+  T: [[-0.22, 0.13, -0.05], [-0.50, 0.47, 0.0], [-0.615, 0.755, 0.04], [-0.66, 0.96, 0.06]], TR: [0.112, 0.097, 0.088, 0.076],
 };
 const ESC_MANO = 0.097;                              // metros por unidad de la mano
 for (const d of HD.F) { const a = d.a * D2; d.u = [-Math.sin(a), Math.cos(a)]; const P = [[d.x, d.y]]; let s = 0; for (let j = 0; j < 3; j++) { s += j < 2 ? d.L[j] : d.L[2] - d.r * 0.8; P.push([d.x + d.u[0] * s, d.y + d.u[1] * s]); } d.P = P; }
@@ -420,7 +422,7 @@ function sdPalm(x, y, z) { let p = capD(x, y, z, HP.meta[0]); for (let i = 1; i 
   for (const t of HP.ten) p = smin(p, capD(x, y, z, t), 0.05); return smin(p, capD(x, y, z, HP.arm), 0.16); }
 function sdFinger(x, y, z, i) { const F = HP.fing[i]; let f = Math.min(capD(x, y, z, F[0]), capD(x, y, z, F[1]), capD(x, y, z, F[2])); for (const K of HP.knk[i]) f = smin(f, sphD(x, y, z, K), 0.03); return f; }
 function sdThumb(x, y, z) { return Math.min(capD(x, y, z, HP.thumb[0]), capD(x, y, z, HP.thumb[1]), capD(x, y, z, HP.thumb[2])); }
-const WEB = capP([-0.42, 0.36, -0.01], [-0.28, 0.66, 0.0], 0.045, 0.04, 0.7);
+const WEB = capP([-0.47, 0.45, -0.01], [-0.3, 0.7, 0.0], 0.045, 0.04, 0.7);
 function sdHand(x, y, z) { let d = smin(sdPalm(x, y, z), capD(x, y, z, WEB), 0.09); for (let i = 0; i < 4; i++) d = smin(d, sdFinger(x, y, z, i), 0.05); return smin(d, sdThumb(x, y, z), 0.07); }
 // UV de la mano: proyección plana de toda la mano (sin repetir), para los pliegues y las pecas
 const UVM = (x, y) => [(x + 0.9) / 1.6, (y + 0.8) / 2.8];
@@ -432,6 +434,8 @@ function ruido3(x, y, z) {
   return L2(L2(L2(hh(xi, yi, zi), hh(xi + 1, yi, zi), u), L2(hh(xi, yi + 1, zi), hh(xi + 1, yi + 1, zi), u), v),
     L2(L2(hh(xi, yi, zi + 1), hh(xi + 1, yi, zi + 1), u), L2(hh(xi, yi + 1, zi + 1), hh(xi + 1, yi + 1, zi + 1), u), v), w);
 }
+// proyección (unidades de la mano) de un punto sobre el tramo j del pulgar, desde su comienzo
+function prT(j, x, y, z) { const A = HD.T[j], B = HD.T[j + 1], ux = B[0] - A[0], uy = B[1] - A[1], uz = B[2] - A[2], ul = Math.hypot(ux, uy, uz); return ((x - A[0]) * ux + (y - A[1]) * uy + (z - A[2]) * uz) / ul; }
 const MC_E = [[0, 0, 0, 0], [1, 0, 0, 1], [0, 1, 0, 0], [0, 0, 0, 1], [0, 0, 1, 0], [1, 0, 1, 1], [0, 1, 1, 0], [0, 0, 1, 1], [0, 0, 0, 2], [1, 0, 0, 2], [1, 1, 0, 2], [0, 1, 0, 2]];
 let HAND_GEO = null;
 const HAND_Y0 = -0.75;
@@ -453,7 +457,7 @@ function handGeo() {
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setIndex(I);
   const n = P.length / 3, N = new Float32Array(n * 3), COL = new Float32Array(n * 3), UV = new Float32Array(n * 2), SI = new Uint16Array(n * 4), SW = new Float32Array(n * 4), e = h * 0.5;
   // tono de piel clara (sin el rosa de maniquí): base, más rojiza en nudillos y yemas, más pálida en la cara interna
-  const base = new THREE.Color(0xd8b19b), red = new THREE.Color(0xc98c7c), pale = new THREE.Color(0xe2c3b0), cc = new THREE.Color();
+  const base = new THREE.Color(0xd5b3a0), red = new THREE.Color(0xc89a8a), pale = new THREE.Color(0xe0c6b6), cc = new THREE.Color();
   const ssm = (a, b, x) => { const t = cl((x - a) / (b - a)); return t * t * (3 - 2 * t); };
   for (let v = 0; v < n; v++) {
     const x = P[v * 3], y = P[v * 3 + 1], z = P[v * 3 + 2];
@@ -468,10 +472,11 @@ function handGeo() {
       const kn = Math.max(Math.exp(-(((s - d.L[0]) / 0.035) ** 2)), Math.exp(-(((s - d.L[0] - d.L[1]) / 0.03) ** 2)) * 0.8, Math.exp(-((s / 0.045) ** 2)) * 0.6) * ssm(0.035, 0.075, z);
       const tip = ssm(d.L[0] + d.L[1] + d.L[2] * 0.45, d.L[0] + d.L[1] + d.L[2], s);
       cc.lerp(red, cl(kn * 0.45 + tip * 0.4));
-    } else if (part === 4) { const A = HD.T[1], B = HD.T[2], ux = B[0] - A[0], uy = B[1] - A[1], ul = Math.hypot(ux, uy), s = ((x - A[0]) * ux + (y - A[1]) * uy) / ul;
-      const w1 = ssm(-0.04, 0.05, s), w2 = ssm(ul - 0.03, ul + 0.03, s); b = [0, 13, 14, 0]; w = [1 - w1, w1 * (1 - w2), w1 * w2, 0];
-      cc.lerp(red, ssm(ul + 0.05, ul + 0.2, s) * 0.4);
-    } else { cc.lerp(pale, ssm(-0.1, 0.12, -z) * 0.35 * ssm(0.1, 0.6, y)); }
+    } else if (part === 4) { const s0 = prT(0, x, y, z), s1 = prT(1, x, y, z), s2 = prT(2, x, y, z);
+      const w0 = ssm(-0.02, 0.14, s0), w1 = ssm(-0.04, 0.05, s1), w2 = ssm(-0.03, 0.03, s2); b = [0, 13, 14, 15]; w = [1 - w0, w0 * (1 - w1), w0 * w1 * (1 - w2), w0 * w1 * w2];
+      cc.lerp(red, ssm(0.05, 0.2, s2) * 0.35);
+    } else { cc.lerp(pale, ssm(-0.1, 0.12, -z) * 0.35 * ssm(0.1, 0.6, y));
+      const wt = 0.6 * (1 - ssm(0.0, 0.13, capD(x, y, z, HP.thumb[0]))) * ssm(0.02, 0.16, prT(0, x, y, z)); if (wt > 0) { b = [0, 13, 0, 0]; w = [1 - wt, wt, 0, 0]; } }
     // manchas suaves (dos escalas) y alguna peca: la piel de verdad no es de un color liso
     const mn = (ruido3(x * 5 + 3, y * 5, z * 5) - 0.5) * 0.09 + (ruido3(x * 17, y * 17 + 5, z * 17) - 0.5) * 0.045;
     COL[v * 3] = cc.r * (1 + mn * 0.8); COL[v * 3 + 1] = cc.g * (1 + mn); COL[v * 3 + 2] = cc.b * (1 + mn * 1.15);
@@ -487,7 +492,7 @@ function conPielSSS(m) {
     sh.fragmentShader = sh.fragmentShader.replace('#include <lights_physical_pars_fragment>', THREE.ShaderChunk.lights_physical_pars_fragment.replace(
       'reflectedLight.directDiffuse += irradiance * BRDF_Lambert( material.diffuseColor );',
       `float wNL = dot( geometryNormal, directLight.direction );
-	vec3 wrapD = vec3( saturate( ( wNL + 0.42 ) / 1.42 ), saturate( ( wNL + 0.22 ) / 1.22 ), saturate( ( wNL + 0.16 ) / 1.16 ) );
+	vec3 wrapD = vec3( saturate( ( wNL + 0.3 ) / 1.3 ), saturate( ( wNL + 0.17 ) / 1.17 ), saturate( ( wNL + 0.13 ) / 1.13 ) );
 	reflectedLight.directDiffuse += wrapD * directLight.color * BRDF_Lambert( material.diffuseColor );`));
   };
   m.customProgramCacheKey = () => 'pielSSS';
@@ -532,8 +537,8 @@ function matsMano() {
   const nail = canvasTex(64, 128, (c, w, h) => { const gr = c.createLinearGradient(0, h, 0, 0); gr.addColorStop(0, '#e4c1b4'); gr.addColorStop(0.12, '#f0dcd2'); gr.addColorStop(0.22, '#dfaa9b'); gr.addColorStop(0.82, '#e1ac9d'); gr.addColorStop(0.9, '#efdcd3'); gr.addColorStop(1, '#f6ebe5'); c.fillStyle = gr; c.fillRect(0, 0, w, h); });
   SKM = {
     piel: conPielSSS(new THREE.MeshPhysicalMaterial({ map, normalMap: nm, normalScale: new THREE.Vector2(0.75, 0.75), vertexColors: true, roughness: 0.55, sheen: 0.3, sheenRoughness: 0.55,
-      sheenColor: new THREE.Color(0xf1d2c2), clearcoat: 0.07, clearcoatRoughness: 0.45, emissive: 0x2a0d06, emissiveIntensity: 0.05 })),
-    brazo: conPielSSS(new THREE.MeshPhysicalMaterial({ vertexColors: true, roughness: 0.58, sheen: 0.3, sheenRoughness: 0.55, sheenColor: new THREE.Color(0xf1d2c2), emissive: 0x2a0d06, emissiveIntensity: 0.05 })),
+      sheenColor: new THREE.Color(0xf1d2c2), clearcoat: 0.07, clearcoatRoughness: 0.45, emissive: 0x1a0c08, emissiveIntensity: 0.04 })),
+    brazo: conPielSSS(new THREE.MeshPhysicalMaterial({ vertexColors: true, roughness: 0.58, sheen: 0.3, sheenRoughness: 0.55, sheenColor: new THREE.Color(0xf1d2c2), emissive: 0x1a0c08, emissiveIntensity: 0.04 })),
     una: new THREE.MeshPhysicalMaterial({ map: nail, roughness: 0.28, clearcoat: 0.7, clearcoatRoughness: 0.12 }),
   };
   return SKM;
@@ -573,29 +578,38 @@ function manoReal(S, izq = false, matManga) {
   const root = new THREE.Bone(), bones = [root], fingers = [];
   for (const d of HD.F) { const b0 = new THREE.Bone(), b1 = new THREE.Bone(), b2 = new THREE.Bone(); b0.position.set(d.x, d.y, 0); b0.rotation.z = d.a * D2; b1.position.y = d.L[0]; b2.position.y = d.L[1];
     root.add(b0); b0.add(b1); b1.add(b2); bones.push(b0, b1, b2); fingers.push({ bones: [b0, b1, b2], L: d.L, r: d.r, d }); }
+  // pulgar: t0 en la articulación de la base (CMC: separa el pulgar de la palma y lo pone enfrente), t1 en el MCP y t2 en el IP; su «dorso»
+  // mira hacia fuera y un poco atrás
   const tq = (A, B) => { const y = V(B[0] - A[0], B[1] - A[1], B[2] - A[2]).normalize(), z = V(-0.7, 0, 0.72).normalize(); const x = new THREE.Vector3().crossVectors(y, z).normalize(); z.crossVectors(x, y).normalize(); return new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(x, y, z)); };
-  const t1 = new THREE.Bone(), t2 = new THREE.Bone(), q1 = tq(HD.T[1], HD.T[2]), q2 = tq(HD.T[2], HD.T[3]);
-  t1.position.set(...HD.T[1]); t1.quaternion.copy(q1); root.add(t1); t2.position.copy(V(...HD.T[2]).sub(V(...HD.T[1])).applyQuaternion(q1.clone().invert())); t2.quaternion.copy(q1.clone().invert().multiply(q2)); t1.add(t2); bones.push(t1, t2);
+  const T = HD.T, qs = [tq(T[0], T[1]), tq(T[1], T[2]), tq(T[2], T[3])], tb = [new THREE.Bone(), new THREE.Bone(), new THREE.Bone()];
+  tb[0].position.set(...T[0]); tb[0].quaternion.copy(qs[0]); root.add(tb[0]);
+  for (let j = 1; j < 3; j++) { const qi = qs[j - 1].clone().invert(); tb[j].position.copy(V(...T[j]).sub(V(...T[j - 1])).applyQuaternion(qi)); tb[j].quaternion.copy(qi.multiply(qs[j])); tb[j - 1].add(tb[j]); }
+  tb.forEach(b => { b.userData.q0 = b.quaternion.clone(); }); bones.push(...tb); const t2 = tb[2];
   const mesh = new THREE.SkinnedMesh(geo, M.piel); mesh.add(root); g.add(mesh);
   g.updateMatrixWorld(true); mesh.bind(new THREE.Skeleton(bones));
   mesh.castShadow = true; mesh.receiveShadow = true; mesh.frustumCulled = false;
   // antebrazo (sigue al corte del campo) y manga
   { const ya = HAND_Y0, x0 = 0.02 * (0.16 - ya) / 2.36, r0 = 0.25 + 0.035 * (0.16 - ya) / 2.36;
     const arm = new THREE.Mesh(new THREE.CylinderGeometry(r0, r0 + 0.03, 2.4, 48, 1, true), M.brazo); arm.scale.z = 0.7; arm.position.set(x0, ya - 1.2, 0); arm.receiveShadow = true; g.add(arm);
-    const c = arm.geometry.attributes.position.count, col = new Float32Array(c * 3), cc = new THREE.Color(0xd8b19b); for (let i = 0; i < c; i++) { col[i * 3] = cc.r; col[i * 3 + 1] = cc.g; col[i * 3 + 2] = cc.b; } arm.geometry.setAttribute('color', new THREE.BufferAttribute(col, 3));
+    const c = arm.geometry.attributes.position.count, col = new Float32Array(c * 3), cc = new THREE.Color(0xd5b3a0); for (let i = 0; i < c; i++) { col[i * 3] = cc.r; col[i * 3 + 1] = cc.g; col[i * 3 + 2] = cc.b; } arm.geometry.setAttribute('color', new THREE.BufferAttribute(col, 3));
     const mg = new THREE.Mesh(geoManga(), matManga); mg.position.x = 0.01; mg.castShadow = true; mg.receiveShadow = true; g.add(mg); }
   // uñas
   fingers.forEach(F => { const r = F.r, ye = F.L[2] - 0.8 * r, nm = new THREE.Mesh(geoUna(ye, 0.8 * r, 0.7 * r, -0.1 * r, 0.82, F.L[2] * 0.4, ye + 0.62 * r), M.una); nm.castShadow = true; F.bones[2].add(nm); F.nail = nm; });
   { const A = HD.T[2], B = HD.T[3], ye = Math.hypot(B[0] - A[0], B[1] - A[1], B[2] - A[2]), nm = new THREE.Mesh(geoUna(ye, HD.TR[2], HD.TR[3], 0, 0.9, ye * 0.38, ye + HD.TR[3] * 0.55), M.una); t2.add(nm); }
-  g.userData = { fingers, thumb: { bones: [t1, t2] }, mesh, izq };
+  g.userData = { fingers, thumb: { bones: tb }, mesh, izq };
   return g;
 }
 // pose: flexión de cada dedo por el nudillo ([pulgar, índice, corazón, anular, meñique], rad) y separación (rad)
+// (cada dedo: un número —flexión del nudillo; las otras dos articulaciones lo siguen— o [MCP, PIP, DIP]; el pulgar: un número —solo se
+// dobla— o { abd: lo separa de la palma hacia delante, add: hacia el índice / hacia fuera, rot: lo gira sobre su eje, f1, f2: flexión del MCP y del IP })
 function posaMano(h, ang, sep = []) {
-  h.userData.fingers.forEach((f, i) => { const a = ang[i + 1] || 0; f.bones[0].rotation.x = -a; f.bones[1].rotation.x = -a * 0.8; f.bones[2].rotation.x = -a * 0.55; f.bones[0].rotation.z = f.d.a * D2 + (sep[i + 1] || 0); });
-  const [t1, t2] = h.userData.thumb.bones, a = ang[0] || 0; t1.rotation.order = 'XYZ';
-  t1.quaternion.copy(t1.userData.q0 || (t1.userData.q0 = t1.quaternion.clone())).multiply(new THREE.Quaternion().setFromEuler(new THREE.Euler(-a * 0.7, 0, sep[0] || 0)));
-  t2.rotation.x = 0; t2.quaternion.copy(t2.userData.q0 || (t2.userData.q0 = t2.quaternion.clone())).multiply(new THREE.Quaternion().setFromEuler(new THREE.Euler(-a * 0.6, 0, 0)));
+  h.userData.fingers.forEach((f, i) => { const a = ang[i + 1] || 0, A = Array.isArray(a) ? a : [a, a * 0.8, a * 0.55];
+    f.bones[0].rotation.x = -A[0]; f.bones[1].rotation.x = -A[1]; f.bones[2].rotation.x = -A[2]; f.bones[0].rotation.z = f.d.a * D2 + (sep[i + 1] || 0); });
+  const [t0, t1, t2] = h.userData.thumb.bones, a = ang[0] || 0, P = typeof a === 'object' ? a : { abd: 0, add: sep[0] || 0, rot: 0, f1: a * 0.7, f2: a * 0.6 };
+  t0.quaternion.copy(t0.userData.q0).multiply(new THREE.Quaternion().setFromEuler(new THREE.Euler(-(P.abd || 0), P.rot || 0, P.add || 0, 'YXZ')));
+  t1.quaternion.copy(t1.userData.q0).multiply(new THREE.Quaternion().setFromEuler(new THREE.Euler(-(P.f1 || 0), 0, 0)));
+  t2.quaternion.copy(t2.userData.q0).multiply(new THREE.Quaternion().setFromEuler(new THREE.Euler(-(P.f2 || 0), 0, 0)));
+  h.updateMatrixWorld(true);
 }
 // coloca la mano (en el espacio de su padre): dedos hacia F, dorso hacia B, y el punto de referencia ref(h) (mundo) en el sitio p
 function colocaMano(h, p, F, B, ref) {
@@ -605,9 +619,21 @@ function colocaMano(h, p, F, B, ref) {
   h.position.copy(p).sub(r); h.updateMatrixWorld(true);
 }
 // yemas (mundo) del índice y del pulgar
-const yemaIndice = h => h.userData.fingers[0].bones[2].localToWorld(V(0, h.userData.fingers[0].L[2] * 0.62, -h.userData.fingers[0].r * 0.75));
-const yemaPulgar = h => h.userData.thumb.bones[1].localToWorld(V(0, 0.13, -0.06));
+const TL2 = Math.hypot(HD.T[3][0] - HD.T[2][0], HD.T[3][1] - HD.T[2][1], HD.T[3][2] - HD.T[2][2]);
+const yemaIndice = h => { const f = h.userData.fingers[0]; return f.bones[2].localToWorld(V(0, f.L[2] * 0.6, -f.r * 0.62)); };
+const yemaPulgar = h => h.userData.thumb.bones[2].localToWorld(V(0, TL2 * 0.85, -HD.TR[3] * 0.85));
+// la membrana entre el pulgar y el índice, por el lado del índice (donde descansa la aguja, como un lápiz)
+const membrana = h => { const f = h.userData.fingers[0]; return f.bones[0].localToWorld(V(-f.r * 1.05, 0.06, f.r * 0.2)); };
 const pinza = h => yemaIndice(h).add(yemaPulgar(h)).multiplyScalar(0.5);
+// coloca la mano que sujeta la aguja: la pinza (entre las yemas del índice y del pulgar) en p, el eje pinza → membrana a lo largo de dir (la
+// aguja, hacia atrás) y el dorso girado «roll» (rad) alrededor de la aguja desde «arriba». (El padre de la mano no está girado.)
+function colocaAguja(h, p, dir, roll = 0) {
+  h.position.set(0, 0, 0); h.quaternion.identity(); h.updateWorldMatrix(true, true);
+  const a = pinza(h), e1 = membrana(h).sub(a).normalize(), e2 = V(0, 0, 1).sub(e1.clone().multiplyScalar(e1.z)).normalize(), e3 = new THREE.Vector3().crossVectors(e1, e2);
+  const f1 = dir.clone().normalize(), up = V(0, 1, 0).sub(f1.clone().multiplyScalar(f1.y)).normalize().applyAxisAngle(f1, roll), f3 = new THREE.Vector3().crossVectors(f1, up);
+  const R = new THREE.Matrix4().makeBasis(f1, up, f3).multiply(new THREE.Matrix4().makeBasis(e1, e2, e3).transpose());
+  h.quaternion.setFromRotationMatrix(R); h.position.copy(p).sub(a.applyMatrix4(R)); h.updateMatrixWorld(true);
+}
 
 // ================================================================== EL TALLER
 // mesa: tablero a YB; pared con la ventana en z = ZP; el módulo de pie en su soporte con el frente hacia +z (hacia la tejedora). La ventana,
@@ -631,7 +657,7 @@ function matsSala() {
     cob: new THREE.MeshPhysicalMaterial({ color: 0xd98a5c, metalness: 1, roughness: 0.32, clearcoat: 1, clearcoatRoughness: 0.12, normalMap: T.bobN, normalScale: new THREE.Vector2(0.6, 0.6) }),
     esm: new THREE.MeshStandardMaterial({ color: 0x33453b, roughness: 0.35, metalness: 0.2 }),
     esmD: new THREE.MeshStandardMaterial({ color: 0x33453b, roughness: 0.35, metalness: 0.2, side: THREE.DoubleSide }),
-    bombilla: new THREE.MeshBasicMaterial({ color: new THREE.Color(1.0, 0.86, 0.66).multiplyScalar(2.2) }),
+    bombilla: new THREE.MeshBasicMaterial({ color: new THREE.Color(1.0, 0.93, 0.84).multiplyScalar(2.2) }),
     madera: new THREE.MeshStandardMaterial({ color: 0x5a4632, roughness: 0.6 }),
   };
   return MATS_SALA;
@@ -699,7 +725,7 @@ async function tejedoras(S) {
   for (const x of X_PUESTOS) {
     const f = puesto(g, x);
     const m = moduloCuerdas(S, 'bajo', { abierto: true, hilos: [32, 32, 32, 32, 26, 10, 0, 0] }); m.position.set(x, POS_MOD.y, POS_MOD.z); g.add(m);
-    const l = new THREE.SpotLight(0xffdcb8, 3.0, 0, 0.55, 0.75, 2); l.position.copy(f.luz); l.target.position.copy(f.obj); g.add(l, l.target);
+    const l = new THREE.SpotLight(0xffeedd, 3.0, 0, 0.55, 0.75, 2); l.position.copy(f.luz); l.target.position.copy(f.obj); g.add(l, l.target);
   }
   const M = matsSala();
   try { await S.R.cargarCuerpos(['mujer']); } catch (e) { console.error('ERROR cuerpos', e); return g; }
@@ -751,8 +777,8 @@ function cieloTaller(S) {
   LUNA_V = lunaCielo(S, { seg: 112 }); g.add(LUNA_V);
   return g;
 }
-// la aguja hueca (acero, punta biselada, agujero): punta en el origen, hacia −x; 6 cm
-const AG = { L: 0.06, R: 0.00036, Ri: 0.0002 };
+// la aguja hueca (acero, punta biselada, agujero): punta en el origen, el cuerpo hacia +x; 10 cm
+const AG = { L: 0.10, R: 0.00036, Ri: 0.0002 };
 function aguja() {
   const g = new THREE.Group(), ac = new THREE.MeshStandardMaterial({ color: 0xd0d3d6, metalness: 1, roughness: 0.16 });
   const geo = new THREE.CylinderGeometry(AG.R, AG.R, AG.L, 20, 24, true); geo.rotateZ(PI / 2); geo.translate(AG.L / 2, 0, 0);
@@ -783,7 +809,7 @@ export async function build(S) {
   MANO_I = manoReal(S, true, tela); MANO_I.scale.setScalar(ESC_MANO); ESPEJO.add(MANO_I);
   // luces del taller (de noche): el flexo cálido con sombra, el contraluz frío de la Luna que entra por la ventana y un relleno muy suave
   const F = ANI.flexo;
-  const fl = new THREE.SpotLight(0xffe0c0, 3.0, 0, 0.5, 0.75, 2); fl.position.copy(F.luz); fl.target.position.copy(F.obj);
+  const fl = new THREE.SpotLight(0xfff0e2, 3.0, 0, 0.5, 0.75, 2); fl.position.copy(F.luz); fl.target.position.copy(F.obj);
   fl.castShadow = true; fl.shadow.mapSize.set(2048, 2048); fl.shadow.bias = -0.00004; fl.shadow.normalBias = 0.0008; fl.shadow.camera.near = 0.08; fl.shadow.camera.far = 1.4; fl.shadow.radius = 2;
   GT.add(fl, fl.target);
   const lu = new THREE.SpotLight(0xb7c8ea, 5.0, 0, 0.32, 0.9, 2); lu.position.set(0.05, 1.55, -0.95); lu.target.position.copy(POS_MOD).add(V(0, 0.04, 0.05)); GT.add(lu, lu.target);
@@ -827,20 +853,21 @@ function tejido(d) {
   }
   return { tip, c, d };
 }
-// poses de las manos (ajustables desde el laboratorio con LAB.manos = { D: {...}, I: {...} })
+// poses de las manos (ajustables desde el laboratorio con LAB.manos = { D: {...}, I: {...} }). La derecha sujeta la aguja como un lápiz
+// (pinza de índice y pulgar a 5,5 cm de la punta, el corazón debajo y los otros dos recogidos); la izquierda descansa en la mesa
 const POSE = {
-  D: { ang: [0.55, 0.6, 1.05, 1.3, 1.45], sep: [0.0, 0.06, -0.02, -0.06, -0.1], F: [-0.62, -0.32, -0.72], B: [0.25, 0.85, 0.45], off: 0.026, dp: [0, 0, 0] },
-  I: { ang: [0.3, 1.1, 1.2, 1.25, 1.3], sep: [0.3, 0.04, 0, -0.04, -0.08], F: [0.1, 0.62, -0.78], B: [-0.12, 0.45, 0.88], dp: [0, 0.004, 0.006] },
+  D: { ang: [{ abd: 0.5, add: -0.4, rot: 0.86, f1: 0, f2: 0 }, [0.9, 1.2, 0.4], [0.8, 1.05, 0.5], [0.95, 1.2, 0.6], [1.05, 1.3, 0.65]], sep: [0, 0.02, -0.02, -0.06, -0.1], off: 0.055, roll: 0 },
+  I: { ang: [{ abd: 0.2, add: 0.05, rot: 0, f1: 0.15, f2: 0.1 }, [0.3, 0.35, 0.15], [0.35, 0.4, 0.18], [0.4, 0.45, 0.2], [0.45, 0.5, 0.22]], sep: [0, 0.05, 0, -0.05, -0.1],
+    F: [0.3, -0.12, -0.95], B: [0.05, 1, 0.12], p: [-0.17, YB + 0.0012, -0.04] },
 };
-const refIzq = h => h.userData.fingers[1].bones[1].localToWorld(V(0, 0, -h.userData.fingers[1].r * 0.6));
+const refIzq = h => { const f = h.userData.fingers[1]; return f.bones[2].localToWorld(V(0, f.L[2] * 0.6, -f.r * 0.62)); };
 function posaManos(tj) {
   const L = (typeof window !== 'undefined' && window.LAB && window.LAB.manos) || {};
   const PD = { ...POSE.D, ...(L.D || {}) }, PL = { ...POSE.I, ...(L.I || {}) };
   posaMano(MANO_D, PD.ang, PD.sep);
-  colocaMano(MANO_D, tj.tip.clone().addScaledVector(NDIR, PD.off).add(V(...PD.dp)), V(...PD.F), V(...PD.B), pinza);
+  colocaAguja(MANO_D, tj.tip.clone().addScaledVector(NDIR, PD.off), NDIR, PD.roll);
   posaMano(MANO_I, PL.ang, PL.sep);
-  const pI = POS_MOD.clone().add(V(-(MW / 2 - MOD.BAR / 2), MH / 2, MOD.ESP / 2)).add(V(...PL.dp));
-  colocaMano(MANO_I, V(-pI.x, pI.y, pI.z), V(-PL.F[0], PL.F[1], PL.F[2]), V(-PL.B[0], PL.B[1], PL.B[2]), refIzq);   // (en el espejo: x cambiada)
+  colocaMano(MANO_I, V(-PL.p[0], PL.p[1], PL.p[2]), V(-PL.F[0], PL.F[1], PL.F[2]), V(-PL.B[0], PL.B[1], PL.B[2]), refIzq);   // (en el espejo: x cambiada)
 }
 
 // ================================================================== EL ESTUDIO DEL ANILLO (plano «anillo»)
@@ -942,7 +969,7 @@ function ponLuna(desde, elev = 15.5, az = -2, diam = 12) {
   const D = 45;
   LUNA_V.position.copy(desde).addScaledVector(dirE(az, elev), D); LUNA_V.scale.setScalar(D * Math.tan(diam / 2 * D2));
   LUNA_V.rotation.set(0, 0, 0); LUNA_V.lookAt(desde);   // la cara visible (+z local) hacia el taller
-  LUNA_V.userData.sol(V(-0.17, 0.05, 1).applyQuaternion(LUNA_V.quaternion)); LUNA_V.userData.brillo(1.25);
+  LUNA_V.userData.sol(V(-0.17, 0.05, 1).applyQuaternion(LUNA_V.quaternion)); LUNA_V.userData.brillo(1.05);
 }
 const lunaGancho = () => ponLuna(camPrimera(0).p);
 
@@ -1057,6 +1084,8 @@ function planoPruebaManos(S, tl, m, dur, o) {
   const tj = tejido(-0.0035); posaManos(tj);
   const f = cNucleo(FILA_H, IA).add(V(0.0, 0.012, 0.03)), v = Math.round(tl);
   if (v === 0) { const A = camPrimera(0); ponCamara(S, A.p, A.m, A.fov); }
+  else if (v === 4) { const A = camAbierta(0); ponCamara(S, A.p, A.m, A.fov); }
+  else if (v === 5) { const q = tj.tip.clone().addScaledVector(NDIR, 0.05); ponCamara(S, q.clone().add(V(-0.02, 0.05, 0.16)), q, 40); }
   else ponCamara(S, [null, f.clone().add(V(0.32, 0.03, 0.05)), f.clone().add(V(0.01, 0.34, 0.06)), f.clone().add(V(0.18, 0.05, -0.26))][v] || f, f, 40);
   return retTaller(S);
 }

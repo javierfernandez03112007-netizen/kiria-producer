@@ -790,18 +790,48 @@ function pijama(g, x0, y0, cm, ancho, alto, l0 = 0, sem = 1) {
     }
   }
 }
-function texHoja(cm, l0, sem) { const t = canvasTex(Math.round(37.8 * cm), Math.round(27.94 * cm), (g, w, h) => pijama(g, 0, 0, cm, 37.8, 27.94, l0, sem)); t.wrapS = t.wrapT = THREE.RepeatWrapping; return t; }
+function texHoja(cm, l0, sem) {
+  const t = canvasTex(Math.round(37.8 * cm), Math.round(27.94 * cm), (g, w, h) => {
+    pijama(g, 0, 0, cm, 37.8, 27.94, l0, sem);
+    g.fillStyle = 'rgba(80,80,72,0.55)'; for (let x = 0; x < w; x += 0.3 * cm) g.fillRect(x, 0, 0.18 * cm, 1.5);   // el trepado entre hoja y hoja
+  });
+  t.wrapS = t.wrapT = THREE.RepeatWrapping; return t;
+}
 // papel sin imprimir por detrás
 function texDorso() { return canvasTex(256, 192, (g, w, h) => { g.fillStyle = '#efeee6'; g.fillRect(0, 0, w, h); for (let i = 0; i < 1500; i++) { g.fillStyle = `rgba(120,110,90,${0.03 + 0.03 * rnd(i)})`; g.fillRect(rnd(i * 2.1) * w, rnd(i * 3.3) * h, 1.5, 1.5); } }); }
 const PAP = { W: 0.378, L: 0.2794 };
+// suelo de oficina de los sesenta: losetas de vinilo de 9 pulgadas (22,86 cm), moteadas, cada una de un tono algo distinto, con cera
+// (la textura son 4 × 4 losetas; los suelos miden 10 m)
+let VINILO = null;
+function sueloVinilo() {
+  if (!VINILO) {
+    const N = 4, px = 256, W = N * px, base = [190, 184, 170];
+    VINILO = canvasTex(W, W, g => {
+      for (let i = 0; i < N; i++) for (let j = 0; j < N; j++) {
+        const v = (rnd(i * 13.1 + j * 7.7) - 0.5) * 16, hz = (i + j) % 2 === 0;
+        g.fillStyle = `rgb(${base[0] + v},${base[1] + v},${base[2] + v * 0.9})`; g.fillRect(i * px, j * px, px, px);
+        for (let s = 0; s < 320; s++) {   // el moteado: vetas cortas en el sentido de la loseta (alternan, como se colocaban)
+          const k = i * 1000 + j * 100 + s, x = i * px + rnd(k * 1.3) * px, y = j * px + rnd(k * 2.7) * px, L = 4 + rnd(k * 3.1) * 20, w = 1 + rnd(k * 4.3) * 2.4;
+          g.fillStyle = (rnd(k * 5.9) < 0.55 ? 'rgba(112,104,90,' : 'rgba(238,233,222,') + (0.10 + 0.22 * rnd(k * 6.1)) + ')';
+          hz ? g.fillRect(x, y, L, w) : g.fillRect(x, y, w, L);
+        }
+      }
+      g.strokeStyle = 'rgba(66,60,52,0.6)'; g.lineWidth = 2;
+      for (let i = 0; i <= N; i++) { g.beginPath(); g.moveTo(i * px, 0); g.lineTo(i * px, W); g.stroke(); g.beginPath(); g.moveTo(0, i * px); g.lineTo(W, i * px); g.stroke(); }
+    });
+    VINILO.wrapS = VINILO.wrapT = THREE.RepeatWrapping; VINILO.repeat.set(10 / 0.9144, 10 / 0.9144);
+  }
+  const s = new THREE.Mesh(new THREE.PlaneGeometry(10, 10), new THREE.MeshStandardMaterial({ map: VINILO, roughness: 0.42 }));
+  s.rotation.x = -PI / 2; s.receiveShadow = true; return s;
+}
 
 // la impresora de línea (de los sesenta, sin marca) con el papel que sale, cae y se pliega en zigzag en su cesta
 function escenaImpresora(S) {
   const G = new THREE.Group(); G.name = 'impresora';
-  const suelo = new THREE.Mesh(new THREE.PlaneGeometry(10, 10), S.R.pbr('baldosa', { rep: [12, 12], color: 0xaaa79f, rough: 0.8 })); suelo.rotation.x = -PI / 2; suelo.receiveShadow = true; G.add(suelo);
+  G.add(sueloVinilo());
   const pared = new THREE.Mesh(new THREE.PlaneGeometry(10, 4), new THREE.MeshStandardMaterial({ color: 0x7d8a7c, roughness: 0.92 })); pared.position.set(0, 2, -1.2); pared.receiveShadow = true; G.add(pared);
   // el mueble: cuerpo gris cálido, tapa azul grisácea, panel con pilotos y botones, la ranura por donde sale el papel
-  const gris = new THREE.MeshStandardMaterial({ color: 0xb3ae a1, roughness: 0.55, metalness: 0.15 }), azul = new THREE.MeshStandardMaterial({ color: 0x45596a, roughness: 0.5, metalness: 0.2 });
+  const gris = new THREE.MeshStandardMaterial({ color: 0xb3aea1, roughness: 0.55, metalness: 0.15 }), azul = new THREE.MeshStandardMaterial({ color: 0x45596a, roughness: 0.5, metalness: 0.2 });
   const osc = new THREE.MeshStandardMaterial({ color: 0x1b1c1e, roughness: 0.6 });
   const caja = (w, h, d, x, y, z, m, r = 0.012) => { const b = new THREE.Mesh(new RoundedBoxGeometry(w, h, d, 3, r), m); b.position.set(x, y, z); b.castShadow = b.receiveShadow = true; G.add(b); return b; };
   caja(1.28, 0.06, 0.70, 0, 0.03, 0, osc, 0.008);
@@ -837,9 +867,9 @@ function escenaImpresora(S) {
 }
 function planoImpresora(S, c, tl) {
   const E = P.impresora; E.G.visible = true;
-  // una hoja cada Tp segundos (mucho más deprisa que la de verdad: el plano dura ≈ 1 s); la hoja cae con la gravedad y se pliega
-  const Tp = 0.26, f = tl / Tp + 0.35, n = Math.floor(f), fr = f - n;
-  const zF = 0.52, zN = zF + PAP.L, ys = 0.056 + (70 + n) * 0.00012, lejos = n % 2 === 0;
+  // una hoja cada Tp segundos (la impresión, más deprisa que la de verdad; la caída de cada hoja, a su velocidad: ≈ 0,4 s para 28 cm)
+  const Tp = 0.42, f = tl / Tp + 0.35, n = Math.floor(f), fr = f - n;
+  const zF = 0.52, zN = zF + PAP.L, ys = 0.055 + (220 + n) * 0.00016, lejos = n % 2 === 0;
   E.pila.scale.y = ys - 0.05; E.pila.position.set(0, 0.05 + (ys - 0.05) / 2, (zF + zN) / 2);
   const phi = (PI / 2) * Math.pow(fr, 1.7);
   E.hoja.position.set(0, ys + 0.0004, lejos ? zF : zN); E.hoja.rotation.set(lejos ? phi : -phi, 0, 0);
@@ -856,14 +886,16 @@ function planoImpresora(S, c, tl) {
   p.needsUpdate = true; E.tira.geometry.computeVertexNormals();
   E.texT.repeat.set(1, len / PAP.L); E.texT.offset.y = f % 1;
   const k = c.k;
-  camara(S, V(lerp(0.62, 0.58, k), lerp(0.62, 0.61, k), lerp(2.15, 2.05, k)), V(0, 0.55, 0.45), 34, 0.05, 40);
+  // de lado y algo bajo (se ve el zigzag de las hojas que caen en la cesta y la tira que baja de la impresora), acercándose un poco
+  const T = V(0, 0.50, 0.56), Pc = V(0.80, 0.40, 1.42);
+  camara(S, Pc.lerp(T, 0.06 * k), T, 42, 0.05, 40);
   return { entorno: 'softbox', entornoOpc: { int: 0.35, fondo: 0x000000 }, rotulos: [], exposicion: 1.0 };
 }
 
 // la pila de listados tan alta como una persona junto a una mesa de oficina; una mujer de espaldas a su lado
 async function escenaPila(S) {
   const G = new THREE.Group(); G.name = 'pila';
-  const suelo = new THREE.Mesh(new THREE.PlaneGeometry(12, 12), S.R.pbr('baldosa', { rep: [14, 14], color: 0xa8a49b, rough: 0.8 })); suelo.rotation.x = -PI / 2; suelo.receiveShadow = true; G.add(suelo);
+  G.add(sueloVinilo());
   const pared = new THREE.Mesh(new THREE.PlaneGeometry(12, 4), new THREE.MeshStandardMaterial({ color: 0x84907f, roughness: 0.92 })); pared.position.set(0, 2, -1.0); pared.receiveShadow = true; G.add(pared);
   const zocalo = new THREE.Mesh(new THREE.BoxGeometry(12, 0.1, 0.02), new THREE.MeshStandardMaterial({ color: 0x2c2a28, roughness: 0.6 })); zocalo.position.set(0, 0.05, -0.99); G.add(zocalo);
   // mesa de acero de los sesenta (tablero de formica gris verdoso con canto de aluminio, cajonera)
@@ -890,7 +922,7 @@ async function escenaPila(S) {
   try {
     await S.R.cargarCuerpos(['mujer']);
     persona = S.R.curioso({ cuerpo: 'mujer', seed: 4, manga: 'larga', abrigo: false, arriba: 0xd8d0bf, abajo: 0x272b35, pelo: 0x2a1c12, zapatos: 0x1a1a1a, movil: false });
-    persona.posar('depie'); persona.G.position.set(-0.42, 0, -0.38); persona.G.rotation.y = PI + 0.5; G.add(persona.G);
+    persona.posar('depie'); persona.G.position.set(-0.42, 0, -0.38); persona.G.rotation.y = PI - 0.55; G.add(persona.G);
   } catch (e) { console.error('ERROR persona (pila)', e); persona = null; }
   // luces: ventana a la derecha (luz de día), fluorescente del techo y relleno
   const key = new THREE.SpotLight(0xeef3ff, 30, 0, 0.55, 0.8, 2); key.position.set(2.6, 2.4, 1.4); key.target.position.set(0, 0.9, -0.5);
@@ -903,17 +935,21 @@ async function escenaPila(S) {
 function planoPila(S, c) {
   const E = P.pila; E.G.visible = true;
   const k = c.k;
-  camara(S, V(lerp(-1.05, -1.0, k), lerp(1.28, 1.27, k), lerp(3.1, 2.98, k)), V(0.15, 0.95, -0.5), 34, 0.05, 40);
-  const cam = S.cam, d = 1.2, top = E.pila.localToWorld(V(0, E.altoPila, 0.1)); E.pila.updateMatrixWorld(true);
+  camara(S, V(lerp(-0.34, -0.30, k), lerp(1.24, 1.23, k), lerp(3.05, 2.94, k)), V(-0.10, 0.92, -0.45), 34, 0.05, 40);
+  E.G.updateMatrixWorld(true);
+  const cam = S.cam, d = 1.2, top = E.pila.localToWorld(V(0, E.altoPila, 0.1));
   const op = sm(c.u, 0.08, 0.3);
   return { entorno: 'softbox', entornoOpc: { int: 0.4, fondo: 0x000000 }, exposicion: 1.0,
     rotulos: [{ txt: '• MARGARET HAMILTON Y SU EQUIPO', pos: enPantalla(cam, 0, 0.80, d), w: anchoPant(cam, 0.92, d), op, linea: top, lineaDesde: enPantalla(cam, 0.05, 0.76, d) }] };
 }
 
 // el código de cerca: una hoja impresa (las letras con el golpe de la impresora en el papel) y la cámara que se desliza por las líneas
+// Una hoja sobre la mesa: 22,86 cm de alto (54 líneas) por 20,5 cm de ancho desde el borde izquierdo; su borde de arriba en z = zt
+// (por encima se ve la mesa oscura, y ahí va el rótulo, que es blanco).
+const CODG = { cm: 110, wc: 20.5, hc: 22.86, zt: -0.085, curva: x => 0.004 * Math.sin((x / 0.205 + 0.5) * PI * 1.3) };
 function escenaCodigo(S) {
   const G = new THREE.Group(); G.name = 'codigo';
-  const cm = 150, wc = 20.5, hc = 13.6;
+  const { cm, wc, hc } = CODG;
   const c = document.createElement('canvas'); c.width = Math.round(wc * cm); c.height = Math.round(hc * cm); const g = c.getContext('2d');
   pijama(g, 0, 0, cm, 37.8, hc, 5, 7);
   const map = new THREE.CanvasTexture(c); map.colorSpace = THREE.SRGBColorSpace; map.anisotropy = 8;
@@ -921,29 +957,39 @@ function escenaCodigo(S) {
   const W2 = 1024, H2 = Math.round(1024 * hc / wc), cc = document.createElement('canvas'); cc.width = W2; cc.height = H2; const g2 = cc.getContext('2d'); g2.drawImage(c, 0, 0, W2, H2);
   const id = g2.getImageData(0, 0, W2, H2).data, fib = ruido(W2, H2, 2, 3, 19), h = new Float32Array(W2 * H2);
   for (let i = 0; i < W2 * H2; i++) h[i] = fib[i] * 0.4 - (1 - id[i * 4 + 1] / 255) * 0.5;
-  const nm = normalMap(h, W2, H2, 1.6, false);
-  const geo = new THREE.PlaneGeometry(wc / 100, hc / 100, 60, 30); { const p = geo.attributes.position; for (let i = 0; i < p.count; i++) { const x = p.getX(i) / (wc / 100); p.setZ(i, 0.004 * Math.sin((x + 0.5) * PI * 1.3)); } geo.computeVertexNormals(); }
+  const nm = normalMap(h, W2, H2, 1.6, false); nm.wrapT = THREE.ClampToEdgeWrapping;
+  const geo = new THREE.PlaneGeometry(wc / 100, hc / 100, 60, 60); { const p = geo.attributes.position; for (let i = 0; i < p.count; i++) p.setZ(i, CODG.curva(p.getX(i))); geo.computeVertexNormals(); }
   const hoja = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ map, normalMap: nm, normalScale: new THREE.Vector2(0.6, 0.6), roughness: 0.92 }));
-  hoja.rotation.x = -PI / 2; hoja.receiveShadow = true; G.add(hoja);
-  const mesa = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshStandardMaterial({ color: 0x5f6a63, roughness: 0.5 })); mesa.rotation.x = -PI / 2; mesa.position.y = -0.002; G.add(mesa);
-  const lamp = new THREE.SpotLight(0xffe3bd, 2.2, 0, 0.6, 0.8, 2); lamp.position.set(-0.35, 0.32, -0.12); lamp.target.position.set(0.02, 0, 0);
-  const fill = new THREE.SpotLight(0xe6eeff, 0.5, 0, 0.8, 0.9, 2); fill.position.set(0.3, 0.4, 0.4); fill.target.position.set(0, 0, 0);
+  hoja.rotation.x = -PI / 2; hoja.position.z = CODG.zt + hc / 200; hoja.castShadow = hoja.receiveShadow = true; G.add(hoja);
+  // la mesa: formica oscura con algo de brillo
+  const mesa = new THREE.Mesh(new THREE.PlaneGeometry(1.5, 1.5), new THREE.MeshStandardMaterial({ color: 0x2f3532, roughness: 0.55 })); mesa.rotation.x = -PI / 2; mesa.position.y = -0.0005; mesa.receiveShadow = true; G.add(mesa);
+  // flexo a la izquierda, algo por delante (rasante: marca el golpe de las letras), y un relleno suave
+  const lamp = new THREE.SpotLight(0xfff2e2, 0.8, 0, 0.55, 0.9, 2); lamp.position.set(-0.26, 0.28, 0.06); lamp.target.position.set(-0.05, 0, -0.02);
+  lamp.castShadow = true; lamp.shadow.mapSize.set(1024, 1024); lamp.shadow.bias = -0.0002; lamp.shadow.normalBias = 0.002; lamp.shadow.camera.near = 0.1; lamp.shadow.camera.far = 1;
+  const fill = new THREE.SpotLight(0xeef2ff, 0.16, 0, 0.8, 0.9, 2); fill.position.set(0.25, 0.35, 0.35); fill.target.position.set(-0.05, 0, -0.03);
   G.add(lamp, lamp.target, fill, fill.target);
-  return { G, wc, hc };
+  return { G };
 }
-function planoCodigo(S, c) {
+// punto del mundo de una letra del listado: columna (0 = primera letra) y línea l
+function letraCodigo(col, l) {
+  const x = -CODG.wc / 200 + (2.4 + (col + 0.5) * 0.254) / 100, z = CODG.zt + ((l + 1.3) * 0.4233 - 0.12) / 100;
+  return V(x, CODG.curva(x) + 0.0005, z);
+}
+function planoCodigo(S, c, tl, o) {
   const E = P.codigo; E.G.visible = true;
-  // la cámara entra cerca del margen (los agujeros de arrastre) y se desliza a lo largo de las líneas; frena al final
-  const k = eo(c.k * 0.9 + 0.1 * c.k * c.k), x0 = -E.wc / 200 + 0.035, x1 = x0 + 0.055;
-  const x = lerp(x0, x1, k), zc = lerp(0.0, -0.012, k);
-  camara(S, V(x - 0.006, 0.095, zc + 0.055), V(x + 0.012, 0.0, zc - 0.006), 30, 0.005, 5);
-  return { entorno: 'softbox', entornoOpc: { int: 0.18, fondo: 0x000000 }, rotulos: [], exposicion: 1.0 };
+  const m = o.m || {}, dur = o.dur || 3.95, mn = m.nave ?? dur * 0.91;
+  // la cámara se desliza despacio a lo largo de las líneas (como quien las lee) y frena; SERVICER (la rutina que navega) queda a la vista
+  const k = lerp(c.k, eo(c.k), 0.5), T = V(lerp(-0.061, -0.047, k), 0, lerp(-0.035, -0.027, k));
+  camara(S, T.clone().add(V(0.004, 0.20, 0.17)), T, 30, 0.005, 5);
+  const cam = S.cam, d = 0.1, op = sm(tl, mn - 0.12, mn + 0.12);
+  return { entorno: 'softbox', entornoOpc: { int: 0.12, fondo: 0x000000 }, exposicion: 1.0,
+    rotulos: [{ txt: 'GUIAR LA NAVE', pos: enPantalla(cam, 0, 0.74, d), w: anchoPant(cam, 0.66, d), op, linea: letraCodigo(3.5, 12), lineaDesde: enPantalla(cam, -0.16, 0.69, d) }] };
 }
 function planoHamilton(S, tl, o) {
   const c = corte(cortesHamilton(o), tl);
   if (c.n === 'impresora') return planoImpresora(S, c, tl);
   if (c.n === 'pila') return planoPila(S, c);
-  return planoCodigo(S, c);
+  return planoCodigo(S, c, tl, o);
 }
 
 // ================================================================== CORTES (planos cortos, colgados de las marcas)
@@ -973,6 +1019,9 @@ export async function build(S) {
   P.cohete = escenaCohete(S); G.add(P.cohete.G);
   P.luna = escenaLuna(S); G.add(P.luna.G);
   P.calendario = escenaCalendario(S); G.add(P.calendario.G);
+  P.impresora = escenaImpresora(S); G.add(P.impresora.G);
+  P.pila = await escenaPila(S); G.add(P.pila.G);
+  P.codigo = escenaCodigo(S); G.add(P.codigo.G);
   for (const k in P) if (k !== 'G' && P[k].G) P[k].G.visible = false;
   return { G };
 }
@@ -981,6 +1030,7 @@ export function plano(S, nombre, tl, o = {}) {
   for (const k in P) if (k !== 'G' && P[k].G) P[k].G.visible = false;
   if (nombre === 'movil') return planoMovil(S, tl, o);
   if (nombre === 'kennedy') return planoKennedy(S, tl, o);
+  if (nombre === 'hamilton') return planoHamilton(S, tl, o);
   if (nombre === 'prueba_mano') return planoPruebaMano(S, tl, o);
   return { entorno: 'softbox', rotulos: [] };
 }
