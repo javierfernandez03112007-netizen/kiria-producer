@@ -24,6 +24,8 @@ TEXTURES = {   # nombre corto → id de Poly Haven (diff, nor, rough, ao a 2k)
     "sillar": "rough_block_wall", "pizarra": "roof_slates_03", "cantera": "quarry_wall_02",
     # central.js: la hierba de alrededor de la central vista desde lo alto (verde, con matas y alguna piedra)
     "pradera": "aerial_grass_rock",
+    # luna.js: regolito lunar (polvo gris fino con granos y cráteres diminutos, escaneo de 3,1 m) para el suelo de la Luna
+    "regolito": "moon_02",
 }
 RES = "2k"
 

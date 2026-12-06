@@ -543,6 +543,12 @@ datos oficiales, respuesta al final y pregunta de bando al cierre («¿abogado o
   programa suelta lo menos importante y se queda con lo justo para posarse → «El Águila ha aterrizado» (6 min 56 s después de la primera
   alarma) → todo el programa (36.864 palabras ≈ 72 KB) ocupaba menos que una foto de tu móvil → «Mándaselo a quien dice que lo de la Luna
   fue mentira». Plan de imagen con CLAVE/RELLENO en `guion.txt`; fuentes en `FUENTES.md`. Falta: el MP3 de Javi.
+  **Etiquetas de emoción de ElevenLabs** (Javi lo pidió el 6-12: «ponle efectos de ElevenLabs… lo de [..]»): `script_elevenlabs_etiquetas.txt`
+  = el mismo texto con una etiqueta en inglés al principio de casi cada frase ([intrigued], [serious], [tense], [relieved], [mischievously]…);
+  no se leen, así que las palabras y la sincronización no cambian. Nada de etiquetas de sonido ([applause], [explosion]): los efectos van
+  en el montaje, uno por suceso. Los «…» de la voz se ponen también en `script.txt` (ajustar_voz deja 0,45 s); el punto dentro de la
+  frase deja 0,35 s (`INNER_DOT`). Montaje preparado antes de la voz: `compose_luna.py` (efectos provisionales) y `marcas.py`
+  (escribe en `web/historia.js` los tiempos reales desde `tiempos.json`).
   Las otras tres ideas quedan para los siguientes (guiones en la respuesta del 6-12: ascensor, radiografía, código de barras).
 - **«Lotería de Navidad: ¿cuánto te devuelve de verdad tu décimo?» (`projects/loteria_navidad/`, 1-12-2026): elegida por Javi** entre cuatro ideas
   (coche que cae al agua, motor de avión, robo de Amberes, lotería). Guion de 9 frases (140 palabras, ≈ 48 s) con fuentes en `FUENTES.md`: 205 series
