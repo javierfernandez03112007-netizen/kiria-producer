@@ -542,7 +542,19 @@ datos oficiales, respuesta al final y pregunta de bando al cierre («¿abogado o
   cuerdas (hilo por dentro del anillo = 1, por fuera = 0; nada podía borrarlo) → 20-7-1969, alarma 1202 a minutos de posarse → el
   programa suelta lo menos importante y se queda con lo justo para posarse → «El Águila ha aterrizado» (6 min 56 s después de la primera
   alarma) → todo el programa (36.864 palabras ≈ 72 KB) ocupaba menos que una foto de tu móvil → «Mándaselo a quien dice que lo de la Luna
-  fue mentira». Plan de imagen con CLAVE/RELLENO en `guion.txt`; fuentes en `FUENTES.md`. Falta: el MP3 de Javi.
+  fue mentira». Plan de imagen con CLAVE/RELLENO en `guion.txt`; fuentes en `FUENTES.md`.
+  **Voz (6-12, ElevenLabs «Danny», 52,6 s): ElevenLabs CORTÓ la última frase** («Mándaselo…»). Javi: «solo trabaja sobre lo que hay» → la frase va
+  ESCRITA en pantalla en el plano final (3,36 s, letra de los subtítulos, palabra a palabra): `SIN_VOZ=1` en `ajustar_voz.py` (quita la última
+  línea del guion), `marcas.py` (si falta una frase, añade el plano final con marcas sintéticas y escribe FIN) y `compose_luna.py` (CARD).
+  **Antes de colocar una voz de ElevenLabs, comprobar que dice la última frase** (el reconocedor lo enseña: la última palabra oída).
+  El reconocedor parte «1202.» en «1, 2, 0, 2.»: `ajustar_voz.py` usa el inicio del ÚLTIMO trozo para saber dónde acaba la frase (`stl`).
+  Lecciones de escena (Javi: «comprueba que no haya cosas que atraviesen»): (1) **desenfoque de movimiento con 3 subfotogramas (`mb: 3`) =
+  fantasmas** translúcidos de lo que cae deprisa (los cubos de «tareas»): sin `mb` en planos con caídas rápidas; (2) las **capas de polvo a
+  altura fija cortan** lo que está cerca de la cámara (el plato de la pata): en el primer plano solo la de abajo y hundir el plato ≤ 1,2 cm;
+  (3) trampillas que se abren hasta la vertical y cubos que caen alejándose de ellas (3 mm hacia dentro), y torres que caben en su celda.
+  Máquinas de ayuda «Lanzamiento · render 2–6» (la 1 dijo «Denied by user»: no usarla). El límite de 5 h de uso paró máquinas y subagentes a
+  la vez: reenviar la orden de preparar (`PREP=1`) y reanudar los subagentes con SendMessage (si ListAgents no los enseña, sus ids están en el
+  JSONL de la conversación).
   **Etiquetas de emoción de ElevenLabs** (Javi lo pidió el 6-12: «ponle efectos de ElevenLabs… lo de [..]»): `script_elevenlabs_etiquetas.txt`
   = el mismo texto con una etiqueta en inglés al principio de casi cada frase ([intrigued], [serious], [tense], [relieved], [mischievously]…);
   no se leen, así que las palabras y la sincronización no cambian. Nada de etiquetas de sonido ([applause], [explosion]): los efectos van
