@@ -403,8 +403,10 @@ function poseMovil(E, tl, m, dur, v = {}) {
   // (el área final de la cara de delante = 2,4 % de la foto: 72 KB de 3 MB)
   const F = MV.FOTO, s1 = Math.sqrt(0.024 * F.w * F.h / (E.caraW * E.caraH)), w1 = E.caraW * s1, h1 = E.caraH * s1, marg = F.w * 0.04;
   const pEsq = E.telefono.localToWorld(V(-F.w / 2 + marg + w1 / 2, F.yc + F.h / 2 - marg - h1 / 2, MV.ZF + E.med.z * s1 / 2 + 0.0008));
-  const s0 = 0.090 / E.caraW, p0 = E.telefono.localToWorld(V(0.004, F.yc + 0.006, MV.ZF + 0.055));
-  p0.y = Math.max(p0.y, 0.006);        // (mientras el móvil aún no ha subido, los módulos se quedan en su sitio)
+  // (al principio, 74 mm de ancho y a 48 mm delante del cristal: su esquina de atrás queda a más de 1 cm del móvil, y con la cámara más
+  // cerca se ven igual de grandes que antes; LAB.choques lo comprueba)
+  const s0 = 0.074 / E.caraW, p0 = E.telefono.localToWorld(V(0.004, F.yc + 0.016, MV.ZF + 0.048));
+  p0.y = Math.max(p0.y, 0.016);        // (mientras el móvil aún no ha subido, los módulos se quedan en su sitio)
   const k = eio(sm(tl, mF - 0.05, mT + 0.40));
   E.piv.position.copy(lerpV(p0, pEsq, k));
   E.piv.scale.setScalar(lerp(s0, s1, k));
@@ -421,10 +423,41 @@ function planoPruebaMano(S, tl, o) {
   else camara(S, V(0.20, -0.03, 0.12), V(0.025, -0.06, 0), 30);
   return { entorno: 'softbox', entornoOpc: { int: 0.9, fondo: 0x000000 }, rotulos: [] };
 }
+// laboratorio (LAB.choques): ¿se atraviesan el módulo, el móvil y la mano? Caja orientada de los módulos contra la caja del móvil
+// (ejes separadores) y vértices de la mano (con su esqueleto) dentro de la caja de los módulos; y qué parte de la mano queda en el cuadro
+function choquesMovil(S, E, tl) {
+  E.G.updateMatrixWorld(true);
+  const inv = E.telefono.matrixWorld.clone().invert(), h = E.med.clone().multiplyScalar(0.5), C = [];
+  for (const sx of [-1, 1]) for (const sy of [-1, 1]) for (const sz of [-1, 1]) C.push(V(sx * h.x, sy * h.y, sz * h.z).applyMatrix4(E.piv.matrixWorld).applyMatrix4(inv));
+  const B = V(MV.W / 2, MV.H / 2, MV.ZF), ejes = [V(1, 0, 0), V(0, 1, 0), V(0, 0, 1)];
+  const eo3 = [C[4].clone().sub(C[0]), C[2].clone().sub(C[0]), C[1].clone().sub(C[0])].map(e => e.normalize());
+  const todos = [...ejes, ...eo3]; for (const a of ejes) for (const b of eo3) { const c = a.clone().cross(b); if (c.lengthSq() > 1e-10) todos.push(c.normalize()); }
+  let separa = false;
+  for (const a of todos) { let mn = 1e9, mx = -1e9; for (const p of C) { const d = p.dot(a); mn = Math.min(mn, d); mx = Math.max(mx, d); } const r = B.x * Math.abs(a.x) + B.y * Math.abs(a.y) + B.z * Math.abs(a.z); if (mn > r || mx < -r) { separa = true; break; } }
+  const zmin = Math.min(...C.map(p => p.z));
+  // la mano: vértices dentro de la caja de los módulos, y los que se ven (en el cuadro y no tapados por el móvil)
+  const mesh = E.mano.userData.mesh, pos = mesh.geometry.attributes.position, invP = E.piv.matrixWorld.clone().invert(), v = V(), w = V(), q = V();
+  let dentro = 0, vis = 0, ymin = 9, ymax = -9, xmin = 9, xmax = -9, n = 0;
+  for (let i = 0; i < pos.count; i += 3) {
+    mesh.getVertexPosition(i, v); v.applyMatrix4(mesh.matrixWorld); n++;
+    w.copy(v).applyMatrix4(invP); if (Math.abs(w.x) < h.x && Math.abs(w.y) < h.y && Math.abs(w.z) < h.z) dentro++;
+    q.copy(v).project(S.cam); if (Math.abs(q.x) > 1 || Math.abs(q.y) > 1 || q.z > 1) continue;
+    // ¿lo tapa el móvil? (el rayo de la cámara al vértice corta la cara de delante del móvil)
+    const o = S.cam.position.clone().applyMatrix4(inv), t = v.clone().applyMatrix4(inv), dz = t.z - o.z;
+    if (t.z < MV.ZF && Math.abs(dz) > 1e-9) { const s = (MV.ZF - o.z) / dz, x = o.x + (t.x - o.x) * s, y = o.y + (t.y - o.y) * s; if (Math.abs(x) < MV.W / 2 - 0.001 && Math.abs(y) < MV.H / 2 - 0.001) continue; }
+    vis++; ymin = Math.min(ymin, q.y); ymax = Math.max(ymax, q.y); xmin = Math.min(xmin, q.x); xmax = Math.max(xmax, q.x);
+  }
+  console.error(`ERROR dbg choques t=${tl.toFixed(2)} modulo-movil:${separa ? 'separados' : 'CHOCAN'} zmin=${(zmin * 1000).toFixed(1)}mm (cristal ${(MV.ZF * 1000).toFixed(1)}) ` +
+    `mano-dentro-modulo:${dentro} mano-visible:${vis}/${n}` + (vis ? ` x[${xmin.toFixed(2)},${xmax.toFixed(2)}] y[${ymin.toFixed(2)},${ymax.toFixed(2)}]` : '') +
+    ` escala=${E.piv.scale.x.toFixed(3)} med=${[E.med.x, E.med.y, E.med.z].map(a => (a * 1000).toFixed(0)).join('x')}mm cara=${(E.caraW * 1000).toFixed(0)}x${(E.caraH * 1000).toFixed(0)}`);
+}
 // la mano con el entorno de la escena como envMap propio (así vale su intensidad, baja: queda en penumbra)
 function manoPenumbra(S, E) {
   const env = S.scene.environment;
-  for (const m of E.manoMats) { if (m.envMap !== env) { m.envMap = env; m.needsUpdate = true; } m.envMapIntensity = 0.16; }
+  for (const m of E.manoMats) {
+    if (m.envMap !== env) { m.envMap = env; m.needsUpdate = true; } m.envMapIntensity = 0.16;
+    if (!m.userData.c0) { m.userData.c0 = m.color.clone(); m.color.multiplyScalar(0.8); }     // (del pulgar solo se ve el canto: que no tire de la vista)
+  }
 }
 function planoMovil(S, tl, o) {
   const E = P.movil, m = o.m || {}, dur = o.dur || 3.91;
@@ -432,21 +465,24 @@ function planoMovil(S, tl, o) {
   E.G.visible = true;
   manoPenumbra(S, E);
   const { k, F } = poseMovil(E, tl, m, dur);
-  // cámara: un empujón muy suave a los módulos; al subir el móvil se aparta un poco; al final se acerca al móvil. Cerca: de la mano solo se
-  // ven el pulgar que abraza el canto y un poco de la base de la palma con el puño del jersey (el borde de abajo del cuadro corta lo demás)
-  const tA = V(0, 0.012, 0), pA = V(0.005, 0.026, 0.355), tB = V(0, 0.010, 0), pB = V(0.0, 0.024, 0.385), tC = V(-0.002, 0.010, 0), pC = V(-0.002, 0.022, 0.362);
-  const kAB = eio(sm(tl, mM - 0.15, mF)), kBC = eio(sm(tl, mF + 0.05, dur + 0.2));
+  // cámara: un empujón muy suave a los módulos; mientras sube el móvil, la cámara sube con él hasta que el borde de abajo del cuadro corta
+  // el canto de abajo del móvil (de la mano solo se ve el canto del pulgar; la base de la palma y el puño del jersey quedan siempre fuera:
+  // corrección del coordinador); al final, otro empujón suave al móvil sin bajar de ese corte
+  const tA = V(0, 0.010, 0), pA = V(0.004, 0.022, 0.303), tB = V(0, 0.0255, 0), pB = V(0.0, 0.033, 0.297), tC = V(-0.002, 0.0255, 0), pC = V(-0.002, 0.031, 0.285);
+  const kAB = eio(sm(tl, mM - 0.36, mM + 0.30)), kBC = eio(sm(tl, mF + 0.05, dur + 0.2));
   const pc = lerpV(lerpV(pA, pB, kAB), pC, kBC).add(V(0, 0, 0.012 * (1 - sm(tl, 0, mM)))), tc = lerpV(lerpV(tA, tB, kAB), tC, kBC);
   camara(S, pc, tc, 35);
-  // rótulos (arriba del todo: los subtítulos van a y ≈ −0,49): «UNA FOTO» arriba en «foto» y «TODO EL PROGRAMA» baja un hueco
+  // rótulos arriba, pero por debajo de la franja que tapa Instagram (≥ 160 px de 1920: centro del texto a y ≤ 0,76) y lejos de los
+  // subtítulos (y ≈ −0,49): «UNA FOTO» en «foto», y «TODO EL PROGRAMA» baja un hueco justo antes para dejarle sitio
   const cam = S.cam, d = 0.42, rot = [];
   const opP = sm(tl, mP, mP + 0.16), opF = sm(tl, mF - 0.02, mF + 0.14);
-  if (opF > 0) rot.push({ txt: 'UNA FOTO: ≈ 3 MB', pos: enPantalla(cam, 0, 0.855, d), w: anchoPant(cam, 0.80, d), op: opF });
+  if (opF > 0) rot.push({ txt: 'UNA FOTO: ≈ 3 MB', pos: enPantalla(cam, 0, 0.76, d), w: anchoPant(cam, 0.80, d), op: opF });
   if (opP > 0) {
-    const yL = lerp(0.855, 0.70, eio(sm(tl, mF - 0.32, mF - 0.04)));      // («TODO EL PROGRAMA» deja sitio justo antes de «foto»)
+    const yL = lerp(0.76, 0.62, eio(sm(tl, mF - 0.32, mF - 0.04)));      // («TODO EL PROGRAMA» deja sitio justo antes de «foto»)
     const pm = E.piv.localToWorld(V(-E.med.x * 0.25, E.med.y * 0.5, E.med.z * 0.5));
     rot.push({ txt: 'TODO EL PROGRAMA: ≈ 72 KB', pos: enPantalla(cam, 0, yL, d), w: anchoPant(cam, 0.90, d), op: opP, linea: pm, lineaDesde: enPantalla(cam, lerp(-0.08, -0.30, k), yL - 0.042, d) });
   }
+  if (window.LAB && window.LAB.choques) choquesMovil(S, E, tl);
   return { entorno: 'softbox', entornoOpc: { int: 0.9, fondo: 0x000000 }, rotulos: rot, exposicion: 1.0 };
 }
 
@@ -484,42 +520,58 @@ function microfonos() {
   const cuello = new THREE.MeshStandardMaterial({ color: 0xb8bbbe, map: anillos, metalness: 1, roughness: 0.3 });
   const cable = new THREE.MeshStandardMaterial({ color: 0x0c0c0c, roughness: 0.55 });
   const boca = V(0, 1.56, -0.42);              // donde estaría la boca de quien habla (detrás del atril)
-  const cabezas = [];
-  const pon = (head, base, x) => {             // cabeza, cuello de cisne desde la barra y cable que cae por delante
-    head.position.copy(base); head.lookAt(boca); G.add(head); cabezas.push(base.clone());
-    const c0 = V(x, 1.138, 0.205), pie = base.clone().add(V(0, -0.05, 0.015));
-    const cur = new THREE.CatmullRomCurve3([c0, c0.clone().add(V(0, 0.06, 0.012)), pie.clone().add(V(0, -0.05, 0.03)), pie]);
-    const cu = new THREE.Mesh(new THREE.TubeGeometry(cur, 40, 0.0052, 8), cuello); G.add(cu);
-    const cab = new THREE.CatmullRomCurve3([c0.clone().add(V(0, 0, 0.012)), V(x * 1.1, 1.13, 0.256), V(x * 1.2 + 0.01, 1.0, 0.263), V(x * 1.3, 0.6, 0.264), V(x * 1.5, 0.05, 0.40)]);
-    G.add(new THREE.Mesh(new THREE.TubeGeometry(cab, 40, 0.0036, 6), cable));
+  const cabezas = [], partes = [];
+  // la barra de sujeción, apoyada en dos tacos que descansan sobre el tablero, cerca del canto de delante (antes la barra y los tacos
+  // se hundían medio grosor en el tablero)
+  const nT = V(0, Math.cos(ATRIL.inc), -Math.sin(ATRIL.inc)), bC = sobreTablero(0.20, 0.014);
+  const barra = new THREE.Mesh(new THREE.CylinderGeometry(0.008, 0.008, 0.31, 16), cromo); barra.rotation.z = PI / 2; barra.position.copy(bC); G.add(barra);
+  partes.push({ n: 'barra', o: barra });
+  for (const x of [-0.14, 0.14]) {
+    const p = new THREE.Mesh(new RoundedBoxGeometry(0.03, 0.024, 0.04, 2, 0.004), negro); p.position.copy(sobreTablero(0.20, 0.0122)).setX(x); p.rotation.x = -ATRIL.inc; G.add(p);
+    partes.push({ n: 'taco' + (x > 0 ? 'D' : 'I'), o: p });
+  }
+  // cabeza, cuello de cisne desde la barra hasta el pie de la cabeza (entra 4 mm en él, en su dirección) y cable que sale de la barra
+  // por delante, pasa por encima del canto del tablero y cae por delante del atril
+  const pon = (head, base, x, ancla) => {
+    head.position.copy(base); head.lookAt(boca); G.add(head); head.updateMatrixWorld(true); cabezas.push(base.clone());
+    const a = head.localToWorld(ancla.clone()), dir = V(0, -1, 0).transformDirection(head.matrixWorld);
+    const c0 = bC.clone().setX(x), fin = a.clone().addScaledVector(dir, -0.004);
+    const cur = new THREE.CatmullRomCurve3([c0, c0.clone().add(V(0, 0.06, 0.012)), a.clone().addScaledVector(dir, 0.045), fin]);
+    const cu = new THREE.Mesh(new THREE.TubeGeometry(cur, 48, 0.0052, 8), cuello); G.add(cu);
+    const cab = new THREE.CatmullRomCurve3([c0.clone().add(V(0, -0.001, 0.009)), V(x * 1.05, 1.1495, 0.250), V(x * 1.1, 1.125, 0.262), V(x * 1.2 + 0.01, 1.0, 0.266), V(x * 1.3, 0.6, 0.266), V(x * 1.5, 0.05, 0.40)]);
+    const ca = new THREE.Mesh(new THREE.TubeGeometry(cab, 64, 0.0036, 6), cable); G.add(ca);
+    const i = partes.filter(p => p.n.startsWith('cabeza')).length;
+    partes.push({ n: 'cabeza' + i, o: head }, { n: 'cuello' + i, o: cu }, { n: 'cable' + i, o: ca });
   };
-  // 1) de cápsula con costillas (el más famoso de la época) en su horquilla
+  // 1) de cápsula con costillas (el más famoso de la época) en su horquilla: una U que rodea la cápsula por debajo, con holgura (la de
+  // antes era un semicírculo más pequeño que la cápsula y la atravesaba), y el pie debajo de la U
   for (const [x, y, z] of [[-0.075, 1.345, 0.07], [0.085, 1.35, 0.06]]) {
     const h = new THREE.Group(), cap = new THREE.Mesh(new THREE.CapsuleGeometry(0.026, 0.036, 10, 28), rayas); cap.scale.set(1.05, 1, 0.82); h.add(cap);
-    const hor = new THREE.Mesh(new THREE.TorusGeometry(0.034, 0.0032, 8, 24, PI), cromo); hor.rotation.set(0, PI / 2, PI); h.add(hor);
+    const U = []; for (let j = 0; j <= 24; j++) { const a = j / 24 * PI; U.push(V(0.034 * Math.cos(a), -0.057 * Math.sin(a), 0)); }
+    h.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(U), 40, 0.0032, 8), cromo));
     for (const sx of [-1, 1]) { const b = new THREE.Mesh(new THREE.CylinderGeometry(0.006, 0.006, 0.008, 16), cromo); b.rotation.z = PI / 2; b.position.x = sx * 0.031; h.add(b); }
-    const pie = new THREE.Mesh(new THREE.CylinderGeometry(0.006, 0.007, 0.03, 12), cromo); pie.position.y = -0.045; h.add(pie);
-    pon(h, V(x, y, z), x);
+    const pie = new THREE.Mesh(new THREE.CylinderGeometry(0.006, 0.007, 0.03, 12), cromo); pie.position.y = -0.0745; h.add(pie);
+    pon(h, V(x, y, z), x, V(0, -0.0895, 0));
   }
-  // 2) de bola con rejilla de malla y un aro
+  // 2) de bola con rejilla de malla y un aro (el mango negro entra en la bola)
   { const h = new THREE.Group(), b = new THREE.Mesh(new THREE.SphereGeometry(0.027, 28, 18), malla); h.add(b);
     const aro = new THREE.Mesh(new THREE.TorusGeometry(0.0272, 0.0022, 8, 32), cromo); aro.rotation.x = PI / 2; h.add(aro);
     const v = new THREE.Mesh(new THREE.CylinderGeometry(0.007, 0.009, 0.05, 14), negro); v.position.y = -0.045; h.add(v);
-    pon(h, V(0.005, 1.375, 0.035), 0.005); }
-  // 3) de varilla (cuerpo negro, punta de malla)
+    pon(h, V(0.005, 1.375, 0.035), 0.005, V(0, -0.07, 0)); }
+  // 3) de varilla (cuerpo negro, punta de malla) en su pinza: abrazadera y vástago por debajo (antes no tenía de dónde colgar)
   { const h = new THREE.Group(), c = new THREE.Mesh(new THREE.CylinderGeometry(0.0125, 0.011, 0.11, 18), negro); c.rotation.x = PI / 2; c.position.z = -0.03; h.add(c);
     const p = new THREE.Mesh(new THREE.SphereGeometry(0.0145, 20, 12, 0, PI * 2, 0, PI / 2), malla); p.rotation.x = PI / 2; p.position.z = 0.025; h.add(p);
     const ar = new THREE.Mesh(new THREE.CylinderGeometry(0.0145, 0.0145, 0.012, 18), cromo); ar.rotation.x = PI / 2; ar.position.z = 0.02; h.add(ar);
-    pon(h, V(-0.02, 1.30, 0.11), -0.03); }
-  // 4) de cinta (cápsula grande con ranuras verticales)
+    const abr = new THREE.Mesh(new THREE.CylinderGeometry(0.0138, 0.0138, 0.016, 18), cromo); abr.rotation.x = PI / 2; abr.position.z = -0.035; h.add(abr);
+    const vas = new THREE.Mesh(new THREE.CylinderGeometry(0.005, 0.006, 0.026, 12), cromo); vas.position.set(0, -0.024, -0.035); h.add(vas);
+    pon(h, V(-0.02, 1.30, 0.11), -0.03, V(0, -0.037, -0.035)); }
+  // 4) de cinta (cápsula grande con ranuras verticales) y su pie
   { const h = new THREE.Group(), r = new THREE.Mesh(new THREE.CapsuleGeometry(0.03, 0.05, 10, 28), malla); r.scale.set(1, 1, 0.7); h.add(r);
     for (const sx of [-1, 1]) { const f = new THREE.Mesh(new THREE.BoxGeometry(0.004, 0.10, 0.03), negro); f.position.x = sx * 0.031; h.add(f); }
-    pon(h, V(0.05, 1.395, -0.005), 0.04); }
-  // barra de sujeción con sus pinzas, en el canto de delante del atril
-  const barra = new THREE.Mesh(new THREE.CylinderGeometry(0.008, 0.008, 0.26, 16), cromo); barra.rotation.z = PI / 2; barra.position.set(0, 1.135, 0.205); G.add(barra);
-  for (const x of [-0.11, 0.11]) { const p = new THREE.Mesh(new RoundedBoxGeometry(0.03, 0.03, 0.05, 2, 0.004), negro); p.position.set(x, 1.125, 0.2); G.add(p); }
+    const pie = new THREE.Mesh(new THREE.CylinderGeometry(0.006, 0.007, 0.03, 12), cromo); pie.position.y = -0.065; h.add(pie);
+    pon(h, V(0.05, 1.395, -0.005), 0.04, V(0, -0.08, 0)); }
   sombras(G);
-  return { G, cabezas };
+  return { G, cabezas, partes };
 }
 // el atril de caoba barnizada: cuerpo trapezoidal, tablero inclinado con su listón, zócalo y molduras en el frente (sin escudos ni letreros)
 function atrilMadera(S) {
@@ -732,20 +784,27 @@ function hojaCalendario(anio, sem) {
     }
   });
 }
+// eje común de las hojas (canto de abajo de la tira, 0,3 mm por delante de su cara), abanico de las colgadas y ángulo final de las
+// levantadas (π − adelanto: la primera que sube, la 1961, la más pegada; cada una de las siguientes, 2,5 milésimas más adelantada)
+const CAL = { yEje: -0.0212, zEje: 0.0118, abanico: 0.0007, fin: i => PI - (0.003 + (8 - i) * 0.0025) };
 function escenaCalendario(S) {
   const G = new THREE.Group(); G.name = 'calendario';
-  const pared = new THREE.Mesh(S.R.uvMundo(new THREE.BoxGeometry(3, 3, 0.04), 1.4), S.R.pbr('paneles', { rough: 0.75, color: 0xa69a90 })); pared.position.set(0, -0.3, -0.04); pared.receiveShadow = true; G.add(pared);
+  const pared = new THREE.Mesh(S.R.uvMundo(new THREE.BoxGeometry(3, 3, 0.04), 1.4), S.R.pbr('paneles', { rough: 0.75, color: 0xa69a90 })); pared.position.set(0, -0.3, -0.02); pared.receiveShadow = true; G.add(pared);   // (cara en z = 0: la tira queda a 5 mm, como colgada de un clavo)
   const W = 0.42, Hh = 0.58, hojas = [], matDorsoCal = new THREE.MeshStandardMaterial({ map: texDorso(), roughness: 0.9, side: THREE.BackSide });
   const geoH = new THREE.PlaneGeometry(W, Hh, 8, 12); geoH.translate(0, -Hh / 2, 0);
   { const p = geoH.attributes.position; for (let i = 0; i < p.count; i++) { const v = -p.getY(i) / Hh; p.setZ(i, 0.006 * v * v); } geoH.computeVertexNormals(); }   // (la punta de abajo, algo despegada)
+  // todas las hojas giran sobre el MISMO eje: el canto de abajo de la tira, por delante (como el papel que se dobla sobre ese canto).
+  // Colgadas, abiertas en abanico una milésima (las de delante, algo más fuera); levantadas, cada una se queda algo más adelantada que la
+  // anterior: con eje común, ninguna atraviesa a otra ni a la tira (antes cada hoja tenía su eje y al pasar por arriba se cruzaban)
   for (let i = 0; i < 9; i++) {
     const anio = i === 0 ? '1969' : i === 8 ? '1961' : '';
     const mat = new THREE.MeshStandardMaterial({ map: hojaCalendario(anio, i * 13.1), roughness: 0.85 });
-    const piv = new THREE.Group(); piv.position.set(0, 0, 0.004 + i * 0.0004); const hj = new THREE.Mesh(geoH, mat); hj.castShadow = true; hj.receiveShadow = true; piv.add(hj); G.add(piv); hojas.push(piv);
+    const piv = new THREE.Group(); piv.position.set(0, CAL.yEje, CAL.zEje); piv.rotation.x = -CAL.abanico * i;
+    const hj = new THREE.Mesh(geoH, mat); hj.castShadow = true; hj.receiveShadow = true; piv.add(hj); G.add(piv); hojas.push(piv);
     const dorso = new THREE.Mesh(geoH, matDorsoCal); dorso.receiveShadow = true; piv.add(dorso);   // por detrás, papel en blanco
   }
+  // la tira de chapa que sujeta las hojas (sin clavo a la vista: la cabeza asomaba por delante y las hojas levantadas pasaban por ella)
   const tira = new THREE.Mesh(new RoundedBoxGeometry(W + 0.01, 0.03, 0.006, 2, 0.002), new THREE.MeshStandardMaterial({ color: 0xb9bcbf, metalness: 1, roughness: 0.35 })); tira.position.set(0, -0.006, 0.0085); tira.castShadow = true; G.add(tira);
-  const clavo = new THREE.Mesh(new THREE.CylinderGeometry(0.0035, 0.0035, 0.01, 12), new THREE.MeshStandardMaterial({ color: 0x777777, metalness: 1, roughness: 0.4 })); clavo.rotation.x = PI / 2; clavo.position.set(0, 0.002, 0.014); G.add(clavo);
   const key = new THREE.SpotLight(0xfff3e4, 9, 0, 0.5, 0.6, 2); key.position.set(-0.7, 0.75, 1.1); key.target.position.set(0, -0.2, 0);
   key.castShadow = true; key.shadow.mapSize.set(1024, 1024); key.shadow.bias = -0.0002; key.shadow.normalBias = 0.003; key.shadow.camera.near = 0.5; key.shadow.camera.far = 3;
   const fill = new THREE.SpotLight(0xe5ecff, 2.2, 0, 0.7, 0.8, 2); fill.position.set(0.9, 0.1, 1.0); fill.target.position.set(0, -0.2, 0);
@@ -756,9 +815,15 @@ function planoCalendario(S, c, tl, m, dur) {
   const E = P.calendario; E.G.visible = true;
   const md = m.decada ?? 0.9 * dur;
   // en «década» se levantan de golpe las ocho hojas de encima (1961 … 1968), una tras otra muy seguidas: queda 1969
-  for (let i = 8; i >= 1; i--) { const t0 = md - 0.06 + (8 - i) * 0.012, k = eio(cl((tl - t0) / 0.2)); E.hojas[i].rotation.x = -PI * k; }
+  // (de su abanico a su ángulo final; las que suben antes van siempre por delante en el giro: el orden se mantiene en todo momento)
+  for (let i = 8; i >= 1; i--) { const t0 = md - 0.06 + (8 - i) * 0.012, k = eio(cl((tl - t0) / 0.2)); E.hojas[i].rotation.x = -lerp(CAL.abanico * i, CAL.fin(i), k); }
+  E.hojas[0].rotation.x = 0;
+  if (window.LAB && window.LAB.choques) {    // laboratorio: el orden de los ángulos (de atrás adelante: 0 … 8 colgadas; levantadas, la 8 la más girada)
+    const a = E.hojas.map(h => -h.rotation.x); let mal = 0; for (let i = 1; i < 9; i++) if (a[i] < a[i - 1] - 1e-9) mal++;
+    console.error(`ERROR dbg choques calendario t=${tl.toFixed(3)} orden ${mal ? 'MAL ' + mal : 'bien'} giros=${a.map(x => x.toFixed(3)).join(',')}`);
+  }
   const k = c.k;
-  camara(S, V(lerp(0.05, 0.03, k), lerp(-0.24, -0.245, k), lerp(1.52, 1.44, k)), V(0, -0.255, 0), 32, 0.02, 20);
+  camara(S, V(lerp(0.05, 0.03, k), lerp(-0.26, -0.265, k), lerp(1.52, 1.44, k)), V(0, -0.275, 0), 32, 0.02, 20);
   return { entorno: 'softbox', entornoOpc: { int: 0.25, fondo: 0x000000 }, rotulos: [], exposicion: 1.0 };
 }
 function planoKennedy(S, tl, o) {
@@ -865,7 +930,8 @@ function escenaImpresora(S) {
   const alambre = new THREE.MeshStandardMaterial({ color: 0x9a9da0, metalness: 1, roughness: 0.35 });
   { const z0 = 0.50, z1 = 0.83, x0 = -0.22, x1 = 0.22, yb = 0.05, yt = 0.20, tb = (a, b) => { const L = a.distanceTo(b), m = new THREE.Mesh(new THREE.CylinderGeometry(0.0035, 0.0035, L, 6), alambre); m.position.copy(a).lerp(b, 0.5); m.lookAt(b); m.rotateX(PI / 2); m.castShadow = true; G.add(m); };
     const c = [[x0, z0], [x1, z0], [x1, z1], [x0, z1]];
-    for (let i = 0; i < 4; i++) { const [ax, az] = c[i], [bx, bz] = c[(i + 1) % 4]; tb(V(ax, yb, az), V(bx, yb, bz)); tb(V(ax, yt, az), V(bx, yt, bz)); tb(V(ax, yb, az), V(ax, yt, az)); }
+    // (los montantes de las esquinas bajan hasta el suelo: son las patas; sin ellas la cesta flotaba a 5 cm)
+    for (let i = 0; i < 4; i++) { const [ax, az] = c[i], [bx, bz] = c[(i + 1) % 4]; tb(V(ax, yb, az), V(bx, yb, bz)); tb(V(ax, yt, az), V(bx, yt, bz)); tb(V(ax, 0.0035, az), V(ax, yt, az)); }
     for (let x = x0 + 0.055; x < x1; x += 0.055) tb(V(x, yb, z0), V(x, yb, z1)); }
   // el papel: la pila (caja con los cantos de las hojas y la de arriba impresa), la hoja que cae y la tira que cuelga de la ranura
   const tex = texHoja(27, 0, 1), dorso = texDorso();
@@ -890,7 +956,8 @@ function planoImpresora(S, c, tl) {
   // una hoja cada Tp segundos (la impresión, más deprisa que la de verdad; la caída de cada hoja, a su velocidad: ≈ 0,4 s para 28 cm)
   const Tp = 0.42, f = tl / Tp + 0.35, n = Math.floor(f), fr = f - n;
   const zF = 0.52, zN = zF + PAP.L, ys = 0.055 + (220 + n) * 0.00016, lejos = n % 2 === 0;
-  E.pila.scale.y = ys - 0.05; E.pila.position.set(0, 0.05 + (ys - 0.05) / 2, (zF + zN) / 2);
+  // (la pila apoyada ENCIMA de las varillas del fondo de la cesta, y = 0,05 + 0,0035: antes las varillas se le metían medio grosor)
+  const yF = 0.0538; E.pila.scale.y = ys - yF; E.pila.position.set(0, yF + (ys - yF) / 2, (zF + zN) / 2);
   const phi = (PI / 2) * Math.pow(fr, 1.7);
   E.hoja.position.set(0, ys + 0.0004, lejos ? zF : zN); E.hoja.rotation.set(lejos ? phi : -phi, 0, 0);
   E.hoja.updateMatrixWorld(true);
@@ -912,6 +979,12 @@ function planoImpresora(S, c, tl) {
   }
   p.needsUpdate = true; E.tira.geometry.computeVertexNormals();
   E.texT.repeat.set(1, len / PAP.L); E.texT.offset.y = off;
+  if (window.LAB && window.LAB.choques) {     // laboratorio: la tira y la hoja contra el frente del mueble y las varillas de arriba de la cesta
+    let zMueble = 9, dVar = 9; const v = V(), dq = (q, yR, zR) => Math.hypot(q.y - yR, q.z - zR) - 0.0035;
+    for (let i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i); if (v.y < 0.995) zMueble = Math.min(zMueble, v.z - 0.375); dVar = Math.min(dVar, dq(v, 0.20, 0.50), dq(v, 0.20, 0.83)); }
+    for (const yy of [0, 0.25, 0.5, 0.75, 1]) { const q = E.hoja.localToWorld(V(0, yy * PAP.L, 0)); dVar = Math.min(dVar, dq(q, 0.20, 0.50), dq(q, 0.20, 0.83)); }
+    console.error(`ERROR dbg choques impresora t=${tl.toFixed(2)} tira-frente-mueble=${(zMueble * 1000).toFixed(1)}mm tira/hoja-varillas=${(dVar * 1000).toFixed(1)}mm hoja n=${n} fr=${fr.toFixed(2)}`);
+  }
   const k = c.k;
   // de lado y algo bajo (se ve el zigzag de las hojas que caen en la cesta y la tira que baja de la impresora), acercándose un poco
   const T = V(0, 0.45, 0.58), Pc = V(0.85, 0.30, 1.55);
@@ -921,14 +994,16 @@ function planoImpresora(S, c, tl) {
 
 // la pila de listados tan alta como una persona junto a una mesa de oficina; ella, silueta oscura a contraluz delante de una ventana
 // de perfiles de acero (de las de los sesenta) y la pila a su lado, contra la pared, con la luz de la ventana de lado
-const VENT = { x0: -1.85, x1: -0.24, y0: 0.92, y1: 1.88 };
+const VENT = { x0: -1.85, x1: -0.24, y0: 0.92, y1: 1.78 };   // (el dintel por debajo del rótulo: el texto blanco va sobre la pared oscura, no sobre el cielo)
 async function escenaPila(S) {
   const G = new THREE.Group(); G.name = 'pila';
   G.add(sueloVinilo());
   // la pared con el hueco de la ventana (cuatro paños de 12 cm de grueso, cara en z = −1)
   const mPared = new THREE.MeshStandardMaterial({ color: 0x84907f, roughness: 0.92 }), { x0, x1, y0, y1 } = VENT;
-  const paño = (a, b, c, d) => { const m = new THREE.Mesh(new THREE.BoxGeometry(b - a, d - c, 0.12), mPared); m.position.set((a + b) / 2, (c + d) / 2, -1.06); m.castShadow = m.receiveShadow = true; G.add(m); };
-  paño(-6, x0, 0, 4); paño(x1, 6, 0, 4); paño(x0, x1, 0, y0); paño(x0, x1, y1, 4);
+  const paño = (a, b, c, d, dz = 0) => { const m = new THREE.Mesh(new THREE.BoxGeometry(b - a, d - c, 0.12), mPared); m.position.set((a + b) / 2, (c + d) / 2, -1.06 + dz); m.castShadow = m.receiveShadow = true; G.add(m); };
+  // (los de encima y debajo de la ventana, 2 cm más anchos y medio milímetro por delante: tapan la junta con los de los lados, por donde
+  // asomaba una raya de luz)
+  paño(-6, x0, 0, 4); paño(x1, 6, 0, 4); paño(x0 - 0.02, x1 + 0.02, 0, y0, 0.0005); paño(x0 - 0.02, x1 + 0.02, y1, 4, 0.0005);
   // carpintería de acero oscuro: marco, dos montantes y un travesaño bajo (a la espalda, no a la altura de los hombros); vierteaguas
   const acero = new THREE.MeshStandardMaterial({ color: 0x2b2e2f, roughness: 0.5, metalness: 0.6 });
   const perfil = (w, h, x, y) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, 0.05), acero); m.position.set(x, y, -1.06); m.castShadow = true; G.add(m); };
@@ -981,10 +1056,11 @@ function planoPila(S, c) {
   const k = c.k;
   camara(S, V(lerp(-0.50, -0.47, k), lerp(1.26, 1.25, k), lerp(3.15, 3.05, k)), V(-0.30, 0.98, -0.45), 34, 0.05, 40);
   E.G.updateMatrixWorld(true);
-  const cam = S.cam, d = 1.2, top = E.pila.localToWorld(V(0, E.altoPila, 0.1));
+  // la línea acaba EN la pila (en la cara de delante, 20 cm por debajo de arriba: con el punto en lo alto parecía señalar al vacío)
+  const cam = S.cam, d = 1.2, enPila = E.pila.localToWorld(V(0.02, E.altoPila - 0.20, 0.15));
   const op = sm(c.u, 0.06, 0.24);
   return { entorno: 'softbox', entornoOpc: { int: 0.05, fondo: 0x000000 }, exposicion: 1.0,
-    rotulos: [{ txt: '• MARGARET HAMILTON Y SU EQUIPO', pos: enPantalla(cam, 0, 0.86, d), w: anchoPant(cam, 0.92, d), op, linea: top, lineaDesde: enPantalla(cam, 0.12, 0.82, d) }] };
+    rotulos: [{ txt: '• MARGARET HAMILTON Y SU EQUIPO', pos: enPantalla(cam, 0, 0.76, d), w: anchoPant(cam, 0.92, d), op, linea: enPila, lineaDesde: enPantalla(cam, 0.14, 0.725, d) }] };
 }
 
 // el código de cerca: una hoja impresa (las letras con el golpe de la impresora en el papel) y la cámara que se desliza por las líneas

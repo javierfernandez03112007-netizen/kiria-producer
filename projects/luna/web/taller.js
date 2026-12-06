@@ -31,32 +31,16 @@ function ponCamara(S, p, m, fov, near = 0.005) {
 // ================================================================== MEDIDAS DEL MÓDULO
 // núcleo de ferrita: radios exterior e interior, altura, inclinación del eje (gira sobre y: el agujero mira a +z y un poco a ±x, como en
 // los planos de núcleos de verdad; así un hilo que va a lo largo de x atraviesa el agujero)
-const NUC = { RE: 0.0022, RI: 0.00125, H: 0.0016, INC: 0.75 };
+const NUC = { RE: 0.0022, RI: 0.0013, H: 0.0011, INC: 0.75, RC: 0.00012 };   // RC: radio de las aristas (proporciones de un núcleo de verdad, ≈ 10:6:2,5)
 // NF filas de NC núcleos (paso PX), separadas PY; NW hilos por fila; bastidor: ancho de barra BAR, grosor ESP; márgenes MX, MY
-const MOD = { NF: 8, NC: 28, PX: 0.0052, PY: 0.0098, NW: 32, BAR: 0.009, ESP: 0.008, MX: 0.012, MY: 0.0075 };
+const MOD = { NF: 8, NC: 28, PX: 0.0052, PY: 0.0098, NW: 40, BAR: 0.009, ESP: 0.008, MX: 0.012, MY: 0.0075 };
 const LX = MOD.NC * MOD.PX;
 const IW = LX + 2 * MOD.MX, IH = MOD.NF * MOD.PY + 2 * MOD.MY;      // hueco del bastidor
 const MW = IW + 2 * MOD.BAR, MH = IH + 2 * MOD.BAR;                 // bastidor entero (≈ 188 × 111 mm)
 const xN = i => (i - (MOD.NC - 1) / 2) * MOD.PX;
 const yF = r => (r - (MOD.NF - 1) / 2) * MOD.PY;
-const HR = 0.00007;                                                // radio del hilo de cobre (0,14 mm)
-const PLAT = 0.00125;                                              // medio tramo recto del hilo en cada núcleo
-// posición de cada hilo dentro del haz que cruza un núcleo (8 × 4 huecos) y la capa por la que rodea los núcleos
-const slotY = j => (-0.0008 + (j % 8) * (0.0016 / 7));
-const slotZ = j => (-0.00026 + Math.floor(j / 8) * (0.00052 / 3));
+const HR = 0.00006;                                                // radio del hilo de cobre (0,12 mm)
 const bit = (r, j, i) => (rnd(r * 977.1 + j * 131.7 + i * 7.31) < 0.5 ? 1 : 0);
-// por dónde rodea un hilo el núcleo que no cruza: 0 por arriba, 1 por abajo, 2 por delante, 3 por detrás (como en los módulos de verdad:
-// el haz se abre alrededor de cada núcleo por todos lados)
-const lado = (r, j, i) => Math.floor(rnd(r * 313.3 + j * 17.3 + i * 3.71) * 4);
-// [y, z, desplazamiento del tramo recto en x] del hilo que rodea un núcleo (inclinado +1/−1) por el lado s. Por delante y por detrás el
-// tramo se corre hacia donde está el canto del anillo inclinado (así no lo roza)
-function rodea(j, s, inc) {
-  if (s < 2) { const e = NUC.RE + HR + 0.00022 + (j % 8) * 0.00008 + Math.floor(j / 8) * 0.00003; return [s === 0 ? e : -e, slotZ(j), 0]; }
-  const e = NUC.RE + HR + 0.00016 + (j % 8) * 0.00006 + Math.floor(j / 8) * 0.00004, f = s === 2 ? 1 : -1;
-  return [slotY(j) * 0.7, f * e, -f * inc * 0.0008];
-}
-// un poco de desorden (hilos tejidos a mano: no van en una rejilla perfecta)
-const jit = (r, j, i, k) => (rnd(r * 71.3 + j * 13.1 + i * 2.9 + k * 0.37) - 0.5) * 0.00018;
 
 // ================================================================== TEXTURAS (una vez)
 let TX = null;
@@ -95,6 +79,9 @@ function texturas() {
   return TX;
 }
 
+// cobre esmaltado: rojizo y cálido. El hilo mide 1–3 píxeles en pantalla y casi todo lo que se ve de él es reflejo rasante, que en un metal
+// puro sale blanco: por eso el color va muy saturado, sin capa transparente blanca encima, y con algo de color propio (el esmalte ámbar)
+function matCobre() { return new THREE.MeshPhysicalMaterial({ color: 0xb4521f, metalness: 0.82, roughness: 0.34, clearcoat: 0.12, clearcoatRoughness: 0.3, specularColor: new THREE.Color(0xffb27a), specularIntensity: 0.6 }); }
 // ================================================================== MATERIALES DEL MÓDULO (nuevos en cada llamada; las texturas, compartidas)
 function matsModulo() {
   const T = texturas();
@@ -102,8 +89,8 @@ function matsModulo() {
   return {
     alu: new THREE.MeshStandardMaterial({ color: 0xbcbfc2, metalness: 1, roughness: 1, roughnessMap: rep(T.cepR, 1, 1), normalMap: rep(T.cepN, 1, 1), normalScale: new THREE.Vector2(0.1, 0.1) }),
     aluTapa: new THREE.MeshStandardMaterial({ color: 0xaeb2b6, metalness: 1, roughness: 1, roughnessMap: rep(T.cepR, 1, 1), normalMap: rep(T.cepN, 1, 1), normalScale: new THREE.Vector2(0.1, 0.1) }),
-    ferrita: new THREE.MeshStandardMaterial({ color: 0x2c2c2e, roughness: 1, roughnessMap: rep(T.ferR, 6, 2), normalMap: rep(T.ferN, 6, 2), normalScale: new THREE.Vector2(0.45, 0.45), metalness: 0.2 }),
-    cobre: new THREE.MeshPhysicalMaterial({ color: 0xe0956a, metalness: 1, roughness: 0.28, clearcoat: 1, clearcoatRoughness: 0.1 }),
+    ferrita: new THREE.MeshStandardMaterial({ color: 0x353437, roughness: 1.25, roughnessMap: rep(T.ferR, 14, 4), normalMap: rep(T.ferN, 14, 4), normalScale: new THREE.Vector2(0.22, 0.22), metalness: 0.15 }),
+    cobre: matCobre(),
     fenol: new THREE.MeshStandardMaterial({ color: 0x5b3b25, roughness: 0.45, metalness: 0 }),
     acero: new THREE.MeshStandardMaterial({ color: 0xc9ccd0, metalness: 1, roughness: 0.28 }),
     estano: new THREE.MeshStandardMaterial({ color: 0xd6d8da, metalness: 1, roughness: 0.22 }),
@@ -135,37 +122,204 @@ function geoDeArrays(A) {
   return g;
 }
 // núcleo de ferrita: perfil rectangular con las aristas redondeadas, girado alrededor de z
-function geoNucleo(n = 36, RE = NUC.RE, RI = NUC.RI, H = NUC.H, rc = 0.0003, nc = 4) {
+function geoNucleo(n = 36, RE = NUC.RE, RI = NUC.RI, H = NUC.H, rc = NUC.RC, nc = 4) {
   const P = [], arc = (cx, cz, a0) => { for (let k = 0; k <= nc; k++) { const a = a0 + (k / nc) * PI / 2; P.push([cx + Math.cos(a) * rc, cz + Math.sin(a) * rc]); } };
   P.push([(RI + RE) / 2, -H / 2]);
   arc(RE - rc, -H / 2 + rc, -PI / 2); arc(RE - rc, H / 2 - rc, 0); arc(RI + rc, H / 2 - rc, PI / 2); arc(RI + rc, -H / 2 + rc, PI);
   P.push([(RI + RE) / 2, -H / 2]);
   return torno(P, n, { ru: 1 });
 }
-// recorrido de un hilo (fila r, hilo j) a lo largo de x: tramos rectos en cada núcleo (por dentro o por fuera) y transiciones suaves;
-// en los extremos, el abanico hacia las regletas de terminales de las barras laterales. bits(i) → 1/0, ladoDe(i) → ±1
-function recorrido(r, j, bits, ladoDe, nc = MOD.NC, x0 = xN(0), px = MOD.PX, term = true) {
-  const T = [];
-  const yt = (j - (MOD.NW - 1) / 2) * 0.00022, xl = x0 - px / 2 - (term ? MOD.MX - px / 2 : px * 0.6), xr = x0 + (nc - 0.5) * px + (term ? MOD.MX - px / 2 : px * 0.6);
-  T.push([xl - 0.004, xl, term ? yt : slotY(j), term ? 0 : slotZ(j)]);
-  for (let i = 0; i < nc; i++) {
-    const x = x0 + i * px, inc = i % 2 ? -1 : 1, jy = jit(r, j, i, 1), jz = jit(r, j, i, 2) * 0.5;
-    if (bits(i)) T.push([x - PLAT, x + PLAT, slotY(j) + jy * 0.6, slotZ(j) + jz * 0.6]);
-    else { const [y, z, dx] = rodea(j, ladoDe(i), inc); T.push([x + dx - PLAT * 1.1, x + dx + PLAT * 1.1, y + jy, z + jz]); }
-  }
-  T.push([xr, xr + 0.004, term ? yt : slotY(j), term ? 0 : slotZ(j)]);
-  return T;
+// ================================================================== EL RECORRIDO DE LOS HILOS (curvas suaves; ningún hilo atraviesa la ferrita)
+// Cada hilo va a lo largo de x. En cada núcleo pasa POR DENTRO (1: en un haz apretado dentro del agujero) o lo RODEA por arriba o por abajo
+// (0: en una cinta pegada al canto del anillo). Entre núcleo y núcleo, curva cúbica con la tangente horizontal en cada núcleo (sin tramos
+// rectos ni esquinas); los que cambian de arriba a abajo cruzan por el lado libre del hueco (los anillos van inclinados a un lado y a otro).
+// Al final se aparta cada punto de la ferrita (distancia con signo al anillo de verdad) y del paso de la aguja, y se suaviza un poco: lo
+// comprueba hilosHolgura() (el laboratorio lo imprime).
+const HOLG = 0.00004;                                                // holgura mínima entre la superficie del hilo y la ferrita (0,04 mm)
+const SPH = 0.000145;                                              // separación entre hilos vecinos de un haz (diámetro 0,12 mm)
+const ladoH = (r, j, i) => (rnd(r * 313.3 + j * 17.3 + i * 3.71) < 0.5 ? 0 : 1);   // por dónde rodea: 0 arriba, 1 abajo
+// distancia con signo de (px, py, pz) (coordenadas de la fila) a la ferrita de un núcleo en (cx, 0, 0) inclinado ang sobre y
+function sdAnillo(px, py, pz, cx, ang, N = NUC) {
+  const c = Math.cos(ang), s = Math.sin(ang), dx = px - cx, lx = dx * c - pz * s, lz = dx * s + pz * c;
+  const qx = Math.abs(Math.hypot(lx, py) - (N.RI + N.RE) / 2) - ((N.RE - N.RI) / 2 - N.RC), qz = Math.abs(lz) - (N.H / 2 - N.RC);
+  return Math.hypot(Math.max(qx, 0), Math.max(qz, 0)) + Math.min(Math.max(qx, qz), 0) - N.RC;
 }
-function muestrear(T, paso) {
-  const out = [], x0 = T[0][0], x1 = T[T.length - 1][1]; let s = 0;
-  for (let x = x0; x <= x1 + 1e-9; x += paso) {
-    while (s < T.length - 1 && x > T[s][1]) { if (x < T[s + 1][0]) break; s++; }
-    let y, z; const a = T[s];
-    if (x <= a[1] || s === T.length - 1) { y = a[2]; z = a[3]; }
-    else { const b = T[s + 1], k = sm(x, a[1], b[0]); y = lerp(a[2], b[2], k); z = lerp(a[3], b[3], k); }
-    out.push(V(x, y, z));
+// distancia de p al segmento a–b menos el radio r (un cilindro: la aguja)
+function sdCil(px, py, pz, a, b, r) {
+  const ux = b[0] - a[0], uy = b[1] - a[1], uz = b[2] - a[2], L2 = ux * ux + uy * uy + uz * uz;
+  let t = ((px - a[0]) * ux + (py - a[1]) * uy + (pz - a[2]) * uz) / L2; t = t < 0 ? 0 : t > 1 ? 1 : t;
+  return Math.hypot(px - a[0] - ux * t, py - a[1] - uy * t, pz - a[2] - uz * t) - r;
+}
+// obstáculos de una fila: los núcleos (y la aguja, si pasa por esta fila): { x0, x1, sd, lib }
+function obstaculosFila(nc, x0, px, inc, extra = []) {
+  const O = [];
+  for (let i = 0; i < nc; i++) { const cx = x0 + i * px, ang = (i % 2 ? -1 : 1) * inc; O.push({ x0: cx - NUC.RE - 0.0008, x1: cx + NUC.RE + 0.0008, sd: (x, y, z) => sdAnillo(x, y, z, cx, ang), lib: HR + HOLG }); }
+  return cubos(O.concat(extra));
+}
+// los obstáculos repartidos en cubos de 1 mm a lo largo de x (O.en(x) → los que pueden tocar un punto en x)
+function cubos(O) {
+  const xa = Math.min(...O.map(o => o.x0)), xb = Math.max(...O.map(o => o.x1)), n = Math.ceil((xb - xa) / 0.001) + 1, B = Array.from({ length: n }, () => []);
+  for (const o of O) for (let k = Math.floor((o.x0 - xa) / 0.001); k <= Math.floor((o.x1 - xa) / 0.001); k++) B[k].push(o);
+  const vacio = [];
+  O.en = x => { const k = Math.floor((x - xa) / 0.001); return k >= 0 && k < n ? B[k] : vacio; };
+  return O;
+}
+// aparta del obstáculo (solo en y, z: x se queda) los puntos que estén demasiado cerca; devuelve la peor distancia que queda (≥ 0 = libre)
+function aparta(P, O, pasadas = 4) {
+  let peor = Infinity; const h = 1e-6;
+  for (const p of P) for (const o of O.en(p[0])) {
+    if (p[0] < o.x0 || p[0] > o.x1) continue;
+    for (let k = 0; k < pasadas; k++) {
+      const d = o.sd(p[0], p[1], p[2]);
+      if (d >= o.lib) break;
+      const gy = (o.sd(p[0], p[1] + h, p[2]) - o.sd(p[0], p[1] - h, p[2])) / (2 * h), gz = (o.sd(p[0], p[1], p[2] + h) - o.sd(p[0], p[1], p[2] - h)) / (2 * h), g = Math.hypot(gy, gz);
+      if (g < 1e-6) { p[1] += (p[1] >= 0 ? 1 : -1) * (o.lib - d); continue; }
+      const m = (o.lib - d) * 1.05 / Math.max(0.25, g); p[1] += gy / g * m; p[2] += gz / g * m;
+    }
+  }
+  for (const p of P) for (const o of O.en(p[0])) { if (p[0] < o.x0 || p[0] > o.x1) continue; peor = Math.min(peor, o.sd(p[0], p[1], p[2]) - o.lib); }
+  return peor;
+}
+// lo mismo con los puntos de en medio de cada tramo (que la cuerda entre dos puntos libres no corte una esquina del anillo)
+function apartaCuerdas(P, O, veces = 4) {
+  const h = 1e-6;
+  for (let v = 0; v < veces; v++) {
+    let n = 0;
+    for (let k = 0; k < P.length - 1; k++) {
+      const A = P[k], B = P[k + 1];
+      for (const t of [0.25, 0.5, 0.75]) {
+        const x = A[0] + (B[0] - A[0]) * t, y = A[1] + (B[1] - A[1]) * t, z = A[2] + (B[2] - A[2]) * t;
+        for (const o of O.en(x)) {
+          if (x < o.x0 || x > o.x1) continue;
+          const d = o.sd(x, y, z); if (d >= o.lib) continue;
+          const gy = (o.sd(x, y + h, z) - o.sd(x, y - h, z)) / (2 * h), gz = (o.sd(x, y, z + h) - o.sd(x, y, z - h)) / (2 * h), g = Math.hypot(gy, gz) || 1, m = (o.lib - d) * 1.1 / Math.max(0.25, g);
+          A[1] += gy / g * m; A[2] += gz / g * m; B[1] += gy / g * m; B[2] += gz / g * m; n++;
+        }
+      }
+    }
+    if (!n) break;
+  }
+}
+function suaviza(P, lam, fijos = 3) {
+  const Y = P.map(p => p[1]), Z = P.map(p => p[2]);
+  for (let k = fijos; k < P.length - fijos; k++) { P[k][1] = Y[k] + lam * ((Y[k - 1] + Y[k + 1]) / 2 - Y[k]); P[k][2] = Z[k] + lam * ((Z[k - 1] + Z[k + 1]) / 2 - Z[k]); }
+}
+// Hermite cúbica por nudos { x, y, z, dy, dz } muestreada cada paso
+function hermite(K, paso, uniforme = false) {
+  const out = []; let s = 0;
+  const ev = x => {
+    while (s < K.length - 2 && x > K[s + 1].x) s++;
+    while (s > 0 && x < K[s].x) s--;
+    const a = K[s], b = K[s + 1], dx = b.x - a.x, t = Math.min(1, Math.max(0, (x - a.x) / dx)), t2 = t * t, t3 = t2 * t;
+    const h00 = 2 * t3 - 3 * t2 + 1, h10 = t3 - 2 * t2 + t, h01 = -2 * t3 + 3 * t2, h11 = t3 - t2;
+    return [x, h00 * a.y + h10 * dx * a.dy + h01 * b.y + h11 * dx * b.dy, h00 * a.z + h10 * dx * a.dz + h01 * b.z + h11 * dx * b.dz];
+  };
+  const x1 = K[K.length - 1].x; let x = K[0].x, p = ev(x); out.push(p);
+  while (x < x1 - 1e-9) {
+    let st = paso, q;
+    for (let k = 0; k < 4; k++) { q = ev(Math.min(x1, x + st)); if (uniforme || Math.hypot(q[1] - p[1], q[2] - p[2]) <= paso * 0.7 || st < paso * 0.2) break; st *= 0.5; }
+    x = q[0]; p = q; out.push(p);
   }
   return out;
+}
+// los caminos de los hilos js de la fila r (coordenadas de la fila). o = { nc, x0, px, inc, bits(j, i), lado(j, i), term (abanico a las
+// regletas), paso, aguja: { i, c: [x, y, z], d: [x, y, z], R } (el núcleo por el que pasa la aguja, un punto de su eje, su dirección y radio) }
+function caminosFila(r, js, o) {
+  const { nc, x0, px, inc } = o, paso = o.paso || 0.0002, nw = o.nw || js.length;
+  // el sitio de cada hilo en cada núcleo
+  const sitio = js.map(() => new Array(nc));
+  const orden = js.map((j, k) => { const a = k * 2.39996, rr = Math.sqrt((k + 0.5) / js.length); return [rr * Math.sin(a), rr * Math.cos(a)]; });   // espiral de Vogel
+  for (let i = 0; i < nc; i++) {
+    const T = [], U = [], D = [];
+    js.forEach((j, k) => (o.bits(j, i) ? T : o.lado(j, i) === 0 ? U : D).push(k));
+    // por dentro: filas de 1–3 hilos apilados en y (en el núcleo de la aguja, abajo del todo: la aguja pasa por la parte de arriba)
+    {
+      const n = T.length, ncol = n <= 4 ? 1 : n <= 12 ? 2 : 3, nf = Math.ceil(n / ncol), ag = o.aguja && o.aguja.i === i;
+      T.sort((a, b) => orden[a][0] - orden[b][0]);
+      for (let q = 0; q < nf; q++) {
+        const fila = T.slice(q * ncol, q * ncol + ncol).sort((a, b) => orden[a][1] - orden[b][1]);
+        fila.forEach((k, c) => { sitio[k][i] = [ag ? -0.00088 + q * SPH * 0.9 : (q - (nf - 1) / 2) * SPH, (c - (fila.length - 1) / 2) * SPH * (ag ? 1.1 : 1)]; });
+      }
+    }
+    // por fuera: una cinta de hasta 5 hilos en z, en capas, pegada al canto de arriba o de abajo
+    for (const [L, sg] of [[U, 1], [D, -1]]) {
+      L.sort((a, b) => orden[a][1] - orden[b][1]);
+      const nl = Math.ceil(L.length / 5);
+      for (let c = 0; c < nl; c++) {
+        const capa = L.slice(c * 5, c * 5 + 5);
+        capa.forEach((k, q) => { sitio[k][i] = [sg * (NUC.RE + HR + HOLG + 0.00003 + c * SPH * 0.87), ((q - (capa.length - 1) / 2) + (c % 2) * 0.5) * SPH]; });
+      }
+    }
+  }
+  const O = obstaculosFila(nc, x0, px, inc, o.aguja ? [(() => {
+    const A = o.aguja, a = [A.c[0] - A.d[0] * 0.006, A.c[1] - A.d[1] * 0.006, A.c[2] - A.d[2] * 0.006], b = [A.c[0] + A.d[0] * 0.11, A.c[1] + A.d[1] * 0.11, A.c[2] + A.d[2] * 0.11];
+    return { x0: Math.min(a[0], b[0]) - 0.001, x1: Math.max(a[0], b[0]) + 0.001, sd: (x, y, z) => sdCil(x, y, z, a, b, A.R), lib: HR + HOLG + 0.00002 };
+  })()] : []);
+  const res = [];
+  js.forEach((j, k) => {
+    const yt = (j - (nw - 1) / 2) * 0.00022, xl = x0 - px / 2 - (o.term ? o.mx - px / 2 : px * 0.6), xr = x0 + (nc - 0.5) * px + (o.term ? o.mx - px / 2 : px * 0.6);
+    const e0 = o.term ? [yt, 0] : sitio[k][0], e1 = o.term ? [yt, 0] : sitio[k][nc - 1];
+    const K = [{ x: xl - 0.004, y: e0[0], z: e0[1], dy: 0, dz: 0 }, { x: xl, y: e0[0], z: e0[1], dy: 0, dz: 0 }];
+    for (let i = 0; i < nc; i++) {
+      const cx = x0 + i * px, s = sitio[k][i];
+      K.push({ x: cx, y: s[0], z: s[1], dy: 0, dz: 0 });
+      if (i < nc - 1) {
+        // de arriba a abajo (o al revés) o de un lado al agujero: cruza el hueco entre los dos anillos por el lado libre (delante si este anillo
+        // está inclinado a la derecha, detrás si a la izquierda), con un nudo intermedio
+        const s2 = sitio[k][i + 1], dy = Math.abs(s2[0] - s[0]);
+        if (Math.abs(s[0]) > NUC.RE && Math.abs(s2[0]) > NUC.RE && s[0] * s2[0] > 0) K.push({ x: cx + px / 2, y: (s[0] + s2[0]) / 2 * 0.74, z: (s[1] + s2[1]) / 2, dy: 0, dz: 0 });
+        else if (dy > 0.0012) {
+          const lib = (i % 2 ? -1 : 1), zc = lib * Math.min(0.0011, 0.00045 + dy * 0.18);
+          K.push({ x: cx + px / 2, y: (s[0] + s2[0]) / 2, z: (s[1] + s2[1]) / 2 + zc, dy: (s2[0] - s[0]) / px * 1.25, dz: 0 });
+        }
+      }
+    }
+    K.push({ x: xr, y: e1[0], z: e1[1], dy: 0, dz: 0 }, { x: xr + 0.004, y: e1[0], z: e1[1], dy: 0, dz: 0 });
+    const P = hermite(K, paso);
+    aparta(P, O, 6);
+    for (let it = 0; it < (o.it ?? 5); it++) { suaviza(P, 0.4); aparta(P, O, 4); }
+    aparta(P, O, 8); apartaCuerdas(P, O);
+    const peor = aparta(P, O, 8);
+    res.push({ j, P, peor });
+  });
+  res.O = O;
+  return res;
+}
+// quita los puntos que sobran (tramos casi rectos): se queda con un punto cuando lo que se salta se aparta más de tol de la cuerda o el
+// tramo pasa de maxL; si un tramo que queda se acerca a un obstáculo (O), se vuelve a partir
+function aligera(P, tol, maxL, O = null) {
+  const out = [P[0]]; let a = 0;
+  const libre = (A, B) => { for (let s = 1; s < 6; s++) { const x = A[0] + (B[0] - A[0]) * s / 6, y = A[1] + (B[1] - A[1]) * s / 6, z = A[2] + (B[2] - A[2]) * s / 6; for (const o of O.en(x)) if (x >= o.x0 && x <= o.x1 && o.sd(x, y, z) < o.lib * 0.75) return false; } return true; };
+  for (let b = 2; b < P.length; b++) {
+    const A = P[a], B = P[b], ux = B[0] - A[0], uy = B[1] - A[1], uz = B[2] - A[2], L = Math.hypot(ux, uy, uz);
+    let mal = L > maxL;
+    for (let k = a + 1; k < b && !mal; k++) {
+      const Q = P[k], t = ((Q[0] - A[0]) * ux + (Q[1] - A[1]) * uy + (Q[2] - A[2]) * uz) / (L * L);
+      if (Math.hypot(Q[0] - A[0] - ux * t, Q[1] - A[1] - uy * t, Q[2] - A[2] - uz * t) > tol) mal = true;
+    }
+    if (!mal && O && !libre(A, B)) mal = true;
+    if (mal) { out.push(P[b - 1]); a = b - 1; }
+  }
+  out.push(P[P.length - 1]);
+  return out;
+}
+// la malla de los hilos de una fila (la misma geometría para todos los módulos iguales: rellenos.js pide seis)
+const GEO_HILOS = new Map();
+function geoHilosFila(r, alto, o) {
+  const nh = Math.min(MOD.NW, o.hilos ? o.hilos[r] : MOD.NW), ag = o.aguja && o.aguja.fila === r ? o.aguja : null, key = [r, alto, nh, ag ? ag.i : -1].join(':');
+  if (GEO_HILOS.has(key)) return GEO_HILOS.get(key);
+  const js = []; for (let j = 0; j < nh; j++) if (alto || j % 2 === 0) js.push(j);
+  let g = null;
+  if (js.length) {
+    const res = caminosFila(r, js, { nc: MOD.NC, x0: xN(0), px: MOD.PX, inc: NUC.INC, bits: (j, i) => bit(r, j, i), lado: (j, i) => ladoH(r, j, i), term: true, mx: MOD.MX, paso: alto ? 0.0002 : 0.0004, aguja: ag, nw: MOD.NW });
+    const A = { pos: [], nor: [], idx: [] }, y0 = yF(r);
+    let peor = Infinity;
+    for (const w of res) { peor = Math.min(peor, w.peor); tuboEn(aligera(w.P, alto ? 0.000015 : 0.00003, alto ? 0.0015 : 0.0025, res.O).map(p => V(p[0], p[1] + y0, p[2])), HR, alto ? 5 : 4, A); }
+    if (peor < -2e-7) console.error('ERROR hilos: un hilo de la fila ' + r + ' toca la ferrita o la aguja (' + (peor * 1000).toFixed(3) + ' mm)');
+    g = geoDeArrays(A); g.computeBoundingSphere();
+  }
+  GEO_HILOS.set(key, g);
+  return g;
 }
 
 // ================================================================== EL MÓDULO DE MEMORIA DE CUERDAS (exportado)
@@ -202,22 +356,17 @@ export function moduloCuerdas(S, detalle = 'alto', o = {}) {
   }
   // núcleos de ferrita (uno por instancia), inclinados a un lado y a otro; y los hilos de cobre: en cada fila, NW hilos que pasan por dentro
   // (1) o por fuera (0) de cada núcleo. Una malla por fila (así, en los primeros planos, las filas que no se ven no se pintan)
-  const geoN = geoNucleo(alto ? 32 : 18, NUC.RE, NUC.RI, NUC.H, 0.0003, alto ? 3 : 2), o3 = new THREE.Object3D();
+  const geoN = geoNucleo(alto ? 40 : 18, NUC.RE, NUC.RI, NUC.H, NUC.RC, alto ? 3 : 2), o3 = new THREE.Object3D();
   const nuc = new THREE.Group(), hil = new THREE.Group(); nuc.name = 'nucleos'; hil.name = 'hilos'; G.add(nuc, hil);
-  const paso = MOD.PX / (alto ? 6 : 3), rs = alto ? 5 : 4;
   for (let r = 0; r < MOD.NF; r++) {
     const nr = new THREE.InstancedMesh(geoN, M.ferrita, MOD.NC);
     for (let i = 0; i < MOD.NC; i++) { o3.position.set(xN(i), yF(r), 0); o3.rotation.set(0, (i % 2 ? -1 : 1) * NUC.INC, 0); o3.updateMatrix(); nr.setMatrixAt(i, o3.matrix); }
     nr.castShadow = nr.receiveShadow = true; nr.computeBoundingSphere(); nuc.add(nr);
-    const A = { pos: [], nor: [], idx: [] }, nh = o.hilos ? o.hilos[r] : MOD.NW;
-    for (let j = 0; j < MOD.NW; j++) {
-      if (j >= nh || (!alto && j % 2)) continue;
-      tuboEn(muestrear(recorrido(r, j, i => bit(r, j, i), i => lado(r, j, i)), paso).map(p => p.add(V(0, yF(r), 0))), HR, rs, A);
-    }
-    if (A.pos.length) { const mh = new THREE.Mesh(geoDeArrays(A), M.cobre); mh.castShadow = true; mh.receiveShadow = true; mh.geometry.computeBoundingSphere(); hil.add(mh); }
+    const gh = geoHilosFila(r, alto, o);
+    if (gh) { const mh = new THREE.Mesh(gh, M.cobre); mh.castShadow = true; mh.receiveShadow = true; hil.add(mh); }
   }
   // tapa con bisagra arriba (oculta salvo que se pida): chapa cepillada con reborde y cuatro tornillos
-  const piv = new THREE.Group(), RIM = 0.0075; piv.position.set(0, MH / 2, MOD.ESP / 2 + RIM + 0.0004); G.add(piv);
+  const piv = new THREE.Group(), RIM = 0.0075; piv.position.set(0, MH / 2, MOD.ESP / 2 + RIM + 0.0011); G.add(piv);
   {
     const s = new THREE.Shape(), w = MW / 2 + 0.0008, h = MH + 0.0016, rr = 0.004;
     s.moveTo(-w + rr, -h); s.lineTo(w - rr, -h); s.quadraticCurveTo(w, -h, w, -h + rr); s.lineTo(w, -rr); s.quadraticCurveTo(w, 0, w - rr, 0); s.lineTo(-w + rr, 0); s.quadraticCurveTo(-w, 0, -w, -rr); s.lineTo(-w, -h + rr); s.quadraticCurveTo(-w, -h, -w + rr, -h);
@@ -723,7 +872,7 @@ function puesto(g, x) {
 function salaTaller(S) {
   const T = texturas(), R = S.R, g = new THREE.Group();
   // pared pintada (yeso) con el hueco de la ventana; alféizar
-  const pared = R.pbr('hormigon', { sinColor: true, color: 0x9ea596, rough: 0.92, normal: 0.25, rep: [3, 3] });
+  const pared = R.pbr('hormigon', { sinColor: true, color: 0x6f766a, rough: 0.92, normal: 0.25, rep: [3, 3] });
   const caja = (w, h, d, m, x, y, z) => { const b = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); b.position.set(x, y, z); b.castShadow = b.receiveShadow = true; R.uvMundo(b.geometry, 0.8); g.add(b); return b; };
   const ZW = ZP - 0.1;
   caja(VEN.x0 + 2.6, 3.2, 0.2, pared, (VEN.x0 - 2.6) / 2, 1.6, ZW); caja(2.6 - VEN.x1, 3.2, 0.2, pared, (VEN.x1 + 2.6) / 2, 1.6, ZW);
@@ -965,7 +1114,7 @@ export async function build(S) {
   G = new THREE.Group(); G.name = 'taller'; S.scene.add(G);
   GT = new THREE.Group(); G.add(GT);
   ANI.sala = salaTaller(S); GT.add(ANI.sala); ANI.cielo = cieloTaller(S); GT.add(ANI.cielo);
-  MODT = moduloCuerdas(S, 'alto', { abierto: true, hilos: [32, 32, 32, 32, 32, 32, 32, 12] }); MODT.position.copy(POS_MOD); GT.add(MODT);
+  MODT = moduloCuerdas(S, 'alto', { abierto: true, hilos: [40, 40, 40, 40, 40, 40, 40, 20], aguja: { fila: FILA_H, i: IA, c: [xN(IA) + NOFF.x, NOFF.y, NOFF.z], d: [NDIR.x, NDIR.y, NDIR.z], R: AG.R } }); MODT.position.copy(POS_MOD); GT.add(MODT);
   const cobre = MODT.userData.mats.cobre;
   // la aguja y su hilo: el trozo que asoma por la punta y el que sale por detrás hacia la bobina
   AGUJA = aguja(); GT.add(AGUJA);
@@ -1054,25 +1203,31 @@ const AN = { N: 6, PASO: 0.0075, BITS: [1, 0, 1, 1, 0, 1], INC: 0.55, HR: 0.0000
 const xA = k => (k - 2.5) * AN.PASO;
 const AX0 = xA(0) - 0.012, AX1 = xA(5) + 0.012;
 function caminoAnillos() {
-  const P = [], sube = NUC.RE + AN.HR + 0.00045;
-  for (let x = AX0; x <= AX1 + 1e-9; x += AN.P) {
-    let y = 0;
-    for (let k = 0; k < AN.N; k++) if (!AN.BITS[k]) { const u = Math.abs(x - xA(k)); y = Math.max(y, sube * (u < 0.0021 ? 1 : u < 0.0039 ? 0.5 + 0.5 * Math.cos((u - 0.0021) / 0.0018 * PI) : 0)); }
-    P.push(V(x, y, 0));
-  }
-  return P;
+  // por dentro del 1.º, por encima del 2.º (en arco, pegado al canto), …: curva cúbica con la tangente horizontal en cada anillo y, después,
+  // apartada de la ferrita y suavizada (como los hilos del módulo); muestreada a paso fijo en x (hiloHasta)
+  const O = [];
+  for (let k = 0; k < AN.N; k++) { const cx = xA(k); O.push({ x0: cx - NUC.RE - 0.0008, x1: cx + NUC.RE + 0.0008, sd: (x, y, z) => sdAnillo(x, y, z, cx, AN.INC), lib: AN.HR + HOLG + 0.00002 }); }
+  cubos(O);
+  const sube = NUC.RE + AN.HR + HOLG + 0.00006, K = [{ x: AX0, y: 0, z: 0, dy: 0, dz: 0 }];
+  for (let k = 0; k < AN.N; k++) K.push({ x: xA(k), y: AN.BITS[k] ? 0 : sube, z: 0, dy: 0, dz: 0 });
+  K.push({ x: AX1 + AN.P, y: 0, z: 0, dy: 0, dz: 0 });
+  const P = hermite(K, AN.P, true);
+  aparta(P, O, 6); for (let it = 0; it < 8; it++) { suaviza(P, 0.4, 2); aparta(P, O, 4); }
+  aparta(P, O, 8); apartaCuerdas(P, O);
+  const peor = aparta(P, O, 8); if (peor < -2e-7) console.error('ERROR el hilo del estudio toca un anillo (' + (peor * 1000).toFixed(3) + ' mm)');
+  return P.map(p => V(p[0], p[1], p[2]));
 }
 function estudioAnillos(S) {
   const g = new THREE.Group(); g.visible = false; g.name = 'anillos';
   const T = texturas(), rep = (t, x, y) => { const c = t.clone(); c.repeat.set(x, y); c.needsUpdate = true; return c; };
   const fer = new THREE.MeshPhysicalMaterial({ color: 0x2b2b2d, roughness: 1, roughnessMap: rep(T.ferR, 4, 1), metalness: 0.12, normalMap: rep(T.ferN, 4, 1), normalScale: new THREE.Vector2(0.35, 0.35), clearcoat: 0.25, clearcoatRoughness: 0.35 });
-  const geo = geoNucleo(80, NUC.RE, NUC.RI, NUC.H, 0.0003, 6);
+  const geo = geoNucleo(96, NUC.RE, NUC.RI, NUC.H, NUC.RC, 5);
   for (let k = 0; k < AN.N; k++) { const m = new THREE.Mesh(geo, fer); m.position.set(xA(k), 0, 0); m.rotation.y = AN.INC; m.castShadow = m.receiveShadow = true; g.add(m); }
   // el hilo (se pinta hasta la punta con drawRange) y su punta cortada (cobre limpio)
-  const cob = new THREE.MeshPhysicalMaterial({ color: 0xe0956a, metalness: 1, roughness: 0.26, clearcoat: 1, clearcoatRoughness: 0.08 });
+  const cob = matCobre(); cob.roughness = 0.3; cob.clearcoat = 0.35; cob.clearcoatRoughness = 0.15;
   const A = { pos: [], nor: [], idx: [] }, P = caminoAnillos(); tuboEn(P, AN.HR, AN.RS, A);
   const hilo = new THREE.Mesh(geoDeArrays(A), cob); hilo.castShadow = hilo.receiveShadow = true; hilo.frustumCulled = false; g.add(hilo);
-  const punta = new THREE.Mesh(new THREE.SphereGeometry(AN.HR * 1.02, 16, 10), new THREE.MeshStandardMaterial({ color: 0xf0b48a, metalness: 1, roughness: 0.18 })); g.add(punta);
+  const punta = new THREE.Mesh(new THREE.SphereGeometry(AN.HR * 1.02, 16, 10), new THREE.MeshStandardMaterial({ color: 0xe0915c, metalness: 1, roughness: 0.2 })); g.add(punta);
   // fondo: un telón gris muy oscuro con la luz en el centro (como un fondo de estudio)
   const bg = canvasTex(512, 512, (c, w, h) => { const gr = c.createRadialGradient(w * 0.45, h * 0.4, 0, w * 0.5, h * 0.5, w * 0.62); gr.addColorStop(0, '#26272a'); gr.addColorStop(0.55, '#111214'); gr.addColorStop(1, '#040405'); c.fillStyle = gr; c.fillRect(0, 0, w, h); });
   const tel = new THREE.Mesh(new THREE.PlaneGeometry(0.5, 0.5), new THREE.MeshBasicMaterial({ map: bg })); tel.position.set(0, 0, -0.09); g.add(tel);
@@ -1150,43 +1305,46 @@ function ponLuna(desde, elev = 15.5, az = -2, diam = 12) {
   else { LUNA_V.userData.sol(V(-0.17, 0.05, 1).applyQuaternion(LUNA_V.quaternion)); LUNA_V.userData.brillo(1.05); }
 }
 const lunaGancho = () => ponLuna(camPrimera(0).p);
-// MACRO del primer fotograma (y del último): solo las yemas del pulgar y del índice sujetando la aguja, el hilo de cobre y los anillos,
-// grandes, y la Luna detrás por la hoja derecha de la ventana. La cámara, a la izquierda de la pinza y algo por debajo de la fila de arriba,
-// mira a la derecha y hacia el fondo (az), un poco hacia arriba (el). k: 0 = primer fotograma; > 0, más cerca; < 0, más lejos
-// la cámara mira perpendicular a la aguja (la aguja cruza el cuadro: la punta en el anillo a la izquierda, las yemas a la derecha y la mano
-// fuera), algo hacia arriba (el) y algo hacia la punta (yaw), hacia la ventana
-const MACRO = { el: 9, yaw: 6, dist: 0.105, fov: 40, luna: [13, -2], c: 0.35 };
+// MACRO del primer fotograma (y del último): la punta de la aguja, con el hilo de cobre asomando, entra en un anillo de la fila de arriba; los
+// anillos, grandes, con sus haces de hilos de cobre; detrás, enorme, la Luna por la hoja central de la ventana. Sin manos (se ven de lejos en
+// «tejer»): la aguja avanza sola. La cámara, delante del anillo, algo a la izquierda y por debajo, mira a la derecha y un poco hacia arriba
+// (así los anillos, inclinados a un lado y a otro, se ven todos de frente: el hilo entra en el agujero, no «atraviesa» la ferrita).
+// Encuadre (y de 1920): la fila de arriba entre ≈ 680 y 1160 (el anillo, ≈ 400 px), la Luna encima y la fila de abajo por debajo de 1560: la
+// franja del texto del final (≈ 1180–1560) queda en la pared oscura. k: 0 = primer fotograma; > 0, más cerca (gancho); < 0, a un lado y
+// a la misma distancia (final: la fila de abajo no sube a la franja del texto)
+const LABM = () => (typeof window !== 'undefined' && window.LAB && window.LAB.macro) || {};
+const MACRO = { az: 18, el: 13, dist: 0.032, fov: 36, luna: [-4, 10], dx: 0.0015, dy: -0.0004 };
 function camMacro(k = 0) {
-  const M = { ...MACRO, ...((typeof window !== 'undefined' && window.LAB && window.LAB.macro) || {}) }, Q = { ...YP, ...((typeof window !== 'undefined' && window.LAB && window.LAB.yemas) || {}) };
-  const n = NDIR, tip = cNucleo(FILA_H, IA).add(NOFF).addScaledVector(n, 0.0035), pin = tip.clone().addScaledVector(n, Q.off);
-  const U0 = V(0, 1, 0).sub(n.clone().multiplyScalar(n.y)).normalize(), v0 = new THREE.Vector3().crossVectors(n, U0).negate();
-  const el = (M.el + 0.4 * k) * D2, yaw = (M.yaw + 1.2 * k) * D2, v = v0.clone().multiplyScalar(Math.cos(el)).addScaledVector(U0, Math.sin(el)).applyAxisAngle(U0, yaw).normalize();
-  const tgt = pin.clone().lerp(tip, M.c), dist = M.dist * (1 - 0.1 * k);
-  return { ...camA(tgt.clone().addScaledVector(v, -dist), tgt, M.fov), near: 0.002, M, az: Math.atan2(v.x, -v.z) / D2, el: Math.asin(v.y) / D2 };
+  const M = { ...MACRO, ...LABM() }, tgt = cNucleo(FILA_H, IA).add(V(M.dx, M.dy, 0));
+  const az = M.az + (k >= 0 ? 1.0 : 2.0) * k, el = M.el + (k >= 0 ? 0.3 : 0.5) * k, dist = M.dist * (1 - 0.12 * Math.max(0, k));
+  return { ...camA(tgt.clone().addScaledVector(dirE(az, el), -dist), tgt, M.fov), near: 0.002, M, az, el };
 }
 // la Luna del macro: fija en el cielo (calculada desde la cámara del primer fotograma)
-function lunaMacro() { const C = camMacro(0); ponLuna(C.p, C.el + C.M.luna[0], C.az + C.M.luna[1], 12); }
-function macroTejido(d) { const tj = tejido(d, NDIR); ponYemas(tj); return tj; }
-
-// «El programa (de la Luna)… se tejió a mano»: el macro con la aguja que avanza y entra en el anillo; la cámara se acerca despacio
+function lunaMacro() { const C = camMacro(0); ponLuna(C.p, C.el + C.M.luna[1], C.az + C.M.luna[0], 12); }
+// la aguja del macro: en el primer fotograma, la punta a 4 mm del centro del anillo (el hilo asoma 1,5 mm); en «tejió», ya en el agujero
+const D0_MACRO = -0.004, V_MACRO = (-0.001 - D0_MACRO) / 2.24;
+function macroTejido(d) { const tj = tejido(d, NDIR); ponYemas(tj); return tj; }   // (con las yemas: solo en el laboratorio)
 function luzMacro() {
   const L = (typeof window !== 'undefined' && window.LAB && window.LAB.luz) || {};
   LUCES.fl.intensity = L.fl ?? 2.2; LUCES.lu.intensity = L.lu ?? 5.0; LUCES.rel.intensity = L.rel ?? 0.9;
 }
-const dirMacro = () => ((typeof window !== 'undefined' && window.LAB && window.LAB.macro && window.LAB.macro.agujaA) ? NDIR : NDIR_M);
+// «El programa (que llevó al hombre a la Luna)… se tejió a mano»: el macro; la aguja avanza y entra en el anillo, la cámara se acerca despacio
 function planoGancho(S, tl, m, dur) {
-  verTaller({ manos: false, yemas: true }); lunaMacro(); luzMacro();
-  macroTejido(-0.0035 + VAG * tl);
-  const C = camMacro(0.9 * sm(tl / dur, 0, 1));
+  verTaller({ manos: false }); lunaMacro(); luzMacro();
+  const tT = m.tejio ?? 2.24, v = (-0.001 - D0_MACRO) / Math.max(0.5, tT);
+  tejido(D0_MACRO + v * Math.max(0, tl));
+  const C = camMacro(0.8 * sm(tl / dur, 0, 1));
   ponCamara(S, C.p, C.m, C.fov, C.near);
   return retTaller(S);
 }
-// el cierre: el mismo macro, un poco más abierto, que se acerca hasta el encuadre del primer fotograma (el último fotograma = el primero)
+// el cierre (sin voz; el texto escrito va en el tercio de abajo): el mismo macro, algo más abierto, que vuelve despacio al encuadre del primer
+// fotograma; la aguja llega a donde empieza el vídeo (el último fotograma = el primero)
 function planoFinal(S, tl, m, dur) {
-  verTaller({ manos: false, yemas: true }); lunaMacro(); luzMacro();
-  const w = tl - dur;
-  macroTejido(-0.0035 + VAG * w);
-  const C = camMacro(-1.6 * (1 - eio(cl(tl / Math.max(0.5, dur - 0.06)))));
+  verTaller({ manos: false }); lunaMacro(); luzMacro();
+  // el último fotograma (tl = dur − 1/30) es el primero del gancho: la aguja llega a D0 y la cámara a k = 0 justo ahí
+  let w = Math.min(0, tl - (dur - 1 / 30)); if (w > -1e-4) w = 0;
+  tejido(D0_MACRO + V_MACRO * w);
+  const C = camMacro(-1 * (1 - eio(cl(tl / Math.max(0.5, dur - 0.05)))));
   ponCamara(S, C.p, C.m, C.fov, C.near);
   return retTaller(S);
 }
@@ -1283,7 +1441,7 @@ function planoPruebaManos(S, tl, m, dur, o) {
   verTaller(); lunaGancho();
   const tj = tejido(-0.0035); posaManos(tj);
   const f = cNucleo(FILA_H, IA).add(V(0.0, 0.012, 0.03)), v = Math.round(tl);
-  if (v === 0) { verTaller({ manos: false, yemas: true }); macroTejido(-0.0035); lunaMacro(); const A = camMacro(0); ponCamara(S, A.p, A.m, A.fov, A.near); }
+  if (v === 0) { verTaller({ manos: false, yemas: true }); macroTejido(-0.0035); lunaMacro(); const A = camMacro(0); ponCamara(S, A.p, A.m, A.fov, A.near); }   // (yemas: prueba)
   else if (v === 4) { const A = camAbierta(0); ponCamara(S, A.p, A.m, A.fov); }
   else if (v === 5) { const q = tj.tip.clone().addScaledVector(NDIR, 0.05); ponCamara(S, q.clone().add(V(-0.02, 0.05, 0.16)), q, 40); }
   else ponCamara(S, [null, f.clone().add(V(0.32, 0.03, 0.05)), f.clone().add(V(0.01, 0.34, 0.06)), f.clone().add(V(0.18, 0.05, -0.26))][v] || f, f, 40);
