@@ -573,14 +573,30 @@ datos oficiales, respuesta al final y pregunta de bando al cierre («¿abogado o
   con el contenedor: si hacen falta otra vez, pedírselas). Presentación (`IMG_9059.mov`, 4,2 s, iPhone a 60 fps, cámara que se acerca
   andando y estable, micro inalámbrico en la mano: la voz llega limpia, con silencio digital entre palabras) editada con
   `compose_presentacion.py`: corte de 0 a 4,00 s, subtítulos Impact palabra a palabra en y = 1430 («Granada» e «inteligencia artificial»
-  en amarillo), voz a −15 LUFS (filtro de graves, compresión suave y loudnorm en dos pasadas), el color de cámara sin tocar y la entrada
-  de gris a color en 0,25 s con un empuje de 1,06 a 1. El «whoosh» del cambio va en el montaje final (encima de la presentación tapaba el «Hoy»).
+  en amarillo), voz a −15 LUFS (filtro de graves, compresión suave y loudnorm en dos pasadas) y el color de cámara sin tocar.
+  **Javi, 6-12: «no pongas aquí nada gris»** (la presentación va JUSTO DESPUÉS del corto en gris: entra ya en color; el «whoosh» del
+  cambio va en el montaje final, que encima de la presentación tapaba el «Hoy») **y «edítalo profesional, añade cosas»** → títulos
+  enormes DETRÁS de él y pegados a la calle: «GRANADA» (Anton blanco, letras que suben una tras otra cuando lo dice, se van en «a la
+  gente») e «IA» (Anton amarillo, entra de golpe en «inteligencia» con un golpe de cámara del 3 % y un golpe grave; el «whoosh» y el
+  golpe, de la biblioteca, en `assets/sfx`). `mascara.py` hace la silueta y el seguimiento (≈ 20 min con 4 núcleos; lo lento se guarda
+  por fotograma en `out/mask/u*`, `s*` y el refinado se repite solo con `--refinar`). Entregada la v2 el 6-12 (4,00 s, −15,1 LUFS).
+  Las «miniaturas» que pidió (trocitos de las entrevistas en pequeño) van en «a preguntar a la gente» cuando lleguen las entrevistas.
   Lecciones: (1) el reconocedor oyó «hemos tenido la call» por «hemos salido a la calle» (acento andaluz, palabras pegadas): comprobarlo
   con el soplo de la «s» (energía por encima de 4 kHz) y con lo que escribe Javi; (2) con trozos de subtítulo de medio segundo,
   `Subs(..., seguido=True)` (nuevo en `engine/subs.py`): el trozo no se apaga antes del cambio y la primera palabra del siguiente entra ya
   entera (si no, 1–2 fotogramas sin texto: parpadeo); (3) color de las grabaciones: decodificar y codificar con la matriz BT.709, rango
   «tv» y `flags=accurate_rnd+full_chroma_int` (sin eso salía medio punto más oscuro). El iPhone graba blancos por encima de 235 y se
-  recortan al pasar a RGB, igual que en cualquier reproductor.
+  recortan al pasar a RGB, igual que en cualquier reproductor; (4) **texto detrás de una persona grabada**: U²-Net de personas
+  (`u2net_human_seg.onnx`) da el borde fino pero se pega a la gente que pasa por detrás cuando la toca en la imagen (hombro, cuello);
+  SAM (vit_b cuantizado de rembg, con una caja y dos puntos sobre él) separa a cada persona → silueta = U²-Net dentro de SAM
+  ensanchada 12 px en la cabeza (el pelo) y 4 px del mentón abajo. Ojo: el decodificador de SAM exportado devuelve la máscara a tamaño
+  completo DESPLAZADA; usar la de ¼ (`low_res_masks`) y escalarla a mano (a 1024, quitar el relleno, a tamaño real). mediapipe no
+  funciona aquí (falta libEGL); (5) **el filtro guiado de OpenCV con guía en color en 0–1 y eps pequeño degenera en un desenfoque**
+  (el borde pasaba de 5 a más de 14 px: halo de calle alrededor del pelo y raya amarilla dentro del jersey): guía en 0–255, eps 10,
+  radio 4. Y al componer, cambiar solo la parte de calle de cada píxel del borde (`detras()` estima la calle de alrededor), no el pelo;
+  (6) **seguimiento por zona** (Lucas-Kanade con ida y vuelta + semejanza con RANSAC, solo con la calle de detrás de cada título): uno
+  de toda la imagen se iba con el suelo (baldosas, muy cerca) y fallaba hasta 60 px en las fachadas en un segundo; (7) ffmpeg
+  `alimiter` trae `level=1` (vuelve a subir la salida al límite): ponerle `level=0`.
 - **«Lotería de Navidad: ¿cuánto te devuelve de verdad tu décimo?» (`projects/loteria_navidad/`, 1-12-2026): elegida por Javi** entre cuatro ideas
   (coche que cae al agua, motor de avión, robo de Amberes, lotería). Guion de 9 frases (140 palabras, ≈ 48 s) con fuentes en `FUENTES.md`: 205 series
   y 4.100 millones de emisión en 2026, 70 % a premios (2.870 M€), el Gordo 400.000 € por décimo con 72.000 para Hacienda (20 % de lo que pasa de
