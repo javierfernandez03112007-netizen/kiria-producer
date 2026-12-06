@@ -997,12 +997,15 @@ function planoImpresora(S, c, tl) {
   const zF = 0.52, zN = zF + PAP.L, ys = 0.055 + (220 + n) * 0.00016, lejos = n % 2 === 0;
   // (la pila apoyada ENCIMA de las varillas del fondo de la cesta, y = 0,05 + 0,0035: antes las varillas se le metían medio grosor)
   const yF = 0.0538; E.pila.scale.y = ys - yF; E.pila.position.set(0, yF + (ys - yF) / 2, (zF + zN) / 2);
-  const phi = (PI / 2) * Math.pow(fr, 1.7);
-  E.hoja.position.set(0, ys + 0.0004, lejos ? zF : zN); E.hoja.rotation.set(lejos ? phi : -phi, 0, 0);
+  // cada hoja EMPIEZA a caer con la inclinación con la que la tira llegaba a su doblez (antes empezaba vertical: al cambiar de hoja, la
+  // tira que bajaba en diagonal hasta el canto de delante se volvía de golpe una hoja vertical, un salto de un fotograma en t = 9,08 s)
+  const Sl = V(0, 1.0, 0.385), H = V(0, ys + 0.0004, lejos ? zF : zN), dH = Sl.clone().lerp(H, 0.5).add(V(0, 0, 0.05)).sub(H).normalize();
+  const phi0 = Math.max(0, Math.atan2(lejos ? dH.z : -dH.z, dH.y)), phi = phi0 + (PI / 2 - phi0) * Math.pow(fr, 1.7);
+  E.hoja.position.copy(H); E.hoja.rotation.set(lejos ? phi : -phi, 0, 0);
   E.hoja.updateMatrixWorld(true);
   // la tira: de la ranura a la punta de la hoja que cae (una curva suave), con el papel que avanza; en cada trepado el papel guarda su
   // pliegue (monte, valle, monte…), que baja con él
-  const Sl = V(0, 1.0, 0.385), Q = E.hoja.localToWorld(V(0, PAP.L, 0)), C = Sl.clone().lerp(Q, 0.5).add(V(0, 0, 0.05));
+  const Q = E.hoja.localToWorld(V(0, PAP.L, 0)), C = Sl.clone().lerp(Q, 0.5).add(V(0, 0, 0.05));
   const p = E.tira.geometry.attributes.position, nT = p.count / 2 - 1, pts = [], tan = [];
   let len = 0;
   for (let i = 0; i <= nT; i++) {
