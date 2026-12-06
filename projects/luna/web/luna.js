@@ -43,39 +43,51 @@ const TEXC = {};
 function lienzo(w, h = w) { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; }
 function texCanvas(c, srgb = false) { const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 1; if (srgb) t.colorSpace = THREE.SRGBColorSpace; return t; }
 
-// Lámina aislante arrugada (kapton aluminizado, «oro», o negro): facetas planas de Voronoi a dos escalas con inclinaciones al azar
-// (lo que hace que una lámina estrujada brille a trozos) y aristas vivas entre facetas, algo más mates.
-function texLamina(N, g, sem) {
-  const key = `lam${N}_${g}_${sem}`; if (TEXC[key]) return TEXC[key];
-  const gb = Math.max(3, Math.round(g / 3.5));
-  const semillas = (n, s0, tilt) => { const o = []; for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) { const k = j * n + i + s0 * 1000; const a = rnd(k * 1.31) * 2 * PI, m = tilt * (0.25 + 0.75 * Math.sqrt(rnd(k * 2.97))); o.push([(i + 0.1 + 0.8 * rnd(k * 3.11)) / n, (j + 0.1 + 0.8 * rnd(k * 5.73)) / n, Math.cos(a) * m, Math.sin(a) * m, rnd(k * 7.71), rnd(k * 4.41)]); } return o; };
-  const A = semillas(g, sem, 0.46), B = semillas(gb, sem + 50, 0.24);
-  const vor = (S, n, u, v, out) => {
-    const ci = Math.floor(u * n), cj = Math.floor(v * n); let d1 = 9, d2 = 9, k1 = 0;
-    for (let dj = -1; dj <= 1; dj++) for (let di = -1; di <= 1; di++) {
-      const ii = (ci + di + n) % n, jj = (cj + dj + n) % n, s = S[jj * n + ii]; let dx = s[0] - u, dy = s[1] - v; dx -= Math.round(dx); dy -= Math.round(dy);
-      const d = dx * dx + dy * dy; if (d < d1) { d2 = d1; d1 = d; k1 = jj * n + ii; } else if (d < d2) d2 = d;
+// Lámina aislante arrugada (kapton aluminizado). Una lámina estrujada y vuelta a estirar es un mosaico de facetas casi planas, de tamaños
+// muy distintos, con pliegues rectos entre ellas: tres escalas de facetas de Voronoi (≈ 22 × 40 cm alargadas, 8 cm y 2,5 cm) cuyas
+// inclinaciones se suman (las grandes inclinan más: así brillan a la vez zonas enteras, como en las fotos) y pliegues algo más mates y
+// oscuros. La textura cubre 2 × 2 m (repeat 0,5 sobre UV en metros).
+function texLamina(N, sem) {
+  const key = `lam${N}_${sem}`; if (TEXC[key]) return TEXC[key];
+  const escala = (nx, ny, s0, tilt) => {
+    const S = new Float32Array(nx * ny * 6);
+    for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) {
+      const k = j * nx + i, h = s0 * 7919 + k * 1.37;
+      const a = rnd(h * 1.31) * 2 * PI, m = tilt * (0.15 + 0.85 * Math.sqrt(rnd(h * 2.97)));
+      S.set([(i + 0.08 + 0.84 * rnd(h * 3.11)) / nx, (j + 0.08 + 0.84 * rnd(h * 5.73)) / ny, Math.cos(a) * m, Math.sin(a) * m, rnd(h * 7.71), rnd(h * 4.41)], k * 6);
     }
-    out[0] = k1; out[1] = (Math.sqrt(d2) - Math.sqrt(d1)) * n; return out;
+    return { S, nx, ny, px: N / nx };
+  };
+  const E = [escala(9, 5, sem, 0.34), escala(25, 25, sem + 50, 0.17), escala(80, 80, sem + 90, 0.075)];
+  const vor = (e, u, v, out) => {
+    const { S, nx, ny } = e, ci = Math.floor(u * nx), cj = Math.floor(v * ny); let d1 = 9, d2 = 9, k1 = 0;
+    for (let dj = -1; dj <= 1; dj++) for (let di = -1; di <= 1; di++) {
+      const o = (((cj + dj + ny) % ny) * nx + ((ci + di + nx) % nx)) * 6;
+      let dx = S[o] - u, dy = S[o + 1] - v; dx = (dx - Math.round(dx)) * nx; dy = (dy - Math.round(dy)) * ny;
+      const d = dx * dx + dy * dy; if (d < d1) { d2 = d1; d1 = d; k1 = o; } else if (d < d2) d2 = d;
+    }
+    out[0] = k1; out[1] = (Math.sqrt(d2) - Math.sqrt(d1)) * e.px; return out;     // distancia al pliegue, en píxeles
   };
   const cN = lienzo(N), cR = lienzo(N), cC = lienzo(N);
   const iN = cN.getContext('2d').createImageData(N, N), iR = cR.getContext('2d').createImageData(N, N), iC = cC.getContext('2d').createImageData(N, N);
-  const oa = [0, 0], ob = [0, 0];
+  const o0 = [0, 0], o1 = [0, 0], o2 = [0, 0];
   for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
     const u = (x + 0.5) / N, v = (y + 0.5) / N;
-    vor(A, g, u, v, oa); vor(B, gb, u, v, ob);
-    const a = A[oa[0]], b = B[ob[0]];
-    const ea = sm(oa[1], 0, 0.10), eb = sm(ob[1], 0, 0.05);
-    // pliegue: junto a la arista la faceta se dobla un poco más (el borde de un pliegue brilla distinto)
-    const nx = a[2] * (1.25 - 0.25 * ea) + b[2] * eb, ny = a[3] * (1.25 - 0.25 * ea) + b[3] * eb, l = Math.hypot(nx, ny, 1), i = (y * N + x) * 4;
+    vor(E[0], u, v, o0); vor(E[1], u, v, o1); vor(E[2], u, v, o2);
+    const A = E[0].S, B = E[1].S, C = E[2].S, a = o0[0], b = o1[0], c = o2[0];
+    const e0 = sm(o0[1], 0, 3), e1 = sm(o1[1], 0, 2.5), e2 = sm(o2[1], 0, 1.5);
+    // junto al pliegue mediano la faceta se dobla algo más (el filo de un pliegue brilla distinto)
+    const nx = A[a + 2] + B[b + 2] * (1.3 - 0.3 * e1) + C[c + 2], ny = A[a + 3] + B[b + 3] * (1.3 - 0.3 * e1) + C[c + 3], l = Math.hypot(nx, ny, 1), i = (y * N + x) * 4;
     iN.data[i] = (nx / l * 0.5 + 0.5) * 255; iN.data[i + 1] = (ny / l * 0.5 + 0.5) * 255; iN.data[i + 2] = (1 / l * 0.5 + 0.5) * 255; iN.data[i + 3] = 255;
-    const r = cl(0.13 + 0.22 * a[4] * a[4] + 0.10 * b[4] + 0.22 * (1 - ea) + 0.12 * (1 - eb)) * 255;
+    const r = cl(0.17 + 0.20 * A[a + 4] + 0.08 * B[b + 4] + 0.04 * C[c + 4] + 0.14 * (1 - e1) + 0.10 * (1 - e0) + 0.05 * (1 - e2)) * 255;
     iR.data[i] = iR.data[i + 1] = iR.data[i + 2] = r; iR.data[i + 3] = 255;
-    const c = (0.80 + 0.11 * b[5] + 0.09 * a[5] - 0.08 * (1 - ea)) * 255;
-    iC.data[i] = iC.data[i + 1] = iC.data[i + 2] = c; iC.data[i + 3] = 255;
+    const cc = cl(0.84 + 0.10 * A[a + 5] + 0.05 * B[b + 5] - 0.12 * (1 - e1) - 0.08 * (1 - e0) - 0.04 * (1 - e2)) * 255;
+    iC.data[i] = iC.data[i + 1] = iC.data[i + 2] = cc; iC.data[i + 3] = 255;
   }
   cN.getContext('2d').putImageData(iN, 0, 0); cR.getContext('2d').putImageData(iR, 0, 0); cC.getContext('2d').putImageData(iC, 0, 0);
-  return (TEXC[key] = { normal: texCanvas(cN), rough: texCanvas(cR), color: texCanvas(cC, true) });
+  const T = { normal: texCanvas(cN), rough: texCanvas(cR), color: texCanvas(cC, true) };
+  for (const k in T) T[k].repeat.set(0.5, 0.5);
+  return (TEXC[key] = T);
 }
 
 // Paneles de la etapa de ascenso (aluminio con imprimación gris clara): juntas, filas de remaches, cada panel algo combado y de un tono
@@ -84,18 +96,18 @@ function texPaneles(N, sem) {
   const h = new Float32Array(N * N).fill(0.5), rough = new Float32Array(N * N).fill(0.5), col = new Float32Array(N * N).fill(1);
   let s = sem * 101 + 7, y0 = 0;
   while (y0 < N) {
-    const hh = Math.min(N - y0, Math.round(N * (0.14 + 0.18 * rnd(s++)))); let x0 = 0;
+    const hh = Math.min(N - y0, Math.round(N * (0.22 + 0.24 * rnd(s++)))); let x0 = 0;
     while (x0 < N) {
-      const ww = Math.min(N - x0, Math.round(N * (0.12 + 0.22 * rnd(s++))));
-      const tono = 0.93 + 0.12 * rnd(s++), ru = 0.36 + 0.2 * rnd(s++), comba = 0.010 + 0.012 * rnd(s++);
+      const ww = Math.min(N - x0, Math.round(N * (0.2 + 0.26 * rnd(s++))));
+      const tono = 0.92 + 0.12 * rnd(s++), ru = 0.34 + 0.22 * rnd(s++), comba = 0.010 + 0.014 * rnd(s++);
       for (let y = y0; y < y0 + hh; y++) for (let x = x0; x < x0 + ww; x++) {
         const u = (x - x0) / ww, v = (y - y0) / hh, i = y * N + x;
         const borde = Math.min(x - x0, x0 + ww - 1 - x, y - y0, y0 + hh - 1 - y);
-        let z = 0.5 + comba * Math.sin(PI * u) * Math.sin(PI * v);
+        let z = 0.5 + comba * Math.sin(PI * u) * Math.sin(PI * v) + 0.006 * fbm(x / N * 14 + sem, y / N * 14, 3);
         if (borde < 1.5) z -= 0.05;                                   // junta
         const rem = borde > 3 && borde < 6.5 && ((x - x0 + y - y0) % 11 === 0) && (borde === 4 || borde === 5);
         if (rem) z += 0.03;                                            // remache
-        h[i] = z; rough[i] = ru + (borde < 2 ? 0.2 : 0); col[i] = tono * (borde < 1.5 ? 0.7 : 1);
+        h[i] = z; rough[i] = ru + (borde < 2 ? 0.15 : 0); col[i] = tono * (borde < 1.5 ? 0.84 : 1);
       }
       x0 += ww;
     }
@@ -184,10 +196,11 @@ const LS_GLSL = `
   d0 = min( d0, 8.0 - d0 ); d1 = min( d1, 8.0 - d1 );
   float tanH = dot( vH0, max( 1.0 - d0, 0.0 ) ) + dot( vH1, max( 1.0 - d1, 0.0 ) );
   float tanE = Lw.y / max( length( Lw.xz ), 1e-3 );
-  float hor = smoothstep( tanH - 0.025, tanH + 0.025, tanE );
+  float hor = smoothstep( tanH - 0.04, tanH + 0.04, tanE );
   reflectedLight.directDiffuse *= hor; reflectedLight.directSpecular *= hor;
   #endif
   reflectedLight.directDiffuse *= ls;
+  reflectedLight.indirectDiffuse += BRDF_Lambert( diffuseColor.rgb ) * directionalLights[ 0 ].color * 0.022;
 }
 #endif
 `;
@@ -276,38 +289,39 @@ function trozoGrupo(g, gi) { const r = noIdx(g), gr = r.groups.filter(x => x.mat
 const MLM = {};
 function materialesLM(S, det) {
   if (MLM[det]) return MLM[det];
-  const N = det === 'alto' ? 768 : 384, env = envLuna(S.renderer);
-  const L1 = texLamina(N, 30, 1), L2 = texLamina(N, 22, 2), P = texPaneles(det === 'alto' ? 512 : 256, 3);
+  const N = det === 'alto' ? 1024 : 512, env = envLuna(S.renderer);
+  const L1 = texLamina(N, 1), P = texPaneles(det === 'alto' ? 512 : 256, 3);
   const std = o => { const m = new THREE.MeshStandardMaterial(o); m.envMap = env; m.envMapIntensity = o.envMapIntensity ?? 1; return m; };
   const v2 = k => new THREE.Vector2(k, k);
   const M = {
-    // kapton aluminizado: el «oro» ámbar del módulo, metal muy brillante con arrugas
-    oro: std({ color: new THREE.Color(0.80, 0.50, 0.16), metalness: 1, roughness: 1, roughnessMap: L1.rough, normalMap: L1.normal, normalScale: v2(1), map: L1.color }),
-    oro2: std({ color: new THREE.Color(0.74, 0.47, 0.17), metalness: 1, roughness: 1, roughnessMap: L2.rough, normalMap: L2.normal, normalScale: v2(0.8), map: L2.color }),
-    // lámina negra (kapton negro): oscura pero con brillos
-    negro: std({ color: 0x050505, metalness: 0, roughness: 1, roughnessMap: L2.rough, normalMap: L2.normal, normalScale: v2(0.9) }),
-    // lámina plateada (inconel/mylar) de los escudos de calor
-    plata: std({ color: new THREE.Color(0.62, 0.62, 0.64), metalness: 1, roughness: 1, roughnessMap: L1.rough, normalMap: L1.normal, normalScale: v2(0.7), map: L1.color }),
-    // etapa de ascenso: paneles de aluminio gris claro y paneles pintados de negro
-    panel: std({ color: new THREE.Color(0.58, 0.58, 0.57), metalness: 0.25, roughness: 1, roughnessMap: P.rough, normalMap: P.normal, normalScale: v2(0.8), map: P.color }),
-    panelN: std({ color: 0x0c0c0d, metalness: 0.1, roughness: 0.55, normalMap: P.normal, normalScale: v2(0.6) }),
-    metal: std({ color: 0x8a8c90, metalness: 1, roughness: 0.35 }),
+    // kapton aluminizado: el «oro» ámbar del módulo. El aluminio de debajo es un espejo (metal) y el kapton de encima esparce algo de
+    // luz ámbar (una parte difusa) y da el brillo blanco de un plástico; con arrugas de todos los tamaños
+    oro: std({ color: new THREE.Color(0.86, 0.55, 0.19), metalness: 0.8, roughness: 1, roughnessMap: L1.rough, normalMap: L1.normal, normalScale: v2(1), map: L1.color }),
+    oro2: std({ color: new THREE.Color(0.80, 0.50, 0.17), metalness: 0.8, roughness: 1, roughnessMap: L1.rough, normalMap: L1.normal, normalScale: v2(-0.85), map: L1.color }),
+    // lámina negra (kapton negro): oscura pero con brillos de plástico
+    negro: std({ color: 0x070707, metalness: 0, roughness: 0.8, roughnessMap: L1.rough, normalMap: L1.normal, normalScale: v2(0.9) }),
+    // lámina plateada (inconel/mylar) de los escudos de calor y los tanques
+    plata: std({ color: new THREE.Color(0.66, 0.66, 0.68), metalness: 0.9, roughness: 1, roughnessMap: L1.rough, normalMap: L1.normal, normalScale: v2(0.8), map: L1.color }),
+    // etapa de ascenso: paneles y mantas gris claro, y las zonas pintadas de negro (alrededor de las ventanas)
+    panel: std({ color: new THREE.Color(0.60, 0.60, 0.59), metalness: 0.25, roughness: 1, roughnessMap: P.rough, normalMap: P.normal, normalScale: v2(0.8), map: P.color }),
+    panelN: std({ color: 0x0c0c0d, metalness: 0.1, roughness: 0.6 }),
+    // tubos de las patas, escalera, mástiles: aluminio sin pulir (no cromado)
+    metal: std({ color: 0x8e9093, metalness: 0.8, roughness: 0.52 }),
     metalOsc: std({ color: 0x3a3b3e, metalness: 1, roughness: 0.42 }),
     blanco: std({ color: 0xc9c9c6, metalness: 0, roughness: 0.55 }),
     cristal: std({ color: 0x020304, metalness: 0, roughness: 0.03, envMapIntensity: 1.6 }),
-    // tobera del motor de descenso (extensión de niobio, gris oscuro); brilla en rojo apagado con el motor encendido
-    tobera: std({ color: 0x45464a, metalness: 0.85, roughness: 0.45, emissive: 0xff4a12, emissiveIntensity: 0 }),
-    toberaIn: std({ color: 0x1c1c1e, metalness: 0.6, roughness: 0.6, emissive: 0xff6a20, emissiveIntensity: 0, side: THREE.BackSide }),
+    // tobera del motor de descenso (extensión de niobio, gris oscuro). Sin luz propia: en el vacío el motor encendido no se ve brillar
+    tobera: std({ color: 0x45464a, metalness: 0.85, roughness: 0.45 }),
+    toberaIn: std({ color: 0x1c1c1e, metalness: 0.6, roughness: 0.6, side: THREE.BackSide }),
   };
-  for (const k in M) M[k].customProgramCacheKey = () => 'lm_' + k;
-  return (MLM[det] = M);
+  return (MLM[det] = M);   // sin onBeforeCompile: los materiales con los mismos mapas comparten programa (menos tiempo de compilación)
 }
 
 // ================================================================== EL MÓDULO LUNAR
 // Ejes del módulo: +y arriba, +z hacia delante (la escotilla, el porche y la escalera), +x a la izquierda de la tripulación.
 // Origen en el suelo, en el centro: los platos apoyan en y = 0 con las patas extendidas.
 const DS = { a: 0.95, R: 2.1, y0: 1.55, y1: 3.20 };    // etapa de descenso: medio ancho de las caras principales, media anchura entre caras, alto
-const PATA = { r: 4.45, A: 3.02, yJ: 0.30, sonda: 1.73 };
+const PATA = { r: 4.45, A: 3.02, yJ: 0.25, sonda: 1.73 };
 export function moduloLunar(S, detalle = 'alto') {
   const M = materialesLM(S, detalle), alto = detalle === 'alto';
   const G = new THREE.Group(); G.name = 'moduloLunar';
@@ -360,7 +374,7 @@ export function moduloLunar(S, detalle = 'alto') {
     L.add('metal', new THREE.SphereGeometry(0.075, 12, 8), mtx(J));
     // plato: cuenco poco hondo con el borde levantado y la rótula arriba
     const F = d.clone().multiplyScalar(PATA.r);
-    const gPlato = rev([[0.0, 0.0], [0.28, 0.012], [0.42, 0.05], [0.47, 0.12], [0.46, 0.165], [0.40, 0.18], [0.16, 0.235], [0.07, 0.27], [0.0, 0.285]], alto ? 40 : 24);
+    const gPlato = rev([[0.0, 0.0], [0.30, 0.008], [0.42, 0.035], [0.47, 0.085], [0.465, 0.12], [0.43, 0.132], [0.22, 0.16], [0.09, 0.178], [0.0, 0.185]], alto ? 40 : 24, 0.7);
     const pl = new THREE.Mesh(gPlato, M.oro2); pl.position.copy(F); pl.castShadow = pl.receiveShadow = true; G.add(pl); platos.push(pl);
     L.add('metal', new THREE.SphereGeometry(0.07, 12, 8), mtx(B));
     // sonda de contacto (1,73 m) bajo el plato, en las tres patas que no tienen escalera
@@ -386,15 +400,16 @@ export function moduloLunar(S, detalle = 'alto') {
   const zf = 1.38;
   const gCab = prisma(caraPoly, 0.25, zf, 0.02);
   L.add('panel', uvCaja(trozoGrupo(gCab, 1), 1.6));
-  L.add('panelN', uvCaja(trozoGrupo(gCab, 0), 1.6));
-  // ventanas triangulares (ángulo recto arriba por dentro), con marco negro
+  L.add('panel', uvCaja(trozoGrupo(gCab, 0), 1.6));
+  // ventanas triangulares (ángulo recto arriba por dentro) sobre una máscara pintada de negro (contra los reflejos)
   const yv = yA + 1.62;
+  { const mk = [[-0.98, yv + 0.66], [0.98, yv + 0.66], [0.92, yv + 0.26], [0.20, yv - 0.16], [-0.20, yv - 0.16], [-0.92, yv + 0.26]];
+    const gm = new THREE.ShapeGeometry(new THREE.Shape(mk.map(([x, y]) => new THREE.Vector2(x, y)))); gm.translate(0, 0, zf + 0.004); L.add('panelN', uvCaja(gm, 1)); }
   for (const e of [-1, 1]) {
     const tri = [[e * 0.10, yv + 0.56], [e * 0.76, yv + 0.56], [e * 0.10, yv - 0.06]];
     const t2 = e > 0 ? tri : [tri[0], tri[2], tri[1]];
-    const cx = (t2[0][0] + t2[1][0] + t2[2][0]) / 3, cy = (t2[0][1] + t2[1][1] + t2[2][1]) / 3, marco = t2.map(([x, y]) => [cx + (x - cx) * 1.2, cy + (y - cy) * 1.2]);
-    const gm = new THREE.ShapeGeometry(new THREE.Shape(marco.map(([x, y]) => new THREE.Vector2(x, y)))); gm.translate(0, 0, zf + 0.004); L.add('panelN', uvCaja(gm, 1));
     const gv = new THREE.ShapeGeometry(new THREE.Shape(t2.map(([x, y]) => new THREE.Vector2(x, y)))); gv.translate(0, 0, zf + 0.012); L.add('cristal', gv);
+    for (let q = 0; q < 3; q++) L.add('metal', cil(V(t2[q][0], t2[q][1], zf + 0.016), V(t2[(q + 1) % 3][0], t2[(q + 1) % 3][1], zf + 0.016), 0.019, 0.019, 6));   // marco claro: la ventana se lee sobre la máscara
   }
   // escotilla delantera (cuadrada) con su asa
   L.add('panel', new RoundedBoxGeometry(0.82, 0.82, 0.05, 2, 0.03), mtx(V(0, yA + 0.78, zf + 0.02)));
@@ -405,9 +420,9 @@ export function moduloLunar(S, detalle = 'alto') {
   // bahía de equipos de atrás (forrada de negro y oro)
   L.add('negro', uvCaja(new THREE.BoxGeometry(1.75, 1.35, 0.75), 1), mtx(V(0, yA + 0.92, -1.42)));
   L.add('oro', uvCaja(new THREE.BoxGeometry(1.55, 0.5, 0.6), 1), mtx(V(0, yA + 0.42, -1.86)));
-  // tanques de combustible (bultos a los lados, facetados), el izquierdo más metido que el derecho
-  L.add('panel', uvCaja(new THREE.SphereGeometry(0.62, 9, 6), 1.6), mtx(V(0.86, yA + 1.12, -0.32), null, V(0.85, 1.0, 1.05)));
-  L.add('panel', uvCaja(new THREE.SphereGeometry(0.62, 9, 6), 1.6), mtx(V(-1.0, yA + 1.05, -0.55), null, V(0.95, 1.0, 1.0)));
+  // tanques de combustible: bultos poco salientes a los lados, forrados de lámina plateada
+  L.add('plata', new THREE.SphereGeometry(0.62, 16, 10), mtx(V(0.92, yA + 1.12, -0.36), null, V(0.42, 0.95, 1.0)));
+  L.add('plata', new THREE.SphereGeometry(0.62, 16, 10), mtx(V(-0.95, yA + 1.05, -0.55), null, V(0.45, 0.9, 0.95)));
   // túnel de atraque arriba (con su anillo) y la ventana del techo
   L.add('oro', cil(V(0, yA + 2.25, -0.30), V(0, yA + 2.70, -0.30), 0.46, 0.42, sg + 6));
   L.add('metal', new THREE.TorusGeometry(0.43, 0.03, 8, 40).rotateX(PI / 2), mtx(V(0, yA + 2.70, -0.30)));
@@ -460,7 +475,6 @@ export function moduloLunar(S, detalle = 'alto') {
     // y = 0); t = segundo (para que el polvo corra); apagado = segundos desde que se apagó (el polvo que ya salió sigue volando)
     motor(k = 1, o = {}) {
       const ap = o.apagado ?? -1; kMotor = ap >= 0 ? 0 : cl(k);
-      M.tobera.emissiveIntensity = 0.55 * kMotor; M.toberaIn.emissiveIntensity = 1.4 * kMotor;
       chorro.visible = kMotor > 0.01; chorro.material.uniforms.uK.value = kMotor;
       G.updateMatrixWorld(true);
       const wp = G.getWorldPosition(V()), alt = o.alt ?? wp.y;
@@ -480,13 +494,14 @@ export function moduloLunar(S, detalle = 'alto') {
   return G;
 }
 
-// chorro: un cono que apenas se nota (aditivo y muy flojo), más denso junto a la tobera
+// chorro: en el vacío casi no se ve. Solo un velo transparente muy tenue junto a la boca de la tobera (mezcla normal, sin sumar luz:
+// nada de brillos), que se abre y se desvanece enseguida
 function matChorro() {
   return new THREE.ShaderMaterial({
     uniforms: { uK: { value: 0 } },
     vertexShader: 'varying float vY; varying vec3 vN, vV; void main(){ vY = -position.y / 9.0; vec4 mv = modelViewMatrix * vec4(position, 1.0); vV = normalize(-mv.xyz); vN = normalize(normalMatrix * normal); gl_Position = projectionMatrix * mv; }',
-    fragmentShader: 'uniform float uK; varying float vY; varying vec3 vN, vV; void main(){ float f = abs(dot(normalize(vN), normalize(vV))); float a = uK * 0.05 * pow(1.0 - vY, 3.0) * f; gl_FragColor = vec4(vec3(1.0, 0.86, 0.74) * a, 1.0); }',
-    transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide,
+    fragmentShader: 'uniform float uK; varying float vY; varying vec3 vN, vV; void main(){ float f = abs(dot(normalize(vN), normalize(vV))); float a = uK * 0.007 * pow(1.0 - vY, 6.0) * f; gl_FragColor = vec4(vec3(0.62, 0.60, 0.58), a); }',
+    transparent: true, depthWrite: false, side: THREE.DoubleSide,
   });
 }
 
@@ -495,7 +510,7 @@ function matChorro() {
 function crearPolvo() {
   const G = new THREE.Group(); G.name = 'polvo';
   const mat = new THREE.ShaderMaterial({
-    uniforms: { uT: { value: 0 }, uK: { value: 0 }, uFrente: { value: -100 }, uCapa: { value: 1 }, uCol: { value: new THREE.Color(0.20, 0.20, 0.20) } },
+    uniforms: { uT: { value: 0 }, uK: { value: 0 }, uFrente: { value: -100 }, uCapa: { value: 1 }, uCol: { value: new THREE.Color(0.40, 0.40, 0.40) } },
     vertexShader: 'varying vec2 vP; void main(){ vP = position.xz; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
     fragmentShader: `uniform float uT, uK, uFrente, uCapa; uniform vec3 uCol; varying vec2 vP;
       float h21(vec2 p){ p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
@@ -634,7 +649,9 @@ function geoSuelo() {
   for (let i = 0; i < nv; i++) {
     const x = P[i * 3], z = P[i * 3 + 2];
     const hor = [0, 0, 0, 0, 0, 0, 0, 0];
+    const rv = Math.hypot(x, z), rMinC = 0.034 * rv;          // un cráter más pequeño que ≈ 1,3 pasos de malla no da sombra (saldría una mancha)
     for (const c of crateresEn(x, z)) {
+      if (c.R < rMinC) continue;
       const q = Math.hypot(x - c.x, z - c.z) / c.R; if (q > 1.35) continue;
       const hp = craterH(c, x, z);
       for (let kk = 0; kk < 8; kk++) {
@@ -819,7 +836,7 @@ function construirCabina(G) {
   L.add('negro', new THREE.BoxGeometry(0.092, 0.107, 0.004), mtx(V(-0.0495, 0.0545, 0.0005)));
   L.add('negro', new THREE.BoxGeometry(0.095, 0.107, 0.004), mtx(V(0.0490, 0.0545, 0.0005)));
   // tornillos de las esquinas
-  for (const [sx, sy] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) L.add('metal', new THREE.CylinderGeometry(0.0045, 0.0045, 0.003, 14).rotateX(PI / 2), mtx(V(sx * 0.0925, sy * 0.0995, 0.0015)));
+  for (const sx of [-1, 1]) L.add('metal', new THREE.CylinderGeometry(0.0045, 0.0045, 0.003, 14).rotateX(PI / 2), mtx(V(sx * 0.0925, -0.0995, 0.0015)));   // (arriba están las ventanas)
   // teclas (cuerpo) y sus caras con el rótulo (atlas)
   const TT = texTeclas(), pos = {};
   const col = c => (c - 3) * paso, fila = r => -0.052 + (1 - r) * paso;
@@ -905,6 +922,9 @@ export function plano(S, nombre, tl, o = {}) {
 }
 
 // «El 20 de julio (0,27) de 1969 (1,19), a minutos (3,09) de posarse (3,60) en la Luna (4,32), saltó una alarma (5,68): 1202 (6,44).»
+// El módulo está SIEMPRE en el aire (solo se posa en «aterriza»): las sondas cuelgan y su sombra cae en el suelo, lejos, debajo. El Sol,
+// algo más alto que al posarse (esto es minutos antes), para que esa sombra quepa en el cuadro con el módulo.
+const SOL_ELA = 20 * PI / 180;
 function planoAlarma(S, tl, m, dur) {
   const mA = m.anio ?? 1.19, mM = m.minutos ?? 3.09, mP = m.posarse ?? 3.60, mL = m.luna ?? 4.32, mAl = m.alarma ?? 5.68, mC = m.codigo ?? 6.44;
   const tCab = mAl - 0.04;
@@ -912,30 +932,37 @@ function planoAlarma(S, tl, m, dur) {
   G.visible = true; GL.visible = true; CAB.C.visible = false;
   const rot = [];
   if (tl < mM - 0.04) {
-    // 1) el módulo baja con el motor encendido, visto a su altura; el suelo, muy abajo; «1969» en «año»
-    const y = 120 - 2.2 * tl, LMp = V(4 * tl, y, -8 + 3.5 * tl);
-    LM.position.copy(LMp); LM.rotation.set(0.09, -0.65, 0.03);
-    LM.userData.motor(1, { t: tl }); LM.userData.sondasSuelo(-1000);
-    const k = eo(sm(tl, 0, mM));
-    const tgt = LMp.clone().add(V(0, 3.4, 0)), pos = tgt.clone().add(V(-17 + 1.2 * k, 6.0 - 0.5 * k, 26 - 2.0 * k));
-    camara(S, pos, tgt, 32);
-    ponerSol(dirSol(-1.25, SOL_EL0), LMp.clone().add(V(0, 3, 0)), 14);
-    ponerTierra(S.cam, 2.0, 0.5);
+    // 1) «1969»: el módulo baja hacia la cámara con el motor encendido, recortado contra el cielo negro, por encima del horizonte curvo;
+    //    debajo, en el suelo, su sombra (el Sol, bajo, casi a la espalda de la cámara). La cámara se le acerca un poco.
+    const k = eio(sm(tl, 0, mM)), dS = dirSol(2.3, SOL_ELA), dh = V(dS.x, 0, dS.z).normalize();
+    const dc = dh.clone().applyAxisAngle(Y1, -0.13);                         // del módulo a la cámara
+    const h = 24 - 1.9 * tl, F = dc.clone().multiplyScalar(1.0 * tl - 2), y0 = alturaSuelo(F.x, F.z);   // F: el punto del suelo bajo él
+    const LMp = F.clone().setY(y0 + h);
+    LM.position.copy(LMp); LM.rotation.set(-0.07, Math.atan2(dc.x, dc.z) + 0.55, 0.02, 'YXZ');
+    LM.userData.motor(1, { t: tl, alt: h }); LM.userData.sondasSuelo(-1000);
+    const C = dc.clone().multiplyScalar(52 - 9 * k).setY(16);
+    const LMc = LMp.clone().add(V(0, 3.4, 0)), ld = V(-dc.z, 0, dc.x);
+    const tgt = LMc.clone().add(V(0, -0.115 * LMc.distanceTo(C), 0)).addScaledVector(ld, -2.2);
+    camara(S, C, tgt, 40);
+    ponerSol(dS, LMc, 14);
+    ponerTierra(S.cam, Math.atan2(dc.x, dc.z), 0.5);                        // detrás de la cámara (fuera de cuadro)
     const op = sm(tl, mA - 0.03, mA + 0.18);
-    if (op > 0) rot.push({ txt: '1969', grande: true, pos: enPantalla(S.cam, 0, 0.66, 3), w: anchoPant(S.cam, 0.78, 3), op });
+    if (op > 0) rot.push({ txt: '1969', grande: true, pos: enPantalla(S.cam, 0, 0.70, 3), w: anchoPant(S.cam, 0.78, 3), op });
   } else {
-    // 2) desde arriba y detrás (entre el Sol y el módulo): el módulo, más bajo, y delante, en el suelo, su sombra, que se acerca y crece;
-    //    en «posarse», la cámara baja un poco hacia el suelo
-    const t2 = tl - mM, h = 58 - 4.0 * t2, az = 0.35, dSol = dirSol(az, SOL_EL0), dh = V(dSol.x, 0, dSol.z).normalize(), lado = V(dh.z, 0, -dh.x);
-    const LMp = dh.clone().multiplyScalar(h / Math.tan(SOL_EL0)).setY(h);          // su sombra cae en el origen (el suelo con más detalle)
-    LM.position.copy(LMp); LM.rotation.set(0.03, az + 2.6, 0.02);
-    LM.userData.motor(1, { t: tl }); LM.userData.sondasSuelo(-1000);
-    const k = eio(sm(tl, mP - 0.1, mL + 0.9));
-    const pos = LMp.clone().addScaledVector(dh, 36 - 5 * k).addScaledVector(lado, 7).add(V(0, 18 - 3 * k, 0));
-    const tgt = lerpV(LMp.clone().add(V(0, 2.5, 0)), V(0, 0, 0), 0.40 + 0.08 * k);
-    camara(S, pos, tgt, 40);
-    ponerSol(dSol, LMp, 16);
-    ponerTierra(S.cam, -2.4, 0.6);
+    // 2) más cerca y más abajo (≈ 13 → 8 m), desde el otro lado: el módulo, grande, sigue bajando hacia el horizonte con las sondas
+    //    colgando; debajo, su sombra, ya más cerca; al final el chorro empieza a levantar polvo, que sale disparado a ras de suelo
+    const t2 = tl - mM, k = eio(sm(tl, mP - 0.1, mAl)), dS = dirSol(2.3, SOL_ELA), dh = V(dS.x, 0, dS.z).normalize();
+    const dc = dh.clone().applyAxisAngle(Y1, 0.15);
+    const h = 12.6 - 2.3 * t2, F = dc.clone().multiplyScalar(0.8 * t2 - 1), y0 = alturaSuelo(F.x, F.z);
+    const LMp = F.clone().setY(y0 + h);
+    LM.position.copy(LMp); LM.rotation.set(-0.06, Math.atan2(dc.x, dc.z) - 0.62, -0.02, 'YXZ');
+    LM.userData.motor(1, { t: tl, alt: h }); LM.userData.sondasSuelo(-1000);
+    const C = dc.clone().multiplyScalar(23 - 3 * k).setY(4.6 - 0.4 * k);
+    const LMc = LMp.clone().add(V(0, 3.4, 0)), ld = V(-dc.z, 0, dc.x);          // ld: hacia la izquierda de la pantalla
+    const tgt = LMc.clone().add(V(0, -0.20 * LMc.distanceTo(C), 0)).addScaledVector(ld, -1.4);
+    camara(S, C, tgt, 46);
+    ponerSol(dS, LMc, 14);
+    ponerTierra(S.cam, Math.atan2(dc.x, dc.z), 0.5);
   }
   return { entorno: 'softbox', entornoOpc: { int: 0, fondo: 0x000000 }, rotulos: rot, exposicion: 1.0 };
 }
@@ -967,9 +994,9 @@ function planoAterriza(S, tl, m, dur) {
   const tToque = mH, tApaga = mH + 0.06;
   // altura de los platos: baja frenando y toca en «houston»; se hunde 3 cm en el polvo
   const alt = tl < tToque ? 1.25 * Math.pow(1 - tl / tToque, 1.35) : -0.03 * sm(tl, tToque, tToque + 0.25);
-  const encendido = tl < tApaga ? 1 : 0, apagado = tl >= tApaga ? tl - tApaga : -1;
+  const apagado = tl >= tApaga ? tl - tApaga : -1;   // tras el apagado, motor(1, {apagado}): el polvo que ya salió sigue su vuelo
   LM.position.set(0, alt, 0); LM.rotation.set(0, 0, 0);
-  LM.userData.motor(encendido, { t: tl, alt: Math.max(0, alt), apagado }); LM.userData.sondasSuelo(0);
+  LM.userData.motor(1, { t: tl, alt: Math.max(0, alt), apagado }); LM.userData.sondasSuelo(0);
   if (tl < mB - 0.03) {
     // 1) el plato de la pata derecha baja sobre el polvo; la sonda ya se arrastra; toca en «houston»; el polvo se va
     const F = V(-PATA.r, 0, 0), k = sm(tl, 0, mB);

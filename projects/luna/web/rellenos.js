@@ -99,6 +99,10 @@ function skinMat() {
     for (const o of [-0.012, 0.012]) linea([[c[0] - n[0] * d.r * 0.8 + d.u[0] * o, c[1] - n[1] * d.r * 0.8 + d.u[1] * o], [c[0] + n[0] * d.r * 0.8 + d.u[0] * o, c[1] + n[1] * d.r * 0.8 + d.u[1] * o]], 2.2, 0.45);
   }
   for (let i = 0; i < 40; i++) { const x0 = -0.3 + hash(i * 3.3) * 0.6, y0 = 0.15 + hash(i * 5.7) * 0.6, a = hash(i * 7.1) * PI; linea([[x0, y0], [x0 + Math.cos(a) * 0.06, y0 + Math.sin(a) * 0.06]], 1.6, 0.3); }
+  for (const [A, B] of [[HD.T[2], HD.T[3]], [HD.T[1], HD.T[2]]]) {      // las arrugas de los nudillos del pulgar
+    const ux = B[0] - A[0], uy = B[1] - A[1], ul = Math.hypot(ux, uy), u = [ux / ul, uy / ul], n = [u[1], -u[0]];
+    for (const o of [-0.018, -0.006, 0.006, 0.018]) linea([[A[0] - n[0] * 0.075 + u[0] * o + 0.015, A[1] - n[1] * 0.075 + u[1] * o], [A[0] + n[0] * 0.075 + u[0] * o + 0.015, A[1] + n[1] * 0.075 + u[1] * o]], 1.8, 0.45);
+  }
   const id = g.getImageData(0, 0, N, N).data, hp = new Float32Array(N * N); for (let i = 0; i < N * N; i++) hp[i] = id[i * 4] / 255;
   const hb = blur(hp, N, N, 2, false);
   // color: blanco con poros, pecas muy suaves y los pliegues algo más oscuros y rojizos (la piel no es de un solo color)
@@ -119,11 +123,13 @@ function skinMat() {
   return new THREE.MeshPhysicalMaterial({ map, normalMap: nm, normalScale: new THREE.Vector2(0.8, 0.8), vertexColors: true, roughness: 0.6, sheen: 0.22, sheenRoughness: 0.6, sheenColor: new THREE.Color(0xf0d6c6),
     clearcoat: 0.06, clearcoatRoughness: 0.5, emissive: 0x2a0f07, emissiveIntensity: 0.05 });
 }
+// (proporciones de mano fina, las mismas que la mano de mujer de taller.js: con las de «los dedos» los dedos salían gruesos, de dibujo)
 const HD = {
-  F: [{ x: -0.31, y: 0.86, a: 5, L: [0.42, 0.25, 0.21], r: 0.094 }, { x: -0.1, y: 0.9, a: 0, L: [0.46, 0.29, 0.22], r: 0.098 },
-    { x: 0.11, y: 0.87, a: -4, L: [0.43, 0.27, 0.21], r: 0.093 }, { x: 0.3, y: 0.79, a: -9, L: [0.34, 0.21, 0.19], r: 0.08 }],
-  T: [[-0.25, 0.12, -0.04], [-0.46, 0.39, 0.01], [-0.585, 0.585, 0.045], [-0.67, 0.745, 0.065]], TR: [0.12, 0.108, 0.1, 0.088],
+  F: [{ x: -0.30, y: 0.86, a: 5, L: [0.43, 0.26, 0.22], r: 0.083 }, { x: -0.1, y: 0.9, a: 0, L: [0.47, 0.30, 0.23], r: 0.086 },
+    { x: 0.10, y: 0.87, a: -4, L: [0.44, 0.28, 0.22], r: 0.082 }, { x: 0.28, y: 0.79, a: -9, L: [0.35, 0.22, 0.20], r: 0.071 }],
+  T: [[-0.24, 0.12, -0.04], [-0.44, 0.39, 0.01], [-0.565, 0.585, 0.045], [-0.65, 0.75, 0.065]], TR: [0.11, 0.097, 0.09, 0.079],
 };
+const ARM = { r0: 0.235, r1: 0.27 };     // radio del antebrazo en la muñeca (y = 0,16) y a 2,36 unidades hacia el codo
 for (const d of HD.F) { const a = d.a * D2; d.u = [-Math.sin(a), Math.cos(a)]; const Pp = [[d.x, d.y]]; let s = 0; for (let j = 0; j < 3; j++) { s += j < 2 ? d.L[j] : d.L[2] - d.r * 0.8; Pp.push([d.x + d.u[0] * s, d.y + d.u[1] * s]); } d.P = Pp; }
 function capP(a, b, ra, rb, zs) { const izs = 1 / zs, dx = b[0] - a[0], dy = b[1] - a[1], dz = ((b[2] || 0) - (a[2] || 0)) * izs; return { ax: a[0], ay: a[1], az: a[2] || 0, dx, dy, dz, ra, rb, izs, il2: 1 / (dx * dx + dy * dy + dz * dz) }; }
 function capD(x, y, z, Q) { const px = x - Q.ax, py = y - Q.ay, pz = (z - Q.az) * Q.izs; let h = (px * Q.dx + py * Q.dy + pz * Q.dz) * Q.il2; h = h < 0 ? 0 : h > 1 ? 1 : h;
@@ -132,18 +138,18 @@ function ellD(x, y, z, E) { const a = (x - E[0]) / E[3], b = (y - E[1]) / E[4], 
 const smin = (a, b, k) => { const h = Math.max(k - Math.abs(a - b), 0) / k; return Math.min(a, b) - h * h * k * 0.25; };
 function sphD(x, y, z, K) { const a = x - K[0], b = y - K[1], c = (z - K[2]) / K[4]; return Math.sqrt(a * a + b * b + c * c) - K[3]; }
 const HP = (() => {
-  const meta = HD.F.map(d => capP([d.x * 0.62 - 0.01, 0.16, 0.03], [d.x - d.u[0] * 0.03, d.y - d.u[1] * 0.03, 0.03], 0.085, d.r * 1.05, 1.0));
-  const fing = HD.F.map(d => [capP([...d.P[0], 0], [...d.P[1], 0], d.r, d.r * 0.93, 0.86), capP([...d.P[1], 0], [...d.P[2], 0], d.r * 0.93, d.r * 0.86, 0.86), capP([...d.P[2], 0], [...d.P[3], -d.r * 0.06], d.r * 0.86, d.r * 0.8, 0.86)]);
-  const knk = HD.F.map(d => [[...d.P[1], 0.005, d.r * 0.955, 0.86], [...d.P[2], 0.004, d.r * 0.875, 0.86]]);
+  const meta = HD.F.map(d => capP([d.x * 0.62 - 0.01, 0.16, 0.03], [d.x - d.u[0] * 0.03, d.y - d.u[1] * 0.03, 0.03], 0.078, d.r * 1.05, 1.0));
+  const fing = HD.F.map(d => [capP([...d.P[0], 0], [...d.P[1], 0], d.r, d.r * 0.92, 0.86), capP([...d.P[1], 0], [...d.P[2], 0], d.r * 0.92, d.r * 0.84, 0.86), capP([...d.P[2], 0], [...d.P[3], -d.r * 0.06], d.r * 0.84, d.r * 0.76, 0.86)]);
+  const knk = HD.F.map(d => [[...d.P[1], 0.005, d.r * 0.95, 0.86], [...d.P[2], 0.004, d.r * 0.86, 0.86]]);
   const thumb = [0, 1, 2].map(j => capP(HD.T[j], HD.T[j + 1], HD.TR[j], HD.TR[j + 1], 0.86));
-  const ell = [[-0.03, 0.47, -0.03, 0.38, 0.4, 0.12], [-0.25, 0.27, -0.07, 0.15, 0.2, 0.12], [0.27, 0.32, -0.05, 0.1, 0.3, 0.1]].map(e => [...e, Math.min(e[3], e[4], e[5])]);
-  const arm = capP([0, 0.16, 0], [0.02, -2.2, 0], 0.27, 0.3, 0.66);
+  const ell = [[-0.03, 0.47, -0.03, 0.35, 0.4, 0.11], [-0.24, 0.27, -0.07, 0.14, 0.2, 0.11], [0.25, 0.32, -0.05, 0.09, 0.3, 0.095]].map(e => [...e, Math.min(e[3], e[4], e[5])]);
+  const arm = capP([0, 0.16, 0], [0.02, -2.2, 0], ARM.r0, ARM.r1, 0.66);
   return { meta, fing, knk, thumb, ell, arm };
 })();
 function sdPalm(x, y, z) { let p = capD(x, y, z, HP.meta[0]); for (let i = 1; i < 4; i++) p = smin(p, capD(x, y, z, HP.meta[i]), 0.1); for (const e of HP.ell) p = smin(p, ellD(x, y, z, e), 0.1); return smin(p, capD(x, y, z, HP.arm), 0.16); }
 function sdFinger(x, y, z, i) { const F = HP.fing[i]; let f = Math.min(capD(x, y, z, F[0]), capD(x, y, z, F[1]), capD(x, y, z, F[2])); for (const K of HP.knk[i]) f = smin(f, sphD(x, y, z, K), 0.03); return f; }
 function sdThumb(x, y, z) { return Math.min(capD(x, y, z, HP.thumb[0]), capD(x, y, z, HP.thumb[1]), capD(x, y, z, HP.thumb[2])); }
-const WEB = capP([-0.43, 0.36, -0.01], [-0.29, 0.66, 0.0], 0.05, 0.045, 0.7);
+const WEB = capP([-0.42, 0.36, -0.01], [-0.28, 0.66, 0.0], 0.045, 0.04, 0.7);
 function sdHand(x, y, z) { let d = smin(sdPalm(x, y, z), capD(x, y, z, WEB), 0.09); for (let i = 0; i < 4; i++) d = smin(d, sdFinger(x, y, z, i), 0.05); return smin(d, sdThumb(x, y, z), 0.07); }
 const MC_E = [[0, 0, 0, 0], [1, 0, 0, 1], [0, 1, 0, 0], [0, 0, 0, 1], [0, 0, 1, 0], [1, 0, 1, 1], [0, 1, 1, 0], [0, 0, 1, 1], [0, 0, 0, 2], [1, 0, 0, 2], [1, 1, 0, 2], [0, 1, 0, 2]];
 const HAND_Y0 = -0.75;
@@ -175,12 +181,14 @@ function handGeo(h = 0.0085) {
     if (part >= 0 && part < 4) { const d = HD.F[part], s = (x - d.x) * d.u[0] + (y - d.y) * d.u[1];
       const w0 = ssm(-0.05, 0.06, s), w1 = ssm(d.L[0] - 0.035, d.L[0] + 0.035, s), w2 = ssm(d.L[0] + d.L[1] - 0.03, d.L[0] + d.L[1] + 0.03, s);
       const bi = 1 + part * 3; b = [0, bi, bi + 1, bi + 2]; w = [1 - w0, w0 * (1 - w1), w0 * w1 * (1 - w2), w0 * w1 * w2];
-      const kn = Math.max(Math.exp(-(((s - d.L[0]) / 0.035) ** 2)), Math.exp(-(((s - d.L[0] - d.L[1]) / 0.03) ** 2)) * 0.8, Math.exp(-((s / 0.045) ** 2)) * 0.6) * ssm(0.035, 0.075, z);
-      const tip = ssm(d.L[0] + d.L[1] + d.L[2] * 0.45, d.L[0] + d.L[1] + d.L[2], s);
-      cc.lerp(red, cl(kn * 0.4 + tip * 0.4));
+      const kn = Math.max(Math.exp(-(((s - d.L[0]) / 0.035) ** 2)), Math.exp(-(((s - d.L[0] - d.L[1]) / 0.03) ** 2)) * 0.8, Math.exp(-((s / 0.045) ** 2)) * 0.6) * ssm(0.03, 0.07, z);
+      const tip = ssm(d.L[0] + d.L[1] + d.L[2] * 0.4, d.L[0] + d.L[1] + d.L[2], s);
+      cc.lerp(red, cl(kn * 0.55 + tip * 0.5));
     } else if (part === 4) { const A = HD.T[1], B = HD.T[2], ux = B[0] - A[0], uy = B[1] - A[1], ul = Math.hypot(ux, uy), s = ((x - A[0]) * ux + (y - A[1]) * uy) / ul;
       const w1 = ssm(-0.04, 0.05, s), w2 = ssm(ul - 0.03, ul + 0.03, s); b = [0, 13, 14, 0]; w = [1 - w1, w1 * (1 - w2), w1 * w2, 0];
-      cc.lerp(red, ssm(ul + 0.05, ul + 0.2, s) * 0.4);
+      // la yema más rosada, el nudillo del medio algo rojo por fuera y la base (eminencia tenar) más amarillenta
+      const dors = ssm(-0.02, 0.06, z - x * 0.4 - 0.25);
+      cc.lerp(pale, ssm(0.05, -0.12, s) * 0.35).lerp(red, cl(ssm(ul + 0.05, ul + 0.22, s) * 0.5 + Math.exp(-(((s - ul) / 0.04) ** 2)) * 0.4 * dors));
     } else { cc.lerp(pale, ssm(-0.1, 0.12, z) * 0.2 * ssm(0.1, 0.6, y)); }
     // manchas suaves (dos escalas): la piel de verdad no es de un color liso
     const mn = (ruido3(x * 5 + 3, y * 5, z * 5) - 0.5) * 0.07 + (ruido3(x * 17, y * 17 + 5, z * 17) - 0.5) * 0.035;
@@ -212,8 +220,8 @@ function manoReal(o = {}) {
   g.updateMatrixWorld(true); mesh.bind(new THREE.Skeleton(bones));
   mesh.castShadow = true; mesh.receiveShadow = true; mesh.frustumCulled = false;
   // antebrazo: sigue al corte del campo (su sección en y = HAND_Y0 es la elipse del brazo)
-  { const ya = HAND_Y0, x0 = 0.02 * (0.16 - ya) / 2.36, r0 = 0.27 + 0.03 * (0.16 - ya) / 2.36;
-    const ag = new THREE.CylinderGeometry(r0, r0 + 0.03, 2.4, 48, 1, true); const c = ag.attributes.position.count, col = new Float32Array(c * 3), ccol = new THREE.Color(0xd99572);
+  { const ya = HAND_Y0, x0 = 0.02 * (0.16 - ya) / 2.36, dr = (ARM.r1 - ARM.r0) / 2.36, r0 = ARM.r0 + dr * (0.16 - ya);
+    const ag = new THREE.CylinderGeometry(r0, r0 + dr * 2.4, 2.4, 48, 1, true); const c = ag.attributes.position.count, col = new Float32Array(c * 3), ccol = new THREE.Color(0xd99572);
     for (let i = 0; i < c; i++) { col[i * 3] = ccol.r; col[i * 3 + 1] = ccol.g; col[i * 3 + 2] = ccol.b; } ag.setAttribute('color', new THREE.BufferAttribute(col, 3));
     const am = om.clone(); am.normalMap = null;
     const arm = new THREE.Mesh(ag, am); arm.scale.z = 0.66; arm.position.set(x0, ya - 1.2, 0); arm.receiveShadow = true; g.add(arm);
@@ -221,14 +229,15 @@ function manoReal(o = {}) {
       const nm = normalMap(blur(ruido(256, 64, 2, 2, 7).map((v, i) => Math.sin((i % 256) / 256 * PI * 2 * 48) * 0.5 + v * 0.6), 256, 64, 1), 256, 64, 1.2);
       nm.repeat.set(1, 3);
       const mg = new THREE.MeshStandardMaterial({ color: o.manga, roughness: 0.92, normalMap: nm, normalScale: new THREE.Vector2(1.2, 1.2) });
-      const yc = o.mangaY ?? ya - 0.05, xc = 0.02 * (0.16 - yc) / 2.36, rc = 0.27 + 0.03 * (0.16 - yc) / 2.36;
+      const yc = o.mangaY ?? ya - 0.05, xc = 0.02 * (0.16 - yc) / 2.36, rc = ARM.r0 + dr * (0.16 - yc) + 0.02;
       const sg = torno([[rc * 1.1, 0.0], [rc * 1.24, -0.05], [rc * 1.3, -0.14], [rc * 1.36, -0.6], [rc * 1.42, -3.0]], 48);   // (torno gira alrededor de z: z hacia el codo)
       sg.rotateX(-PI / 2); mg.side = THREE.DoubleSide; const sl = new THREE.Mesh(sg, mg); sl.scale.z = 0.74; sl.position.set(xc, yc, 0); sl.castShadow = true; sl.receiveShadow = true; g.add(sl);
       const puno = new THREE.Mesh(new THREE.TorusGeometry(rc * 1.16, 0.03, 10, 48), mg); puno.rotation.x = PI / 2; puno.scale.y = 0.74; puno.position.set(xc, yc - 0.005, 0); g.add(puno);
     }
   }
   fingers.forEach(F => { const nm = nailMesh(F.r, F.L[2]); F.bones[2].add(nm); F.nail = nm; });
-  { const nm = nailMesh(HD.TR[2] * 0.98, 0.21); nm.position.y = 0.105; t2.add(nm); }
+  // la uña del pulgar: un poco más grande que la falange (con el radio de antes quedaba DENTRO de la piel y no se veía)
+  { const nm = nailMesh(0.106, 0.2); nm.position.y = 0.125; t2.add(nm); }
   g.userData = { fingers, thumb: { bones: [t1, t2] }, mesh };
   return g;
 }
@@ -352,26 +361,32 @@ async function escenaMovil(S) {
   const bf = new THREE.Box3().setFromObject(frente), caraW = bf.max.x - bf.min.x, caraH = bf.max.y - bf.min.y;   // la cara de delante
   const piv = new THREE.Group(); mod.position.sub(cen); piv.add(mod); G.add(piv);
   // luces: principal (arriba a la izquierda, algo cálida, con sombra), relleno frío desde la derecha y contra desde atrás
-  const key = new THREE.SpotLight(0xfff0e0, 11, 0, 0.45, 0.6, 2); key.position.set(-0.62, 0.42, 0.42); key.target.position.set(0, -0.02, 0);
+  // (la principal apunta a la foto y cae hacia abajo: la base de la mano, al borde del cuadro, queda en penumbra)
+  const key = new THREE.SpotLight(0xfff0e0, 11, 0, 0.36, 0.75, 2); key.position.set(-0.62, 0.42, 0.42); key.target.position.set(0.01, 0.035, 0);
   key.castShadow = true; key.shadow.mapSize.set(1024, 1024); key.shadow.bias = -0.0002; key.shadow.normalBias = 0.002; key.shadow.camera.near = 0.2; key.shadow.camera.far = 2;
   const fill = new THREE.SpotLight(0xe6eeff, 1.2, 0, 0.7, 0.8, 2); fill.position.set(0.6, 0.0, 0.5); fill.target.position.set(0, 0, 0);
   const rim = new THREE.SpotLight(0xffffff, 7, 0, 0.5, 0.7, 2); rim.position.set(0.35, 0.40, -0.45); rim.target.position.set(0, -0.03, 0);
   G.add(key, key.target, fill, fill.target, rim, rim.target);
-  return { G, telefono, mano, piv, mod, med, caraW, caraH, provisional };
+  // bandera de fotógrafo (invisible, solo da sombra): corta la luz principal por debajo del canto de abajo del móvil
+  const flag = new THREE.Mesh(new THREE.PlaneGeometry(0.5, 0.3), new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false, side: THREE.DoubleSide }));
+  flag.position.set(-0.205, 0.090, 0.140); flag.lookAt(key.position); flag.translateY(-0.15);     // (el borde de arriba, en la línea luz → canto del móvil)
+  flag.castShadow = true; flag.receiveShadow = false; telefono.add(flag);
+  return { G, telefono, mano, piv, mod, med, caraW, caraH, provisional, flag };
 }
 
 // el plano «movil» (CLAVE, un solo plano). «Todo ese programa» → el módulo grande, delante, con «TODO EL PROGRAMA: ≈ 72 KB»; «menos» → la
 // mano sube el móvil por detrás (el módulo tapa la foto); «foto» → «UNA FOTO: ≈ 3 MB» y el módulo encoge hasta la esquina de arriba a la
 // izquierda de la foto, donde acaba en «móvil» ocupando el 2,4 % de su área.
-// La mano por defecto (v las cambia en el laboratorio: plano 'prueba_mano'): pinza de enseñar el móvil, los dedos detrás y el pulgar que
-// da la vuelta al canto derecho y apoya la yema en el borde del cristal
-const AGARRE = { rot: [0, PI, 0.03], pos: [-0.009, -0.103, -0.0116], ang: [1.08, 0.04, 0.03, 0.05, 0.08], abd: [0, -0.17, -0.05, 0.08, 0.17], tz: 0, ty: 0, t2: 0 };
+// La mano por defecto (v las cambia en el laboratorio: plano 'prueba_mano'): sujeta el móvil por detrás, los dedos detrás y el pulgar
+// pegado al canto derecho (de frente solo se ven el canto del pulgar y la base de la palma; con el pulgar encima del cristal, de cerca,
+// la mano de campo de distancias se veía de dibujo animado: corrección del coordinador)
+const AGARRE = { rot: [0, PI, 0.03], pos: [-0.004, -0.103, -0.0116], ang: [0.95, 0.04, 0.03, 0.05, 0.08], abd: [0, -0.17, -0.05, 0.08, 0.17], tz: 0, ty: -0.5, t2: 0 };
 function poseMovil(E, tl, m, dur, v = {}) {
   const mM = m.menos ?? 0.44 * dur, mF = m.foto ?? 0.70 * dur, mT = m.movil ?? 0.84 * dur;
   // el móvil sube con la mano en «menos» (desde abajo, fuera del cuadro) y se queda, un poco inclinado hacia atrás
   const sube = eo(sm(tl, mM - 0.22, mM + 0.5));
   E.telefono.position.set(0, lerp(-0.26, 0, sube), 0);
-  E.telefono.rotation.set(-0.08 + 0.10 * (1 - sube), 0.12, -0.03);
+  E.telefono.rotation.set(-0.08 + 0.10 * (1 - sube), 0.07, -0.03);
   E.telefono.updateMatrixWorld(true);
   // la mano
   const H = E.mano, A = { ...AGARRE, ...v };
@@ -381,7 +396,7 @@ function poseMovil(E, tl, m, dur, v = {}) {
   // (el área final de la cara de delante = 2,4 % de la foto: 72 KB de 3 MB)
   const F = MV.FOTO, s1 = Math.sqrt(0.024 * F.w * F.h / (E.caraW * E.caraH)), w1 = E.caraW * s1, h1 = E.caraH * s1, marg = F.w * 0.04;
   const pEsq = E.telefono.localToWorld(V(-F.w / 2 + marg + w1 / 2, F.yc + F.h / 2 - marg - h1 / 2, MV.ZF + E.med.z * s1 / 2 + 0.0008));
-  const s0 = 0.098 / E.caraW, p0 = E.telefono.localToWorld(V(0.004, F.yc + 0.006, MV.ZF + 0.058));
+  const s0 = 0.090 / E.caraW, p0 = E.telefono.localToWorld(V(0.004, F.yc + 0.006, MV.ZF + 0.055));
   p0.y = Math.max(p0.y, 0.006);        // (mientras el móvil aún no ha subido, los módulos se quedan en su sitio)
   const k = eio(sm(tl, mF - 0.05, mT + 0.40));
   E.piv.position.copy(lerpV(p0, pEsq, k));
@@ -395,8 +410,8 @@ function poseMovil(E, tl, m, dur, v = {}) {
 function planoPruebaMano(S, tl, o) {
   const E = P.movil, i = Math.floor(tl + 1e-3), vs = o.variantes || [{}], v = vs[Math.min(i, vs.length - 1)];
   E.G.visible = true; poseMovil(E, 99, o.m || {}, o.dur || 3.91, v);
-  if (tl - i < 0.25) camara(S, V(0.0, 0.0, 0.40), V(0.004, -0.045, 0), 30);
-  else camara(S, V(0.26, -0.02, 0.15), V(0.02, -0.06, 0), 30);
+  if (tl - i < 0.25) camara(S, V(0.012, -0.03, 0.17), V(0.02, -0.055, 0), 30);       // de cerca, desde delante (como el plano)
+  else camara(S, V(0.20, -0.03, 0.12), V(0.025, -0.06, 0), 30);
   return { entorno: 'softbox', entornoOpc: { int: 0.9, fondo: 0x000000 }, rotulos: [] };
 }
 function planoMovil(S, tl, o) {
@@ -404,8 +419,9 @@ function planoMovil(S, tl, o) {
   const mP = m.programa ?? 0.17 * dur, mM = m.menos ?? 0.44 * dur, mF = m.foto ?? 0.70 * dur;
   E.G.visible = true;
   const { k, F } = poseMovil(E, tl, m, dur);
-  // cámara: un empujón muy suave al módulo; al subir el móvil se aparta un poco para verlo entero; al final se acerca al móvil
-  const tA = V(0, 0.018, 0), pA = V(0.006, 0.040, 0.40), tB = V(0, 0.014, 0), pB = V(0.0, 0.036, 0.465), tC = V(-0.003, 0.016, 0), pC = V(-0.003, 0.034, 0.44);
+  // cámara: un empujón muy suave a los módulos; al subir el móvil se aparta un poco; al final se acerca al móvil. Cerca: de la mano solo se
+  // ven el pulgar que abraza el canto y un poco de la base de la palma con el puño del jersey (el borde de abajo del cuadro corta lo demás)
+  const tA = V(0, 0.012, 0), pA = V(0.005, 0.026, 0.355), tB = V(0, 0.010, 0), pB = V(0.0, 0.024, 0.385), tC = V(-0.002, 0.010, 0), pC = V(-0.002, 0.022, 0.362);
   const kAB = eio(sm(tl, mM - 0.15, mF)), kBC = eio(sm(tl, mF + 0.05, dur + 0.2));
   const pc = lerpV(lerpV(pA, pB, kAB), pC, kBC).add(V(0, 0, 0.012 * (1 - sm(tl, 0, mM)))), tc = lerpV(lerpV(tA, tB, kAB), tC, kBC);
   camara(S, pc, tc, 35);
@@ -419,6 +435,515 @@ function planoMovil(S, tl, o) {
     rot.push({ txt: 'TODO EL PROGRAMA: ≈ 72 KB', pos: enPantalla(cam, 0, yL, d), w: anchoPant(cam, 0.90, d), op: opP, linea: pm, lineaDesde: enPantalla(cam, lerp(-0.08, -0.30, k), yL - 0.042, d) });
   }
   return { entorno: 'softbox', entornoOpc: { int: 0.9, fondo: 0x000000 }, rotulos: rot, exposicion: 1.0 };
+}
+
+// ================================================================== KENNEDY (frase 2)
+let FUENTE3D = null;
+async function fuente3D() {
+  if (FUENTE3D) return FUENTE3D;
+  try { const L = new TTFLoader(); L.reversed = true; FUENTE3D = new Font(await L.loadAsync('../../../engine/fonts/Inter-Black.otf')); }
+  catch (e) { console.error('ERROR fuente 3D (Inter Black)', e); FUENTE3D = await new FontLoader().loadAsync('./node_modules/three/examples/fonts/helvetiker_bold.typeface.json'); }
+  return FUENTE3D;
+}
+// textura de rejilla para micrófonos: 'rayas' (costillas horizontales y una barra en medio, como el de cápsula de los cincuenta) o 'malla'
+function texRejilla(tipo, n = 22) {
+  const t = canvasTex(256, 512, (g, w, h) => {
+    if (tipo === 'rayas') {
+      g.fillStyle = '#1a1a1a'; g.fillRect(0, 0, w, h);
+      for (let i = 0; i < n; i++) { const y0 = (i + 0.18) / n * h, y1 = (i + 0.82) / n * h, gr = g.createLinearGradient(0, y0, 0, y1); gr.addColorStop(0, '#9a9a9a'); gr.addColorStop(0.45, '#f4f4f4'); gr.addColorStop(1, '#7a7a7a'); g.fillStyle = gr; g.fillRect(0, y0, w, y1 - y0); }
+      for (const u of [0.25, 0.75]) { g.fillStyle = '#d8d8d8'; g.fillRect(u * w - 5, 0, 10, h); }
+    } else {
+      g.fillStyle = '#d6d6d6'; g.fillRect(0, 0, w, h); g.fillStyle = '#121212';
+      for (let y = 0; y < h; y += 7) for (let x = (y / 7) % 2 ? 3.5 : 0; x < w; x += 7) { g.beginPath(); g.arc(x, y, 2.3, 0, 7); g.fill(); }
+    }
+  });
+  t.wrapS = t.wrapT = THREE.RepeatWrapping; return t;
+}
+// los micrófonos de la rueda de prensa (de los cincuenta y sesenta, sin marcas): de cápsula con costillas, de bola, de varilla y uno de cinta
+function microfonos() {
+  const G = new THREE.Group();
+  const cromo = new THREE.MeshStandardMaterial({ color: 0xdfe1e3, metalness: 1, roughness: 0.16 });
+  const negro = new THREE.MeshStandardMaterial({ color: 0x141414, metalness: 0.4, roughness: 0.42 });
+  const rayas = new THREE.MeshStandardMaterial({ color: 0xffffff, map: texRejilla('rayas'), metalness: 1, roughness: 0.22 });
+  const malla = new THREE.MeshStandardMaterial({ color: 0xffffff, map: texRejilla('malla'), metalness: 1, roughness: 0.3 });
+  const anillos = canvasTex(64, 8, (g, w, h) => { for (let x = 0; x < w; x++) { const v = 120 + 110 * Math.abs(Math.sin(x / w * PI * 2)); g.fillStyle = `rgb(${v},${v},${v})`; g.fillRect(x, 0, 1, h); } });
+  anillos.wrapS = anillos.wrapT = THREE.RepeatWrapping; anillos.repeat.set(70, 1);
+  const cuello = new THREE.MeshStandardMaterial({ color: 0xb8bbbe, map: anillos, metalness: 1, roughness: 0.3 });
+  const cable = new THREE.MeshStandardMaterial({ color: 0x0c0c0c, roughness: 0.55 });
+  const boca = V(0, 1.56, -0.42);              // donde estaría la boca de quien habla (detrás del atril)
+  const cabezas = [];
+  const pon = (head, base, x) => {             // cabeza, cuello de cisne desde la barra y cable que cae por delante
+    head.position.copy(base); head.lookAt(boca); G.add(head); cabezas.push(base.clone());
+    const c0 = V(x, 1.138, 0.205), pie = base.clone().add(V(0, -0.05, 0.015));
+    const cur = new THREE.CatmullRomCurve3([c0, c0.clone().add(V(0, 0.06, 0.012)), pie.clone().add(V(0, -0.05, 0.03)), pie]);
+    const cu = new THREE.Mesh(new THREE.TubeGeometry(cur, 40, 0.0052, 8), cuello); G.add(cu);
+    const cab = new THREE.CatmullRomCurve3([c0.clone().add(V(0, 0, 0.012)), V(x * 1.1, 1.13, 0.256), V(x * 1.2 + 0.01, 1.0, 0.263), V(x * 1.3, 0.6, 0.264), V(x * 1.5, 0.05, 0.40)]);
+    G.add(new THREE.Mesh(new THREE.TubeGeometry(cab, 40, 0.0036, 6), cable));
+  };
+  // 1) de cápsula con costillas (el más famoso de la época) en su horquilla
+  for (const [x, y, z] of [[-0.075, 1.345, 0.07], [0.085, 1.35, 0.06]]) {
+    const h = new THREE.Group(), cap = new THREE.Mesh(new THREE.CapsuleGeometry(0.026, 0.036, 10, 28), rayas); cap.scale.set(1.05, 1, 0.82); h.add(cap);
+    const hor = new THREE.Mesh(new THREE.TorusGeometry(0.034, 0.0032, 8, 24, PI), cromo); hor.rotation.set(0, PI / 2, PI); h.add(hor);
+    for (const sx of [-1, 1]) { const b = new THREE.Mesh(new THREE.CylinderGeometry(0.006, 0.006, 0.008, 16), cromo); b.rotation.z = PI / 2; b.position.x = sx * 0.031; h.add(b); }
+    const pie = new THREE.Mesh(new THREE.CylinderGeometry(0.006, 0.007, 0.03, 12), cromo); pie.position.y = -0.045; h.add(pie);
+    pon(h, V(x, y, z), x);
+  }
+  // 2) de bola con rejilla de malla y un aro
+  { const h = new THREE.Group(), b = new THREE.Mesh(new THREE.SphereGeometry(0.027, 28, 18), malla); h.add(b);
+    const aro = new THREE.Mesh(new THREE.TorusGeometry(0.0272, 0.0022, 8, 32), cromo); aro.rotation.x = PI / 2; h.add(aro);
+    const v = new THREE.Mesh(new THREE.CylinderGeometry(0.007, 0.009, 0.05, 14), negro); v.position.y = -0.045; h.add(v);
+    pon(h, V(0.005, 1.375, 0.035), 0.005); }
+  // 3) de varilla (cuerpo negro, punta de malla)
+  { const h = new THREE.Group(), c = new THREE.Mesh(new THREE.CylinderGeometry(0.0125, 0.011, 0.11, 18), negro); c.rotation.x = PI / 2; c.position.z = -0.03; h.add(c);
+    const p = new THREE.Mesh(new THREE.SphereGeometry(0.0145, 20, 12, 0, PI * 2, 0, PI / 2), malla); p.rotation.x = PI / 2; p.position.z = 0.025; h.add(p);
+    const ar = new THREE.Mesh(new THREE.CylinderGeometry(0.0145, 0.0145, 0.012, 18), cromo); ar.rotation.x = PI / 2; ar.position.z = 0.02; h.add(ar);
+    pon(h, V(-0.02, 1.30, 0.11), -0.03); }
+  // 4) de cinta (cápsula grande con ranuras verticales)
+  { const h = new THREE.Group(), r = new THREE.Mesh(new THREE.CapsuleGeometry(0.03, 0.05, 10, 28), malla); r.scale.set(1, 1, 0.7); h.add(r);
+    for (const sx of [-1, 1]) { const f = new THREE.Mesh(new THREE.BoxGeometry(0.004, 0.10, 0.03), negro); f.position.x = sx * 0.031; h.add(f); }
+    pon(h, V(0.05, 1.395, -0.005), 0.04); }
+  // barra de sujeción con sus pinzas, en el canto de delante del atril
+  const barra = new THREE.Mesh(new THREE.CylinderGeometry(0.008, 0.008, 0.26, 16), cromo); barra.rotation.z = PI / 2; barra.position.set(0, 1.135, 0.205); G.add(barra);
+  for (const x of [-0.11, 0.11]) { const p = new THREE.Mesh(new RoundedBoxGeometry(0.03, 0.03, 0.05, 2, 0.004), negro); p.position.set(x, 1.125, 0.2); G.add(p); }
+  sombras(G);
+  return { G, cabezas };
+}
+// el atril de caoba barnizada: cuerpo trapezoidal, tablero inclinado con su listón, zócalo y molduras en el frente (sin escudos ni letreros)
+function atrilMadera(S) {
+  const G = new THREE.Group();
+  const mad = S.R.pbr('caoba', { rough: 0.55, normal: 0.8, color: 0x8c6a5c }), madOsc = S.R.pbr('caoba', { rough: 0.7, color: 0x5e4c44 });
+  const s = new THREE.Shape(); s.moveTo(-0.19, 0.075); s.lineTo(0.19, 0.075); s.lineTo(0.212, 1.105); s.lineTo(-0.212, 1.04); s.closePath();
+  const cg = new THREE.ExtrudeGeometry(s, { depth: 0.58, bevelEnabled: true, bevelThickness: 0.006, bevelSize: 0.006, bevelSegments: 2 });
+  cg.rotateY(-PI / 2); cg.translate(0.29, 0, 0); S.R.uvMundo(cg, 0.9);
+  const cuerpo = new THREE.Mesh(cg, mad); G.add(cuerpo);
+  const inc = Math.atan2(1.105 - 1.04, 0.424);
+  const tab = new THREE.Mesh(S.R.uvMundo(new RoundedBoxGeometry(0.66, 0.028, 0.50, 3, 0.008), 0.9), mad); tab.rotation.x = -inc; tab.position.set(0, 1.088, 0.0); G.add(tab);
+  const lis = new THREE.Mesh(new RoundedBoxGeometry(0.62, 0.035, 0.02, 2, 0.006), mad); lis.rotation.x = -inc; lis.position.set(0, 1.075, -0.235); G.add(lis);
+  const zoc = new THREE.Mesh(S.R.uvMundo(new RoundedBoxGeometry(0.68, 0.08, 0.47, 2, 0.01), 0.9), madOsc); zoc.position.set(0, 0.04, 0); G.add(zoc);
+  // molduras del frente (marco en relieve y una moldura alta), inclinadas como el frente
+  const fr = Math.atan2(0.022, 1.03), mol = (w, h, x, y) => { const b = new THREE.Mesh(new RoundedBoxGeometry(w, h, 0.016, 2, 0.005), mad); b.rotation.x = fr; b.position.set(x, y, 0.19 + (y - 0.075) * 0.0214 + 0.008); G.add(b); };
+  mol(0.46, 0.022, 0, 0.26); mol(0.46, 0.022, 0, 0.86); mol(0.022, 0.62, -0.219, 0.56); mol(0.022, 0.62, 0.219, 0.56); mol(0.6, 0.035, 0, 0.98);
+  sombras(G);
+  return G;
+}
+async function escenaAtril(S) {
+  const G = new THREE.Group(); G.name = 'atril';
+  G.add(atrilMadera(S));
+  const mic = microfonos(); G.add(mic.G);
+  // la pared de paneles de madera y la moqueta
+  const pared = new THREE.Mesh(S.R.uvMundo(new THREE.BoxGeometry(6, 4, 0.05), 3.0), S.R.pbr('paneles', { rough: 0.8, color: 0x8a7f76 })); pared.position.set(0, 2, -1.35); pared.receiveShadow = true; G.add(pared);
+  const suelo = new THREE.Mesh(new THREE.PlaneGeometry(8, 8), S.R.pbr('moqueta', { rep: [10, 10], color: 0x6a6f7a })); suelo.rotation.x = -PI / 2; suelo.receiveShadow = true; G.add(suelo);
+  // «1961»: cuatro cifras de chapa con la cara de metacrilato que se enciende (cada cifra cuando se dice)
+  const F3 = await fuente3D(), lados = new THREE.MeshStandardMaterial({ color: 0x6e665c, metalness: 1, roughness: 0.38 }), cifras = [];
+  let x = 0;
+  for (const ch of '1961') {
+    const geo = new TextGeometry(ch, { font: F3, size: 0.40, depth: 0.07, curveSegments: 8, bevelEnabled: true, bevelThickness: 0.004, bevelSize: 0.003, bevelSegments: 2 });
+    geo.computeBoundingBox(); const bb = geo.boundingBox, w = bb.max.x - bb.min.x; geo.translate(-bb.min.x, 0, -0.035);
+    const cara = new THREE.MeshStandardMaterial({ color: 0x242424, roughness: 0.3, emissive: 0xfff0d2, emissiveIntensity: 0 });   // (apagada: metacrilato ahumado)
+    const m = new THREE.Mesh(geo, [cara, lados]); m.position.x = x; m.castShadow = true; cifras.push({ m, cara }); x += w + 0.05;
+  }
+  const num = new THREE.Group(); cifras.forEach(c => num.add(c.m)); num.position.set(-(x - 0.05) / 2, 1.72, -0.95); G.add(num);
+  const luzCifras = new THREE.PointLight(0xffe6c0, 0, 3.5, 2); luzCifras.position.set(0, 1.92, -0.72); G.add(luzCifras);
+  // luces: principal (focos de prensa, arriba a la derecha), relleno frío, contra desde atrás
+  const key = new THREE.SpotLight(0xfff1e0, 75, 0, 0.42, 0.55, 2); key.position.set(1.5, 2.7, 2.6); key.target.position.set(0, 1.15, 0);
+  key.castShadow = true; key.shadow.mapSize.set(1024, 1024); key.shadow.bias = -0.0003; key.shadow.normalBias = 0.01; key.shadow.camera.near = 1; key.shadow.camera.far = 8;
+  const fill = new THREE.SpotLight(0xdfe7ff, 14, 0, 0.6, 0.8, 2); fill.position.set(-2.2, 1.7, 2.3); fill.target.position.set(0, 1.2, 0);
+  const rim = new THREE.SpotLight(0xffffff, 22, 0, 0.45, 0.6, 2); rim.position.set(-0.9, 2.5, -1.1); rim.target.position.set(0, 1.25, 0.1);
+  G.add(key, key.target, fill, fill.target, rim, rim.target);
+  return { G, cifras, luzCifras, cabezas: mic.cabezas };
+}
+function planoAtril(S, c, tl, m, dur, cerca) {
+  const E = P.atril; E.G.visible = true;
+  const ma = m.anio ?? 0.05 * dur, mk = m.kennedy ?? 0.37 * dur;
+  // cada cifra se enciende cuando se dice: «mil» · «nove-cientos» · «sesenta» · «y uno» (reparto por sílabas del tramo anio → kennedy)
+  const fr = [0, 0.09, 0.45, 0.73]; let enc = 0;
+  E.cifras.forEach((d, i) => { const k = sm(tl, ma + fr[i] * (mk - ma), ma + fr[i] * (mk - ma) + 0.08); d.cara.emissiveIntensity = 2.4 * k; d.cara.color.setScalar(lerp(0.035, 0.8, k)); enc += k; });
+  E.luzCifras.intensity = 0.9 * enc;
+  if (!cerca) {      // el atril con «1961» encima: un empujón lento
+    const k = c.u / Math.max(1, c.d);
+    camara(S, V(lerp(0.62, 0.55, k), lerp(1.42, 1.45, k), lerp(3.45, 3.25, k)), V(0, 1.47, -0.3), 32, 0.05, 60);
+  } else {           // los micrófonos de cerca, con las cifras encendidas detrás
+    const k = c.k;
+    camara(S, V(lerp(0.40, 0.36, k), lerp(1.37, 1.38, k), lerp(0.66, 0.62, k)), V(0.0, 1.36, 0.02), 30, 0.02, 60);
+  }
+  return { entorno: 'estudio', entornoOpc: { int: 0.22, fondo: 0x000000 }, rotulos: [], exposicion: 1.0 };
+}
+
+// el cohete (forma del Saturno V, sin letras ni banderas) en su torre de lanzamiento, de noche, con focos
+function texCohete() {
+  const H = 110.6;
+  return canvasTex(512, 4096, (g, w, h) => {
+    const Y = m => h * (1 - m / H);                 // metros → píxel (v = 0 abajo)
+    g.fillStyle = '#ecebe6'; g.fillRect(0, 0, w, h);
+    const banda = (m0, m1, n, fase = 0) => { for (let i = 0; i < n; i++) if ((i + fase) % 2 === 0) { g.fillStyle = '#121212'; g.fillRect(i / n * w, Y(m1), w / n + 0.5, Y(m0) - Y(m1)); } };
+    banda(0, 12.5, 4, 0);          // primera etapa: cuadrantes blancos y negros abajo
+    banda(19.5, 22.5, 8, 1);       // entre depósitos
+    banda(39.5, 42, 8, 0);         // falda de arriba de la primera etapa
+    g.fillStyle = '#121212'; g.fillRect(0, Y(66.8), w, Y(66.0) - Y(66.8));   // anillo de arriba de la segunda etapa
+    banda(72.5, 76, 8, 0);         // la tercera etapa, abajo
+    // juntas entre tramos y un poco de hollín abajo
+    g.fillStyle = 'rgba(0,0,0,0.35)'; for (const m of [12.5, 19.5, 22.5, 42, 47.5, 66.8, 72.5, 88, 89, 97.5]) g.fillRect(0, Y(m) - 1.5, w, 3);
+    for (let i = 0; i < 64; i++) { g.fillStyle = 'rgba(0,0,0,0.05)'; g.fillRect(i / 64 * w, 0, 1, h); }
+    const gr = g.createLinearGradient(0, Y(0), 0, Y(6)); gr.addColorStop(0, 'rgba(40,36,32,0.55)'); gr.addColorStop(1, 'rgba(40,36,32,0)'); g.fillStyle = gr; g.fillRect(0, Y(6), w, Y(0) - Y(6));
+  });
+}
+function cohete(S) {
+  const G = new THREE.Group();
+  const pintura = new THREE.MeshStandardMaterial({ map: texCohete(), roughness: 0.55, metalness: 0 });
+  // perfil (radio, altura) en metros sobre la base de la primera etapa
+  const pf = [[0.01, 0], [5.03, 0], [5.03, 66.8], [3.3, 72.5], [3.3, 89.0], [1.95, 97.5], [1.95, 101.4], [0.42, 104.6], [0.2, 104.9]];
+  const geo = torno(pf, 72); const p = geo.attributes.position, uv = geo.attributes.uv;
+  for (let i = 0; i < p.count; i++) uv.setY(i, p.getZ(i) / 110.6);
+  geo.rotateX(-PI / 2); geo.computeVertexNormals();
+  const cuerpo = new THREE.Mesh(geo, pintura); G.add(cuerpo);
+  const blanco = new THREE.MeshStandardMaterial({ color: 0xe8e7e2, roughness: 0.55 }), oscuro = new THREE.MeshStandardMaterial({ color: 0x2a2826, roughness: 0.7, metalness: 0.5 });
+  // carenados de los motores y aletas (a 45°), toberas debajo
+  for (let k = 0; k < 4; k++) {
+    const a = PI / 4 + k * PI / 2, cx = Math.cos(a), cz = Math.sin(a);
+    const car = new THREE.Mesh(new THREE.CylinderGeometry(0.35, 1.7, 9.5, 24), blanco); car.position.set(cx * 4.55, 4.75, cz * 4.55); G.add(car);
+    const s = new THREE.Shape(); s.moveTo(0, 0); s.lineTo(3.0, 0.6); s.lineTo(3.0, 2.6); s.lineTo(0, 6.2); s.closePath();
+    const ag = new THREE.ExtrudeGeometry(s, { depth: 0.32, bevelEnabled: false }); ag.translate(0, 0, -0.16);
+    const al = new THREE.Mesh(ag, blanco); al.position.set(cx * 5.6, 0.3, cz * 5.6); al.rotation.y = -a; G.add(al);
+  }
+  const tob = torno([[0.5, 0], [0.9, -1.4], [1.45, -3.8], [1.85, -5.6], [1.78, -5.6], [1.38, -3.8], [0.85, -1.4], [0.45, 0]], 32);
+  tob.rotateX(-PI / 2);
+  for (const [x, z] of [[0, 0], [3.1, 3.1], [-3.1, 3.1], [3.1, -3.1], [-3.1, -3.1]]) { const t = new THREE.Mesh(tob, oscuro); t.position.set(x * 0.83, 0, z * 0.83); G.add(t); }
+  // torre de escape: celosía y motor con su punta
+  const te = new THREE.Group(); const barras = [];
+  for (let k = 0; k < 4; k++) { const a = PI / 4 + k * PI / 2; const b0 = V(Math.cos(a) * 0.75, 104.9, Math.sin(a) * 0.75), b1 = V(Math.cos(a) * 0.28, 108.4, Math.sin(a) * 0.28); barras.push([b0, b1]); }
+  for (const [a, b] of barras) { const L = a.distanceTo(b), m = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, L, 6), blanco); m.position.copy(a).lerp(b, 0.5); m.lookAt(b); m.rotateX(PI / 2); te.add(m); }
+  const mot = torno([[0.33, 108.4], [0.33, 110.0], [0.12, 110.5], [0.03, 110.6], [0.001, 110.6]], 20); mot.rotateX(-PI / 2); te.add(new THREE.Mesh(mot, blanco));
+  G.add(te);
+  sombras(G);
+  return G;
+}
+// la torre de lanzamiento (celosía roja con brazos hasta el cohete y la grúa arriba) sobre la plataforma móvil
+function torreLanzamiento() {
+  const G = new THREE.Group();
+  const rojo = new THREE.MeshStandardMaterial({ color: 0x7a2a1c, roughness: 0.7, metalness: 0.3 }), gris = new THREE.MeshStandardMaterial({ color: 0x55585c, roughness: 0.8, metalness: 0.2 });
+  const H = 121, Wt = 12, dy = 6.05, niv = Math.round(H / dy), o3 = new THREE.Object3D();
+  const caja = new THREE.BoxGeometry(1, 1, 1);
+  const n = 4 + niv * 4 + niv * 8, im = new THREE.InstancedMesh(caja, rojo, n); let k = 0;
+  const pon = (a, b, s) => { o3.position.copy(a).lerp(b, 0.5); o3.lookAt(b); o3.scale.set(s, s, a.distanceTo(b)); o3.updateMatrix(); im.setMatrixAt(k++, o3.matrix); };
+  const esq = [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([x, z]) => [x * Wt / 2, z * Wt / 2]);
+  for (const [x, z] of esq) pon(V(x, 0, z), V(x, H, z), 0.9);
+  for (let i = 1; i <= niv; i++) for (let e = 0; e < 4; e++) { const [x0, z0] = esq[e], [x1, z1] = esq[(e + 1) % 4]; pon(V(x0, i * dy, z0), V(x1, i * dy, z1), 0.45); }
+  for (let i = 0; i < niv; i++) for (let e = 0; e < 4; e++) { const [x0, z0] = esq[e], [x1, z1] = esq[(e + 1) % 4]; pon(V(x0, i * dy, z0), V(x1, (i + 1) * dy, z1), 0.3); pon(V(x1, i * dy, z1), V(x0, (i + 1) * dy, z0), 0.3); }
+  im.count = k; im.castShadow = true; im.receiveShadow = true; G.add(im);
+  // grúa de martillo arriba
+  const gr = new THREE.Mesh(new THREE.BoxGeometry(26, 2.4, 2.4), rojo); gr.position.set(4, H + 2.5, 0); G.add(gr);
+  const gm = new THREE.Mesh(new THREE.BoxGeometry(3, 4, 3), rojo); gm.position.set(0, H + 1.5, 0); G.add(gm);
+  // brazos hasta el cohete (el cohete está a 21 m, en +x)
+  for (const y of [20, 31, 44, 55, 66, 77, 86, 95, 101]) { const b = new THREE.Mesh(new THREE.BoxGeometry(9.6, 2.2, 2.6), rojo); b.position.set(Wt / 2 + 4.6, y - 13.6, 0); G.add(b); }
+  // luces de trabajo de cada planta (puntos pequeños, sin halo)
+  const lz = new THREE.InstancedMesh(new THREE.BoxGeometry(0.5, 0.35, 0.2), new THREE.MeshBasicMaterial({ color: 0xffe2a8 }), niv * 2); let q = 0;
+  for (let i = 1; i <= niv; i++) for (const s of [-1, 1]) { o3.position.set(s * Wt * 0.3, i * dy - 0.8, Wt / 2 + 0.3); o3.rotation.set(0, 0, 0); o3.scale.set(1, 1, 1); o3.updateMatrix(); lz.setMatrixAt(q++, o3.matrix); }
+  G.add(lz);
+  void gris;
+  return G;
+}
+function escenaCohete(S) {
+  const G = new THREE.Group(); G.name = 'cohete';
+  const hormigon = S.R.pbr('hormigon', { rep: [60, 60], color: 0x8a8a88 });
+  const suelo = new THREE.Mesh(new THREE.CircleGeometry(1800, 64), hormigon); suelo.rotation.x = -PI / 2; suelo.receiveShadow = true; G.add(suelo);
+  // plataforma móvil (dos pisos de acero gris) sobre sus pedestales
+  const gris = new THREE.MeshStandardMaterial({ color: 0x5c5f63, roughness: 0.75, metalness: 0.3 });
+  const plat = new THREE.Mesh(new THREE.BoxGeometry(49, 7.6, 41), gris); plat.position.set(-8, 6 + 3.8, 0); plat.castShadow = plat.receiveShadow = true; G.add(plat);
+  for (const [x, z] of [[-28, -16], [-28, 16], [-8, -16], [-8, 16], [12, -16], [12, 16]]) { const p = new THREE.Mesh(new THREE.BoxGeometry(3, 6, 3), gris); p.position.set(x, 3, z); G.add(p); }
+  const roc = cohete(S); roc.position.set(0, 13.6 + 5.6, 0); G.add(roc);
+  for (let k = 0; k < 4; k++) { const a = k * PI / 2; const b = new THREE.Mesh(new THREE.BoxGeometry(2.2, 5.6, 2.2), gris); b.position.set(Math.cos(a) * 5.2, 13.6 + 2.8, Math.sin(a) * 5.2); G.add(b); }
+  const torre = torreLanzamiento(); torre.position.set(-21, 13.6, 0); G.add(torre);
+  // cielo de noche (degradado) con estrellas y, a lo lejos, unas pocas luces en el horizonte
+  const cielo = new THREE.Mesh(new THREE.SphereGeometry(2500, 48, 24), new THREE.ShaderMaterial({ side: THREE.BackSide, depthWrite: false,
+    vertexShader: 'varying vec3 vP; void main(){ vP = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+    fragmentShader: 'varying vec3 vP; void main(){ float e = smoothstep(-0.02, 0.45, vP.y); vec3 c = mix(vec3(0.010, 0.014, 0.026), vec3(0.0012, 0.0016, 0.0035), e); gl_FragColor = vec4(c, 1.0);\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n}' }));
+  cielo.frustumCulled = false; cielo.renderOrder = -2; G.add(cielo);
+  const ne = 900, pe = new Float32Array(ne * 3), ce = new Float32Array(ne * 3);
+  for (let i = 0; i < ne; i++) { const a = rnd(i * 1.7) * PI * 2, e = Math.asin(0.08 + 0.92 * rnd(i * 3.1)), r = 2300; pe[i * 3] = Math.cos(a) * Math.cos(e) * r; pe[i * 3 + 1] = Math.sin(e) * r; pe[i * 3 + 2] = Math.sin(a) * Math.cos(e) * r; const b = 0.25 + 0.75 * rnd(i * 5.3) ** 3; ce[i * 3] = ce[i * 3 + 1] = ce[i * 3 + 2] = b; }
+  const ge = new THREE.BufferGeometry(); ge.setAttribute('position', new THREE.BufferAttribute(pe, 3)); ge.setAttribute('color', new THREE.BufferAttribute(ce, 3));
+  const est = new THREE.Points(ge, new THREE.PointsMaterial({ size: 1.6, sizeAttenuation: false, vertexColors: true, toneMapped: false })); est.frustumCulled = false; G.add(est);
+  const nh = 60, ph = new Float32Array(nh * 3), ch = new Float32Array(nh * 3);
+  for (let i = 0; i < nh; i++) { const a = -PI * 0.25 - rnd(i * 2.9) * PI * 0.5, r = 1200 + rnd(i * 4.4) * 400; ph[i * 3] = Math.cos(a) * r; ph[i * 3 + 1] = 2 + rnd(i * 7.1) * 6; ph[i * 3 + 2] = Math.sin(a) * r; const b = 0.5 + rnd(i * 1.3) * 0.5; ch[i * 3] = b; ch[i * 3 + 1] = b * 0.85; ch[i * 3 + 2] = b * 0.6; }
+  const gh = new THREE.BufferGeometry(); gh.setAttribute('position', new THREE.BufferAttribute(ph, 3)); gh.setAttribute('color', new THREE.BufferAttribute(ch, 3));
+  G.add(new THREE.Points(gh, new THREE.PointsMaterial({ size: 2.2, sizeAttenuation: false, vertexColors: true, toneMapped: false })));
+  // focos de xenón desde el suelo (delante, a los lados) que iluminan el cohete de abajo arriba
+  const foco = (x, z, ty, I, sombra) => { const f = new THREE.SpotLight(0xf4f6ff, I, 0, 0.13, 0.7, 2); f.position.set(x, 1.5, z); f.target.position.set(0, ty, 0); if (sombra) { f.castShadow = true; f.shadow.mapSize.set(2048, 2048); f.shadow.camera.near = 60; f.shadow.camera.far = 400; f.shadow.bias = -0.0004; f.shadow.normalBias = 0.05; } G.add(f, f.target); return f; };
+  foco(-90, 170, 34, 260000, true); foco(120, 140, 26, 170000, false); foco(30, 210, 70, 60000, false);
+  const amb = new THREE.HemisphereLight(0x1a2338, 0x050505, 0.35); G.add(amb);
+  return { G };
+}
+function planoCohete(S, c) {
+  P.cohete.G.visible = true;
+  const k = c.k;
+  camara(S, V(lerp(70, 66, k), 2.6, lerp(268, 258, k)), V(-4, lerp(60, 61.5, k), 0), 31, 0.5, 3000);
+  return { entorno: 'noche', entornoOpc: { int: 0.12, fondo: 0x000000 }, rotulos: [], exposicion: 1.0 };
+}
+
+// la Luna llena (la misma de taller.js, si existe): gris neutro, con sus mares y cráteres
+function escenaLuna(S) {
+  const G = new THREE.Group(); G.name = 'lunaRelleno';
+  let L = null;
+  if (TALLER && TALLER.lunaCielo) { try { L = TALLER.lunaCielo(S, { seg: 96 }); } catch (e) { console.error('ERROR lunaCielo', e); L = null; } }
+  if (!L) {         // (sin taller.js: esfera gris con manchas)
+    const h = ruido(1024, 512, 70, 5, 3), map = texDe(h, 1024, 512, v => { const g = v > 0.55 ? 0.42 : 0.72 + 0.1 * v; return [g, g, g]; }, true);
+    L = new THREE.Group(); L.add(new THREE.Mesh(new THREE.SphereGeometry(1, 96, 64), new THREE.MeshBasicMaterial({ map }))); L.userData = { llena() {}, brillo() {} };
+  }
+  L.position.set(0, 0, -8); L.lookAt(0, 0, 0); G.add(L);
+  if (L.userData.llena) L.userData.llena(); if (L.userData.brillo) L.userData.brillo(1.05);
+  return { G, L };
+}
+function planoLuna(S, c) {
+  P.luna.G.visible = true;
+  const k = c.k;
+  camara(S, V(lerp(0.05, 0.02, k), lerp(-0.03, 0, k), lerp(0.25, -0.1, k)), V(0, 0, -8), 30, 0.05, 100);
+  return { entorno: 'softbox', entornoOpc: { int: 0, fondo: 0x000000 }, rotulos: [], exposicion: 1.0 };
+}
+
+// el calendario de pared (un año en cada hoja, en una pared de paneles): en «década» se levantan de golpe las hojas de 1961 a 1968
+const MESES = ['ENERO', 'FEBRERO', 'MARZO', 'ABRIL', 'MAYO', 'JUNIO', 'JULIO', 'AGOSTO', 'SEPTIEMBRE', 'OCTUBRE', 'NOVIEMBRE', 'DICIEMBRE'];
+function hojaCalendario(anio, sem) {
+  return canvasTex(1024, 1414, (g, w, h) => {
+    g.fillStyle = '#f2eee3'; g.fillRect(0, 0, w, h);
+    for (let i = 0; i < 9000; i++) { g.fillStyle = `rgba(${rnd(i * 1.1 + sem) > 0.5 ? '255,255,255' : '120,100,70'},0.05)`; g.fillRect(rnd(i * 2.3 + sem) * w, rnd(i * 3.7 + sem) * h, 2, 2); }
+    if (anio) { g.fillStyle = '#b3242a'; g.font = '300px Anton'; g.textAlign = 'center'; g.textBaseline = 'alphabetic'; g.fillText(anio, w / 2, 330); }
+    g.fillStyle = '#2b2b2b'; g.fillRect(70, 372, w - 140, 5);
+    const cw = (w - 140) / 3, chh = (h - 420 - 50) / 4;
+    for (let i = 0; i < 12; i++) {
+      const cx = 70 + (i % 3) * cw, cy = 405 + Math.floor(i / 3) * chh;
+      g.fillStyle = '#1e1e1e'; g.font = '40px BebasNeue'; g.textAlign = 'center'; g.fillText(MESES[i], cx + cw / 2, cy + 40);
+      g.font = '24px BebasNeue'; 'LMXJVSD'.split('').forEach((d, j) => { g.fillStyle = j === 6 ? '#b3242a' : '#555'; g.fillText(d, cx + 30 + j * (cw - 60) / 6, cy + 74); });
+      const ini = Math.floor(rnd(i * 7.7 + 3) * 7), nd = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31][i];
+      for (let d = 0; d < nd; d++) { const q = ini + d, col = q % 7, fil = Math.floor(q / 7); g.fillStyle = col === 6 ? 'rgba(179,36,42,0.75)' : 'rgba(40,40,40,0.55)'; g.fillRect(cx + 30 + col * (cw - 60) / 6 - 9, cy + 92 + fil * 26, 18, 4); }   // (los días, sin cifras)
+    }
+  });
+}
+function escenaCalendario(S) {
+  const G = new THREE.Group(); G.name = 'calendario';
+  const pared = new THREE.Mesh(S.R.uvMundo(new THREE.BoxGeometry(3, 3, 0.04), 1.4), S.R.pbr('paneles', { rough: 0.75, color: 0xa69a90 })); pared.position.set(0, -0.3, -0.04); pared.receiveShadow = true; G.add(pared);
+  const W = 0.42, Hh = 0.58, hojas = [];
+  const geoH = new THREE.PlaneGeometry(W, Hh, 8, 12); geoH.translate(0, -Hh / 2, 0);
+  { const p = geoH.attributes.position; for (let i = 0; i < p.count; i++) { const v = -p.getY(i) / Hh; p.setZ(i, 0.006 * v * v); } geoH.computeVertexNormals(); }   // (la punta de abajo, algo despegada)
+  for (let i = 0; i < 9; i++) {
+    const anio = i === 0 ? '1969' : i === 8 ? '1961' : '';
+    const mat = new THREE.MeshStandardMaterial({ map: hojaCalendario(anio, i * 13.1), roughness: 0.85, side: THREE.DoubleSide });
+    const piv = new THREE.Group(); piv.position.set(0, 0, 0.004 + i * 0.0004); const hj = new THREE.Mesh(geoH, mat); hj.castShadow = true; hj.receiveShadow = true; piv.add(hj); G.add(piv); hojas.push(piv);
+  }
+  const tira = new THREE.Mesh(new RoundedBoxGeometry(W + 0.01, 0.03, 0.006, 2, 0.002), new THREE.MeshStandardMaterial({ color: 0xb9bcbf, metalness: 1, roughness: 0.35 })); tira.position.set(0, -0.006, 0.0085); tira.castShadow = true; G.add(tira);
+  const clavo = new THREE.Mesh(new THREE.CylinderGeometry(0.0035, 0.0035, 0.01, 12), new THREE.MeshStandardMaterial({ color: 0x777777, metalness: 1, roughness: 0.4 })); clavo.rotation.x = PI / 2; clavo.position.set(0, 0.002, 0.014); G.add(clavo);
+  const key = new THREE.SpotLight(0xfff3e4, 9, 0, 0.5, 0.6, 2); key.position.set(-0.7, 0.75, 1.1); key.target.position.set(0, -0.2, 0);
+  key.castShadow = true; key.shadow.mapSize.set(1024, 1024); key.shadow.bias = -0.0002; key.shadow.normalBias = 0.003; key.shadow.camera.near = 0.5; key.shadow.camera.far = 3;
+  const fill = new THREE.SpotLight(0xe5ecff, 2.2, 0, 0.7, 0.8, 2); fill.position.set(0.9, 0.1, 1.0); fill.target.position.set(0, -0.2, 0);
+  G.add(key, key.target, fill, fill.target);
+  return { G, hojas };
+}
+function planoCalendario(S, c, tl, m, dur) {
+  const E = P.calendario; E.G.visible = true;
+  const md = m.decada ?? 0.9 * dur;
+  // en «década» se levantan de golpe las ocho hojas de encima (1961 … 1968), una tras otra muy seguidas: queda 1969
+  for (let i = 8; i >= 1; i--) { const t0 = md - 0.06 + (8 - i) * 0.012, k = eio(cl((tl - t0) / 0.2)); E.hojas[i].rotation.x = -PI * k; }
+  const k = c.k;
+  camara(S, V(lerp(0.05, 0.03, k), lerp(-0.24, -0.245, k), lerp(1.52, 1.44, k)), V(0, -0.255, 0), 32, 0.02, 20);
+  return { entorno: 'softbox', entornoOpc: { int: 0.25, fondo: 0x000000 }, rotulos: [], exposicion: 1.0 };
+}
+function planoKennedy(S, tl, o) {
+  const m = o.m || {}, dur = o.dur || 5.33, c = corte(cortesKennedy(o), tl);
+  if (c.n === 'atril') return planoAtril(S, c, tl, m, dur, false);
+  if (c.n === 'micros') return planoAtril(S, c, tl, m, dur, true);
+  if (c.n === 'cohete') return planoCohete(S, c);
+  if (c.n === 'luna') return planoLuna(S, c);
+  return planoCalendario(S, c, tl, m, dur);
+}
+
+// ================================================================== HAMILTON (frase 3)
+// Papel continuo de impresora de línea («papel pijama»: bandas verdes de media pulgada, tiras de arrastre con agujeros a los lados,
+// 37,8 × 27,9 cm por hoja) con un programa en el estilo del ensamblador del ordenador del Apolo (etiquetas y órdenes; sin cifras).
+const COD = [
+  ['BURNBABY', 'TC', 'PHASCHNG'], ['', 'CAF', 'ZERO'], ['', 'TS', 'DVTOTAL'], ['', 'EXTEND', ''], ['', 'DCA', 'TIG'], ['', 'DXCH', 'TDEC'],
+  ['', 'TC', 'BANKCALL'], ['', 'CADR', 'STOPRATE'], ['', 'TC', 'DOWNFLAG'], ['', 'ADRES', 'IGNFLAG'], ['', 'TC', 'UPFLAG'], ['', 'ADRES', 'ASTNFLAG'],
+  ['', 'CA', 'FLAGWRD'], ['', 'MASK', 'BITSIX'], ['', 'EXTEND', ''], ['', 'BZF', 'SERVICER'], ['', '', ''],
+  ['SERVICER', 'TC', 'INTPRET'], ['', 'VLOAD', 'VXSC'], ['', '', 'GDT/SC'], ['', 'VAD', 'VAD'], ['', 'STORE', 'VN'], ['', 'EXIT', ''],
+  ['', 'TC', 'TASKOVER'], ['', '', ''], ['AVERAGEG', 'CA', 'PIPTIME'], ['', 'TS', 'TPIP'], ['', 'INHINT', ''], ['', 'CAF', 'PRIO'],
+  ['', 'TC', 'NOVAC'], ['', 'RELINT', ''], ['', 'TC', 'ENDOFJOB'], ['', '', ''], ['GOTOPOOH', 'TC', 'RELDSP'], ['', 'TC', 'POSTJUMP'],
+  ['', 'CADR', 'GOPROG'], ['BAILOUT', 'INHINT', ''], ['', 'CA', 'Q'], ['', 'TS', 'ALMCADR'], ['', 'TC', 'BANKCALL'], ['', 'CADR', 'VAC'],
+  ['', 'TC', 'ALARM'], ['', 'TC', 'CURTAINS'], ['', '', ''], ['FINDVAC', 'CA', 'NEWPRIO'], ['', 'TS', 'PRIORITY'], ['', 'CCS', 'LOCCTR'],
+  ['', 'TCF', 'WAITLIST'], ['', 'XCH', 'MPAC'], ['', 'INDEX', 'LOCCTR'], ['', 'TC', 'FIXDELAY'], ['', 'AD', 'ONE'], ['', 'BZMF', 'POODOO'],
+];
+// dibuja papel pijama en g: (x0, y0) arriba a la izquierda, cm = píxeles por centímetro, ancho en cm, alto en cm, l0 = primera línea del programa
+function pijama(g, x0, y0, cm, ancho, alto, l0 = 0, sem = 1) {
+  g.fillStyle = '#f3f2ea'; g.fillRect(x0, y0, ancho * cm, alto * cm);
+  const banda = 1.27, tir = 1.27;
+  for (let b = 0; b * banda < alto; b++) if (b % 2 === 0) { g.fillStyle = '#cfe3cc'; g.fillRect(x0 + (tir + 0.6) * cm, y0 + b * banda * cm, (ancho - 2 * tir - 1.2) * cm, banda * cm); }
+  // tiras de arrastre con sus agujeros y la línea de trepado
+  for (const sx of [0, ancho - tir]) {
+    for (let y = 0.635; y < alto; y += 1.27) { g.fillStyle = '#16181b'; g.beginPath(); g.arc(x0 + (sx + tir / 2) * cm, y0 + y * cm, 0.2 * cm, 0, 7); g.fill(); }
+    g.fillStyle = 'rgba(90,90,90,0.5)'; const xp = sx === 0 ? tir : ancho - tir; for (let y = 0; y < alto; y += 0.12) g.fillRect(x0 + xp * cm - 0.5, y0 + y * cm, 1.2, 0.06 * cm);
+  }
+  // el programa: mayúsculas de impresora de línea (cada letra con su golpe: algo de tinta de más o de menos y un saltito)
+  const fs = Math.max(6, 0.36 * cm), paso = 0.254, lin = 0.4233;
+  g.font = `700 ${fs}px SpaceMonoK, monospace`; g.textBaseline = 'alphabetic';
+  for (let l = 0; (l + 1.6) * lin < alto; l++) {
+    const c = COD[(l + l0) % COD.length], txt = (c[0].padEnd(11) + c[1].padEnd(8) + c[2]);
+    for (let i = 0; i < txt.length; i++) {
+      if (txt[i] === ' ') continue; const k = sem * 31.7 + l * 7.3 + i * 1.91;
+      g.fillStyle = `rgba(28,30,36,${0.72 + 0.28 * rnd(k)})`;
+      g.fillText(txt[i], x0 + (2.4 + i * paso) * cm, y0 + ((l + 1.3) * lin + (rnd(k * 1.7) - 0.5) * 0.03) * cm);
+    }
+  }
+}
+function texHoja(cm, l0, sem) { const t = canvasTex(Math.round(37.8 * cm), Math.round(27.94 * cm), (g, w, h) => pijama(g, 0, 0, cm, 37.8, 27.94, l0, sem)); t.wrapS = t.wrapT = THREE.RepeatWrapping; return t; }
+// papel sin imprimir por detrás
+function texDorso() { return canvasTex(256, 192, (g, w, h) => { g.fillStyle = '#efeee6'; g.fillRect(0, 0, w, h); for (let i = 0; i < 1500; i++) { g.fillStyle = `rgba(120,110,90,${0.03 + 0.03 * rnd(i)})`; g.fillRect(rnd(i * 2.1) * w, rnd(i * 3.3) * h, 1.5, 1.5); } }); }
+const PAP = { W: 0.378, L: 0.2794 };
+
+// la impresora de línea (de los sesenta, sin marca) con el papel que sale, cae y se pliega en zigzag en su cesta
+function escenaImpresora(S) {
+  const G = new THREE.Group(); G.name = 'impresora';
+  const suelo = new THREE.Mesh(new THREE.PlaneGeometry(10, 10), S.R.pbr('baldosa', { rep: [12, 12], color: 0xaaa79f, rough: 0.8 })); suelo.rotation.x = -PI / 2; suelo.receiveShadow = true; G.add(suelo);
+  const pared = new THREE.Mesh(new THREE.PlaneGeometry(10, 4), new THREE.MeshStandardMaterial({ color: 0x7d8a7c, roughness: 0.92 })); pared.position.set(0, 2, -1.2); pared.receiveShadow = true; G.add(pared);
+  // el mueble: cuerpo gris cálido, tapa azul grisácea, panel con pilotos y botones, la ranura por donde sale el papel
+  const gris = new THREE.MeshStandardMaterial({ color: 0xb3ae a1, roughness: 0.55, metalness: 0.15 }), azul = new THREE.MeshStandardMaterial({ color: 0x45596a, roughness: 0.5, metalness: 0.2 });
+  const osc = new THREE.MeshStandardMaterial({ color: 0x1b1c1e, roughness: 0.6 });
+  const caja = (w, h, d, x, y, z, m, r = 0.012) => { const b = new THREE.Mesh(new RoundedBoxGeometry(w, h, d, 3, r), m); b.position.set(x, y, z); b.castShadow = b.receiveShadow = true; G.add(b); return b; };
+  caja(1.28, 0.06, 0.70, 0, 0.03, 0, osc, 0.008);
+  caja(1.25, 0.94, 0.72, 0, 0.53, 0, gris);
+  caja(1.22, 0.13, 0.68, 0, 1.065, -0.01, azul, 0.03);
+  caja(0.86, 0.34, 0.02, -0.08, 0.62, 0.36, new THREE.MeshStandardMaterial({ color: 0x8d8a82, roughness: 0.5 }), 0.006);
+  caja(1.10, 0.012, 0.03, 0, 1.0, 0.36, osc, 0.004);
+  for (const [x, c] of [[0.42, 0xffb347], [0.47, 0x7cff8a], [0.52, 0xff6a5a]]) { const l = new THREE.Mesh(new THREE.CircleGeometry(0.009, 20), new THREE.MeshBasicMaterial({ color: c })); l.position.set(x, 0.86, 0.3615); G.add(l); }
+  for (let i = 0; i < 4; i++) caja(0.032, 0.022, 0.012, 0.40 + i * 0.045, 0.80, 0.364, new THREE.MeshStandardMaterial({ color: i === 3 ? 0xa83a32 : 0xe6e2d6, roughness: 0.4 }), 0.003);
+  // la cesta de varilla delante
+  const alambre = new THREE.MeshStandardMaterial({ color: 0x9a9da0, metalness: 1, roughness: 0.35 });
+  { const z0 = 0.50, z1 = 0.83, x0 = -0.22, x1 = 0.22, yb = 0.05, yt = 0.20, tb = (a, b) => { const L = a.distanceTo(b), m = new THREE.Mesh(new THREE.CylinderGeometry(0.0035, 0.0035, L, 6), alambre); m.position.copy(a).lerp(b, 0.5); m.lookAt(b); m.rotateX(PI / 2); m.castShadow = true; G.add(m); };
+    const c = [[x0, z0], [x1, z0], [x1, z1], [x0, z1]];
+    for (let i = 0; i < 4; i++) { const [ax, az] = c[i], [bx, bz] = c[(i + 1) % 4]; tb(V(ax, yb, az), V(bx, yb, bz)); tb(V(ax, yt, az), V(bx, yt, bz)); tb(V(ax, yb, az), V(ax, yt, az)); }
+    for (let x = x0 + 0.055; x < x1; x += 0.055) tb(V(x, yb, z0), V(x, yb, z1)); }
+  // el papel: la pila (caja con los cantos de las hojas y la de arriba impresa), la hoja que cae y la tira que cuelga de la ranura
+  const tex = texHoja(27, 0, 1), dorso = texDorso();
+  const canto = canvasTex(64, 256, (g, w, h) => { g.fillStyle = '#e9e8df'; g.fillRect(0, 0, w, h); for (let y = 0; y < h; y += 2) { g.fillStyle = `rgba(110,120,105,${0.15 + 0.2 * rnd(y)})`; g.fillRect(0, y, w, 1); } });
+  const mPapel = new THREE.MeshStandardMaterial({ map: tex, roughness: 0.9 }), mDorso = new THREE.MeshStandardMaterial({ map: dorso, roughness: 0.9 });
+  const pila = new THREE.Mesh(new THREE.BoxGeometry(PAP.W, 1, PAP.L), [new THREE.MeshStandardMaterial({ map: canto, roughness: 0.9 }), new THREE.MeshStandardMaterial({ map: canto, roughness: 0.9 }), mPapel, mDorso,
+    new THREE.MeshStandardMaterial({ map: canto, roughness: 0.9 }), new THREE.MeshStandardMaterial({ map: canto, roughness: 0.9 })]);
+  pila.castShadow = pila.receiveShadow = true; G.add(pila);
+  const hoja = new THREE.Group(); { const gH = new THREE.PlaneGeometry(PAP.W, PAP.L); gH.translate(0, PAP.L / 2, 0); const a = new THREE.Mesh(gH, mPapel), b = new THREE.Mesh(gH, mDorso); b.rotation.y = PI; a.castShadow = b.castShadow = true; hoja.add(a, b); } G.add(hoja);
+  const nT = 24, gT = new THREE.PlaneGeometry(PAP.W, 1, 1, nT), texT = tex.clone(); texT.needsUpdate = true;
+  const tira = new THREE.Mesh(gT, new THREE.MeshStandardMaterial({ map: texT, roughness: 0.9, side: THREE.DoubleSide })); tira.castShadow = true; tira.frustumCulled = false; G.add(tira);
+  // luces: fluorescentes del techo (amplia, fría), relleno cálido y un poco de contra
+  const key = new THREE.SpotLight(0xf3f7ff, 16, 0, 0.75, 0.9, 2); key.position.set(0.6, 2.6, 1.6); key.target.position.set(0, 0.4, 0.4);
+  key.castShadow = true; key.shadow.mapSize.set(1024, 1024); key.shadow.bias = -0.0003; key.shadow.normalBias = 0.006; key.shadow.camera.near = 0.8; key.shadow.camera.far = 6;
+  const fill = new THREE.SpotLight(0xfff0dc, 4, 0, 0.8, 0.9, 2); fill.position.set(-1.6, 1.2, 1.8); fill.target.position.set(0, 0.5, 0.4);
+  const rim = new THREE.SpotLight(0xffffff, 6, 0, 0.6, 0.8, 2); rim.position.set(-0.8, 2.0, -0.9); rim.target.position.set(0, 0.5, 0.5);
+  G.add(key, key.target, fill, fill.target, rim, rim.target);
+  return { G, pila, hoja, tira, texT };
+}
+function planoImpresora(S, c, tl) {
+  const E = P.impresora; E.G.visible = true;
+  // una hoja cada Tp segundos (mucho más deprisa que la de verdad: el plano dura ≈ 1 s); la hoja cae con la gravedad y se pliega
+  const Tp = 0.26, f = tl / Tp + 0.35, n = Math.floor(f), fr = f - n;
+  const zF = 0.52, zN = zF + PAP.L, ys = 0.056 + (70 + n) * 0.00012, lejos = n % 2 === 0;
+  E.pila.scale.y = ys - 0.05; E.pila.position.set(0, 0.05 + (ys - 0.05) / 2, (zF + zN) / 2);
+  const phi = (PI / 2) * Math.pow(fr, 1.7);
+  E.hoja.position.set(0, ys + 0.0004, lejos ? zF : zN); E.hoja.rotation.set(lejos ? phi : -phi, 0, 0);
+  E.hoja.updateMatrixWorld(true);
+  // la tira: de la ranura a la punta de la hoja que cae (una curva suave), con el papel que avanza
+  const Sl = V(0, 1.0, 0.385), Q = E.hoja.localToWorld(V(0, PAP.L, 0)), C = Sl.clone().lerp(Q, 0.5).add(V(0, 0, 0.05));
+  const p = E.tira.geometry.attributes.position, nT = p.count / 2 - 1;
+  let len = 0, prev = null;
+  for (let i = 0; i <= nT; i++) {
+    const t = i / nT, a = Sl.clone().multiplyScalar((1 - t) * (1 - t)).add(C.clone().multiplyScalar(2 * t * (1 - t))).add(Q.clone().multiplyScalar(t * t));
+    if (prev) len += a.distanceTo(prev); prev = a;
+    p.setXYZ(i * 2, -PAP.W / 2, a.y, a.z); p.setXYZ(i * 2 + 1, PAP.W / 2, a.y, a.z);
+  }
+  p.needsUpdate = true; E.tira.geometry.computeVertexNormals();
+  E.texT.repeat.set(1, len / PAP.L); E.texT.offset.y = f % 1;
+  const k = c.k;
+  camara(S, V(lerp(0.62, 0.58, k), lerp(0.62, 0.61, k), lerp(2.15, 2.05, k)), V(0, 0.55, 0.45), 34, 0.05, 40);
+  return { entorno: 'softbox', entornoOpc: { int: 0.35, fondo: 0x000000 }, rotulos: [], exposicion: 1.0 };
+}
+
+// la pila de listados tan alta como una persona junto a una mesa de oficina; una mujer de espaldas a su lado
+async function escenaPila(S) {
+  const G = new THREE.Group(); G.name = 'pila';
+  const suelo = new THREE.Mesh(new THREE.PlaneGeometry(12, 12), S.R.pbr('baldosa', { rep: [14, 14], color: 0xa8a49b, rough: 0.8 })); suelo.rotation.x = -PI / 2; suelo.receiveShadow = true; G.add(suelo);
+  const pared = new THREE.Mesh(new THREE.PlaneGeometry(12, 4), new THREE.MeshStandardMaterial({ color: 0x84907f, roughness: 0.92 })); pared.position.set(0, 2, -1.0); pared.receiveShadow = true; G.add(pared);
+  const zocalo = new THREE.Mesh(new THREE.BoxGeometry(12, 0.1, 0.02), new THREE.MeshStandardMaterial({ color: 0x2c2a28, roughness: 0.6 })); zocalo.position.set(0, 0.05, -0.99); G.add(zocalo);
+  // mesa de acero de los sesenta (tablero de formica gris verdoso con canto de aluminio, cajonera)
+  const mesa = new THREE.Group(), fm = new THREE.MeshStandardMaterial({ color: 0x6f7a72, roughness: 0.45 }), ac = new THREE.MeshStandardMaterial({ color: 0x9a9fa3, metalness: 1, roughness: 0.3 }), cuerpoM = new THREE.MeshStandardMaterial({ color: 0x55605a, roughness: 0.55, metalness: 0.3 });
+  const bx = (w, h, d, x, y, z, m, r = 0.006) => { const b = new THREE.Mesh(new RoundedBoxGeometry(w, h, d, 2, r), m); b.position.set(x, y, z); b.castShadow = b.receiveShadow = true; mesa.add(b); return b; };
+  bx(1.5, 0.035, 0.76, 0, 0.745, 0, fm); bx(1.51, 0.012, 0.77, 0, 0.725, 0, ac, 0.004);
+  bx(0.42, 0.70, 0.70, 0.52, 0.36, 0, cuerpoM); for (let i = 0; i < 3; i++) { bx(0.38, 0.2, 0.02, 0.52, 0.15 + i * 0.22, 0.355, cuerpoM, 0.004); bx(0.12, 0.014, 0.02, 0.52, 0.2 + i * 0.22, 0.37, ac, 0.003); }
+  bx(0.04, 0.70, 0.66, -0.71, 0.36, 0, cuerpoM); bx(1.0, 0.3, 0.02, -0.18, 0.55, -0.34, cuerpoM);
+  mesa.position.set(1.05, 0, -0.45); G.add(mesa);
+  // la pila: tomos de listados encuadernados (tapas de cartón, cantos de papel con las bandas verdes), algo descolocados
+  const canto = canvasTex(256, 64, (g, w, h) => { g.fillStyle = '#ecebe2'; g.fillRect(0, 0, w, h); for (let y = 0; y < h; y++) { g.fillStyle = `rgba(100,115,100,${0.1 + 0.25 * rnd(y * 3.1)})`; g.fillRect(0, y, w, 0.6); } for (let x = 0; x < w; x += 9) { g.fillStyle = 'rgba(150,200,150,0.08)'; g.fillRect(x, 0, 4, h); } });
+  canto.wrapS = canto.wrapT = THREE.RepeatWrapping;
+  const tapas = [0x8b7d68, 0x5d6b7a, 0x6e6a5e, 0x7a5f4a].map(c => new THREE.MeshStandardMaterial({ color: c, roughness: 0.85 }));
+  const pila = new THREE.Group(); let y = 0; const alto = 1.62;
+  for (let i = 0; y < alto - 0.03; i++) {
+    const h = Math.min(alto - y, 0.045 + 0.06 * rnd(i * 3.7)), mC = new THREE.MeshStandardMaterial({ map: canto, roughness: 0.9 });
+    const t = new THREE.Group(), cuerpoT = new THREE.Mesh(new THREE.BoxGeometry(0.39, h - 0.006, 0.29), [mC, mC, mC, mC, mC, mC]); cuerpoT.position.y = h / 2; t.add(cuerpoT);
+    const tm = tapas[i % 4]; for (const yy of [0.0015, h - 0.0015]) { const tp = new THREE.Mesh(new THREE.BoxGeometry(0.40, 0.003, 0.30), tm); tp.position.y = yy; t.add(tp); }
+    t.position.set((rnd(i * 5.1) - 0.5) * 0.025, y, (rnd(i * 2.3) - 0.5) * 0.02); t.rotation.y = (rnd(i * 7.9) - 0.5) * 0.08; sombras(t); pila.add(t); y += h;
+  }
+  pila.position.set(0.05, 0, -0.55); G.add(pila);
+  // ella, de espaldas (de las personas del kit de realismo), mirando la pila
+  let persona = null;
+  try {
+    await S.R.cargarCuerpos(['mujer']);
+    persona = S.R.curioso({ cuerpo: 'mujer', seed: 4, manga: 'larga', abrigo: false, arriba: 0xd8d0bf, abajo: 0x272b35, pelo: 0x2a1c12, zapatos: 0x1a1a1a, movil: false });
+    persona.posar('depie'); persona.G.position.set(-0.42, 0, -0.38); persona.G.rotation.y = PI + 0.5; G.add(persona.G);
+  } catch (e) { console.error('ERROR persona (pila)', e); persona = null; }
+  // luces: ventana a la derecha (luz de día), fluorescente del techo y relleno
+  const key = new THREE.SpotLight(0xeef3ff, 30, 0, 0.55, 0.8, 2); key.position.set(2.6, 2.4, 1.4); key.target.position.set(0, 0.9, -0.5);
+  key.castShadow = true; key.shadow.mapSize.set(1024, 1024); key.shadow.bias = -0.0003; key.shadow.normalBias = 0.01; key.shadow.camera.near = 1; key.shadow.camera.far = 8;
+  const techo = new THREE.SpotLight(0xfff4e6, 14, 0, 0.9, 1, 2); techo.position.set(-0.3, 3.0, 0.6); techo.target.position.set(0, 0.8, -0.5);
+  const fill = new THREE.SpotLight(0xffe9d6, 5, 0, 0.8, 0.9, 2); fill.position.set(-2.2, 1.4, 2.4); fill.target.position.set(0, 1, -0.5);
+  G.add(key, key.target, techo, techo.target, fill, fill.target);
+  return { G, pila, persona, altoPila: y };
+}
+function planoPila(S, c) {
+  const E = P.pila; E.G.visible = true;
+  const k = c.k;
+  camara(S, V(lerp(-1.05, -1.0, k), lerp(1.28, 1.27, k), lerp(3.1, 2.98, k)), V(0.15, 0.95, -0.5), 34, 0.05, 40);
+  const cam = S.cam, d = 1.2, top = E.pila.localToWorld(V(0, E.altoPila, 0.1)); E.pila.updateMatrixWorld(true);
+  const op = sm(c.u, 0.08, 0.3);
+  return { entorno: 'softbox', entornoOpc: { int: 0.4, fondo: 0x000000 }, exposicion: 1.0,
+    rotulos: [{ txt: '• MARGARET HAMILTON Y SU EQUIPO', pos: enPantalla(cam, 0, 0.80, d), w: anchoPant(cam, 0.92, d), op, linea: top, lineaDesde: enPantalla(cam, 0.05, 0.76, d) }] };
+}
+
+// el código de cerca: una hoja impresa (las letras con el golpe de la impresora en el papel) y la cámara que se desliza por las líneas
+function escenaCodigo(S) {
+  const G = new THREE.Group(); G.name = 'codigo';
+  const cm = 150, wc = 20.5, hc = 13.6;
+  const c = document.createElement('canvas'); c.width = Math.round(wc * cm); c.height = Math.round(hc * cm); const g = c.getContext('2d');
+  pijama(g, 0, 0, cm, 37.8, hc, 5, 7);
+  const map = new THREE.CanvasTexture(c); map.colorSpace = THREE.SRGBColorSpace; map.anisotropy = 8;
+  // relieve: fibras del papel y las letras un poco hundidas (el golpe), sacado del propio dibujo
+  const W2 = 1024, H2 = Math.round(1024 * hc / wc), cc = document.createElement('canvas'); cc.width = W2; cc.height = H2; const g2 = cc.getContext('2d'); g2.drawImage(c, 0, 0, W2, H2);
+  const id = g2.getImageData(0, 0, W2, H2).data, fib = ruido(W2, H2, 2, 3, 19), h = new Float32Array(W2 * H2);
+  for (let i = 0; i < W2 * H2; i++) h[i] = fib[i] * 0.4 - (1 - id[i * 4 + 1] / 255) * 0.5;
+  const nm = normalMap(h, W2, H2, 1.6, false);
+  const geo = new THREE.PlaneGeometry(wc / 100, hc / 100, 60, 30); { const p = geo.attributes.position; for (let i = 0; i < p.count; i++) { const x = p.getX(i) / (wc / 100); p.setZ(i, 0.004 * Math.sin((x + 0.5) * PI * 1.3)); } geo.computeVertexNormals(); }
+  const hoja = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ map, normalMap: nm, normalScale: new THREE.Vector2(0.6, 0.6), roughness: 0.92 }));
+  hoja.rotation.x = -PI / 2; hoja.receiveShadow = true; G.add(hoja);
+  const mesa = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshStandardMaterial({ color: 0x5f6a63, roughness: 0.5 })); mesa.rotation.x = -PI / 2; mesa.position.y = -0.002; G.add(mesa);
+  const lamp = new THREE.SpotLight(0xffe3bd, 2.2, 0, 0.6, 0.8, 2); lamp.position.set(-0.35, 0.32, -0.12); lamp.target.position.set(0.02, 0, 0);
+  const fill = new THREE.SpotLight(0xe6eeff, 0.5, 0, 0.8, 0.9, 2); fill.position.set(0.3, 0.4, 0.4); fill.target.position.set(0, 0, 0);
+  G.add(lamp, lamp.target, fill, fill.target);
+  return { G, wc, hc };
+}
+function planoCodigo(S, c) {
+  const E = P.codigo; E.G.visible = true;
+  // la cámara entra cerca del margen (los agujeros de arrastre) y se desliza a lo largo de las líneas; frena al final
+  const k = eo(c.k * 0.9 + 0.1 * c.k * c.k), x0 = -E.wc / 200 + 0.035, x1 = x0 + 0.055;
+  const x = lerp(x0, x1, k), zc = lerp(0.0, -0.012, k);
+  camara(S, V(x - 0.006, 0.095, zc + 0.055), V(x + 0.012, 0.0, zc - 0.006), 30, 0.005, 5);
+  return { entorno: 'softbox', entornoOpc: { int: 0.18, fondo: 0x000000 }, rotulos: [], exposicion: 1.0 };
+}
+function planoHamilton(S, tl, o) {
+  const c = corte(cortesHamilton(o), tl);
+  if (c.n === 'impresora') return planoImpresora(S, c, tl);
+  if (c.n === 'pila') return planoPila(S, c);
+  return planoCodigo(S, c);
 }
 
 // ================================================================== CORTES (planos cortos, colgados de las marcas)
@@ -442,7 +967,12 @@ export async function build(S) {
   const G = new THREE.Group(); G.name = 'rellenos'; S.scene.add(G);
   try { TALLER = await import('./taller.js'); } catch (e) { TALLER = null; }
   P = { G };
+  await fuente('Anton-Regular.woff', 'Anton'); await fuente('BebasNeue-Regular.ttf', 'BebasNeue'); await fuente('SpaceMono-Bold.ttf', 'SpaceMonoK', '700');
   P.movil = await escenaMovil(S); G.add(P.movil.G);
+  P.atril = await escenaAtril(S); G.add(P.atril.G);
+  P.cohete = escenaCohete(S); G.add(P.cohete.G);
+  P.luna = escenaLuna(S); G.add(P.luna.G);
+  P.calendario = escenaCalendario(S); G.add(P.calendario.G);
   for (const k in P) if (k !== 'G' && P[k].G) P[k].G.visible = false;
   return { G };
 }
@@ -450,6 +980,7 @@ export async function build(S) {
 export function plano(S, nombre, tl, o = {}) {
   for (const k in P) if (k !== 'G' && P[k].G) P[k].G.visible = false;
   if (nombre === 'movil') return planoMovil(S, tl, o);
+  if (nombre === 'kennedy') return planoKennedy(S, tl, o);
   if (nombre === 'prueba_mano') return planoPruebaMano(S, tl, o);
   return { entorno: 'softbox', rotulos: [] };
 }
