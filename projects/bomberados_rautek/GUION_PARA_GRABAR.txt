@@ -30,7 +30,10 @@ GUION COMPLETO (voz y pantalla) — 3D de día, la misma carretera del accidente
 1. «Si quieres ser bombero, fíjate: este lo saca él solo… y de la mandíbula.» — primer fotograma: un bombero solo saca a
    rastras a un herido de un coche empotrado, con el capó ardiendo y curiosos grabando; rótulo «1 SOLO BOMBERO» y un
    círculo en su mano, en la mandíbula del herido («¿DE LA MANDÍBULA?»). (Versión del 1 dic: la 1.ª frase segmenta.)
-2. «Es la maniobra de Rautek, y solo se hace si no hay tiempo:» — rótulo MANIOBRA DE RAUTEK · 1 RESCATADOR.
+   VERSIÓN FINAL (6 dic): la toma de Javi (08:39) llegó sin esta frase y Javi pidió no generar nada («solo trabaja sobre lo
+   que hay»): el vídeo empieza en «La maniobra de Rautek…» y el gancho es solo imagen, en los mismos 1,6 s: de tres cuartos,
+   el bombero arrastrándolo («1 SOLO BOMBERO») y la mano en la mandíbula de cerca («¿DE LA MANDÍBULA?»).
+2. «La maniobra de Rautek, y solo se hace si no hay tiempo:» — rótulo MANIOBRA DE RAUTEK · 1 RESCATADOR.
 3. «el coche arde, va a caer… o se le ha parado el corazón.» — tres iconos sobre la escena: 🔥 llamas en el capó, ⚠️ el coche
    al borde del terraplén, ❤️ un corazón que deja de latir (PARADA).
 4. «Uno: libera sus piernas.» — PASO 1: las piernas salen de debajo del salpicadero (flecha).

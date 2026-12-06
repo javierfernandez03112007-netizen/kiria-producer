@@ -117,10 +117,14 @@ function maniobra(t) {
   return 5 + e2(pr(t, T.no8 + 0.2, T.cuando - T.no8 + 0.1));
 }
 let PU = null;                                   // puntos de la maniobra en este fotograma (mundo)
+// La toma de Javi llegó sin la 1.ª frase: todo se corrió 352 fotogramas (5,8667 s) hacia atrás para aprovechar lo que ya
+// estaba renderizado. El fuego, el humo y el agua siguen con su reloj de entonces (t + TOFF), para que lo renderizado antes
+// y lo nuevo empalmen sin saltos.
+const TOFF = 352 / 60;
 function animar(t) {
   RA.set(maniobra(t), t);
   PU = RA.puntos ? RA.puntos() : null;
-  F.set && F.set(t, cam, { k: 1 });
+  F.set && F.set(t + TOFF, cam, { k: 1 });
 }
 function setupTimes() {
   T = { ...CUE, end: END };
@@ -182,7 +186,7 @@ function update(t) {
   const v = (window.CAM_OVR && window.CAM_OVR(t, HELP, T)) || camVec(t);
   cam.position.set(v[0], v[1], v[2]); _m.lookAt(cam.position, V(v[3], v[4], v[5]), V(0, 1, 0)); cam.quaternion.setFromRotationMatrix(_m);
   cam.fov = v[6]; cam.updateProjectionMatrix(); cam.updateMatrixWorld();
-  B.set && B.set(t, cam, renderer);
+  B.set && B.set(t + TOFF, cam, renderer);
 }
 
 // ------------------------------------------------------------------ capa 2D
