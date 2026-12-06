@@ -343,6 +343,9 @@ async function escenaMovil(S) {
   // la mano (derecha) que lo sujeta por detrás: los dedos detrás del móvil, el pulgar por el canto derecho
   const mano = manoReal({ manga: 0x2b2d31, mangaY: 0.03 }); mano.scale.setScalar(0.089);   // (mano de ≈ 16 cm, de la muñeca a la punta del corazón; jersey hasta la muñeca)
   telefono.add(mano);
+  // (la mano, en penumbra: casi no le llega la luz del estudio; se leen el pulgar y los cantos de los dedos con la luz de contra.
+  // Ojo: en three r170, si el material no tiene envMap propio usa la intensidad de la escena e ignora la suya: planoMovil le pone el del entorno)
+  const manoMats = []; mano.traverse(o => { if (o.material) [].concat(o.material).forEach(m => { if ('envMapIntensity' in m && !manoMats.includes(m)) manoMats.push(m); }); });
   // TODO EL PROGRAMA: los seis módulos de memoria tejida del ordenador (36.864 palabras ≈ 72 KB entre los seis; FUENTES.md), uno detrás
   // de otro como en su bandeja; el de delante, abierto (se ven los anillos y los hilos), los de detrás con su tapa. Los de taller.js.
   let mod = null, frente = null;
@@ -360,18 +363,22 @@ async function escenaMovil(S) {
   const bb = new THREE.Box3().setFromObject(mod), med = bb.getSize(V()), cen = bb.getCenter(V());
   const bf = new THREE.Box3().setFromObject(frente), caraW = bf.max.x - bf.min.x, caraH = bf.max.y - bf.min.y;   // la cara de delante
   const piv = new THREE.Group(); mod.position.sub(cen); piv.add(mod); G.add(piv);
+  piv.traverse(o => { if (o.isMesh) o.receiveShadow = false; });   // (la bandera de abajo no le puede dejar media cara a oscuras)
   // luces: principal (arriba a la izquierda, algo cálida, con sombra), relleno frío desde la derecha y contra desde atrás
-  // (la principal apunta a la foto y cae hacia abajo: la base de la mano, al borde del cuadro, queda en penumbra)
   const key = new THREE.SpotLight(0xfff0e0, 11, 0, 0.36, 0.75, 2); key.position.set(-0.62, 0.42, 0.42); key.target.position.set(0.01, 0.035, 0);
   key.castShadow = true; key.shadow.mapSize.set(1024, 1024); key.shadow.bias = -0.0002; key.shadow.normalBias = 0.002; key.shadow.camera.near = 0.2; key.shadow.camera.far = 2;
-  const fill = new THREE.SpotLight(0xe6eeff, 1.2, 0, 0.7, 0.8, 2); fill.position.set(0.6, 0.0, 0.5); fill.target.position.set(0, 0, 0);
+  // relleno estrecho, sobre la foto y el módulo (con el de antes, ancho, la base de la palma salía tan clara como la foto: de maniquí);
+  // la mano queda en penumbra y se lee por la luz de contra, que perfila el pulgar y los cantos de los dedos
+  const fill = new THREE.SpotLight(0xe6eeff, 1.2, 0, 0.2, 0.6, 2); fill.position.set(0.6, 0.0, 0.5); fill.target.position.set(0, 0.05, 0);
   const rim = new THREE.SpotLight(0xffffff, 7, 0, 0.5, 0.7, 2); rim.position.set(0.35, 0.40, -0.45); rim.target.position.set(0, -0.03, 0);
   G.add(key, key.target, fill, fill.target, rim, rim.target);
-  // bandera de fotógrafo (invisible, solo da sombra): corta la luz principal por debajo del canto de abajo del móvil
+  // bandera de fotógrafo (invisible, solo da sombra): corta la principal por debajo del móvil. Su borde de arriba va en la línea
+  // luz → un punto algo por encima del canto de abajo y a la profundidad de la mano, que está detrás (si pasa por el canto mismo,
+  // la sombra baja por detrás y la base de la palma queda iluminada). Con esto y manoPenumbra, la mano queda en penumbra.
   const flag = new THREE.Mesh(new THREE.PlaneGeometry(0.5, 0.3), new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false, side: THREE.DoubleSide }));
-  flag.position.set(-0.205, 0.090, 0.140); flag.lookAt(key.position); flag.translateY(-0.15);     // (el borde de arriba, en la línea luz → canto del móvil)
+  { const B = V(0, -0.056, -0.03), K = key.position, s = 0.33; flag.position.copy(B).lerp(K, s); flag.lookAt(K); flag.translateY(-0.15); }
   flag.castShadow = true; flag.receiveShadow = false; telefono.add(flag);
-  return { G, telefono, mano, piv, mod, med, caraW, caraH, provisional, flag };
+  return { G, telefono, mano, manoMats, piv, mod, med, caraW, caraH, provisional, flag };
 }
 
 // el plano «movil» (CLAVE, un solo plano). «Todo ese programa» → el módulo grande, delante, con «TODO EL PROGRAMA: ≈ 72 KB»; «menos» → la
@@ -414,10 +421,16 @@ function planoPruebaMano(S, tl, o) {
   else camara(S, V(0.20, -0.03, 0.12), V(0.025, -0.06, 0), 30);
   return { entorno: 'softbox', entornoOpc: { int: 0.9, fondo: 0x000000 }, rotulos: [] };
 }
+// la mano con el entorno de la escena como envMap propio (así vale su intensidad, baja: queda en penumbra)
+function manoPenumbra(S, E) {
+  const env = S.scene.environment;
+  for (const m of E.manoMats) { if (m.envMap !== env) { m.envMap = env; m.needsUpdate = true; } m.envMapIntensity = 0.16; }
+}
 function planoMovil(S, tl, o) {
   const E = P.movil, m = o.m || {}, dur = o.dur || 3.91;
   const mP = m.programa ?? 0.17 * dur, mM = m.menos ?? 0.44 * dur, mF = m.foto ?? 0.70 * dur;
   E.G.visible = true;
+  manoPenumbra(S, E);
   const { k, F } = poseMovil(E, tl, m, dur);
   // cámara: un empujón muy suave a los módulos; al subir el móvil se aparta un poco; al final se acerca al móvil. Cerca: de la mano solo se
   // ven el pulgar que abraza el canto y un poco de la base de la palma con el puño del jersey (el borde de abajo del cuadro corta lo demás)
@@ -537,12 +550,12 @@ async function escenaAtril(S) {
   const F3 = await fuente3D(), lados = new THREE.MeshStandardMaterial({ color: 0x6e665c, metalness: 1, roughness: 0.38 }), cifras = [];
   let x = 0;
   for (const ch of '1961') {
-    const geo = new TextGeometry(ch, { font: F3, size: 0.40, depth: 0.07, curveSegments: 8, bevelEnabled: true, bevelThickness: 0.004, bevelSize: 0.003, bevelSegments: 2 });
+    const geo = new TextGeometry(ch, { font: F3, size: 0.32, depth: 0.06, curveSegments: 8, bevelEnabled: true, bevelThickness: 0.004, bevelSize: 0.003, bevelSegments: 2 });
     geo.computeBoundingBox(); const bb = geo.boundingBox, w = bb.max.x - bb.min.x; geo.translate(-bb.min.x, 0, -0.035);
     const cara = new THREE.MeshStandardMaterial({ color: 0x242424, roughness: 0.3, emissive: 0xfff0d2, emissiveIntensity: 0 });   // (apagada: metacrilato ahumado)
-    const m = new THREE.Mesh(geo, [cara, lados]); m.position.x = x; m.castShadow = true; cifras.push({ m, cara }); x += w + 0.05;
+    const m = new THREE.Mesh(geo, [cara, lados]); m.position.x = x; m.castShadow = true; cifras.push({ m, cara }); x += w + 0.04;
   }
-  const num = new THREE.Group(); cifras.forEach(c => num.add(c.m)); num.position.set(-(x - 0.05) / 2, 1.72, -0.95); G.add(num);
+  const num = new THREE.Group(); cifras.forEach(c => num.add(c.m)); num.position.set(-(x - 0.04) / 2, 1.74, -0.95); G.add(num);
   const luzCifras = new THREE.PointLight(0xffe6c0, 0, 3.5, 2); luzCifras.position.set(0, 1.92, -0.72); G.add(luzCifras);
   // luces: principal (focos de prensa, arriba a la derecha), relleno frío, contra desde atrás
   const key = new THREE.SpotLight(0xfff1e0, 75, 0, 0.42, 0.55, 2); key.position.set(1.5, 2.7, 2.6); key.target.position.set(0, 1.15, 0);
@@ -550,7 +563,7 @@ async function escenaAtril(S) {
   const fill = new THREE.SpotLight(0xdfe7ff, 14, 0, 0.6, 0.8, 2); fill.position.set(-2.2, 1.7, 2.3); fill.target.position.set(0, 1.2, 0);
   const rim = new THREE.SpotLight(0xffffff, 22, 0, 0.45, 0.6, 2); rim.position.set(-0.9, 2.5, -1.1); rim.target.position.set(0, 1.25, 0.1);
   G.add(key, key.target, fill, fill.target, rim, rim.target);
-  return { G, cifras, luzCifras, cabezas: mic.cabezas };
+  return { G, cifras, num, luzCifras, cabezas: mic.cabezas };
 }
 function planoAtril(S, c, tl, m, dur, cerca) {
   const E = P.atril; E.G.visible = true;
@@ -559,10 +572,11 @@ function planoAtril(S, c, tl, m, dur, cerca) {
   const fr = [0, 0.09, 0.45, 0.73]; let enc = 0;
   E.cifras.forEach((d, i) => { const k = sm(tl, ma + fr[i] * (mk - ma), ma + fr[i] * (mk - ma) + 0.08); d.cara.emissiveIntensity = 2.4 * k; d.cara.color.setScalar(lerp(0.035, 0.8, k)); enc += k; });
   E.luzCifras.intensity = 0.9 * enc;
-  if (!cerca) {      // el atril con «1961» encima: un empujón lento
+  E.num.visible = !cerca;
+  if (!cerca) {      // el atril con «1961» encima, centrado, con margen a los lados: un empujón lento
     const k = c.u / Math.max(1, c.d);
-    camara(S, V(lerp(0.62, 0.55, k), lerp(1.42, 1.45, k), lerp(3.45, 3.25, k)), V(0, 1.47, -0.3), 32, 0.05, 60);
-  } else {           // los micrófonos de cerca, con las cifras encendidas detrás
+    camara(S, V(lerp(0.32, 0.29, k), lerp(1.42, 1.45, k), lerp(3.45, 3.25, k)), V(0.045, 1.47, -0.3), 32, 0.05, 60);
+  } else {           // los micrófonos de cerca (el rótulo «1961» queda fuera de este plano)
     const k = c.k;
     camara(S, V(lerp(0.40, 0.36, k), lerp(1.37, 1.38, k), lerp(0.66, 0.62, k)), V(0.0, 1.36, 0.02), 30, 0.02, 60);
   }
@@ -648,8 +662,9 @@ function escenaCohete(S) {
   const suelo = new THREE.Mesh(new THREE.CircleGeometry(1800, 64), hormigon); suelo.rotation.x = -PI / 2; suelo.receiveShadow = true; G.add(suelo);
   // plataforma móvil (dos pisos de acero gris) sobre sus pedestales
   const gris = new THREE.MeshStandardMaterial({ color: 0x5c5f63, roughness: 0.75, metalness: 0.3 });
-  const plat = new THREE.Mesh(new THREE.BoxGeometry(49, 7.6, 41), gris); plat.position.set(-8, 6 + 3.8, 0); plat.castShadow = plat.receiveShadow = true; G.add(plat);
-  for (const [x, z] of [[-28, -16], [-28, 16], [-8, -16], [-8, 16], [12, -16], [12, 16]]) { const p = new THREE.Mesh(new THREE.BoxGeometry(3, 6, 3), gris); p.position.set(x, 3, z); G.add(p); }
+  const grisPlat = new THREE.MeshStandardMaterial({ color: 0x4f4e4a, roughness: 0.8, metalness: 0.3 });   // la plataforma, acero gris oscuro y sucio (no se come el plano)
+  const plat = new THREE.Mesh(new THREE.BoxGeometry(49, 7.6, 41), grisPlat); plat.position.set(-8, 6 + 3.8, 0); plat.castShadow = plat.receiveShadow = true; G.add(plat);
+  for (const [x, z] of [[-28, -16], [-28, 16], [-8, -16], [-8, 16], [12, -16], [12, 16]]) { const p = new THREE.Mesh(new THREE.BoxGeometry(3, 6, 3), grisPlat); p.position.set(x, 3, z); G.add(p); }
   const roc = cohete(S); roc.position.set(0, 13.6 + 5.6, 0); G.add(roc);
   for (let k = 0; k < 4; k++) { const a = k * PI / 2; const b = new THREE.Mesh(new THREE.BoxGeometry(2.2, 5.6, 2.2), gris); b.position.set(Math.cos(a) * 5.2, 13.6 + 2.8, Math.sin(a) * 5.2); G.add(b); }
   const torre = torreLanzamiento(); torre.position.set(-21, 13.6, 0); G.add(torre);
@@ -720,13 +735,14 @@ function hojaCalendario(anio, sem) {
 function escenaCalendario(S) {
   const G = new THREE.Group(); G.name = 'calendario';
   const pared = new THREE.Mesh(S.R.uvMundo(new THREE.BoxGeometry(3, 3, 0.04), 1.4), S.R.pbr('paneles', { rough: 0.75, color: 0xa69a90 })); pared.position.set(0, -0.3, -0.04); pared.receiveShadow = true; G.add(pared);
-  const W = 0.42, Hh = 0.58, hojas = [];
+  const W = 0.42, Hh = 0.58, hojas = [], matDorsoCal = new THREE.MeshStandardMaterial({ map: texDorso(), roughness: 0.9, side: THREE.BackSide });
   const geoH = new THREE.PlaneGeometry(W, Hh, 8, 12); geoH.translate(0, -Hh / 2, 0);
   { const p = geoH.attributes.position; for (let i = 0; i < p.count; i++) { const v = -p.getY(i) / Hh; p.setZ(i, 0.006 * v * v); } geoH.computeVertexNormals(); }   // (la punta de abajo, algo despegada)
   for (let i = 0; i < 9; i++) {
     const anio = i === 0 ? '1969' : i === 8 ? '1961' : '';
-    const mat = new THREE.MeshStandardMaterial({ map: hojaCalendario(anio, i * 13.1), roughness: 0.85, side: THREE.DoubleSide });
+    const mat = new THREE.MeshStandardMaterial({ map: hojaCalendario(anio, i * 13.1), roughness: 0.85 });
     const piv = new THREE.Group(); piv.position.set(0, 0, 0.004 + i * 0.0004); const hj = new THREE.Mesh(geoH, mat); hj.castShadow = true; hj.receiveShadow = true; piv.add(hj); G.add(piv); hojas.push(piv);
+    const dorso = new THREE.Mesh(geoH, matDorsoCal); dorso.receiveShadow = true; piv.add(dorso);   // por detrás, papel en blanco
   }
   const tira = new THREE.Mesh(new RoundedBoxGeometry(W + 0.01, 0.03, 0.006, 2, 0.002), new THREE.MeshStandardMaterial({ color: 0xb9bcbf, metalness: 1, roughness: 0.35 })); tira.position.set(0, -0.006, 0.0085); tira.castShadow = true; G.add(tira);
   const clavo = new THREE.Mesh(new THREE.CylinderGeometry(0.0035, 0.0035, 0.01, 12), new THREE.MeshStandardMaterial({ color: 0x777777, metalness: 1, roughness: 0.4 })); clavo.rotation.x = PI / 2; clavo.position.set(0, 0.002, 0.014); G.add(clavo);
@@ -903,11 +919,26 @@ function planoImpresora(S, c, tl) {
   return { entorno: 'softbox', entornoOpc: { int: 0.35, fondo: 0x000000 }, rotulos: [], exposicion: 1.0 };
 }
 
-// la pila de listados tan alta como una persona junto a una mesa de oficina; una mujer de espaldas a su lado
+// la pila de listados tan alta como una persona junto a una mesa de oficina; ella, silueta oscura a contraluz delante de una ventana
+// de perfiles de acero (de las de los sesenta) y la pila a su lado, contra la pared, con la luz de la ventana de lado
+const VENT = { x0: -1.85, x1: -0.24, y0: 0.92, y1: 1.88 };
 async function escenaPila(S) {
   const G = new THREE.Group(); G.name = 'pila';
   G.add(sueloVinilo());
-  const pared = new THREE.Mesh(new THREE.PlaneGeometry(12, 4), new THREE.MeshStandardMaterial({ color: 0x84907f, roughness: 0.92 })); pared.position.set(0, 2, -1.0); pared.receiveShadow = true; G.add(pared);
+  // la pared con el hueco de la ventana (cuatro paños de 12 cm de grueso, cara en z = −1)
+  const mPared = new THREE.MeshStandardMaterial({ color: 0x84907f, roughness: 0.92 }), { x0, x1, y0, y1 } = VENT;
+  const paño = (a, b, c, d) => { const m = new THREE.Mesh(new THREE.BoxGeometry(b - a, d - c, 0.12), mPared); m.position.set((a + b) / 2, (c + d) / 2, -1.06); m.castShadow = m.receiveShadow = true; G.add(m); };
+  paño(-6, x0, 0, 4); paño(x1, 6, 0, 4); paño(x0, x1, 0, y0); paño(x0, x1, y1, 4);
+  // carpintería de acero oscuro: marco, dos montantes y un travesaño bajo (a la espalda, no a la altura de los hombros); vierteaguas
+  const acero = new THREE.MeshStandardMaterial({ color: 0x2b2e2f, roughness: 0.5, metalness: 0.6 });
+  const perfil = (w, h, x, y) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, 0.05), acero); m.position.set(x, y, -1.06); m.castShadow = true; G.add(m); };
+  perfil(x1 - x0, 0.045, (x0 + x1) / 2, y0 + 0.022); perfil(x1 - x0, 0.045, (x0 + x1) / 2, y1 - 0.022); perfil(0.045, y1 - y0, x0 + 0.022, (y0 + y1) / 2); perfil(0.045, y1 - y0, x1 - 0.022, (y0 + y1) / 2);
+  for (const f of [1 / 3, 2 / 3]) perfil(0.03, y1 - y0, lerp(x0, x1, f), (y0 + y1) / 2);
+  perfil(x1 - x0, 0.03, (x0 + x1) / 2, y0 + 0.24);
+  { const v = new THREE.Mesh(new THREE.BoxGeometry(x1 - x0 + 0.08, 0.03, 0.2), new THREE.MeshStandardMaterial({ color: 0x9a978f, roughness: 0.6 })); v.position.set((x0 + x1) / 2, y0 - 0.015, -0.98); v.castShadow = v.receiveShadow = true; G.add(v); }
+  // fuera: cielo blanco de día nublado (muy claro: hace la silueta)
+  const cielo = new THREE.Mesh(new THREE.PlaneGeometry(4, 3), new THREE.MeshBasicMaterial({ map: canvasTex(64, 256, (g, w, h) => { const gr = g.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, '#dfe7f0'); gr.addColorStop(1, '#f4f2ec'); g.fillStyle = gr; g.fillRect(0, 0, w, h); }) }));
+  cielo.material.color.setScalar(2.4); cielo.position.set((x0 + x1) / 2, 1.4, -1.6); G.add(cielo);
   const zocalo = new THREE.Mesh(new THREE.BoxGeometry(12, 0.1, 0.02), new THREE.MeshStandardMaterial({ color: 0x2c2a28, roughness: 0.6 })); zocalo.position.set(0, 0.05, -0.99); G.add(zocalo);
   // mesa de acero de los sesenta (tablero de formica gris verdoso con canto de aluminio, cajonera)
   const mesa = new THREE.Group(), fm = new THREE.MeshStandardMaterial({ color: 0x6f7a72, roughness: 0.45 }), ac = new THREE.MeshStandardMaterial({ color: 0x9a9fa3, metalness: 1, roughness: 0.3 }), cuerpoM = new THREE.MeshStandardMaterial({ color: 0x55605a, roughness: 0.55, metalness: 0.3 });
@@ -915,7 +946,7 @@ async function escenaPila(S) {
   bx(1.5, 0.035, 0.76, 0, 0.745, 0, fm); bx(1.51, 0.012, 0.77, 0, 0.725, 0, ac, 0.004);
   bx(0.42, 0.70, 0.70, 0.52, 0.36, 0, cuerpoM); for (let i = 0; i < 3; i++) { bx(0.38, 0.2, 0.02, 0.52, 0.15 + i * 0.22, 0.355, cuerpoM, 0.004); bx(0.12, 0.014, 0.02, 0.52, 0.2 + i * 0.22, 0.37, ac, 0.003); }
   bx(0.04, 0.70, 0.66, -0.71, 0.36, 0, cuerpoM); bx(1.0, 0.3, 0.02, -0.18, 0.55, -0.34, cuerpoM);
-  mesa.position.set(1.05, 0, -0.45); G.add(mesa);
+  mesa.position.set(1.05, 0, -0.45); mesa.traverse(o => { o.castShadow = false; }); G.add(mesa);
   // la pila: tomos de listados encuadernados (tapas de cartón, cantos de papel con las bandas verdes), algo descolocados
   const canto = canvasTex(256, 64, (g, w, h) => { g.fillStyle = '#ecebe2'; g.fillRect(0, 0, w, h); for (let y = 0; y < h; y++) { g.fillStyle = `rgba(100,115,100,${0.1 + 0.25 * rnd(y * 3.1)})`; g.fillRect(0, y, w, 0.6); } for (let x = 0; x < w; x += 9) { g.fillStyle = 'rgba(150,200,150,0.08)'; g.fillRect(x, 0, 4, h); } });
   canto.wrapS = canto.wrapT = THREE.RepeatWrapping;
@@ -932,26 +963,28 @@ async function escenaPila(S) {
   let persona = null;
   try {
     await S.R.cargarCuerpos(['mujer']);
-    persona = S.R.curioso({ cuerpo: 'mujer', seed: 4, manga: 'larga', abrigo: false, arriba: 0x34405a, abajo: 0x26272b, pelo: 0x2a1c12, zapatos: 0x1a1a1a, movil: false });
-    persona.posar('depie'); persona.G.position.set(-0.42, 0, -0.38); persona.G.rotation.y = PI - 0.55; G.add(persona.G);
+    persona = S.R.curioso({ cuerpo: 'mujer', seed: 4, manga: 'larga', abrigo: false, arriba: 0x1f2633, abajo: 0x1c1c20, pelo: 0x2a1c12, zapatos: 0x1a1a1a, movil: false });
+    persona.posar('depie'); persona.G.position.set(-0.62, 0, -0.42); persona.G.rotation.y = PI - 0.6; G.add(persona.G);
   } catch (e) { console.error('ERROR persona (pila)', e); persona = null; }
-  // luces: ventana a la derecha (luz de día), fluorescente del techo y relleno
-  const key = new THREE.SpotLight(0xeef3ff, 30, 0, 0.55, 0.8, 2); key.position.set(2.6, 2.4, 1.4); key.target.position.set(0, 0.9, -0.5);
-  key.castShadow = true; key.shadow.mapSize.set(1024, 1024); key.shadow.bias = -0.0003; key.shadow.normalBias = 0.01; key.shadow.camera.near = 1; key.shadow.camera.far = 8;
-  const techo = new THREE.SpotLight(0xfff4e6, 14, 0, 0.9, 1, 2); techo.position.set(-0.3, 3.0, 0.6); techo.target.position.set(0, 0.8, -0.5);
-  const fill = new THREE.SpotLight(0xffe9d6, 5, 0, 0.8, 0.9, 2); fill.position.set(-2.2, 1.4, 2.4); fill.target.position.set(0, 1, -0.5);
-  G.add(key, key.target, techo, techo.target, fill, fill.target);
+  // luces: la de la ventana (día nublado, desde fuera, por detrás: recorta la silueta, hace el dibujo de la ventana en el suelo
+  // y le da a la pila luz de lado); dentro, solo un relleno débil para que se lean los cantos del papel
+  const ven = new THREE.SpotLight(0xe9f0ff, 95, 0, 0.42, 0.7, 2); ven.position.set(-1.25, 2.5, -3.6); ven.target.position.set(-0.55, 0.4, 0.3);
+  ven.castShadow = true; ven.shadow.mapSize.set(1024, 1024); ven.shadow.bias = -0.0004; ven.shadow.normalBias = 0.01; ven.shadow.camera.near = 1.5; ven.shadow.camera.far = 9;
+  // relleno desde la derecha, estrecho y sobre la pila (la propia pila le hace sombra a ella, que se queda a oscuras)
+  const fill = new THREE.SpotLight(0xfff0e0, 8, 0, 0.21, 0.45, 2); fill.position.set(2.4, 1.6, 1.6); fill.target.position.set(0.18, 0.85, -0.55);
+  fill.castShadow = true; fill.shadow.mapSize.set(1024, 1024); fill.shadow.bias = -0.0004; fill.shadow.normalBias = 0.01; fill.shadow.camera.near = 1.5; fill.shadow.camera.far = 7;
+  G.add(ven, ven.target, fill, fill.target);
   return { G, pila, persona, altoPila: y };
 }
 function planoPila(S, c) {
   const E = P.pila; E.G.visible = true;
   const k = c.k;
-  camara(S, V(lerp(-0.34, -0.30, k), lerp(1.24, 1.23, k), lerp(3.05, 2.94, k)), V(-0.10, 0.92, -0.45), 34, 0.05, 40);
+  camara(S, V(lerp(-0.50, -0.47, k), lerp(1.26, 1.25, k), lerp(3.15, 3.05, k)), V(-0.30, 0.98, -0.45), 34, 0.05, 40);
   E.G.updateMatrixWorld(true);
   const cam = S.cam, d = 1.2, top = E.pila.localToWorld(V(0, E.altoPila, 0.1));
-  const op = sm(c.u, 0.08, 0.3);
-  return { entorno: 'softbox', entornoOpc: { int: 0.4, fondo: 0x000000 }, exposicion: 1.0,
-    rotulos: [{ txt: '• MARGARET HAMILTON Y SU EQUIPO', pos: enPantalla(cam, 0, 0.80, d), w: anchoPant(cam, 0.92, d), op, linea: top, lineaDesde: enPantalla(cam, 0.05, 0.76, d) }] };
+  const op = sm(c.u, 0.06, 0.24);
+  return { entorno: 'softbox', entornoOpc: { int: 0.05, fondo: 0x000000 }, exposicion: 1.0,
+    rotulos: [{ txt: '• MARGARET HAMILTON Y SU EQUIPO', pos: enPantalla(cam, 0, 0.86, d), w: anchoPant(cam, 0.92, d), op, linea: top, lineaDesde: enPantalla(cam, 0.12, 0.82, d) }] };
 }
 
 // el código de cerca: una hoja impresa (las letras con el golpe de la impresora en el papel) y la cámara que se desliza por las líneas
@@ -1012,11 +1045,12 @@ function cortesKennedy(o) {
   const cC = lerp(mk, ml, 0.55), cK = Math.min(lerp(ml, md, 0.65), md - 0.3);
   return [['atril', 0, mk], ['micros', mk, cC], ['cohete', cC, ml], ['luna', ml, cK], ['calendario', cK, dur]];
 }
-// «hamilton»: el papel que cae y se apila → en «Hamilton», la pila con el rótulo → en «instrucciones», el código de cerca (1,12 · 1,20 · 1,63 s)
+// «hamilton»: el papel que cae y se apila → en «Hamilton», la pila con el rótulo (≈ 1 s) → justo antes de «instrucciones», el código
+// de cerca, con «GUIAR LA NAVE» en «nave» (con la voz de Javi: 1,12 · 1,08 · 1,75 s)
 function cortesHamilton(o) {
   const m = o.m || {}, dur = o.dur || 3.95;
-  const mh = m.hamilton ?? dur * 0.28, mi = m.instrucciones ?? dur * 0.59;
-  return [['impresora', 0, mh], ['pila', mh, mi], ['codigo', mi, dur]];
+  const mh = m.hamilton ?? dur * 0.28, mi = m.instrucciones ?? dur * 0.59, cI = Math.max(mh + 0.9, mi - 0.12);   // la pila ≈ 1 s; el código entra justo antes de «instrucciones»
+  return [['impresora', 0, mh], ['pila', mh, cI], ['codigo', cI, dur]];
 }
 
 // ================================================================== BUILD

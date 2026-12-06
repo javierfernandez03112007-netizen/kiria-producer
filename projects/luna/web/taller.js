@@ -355,7 +355,41 @@ function texLuna() {
 //   sol(dirMundo)  → dirección hacia el Sol (fase; por defecto, Luna llena: la luz viene de la cámara)
 //   llena()        → vuelve a Luna llena
 //   brillo(k)      → intensidad (1 por defecto)
+// La FOTO de la Luna llena: mosaico de reflectancia del LRO (NASA/GSFC/Arizona State University, dominio público; Wikimedia Commons,
+// «File:Moon nearside LRO 5000 (reflectance).jpg», miniatura estándar de 1920 px, en gris). La baja projects/luna/preparar.py a la caché
+// del kit (cache/luna/luna_llena.jpg). Se carga al importar este módulo; si no está, queda la Luna dibujada de texLuna().
+const CACHE_KIT = new URL('../../../bomberados/plantillas/realismo/cache/', import.meta.url).href;
+let FOTO_LUNA = null;
+try {
+  FOTO_LUNA = await new THREE.TextureLoader().loadAsync(CACHE_KIT + 'luna/luna_llena.jpg');
+  FOTO_LUNA.colorSpace = THREE.NoColorSpace; FOTO_LUNA.anisotropy = 8; FOTO_LUNA.minFilter = THREE.LinearMipmapLinearFilter; FOTO_LUNA.generateMipmaps = true;
+} catch (e) { console.error('ERROR: falta la foto de la Luna (python3 projects/luna/preparar.py)', e && e.message); FOTO_LUNA = null; }
+// la foto en una esfera: proyección ortográfica de la cara visible (+z local), sin luz propia (la foto ya es la Luna llena); el contraste del
+// mosaico, algo suavizado para que se parezca a una foto desde la Tierra (mares gris oscuro, no negros); sin «tone mapping» (la foto tal cual)
+function lunaFoto(S, o = {}) {
+  const seg = o.seg || 96;
+  const U = { mFoto: { value: FOTO_LUNA }, uSol: { value: V(0, 0, 1) }, uLlena: { value: 1 }, uBrillo: { value: 1 } };
+  const mat = new THREE.ShaderMaterial({
+    uniforms: U,
+    vertexShader: `varying vec3 vNo; varying vec3 vN;
+      void main(){ vNo = normalize(position); vN = normalize(mat3(modelMatrix) * position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
+    fragmentShader: `uniform sampler2D mFoto; uniform vec3 uSol; uniform float uLlena, uBrillo; varying vec3 vNo; varying vec3 vN;
+      void main(){
+        vec3 n = normalize(vNo);
+        float s = texture2D(mFoto, 0.5 + 0.4985 * n.xy).r;
+        s = 0.2 + 0.8 * s;
+        float f = mix(smoothstep(-0.03, 0.12, dot(normalize(vN), normalize(uSol))), 1.0, uLlena);
+        gl_FragColor = vec4(vec3(pow(s, 2.2) * f * uBrillo), 1.0);
+        #include <colorspace_fragment>
+      }`,
+  });
+  const m = new THREE.Mesh(new THREE.SphereGeometry(1, seg, Math.round(seg * 0.6)), mat); m.frustumCulled = false;
+  const G = new THREE.Group(); G.add(m); G.name = 'lunaCielo';
+  G.userData = { mesh: m, U, foto: true, sol: d => { U.uSol.value.copy(d).normalize(); U.uLlena.value = 0; }, llena: () => { U.uLlena.value = 1; }, brillo: k => { U.uBrillo.value = k; } };
+  return G;
+}
 export function lunaCielo(S, o = {}) {
+  if (FOTO_LUNA) return lunaFoto(S, o);
   const T = texLuna(), seg = o.seg || 96;
   const U = { mAlb: { value: T.alb }, mNor: { value: T.nor }, uSol: { value: V(0, 0, 1) }, uLlena: { value: 1 }, uBrillo: { value: 1 }, uNk: { value: 1 } };
   const mat = new THREE.ShaderMaterial({
@@ -777,6 +811,141 @@ function cieloTaller(S) {
   LUNA_V = lunaCielo(S, { seg: 112 }); g.add(LUNA_V);
   return g;
 }
+// ================================================================== LAS YEMAS DEL MACRO (gancho y final)
+// En los macro solo se ven las puntas de dos dedos (índice arriba, pulgar abajo) que pellizcan la aguja; el resto de la mano queda fuera del
+// cuadro, a la derecha. Cada yema es una superficie a medida (no la mano entera): sección de superelipse que cambia a lo largo del dedo (la
+// yema abombada abajo, el dorso plano donde va la uña, el nudillo), doblada en la articulación, con su uña (placa brillante con la lúnula y
+// el borde libre blanco, metida un poco en la piel entre los pliegues) y una textura fina: arrugas del nudillo, pliegues de la articulación,
+// la huella dactilar en la yema y los poros. Medidas de mano de mujer adulta (mm): índice 14 de ancho y 11 de grueso; pulgar 17 y 13.
+// Ejes de cada yema: la punta en el origen, el dedo hacia +x, el dorso (la uña) hacia +y.
+const YM = {
+  indice: { L1: 22, L: 52, a: [6.4, 6.9, 7.3, 7.9, 7.7], bt: [4.0, 4.6, 5.0, 6.0, 5.6], bb: [5.6, 5.2, 4.5, 5.6, 5.3], s: [6, 14, 21, 26, 40], Rc: 6.2, beta: 0.32,
+    una: { s0: -0.9, s1: 12.5, th: 0.9 }, padS: 8 },
+  pulgar: { L1: 27, L: 58, a: [7.8, 8.4, 8.8, 9.4, 9.3], bt: [4.6, 5.2, 5.6, 6.6, 6.3], bb: [6.6, 6.2, 5.4, 6.6, 6.4], s: [7, 17, 26, 32, 46], Rc: 7.2, beta: 0.18,
+    una: { s0: -1.0, s1: 14.5, th: 0.95 }, padS: 9 },
+};
+const MMm = 0.001;
+function perfilYema(Y, s) {   // [a, bt, bb] (mm) en s (mm desde la punta)
+  const q = Y.s, f = (arr) => { if (s <= q[0]) return arr[0]; for (let i = 1; i < q.length; i++) if (s <= q[i]) { const t = (s - q[i - 1]) / (q[i] - q[i - 1]), u = t * t * (3 - 2 * t); return lerp(arr[i - 1], arr[i], u); } return arr[arr.length - 1]; };
+  let a = f(Y.a), bt = f(Y.bt), bb = f(Y.bb);
+  if (s < Y.Rc) { const k = Math.sqrt(Math.max(0, 1 - (1 - s / Y.Rc) ** 2)); a *= lerp(0.42, 1, k); bt *= lerp(0.4, 1, k); bb *= lerp(0.3, 1, Math.pow(k, 0.8)); }
+  return [a, bt, bb];
+}
+// el dedo doblado en la articulación: (s, y) del dedo recto → (x, y) (mm)
+function dobla(Y, s, y) { const w = sm(s, Y.L1 + 3, Y.L1 - 3); if (w <= 0) return [s, y]; const ang = -Y.beta * w, dx = s - Y.L1, ca = Math.cos(ang), sa = Math.sin(ang); return [Y.L1 + dx * ca - y * sa, dx * sa + y * ca]; }
+const SUPER = 2.5;
+function geoYema(Y, conUna) {
+  const NS = 150, NT = 72, P = [], UV = [], I = [];
+  const U = Y.una;
+  for (let j = 0; j <= NS; j++) {
+    const s = Y.L * Math.pow(j / NS, 1.35), [a, bt, bb] = perfilYema(Y, s);
+    for (let i = 0; i <= NT; i++) {
+      const th = (i / NT) * 2 * PI, c = Math.cos(th), sn = Math.sin(th);
+      const cy = Math.sign(c) * Math.pow(Math.abs(c), 2 / SUPER), cz = Math.sign(sn) * Math.pow(Math.abs(sn), 2 / SUPER);
+      let y = cy * (cy > 0 ? bt : bb), z = cz * a;
+      // el lecho de la uña, un poco hundido (los pliegues de los lados y de la base quedan por encima de la uña)
+      if (conUna) { const dth = Math.abs(Math.atan2(sn, c)), en = sm(dth, U.th + 0.12, U.th - 0.05) * sm(s, U.s1 + 1.2, U.s1 - 0.6); y -= 0.32 * en * Math.max(0, cy); }
+      const [x, yy] = dobla(Y, s, y);
+      P.push(x * MMm, yy * MMm, z * MMm); UV.push(i / NT, s / Y.L);
+    }
+  }
+  for (let j = 0; j < NS; j++) for (let i = 0; i < NT; i++) { const a = j * (NT + 1) + i, b = a + NT + 1; I.push(a, a + 1, b, b, a + 1, b + 1); }
+  // la punta, cerrada con un abanico (un poco más allá de s = 0)
+  { const [a0, bt0, bb0] = perfilYema(Y, 0), [x, y] = dobla(Y, -Y.Rc * 0.12, (bt0 - bb0) * 0.4), c = P.length / 3; P.push(x * MMm, y * MMm, 0); UV.push(0.5, 0);
+    for (let i = 0; i < NT; i++) I.push(c, i + 1, i); }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(UV, 2)); g.setIndex(I); g.computeVertexNormals();
+  return g;
+}
+// la uña: placa curva sobre el dorso del tramo de la punta (de s0 a s1, ±th rad alrededor del dorso), con el borde libre que sale de la punta
+function geoUnaYema(Y) {
+  const U = Y.una, NS = 40, NT = 28, P = [], UV = [], I = [];
+  for (let j = 0; j <= NS; j++) {
+    const s = lerp(U.s0, U.s1, j / NS), ss = Math.max(s, 1.2), [a, bt] = perfilYema(Y, ss);
+    for (let i = 0; i <= NT; i++) {
+      const th = lerp(-U.th, U.th, i / NT), c = Math.cos(th), sn = Math.sin(th);
+      const cy = Math.pow(Math.abs(c), 2 / SUPER), cz = Math.sign(sn) * Math.pow(Math.abs(sn), 2 / SUPER);
+      // grosor: el borde libre se curva un poco hacia abajo; la placa, a ras de la piel de alrededor
+      const y = cy * bt * 1.0 + 0.06 - (s < 1.2 ? (1.2 - s) * 0.32 : 0), z = cz * a * 1.0, [x, yy] = dobla(Y, s, y);
+      P.push(x * MMm, yy * MMm, z * MMm); UV.push(i / NT, j / NS);
+    }
+  }
+  for (let j = 0; j < NS; j++) for (let i = 0; i < NT; i++) { const a = j * (NT + 1) + i, b = a + NT + 1; I.push(a, b, a + 1, a + 1, b, b + 1); }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(UV, 2)); g.setIndex(I); g.computeVertexNormals();
+  return g;
+}
+// texturas de la yema (u: alrededor del dedo, 0 = dorso; v: a lo largo, 0 = punta): color y relieve
+function texYema(Y) {
+  const W = 1024, H = 1536, hgt = new Float32Array(W * H), col = new Float32Array(W * H * 3);
+  const base = [0.80, 0.62, 0.53], roj = [0.78, 0.52, 0.45], pal = [0.86, 0.71, 0.63];
+  const n1 = ruido(256, 384, 24, 4, 71), n2 = ruido(256, 384, 6, 3, 73);
+  for (let y = 0; y < H; y++) {
+    const s = (1 - (y + 0.5) / H) * Y.L;
+    for (let x = 0; x < W; x++) {
+      const u = (x + 0.5) / W, th = u * 2 * PI, dors = Math.cos(th), i = y * W + x, q = Math.floor(y / 4) * 256 + Math.floor(x / 4);
+      let c = base.slice();
+      const kR = Math.max(sm(s, 14, 2) * 0.55, Math.exp(-(((s - Y.L1 - 4) / 4) ** 2)) * 0.45 * Math.max(0, dors)), kP = Math.max(0, -dors) * 0.5 * sm(s, 3, 9);
+      for (let k = 0; k < 3; k++) c[k] = lerp(lerp(c[k], roj[k], kR), pal[k], kP) * (1 + (n1[q] - 0.5) * 0.1 + (n2[q] - 0.5) * 0.05);
+      col.set(c, i * 3);
+      let h = (n2[q] - 0.5) * 0.15;
+      // arrugas del dorso del nudillo (líneas que ondulan) y pliegues de la cara de la palma en la articulación
+      if (dors > 0.15) { const z0 = Y.L1 + 1.5, f = (s - z0) / 1.15 + Math.sin(th * 7 + s * 0.7) * 0.35; h -= 0.55 * Math.exp(-(((f - Math.round(f)) / 0.16) ** 2)) * Math.exp(-(((s - z0 - 2.5) / 4.2) ** 2)) * sm(dors, 0.15, 0.6); }
+      if (dors < -0.2) { for (const sc of [Y.L1 - 1.2, Y.L1 + 0.6]) h -= 0.9 * Math.exp(-(((s - sc) / 0.35) ** 2)) * sm(-dors, 0.2, 0.6); }
+      // la huella: crestas en arcos alrededor del centro de la yema
+      if (dors < 0.1 && s < Y.L1 - 2) { const du = (u - 0.5) * 2 * PI * 7, dv = s - Y.padS, r = Math.hypot(du * 0.9, dv * 1.2); h += 0.22 * Math.cos(r * 2 * PI / 0.48) * sm(-dors, -0.1, 0.4) * sm(s, Y.L1 - 2, Y.L1 - 5); }
+      hgt[i] = h;
+    }
+  }
+  const im = new Float32Array(W * H); for (let i = 0; i < W * H; i++) im[i] = hgt[i];
+  const nor = normalMap(im, W, H, 3.0, true);
+  const map = canvasTex(W, H, (g, w, h) => { const d = g.createImageData(w, h); for (let i = 0; i < w * h; i++) { const cc = col.subarray(i * 3, i * 3 + 3); d.data[i * 4] = Math.pow(cl(cc[0]), 1 / 2.2) * 255; d.data[i * 4 + 1] = Math.pow(cl(cc[1]), 1 / 2.2) * 255; d.data[i * 4 + 2] = Math.pow(cl(cc[2]), 1 / 2.2) * 255; d.data[i * 4 + 3] = 255; }
+    // poros y pecas diminutas
+    g.putImageData(d, 0, 0); for (let k = 0; k < 14000; k++) { g.fillStyle = hash(k * 1.7) > 0.5 ? 'rgba(120,70,55,0.07)' : 'rgba(255,240,230,0.06)'; g.fillRect(hash(k * 3.1) * w, hash(k * 5.3) * h, 1.5, 1.5); } });
+  map.wrapS = THREE.RepeatWrapping; nor.wrapS = THREE.RepeatWrapping;
+  return { map, nor };
+}
+function texUna() {
+  return canvasTex(128, 256, (g, w, h) => {
+    // v = 0 en el borde libre … 1 en la cutícula; u, de lado a lado
+    const gr = g.createLinearGradient(0, h, 0, 0);
+    gr.addColorStop(0, '#f6efe9'); gr.addColorStop(0.07, '#f1e4dc'); gr.addColorStop(0.1, '#e8bcb0'); gr.addColorStop(0.75, '#e2aea2'); gr.addColorStop(0.84, '#ecccc3'); gr.addColorStop(0.95, '#e7c3b8'); gr.addColorStop(1, '#d9a596');
+    g.fillStyle = gr; g.fillRect(0, 0, w, h);
+    const sd = g.createLinearGradient(0, 0, w, 0); sd.addColorStop(0, 'rgba(150,80,70,0.35)'); sd.addColorStop(0.12, 'rgba(150,80,70,0)'); sd.addColorStop(0.88, 'rgba(150,80,70,0)'); sd.addColorStop(1, 'rgba(150,80,70,0.35)');
+    g.fillStyle = sd; g.fillRect(0, 0, w, h);
+    for (let k = 0; k < 40; k++) { g.strokeStyle = 'rgba(255,255,255,0.05)'; g.lineWidth = 1; const x = hash(k * 2.3) * w; g.beginPath(); g.moveTo(x, 0); g.lineTo(x + (hash(k) - 0.5) * 4, h); g.stroke(); }
+  });
+}
+let YEMAS = null;
+function yemas() {
+  const g = new THREE.Group(); g.name = 'yemas';
+  const tu = texUna(), un = new THREE.MeshPhysicalMaterial({ map: tu, roughness: 0.32, clearcoat: 0.9, clearcoatRoughness: 0.12, sheen: 0.2, sheenColor: new THREE.Color(0xffffff) });
+  const out = {};
+  for (const k of ['indice', 'pulgar']) {
+    const Y = YM[k], T = texYema(Y);
+    const piel = conPielSSS(new THREE.MeshPhysicalMaterial({ map: T.map, normalMap: T.nor, normalScale: new THREE.Vector2(1, 1), roughness: 0.52, sheen: 0.35, sheenRoughness: 0.5, sheenColor: new THREE.Color(0xf3d9cc), clearcoat: 0.08, clearcoatRoughness: 0.5 }));
+    const m = new THREE.Mesh(geoYema(Y, true), piel); m.castShadow = m.receiveShadow = true;
+    const u = new THREE.Mesh(geoUnaYema(Y), un); u.castShadow = true; m.add(u);
+    const G1 = new THREE.Group(); G1.add(m); g.add(G1); out[k] = G1;
+  }
+  g.userData = out; return g;
+}
+// coloca las yemas pellizcando la aguja (tj) a «off» de la punta: el índice encima y el pulgar debajo, los dos hacia la punta de la aguja,
+// un poco inclinados hacia ella y girados (rI, rT) para enseñar la uña a la cámara
+const YP = { off: 0.022, incI: 0.3, incT: 0.26, rI: 0.5, rT: -0.75 };
+function ponYemas(tj) {
+  const L = (typeof window !== 'undefined' && window.LAB && window.LAB.yemas) || {}, Q = { ...YP, ...L };
+  const n = tj.dir, pin = tj.tip.clone().addScaledVector(n, Q.off), up = V(0, 1, 0).sub(n.clone().multiplyScalar(n.y)).normalize(), lat = new THREE.Vector3().crossVectors(n, up);
+  const pon = (G1, Y, lado, inc, roll) => {
+    // ejes del dedo: x (de la punta hacia la base) = la aguja hacia atrás girada «inc» hacia fuera; y (la uña) = hacia fuera (lado·up), girado roll
+    const X = n.clone().applyAxisAngle(lat, lado * inc), Yd = up.clone().multiplyScalar(lado).applyAxisAngle(lat, lado * inc).applyAxisAngle(X, roll), Z = new THREE.Vector3().crossVectors(X, Yd);
+    G1.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(X, Yd, Z));
+    // la yema (cara de abajo, en s = padS) toca la aguja
+    const [, , bb] = perfilYema(Y, Y.padS), [px, py] = dobla(Y, Y.padS, -bb), padL = V(px * MMm, py * MMm, 0).applyQuaternion(G1.quaternion);
+    G1.position.copy(pin).addScaledVector(up, lado * (AG.R + 0.00005)).sub(padL);
+  };
+  pon(YEMAS.userData.indice, YM.indice, 1, Q.incI, Q.rI);
+  pon(YEMAS.userData.pulgar, YM.pulgar, -1, Q.incT, Q.rT);
+}
+
 // la aguja hueca (acero, punta biselada, agujero): punta en el origen, el cuerpo hacia +x; 10 cm
 const AG = { L: 0.10, R: 0.00036, Ri: 0.0002 };
 function aguja() {
@@ -817,6 +986,7 @@ export async function build(S) {
   LUCES = { fl, lu, rel };
   // los otros puestos y las tejedoras de espaldas (planos generales)
   GW = await tejedoras(S); GT.add(GW);
+  YEMAS = yemas(); YEMAS.visible = false; GT.add(YEMAS);
   // el estudio del anillo grande y el del módulo que se cierra
   GA = estudioAnillos(S); G.add(GA);
   GL = estudioModulo(S); G.add(GL);
@@ -834,39 +1004,45 @@ function brilloMetales(S, ent, opc, k, lista = ANI.metales) {
 // inclinado, con la punta del hilo de cobre asomando 1,5 mm por delante; por detrás de la aguja sale el hilo hacia la bobina. La mano derecha
 // la sujeta como un lápiz a 2,6 cm de la punta; la izquierda sujeta el bastidor por la esquina de arriba.
 const IA = 6;
-const NDIR = V(0.746, 0.249, 0.617).normalize();      // de la punta hacia atrás
+const NDIR = V(0.746, 0.249, 0.617).normalize();      // de la punta hacia atrás (siguiendo el agujero del anillo inclinado)
+// en los MACRO (gancho y final) la aguja entra más de frente (25° del eje del agujero: cabe de sobra) y la mano la sujeta desde la derecha,
+// de modo que se ven las yemas y las uñas del pulgar y del índice (el resto de la mano y el brazo quedan fuera del cuadro)
+const NDIR_M = V(0.34, 0.2, 0.92).normalize();
 const NOFF = V(0, 0.0002, 0.0004);                    // por la parte de delante del agujero (el haz de hilos va por detrás)
 const VAG = 0.0022;                                   // la aguja avanza 2,2 mm/s
 const cNucleo = (r, i) => POS_MOD.clone().add(V(xN(i), yF(r), 0));
 let HB_KEY = '';
 // d = avance de la punta desde el centro del anillo (m): −3,5 mm (delante) … +2 mm (ya ha salido por detrás)
-function tejido(d) {
-  const c = cNucleo(FILA_H, IA).add(NOFF), tip = c.clone().addScaledVector(NDIR, -d);
-  AGUJA.position.copy(tip); AGUJA.quaternion.setFromUnitVectors(V(1, 0, 0), NDIR);
-  HILO_P.position.copy(tip).addScaledVector(NDIR, -0.00075); HILO_P.quaternion.setFromUnitVectors(V(0, 1, 0), NDIR); HILO_P.scale.set(1, 0.0015, 1);
-  const k = d.toFixed(5);
+function tejido(d, dir = NDIR) {
+  const c = cNucleo(FILA_H, IA).add(NOFF), tip = c.clone().addScaledVector(dir, -d);
+  AGUJA.position.copy(tip); AGUJA.quaternion.setFromUnitVectors(V(1, 0, 0), dir);
+  HILO_P.position.copy(tip).addScaledVector(dir, -0.00075); HILO_P.quaternion.setFromUnitVectors(V(0, 1, 0), dir); HILO_P.scale.set(1, 0.0015, 1);
+  const k = d.toFixed(5) + (dir === NDIR ? 'a' : 'm');
   if (k !== HB_KEY) {
     HB_KEY = k;
-    const back = tip.clone().addScaledVector(NDIR, AG.L), bob = V(POS_MOD.x + 0.17 - 0.012, YB + 0.045, 0.012);
-    const cur = new THREE.CatmullRomCurve3([back, back.clone().addScaledVector(NDIR, 0.015), lerpV(back, bob, 0.55).add(V(0, -0.035, 0.03)), bob]);
+    const back = tip.clone().addScaledVector(dir, AG.L), bob = V(POS_MOD.x + 0.17 - 0.012, YB + 0.045, 0.012);
+    const cur = new THREE.CatmullRomCurve3([back, back.clone().addScaledVector(dir, 0.015), lerpV(back, bob, 0.55).add(V(0, -0.035, 0.03)), bob]);
     HILO_B.geometry.dispose(); HILO_B.geometry = new THREE.TubeGeometry(cur, 60, HR, 6, false);
   }
-  return { tip, c, d };
+  return { tip, c, d, dir };
 }
 // poses de las manos (ajustables desde el laboratorio con LAB.manos = { D: {...}, I: {...} }). La derecha sujeta la aguja desde arriba, como
 // un dardo: pinza de las yemas del índice y del pulgar a 5 cm de la punta, los otros dedos recogidos; la izquierda descansa en la mesa
 const POSE = {
   D: { ang: [{ abd: 0.5, add: -0.4, rot: 0.86, f1: 0, f2: 0 }, [0.9, 1.2, 0.4], [1.15, 1.45, 0.7], [1.25, 1.5, 0.75], [1.3, 1.55, 0.8]], sep: [0, 0.02, -0.03, -0.07, -0.12],
-    off: 0.05, nh: [0.05, -1, 0.15], roll: 0 },
+    off: 0.035, nh: [0.05, -1, 0.15], roll: 50 * D2 },
+  // la misma pinza en los MACRO: la aguja cruza por delante de la palma y la mano gira para enseñar las dos uñas
+  M: { ang: [{ abd: 0.5, add: -0.4, rot: 0.86, f1: 0, f2: 0 }, [0.9, 1.2, 0.4], [1.15, 1.45, 0.7], [1.25, 1.5, 0.75], [1.3, 1.55, 0.8]], sep: [0, 0.02, -0.03, -0.07, -0.12],
+    off: 0.035, nh: [0.999, 0.045, -0.028], roll: -150 * D2 },
   I: { ang: [{ abd: 0.2, add: 0.05, rot: 0, f1: 0.15, f2: 0.1 }, [0.3, 0.35, 0.15], [0.35, 0.4, 0.18], [0.4, 0.45, 0.2], [0.45, 0.5, 0.22]], sep: [0, 0.05, 0, -0.05, -0.1],
     F: [0.25, -0.1, -0.96], B: [0.05, 1, 0.1], p: [-0.085, YB + 0.0012, -0.035] },
 };
 const refIzq = h => { const f = h.userData.fingers[1]; return f.bones[2].localToWorld(V(0, f.L[2] * 0.6, -f.r * 0.62)); };
 function posaManos(tj) {
-  const L = (typeof window !== 'undefined' && window.LAB && window.LAB.manos) || {};
-  const PD = { ...POSE.D, ...(L.D || {}) }, PL = { ...POSE.I, ...(L.I || {}) };
+  const L = (typeof window !== 'undefined' && window.LAB && window.LAB.manos) || {}, k = tj.dir === NDIR ? 'D' : 'M';
+  const PD = { ...POSE[k], ...(L[k] || {}) }, PL = { ...POSE.I, ...(L.I || {}) };
   posaMano(MANO_D, PD.ang, PD.sep);
-  colocaAguja(MANO_D, tj.tip.clone().addScaledVector(NDIR, PD.off), NDIR, PD.nh, PD.roll);
+  colocaAguja(MANO_D, tj.tip.clone().addScaledVector(tj.dir, PD.off), tj.dir, PD.nh, PD.roll);
   posaMano(MANO_I, PL.ang, PL.sep);
   colocaMano(MANO_I, V(-PL.p[0], PL.p[1], PL.p[2]), V(-PL.F[0], PL.F[1], PL.F[2]), V(-PL.B[0], PL.B[1], PL.B[2]), refIzq);   // (en el espejo: x cambiada)
 }
@@ -944,8 +1120,8 @@ export function plano(S, nombre, tl, o = {}) {
   return planoGancho(S, tl, m, dur);
 }
 // qué se ve: el taller (con o sin las tejedoras de los planos generales), las manos y la aguja
-function verTaller({ general = false, manos = true, aguja = true, izq = true } = {}) {
-  GT.visible = true; GA.visible = false; GL.visible = false; GW.visible = general;
+function verTaller({ general = false, manos = true, aguja = true, izq = false, yemas = false } = {}) {
+  GT.visible = true; GA.visible = false; GL.visible = false; GW.visible = general; YEMAS.visible = yemas;
   MANO_D.visible = manos; MANO_I.visible = manos && izq; AGUJA.visible = HILO_P.visible = HILO_B.visible = aguja;
 }
 const ENT_T = { int: 0.12, rot: 0.6 };
@@ -970,25 +1146,48 @@ function ponLuna(desde, elev = 15.5, az = -2, diam = 12) {
   const D = 45;
   LUNA_V.position.copy(desde).addScaledVector(dirE(az, elev), D); LUNA_V.scale.setScalar(D * Math.tan(diam / 2 * D2));
   LUNA_V.rotation.set(0, 0, 0); LUNA_V.lookAt(desde);   // la cara visible (+z local) hacia el taller
-  LUNA_V.userData.sol(V(-0.17, 0.05, 1).applyQuaternion(LUNA_V.quaternion)); LUNA_V.userData.brillo(1.05);
+  if (LUNA_V.userData.foto) { LUNA_V.userData.llena(); LUNA_V.userData.brillo(1.0); }
+  else { LUNA_V.userData.sol(V(-0.17, 0.05, 1).applyQuaternion(LUNA_V.quaternion)); LUNA_V.userData.brillo(1.05); }
 }
 const lunaGancho = () => ponLuna(camPrimera(0).p);
+// MACRO del primer fotograma (y del último): solo las yemas del pulgar y del índice sujetando la aguja, el hilo de cobre y los anillos,
+// grandes, y la Luna detrás por la hoja derecha de la ventana. La cámara, a la izquierda de la pinza y algo por debajo de la fila de arriba,
+// mira a la derecha y hacia el fondo (az), un poco hacia arriba (el). k: 0 = primer fotograma; > 0, más cerca; < 0, más lejos
+// la cámara mira perpendicular a la aguja (la aguja cruza el cuadro: la punta en el anillo a la izquierda, las yemas a la derecha y la mano
+// fuera), algo hacia arriba (el) y algo hacia la punta (yaw), hacia la ventana
+const MACRO = { el: 9, yaw: 6, dist: 0.105, fov: 40, luna: [13, -2], c: 0.35 };
+function camMacro(k = 0) {
+  const M = { ...MACRO, ...((typeof window !== 'undefined' && window.LAB && window.LAB.macro) || {}) }, Q = { ...YP, ...((typeof window !== 'undefined' && window.LAB && window.LAB.yemas) || {}) };
+  const n = NDIR, tip = cNucleo(FILA_H, IA).add(NOFF).addScaledVector(n, 0.0035), pin = tip.clone().addScaledVector(n, Q.off);
+  const U0 = V(0, 1, 0).sub(n.clone().multiplyScalar(n.y)).normalize(), v0 = new THREE.Vector3().crossVectors(n, U0).negate();
+  const el = (M.el + 0.4 * k) * D2, yaw = (M.yaw + 1.2 * k) * D2, v = v0.clone().multiplyScalar(Math.cos(el)).addScaledVector(U0, Math.sin(el)).applyAxisAngle(U0, yaw).normalize();
+  const tgt = pin.clone().lerp(tip, M.c), dist = M.dist * (1 - 0.1 * k);
+  return { ...camA(tgt.clone().addScaledVector(v, -dist), tgt, M.fov), near: 0.002, M, az: Math.atan2(v.x, -v.z) / D2, el: Math.asin(v.y) / D2 };
+}
+// la Luna del macro: fija en el cielo (calculada desde la cámara del primer fotograma)
+function lunaMacro() { const C = camMacro(0); ponLuna(C.p, C.el + C.M.luna[0], C.az + C.M.luna[1], 12); }
+function macroTejido(d) { const tj = tejido(d, NDIR); ponYemas(tj); return tj; }
 
+// «El programa (de la Luna)… se tejió a mano»: el macro con la aguja que avanza y entra en el anillo; la cámara se acerca despacio
+function luzMacro() {
+  const L = (typeof window !== 'undefined' && window.LAB && window.LAB.luz) || {};
+  LUCES.fl.intensity = L.fl ?? 2.2; LUCES.lu.intensity = L.lu ?? 5.0; LUCES.rel.intensity = L.rel ?? 0.9;
+}
+const dirMacro = () => ((typeof window !== 'undefined' && window.LAB && window.LAB.macro && window.LAB.macro.agujaA) ? NDIR : NDIR_M);
 function planoGancho(S, tl, m, dur) {
-  verTaller(); lunaGancho();
-  const tT = m.tejio ?? 2.24;
-  posaManos(tejido(-0.0035 + VAG * tl));
-  const k = eio(cl((tl - tT) / Math.max(0.6, Math.min(1.15, dur - tT - 0.1))));
-  mezclaCam(S, camPrimera(tl), camAbierta(tl), k);
+  verTaller({ manos: false, yemas: true }); lunaMacro(); luzMacro();
+  macroTejido(-0.0035 + VAG * tl);
+  const C = camMacro(0.9 * sm(tl / dur, 0, 1));
+  ponCamara(S, C.p, C.m, C.fov, C.near);
   return retTaller(S);
 }
-// el cierre: del plano abierto vuelve, en «luna», al encuadre del primer fotograma (el último fotograma = el primero del vídeo)
+// el cierre: el mismo macro, un poco más abierto, que se acerca hasta el encuadre del primer fotograma (el último fotograma = el primero)
 function planoFinal(S, tl, m, dur) {
-  verTaller(); lunaGancho();
-  const w = tl - dur, tL = m.luna ?? 1.95, t0 = Math.max(0.2, tL - 0.35);
-  posaManos(tejido(-0.0035 + VAG * w));
-  const k = eio(cl((tl - t0) / Math.max(0.8, dur - 0.08 - t0)));
-  mezclaCam(S, camAbierta(w), camPrimera(w), k);
+  verTaller({ manos: false, yemas: true }); lunaMacro(); luzMacro();
+  const w = tl - dur;
+  macroTejido(-0.0035 + VAG * w);
+  const C = camMacro(-1.6 * (1 - eio(cl(tl / Math.max(0.5, dur - 0.06)))));
+  ponCamara(S, C.p, C.m, C.fov, C.near);
   return retTaller(S);
 }
 
@@ -1084,7 +1283,7 @@ function planoPruebaManos(S, tl, m, dur, o) {
   verTaller(); lunaGancho();
   const tj = tejido(-0.0035); posaManos(tj);
   const f = cNucleo(FILA_H, IA).add(V(0.0, 0.012, 0.03)), v = Math.round(tl);
-  if (v === 0) { const A = camPrimera(0); ponCamara(S, A.p, A.m, A.fov); }
+  if (v === 0) { verTaller({ manos: false, yemas: true }); macroTejido(-0.0035); lunaMacro(); const A = camMacro(0); ponCamara(S, A.p, A.m, A.fov, A.near); }
   else if (v === 4) { const A = camAbierta(0); ponCamara(S, A.p, A.m, A.fov); }
   else if (v === 5) { const q = tj.tip.clone().addScaledVector(NDIR, 0.05); ponCamara(S, q.clone().add(V(-0.02, 0.05, 0.16)), q, 40); }
   else ponCamara(S, [null, f.clone().add(V(0.32, 0.03, 0.05)), f.clone().add(V(0.01, 0.34, 0.06)), f.clone().add(V(0.18, 0.05, -0.26))][v] || f, f, 40);
