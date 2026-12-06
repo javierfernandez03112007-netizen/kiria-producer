@@ -289,6 +289,8 @@ export async function build(S) {
   try { if (Lm && Lm.moduloLunar) LM = Lm.moduloLunar(S, 'alto'); } catch (e) { console.error('ERROR ordenador: moduloLunar de luna.js falló; uso el provisional', e); LM = null; }
   if (!LM) LM = lmProvisional();
   GL.add(LM);
+  { const bb = new THREE.Box3().setFromObject(LM), c = bb.getCenter(V()), sz = bb.getSize(V());
+    LUZ.lmC = c; LUZ.lmR = Math.max(sz.x, sz.z, sz.y) / 2; }
   let suelo = null;
   try { if (Lm && Lm.sueloLunar) suelo = Lm.sueloLunar(S); } catch (e) { console.error('ERROR ordenador: sueloLunar de luna.js falló; uso el provisional', e); suelo = null; }
   if (!suelo) suelo = sueloProvisional();
@@ -388,20 +390,21 @@ function planoCaja(S, tl, T) {
   const cam = S.cam, d = 0.25, rot = [], op = sm(tl, mP - 0.02, mP + 0.16);
   if (op > 0) {
     const bI = CAJA.bloques.find(B => B.imp).m;
-    rot.push({ txt: 'GUIAR LA NAVE', punto: true, pos: enPantalla(cam, 0, 0.70, d), w: anchoPant(cam, 0.62, d), op,
-      linea: bI.localToWorld(V(0, BQ.b / 2, 0)), lineaDesde: enPantalla(cam, 0, 0.655, d) });
+    rot.push({ txt: 'GUIAR LA NAVE', punto: true, pos: enPantalla(cam, 0, 0.75, d), w: anchoPant(cam, 0.62, d), op,
+      linea: bI.localToWorld(V(0, BQ.b / 2, 0)), lineaDesde: enPantalla(cam, 0, 0.705, d) });
   }
   const fundido = 1 - sm(tl, T.tIn, T.tIn + 0.14);
   return { entorno: 'softbox', entornoOpc: { int: 0.45, rot: 2.3 }, rotulos: rot, fundido, exposicion: 1.0 };
 }
 
 // 3) «para posarse»: el módulo lunar sigue bajando tranquilo; la cámara a su altura, a un lado, con el suelo debajo y el horizonte arriba
+// (contrapicado suave: el módulo contra el cielo negro, el horizonte de la Luna abajo; baja despacio respecto a la cámara)
 function planoLuna(S, tl, T) {
-  const s = tl - T.tLM, alt = 26 - 1.1 * s;
-  LM.position.set(0, alt, 0); LM.rotation.set(0, 0.5, 0);
+  const s = tl - T.tLM, R = LUZ.lmR || 4.5, alt = 30 - 1.2 * s;
+  LM.position.set(-LUZ.lmC.x, alt - LUZ.lmC.y, -LUZ.lmC.z); LM.rotation.set(0, 0, 0);   // el centro de su caja, a la altura alt
   if (LM.userData.motor) LM.userData.motor(1);
-  const C = V(0, alt + 2.2, 0);
-  camara(S, C.clone().add(V(-13 + 0.3 * s, 3.0, 19)), C.clone().add(V(0, -1.6, 0)), 35);
+  const C = V(0, alt, 0), dist = R * 5.2, camY = 30 - 0.18 * R - 0.55 * s;
+  camara(S, V(-dist * 0.55, camY, dist * 0.84), V(0, camY + 0.08 * R + 0.3 * R, 0), 35);
   const sol = LUZ.sol; sol.target.position.copy(C); sol.position.copy(C).addScaledVector(LUZ.solDir, 60); sol.target.updateMatrixWorld();
   return { entorno: 'softbox', entornoOpc: { int: 0.04, rot: 0, fondo: 0x000000 }, rotulos: [], fundido: 0, exposicion: 1.0 };
 }
