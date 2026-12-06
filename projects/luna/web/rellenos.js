@@ -878,21 +878,28 @@ function planoImpresora(S, c, tl) {
   const phi = (PI / 2) * Math.pow(fr, 1.7);
   E.hoja.position.set(0, ys + 0.0004, lejos ? zF : zN); E.hoja.rotation.set(lejos ? phi : -phi, 0, 0);
   E.hoja.updateMatrixWorld(true);
-  // la tira: de la ranura a la punta de la hoja que cae (una curva suave), con el papel que avanza
+  // la tira: de la ranura a la punta de la hoja que cae (una curva suave), con el papel que avanza; en cada trepado el papel guarda su
+  // pliegue (monte, valle, monte…), que baja con él
   const Sl = V(0, 1.0, 0.385), Q = E.hoja.localToWorld(V(0, PAP.L, 0)), C = Sl.clone().lerp(Q, 0.5).add(V(0, 0, 0.05));
-  const p = E.tira.geometry.attributes.position, nT = p.count / 2 - 1;
-  let len = 0, prev = null;
+  const p = E.tira.geometry.attributes.position, nT = p.count / 2 - 1, pts = [], tan = [];
+  let len = 0;
   for (let i = 0; i <= nT; i++) {
     const t = i / nT, a = Sl.clone().multiplyScalar((1 - t) * (1 - t)).add(C.clone().multiplyScalar(2 * t * (1 - t))).add(Q.clone().multiplyScalar(t * t));
-    if (prev) len += a.distanceTo(prev); prev = a;
-    p.setXYZ(i * 2, -PAP.W / 2, a.y, a.z); p.setXYZ(i * 2 + 1, PAP.W / 2, a.y, a.z);
+    tan.push(C.clone().sub(Sl).multiplyScalar(2 * (1 - t)).add(Q.clone().sub(C).multiplyScalar(2 * t)).normalize());
+    if (i) len += a.distanceTo(pts[i - 1]); pts.push(a);
+  }
+  const off = f % 1;
+  for (let i = 0; i <= nT; i++) {
+    const t = i / nT, X = (1 - t) * len / PAP.L + off, zz = 4 * Math.abs((X / 2) % 1 - 0.5) - 1, A = 0.011 * Math.sqrt(Math.sin(PI * t));
+    const a = pts[i], nY = -tan[i].z, nZ = tan[i].y, y = a.y + nY * A * zz, z = a.z + nZ * A * zz;
+    p.setXYZ(i * 2, -PAP.W / 2, y, z); p.setXYZ(i * 2 + 1, PAP.W / 2, y, z);
   }
   p.needsUpdate = true; E.tira.geometry.computeVertexNormals();
-  E.texT.repeat.set(1, len / PAP.L); E.texT.offset.y = f % 1;
+  E.texT.repeat.set(1, len / PAP.L); E.texT.offset.y = off;
   const k = c.k;
   // de lado y algo bajo (se ve el zigzag de las hojas que caen en la cesta y la tira que baja de la impresora), acercándose un poco
-  const T = V(0, 0.50, 0.56), Pc = V(0.80, 0.40, 1.42);
-  camara(S, Pc.lerp(T, 0.06 * k), T, 42, 0.05, 40);
+  const T = V(0, 0.45, 0.58), Pc = V(0.85, 0.30, 1.55);
+  camara(S, Pc.lerp(T, 0.06 * k), T, 44, 0.05, 40);
   return { entorno: 'softbox', entornoOpc: { int: 0.35, fondo: 0x000000 }, rotulos: [], exposicion: 1.0 };
 }
 
@@ -925,7 +932,7 @@ async function escenaPila(S) {
   let persona = null;
   try {
     await S.R.cargarCuerpos(['mujer']);
-    persona = S.R.curioso({ cuerpo: 'mujer', seed: 4, manga: 'larga', abrigo: false, arriba: 0xd8d0bf, abajo: 0x272b35, pelo: 0x2a1c12, zapatos: 0x1a1a1a, movil: false });
+    persona = S.R.curioso({ cuerpo: 'mujer', seed: 4, manga: 'larga', abrigo: false, arriba: 0x34405a, abajo: 0x26272b, pelo: 0x2a1c12, zapatos: 0x1a1a1a, movil: false });
     persona.posar('depie'); persona.G.position.set(-0.42, 0, -0.38); persona.G.rotation.y = PI - 0.55; G.add(persona.G);
   } catch (e) { console.error('ERROR persona (pila)', e); persona = null; }
   // luces: ventana a la derecha (luz de día), fluorescente del techo y relleno
@@ -968,7 +975,7 @@ function escenaCodigo(S) {
   // la mesa: formica oscura con algo de brillo
   const mesa = new THREE.Mesh(new THREE.PlaneGeometry(1.5, 1.5), new THREE.MeshStandardMaterial({ color: 0x2f3532, roughness: 0.55 })); mesa.rotation.x = -PI / 2; mesa.position.y = -0.0005; mesa.receiveShadow = true; G.add(mesa);
   // flexo a la izquierda, algo por delante (rasante: marca el golpe de las letras), y un relleno suave
-  const lamp = new THREE.SpotLight(0xfff2e2, 0.8, 0, 0.55, 0.9, 2); lamp.position.set(-0.26, 0.28, 0.06); lamp.target.position.set(-0.05, 0, -0.02);
+  const lamp = new THREE.SpotLight(0xfff7f0, 0.5, 0, 0.55, 0.9, 2); lamp.position.set(-0.26, 0.28, 0.06); lamp.target.position.set(-0.05, 0, -0.02);
   lamp.castShadow = true; lamp.shadow.mapSize.set(1024, 1024); lamp.shadow.bias = -0.0002; lamp.shadow.normalBias = 0.002; lamp.shadow.camera.near = 0.1; lamp.shadow.camera.far = 1;
   const fill = new THREE.SpotLight(0xeef2ff, 0.16, 0, 0.8, 0.9, 2); fill.position.set(0.25, 0.35, 0.35); fill.target.position.set(-0.05, 0, -0.03);
   G.add(lamp, lamp.target, fill, fill.target);

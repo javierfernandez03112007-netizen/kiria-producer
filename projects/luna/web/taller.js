@@ -282,7 +282,7 @@ function texLuna() {
     const c = Math.cos(gi * D2), s = Math.sin(gi * D2), A = ae * D2, B = an * D2;
     zona(la * D2, lo * D2, Math.max(A, B) * 1.5, (i, d, dE, dN) => {
       const u = dE * c + dN * s, v = -dE * s + dN * c, rho = Math.hypot(u / A, v / B) + (n1[i] - 0.5) * 1.25 + (n2[i] - 0.5) * 0.6 + (n4[i] - 0.5) * 0.2;
-      const m = 1 - sm(rho, 0.84, 1.02);
+      const m = (1 - sm(rho, 0.8, 1.06)) * Math.min(1, 0.45 + Math.max(ae, an) / 11);
       if (m > mar[i]) { mar[i] = m; osc[i] = k; }
     });
   }
@@ -492,7 +492,7 @@ function conPielSSS(m) {
     sh.fragmentShader = sh.fragmentShader.replace('#include <lights_physical_pars_fragment>', THREE.ShaderChunk.lights_physical_pars_fragment.replace(
       'reflectedLight.directDiffuse += irradiance * BRDF_Lambert( material.diffuseColor );',
       `float wNL = dot( geometryNormal, directLight.direction );
-	vec3 wrapD = vec3( saturate( ( wNL + 0.3 ) / 1.3 ), saturate( ( wNL + 0.17 ) / 1.17 ), saturate( ( wNL + 0.13 ) / 1.13 ) );
+	vec3 wrapD = vec3( saturate( ( wNL + 0.22 ) / 1.22 ), saturate( ( wNL + 0.14 ) / 1.14 ), saturate( ( wNL + 0.11 ) / 1.11 ) );
 	reflectedLight.directDiffuse += wrapD * directLight.color * BRDF_Lambert( material.diffuseColor );`));
   };
   m.customProgramCacheKey = () => 'pielSSS';
@@ -809,11 +809,11 @@ export async function build(S) {
   MANO_I = manoReal(S, true, tela); MANO_I.scale.setScalar(ESC_MANO); ESPEJO.add(MANO_I);
   // luces del taller (de noche): el flexo cálido con sombra, el contraluz frío de la Luna que entra por la ventana y un relleno muy suave
   const F = ANI.flexo;
-  const fl = new THREE.SpotLight(0xfff0e2, 3.0, 0, 0.5, 0.75, 2); fl.position.copy(F.luz); fl.target.position.copy(F.obj);
+  const fl = new THREE.SpotLight(0xfff0e2, 2.2, 0, 0.5, 0.75, 2); fl.position.copy(F.luz); fl.target.position.copy(F.obj);
   fl.castShadow = true; fl.shadow.mapSize.set(2048, 2048); fl.shadow.bias = -0.00004; fl.shadow.normalBias = 0.0008; fl.shadow.camera.near = 0.08; fl.shadow.camera.far = 1.4; fl.shadow.radius = 2;
   GT.add(fl, fl.target);
   const lu = new THREE.SpotLight(0xb7c8ea, 5.0, 0, 0.32, 0.9, 2); lu.position.set(0.05, 1.55, -0.95); lu.target.position.copy(POS_MOD).add(V(0, 0.04, 0.05)); GT.add(lu, lu.target);
-  const rel = new THREE.SpotLight(0xdfe6f0, 0.45, 0, 0.8, 1, 2); rel.position.set(0.5, YB + 0.25, 0.65); rel.target.position.copy(POS_MOD); GT.add(rel, rel.target);
+  const rel = new THREE.SpotLight(0xdfe6f0, 0.9, 0, 0.8, 1, 2); rel.position.set(0.5, YB + 0.25, 0.65); rel.target.position.copy(POS_MOD); GT.add(rel, rel.target);
   LUCES = { fl, lu, rel };
   // los otros puestos y las tejedoras de espaldas (planos generales)
   GW = await tejedoras(S); GT.add(GW);
@@ -856,7 +856,7 @@ function tejido(d) {
 // poses de las manos (ajustables desde el laboratorio con LAB.manos = { D: {...}, I: {...} }). La derecha sujeta la aguja desde arriba, como
 // un dardo: pinza de las yemas del índice y del pulgar a 5 cm de la punta, los otros dedos recogidos; la izquierda descansa en la mesa
 const POSE = {
-  D: { ang: [{ abd: 0.5, add: -0.4, rot: 0.86, f1: 0, f2: 0 }, [0.9, 1.2, 0.4], [0.8, 1.05, 0.5], [0.95, 1.2, 0.6], [1.05, 1.3, 0.65]], sep: [0, 0.02, -0.02, -0.06, -0.1],
+  D: { ang: [{ abd: 0.5, add: -0.4, rot: 0.86, f1: 0, f2: 0 }, [0.9, 1.2, 0.4], [1.15, 1.45, 0.7], [1.25, 1.5, 0.75], [1.3, 1.55, 0.8]], sep: [0, 0.02, -0.03, -0.07, -0.12],
     off: 0.05, nh: [0.05, -1, 0.15], roll: 0 },
   I: { ang: [{ abd: 0.2, add: 0.05, rot: 0, f1: 0.15, f2: 0.1 }, [0.3, 0.35, 0.15], [0.35, 0.4, 0.18], [0.4, 0.45, 0.2], [0.45, 0.5, 0.22]], sep: [0, 0.05, 0, -0.05, -0.1],
     F: [0.25, -0.1, -0.96], B: [0.05, 1, 0.1], p: [-0.085, YB + 0.0012, -0.035] },
