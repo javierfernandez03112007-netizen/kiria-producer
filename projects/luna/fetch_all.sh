@@ -4,7 +4,7 @@
 # No toca los renders locales. Uso: nohup ./fetch_all.sh > out/fetch.log 2>&1 &
 cd /home/user/kiria-producer/projects/luna
 PFX=${PFX:-render-luna}
-N=$(python3 -c "import json; L=json.load(open('tiempos.json')); print(int((L[-1]['end'] + 1.2) * 60))")
+N=$(python3 -c "import re; print(int(round(float(re.search(r'export const FIN = ([0-9.]+)', open('web/historia.js').read()).group(1)) * 60)))")
 missing() { python3 -c "import os; print(sum(1 for i in range($N) if not os.path.exists('out/frames/f%05d.jpg'%i)))"; }
 mkdir -p out/frames
 while true; do

@@ -6,6 +6,7 @@ suceso y cortados cuando el suceso termina. Sin música. Los instantes salen de 
 """
 import json
 import os
+import re
 import subprocess
 import sys
 from multiprocessing import Pool
@@ -20,8 +21,15 @@ from engine.subs import Subs, norm  # noqa: E402
 
 FPS, W, H = int(os.environ.get("FPS_IN", 60)), 1080, 1920
 LINES = json.load(open(os.path.join(ROOT, "tiempos.json")))
-END = LINES[-1]["end"] + 1.2                                # como en web/historia.js (FIN)
-N = int(END * FPS)
+_HJS = open(os.path.join(ROOT, "web", "historia.js"), encoding="utf-8").read()
+END = float(re.search(r"export const FIN = ([\d.]+);", _HJS).group(1))          # = FIN de web/historia.js (lo escribe marcas.py)
+N = int(round(END * FPS))
+# la frase 10 NO tiene voz (ElevenLabs la cortó; Javi, 6-12: «trabaja sobre lo que hay»): va ESCRITA en pantalla en el plano final, con la
+# letra de los subtítulos; entra palabra a palabra desde la marca «mandaselo» del plano final (marcas.py: CTA, CTA_T0, CTA_PASO)
+CTA = "Mándaselo a quien dice que lo de la Luna fue mentira."
+CTA_PASO = 0.04
+T_CTA = float(re.search(r"nombre: 'final', m: \{ mandaselo: ([\d.]+)", _HJS).group(1))
+CTA_Y = int(os.environ.get("CTA_Y", 1250))      # primer renglón del texto final (3 renglones: hasta ≈ 1550, por encima de la interfaz de abajo)
 FRAMES = os.environ.get("FRAMES_DIR", os.path.join(ROOT, "out", "frames"))
 AUDIO = os.path.join(ROOT, "assets", "voz.mp3")
 WORDS = [dict(w, n=norm(w["w"]), line=i + 1) for i, l in enumerate(LINES) for w in l["words"]]
@@ -47,25 +55,30 @@ _K = {1: {"programa": GO, "Luna": GO, "tejió": GO, "mano": GO},
       6: {"1969": GO, "Luna": GO, "alarma": GO, "1202": GO},
       7: {"sobrecargado": GO, "importante": GO, "justo": GO},
       8: {"Águila": GO, "aterrizado": GO},
-      9: {"programa": GO, "foto": GO, "móvil": GO},
-      10: {"Mándaselo": GO, "Luna": GO, "mentira": GO}}
+      9: {"programa": GO, "foto": GO, "móvil": GO}}
 KEY = {li: {norm(w): c for w, c in d.items()} for li, d in _K.items()}
-SUBS = None
+SUBS = CARD = None
 SUB_Y0 = int(os.environ.get("SUB_Y0", 1430))     # en el tercio de abajo: los rótulos de la escena van arriba y la pieza en el centro
 
 
 def compose(fi):
     t = fi / FPS
     img = cv2.imread(os.path.join(FRAMES, f"f{fi:05d}.jpg"))
+    if img is None and os.environ.get("TEST_FONDO"): img = np.full((H, W, 3), 40, np.uint8)     # (solo --test sin fotogramas)
     if img.shape[1] != W: img = cv2.resize(img, (W, H), interpolation=cv2.INTER_LANCZOS4)
     img = img.astype(np.float32) / 255
-    SUBS.draw(img, t, 1 - prog(t, END - 0.5, 0.3))
+    SUBS.draw(img, t, 1 - prog(t, T_CTA - 0.1, 0.1))             # el último subtítulo se va justo antes de que entre el texto final
+    CARD.draw(img, t, 1 - prog(t, END - 0.45, 0.3))              # y el texto final se va antes del último fotograma (bucle)
     return (np.clip(img, 0, 1) * 255 + 0.5).astype(np.uint8).tobytes()
 
 
 def init():
-    global SUBS
+    global SUBS, CARD
     SUBS = Subs(LINES, KEY, {}, y=SUB_Y0, size=96, style="accent", accent=hex_bgr(WH), stroke=8, face="impact")
+    ws = CTA.split()
+    cta = [dict(w=w, start=T_CTA + k * CTA_PASO, end=(END if k == len(ws) - 1 else T_CTA + (k + 1) * CTA_PASO)) for k, w in enumerate(ws)]
+    CARD = Subs([dict(text=CTA, start=T_CTA, end=END, words=cta)], {1: {norm("Mándaselo"): GO, norm("mentira"): GO}}, {}, y=CTA_Y, size=104,
+                maxw=int(os.environ.get("CTA_W", 900)), max_words=99, max_chars=999, style="accent", accent=hex_bgr(WH), stroke=9, face="impact")
     # Ninguna frase de la voz sale escrita entera en la escena (los rótulos son cifras y etiquetas cortas: «1961», «1202», «+7 MIN»,
     # «UNA FOTO: ≈ 3 MB»…), así que no se quita ningún subtítulo. Si una pieza llega a escribir una frase dicha (p. ej. la de Houston),
     # quitar aquí sus trozos como en compose_niagara.py, para no leerla dos veces a la vez.
@@ -100,7 +113,7 @@ def times():
                 importante=k("importante", 7), justo=k("justo", 7), posarse7=k("posarse", 7),
                 siete=k("Siete", 8), houston=k("Houston", 8), base=k("Base", 8), aguila=k("Águila", 8), aterrizado=k("aterrizado", 8),
                 programa9=k("programa", 9), menos=k("menos", 9), foto=k("foto", 9), movil=k("móvil", 9),
-                manda=k("Mándaselo", 10), luna10=k("Luna", 10), mentira=k("mentira", 10))
+                cta=T_CTA)
 
 
 def sfx_track(path):
@@ -172,8 +185,8 @@ def sfx_track(path):
     put("lanzamiento/sale", T["programa9"] - 0.02, 0.5, 0.16, 0.15)             # el módulo junto al móvil
     put("lanzamiento/tap", T["foto"] + 0.02, 0.06, 0.16, 0.03)                  # «UNA FOTO: ≈ 3 MB»
     put("lanzamiento/absorbe", T["movil"] - 0.02, 0.6, 0.16, 0.2)               # el módulo encoge hasta una esquina de la foto
-    # 10 «Mándaselo a quien dice que lo de la Luna fue mentira.» (cierre y bucle)
-    put("lanzamiento/mensaje", T["manda"] - 0.05, 0.6, 0.20, 0.25)
+    # 10 «Mándaselo a quien dice que lo de la Luna fue mentira.» (sin voz: el texto escrito; cierre y bucle)
+    put("lanzamiento/mensaje", T["cta"] - 0.05, 0.6, 0.20, 0.25)
     put("magisterio/ensartar", END - 0.6, 0.6, 0.18, 0.15)                     # vuelven las manos que tejen: enlaza con el principio
     sfx.write(path, out, drive=1.0, level=0.9)
 

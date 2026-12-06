@@ -1,11 +1,11 @@
 // «El programa de la Luna»: LA HISTORIA. Lista de planos sobre la voz de Javi (tiempos.json: cada palabra con su segundo).
 // Tiempos REALES (6-12): la voz de Javi (ElevenLabs, 52,6 s) reconocida palabra a palabra y sin pausas largas (asr_parakeet.py →
-// ajustar_voz.py → tiempos.json), escritos aquí con marcas.py. OJO: la frase 10 («Mándaselo…») aún es PROVISIONAL (≈ 2,7 s): ElevenLabs la
-// cortó y falta su toma; al llegar, se vuelve a pasar marcas.py. Cada plano: [inicio, fin) en segundos del vídeo, la pieza que lo pinta, el nombre del
+// ajustar_voz.py → tiempos.json), escritos aquí con marcas.py. La frase 10 («Mándaselo…») NO tiene voz (ElevenLabs la cortó; Javi: «trabaja
+// sobre lo que hay»): va ESCRITA en pantalla en el plano final (compose_luna.py). Cada plano: [inicio, fin) en segundos del vídeo, la pieza que lo pinta, el nombre del
 // plano dentro de la pieza y las marcas: los segundos (absolutos) de las palabras en las que la imagen tiene que cambiar (la imagen cambia en
 // la palabra que la nombra). Regla 4 (REGLAS.md): los planos RELLENO son varios planos cortos (≈ 1 s) y los CLAVE se llevan el tiempo.
 // planoEn(t) devuelve el plano con las marcas pasadas a segundos DESDE EL INICIO DEL PLANO.
-export const FIN = 55.59;   // la voz acaba en 54,39 s; ≈ 1,2 s de cola (igual que el montaje: compose_luna.py)
+export const FIN = 54.90;   // la voz acaba en 51,29 s; el plano final (sin voz: «Mándaselo…» escrito) dura 3,36 s (igual que el montaje: compose_luna.py)
 
 export const PLANOS = [
   // 1 «El programa que llevó al hombre a la Luna se tejió a mano.» — CLAVE (gancho). PRIMER FOTOGRAMA: manos que pasan una aguja con hilo
@@ -35,9 +35,9 @@ export const PLANOS = [
   // 9 «Todo ese programa ocupaba menos que una sola foto de tu móvil.» — CLAVE (el «tú»): un móvil con una foto y, al lado, el módulo tejido;
   // «UNA FOTO: ≈ 3 MB» y «TODO EL PROGRAMA: ≈ 72 KB»; el módulo encoge hasta caber en una esquina de la foto
   { a: 47.63, b: 51.54, pieza: 'rellenos', nombre: 'movil', m: { programa: 48.30, menos: 49.34, foto: 50.37, movil: 50.93 } },
-  // 10 «Mándaselo a quien dice que lo de la Luna fue mentira.» — cierre y bucle: vuelta a las manos que tejen con la Luna detrás (el último
-  // fotograma enlaza con el primero)
-  { a: 51.54, b: FIN, pieza: 'taller', nombre: 'final', m: { mandaselo: 51.69, luna: 53.49, mentira: 53.94 } },
+  // 10 «Mándaselo a quien dice que lo de la Luna fue mentira.» — SIN VOZ: el texto escrito en el tercio de abajo (las marcas: cuándo entra
+  // cada palabra). Cierre y bucle: vuelta al macro de la aguja con la Luna detrás (el último fotograma enlaza con el primero)
+  { a: 51.54, b: FIN, pieza: 'taller', nombre: 'final', m: { mandaselo: 51.69, luna: 52.01, mentira: 52.09 } },
 ];
 
 export function planoEn(t) {

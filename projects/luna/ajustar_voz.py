@@ -26,6 +26,9 @@ INNER_LONG = 0.45     # silencio tras «…» dentro de la frase: pausa dramáti
 INNER_COLON = 0.3     # silencio tras «:» («las tejieron:», «una alarma:», «qué hacer:», «Siete minutos después:»): un respiro antes de lo que viene
 INNER_DOT = 0.35      # silencio tras un punto dentro de la frase («un cero.», «sobrecargado.», «Tranquilidad.»): un respiro
 MIN_PAUSE = {}
+# frases del final del guion que NO están en la voz: ElevenLabs cortó «Mándaselo a quien dice que lo de la Luna fue mentira.» y Javi pidió
+# (6-12) trabajar con lo que hay, así que va ESCRITA en pantalla en el plano final (marcas.py y compose_luna.py)
+SIN_VOZ = int(os.environ.get("SIN_VOZ", 1))
 
 
 def nrm(w):
@@ -39,6 +42,7 @@ def syl(w):
 
 def main():
     lines = [l.strip() for l in open(os.path.join(ROOT, os.environ.get("GUION", "script.txt")), encoding="utf-8") if l.strip()]   # GUION=otro.txt: otro guion
+    lines = lines[:len(lines) - SIN_VOZ]
     asr = json.load(open(os.path.join(ROOT, "asr_original.json")))
     raw = subprocess.run(["ffmpeg", "-v", "quiet", "-i", os.path.join(ROOT, "assets", "voz_original.mp3"), "-ac", "1",
                           "-ar", str(SR), "-f", "f32le", "-"], capture_output=True, check=True).stdout
