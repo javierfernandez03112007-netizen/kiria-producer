@@ -1,0 +1,16 @@
+El programa que llevó al hombre a la Luna se tejió a mano: hilo de cobre y miles de anillos diminutos. 🌕🧵
+
+🧵 El programa del ordenador del Apolo se guardaba en «memoria de cuerdas»: hilos de cobre que pasaban por dentro o por fuera de anillos magnéticos.
+1️⃣ Si el hilo cruzaba el anillo, era un 1; si lo rodeaba, un 0. Lo tejían a mano, sobre todo mujeres, en la fábrica de Raytheon (Massachusetts). Una vez tejido, nada podía borrarlo.
+👩‍💻 Las instrucciones las escribió el equipo de Margaret Hamilton, en el MIT.
+🚨 20 de julio de 1969: unos 6,5 minutos antes de posarse en la Luna, saltó la alarma 1202. El ordenador tenía más trabajo del que le cabía.
+✅ El programa quitó las tareas menos importantes y se quedó con las del aterrizaje (Hamilton: «eliminate lower priority tasks and re-establish the more important ones»).
+🦅 Casi 7 minutos después de la primera alarma: «Houston, aquí Base Tranquilidad. El Águila ha aterrizado».
+📱 Todo el programa: 36.864 palabras de 16 bits, unos 72 KB. Una foto de móvil de 12 megapíxeles ocupa unos 2–6 MB.
+
+👇 Mándaselo a quien dice que lo de la Luna fue mentira.
+
+📚 Fuentes: IEEE Spectrum («Software as Hardware: Apollo's Rope Memory»); Ken Shirriff, righto.com (la memoria de cuerdas y la memoria del ordenador del Apolo); Science News; NASA History («The Decision to Go to the Moon», cronología del Apolo 11 SP-4029, Apollo Lunar Surface Journal y «Computers in Spaceflight»); Don Eyles (2004); Margaret Hamilton, «Computer Got Loaded» (Datamation, 1971); Space.com; CBS News.
+No lo escribió Hamilton sola: fue su equipo del MIT; la memoria la fabricaba Raytheon. El taller, la memoria, el módulo lunar y el ordenador son una recreación en 3D.
+
+#apolo11 #luna #nasa #margarethamilton #programacion #historia #ingenieria #espacio #curiosidades #kiriaai
