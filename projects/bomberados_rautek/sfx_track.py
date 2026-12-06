@@ -13,10 +13,13 @@ def sfx_track(path):
     bub, toque, golpe = _onset(_load("burbuja")), _onset(_load("toque")), _onset(_load("golpe"))
     wh, w2 = _onset(_load("whoosh")), _onset(_load("whoosh2"))
     # planos (como en rautek_real.js)
-    s = {"dron": c["es2"] - 0.3, "arde": c["coche3"] - 0.3, "caer": c["va3"] - 0.3, "corazon": c["o3"] - 0.3, "uno": c["uno"] - 0.3,
-         "rapida": c["no8"] - 0.3, "pregunta": c["cuando"] - 0.3, "cierre": c["compartir"] - 0.3}
-    cortes = [s["dron"], s["arde"], s["caer"], s["corazon"], s["uno"], s["rapida"], s["pregunta"], s["cierre"]]
-    tfuera = c["fuera"] - 0.25
+    s = {"gancho2": c["este"] - 0.1, "gancho3": c["mandibula"] - 0.3, "dron": c["es2"] - 0.3, "arde": c["coche3"] - 0.3,
+         "caer": c["va3"] - 0.3, "corazon": c["o3"] - 0.3, "uno": c["uno"] - 0.3, "fuera": c["fuera"] + 0.1, "rapida": c["no8"] - 0.3,
+         "pregunta": c["cuando"] - 0.3, "motor": c["c"] - 0.3, "cierre": c["compartir"] - 0.3}
+    # cortes entre sitios (dentro del coche, los pasos ya llevan su toque)
+    cortes = [s["gancho2"], s["gancho3"], s["dron"], s["arde"], s["caer"], s["corazon"], s["uno"], s["rapida"], s["pregunta"],
+              s["motor"], s["cierre"]]
+    tfuera = c["fuera"] - 0.35          # el tirón (m 4 → 5) empieza aquí
 
     def put(x, t0, db, dur, fi=0.005, fo=0.1, track=None, g=1.0):
         x = _onset(_load(x)) if isinstance(x, str) else x
@@ -33,11 +36,12 @@ def sfx_track(path):
             if gg is not None:
                 last = gg
         return out_pts + [(L, last)]
-    fuego_env = nivel([(0, -2), (s["dron"], -7), (s["arde"], 3), (s["caer"], -3), (s["corazon"], -4), (s["uno"], -3),
-                       (s["rapida"], -5), (s["pregunta"], -6), (s["cierre"], -10)])
+    fuego_env = nivel([(0, -2), (s["dron"], -7), (s["arde"], 3), (s["caer"], -3), (s["corazon"], -2), (s["uno"], -3),
+                       (s["fuera"], -4), (s["rapida"], 0), (s["pregunta"], -5), (s["motor"], 3), (s["cierre"], -10)])
     _put(amb, _env(_to(_loop(_load("fuego"), L), -31), fuego_env), 0.0)
     _put(amb, _env(_to(_loop(_load("brasas"), L), -36), fuego_env), 0.0)
     put("whoosh2", s["arde"] + 0.05, -28, 0.8, 0.02, 0.3)                     # la llamarada del capó, de cerca
+    put("whoosh2", s["motor"] + 0.05, -29, 0.8, 0.02, 0.3)                    # … y otra vez en «C: el motor arde»
     # el aire: arriba (dron, el vacío del barranco y el cierre)
     aire_env = nivel([(0, -40), (s["dron"], 0), (s["arde"], -40), (s["caer"], 2), (s["corazon"], -40), (s["cierre"], 0)])
     _put(amb, _env(_to(_loop(_load("aire"), L), -35), aire_env), 0.0)

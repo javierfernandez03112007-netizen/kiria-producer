@@ -98,21 +98,23 @@ async function build() {
 let T = {}, SH = [];
 const HELP = {};
 const lerpA = (a, b, k) => a.map((v, i) => mx(v, b[i], k));
-function shot(t0, fn, tag) { SH.push({ t0, fn, tag }); }
+function shot(t0, fn, tag, corte = false) { SH.push({ t0, fn, tag, corte }); }   // corte: sin transición (corte seco)
 function curShot(t) { let s = SH[0]; for (const x of SH) if (t >= x.t0) s = x; return s; }
 const look = (tg, off, fov = 40) => { const p = tg.clone().add(off); return [p.x, p.y, p.z, tg.x, tg.y, tg.z, fov]; };
+const lookAt = (p, tg, fov = 40) => [p.x, p.y, p.z, tg.x, tg.y, tg.z, fov];
 
-// la maniobra: m de 0 (sentado) a 6 (lejos del coche). El gancho enseña el arrastre (m ≈ 5,1–6); en «arde, va a caer… o se
-// le ha parado el corazón» vuelve a empezar (sentado, m = 0) y los cuatro pasos van con la voz.
+// la maniobra: m de 0 (sentado) a 6 (lejos del coche). El gancho enseña el arrastre (m ≈ 5,15–6); en «arde, va a caer… o se
+// le ha parado el corazón» vuelve a empezar (sentado, m = 0) y los cuatro pasos van con la voz; «¡y fuera!» es el tirón (4 → 5)
+// y en «no es la más suave: es la más rápida», el arrastre lejos del coche (5 → 6, ≥ 3 s para que los pasos no corran).
 function maniobra(t) {
   if (t < T.coche3 - 0.3) return t < T.es2 - 0.3 ? mx(5.15, 5.6, pr(t, 0, T.es2 - 0.3)) : mx(5.6, 6, e2(pr(t, T.es2 - 0.3, T.coche3 - T.es2)));
   if (t < T.uno) return 0;
   if (t < T.dos - 0.3) return e3(pr(t, T.uno, T.dos - T.uno - 0.4));
   if (t < T.tres - 0.3) return 1 + e3(pr(t, T.dos - 0.2, T.tres - T.dos - 0.3));
   if (t < T.cuatro - 0.3) return 2 + e3(pr(t, T.tres - 0.1, T.cuatro - T.tres - 0.3));
-  if (t < T.fuera - 0.25) return 3 + e3(pr(t, T.cuatro + 0.1, T.mandibula2 + 0.25 - T.cuatro));
-  if (t < T.no8 - 0.3) return 4 + e2(pr(t, T.fuera - 0.25, T.no8 - T.fuera - 0.05));
-  return 5 + e2(pr(t, T.no8 - 0.3, T.cuando - T.no8 + 0.2));
+  if (t < T.fuera - 0.35) return 3 + e3(pr(t, T.cuatro + 0.1, T.mandibula2 + 0.25 - T.cuatro));
+  if (t < T.no8 + 0.2) return 4 + e2(pr(t, T.fuera - 0.35, T.no8 - T.fuera + 0.55));
+  return 5 + e2(pr(t, T.no8 + 0.2, T.cuando - T.no8 + 0.1));
 }
 let PU = null;                                   // puntos de la maniobra en este fotograma (mundo)
 function animar(t) {
@@ -125,42 +127,52 @@ function setupTimes() {
   const fuera = Wd(CO.G, V(0, 0, -1)).setY(0).normalize(), del = Wd(CO.G, V(1, 0, 0)).setY(0).normalize(), up = V(0, 1, 0);
   const off = (a, b, c) => fuera.clone().multiplyScalar(a).addScaledVector(del, b).addScaledVector(up, c);
   const P = k => (PU && PU[k] ? PU[k].clone() : W(CO.G, V(0, 0.9, -0.6)));
+  const IN = (x, y, z) => W(CO.G, V(x, y, z));     // un punto en el marco del coche (morro +X, puerta del conductor −Z)
   const fuego = () => W(CO.G, F.capoLocal || V(1.7, 1.1, 0.2)), morro = () => W(CO.G, V(2.3, 0.6, 0.2)), cen = () => W(CO.G, V(0, 0.6, 0));
-  Object.assign(HELP, { fuera, del, up, off, P, fuego, morro, cen, look, lerpA, W, V });   // para probar cámaras (window.CAM_OVR)
+  // el par (bombero + herido): c entre las dos cabezas, f hacia donde miran (hacia el coche), l a un lado (el del morro)
+  const par = () => { const c = P('cabezaHerido').lerp(P('cabezaBombero'), 0.5), f = P('piernas').sub(P('caderaHerido')).setY(0).normalize(); return { c, f, l: V(f.z, 0, -f.x) }; };
+  const delPar = (a, b, u) => { const { c, f, l } = par(); return c.clone().addScaledVector(f, a).addScaledVector(l, b).addScaledVector(up, u); };
+  Object.assign(HELP, { fuera, del, up, off, P, IN, par, delPar, fuego, morro, cen, look, lookAt, lerpA, W, V });   // para probar cámaras (window.CAM_OVR)
   SH = [];
-  // 0 · «Si quieres ser bombero, fíjate: este lo saca él solo… y de la mandíbula»: el arrastre, con el coche ardiendo detrás
-  shot(-1, t => { const tg = P('pecho').lerp(P('cabezaBombero'), 0.35); return lerpA(look(tg, off(2.5, -1.4, 0.55), 42), look(tg, off(2.15, -1.2, 0.5), 42), e2(pr(t, 0, T.es2))); }, 'gancho');
-  // 1 · «Es la maniobra de Rautek, y solo se hace si no hay tiempo»: el dron sube: el coche al borde, el humo, los curiosos
+  // 0 · «Si quieres ser bombero, fíjate:» — el arrastre de tres cuartos de frente (lado del morro): las dos caras, la mano en
+  // la mandíbula y el brazo cruzado; detrás, los curiosos grabando
+  shot(-1, t => { const { c } = par(), k = e2(pr(t, 0, T.este)); return lookAt(delPar(mx(2.15, 1.9, k), mx(1.4, 1.25, k), 0), c.clone().add(V(0, -0.12, 0)), 38); }, 'gancho', true);
+  //   «este lo saca ÉL SOLO…» — el otro tres cuartos: la cara del bombero; detrás, la carretera y la bionda
+  shot(T.este - 0.1, t => { const { c } = par(), k = e2(pr(t, T.este, T.mandibula - T.este)); return lookAt(delPar(mx(2.2, 2.0, k), mx(-1.2, -1.05, k), 0.05), c.clone().add(V(0, -0.15, 0)), 38); }, 'gancho2', true);
+  //   «…y de la mandíbula» — la mano en la mandíbula, de cerca
+  shot(T.mandibula - 0.3, t => { const tg = P('manoMandibula'), { f, l } = par(), k = e2(pr(t, T.mandibula - 0.3, T.es2 - T.mandibula)); return lookAt(tg.clone().addScaledVector(f, mx(1.15, 0.95, k)).addScaledVector(l, 0.6).addScaledVector(up, 0.1), tg, 30); }, 'gancho3', true);
+  // 1 · «La maniobra de Rautek, y solo se hace si no hay tiempo»: el dron sube: el coche al borde, el humo, los curiosos
   // (desde encima del vacío, del lado de la puerta: el humo se va hacia −X, lejos de la acción)
-  shot(T.es2 - 0.3, t => { const tg = cen().lerp(P('caderaHerido'), 0.4).add(V(0, 0.4, 0)); return lerpA(look(tg, V(8, 6, 10), 46), look(tg, V(10, 9.5, 12.5), 48), e2(pr(t, T.es2, T.coche3 - T.es2))); }, 'dron');
+  shot(T.es2 - 0.3, t => { const tg = cen().lerp(P('caderaHerido'), 0.4).add(V(0, 0.4, 0)); return lerpA(look(tg, V(8, 6, 10), 46), look(tg, V(10, 9.5, 12.5), 48), e2(pr(t, T.es2, T.coche3 - T.es2))); }, 'dron', true);
   // 2 · «el coche ARDE»: el capó de cerca
-  shot(T.coche3 - 0.3, t => { const tg = fuego().add(V(0, 0.2, 0)); return lerpA(look(tg, off(2.3, 1.1, 0.55), 44), look(tg, off(2.0, 0.9, 0.45), 44), pr(t, T.coche3, 1.5)); }, 'arde');
+  shot(T.coche3 - 0.3, t => { const tg = fuego().add(V(0, 0.2, 0)); return lerpA(look(tg, off(2.3, 1.1, 0.55), 44), look(tg, off(2.0, 0.9, 0.45), 44), pr(t, T.coche3, 1.5)); }, 'arde', true);
   // 3 · «va a caer…»: desde el vacío, el morro empujando la bionda al borde de la pared
-  shot(T.va3 - 0.3, t => { const tg = morro().add(V(0, -0.3, 0)); return lerpA(look(tg, off(1.2, 3.4, -0.9), 50), look(tg, off(1.0, 3.0, -1.1), 50), pr(t, T.va3, 1.5)); }, 'caer');
-  // 4 · «o se le ha parado el corazón»: el conductor, por la puerta abierta
-  shot(T.o3 - 0.3, t => { const tg = P('pecho').lerp(P('cabezaHerido'), 0.5); return lerpA(look(tg, off(1.25, 0.35, 0.18), 40), look(tg, off(1.05, 0.3, 0.14), 40), pr(t, T.o3, 1.6)); }, 'corazon');
-  // 5 · «Uno: libera sus piernas»: de lado, en la puerta
-  shot(T.uno - 0.3, t => { const tg = P('piernas').lerp(P('pecho'), 0.35); return look(tg, off(2.2, -0.35, 0.45), 44); }, 'uno');
-  // 6 · «Dos: tus brazos, bajo sus axilas»: tres cuartos, desde delante de la puerta
-  shot(T.dos - 0.3, t => { const tg = P('axilas'); return look(tg, off(1.55, 1.05, 0.35), 42); }, 'dos');
-  // 7 · «Tres: coges su antebrazo»
-  shot(T.tres - 0.3, t => { const tg = P('antebrazo'); return look(tg, off(1.15, 0.85, 0.22), 40); }, 'tres');
-  // 8 · «Cuatro: la otra mano, fuerte en la mandíbula… ¡y fuera!»: la mano en la mandíbula y, al tirar, la cámara se abre
-  shot(T.cuatro - 0.3, t => { const k = e3(pr(t, T.fuera - 0.25, 1.1));
-    return lerpA(look(P('mandibula'), off(1.0, 0.9, 0.18), 40), look(P('caderaHerido').add(V(0, 0.35, 0)), off(3.0, 1.2, 1.0), 44), k); }, 'cuatro');
-  // 9 · «No es la más suave: es la más rápida»: abierto, lejos del coche que arde
-  shot(T.no8 - 0.3, t => { const tg = P('caderaHerido').lerp(fuego(), 0.3).add(V(0, 0.3, 0)); return lerpA(look(tg, off(4.6, -2.6, 1.7), 46), look(tg, off(4.2, -2.3, 1.5), 46), e2(pr(t, T.no8, T.cuando - T.no8))); }, 'rapida');
-  // 10 · «¿Cuándo la usas? A… B… C…»: vuelta lenta alrededor
-  shot(T.cuando - 0.3, t => { const tg = P('caderaHerido').lerp(cen(), 0.45).add(V(0, 0.6, 0)), a = mx(-0.5, 0.15, pr(t, T.cuando, T.compartir - T.cuando));
-    const d = off(Math.cos(a) * 7.5, Math.sin(a) * 7.5, 3.2); return look(tg, d, 46); }, 'pregunta');
-  // 11 · ¡mándaselo! y la marca: el dron se va, el humo sobre el barranco
-  shot(T.compartir - 0.3, t => { const tg = cen().add(V(0, 1.5, 0)); return lerpA(look(tg, V(13, 10, 17), 50), look(tg, V(19, 15, 25), 52), e3(pr(t, T.compartir, T.end - T.compartir))); }, 'cierre');
+  shot(T.va3 - 0.3, t => { const tg = morro().add(V(0, -0.3, 0)); return lerpA(look(tg, off(1.2, 3.4, -0.9), 50), look(tg, off(1.0, 3.0, -1.1), 50), pr(t, T.va3, 1.5)); }, 'caer', true);
+  // 4 · «o se le ha parado el corazón»: el conductor, por la puerta abierta (el electro, abajo a la izquierda)
+  shot(T.o3 - 0.3, t => { const tg = P('pecho').lerp(P('cabezaHerido'), 0.5); return lerpA(look(tg, off(1.25, 0.35, 0.18), 40), look(tg, off(1.05, 0.3, 0.14), 40), pr(t, T.o3, 1.6)); }, 'corazon', true);
+  // 5–8 · los cuatro pasos, desde DENTRO del coche (asiento del copiloto): se ven las piernas, los brazos bajo las axilas, la
+  // mano en el antebrazo y la otra en la mandíbula (desde fuera, la espalda del bombero lo tapa todo)
+  shot(T.uno - 0.3, t => lookAt(IN(0.0, 1.2, 0.6), P('piernas'), 60), 'uno', true);
+  shot(T.dos - 0.3, t => lookAt(IN(0.25, 1.35, 0.55), P('axilas'), 58), 'dos', true);
+  shot(T.tres - 0.3, t => lookAt(IN(0.1, 1.3, 0.62), P('antebrazo'), 56), 'tres', true);
+  shot(T.cuatro - 0.3, t => { const k = e2(pr(t, T.cuatro, T.mandibula2 + 0.3 - T.cuatro)); return lookAt(IN(mx(0.0, 0.12, k), mx(1.2, 1.27, k), mx(0.6, 0.48, k)), P('mandibula'), mx(48, 44, k)); }, 'cuatro', true);
+  // 9 · «¡y fuera!»: desde fuera, por detrás de la puerta: el tirón (las nalgas por el umbral)
+  shot(T.fuera + 0.1, t => lookAt(IN(-2.2, 1.3, -1.6), P('caderaHerido').add(V(0, 0.3, 0)), 46), 'fuera', true);
+  // 10 · «No es la más suave: es la más rápida»: cámara quieta junto al morro (lado de la bionda) que sigue al par mientras
+  // se aleja del coche; detrás, los curiosos grabando
+  shot(T.no8 - 0.3, t => { const { c } = par(); return lookAt(IN(1.9, 1.25, -1.6), c.clone().add(V(0, -0.3, 0)), mx(44, 40, e2(pr(t, T.no8, T.cuando - T.no8)))); }, 'rapida', true);
+  // 11 · «¿Cuándo la usas? A… B…»: el herido a salvo, tres cuartos desde el otro lado, acercándose despacio
+  shot(T.cuando - 0.3, t => { const { c } = par(), k = e2(pr(t, T.cuando, T.c - T.cuando)); return lookAt(delPar(mx(2.9, 2.5, k), mx(-1.7, -1.4, k), mx(1.25, 1.1, k)), c.clone().add(V(0, -0.3, 0)), 42); }, 'pregunta', true);
+  //    «…C: el motor arde»: el capó en llamas
+  shot(T.c - 0.3, t => { const tg = fuego().add(V(0, 0.2, 0)); return lerpA(look(tg, off(2.6, 1.3, 0.7), 46), look(tg, off(2.3, 1.1, 0.6), 46), pr(t, T.c, 1.6)); }, 'motor', true);
+  // 12 · ¡mándaselo! y la marca: el dron se va, el humo sobre el barranco
+  shot(T.compartir - 0.3, t => { const tg = cen().add(V(0, 1.5, 0)); return lerpA(look(tg, V(13, 10, 17), 50), look(tg, V(19, 15, 25), 52), e3(pr(t, T.compartir, T.end - T.compartir))); }, 'cierre', true);
 }
 const MOVE = 0.75;
 function camVec(t) {
   const i = SH.indexOf(curShot(t)), s = SH[i];
   let v = s.fn(t);
-  if (i > 0) { const a = SH[i - 1].fn(s.t0), d = Math.hypot(a[0] - v[0], a[1] - v[1], a[2] - v[2]); if (d < 5) { const u = e3(pr(t, s.t0, MOVE)); if (u < 1) v = lerpA(a, v, u); } }
+  if (i > 0 && !s.corte) { const a = SH[i - 1].fn(s.t0), d = Math.hypot(a[0] - v[0], a[1] - v[1], a[2] - v[2]); if (d < 5) { const u = e3(pr(t, s.t0, MOVE)); if (u < 1) v = lerpA(a, v, u); } }
   return v;
 }
 const _m = new THREE.Matrix4();
@@ -284,7 +296,7 @@ async function overlay(t) {
   const p = PU || {};
   // el gancho: un solo bombero… ¿y de la mandíbula?
   callout(t, T.solo - 0.1, T.mandibula - 0.25, p.cabezaBombero, '1 SOLO BOMBERO', GOLD2, -200, -300);
-  callout(t, T.mandibula - 0.15, T.es2 - 0.35, p.mandibula, '¿DE LA MANDÍBULA?', RED2, 170, 330);
+  callout(t, T.mandibula - 0.15, T.es2 - 0.35, p.mandibula, 'MANDÍBULA', RED2, 170, 330);
   // por qué: arde, va a caer, parada
   callout(t, T.coche3 + 0.15, T.va3 - 0.35, W(CO.G, F.capoLocal || V(1.7, 1.1, 0.2)), 'ARDE', ORANGE2, -220, -260);
   callout(t, T.va3 + 0.15, T.o3 - 0.35, W(CO.G, V(2.35, 0.55, 0.3)), 'VA A CAER', ORANGE2, -230, -300);
