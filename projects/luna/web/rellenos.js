@@ -508,6 +508,10 @@ function texRejilla(tipo, n = 22) {
   });
   t.wrapS = t.wrapT = THREE.RepeatWrapping; return t;
 }
+// el tablero del atril (altura de su centro e inclinación: el canto de delante, más alto) y un punto suyo (zl: de atrás a delante,
+// yl: desde su plano medio; la cara de arriba está en yl = 0,014)
+const ATRIL = { y: 1.088, inc: Math.atan2(1.105 - 1.04, 0.424) };
+const sobreTablero = (zl, yl) => V(0, ATRIL.y + yl * Math.cos(ATRIL.inc) + zl * Math.sin(ATRIL.inc), -yl * Math.sin(ATRIL.inc) + zl * Math.cos(ATRIL.inc));
 // los micrófonos de la rueda de prensa (de los cincuenta y sesenta, sin marcas): de cápsula con costillas, de bola, de varilla y uno de cinta
 function microfonos() {
   const G = new THREE.Group();
@@ -523,11 +527,12 @@ function microfonos() {
   const cabezas = [], partes = [];
   // la barra de sujeción, apoyada en dos tacos que descansan sobre el tablero, cerca del canto de delante (antes la barra y los tacos
   // se hundían medio grosor en el tablero)
-  const nT = V(0, Math.cos(ATRIL.inc), -Math.sin(ATRIL.inc)), bC = sobreTablero(0.20, 0.014);
+  // (tacos de 24 mm sobre la cara de arriba, y = 0,014 del tablero; la barra, de radio 8 mm, a 6 mm por encima de la madera)
+  const bC = sobreTablero(0.20, 0.028);
   const barra = new THREE.Mesh(new THREE.CylinderGeometry(0.008, 0.008, 0.31, 16), cromo); barra.rotation.z = PI / 2; barra.position.copy(bC); G.add(barra);
   partes.push({ n: 'barra', o: barra });
   for (const x of [-0.14, 0.14]) {
-    const p = new THREE.Mesh(new RoundedBoxGeometry(0.03, 0.024, 0.04, 2, 0.004), negro); p.position.copy(sobreTablero(0.20, 0.0122)).setX(x); p.rotation.x = -ATRIL.inc; G.add(p);
+    const p = new THREE.Mesh(new RoundedBoxGeometry(0.03, 0.024, 0.04, 2, 0.004), negro); p.position.copy(sobreTablero(0.20, 0.026)).setX(x); p.rotation.x = -ATRIL.inc; G.add(p);
     partes.push({ n: 'taco' + (x > 0 ? 'D' : 'I'), o: p });
   }
   // cabeza, cuello de cisne desde la barra hasta el pie de la cabeza (entra 4 mm en él, en su dirección) y cable que sale de la barra
@@ -581,8 +586,9 @@ function atrilMadera(S) {
   const cg = new THREE.ExtrudeGeometry(s, { depth: 0.58, bevelEnabled: true, bevelThickness: 0.006, bevelSize: 0.006, bevelSegments: 2 });
   cg.rotateY(-PI / 2); cg.translate(0.29, 0, 0); S.R.uvMundo(cg, 0.9);
   const cuerpo = new THREE.Mesh(cg, mad); G.add(cuerpo);
-  const inc = Math.atan2(1.105 - 1.04, 0.424);
-  const tab = new THREE.Mesh(S.R.uvMundo(new RoundedBoxGeometry(0.66, 0.028, 0.50, 3, 0.008), 0.9), mad); tab.rotation.x = -inc; tab.position.set(0, 1.088, 0.0); G.add(tab);
+  const inc = ATRIL.inc;
+  const tab = new THREE.Mesh(S.R.uvMundo(new RoundedBoxGeometry(0.66, 0.028, 0.50, 3, 0.008), 0.9), mad); tab.rotation.x = -inc; tab.position.set(0, ATRIL.y, 0.0); G.add(tab);
+  G.userData.partes = [{ n: 'cuerpo', o: cuerpo }, { n: 'tablero', o: tab }];
   const lis = new THREE.Mesh(new RoundedBoxGeometry(0.62, 0.035, 0.02, 2, 0.006), mad); lis.rotation.x = -inc; lis.position.set(0, 1.075, -0.235); G.add(lis);
   const zoc = new THREE.Mesh(S.R.uvMundo(new RoundedBoxGeometry(0.68, 0.08, 0.47, 2, 0.01), 0.9), madOsc); zoc.position.set(0, 0.04, 0); G.add(zoc);
   // molduras del frente (marco en relieve y una moldura alta), inclinadas como el frente
