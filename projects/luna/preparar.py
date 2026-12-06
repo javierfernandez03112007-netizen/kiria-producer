@@ -1,0 +1,50 @@
+"""Baja (con caché) lo que «El programa de la Luna» usa además del kit de realismo de Bomberados (Poly Haven, CC0): los HDRI y las
+texturas del Niágara (de base) y lo que añada cada pieza (apuntado con el nombre de la pieza). Lo deja en bomberados/plantillas/realismo/cache/
+(fuera del repo), con los mismos nombres que usa el kit.
+
+    python3 bomberados/plantillas/realismo/fetch_assets.py && python3 projects/luna/preparar.py
+"""
+import importlib.util
+import json
+import os
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+KIT = os.path.join(HERE, "../../bomberados/plantillas/realismo/fetch_assets.py")
+spec = importlib.util.spec_from_file_location("kit_fetch", KIT)
+K = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(K)
+
+HDRIS = ["studio_small_09", "monochrome_studio_02", "ferndale_studio_11", "overcast_soil_puresky", "kloofendal_48d_partly_cloudy_puresky",
+         "qwantani_dusk_2_puresky", "dikhololo_night", "machine_shop_02"]
+FONDOS = ["overcast_soil_puresky", "kloofendal_48d_partly_cloudy_puresky", "qwantani_dusk_2_puresky", "dikhololo_night"]   # la misma foto en JPG (más nítida) para el fondo: <nombre>_fondo.jpg
+TEXTURES = {   # nombre corto → id de Poly Haven (diff, nor, rough, ao a 2k)
+    "roca": "rock_face", "roca_musgo": "mossy_rock", "piedra": "castle_brick_07", "muro": "stone_wall",
+    "hierro": "rusty_metal_02", "madera": "weathered_planks", "corteza": "bark_willow", "nieve": "snow_02",
+    # central.js: sillares grises de cara rugosa (el edificio de 1895), tejado de pizarra y roca volada (las paredes del pozo)
+    "sillar": "rough_block_wall", "pizarra": "roof_slates_03", "cantera": "quarry_wall_02",
+    # central.js: la hierba de alrededor de la central vista desde lo alto (verde, con matas y alguna piedra)
+    "pradera": "aerial_grass_rock",
+}
+RES = "2k"
+
+
+def main():
+    n = 0
+    for h in HDRIS:
+        f = K.api("files/" + h)["hdri"]["2k"]["hdr"]
+        n += K.fetch(f["url"], os.path.join(K.CACHE, "ph", "hdri", h + "_2k.hdr"), f["size"])
+    for h in FONDOS:
+        t = K.api("files/" + h)["tonemapped"]
+        n += K.fetch(t["url"], os.path.join(K.CACHE, "ph", "hdri", h + "_fondo.jpg"), t["size"])
+    for name, pid in TEXTURES.items():
+        d = K.api("files/" + pid)
+        for key, short in (("Diffuse", "diff"), ("nor_gl", "nor"), ("Rough", "rough"), ("AO", "ao")):
+            if key in d and RES in d[key]:
+                f = d[key][RES]["jpg"]
+                n += K.fetch(f["url"], os.path.join(K.CACHE, "ph", "tex", name, f"{short}.jpg"), f["size"])
+        json.dump({"id": pid, "res": RES}, open(os.path.join(K.CACHE, "ph", "tex", name, "info.json"), "w"))
+    print(f"assets de la Luna al día ({n} archivos nuevos)")
+
+
+if __name__ == "__main__":
+    main()
