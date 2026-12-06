@@ -78,9 +78,11 @@ def emoji_sprite(e, size):
 
 class Subs:
     def __init__(self, lines, key=None, emoji=None, y=330, size=88, maxw=940, max_words=4, max_chars=21, W=1080, style='box', accent=None, stroke=7,
-                 face="black"):
+                 face="black", seguido=False):
         """style='box': palabra clave en recuadro de selección; style='accent': palabra clave en color (accent, BGR 0-1).
-        face: letra de los subtítulos («black» = Inter Black; «impact» = Impact)."""
+        face: letra de los subtítulos («black» = Inter Black; «impact» = Impact).
+        seguido=True: un trozo al que le sigue otro sin pausa cambia de golpe, sin apagarse antes (con trozos de medio segundo, como en
+        las grabaciones de Javi hablando deprisa, el apagado de 0,12 s se comía la última palabra)."""
         self.size, self.y, self.maxw, self.W = size, y, maxw, W
         self.style, self.accent, self.stroke, self.face = style, accent, stroke, face
         key = key or {}
@@ -108,6 +110,9 @@ class Subs:
         for i, c in enumerate(self.chunks):
             nxt = self.chunks[i + 1]["t0"] if i + 1 < len(self.chunks) else 1e9
             c["t1"] = min(nxt, c["words"][-1]["end"] + 0.7)
+            c["seguida"] = seguido and c["t1"] >= nxt - 1e-6
+            if c["seguida"]:                   # y la primera palabra del siguiente entra ya entera (si no, 1–2 fotogramas sin texto: parpadeo)
+                self.chunks[i + 1]["entra_seguida"] = True
 
     def layout(self, words):
         """Posiciones de cada palabra (centradas, hasta 2 renglones)."""
@@ -142,7 +147,7 @@ class Subs:
         c = next((c for c in self.chunks if c["t0"] <= t < c["t1"]), None)
         if c is None or alpha <= 0.01:
             return
-        fade = 1 - prog(t, c["t1"] - 0.12, 0.12)
+        fade = 1.0 if c.get("seguida") else 1 - prog(t, c["t1"] - 0.12, 0.12)
         items = self.layout(c["words"])
         keys = [it for it in items if it[0]["key"] and t >= it[0]["start"] - 0.05]
         # recuadro de selección alrededor de las palabras clave ya dichas
@@ -156,14 +161,15 @@ class Subs:
             cx, cy = (x0 + x1) / 2, (y0 + y1) / 2
             hw, hh = (x1 - x0) / 2 * (0.85 + 0.15 * u), (y1 - y0) / 2 * (0.85 + 0.15 * u)
             self.selection(img, cx - hw, cy - hh, cx + hw, cy + hh, alpha * fade * clamp(u * 1.4))
-        for w, x, y, wid, ew in items:
-            if t < w["start"] - 0.05:
+        for j, (w, x, y, wid, ew) in enumerate(items):
+            entra = j == 0 and c.get("entra_seguida")
+            if t < w["start"] - 0.05 and not entra:
                 continue
             p = prog(t, w["start"] - 0.05, 0.16)
             col = (w.get("kcol") or self.accent) if (self.style == 'accent' and w["key"]) else None
             rgb, a, pad = word_sprite(w["w"], self.size, self.stroke, col, self.face)
             k = 0.72 + 0.28 * eback(p)
-            paste(img, (rgb, a), x + wid / 2, y, alpha * fade * clamp(p * 2.5), scale=k)
+            paste(img, (rgb, a), x + wid / 2, y, alpha * fade * (1.0 if entra else clamp(p * 2.5)), scale=k)
             if ew:
                 es = emoji_sprite(w["emoji"], int(self.size * 0.82))
                 if es is not None:

@@ -567,6 +567,20 @@ datos oficiales, respuesta al final y pregunta de bando al cierre («¿abogado o
   `&` y se perdió casi una hora). Lección: **una animación por ciclos (una hoja de papel cada 0,42 s) tiene que empezar cada ciclo donde acabó
   el anterior**: la hoja nueva empezaba vertical y la tira llegaba en diagonal → un salto de un fotograma que solo vio `saltos.py`
   (diferencia 24 con vecinos de 7, dentro de un plano). Portada: el texto en la franja oscura bajo los anillos, nunca encima de la Luna.
+- **«La IA en la calle» (`projects/calle_ia/`, 6-12-2026): Javi sale a la calle (Granada) a preguntar a la gente qué opina de la
+  inteligencia artificial, con varias preguntas, y manda los vídeos para editarlos.** Estructura que quiere: **corto con la pantalla en
+  gris (el mejor momento del vídeo) → presentación → entrevistas**. Las grabaciones NO se suben al repo (`raw/` en `.gitignore`; se pierden
+  con el contenedor: si hacen falta otra vez, pedírselas). Presentación (`IMG_9059.mov`, 4,2 s, iPhone a 60 fps, cámara que se acerca
+  andando y estable, micro inalámbrico en la mano: la voz llega limpia, con silencio digital entre palabras) editada con
+  `compose_presentacion.py`: corte de 0 a 4,00 s, subtítulos Impact palabra a palabra en y = 1430 («Granada» e «inteligencia artificial»
+  en amarillo), voz a −15 LUFS (filtro de graves, compresión suave y loudnorm en dos pasadas), el color de cámara sin tocar y la entrada
+  de gris a color en 0,25 s con un empuje de 1,06 a 1. El «whoosh» del cambio va en el montaje final (encima de la presentación tapaba el «Hoy»).
+  Lecciones: (1) el reconocedor oyó «hemos tenido la call» por «hemos salido a la calle» (acento andaluz, palabras pegadas): comprobarlo
+  con el soplo de la «s» (energía por encima de 4 kHz) y con lo que escribe Javi; (2) con trozos de subtítulo de medio segundo,
+  `Subs(..., seguido=True)` (nuevo en `engine/subs.py`): el trozo no se apaga antes del cambio y la primera palabra del siguiente entra ya
+  entera (si no, 1–2 fotogramas sin texto: parpadeo); (3) color de las grabaciones: decodificar y codificar con la matriz BT.709, rango
+  «tv» y `flags=accurate_rnd+full_chroma_int` (sin eso salía medio punto más oscuro). El iPhone graba blancos por encima de 235 y se
+  recortan al pasar a RGB, igual que en cualquier reproductor.
 - **«Lotería de Navidad: ¿cuánto te devuelve de verdad tu décimo?» (`projects/loteria_navidad/`, 1-12-2026): elegida por Javi** entre cuatro ideas
   (coche que cae al agua, motor de avión, robo de Amberes, lotería). Guion de 9 frases (140 palabras, ≈ 48 s) con fuentes en `FUENTES.md`: 205 series
   y 4.100 millones de emisión en 2026, 70 % a premios (2.870 M€), el Gordo 400.000 € por décimo con 72.000 para Hacienda (20 % de lo que pasa de
