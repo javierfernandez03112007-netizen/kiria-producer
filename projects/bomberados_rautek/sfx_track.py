@@ -13,12 +13,12 @@ def sfx_track(path):
     bub, toque, golpe = _onset(_load("burbuja")), _onset(_load("toque")), _onset(_load("golpe"))
     wh, w2 = _onset(_load("whoosh")), _onset(_load("whoosh2"))
     # planos (como en rautek_real.js)
-    s = {"gancho2": c["este"] - 0.1, "gancho3": c["mandibula"] - 0.3, "dron": c["es2"] - 0.3, "arde": c["coche3"] - 0.3,
+    # (la toma empieza en «La maniobra de Rautek»: el gancho es la imagen, con «1 SOLO BOMBERO» y «¿DE LA MANDÍBULA?» en pantalla)
+    s = {"gancho3": c["rautek"] + 0.05, "dron": c["solo2"] - 0.3, "arde": c["coche3"] - 0.3,
          "caer": c["va3"] - 0.3, "corazon": c["o3"] - 0.3, "uno": c["uno"] - 0.3, "fuera": c["fuera"] + 0.1, "rapida": c["no8"] - 0.3,
          "pregunta": c["cuando"] - 0.3, "motor": c["c"] - 0.3, "cierre": c["compartir"] - 0.3}
     # cortes entre sitios (dentro del coche, los pasos ya llevan su toque)
-    cortes = [s["gancho2"], s["gancho3"], s["dron"], s["arde"], s["caer"], s["corazon"], s["uno"], s["rapida"], s["pregunta"],
-              s["motor"], s["cierre"]]
+    cortes = [s["dron"], s["arde"], s["caer"], s["corazon"], s["uno"], s["rapida"], s["pregunta"], s["motor"], s["cierre"]]
     tfuera = c["fuera"] - 0.35          # el tirón (m 4 → 5) empieza aquí
 
     def put(x, t0, db, dur, fi=0.005, fo=0.1, track=None, g=1.0):
@@ -52,8 +52,8 @@ def sfx_track(path):
     # el gancho: el arrastre por el asfalto (la ropa y las botas) mientras dura en pantalla (hasta el corte a «arde»)
     put(_pitch(_load("papeles"), 0.55), 0.0, -31, s["arde"] - 0.05, 0.02, 0.15)
     put("pasos", 0.0, -33, s["arde"] - 0.05, 0.02, 0.15)
-    put(golpe, c["solo"] - 0.03, -28, 0.5, 0.002, 0.25)                       # «1 SOLO BOMBERO»
-    put(_pitch(toque, 0.9), c["mandibula"] - 0.06, -26, 0.4)                  # «¿DE LA MANDÍBULA?»
+    put(golpe, 0.09, -28, 0.5, 0.002, 0.25)                                   # «1 SOLO BOMBERO» (sale a los 0,12 s)
+    put(_pitch(toque, 0.9), s["gancho3"] + 0.05, -26, 0.4)                    # «¿DE LA MANDÍBULA?», con la mano de cerca
     # Rautek y sus tres casos: arde (la llamarada), va a caer (piedras que caen al barranco y la bionda que cruje), parada
     put(_pitch(golpe, 0.8), c["rautek"] - 0.04, -26, 0.6, 0.002, 0.3)
     put("tension", c["otra"] - 0.2, -38, s["uno"] - c["otra"] + 0.2, 0.3, 0.3, track=amb)

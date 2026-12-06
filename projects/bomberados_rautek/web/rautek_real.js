@@ -134,16 +134,17 @@ function setupTimes() {
   const delPar = (a, b, u) => { const { c, f, l } = par(); return c.clone().addScaledVector(f, a).addScaledVector(l, b).addScaledVector(up, u); };
   Object.assign(HELP, { fuera, del, up, off, P, IN, par, delPar, fuego, morro, cen, look, lookAt, lerpA, W, V });   // para probar cámaras (window.CAM_OVR)
   SH = [];
-  // 0 · «Si quieres ser bombero, fíjate:» — el arrastre de tres cuartos de frente (lado del morro): las dos caras, la mano en
-  // la mandíbula y el brazo cruzado; detrás, los curiosos grabando
-  shot(-1, t => { const { c } = par(), k = e2(pr(t, 0, T.este)); return lookAt(delPar(mx(2.15, 1.9, k), mx(1.4, 1.25, k), 0), c.clone().add(V(0, -0.12, 0)), 38); }, 'gancho', true);
-  //   «este lo saca ÉL SOLO…» — el otro tres cuartos: la cara del bombero; detrás, la carretera y la bionda
-  shot(T.este - 0.1, t => { const { c } = par(), k = e2(pr(t, T.este, T.mandibula - T.este)); return lookAt(delPar(mx(2.2, 2.0, k), mx(-1.2, -1.05, k), 0.05), c.clone().add(V(0, -0.15, 0)), 38); }, 'gancho2', true);
-  //   «…y de la mandíbula» — la mano en la mandíbula, de cerca
-  shot(T.mandibula - 0.3, t => { const tg = P('manoMandibula'), { f, l } = par(), k = e2(pr(t, T.mandibula - 0.3, T.es2 - T.mandibula)); return lookAt(tg.clone().addScaledVector(f, mx(1.15, 0.95, k)).addScaledVector(l, 0.6).addScaledVector(up, 0.1), tg, 30); }, 'gancho3', true);
-  // 1 · «La maniobra de Rautek, y solo se hace si no hay tiempo»: el dron sube: el coche al borde, el humo, los curiosos
+  // 0 · GANCHO (la toma de Javi empieza en «La maniobra de Rautek»: la frase 1 no se grabó): la imagen rara desde el primer
+  // fotograma — el bombero, solo, arrastrándolo de la mandíbula —, de tres cuartos de frente (lado del morro): las dos caras,
+  // la mano en la mandíbula y el brazo cruzado; detrás, los curiosos grabando. Rótulo «1 SOLO BOMBERO».
+  const CUT_A = T.rautek + 0.05, CUT_B = T.solo2 - 0.3;
+  HELP.CUT_A = CUT_A; HELP.CUT_B = CUT_B;
+  shot(-1, t => { const { c } = par(), k = e2(pr(t, 0, CUT_A)); return lookAt(delPar(mx(2.15, 1.95, k), mx(1.4, 1.3, k), 0), c.clone().add(V(0, -0.12, 0)), 38); }, 'gancho', true);
+  //   «…de Rautek»: la mano en la mandíbula, de cerca («¿DE LA MANDÍBULA?»)
+  shot(CUT_A, t => { const tg = P('manoMandibula'), { f, l } = par(), k = e2(pr(t, CUT_A, CUT_B - CUT_A)); return lookAt(tg.clone().addScaledVector(f, mx(1.15, 1.0, k)).addScaledVector(l, 0.6).addScaledVector(up, 0.1), tg, 30); }, 'gancho3', true);
+  // 1 · «…y solo se hace si no hay tiempo»: el dron sube: el coche al borde, el humo, los curiosos
   // (desde encima del vacío, del lado de la puerta: el humo se va hacia −X, lejos de la acción)
-  shot(T.es2 - 0.3, t => { const tg = cen().lerp(P('caderaHerido'), 0.4).add(V(0, 0.4, 0)); return lerpA(look(tg, V(8, 6, 10), 46), look(tg, V(10, 9.5, 12.5), 48), e2(pr(t, T.es2, T.coche3 - T.es2))); }, 'dron', true);
+  shot(CUT_B, t => { const tg = cen().lerp(P('caderaHerido'), 0.4).add(V(0, 0.4, 0)); return lerpA(look(tg, V(8, 6, 10), 46), look(tg, V(10, 9.5, 12.5), 48), e2(pr(t, T.es2, T.coche3 - T.es2))); }, 'dron', true);
   // 2 · «el coche ARDE»: el capó de cerca
   shot(T.coche3 - 0.3, t => { const tg = fuego().add(V(0, 0.2, 0)); return lerpA(look(tg, off(2.3, 1.1, 0.55), 44), look(tg, off(2.0, 0.9, 0.45), 44), pr(t, T.coche3, 1.5)); }, 'arde', true);
   // 3 · «va a caer…»: desde el vacío, el morro empujando la bionda al borde de la pared
@@ -202,10 +203,7 @@ function punchText(words, keys, a, y, col, px = 100) {
 const win = (t, t0, t1) => sm(t0, t0 + 0.12, t) * (1 - sm(t1 - 0.12, t1, t));
 function captions(t) {
   const C = [
-    [['SI', 'QUIERES', 'SER', 'BOMBERO'], ['BOMBERO'], -1, T.este - 0.1, GOLD2],
-    [['LO', 'SACA', 'ÉL', 'SOLO'], ['SOLO'], T.este - 0.1, T.mandibula - 0.2, GOLD2],
-    [['¿DE', 'LA', 'MANDÍBULA?'], ['MANDÍBULA?'], T.mandibula - 0.2, T.es2 - 0.3, RED2],
-    [['MANIOBRA', 'DE', 'RAUTEK'], ['RAUTEK'], T.es2 - 0.05, T.solo2 - 0.1, GOLD2],
+    [['MANIOBRA', 'DE', 'RAUTEK'], ['RAUTEK'], -1, T.solo2 - 0.1, GOLD2],
     [['SOLO', 'SI', 'NO', 'HAY', 'TIEMPO'], ['TIEMPO'], T.solo2 - 0.1, T.coche3 - 0.3, RED2],
     [['EL', 'COCHE', 'ARDE'], ['ARDE'], T.coche3 - 0.05, T.va3 - 0.3, ORANGE2],
     [['VA', 'A', 'CAER'], ['CAER'], T.va3 - 0.05, T.o3 - 0.3, ORANGE2],
@@ -295,8 +293,8 @@ async function overlay(t) {
   if (!window.SIN_TEXTOS) captions(t);
   const p = PU || {};
   // el gancho: un solo bombero… ¿y de la mandíbula?
-  callout(t, T.solo - 0.1, T.mandibula - 0.25, p.cabezaBombero, '1 SOLO BOMBERO', GOLD2, -200, -300);
-  callout(t, T.mandibula - 0.15, T.es2 - 0.35, p.mandibula, 'MANDÍBULA', RED2, 170, 330);
+  callout(t, 0.12, HELP.CUT_A - 0.06, p.cabezaBombero, '1 SOLO BOMBERO', GOLD2, -200, -300);
+  callout(t, HELP.CUT_A + 0.06, HELP.CUT_B - 0.04, p.mandibula, '¿DE LA MANDÍBULA?', RED2, 170, 330);
   // por qué: arde, va a caer, parada
   callout(t, T.coche3 + 0.15, T.va3 - 0.35, W(CO.G, F.capoLocal || V(1.7, 1.1, 0.2)), 'ARDE', ORANGE2, -220, -260);
   callout(t, T.va3 + 0.15, T.o3 - 0.35, W(CO.G, V(2.35, 0.55, 0.3)), 'VA A CAER', ORANGE2, -230, -300);
