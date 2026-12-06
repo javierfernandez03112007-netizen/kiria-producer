@@ -26,7 +26,10 @@ TEXTURES = {   # nombre corto → id de Poly Haven (diff, nor, rough, ao a 2k)
     "pradera": "aerial_grass_rock",
     # luna.js: regolito lunar (polvo gris fino con granos y cráteres diminutos, escaneo de 3,1 m) para el suelo de la Luna
     "regolito": "moon_02",
+    # rellenos.js: el atril de 1961 (caoba oscura barnizada) y la pared de paneles de madera de detrás
+    "caoba": "dark_wood", "paneles": "dark_paneled_wood",
 }
+FONDOS += ["cloud_layers"]   # rellenos.js (plano «movil»): la foto que enseña el móvil (un campo con un camino y nubes)
 RES = "2k"
 
 

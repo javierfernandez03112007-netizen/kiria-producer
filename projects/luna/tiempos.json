@@ -1,0 +1,808 @@
+[
+ {
+  "text": "El programa que llevó al hombre a la Luna… se tejió a mano.",
+  "start": 0.0,
+  "end": 3.23,
+  "words": [
+   {
+    "w": "El",
+    "start": 0.0,
+    "end": 0.32
+   },
+   {
+    "w": "programa",
+    "start": 0.32,
+    "end": 0.72
+   },
+   {
+    "w": "que",
+    "start": 0.72,
+    "end": 0.8
+   },
+   {
+    "w": "llevó",
+    "start": 0.8,
+    "end": 1.2
+   },
+   {
+    "w": "al",
+    "start": 1.2,
+    "end": 1.36
+   },
+   {
+    "w": "hombre",
+    "start": 1.36,
+    "end": 1.6
+   },
+   {
+    "w": "a",
+    "start": 1.6,
+    "end": 1.68
+   },
+   {
+    "w": "la",
+    "start": 1.68,
+    "end": 1.76
+   },
+   {
+    "w": "Luna…",
+    "start": 1.76,
+    "end": 2.08
+   },
+   {
+    "w": "se",
+    "start": 2.08,
+    "end": 2.24
+   },
+   {
+    "w": "tejió",
+    "start": 2.24,
+    "end": 2.8
+   },
+   {
+    "w": "a",
+    "start": 2.8,
+    "end": 2.96
+   },
+   {
+    "w": "mano.",
+    "start": 2.96,
+    "end": 3.23
+   }
+  ]
+ },
+ {
+  "text": "En 1961, Kennedy se propuso llegar a la Luna antes de que acabara la década.",
+  "start": 3.63,
+  "end": 8.61,
+  "words": [
+   {
+    "w": "En",
+    "start": 3.63,
+    "end": 3.73
+   },
+   {
+    "w": "1961,",
+    "start": 3.73,
+    "end": 5.44
+   },
+   {
+    "w": "Kennedy",
+    "start": 5.44,
+    "end": 5.81
+   },
+   {
+    "w": "se",
+    "start": 5.81,
+    "end": 5.97
+   },
+   {
+    "w": "propuso",
+    "start": 5.97,
+    "end": 6.37
+   },
+   {
+    "w": "llegar",
+    "start": 6.37,
+    "end": 6.61
+   },
+   {
+    "w": "a",
+    "start": 6.61,
+    "end": 6.77
+   },
+   {
+    "w": "la",
+    "start": 6.77,
+    "end": 6.85
+   },
+   {
+    "w": "Luna",
+    "start": 6.85,
+    "end": 7.17
+   },
+   {
+    "w": "antes",
+    "start": 7.17,
+    "end": 7.41
+   },
+   {
+    "w": "de",
+    "start": 7.41,
+    "end": 7.49
+   },
+   {
+    "w": "que",
+    "start": 7.49,
+    "end": 7.65
+   },
+   {
+    "w": "acabara",
+    "start": 7.65,
+    "end": 8.21
+   },
+   {
+    "w": "la",
+    "start": 8.21,
+    "end": 8.29
+   },
+   {
+    "w": "década.",
+    "start": 8.29,
+    "end": 8.61
+   }
+  ]
+ },
+ {
+  "text": "El equipo de Margaret Hamilton escribió las instrucciones para guiar la nave.",
+  "start": 8.96,
+  "end": 12.61,
+  "words": [
+   {
+    "w": "El",
+    "start": 8.96,
+    "end": 9.034
+   },
+   {
+    "w": "equipo",
+    "start": 9.034,
+    "end": 9.29
+   },
+   {
+    "w": "de",
+    "start": 9.29,
+    "end": 9.37
+   },
+   {
+    "w": "Margaret",
+    "start": 9.37,
+    "end": 9.93
+   },
+   {
+    "w": "Hamilton",
+    "start": 9.93,
+    "end": 10.49
+   },
+   {
+    "w": "escribió",
+    "start": 10.49,
+    "end": 10.97
+   },
+   {
+    "w": "las",
+    "start": 10.97,
+    "end": 11.13
+   },
+   {
+    "w": "instrucciones",
+    "start": 11.13,
+    "end": 11.61
+   },
+   {
+    "w": "para",
+    "start": 11.61,
+    "end": 11.85
+   },
+   {
+    "w": "guiar",
+    "start": 11.85,
+    "end": 12.25
+   },
+   {
+    "w": "la",
+    "start": 12.25,
+    "end": 12.41
+   },
+   {
+    "w": "nave.",
+    "start": 12.41,
+    "end": 12.61
+   }
+  ]
+ },
+ {
+  "text": "Para guardarlas, las tejieron: unas mujeres pasaban hilo de cobre por miles de anillos diminutos.",
+  "start": 12.91,
+  "end": 18.55,
+  "words": [
+   {
+    "w": "Para",
+    "start": 12.91,
+    "end": 13.02
+   },
+   {
+    "w": "guardarlas,",
+    "start": 13.02,
+    "end": 13.74
+   },
+   {
+    "w": "las",
+    "start": 13.74,
+    "end": 14.06
+   },
+   {
+    "w": "tejieron:",
+    "start": 14.06,
+    "end": 15.0
+   },
+   {
+    "w": "unas",
+    "start": 15.0,
+    "end": 15.24
+   },
+   {
+    "w": "mujeres",
+    "start": 15.24,
+    "end": 15.56
+   },
+   {
+    "w": "pasaban",
+    "start": 15.56,
+    "end": 16.12
+   },
+   {
+    "w": "hilo",
+    "start": 16.12,
+    "end": 16.44
+   },
+   {
+    "w": "de",
+    "start": 16.44,
+    "end": 16.52
+   },
+   {
+    "w": "cobre",
+    "start": 16.52,
+    "end": 16.92
+   },
+   {
+    "w": "por",
+    "start": 16.92,
+    "end": 17.08
+   },
+   {
+    "w": "miles",
+    "start": 17.08,
+    "end": 17.32
+   },
+   {
+    "w": "de",
+    "start": 17.32,
+    "end": 17.48
+   },
+   {
+    "w": "anillos",
+    "start": 17.48,
+    "end": 17.96
+   },
+   {
+    "w": "diminutos.",
+    "start": 17.96,
+    "end": 18.55
+   }
+  ]
+ },
+ {
+  "text": "Si el hilo cruzaba el anillo, era un uno; si lo rodeaba, un cero. Y así, nada podía borrarlas.",
+  "start": 18.85,
+  "end": 25.06,
+  "words": [
+   {
+    "w": "Si",
+    "start": 18.85,
+    "end": 18.913
+   },
+   {
+    "w": "el",
+    "start": 18.913,
+    "end": 18.99
+   },
+   {
+    "w": "hilo",
+    "start": 18.99,
+    "end": 19.31
+   },
+   {
+    "w": "cruzaba",
+    "start": 19.31,
+    "end": 19.71
+   },
+   {
+    "w": "el",
+    "start": 19.71,
+    "end": 19.87
+   },
+   {
+    "w": "anillo,",
+    "start": 19.87,
+    "end": 20.35
+   },
+   {
+    "w": "era",
+    "start": 20.35,
+    "end": 20.59
+   },
+   {
+    "w": "un",
+    "start": 20.59,
+    "end": 20.75
+   },
+   {
+    "w": "uno;",
+    "start": 20.75,
+    "end": 21.17
+   },
+   {
+    "w": "si",
+    "start": 21.17,
+    "end": 21.24
+   },
+   {
+    "w": "lo",
+    "start": 21.24,
+    "end": 21.4
+   },
+   {
+    "w": "rodeaba,",
+    "start": 21.4,
+    "end": 22.17
+   },
+   {
+    "w": "un",
+    "start": 22.17,
+    "end": 22.41
+   },
+   {
+    "w": "cero.",
+    "start": 22.41,
+    "end": 23.01
+   },
+   {
+    "w": "Y",
+    "start": 23.01,
+    "end": 23.13
+   },
+   {
+    "w": "así,",
+    "start": 23.13,
+    "end": 23.68
+   },
+   {
+    "w": "nada",
+    "start": 23.68,
+    "end": 24.0
+   },
+   {
+    "w": "podía",
+    "start": 24.0,
+    "end": 24.48
+   },
+   {
+    "w": "borrarlas.",
+    "start": 24.48,
+    "end": 25.06
+   }
+  ]
+ },
+ {
+  "text": "El 20 de julio de 1969, a minutos de posarse en la Luna… saltó una alarma: 1202.",
+  "start": 25.53,
+  "end": 34.08,
+  "words": [
+   {
+    "w": "El",
+    "start": 25.53,
+    "end": 25.65
+   },
+   {
+    "w": "20",
+    "start": 25.65,
+    "end": 25.93
+   },
+   {
+    "w": "de",
+    "start": 25.93,
+    "end": 26.09
+   },
+   {
+    "w": "julio",
+    "start": 26.09,
+    "end": 26.49
+   },
+   {
+    "w": "de",
+    "start": 26.49,
+    "end": 26.57
+   },
+   {
+    "w": "1969,",
+    "start": 26.57,
+    "end": 28.37
+   },
+   {
+    "w": "a",
+    "start": 28.37,
+    "end": 28.471
+   },
+   {
+    "w": "minutos",
+    "start": 28.471,
+    "end": 28.82
+   },
+   {
+    "w": "de",
+    "start": 28.82,
+    "end": 28.98
+   },
+   {
+    "w": "posarse",
+    "start": 28.98,
+    "end": 29.46
+   },
+   {
+    "w": "en",
+    "start": 29.46,
+    "end": 29.62
+   },
+   {
+    "w": "la",
+    "start": 29.62,
+    "end": 29.7
+   },
+   {
+    "w": "Luna…",
+    "start": 29.7,
+    "end": 30.41
+   },
+   {
+    "w": "saltó",
+    "start": 30.41,
+    "end": 30.9
+   },
+   {
+    "w": "una",
+    "start": 30.9,
+    "end": 31.06
+   },
+   {
+    "w": "alarma:",
+    "start": 31.06,
+    "end": 31.82
+   },
+   {
+    "w": "1202.",
+    "start": 31.82,
+    "end": 34.08
+   }
+  ]
+ },
+ {
+  "text": "El ordenador iba sobrecargado. Pero el programa sabía qué hacer: soltó lo menos importante y se quedó con lo justo para posarse.",
+  "start": 34.43,
+  "end": 41.62,
+  "words": [
+   {
+    "w": "El",
+    "start": 34.43,
+    "end": 34.54
+   },
+   {
+    "w": "ordenador",
+    "start": 34.54,
+    "end": 35.04
+   },
+   {
+    "w": "iba",
+    "start": 35.04,
+    "end": 35.28
+   },
+   {
+    "w": "sobrecargado.",
+    "start": 35.28,
+    "end": 36.35
+   },
+   {
+    "w": "Pero",
+    "start": 36.35,
+    "end": 36.47
+   },
+   {
+    "w": "el",
+    "start": 36.47,
+    "end": 36.63
+   },
+   {
+    "w": "programa",
+    "start": 36.63,
+    "end": 37.03
+   },
+   {
+    "w": "sabía",
+    "start": 37.03,
+    "end": 37.51
+   },
+   {
+    "w": "qué",
+    "start": 37.51,
+    "end": 37.75
+   },
+   {
+    "w": "hacer:",
+    "start": 37.75,
+    "end": 38.23
+   },
+   {
+    "w": "soltó",
+    "start": 38.23,
+    "end": 38.64
+   },
+   {
+    "w": "lo",
+    "start": 38.64,
+    "end": 38.8
+   },
+   {
+    "w": "menos",
+    "start": 38.8,
+    "end": 39.12
+   },
+   {
+    "w": "importante",
+    "start": 39.12,
+    "end": 39.6
+   },
+   {
+    "w": "y",
+    "start": 39.6,
+    "end": 39.76
+   },
+   {
+    "w": "se",
+    "start": 39.76,
+    "end": 39.92
+   },
+   {
+    "w": "quedó",
+    "start": 39.92,
+    "end": 40.24
+   },
+   {
+    "w": "con",
+    "start": 40.24,
+    "end": 40.4
+   },
+   {
+    "w": "lo",
+    "start": 40.4,
+    "end": 40.56
+   },
+   {
+    "w": "justo",
+    "start": 40.56,
+    "end": 40.88
+   },
+   {
+    "w": "para",
+    "start": 40.88,
+    "end": 41.12
+   },
+   {
+    "w": "posarse.",
+    "start": 41.12,
+    "end": 41.62
+   }
+  ]
+ },
+ {
+  "text": "Siete minutos después: «Houston, aquí Base Tranquilidad. El Águila ha aterrizado».",
+  "start": 42.06,
+  "end": 47.33,
+  "words": [
+   {
+    "w": "Siete",
+    "start": 42.06,
+    "end": 42.4
+   },
+   {
+    "w": "minutos",
+    "start": 42.4,
+    "end": 42.8
+   },
+   {
+    "w": "después:",
+    "start": 42.8,
+    "end": 43.61
+   },
+   {
+    "w": "«Houston,",
+    "start": 43.61,
+    "end": 44.23
+   },
+   {
+    "w": "aquí",
+    "start": 44.23,
+    "end": 44.55
+   },
+   {
+    "w": "Base",
+    "start": 44.55,
+    "end": 45.03
+   },
+   {
+    "w": "Tranquilidad.",
+    "start": 45.03,
+    "end": 45.92
+   },
+   {
+    "w": "El",
+    "start": 45.92,
+    "end": 46.044
+   },
+   {
+    "w": "Águila",
+    "start": 46.044,
+    "end": 46.47
+   },
+   {
+    "w": "ha",
+    "start": 46.47,
+    "end": 46.71
+   },
+   {
+    "w": "aterrizado».",
+    "start": 46.71,
+    "end": 47.33
+   }
+  ]
+ },
+ {
+  "text": "Todo ese programa ocupaba menos que una sola foto de tu móvil.",
+  "start": 47.779,
+  "end": 51.291,
+  "words": [
+   {
+    "w": "Todo",
+    "start": 47.779,
+    "end": 48.059
+   },
+   {
+    "w": "ese",
+    "start": 48.059,
+    "end": 48.298
+   },
+   {
+    "w": "programa",
+    "start": 48.298,
+    "end": 48.697
+   },
+   {
+    "w": "ocupaba",
+    "start": 48.697,
+    "end": 49.336
+   },
+   {
+    "w": "menos",
+    "start": 49.336,
+    "end": 49.655
+   },
+   {
+    "w": "que",
+    "start": 49.655,
+    "end": 49.815
+   },
+   {
+    "w": "una",
+    "start": 49.815,
+    "end": 50.054
+   },
+   {
+    "w": "sola",
+    "start": 50.054,
+    "end": 50.373
+   },
+   {
+    "w": "foto",
+    "start": 50.373,
+    "end": 50.613
+   },
+   {
+    "w": "de",
+    "start": 50.613,
+    "end": 50.772
+   },
+   {
+    "w": "tu",
+    "start": 50.772,
+    "end": 50.932
+   },
+   {
+    "w": "móvil.",
+    "start": 50.932,
+    "end": 51.291
+   }
+  ]
+ },
+ {
+  "text": "Mándaselo a quien dice que lo de la Luna fue mentira.",
+  "start": 51.691,
+  "end": 54.391,
+  "words": [
+   {
+    "w": "Mándaselo",
+    "start": 51.691,
+    "end": 52.291
+   },
+   {
+    "w": "a",
+    "start": 52.291,
+    "end": 52.441
+   },
+   {
+    "w": "quien",
+    "start": 52.441,
+    "end": 52.591
+   },
+   {
+    "w": "dice",
+    "start": 52.591,
+    "end": 52.891
+   },
+   {
+    "w": "que",
+    "start": 52.891,
+    "end": 53.041
+   },
+   {
+    "w": "lo",
+    "start": 53.041,
+    "end": 53.191
+   },
+   {
+    "w": "de",
+    "start": 53.191,
+    "end": 53.341
+   },
+   {
+    "w": "la",
+    "start": 53.341,
+    "end": 53.491
+   },
+   {
+    "w": "Luna",
+    "start": 53.491,
+    "end": 53.791
+   },
+   {
+    "w": "fue",
+    "start": 53.791,
+    "end": 53.941
+   },
+   {
+    "w": "mentira.",
+    "start": 53.941,
+    "end": 54.391
+   }
+  ],
+  "provisional": true
+ }
+]

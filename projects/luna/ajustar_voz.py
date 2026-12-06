@@ -38,7 +38,7 @@ def syl(w):
 
 
 def main():
-    lines = [l.strip() for l in open(os.path.join(ROOT, "script.txt"), encoding="utf-8") if l.strip()]
+    lines = [l.strip() for l in open(os.path.join(ROOT, os.environ.get("GUION", "script.txt")), encoding="utf-8") if l.strip()]   # GUION=otro.txt: otro guion
     asr = json.load(open(os.path.join(ROOT, "asr_original.json")))
     raw = subprocess.run(["ffmpeg", "-v", "quiet", "-i", os.path.join(ROOT, "assets", "voz_original.mp3"), "-ac", "1",
                           "-ar", str(SR), "-f", "f32le", "-"], capture_output=True, check=True).stdout
@@ -48,6 +48,7 @@ def main():
     sw = [(li, w) for li, l in enumerate(lines) for w in l.split()]
     A, B = [nrm(w) for _, w in sw], [nrm(a["w"]) for a in asr]
     st = [None] * len(sw)
+    stl = [None] * len(sw)    # inicio del ÚLTIMO trozo reconocido de cada palabra («1202.» ≈ «1, 2, 0, 2.»): para saber dónde acaba la frase
     for tag, i1, i2, j1, j2 in difflib.SequenceMatcher(None, A, B, autojunk=False).get_opcodes():
         if tag == "equal":
             for k in range(i2 - i1):
@@ -58,6 +59,8 @@ def main():
             c = np.concatenate([[0], np.cumsum(ws)]) / ws.sum()
             for k in range(i2 - i1):
                 st[i1 + k] = t0 + c[k] * (t1 - t0) * 0.9
+            if i2 - i1 == 1:
+                stl[i1] = asr[j2 - 1]["start"]
             print("  repartidas:", " ".join(sw[i][1] for i in range(i1, i2)), "≈", " ".join(asr[j]["w"] for j in range(j1, j2)))
     for i in range(len(st)):          # huecos sueltos (palabras que el reconocedor no oyó): entre sus vecinas
         if st[i] is None:
@@ -92,7 +95,8 @@ def main():
     first = [next(i for i, (li, _) in enumerate(sw) if li == L) for L in range(len(lines))]
     last = [max(i for i, (li, _) in enumerate(sw) if li == L) for L in range(len(lines))]
     lstart = [st[first[L]] for L in range(len(lines))]
-    lend = [min(speech_end(st[last[L]]), lstart[L + 1] if L + 1 < len(lines) else sp1) for L in range(len(lines))]
+    stl = [max(a, b) if a is not None else b for a, b in zip(stl, st)]
+    lend = [min(speech_end(stl[last[L]]), lstart[L + 1] if L + 1 < len(lines) else sp1) for L in range(len(lines))]
     # cortes: silencios más largos de lo deseado
     cuts = []
     for a, b in gaps:
@@ -105,7 +109,7 @@ def main():
                 want = INNER_LONG
             elif k is not None and sw[k][1].endswith(":"):
                 want = INNER_COLON
-            elif k is not None and sw[k][1].rstrip("»”\"").endswith("."):
+            elif k is not None and sw[k][1].rstrip("»”\"").endswith(".") and k != last[sw[k][0]]:
                 want = INNER_DOT
         if b - a > want:
             cuts.append((a, b, want))
