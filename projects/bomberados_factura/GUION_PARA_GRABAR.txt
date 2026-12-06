@@ -1,0 +1,51 @@
+«¿TE COBRAN LOS BOMBEROS?» — la tasa por apagar un incendio (idea de Javi, 6 dic: «otro vídeo fuera del guion de
+Adrián y fuera de explicar cosas, algún tema muy muy bueno de bomberos que genere polémica»). Escena de vida real: una casa
+ardiendo de día, los bomberos apagándola, vecinos grabando… y la carta del ayuntamiento en el buzón. ≈ 38–40 s.
+
+LA IDEA, EN UNA FRASE: en muchos ayuntamientos, apagar el fuego de tu casa tiene una TASA que se cobra por horas (cada
+camión y cada bombero); si tienes seguro, la ley dice que la pague el seguro; si no, la pagas tú. ¿Es justo?
+POLÉMICA: no hay letra buena: cada uno contesta lo que piensa (impuestos frente a «quien lo usa, lo paga» frente a «solo si
+fue culpa tuya»).
+
+Voz: Danny (Relatable, Expressive and Warm, español peninsular) · Modelo: Eleven v3 · Estabilidad: Natural
+Pega el bloque ENTERO, DESDE LA PRIMERA LÍNEA, TAL CUAL (lo que va entre corchetes no se lee; las MAYÚSCULAS son énfasis).
+Saca 2 o 3 tomas y mándamelas.
+
+----- COPIAR DESDE AQUÍ (Eleven v3) -----
+[tense] Se te quema la casa. [relieved] Llegan los bomberos y te la apagan… [suspicious, slower] y después… te puede llegar una FACTURA.
+[matter-of-fact] Sí: en muchos ayuntamientos, apagar un incendio tiene TASA.
+[firm] Y se cobra por horas: cada camión… y cada bombero.
+[clear] Si tienes seguro de hogar, la ley dice que la pague tu seguro.
+[serious, slower] Y si no lo tienes… la pagas TÚ.
+[surprised] En otros, como Madrid, por el fuego de tu casa no te cobran.
+[challenging, playful] ¿A ti te parece justo? A: sí, quien lo usa, que lo pague. B: no, ya pagamos impuestos. C: solo si fue culpa tuya.
+[excited, emphatic] ¡MÁNDASELO a alguien que no tenga seguro de casa!
+[energetic] ¿Opositas?… [proud, excited] ¡BOMBERADOS!
+----- HASTA AQUÍ -----
+
+Si usas Multilingual v2, el mismo texto sin lo que va entre corchetes. 103 palabras ≈ 39–41 s (máximo 45).
+
+GUION COMPLETO (voz y pantalla) — 3D realista, de día, una calle de casas bajas, con el dron que no para:
+1. «Se te quema la casa. Llegan los bomberos y te la apagan… y después… te puede llegar una FACTURA.» — primer fotograma:
+   una casa con llamas y humo saliendo por una ventana, vecinos detrás del cordón grabando con el móvil; la autobomba y los
+   bomberos con la manguera; el fuego se apaga y queda el humo. Al decir «factura»: el buzón de esa casa con un sobre
+   del ayuntamiento. Rótulo «¿TE COBRAN LOS BOMBEROS?».
+2. «Sí: en muchos ayuntamientos, apagar un incendio tiene TASA.» — el sobre abierto: «LIQUIDACIÓN · TASA POR EXTINCIÓN
+   DE INCENDIOS» (sin escudo ni nombre de ningún ayuntamiento real).
+3. «Y se cobra por horas: cada camión… y cada bombero.» — vuelta a la calle (dron): una etiqueta «€/HORA» sobre cada
+   camión y sobre cada bombero, y un reloj que corre (1 h, 2 h) con el total que sube. Si se ponen importes, de UNA
+   ordenanza vigente comprobada (ver FUENTES.md), con su nombre en pequeño.
+4. «Si tienes seguro de hogar, la ley dice que la pague tu seguro.» — flecha del sobre a una tarjeta «SEGURO DE HOGAR»
+   (sin marca) y «LEY DE HACIENDAS LOCALES · ART. 23» en pequeño.
+5. «Y si no lo tienes… la pagas TÚ.» — el sobre en las manos del dueño, delante de su casa quemada (de espaldas).
+6. «En otros, como Madrid, por el fuego de tu casa no te cobran.» — rótulo «EN MADRID: 0 €» sobre la misma escena.
+7. «¿A ti te parece justo? A… B… C…» — tres tarjetas (A · QUIEN LO USA, LO PAGA · B · YA PAGAMOS IMPUESTOS · C · SOLO
+   SI FUE CULPA TUYA) y «💬 COMENTA TU LETRA».
+8. «¡Mándaselo a alguien que no tenga seguro de casa!» — el avión de papel.
+9. «¿Opositas? ¡Bomberados!» — la placa de BOMBERADOS.
+
+Comentario fijado: «📌 No hay letra buena: es tu opinión. Lo que dice la ley: el ayuntamiento puede cobrar una tasa por
+apagar un incendio (Ley de Haciendas Locales, art. 20.4.k) y, si hay seguro, la paga la aseguradora (art. 23.2.c). Cada
+ayuntamiento decide: mira la ordenanza fiscal del tuyo.»
+
+Fuentes: FUENTES.md.
