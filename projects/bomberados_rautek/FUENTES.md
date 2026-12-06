@@ -17,8 +17,12 @@
     inminente de muerte, p. ej. parada) la extracción es inmediata por la vía más rápida y «se prescinde de los dispositivos
     que limitan la movilidad espinal si retrasan el rescate»; al herido estable se le saca con tabla espinal y la menor
     angulación posible.
-- «Con tabla: más suave» (rótulo) → lo habitual con el herido estable (plan estable: tabla espinal, extracción controlada,
-  misma tabla de Adrián), por contraste con «un único rescatador».
+- Rótulos «TABLA · VARIOS BOMBEROS · 15–20 MIN» y «RAUTEK · 1 BOMBERO · 1–3 MIN» (en «No es la más suave: es la más
+  rápida») → la misma tabla de planes de extracción de Adrián: plan estable (sin riesgo vital inmediato), 15–20 min, extracción
+  controlada con tabla espinal; plan de emergencia (riesgo inminente de muerte, p. ej. parada), 1–3 min, extracción inmediata por
+  la vía más rápida. «Varios bomberos» frente a «un único rescatador» de la ficha de Rautek.
+- El electro que se queda plano en «se le ha parado el corazón» (rótulo «PARADA») ilustra la parada cardiorrespiratoria de la ficha.
 - La pregunta del final: solo «el motor arde» es una de las situaciones de máxima urgencia de la ficha (vehículo ardiendo).
   Dolor de espalda o nervios, sin riesgo vital inmediato → no se usa Rautek. Respuesta: C.
-- La escena es inventada (EJEMPLO): una carretera, un coche genérico, sin marcas ni matrículas reales.
+- La escena es inventada (EJEMPLO): la carretera de montaña del barranco (la de las camillas), un coche genérico chocado contra
+  la bionda, con el motor ardiendo y el morro hacia el vacío; sin marcas ni matrículas reales.

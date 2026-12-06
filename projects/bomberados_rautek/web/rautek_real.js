@@ -295,8 +295,8 @@ async function overlay(t) {
   callout(t, T.mandibula2 - 0.25, T.fuera - 0.25, p.mandibula, 'MANDÍBULA', RED2, -230, -300);
   // tabla frente a Rautek
   const q0 = T.cuando - 0.3;
-  fila(560, 'TABLA', '#9AA0A8', 'VARIOS BOMBEROS · MINUTOS', win(t, T.no8 - 0.05, q0), true);
-  fila(700, 'RAUTEK', GOLD2, '1 BOMBERO · SEGUNDOS', win(t, T.es8 - 0.1, q0), false);
+  fila(560, 'TABLA', '#9AA0A8', 'VARIOS BOMBEROS · 15–20 MIN', win(t, T.no8 - 0.05, q0), true);
+  fila(700, 'RAUTEK', GOLD2, '1 BOMBERO · 1–3 MIN', win(t, T.es8 - 0.1, q0), false);
   // la pregunta
   const q1 = T.compartir - 0.2;
   card(560, 'A', 'LE DUELE LA ESPALDA', win(t, T.a - 0.05, q1));
