@@ -96,6 +96,7 @@ async function build() {
 
 // ------------------------------------------------------------------ tiempos, cámara y animación
 let T = {}, SH = [];
+const HELP = {};
 const lerpA = (a, b, k) => a.map((v, i) => mx(v, b[i], k));
 function shot(t0, fn, tag) { SH.push({ t0, fn, tag }); }
 function curShot(t) { let s = SH[0]; for (const x of SH) if (t >= x.t0) s = x; return s; }
@@ -125,6 +126,7 @@ function setupTimes() {
   const off = (a, b, c) => fuera.clone().multiplyScalar(a).addScaledVector(del, b).addScaledVector(up, c);
   const P = k => (PU && PU[k] ? PU[k].clone() : W(CO.G, V(0, 0.9, -0.6)));
   const fuego = () => W(CO.G, F.capoLocal || V(1.7, 1.1, 0.2)), morro = () => W(CO.G, V(2.3, 0.6, 0.2)), cen = () => W(CO.G, V(0, 0.6, 0));
+  Object.assign(HELP, { fuera, del, up, off, P, fuego, morro, cen, look, lerpA, W, V });   // para probar cámaras (window.CAM_OVR)
   SH = [];
   // 0 · «Si quieres ser bombero, fíjate: este lo saca él solo… y de la mandíbula»: el arrastre, con el coche ardiendo detrás
   shot(-1, t => { const tg = P('pecho').lerp(P('cabezaBombero'), 0.35); return lerpA(look(tg, off(2.5, -1.4, 0.55), 42), look(tg, off(2.15, -1.2, 0.5), 42), e2(pr(t, 0, T.es2))); }, 'gancho');
@@ -164,7 +166,7 @@ function camVec(t) {
 const _m = new THREE.Matrix4();
 function update(t) {
   animar(t);
-  const v = camVec(t);
+  const v = (window.CAM_OVR && window.CAM_OVR(t, HELP, T)) || camVec(t);
   cam.position.set(v[0], v[1], v[2]); _m.lookAt(cam.position, V(v[3], v[4], v[5]), V(0, 1, 0)); cam.quaternion.setFromRotationMatrix(_m);
   cam.fov = v[6]; cam.updateProjectionMatrix(); cam.updateMatrixWorld();
   B.set && B.set(t, cam, renderer);
@@ -235,7 +237,7 @@ function pasos(t) {
 // el corazón parado: un monitor pequeño con el electro que late… y se queda plano
 function electro(t) {
   const t0 = T.o3 - 0.05, t1 = T.uno - 0.3, a = win(t, t0, t1); if (a <= 0.01) return;
-  const x0 = 120, y0 = 470, w = 520, h = 210, tp = T.parado ?? (t0 + 0.6);
+  const x0 = 120, y0 = 1100, w = 520, h = 210, tp = T.parado ?? (t0 + 0.6);   // abajo a la izquierda: sin tapar la cara
   g.save(); g.globalAlpha = a;
   rr(x0, y0, w, h, 26); g.fillStyle = 'rgba(8,10,14,0.88)'; g.fill(); g.lineWidth = 4; g.strokeStyle = 'rgba(255,75,62,0.9)'; g.stroke();
   // corazón (late hasta «parado»)
@@ -311,7 +313,7 @@ async function overlay(t) {
 window.renderAt = async t => { update(t); renderer.render(scene, cam); await overlay(t); };
 window.__T = () => T;
 window.renderCover = () => { window.SIN_TEXTOS = true; return window.renderAt(window.COVER_T ?? 1.0); };
-window.DBG = { scene, cam, THREE, update, get B() { return B; }, get CO() { return CO; }, get RA() { return RA; }, get F() { return F; } };
+window.DBG = { scene, cam, THREE, update, H: HELP, get T() { return T; }, get PU() { return PU; }, get B() { return B; }, get CO() { return CO; }, get RA() { return RA; }, get F() { return F; } };
 
 (async () => {
   try {
