@@ -10,10 +10,12 @@ from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
 FONT = os.path.join(ROOT, "..", "..", "engine", "fonts", "impact.ttf")
-W, H, MINI_Y = 1080, 1920, 230
+W, H, MINI_Y = 1080, 1920, 72
 T = float(sys.argv[1]) if len(sys.argv) > 1 else 0.5
 FRAME = os.path.join(ROOT, "out", "frames", "f%05d.jpg" % round(T * 60))
-LINES = [("EL PROGRAMA DE LA LUNA", (245, 245, 245), 330), ("SE TEJIÓ A MANO", (255, 213, 74), 460)]   # (texto, color, centro en y)
+# (texto, color, centro en y): en la franja oscura bajo los anillos (y ≈ 1160–1600), sin tapar la Luna ni la aguja
+LINES = [("EL PROGRAMA DE LA LUNA", (245, 245, 245), 1290), ("SE TEJIÓ A MANO", (255, 213, 74), 1420)]
+MINI_DY = -80                                                # en la miniatura, algo más arriba (para que quepan la Luna entera y el texto)
 ANCHO = 980                                                  # las dos líneas, como mucho de este ancho (y del mismo tamaño de letra)
 
 
@@ -40,7 +42,7 @@ def text(img, dy):
 def main():
     base = Image.open(FRAME).convert("RGB").resize((W, H))
     img = base.copy(); text(img, 0); img.save(os.path.join(ROOT, "out", "portada.jpg"), quality=95)
-    m = base.crop((0, MINI_Y, W, MINI_Y + 1350)); text(m, -MINI_Y); m.save(os.path.join(ROOT, "out", "miniatura.jpg"), quality=95)
+    m = base.crop((0, MINI_Y, W, MINI_Y + 1350)); text(m, MINI_DY - MINI_Y); m.save(os.path.join(ROOT, "out", "miniatura.jpg"), quality=95)
     print("portada → out/portada.jpg · miniatura → out/miniatura.jpg (letra %d)" % tam())
 
 

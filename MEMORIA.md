@@ -562,6 +562,11 @@ datos oficiales, respuesta al final y pregunta de bando al cierre («¿abogado o
   frase deja 0,35 s (`INNER_DOT`). Montaje preparado antes de la voz: `compose_luna.py` (efectos provisionales) y `marcas.py`
   (escribe en `web/historia.js` los tiempos reales desde `tiempos.json`).
   Las otras tres ideas quedan para los siguientes (guiones en la respuesta del 6-12: ascensor, radiografía, código de barras).
+  **Entregado el 6-12** (54,9 s, −14,9 LUFS, bucle exacto: el último fotograma es igual que el primero). Render en trozos de 392 fotogramas
+  con las máquinas 2–6 (≈ 1,5–3 min por trozo) y `fetch_all.sh` lanzado con `setsid nohup` (un reinicio del contenedor mató el que iba con
+  `&` y se perdió casi una hora). Lección: **una animación por ciclos (una hoja de papel cada 0,42 s) tiene que empezar cada ciclo donde acabó
+  el anterior**: la hoja nueva empezaba vertical y la tira llegaba en diagonal → un salto de un fotograma que solo vio `saltos.py`
+  (diferencia 24 con vecinos de 7, dentro de un plano). Portada: el texto en la franja oscura bajo los anillos, nunca encima de la Luna.
 - **«Lotería de Navidad: ¿cuánto te devuelve de verdad tu décimo?» (`projects/loteria_navidad/`, 1-12-2026): elegida por Javi** entre cuatro ideas
   (coche que cae al agua, motor de avión, robo de Amberes, lotería). Guion de 9 frases (140 palabras, ≈ 48 s) con fuentes en `FUENTES.md`: 205 series
   y 4.100 millones de emisión en 2026, 70 % a premios (2.870 M€), el Gordo 400.000 € por décimo con 72.000 para Hacienda (20 % de lo que pasa de
