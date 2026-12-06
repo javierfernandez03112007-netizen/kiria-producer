@@ -343,6 +343,9 @@ async function escenaMovil(S) {
   // la mano (derecha) que lo sujeta por detrás: los dedos detrás del móvil, el pulgar por el canto derecho
   const mano = manoReal({ manga: 0x2b2d31, mangaY: 0.03 }); mano.scale.setScalar(0.089);   // (mano de ≈ 16 cm, de la muñeca a la punta del corazón; jersey hasta la muñeca)
   telefono.add(mano);
+  // (el antebrazo, la manga y el puño quedan siempre por debajo del cuadro, que corta el canto de abajo del móvil: fuera; costaban
+  // ≈ 3,8 s por fotograma a PR = 1 sin verse)
+  for (const c of mano.children) if (!c.isSkinnedMesh) c.visible = false;
   // (la mano, en penumbra: casi no le llega la luz del estudio; se leen el pulgar y los cantos de los dedos con la luz de contra.
   // Ojo: en three r170, si el material no tiene envMap propio usa la intensidad de la escena e ignora la suya: planoMovil le pone el del entorno)
   const manoMats = []; mano.traverse(o => { if (o.material) [].concat(o.material).forEach(m => { if ('envMapIntensity' in m && !manoMats.includes(m)) manoMats.push(m); }); });
@@ -578,6 +581,29 @@ function microfonos() {
   sombras(G);
   return { G, cabezas, partes };
 }
+// laboratorio (LAB.choques): ¿algún vértice de una pieza queda DENTRO de otra? (rayo y paridad de cortes con sus triángulos; las mallas
+// cerradas dan la respuesta exacta). permitidos(a, b) → true para los contactos que tocan (el cuello con su cabeza, el taco con la barra…)
+function trisMundo(o) {
+  const T = []; o.updateMatrixWorld(true);
+  o.traverse(m => { if (!m.isMesh) return; const g = m.geometry, p = g.attributes.position, ix = g.index, n = ix ? ix.count : p.count;
+    for (let i = 0; i + 2 < n; i += 3) for (let j = 0; j < 3; j++) T.push(V().fromBufferAttribute(p, ix ? ix.getX(i + j) : i + j).applyMatrix4(m.matrixWorld)); });
+  return T;
+}
+function choquesPartes(nombre, L, permitidos) {
+  const D = L.map(p => { const T = trisMundo(p.o), bb = new THREE.Box3(); T.forEach(v => bb.expandByPoint(v)); return { n: p.n, T, bb }; });
+  const r = new THREE.Ray(V(), V(0.5774, 0.5771, 0.5777).normalize()), t = V(), res = [];
+  for (const A of D) for (const B of D) {
+    if (A === B || permitidos(A.n, B.n) || !A.bb.intersectsBox(B.bb)) continue;
+    let k = 0;
+    for (let i = 0; i < A.T.length; i += 2) {
+      const q = A.T[i]; if (!B.bb.containsPoint(q)) continue;
+      r.origin.copy(q); let c = 0; for (let j = 0; j < B.T.length; j += 3) if (r.intersectTriangle(B.T[j], B.T[j + 1], B.T[j + 2], false, t)) c++;
+      if (c % 2) k++;
+    }
+    if (k) res.push(`${A.n}>${B.n}:${k}`);
+  }
+  console.error(`ERROR dbg choques ${nombre}: ${res.length ? res.join(' ') : 'ninguno'}`);
+}
 // el atril de caoba barnizada: cuerpo trapezoidal, tablero inclinado con su listón, zócalo y molduras en el frente (sin escudos ni letreros)
 function atrilMadera(S) {
   const G = new THREE.Group();
@@ -599,7 +625,7 @@ function atrilMadera(S) {
 }
 async function escenaAtril(S) {
   const G = new THREE.Group(); G.name = 'atril';
-  G.add(atrilMadera(S));
+  const madera = atrilMadera(S); G.add(madera);
   const mic = microfonos(); G.add(mic.G);
   // la pared de paneles de madera y la moqueta
   const pared = new THREE.Mesh(S.R.uvMundo(new THREE.BoxGeometry(6, 4, 0.05), 3.0), S.R.pbr('paneles', { rough: 0.8, color: 0x8a7f76 })); pared.position.set(0, 2, -1.35); pared.receiveShadow = true; G.add(pared);
@@ -621,7 +647,7 @@ async function escenaAtril(S) {
   const fill = new THREE.SpotLight(0xdfe7ff, 14, 0, 0.6, 0.8, 2); fill.position.set(-2.2, 1.7, 2.3); fill.target.position.set(0, 1.2, 0);
   const rim = new THREE.SpotLight(0xffffff, 22, 0, 0.45, 0.6, 2); rim.position.set(-0.9, 2.5, -1.1); rim.target.position.set(0, 1.25, 0.1);
   G.add(key, key.target, fill, fill.target, rim, rim.target);
-  return { G, cifras, num, luzCifras, cabezas: mic.cabezas };
+  return { G, cifras, num, luzCifras, cabezas: mic.cabezas, partes: [...madera.userData.partes, ...mic.partes] };
 }
 function planoAtril(S, c, tl, m, dur, cerca) {
   const E = P.atril; E.G.visible = true;
@@ -638,6 +664,11 @@ function planoAtril(S, c, tl, m, dur, cerca) {
     const k = c.k;
     camara(S, V(lerp(0.40, 0.36, k), lerp(1.37, 1.38, k), lerp(0.66, 0.62, k)), V(0.0, 1.36, 0.02), 30, 0.02, 60);
   }
+  if (window.LAB && window.LAB.choques && cerca) choquesPartes('atril', E.partes, (a, b) => {
+    const n = x => x.replace(/[0-9]+$/, ''), i = x => x.match(/[0-9]+$/)?.[0], A = n(a), B = n(b), par = (u, v) => (A === u && B === v) || (A === v && B === u);
+    return (par('cuello', 'cabeza') && i(a) === i(b)) || par('cuello', 'barra') || par('cable', 'barra') || par('tacoI', 'barra') || par('tacoD', 'barra') ||
+      par('tacoI', 'tablero') || par('tacoD', 'tablero') || par('tablero', 'cuerpo');
+  });
   return { entorno: 'estudio', entornoOpc: { int: 0.22, fondo: 0x000000 }, rotulos: [], exposicion: 1.0 };
 }
 
@@ -774,7 +805,7 @@ function planoLuna(S, c) {
 
 // el calendario de pared (un año en cada hoja, en una pared de paneles): en «década» se levantan de golpe las hojas de 1961 a 1968
 const MESES = ['ENERO', 'FEBRERO', 'MARZO', 'ABRIL', 'MAYO', 'JUNIO', 'JULIO', 'AGOSTO', 'SEPTIEMBRE', 'OCTUBRE', 'NOVIEMBRE', 'DICIEMBRE'];
-function hojaCalendario(anio, sem) {
+function hojaCalendario(anio, sem, anioN) {   // anio: el año escrito arriba ('' en las hojas de en medio); anioN: el año de los días
   return canvasTex(1024, 1414, (g, w, h) => {
     g.fillStyle = '#f2eee3'; g.fillRect(0, 0, w, h);
     for (let i = 0; i < 9000; i++) { g.fillStyle = `rgba(${rnd(i * 1.1 + sem) > 0.5 ? '255,255,255' : '120,100,70'},0.05)`; g.fillRect(rnd(i * 2.3 + sem) * w, rnd(i * 3.7 + sem) * h, 2, 2); }
@@ -785,8 +816,10 @@ function hojaCalendario(anio, sem) {
       const cx = 70 + (i % 3) * cw, cy = 405 + Math.floor(i / 3) * chh;
       g.fillStyle = '#1e1e1e'; g.font = '40px BebasNeue'; g.textAlign = 'center'; g.fillText(MESES[i], cx + cw / 2, cy + 40);
       g.font = '24px BebasNeue'; 'LMXJVSD'.split('').forEach((d, j) => { g.fillStyle = j === 6 ? '#b3242a' : '#555'; g.fillText(d, cx + 30 + j * (cw - 60) / 6, cy + 74); });
-      const ini = Math.floor(rnd(i * 7.7 + 3) * 7), nd = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31][i];
-      for (let d = 0; d < nd; d++) { const q = ini + d, col = q % 7, fil = Math.floor(q / 7); g.fillStyle = col === 6 ? 'rgba(179,36,42,0.75)' : 'rgba(40,40,40,0.55)'; g.fillRect(cx + 30 + col * (cw - 60) / 6 - 9, cy + 92 + fil * 26, 18, 4); }   // (los días, sin cifras)
+      // los días de verdad de ese año, con la semana empezando en lunes (1-1-1961 fue domingo; 1-1-1969, miércoles)
+      const ini = (new Date(anioN, i, 1).getDay() + 6) % 7, nd = new Date(anioN, i + 1, 0).getDate();
+      g.font = '23px BebasNeue';
+      for (let d = 0; d < nd; d++) { const q = ini + d, col = q % 7, fil = Math.floor(q / 7); g.fillStyle = col === 6 ? '#b3242a' : '#333'; g.fillText(String(d + 1), cx + 30 + col * (cw - 60) / 6, cy + 102 + fil * 26); }
     }
   });
 }
@@ -804,7 +837,7 @@ function escenaCalendario(S) {
   // anterior: con eje común, ninguna atraviesa a otra ni a la tira (antes cada hoja tenía su eje y al pasar por arriba se cruzaban)
   for (let i = 0; i < 9; i++) {
     const anio = i === 0 ? '1969' : i === 8 ? '1961' : '';
-    const mat = new THREE.MeshStandardMaterial({ map: hojaCalendario(anio, i * 13.1), roughness: 0.85 });
+    const mat = new THREE.MeshStandardMaterial({ map: hojaCalendario(anio, i * 13.1, 1969 - i), roughness: 0.85 });
     const piv = new THREE.Group(); piv.position.set(0, CAL.yEje, CAL.zEje); piv.rotation.x = -CAL.abanico * i;
     const hj = new THREE.Mesh(geoH, mat); hj.castShadow = true; hj.receiveShadow = true; piv.add(hj); G.add(piv); hojas.push(piv);
     const dorso = new THREE.Mesh(geoH, matDorsoCal); dorso.receiveShadow = true; piv.add(dorso);   // por detrás, papel en blanco

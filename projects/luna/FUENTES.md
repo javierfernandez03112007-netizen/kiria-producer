@@ -70,3 +70,12 @@ dominio): lo citado sale de los fragmentos que devuelve el buscador para esas mi
 - El apodo machista que le pusieron a esa memoria.
 - La causa exacta de la sobrecarga y el combustible que quedaba al posarse (las cifras cambian según la fuente).
 - Comparaciones de potencia con el móvil (solo la de memoria, que es la que tiene números claros).
+
+## Imágenes que no son 3D
+- La Luna llena del taller (por la ventana y en el macro de la aguja): foto «Moon nearside LRO 5000 (reflectance).jpg» del Lunar
+  Reconnaissance Orbiter (NASA/GSFC/Arizona State University), dominio público, vía Wikimedia Commons
+  https://commons.wikimedia.org/wiki/File:Moon_nearside_LRO_5000_(reflectance).jpg — copia en `assets/luna_llena.jpg`.
+- La foto del móvil (un campo con un camino y nubes): «cloud_layers» de Poly Haven (CC0) https://polyhaven.com/a/cloud_layers
+- El listado de código del plano de Hamilton imita el del programa del módulo lunar (nombres como SERVICER, AVERAGEG o GOTOPOOH); el
+  código fuente del AGC es obra del Gobierno de EE. UU. y de dominio público (https://github.com/chrislgarry/Apollo-11).
+- Todo lo demás (taller, anillos e hilos, módulo lunar, ordenador, calendario, atril, cohete) es 3D hecho para el vídeo, sin logotipos reales.

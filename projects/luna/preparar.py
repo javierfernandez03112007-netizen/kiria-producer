@@ -7,6 +7,7 @@ texturas del Niágara (de base) y lo que añada cada pieza (apuntado con el nomb
 import importlib.util
 import json
 import os
+import shutil
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 KIT = os.path.join(HERE, "../../bomberados/plantillas/realismo/fetch_assets.py")
@@ -30,6 +31,8 @@ TEXTURES = {   # nombre corto → id de Poly Haven (diff, nor, rough, ao a 2k)
     "caoba": "dark_wood", "paneles": "dark_paneled_wood",
 }
 FONDOS += ["cloud_layers"]   # rellenos.js (plano «movil»): la foto que enseña el móvil (un campo con un camino y nubes)
+# taller.js: la foto de la Luna llena («Moon nearside LRO 5000 (reflectance).jpg», Wikimedia Commons, NASA/GSFC/Arizona State University, dominio público)
+LUNA_FOTO = "https://upload.wikimedia.org/wikipedia/commons/thumb/e/e5/Moon_nearside_LRO_5000_%28reflectance%29.jpg/1920px-Moon_nearside_LRO_5000_%28reflectance%29.jpg"
 RES = "2k"
 
 
@@ -48,6 +51,14 @@ def main():
                 f = d[key][RES]["jpg"]
                 n += K.fetch(f["url"], os.path.join(K.CACHE, "ph", "tex", name, f"{short}.jpg"), f["size"])
         json.dump({"id": pid, "res": RES}, open(os.path.join(K.CACHE, "ph", "tex", name, "info.json"), "w"))
+    # taller.js: la foto de la Luna. Va también en el repo (assets/luna_llena.jpg, dominio público) para no depender de Wikimedia, que a
+    # veces responde 429 a las descargas automáticas: sin ella, la Luna saldría dibujada en esa máquina y no casaría con las demás
+    dst, src = os.path.join(K.CACHE, "luna", "luna_llena.jpg"), os.path.join(HERE, "assets", "luna_llena.jpg")
+    if not os.path.exists(dst) and os.path.exists(src):
+        os.makedirs(os.path.dirname(dst), exist_ok=True); shutil.copyfile(src, dst); n += 1
+    try: n += K.fetch(LUNA_FOTO, dst)
+    except SystemExit as e: print("aviso (taller.js):", e)
+    if not os.path.exists(dst): raise SystemExit("ERROR: falta la foto de la Luna (assets/luna_llena.jpg)")
     print(f"assets de la Luna al día ({n} archivos nuevos)")
 
 

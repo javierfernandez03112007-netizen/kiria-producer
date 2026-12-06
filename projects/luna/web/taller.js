@@ -366,7 +366,7 @@ export function moduloCuerdas(S, detalle = 'alto', o = {}) {
     if (gh) { const mh = new THREE.Mesh(gh, M.cobre); mh.castShadow = true; mh.receiveShadow = true; hil.add(mh); }
   }
   // tapa con bisagra arriba (oculta salvo que se pida): chapa cepillada con reborde y cuatro tornillos
-  const piv = new THREE.Group(), RIM = 0.0075; piv.position.set(0, MH / 2, MOD.ESP / 2 + RIM + 0.0011); G.add(piv);
+  const piv = new THREE.Group(), RIM = 0.0075; piv.position.set(0, MH / 2 + 0.001, MOD.ESP / 2 + RIM + 0.0011); G.add(piv);   // (1 mm más arriba: cerrada no se mete en la mesa)
   {
     const s = new THREE.Shape(), w = MW / 2 + 0.0008, h = MH + 0.0016, rr = 0.004;
     s.moveTo(-w + rr, -h); s.lineTo(w - rr, -h); s.quadraticCurveTo(w, -h, w, -h + rr); s.lineTo(w, -rr); s.quadraticCurveTo(w, 0, w - rr, 0); s.lineTo(-w + rr, 0); s.quadraticCurveTo(-w, 0, -w, -rr); s.lineTo(-w, -h + rr); s.quadraticCurveTo(-w, -h, -w + rr, -h);
@@ -912,13 +912,13 @@ async function tejedoras(S) {
   }
   const M = matsSala();
   try { await S.R.cargarCuerpos(['mujer']); } catch (e) { console.error('ERROR cuerpos', e); return g; }
-  const L = [{ x: 0, seed: 5, arriba: 0xe2ded4, abajo: 0x2a2f3a, pelo: 0x3a2a1c, largo: false }, { x: -0.62, seed: 8, arriba: 0x9fb3c4, abajo: 0x3a3a3c, pelo: 0x15110d, largo: true },
-    { x: 0.62, seed: 11, arriba: 0xc4cbbb, abajo: 0x1e2433, pelo: 0x6e5434, largo: false }];
+  const L = [{ x: 0, seed: 5, arriba: 0x2f4a66, abajo: 0x2a2f3a, pelo: 0x1c140e, largo: false }, { x: -0.62, seed: 8, arriba: 0x9fb3c4, abajo: 0x3a3a3c, pelo: 0x15110d, largo: true },
+    { x: 0.62, seed: 11, arriba: 0x5a2c33, abajo: 0x1e2433, pelo: 0x231912, largo: false }];
   ANI.mujeres = [];
   for (const d of L) {
     try {
       const P = S.R.curioso({ cuerpo: 'mujer', seed: d.seed, manga: 'larga', abrigo: false, movil: false, arriba: d.arriba, abajo: d.abajo, pelo: d.pelo, pelo_largo: d.largo, piel: 0xd6ab8e, zapatos: 0x1c1c1c });
-      sentada(P, d.x); P.G.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; o.frustumCulled = false; } }); g.add(P.G); ANI.mujeres.push(P);
+      sentada(P, d.x); P.G.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; o.frustumCulled = false; o.material = [].concat(o.material).map(m => { const c = m.clone(); if (c.color) c.color.multiplyScalar(0.55); if ('sheen' in c) c.sheen = 0; return c; }); if (o.material.length === 1) o.material = o.material[0]; } }); g.add(P.G); ANI.mujeres.push(P);
       // taburete
       const tb = new THREE.Group(); tb.position.set(d.x, 0, 0.4); g.add(tb);
       const as = new THREE.Mesh(new THREE.CylinderGeometry(0.17, 0.17, 0.035, 32), M.madera); as.position.y = 0.455; as.castShadow = as.receiveShadow = true; tb.add(as);
@@ -1220,7 +1220,7 @@ function caminoAnillos() {
 function estudioAnillos(S) {
   const g = new THREE.Group(); g.visible = false; g.name = 'anillos';
   const T = texturas(), rep = (t, x, y) => { const c = t.clone(); c.repeat.set(x, y); c.needsUpdate = true; return c; };
-  const fer = new THREE.MeshPhysicalMaterial({ color: 0x2b2b2d, roughness: 1, roughnessMap: rep(T.ferR, 4, 1), metalness: 0.12, normalMap: rep(T.ferN, 4, 1), normalScale: new THREE.Vector2(0.35, 0.35), clearcoat: 0.25, clearcoatRoughness: 0.35 });
+  const fer = new THREE.MeshPhysicalMaterial({ color: 0x161617, roughness: 1.2, roughnessMap: rep(T.ferR, 8, 2), metalness: 0.1, normalMap: rep(T.ferN, 8, 2), normalScale: new THREE.Vector2(0.2, 0.2), clearcoat: 0.12, clearcoatRoughness: 0.4 });
   const geo = geoNucleo(96, NUC.RE, NUC.RI, NUC.H, NUC.RC, 5);
   for (let k = 0; k < AN.N; k++) { const m = new THREE.Mesh(geo, fer); m.position.set(xA(k), 0, 0); m.rotation.y = AN.INC; m.castShadow = m.receiveShadow = true; g.add(m); }
   // el hilo (se pinta hasta la punta con drawRange) y su punta cortada (cobre limpio)
@@ -1276,6 +1276,7 @@ export function plano(S, nombre, tl, o = {}) {
 }
 // qué se ve: el taller (con o sin las tejedoras de los planos generales), las manos y la aguja
 function verTaller({ general = false, manos = true, aguja = true, izq = false, yemas = false } = {}) {
+  LUCES.fl.intensity = 2.2; LUCES.lu.intensity = 5.0; LUCES.rel.intensity = 0.9; if (ANI.mujeres && ANI.mujeres[0]) ANI.mujeres[0].G.visible = true;
   GT.visible = true; GA.visible = false; GL.visible = false; GW.visible = general; YEMAS.visible = yemas;
   MANO_D.visible = manos; MANO_I.visible = manos && izq; AGUJA.visible = HILO_P.visible = HILO_B.visible = aguja;
 }
@@ -1354,42 +1355,38 @@ function planoFinal(S, tl, m, dur) {
 // de una de ellas, sus manos en el módulo | hilo / cobre: la aguja entra en un anillo y el hilo de cobre la sigue | miles / anillos: la cámara
 // se aparta y sube hasta ver todas las filas
 function planoTejer(S, tl, m, dur) {
-  const tA = m.tejieron ?? 1.3, tM = m.mujeres ?? 2.48, tH = m.hilo ?? 3.36, tC = m.cobre ?? 3.76, tK = m.miles ?? 4.32, tN = m.anillos ?? 4.72;
+  const tA = m.tejieron ?? 1.3, tH = m.hilo ?? 3.36, tC = m.cobre ?? 3.76, tK = m.miles ?? 4.32, tN = m.anillos ?? 4.72;
   if (tl < tA) {                                   // los anillos que esperan su hilo
     verTaller({ manos: false, aguja: false }); lunaGancho();
     const u = tl / tA, c = POS_MOD.clone().add(V(-0.085 + 0.012 * u, yF(FILA_H) + 0.022, 0.13 - 0.01 * u));
     ponCamara(S, c, POS_MOD.clone().add(V(-0.01 + 0.006 * u, yF(FILA_H) - 0.012, 0)), 40);
     return retTaller(S);
   }
-  if (tl < tM) {                                   // el taller: tres tejedoras de espaldas, la Luna por la ventana
-    verTaller({ general: true, manos: false, aguja: false });
-    const u = (tl - tA) / Math.max(0.5, tM - tA), c = V(0.3 - 0.06 * u, 1.3, 2.2 - 0.08 * u);
-    ponLuna(c, 14.5, -2.5, 11.5);
-    ponCamara(S, c, c.clone().add(dirE(-6, -3.5)), 44);
+  if (tl < tH) {                                   // el taller: tres tejedoras de espaldas (de lejos), la Luna por la ventana; se acerca despacio
+    verTaller({ general: true, manos: false, aguja: false }); LUCES.rel.intensity = 0.15;   // (de espaldas, a contraluz de la ventana)
+    const CT = window.CAMT || { z: 3.4, y: 1.5, fov: 46, el: 11, d: 5 };   // (de lejos: las tres tejedoras de espaldas, la mesa y la ventana entera)
+    const u = (tl - tA) / Math.max(0.5, tH - tA), c = V(0.3 - 0.06 * u, CT.y, CT.z - 0.08 * u);
+    ponLuna(V(0.3, CT.y, CT.z), CT.el, -3.8, CT.d);   // (fija en el cielo y entera dentro de la hoja central de arriba: sin montante delante)
+    ponCamara(S, c, c.clone().add(dirE(-6, -3.5)), CT.fov);
     return retTaller(S);
   }
-  if (tl < tH) {                                   // detrás de una de ellas: sus manos en el módulo
-    verTaller({ general: true, manos: false, aguja: false });
-    const u = (tl - tM) / Math.max(0.5, tH - tM), c = V(0.3 - 0.03 * u, 1.27, 0.98 - 0.05 * u);
-    ponLuna(c, 15, -6, 11.5);
-    ponCamara(S, c, POS_MOD.clone().add(V(-0.02, 0.02, 0)), 40);
+  if (tl < tK) {                                   // la aguja entra en el anillo y el hilo de cobre la sigue (sin manos: la aguja entra por el borde)
+    // desde arriba y por delante: el agujero del anillo se ve abierto (≈ 58° de su eje) y la aguja de lado (≈ 57°); detrás, las filas de abajo
+    verTaller({ manos: false }); luzMacro();
+    const u = (tl - tH) / Math.max(0.5, tK - tH), d = lerp(-0.0018, 0.0024, sm(u, 0, 1));   // (la punta ya ha dejado atrás el anillo de al lado)
+    tejido(d);
+    const tg = cNucleo(FILA_H, IA).add(V(0.0008, -0.0002, 0)), az = 21 - 2 * u, el = 16 - 1 * u, dist = 0.026 - 0.002 * u;
+    ponLuna(tg.clone().addScaledVector(dirE(21, 16), -0.026), 27, 14, 12);   // (entera en la hoja central: el montante queda a la derecha)
+    ponCamara(S, tg.clone().addScaledVector(dirE(az, el), -dist), tg, 36, 0.002);
     return retTaller(S);
   }
-  if (tl < tK) {                                   // la aguja entra en el anillo y el hilo de cobre la sigue
-    verTaller({ izq: false }); lunaGancho();
-    const u = (tl - tH) / Math.max(0.5, tK - tH), d = lerp(-0.0042, 0.0026, sm(u, 0, 0.9));
-    posaManos(tejido(d));
-    const c0 = cNucleo(FILA_H, IA), c = c0.clone().add(V(-0.019 + 0.002 * u, 0.0105, 0.024 - 0.002 * u));
-    ponCamara(S, c, c0.clone().add(V(0.002, -0.0005, 0)), 38, 0.002);
-    return retTaller(S);
-  }
-  // todas las filas: se aparta y sube
-  verTaller(); lunaGancho();
-  const u = eio(cl((tl - tK) / Math.max(0.8, Math.min(1.3, dur - tK - 0.15)))), d = 0.0026 + 0.0015 * (tl - tK);
-  posaManos(tejido(d));
-  const c0 = cNucleo(FILA_H, IA), A = camA(c0.clone().add(V(-0.017, 0.0085, 0.022)), c0.clone().add(V(0.002, -0.0005, 0)), 38);
-  const B = camA(POS_MOD.clone().add(V(-0.03, 0.115, 0.40)), POS_MOD.clone().add(V(0.0, -0.008, 0)), 42);
-  A.near = 0.002; mezclaCam(S, A, B, u);
+  // «miles de anillos»: corte a las filas de cerca y la cámara se aparta y sube hasta el módulo entero (sin la aguja ni manos; detrás, la
+  // ventana con la Luna)
+  verTaller({ manos: false, aguja: false }); lunaGancho();
+  const u = eio(cl((tl - tK) / Math.max(0.8, dur - tK - 0.1)));
+  const A = camA(POS_MOD.clone().add(V(-0.045, yF(5) + 0.02, 0.085)), POS_MOD.clone().add(V(-0.025, yF(5), 0)), 40);
+  const B = camA(POS_MOD.clone().add(V(-0.015, 0.062, 0.245)), POS_MOD.clone().add(V(0.0, 0.019, 0)), 42);
+  A.near = 0.003; mezclaCam(S, A, B, u);
   return retTaller(S);
 }
 
