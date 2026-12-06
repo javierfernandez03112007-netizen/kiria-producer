@@ -536,6 +536,14 @@ datos oficiales, respuesta al final y pregunta de bando al cierre («¿abogado o
   importantes, muy poco tiempo, como relleno; cosas importantes, claras, bien explicadas y visualmente correctas»** → regla 4 de
   `engine/REGLAS.md` (relleno ≈ 1 s por plano, 1,5 s como mucho; cada frase del plan de imagen marcada CLAVE o RELLENO). En el Niágara
   fallaron el edificio de la central por fuera (6,2 s) y el paisaje de Buffalo (4,6 s).
+- **«El programa de la Luna» (`projects/luna/`, 6-12-2026): elegido por Javi** entre cuatro ideas (el ascensor de Otis, la Luna, la primera
+  radiografía, el código de barras dibujado en la arena). Segundo vídeo del formato «Historia real + por dentro» y primero con la regla 4.
+  Guion (147 palabras, 158 dichas): el programa del Apolo 11 se tejió a mano → 1961, Kennedy → el equipo de Margaret Hamilton → memoria de
+  cuerdas (hilo por dentro del anillo = 1, por fuera = 0; nada podía borrarlo) → 20-7-1969, alarma 1202 a minutos de posarse → el
+  programa suelta lo menos importante y se queda con lo justo para posarse → «El Águila ha aterrizado» (6 min 56 s después de la primera
+  alarma) → todo el programa (36.864 palabras ≈ 72 KB) ocupaba menos que una foto de tu móvil → «Mándaselo a quien dice que lo de la Luna
+  fue mentira». Plan de imagen con CLAVE/RELLENO en `guion.txt`; fuentes en `FUENTES.md`. Falta: el MP3 de Javi.
+  Las otras tres ideas quedan para los siguientes (guiones en la respuesta del 6-12: ascensor, radiografía, código de barras).
 - **«Lotería de Navidad: ¿cuánto te devuelve de verdad tu décimo?» (`projects/loteria_navidad/`, 1-12-2026): elegida por Javi** entre cuatro ideas
   (coche que cae al agua, motor de avión, robo de Amberes, lotería). Guion de 9 frases (140 palabras, ≈ 48 s) con fuentes en `FUENTES.md`: 205 series
   y 4.100 millones de emisión en 2026, 70 % a premios (2.870 M€), el Gordo 400.000 € por décimo con 72.000 para Hacienda (20 % de lo que pasa de
