@@ -494,7 +494,7 @@ function posaMano(h, ang, sep = []) {
 // coloca la mano (en el espacio de su padre): dedos hacia F, dorso hacia B, y el punto de referencia ref(h) (mundo) en el sitio p
 function colocaMano(h, p, F, B, ref) {
   const Y = F.clone().normalize(), Z = B.clone().sub(Y.clone().multiplyScalar(B.dot(Y))).normalize(), X = new THREE.Vector3().crossVectors(Y, Z);
-  h.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(X, Y, Z)); h.position.set(0, 0, 0); h.updateMatrixWorld(true);
+  h.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(X, Y, Z)); h.position.set(0, 0, 0); h.updateWorldMatrix(true, true);
   const r = ref(h), par = h.parent; if (par) par.worldToLocal(r);
   h.position.copy(p).sub(r); h.updateMatrixWorld(true);
 }
@@ -667,7 +667,7 @@ function luzLuna(dirCam) {
   // la Luna grande detrás de la ventana: en la dirección de la cámara a la ventana, un poco hacia arriba; 14° de diámetro aparente
   const c = POS_MOD.clone().add(V(0.0, 0.02, 0.1)), d = V(-0.06, 0.36, -1).normalize(), D = 45;
   LUNA_V.position.copy(c).addScaledVector(d, D); LUNA_V.scale.setScalar(D * Math.tan(7.2 * D2));
-  LUNA_V.rotation.set(0, 0, 0); LUNA_V.lookAt(c); LUNA_V.rotateY(PI);   // la cara visible (+z local) hacia el taller
+  LUNA_V.rotation.set(0, 0, 0); LUNA_V.lookAt(c);   // la cara visible (+z local) hacia el taller
   LUNA_V.userData.sol(V(-0.55, 0.15, 1).applyQuaternion(LUNA_V.quaternion)); LUNA_V.userData.brillo(1.25);
 }
 

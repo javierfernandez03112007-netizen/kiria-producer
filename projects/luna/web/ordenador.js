@@ -68,8 +68,8 @@ let TX = null, M = null;
 function texturas() {
   if (TX) return TX; TX = {};
   // metal dorado mate (cromatado del AGC): grano fino en el relieve y manchas suaves de rugosidad (huellas, roce)
-  { const n = ruido(256, 256, 2, 3, 11); TX.granoN = normalMap(blur(n, 256, 256, 1), 256, 256, 1.2); }
-  { const m = ruido(256, 256, 90, 3, 13); TX.manchasR = texDe(m, 256, 256, v => 0.40 + 0.08 * v); }
+  { const n = ruido(512, 512, 1.5, 2, 11); TX.granoN = normalMap(blur(n, 512, 512, 1), 512, 512, 0.8); }
+  { const m = ruido(256, 256, 90, 3, 13); TX.manchasR = texDe(m, 256, 256, v => 0.27 + 0.07 * v); }
   // bloques: pintura en polvo (piel de naranja muy fina)
   { const n = ruido(256, 256, 3, 2, 17); TX.polvoN = normalMap(blur(n, 256, 256, 1), 256, 256, 0.8); }
   // lámina dorada arrugada del módulo lunar provisional
@@ -78,11 +78,11 @@ function texturas() {
   { const n = ruido(512, 512, 10, 5, 23); TX.lunaC = texDe(n, 512, 512, v => 0.42 + 0.16 * v, true); TX.lunaN = normalMap(n, 512, 512, 3); }
   return TX;
 }
-const ORO = new THREE.Color(0.34, 0.225, 0.085), ROJO = new THREE.Color(0.175, 0.046, 0.033);   // lineales (en sRGB ≈ #9e8352 y #743c32)
+const ORO = new THREE.Color(0.32, 0.215, 0.085), ROJO = new THREE.Color(0.175, 0.046, 0.033);   // lineales (en sRGB ≈ #9a8052 y #743c32)
 function materiales() {
   const T = texturas();
   const oro = (o = {}) => new THREE.MeshStandardMaterial({ color: o.color || ORO.clone(), metalness: 1, roughness: o.rough ?? 1, roughnessMap: T.manchasR,
-    normalMap: T.granoN, normalScale: k2(o.n ?? 0.15), vertexColors: !!o.vc, flatShading: !!o.flat });
+    normalMap: T.granoN, normalScale: k2(o.n ?? 0.06), vertexColors: !!o.vc, flatShading: !!o.flat });
   M = {
     oroVC: oro({ vc: true }),                                            // caja y módulos del ordenador (cada pieza con su tono)
     osc: oro({ color: new THREE.Color(0.26, 0.21, 0.10), rough: 1.4 }),  // conectores (cadmio oliva)
@@ -146,7 +146,7 @@ function ordenador() {
     for (const [sx, sy] of [[-1, -1], [-1, 1], [1, -1], [1, 1]]) ace.push(CY(0.0024, 0.002, x + sx * 0.021, 0.085 + sy * 0.021, zf + 0.0045, 10, 'z'));
   }
   const malla = (geo, mat) => { const m = new THREE.Mesh(geo, mat); m.castShadow = true; m.receiveShadow = true; g.add(m); return m; };
-  malla(uvM(fusion(oro, col), 0.09), M.oroVC);
+  malla(uvM(fusion(oro, col), 0.05), M.oroVC);
   malla(uvM(fusion(osc), 0.09), M.osc);
   malla(uvM(fusion(mol), 0.09), M.mol);
   malla(fusion(neg), M.neg);
@@ -307,11 +307,11 @@ function enPantalla(cam, sx, sy, d) { const t = Math.tan(cam.fov * PI / 360); re
 const anchoPant = (cam, f, d) => f * 2 * Math.tan(cam.fov * PI / 360) * cam.aspect * d;
 
 // ------------------------------------------------------------------ PLANO «tareas»
-// tiempos del plano a partir de las marcas (provisionales: ordenador 0,2 · sobrecargado 1,2 · programa 2,3 · soltó 3,9 · importante 4,8 ·
-// justo 5,9 · posarse 6,6 · dur 7,2)
+// tiempos del plano a partir de las marcas (con la voz de Javi: ordenador 0,26 · sobrecargado 1,00 · programa 2,35 · soltó 3,95 ·
+// importante 4,84 · justo 6,28 · posarse 6,84 · dur 7,63; «El ordenador iba sobrecargado.» acaba en ≈ 1,6 y hay un respiro hasta 2,0)
 function tiempos(o) {
-  const m = o.m || {}, dur = o.dur || 7.2;
-  const T = { dur, mO: m.ordenador ?? 0.2, mS: m.sobrecargado ?? 1.2, mP: m.programa ?? 2.3, mSo: m.solto ?? 3.9, mI: m.importante ?? 4.8, mJ: m.justo ?? 5.9, mPo: m.posarse ?? 6.6 };
+  const m = o.m || {}, dur = o.dur || 7.63;
+  const T = { dur, mO: m.ordenador ?? 0.26, mS: m.sobrecargado ?? 1.00, mP: m.programa ?? 2.35, mSo: m.solto ?? 3.95, mI: m.importante ?? 4.84, mJ: m.justo ?? 6.28, mPo: m.posarse ?? 6.84 };
   T.tIn = Math.max(T.mO + 0.45, T.mS - 0.28);              // corte en lo oscuro: del ordenador por fuera a la caja
   T.tLM = Math.min(dur - 0.3, Math.max(T.mJ + 0.35, T.mPo - 0.08));   // corte seco al módulo lunar, justo antes de «posarse»
   const { tIn, mS } = T;
@@ -371,7 +371,7 @@ function planoCaja(S, tl, T) {
     // «soltó»: los de las celdas que se abren caen fuera (los de encima, detrás de los de abajo)
     const suelto = !(B.i === IMP[0] && B.j === IMP[1]);
     if (suelto && tl > mSo) {
-      const s = Math.max(0, tl - mSo - 0.02 - 0.025 * B.n);
+      const s = Math.max(0, tl - mSo - 0.015 - 0.045 * rnd(B.i * 3.3 + B.j * 1.7 + 0.4) - 0.03 * B.n);
       y -= 0.5 * GRAV * s * s;
       rx += (B.j === 0 ? -1 : 1) * 3.2 * s * s * (1 + 0.3 * B.n); rz += (rnd(B.i * 5 + B.n) - 0.5) * 2.0 * s * s;
     }
