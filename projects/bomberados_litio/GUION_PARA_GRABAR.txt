@@ -1,0 +1,48 @@
+«¿POR QUÉ VUELVE A ARDER?» — la clase de fuego L: baterías de litio (idea de Adrián, Élite Bomberos; Notion, fila
+«DOMINGO 15 PREGUNTA LITIO»: «Desarrollar un vídeo explicando esto: NUEVA CLASIFICACIÓN FUEGOS CLASE L, ISO 3941:2026»).
+Sin familia ni videojuego (Javi, 30 nov): una contradicción que cualquiera ha visto en las noticias (el patinete que
+apagan… y vuelve a arder) y una idea que sorprende. MÁXIMO 35 s (Javi, 7 dic): 79 palabras, como Rautek (33 s).
+
+LA IDEA, EN UNA FRASE: una batería de litio que arde se calienta SOLA por dentro, celda a celda: aunque apagues las
+llamas, vuelve a arder. Por eso, desde 2026, es otra clase de fuego (la L) y no basta con ahogarla: hay que enfriarla.
+
+Voz: Danny (Relatable, Expressive and Warm, español peninsular) · Modelo: Eleven v3 · Estabilidad: Natural
+Pega el bloque ENTERO, DESDE LA PRIMERA LÍNEA, TAL CUAL (lo que va entre corchetes no se lee; las MAYÚSCULAS son énfasis).
+Saca 2 o 3 tomas y mándamelas.
+
+----- COPIAR DESDE AQUÍ (Eleven v3) -----
+[alarmed, intrigued] Apagas el fuego del patinete… [shocked] y vuelve a ARDER. Él solo.
+[serious] No es un fuego normal: es su batería de LITIO.
+[tense] Por dentro, cada celda se calienta SOLA… [ominous] y enciende la de al lado.
+[clear, firm] Por eso, desde dos mil veintiséis, la norma le da letra propia: [emphatic] clase ELE.
+[firm] Y no basta con ahogar las llamas: [emphatic] hay que ENFRIARLA.
+[challenging, playful] Se apagan las llamas. ¿Qué haces? A: ya está. B: lo tapas con una manta. C: sigues enfriando.
+[excited, emphatic] ¡MÁNDASELO a quien tenga patinete!
+[energetic] ¿Opositas?… [proud, excited] ¡BOMBERADOS!
+----- HASTA AQUÍ -----
+
+Si usas Multilingual v2, el mismo texto sin lo que va entre corchetes.
+
+GUION COMPLETO (voz y pantalla) — 3D de día, en la calle, delante de un portal, con curiosos y el dron que no para:
+1. «Apagas el fuego del patinete… y vuelve a arder. Él solo.» — primer fotograma: un patinete eléctrico ardiendo en la
+   acera, delante de un portal; un bombero lo apaga con el extintor (la nube de polvo), las llamas desaparecen… y, de
+   golpe, un chorro de fuego sale de la plataforma. Curiosos detrás de la cinta, alguno grabando. Rótulo «¿OTRA VEZ?».
+2. «No es un fuego normal: es su batería de litio.» — lupa de rayos X sobre la plataforma: dentro, la batería (filas de
+   pilas). Rótulo «BATERÍA DE LITIO».
+3. «Por dentro, cada celda se calienta sola… y enciende la de al lado.» — en la lupa, una pila se pone roja, luego la de al
+   lado, y la otra… (contador de celdas que sube); de cada una sale gas y una llamarada. Rótulo «SE CALIENTA SOLA».
+4. «Por eso, desde 2026, la norma le da letra propia: clase L.» — encima de la escena, las letras de las clases de fuego
+   A · B · C · D · F… y entra la nueva, «L», más grande, con «ISO 3941:2026».
+5. «Y no basta con ahogar las llamas: hay que enfriarla.» — el extintor de polvo tachado («AHOGAR ✗») y el bombero con la
+   manguera echando agua sobre la plataforma un buen rato («ENFRIAR ✓»); en la lupa, las pilas pasan de rojo a azul.
+6. «Se apagan las llamas. ¿Qué haces? A… B… C…» — el patinete ya sin llamas, solo humo; tres tarjetas y «💬 COMENTA».
+7. «¡Mándaselo a quien tenga patinete!» — el avión de papel.
+8. «¿Opositas? ¡Bomberados!» — la placa de BOMBERADOS.
+
+Respuesta (comentario fijado): «📌 La C. Aunque no veas llamas, la batería sigue calentándose por dentro y puede volver
+a arder horas después: se sigue enfriando con mucha agua y se vigila. La manta ahoga las llamas, pero no enfría las pilas.»
+
+Fuentes (FUENTES.md): la ficha de Adrián (Élite Bomberos) en Notion, «DOMINGO 15 PREGUNTA LITIO» (ISO 3941:2026, clase L:
+celdas y baterías de iones de litio sin litio metálico, que sigue en la clase D; fuga térmica, gases inflamables,
+reignición espontánea; el agente tiene que mitigar el embalamiento térmico, no solo sofocar) y la noticia de la FPA
+(Fire Protection Association, Reino Unido): «Class L introduced for lithium-ion battery fires» (BS ISO 3941:2026).
