@@ -48,6 +48,24 @@ https://www.liverpool.ac.uk/~rlawson/PDF_Files/L-M&C-2006.pdf) · Loewenstein, *
 Gruber y Ranganath, marco PACE 2019 (https://pmc.ncbi.nlm.nih.gov/articles/PMC6891259) · Stahl y Feigenson, *Science* 2015
 (https://pmc.ncbi.nlm.nih.gov/articles/PMC5861377).
 
+## Inicios nuevos: empezar por el clímax (Javi, 7-12-2026: «vamos a cambiar los inicios»)
+Por qué (Metricool, 7-12, gente que desliza antes de 3 s): ABS 26,1 % («Frenas de golpe, el pedal vibra…», la rueda ya frenando) frente a
+Niágara 34,5 % («De niño, Nikola Tesla imaginó…»: empieza por el principio), cámara 39,5 % (pura curiosidad) y Lotería 46,5 % (una cuenta).
+Los mejores arranques del canal (Brasil 20 %, GTA 22 %, Derecho 24 %) tienen algo que YA está pasando en el primer fotograma.
+**Cómo se hace (primer caso: `projects/ascensor/`):**
+1. La historia no empieza por el principio: empieza por **su segundo más peligroso, ya en marcha** (el hacha bajando hacia la cuerda).
+   Nada de «De niño…», fechas, lugares ni plano de situación en los primeros 5 s.
+2. **Frase 1 (≤ 10 palabras, ≈ 2,5 s): lo que está pasando + la paradoja**, en presente, sobre la imagen («Este hombre ha pedido que le
+   corten la cuerda.»).
+3. **Frase 2 (≈ 2 s): lo que se juega**, tensión antes que curiosidad («Si sale mal, se mata delante de todos.»). Un solo acento de cámara
+   que haga sentir el peligro (efecto vértigo hacia el suelo).
+4. **Justo antes del desenlace, todo se congela** (fibras y polvo quietos en el aire, silencio; la cámara sigue moviéndose dentro del
+   instante) **y se rebobina** hasta el principio de la historia (contador de años hacia atrás).
+5. La historia se cuenta en orden y **vuelve a ese momento con «Ahora sí»**: el desenlace es el pago; nada de «al final te lo digo».
+6. Sonido desde el fotograma 0 (lo que cruje, la gente) y silencio de golpe en el congelado.
+7. Bucle: el último fotograma vuelve a ser el del clímax congelado.
+Objetivo: menos del 25 % desliza antes de 3 s. Comprobarlo en Metricool («Reel Skip Rate») a las 24 h y apuntarlo aquí.
+
 ## Las 45 plantillas
 
 ### Tecnología que usas cada día
@@ -199,3 +217,4 @@ Gruber y Ranganath, marco PACE 2019 (https://pmc.ncbi.nlm.nih.gov/articles/PMC68
 | La turbina del avión (guion 5-12, DESCARTADO por Javi antes de grabar: «otro enfoque al contarlo») | «Cuando vuelas, dentro del motor hay unas palas girando en un fuego que debería derretirlas.» + «Doscientos grados por encima de su punto de fusión. ¿Y por qué no se funden? Al final te lo digo.» | 02 + 16 (paradoja: metal dentro de un fuego más caliente que el que lo funde) + dato; distinta del ABS (allí un gesto que notas en el pie, aquí una pieza escondida a metros de tu asiento); re-hook «cada una con la potencia de un Fórmula 1» y «un solo cristal de metal»; respuesta «la pala está hueca… el fuego nunca toca el metal»; cierre «Mándaselo a quien le da miedo volar» |
 | La central del Niágara (5-12, entregado; historia real en orden) | «De niño, Nikola Tesla imaginó una rueda gigante movida por las cataratas del Niágara.» + «Y le dijo a su tío que iría a América a construirla.» | historia real en orden (el enfoque que eligió Javi al descartar la turbina): sin «al final te lo digo», la intriga es la propia historia (un niño promete algo imposible… ¿lo cumple?); primer fotograma: una rueda de agua gigantesca girando bajo la cortina de las cataratas; re-hook «un pozo de más de 40 metros»; respuesta emocional «vi mis ideas hechas realidad» y útil «la mayor parte de la electricidad de tu casa sale de lo mismo»; cierre «Mándaselo a quien todavía tiene un sueño de niño» |
 | El programa de la Luna (6-12, entregado; historia real en orden) | «El programa que llevó al hombre a la Luna… se tejió a mano.» | 16 (creencia rota: un programa no se teje… y este sí) + primer fotograma raro (manos que pasan hilo de cobre por anillos diminutos con la Luna detrás); distinta del Niágara (allí «De niño, X imaginó…», aquí un hecho imposible); tensión: la alarma 1202 a minutos de posarse; «tú»: todo el programa ocupaba menos que una foto de tu móvil; cierre «Mándaselo a quien dice que lo de la Luna fue mentira» |
+| El ascensor de Otis (guion 7-12; historia real en orden con el INICIO NUEVO) | «Este hombre ha pedido que le corten la cuerda.» + «Si sale mal, se mata delante de todos.» | empezar por el clímax (sección «Inicios nuevos»): el segundo más peligroso de la historia ya en marcha + 16 (paradoja: pide que corten su propia cuerda) + lo que se juega; congelado y rebobinado a 1852; el desenlace vuelve con «Ahora sí» en la frase 7; «tú»: el paracaídas de tu ascensor; cierre «Mándaselo a quien sube andando por miedo al ascensor» |

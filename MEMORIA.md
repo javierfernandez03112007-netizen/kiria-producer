@@ -597,6 +597,21 @@ datos oficiales, respuesta al final y pregunta de bando al cierre («¿abogado o
   (6) **seguimiento por zona** (Lucas-Kanade con ida y vuelta + semejanza con RANSAC, solo con la calle de detrás de cada título): uno
   de toda la imagen se iba con el suelo (baldosas, muy cerca) y fallaba hasta 60 px en las fachadas en un segundo; (7) ffmpeg
   `alimiter` trae `level=1` (vuelve a subir la salida al límite): ponerle `level=0`.
+- **«El ascensor de Otis» (`projects/ascensor/`, guion del 7-12-2026): Javi (6-12): «Vamos con el siguiente y por favor perfecto que sea
+  de enganche que no puedas parar de verlo vamos a cambiar los inicios».** Tema: la idea recomendada que quedaba del 6-12 (quedan la primera
+  radiografía y el código de barras). **Inicio nuevo** (`engine/HOOKS.md`, «Inicios nuevos»), sacado de Metricool del 7-12 («Reel Skip
+  Rate», gente que desliza antes de 3 s): ABS 26,1 % (acción en marcha + «tú»), debate 30,3 %, Niágara 34,5 % (empezaba por el principio, «De
+  niño…»), 29N cap. 0 35,5 %, elecciones 38,2 %, cámara 39,5 %, Lotería 46,5 %; la Luna aún no salía en Metricool. Media de reproducción: ABS 23 s,
+  Niágara 24 s, cámara 19 s, Lotería 18 s. → la historia empieza por su segundo más peligroso, ya en marcha: «Este hombre ha pedido que le
+  corten la cuerda.» + «Si sale mal, se mata delante de todos.» (Otis en la plataforma a ≈ 9 m, el hacha bajando, la multitud abajo); se
+  congela cuando el hacha toca la cuerda y se rebobina a 1852 (fábrica de camas de Yonkers) → el freno por dentro (la cuerda tensa curva
+  un muelle de carro que esconde dos garras; si se rompe, el muelle se estira y las garras se clavan en los dientes de las guías) → «1854.
+  Ahora sí: cortan la cuerda… cae unos centímetros… y se para» → «Todo a salvo, caballeros» → hoy: varios cables, cada uno podría
+  sostenerlo solo, y si se rompieran todos, el paracaídas (cuñas que muerden las guías, lo dispara el limitador de velocidad) → «Mándaselo
+  a quien sube andando por miedo al ascensor». 11 frases, 149 palabras dichas, plan de imagen con CLAVE/RELLENO y el inicio segundo a
+  segundo en `guion.txt`, fuentes en `FUENTES.md` (las webs no abren desde aquí: fragmentos del buscador). Esperando la voz de Javi.
+  Idea para otro vídeo con este inicio: Betty Lou Oliver (28-7-1945), la ascensorista que cayó 75 pisos en el Empire State después de que
+  un bombardero B-25 chocara contra el edificio, y sobrevivió (Guinness: la caída en ascensor más larga sobrevivida).
 - **«Lotería de Navidad: ¿cuánto te devuelve de verdad tu décimo?» (`projects/loteria_navidad/`, 1-12-2026): elegida por Javi** entre cuatro ideas
   (coche que cae al agua, motor de avión, robo de Amberes, lotería). Guion de 9 frases (140 palabras, ≈ 48 s) con fuentes en `FUENTES.md`: 205 series
   y 4.100 millones de emisión en 2026, 70 % a premios (2.870 M€), el Gordo 400.000 € por décimo con 72.000 para Hacienda (20 % de lo que pasa de

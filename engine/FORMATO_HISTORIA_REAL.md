@@ -16,6 +16,9 @@ de contar.
    dando vueltas a un edificio.
 
 ## Guion
+- **Inicio (desde el 7-12, Javi: «vamos a cambiar los inicios»): la historia empieza por su segundo más peligroso, ya en marcha, se congela
+  y se rebobina** (`engine/HOOKS.md`, «Inicios nuevos»; primer caso `projects/ascensor/`). El Niágara empezaba por el principio («De niño…»)
+  y el 34,5 % deslizó antes de 3 s.
 - ≈ 10 frases, ≈ 150 palabras, ≈ 52 s con la voz de Javi. El primer fotograma es la imagen más rara de la historia (la rueda gigante bajo
   las cataratas). Cada dato con fuente en `FUENTES.md`, junto con lo que el guion NO dice a propósito (que Tesla construyera la central).
 - Plan de imagen frase a frase en `guion.txt`, cada frase marcada **CLAVE** o **RELLENO**.

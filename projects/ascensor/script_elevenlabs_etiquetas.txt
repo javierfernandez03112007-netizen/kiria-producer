@@ -1,0 +1,11 @@
+[tense] Este hombre ha pedido que le corten la cuerda.
+[serious] Si sale mal, se mata delante de todos.
+[calm] Dos años antes, en una fábrica de camas, Elisha Otis tenía que subir máquinas colgadas de una cuerda.
+[serious] Y si la cuerda se rompía, todo caía.
+[confident] Así que inventó un freno: mientras la cuerda tira, un muelle se curva… y esconde dos garras.
+[intrigued] Si la cuerda se rompe, el muelle se estira de golpe… y las garras se clavan en los dientes de las guías.
+[tense] Mil ochocientos cincuenta y cuatro. Ahora sí: cortan la cuerda… la plataforma cae unos centímetros… [relieved] y se para.
+[confident] «Todo a salvo, caballeros. Todo a salvo».
+[calm] Hoy tu ascensor cuelga de varios cables, y cada uno podría sostenerlo él solo.
+[intrigued] Y si se rompieran todos… lleva la idea de Otis: unas cuñas que muerden las guías. [impressed] Se llama paracaídas.
+[mischievously] Mándaselo a quien sube andando por miedo al ascensor.

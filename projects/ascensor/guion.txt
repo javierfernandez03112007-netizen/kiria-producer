@@ -1,0 +1,77 @@
+«El hombre que pidió que le cortaran la cuerda» (el ascensor de Otis) — guion del 7-12-2026
+
+Javi (6-12): «Vamos con el siguiente y por favor perfecto que sea de enganche que no puedas parar de verlo vamos a cambiar los inicios».
+Tema: la idea que quedaba como recomendada el 6-12 (ascensor, radiografía, código de barras). Formato: `engine/FORMATO_HISTORIA_REAL.md`
+(historia real en orden + la máquina por dentro, regla 4) con el INICIO NUEVO de `engine/HOOKS.md` («Empezar por el clímax»).
+149 palabras dichas (≈ 52–55 s con la voz de Javi). Fuentes de cada frase en FUENTES.md.
+
+POR QUÉ ESTE INICIO (datos de Metricool, 7-12: gente que desliza antes de 3 s)
+- ABS 26,1 % (la mejor de las últimas): acción ya en marcha y en segunda persona («Frenas de golpe, el pedal vibra…»), la rueda ya frenando.
+- Niágara 34,5 % («De niño, Nikola Tesla imaginó…»: empieza despacio, por el principio de la historia), cámara 39,5 % (pura curiosidad),
+  Lotería 46,5 % (una cuenta). Las que mejor arrancaron del canal (Brasil 20 %, GTA 22 %, Derecho 24 %, según `projects/canal/RECETA.md`):
+  algo que ya está pasando en el primer fotograma (el mazo que cae, el móvil que se raja, el túnel en corte).
+- Así que: la historia NO empieza por el principio. Empieza por su segundo más peligroso, ya en marcha; se congela justo antes del
+  desenlace y se rebobina. El desenlace se ve en la frase 7 («Ahora sí»). Objetivo: menos del 25 % desliza antes de 3 s.
+
+EL INICIO, SEGUNDO A SEGUNDO (0–5 s)
+- 0,00 s: primer fotograma ya con todo en marcha (nada de plano de situación): un hombre con levita y sombrero de copa, de pie sobre una
+  plataforma de madera colgada a ≈ 9 m de altura dentro de un palacio enorme de hierro y cristal; una sola cuerda gruesa que sube y sale del
+  cuadro; a su lado, en una pasarela, un ayudante con un hacha levantada junto a la cuerda; abajo, pequeñita, la multitud con sombreros
+  mirando hacia arriba. Luz de día por el techo de cristal, polvo en los rayos. Sonido desde el fotograma 0: la cuerda cruje y la gente murmura.
+- «corten» (≈ 1,6 s): el hacha empieza a bajar.
+- Frase 2, un solo acento de cámara: EFECTO VÉRTIGO (la cámara se aleja mientras cierra el encuadre: el hombre queda igual de grande y el
+  suelo se hunde detrás de él) mirando la caída por el borde de la plataforma.
+- «todos» (≈ 4,6 s): el hacha toca la cuerda, saltan las fibras… y TODO SE CONGELA: fibras, polvo y la gente con la boca abierta, quietos
+  en el aire; silencio de golpe; la cámara sigue moviéndose despacio dentro del instante congelado.
+- «Dos años antes» (≈ 5 s): REBOBINADO de ≈ 0,8 s (todo va hacia atrás muy deprisa, el hacha sube, la gente camina de espaldas, un contador en
+  el aire baja 1854 → 1853 → 1852) y se pasa a la fábrica.
+
+FRASE → LO QUE SE VE (cada cosa aparece en la palabra que la nombra; regla 4: RELLENO ≈ 1 s por plano, CLAVE con el tiempo que necesite)
+
+1. «Este hombre ha pedido que le corten la cuerda.» — CLAVE (gancho: el clímax primero)
+   Ver «El inicio» arriba. Etiqueta pequeña «• ELISHA OTIS» NO (todavía no se sabe quién es: se nombra en la frase 3).
+2. «Si sale mal, se mata delante de todos.» — CLAVE (lo que se juega)
+   Efecto vértigo hacia el suelo y las caras que miran hacia arriba; «todos» → el hacha toca la cuerda y se congela.
+3. «Dos años antes, en una fábrica de camas, Elisha Otis tenía que subir máquinas colgadas de una cuerda.» — RELLENO (rebobinado + 3 planos)
+   «Dos años antes» → rebobinado con el contador 1854 → 1852. «fábrica de camas» → nave de ladrillo con cabeceros de hierro apilados (≈ 1 s).
+   «Elisha Otis» → él, en mangas de camisa, mirando hacia arriba por el hueco entre pisos, etiqueta «• ELISHA OTIS» (≈ 1 s).
+   «subir máquinas colgadas de una cuerda» → una plataforma con una máquina pesada sube por el hueco colgada de una cuerda que cruje (≈ 1,5 s).
+4. «Y si la cuerda se rompía, todo caía.» — CLAVE corta (el problema)
+   «se rompía» → la cuerda se deshilacha y se parte; «caía» → la plataforma con la máquina cae y se estrella abajo (polvo y astillas).
+5. «Así que inventó un freno: mientras la cuerda tira, un muelle se curva… y esconde dos garras.» — CLAVE (el mecanismo, paso a paso)
+   «inventó un freno» → estudio blanco (`engine/REFERENCIAS.md`, ref. 3): la plataforma sola, grande, entre dos guías de madera dentadas; sus
+   piezas vuelan a su sitio y se monta sola. «la cuerda tira» → la cuerda tira hacia arriba del centro de un muelle de carro (ballesta de hojas)
+   montado encima de la plataforma, etiqueta «• CUERDA». «un muelle se curva» → el muelle se arquea, «• MUELLE DE CARRO». «esconde dos garras»
+   → al arquearse, sus puntas tiran hacia dentro de dos garras de hierro, que quedan lejos de los dientes, «• GARRA».
+6. «Si la cuerda se rompe, el muelle se estira de golpe… y las garras se clavan en los dientes de las guías.» — CLAVE (el momento)
+   «se rompe» → la cuerda se parte (chasquido); «se estira de golpe» → el muelle se aplana y empuja las garras hacia fuera; «se clavan en los
+   dientes» → muy cerca: la garra entra en un diente de la guía (golpe metálico) y la plataforma se queda quieta tras bajar un poco,
+   «• GUÍA DENTADA». Que funcione como de verdad: la garra baja hasta el diente siguiente y apoya en su cara plana.
+7. «1854. Ahora sí: cortan la cuerda… la plataforma cae unos centímetros… y se para.» — CLAVE (vuelta al primer fotograma: el desenlace)
+   «1854» → corte por oscuridad al palacio de cristal, la MISMA composición del primer fotograma, rótulo 3D «NUEVA YORK · 1854» (≈ 1 s).
+   «Ahora sí: cortan la cuerda» → esta vez sin congelar: el hacha la corta y el trozo de arriba sale disparado hacia arriba.
+   «cae unos centímetros» → cámara lenta: la plataforma baja un palmo, el muelle se aplana y las garras saltan (plano muy cerca dentro de la
+   guía); «y se para» → golpe seco, la plataforma quieta; Otis ni se ha movido. Silencio de un instante.
+8. «“Todo a salvo, caballeros. Todo a salvo”.» — CLAVE (emoción)
+   Otis se quita el sombrero y saluda a la multitud; la frase aparece escrita en el aire, palabra a palabra, con letra de la época (y SIN
+   subtítulo abajo, como la cita de Tesla del Niágara); la gente aplaude y lanza sombreros.
+9. «Hoy tu ascensor cuelga de varios cables, y cada uno podría sostenerlo él solo.» — CLAVE (el «tú»)
+   Transición por oscuridad: la cámara baja por el hueco de la guía y sale en el hueco de un ascensor de hoy, en corte (genérico, sin marca):
+   la cabina con dos personas cuelga de seis cables de acero que pasan por la polea de arriba hasta el contrapeso. «varios cables» → se marcan
+   los seis («× 6»); «cada uno podría sostenerlo él solo» → cinco se desvanecen y la cabina sigue colgada de uno.
+10. «Y si se rompieran todos… lleva la idea de Otis: unas cuñas que muerden las guías. Se llama paracaídas.» — CLAVE (la respuesta para el «tú»)
+   «se rompieran todos» → los seis cables se parten y la cabina empieza a caer. «la idea de Otis» → arriba, la polea del limitador de
+   velocidad gira cada vez más deprisa hasta que sus contrapesos se abren y la bloquean (etiqueta pequeña «• LIMITADOR DE VELOCIDAD», sin
+   voz); su cable tira de la palanca de la cabina. «unas cuñas que muerden las guías» → muy cerca: dos cuñas de acero suben y aprietan la guía,
+   chispas, la cabina se para suave. «Se llama paracaídas» → etiqueta grande «• PARACAÍDAS».
+11. «Mándaselo a quien sube andando por miedo al ascensor.» — RELLENO (cierre y bucle)
+   La cabina vuelve a subir por el hueco hacia la oscuridad de arriba → corte en la oscuridad al palacio de cristal de 1854, con el hacha
+   levantada: el último fotograma es el primero.
+
+PIEZAS 3D (una por escenario, en paralelo): palacio de cristal de 1854 (plataforma, guías, Otis, ayudante con hacha, cuerda que se corta,
+multitud, techo de cristal) · fábrica de camas de 1852 (nave, cabeceros, hueco, plataforma con máquina, cuerda que se rompe y caída) ·
+mecanismo en estudio blanco (plataforma, muelle de carro, garras, guías dentadas; tensión y rotura) · ascensor de hoy en corte (hueco,
+cabina, seis cables, polea, contrapeso, limitador, paracaídas con cuñas) · efectos (congelado, rebobinado con contador, cortes por oscuridad).
+SONIDO (biblioteca del canal, uno por suceso): cuerda que cruje y multitud (0 s), hacha (`madera_toc`/`golpe`), congelar (`congelar`),
+rebobinar (`rebobina`), fábrica (`fabrica`), cuerda que se rompe (`rotura`), caída (`caida`), muelle (`muelles`), garras (`metal`/`clunk`),
+aplausos (`multitud`), ascensor (`ascensor`), cables (`rotura`), paracaídas (`frenar`/`acero`).
