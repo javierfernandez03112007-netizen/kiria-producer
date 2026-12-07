@@ -561,13 +561,22 @@ export async function build(S) {
   // marcas del roce en la hoja de la guía izquierda (aparecen al morder)
   const rayas = [];
   for (const b of [-1, 1]) { const m = malla(G, uvY(new THREE.PlaneGeometry(1, 1), 0.2), M.raya, false, true); m.visible = false; rayas.push({ m, b }); }
+  // tapa (solo al final de «cierre»): una placa negra, de pie, justo delante de la cámara; al subir, la cámara pasa por detrás y el cuadro
+  // se va a negro en 4 fotogramas, de arriba abajo (sin fundido). No da sombra ni recibe luz. Origen: el centro de su borde de abajo, que
+  // es suave (1,2 cm de transparente a opaco: así de cerca, desenfocada, una cosa no tiene el borde nítido)
+  const gT = new THREE.BufferGeometry(), sT = 0.006;
+  gT.setAttribute('position', new THREE.Float32BufferAttribute([-1.5, -sT, 0, 1.5, -sT, 0, -1.5, sT, 0, 1.5, sT, 0, -1.5, 2, 0, 1.5, 2, 0], 3));
+  gT.setAttribute('color', new THREE.Float32BufferAttribute([0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1], 4));
+  gT.setIndex([0, 1, 3, 0, 3, 2, 2, 3, 5, 2, 5, 4]);
+  const tapa = new THREE.Mesh(gT, new THREE.MeshBasicMaterial({ color: 0xffffff, vertexColors: true, transparent: true, depthWrite: false, side: THREE.DoubleSide }));
+  tapa.name = 'tapa'; tapa.visible = false; G.add(tapa);
   // luces: principal con sombra (entra por el corte), contra y relleno; todas dentro de G
   const key = new THREE.SpotLight(0xfff2e4, 0, 60, 0.5, 0.8, 2); key.castShadow = true;
   key.shadow.mapSize.set(2048, 2048); key.shadow.bias = -0.00012; key.shadow.normalBias = 0.015; key.shadow.camera.near = 0.3; key.shadow.camera.far = 60;
   G.add(key, key.target);
   const contra = new THREE.DirectionalLight(0xd8e4f0, 0); G.add(contra, contra.target);
   const relleno = new THREE.PointLight(0xe8eef5, 0, 12, 2); G.add(relleno);
-  A = { G, M, cab, cw, lim, ten, cab6, ch, rayas, key, contra, relleno, hormC: M.horm.color.clone(), galvC: M.galv.color.clone(), corteC: M.corte.color.clone() }; DBG.A = A;
+  A = { G, M, cab, cw, lim, ten, cab6, ch, rayas, tapa, key, contra, relleno, hormC: M.horm.color.clone(), galvC: M.galv.color.clone(), corteC: M.corte.color.clone() }; DBG.A = A;
   pon(estadoBase());
   return { G };
 }
@@ -575,7 +584,7 @@ export async function build(S) {
 // ------------------------------------------------------------------ ESTADO de la máquina en un instante y cómo se pinta
 function estadoBase() {
   return { yc: Y0, ycw: cwY(Y0), roto: [-1, -1, -1, -1, -1, -1], tb: 0, marca: [0, 0, 0, 0, 0, 0], vis: [1, 1, 1, 1, 1, 1], rcab: 0, rcw: 0, gov: 0, abre: 0, fijo: 0,
-    dgov: 0, fi: F0, roce: null, chispa: null, mira: 0, dcw: 0, ycR: [], tRot: 0, obt: 0, gente: true, luzCabina: true };
+    dgov: 0, fi: F0, roce: null, chispa: null, mira: 0, dcw: 0, ycR: [], tRot: 0, obt: 0, gente: true, luzCabina: true, tapa: null };
 }
 const bRot = k => YS + 0.42 + 0.16 * rnd(k * 3.1 + 2);   // altura de la rotura (cabina)
 const _pts = []; for (let i = 0; i < 40; i++) _pts.push(V(0, 0, 0));
@@ -668,6 +677,8 @@ function pon(e) {
   // ---- personas (solo cuando se ven: los esqueletos cuestan) y luz de la cabina; miran hacia arriba al romperse los cables
   for (const q of cab.gente) q.p.G.visible = e.gente;
   cab.luz.visible = e.luzCabina;
+  // ---- tapa del final (e.tapa: centro de su borde de abajo)
+  A.tapa.visible = !!e.tapa; if (e.tapa) A.tapa.position.copy(e.tapa);
   for (const q of cab.gente) {
     const b = q.p.bone; b.head.quaternion.copy(q.qc).multiply(new THREE.Quaternion().setFromEuler(new THREE.Euler(e.mira * 0.6, 0, 0)));
     b.neck01.quaternion.copy(q.qn).multiply(new THREE.Quaternion().setFromEuler(new THREE.Euler(e.mira * 0.4, 0, 0)));
@@ -782,6 +793,8 @@ const LZ = {
   heroe: CL => ({ kPos: CL(0.30, 0.05, 1.7), kTgt: CL(-0.76, -0.58, 0.0), kE: 5.5, kAng: 0.42, contra: 1.2, cDir: V(-0.6, 0.8, -0.7), relleno: 0.45, rPos: CL(-0.25, -0.45, 0.55), cabina: 0, fondo: 0.55, env: 0.45 }),
   // al volver a subir: la luz se queda abajo, donde se paró la cabina
   sube: () => ({ kPos: V(-2.2, YPARA + 5.5, 6.5), kTgt: V(0.0, YPARA + 1.4, -0.3), kE: 2.3, kAng: 0.55, contra: 0.8, cDir: V(0.5, 1, -0.9), relleno: 1.2, rPos: V(0.7, YPARA + 3.8, 0.35), cabina: 2.6, fondo: 0.8, env: 0.25 }),
+  // y al final, mirando arriba: la del hueco (como en «cables») más alta, para que lo de arriba se lea hasta que la cámara pasa tras la tapa
+  alto: () => ({ kPos: V(-3.0, YPARA + 13.0, 8.0), kTgt: V(0.2, YPARA + 7.5, -0.4), kE: 2.13, kAng: 0.55, contra: 0.8, cDir: V(0.5, 1, -0.9), relleno: 3.0, rPos: V(0.7, YPARA + 9.0, 0.35), cabina: 2.6, fondo: 1, env: 0.25 }),
 };
 const profund = (S, P) => P.clone().sub(S.cam.position).dot(S.cam.getWorldDirection(V(0, 0, 0)));
 
@@ -827,7 +840,7 @@ function planoCables(S, tl, o) {
   pon(e);
   const c = camino(clavesCables(o), tl);
   ponCam(S, c.p, c.l, c.fov);
-  const ent = aplicaLuz(LZ.hueco(), sm(tl, 0.02, 0.5));   // arriba, el hueco está a oscuras: la luz llega al bajar
+  const ent = aplicaLuz(LZ.hueco(), sm(tl, 0, 0.07));   // entra desde lo oscuro: la luz del hueco llega en los 4 primeros fotogramas
   const rot = [];
   const op6 = sm(tl, tCb, tCb + 0.12) * (1 - sm(tl, tCa, tCa + 0.3));
   if (op6 > 0.003) {
@@ -997,8 +1010,8 @@ function rhoCorona(K) {
 
 // «Mándaselo a quien sube andando por miedo al ascensor.»
 // La cabina vuelve a subir (al subir, las cuñas bajan y se sueltan); la cámara sube con ella, se aparta para ver a la gente dentro (a salvo)
-// y sigue subiendo, mirando arriba, hacia lo oscuro del hueco. (Los cables y el contrapeso vuelven a su sitio mientras no se ven: la
-// rotura era un «y si…».)
+// y sigue subiendo, mirando arriba, hasta que pasa por detrás de la tapa (negro en los 3 últimos fotogramas). (Los cables y el contrapeso
+// vuelven a su sitio mientras no se ven: la rotura era un «y si…».)
 const subeC = t => { const x = t / 0.5; return 0.8 * (t < 0.5 ? x * x * x - x * x * x * x / 2 : 0.5 + 2 * (t - 0.5)); };   // arranca sin tirón y sigue a 1,6 m/s
 function planoCierre(S, tl, o) {
   const dur = o.dur || 1.73;
@@ -1011,19 +1024,23 @@ function planoCierre(S, tl, o) {
   e.dgov = dg; e.gov = -dg / GV.r; e.abre = lerp(ALOCK, 0.03, sm(sube, DC, DC + 0.4));
   A.rhoCorona = rhoCorona({ DL: DLF });
   e.roce = { y0: YPARA + YB - 0.065, y1: Y0 - (DLF + DC) + YB + 0.035 };   // las marcas se quedan en la guía
-  pon(e);
   const cab = t => V(0, YPARA + subeC(t), 0);
   const K = [
     { t: 0, p: PH, l: LH, f: 42, ap: cab, al: cab, vp: VH, vuelo: [0.45, 0.2], pasos: [] },
     { t: 0.24 * dur, p: V(-0.25, 0.45, 1.9), l: V(-0.62, -0.45, 0.05), f: 44, ap: cab, al: cab, vp: V(-0.30, 2.5, 3.1), vl: V(0.05, 0.8, 0) },   // se aparta y sube sin dejar de mirar abajo (a la gente no se la ve desde abajo)
     { t: 0.55 * dur, p: V(-0.30, 1.55, 3.4), l: V(0.0, 1.0, -0.3), f: 46, ap: cab, al: cab, vp: V(0.1, 2.2, 1.2), vl: V(0.05, 2.4, 0) },      // la cabina entera, la gente de espaldas
-    { t: dur, p: V(-0.15, 3.6, 4.3), l: V(0.0, 7.4, -0.4), f: 50, ap: cab, al: cab, vp: V(0.05, 3.0, 0.3), vl: V(0, 3.4, 0) },              // mirando arriba, a lo oscuro
+    { t: dur, p: V(-0.15, 3.6, 4.3), l: V(0.0, 7.4, -0.4), f: 50, ap: cab, al: cab, vp: V(0.05, 3.0, 0.3), vl: V(0, 3.4, 0) },              // mirando arriba, sin dejar de subir
   ];
+  // la tapa: su borde de abajo, 4 cm por encima y 21 cm por delante de donde está la cámara 2 fotogramas antes del final. La cámara pasa por
+  // debajo de ella (va hacia atrás mientras sube) y luego sube por detrás: el borde baja por el cuadro en 4 fotogramas y lo deja negro
+  const r0 = camino(K, dur - 0.037).p;
+  e.tapa = V(r0.x, r0.y + 0.043, r0.z - 0.206);
+  pon(e);
   const c = camino(K, tl);
   ponCam(S, c.p, c.l, c.fov);
   const yc = e.yc, CL = (x, y, z) => V(x, yc + y, z);
-  const L = luzEn([{ t: 0, L: () => LZ.heroe(CL) }, { t: 0.46 * dur, L: LZ.sube }, { t: dur, L: LZ.sube }], tl);
-  const ent = aplicaLuz(L, 1 - sm(tl, dur - 0.75, dur - 0.04));   // arriba, a oscuras
+  const L = luzEn([{ t: 0, L: () => LZ.heroe(CL) }, { t: 0.46 * dur, L: LZ.sube }, { t: 0.82 * dur, L: LZ.alto }, { t: dur, L: LZ.alto }], tl);
+  const ent = aplicaLuz(L);   // el hueco sigue encendido hasta el final: lo oscuro lo pone la tapa
   const op = 1 - sm(tl, 0.1, 0.32), rot = op > 0.003 ? [rotuloParacaidas(S, CL, op)] : [];
-  return { ...ent, rotulos: rot, fundido: sm(tl, dur - 0.05, dur), exposicion: 1.0 };   // el negro solo en los 3 últimos fotogramas
+  return { ...ent, rotulos: rot, fundido: sm(tl, dur - 0.05, dur - 0.04), exposicion: 1.0 };   // negro del todo solo en los 3 últimos fotogramas (ya tapados)
 }
