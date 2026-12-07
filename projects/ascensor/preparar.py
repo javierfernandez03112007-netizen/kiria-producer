@@ -27,6 +27,7 @@ TEXTURES = {   # nombre corto → id de Poly Haven (diff, nor, rough, ao a 2k). 
     "tarima": "old_wood_floor", "hierro_pintado": "rusty_painted_metal", "roble": "oak_veneer_01",
     # fabrica.js: ladrillo de la nave, vigas y pies derechos de madera basta, suelo de tablas gastadas
     "ladrillo_fabrica": "factory_brick", "viga": "rough_wood", "tablas": "worn_planks",
+    "suelo_fabrica": "raw_wooden_floor_01", "tablas_grises": "brown_planks_09",   # fabrica.js: suelo basto con nudos y polvo; tablero de la plataforma
     # freno.js: madera limpia de catálogo para la plataforma y las guías dentadas en el estudio blanco; hierro forjado de las garras
     "madera_fina": "fine_grained_wood", "hierro_forjado": "rusty_metal_02",
     # ascensor.js: hormigón del hueco, chapa de la cabina y de las guías
