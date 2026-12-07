@@ -1129,18 +1129,27 @@ function geoHacha() {
 }
 // trayectoria del golpe (espacio del cuerpo, con el cuerpo ya posado): pomo y dirección del mango según k
 function golpe(P, k) {
-  const hR = enCuerpo(P, 'upperarm01.R'), pecho = enCuerpo(P, 'spine01');
-  const e = eGolpe(k);
-  // el mango gira en un plano en diagonal (de arriba a la derecha y atrás → abajo a la izquierda y delante): θ desde «arriba»
-  const th = lerp(-1.05, 2.35, e);
-  const up = n3(-0.5, 1, 0.05), fw = n3(0.16, 0, 1), dir = up.clone().multiplyScalar(Math.cos(th)).addScaledVector(fw, Math.sin(th)).normalize();
-  // pomo (la mano izquierda): delante del hombro derecho a la altura de la barbilla → delante del vientre, algo a la izquierda
-  const pomo0 = hR.clone().add(V(0.07, 0.13, 0.17)), pomo1 = V(0.07, pecho.y - 0.32, pecho.z + 0.36);
-  const u = sm(e, 0.0, 1);
-  const pomo = pomo0.clone().lerp(pomo1, u).add(V(0, 0.06 * Math.sin(u * Math.PI), 0.1 * Math.sin(u * Math.PI)));
-  // el filo mira hacia donde va el golpe (perpendicular al mango, en el plano del golpe)
-  const tg = up.clone().multiplyScalar(-Math.sin(th)).addScaledVector(fw, Math.cos(th)).normalize();
-  return { pomo, dir, filoHacia: tg };
+  // claves del golpe (espacio del cuerpo, relativas al hombro derecho y al pecho, que ya están girados por la pose):
+  // 0 = levantada sobre el hombro derecho (la hoja detrás, arriba) · 0,35 = pasa por encima de la cabeza · 0,6 = mango horizontal delante
+  // del pecho (aquí suele tocar la cuerda) · 1 = hoja abajo delante del cuerpo, a la izquierda
+  const hR = enCuerpo(P, 'upperarm01.R'), pe = enCuerpo(P, 'spine01');
+  const E = [0, 0.35, 0.6, 1];
+  const Kp = [hR.clone().add(V(0.12, 0.1, 0.12)), hR.clone().add(V(0.2, 0.2, 0.3)), pe.clone().add(V(-0.02, 0.06, 0.46)), pe.clone().add(V(0.06, -0.3, 0.38))];
+  const Dd = [n3(-0.35, 0.8, -0.5), n3(-0.1, 0.85, 0.5), n3(0.25, 0.1, 1), n3(0.3, -0.7, 0.65)];
+  const en = e => {        // posición del pomo y dirección del mango para el parámetro del arco e (Catmull-Rom entre claves)
+    e = cl(e); let i = 0; while (i < 2 && e > E[i + 1]) i++;
+    const t = (e - E[i]) / (E[i + 1] - E[i]), g = (A, j) => A[Math.max(0, Math.min(3, j))];
+    const cr = (A) => { const p0 = g(A, i - 1), p1 = g(A, i), p2 = g(A, i + 1), p3 = g(A, i + 2), t2 = t * t, t3 = t2 * t;
+      return p1.clone().multiplyScalar(2).add(p2.clone().sub(p0).multiplyScalar(t)).add(p0.clone().multiplyScalar(2).sub(p1.clone().multiplyScalar(5)).add(p2.clone().multiplyScalar(4)).sub(p3).multiplyScalar(t2))
+        .add(p1.clone().multiplyScalar(3).sub(p0).sub(p2.clone().multiplyScalar(3)).add(p3).multiplyScalar(t3)).multiplyScalar(0.5); };
+    return { pomo: cr(Kp), dir: cr(Dd).normalize() };
+  };
+  const e = eGolpe(k), a = en(e);
+  // el filo mira hacia donde va la hoja (perpendicular al mango)
+  const h = q => q.pomo.clone().addScaledVector(q.dir, HACHA.largo);
+  const e0 = Math.max(0, Math.min(e - 0.01, 0.98)), b0 = en(e0), b1 = en(e0 + 0.02);
+  const mv = h(b1).sub(h(b0)), tg = mv.sub(a.dir.clone().multiplyScalar(mv.dot(a.dir))).normalize();
+  return { pomo: a.pomo, dir: a.dir, filoHacia: tg, e };
 }
 // tiempo del golpe: arranca despacio y acelera (como un golpe de verdad)
 const eGolpe = k => { k = cl(k); return k * k * (2.2 - 1.2 * k); };
@@ -1169,10 +1178,10 @@ function manosHacha(P) {
   // el hacha: pomo en g.pomo, mango a lo largo de g.dir, filo hacia delante en el plano del golpe
   const y = g.dir.clone(), zf = g.filoHacia.clone().sub(y.clone().multiplyScalar(g.filoHacia.dot(y))).normalize(), x = new THREE.Vector3().crossVectors(y, zf);
   h.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(x, y, zf)); h.position.copy(g.pomo); h.updateMatrix();
-  // manos: la izquierda junto al pomo; la derecha más arriba al principio y baja hacia la izquierda al golpear
-  const dR = lerp(0.42, 0.17, sm(M.k, 0.1, 0.85)), dL = 0.06;
-  agarrar(P, 'L', g.pomo.clone().addScaledVector(g.dir, dL), g.dir.clone().negate(), { antebrazo: V(-0.5, 0.2, 1), codo: V(0.6, -1, -0.1) });
-  agarrar(P, 'R', g.pomo.clone().addScaledVector(g.dir, dR), g.dir.clone().negate(), { antebrazo: V(-0.3, 0.3, 1), codo: V(-1, -0.8, -0.2) });
+  // manos: la izquierda junto al pomo; la derecha cerca de la hoja al principio y resbala hacia la izquierda al golpear
+  const dR = lerp(0.4, 0.14, sm(g.e, 0.15, 0.65)), dL = 0.06, u = sm(g.e, 0.2, 0.9);
+  agarrar(P, 'L', g.pomo.clone().addScaledVector(g.dir, dL), g.dir.clone().negate(), { antebrazo: V(-0.5, 0.2, 1), codo: V(lerp(0.4, 0.8, u), -1, lerp(0.3, -0.1, u)) });
+  agarrar(P, 'R', g.pomo.clone().addScaledVector(g.dir, dR), g.dir.clone().negate(), { antebrazo: V(-0.3, 0.3, 1), codo: V(-1, lerp(-0.4, -1, u), lerp(-0.1, -0.2, u)) });
   return true;
 }
 
