@@ -7,9 +7,10 @@
 import * as THREE from 'three';
 import * as R from '../../../bomberados/plantillas/realismo/realismo.js';
 
-let CHM = {}, FUM = {};
+let CHM = {}, FUM = {}, PEM = {};
 try { CHM = await import('./chalet_obj.js'); } catch (e) { console.log('aviso: sin chalet_obj.js (provisional)', e); }
 try { FUM = await import('./fuego_casa.js'); } catch (e) { console.log('aviso: sin fuego_casa.js (provisional)', e); }
+try { PEM = await import('./perro_obj.js'); } catch (e) { console.log('aviso: sin perro_obj.js', e); }
 
 // ------------------------------------------------------------------ utilidades
 const cl = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
@@ -34,7 +35,7 @@ const cam = new THREE.PerspectiveCamera(40, W2 / H2, 0.03, 4000);
 // ------------------------------------------------------------------ el mundo
 // Marco (chalet_obj.js): la calle a lo largo de X; la fachada del chalet en z = 0 mirando a +Z (la calle); jardín z ∈ [0,5],
 // verja en z = 5, acera z ∈ [5,7], calzada z ∈ [7,14], acera de enfrente z ∈ [14,16].
-let CH, F, AB, BOM, MANDO, DUENO, VECINO, B2, B3, LANZA, MASC;
+let CH, F, AB, BOM, MANDO, DUENO, VECINO, B2, B3, LANZA, MASC, PERRO = null;
 const CUR = [];
 const mirar = (P, x, z) => { P.G.rotation.y = Math.atan2(x - P.G.position.x, z - P.G.position.z); };
 const enCuerpo = (P, w) => { P.G.updateMatrixWorld(true); P.mesh.updateMatrixWorld(true); return P.mesh.worldToLocal(w.clone()); };
@@ -136,7 +137,7 @@ async function build() {
   DUENO = R.curioso({ seed: 31, cuerpo: 'hombre', arriba: 0x5b6470, abajo: 0x2c3340 }); DUENO.G.position.copy(CH.duenoSitio); scene.add(DUENO.G);
   mirar(DUENO, CH.ventanaPerro.x, CH.ventanaPerro.z);
   { DUENO.posar('depie'); const hom = DUENO.mundo('upperarm01.R'), d = CH.ventanaPerro.clone().sub(hom).normalize(), q = DUENO.G.quaternion.clone().invert(); d.applyQuaternion(q);
-    DUENO.posar('señalando', { hacia: d, cabeza: [0, 0.35] }); }
+    DUENO.posar('señalando', { hacia: d, cabeza: [0, -0.4] }); }
   VECINO = R.curioso({ seed: 44, cuerpo: 'mujer' }); VECINO.G.position.copy(CH.duenoSitio).add(V(-0.55, 0, 0.42)); scene.add(VECINO.G);
   mirar(VECINO, CH.duenoSitio.x + 0.3, CH.duenoSitio.z - 0.6);
   VECINO.posar('depie', { cabeza: [0.2, 0.15] });
@@ -173,6 +174,9 @@ async function build() {
     V(vp.x + 0.1, 0.05, vp.z + 0.15), V(vp.x - 0.05, 0.05, vp.z - 0.9), V(bp.x - 0.25, 0.05, 3.0), V(bp.x + 0.15, 0.05, 1.7), V(bp.x + 0.05, 0.08, 0.95), lz.clone().add(V(0.05, -0.55, 0.35)), lz];
   scene.add(makeManguera(pts));
 
+  // el perro, de pie tras el cristal de su ventana, con las patas en el alféizar (el humo de dentro empieza detrás de él)
+  { const hv = CH.huecos.slice().sort((a, b) => a.centro.distanceTo(CH.ventanaPerro) - b.centro.distanceTo(CH.ventanaPerro))[0];
+    if (PEM.makePerro && hv) { try { PERRO = PEM.makePerro({ hueco: hv, cristal: CH.cristalFondo ?? 0.12 }); scene.add(PERRO.G); hv.humoDesde = 0.8; } catch (e) { console.log('aviso: perro_obj.js falla', e); PERRO = null; } } }
   // el fuego y el humo
   try { F = FUM.makeFuegoCasa ? FUM.makeFuegoCasa(R, { scene, renderer, huecos: CH.huecos, viento: V(1.2, 0, -0.8), seed: 3 }) : null; } catch (e) { console.log('aviso: fuego_casa.js falla', e); F = null; }
   if (!F) F = stubFuego();
@@ -192,6 +196,7 @@ const hueco = n => (CH.huecos.find(h => h.nombre === n) || CH.huecos[0]);
 function animar(t) {
   CH.set && CH.set(t, cam, renderer);
   F.set && F.set(t, cam, { k: 1 });
+  PERRO && PERRO.set(t);
 }
 function setupTimes() {
   T = { ...CUE, end: END };
@@ -225,7 +230,9 @@ function setupTimes() {
   // 10 · «Es un ser vivo con sensibilidad»: la ventana del perro, con el humo detrás del cristal
   shot(T.es5 - 0.3, t => { const k = e2(pr(t, T.es5 - 0.3, T.entonces - T.es5)); return lookAt(V(vp.x - mx(0.9, 0.6, k), mx(2.6, 3.1, k), mx(5.2, 4.0, k)), vp.clone().add(V(0, -0.1, 0)), mx(36, 32, k)); }, 'ventana', true);
   // 11 · «Entonces… ¿cuenta como una vida, o como una cosa?»: por detrás del dueño que señala, sujeto por la vecina
-  shot(T.entonces - 0.3, t => { const k = e2(pr(t, T.entonces - 0.3, T.si7 - T.entonces)), o = du(); return lookAt(V(o.x + mx(-0.9, -0.6, k), mx(1.85, 1.8, k), o.z + mx(2.4, 1.9, k)), V(mx(o.x * 0.5 + vp.x * 0.5, vp.x * 0.7, k), mx(3.2, 3.8, k), mx(2.5, 0.8, k)), 42); }, 'dueno', true);
+  //      (la cámara en la línea hombro → ventana, un poco por debajo: así el dedo cae encima de la ventana)
+  shot(T.entonces - 0.3, t => { const k = e2(pr(t, T.entonces - 0.3, T.si7 - T.entonces)), s = DUENO.mundo('upperarm01.R'), d = vp.clone().sub(s).normalize(), f = V(d.x, 0, d.z).normalize();
+    return lookAt(s.clone().addScaledVector(d, -mx(1.45, 1.2, k)).add(V(-f.z * 0.25, 0.25, f.x * 0.25)), vp.clone().add(V(0, mx(0.1, 0.25, k), 0)), mx(42, 38, k)); }, 'dueno', true);
   // 12 · «Si el bombero fueras tú, ¿entrarías?»: por encima del hombro del bombero, la puerta y el pasillo lleno de humo
   shot(T.si7 - 0.3, t => { const k = e2(pr(t, T.si7 - 0.3, T.c - T.si7)), c = casco(); return lookAt(V(c.x + mx(0.42, 0.3, k), c.y + mx(0.16, 0.1, k), c.z + mx(0.75, 0.42, k)), V(pu.x, mx(1.35, 1.25, k), pu.z - 3.0), mx(52, 48, k)); }, 'entrarias', true);
   //     «C: no, mi vida vale más»: desde dentro del pasillo: la silueta del bombero en la puerta, con el humo encima
@@ -387,7 +394,7 @@ function card(y, L, text, a) {
 async function overlay(t) {
   g.setTransform(PRX, 0, 0, PRX, 0, 0); g.clearRect(0, 0, W2, H2); g.globalAlpha = 1;
   if (!window.SIN_TEXTOS) captions(t);
-  const ventanaP = CH.ventanaPerro;
+  const ventanaP = PERRO ? PERRO.cabeza() : CH.ventanaPerro;
   // el perro, dentro
   callout(t, T.perro1 + 0.1, T.y1 - 0.25, ventanaP, 'SU PERRO', RED2, -230, -250);
   // el mando
