@@ -1287,7 +1287,7 @@ export function plano(S, nombre, tl, o = {}) {
       V0.position.copy(enPantalla(cam, 0, 0, 0.3)); V0.quaternion.copy(cam.quaternion); V0.scale.setScalar(anchoPant(cam, 2.6, 0.3) * 1.2);
       V0.material.opacity = sm(v, 0, 0.7);
       V2.position.copy(enPantalla(cam, 0, 0, 0.25)); V2.quaternion.copy(cam.quaternion); V2.scale.setScalar(anchoPant(cam, 3.0, 0.25) * 2);
-      V2.material.opacity = 0.9 * sm(v, 0.3, 1);
+      V2.material.opacity = sm(v, 0.3, 0.95);           // el último fotograma, polvo claro sin nada detrás (= el primero de «muelle»)
       r.exposicion = 1 + 0.6 * v;
     }
   }

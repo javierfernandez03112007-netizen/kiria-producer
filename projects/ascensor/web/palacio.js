@@ -889,12 +889,17 @@ function ponerCuerda(S, st) {
   const fin = V(0.22 * Math.sin(k * 6) * (1 - sube) * sm(k, 0, 0.15), lerp(yc + 0.02, YPOL - RPOL * 0.2, sube), -0.14 * sube * (1 - sube) * 4);
   for (let i = 0; i <= 10; i++) { const u = i / 10; pts.push(fin.clone().lerp(top, u).add(V(0.3 * Math.sin(u * PI) * Math.sin(k * 9 + u * 4) * (1 - sube) * (1 - u), 0, 0.12 * Math.sin(u * PI) * (1 - sube)))); }
   tramo(S, 'cuerdaArriba', pts, RCU, yc - ojo.y);
-  const cae = sm(k, 0.0, 0.8), p2 = [], L = yc - ojo.y;
-  for (let i = 0; i <= 10; i++) {
-    const u = i / 10, s = u * L;   // longitud desde el ojo
-    // de pie y tensa → se dobla y cae hacia delante, apoyada en el travesaño
-    const ang = cae * (PI * 0.55) * sm(u, 0.0, 0.7);
-    p2.push(V(0.04 * cae * Math.sin(u * 3), ojo.y + s * Math.cos(ang) * (1 - 0.15 * cae * u), s * Math.sin(ang) * 0.95 + 0.01));
+  // el de abajo (atado al ojo del muelle) se vence hacia delante como un palo que cae: sube 6 cm recto, dobla por un codo de 9 cm y queda
+  // colgando por delante del travesaño (a 18 cm de la cuerda, sin tocarlo), con un vaivén pequeño que se apaga
+  const L = yc - ojo.y, b0 = 0.06, rr = 0.09, tq = st.tCorte ?? 0, yb = ojo.y + b0, p2 = [], N = 24;
+  const phi = PI * sm(k, 0, 1) + (k >= 1 ? 0.05 * Math.exp(-(tq - 0.7) * 1.6) * Math.sin((tq - 0.7) * 4.2) : 0);
+  for (let i = 0; i <= N; i++) {
+    const sL = i / N * L;
+    if (sL <= b0) { p2.push(V(0, ojo.y + sL, 0)); continue; }
+    const sa = sL - b0, arc = rr * Math.min(phi, PI);
+    if (sa <= arc) { const al = sa / rr; p2.push(V(0, yb + rr * Math.sin(al), rr - rr * Math.cos(al))); continue; }
+    const d = sa - arc, Ls = Math.max(L - b0 - arc, 0.01), comba = 0.22 * Math.sin(Math.min(phi, PI)) * (d / Ls) ** 2;
+    p2.push(V(0, yb + rr * Math.sin(Math.min(phi, PI)) + Math.cos(phi) * d - comba, rr - rr * Math.cos(Math.min(phi, PI)) + Math.sin(phi) * d));
   }
   tramo(S, 'cuerda', p2);
 }
@@ -1342,22 +1347,21 @@ function rail2(S, m) {
   if (RAIL2) return RAIL2;
   const F = salida(), K = [];
   for (let i = 0; i <= 18; i++) { const t = S_A * i / 18; K.push(kF(t, F, t)); }   // la salida del hueco hasta A
-  const g = V(0.935, E.yDiente + 0.025, 0);   // donde se clavará la punta de la garra
-  const D = m._salvo, fin = m._salvo_fin, para = m.para;
+  const D = m._salvo, fin = m._salvo_fin, para = m.para, yG = E.yDiente;   // (la garra izquierda: la de la luz buena y la de Otis)
   K.push(
-    kM(2.55, V(-0.95, 4.3, 12.4), V(-0.2, 11.4, 0), 42),                       // empuja subiendo hacia la torre
-    kM(3.15, V(-1.7, 9.2, 7.6), V(0, 12.7, 0), 36),                             // «cortan»: el hacha, la cuerda y Otis, de medio lejos
-    kM(3.75, V(-1.5, 9.6, 6.6), V(0.05, 12.5, 0), 35),
-    kM(4.40, V(0.05, 11.15, 2.35), V(0.8, 11.3, 0), 34),                        // hacia la garra derecha
-    kM(m.cae, V(0.55, g.y + 0.10, 0.62), g.clone().add(V(0, -0.02, 0)), 34),    // «cae»: muy cerca de la garra y el diente
-    kM(para, V(0.70, g.y + 0.07, 0.38), g.clone().add(V(0.01, -0.03, 0)), 33),  // «para»
-    kM(para + 0.18, V(0.715, g.y + 0.068, 0.37), g.clone().add(V(0.01, -0.03, 0)), 33),
-    kM(D - 0.12, V(1.30, g.y + 0.2, 0.78), V(0.95, g.y + 0.05, 0), 38),         // se aparta a la derecha (aún mirando la guía)
-    kM(D + 0.28, V(1.78, 11.6, -0.1), V(0.2, 11.0, 0.3), 42),                  // rodea la guía
-    kM(D + 0.73, V(1.62, 11.75, -1.3), V(-0.35, 10.3, 0.75), 44),              // detrás de Otis: él de espaldas, la multitud delante
-    kM(fin - 0.58, V(1.52, 11.68, -1.42), V(-0.3, 10.2, 0.8), 44),
-    kA(fin - 0.24, V(1.45, 10.6, -0.5), 112, -27, 45),                         // baja pegada a la guía
-    { ...kA(fin, V(1.14, 9.62, 0.0), 90, -25, 46), v: { x: -0.3, y: -3.2, z: 1.0, yaw: 0, pitch: 0, roll: 0, fov: 0 } },
+    kM(2.55, V(-0.95, 4.3, 12.4), V(-0.2, 11.4, 0), 42),                        // empuja subiendo hacia la torre
+    kM(m.cortan + 0.02, V(-1.4, 9.9, 6.6), V(0.05, 12.5, 0), 34),               // «cortan»: el hacha, la cuerda y Otis, de medio lejos
+    kM(3.75, V(-1.5, 10.5, 5.4), V(-0.1, 12.2, 0), 35),                          // el trozo de arriba sale disparado
+    kM(4.35, V(-1.55, 11.7, 2.6), V(-0.8, 11.4, 0), 38),                         // hacia la garra izquierda, por encima de Otis
+    kM(m.cae, V(-0.55, yG + 0.545, 1.0), V(-0.9, yG + 0.105, 0), 40),           // «cae»: la garra, el muelle y los dientes
+    kM(para, V(-0.62, yG + 0.425, 0.78), V(-0.92, yG + 0.075, 0), 38),          // «para»
+    kM(para + 0.18, V(-0.625, yG + 0.423, 0.775), V(-0.92, yG + 0.075, 0), 38),
+    kM(D - 0.1, V(-1.45, 11.55, 0.85), V(-0.95, 11.3, 0), 40),                   // rodea la guía izquierda por fuera
+    kM(D + 0.28, V(-2.05, 11.4, 0.05), V(-0.6, 10.8, 0.6), 44),                  // Otis de espaldas, quieto
+    kM(D + 0.6, V(-2.2, 11.2, -0.4), V(-0.3, 10.4, 1.0), 44),                    // «Todo a salvo»: de tres cuartos por detrás, la multitud delante
+    kM(fin - 0.58, V(-2.14, 11.14, -0.56), V(-0.3, 10.35, 1.0), 44),
+    kA(fin - 0.24, V(-1.5, 10.35, -0.3), -165, -26, 45),                         // baja pegada a la guía (por detrás, en sombra)
+    { ...kA(fin, V(-1.02, 9.62, -0.12), -180, -25, 46), v: { x: 0.4, y: -3.0, z: 0, yaw: 0, pitch: 0, roll: 0, fov: 0 } },
   );
   RAIL2 = rail(K);
   return RAIL2;
@@ -1387,16 +1391,18 @@ function secDesenlace(S, s, m) {
     const curva = 1 - sm(s, tCa + 0.05, tCa + 0.5);
     const fib = s > tCo ? (s - tCo) * 0.35 : -1;
     const susto = s > tPl;
-    escena(S, { T: susto ? s - tPl : 30 + s * 0.5, k, corte, partida, baja, curva, fibras: s < tCo + 1.6 ? fib : -1, modo: susto ? 'susto' : 'mirar', mop: { k: 1 } });
+    escena(S, { T: susto ? s - tPl : 30 + s * 0.5, k, corte, partida, tCorte: s - tCu, baja, curva, fibras: s < tCo + 1.6 ? fib : -1, modo: susto ? 'susto' : 'mirar', mop: { k: 1 } });
     // «NUEVA YORK · 1854», letra a letra mientras sale del hueco, arriba
     const a0 = (m.anio ?? 0.15) + 0.15, letras = 'NUEVA YORK · 1854', nL = Math.round(cl((s - a0) / 0.75) * letras.length);
-    if (s < 2.3 && nL > 0) r.rotulos = [{ txt: letras.slice(0, nL), pos: enPantalla(S, 4, 0, 0.52), w: 2.0, op: 1 - sm(s, 2.0, 2.3), alin: 'centro' }];
+    if (s < 2.3 && nL > 0) { const w = 0.74 * 2 * 4 * Math.tan(S.cam.fov * RAD / 2) * S.cam.aspect;   // ≈ 3/4 del ancho del cuadro
+      r.rotulos = [{ txt: letras.slice(0, nL), pos: enPantalla(S, 4, 0, 0.8), w, op: 1 - sm(s, 2.0, 2.3), alin: 'centro' }]; }
+    r.exposicion = lerp(0.5, 1, sm(s, 0.02, 0.22));   // sale de lo oscuro del hueco
     r.fundido = negroIn(s, 0);
   } else {
     // «Todo a salvo, caballeros»: Otis se quita el sombrero; aplausos y, en el segundo «todo», sombreros al aire (el tiempo de la gente sigue)
     const tl = s - D, t1 = m.todo - D, t2 = m.salvo - D, t3 = m.caballeros - D, t4 = m.todo2 - D, t5 = m.salvo2 - D;
     const sombreros = tl > t4 - 0.35;
-    escena(S, { T: 20 + tl, k: E.kf, partida: 1, baja: E.caida, curva: 0, sombrero: sm(tl, 0.0, 1.35), modo: sombreros ? 'sombreros' : 'aplaudir', mop: { t0: 20 + t4, k: 1 } });
+    escena(S, { T: 20 + tl, k: E.kf, partida: 1, tCorte: s - m.cuerda, baja: E.caida, curva: 0, sombrero: sm(tl, 0.0, 1.35), modo: sombreros ? 'sombreros' : 'aplaudir', mop: { t0: 20 + t4, k: 1 } });
     // la frase en el aire, palabra a palabra con la voz, sobre la multitud; se va al bajar la cámara
     const tw = [t1, t1 + 0.14, t2, t3, t4, t4 + 0.18, t5], va = 1 - sm(s, fin - 0.5, fin - 0.3);
     citaPintar(tw.map(t => sm(tl, t - 0.04, t + 0.16) * va));

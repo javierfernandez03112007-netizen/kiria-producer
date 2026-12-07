@@ -94,7 +94,9 @@ export function plano(S, nombre, tl, o) {
     const d = o.dur || 3, k = cl(tl / d);
     a.hacha(k);
     const f = a.userData.filo(), p0 = a.G.position;
-    const vistas = [[V(p0.x + 1.6, 1.5, p0.z + 2.6), V(p0.x, 1.2, p0.z), 36], [V(p0.x - 2.2, 1.6, p0.z + 1.6), V(p0.x, 1.2, p0.z), 36], [V(p0.x + 0.6, 1.5, p0.z + 1.1), V(p0.x - 0.05, 1.35, p0.z + 0.1), 40]];
+    // 0: tres cuartos por delante (su izquierda) · 1: de lado (desde su izquierda) · 2: cerca del filo (como el plano C) · 3: de espaldas
+    const vistas = [[V(p0.x + 1.8, 1.6, p0.z + 3.0), V(p0.x + 0.1, 1.3, p0.z + 0.3), 40], [V(p0.x + 3.6, 1.4, p0.z + 0.5), V(p0.x, 1.3, p0.z + 0.5), 40],
+      [f.clone().add(V(0.75, 0.2, 0.55)), f.clone().add(V(-0.25, -0.05, -0.2)), 40], [V(p0.x - 1.2, 1.7, p0.z - 3.2), V(p0.x, 1.3, p0.z + 0.2), 40]];
     const v = vistas[o.vista ?? 0]; cam(S, v[0], v[1], v[2]);
     return ent;
   }
