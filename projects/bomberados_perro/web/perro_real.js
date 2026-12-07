@@ -176,7 +176,11 @@ async function build() {
 
   // el perro, de pie tras el cristal de su ventana, con las patas en el alféizar (el humo de dentro empieza detrás de él)
   { const hv = CH.huecos.slice().sort((a, b) => a.centro.distanceTo(CH.ventanaPerro) - b.centro.distanceTo(CH.ventanaPerro))[0];
-    if (PEM.makePerro && hv) { try { PERRO = PEM.makePerro({ hueco: hv, cristal: CH.cristalFondo ?? 0.12 }); scene.add(PERRO.G); hv.humoDesde = 0.8; } catch (e) { console.log('aviso: perro_obj.js falla', e); PERRO = null; } } }
+    if (PEM.makePerro && hv) { try { PERRO = PEM.makePerro({ hueco: hv, cristal: CH.cristalFondo ?? 0.18, z0: -0.03, lado: -0.38 }); scene.add(PERRO.G); hv.humoDesde = 0.8; hv.humoFuera = 0;
+      // la película de hollín del cristal, más clara (que se vea el perro); el humo de la ventana de abajo, menos (pasa por delante)
+      const bb = new THREE.Box3(); CH.G.traverse(m => { if (!m.isMesh || !m.material || !m.material.map || !m.material.transparent || m.material.roughness !== 0.9) return; bb.setFromObject(m);
+        if (bb.min.x > hv.centro.x - 1.2 && bb.max.x < hv.centro.x + 1.2 && bb.min.y > hv.centro.y - 1.2 && bb.max.y < hv.centro.y + 1.2) { m.material = m.material.clone(); m.material.opacity = 0.5; } });
+      const hb = CH.huecos.find(h => h.nombre === 'v_baja_der'); if (hb) hb.humoFuera = 0; } catch (e) { console.log('aviso: perro_obj.js falla', e); PERRO = null; } } }
   // el fuego y el humo
   try { F = FUM.makeFuegoCasa ? FUM.makeFuegoCasa(R, { scene, renderer, huecos: CH.huecos, viento: V(1.2, 0, -0.8), seed: 3 }) : null; } catch (e) { console.log('aviso: fuego_casa.js falla', e); F = null; }
   if (!F) F = stubFuego();
@@ -208,13 +212,13 @@ function setupTimes() {
   Object.assign(HELP, { bp, pu, vp, sal, va, vc, casco, cascoM, pechoB, manoM, mas, du, cas, fach, look, lookAt, lerpA, V });   // para probar cámaras (window.CAM_OVR)
   SH = [];
   // 0 · GANCHO: desde la acera, por encima del hombro del dueño que señala: la casa ardiendo y el bombero quieto en la puerta
-  shot(-1, t => { const k = e2(pr(t, 0, T.perro1)), o = du(); return lookAt(V(mx(o.x + 0.95, o.x + 0.75, k), mx(1.72, 1.78, k), mx(o.z + 1.9, o.z + 1.45, k)), V(mx(-0.4, -0.6, k), mx(3.2, 3.0, k), 0), mx(46, 42, k)); }, 'gancho', true);
-  // 1 · «Tu perro sigue dentro…»: la caseta vacía y el cuenco en primer plano; detrás, la casa ardiendo
-  shot(T.perro1 - 0.25, t => { const k = e2(pr(t, T.perro1 - 0.25, T.y1 - T.perro1 + 0.1)); return lookAt(V(cas.x + mx(1.5, 1.25, k), mx(0.62, 0.7, k), cas.z + mx(2.2, 1.85, k)), V(mx(cas.x + 0.9, cas.x + 1.4, k), mx(2.2, 2.6, k), -1.0), 44); }, 'caseta', true);
+  shot(-1, t => { const k = e2(pr(t, 0, T.perro1)), o = du(); return lookAt(V(o.x + mx(0.6, 0.5, k), mx(2.3, 2.25, k), o.z + mx(1.55, 1.2, k)), V(mx(1.2, 1.35, k), mx(2.9, 3.1, k), 0), mx(50, 46, k)); }, 'gancho', true);
+  // 1 · «Tu perro sigue dentro…»: el perro tras el cristal de su ventana (contrapicado desde el jardín que se acerca)
+  shot(T.perro1 - 0.25, t => { const k = e2(pr(t, T.perro1 - 0.25, T.y1 - T.perro1 + 0.1)), pc = PERRO ? PERRO.cabeza() : vp; return lookAt(V(vp.x + mx(1.25, 0.8, k), mx(3.35, 4.2, k), mx(4.9, 3.7, k)), pc.clone().add(V(0, 0.1, 0)), mx(30, 26, k)); }, 'perro', true);
   // 2 · «…y el bombero NO entra»: de tres cuartos desde el jardín: el bombero quieto, el brazo del mando, el humo saliendo por arriba
   shot(T.y1 - 0.2, t => { const k = e2(pr(t, T.y1 - 0.2, T.no2 - T.y1)); return lookAt(V(bp.x + mx(2.9, 2.5, k), mx(1.75, 1.7, k), bp.z + mx(3.6, 3.1, k)), V(bp.x - 0.4, mx(1.65, 1.7, k), bp.z - 0.4), 42); }, 'noentra', true);
   // 3 · «No es que no quiera: manda una regla»: la mano del mando en el pecho del bombero → el casco del mando
-  shot(T.no2 - 0.3, t => { const k = e2(pr(t, T.no2 - 0.3, T.arriesgar - T.no2)), tg = manoM().lerp(cascoM(), k * 0.75); return lookAt(V(bp.x + mx(0.75, 0.55, k), mx(1.45, 1.7, k), bp.z + mx(1.55, 1.75, k)), tg, mx(34, 38, k)); }, 'mando', true);
+  shot(T.no2 - 0.3, t => { const k = e2(pr(t, T.no2 - 0.3, T.arriesgar - T.no2)), tg = manoM().lerp(cascoM(), 0.3 + k * 0.5); return lookAt(V(bp.x + mx(-1.25, -1.05, k), mx(1.55, 1.65, k), bp.z + mx(2.3, 1.95, k)), tg, mx(40, 36, k)); }, 'mando', true);
   // 4 · «Arriesgar MUCHO por una vida»: el dron sube desde la puerta y se ve la casa, la calle y la gente
   shot(T.arriesgar - 0.3, t => { const k = e3(pr(t, T.arriesgar - 0.3, T.poco - T.arriesgar)); return lookAt(V(mx(3, 6, k), mx(3, 13, k), mx(9, 20, k)), V(0, mx(2.5, 3.5, k), mx(1, 2, k)), mx(46, 50, k)); }, 'vida', true);
   // 5 · «Poco, por las cosas»: el salón a través de la ventana de abajo (sofá, tele)
@@ -228,7 +232,7 @@ function setupTimes() {
   // 9 · «desde 2022, para la ley, tu perro ya NO es una cosa»: a ras de suelo junto a la caseta y el cuenco
   shot(T.desde - 0.3, t => { const k = e2(pr(t, T.desde - 0.3, T.es5 - T.desde)), a = mx(-0.5, 0.4, k); return lookAt(V(cas.x + 1.9 * Math.sin(a) + 0.4, mx(0.9, 1.1, k), cas.z + 1.9 * Math.cos(a) + 0.4), V(cas.x + 0.3, mx(0.6, 1.4, k), cas.z - 0.6), 44); }, 'ley', true);
   // 10 · «Es un ser vivo con sensibilidad»: la ventana del perro, con el humo detrás del cristal
-  shot(T.es5 - 0.3, t => { const k = e2(pr(t, T.es5 - 0.3, T.entonces - T.es5)); return lookAt(V(vp.x - mx(0.9, 0.6, k), mx(2.6, 3.1, k), mx(5.2, 4.0, k)), vp.clone().add(V(0, -0.1, 0)), mx(36, 32, k)); }, 'ventana', true);
+  shot(T.es5 - 0.3, t => { const k = e2(pr(t, T.es5 - 0.3, T.entonces - T.es5)); const pc = PERRO ? PERRO.cabeza() : vp; return lookAt(V(vp.x - mx(0.75, 0.45, k), mx(4.25, 4.35, k), mx(4.3, 3.3, k)), pc.clone().add(V(0, 0.2, 0)), mx(28, 25, k)); }, 'ventana', true);
   // 11 · «Entonces… ¿cuenta como una vida, o como una cosa?»: por detrás del dueño que señala, sujeto por la vecina
   //      (la cámara en la línea hombro → ventana, un poco por debajo: así el dedo cae encima de la ventana)
   shot(T.entonces - 0.3, t => { const k = e2(pr(t, T.entonces - 0.3, T.si7 - T.entonces)), s = DUENO.mundo('upperarm01.R'), d = vp.clone().sub(s).normalize(), f = V(d.x, 0, d.z).normalize();
@@ -404,7 +408,7 @@ async function overlay(t) {
   callout(t, T.nada + 0.05, T.muchas - 0.35, hueco('v_alta_izq').centro, 'YA PERDIDO', GRIS2, -200, 330);
   callout(t, T.reaniman - 0.2, T.pero - 0.35, MASC.getWorldPosition(V()), 'OXÍGENO PARA PERROS', CYAN2, 0, -330);
   ley(t);
-  callout(t, T.es5 + 0.1, T.entonces - 0.35, ventanaP, 'SU PERRO', RED2, -220, 320);
+  callout(t, T.es5 + 0.1, T.entonces - 0.35, ventanaP, 'SU PERRO', RED2, 240, -150);
   // la pregunta
   const q1 = T.compartir - 0.2;
   card(560, 'A', 'SÍ: ES UNA VIDA', win(t, T.a - 0.05, q1));

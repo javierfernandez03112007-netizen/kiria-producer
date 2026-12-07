@@ -191,7 +191,7 @@ const LF = /* glsl */`
 uniform sampler3D tRu; uniform float uT;
 varying vec2 vXY; varying vec4 vDim;
 void main() {
-  float h = vDim.x, w = vDim.y, s = vDim.z, I = vDim.w;
+  float h = vDim.x, w = vDim.y, s = fract(vDim.z), I = vDim.w, fb = vDim.z > 1.5 ? 0.28 : 0.0;
   float y = vXY.y / h, yy = clamp(y, 0.0, 1.0), x = vXY.x;
   float sc = 1.0 / (0.15 + 0.2 * h);
   float sp = 1.2 + 1.7 * sqrt(h);
@@ -206,12 +206,12 @@ void main() {
   float v = (1.0 - e) * (1.0 - 0.8 * yy) + (n2.r - 0.5) * (0.42 + 1.25 * yy) + (n3 - 0.5) * (0.22 + 0.3 * yy) + (n1.g - 0.5) * 0.5 * yy;
   v -= smoothstep(0.5, 1.05, yy + (n2.g - 0.5) * 0.5) * 0.7;
   v *= smoothstep(-0.15, 0.0, y);
-  float m = smoothstep(-0.03, 0.09, v) * I;
+  float m = smoothstep(-0.03, 0.09, v) * I * (fb > 0.0 ? smoothstep(-0.04, fb, y) : 1.0);
   if (m < 0.008) discard;
   float gl = smoothstep(0.0, 0.55, v) * (1.0 - 0.4 * yy);
   vec3 c = mix(vec3(0.78, 0.19, 0.025), vec3(1.0, 0.44, 0.07), smoothstep(0.0, 0.3, gl));
   c = mix(c, vec3(1.0, 0.65, 0.21), smoothstep(0.3, 0.68, gl));
-  c = mix(c, vec3(1.0, 0.85, 0.55), smoothstep(0.72, 1.0, gl));
+  c = mix(c, vec3(1.0, 0.8, 0.46), smoothstep(0.72, 1.0, gl));
   float a = m * mix(0.4, 0.95, smoothstep(0.0, 0.5, gl));
   gl_FragColor = vec4(c * a, a);
 }`;
@@ -235,7 +235,7 @@ void main() {
   float cel = iVar.z;
   vQ = position.xy; vC = vec2(mod(cel, 2.0), floor(cel * 0.5 + 0.01)) * 0.5;
   vRot = iVar.xy; vLuz = iLuz; vAlb = iVar.w;
-  vLuz.w *= smoothstep(0.7, 1.8, dc / r);
+  vLuz.w *= smoothstep(1.1, 2.8, dc / r);
   #ifdef ENVMAP_TYPE_CUBE_UV
   vAmbU = textureCubeUV(envMap, uEnvRot * vec3(0.0, 1.0, 0.0), 1.0).rgb * uEnvInt;
   vAmbD = textureCubeUV(envMap, uEnvRot * vec3(0.0, -1.0, 0.0), 1.0).rgb * uEnvInt;
@@ -253,7 +253,7 @@ void main() {
   vec4 nz = texture2D(tN2, vQ * 0.42 + vec2(vSem * 7.13, vSem * 3.71) + vec2(0.011, 0.017) * uT);
   vec2 ql = clamp(vQ + (nz.rg - 0.5) * 0.3, -0.5, 0.5);
   vec4 tx = texture2D(tPuf, (ql + 0.5) * 0.5 + vC);
-  float a = smoothstep(0.02, 0.95, tx.a * 1.15 - 0.3 * (nz.b - 0.5) - 0.05) * mix(0.78, 1.0, nz.a) * vLuz.w;
+  float a = smoothstep(0.02, 0.95, tx.a * 1.15 - 0.3 * (nz.b - 0.5) - 0.05) * mix(0.78, 1.0, nz.a) * vLuz.w * (1.0 - smoothstep(0.4, 0.5, max(abs(vQ.x), abs(vQ.y))));
   if (a < 0.004) discard;
   vec2 nt = tx.rg * 2.0 - 1.0;
   vec3 nv = vec3(vRot.x * nt.x - vRot.y * nt.y, vRot.y * nt.x + vRot.x * nt.y, sqrt(max(0.0, 1.0 - dot(nt, nt))));
@@ -299,7 +299,7 @@ uniform vec4 uCapa;                 // borde de abajo de la capa (m sobre el sue
 uniform vec3 uFlujo;                // velocidad del humo (m/s, marco local)
 uniform vec3 uGlowP, uGlowC; uniform float uSigG;
 uniform vec3 uDiaP, uDiaC; uniform float uDiaL;
-uniform vec3 uAmb; uniform float uAlb, uEsc, uRem, uFrente;
+uniform vec3 uAmb; uniform float uAlb, uEsc, uRem, uFrente, uFondo;
 varying vec3 vW;
 void main() {
   vec3 ro = (uInv * vec4(uCam, 1.0)).xyz;
@@ -325,7 +325,7 @@ void main() {
     float capa = smoothstep(borde - uCapa.y, borde + uCapa.y, yl);
     float n = clamp((n1.r - 0.5) * 1.6 + (n2 - 0.5) * 2.2 + 0.58, 0.0, 1.8);
     float fr = smoothstep(0.0, uFrente, uHalf.z - p.z + 0.02);          // se aclara justo en el hueco (sale fuera)
-    float d = (uCapa.z * capa * (0.55 + 0.45 * smoothstep(borde, borde + 1.0, yl)) + uCapa.w) * n * n * fr;
+    float d = (uCapa.z * capa * (0.55 + 0.45 * smoothstep(borde, borde + 1.0, yl)) + uCapa.w) * n * n * fr * mix(uFondo, 1.0, smoothstep(0.0, 2.6, uHalf.z - p.z));
     if (d < 0.002) continue;
     float a = 1.0 - exp(-d * dt);
     vec3 g = uGlowP - p; float g2 = dot(g, g);
@@ -442,7 +442,7 @@ export function makeFuegoCasa(R, opts = {}) {
     uSunW: { value: V(0, 1, 0) }, uSunC: { value: V(3, 3, 3) }, uFueC: { value: V(1, 0.5, 0.18) } };
   const matH = new THREE.ShaderMaterial({ uniforms: uH, defines: defs, vertexShader: HV, fragmentShader: HF, transparent: true, depthWrite: false });
   // reparto fijo de los puffs entre los huecos (y entre cortos y largos)
-  const FU = HU.filter(H => TIPOS[H.tipo]).map((H, j) => ({ H, P: TIPOS[H.tipo], ph1: rnd(seed * 3.1 + j * 7.7) * TAU, ph2: rnd(seed * 5.3 + j * 3.9) * TAU, ws: 0 }));
+  const FU = HU.filter(H => TIPOS[H.tipo] && H.humoFuera !== 0).map((H, j) => ({ H, P: H.humoFuera != null ? { ...TIPOS[H.tipo], peso: TIPOS[H.tipo].peso * H.humoFuera } : TIPOS[H.tipo], ph1: rnd(seed * 3.1 + j * 7.7) * TAU, ph2: rnd(seed * 5.3 + j * 3.9) * TAU, ws: 0 }));
   const wsum = FU.reduce((a, f) => a + f.P.peso, 0) || 1, asig = [];
   const NS0 = Math.round(620 * (opts.humo ?? 1));
   FU.forEach((f, j) => { const n = Math.round(NS0 * f.P.peso / wsum); for (let q = 0; q < n; q++) asig.push(j * 2 + (q < n * f.P.corto ? 1 : 0)); });
@@ -485,15 +485,15 @@ export function makeFuegoCasa(R, opts = {}) {
     const yc = H.c.y - y0;                                  // centro del hueco sobre el suelo de la caja
     // parámetros: capa [borde, medio grosor, densidad arriba, debajo], flujo, resplandor (local), luz de día, color
     const P = {
-      puerta: { capa: [1.05, 0.1, 1.2, 0.0], flujo: V(0, 0.02, 0.4), glow: V(0, -hy + 0.3, -hz + 0.3), gI: 0.9, sigG: 0.42, dia: V(0, -hy + 0.95, zw), dI: 0.05, dL: 0.75, alb: 0.075, esc: 1.8, rem: 0.8, fr: 0.12 },
-      llamas: { capa: [yc - 0.05, 0.3, 1.6, 0.1], flujo: V(0, 0.05, 0.55), glow: V(0, -hy + 0.75, -0.25), gI: 1.3, sigG: 0.22, dia: V(0, yc - hy, zw), dI: 0.02, dL: 0.8, alb: 0.1, esc: 1.2, rem: 0.7, fr: 0.18 },
+      puerta: { capa: [1.05, 0.1, 1.6, 0.0], flujo: V(0, 0.02, 0.4), glow: V(0, -hy + 0.3, -hz + 0.3), gI: 1.6, sigG: 0.9, dia: V(0, -hy + 1.1, zw), dI: 0.1, dL: 0.9, alb: 0.08, esc: 1.8, rem: 0.8, fr: 0.12, fondo: 0.3 },
+      llamas: { capa: [yc - 0.05, 0.3, 1.6, 0.03], flujo: V(0, 0.05, 0.55), glow: V(0, -hy + 0.75, -0.25), gI: 0.8, sigG: 0.22, dia: V(0, yc - hy, zw), dI: 0.02, dL: 0.8, alb: 0.1, esc: 1.2, rem: 0.7, fr: 0.18 },
       humo: { capa: [yc - H.h / 2 - 0.25, 0.3, 1.8, 0.3], flujo: V(0, 0.03, 0.35), glow: V(0.3, -hy + 0.4, -hz + 0.35), gI: 0.14, sigG: 0.5, dia: V(0, yc - hy, zw), dI: 0.035, dL: 0.9, alb: 0.1, esc: 1.25, rem: 0.6, fr: 0.18 },
       tras_cristal: { capa: [yc - H.h / 2 - 0.35, 0.45, 0.95, 0.05], flujo: V(0.13, 0.05, 0.0), glow: V(-0.6, -hy + 0.2, -hz), gI: 0.02, sigG: 0.8, dia: V(0, yc - hy, zw), dI: 0.11, dL: 0.8, alb: 0.45, esc: 1.6, rem: 1.6, fr: 0.0 },
     }[T];
     if (!P) continue;
     const half = V(hx, hy, hz), inv = M.clone().invert(), geo = new THREE.BoxGeometry(2 * hx, 2 * hy, 2 * hz);
     const uV = { tRu: { value: ru }, uT: { value: 0 }, uInv: { value: inv }, uHalf: { value: half }, uCam: { value: V() }, uCapa: { value: new THREE.Vector4(...P.capa) }, uFlujo: { value: P.flujo },
-      uGlowP: { value: P.glow }, uGlowC: { value: V() }, uSigG: { value: P.sigG }, uDiaP: { value: P.dia }, uDiaC: { value: V() }, uDiaL: { value: P.dL }, uAmb: { value: V() }, uAlb: { value: P.alb }, uEsc: { value: P.esc }, uRem: { value: P.rem }, uFrente: { value: Math.max(1e-3, P.fr) } };
+      uGlowP: { value: P.glow }, uGlowC: { value: V() }, uSigG: { value: P.sigG }, uDiaP: { value: P.dia }, uDiaC: { value: V() }, uDiaL: { value: P.dL }, uAmb: { value: V() }, uAlb: { value: P.alb }, uEsc: { value: P.esc }, uRem: { value: P.rem }, uFrente: { value: Math.max(1e-3, P.fr) }, uFondo: { value: P.fondo ?? 1 } };
     const mr = new THREE.Mesh(geo, new THREE.ShaderMaterial({ uniforms: uV, vertexShader: VV, fragmentShader: VF, side: THREE.BackSide, depthTest: false, depthWrite: false, blending: THREE.NoBlending }));
     mr.matrixAutoUpdate = false; mr.matrix.copy(M); mr.frustumCulled = false; mr.visible = false; volScene.add(mr);
     const uC = { tVol: { value: null }, uRes: { value: new THREE.Vector2(1080, 1920) } };
@@ -552,7 +552,7 @@ export function makeFuegoCasa(R, opts = {}) {
     }
     const dep = i => (LL[i].b.x - camW.x) * camF.x + (LL[i].b.y + hEf[i] * 0.4 - camW.y) * camF.y + (LL[i].b.z - camW.z) * camF.z;
     ordL.sort((a, b) => dep(b) - dep(a));
-    ordL.forEach((i, n) => { const l = LL[i]; aB.set([l.b.x, l.b.y, l.b.z], n * 3); aA.set([l.ax.x, l.ax.y, l.ax.z], n * 3); aE.set([l.be.x, l.be.y, l.be.z], n * 3); aD.set([hEf[i], l.w * mix(0.55, 1, sm(l.k0, l.k1, k)), l.s, sm(l.k0, l.k0 + 0.12, k) * (l.tipo === 'dentro' ? 0.8 : 1)], n * 4); });
+    ordL.forEach((i, n) => { const l = LL[i]; aB.set([l.b.x, l.b.y, l.b.z], n * 3); aA.set([l.ax.x, l.ax.y, l.ax.z], n * 3); aE.set([l.be.x, l.be.y, l.be.z], n * 3); aD.set([hEf[i], l.w * mix(0.55, 1, sm(l.k0, l.k1, k)), l.s + (l.tipo === 'ventana' ? 2 : 0), sm(l.k0, l.k0 + 0.12, k) * (l.tipo === 'dentro' ? 0.8 : 1)], n * 4); });
     lg.instanceCount = ordL.length;
     for (const nm of ['iBase', 'iAxis', 'iBend', 'iDim']) lg.attributes[nm].needsUpdate = true;
     uL.uT.value = t; uL.uCamL.value.copy(camW); uL.uBend.value.set(Wx * 0.06, 0, Wz * 0.06);
