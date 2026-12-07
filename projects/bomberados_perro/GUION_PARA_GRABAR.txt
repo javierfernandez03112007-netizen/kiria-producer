@@ -1,0 +1,59 @@
+«¿Y SI DENTRO ESTÁ TU PERRO?»: el bombero que NO entra (pedido de Javi, 6–7 dic: «otro vídeo fuera del guion de Adrián
+y fuera de explicar cosas, algún tema muy muy bueno de bomberos que genere polémica» → «45 segundos y un tema distinto»; la
+tasa por apagar un incendio, `projects/bomberados_factura/`, queda descartada). Escena de vida real: una casa ardiendo de
+día, el dueño detrás del cordón gritando que su perro está dentro, curiosos con el móvil… y el bombero en la puerta, parado.
+≈ 43–45 s (112 palabras).
+
+LA IDEA, EN UNA FRASE: en un incendio, cuánto se arriesga lo decide una regla (mucho por una vida, poco por las cosas,
+nada por lo perdido); desde 2022 la ley dice que tu perro no es una cosa, sino un ser vivo con sensibilidad… ¿entonces
+cuenta como una vida o como una cosa?
+POLÉMICA: no hay letra buena; cada uno contesta lo que piensa (A: es una vida; B: solo con poco riesgo; C: mi vida vale
+más). No es el molde «Salva a tu…» (no hay misión ni respuesta correcta).
+HONESTO: no decimos que los bomberos no saquen perros (lo hacen a menudo, y los reaniman con oxígeno: lo dice la voz); es
+ESTA escena, con la casa así, la que plantea la duda.
+
+Voz: Danny (Relatable, Expressive and Warm, español peninsular) · Modelo: Eleven v3 · Estabilidad: Natural
+Pega el bloque ENTERO, DESDE LA PRIMERA LÍNEA, TAL CUAL (lo que va entre corchetes no se lee; las MAYÚSCULAS son énfasis).
+Saca 2 o 3 tomas y mándamelas.
+
+----- COPIAR DESDE AQUÍ (Eleven v3) -----
+[tense] Tu casa está ardiendo. Tu perro sigue dentro… [shocked] y el bombero NO entra.
+[serious] No es que no quiera: manda una regla.
+[firm, steady] Arriesgar MUCHO por una vida. Poco, por las cosas. Y NADA… por lo que ya está perdido.
+[warm] Muchas veces lo sacan… y hasta lo reaniman con oxígeno.
+[intrigued] Pero aquí viene la polémica: [emphatic] desde 2022, para la ley, tu perro ya NO es una cosa. [clear] Es un ser vivo con sensibilidad.
+[challenging, slower] Entonces… ¿cuenta como una vida, o como una cosa?
+[playful, challenging] Si el bombero fueras tú, ¿entrarías? A: sí, es una vida. B: solo si el riesgo es pequeño. C: no, mi vida vale más.
+[excited, emphatic] ¡MÁNDASELO a alguien que tenga perro!
+[energetic] ¿Opositas?… [proud, excited] ¡BOMBERADOS!
+----- HASTA AQUÍ -----
+
+Si usas Multilingual v2, el mismo texto sin lo que va entre corchetes. 112 palabras ≈ 43–45 s (máximo 45: si la toma
+pasa de 45 s, se quitan pausas al montar).
+
+GUION COMPLETO (voz y pantalla) — 3D realista, de día, una calle de chalets, con el dron que no para:
+1. «Tu casa está ardiendo. Tu perro sigue dentro… y el bombero NO entra.» — primer fotograma: un chalet con humo negro
+   saliendo por las ventanas de arriba y llamas en una; en la puerta, la correa colgada y el cuenco del perro; el bombero
+   con el ERA puesto, quieto en la puerta, y el brazo del mando delante de su pecho; detrás del cordón, el dueño señalando
+   la ventana y los curiosos grabando con el móvil. Rótulo «EL BOMBERO NO ENTRA».
+2. «No es que no quiera: manda una regla.» — el dron se acerca al mando; junto a la puerta se levanta un medidor de
+   RIESGO (barra 3D).
+3. «Arriesgar MUCHO por una vida. Poco, por las cosas. Y NADA… por lo que ya está perdido.» — la barra sube al tope,
+   «UNA VIDA → MUCHO» (rojo); baja, «LAS COSAS → POCO» (ámbar, sobre el salón: sofá, tele); y cae a cero, «LO PERDIDO →
+   NADA» (gris, sobre la parte que ya ha ardido).
+4. «Muchas veces lo sacan… y hasta lo reaniman con oxígeno.» — la mascarilla de oxígeno para animales (el cono) en la
+   mano de otro bombero, junto a la autobomba. Rótulo «MUCHAS VECES, SÍ».
+5. «Pero aquí viene la polémica: desde 2022, para la ley, tu perro ya NO es una cosa. Es un ser vivo con sensibilidad.» —
+   sobre la correa, «2022 · CÓDIGO CIVIL, ART. 333 BIS: SER VIVO DOTADO DE SENSIBILIDAD»; en el medidor se tacha «COSA».
+6. «Entonces… ¿cuenta como una vida, o como una cosa?» — la aguja del medidor oscila entre «VIDA · MUCHO» y «COSA ·
+   POCO». Rótulo «¿VIDA O COSA?».
+7. «Si el bombero fueras tú, ¿entrarías? A… B… C…» — vista desde el casco, en la puerta, con el humo dentro; tres
+   tarjetas: A · SÍ: ES UNA VIDA · B · SOLO SI EL RIESGO ES PEQUEÑO · C · NO: MI VIDA VALE MÁS, y «💬 COMENTA TU LETRA».
+8. «¡Mándaselo a alguien que tenga perro!» — el avión de papel.
+9. «¿Opositas? ¡Bomberados!» — la placa de BOMBERADOS.
+
+Comentario fijado: «📌 No hay letra buena: es tu opinión. La regla de los bomberos: arriesgar mucho por una vida que se
+puede salvar, poco por los bienes que se pueden salvar y nada por lo que ya está perdido. Y desde 2022 el Código Civil
+(art. 333 bis) dice que los animales son "seres vivos dotados de sensibilidad". ¿Tú entrarías?»
+
+Fuentes: FUENTES.md.
