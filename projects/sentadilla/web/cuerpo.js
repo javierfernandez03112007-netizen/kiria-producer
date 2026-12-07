@@ -56,6 +56,10 @@ export class Atleta {
     geo.setAttribute('skinIndex', new THREE.Uint16BufferAttribute(new Uint16Array(C.si), 4));
     geo.setAttribute('skinWeight', new THREE.BufferAttribute(new Float32Array(C.sw), 4));
     geo.setAttribute('aRest', new THREE.BufferAttribute(new Float32Array(C.pos), 3));   // posición de reposo: dibujo de las fibras
+    // zona como banderas que se pueden interpolar (cabeza, brazo, ojo): con el número de zona interpolado, el borde muslo–tronco pasaba por «brazo»
+    const zf = new Float32Array(C.nv * 3);
+    for (let i = 0; i < C.nv; i++) { const r = C.reg[i]; zf[i * 3] = r === 0 ? 1 : 0; zf[i * 3 + 1] = r >= 3 && r <= 5 ? 1 : 0; zf[i * 3 + 2] = r === 9 ? 1 : 0; }
+    geo.setAttribute('aZona', new THREE.BufferAttribute(zf, 3));
     if (o.atributos) for (const [k, a] of Object.entries(o.atributos)) geo.setAttribute(k, a);
     this.geo = geo;
     const H = C.huesos;
@@ -70,7 +74,10 @@ export class Atleta {
     mesh.castShadow = true; mesh.receiveShadow = true; mesh.frustumCulled = false;
     this.mesh = mesh; this.bones = bones;
     this.G = new THREE.Group(); this.G.add(mesh);
+    this.arregloIngle = o.ingle;
     this.prepararMush(o.mush ?? 14);
+    // subdivisión de Loop (una vez): siluetas redondas en los primeros planos (la malla de MakeHuman es gruesa en muslos y glúteos)
+    if (o.subdiv ?? 1) this.prepararSubdiv();
     // estado de la pose (espacio del cuerpo)
     this.ql = bones.map(() => Q()); this.qw = bones.map(() => Q()); this.pw = this.rh.map(p => p.clone());
     this.raiz = this.rh[0].clone();
@@ -142,7 +149,7 @@ export class Atleta {
     const ua0 = E0.clone().sub(S0).normalize(), fa0 = W0.clone().sub(E0).normalize();
     const qU = qEntre(h0, ua0, h0.clone().cross(ua0), h, ua, h.clone().cross(ua));
     // rotación externa del húmero: el hombro se lleva solo una parte; el resto, el hueso de abajo del brazo
-    this.ponW(k1, parteGiro(qU, ua0, this.giroHombro ?? 0.25)); this.ponW(k1b, qU);
+    this.ponW(k1, parteGiro(qU, ua0, this.giroHombro ?? 0.5)); this.ponW(k1b, qU);
     const qF = qEntre(h0, fa0, h0.clone().cross(fa0), h, fa, h.clone().cross(fa));
     this.ponW(k2, qF); this.ponW(k2b, qF.clone());
     // mano: su eje (muñeca → nudillos) hacia arriba (la barra) y la palma hacia delante; la pronación se reparte con el antebrazo
@@ -226,7 +233,7 @@ export class Atleta {
       const qSw = Q().setFromUnitVectors(dir0, dirB);
       this.ponW(kc, Q().slerp(qSw, q.clav ?? 0.12).multiply(this.qw[kc]));
       this.fk(kc);
-      this.ponW(ksh, Q().slerp(qSw, q.delt ?? 0.3).multiply(this.qw[ksh]));
+      this.ponW(ksh, Q().slerp(qSw, q.delt ?? 0.6).multiply(this.qw[ksh]));
       this.fk(ksh);
       out['b' + s] = this.brazo(s, W, polo, this.ejeBarra, adelante, this.dir(ks, V(0, 1, 0)));
       this.puño(s, 0.92);
@@ -260,6 +267,23 @@ export class Atleta {
     // pesos por vértice soldado (del representante)
     const si = new Uint16Array(n * 4), sw = new Float32Array(n * 4);
     for (let w = 0; w < n; w++) for (let c = 0; c < 4; c++) { si[w * 4 + c] = C.si[rep[w] * 4 + c]; sw[w * 4 + c] = C.sw[rep[w] * 4 + c]; }
+    // la entrepierna va con la pelvis: en una sentadilla profunda los muslos tiraban de ella hacia abajo (la piel hacía un pico)
+    const ss = (a, b, x) => { const t = cl((x - a) / (b - a)); return t * t * (3 - 2 * t); };
+    const kPel = { L: this.i['pelvis.L'], R: this.i['pelvis.R'] }, muslo = new Set();
+    for (const s of ['L', 'R']) for (const b of ['upperleg01', 'upperleg02']) muslo.add(this.i[`${b}.${s}`]);
+    const fuerza = this.arregloIngle ?? 0.85;
+    for (let w = 0; w < n; w++) {
+      const x = P0[w * 3], y = P0[w * 3 + 1], z = P0[w * 3 + 2];
+      const f = fuerza * (1 - ss(0.025, 0.085, Math.abs(x))) * ss(0.74, 0.8, y) * (1 - ss(0.93, 0.98, y)) * ss(-0.13, -0.08, z) * (1 - ss(0.09, 0.14, z));
+      if (f <= 0) continue;
+      let quitado = 0;
+      for (let c = 0; c < 4; c++) if (muslo.has(si[w * 4 + c])) { const q = sw[w * 4 + c] * f; sw[w * 4 + c] -= q; quitado += q; }
+      if (quitado <= 0) continue;
+      const kp = kPel[x >= 0 ? 'L' : 'R'];
+      let c0 = -1; for (let c = 0; c < 4; c++) if (si[w * 4 + c] === kp) c0 = c;
+      if (c0 < 0) { let m = 0; for (let c = 1; c < 4; c++) if (sw[w * 4 + c] < sw[w * 4 + m]) m = c; c0 = m; quitado += sw[w * 4 + c0]; sw[w * 4 + c0] = 0; si[w * 4 + c0] = kp; }
+      sw[w * 4 + c0] += quitado;
+    }
     this.mu = { n, id, rep, tris, off, adj, P0, si, sw, iter, Pk: new Float32Array(n * 3), Sk: new Float32Array(n * 3), T: new Float32Array(n * 3),
       N: new Float32Array(n * 3), R: new Float32Array(n * 3), M: new Float32Array(this.n * 12) };
     // reposo: alisado, marcos y deltas
@@ -361,11 +385,68 @@ export class Atleta {
       Rr[w * 3 + 2] = Sm[w * 3 + 2] + d0 * tt[2] + d1 * b[2] + d2 * nn[2];
     }
     if (this.sinMush) Rr.set(Pk);
+    if (this.sd) {                                   // malla subdividida: posiciones = S · Rr, normales nuevas
+      const { rp, col, val, N1, T1, geo } = this.sd, P1 = geo.attributes.position.array;
+      for (let r = 0; r < N1; r++) {
+        let x = 0, y = 0, z = 0;
+        for (let j = rp[r]; j < rp[r + 1]; j++) { const c = col[j] * 3, w = val[j]; x += w * Rr[c]; y += w * Rr[c + 1]; z += w * Rr[c + 2]; }
+        P1[r * 3] = x; P1[r * 3 + 1] = y; P1[r * 3 + 2] = z;
+      }
+      normalesT(P1, T1, geo.attributes.normal.array);
+      geo.attributes.position.needsUpdate = true; geo.attributes.normal.needsUpdate = true; geo.computeBoundingSphere();
+      return;
+    }
     const NR = this.normales(Rr, new Float32Array(n * 3));
     const pos = this.geo.attributes.position.array, nor = this.geo.attributes.normal.array, id = U.id;
     for (let i = 0; i < id.length; i++) { const w = id[i] * 3; pos[i * 3] = Rr[w]; pos[i * 3 + 1] = Rr[w + 1]; pos[i * 3 + 2] = Rr[w + 2]; nor[i * 3] = NR[w]; nor[i * 3 + 1] = NR[w + 1]; nor[i * 3 + 2] = NR[w + 2]; }
     this.geo.attributes.position.needsUpdate = true; this.geo.attributes.normal.needsUpdate = true;
     this.geo.computeBoundingSphere();
+  }
+  prepararSubdiv() {
+    const U = this.mu, n = U.n, T0 = U.tris, C = this.C;
+    const tris = []; for (let f = 0; f < T0.length; f += 3) { const a = T0[f], b = T0[f + 1], c = T0[f + 2]; if (a !== b && b !== c && c !== a) tris.push(a, b, c); }
+    const m = tris.length / 3, emap = new Map(), ea = [], eb = [], eo = [], tE = new Int32Array(m * 3);
+    for (let f = 0; f < m; f++) for (let k = 0; k < 3; k++) {
+      const a = tris[f * 3 + k], b = tris[f * 3 + (k + 1) % 3], c = tris[f * 3 + (k + 2) % 3];
+      const lo = Math.min(a, b), hi = Math.max(a, b), key = lo * n + hi;
+      let e = emap.get(key);
+      if (e === undefined) { e = ea.length; emap.set(key, e); ea.push(lo); eb.push(hi); eo.push([c]); } else eo[e].push(c);
+      tE[f * 3 + k] = e;
+    }
+    const E = ea.length, N1 = n + E;
+    const bnd = new Uint8Array(n), bn = Array.from({ length: n }, () => []);
+    for (let e = 0; e < E; e++) if (eo[e].length !== 2) { bnd[ea[e]] = 1; bnd[eb[e]] = 1; bn[ea[e]].push(eb[e]); bn[eb[e]].push(ea[e]); }
+    const rows = [];
+    for (let v = 0; v < n; v++) {
+      if (bnd[v] && bn[v].length === 2) rows.push([[v, 0.75], [bn[v][0], 0.125], [bn[v][1], 0.125]]);
+      else if (bnd[v]) rows.push([[v, 1]]);
+      else {
+        const k = U.off[v + 1] - U.off[v], beta = k > 3 ? 3 / (8 * k) : 3 / 16, r = [[v, 1 - k * beta]];
+        for (let j = U.off[v]; j < U.off[v + 1]; j++) r.push([U.adj[j], beta]);
+        rows.push(r);
+      }
+    }
+    for (let e = 0; e < E; e++) rows.push(eo[e].length === 2 ? [[ea[e], 0.375], [eb[e], 0.375], [eo[e][0], 0.125], [eo[e][1], 0.125]] : [[ea[e], 0.5], [eb[e], 0.5]]);
+    const rp = new Int32Array(N1 + 1); for (let r = 0; r < N1; r++) rp[r + 1] = rp[r] + rows[r].length;
+    const col = new Int32Array(rp[N1]), val = new Float32Array(rp[N1]);
+    for (let r = 0; r < N1; r++) rows[r].forEach(([c, w], j) => { col[rp[r] + j] = c; val[rp[r] + j] = w; });
+    const T1 = new Uint32Array(m * 12);
+    for (let f = 0; f < m; f++) {
+      const a = tris[f * 3], b = tris[f * 3 + 1], c = tris[f * 3 + 2], ab = n + tE[f * 3], bc = n + tE[f * 3 + 1], ca = n + tE[f * 3 + 2];
+      T1.set([a, ab, ca, ab, b, bc, ca, bc, c, ab, bc, ca], f * 12);
+    }
+    const aplicar = (X, d) => { const Y = new Float32Array(N1 * d); for (let r = 0; r < N1; r++) for (let j = rp[r]; j < rp[r + 1]; j++) for (let q = 0; q < d; q++) Y[r * d + q] += val[j] * X[col[j] * d + q]; return Y; };
+    const Z = new Float32Array(n * 3);
+    for (let w = 0; w < n; w++) { const r = C.reg[U.rep[w]]; Z[w * 3] = r === 0 ? 1 : 0; Z[w * 3 + 1] = r >= 3 && r <= 5 ? 1 : 0; Z[w * 3 + 2] = r === 9 ? 1 : 0; }
+    const geo = new THREE.BufferGeometry();
+    geo.setIndex(new THREE.BufferAttribute(T1, 1));
+    geo.setAttribute('position', new THREE.BufferAttribute(aplicar(U.P0, 3), 3));
+    geo.setAttribute('normal', new THREE.BufferAttribute(new Float32Array(N1 * 3), 3));
+    geo.setAttribute('aRest', new THREE.BufferAttribute(aplicar(U.P0, 3), 3));
+    geo.setAttribute('aZona', new THREE.BufferAttribute(aplicar(Z, 3), 3));
+    normalesT(geo.attributes.position.array, T1, geo.attributes.normal.array);
+    this.sd = { rp, col, val, N1, T1, geo };
+    this.mesh.geometry = geo;
   }
   // centro de masas (cuerpo + barra), espacio del cuerpo
   cdm(conBarra = true) {
@@ -414,6 +495,17 @@ export class Atleta {
   }
 }
 
+function normalesT(X, t, N) {
+  N.fill(0);
+  for (let k = 0; k < t.length; k += 3) {
+    const a = t[k] * 3, b = t[k + 1] * 3, c = t[k + 2] * 3;
+    const ux = X[b] - X[a], uy = X[b + 1] - X[a + 1], uz = X[b + 2] - X[a + 2], vx = X[c] - X[a], vy = X[c + 1] - X[a + 1], vz = X[c + 2] - X[a + 2];
+    const nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx;
+    N[a] += nx; N[a + 1] += ny; N[a + 2] += nz; N[b] += nx; N[b + 1] += ny; N[b + 2] += nz; N[c] += nx; N[c + 1] += ny; N[c + 2] += nz;
+  }
+  for (let w = 0; w < N.length; w += 3) { const l = Math.hypot(N[w], N[w + 1], N[w + 2]) || 1; N[w] /= l; N[w + 1] /= l; N[w + 2] /= l; }
+  return N;
+}
 function resolverLineal(A, b) {
   const n = b.length, M = A.map((r, i) => [...r, b[i]]);
   for (let c = 0; c < n; c++) {
