@@ -1121,7 +1121,10 @@ function posarGente(seg, ts) {
     if (ts > 0.3 && ts < 0.95) p.posar('andando', { fase: -(ts - 0.3) * 1.5, cabeza: [0, -0.35] });
     else p.posar('mirar_arriba', { k: ts < 0 ? lerp(0.75, 0.95, sm(tc, 7.0, 9.0)) : 0.35, brazos: ts < 0 ? 'espalda' : 'abajo', giro: 0.0 });
   }
-  if (vis.includes('w1')) {
+  if (vis.includes('w1') && seg === 'nave') {        // el capataz al fondo de la fila, delante de la ventana, mirando las camas (tres cuartos de espaldas)
+    const p = Pp.w1; p.G.position.set(-7.55, 0, -0.1); p.G.rotation.y = 2.25;
+    p.posar('brazos_cruzados', { cabeza: [0, 0.3] });
+  } else if (vis.includes('w1')) {
     const p = Pp.w1, atras = sm(ts, 0.35, 0.9) * 0.8;
     p.G.position.set(2.05 + atras * 0.8, 0, -6.3 + atras * 0.6);
     if (ts > 0.35 && ts < 1.0) p.posar('andando', { fase: -(ts - 0.35) * 1.6 });
@@ -1135,9 +1138,9 @@ function posarGente(seg, ts) {
   }
   if (vis.includes('w5') && seg !== 'nave') { const p = Pp.w5; p.G.position.set(4.72, 0, -0.75); p.G.rotation.y = -PI / 2; p.posar('sujetar', { manos: V(0.02, 1.02, 0.38), ancho: 0.3, cabeza: [0, 0.4] }); }
   if (vis.includes('w6') && seg !== 'caida') { Pp.w6.G.position.set(6.1, 0, -1.95); Pp.w6.G.rotation.y = PI; Pp.w6.posar('sujetar', { manos: V(0.05, 1.12, 0.34), ancho: 0.26, cabeza: [0, 0.3] }); }
-  if (vis.includes('w6') && seg === 'caida') {     // en la caída, al fondo a la izquierda del hueco: mira, y recula
-    const p = Pp.w6, yaw = Math.atan2(3.3, 2.8), atras = sm(ts, 0.4, 1.0) * 0.7;
-    p.G.position.set(-3.3 - Math.sin(yaw) * atras, 0, -10.8 - Math.cos(yaw) * atras); p.G.rotation.y = yaw;
+  if (vis.includes('w6') && seg === 'caida') {     // en la caída, al fondo, a la derecha del hueco (entre la guía y el borde): mira, y recula
+    const p = Pp.w6, yaw = 0, atras = sm(ts, 0.4, 1.0) * 0.6;
+    p.G.position.set(0.9, 0, -12.6 - atras); p.G.rotation.y = yaw;
     if (ts > 0.4 && ts < 1.1) p.posar('andando', { fase: -(ts - 0.4) * 1.6 });
     else p.posar('mirar_arriba', { k: ts < 0.4 ? 0.5 : 0.1, brazos: 'abajo' });
   }
@@ -1211,7 +1214,7 @@ export function plano(S, nombre, tl, o = {}) {
     // al golpe, una sacudida pequeña
     const caidaN = t2 => cl((YSNAP - alturaPlat(t2)) / (YSNAP - PL.base)), g = caidaN(ts - 0.06);
     const sac = st.tI > 0 ? 0.05 * Math.sin(st.tI * 34) * Math.exp(-st.tI * 9) : 0;
-    camara(S, V(lerp(2.2, 2.1, k), lerp(1.2, 1.18, k), lerp(-2.4, -2.62, k)), V(-0.2, lerp(2.6, 0.95, g) + sac, -8.2), 50);
+    camara(S, V(lerp(2.2, 2.1, k), lerp(1.2, 1.18, k), lerp(-2.4, -2.62, k)), V(0.25, lerp(2.6, 0.95, g) + sac, -8.2), 50);
     solEn(L, V(-1, 0, -7.5), 16);
     if (st.tI > 0) {
       // polvo del golpe y astillas

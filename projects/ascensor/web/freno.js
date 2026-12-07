@@ -192,7 +192,7 @@ function perno(r, z0, z1, o = {}) {
   const gs = [];
   const cana = new THREE.CylinderGeometry(r, r, z1 - z0, 14, 1, true); cana.rotateX(PI / 2); cana.translate(0, 0, (z0 + z1) / 2); gs.push(cana);
   const rc = o.cabeza ?? r * 1.75, hc = o.hc ?? r * 0.9;
-  const cab = torno([[0, hc], [rc * 0.55, hc * 0.95], [rc * 0.9, hc * 0.7], [rc, hc * 0.35], [rc, 0], [r, 0]], 18);   // alrededor de z
+  const cab = torno([[0, hc], [rc * 0.55, hc * 0.95], [rc * 0.9, hc * 0.7], [rc, hc * 0.35], [rc, 0], [r, 0]], 30);   // alrededor de z
   cab.translate(0, 0, z1); gs.push(cab);
   if (o.tuerca) { const t = new THREE.CylinderGeometry(rc * 0.98, rc * 0.98, hc * 1.1, 6); t.rotateX(PI / 2); t.translate(0, 0, z0 - hc * 0.55); gs.push(t); const p = new THREE.CircleGeometry(r * 0.98, 12); p.rotateY(PI); p.translate(0, 0, z0 - hc * 1.1 - 0.0005); gs.push(p); }
   else { const p = new THREE.CircleGeometry(r, 14); p.rotateY(PI); p.translate(0, 0, z0); gs.push(p); }
@@ -576,7 +576,7 @@ export async function build(S) {
   // cuerda: tramo principal (se rehace cuando cambia), trozos de la rotura, cabos y fibras
   E.cuerda = tuboCuerda(S, [V(0, 3, 0), V(0, 4, 0)]); E.cuerda.frustumCulled = false; G.add(E.cuerda);
   E.arriba = tuboCuerda(S, [V(0, 3, 0), V(0, 4, 0)]); E.arriba.frustumCulled = false; G.add(E.arriba);
-  E.cabos = []; for (let i = 0; i < 6; i++) { const c = tuboCuerda(S, [V(0, 3, 0), V(0, 3.1, 0)], 0.0105, { radial: 8 }); c.frustumCulled = false; G.add(c); E.cabos.push(c); }
+  E.cabos = []; for (let i = 0; i < 6; i++) { const c = tuboCuerda(S, [V(0, 3, 0), V(0, 3.1, 0)], RCABO, { radial: 8 }); c.frustumCulled = false; G.add(c); E.cabos.push(c); }
   E.fib = fibras(S, 220); G.add(E.fib);
   // polvo (transición desde la caída de la fábrica): dos velos pegados a la cámara y motas
   E.velos = [texPolvo(256, 256, 3), texPolvo(256, 256, 9)].map((t, i) => {
@@ -683,7 +683,7 @@ function polvo(S, tl) {
 }
 
 // ------------------------------------------------------------------ cuerda en el estudio
-const TOPE = 9;   // la cuerda sube hasta aquí (fuera de cuadro)
+const TOPE = 9, RCABO = 0.0092;   // la cuerda sube hasta aquí (fuera de cuadro)
 function cuerdaRecta(S, eng, holgura = 0) {
   const pts = []; for (let i = 0; i <= 10; i++) { const u = i / 10; pts.push(V(holgura * 0.18 * Math.sin(u * PI) * (1 - u), lerp(eng.y, TOPE, u), holgura * 0.12 * Math.sin(u * PI * 2) * (1 - u))); }
   pts[0].copy(eng);
@@ -717,9 +717,9 @@ function planoMuelle(S, tl, o) {
     { t: 1.62, p: V(-1.4, 3.15, 5.65), m: V(0.05, 1.98, 0), fov: 40, ease: t => t },
     { t: 2.58, p: V(1.45, h + 2.455, 3.2), m: V(0.47, h + 2.515, 0), fov: 35 },
     { t: m.curva, p: V(1.42, h + 2.45, 3.08), m: V(0.48, h + 2.51, 0), fov: 35, ease: t => t },
-    { t: m.esconde, p: V(1.3, h + 2.45, 2.55), m: V(0.56, h + 2.49, 0), fov: 35, ease: eo },
-    { t: m.esconde + 0.8, p: V(1.10, h + 2.405, 1.05), m: V(0.86, h + 2.315, 0), fov: 32, ease: eio },
-    { t: Math.max(dur, m.esconde + 0.9), p: V(1.085, h + 2.40, 0.97), m: V(0.86, h + 2.315, 0), fov: 32, ease: t => t },
+    { t: m.esconde - 0.24, p: V(1.3, h + 2.45, 2.55), m: V(0.56, h + 2.49, 0), fov: 35, ease: eo },        // «se curva»: empujón que frena
+    { t: m.esconde + 0.36, p: V(1.10, h + 2.405, 1.05), m: V(0.86, h + 2.315, 0), fov: 32, ease: eio },   // a la garra, que aún gira
+    { t: Math.max(dur, m.esconde + 0.5), p: V(1.08, h + 2.40, 0.96), m: V(0.86, h + 2.315, 0), fov: 32, ease: t => t },
   ];
   const c = toma(tl, K);
   camara(S, c.p, c.m, c.fov);
@@ -771,7 +771,7 @@ function planoGarras(S, tl, o) {
     const K = [
       { t: m.garras, p: V(1.035, yT + 0.075, 0.88), m: V(0.935, yT + 0.022, 0), fov: 30 },
       { t: m.clavan, p: V(1.028, yT + 0.07, 0.77), m: V(0.938, yT + 0.019, 0), fov: 30, ease: t => t },
-      { t: m.dientes, p: V(1.022, yT + 0.066, 0.7), m: V(0.94, yT + 0.017, 0), fov: 30, ease: t => t },
+      { t: m.dientes - 0.15, p: V(1.023, yT + 0.066, 0.71), m: V(0.94, yT + 0.017, 0), fov: 30, ease: t => t },
       { t: m.guias, p: V(1.12, yT + 0.25, 1.25), m: V(0.95, yT + 0.1, 0), fov: 30, ease: eio },
       { t: Math.max(m.guias + 0.05, dur - 0.62), p: V(1.115, yT + 0.245, 1.21), m: V(0.95, yT + 0.1, 0), fov: 30, ease: t => t },
       { t: dur, p: V(0.962, yT + 0.035, 0.09), m: V(0.99, yT + 0.026, -0.04), fov: 30, ease: t => t * t * (3 - 2 * t) },
@@ -781,11 +781,12 @@ function planoGarras(S, tl, o) {
     c.p.add(V(0.004 * Math.sin(tl * 90) * sac, 0.005 * Math.sin(tl * 73 + 1) * sac, 0));
   }
   camara(S, c.p, c.m, c.fov, t3 ? 0.004 : 0.01);
-  const osc = 1 - 0.9 * sm(tl, dur - 0.62, dur - 0.1);   // al meterse en el hueco entre la garra y el diente, todo se apaga
-  luces(S, c.m, t3 ? { r: 2.2, ang: 0.25, lux: 3.2 * osc } : t1 ? { r: 3, ang: 0.3 } : { r: 5 });
+  // al meterse en el hueco entre la garra y el diente se apaga el estudio: queda solo la luz principal, cada vez más cerrada, sobre la punta
+  const osc = 1 - sm(tl, dur - 0.62, dur - 0.18), cierra = sm(tl, dur - 0.62, dur - 0.1);
+  luces(S, c.m, t3 ? { r: 2.2, ang: lerp(0.25, 0.07, cierra), lux: 3.2 * (1 - 0.35 * cierra), rI: osc, tI: osc } : t1 ? { r: 3, ang: 0.3 } : { r: 5 });
   polvo(S, 99);
   const rot = [];
-  const opG = env(tl, m.dientes, dur - 0.5);
+  const opG = env(tl, m.dientes + 0.1, dur - 0.5);
   if (opG > 0) { const gw = E.guias[1], p = V(SEP / 2 + 0.05, yT + 0.16, GW / 2); const d = S.cam.position.distanceTo(p); rot.push(rotulo(S, 'GUÍA DENTADA', -0.85, 0.66, d, p, opG)); }
   const fundido = sm(tl, dur - 0.25, dur);
   return { entorno: 'blanco', entornoOpc: { int: 0.85 * osc, fondo: new THREE.Color(0xf0f0ee).multiplyScalar(osc).getHex() }, rotulos: rot, fundido, exposicion: 1.0 };
@@ -807,17 +808,17 @@ function cuerdaRota(S, tl, m, eng, eng0y, yb) {
   // tramo de arriba: del final de los cabos hasta arriba
   const pb = []; for (let i = 0; i <= 8; i++) { const y = lerp(z1 - 0.01, TOPE, i / 8); pb.push(V(0.02 * Math.sin(ts * 3) * (roto ? sm(ts, 0, 0.5) : 0) * (1 - i / 8), y + sube, 0)); }
   E.arriba.userData.actualizar(pb, 0.018, { s0: (z1 - 0.01) - eng0y }); E.arriba.visible = pb[0].y < TOPE - 0.5;
-  // cabos: hélices de radio 0,0085 (cada uno 0,0105 de grueso), con la misma vuelta que la cuerda
-  const rh = 0.0085, fase = y => 2 * PI * (y - eng0y) / LAY;
+  // cabos: hélices de radio 0,0088 (cada uno de 0,0092 de radio: por fuera, los 18 mm de la cuerda), con la misma vuelta que la cuerda
+  const rh = 0.0088, fase = y => 2 * PI * (y - eng0y) / LAY;
   E.fib.visible = true; let nf = 0;
   for (let i = 0; i < 3; i++) {
     const cb = CABOS[i], tR = r + cb.t, yR = yb + cb.dy, rotoC = tl >= tR, tc = tl - tR;
     const abre = rotoC ? eo(cl(tc / 0.35)) : 0;
     const hel = (y, abajo) => {   // punto del cabo i a la altura y (en reposo), con el extremo suelto que se abre
       const th = fase(y) + 2 * PI * i / 3, cerca = abajo ? sm(y, yR - 0.06, yR) : 1 - sm(y, yR, yR + 0.06);
-      const rr = rh + 0.016 * abre * cerca * cerca, c = V(Math.cos(th) * rr, 0, -Math.sin(th) * rr);
-      if (abajo) { const e = ejeAbajo(y); return e.add(c).add(V(0, -0.012 * abre * cerca, 0)); }
-      return V(c.x + 0.02 * Math.sin(ts * 3) * (roto ? sm(ts, 0, 0.5) : 0) * 0, y + sube + 0.012 * abre * cerca, c.z);
+      const rr = rh + 0.01 * abre * cerca * cerca, c = V(Math.cos(th) * rr, 0, -Math.sin(th) * rr);
+      if (abajo) { const e = ejeAbajo(y); return e.add(c).add(V(0, -0.008 * abre * cerca, 0)); }
+      return V(c.x, y + sube + 0.008 * abre * cerca, c.z);
     };
     const A = [], B = [];
     if (!rotoC) { for (let k = 0; k <= 24; k++) A.push(hel(lerp(z0, z1, k / 24), true)); }
@@ -827,8 +828,10 @@ function cuerdaRota(S, tl, m, eng, eng0y, yb) {
     }
     // (sin romper, la parte de arriba del cabo va con la de abajo: el eje es el mismo hasta la rotura)
     if (!roto && !rotoC) { /* entero */ }
-    E.cabos[i * 2].userData.actualizar(A, 0.0105, { s0: z0 - eng0y }); E.cabos[i * 2].visible = true;
-    E.cabos[i * 2 + 1].visible = B.length > 1; if (B.length > 1) E.cabos[i * 2 + 1].userData.actualizar(B, 0.0105, { s0: yR - eng0y });
+    // los extremos rotos se afinan (el cabo se abre en hilos: los pelos de abajo)
+    const rA = rotoC ? (u => RCABO * (1 - 0.5 * sm(u, 0.72, 1))) : RCABO, rB = u => RCABO * (1 - 0.5 * (1 - sm(u, 0, 0.28)));
+    E.cabos[i * 2].userData.actualizar(A, rA, { s0: z0 - eng0y }); E.cabos[i * 2].visible = true;
+    E.cabos[i * 2 + 1].visible = B.length > 1; if (B.length > 1) E.cabos[i * 2 + 1].userData.actualizar(B, rB, { s0: yR - eng0y });
     // fibras: al partirse, saltan; luego, los extremos deshilachados
     if (rotoC) {
       const th = fase(yR) + 2 * PI * i / 3, rad = V(Math.cos(th), 0, -Math.sin(th));

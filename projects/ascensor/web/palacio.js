@@ -602,6 +602,13 @@ const PGEN = {
 };
 
 // ------------------------------------------------------------------ GENTE: Otis, el ayudante (colocado según su golpe de verdad) y la multitud
+// la garra de la derecha (x > 0 en el mundo): la de los planos de cerca
+function garraDerecha() {
+  const L = (E.plat && E.plat.userData.garras) || []; let best = null, bx = -1e9;
+  E.plat.updateMatrixWorld(true);
+  for (const g of L) { const x = g.getWorldPosition(V(0, 0, 0)).x; if (x > bx) { bx = x; best = g; } }
+  return best;
+}
 function hachaDe(p) { return p.hachaG || (p.hacha && p.hacha.isObject3D ? p.hacha : null); }
 function posarHacha(p, k) { if (typeof p.hacha === 'function') p.hacha(k); else p.posar('hacha', { k }); }
 function filo(p) { const f = (p.userData && p.userData.filo) || p.filo; return typeof f === 'function' ? f.call(p) : null; }
@@ -793,7 +800,7 @@ function ajustarAltura(S) {
     console.log(`palacio: plataforma a ${E.HP.toFixed(3)} m; cae ${(E.caida * 100).toFixed(1)} cm hasta el diente (freno.js)`);
     return;
   }
-  const g = E.plat.userData.garras && E.plat.userData.garras[1], guia = E.guias[1];
+  const g = garraDerecha(), guia = E.guias[1];
   if (!g || !guia) return;
   const ray = new THREE.Raycaster(), paso = FR.PASO || PASO_PROV, objetivo = 0.86 * paso;
   const punta = () => {   // el vértice de la garra derecha más hacia fuera (mundo)
@@ -1157,7 +1164,7 @@ function camC(s) {
 }
 // efecto vértigo con el ancla quieta en la pantalla: la cámara mira siempre igual; a distancia d del ancla, el campo se abre para que el
 // ancla tenga el mismo tamaño (d · tan(fov/2) constante) y la posición se busca para que el ancla caiga en (sx, sy)
-const VERT = { mira: V(-0.45, -0.8, 0.4).normalize(), sx: 0.45, sy: -0.55, d0: 1.35, d1: 0.6, fov0: 34 };
+const VERT = { mira: V(-0.45, -0.8, 0.4).normalize(), sx: 0.62, sy: -0.72, d0: 1.6, d1: 0.75, fov0: 32 };
 function vertigo(S, A, mira, sx, sy, d, d0, fov0) {
   const t = Math.tan(fov0 * RAD / 2) * d0 / d, fov = 2 * Math.atan(t) / RAD;
   const f = mira.clone().normalize(), r = new THREE.Vector3().crossVectors(f, V(0, 1, 0)).normalize(), u = new THREE.Vector3().crossVectors(r, f);
@@ -1214,7 +1221,7 @@ function desenlace(S, tl, m, dur) {
     cam(S, V(-0.78, E.HP + 1.75 - baja, E.zOtis - 1.35 + 0.1 * u), V(-0.3, 1.0, 9.0), 40);
   } else if (tl < tPa + 0.2) {
     // muy cerca dentro de la guía derecha: el muelle se estira, la garra sale y entra en el diente
-    const gr = E.plat.userData.garras && E.plat.userData.garras[1];
+    const gr = garraDerecha();
     const pg = gr ? gr.getWorldPosition(V()) : V(E.sep / 2 - 0.15, E.HP + 2.25, 0);
     if (tl > tPa) shake = 0.01 * Math.exp(-(tl - tPa) * 14) * Math.sin((tl - tPa) * 95);
     const u = (tl - tCa) / (tPa - tCa);
