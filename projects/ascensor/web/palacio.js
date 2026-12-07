@@ -1049,8 +1049,16 @@ export async function build(S) {
   // los sitios por donde pasan las cámaras bajas (nadie de la multitud ahí)
   E.camBaja = []; E.cunas = [];
   for (let t = -2.2; t <= 3; t += 0.1) { const A = poseA(t); E.camBaja.push(A.p); E.cunas.push([A.p, V(A.m.x - A.p.x, 0, A.m.z - A.p.z).normalize()]); }
-  for (let t = 0; t <= 2.12; t += 0.1) E.camBaja.push(camFinal(t, 2.12).p);
   { const A = poseA(0), f = V(A.m.x - A.p.x, 0, A.m.z - A.p.z).normalize(); E.cercaDe = A.p.clone().setY(0).addScaledVector(f, 3.2); }
+  // el caballero de levita negra justo detrás del encuadre A ('final' sube pegada a su espalda); de espaldas a la cámara, mirando a la torre
+  { const h = E.hombre = usa('gente', 'caballero', (S2, o) => provPersona(S2, { seed: o.seed, arriba: 0x141416 }), S, { seed: 41, sombrero: 'copa', barba: false, color: 0x131315, pantalon: 0x1a1a1c, chaleco: 0x1c1b1a, levita: true });
+    h.G.position.set(HOMBRE.x, 0, HOMBRE.z); h.G.rotation.y = PI; h.posar('mirar_arriba', { k: 0.7, brazos: 'espalda' }); G.add(h.G); h.G.updateMatrixWorld(true);
+    const ray = new THREE.Raycaster(V(HOMBRE.x, 1.12, HOMBRE.z + 1.5), V(0, 0, -1), 0, 3), hit = ray.intersectObject(h.G, true)[0];
+    E.espalda = { x: HOMBRE.x, z: hit ? hit.point.z : HOMBRE.z + 0.16 };
+    E.obst.push([HOMBRE.x, HOMBRE.z, 0.6]);
+    for (const q of [[0, 1.12, 0.17], [-0.14, 1.52, 0.15]]) E.camBaja.push(V(E.espalda.x + q[0], q[1], E.espalda.z + q[2])); }
+  // el suelo del diente en que se clavará la garra derecha (el hueco en que acaba freno.js y empieza 'desenlace')
+  E.yDiente = E.apoyo + ((FR.DBG && FR.DBG.PV && FR.DBG.PUNTA) ? FR.DBG.PV[1] + FR.DBG.PUNTA[1] : 2.235);
   construirMultitud(S, G);
   fundir(G);
   crearPolvo(G); crearRayos(G); crearCita(G);
@@ -1121,13 +1129,6 @@ function cam(S, p, m, fov, near = 0.04, far = 400, roll = 0, conUp = false) {
 // T = segundos desde el inicio del vídeo (negativo: 'final')
 function poseA(T) {
   return { p: V(-0.7 + 0.02 * T, 1.74 + 0.12 * T, 17.5 - 0.25 * T), m: V(0.15, 8.6 + 0.12 * T, 0), fov: 46 - 0.4 * T };
-}
-// 'final': desde lo oscuro entre la gente (a la altura de la cintura, entre las espaldas) sube y se levanta hasta el encuadre A
-function camFinal(tl, dur) {
-  const T = tl - dur, A = poseA(T), u = eio(cl(tl / (dur - 0.3)));
-  if (u >= 1) return A;
-  const p0 = V(-0.85, 1.05, 18.4), m0 = V(-0.4, 1.35, 10.8);
-  return { p: p0.clone().lerp(A.p, u), m: m0.clone().lerp(A.m, u), fov: lerp(54, A.fov, u) };
 }
 // un punto delante de la cámara, a d m, desplazado en la pantalla (fx, fy: −1…1 del ancho y alto)
 function enPantalla(S, d, fx, fy) {
@@ -1316,86 +1317,115 @@ function secGancho(S, s, m) {
   return r;
 }
 
-// 7 · EL DESENLACE (7,57 s)
-function desenlace(S, tl, m, dur) {
-  const tAh = m.ahora ?? 2.24, tCo = m.cortan ?? 3.10, tCu = m.cuerda ?? 3.53, tPl = m.plataforma ?? 4.33, tCa = m.cae ?? 4.89, tCe = m.centimetros ?? 5.53, tPa = m.para ?? 6.89;
-  // el golpe: «Ahora sí» coge impulso (el hacha atrás del todo y los brazos tensos) y en «cortan» el filo entra en la cuerda; sigue de largo
-  let k = 0, corte = 0, partida = 0;
-  const tSw = tCo - 0.34;
-  if (tl < tSw) k = 0;
-  else if (tl < tCo) k = E.kc * Math.pow((tl - tSw) / (tCo - tSw), 1.8);
-  else { const v = cl((tl - tCo) / (tCu - 0.05 - tCo)); k = lerp(E.kc, E.kp, v); corte = v; if (tl > tCu - 0.05) k = lerp(E.kp, E.kf, eo(cl((tl - (tCu - 0.05)) / 0.45))); }
-  if (tl >= tCu) { partida = cl((tl - tCu) / 0.7); corte = 0; }
-  // la caída: libre (a cámara lenta) desde «la plataforma» hasta que la garra apoya en el diente en «para»; un golpe seco y quieta
-  const g = 9.81, len = (tPa - tPl) / Math.sqrt(2 * E.caida / g);
-  let baja = 0;
-  if (tl > tPl) baja = Math.min(E.caida, 0.5 * g * ((tl - tPl) / len) ** 2);
-  if (tl > tPa) baja = E.caida - 0.004 * Math.exp(-(tl - tPa) * 9) * Math.abs(Math.sin((tl - tPa) * 40));
-  const curva = 1 - sm(tl, tCa + 0.05, tCa + 0.5);
-  const fib = tl > tCo ? (tl - tCo) * 0.35 : -1;
-  const susto = tl > tPl;
-  escena(S, { T: susto ? tl - tPl : 30 + tl * 0.5, k, corte, partida, baja, curva, fibras: tl < tCo + 1.6 ? fib : -1, modo: susto ? 'susto' : 'mirar', mop: { k: 1 },
-    vis: { R: tl >= tPl && tl < tCa } });
-  const tA = 2.85;
-  let shake = 0;
-  if (tl < tA) { const P = poseA(1.2 + tl * 0.45); cam(S, P.p, P.m, P.fov); }
-  else if (tl < tPl) {
-    // el corte, de lado (a > 3 m de la cara del ayudante): el hacha cae sobre la cuerda delante de él; Otis abajo
-    const u = (tl - tA) / (tPl - tA);
-    cam(S, V(-3.25 + 0.15 * u, Y_CORTE - 0.35 - 0.1 * u, 1.25), V(0.05, Y_CORTE - 0.55 - 0.15 * u, 0), 40);
-  } else if (tl < tCa) {
-    // por encima del hombro de Otis: la gente se tapa la boca; la plataforma empieza a bajar
-    const u = (tl - tPl) / (tCa - tPl);
-    cam(S, V(-0.78, E.HP + 1.75 - baja, E.zOtis - 1.35 + 0.1 * u), V(-0.3, 1.0, 9.0), 40);
-  } else if (tl < tPa + 0.2) {
-    // muy cerca dentro de la guía derecha: el muelle se estira, la garra sale y entra en el diente
-    const gr = garraDerecha();
-    const pg = gr ? gr.getWorldPosition(V()) : V(E.sep / 2 - 0.15, E.HP + 2.25, 0);
-    if (tl > tPa) shake = 0.01 * Math.exp(-(tl - tPa) * 14) * Math.sin((tl - tPa) * 95);
-    const u = (tl - tCa) / (tPa - tCa);
-    cam(S, V(pg.x - 0.42 + 0.06 * u, E.HP + 2.32 + shake, pg.z + 0.62 - 0.08 * u), V(E.sep / 2 - 0.02, E.HP + 2.2 - 0.03 * u, 0), 36, 0.02);
-  } else {
-    // Otis, quieto: ni se ha movido (de abajo, a más de 3 m)
-    const u = (tl - tPa - 0.2) / (dur - tPa - 0.2);
-    cam(S, V(-1.6, E.HP - 2.4, 4.6 - 0.15 * u), V(-0.3, E.HP + 1.1, 0.3), 34);
-  }
-  const fu = 1 - sm(tl, (m.anio ?? 0.15), (m.anio ?? 0.15) + 0.2);
-  const letras = 'NUEVA YORK · 1854', nL = Math.round(cl((tl - (m.anio ?? 0.15) - 0.1) / 0.75) * letras.length);
-  const rot = tl < 2.0 && nL > 0 ? [{ txt: letras.slice(0, nL), pos: enPantalla(S, 4, 0, 0.5), w: 2.0, op: 1 - sm(tl, 1.75, 2.0), alin: 'centro' }] : [];
-  return { fundido: fu, rotulos: rot };
+// 7–8 · EL DESENLACE (26,37–33,94) y «TODO A SALVO» (33,94–36,79): UN SOLO MOVIMIENTO DE CÁMARA. Empieza dentro del hueco entre la garra
+// derecha y su diente (el mismo en que se mete freno.js al acabar, aquí en la plataforma de verdad), ya saliendo hacia atrás; se aleja
+// cada vez más deprisa (distancia exponencial) hasta el encuadre A (= el primer fotograma del vídeo) con «NUEVA YORK · 1854»; desde ahí
+// empuja subiendo hacia la torre: ve cortar la cuerda de medio lejos y sigue sin parar hasta muy cerca de la garra en «cae» (el muelle
+// se aplana, la garra salta al diente y en «para» se clava: golpe seco). Se aparta rodeando la guía hasta detrás de Otis (de espaldas, la
+// multitud delante): se quita el sombrero y la frase aparece en el aire; al final baja pegada a la cara de fuera de la guía derecha (en
+// sombra) hasta que la madera tapa el cuadro (→ el hueco del ascensor de hoy, también hacia abajo).
+const HUECO = { dx: 0.958, dy: 0.042, z: 0.03, mira: V(0.027, -0.03, -0.06).normalize(), R0: 0.07, fov: 30 };   // la cámara final de freno.js
+const S_A = 1.8;   // llega al encuadre A (parada: aquí la cámara cambia de sentido)
+function salida() {   // f(s) → { p, m, fov } para s en [0, S_A]
+  const A = poseA(0), d0 = HUECO.mira, p0 = V(HUECO.dx, E.yDiente + HUECO.dy, HUECO.z);
+  const Q = p0.clone().addScaledVector(d0, HUECO.R0), RA = A.p.distanceTo(Q), L = Math.log(RA / HUECO.R0);
+  const b0 = d0.clone().negate(), bA = A.p.clone().sub(Q).normalize(), om = Math.acos(cl(b0.dot(bA), -1, 1));
+  const dir = t => b0.clone().multiplyScalar(Math.sin((1 - t) * om) / Math.sin(om)).addScaledVector(bA, Math.sin(t * om) / Math.sin(om));
+  const l0 = Math.log(HUECO.R0), lA = Math.log(RA), l15 = Math.log(0.15), l8 = Math.log(8), l05 = Math.log(0.5), l03 = Math.log(0.3);
+  return s => {
+    const u = cl(s / S_A), rho = l0 + L * (1 - (1 - u) ** 3), R = Math.exp(rho);
+    return { p: Q.clone().addScaledVector(dir(sm(rho, l15, l8)), R), m: Q.clone().lerp(A.m, sm(rho, l05, lA)), fov: lerp(HUECO.fov, A.fov, sm(rho, l03, lA)) };
+  };
 }
-// 8 · «TODO A SALVO, CABALLEROS» (2,85 s)
-function salvo(S, tl, m, dur) {
-  const t1 = m.todo ?? 0.15, t2 = m.salvo ?? 0.45, t3 = m.caballeros ?? 0.85, t4 = m.todo2 ?? 1.7, t5 = m.salvo2 ?? 2.13;
-  const sombreros = tl > t4 - 0.35;
-  escena(S, { T: sombreros ? tl - t4 + 0.6 : 20 + tl, k: E.kf, partida: 1, baja: E.caida, curva: 0, sombrero: sm(tl, 0.0, 1.35), modo: sombreros ? 'sombreros' : 'aplaudir', mop: { t0: 0.6, k: 1 } });
-  const tBaja = dur - 0.5;
-  if (tl < tBaja) {
-    const u = tl / tBaja;
-    cam(S, V(-1.0 + 0.1 * u, E.HP + 1.85 + 0.1 * u, -1.25 - 0.15 * u), V(-0.25, 2.2, 10), 46);
-  } else {
-    // baja deprisa pegada a la guía izquierda hacia lo oscuro (el ascensor de hoy)
-    const u = eio((tl - tBaja) / 0.5);
-    const p = V(lerp(-1.0, -E.sep / 2 - 0.6, sm(u, 0, 0.3)), lerp(E.HP + 1.85, 1.2, u), lerp(-1.4, 0.5, sm(u, 0, 0.3))), mi = V(-E.sep / 2 - 0.1, lerp(E.HP - 1.5, -4, u), lerp(1.2, 0.2, u));
-    cam(S, p, mi, lerp(46, 58, u), 0.03);
-  }
-  // la frase en el aire, palabra a palabra con la voz, sobre la multitud
-  const tw = [t1, t1 + 0.14, t2, t3, t4, t4 + 0.18, t5];
-  citaPintar(tw.map(t => sm(tl, t - 0.04, t + 0.16)));
-  CITA.m.visible = tl < tBaja + 0.1;
-  CITA.m.position.copy(enPantalla(S, 6, 0, 0.36)); CITA.m.quaternion.copy(S.cam.quaternion); CITA.m.scale.setScalar(4.6);
-  return { fundido: sm(tl, dur - 0.25, dur) };
+let RAIL2 = null;
+function rail2(S, m) {
+  if (RAIL2) return RAIL2;
+  const F = salida(), K = [];
+  for (let i = 0; i <= 18; i++) { const t = S_A * i / 18; K.push(kF(t, F, t)); }   // la salida del hueco hasta A
+  const g = V(0.935, E.yDiente + 0.025, 0);   // donde se clavará la punta de la garra
+  const D = m._salvo, fin = m._salvo_fin, para = m.para;
+  K.push(
+    kM(2.55, V(-0.95, 4.3, 12.4), V(-0.2, 11.4, 0), 42),                       // empuja subiendo hacia la torre
+    kM(3.15, V(-1.7, 9.2, 7.6), V(0, 12.7, 0), 36),                             // «cortan»: el hacha, la cuerda y Otis, de medio lejos
+    kM(3.75, V(-1.5, 9.6, 6.6), V(0.05, 12.5, 0), 35),
+    kM(4.40, V(0.05, 11.15, 2.35), V(0.8, 11.3, 0), 34),                        // hacia la garra derecha
+    kM(m.cae, V(0.55, g.y + 0.10, 0.62), g.clone().add(V(0, -0.02, 0)), 34),    // «cae»: muy cerca de la garra y el diente
+    kM(para, V(0.70, g.y + 0.07, 0.38), g.clone().add(V(0.01, -0.03, 0)), 33),  // «para»
+    kM(para + 0.18, V(0.715, g.y + 0.068, 0.37), g.clone().add(V(0.01, -0.03, 0)), 33),
+    kM(D - 0.12, V(1.30, g.y + 0.2, 0.78), V(0.95, g.y + 0.05, 0), 38),         // se aparta a la derecha (aún mirando la guía)
+    kM(D + 0.28, V(1.78, 11.6, -0.1), V(0.2, 11.0, 0.3), 42),                  // rodea la guía
+    kM(D + 0.73, V(1.62, 11.75, -1.3), V(-0.35, 10.3, 0.75), 44),              // detrás de Otis: él de espaldas, la multitud delante
+    kM(fin - 0.58, V(1.52, 11.68, -1.42), V(-0.3, 10.2, 0.8), 44),
+    kA(fin - 0.24, V(1.45, 10.6, -0.5), 112, -27, 45),                         // baja pegada a la guía
+    { ...kA(fin, V(1.14, 9.62, 0.0), 90, -25, 46), v: { x: -0.3, y: -3.2, z: 1.0, yaw: 0, pitch: 0, roll: 0, fov: 0 } },
+  );
+  RAIL2 = rail(K);
+  return RAIL2;
 }
-// 11b · FINAL (2,12 s): desde negro, sube entre la multitud hasta el encuadre del primer fotograma (en tl = dur, idéntico a 'gancho' en tl = 0)
-function final(S, tl, m, dur) {
-  const T = tl - dur;
-  escena(S, { T: T * 0.35, k: 0, fibras: -1, corte: 0, sway: 0.004 * Math.sin(T * 0.4), modo: 'mirar', vis: { R: false, G: true } });
-  const P = camFinal(tl, dur);
-  cam(S, P.p, P.m, P.fov);
-  return { fundido: 1 - sm(tl, 0, 0.3) };
+const sig2 = s => 0.06 * sm(s, 0.1, 0.4);
+function secDesenlace(S, s, m) {
+  const D = m._salvo, fin = m._salvo_fin, r = {};
+  const tAh = m.ahora, tCo = m.cortan, tCu = m.cuerda, tPl = m.plataforma, tCa = m.cae, tPa = m.para;
+  // la cámara
+  const near = s < D ? lerp(0.004, 0.03, sm(s, 0.12, 0.45)) : lerp(0.03, 0.01, sm(s, fin - 0.3, fin - 0.1));
+  const c = enRailS(rail2(S, m), s, sig2(s));
+  if (s > tPa) { const u = s - tPa, k = Math.exp(-u * 14); c.p.y += 0.008 * k * Math.sin(u * 95); c.p.x += 0.004 * k * Math.sin(u * 77); }   // el golpe
+  camRail(S, c, near);
+  if (s < D) {
+    // el golpe: «Ahora sí» coge impulso (el hacha atrás del todo y los brazos tensos) y en «cortan» el filo entra en la cuerda; sigue de largo
+    let k = 0, corte = 0, partida = 0;
+    const tSw = tCo - 0.34;
+    if (s < tSw) k = 0;
+    else if (s < tCo) k = E.kc * Math.pow((s - tSw) / (tCo - tSw), 1.8);
+    else { const v = cl((s - tCo) / (tCu - 0.05 - tCo)); k = lerp(E.kc, E.kp, v); corte = v; if (s > tCu - 0.05) k = lerp(E.kp, E.kf, eo(cl((s - (tCu - 0.05)) / 0.45))); }
+    if (s >= tCu) { partida = cl((s - tCu) / 0.7); corte = 0; }
+    // la caída: libre (a cámara lenta) desde «la plataforma» hasta que la garra apoya en el diente en «para»; un golpe seco y quieta
+    const g = 9.81, len = (tPa - tPl) / Math.sqrt(2 * E.caida / g);
+    let baja = 0;
+    if (s > tPl) baja = Math.min(E.caida, 0.5 * g * ((s - tPl) / len) ** 2);
+    if (s > tPa) baja = E.caida - 0.004 * Math.exp(-(s - tPa) * 9) * Math.abs(Math.sin((s - tPa) * 40));
+    const curva = 1 - sm(s, tCa + 0.05, tCa + 0.5);
+    const fib = s > tCo ? (s - tCo) * 0.35 : -1;
+    const susto = s > tPl;
+    escena(S, { T: susto ? s - tPl : 30 + s * 0.5, k, corte, partida, baja, curva, fibras: s < tCo + 1.6 ? fib : -1, modo: susto ? 'susto' : 'mirar', mop: { k: 1 } });
+    // «NUEVA YORK · 1854», letra a letra mientras sale del hueco, arriba
+    const a0 = (m.anio ?? 0.15) + 0.15, letras = 'NUEVA YORK · 1854', nL = Math.round(cl((s - a0) / 0.75) * letras.length);
+    if (s < 2.3 && nL > 0) r.rotulos = [{ txt: letras.slice(0, nL), pos: enPantalla(S, 4, 0, 0.52), w: 2.0, op: 1 - sm(s, 2.0, 2.3), alin: 'centro' }];
+    r.fundido = negroIn(s, 0);
+  } else {
+    // «Todo a salvo, caballeros»: Otis se quita el sombrero; aplausos y, en el segundo «todo», sombreros al aire (el tiempo de la gente sigue)
+    const tl = s - D, t1 = m.todo - D, t2 = m.salvo - D, t3 = m.caballeros - D, t4 = m.todo2 - D, t5 = m.salvo2 - D;
+    const sombreros = tl > t4 - 0.35;
+    escena(S, { T: 20 + tl, k: E.kf, partida: 1, baja: E.caida, curva: 0, sombrero: sm(tl, 0.0, 1.35), modo: sombreros ? 'sombreros' : 'aplaudir', mop: { t0: 20 + t4, k: 1 } });
+    // la frase en el aire, palabra a palabra con la voz, sobre la multitud; se va al bajar la cámara
+    const tw = [t1, t1 + 0.14, t2, t3, t4, t4 + 0.18, t5], va = 1 - sm(s, fin - 0.5, fin - 0.3);
+    citaPintar(tw.map(t => sm(tl, t - 0.04, t + 0.16) * va));
+    CITA.m.visible = va > 0.003;
+    CITA.m.position.copy(enPantalla(S, 6, 0, 0.36)); CITA.m.quaternion.copy(S.cam.quaternion); CITA.m.scale.setScalar(4.6);
+    r.fundido = negroOut(s, fin);
+  }
+  return r;
 }
 
-// (provisional) desenlace y salvo con sus planos de antes, y final
-function marcasDesde(m, t0) { const o = {}; for (const k in m) o[k] = m[k] - t0; return o; }
-function secDesenlace(S, s, m) { const D = m._salvo; return s < D ? desenlace(S, s, m, D) : salvo(S, s - D, marcasDesde(m, D), m._salvo_fin - D); }
-function secFinal(S, s, m) { return final(S, s, m, m._final_fin); }
+// 11b · FINAL (2,12 s): SIGUE SUBIENDO DESDE LO OSCURO (el ascensor de hoy acaba subiendo a oscuras): la cámara empieza pegada a la espalda
+// (levita negra, en sombra) de un caballero de la multitud, sube por detrás de su hombro izquierdo, sale junto a su sombrero y llega al
+// encuadre A: en tl = dur es idéntico a 'gancho' en tl = 0 (la misma clave, sin suavizar al final, con la misma velocidad: bucle)
+const HOMBRE = { x: -0.34, z: 17.84 };
+let RAIL3 = null;
+function rail3(S, m) {
+  if (RAIL3) return RAIL3;
+  const dur = m._final_fin, e = E.espalda;
+  RAIL3 = rail([
+    { ...kA(0, V(e.x, 1.12, e.z + 0.17), 0, 3, 50), v: { x: -0.05, y: 0.75, z: 0, yaw: 0, pitch: 0.05, roll: 0, fov: 0 } },   // la levita
+    kM(0.6, V(e.x - 0.14, 1.52, e.z + 0.15), V(-0.3, 3.2, 10), 49),          // el hombro izquierdo
+    kM(1.25, V(-0.70, 1.72, 17.86), V(0.05, 6.6, 0), 47),                     // junto al sombrero
+    kF(dur, poseA, 0),                                                         // A
+  ]);
+  return RAIL3;
+}
+function secFinal(S, s, m) {
+  const dur = m._final_fin, T = s - dur;
+  escena(S, { T: T * 0.35, k: 0, fibras: -1, corte: 0, sway: 0.004 * Math.sin(T * 0.4), modo: 'mirar' });
+  camRail(S, enRailS(rail3(S, m), s, 0.05 * sm(s, 0.05, 0.3) * (1 - sm(s, dur - 0.4, dur - 0.15))), 0.03);
+  return { fundido: negroIn(s, 0) };
+}

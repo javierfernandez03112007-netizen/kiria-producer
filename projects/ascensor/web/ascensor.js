@@ -6,6 +6,8 @@
 // del foso, atado a la palanca de la cabina, y el PARACAÍDAS: dos cajas de acero que abrazan la hoja de las guías bajo la cabina, con
 // cuñas dentadas que suben por un plano inclinado y muerden la guía (la caja de la izquierda está cortada para verlas).
 // Planos: cables (4,72 s), paracaidas (7,58 s), cierre (1,73 s). Todo se mueve con o.dur y las marcas o.m (segundos desde el inicio del plano).
+// Los tres son UNA sola cámara sin cortes (RECORRIDO): el último fotograma de cada plano = el primero del siguiente, con la misma velocidad;
+// «cables» entra desde lo oscuro bajando deprisa y «cierre» sale subiendo hacia lo oscuro.
 import * as THREE from 'three';
 import { mergeGeometries, toCreasedNormals } from 'three/addons/utils/BufferGeometryUtils.js';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
@@ -743,7 +745,7 @@ function camino(K, t) {
   const k = cp.getLength() / T, V0 = Math.max(0, vpa.dot(cp.getTangentAt(0))), V1 = Math.max(0, vpb.dot(cp.getTangentAt(1)));
   const N = (1 - ra / 2 - rb / 2) / Math.max(0.3, 1 - (ra * V0 + rb * V1) / (2 * k));
   const x = q => cp.getUtoTmapping(cl(rampa(q, ra, rb, V0 * N / k, V1 * N / k)));
-  const P = q => cp.getPoint(x(q)), O = q => co.getPoint(x(q));
+  const P = q => cp.getPoint(x(q)), O = a.mira ? (q => a.mira(a.t + q * T, P(q), q).sub(P(q))) : (q => co.getPoint(x(q)));
   const h = 1e-3, vC0 = P(h).sub(P(0)).divideScalar(h * T), vC1 = P(1).sub(P(1 - h)).divideScalar(h * T);
   const vO0 = O(h).sub(O(0)).divideScalar(h * T), vO1 = O(1).sub(O(1 - h)).divideScalar(h * T);
   const h10 = s * s * s - 2 * s * s + s, h11 = s * s * s - s * s;
@@ -751,6 +753,13 @@ function camino(K, t) {
   const l = p.clone().add(O(s)).addScaledVector(vla.clone().sub(vpa).sub(vO0), T * h10).addScaledVector(vlb.clone().sub(vpb).sub(vO1), T * h11);
   return { p, l, fov: cf.getPoint(x(s)).x };
 }
+// mirada hecha de varias: direcciones desde la cámara a cada punto, mezcladas con pesos (que suman 1); la distancia también
+function mezclaMira(p, pts, ws) {
+  const d = V(0, 0, 0); let dist = 0;
+  for (let i = 0; i < pts.length; i++) { if (ws[i] <= 0) continue; const v = pts[i].clone().sub(p), L = v.length(); d.addScaledVector(v.divideScalar(L), ws[i]); dist += L * ws[i]; }
+  return p.clone().addScaledVector(d.normalize(), dist);
+}
+const suave = (x, k) => k * Math.log1p(Math.exp(x / k));   // rampa suave: 0 a la izquierda, x a la derecha
 function luzEn(LK, t) {
   const i = tramo(LK, t), a = LK[i].L(t), b = LK[i + 1].L(t), w = sm(t, LK[i].t, LK[i + 1].t), r = {};
   for (const k in a) r[k] = a[k].isVector3 ? a[k].clone().lerp(b[k], w) : lerp(a[k], b[k], w);
@@ -830,12 +839,12 @@ function planoCables(S, tl, o) {
 
 // tiempos de la caída (paracaidas): todo sale de las marcas; la caída libre (DLF), lo que sube la palanca (DC) y la frenada (DBF) miden
 // siempre lo mismo, así que la cabina se para siempre en YPARA (donde empieza «cierre»)
-const DLF = 2.70, DBF = 0.07, EXC = 2.2;
+const DLF = 2.70, DBF = 0.05, EXC = 2.2;
 const YPARA = Y0 - (DLF + DC + DBF);
 function caida(o) {
   const m = o.m || {};
-  const tR = m.rompieran ?? 0.53, tLl = m.lleva ?? 2.06, tId = m.idea ?? 2.45, tOt = m.otis ?? 2.85, tCu = m.cunas ?? 3.90, tMu = m.muerden ?? 4.46, tGu = m.guias ?? 5.10;
-  const tRel = tR + 0.15, tLock = tOt + 0.15, tC = tMu - 0.06, tS = tGu - 0.05;
+  const tR = m.rompieran ?? 0.53, tTo = m.todos ?? 1.25, tLl = m.lleva ?? 2.06, tId = m.idea ?? 2.45, tOt = m.otis ?? 2.85, tCu = m.cunas ?? 3.90, tMu = m.muerden ?? 4.46, tGu = m.guias ?? 5.10;
+  const tRel = tR + 0.15, tLock = tOt, tC = tMu + 0.14, tS = tGu + 0.10;
   const A1 = 2 * DLF / (tLock - tRel) ** 2, vL = A1 * (tLock - tRel);
   // trabado el limitador, la cabina (a cámara lenta) sigue bajando cada vez más deprisa respecto al cable parado: la palanca sube las
   // cuñas hasta que tocan (tC); luego frenan, de esa velocidad a cero, hasta tS (cúbica: llega a cero sin tirón)
@@ -847,48 +856,67 @@ function caida(o) {
     if (t <= tC) return DLF + DC * ((t - tLock) / T1) ** EXC;
     const u = Math.min(t - tC, TB); return DLF + DC + v2 * u + aB * u * u + bB * u * u * u;
   };
-  return { tR, tLl, tId, tOt, tCu, tMu, tGu, tRel, A1, tLock, tC, tS, v2, D, DL: DLF, vL };
+  return { tR, tTo, tLl, tId, tOt, tCu, tMu, tGu, tRel, A1, tLock, tC, tS, v2, D, DL: DLF, vL };
 }
 
 // «Y si se rompieran todos… lleva la idea de Otis: unas cuñas que muerden las guías. Se llama paracaídas.»
-// La cabina cae; la cámara sube volando junto al cable del limitador hasta su polea (gira cada vez más deprisa y se traba), baja en picado
-// por el mismo cable hasta la palanca, se mete en la caja (las cuñas suben y muerden) y se aparta para ver el paracaídas entero.
+// La cabina cae; la cámara sube volando por delante del corte hasta la polea del limitador (gira cada vez más deprisa y se traba), baja en
+// picado mirando el mismo cable, que la lleva hasta la grapa de la palanca; frena, baja por delante de la cabina hasta la palanca, se mete
+// por debajo hasta la caja (las cuñas suben y muerden) y al final se aparta para ver el paracaídas entero.
+function tiemposPar(o, K) {
+  const m = o.m || {}, tLa = m.llama ?? 5.98;
+  return { tFu: K.tTo + 0.05, tG1: K.tId - 0.07, tG2: K.tLock + 0.07, tQ0: K.tCu - 0.28, tQ: K.tCu + 0.18, tP2: K.tMu + 0.12, tP2b: tLa - 0.08, tP3: tLa + 0.52 };
+}
+const GR = V(GV.x + GV.r, EJE.y + LP * Math.sin(F0), ZG);   // grapa del cable del limitador en la palanca (cabina, en reposo)
 function clavesParacaidas(o, K) {
-  const m = o.m || {}, dur = o.dur || 7.58, tLa = m.llama ?? 5.98;
-  const tFu = K.tLl - 0.45, tG1 = K.tId + 0.05, tG2 = K.tLock + 0.12, tP1 = K.tCu + 0.08, tP2 = K.tMu - 0.10, tP2b = tLa - 0.08, tP3 = tLa + 0.52;
+  const dur = o.dur || 7.58, T = tiemposPar(o, K);
   const caeA = t => Math.min(K.D(t), 3);
   const esp = t => VE.clone().multiplyScalar(t).add(V(0, -0.5 * caeA(t), 0)), espL = t => V(0, -0.55 * caeA(t), 0);   // sigue la caída a medias
   const cab = t => V(0, Y0 - K.D(t), 0);                                                                                 // pegada a la cabina
   const c = V(GV.x, GV.y, GV.z);
-  const G1 = V(c.x + 0.16, c.y + 0.01, c.z + 1.20), G1l = V(c.x + 0.02, c.y - 0.05, c.z), G2 = V(c.x + 0.04, c.y + 0.03, c.z + 0.85), G2l = V(c.x + 0.004, c.y + 0.04, c.z);
-  const vG = G2.clone().sub(G1).multiplyScalar(1 / (tG2 - tG1)), vGl = G2l.clone().sub(G1l).multiplyScalar(1 / (tG2 - tG1));
-  const P1 = V(-0.10, -0.72, 1.05), L1 = V(-0.74, -0.58, 0.17), P2 = V(-0.38, -0.55, 0.035), L2 = V(-0.80, -0.60, 0.0);
-  const vP1 = P2.clone().sub(P1).multiplyScalar(0.45 / (tP2 - tP1)), vL1 = L2.clone().sub(L1).multiplyScalar(0.45 / (tP2 - tP1));
-  const P2b = P2.clone().add(V(-0.03, 0, 0)), vP2 = V(-0.03 / (tP2b - tP2), 0, 0);   // se arrima despacio
-  const P3 = PH.clone().addScaledVector(VH, -(dur - tP3));
-  const paso = (p, d, f) => ({ p, l: p.clone().add(d), f });
-  // subida: por delante del corte, hacia el cable del limitador, mirando arriba (el limitador asoma arriba)
-  const sube = [paso(V(-0.72, 18.0, 3.3), V(0.08, 2.4, -2.7), 50)];
-  // bajada en picado junto al mismo cable (mirando abajo, por la guía), por fuera del costado izquierdo de la cabina (no se ve el interior);
-  // ya por debajo del suelo de la cabina, gira hacia la palanca y frena
-  const cb = Y0 - K.D(tP1);
-  const baja = [paso(V(-0.82, 18.0, 1.0), V(-0.02, -0.85, -0.95), 48), paso(V(-0.86, cb + 1.9, 0.95), V(-0.25, -0.95, -0.85), 46), paso(V(-0.60, cb - 0.15, 1.05), V(-0.45, -0.30, -0.88), 43)];
+  // el limitador: llega por debajo y se acerca subiendo un poco
+  const G1 = c.clone().add(V(0.20, -0.34, 1.25)), G1l = c.clone().add(V(0.0, -0.02, 0)), G2 = c.clone().add(V(0.05, 0.30, 0.85)), G2l = c.clone().add(V(0.0, 0.0, 0));
+  const vG = G2.clone().sub(G1).multiplyScalar(1 / (T.tG2 - T.tG1)), vGl = G2l.clone().sub(G1l).multiplyScalar(1 / (T.tG2 - T.tG1));
+  // en la cabina: encima de la palanca (mirando la grapa), delante de la caja, y dentro (por el corte de la caja)
+  const Q0 = V(-0.30, 1.0, 2.35), vQ0 = V(0.05, -4.5, -0.6);
+  const Q = V(-0.06, -0.62, 1.15), Ql = V(-0.76, -0.56, 0.12);
+  const P2 = V(-0.25, -0.56, 0.05), L2 = V(-0.80, -0.60, 0.0);
+  const vQ = P2.clone().sub(Q).multiplyScalar(1.5 / (T.tP2 - T.tQ)), vQl = L2.clone().sub(Ql).multiplyScalar(1.5 / (T.tP2 - T.tQ));
+  const P2b = P2.clone().add(V(-0.03, 0, 0)), vP2 = V(-0.03 / (T.tP2b - T.tP2), 0, 0);   // se arrima despacio
+  const P3 = PH.clone().addScaledVector(VH, -(dur - T.tP3));
+  const paso = (p, f) => ({ p, l: p, f });
+  // subida: por delante del corte; mira la cabina que cae, luego arriba, y al final el limitador
+  const sube = [paso(V(-0.70, 18.5, 3.1), 50)];
+  const miraSube = (t, p, s) => {
+    const w1 = sm(s, 0.0, 0.5), w2 = sm(s, 0.5, 1.0);
+    return mezclaMira(p, [F2l.clone().add(espL(t)), p.clone().add(V(0.08, 2.4, -2.7)), G1l], [(1 - w1) * (1 - w2), w1 * (1 - w2), w2]);
+  };
+  // picado: mira el cable del limitador 2,2 m por debajo (la «corredera» baja con la cámara y se para en la grapa); por delante de la
+  // cabina, lo bastante lejos para que se vea como una cabina con gente y no como un plano de cortes
+  const cb = Y0 - K.D(T.tQ0);
+  const baja = [paso(V(-0.62, 19.5, 2.0), 44), paso(V(-0.45, cb + 3.2, 2.35), 44)];
+  const miraBaja = (t, p, s) => {
+    const w1 = sm(s, 0.0, 0.55), w2 = sm(s, 0.80, 1.0), yg = Y0 - K.D(t) + GR.y;
+    const corredera = V(GR.x, yg + suave(p.y - 2.2 - yg, 0.3), GR.z);
+    return mezclaMira(p, [p.clone().add(G2l).sub(G2), corredera, GR.clone().add(cab(t))], [(1 - w1) * (1 - w2), w1 * (1 - w2), w2]);
+  };
   return [
     { t: 0, p: FE, l: F2l, f: 46, ap: esp, al: espL },
-    { t: tFu, p: FE, l: F2l, f: 46, ap: esp, al: espL, vuelo: [0.35, 0.45], pasos: sube },
-    { t: tG1, p: G1, l: G1l, f: 36, vp: vG.clone().multiplyScalar(0.9), vl: vGl.clone().multiplyScalar(0.9) },   // el limitador
-    { t: tG2, p: G2, l: G2l, f: 35, vp: vG.clone().multiplyScalar(0.25), vl: vGl.clone().multiplyScalar(0.25), vuelo: [0.32, 0.62], pasos: baja },
-    { t: tP1, p: P1, l: L1, f: 40, ap: cab, al: cab, vp: vP1, vl: vL1 },                                   // palanca, cable y caja
-    { t: tP2, p: P2, l: L2, f: 36, ap: cab, al: cab, vp: vP2 },                                            // dentro de la caja (por el corte)
-    { t: tP2b, p: P2b, l: L2, f: 36, ap: cab, al: cab, vp: vP2.clone().multiplyScalar(0.5) },
-    { t: tP3, p: P3, l: LH, f: 42, ap: cab, al: cab, vp: VH },                                              // el paracaídas en su guía
+    { t: T.tFu, p: FE, l: F2l, f: 46, ap: esp, al: espL, vuelo: [0.38, 0.5], pasos: sube, mira: miraSube },
+    { t: T.tG1, p: G1, l: G1l, f: 36, vp: vG.clone().multiplyScalar(0.9), vl: vGl.clone().multiplyScalar(0.9) },   // el limitador
+    { t: T.tG2, p: G2, l: G2l, f: 35, vp: vG.clone().multiplyScalar(0.25), vl: vGl.clone().multiplyScalar(0.25), vuelo: [0.40, 0.45], pasos: baja, mira: miraBaja },
+    { t: T.tQ0, p: Q0, l: GR, f: 42, ap: cab, al: cab, vp: vQ0 },                                          // la grapa, desde arriba
+    { t: T.tQ, p: Q, l: Ql, f: 40, ap: cab, al: cab, vp: vQ, vl: vQl },                                    // palanca, cable y caja
+    { t: T.tP2, p: P2, l: L2, f: 36, ap: cab, al: cab, vp: vP2 },                                          // dentro de la caja (por el corte)
+    { t: T.tP2b, p: P2b, l: L2, f: 36, ap: cab, al: cab, vp: vP2.clone().multiplyScalar(0.5) },
+    { t: T.tP3, p: P3, l: LH, f: 42, ap: cab, al: cab, vp: VH },                                            // el paracaídas en su guía
     { t: dur, p: PH, l: LH, f: 42, ap: cab, al: cab, vp: VH },
   ];
 }
 function planoParacaidas(S, tl, o) {
   const m = o.m || {}, dur = o.dur || 7.58, K = caida(o);
   const tLa = m.llama ?? 5.98, tPa = m.paracaidas ?? 6.47;
-  const tFu = K.tLl - 0.45, tG1 = K.tId + 0.05, tG2 = K.tLock + 0.12, tP1 = K.tCu + 0.08, tP2 = K.tMu - 0.10;
+  const T = tiemposPar(o, K);
   const e = estadoBase();
   // los cinco cables vuelven (y el que quedaba se apaga)
   for (let k = 0; k < 6; k++) e.vis[k] = k === SOBRE ? 1 : sm(tl, 0, 0.12);
@@ -922,7 +950,7 @@ function planoParacaidas(S, tl, o) {
   }
   e.mira = sm(tl, K.tRel + 0.1, K.tRel + 0.9);
   // desde la palanca la cámara ya no ve el interior de la cabina: fuera personas y luz de la cabina (más rápido)
-  e.gente = e.luzCabina = tl < tP1 + 0.08;
+  e.gente = e.luzCabina = tl < T.tQ + 0.08;
   e.obt = tl < K.tLock ? vel / GV.r / 120 : 0;   // lo que gira el limitador en 1/120 s (estela)
   pon(e);
   // ---- cámara y luces
@@ -930,15 +958,15 @@ function planoParacaidas(S, tl, o) {
   ponCam(S, c.p, c.l, c.fov);
   const yc = e.yc, CL = (x, y, z) => V(x, yc + y, z);
   const LK = [
-    { t: 0, L: LZ.hueco }, { t: tFu + 0.1, L: LZ.hueco }, { t: tG1 - 0.05, L: LZ.limitador }, { t: tG2 + 0.03, L: LZ.limitador },
-    { t: tP1 - 0.05, L: () => LZ.palanca(CL) }, { t: tP2, L: () => LZ.caja(CL) }, { t: tLa - 0.08, L: () => LZ.caja(CL) }, { t: tLa + 0.52, L: () => LZ.heroe(CL) }, { t: dur, L: () => LZ.heroe(CL) },
+    { t: 0, L: LZ.hueco }, { t: T.tFu + 0.1, L: LZ.hueco }, { t: T.tG1 - 0.05, L: LZ.limitador }, { t: T.tG2 + 0.03, L: LZ.limitador },
+    { t: T.tQ0 - 0.1, L: () => LZ.palanca(CL) }, { t: T.tQ - 0.05, L: () => LZ.palanca(CL) }, { t: T.tP2, L: () => LZ.caja(CL) }, { t: tLa - 0.08, L: () => LZ.caja(CL) }, { t: tLa + 0.52, L: () => LZ.heroe(CL) }, { t: dur, L: () => LZ.heroe(CL) },
   ];
   const L = luzEn(LK, tl);
-  L.cabina = 2.6 * (1 - sm(tl, tP1 - 0.1, tP1 + 0.08));
+  L.cabina = 2.6 * (1 - sm(tl, T.tQ - 0.1, T.tQ + 0.08));
   const ent = aplicaLuz(L);
   // ---- rótulos
   const rot = [];
-  const opL = sm(tl, K.tId + 0.05, K.tId + 0.2) * (1 - sm(tl, tG2, tG2 + 0.12));
+  const opL = sm(tl, K.tId + 0.05, K.tId + 0.2) * (1 - sm(tl, T.tG2 - 0.05, T.tG2 + 0.06));
   if (opL > 0.003) { const d = 0.6; rot.push({ txt: 'LIMITADOR DE VELOCIDAD', punto: true, pos: enPantalla(S.cam, 0, 0.72, d), w: anchoPant(S.cam, 0.82, d), op: opL, linea: V(GV.x + 0.02, GV.y + 0.158, GV.z + 0.04), lineaDesde: enPantalla(S.cam, 0, 0.66, d) }); }
   const opP = sm(tl, tPa - 0.07, tPa + 0.08);
   if (opP > 0.003) rot.push(rotuloParacaidas(S, CL, opP));
@@ -984,9 +1012,9 @@ function planoCierre(S, tl, o) {
   const cab = t => V(0, YPARA + subeC(t), 0);
   const K = [
     { t: 0, p: PH, l: LH, f: 42, ap: cab, al: cab, vp: VH, vuelo: [0.45, 0.2], pasos: [] },
-    { t: 0.26 * dur, p: V(-0.30, -0.40, 2.3), l: V(-0.45, -0.30, 0.0), f: 44, ap: cab, al: cab, vp: V(-0.05, 0.6, 2.2), vl: V(0.2, 0.8, 0) },   // se aparta (por debajo del suelo)
-    { t: 0.58 * dur, p: V(-0.35, 0.95, 3.6), l: V(0.0, 1.5, -0.3), f: 46, ap: cab, al: cab, vp: V(0.1, 2.4, 0.5), vl: V(0.05, 2.4, 0) },      // la cabina entera, la gente de espaldas
-    { t: dur, p: V(-0.15, 3.0, 4.3), l: V(0.0, 6.8, -0.4), f: 50, ap: cab, al: cab, vp: V(0.05, 3.0, 0.3), vl: V(0, 3.4, 0) },              // mirando arriba, a lo oscuro
+    { t: 0.24 * dur, p: V(-0.25, 0.45, 1.9), l: V(-0.62, -0.45, 0.05), f: 44, ap: cab, al: cab, vp: V(-0.30, 2.5, 3.1), vl: V(0.05, 0.8, 0) },   // se aparta y sube sin dejar de mirar abajo (a la gente no se la ve desde abajo)
+    { t: 0.55 * dur, p: V(-0.30, 1.55, 3.4), l: V(0.0, 1.0, -0.3), f: 46, ap: cab, al: cab, vp: V(0.1, 2.2, 1.2), vl: V(0.05, 2.4, 0) },      // la cabina entera, la gente de espaldas
+    { t: dur, p: V(-0.15, 3.6, 4.3), l: V(0.0, 7.4, -0.4), f: 50, ap: cab, al: cab, vp: V(0.05, 3.0, 0.3), vl: V(0, 3.4, 0) },              // mirando arriba, a lo oscuro
   ];
   const c = camino(K, tl);
   ponCam(S, c.p, c.l, c.fov);

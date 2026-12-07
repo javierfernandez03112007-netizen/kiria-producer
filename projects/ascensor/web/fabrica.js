@@ -160,7 +160,7 @@ function materiales(S) {
   // lo que mira hacia abajo (vigas, viguetas, techo) recibe del HDRI la luz del suelo como si nada lo tapara: menos entorno
   M.vigaT = R.pbr('viga', { rough: 1, color: 0xb89a7c, normal: 1.0 }); M.vigaT.envMapIntensity = 0.45;
   // pies derechos del lado de las máquinas: ennegrecidos de grasa y hollín (el primero tapa el cuadro al empezar); poco reflejo rasante
-  M.vigaO = R.pbr('viga', { rough: 1, color: 0x7a624d, normal: 1.0 }); M.vigaO.envMapIntensity = 0.5;
+  M.vigaO = R.pbr('viga', { rough: 1, color: 0x7a624d, normal: 1.0 });
   M.suelo = R.pbr('suelo_fabrica', { rough: 1, color: 0xd9c9b4, normal: 1.0 });
   M.techo = R.pbr('madera', { rough: 1, color: 0x9c8670 }); M.techo.envMapIntensity = 0.3;
   M.marco = new THREE.MeshStandardMaterial({ color: 0xcdc6b4, roughness: 0.75 });  // ventanas pintadas de blanco roto
@@ -170,12 +170,12 @@ function materiales(S) {
   M.aceroM = R.pbr('hierro_forjado', { sinColor: true, color: 0x8a8b87, metal: 1, rough: 0.5, normal: 0.3 });     // hierro torneado (gastado)
   M.hierroT = R.pbr('hierro_forjado', { sinColor: true, color: 0x55574f, metal: 0.8, rough: 0.55, normal: 0.4 });   // fundición torneada (conos, platos)
   M.cama = R.pbr('hierro_forjado', { sinColor: true, color: 0x151515, metal: 0.0, rough: 0.42, normal: 0.3 });   // hierro con laca negra (japanned)
-  M.laton = new THREE.MeshStandardMaterial({ color: 0x8c7752, metalness: 1, roughness: 0.42 });
+  M.laton = new THREE.MeshStandardMaterial({ color: 0x7e6d50, metalness: 0.9, roughness: 0.5 });     // latón viejo, sin brillo de joya
   M.cuero = R.pbr('cuero', { color: 0x8a6446, rough: 0.8 });
   M.tabla = R.pbr('madera', { rough: 1, color: 0xc4ad92 });                       // cajas y bancos
   M.tablaP = R.pbr('tablas_grises', { rough: 1, color: 0xd0bba2, normal: 1.0 });   // tablero de la plataforma
   M.correa = new THREE.MeshStandardMaterial({ map: texCorrea(), roughness: 0.62, metalness: 0 });   // correas de cuero (la textura corre)
-  M.astilla = R.pbr('madera', { rough: 1, color: 0xe2cfb4 });                      // madera recién partida (más clara)
+  M.astilla = new THREE.MeshStandardMaterial({ color: 0xcfb790, roughness: 0.85 });  // madera recién partida: clara, sin la veta oscura de la textura
   M.vidrio = new THREE.MeshBasicMaterial({ map: texVidrio(), toneMapped: true, side: THREE.DoubleSide });
   M.vidrio.color.setRGB(2.4, 2.35, 2.2);
   M.vidrioSombra = new THREE.MeshBasicMaterial({ map: M.vidrio.map, toneMapped: true, side: THREE.DoubleSide }); M.vidrioSombra.color.setRGB(1.55, 1.58, 1.6);
@@ -350,7 +350,7 @@ function geoPomo(rb = 0.034) {
   const P = [[0, 0], [0.024, 0], [0.024, 0.01], [0.012, 0.018], [0.012, 0.028]], c = 0.028 + rb * 0.93;
   for (let i = 0; i < 10; i++) { const a = -1.2 + (PI / 2 + 1.2) * i / 10; P.push([rb * Math.cos(a), c + rb * Math.sin(a)]); }
   P.push([0.008, c + rb + 0.001], [0.007, c + rb + 0.011], [0, c + rb + 0.013]);
-  return torno(P, 14).rotateX(-PI / 2);
+  return torno(P, 12).rotateX(-PI / 2);
 }
 function geoBarrote(L, r = 0.0072) {
   const P = [[0, 0], [r, 0]];
@@ -369,25 +369,27 @@ function geoCabecero(W, H, arco) {
   const n = Math.round((W - 0.1) / 0.12);
   for (let i = 1; i < n; i++) hi.push(pon(geoBarrote(ym - yb), -x0 + W * i / n, yb, 0));
   const na = Math.max(3, Math.round(W / 0.19)), ra = (yt - ym) / 2 - 0.006;
-  for (let i = 0; i < na; i++) hi.push(pon(new THREE.TorusGeometry(ra, 0.0055, 5, 20), -x0 + 0.03 + (W - 0.06) * (i + 0.5) / na, (ym + yt) / 2, 0));
+  for (let i = 0; i < na; i++) hi.push(pon(new THREE.TorusGeometry(ra, 0.0055, 4, 14), -x0 + 0.03 + (W - 0.06) * (i + 0.5) / na, (ym + yt) / 2, 0));
   if (arco) {
     const c = new THREE.QuadraticBezierCurve3(V(-x0, yt, 0), V(0, yt + 0.36, 0), V(x0, yt, 0));
     hi.push(new THREE.TubeGeometry(c, 20, 0.012, 7));
     for (let i = 1; i < 8; i++) { if (i === 4) continue; const x = -x0 + W * i / 8, u = (x + x0) / W, ya = yt + 0.72 * u * (1 - u); if (ya - yt > 0.05) hi.push(pon(new THREE.CylinderGeometry(0.0065, 0.0065, ya - yt, 6), x, (ya + yt) / 2, 0)); }
-    la.push(pon(new THREE.CylinderGeometry(0.05, 0.05, 0.012, 24).rotateX(PI / 2), 0, yt + 0.09, 0.004), pon(new THREE.TorusGeometry(0.05, 0.006, 6, 24), 0, yt + 0.09, 0.01));
+    la.push(pon(new THREE.CylinderGeometry(0.05, 0.05, 0.012, 24).rotateX(PI / 2), 0, yt + 0.09, 0.004), pon(new THREE.TorusGeometry(0.05, 0.006, 5, 18), 0, yt + 0.09, 0.01));
   }
   return { hi: fusiona(hi), la: fusiona(la) };
 }
 // larguero de cama: angular de hierro de 45 × 45 mm a lo largo de z (el ala vertical por fuera, +x)
 const geoLarguero = L => fusiona([pon(caja(0.045, 0.006, L), 0, 0.003, 0), pon(caja(0.006, 0.045, L), 0.0195, 0.0225, 0)]);
 const m4 = (x, y, z, ry = 0, rx = 0, rz = 0, s = 1) => new THREE.Matrix4().compose(V(x, y, z), new THREE.Quaternion().setFromEuler(new THREE.Euler(rx, ry, rz, 'YXZ')), V(s, s, s));
-function instancias(G, geo, mat, L) {
+function instancias(G, geo, mat, L, cast = true) {
   const m = new THREE.InstancedMesh(geo, mat, L.length); L.forEach((x, i) => m.setMatrixAt(i, x));
-  m.castShadow = m.receiveShadow = true; m.computeBoundingSphere(); G.add(m); return m;
+  m.castShadow = cast; m.receiveShadow = true; m.computeBoundingSphere(); G.add(m); return m;
 }
 function camas(G) {
   const cab = geoCabecero(1.37, 1.36, true), pie = geoCabecero(1.37, 0.96, false), lar = geoLarguero(1.855);
-  const I = { cab: [], pie: [], lar: [] };
+  // cada montón, su propia InstancedMesh: three.js deja fuera los que no se ven, y solo echan sombra los que están donde entra el sol
+  // (los demás, entre ventanas o lejos, no la proyectarían en ningún sitio que se vea): el render cuesta mucho menos
+  const grupos = [], st = (sombra = false) => { const q = { cab: [], pie: [], lar: [], sombra }; grupos.push(q); return q; };
   // montón de n apoyados unos en otros contra una pared o un pie derecho: (x, y, z) = pie de la pared; la cara mira hacia yaw
   const monton = (L, H, x, y, z, yaw, n, th = 0.12, s = 0.095) => {
     const dx = Math.sin(yaw), dz = Math.cos(yaw), off = H * Math.sin(th) + 0.045;
@@ -397,27 +399,28 @@ function camas(G) {
     }
   };
   // cama montada (cabecero, piecero y largueros), centrada en (x, z), a lo largo de yaw
-  const cama = (x, y, z, yaw) => {
+  const cama = (q, x, y, z, yaw) => {
     const R = m4(x, y, z, yaw);
-    I.cab.push(R.clone().multiply(m4(0, 0, -0.95, 0))); I.pie.push(R.clone().multiply(m4(0, 0, 0.95, PI)));
-    for (const s of [-1, 1]) I.lar.push(R.clone().multiply(m4(s * 0.66, 0.31, 0, s < 0 ? PI : 0)));
+    q.cab.push(R.clone().multiply(m4(0, 0, -0.95, 0))); q.pie.push(R.clone().multiply(m4(0, 0, 0.95, PI)));
+    for (const s of [-1, 1]) q.lar.push(R.clone().multiply(m4(s * 0.66, 0.31, 0, s < 0 ? PI : 0)));
   };
   // planta baja: contra el muro soleado (x = −8), entre ventanas; contra los pies derechos de la izquierda; tres camas montadas
-  monton(I.cab, 1.36, -XW, 0, -2.0, PI / 2, 9); monton(I.pie, 0.96, -XW, 0, 2.0, PI / 2, 8); monton(I.cab, 1.36, -XW, 0, -14.0, PI / 2, 7);
-  monton(I.pie, 0.96, -XW, 0, -10.0, PI / 2, 6);
-  monton(I.cab, 1.36, -2.7, 0, 2.14, 0, 8); monton(I.pie, 0.96, -2.84, 0, -2.0, -PI / 2, 5); monton(I.cab, 1.36, -2.7, 0, -14.14, PI, 6);
+  monton(st().cab, 1.36, -XW, 0, -2.0, PI / 2, 9); monton(st().pie, 0.96, -XW, 0, 2.0, PI / 2, 8); monton(st().cab, 1.36, -XW, 0, -14.0, PI / 2, 7);
+  monton(st().pie, 0.96, -XW, 0, -10.0, PI / 2, 6);
+  monton(st(true).cab, 1.36, -2.7, 0, 2.14, 0, 8); monton(st(true).pie, 0.96, -2.84, 0, -2.0, -PI / 2, 5); monton(st().cab, 1.36, -2.7, 0, -14.14, PI, 6);
   // «camas»: cabeceros apoyados en el pie derecho de (−2,7; −2), de cara a la cámara, y detrás tres camas montadas al sol de la ventana
-  monton(I.cab, 1.36, -2.56, 0, -2.0, PI / 2, 7);
-  for (const x of [-6.2, -4.7, -3.2]) cama(x, 0, -3.75, 0);
+  monton(st(true).cab, 1.36, -2.56, 0, -2.0, PI / 2, 7);
+  const CM = st(true); for (const x of [-6.2, -4.7, -3.2]) cama(CM, x, 0, -3.75, 0);
   // en primer término al empezar: cabeceros apoyados en el pie derecho de (2,7; −2) por detrás (los destapa la cámara al salir de él)
-  monton(I.cab, 1.36, 2.56, 0, -2.0, -PI / 2, 7);
+  monton(st().cab, 1.36, 2.56, 0, -2.0, -PI / 2, 7);
   // planta de arriba: montones contra los muros
-  monton(I.cab, 1.36, -XW, Y1, -2.0, PI / 2, 10); monton(I.pie, 0.96, -XW, Y1, -14.0, PI / 2, 8); monton(I.cab, 1.36, XW, Y1, -6.0, -PI / 2, 7);
-  monton(I.cab, 1.36, -2.7, Y1, -14.14, PI, 5);
+  monton(st().cab, 1.36, -XW, Y1, -2.0, PI / 2, 10); monton(st().pie, 0.96, -XW, Y1, -14.0, PI / 2, 8); monton(st().cab, 1.36, XW, Y1, -6.0, -PI / 2, 7);
+  monton(st().cab, 1.36, -2.7, Y1, -14.14, PI, 5);
   const g = new THREE.Group(); g.name = 'camas'; G.add(g);
-  instancias(g, cab.hi, M.cama, I.cab); instancias(g, cab.la, M.laton, I.cab);
-  instancias(g, pie.hi, M.cama, I.pie); instancias(g, pie.la, M.laton, I.pie);
-  instancias(g, lar, M.cama, I.lar);
+  for (const q of grupos) {
+    for (const [k, geo] of [['cab', cab], ['pie', pie]]) if (q[k].length) { instancias(g, geo.hi, M.cama, q[k], q.sombra); instancias(g, geo.la, M.laton, q[k], q.sombra); }
+    if (q.lar.length) instancias(g, lar, M.cama, q.lar, q.sombra);
+  }
   // barras de hierro para los pies (por tornear) apiladas en el suelo junto a los tornos
   const barras = [];
   for (let i = 0; i < 18; i++) { const f = i < 7 ? 0 : i < 12 ? 1 : 2, k = i < 7 ? i : i < 12 ? i - 7 : i - 12; barras.push(m4(6.2, 0.025 + f * 0.044, -6.3 + (k - (f === 0 ? 3 : f === 1 ? 2 : 1.5)) * 0.05 + f * 0.0, 0, 0, PI / 2)); }
@@ -582,8 +585,7 @@ function taller(G) {
   const rt = new THREE.Mesh(td.R, M.aceroM); rt.position.set(0, td.yR + 0.4, td.zR); gt.add(rt); giran.push({ m: rt, w: 9, eje: 'y' });
   const pt = new THREE.Mesh(geoPolea(td.rp, 0.08), M.hierro); pt.position.copy(td.polea); gt.add(pt); giran.push({ m: pt, w: vC / td.rp, eje: 'z' });
   poleaEje(tz + td.polea.z); correa(V(tx + td.polea.x, td.polea.y, 0), td.rp, tz + td.polea.z);
-  sombras(T);
-  correas.forEach(c => { c.castShadow = false; });
+  sombras(T, false);      // a la derecha de la nave no llega el sol: no echan sombra en nada que se vea (y el render cuesta menos)
   return { T, giran, correas, vC };
 }
 // bancos de trabajo y cajas (madera), serrín en el suelo
@@ -637,10 +639,10 @@ function texCabo() {
     const u = x / W, v = y / H, q = ((5 * (u + 2 * v)) % 1 + 1) % 1;
     h[y * W + x] = Math.pow(Math.sin(PI * q), 0.5) * 0.85 + 0.15 * nz[y * W + x];
   }
-  // el color, el de la cuerda de freno.js (0,66 · 0,60 · 0,47 por un brillo de 0,42 en el fondo de los hilos a 1 en lo alto): en la polea,
-  // donde los cabos se juntan con su tubo, no cambia de tono
-  const map = texDe(h, W, H, (a, i) => { const b = (0.42 + 0.58 * Math.pow(cl(a * 0.9 + 0.1), 0.6)) * (0.9 + 0.2 * nz[i]); return [0.66 * b, 0.60 * b, 0.47 * b]; }, true);
-  return { map, normal: normalMap(h, W, H, 2.0) };
+  // el color, el de la cuerda de freno.js (0,66 · 0,60 · 0,47): en la polea, donde los cabos se juntan con su tubo, no cambia de tono
+  // (los hilos solo matizan: la sombra entre cabos la ponen los propios cabos, que son geometría)
+  const map = texDe(h, W, H, (a, i) => { const b = (0.84 + 0.16 * cl(a)) * (0.92 + 0.16 * nz[i]); return [0.66 * b, 0.60 * b, 0.47 * b]; }, true);
+  return { map, normal: normalMap(h, W, H, 1.2) };
 }
 let TEXC = null;
 const cuerdaProv = {
@@ -730,7 +732,7 @@ function plataforma(G) {
   const tm = geoTornoMaq(1.7, false);
   const pat = [-1, 1].map(s => uvVeta(pon(caja(0.1, 0.1, 1.72, 0.006), s * 0.24, -0.05, 0), 1.2, 'z', s));
   MQ.add(new THREE.Mesh(tm.H, M.hierro), new THREE.Mesh(tm.A, M.aceroM), new THREE.Mesh(tm.R, M.hierroT).translateY(tm.ya), new THREE.Mesh(fusiona(pat), M.viga));
-  sombras(P);
+  sombras(P, false);       // en el hueco no da el sol (x = 0): nada que proyectar
   return { P, MQ, mr, ya: tm.ya };
 }
 // las tablas partidas: k = 0 (enteras) … 1 (las mitades del medio hundidas en V); asimetría por tabla. Cada mitad gira sobre el canto de
@@ -805,7 +807,7 @@ function cabrestante(G) {
   for (const s of [-1, 1]) KW.push(pon(new THREE.CylinderGeometry(0.024, 0.024, 0.28, 12).rotateZ(PI / 2), s * 0.88, s * TOR.rc, 0));
   K.add(new THREE.Mesh(fusiona(KH), M.hierro));
   const kw = new THREE.Mesh(fusiona(KW), M.viga); K.add(kw);
-  sombras(C);
+  sombras(C, false);       // (arriba, en x = 0, tampoco llega el sol)
   return { C, T, K };
 }
 // puño de la manivela s (±1) en el mundo para un giro a del eje
@@ -903,11 +905,12 @@ async function gente(S, G) {
     };
     mk = { otis: o => prov({ ...o, otis: true }), obrero: o => prov(o) };
   }
-  const nueva = (f, o, x, y, z, yaw) => { const p = f(o); p.G.position.set(x, y, z); p.G.rotation.y = yaw; G.add(p.G); p.G.traverse(m => { if (m.isMesh) { m.castShadow = true; m.receiveShadow = true; } }); return p; };
+  // (solo echan sombra los que pueden pisar una mancha de sol de las ventanas, x < −1,3: los demás no la proyectarían en nada que se vea)
+  const nueva = (f, o, x, y, z, yaw, sol = false) => { const p = f(o); p.G.position.set(x, y, z); p.G.rotation.y = yaw; G.add(p.G); p.G.traverse(m => { if (m.isMesh) { m.castShadow = sol; m.receiveShadow = true; } }); return p; };
   const Pp = {
     otis: nueva(mk.otis, { levita: false }, OTIS.x, 0, OTIS.z, OTIS.yaw),
-    w1: nueva(mk.obrero, { seed: 21, gorra: true, chaleco: true, remangado: true }, W1.x, 0, W1.z, W1.yaw),
-    w2: nueva(mk.obrero, { seed: 33, gorra: true, chaleco: false, delantal: true }, W2.x, 0, W2.z, W2.yaw),
+    w1: nueva(mk.obrero, { seed: 21, gorra: true, chaleco: true, remangado: true }, W1.x, 0, W1.z, W1.yaw, true),
+    w2: nueva(mk.obrero, { seed: 33, gorra: true, chaleco: false, delantal: true }, W2.x, 0, W2.z, W2.yaw, true),
     w3: nueva(mk.obrero, { seed: 45, gorra: true, chaleco: true, remangado: true }, 0.86, Y1, -13.62, 0),
     w4: nueva(mk.obrero, { seed: 57, gorra: false, chaleco: false, remangado: true }, -0.86, Y1, -13.62, 0),
     w5: nueva(mk.obrero, { seed: 69, gorra: true, delantal: true, chaleco: false }, 4.72, 0, -0.75, -PI / 2),
@@ -971,7 +974,7 @@ const RCAB = RC * 0.52, ACAB = RC - RCAB * 0.93, VENT = 0.42, NSEG = 150, NRAD =
 const ROMPE = [[0.20, 0.44], [0.44, 0.68], [0.68, 0.92]];       // (s de «cae») cuándo se rompe cada cabo; el último, en «rompía»
 function cabos(S, G, CU) {
   const C = new THREE.Group(); C.name = 'cabos'; C.visible = false; C.position.set(0, 0, HZ); G.add(C);
-  const tx = texCabo(), mat = new THREE.MeshStandardMaterial({ map: tx.map, normalMap: tx.normal, roughness: 0.9, normalScale: new THREE.Vector2(1.3, 1.3) });
+  const tx = texCabo(), mat = new THREE.MeshStandardMaterial({ map: tx.map, normalMap: tx.normal, roughness: 0.93, normalScale: new THREE.Vector2(0.9, 0.9) });
   mat.map.repeat.set(1, 1.104 / 0.04); mat.normalMap.repeat.set(1, 1.104 / 0.04);
   const piezas = [];
   for (let k = 0; k < 3; k++) for (const lado of [-1, 1]) {
@@ -981,7 +984,7 @@ function cabos(S, G, CU) {
     g.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(nv * 2), 2));
     const idx = []; for (let i = 0; i < NSEG; i++) for (let j = 0; j < NRAD; j++) { const a = i * (NRAD + 1) + j, b = a + NRAD + 1; idx.push(a, b, a + 1, b, b + 1, a + 1); }
     g.setIndex(idx);
-    const m = new THREE.Mesh(g, mat); m.frustumCulled = false; m.castShadow = true; m.receiveShadow = true; C.add(m);
+    const m = new THREE.Mesh(g, mat); m.frustumCulled = false; m.castShadow = false; m.receiveShadow = true; C.add(m);
     piezas.push({ k, lado, g, m });
   }
   const NF = 420, fib = CU.fibras ? CU.fibras(S, NF) : cuerdaProv.fibras(S, NF);
@@ -1192,24 +1195,26 @@ function posarGente(ts) {
 // T = segundos desde el principio de «fabrica» («cae» es T = 4,51 + tl). Puntos de paso: posición, rumbo (az: 0 = mirar a −z, −90° = a −x),
 // inclinación (el: + arriba) y fov; entre ellos, curvas de Hermite con tangentes de Catmull-Rom (velocidad continua: ni esquinas ni parones).
 // Un punto puede fijar su velocidad (v: m/s; w: °/s de az y el) para que el movimiento no empiece antes de tiempo.
-//   0–0,6  sale de detrás de un pie derecho oscuro hacia la derecha: la nave a contraluz, los cabeceros apilados delante («camas»)
-//   0,6–2,4 gira hacia el hueco y se acerca a Otis por detrás («Elisha Otis»)
-//   2,4–4,0 sube por delante de la plataforma, por el hueco del techo, con la máquina; llega a la cuerda tensa («cuerda»)
-//   4,0–5,43 la cuerda muy de cerca: los cabos se rompen; «rompía»
+//   0–0,55  sale de detrás de un pie derecho oscuro hacia la derecha: la nave a contraluz, cabeceros apilados y camas montadas («camas»)
+//   0,55–2,0 gira hacia el hueco: Otis de espaldas a ≈ 3 m mirando la plataforma colgada («Elisha Otis»; el rótulo, de 1,16 a 2,15)
+//   2,0–3,0 sube por delante de la plataforma (pasa por encima de Otis y por el hueco, a ≥ 0,35 m de la viga y del canto del suelo) con
+//           la máquina en el cuadro («subir máquinas»); 3,0–4,02 sigue subiendo con la cuerda («colgadas») y llega frenando a ella («cuerda»)
+//   4,02–5,43 la cuerda muy de cerca, casi quieta: los cabos se rompen; «rompía»
 //   5,43–7,11 se inclina hacia abajo y baja por el hueco detrás de la plataforma que cae; el golpe; sigue hacia el polvo
 const RUTA = [
   { T: -0.30, p: [3.28, 1.92, -1.62], az: -87.5, el: -6.0, fov: 50 },
-  { T: 0.00, p: [3.28, 1.92, -1.98], az: -87.5, el: -6.0, fov: 50 },
-  { T: 0.55, p: [3.20, 1.92, -2.60], az: -84.0, el: -6.0, fov: 50 },
-  { T: 1.10, p: [2.85, 2.05, -3.15], az: -57.0, el: -2.0, fov: 50 },
-  { T: 1.65, p: [2.25, 2.25, -3.35], az: -26.0, el: 6.0, fov: 48 },
-  { T: 2.10, p: [1.90, 2.45, -3.40], az: -20.0, el: 9.0, fov: 48 },
-  { T: 2.55, p: [1.25, 2.85, -4.45], az: -17.0, el: 20.0, fov: 49 },
-  { T: 3.00, p: [0.50, 3.25, -6.00], az: -11.0, el: 38.0, fov: 50 },
-  { T: 3.35, p: [0.15, 4.55, -6.75], az: -4.0, el: 45.0, fov: 48 },
-  { T: 3.70, p: [-0.10, 5.95, -7.22], az: 10.0, el: 30.0, fov: 44 },
-  { T: 4.02, p: [-0.27, 6.70, -7.58], az: 24.0, el: 14.0, fov: 38 },
-  { T: 4.40, p: [-0.28, 6.84, -7.64], az: 33.0, el: 3.0, fov: 35 },
+  { T: 0.00, p: [3.28, 1.92, -1.98], az: -87.5, el: -6.0, fov: 50, v: [-0.05, -0.3, -1.5] },   // como al final de «rebobina»: a la derecha y algo abajo
+  { T: 0.55, p: [3.20, 1.86, -2.62], az: -80.0, el: -5.0, fov: 50 },
+  { T: 1.10, p: [2.62, 1.72, -3.02], az: -42.0, el: 3.0, fov: 51 },
+  { T: 1.65, p: [2.10, 1.66, -3.20], az: -25.0, el: 7.0, fov: 52 },
+  { T: 2.00, p: [1.87, 1.79, -3.65], az: -22.0, el: 10.0, fov: 52 },
+  { T: 2.35, p: [1.42, 2.29, -4.55], az: -19.0, el: 20.0, fov: 51 },
+  { T: 2.70, p: [0.78, 3.10, -6.05], az: -18.0, el: 29.0, fov: 50 },
+  { T: 3.00, p: [0.30, 4.15, -6.68], az: -12.0, el: 14.0, fov: 50 },
+  { T: 3.30, p: [0.12, 5.05, -6.82], az: -4.0, el: 18.0, fov: 48 },
+  { T: 3.65, p: [-0.06, 5.95, -7.15], az: 10.0, el: 19.0, fov: 44 },
+  { T: 4.02, p: [-0.27, 6.70, -7.58], az: 28.0, el: 13.0, fov: 38, v: [-0.2, 0.8, -0.4] },
+  { T: 4.40, p: [-0.28, 6.86, -7.645], az: 34.0, el: 4.0, fov: 35 },
   { T: 4.75, p: [-0.27, 6.92, -7.66], az: 37.0, el: 0.0, fov: 34 },
   { T: 5.43, p: [-0.24, 7.02, -7.69], az: 38.0, el: -2.4, fov: 33, v: [0, 0.13, -0.01], w: [1, -15] },
   { T: 5.75, p: [-0.27, 6.86, -7.38], az: 28.0, el: -38.0, fov: 38 },
@@ -1256,10 +1261,16 @@ export function plano(S, nombre, tl, o = {}) {
   const cam = S.cam, C = camEn(T);
   camara(S, C.p, C.t, C.fov, T > 3.6 && T < 5.9 ? 0.012 : 0.02, 120);
   solNave(L);
-  // «• ELISHA OTIS»: arriba a la izquierda (por encima de la mitad de la pantalla) con una línea fina hasta su cabeza
-  const tE = m.elisha ?? 1.16, tS = m.subir ?? 2.42;
-  if (nombre === 'fabrica' && T > tE && T < tS + 0.1) {
-    const op = sm(T, tE, tE + 0.14) * (1 - sm(T, tS - 0.12, tS + 0.05)), Po = P.GP.Pp.otis;
+  // el HDRI de main.js va en scene.environment, y entonces three.js usa scene.environmentIntensity y no el envMapIntensity del material:
+  // lo que mira hacia abajo (vigas, techos) y los pies derechos oscuros llevan el mapa como propio para recibir menos (si no, a ras se
+  // ven azulados)
+  const env = S.scene.environment, ei = r.entornoOpc.int;
+  if (env) for (const [mt, k] of [[M.vigaT, 0.45], [M.techo, 0.3], [M.vigaO, 0.3]]) { if (mt.envMap !== env) { mt.envMap = env; mt.needsUpdate = true; } mt.envMapIntensity = ei * k; }
+  // «• ELISHA OTIS»: arriba a la izquierda (por encima de la mitad de la pantalla) con una línea fina hasta su cabeza; se va antes de
+  // «subir» (en 1,90–2,05), cuando la cámara empieza a subir y Otis sale por abajo
+  const tE = m.elisha ?? 1.16, tS = m.subir ?? 2.42, tF = tS - 0.52;
+  if (nombre === 'fabrica' && T > tE && T < tF + 0.15) {
+    const op = sm(T, tE, tE + 0.14) * (1 - sm(T, tF, tF + 0.15)), Po = P.GP.Pp.otis;
     const cab = Po.mundo ? Po.mundo('head') : V(OTIS.x, 1.75, OTIS.z);
     r.rotulos.push({ txt: 'ELISHA OTIS', punto: true, alin: 'izq', op, pos: enPantalla(cam, -0.32, 0.34, 3.2), w: anchoPant(cam, 0.6, 3.2),
       linea: cab.clone().add(V(0, 0.17, 0)), lineaDesde: enPantalla(cam, -0.54, 0.255, 3.2) });
