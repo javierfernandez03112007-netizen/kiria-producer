@@ -1,17 +1,19 @@
-// «El ascensor de Otis» · FÁBRICA: Yonkers, 1852, la fábrica de camas (pieza fabrica.js). Planos:
-//   «fabrica» (4,51 s, RELLENO, «…en una fábrica de camas, Elisha Otis tenía que subir máquinas colgadas de una cuerda»): cortes secos,
-//     la cámara siempre algo en movimiento: (1) la nave con los cabeceros de hierro apilados delante («fábrica», «camas»); (2) en
-//     «Elisha», Otis en mangas de camisa junto al hueco mirando hacia arriba, de espaldas a ≥ 3 m, «• ELISHA OTIS»; (3) en «subir», desde
-//     la planta de arriba: la plataforma con un torno de hierro sube por el hueco colgada de la cuerda, los obreros dan vueltas al torno de
-//     manivela; (4) en «cuerda», la cuerda tensa muy de cerca (sigue en «cae»).
+// «El ascensor de Otis» · FÁBRICA: Yonkers, 1852, la fábrica de camas (pieza fabrica.js). Sin cortes: «fabrica» y «cae» son UN solo
+// recorrido de cámara (RUTA, más abajo; «cae» sigue en T = 4,51 + tl con la misma posición, mirada, fov y velocidad):
+//   «fabrica» (4,51 s, RELLENO, «…en una fábrica de camas, Elisha Otis tenía que subir máquinas colgadas de una cuerda»): empieza tapada
+//     por un pie derecho oscuro que sale por el borde izquierdo (la cámara va a la derecha, como al final de «rebobina»); la nave a
+//     contraluz con los cabeceros de hierro apilados y camas montadas («camas»); gira hacia el hueco: Otis en mangas de camisa, de espaldas
+//     a ≈ 3 m, mira arriba la plataforma colgada («• ELISHA OTIS»); sube por el hueco por delante de la plataforma y de la máquina
+//     («subir máquinas colgadas»), pasa el suelo de arriba y llega, frenando, a la cuerda tensa muy de cerca («cuerda»).
 //   «cae» (2,60 s, CLAVE corta, «Y si la cuerda se rompía, todo caía»): muy cerca, los tres cabos se rompen uno a uno (0,44–0,92) y la
-//     cuerda se parte en «rompía»; corte a la planta baja: la plataforma cae con la gravedad de verdad y se estrella en «caía» (tablas
-//     que se parten, astillas, la máquina rebota, polvo); en los últimos ≈ 0,3 s el polvo claro llena el cuadro (→ estudio blanco del freno).
+//     cuerda se parte en «rompía»; la cámara se inclina hacia abajo y baja por el hueco detrás de la plataforma, que cae con la gravedad de
+//     verdad y se estrella en «caía» (tablas que se parten, astillas, la máquina rebota, polvo); sigue avanzando hacia el golpe y en los
+//     últimos ≈ 0,3 s el polvo claro llena el cuadro (→ estudio blanco del freno, que empieza en ese polvo).
 // Todo cuelga de o.dur y de las marcas o.m. La cuerda (tuboCuerda, materialCuerda, fibras) es la de freno.js y las personas (cargarGente,
 // otis, obrero) las de gente.js: se importan con import() dinámico y, mientras no existan, hay provisionales con la misma forma.
 //
 // Medidas en metros. Ejes: y arriba; la nave va de x = −8 a 8 (muros de 45 cm) y de z = −20 (fondo) a z = 6 (delante). Planta baja en
-// y = 0, planta de arriba en y = 4,5. El hueco del montacargas, en el centro (x = ±1,2; z de −9,2 a −6,8), entre las vigas de z = −10 y −6;
+// y = 0, planta de arriba en y = 4,5. El hueco del montacargas, en el centro (x = ±1,2; z de −9,2 a −6,2), entre las vigas de z = −10 y −6;
 // la polea cuelga arriba (y = 7,55) y la cuerda baja por detrás hasta el torno de manivela de la planta de arriba (z = −12,6). El sol entra
 // por las ventanas de la izquierda (x = −8).
 import * as THREE from 'three';
@@ -28,7 +30,8 @@ const Y1 = 4.5;                                          // suelo de la planta d
 const YPO = 3.70, YV = 3.88, YJ = 4.23, YT = 4.45;       // planta baja: cabeza de los pies derechos, bajo de las vigas, de las viguetas y de las tablas
 const Y2 = 8.30, Y2J = 8.60, Y2T = 8.82;                 // planta de arriba: bajo de los tirantes, de las viguetas y de las tablas del techo
 const POSTX = [-2.7, 2.7], BAYZ = [-18, -14, -10, -6, -2, 2], VENZ = [-16, -12, -8, -4, 0, 4];
-const HUE = { x0: -1.2, x1: 1.2, z0: -9.2, z1: -6.8 }, HZ = -8;   // hueco del montacargas (centro x = 0, z = −8)
+// hueco del montacargas (la plataforma, en x = 0, z = −8; por delante queda un paso de 0,9 m hasta la viga de z = −6: por ahí sube la cámara)
+const HUE = { x0: -1.2, x1: 1.2, z0: -9.2, z1: -6.2 }, HZ = -8;
 const GX = 1.09;                                         // guías lisas de madera (x = ±1,09; 12 × 12 cm)
 const PL = { a: 0.9, base: 0.245, alto: 2.25 };          // plataforma: medio lado del tablero; altura del tablero apoyada; altura del travesaño
 const POL = { y: 7.55, z: -8.314, r: 0.30, rr: 0.314 };  // polea de arriba (eje en x); rr: radio del centro de la cuerda en la garganta → baja por z = −8
@@ -39,6 +42,9 @@ const GRAV = 9.81, VSUBE = 0.15;                          // la plataforma sube 
 const VEN = { w: 1.45, y0: 0.85, ys: 3.2, h: 0.28 }, VEN2 = { w: 1.45, y0: Y1 + 0.85, ys: Y1 + 3.0, h: 0.28 };
 // marcas de «cae» (historia.js): «fabrica» las necesita para que la cuerda y la plataforma sigan sin saltos en el corte
 const CAE = { dur: 2.60, cuerda: 0.44, rompia: 0.92, todo: 1.67, caia: 1.87 };
+const DUR_F = 4.51;                                       // duración de «fabrica»: «cae» sigue el mismo recorrido de cámara en T = 4,51 + tl
+const T_IMP = CAE.caia - 0.05 - CAE.rompia;                                          // de la rotura al golpe (s)
+const YSNAP = PL.base + 0.5 * GRAV * T_IMP * T_IMP - VSUBE * T_IMP;                   // altura del tablero cuando se parte la cuerda
 
 // ------------------------------------------------------------------ utilidades
 function limpia(g) {        // no indexada, solo position/normal/uv (para fusionar piezas distintas)
@@ -87,8 +93,6 @@ function camara(S, p, t, fov, near = 0.02, far = 120) {
 // punto del mundo que se ve en (sx, sy) de la pantalla (−1…1) a d metros, y ancho de la pantalla a esa distancia
 function enPantalla(cam, sx, sy, d) { const t = Math.tan(cam.fov * PI / 360); return V(sx * t * cam.aspect * d, sy * t * d, -d).applyMatrix4(cam.matrixWorld); }
 const anchoPant = (cam, f, d) => f * 2 * Math.tan(cam.fov * PI / 360) * cam.aspect * d;
-const lerpV = (a, b, k) => a.clone().lerp(b, k);
-function corte(L, tl) { let c = L[0]; for (const x of L) if (tl >= x[1]) c = x; const d = Math.max(0.01, c[2] - c[1]), u = tl - c[1]; return { n: c[0], u, d, k: cl(u / d) }; }
 
 // ------------------------------------------------------------------ texturas propias
 // cristal de las ventanas: paños de vidrio viejo, cada uno con su tono (algo verdoso, algún paño más oscuro), más claro arriba
@@ -110,7 +114,12 @@ function texSerrin(sem = 1) {
   const N = 512, h = ruido(N, N, 90, 5, sem), h2 = ruido(N, N, 14, 3, sem + 7);
   return canvasTex(N, N, (g, w, hh) => {
     const im = g.createImageData(w, hh);
-    for (let i = 0; i < w * hh; i++) { const a = cl((h[i] - 0.5) * 3.0) * (0.5 + 0.5 * h2[i]), k = 0.92 + 0.08 * h2[i]; im.data[i * 4] = 214 * k; im.data[i * 4 + 1] = 190 * k; im.data[i * 4 + 2] = 150 * k; im.data[i * 4 + 3] = a * 255; }
+    // (borde irregular que se desvanece mucho antes del cuadrado: desde arriba no se ve la mancha cuadrada)
+    for (let i = 0; i < w * hh; i++) {
+      const dx = (i % w) / (w / 2) - 1, dy = Math.floor(i / w) / (hh / 2) - 1, rr = Math.hypot(dx, dy) * (0.78 + 0.4 * h2[i]), f = cl((0.95 - rr) / 0.5);
+      const a = cl((h[i] - 0.5) * 3.0) * (0.5 + 0.5 * h2[i]) * f * f * (3 - 2 * f), k = 0.92 + 0.08 * h2[i];
+      im.data[i * 4] = 214 * k; im.data[i * 4 + 1] = 190 * k; im.data[i * 4 + 2] = 150 * k; im.data[i * 4 + 3] = a * 255;
+    }
     g.putImageData(im, 0, 0);
   });
 }
@@ -150,6 +159,8 @@ function materiales(S) {
   M.viga = R.pbr('viga', { rough: 1, color: 0xc2a383, normal: 1.0 });            // madera basta de pino, vieja (pies derechos, guías)
   // lo que mira hacia abajo (vigas, viguetas, techo) recibe del HDRI la luz del suelo como si nada lo tapara: menos entorno
   M.vigaT = R.pbr('viga', { rough: 1, color: 0xb89a7c, normal: 1.0 }); M.vigaT.envMapIntensity = 0.45;
+  // pies derechos del lado de las máquinas: ennegrecidos de grasa y hollín (el primero tapa el cuadro al empezar); poco reflejo rasante
+  M.vigaO = R.pbr('viga', { rough: 1, color: 0x7a624d, normal: 1.0 }); M.vigaO.envMapIntensity = 0.5;
   M.suelo = R.pbr('suelo_fabrica', { rough: 1, color: 0xd9c9b4, normal: 1.0 });
   M.techo = R.pbr('madera', { rough: 1, color: 0x9c8670 }); M.techo.envMapIntensity = 0.3;
   M.marco = new THREE.MeshStandardMaterial({ color: 0xcdc6b4, roughness: 0.75 });  // ventanas pintadas de blanco roto
@@ -159,7 +170,7 @@ function materiales(S) {
   M.aceroM = R.pbr('hierro_forjado', { sinColor: true, color: 0x8a8b87, metal: 1, rough: 0.5, normal: 0.3 });     // hierro torneado (gastado)
   M.hierroT = R.pbr('hierro_forjado', { sinColor: true, color: 0x55574f, metal: 0.8, rough: 0.55, normal: 0.4 });   // fundición torneada (conos, platos)
   M.cama = R.pbr('hierro_forjado', { sinColor: true, color: 0x151515, metal: 0.0, rough: 0.42, normal: 0.3 });   // hierro con laca negra (japanned)
-  M.laton = new THREE.MeshStandardMaterial({ color: 0x96794a, metalness: 1, roughness: 0.36 });
+  M.laton = new THREE.MeshStandardMaterial({ color: 0x8c7752, metalness: 1, roughness: 0.42 });
   M.cuero = R.pbr('cuero', { color: 0x8a6446, rough: 0.8 });
   M.tabla = R.pbr('madera', { rough: 1, color: 0xc4ad92 });                       // cajas y bancos
   M.tablaP = R.pbr('tablas_grises', { rough: 1, color: 0xd0bba2, normal: 1.0 });   // tablero de la plataforma
@@ -285,15 +296,15 @@ function naveEstructura(G) {
   const techo0 = new THREE.Mesh(t0, M.techo); techo0.receiveShadow = true; techo0.castShadow = true; G.add(techo0);
   // canto de las tablas alrededor del hueco
   const cant = [pon(caja(HUE.x1 - HUE.x0 + 0.16, Y1 - YT, 0.08), 0, (Y1 + YT) / 2, HUE.z0 - 0.04), pon(caja(HUE.x1 - HUE.x0 + 0.16, Y1 - YT, 0.08), 0, (Y1 + YT) / 2, HUE.z1 + 0.04),
-    pon(caja(0.08, Y1 - YT, HUE.z1 - HUE.z0), HUE.x0 - 0.04, (Y1 + YT) / 2, HZ), pon(caja(0.08, Y1 - YT, HUE.z1 - HUE.z0), HUE.x1 + 0.04, (Y1 + YT) / 2, HZ)];
+    pon(caja(0.08, Y1 - YT, HUE.z1 - HUE.z0), HUE.x0 - 0.04, (Y1 + YT) / 2, (HUE.z0 + HUE.z1) / 2), pon(caja(0.08, Y1 - YT, HUE.z1 - HUE.z0), HUE.x1 + 0.04, (Y1 + YT) / 2, (HUE.z0 + HUE.z1) / 2)];
   // techo de la planta de arriba (tablas vistas desde abajo)
   const t2 = new THREE.ShapeGeometry(rect(false)); t2.rotateX(-PI / 2); voltear(t2); t2.computeVertexNormals(); t2.translate(0, Y2T, 0); uvSuelo(t2, 3.0, false, [0.5, 0.2]);
   const techo2 = new THREE.Mesh(t2, M.techo); techo2.castShadow = true; techo2.receiveShadow = true; G.add(techo2);
   // madera: pies derechos, zapatas, vigas y viguetas (dos plantas), todo en una malla
-  const P = [], PT = [];      // pies derechos, zapatas y guías · vigas y viguetas (miran abajo: otro material)
+  const P = [], PT = [], PO = [];      // pies derechos, zapatas y guías · vigas y viguetas (miran abajo: otro material) · pies oscuros
   for (const [y0, yt, yv, yj] of [[0, YPO, YV, YJ], [Y1, Y2 - 0.18, Y2, Y2J]]) {
     for (const x of POSTX) for (const z of BAYZ) {
-      P.push(uvVeta(pon(caja(0.28, yt - y0, 0.28, 0.018), x, (y0 + yt) / 2, z), 1.6, 'y', rnd(x * 3 + z + y0)));
+      (y0 === 0 && x > 0 ? PO : P).push(uvVeta(pon(caja(0.28, yt - y0, 0.28, 0.018), x, (y0 + yt) / 2, z), 1.6, 'y', rnd(x * 3 + z + y0)));
       P.push(uvVeta(pon(caja(1.2, yv - yt, 0.28, 0.015), x, (yt + yv) / 2, z), 1.6, 'x', rnd(x + z * 2 + y0)));
     }
     for (const z of BAYZ) PT.push(uvVeta(pon(caja(2 * XW + 0.5, yj - yv, 0.3, 0.012), 0, (yv + yj) / 2, z), 1.6, 'x', rnd(z * 1.3 + y0)));
@@ -314,6 +325,7 @@ function naveEstructura(G) {
   for (const x of [-GX, 0, GX]) PT.push(uvVeta(pon(caja(0.2, Y2J - Y2, 3.7, 0.01), x, (Y2 + Y2J) / 2, HZ), 1.6, 'z', x));
   const mad = new THREE.Mesh(fusiona(P), M.viga); mad.castShadow = true; mad.receiveShadow = true; G.add(mad);
   const madT = new THREE.Mesh(fusiona(PT), M.vigaT); madT.castShadow = true; madT.receiveShadow = true; G.add(madT);
+  const madO = new THREE.Mesh(fusiona(PO), M.vigaO); madO.castShadow = true; madO.receiveShadow = true; G.add(madO);
   // la polea de arriba (hierro fundido, eje en x) y su horquilla colgada del madero central
   const pg = new THREE.Group(); pg.position.set(0, POL.y, POL.z); G.add(pg);
   const llanta = torno([[0.235, -0.045], [0.3, -0.045], [0.322, -0.042], [0.318, -0.03], [0.3, -0.016], [0.296, 0], [0.3, 0.016], [0.318, 0.03], [0.322, 0.042], [0.3, 0.045], [0.235, 0.045], [0.235, -0.045]], 72);
@@ -393,8 +405,12 @@ function camas(G) {
   // planta baja: contra el muro soleado (x = −8), entre ventanas; contra los pies derechos de la izquierda; tres camas montadas
   monton(I.cab, 1.36, -XW, 0, -2.0, PI / 2, 9); monton(I.pie, 0.96, -XW, 0, 2.0, PI / 2, 8); monton(I.cab, 1.36, -XW, 0, -14.0, PI / 2, 7);
   monton(I.pie, 0.96, -XW, 0, -10.0, PI / 2, 6);
-  monton(I.cab, 1.36, -2.7, 0, 2.14, 0, 8); monton(I.pie, 0.96, -2.7, 0, -1.86, 0, 5); monton(I.cab, 1.36, -2.7, 0, -14.14, PI, 6);
-  for (const x of [-6.6, -5.0, -3.4, -1.6]) cama(x, 0, 0.0, 0);         // en fila delante de las ventanas de la izquierda (contraluz)
+  monton(I.cab, 1.36, -2.7, 0, 2.14, 0, 8); monton(I.pie, 0.96, -2.84, 0, -2.0, -PI / 2, 5); monton(I.cab, 1.36, -2.7, 0, -14.14, PI, 6);
+  // «camas»: cabeceros apoyados en el pie derecho de (−2,7; −2), de cara a la cámara, y detrás tres camas montadas al sol de la ventana
+  monton(I.cab, 1.36, -2.56, 0, -2.0, PI / 2, 7);
+  for (const x of [-6.2, -4.7, -3.2]) cama(x, 0, -3.75, 0);
+  // en primer término al empezar: cabeceros apoyados en el pie derecho de (2,7; −2) por detrás (los destapa la cámara al salir de él)
+  monton(I.cab, 1.36, 2.56, 0, -2.0, -PI / 2, 7);
   // planta de arriba: montones contra los muros
   monton(I.cab, 1.36, -XW, Y1, -2.0, PI / 2, 10); monton(I.pie, 0.96, -XW, Y1, -14.0, PI / 2, 8); monton(I.cab, 1.36, XW, Y1, -6.0, -PI / 2, 7);
   monton(I.cab, 1.36, -2.7, Y1, -14.14, PI, 5);
@@ -621,7 +637,9 @@ function texCabo() {
     const u = x / W, v = y / H, q = ((5 * (u + 2 * v)) % 1 + 1) % 1;
     h[y * W + x] = Math.pow(Math.sin(PI * q), 0.5) * 0.85 + 0.15 * nz[y * W + x];
   }
-  const map = texDe(h, W, H, (a, i) => { const k = cl(a * 0.9 + 0.1), n = 0.88 + 0.24 * nz[i]; return HEMP.map((c, j) => lerp(HEMPO[j], c, k) * n); }, true);
+  // el color, el de la cuerda de freno.js (0,66 · 0,60 · 0,47 por un brillo de 0,42 en el fondo de los hilos a 1 en lo alto): en la polea,
+  // donde los cabos se juntan con su tubo, no cambia de tono
+  const map = texDe(h, W, H, (a, i) => { const b = (0.42 + 0.58 * Math.pow(cl(a * 0.9 + 0.1), 0.6)) * (0.9 + 0.2 * nz[i]); return [0.66 * b, 0.60 * b, 0.47 * b]; }, true);
   return { map, normal: normalMap(h, W, H, 2.0) };
 }
 let TEXC = null;
@@ -794,7 +812,7 @@ function cabrestante(G) {
 const asaManivela = (s, a, x) => V(x ?? s * 0.88, TOR.yc + s * TOR.rc * Math.cos(a), TOR.zc + s * TOR.rc * Math.sin(a));
 
 // ------------------------------------------------------------------ POLVO Y ASTILLAS
-const NPOLVO = 64, NAST = 60;
+const NPOLVO = 64, NAST = 60, NSUBE = 12;
 // El aire que sale de debajo del bastidor levanta el serrín a ras de suelo por los cuatro lados (y algo sube de las tablas rotas del medio):
 // bocanadas que se abren hacia fuera, crecen y se aclaran. Color de polvo (no blanco): no brilla en la penumbra de la nave.
 function polvo(G) {
@@ -810,12 +828,20 @@ function polvo(G) {
       y0: centro ? 0.4 : lerp(0.08, 0.3, rnd(i * 6.1)), vy: centro ? lerp(0.5, 1.1, rnd(i * 7.9)) : lerp(0.1, 0.45, rnd(i * 7.9)),
       s0: lerp(0.3, 0.6, rnd(i * 5.5)), s1: lerp(1.5, 3.0, rnd(i * 8.8)), d: rnd(i * 9.9) * 0.05, rot: rnd(i * 3.3) * 6 });
   }
+  // la bocanada que sube por el hueco (el aire que saca la plataforma al estrellarse): la cámara, que baja, se mete en ella
+  const sube = [];
+  for (let i = 0; i < NSUBE; i++) {
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: tex[(i + 1) % 2], transparent: true, depthWrite: false, opacity: 0, color: 0xb3a691 }));
+    m.renderOrder = 21; m.visible = false; G.add(m);
+    sube.push({ m, px: (rnd(i * 4.7) - 0.5) * 1.6, pz: (rnd(i * 5.3) - 0.5) * 1.4, y0: lerp(0.4, 1.4, rnd(i * 6.1)), vy: lerp(3.0, 6.5, rnd(i * 7.3)),
+      s0: lerp(0.5, 0.9, rnd(i * 8.1)), s1: lerp(2.2, 3.6, rnd(i * 9.7)), d: 0.04 + rnd(i * 2.2) * 0.12, rot: rnd(i * 1.9) * 6 });
+  }
   // velo final (delante de la cámara)
   const velo = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: texPolvo(7), transparent: true, depthWrite: false, depthTest: false, opacity: 0, color: 0xe6dccb }));
   velo.renderOrder = 25; velo.frustumCulled = false; velo.visible = false; G.add(velo);
   const velo2 = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ color: 0xe9e0d0, transparent: true, depthWrite: false, depthTest: false, opacity: 0 }));
   velo2.renderOrder = 26; velo2.frustumCulled = false; velo2.visible = false; G.add(velo2);
-  return { L, velo, velo2 };
+  return { L, sube, velo, velo2 };
 }
 function astillas(G) {
   const g = fusiona([caja(1, 1, 1)]);
@@ -846,16 +872,22 @@ function luces(G) {
   G.add(sol, sol.target);
   return { sol };
 }
-function solEn(L, centro, tam = 18, dir = DSOL) {
-  L.sol.target.position.copy(centro); L.sol.position.copy(centro).addScaledVector(dir, -35);
-  const c = L.sol.shadow.camera; if (c.right !== tam / 2) { c.left = c.bottom = -tam / 2; c.right = c.top = tam / 2; c.updateProjectionMatrix(); }
-  L.sol.target.updateMatrixWorld(); L.sol.updateMatrixWorld();
+// la sombra del sol cubre la nave entera, siempre igual (la cámara no corta: una caja que se moviera haría temblar las sombras). En el
+// espacio de la luz (ejes de su cámara: derecha R, arriba U) la nave (x ±8, y 0…9,3, z −20…6) ocupa 30,4 × 19,5 m alrededor de (0, 4,65, −7)
+const SOLC = V(0, 4.65, -7), SOLB = { r: 15.4, u: 9.9 };
+function solNave(L) {
+  if (L.fija) return;
+  L.sol.target.position.copy(SOLC); L.sol.position.copy(SOLC).addScaledVector(DSOL, -40);
+  const c = L.sol.shadow.camera; c.left = -SOLB.r; c.right = SOLB.r; c.bottom = -SOLB.u; c.top = SOLB.u; c.near = 1; c.far = 85; c.updateProjectionMatrix();
+  L.sol.target.updateMatrixWorld(); L.sol.updateMatrixWorld(); L.fija = true;
 }
 
 // ------------------------------------------------------------------ GENTE (gente.js si ya está; si no, provisional)
 // Otis delante del hueco, a la izquierda, mirando la plataforma; al caer, recula hacia +z (hacia la cámara de la caída). w2 detrás del
 // hueco, a la derecha (se ve al fondo en «otis»); recula alejándose.
-const OTIS = { x: -1.3, z: -5.6, yaw: Math.atan2(1.3, -2.4) }, W2 = { x: 2.3, z: -11.0, yaw: Math.atan2(-2.3, 3.0) };
+const OTIS = { x: 0.7, z: -6.1, yaw: Math.atan2(-0.7, -1.9) }, W1 = { x: -1.95, z: -6.05, yaw: Math.atan2(1.95, -1.95) };
+// dos obreros detrás del hueco, mirándolo (se ven desde arriba cuando la plataforma cae; reculan)
+const W2 = { x: -1.75, z: -10.6, yaw: Math.atan2(1.75, 2.6) }, W6 = { x: 1.55, z: -10.35, yaw: Math.atan2(-1.55, 2.35) };
 async function gente(S, G) {
   let GE = null;
   try { GE = await import('./gente.js'); if (!(GE.cargarGente && GE.otis && GE.obrero)) GE = null; } catch (e) { console.error('ERROR(info) fabrica: gente.js aún no', e); GE = null; }
@@ -874,12 +906,12 @@ async function gente(S, G) {
   const nueva = (f, o, x, y, z, yaw) => { const p = f(o); p.G.position.set(x, y, z); p.G.rotation.y = yaw; G.add(p.G); p.G.traverse(m => { if (m.isMesh) { m.castShadow = true; m.receiveShadow = true; } }); return p; };
   const Pp = {
     otis: nueva(mk.otis, { levita: false }, OTIS.x, 0, OTIS.z, OTIS.yaw),
-    w1: nueva(mk.obrero, { seed: 21, gorra: true, chaleco: true, remangado: true }, 2.05, 0, -6.3, -2.0),
+    w1: nueva(mk.obrero, { seed: 21, gorra: true, chaleco: true, remangado: true }, W1.x, 0, W1.z, W1.yaw),
     w2: nueva(mk.obrero, { seed: 33, gorra: true, chaleco: false, delantal: true }, W2.x, 0, W2.z, W2.yaw),
     w3: nueva(mk.obrero, { seed: 45, gorra: true, chaleco: true, remangado: true }, 0.86, Y1, -13.62, 0),
     w4: nueva(mk.obrero, { seed: 57, gorra: false, chaleco: false, remangado: true }, -0.86, Y1, -13.62, 0),
     w5: nueva(mk.obrero, { seed: 69, gorra: true, delantal: true, chaleco: false }, 4.72, 0, -0.75, -PI / 2),
-    w6: nueva(mk.obrero, { seed: 81, gorra: true, chaleco: true }, 6.1, 0, -1.95, PI),
+    w6: nueva(mk.obrero, { seed: 81, gorra: true, chaleco: true }, W6.x, 0, W6.z, W6.yaw),
   };
   return { Pp, provisional: !GE };
 }
@@ -919,7 +951,7 @@ function cuerdaBuild(S, G, CU, PT) {
 function trozoCuerda(S, CR, ts, tImp) {
   const L = YBRK - (YSNAP + OJO), pts = [], tI = ts - tImp, n = 10;
   const f = tI <= 0 ? 0 : tI < 0.28 ? (tI / 0.28) ** 2 : 1 - 0.07 * Math.sin(PI * cl((tI - 0.28) / 0.12));
-  const Phi = 2.23 * f, a0 = 0.12 * Math.sin(ts * 9) * (1 - f);
+  const Phi = 2.23 * f, a0 = 0;          // (recto hasta el golpe, como los cabos a los que sustituye)
   pts.push(V(0, OJO, 0));
   for (let i = 1; i <= n; i++) {
     const s = L * (i - 0.5) / n, ang = Phi * sm(s, 0, 0.07) + a0 * i / n, stp = L / n;
@@ -935,7 +967,7 @@ function trozoCuerda(S, CR, ts, tImp) {
 // Cada cabo es una hélice (radio a alrededor del eje de la cuerda, paso LAY) con su grueso; dos trozos por cabo (debajo y encima del punto
 // de rotura s = 0), que se separan cuando el cabo se parte. Fibras: pelusa del cáñamo, hilos que saltan en el cuello y escobillas en los
 // cabos rotos; al partirse la cuerda, un estallido de fibras.
-const RCAB = RC * 0.47, ACAB = RC - RCAB * 0.93, VENT = 0.42, NSEG = 150, NRAD = 10;
+const RCAB = RC * 0.52, ACAB = RC - RCAB * 0.93, VENT = 0.42, NSEG = 150, NRAD = 10;
 const ROMPE = [[0.20, 0.44], [0.44, 0.68], [0.68, 0.92]];       // (s de «cae») cuándo se rompe cada cabo; el último, en «rompía»
 function cabos(S, G, CU) {
   const C = new THREE.Group(); C.name = 'cabos'; C.visible = false; C.position.set(0, 0, HZ); G.add(C);
@@ -957,26 +989,35 @@ function cabos(S, G, CU) {
   fib.frustumCulled = false; C.add(fib);
   return { C, piezas, fib, NF };
 }
-// centro, tangente y radial del cabo k en s (eje de la cuerda vertical, s hacia arriba), con el giro de destrenzado tw
+// centro, tangente y radial del cabo k en s (eje de la cuerda vertical, s hacia arriba desde el punto que se rompe), con el giro de
+// destrenzado tw. Colchado a la derecha y con la misma fase que los lóbulos del tubo de freno.js (s0 = 0 en el ojo): en la polea, donde
+// los cabos se juntan con el tubo, la cuerda sigue sin salto
+const SOJO = YBRK - YSNAP - OJO;         // del ojo al punto que se rompe (m de cuerda)
 function heliceCabo(k, s, tw = 0) {
-  const th = 2 * PI * s / LAY + 2 * PI * k / 3 + tw, w = 2 * PI / LAY;
-  const R = V(Math.cos(th), 0, Math.sin(th)), T = V(-ACAB * w * Math.sin(th), 1, ACAB * w * Math.cos(th)).normalize();
+  const th = 2 * PI * (s + SOJO) / LAY + 2 * PI * k / 3 + tw, w = 2 * PI / LAY;
+  const R = V(Math.cos(th), 0, -Math.sin(th)), T = V(-ACAB * w * Math.sin(th), 1, -ACAB * w * Math.cos(th)).normalize();
   return { c: R.clone().multiplyScalar(ACAB), T, R };
 }
 const _m = new THREE.Matrix4(), _Y = V(0, 1, 0), _p1 = V(0, 0, 0);
 const GRF = 0.3;              // grosor de las fibras sueltas (× 0,6 mm de radio en freno.js): pelo de cáñamo de ≈ 0,35 mm
 function fibra(im, i, p, d, l) { im.userData.fibra(i, p, l <= 1e-4 ? p : _p1.copy(p).addScaledVector(d, l), GRF); }
-// pinta los cabos para el instante tc (segundos de «cae»; negativo = aún en «fabrica») con la cuerda subiendo; yRef: altura de s = 0
-function cabosEn(CB, tc, rp) {
+// el tramo vertical de la cuerda entero (del ojo de la plataforma a la polea) son los tres cabos: así la cuerda es la misma de lejos y de
+// cerca, sin cambiar de malla. tc: segundos de «cae» (negativo = aún en «fabrica»); la cuerda sube con el torno; yRef: altura de s = 0.
+// Tras la rotura, el trozo de arriba sale disparado hacia la polea y el de abajo cae con la plataforma (hasta el golpe: luego es mS).
+const yArriba = ts => ts <= 0 ? 0 : 0.55 * (1 - Math.exp(-ts / 0.05)) + 2.2 * ts;
+function cabosEn(CB, tc, rp, bajoVisible = true) {
   const ts = tc - rp;
-  const yUp = ts <= 0 ? 0 : 0.55 * (1 - Math.exp(-ts / 0.05)) + 2.2 * ts;            // el trozo de arriba sale disparado hacia arriba
+  const yUp = yArriba(ts);                                                             // el trozo de arriba sale disparado hacia arriba
   const yDn = ts <= 0 ? 0 : -(0.5 * GRAV * ts * ts - VSUBE * ts);                     // el de abajo cae con la plataforma
   const yRef = YBRK + VSUBE * Math.min(ts, 0);
+  const sTop = POL.y - yRef - yUp, sBot = -SOJO + 0.004;                               // arriba, la tangente de la polea; abajo, dentro de la ligada
   for (const pz of CB.piezas) {
     const [b0, b1] = ROMPE[pz.k], p = sm(tc, b0, b1), roto = tc >= b1;
     const tRot = Math.max(0, tc - b1), gap = roto ? 0.004 + 0.012 * sm(tRot, 0, 0.08) : 0;
     const off = pz.lado < 0 ? yDn : yUp;
-    const s0 = pz.lado < 0 ? -VENT : gap / 2, s1 = pz.lado < 0 ? -gap / 2 : VENT;
+    const s0 = pz.lado < 0 ? sBot : gap / 2, s1 = pz.lado < 0 ? -gap / 2 : sTop;
+    pz.m.visible = pz.lado < 0 ? bajoVisible : s1 - s0 > 0.01;
+    if (!pz.m.visible) continue;
     const pos = pz.g.attributes.position.array, nor = pz.g.attributes.normal.array, uv = pz.g.attributes.uv.array;
     for (let i = 0; i <= NSEG; i++) {
       const s = lerp(s0, s1, i / NSEG), dEnd = pz.lado < 0 ? s1 - s : s - s0;
@@ -1000,7 +1041,8 @@ function cabosEn(CB, tc, rp) {
   // fibras: 0–149 pelusa; 150–329 cuello y escobillas (60 por cabo); 330–419 estallido
   const im = CB.fib;
   for (let i = 0; i < 150; i++) {
-    const s = (rnd(i * 1.37) * 2 - 1) * VENT * 0.9, k = i % 3, lado = s < 0 ? -1 : 1, off = lado < 0 ? yDn : yUp;
+    const s = (rnd(i * 1.37) * 2 - 1) * VENT * 0.6, k = i % 3, lado = s < 0 ? -1 : 1, off = lado < 0 ? yDn : yUp;
+    if (s < sBot + 0.01 || s > sTop - 0.01 || (lado < 0 && !bajoVisible)) { fibra(im, i, V(), _Y, 0); continue; }
     const { c, T, R } = heliceCabo(k, s, rnd(i * 4.1) * 1.6 - 0.8);
     const base = c.clone().addScaledVector(R, RCAB * 0.9); base.y += yRef + off + s;
     const d = R.clone().multiplyScalar(0.7).addScaledVector(T, lerp(0.4, 1.2, rnd(i * 2.3))).add(V(0, 0, 0)).normalize();
@@ -1011,7 +1053,7 @@ function cabosEn(CB, tc, rp) {
     for (let j = 0; j < 60; j++) {
       const i = 150 + k * 60 + j, lado = j % 2 ? 1 : -1, umbral = rnd(i * 3.3) * 0.95;
       const vis = roto ? 1 : sm(p, umbral, umbral + 0.08);
-      if (vis <= 0) { fibra(im, i, V(), _Y, 0); continue; }
+      if (vis <= 0 || (lado < 0 && !bajoVisible) || (lado > 0 && sTop - gap / 2 <= 0.01)) { fibra(im, i, V(), _Y, 0); continue; }
       const off = lado < 0 ? yDn : yUp, sE = roto ? lado * gap / 2 : (rnd(i * 6.1) - 0.5) * 0.02;
       const { c, T, R } = heliceCabo(k, sE, 0);
       const base = c.clone().addScaledVector(R, RCAB * (roto ? 0.2 + 0.5 * rnd(i * 8.1) : 0.6)).addScaledVector(T.clone().cross(R), (rnd(i * 9.7) - 0.5) * RCAB);
@@ -1035,8 +1077,6 @@ function cabosEn(CB, tc, rp) {
 
 // ================================================================== BUILD
 let P = null;
-const T_IMP = CAE.caia - 0.05 - CAE.rompia;                                          // de la rotura al golpe (s)
-const YSNAP = PL.base + 0.5 * GRAV * T_IMP * T_IMP - VSUBE * T_IMP;                   // altura del tablero cuando se parte la cuerda
 function alturaPlat(ts) {
   if (ts <= 0) return YSNAP + VSUBE * ts;
   if (ts < T_IMP) return YSNAP + VSUBE * ts - 0.5 * GRAV * ts * ts;
@@ -1070,7 +1110,7 @@ export async function build(S) {
 }
 
 // ================================================================== ESTADO (todo lo que se mueve, en función de ts: segundos desde la rotura)
-function estado(S, ts, seg) {
+function estado(S, ts, rp = CAE.rompia) {
   const { TA, PT, CB, CR, CA } = P;
   const tc = ts + 10;
   for (const g of TA.giran) g.m.rotation[g.eje] = g.w * tc;
@@ -1093,60 +1133,48 @@ function estado(S, ts, seg) {
   // cabrestante y polea (giran mientras la cuerda tira)
   const s = VSUBE * Math.min(ts, 0), rd = TOR.r + RC;
   CB.T.rotation.x = -s / rd; CB.K.rotation.x = s / rd * (TOR.rg / TOR.rp); P.E.polea.rotation.x = -s / POL.rr;
-  // cuerda: tramo vertical del ojo a la polea (antes) o lo que queda arriba (después); el trenzado corre con la cuerda (s0)
-  const yE = yP + OJO;
-  let y0 = yE, y1 = POL.y;
-  if (ts > 0) { y0 = YBRK + 0.55 * (1 - Math.exp(-ts / 0.05)) + 2.2 * ts; }
-  const La = Math.max(0, y1 - y0);
-  CR.mA.visible = La > 0.01 && seg !== 'cuerda';
-  if (CR.mA.visible) CR.mA.userData.actualizar([V(0, y0, HZ), V(0, (y0 + y1) / 2, HZ), V(0, y1, HZ)], RC, { s0: 0 });
-  CR.mB.visible = seg !== 'cuerda';
-  if (CR.mB.visible) CR.mB.userData.actualizar(CR.ptsB, RC, { s0: La });
-  if (ts > 0 && seg !== 'cuerda') trozoCuerda(S, CR, ts, T_IMP); else CR.mS.visible = false;
+  // cuerda: el tramo vertical son los tres cabos (cabosEn); el tubo de freno.js da la vuelta a la polea y va al torno, con el trenzado en
+  // fase con el de los cabos (s0 = metros de cuerda desde el ojo). El trozo atado a la plataforma: los cabos hasta el golpe; después, el tubo
+  // que se dobla (a esa distancia ya no se distingue)
+  CR.mA.visible = false;
+  const yRef = YBRK + VSUBE * Math.min(ts, 0), sTop = Math.max(0, POL.y - yRef - yArriba(ts));
+  CR.mB.visible = true; CR.mB.userData.actualizar(CR.ptsB, RC, { s0: sTop + SOJO });
+  if (tI > 0) trozoCuerda(S, CR, ts, T_IMP); else CR.mS.visible = false;
+  CA.C.visible = true; cabosEn(CA, ts + rp, rp, tI <= 0);
   return { yP, tI };
 }
 
-// ------------------------------------------------------------------ GENTE EN CADA PLANO
-function posarGente(seg, ts) {
+// ------------------------------------------------------------------ LA GENTE (todos a la vez y siempre en su sitio: la cámara no corta)
+// ts: segundos desde la rotura (negativo antes). Otis y los obreros miran la plataforma colgada; al caer, reculan.
+function posarGente(ts) {
   const Pp = P.GP.Pp;
-  const vis = {
-    nave: ['otis', 'w1', 'w2', 'w5', 'w6'], otis: ['otis', 'w1', 'w2', 'w5'], sube: ['otis', 'w1', 'w3', 'w4'], cuerda: [], caida: ['otis', 'w6'],
-  }[seg] || [];
-  for (const k in Pp) Pp[k].G.visible = vis.includes(k);
+  for (const k in Pp) Pp[k].G.visible = true;
   const tc = ts + 10;
-  // Otis: mira arriba, a la máquina colgada; al caer, da un paso atrás
-  if (vis.includes('otis')) {
+  // Otis: mira arriba, a la máquina colgada (las manos a la espalda); al caer, da un paso atrás
+  {
     const p = Pp.otis, atras = sm(ts, 0.3, 0.85) * 0.6;
     p.G.position.set(OTIS.x, 0, OTIS.z + atras); p.G.rotation.y = lerp(OTIS.yaw, PI, 0.6 * sm(ts, 0.3, 0.85));
     if (ts > 0.3 && ts < 0.95) p.posar('andando', { fase: -(ts - 0.3) * 1.5, cabeza: [0, -0.35] });
     else p.posar('mirar_arriba', { k: ts < 0 ? lerp(0.75, 0.95, sm(tc, 7.0, 9.0)) : 0.35, brazos: ts < 0 ? 'espalda' : 'abajo', giro: 0.0 });
   }
-  if (vis.includes('w1') && seg === 'nave') {        // el capataz al fondo de la fila, delante de la ventana, mirando las camas (tres cuartos de espaldas)
-    const p = Pp.w1; p.G.position.set(-7.55, 0, -0.1); p.G.rotation.y = 2.25;
-    p.posar('brazos_cruzados', { cabeza: [0, 0.3] });
-  } else if (vis.includes('w1')) {
+  // el capataz, a la izquierda del hueco, con los brazos cruzados
+  {
     const p = Pp.w1, atras = sm(ts, 0.35, 0.9) * 0.8;
-    p.G.position.set(2.05 + atras * 0.8, 0, -6.3 + atras * 0.6);
+    p.G.position.set(W1.x - Math.sin(W1.yaw) * atras, 0, W1.z - Math.cos(W1.yaw) * atras); p.G.rotation.y = W1.yaw;
     if (ts > 0.35 && ts < 1.0) p.posar('andando', { fase: -(ts - 0.35) * 1.6 });
     else p.posar('mirar_arriba', { k: ts < 0 ? 0.6 : 0.2, brazos: 'cruzados' });
   }
-  if (vis.includes('w2')) {
-    const p = Pp.w2, atras = sm(ts, 0.4, 1.0) * 0.6;
-    p.G.position.set(W2.x - Math.sin(W2.yaw) * atras, 0, W2.z - Math.cos(W2.yaw) * atras);
-    if (ts > 0.4 && ts < 1.1) p.posar('andando', { fase: -(ts - 0.4) * 1.6 });
-    else p.posar('depie', { cabeza: [0.2, ts < 0 ? -0.3 : 0.1] });
+  // detrás del hueco, dos obreros que miran la plataforma; al caer, se apartan
+  for (const [k, Q, kk] of [['w2', W2, 0.4], ['w6', W6, 0.3]]) {
+    const p = Pp[k], atras = sm(ts, kk, kk + 0.6) * 0.7;
+    p.G.position.set(Q.x - Math.sin(Q.yaw) * atras, 0, Q.z - Math.cos(Q.yaw) * atras); p.G.rotation.y = Q.yaw;
+    if (ts > kk && ts < kk + 0.7) p.posar('andando', { fase: -(ts - kk) * 1.6 });
+    else p.posar('mirar_arriba', { k: ts < kk ? 0.55 : 0.15, brazos: k === 'w2' ? 'abajo' : 'cruzados' });
   }
-  if (vis.includes('w5') && seg !== 'nave') { const p = Pp.w5; p.G.position.set(4.72, 0, -0.75); p.G.rotation.y = -PI / 2; p.posar('sujetar', { manos: V(0.02, 1.02, 0.38), ancho: 0.3, cabeza: [0, 0.4] }); }
-  if (vis.includes('w6') && seg !== 'caida') { Pp.w6.G.position.set(6.1, 0, -1.95); Pp.w6.G.rotation.y = PI; Pp.w6.posar('sujetar', { manos: V(0.05, 1.12, 0.34), ancho: 0.26, cabeza: [0, 0.3] }); }
-  if (vis.includes('w6') && seg === 'caida') {     // en la caída, al fondo, a la derecha del hueco (entre la guía y el borde): mira, y recula
-    const p = Pp.w6, yaw = 0, atras = sm(ts, 0.4, 1.0) * 0.6;
-    p.G.position.set(0.9, 0, -12.6 - atras); p.G.rotation.y = yaw;
-    if (ts > 0.4 && ts < 1.1) p.posar('andando', { fase: -(ts - 0.4) * 1.6 });
-    else p.posar('mirar_arriba', { k: ts < 0.4 ? 0.5 : 0.1, brazos: 'abajo' });
-  }
+  // el tornero, en su torno
+  { const p = Pp.w5; p.G.position.set(4.72, 0, -0.75); p.G.rotation.y = -PI / 2; p.posar('sujetar', { manos: V(0.02, 1.02, 0.38), ancho: 0.3, cabeza: [0, 0.4] }); }
   // los del torno de manivela: las dos manos en el puño de su manivela, el cuerpo acompaña la vuelta
   for (const [k, sg] of [['w3', 1], ['w4', -1]]) {
-    if (!vis.includes(k)) continue;
     const p = Pp[k], a = P.CB.K.rotation.x, lean = 0.12 + 0.1 * Math.sin(a * sg + 0.4);
     p.posar('andando', { fase: 0.13 });
     p.girar('spine05', lean, 0, 0); p.girar('spine03', lean * 0.6, 0, 0);
@@ -1160,77 +1188,96 @@ function posarGente(seg, ts) {
   }
 }
 
-// ================================================================== PLANOS
-function cortesFabrica(o) {
-  const m = o.m || {}, dur = o.dur ?? 4.51;
-  const mE = m.elisha ?? 1.16, mS = m.subir ?? 2.42, mC = (m.cuerda ?? 4.02) - 0.04;
-  return [['nave', 0, mE], ['otis', mE, mS], ['sube', mS, mC], ['cuerda', mC, dur]];
+// ================================================================== LA CÁMARA: un solo recorrido para «fabrica» y «cae»
+// T = segundos desde el principio de «fabrica» («cae» es T = 4,51 + tl). Puntos de paso: posición, rumbo (az: 0 = mirar a −z, −90° = a −x),
+// inclinación (el: + arriba) y fov; entre ellos, curvas de Hermite con tangentes de Catmull-Rom (velocidad continua: ni esquinas ni parones).
+// Un punto puede fijar su velocidad (v: m/s; w: °/s de az y el) para que el movimiento no empiece antes de tiempo.
+//   0–0,6  sale de detrás de un pie derecho oscuro hacia la derecha: la nave a contraluz, los cabeceros apilados delante («camas»)
+//   0,6–2,4 gira hacia el hueco y se acerca a Otis por detrás («Elisha Otis»)
+//   2,4–4,0 sube por delante de la plataforma, por el hueco del techo, con la máquina; llega a la cuerda tensa («cuerda»)
+//   4,0–5,43 la cuerda muy de cerca: los cabos se rompen; «rompía»
+//   5,43–7,11 se inclina hacia abajo y baja por el hueco detrás de la plataforma que cae; el golpe; sigue hacia el polvo
+const RUTA = [
+  { T: -0.30, p: [3.28, 1.92, -1.62], az: -87.5, el: -6.0, fov: 50 },
+  { T: 0.00, p: [3.28, 1.92, -1.98], az: -87.5, el: -6.0, fov: 50 },
+  { T: 0.55, p: [3.20, 1.92, -2.60], az: -84.0, el: -6.0, fov: 50 },
+  { T: 1.10, p: [2.85, 2.05, -3.15], az: -57.0, el: -2.0, fov: 50 },
+  { T: 1.65, p: [2.25, 2.25, -3.35], az: -26.0, el: 6.0, fov: 48 },
+  { T: 2.10, p: [1.90, 2.45, -3.40], az: -20.0, el: 9.0, fov: 48 },
+  { T: 2.55, p: [1.25, 2.85, -4.45], az: -17.0, el: 20.0, fov: 49 },
+  { T: 3.00, p: [0.50, 3.25, -6.00], az: -11.0, el: 38.0, fov: 50 },
+  { T: 3.35, p: [0.15, 4.55, -6.75], az: -4.0, el: 45.0, fov: 48 },
+  { T: 3.70, p: [-0.10, 5.95, -7.22], az: 10.0, el: 30.0, fov: 44 },
+  { T: 4.02, p: [-0.27, 6.70, -7.58], az: 24.0, el: 14.0, fov: 38 },
+  { T: 4.40, p: [-0.28, 6.84, -7.64], az: 33.0, el: 3.0, fov: 35 },
+  { T: 4.75, p: [-0.27, 6.92, -7.66], az: 37.0, el: 0.0, fov: 34 },
+  { T: 5.43, p: [-0.24, 7.02, -7.69], az: 38.0, el: -2.4, fov: 33, v: [0, 0.13, -0.01], w: [1, -15] },
+  { T: 5.75, p: [-0.27, 6.86, -7.38], az: 28.0, el: -38.0, fov: 38 },
+  { T: 6.05, p: [-0.28, 6.45, -7.10], az: 18.0, el: -64.0, fov: 44 },
+  { T: 6.40, p: [-0.27, 5.62, -6.95], az: 14.0, el: -74.0, fov: 48 },
+  { T: 7.11, p: [-0.22, 3.95, -7.05], az: 11.8, el: -72.2, fov: 52 },
+  { T: 7.40, p: [-0.20, 3.25, -7.27], az: 12.8, el: -72.4, fov: 52 },
+];
+const RAD = PI / 180;
+function tanRuta(i, get) {
+  const K = RUTA, n = K.length;
+  if (i === 0) return (get(K[1]) - get(K[0])) / (K[1].T - K[0].T);
+  if (i === n - 1) return (get(K[n - 1]) - get(K[n - 2])) / (K[n - 1].T - K[n - 2].T);
+  return (get(K[i + 1]) - get(K[i - 1])) / (K[i + 1].T - K[i - 1].T);
 }
+function hermiteRuta(T, get, getV) {
+  const K = RUTA, n = K.length;
+  let i = 0; while (i < n - 2 && K[i + 1].T < T) i++;
+  const a = K[i], b = K[i + 1], h = b.T - a.T, u = cl((T - a.T) / h);
+  const m0 = ((getV && getV(a)) ?? tanRuta(i, get)) * h, m1 = ((getV && getV(b)) ?? tanRuta(i + 1, get)) * h;
+  const u2 = u * u, u3 = u2 * u;
+  return (2 * u3 - 3 * u2 + 1) * get(a) + (u3 - 2 * u2 + u) * m0 + (-2 * u3 + 3 * u2) * get(b) + (u3 - u2) * m1;
+}
+function camEn(T) {
+  const p = V(0, 0, 0);
+  for (let c = 0; c < 3; c++) p.setComponent(c, hermiteRuta(T, k => k.p[c], k => k.v ? k.v[c] : undefined));
+  const az = hermiteRuta(T, k => k.az, k => k.w ? k.w[0] : undefined) * RAD, el = hermiteRuta(T, k => k.el, k => k.w ? k.w[1] : undefined) * RAD;
+  const fov = hermiteRuta(T, k => k.fov);
+  const d = V(Math.sin(az) * Math.cos(el), Math.sin(el), -Math.cos(az) * Math.cos(el));
+  return { p, d, t: p.clone().add(d), fov };
+}
+
+// ================================================================== PLANOS
 export function plano(S, nombre, tl, o = {}) {
   const L = P.L, m = o.m || {};
-  let r = { entorno: 'taller', entornoOpc: { int: 0.55, fondo: 0x000000 }, rotulos: [], exposicion: 1.0 };
-  let seg, k = 0, ts, u = 0;
-  if (nombre === 'fabrica') {
-    const c = corte(cortesFabrica(o), tl); seg = c.n; k = c.k; u = c.u;
-    ts = tl - (o.dur ?? 4.51) - CAE.rompia;
-    r.fundido = 1 - sm(tl, 0, 0.12);
-  } else {
-    const rp = m.rompia ?? CAE.rompia, mc = rp + 0.15;
-    seg = tl < mc ? 'cuerda' : 'caida'; ts = tl - rp; u = tl - mc; k = cl(u / ((o.dur ?? CAE.dur) - mc));
-  }
-  const st = estado(S, ts, seg);
-  posarGente(seg, ts);
-  P.CA.C.visible = seg === 'cuerda';
-  for (const d of P.PO.L) d.m.visible = false; P.PO.velo.visible = false; P.PO.velo2.visible = false;
+  const r = { entorno: 'taller', entornoOpc: { int: 0.55, fondo: 0x000000 }, rotulos: [], exposicion: 1.0, mb: 0 };
+  const T = nombre === 'fabrica' ? tl : DUR_F + tl;           // los dos planos son un solo recorrido de cámara
+  const rp = CAE.rompia, ts = T - DUR_F - rp;
+  if (nombre === 'fabrica') r.fundido = 1 - sm(tl, 0, 0.034);    // el primer fotograma, negro del todo (el pie derecho lo tapa)
+  const st = estado(S, ts, rp);
+  posarGente(ts);
+  for (const d of [...P.PO.L, ...P.PO.sube]) d.m.visible = false; P.PO.velo.visible = false; P.PO.velo2.visible = false;
   P.AS.m.visible = false;
-  const cam = S.cam;
-  if (seg === 'nave') {
-    // la fila de camas a contraluz delante de la ventana; la cámara se acerca despacio a las camas
-    const e = eio(k);
-    camara(S, V(lerp(1.45, 1.0, e), lerp(1.17, 1.12, e), lerp(2.0, 1.78, e)), V(-7, lerp(0.95, 0.9, e), lerp(-0.55, -0.7, e)), 50);
-    solEn(L, V(-3, 0, -1), 20);
-  } else if (seg === 'otis') {
-    // Otis de espaldas, a 3,5 m, mirando la plataforma colgada en el hueco del techo; la cámara se acerca un poco
-    const e = eio(k);
-    camara(S, V(lerp(-2.95, -2.78, e), lerp(1.0, 1.03, e), lerp(-2.35, -2.6, e)), V(lerp(-0.42, -0.34, e), lerp(2.3, 2.38, e), -8.2), 46);
-    solEn(L, V(-1, 1, -7), 16);
-    const op = sm(u, 0, 0.12) * (1 - sm(u, 1.18, 1.26)), Po = P.GP.Pp.otis;
+  const cam = S.cam, C = camEn(T);
+  camara(S, C.p, C.t, C.fov, T > 3.6 && T < 5.9 ? 0.012 : 0.02, 120);
+  solNave(L);
+  // «• ELISHA OTIS»: arriba a la izquierda (por encima de la mitad de la pantalla) con una línea fina hasta su cabeza
+  const tE = m.elisha ?? 1.16, tS = m.subir ?? 2.42;
+  if (nombre === 'fabrica' && T > tE && T < tS + 0.1) {
+    const op = sm(T, tE, tE + 0.14) * (1 - sm(T, tS - 0.12, tS + 0.05)), Po = P.GP.Pp.otis;
     const cab = Po.mundo ? Po.mundo('head') : V(OTIS.x, 1.75, OTIS.z);
-    // rótulo arriba a la izquierda (por encima de la mitad de la pantalla) y una línea fina hasta su cabeza
-    r.rotulos.push({ txt: 'ELISHA OTIS', punto: true, alin: 'izq', op, pos: enPantalla(cam, -0.3, 0.3, 3.2), w: anchoPant(cam, 0.6, 3.2),
-      linea: cab.clone().add(V(0, 0.17, 0)), lineaDesde: enPantalla(cam, -0.52, 0.215, 3.2) });
-  } else if (seg === 'sube') {
-    // desde la planta de arriba, a la derecha: la máquina sube colgada por el hueco del suelo; arriba la polea, al fondo el torno de manivela
-    const e = eio(k);
-    camara(S, V(lerp(1.6, 1.45, e), lerp(6.2, 6.17, e), lerp(-4.4, -4.62, e)), V(-0.3, lerp(5.36, 5.5, e), -10.5), 50);
-    solEn(L, V(-1, Y1, -9), 18);
-  } else if (seg === 'cuerda') {
-    const yB = YBRK + VSUBE * Math.min(ts, 0) * 0.7;
-    camara(S, V(-0.36, yB + 0.02, HZ + 0.13), V(0, yB, HZ), 32, 0.01, 60);
-    solEn(L, V(0, YBRK, HZ), 6);
-    P.CA.C.visible = true; cabosEn(P.CA, ts + (m.rompia ?? CAE.rompia), m.rompia ?? CAE.rompia);
-  } else {
-    // de frente y a la derecha, a 7,5 m: la plataforma cae del hueco del techo y la cámara la sigue (un poco tarde, como un operador);
-    // al golpe, una sacudida pequeña
-    const caidaN = t2 => cl((YSNAP - alturaPlat(t2)) / (YSNAP - PL.base)), g = caidaN(ts - 0.06);
-    const sac = st.tI > 0 ? 0.05 * Math.sin(st.tI * 34) * Math.exp(-st.tI * 9) : 0;
-    camara(S, V(lerp(2.2, 2.1, k), lerp(1.2, 1.18, k), lerp(-2.4, -2.62, k)), V(0.25, lerp(2.6, 0.95, g) + sac, -8.2), 50);
-    solEn(L, V(-1, 0, -7.5), 16);
-    if (st.tI > 0) {
-      // polvo del golpe y astillas
-      P.AS.m.visible = true; astillasEn(st.tI);
-      polvoEn(cam, st.tI);
-      // velo de polvo claro en los últimos 0,3 s
-      const dur = o.dur ?? CAE.dur, v = sm(tl, dur - 0.32, dur - 0.02);
-      if (v > 0) {
-        const V0 = P.PO.velo, V2 = P.PO.velo2;
-        V0.visible = V2.visible = true;
-        V0.position.copy(enPantalla(cam, 0, 0, 0.3)); V0.quaternion.copy(cam.quaternion); V0.scale.setScalar(anchoPant(cam, 2.6, 0.3) * 1.2);
-        V0.material.opacity = sm(v, 0, 0.7);
-        V2.position.copy(enPantalla(cam, 0, 0, 0.25)); V2.quaternion.copy(cam.quaternion); V2.scale.setScalar(anchoPant(cam, 3.0, 0.25) * 2);
-        V2.material.opacity = 0.9 * sm(v, 0.3, 1);
-        r.exposicion = 1 + 0.6 * v;
-      }
+    r.rotulos.push({ txt: 'ELISHA OTIS', punto: true, alin: 'izq', op, pos: enPantalla(cam, -0.32, 0.34, 3.2), w: anchoPant(cam, 0.6, 3.2),
+      linea: cab.clone().add(V(0, 0.17, 0)), lineaDesde: enPantalla(cam, -0.54, 0.255, 3.2) });
+  }
+  if (st.tI > 0) {
+    // el golpe: astillas y polvo (a ras de suelo por los cuatro lados, y una bocanada que sube por el hueco)
+    P.AS.m.visible = true; astillasEn(st.tI);
+    polvoEn(cam, st.tI);
+    // velo de polvo claro en los últimos 0,3 s (la cámara sigue bajando hacia el golpe)
+    const fin = DUR_F + (nombre === 'cae' ? (o.dur ?? CAE.dur) : CAE.dur), v = sm(T, fin - 0.32, fin - 0.02);
+    if (v > 0) {
+      const V0 = P.PO.velo, V2 = P.PO.velo2;
+      V0.visible = V2.visible = true;
+      V0.position.copy(enPantalla(cam, 0, 0, 0.3)); V0.quaternion.copy(cam.quaternion); V0.scale.setScalar(anchoPant(cam, 2.6, 0.3) * 1.2);
+      V0.material.opacity = sm(v, 0, 0.7);
+      V2.position.copy(enPantalla(cam, 0, 0, 0.25)); V2.quaternion.copy(cam.quaternion); V2.scale.setScalar(anchoPant(cam, 3.0, 0.25) * 2);
+      V2.material.opacity = 0.9 * sm(v, 0.3, 1);
+      r.exposicion = 1 + 0.6 * v;
     }
   }
   return r;
@@ -1258,5 +1305,14 @@ function polvoEn(cam, tI) {
     d.m.quaternion.copy(cam.quaternion); d.m.rotateZ(d.rot + t * 0.3);
     d.m.scale.setScalar(s);
     d.m.material.opacity = 0.5 * sm(t, 0, 0.04) * (1 - 0.45 * sm(t, 0.4, 1.2));
+  }
+  for (const d of P.PO.sube) {
+    const t = tI - d.d; if (t <= 0) continue;
+    const tau = 0.5, y = d.y0 + d.vy * tau * (1 - Math.exp(-t / tau)), s = lerp(d.s0, d.s1, 1 - Math.exp(-t / 0.5));
+    d.m.visible = true;
+    d.m.position.set(d.px, y, HZ + d.pz);
+    d.m.quaternion.copy(cam.quaternion); d.m.rotateZ(d.rot + t * 0.4);
+    d.m.scale.setScalar(s);
+    d.m.material.opacity = 0.55 * sm(t, 0, 0.1);
   }
 }

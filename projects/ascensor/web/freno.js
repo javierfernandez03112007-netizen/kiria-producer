@@ -583,6 +583,9 @@ export async function build(S) {
     const m = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: t, color: 0xf3efe7, transparent: true, opacity: 0, depthTest: false, depthWrite: false, toneMapped: false }));
     m.renderOrder = 990 + i; m.frustumCulled = false; G.add(m); return m;
   });
+  // tapa lisa del color del polvo con que acaba fabrica.js (cuadro cubierto, cámara avanzando): el corte entre las dos piezas no se ve
+  E.tapa = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ color: POLVO_FAB, transparent: true, opacity: 0, depthTest: false, depthWrite: false, toneMapped: false }));
+  E.tapa.renderOrder = 995; E.tapa.frustumCulled = false; E.tapa.visible = false; G.add(E.tapa);
   {
     const n = 500, p = new Float32Array(n * 3); for (let i = 0; i < n; i++) { p[i * 3] = (rnd(i * 1.3) - 0.5) * 4; p[i * 3 + 1] = 0.3 + rnd(i * 2.7) * 3.6; p[i * 3 + 2] = (rnd(i * 4.1) - 0.5) * 3 + 1.2; }
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(p, 3));
@@ -644,13 +647,107 @@ function rotulo(S, txt, sx, sy, d, linea, op, o = {}) {
   return { txt, punto: true, pos, w, op, linea, lineaDesde: desde, alin: 'izq', color: '#1b1c1e' };
 }
 const env = (tl, a, b, fi = 0.2, fo = 0.25) => Math.min(sm(tl, a, a + fi), 1 - sm(tl, b - fo, b));
-// mezcla de tomas de cámara: lista de { t, p, m, fov } y tramos con su curva
-function toma(tl, K) {
-  let i = 0; while (i < K.length - 1 && tl > K[i + 1].t) i++;
-  const a = K[i], b = K[Math.min(i + 1, K.length - 1)];
-  if (a === b || tl <= a.t) return { p: a.p.clone(), m: a.m.clone(), fov: a.fov };
-  const k = (b.ease || eio)(cl((tl - a.t) / (b.t - a.t)));
-  return { p: a.p.clone().lerp(b.p, k), m: a.m.clone().lerp(b.m, k), fov: lerp(a.fov, b.fov, k) };
+// RECORRIDO CONTINUO DE LA CÁMARA (sin cortes): claves { t, p, m, fov, r, ang, v } unidas por curvas de Hermite de grado 5: la posición (p),
+// la mirada (m) y el FOV pasan por cada clave sin esquinas, con la misma velocidad y la misma aceleración a los dos lados (sin parones,
+// arranques ni frenazos bruscos).
+// v = velocidad en la clave: 'seg' (la media del tramo que empieza → deriva a velocidad constante), 'prev' (la del tramo que acaba),
+// 'auto' (de paso: media de los dos), 'pico' (lo más rápido de un vuelo), { p, m, fov } (dada, en m/s; si falta m, la de p) o nada
+// (parada). La aceleración en la clave es 0 salvo en las 'auto' (la que piden las velocidades de al lado). Las luces (r, ang; si faltan,
+// las de antes) van con smoothstep.
+function velClave(K, i, ch) {
+  const v = K[i].v, sec = (a, b) => ch === 'fov' ? (K[b].fov - K[a].fov) / (K[b].t - K[a].t) : K[b][ch].clone().sub(K[a][ch]).divideScalar(K[b].t - K[a].t);
+  if (v === 'seg' && i < K.length - 1) return sec(i, i + 1);
+  if (v === 'prev' && i > 0) return sec(i - 1, i);
+  if (v === 'pico' && i > 0 && i < K.length - 1) {   // lo más rápido de un vuelo: en la dirección anterior → siguiente, con la velocidad que deja
+    const T1 = K[i].t - K[i - 1].t, T2 = K[i + 1].t - K[i].t;   // los dos tramos acelerando y frenando una sola vez
+    if (ch === 'fov') return (K[i + 1].fov - K[i - 1].fov) / (T1 + T2);
+    const d = K[i + 1][ch].clone().sub(K[i - 1][ch]), L = d.length(), w = K[i][ch].distanceTo(K[i - 1][ch]) / T1 + K[i + 1][ch].distanceTo(K[i][ch]) / T2;
+    return L < 1e-9 ? V(0, 0, 0) : d.multiplyScalar(w / L);
+  }
+  if (v === 'auto' && i > 0 && i < K.length - 1) {   // media de los dos tramos, pesada por su duración (la del más corto pesa más)
+    const T1 = K[i].t - K[i - 1].t, T2 = K[i + 1].t - K[i].t, s1 = sec(i - 1, i), s2 = sec(i, i + 1);
+    return ch === 'fov' ? (s1 * T2 + s2 * T1) / (T1 + T2) : s1.multiplyScalar(T2 / (T1 + T2)).addScaledVector(s2, T1 / (T1 + T2));
+  }
+  if (v && typeof v === 'object') { const x = ch === 'm' ? (v.m ?? v.p) : v[ch]; if (x !== undefined) return ch === 'fov' ? x : x.clone(); }
+  return ch === 'fov' ? 0 : V(0, 0, 0);
+}
+function accClave(K, i, ch) {
+  if (K[i].v === 'auto' && i > 0 && i < K.length - 1) {
+    const T = K[i + 1].t - K[i - 1].t, a = velClave(K, i - 1, ch), b = velClave(K, i + 1, ch);
+    return ch === 'fov' ? (b - a) / T : b.sub(a).divideScalar(T);
+  }
+  return ch === 'fov' ? 0 : V(0, 0, 0);
+}
+function recorrido(tl, K) {
+  let i = 0; while (i < K.length - 2 && tl > K[i + 1].t) i++;
+  const a = K[i], b = K[i + 1], T = b.t - a.t, o = {};
+  const luz = (j, n, d) => { for (; j >= 0; j--) if (K[j][n] !== undefined) return K[j][n]; return d; };
+  if (tl <= a.t || tl >= b.t) {   // fuera de las claves: sigue en línea recta a la velocidad de la clave del borde
+    const j = tl <= a.t ? i : i + 1, k = K[j], dt = tl - k.t;
+    for (const ch of ['p', 'm']) o[ch] = k[ch].clone().addScaledVector(velClave(K, j, ch), dt);
+    o.fov = k.fov + velClave(K, j, 'fov') * dt; o.r = luz(j, 'r', 5); o.ang = luz(j, 'ang', 0.42); return o;
+  }
+  const s = (tl - a.t) / T, s2 = s * s, s3 = s2 * s, s4 = s3 * s, s5 = s4 * s;
+  const H0 = 1 - 10 * s3 + 15 * s4 - 6 * s5, H1 = s - 6 * s3 + 8 * s4 - 3 * s5, H2 = 0.5 * s2 - 1.5 * s3 + 1.5 * s4 - 0.5 * s5;
+  const H3 = 0.5 * s3 - s4 + 0.5 * s5, H4 = -4 * s3 + 7 * s4 - 3 * s5, H5 = 10 * s3 - 15 * s4 + 6 * s5;
+  for (const ch of ['p', 'm']) o[ch] = a[ch].clone().multiplyScalar(H0).addScaledVector(velClave(K, i, ch), H1 * T).addScaledVector(accClave(K, i, ch), H2 * T * T)
+    .addScaledVector(accClave(K, i + 1, ch), H3 * T * T).addScaledVector(velClave(K, i + 1, ch), H4 * T).addScaledVector(b[ch], H5);
+  o.fov = H0 * a.fov + H1 * T * velClave(K, i, 'fov') + H2 * T * T * accClave(K, i, 'fov') + H3 * T * T * accClave(K, i + 1, 'fov') + H4 * T * velClave(K, i + 1, 'fov') + H5 * b.fov;
+  const e = s2 * (3 - 2 * s);
+  o.r = lerp(luz(i, 'r', 5), luz(i + 1, 'r', 5), e); o.ang = lerp(luz(i, 'ang', 0.42), luz(i + 1, 'ang', 0.42), e);
+  return o;
+}
+
+// LA CÁMARA DE LOS DOS PLANOS: un solo recorrido. «muelle» empieza avanzando dentro del polvo (la cámara viene de la caída de la fábrica,
+// hacia delante), sigue acercándose mientras el freno se monta, se arrima a la mitad derecha (cuerda, muelle, biela, garra y guía) cuando
+// la cuerda tira, empuja al curvarse el muelle y llega a la garra cuando se esconde. Desde ahí, sin corte, VUELA a la cuerda subiendo por
+// el mecanismo (garra → biela → muelle → cuerda, alejándose un poco para no barrer el cuadro): el vuelo cruza el límite entre los dos
+// planos y los dos usan las mismas claves (VUELO, en tiempo de «garras»; «muelle» las ve desplazadas su duración), así que en el límite
+// la cámara es la misma (posición, mirada, FOV) y va a la misma velocidad. «garras» llega a la cuerda antes de «rompe», se aleja para ver
+// estirarse el muelle, empuja hasta la garra cuando se clava, se aleja para enseñar la guía y al final se mete en el hueco entre la garra
+// y el diente.
+const YB = H0 + DY_ARRIBA + Y_E + S_MAX + T.top + 0.42;   // punto de rotura de la cuerda
+const VUELO = [
+  { t: -0.62, p: V(1.085, H0 + 2.425, 1.0), m: V(0.855, H0 + 2.325, 0), fov: 32, r: 5, ang: 0.42, v: { p: V(-0.03, 0.07, 0.02), m: V(-0.04, 0.05, 0) } },   // sobre la garra, empieza a subir
+  { t: 0.14, p: V(0.6925, 3.3125, 1.5), m: V(0.4275, 3.2625, 0), fov: 40, r: 4, ang: 0.36, v: 'pico' },                                                  // sube por el mecanismo
+  { t: 0.92, p: V(0.30, YB - 0.10, 0.97), m: V(0, YB - 0.10, 0), fov: 34, r: 3, ang: 0.3, v: { p: V(-0.004, 0.012, -0.05), m: V(0, 0.012, 0) } },       // la cuerda, al romperse
+];
+function camMuelle(tl, m, dur) {
+  const h = H0;
+  const mA = V(0.08, 1.95, 0), A1 = V(0.95, 3.05, 5.5), dA = mA.clone().sub(A1).normalize(), A0 = A1.clone().addScaledVector(dA, -1.05);
+  const B0 = { p: V(1.45, h + 2.455, 3.2), m: V(0.47, h + 2.515, 0) }, C0 = { p: V(1.10, h + 2.405, 1.05), m: V(0.86, h + 2.315, 0) };
+  const tB0 = m.tira - 0.04, tC = Math.min(m.esconde + 0.41, dur - 0.9);
+  const sAB = B0.p.clone().sub(A1).divideScalar(tB0 - 1.35), sABm = B0.m.clone().sub(mA).divideScalar(tB0 - 1.35);
+  const K = [
+    { t: 0, p: A0, m: mA, fov: 40, r: 5, ang: 0.42, v: { p: dA.clone().multiplyScalar(1.2), m: V(0, 0, 0) } },   // dentro del polvo, avanzando
+    { t: 1.35, p: A1, m: mA, fov: 40, v: { p: sAB.clone().multiplyScalar(0.5), m: sABm.clone().multiplyScalar(0.5) } },
+    { t: tB0, p: B0.p, m: B0.m, fov: 35, v: 'seg' },                                                           // la mitad derecha
+    { t: m.curva, p: V(1.42, h + 2.45, 3.08), m: V(0.48, h + 2.51, 0), fov: 35, v: 'prev' },                 // «se curva»: empuja hacia la garra
+    { t: tC, p: C0.p, m: C0.m, fov: 32, v: { p: V(-0.02, 0.02, -0.10), m: V(0, 0.01, 0) } },                   // la garra, que aún gira
+    ...VUELO.map(k => ({ ...k, t: dur + k.t })),                                                               // = «garras» desde tl = 0
+  ];
+  return recorrido(tl, K);
+}
+function camGarras(tl, m, dur) {
+  const h = H0, yT = 36 * PASO;
+  const K = [
+    ...VUELO,
+    { t: 1.00, p: V(0.2997, YB - 0.099, 0.966), m: V(0, YB - 0.099, 0), fov: 34, v: 'prev' },
+    { t: 1.643, p: V(0.4751, 3.614, 2.4), m: V(0.094, 3.5852, 0), fov: 38, r: 4.2, ang: 0.38, v: 'pico' },      // se aleja (sobre todo hacia atrás)
+    { t: 2.30, p: V(1.47, h + 2.455, 3.25), m: V(0.47, h + 2.515, 0), fov: 35, r: 5, ang: 0.42, v: 'seg' },     // el muelle se estira
+    { t: 2.84, p: V(1.44, h + 2.455, 3.13), m: V(0.47, h + 2.515, 0), fov: 35, v: 'prev' },
+    { t: 3.248, p: V(1.278, 2.862, 2.23), m: V(0.7025, 2.851, 0), fov: 34, v: 'pico' },                          // empuja a la garra
+    { t: 3.86, p: V(1.035, yT + 0.075, 0.88), m: V(0.935, yT + 0.022, 0), fov: 30, r: 2.2, ang: 0.25, v: 'seg' }, // la garra se clava
+    { t: 4.70, p: V(1.023, yT + 0.066, 0.71), m: V(0.94, yT + 0.017, 0), fov: 30, v: 'prev' },
+    { t: 5.42, p: V(1.12, yT + 0.25, 1.25), m: V(0.95, yT + 0.1, 0), fov: 30, v: 'seg' },                         // la guía dentada
+    { t: 5.74, p: V(1.115, yT + 0.245, 1.21), m: V(0.95, yT + 0.1, 0), fov: 30, v: 'prev' },
+    { t: dur, p: V(0.958, yT + 0.042, 0.05), m: V(0.985, yT + 0.012, -0.01), fov: 30, v: { p: V(0, 0, -0.6), m: V(0, 0, -0.6) } },   // el hueco
+  ];
+  const c = recorrido(tl, K);
+  // el golpe de la brida en el taco y el tirón al clavarse: sacudidas cortas que empiezan en cero
+  if (tl > m.golpe) { const k = Math.exp(-(tl - m.golpe) / 0.09), u = tl - m.golpe, sv = V(0.012 * Math.sin(u * 83) * k, 0.014 * Math.sin(u * 67) * k, 0); c.p.add(sv); c.m.add(sv); }
+  if (tl > m.clavan) { const k = Math.exp(-(tl - m.clavan) / 0.08), u = tl - m.clavan; c.p.add(V(0.004 * Math.sin(u * 90) * k, 0.005 * Math.sin(u * 73) * k, 0)); }
+  return c;
 }
 
 // ------------------------------------------------------------------ las piezas se montan solas (0 → ≈ 1,8 s)
@@ -664,14 +761,23 @@ function montar(tl) {
 }
 function montado() { for (const v of E.vuelos) { if (v.guia) v.w.position.copy(v.base); else v.w.position.set(0, 0, 0); v.w.rotation.set(0, 0, 0); v.w.visible = true; } }
 
-// el polvo claro que llena el cuadro al empezar el plano y se despeja
+// el polvo claro que llena el cuadro al empezar el plano y se despeja. Empieza del color exacto del polvo con que acaba fabrica.js
+// (≈ 243, 234, 217 en pantalla, más cálido que el estudio): una tapa lisa casi opaca en el primer fotograma que se abre en 0,2 s, y los
+// velos pasan de ese color al blanco del estudio mientras se despejan.
+const POLVO_FAB = 0xf3ead9, C_FAB = new THREE.Color(POLVO_FAB), C_VELO = new THREE.Color(0xf3efe7);
 function polvo(S, tl) {
   const cam = S.cam, d = 0.05, h = 2 * Math.tan(cam.fov * PI / 360) * d, w = h * cam.aspect;
+  const tp = 1 - sm(tl, 0, 0.2); E.tapa.visible = tp > 0.003;
+  if (E.tapa.visible) {
+    E.tapa.position.copy(cam.position).add(V(0, 0, -d * 0.9).applyQuaternion(cam.quaternion)); E.tapa.quaternion.copy(cam.quaternion);
+    E.tapa.scale.set(w * 1.3, h * 1.3, 1); E.tapa.material.opacity = tp;
+  }
   E.velos.forEach((m, i) => {
     const op = i === 0 ? 1 - sm(tl, 0.02, 0.3) : 0.85 * (1 - sm(tl, 0.08, 0.42));
     m.visible = op > 0.003; if (!m.visible) return;
     m.position.copy(cam.position).add(V(0, 0, -d).applyQuaternion(cam.quaternion)); m.quaternion.copy(cam.quaternion);
     const s = 1.6 + tl * (i ? 2.2 : 1.4); m.scale.set(w * s, h * s, 1); m.material.opacity = op;
+    m.material.color.copy(C_FAB).lerp(C_VELO, sm(tl, 0.05, 0.4));
     m.material.map.offset.set(0.13 * i + tl * 0.05, tl * (i ? -0.12 : 0.08));
   });
   const op = 0.9 * (1 - sm(tl, 0.2, 1.4)); E.motas.visible = op > 0.01;
@@ -709,21 +815,10 @@ function planoMuelle(S, tl, o) {
   E.cuerda.visible = tl > tB - 0.05;
   if (E.cuerda.visible) cuerdaRecta(S, eng, 1 - sm(tl, m.cuerda, m.tira + 0.1));
   E.arriba.visible = false; E.cabos.forEach(c => { c.visible = false; }); E.fib.visible = false;
-  // cámara: plano general mientras se monta → la mitad derecha contra el blanco (cuerda, muelle, biela, garra y guía) → empujón al
-  // curvarse → la garra, ya escondida (con lo importante por encima de los subtítulos)
-  const h = H0;
-  const K = [
-    { t: 0, p: V(-2.2, 3.0, 6.3), m: V(0.0, 1.78, 0), fov: 40 },
-    { t: 1.62, p: V(-1.4, 3.15, 5.65), m: V(0.05, 1.98, 0), fov: 40, ease: t => t },
-    { t: 2.58, p: V(1.45, h + 2.455, 3.2), m: V(0.47, h + 2.515, 0), fov: 35 },
-    { t: m.curva, p: V(1.42, h + 2.45, 3.08), m: V(0.48, h + 2.51, 0), fov: 35, ease: t => t },
-    { t: m.esconde - 0.24, p: V(1.3, h + 2.45, 2.55), m: V(0.56, h + 2.49, 0), fov: 35, ease: eo },        // «se curva»: empujón que frena
-    { t: m.esconde + 0.36, p: V(1.10, h + 2.405, 1.05), m: V(0.86, h + 2.315, 0), fov: 32, ease: eio },   // a la garra, que aún gira
-    { t: Math.max(dur, m.esconde + 0.5), p: V(1.08, h + 2.40, 0.96), m: V(0.86, h + 2.315, 0), fov: 32, ease: t => t },
-  ];
-  const c = toma(tl, K);
+  // cámara (un solo recorrido con «garras»: camMuelle), con lo importante por encima de los subtítulos
+  const c = camMuelle(tl, m, dur);
   camara(S, c.p, c.m, c.fov);
-  luces(S, c.m, { r: 5 });
+  luces(S, c.m, { r: c.r, ang: c.ang });
   polvo(S, tl);
   // rótulos (texto oscuro sobre el blanco)
   const rot = [];
@@ -732,7 +827,7 @@ function planoMuelle(S, tl, o) {
   if (opC > 0) { const p = V(0, eng.y + 0.32, 0); const d = cam.position.distanceTo(p); rot.push(rotulo(S, 'CUERDA', -0.5, 0.62, d, p, opC)); }
   const opM = env(tl, m.muelle, m.esconde + 0.1);
   if (opM > 0) { const p = pl.localToWorld(V(0.3, ud.estado.yc + 0.03, 0.03)); const d = cam.position.distanceTo(p); rot.push(rotulo(S, 'MUELLE DE CARRO', -0.5, 0.44, d, p, opM)); }
-  const opG = env(tl, m.garras - 0.12, dur + 1);
+  const opG = env(tl, m.garras - 0.4, dur, 0.2, 0.3);   // con la garra ya escondida y en primer plano; se va cuando la cámara vuela a la cuerda
   if (opG > 0) { const p = pl.localToWorld(V(PV[0] - 0.01, PV[1] - 0.06, 0.02)); const d = cam.position.distanceTo(p); rot.push(rotulo(S, 'GARRA', -0.75, 0.56, d, p, opG)); }
   return { entorno: 'blanco', entornoOpc: { int: 0.85 }, rotulos: rot, fundido: 0, exposicion: 1.0 };
 }
@@ -740,8 +835,9 @@ function planoMuelle(S, tl, o) {
 // ------------------------------------------------------------------ PLANO «garras»
 const MG = { cuerda: 0.36, rompe: 0.92, muelle: 1.64, estira: 2.12, golpe: 2.76, garras: 3.56, clavan: 4.12, dientes: 4.84, guias: 5.48 };
 const CABOS = [   // cada cabo se parte a su altura (sobre el punto de rotura) y a su tiempo (antes de «rompe»)
-  { dy: 0.012, t: -0.42 }, { dy: -0.016, t: -0.12 }, { dy: 0.02, t: 0 },
+  { dy: 0.012, t: -0.24 }, { dy: -0.016, t: -0.1 }, { dy: 0.02, t: 0 },   // (la cámara llega a la cuerda en «rompe», frenando)
 ];
+Object.assign(DBG, { camMuelle, camGarras, recorrido, MM, MG, YB });
 function planoGarras(S, tl, o) {
   const m = { ...MG, ...(o.m || {}) }, dur = o.dur ?? 6.24, pl = E.plat, ud = pl.userData;
   montado(); ud.terminalLibre = false; ud.pasador.position.set(0, T.pas, 0);
@@ -753,43 +849,21 @@ function planoGarras(S, tl, o) {
   const eng0y = H0 + DY_ARRIBA + Y_E + S_MAX + T.top;   // el enganche cuando se rompe (cuerda tirando)
   const yb = eng0y + 0.42;                              // punto de rotura
   cuerdaRota(S, tl, m, eng, eng0y, yb);
-  // cámara
-  const h = H0, yT = 36 * PASO;   // suelo del diente
-  const t1 = tl < m.muelle, t3 = tl >= m.garras;
-  let c;
-  if (t1) {
-    const sube = eo(cl((tl - m.rompe) / 0.7));
-    c = { p: V(0.3, yb - 0.1 + 0.05 * sube, 1.0 - 0.06 * tl), m: V(0, yb - 0.1 + 0.1 * sube, 0), fov: 34 };
-  } else if (!t3) {
-    const u = (tl - m.muelle) / (m.garras - m.muelle);
-    c = { p: V(lerp(1.47, 1.4, u), h + 2.455, lerp(3.25, 2.98, u)), m: V(0.47, h + 2.515, 0), fov: 35 };
-    const sg = tl > m.golpe ? Math.exp(-(tl - m.golpe) / 0.09) : 0, sv = V(0.012 * Math.sin(tl * 83) * sg, 0.014 * Math.sin(tl * 67 + 2) * sg, 0);   // el golpe
-    c.p.add(sv); c.m.add(sv);
-  } else {
-    // la garra y los dientes desde delante a la derecha (la punta, en el centro del cuadro): cae el último centímetro, se clava,
-    // la cámara se aleja para enseñar la guía y al final se mete en el hueco entre la garra y el diente
-    const K = [
-      { t: m.garras, p: V(1.035, yT + 0.075, 0.88), m: V(0.935, yT + 0.022, 0), fov: 30 },
-      { t: m.clavan, p: V(1.028, yT + 0.07, 0.77), m: V(0.938, yT + 0.019, 0), fov: 30, ease: t => t },
-      { t: m.dientes - 0.15, p: V(1.023, yT + 0.066, 0.71), m: V(0.94, yT + 0.017, 0), fov: 30, ease: t => t },
-      { t: m.guias, p: V(1.12, yT + 0.25, 1.25), m: V(0.95, yT + 0.1, 0), fov: 30, ease: eio },
-      { t: Math.max(m.guias + 0.05, dur - 0.62), p: V(1.115, yT + 0.245, 1.21), m: V(0.95, yT + 0.1, 0), fov: 30, ease: t => t },
-      { t: dur, p: V(0.962, yT + 0.035, 0.09), m: V(0.99, yT + 0.026, -0.04), fov: 30, ease: t => t * t * (3 - 2 * t) },
-    ];
-    c = toma(tl, K);
-    const sac = Math.exp(-Math.max(0, tl - m.clavan) / 0.08) * (tl > m.clavan ? 1 : 0);
-    c.p.add(V(0.004 * Math.sin(tl * 90) * sac, 0.005 * Math.sin(tl * 73 + 1) * sac, 0));
-  }
-  camara(S, c.p, c.m, c.fov, t3 ? 0.004 : 0.01);
-  // al meterse en el hueco entre la garra y el diente se apaga el estudio: queda solo la luz principal, cada vez más cerrada, sobre la punta
-  const osc = 1 - sm(tl, dur - 0.62, dur - 0.18), cierra = sm(tl, dur - 0.62, dur - 0.1);
-  luces(S, c.m, t3 ? { r: 2.2, ang: lerp(0.25, 0.07, cierra), lux: 3.2 * (1 - 0.35 * cierra), rI: osc, tI: osc } : t1 ? { r: 3, ang: 0.3 } : { r: 5 });
+  // cámara (sigue la de «muelle» sin corte: camGarras)
+  const yT = 36 * PASO;   // suelo del diente
+  const c = camGarras(tl, m, dur);
+  camara(S, c.p, c.m, c.fov, tl > 3.0 ? 0.004 : 0.01);
+  // al meterse en el hueco entre la garra y el diente se apaga la luz (la principal se cierra sobre la punta) solo en los últimos ≈ 0,13 s,
+  // con la cámara ya entrando: el fondo NO se oscurece (lo poco que se ve aún por la rendija sigue blanco hasta que la madera lo tapa en
+  // dur − 0,07, comprobado con el fondo en magenta), así que nada pasa por gris; el fundido solo remata los dos últimos fotogramas
+  const osc = 1 - sm(tl, dur - 0.15, dur - 0.025);
+  luces(S, c.m, { r: c.r, ang: lerp(c.ang, 0.1, 1 - osc), lux: 3.2 * osc, rI: osc, tI: osc });
   polvo(S, 99);
   const rot = [];
   const opG = env(tl, m.dientes + 0.1, dur - 0.5);
   if (opG > 0) { const gw = E.guias[1], p = V(SEP / 2 + 0.05, yT + 0.16, GW / 2); const d = S.cam.position.distanceTo(p); rot.push(rotulo(S, 'GUÍA DENTADA', -0.85, 0.66, d, p, opG)); }
-  const fundido = sm(tl, dur - 0.25, dur);
-  return { entorno: 'blanco', entornoOpc: { int: 0.85 * osc, fondo: new THREE.Color(0xf0f0ee).multiplyScalar(osc).getHex() }, rotulos: rot, fundido, exposicion: 1.0 };
+  const fundido = sm(tl, dur - 0.045, dur - 0.008);
+  return { entorno: 'blanco', entornoOpc: { int: 0.85 * osc, fondo: DBG.fondo ?? 0xf0f0ee }, rotulos: rot, fundido, exposicion: 1.0 };
 }
 // la cuerda que se parte: tramo de abajo (con el muelle), tres cabos que se rompen uno a uno, trozo de arriba que sale disparado, fibras
 function cuerdaRota(S, tl, m, eng, eng0y, yb) {

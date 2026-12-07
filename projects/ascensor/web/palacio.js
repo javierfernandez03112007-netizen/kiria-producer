@@ -18,6 +18,7 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { cl, sm, eo, eio, lerp, rnd } from './util.js';
+import { PLANOS } from './historia.js';   // (solo se leen las marcas: las secuencias de planos seguidos con una sola cámara)
 
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
 const PI = Math.PI, RAD = PI / 180;
@@ -216,6 +217,7 @@ function materiales(S) {
   M.paneles = R.pbr('paneles', { color: new THREE.Color(1.0, 0.92, 0.85), rough: 0.75 });
   M.hierro = mk({ color: 0x2e2d2b, roughness: 0.5, metalness: 0.75 });
   M.hierroP = mk({ color: 0x3a3c3f, roughness: 0.55, metalness: 0.2 });   // hierro pintado oscuro (torno, polea)
+  M.hierroOsc = mk({ color: 0x1a1d1e, roughness: 0.45, metalness: 0.3 });  // hierro fundido pintado de negro (la columna del expositor)
   M.laton = mk({ color: 0x9a7a46, roughness: 0.34, metalness: 1 });
   M.terciopelo = mk({ color: 0x5a1f1e, roughness: 0.95 });
   M.marmol = mk({ color: 0xe2ddd2, roughness: 0.35 });
@@ -496,6 +498,29 @@ function construirExpo(S, P) {
     meter('bronce', jarron, T4(px, 1.42, pz, 0, 0, 0, 1.3));
     E.obst.push([px, pz, 0.85]);
   }
+  construirColumna();
+}
+
+// LA COLUMNA DE HIERRO FUNDIDO (pintada de negro) de un expositor de fundiciones, a la derecha y detrás de la torre: el rebobinado acaba
+// pasando por detrás de ella, por su lado en sombra, y la columna tapa todo el cuadro justo al cambiar a la fábrica (corte escondido)
+const COLCAM = { p: V(6.0, 4.6, -0.45), yaw: 96 * RAD, pitch: 0, d: 0.58 };   // la cámara al acabar 'rebobina' y la distancia al eje
+function construirColumna() {
+  const f = V(-Math.sin(COLCAM.yaw), 0, -Math.cos(COLCAM.yaw)), der = V(-f.z, 0, f.x).normalize();
+  const c = COLCAM.p.clone().addScaledVector(f, COLCAM.d).setY(0);
+  E.columna = { x: c.x, z: c.z, r: 0.21, cam: { ...COLCAM, der } };
+  const T = y => T4(c.x, y, c.z);
+  meter('hierroOsc', uvm(std(caja(0.78, 0.62, 0.78)), 1), T(0.31));
+  meter('hierroOsc', uvm(std(caja(0.9, 0.08, 0.9)), 1), T(0.66));
+  meter('hierroOsc', torneado([[0, 0], [0.34, 0], [0.34, 0.04], [0.31, 0.07], [0.33, 0.12], [0.27, 0.18], [0.25, 0.22], [0.27, 0.25], [0.22, 0.3], [0.215, 0.34], [0, 0.34]], 32), T(0.7));
+  // fuste estriado (16 estrías), de 1,04 a 5,2 m, algo más fino arriba
+  const h = 4.16, sh = new THREE.CylinderGeometry(0.185, 0.21, h, 96, 12, true), p = sh.attributes.position;
+  for (let i = 0; i < p.count; i++) { const x = p.getX(i), z = p.getZ(i), a = Math.atan2(z, x), r = Math.hypot(x, z), e = Math.pow(0.5 + 0.5 * Math.cos(16 * a), 3), k = (r - 0.012 * e) / r; p.setX(i, x * k); p.setZ(i, z * k); }
+  sh.computeVertexNormals(); sh.translate(0, h / 2, 0);
+  meter('hierroOsc', sh, T(1.04));
+  meter('hierroOsc', torneado([[0, 0], [0.2, 0], [0.21, 0.03], [0.19, 0.06], [0.2, 0.09], [0.24, 0.2], [0.3, 0.36], [0.33, 0.42], [0, 0.42]], 32), T(5.18));
+  meter('hierroOsc', uvm(std(caja(0.72, 0.09, 0.72)), 1), T(5.64));
+  meter('hierroOsc', torneado([[0, 0], [0.16, 0], [0.18, 0.05], [0.1, 0.12], [0.09, 0.2], [0.24, 0.38], [0.27, 0.55], [0.22, 0.7], [0.14, 0.76], [0.17, 0.8], [0, 0.8]], 24), T(5.69));
+  E.obst.push([c.x, c.z, 1.0]);
 }
 
 // ------------------------------------------------------------------ ASSETS DE OTRAS PIEZAS (con provisionales)
@@ -764,7 +789,7 @@ function construirTorre(S, P) {
     }
     for (const yy of [y + 0.5, y + 1.0]) madero(V(x0, yy, z0 - 0.07), V(x1, yy, z0 - 0.07), 0.06, 0.08);               // barandilla detrás
     madero(V(x0 + 0.06, y + 1.0, z0 - 0.07), V(x0 + 0.06, y + 1.0, z1 - 0.1), 0.06, 0.08);                               // y al lado
-    for (let k = 0; k < 3; k++) { const ya = lerp(0.3, y - 0.4, k / 2.5), yb = lerp(0.3, y - 0.4, (k + 1) / 2.5); madero(V(x0 + 0.06, ya, z0 - 0.07), V(x1 - 0.06, yb, z0 - 0.07), 0.07, 0.07); }   // tornapuntas
+    for (let k = 0; k < 3; k++) { const ya = lerp(0.3, y - 0.4, k / 3), yb = lerp(0.3, y - 0.4, (k + 1) / 3); madero(V(x0 + 0.06, ya, z0 - 0.07), V(x1 - 0.06, yb, z0 - 0.07), 0.07, 0.07); }   // tornapuntas
     // escalera de mano detrás, apoyada en la pasarela
     const zA = z0 - 0.95, zB = z0 - 0.2, xe = (x0 + x1) / 2;
     for (const s of [-1, 1]) madero(V(xe + s * 0.22, 0, zA), V(xe + s * 0.22, y + 0.9, zB), 0.06, 0.09);
@@ -1085,8 +1110,8 @@ function escena(S, st) {
 }
 
 // ------------------------------------------------------------------ CÁMARA
-function cam(S, p, m, fov, near = 0.04, far = 400, roll = 0) {
-  const c = S.cam; c.position.copy(p); c.up.set(0, 1, 0); c.lookAt(m);
+function cam(S, p, m, fov, near = 0.04, far = 400, roll = 0, conUp = false) {
+  const c = S.cam; c.position.copy(p); if (!conUp) c.up.set(0, 1, 0); c.lookAt(m);
   if (roll) c.rotateZ(roll);
   if (c.fov !== fov || c.near !== near || c.far !== far) { c.fov = fov; c.near = near; c.far = far; c.updateProjectionMatrix(); }
   c.updateMatrixWorld(true);
@@ -1111,83 +1136,186 @@ function enPantalla(S, d, fx, fy) {
   return c.position.clone().addScaledVector(fw, d).addScaledVector(up, fy * th).addScaledVector(rt, fx * th * c.aspect);
 }
 
+// ------------------------------------------------------------------ RECORRIDOS CONTINUOS DE LA CÁMARA (sin cortes: PIEZAS.md, Javi 7-12)
+// Una sola cámara por secuencia de planos seguidos de esta pieza: 'gancho' + 'rebobina' (0–7,01 s), 'desenlace' + 'salvo' (26,37–36,79 s)
+// y 'final'. Claves { t (s desde el inicio de la secuencia), p, yaw, pitch, roll, fov, v } unidas por curvas de Hermite, cada canal por
+// separado, con tangentes de Bessel limitadas para no pasarse de la clave (sin rebotes ni parones que no estén pedidos); v = 0: parada;
+// v = { x, y, z, yaw, pitch, roll, fov }: velocidades dadas. Ángulos en orden YXZ: yaw 0 = mirando a −z (positivo, a la izquierda),
+// pitch positivo hacia arriba (puede pasar de ±90° sin dar la vuelta), roll. En los cambios de plano la cámara sigue igual (posición,
+// mirada, FOV y velocidad): es la misma curva.
+const EUL = new THREE.Euler(0, 0, 0, 'YXZ');
+function orient(p, m) { const f = m.clone().sub(p).normalize(); return { yaw: Math.atan2(-f.x, -f.z), pitch: Math.asin(cl(f.y, -1, 1)) }; }
+const CH = ['x', 'y', 'z', 'yaw', 'pitch', 'roll', 'fov'];
+const valC = (k, c) => c === 'x' ? k.p.x : c === 'y' ? k.p.y : c === 'z' ? k.p.z : (k[c] ?? 0);
+const kM = (t, p, m, fov, o = {}) => ({ t, p: p.clone(), ...orient(p, m), roll: 0, fov, ...o });                 // clave mirando a m
+const kA = (t, p, yawG, pitchG, fov, o = {}) => ({ t, p: p.clone(), yaw: yawG * RAD, pitch: pitchG * RAD, roll: 0, fov, ...o });   // en grados
+const pose = q => q.yaw !== undefined ? { p: q.p.clone(), yaw: q.yaw, pitch: q.pitch, roll: q.roll || 0, fov: q.fov } : { p: q.p.clone(), ...orient(q.p, q.m), roll: 0, fov: q.fov };
+// clave sacada de una función f(T) → { p, m, fov } (o con yaw y pitch) con su velocidad exacta (dT/dt = k); conV = false: tangente automática
+function kF(t, f, T, k = 1, conV = true) {
+  const h = 1e-3, a = pose(f(T)), b = pose(f(T + h));
+  const key = { t, p: a.p, yaw: a.yaw, pitch: a.pitch, roll: a.roll, fov: a.fov };
+  if (conV) { let dy = b.yaw - a.yaw; dy -= 2 * PI * Math.round(dy / (2 * PI));
+    key.v = { x: (b.p.x - a.p.x) / h * k, y: (b.p.y - a.p.y) / h * k, z: (b.p.z - a.p.z) / h * k, yaw: dy / h * k, pitch: (b.pitch - a.pitch) / h * k, roll: (b.roll - a.roll) / h * k, fov: (b.fov - a.fov) / h * k }; }
+  return key;
+}
+function rail(K) {
+  for (let i = 1; i < K.length; i++) { K[i].yaw -= 2 * PI * Math.round((K[i].yaw - K[i - 1].yaw) / (2 * PI)); }
+  for (let i = 0; i < K.length; i++) {
+    const k = K[i]; k.d = {};
+    for (const c of CH) {
+      if (k.v === 0) { k.d[c] = 0; continue; }
+      if (k.v && k.v[c] !== undefined) { k.d[c] = k.v[c]; continue; }
+      const s1 = i > 0 ? (valC(k, c) - valC(K[i - 1], c)) / (k.t - K[i - 1].t) : null;
+      const s2 = i < K.length - 1 ? (valC(K[i + 1], c) - valC(k, c)) / (K[i + 1].t - k.t) : null;
+      let d;
+      if (s1 === null) d = s2 ?? 0; else if (s2 === null) d = s1;
+      else {
+        const T1 = k.t - K[i - 1].t, T2 = K[i + 1].t - k.t;
+        d = (s1 * T2 + s2 * T1) / (T1 + T2);
+        if (k.lim) { if (s1 * s2 <= 0) d = 0; else { const lim = 3 * Math.min(Math.abs(s1), Math.abs(s2)); if (Math.abs(d) > lim) d = Math.sign(d) * lim; } }
+      }
+      k.d[c] = d;
+    }
+  }
+  return K;
+}
+function enRail(K, t) {
+  let i = 0; while (i < K.length - 2 && t > K[i + 1].t) i++;
+  const a = K[i], b = K[i + 1], o = {};
+  if (t <= a.t || t >= b.t) { const k = t <= a.t ? a : b, dt = t - k.t; for (const c of CH) o[c] = valC(k, c) + k.d[c] * dt; }
+  else {
+    const T = b.t - a.t, s = (t - a.t) / T, s2 = s * s, s3 = s2 * s;
+    const h00 = 2 * s3 - 3 * s2 + 1, h10 = s3 - 2 * s2 + s, h01 = 3 * s2 - 2 * s3, h11 = s3 - s2;
+    for (const c of CH) o[c] = h00 * valC(a, c) + h10 * T * a.d[c] + h01 * valC(b, c) + h11 * T * b.d[c];
+  }
+  return { p: V(o.x, o.y, o.z), yaw: o.yaw, pitch: o.pitch, roll: o.roll, fov: o.fov };
+}
+// la curva suavizada en el tiempo (media gaussiana, σ en s): la aceleración no salta en las claves (sin tirones de un fotograma a otro);
+// sig(t) puede ser 0 donde la cámara tiene que pasar exacta (el primer fotograma, el bucle)
+const GZ = [-2, -1.5, -1, -0.5, 0, 0.5, 1, 1.5, 2], GW = GZ.map(z => Math.exp(-z * z / 2)), GWS = GW.reduce((a, b) => a + b, 0);
+function enRailS(K, t, sig) {
+  if (!(sig > 1e-4)) return enRail(K, t);
+  const o = { x: 0, y: 0, z: 0, yaw: 0, pitch: 0, roll: 0, fov: 0 };
+  for (let i = 0; i < GZ.length; i++) { const c = enRail(K, t + GZ[i] * sig), w = GW[i] / GWS; o.x += c.p.x * w; o.y += c.p.y * w; o.z += c.p.z * w; o.yaw += c.yaw * w; o.pitch += c.pitch * w; o.roll += c.roll * w; o.fov += c.fov * w; }
+  return { p: V(o.x, o.y, o.z), yaw: o.yaw, pitch: o.pitch, roll: o.roll, fov: o.fov };
+}
+function camRail(S, c, near = 0.03) {
+  const k = S.cam; k.position.copy(c.p); k.up.set(0, 1, 0); EUL.set(c.pitch, c.yaw, c.roll || 0, 'YXZ'); k.quaternion.setFromEuler(EUL);
+  if (k.fov !== c.fov || k.near !== near || k.far !== 400) { k.fov = c.fov; k.near = near; k.far = 400; k.updateProjectionMatrix(); }
+  k.updateMatrixWorld(true);
+}
+// efecto vértigo con el ancla (la puntera de la bota izquierda de Otis) quieta en (sx, sy) de la pantalla: la mirada no cambia; a
+// distancia d del ancla el campo se abre (d · tan(fov/2) constante: el ancla, del mismo tamaño) y el suelo se hunde
+const VERT = { mira: V(-0.45, -0.8, 0.4).normalize(), sx: 0.5, sy: -0.76, d0: 1.6, d1: 0.8, fov0: 32 };
+const anclaV = () => V(0.06, E.HP, E.bordeZ);   // el borde de la plataforma, a un palmo de la bota (que queda a un lado, sin protagonismo)
+function vertPose(d, aspect) {
+  const t = Math.tan(VERT.fov0 * RAD / 2) * VERT.d0 / d, fov = 2 * Math.atan(t) / RAD;
+  const f = VERT.mira.clone(), r = new THREE.Vector3().crossVectors(f, V(0, 1, 0)).normalize(), u = new THREE.Vector3().crossVectors(r, f);
+  const dir = f.clone().addScaledVector(r, VERT.sx * t * aspect).addScaledVector(u, VERT.sy * t).normalize();
+  const p = anclaV().addScaledVector(dir, -d);
+  return { p, m: p.clone().add(f), fov };
+}
+
 // ------------------------------------------------------------------ PLANOS
+// Las marcas de las secuencias salen de historia.js (las mismas que reciben los planos, pero en segundos desde el inicio de la secuencia)
+const SECU = { gancho: ['gancho', 'rebobina'], rebobina: ['gancho', 'rebobina'], desenlace: ['desenlace', 'salvo'], salvo: ['desenlace', 'salvo'], final: ['final'] };
+function secuencia(nombre, tl, o) {
+  const L = SECU[nombre] || [nombre], pl = n => PLANOS.find(p => p.pieza === 'palacio' && p.nombre === n);
+  const P0 = pl(L[0]), Pn = pl(nombre), m = {};
+  if (!P0 || !Pn) { Object.assign(m, o.m || {}); m['_' + nombre] = 0; m['_' + nombre + '_fin'] = o.dur || 3; return { s: tl, m }; }
+  for (const n of L) { const p = pl(n); for (const k in p.m) m[k] = p.m[k] - P0.a; m['_' + n] = p.a - P0.a; m['_' + n + '_fin'] = p.b - P0.a; }
+  return { s: tl + Pn.a - P0.a, m };
+}
+const negroIn = (s, t0) => 1 - sm(s, t0 + 0.008, t0 + 0.05);    // 2–3 fotogramas de negro al empezar (la imagen ya está tapada)
+const negroOut = (s, t1) => sm(s, t1 - 0.055, t1 - 0.008);      // y al acabar
 export function plano(S, nombre, tl, o = {}) {
-  const m = o.m || {}, dur = o.dur || 3;
   CITA.m.visible = false;
   conNiebla(S);
+  const { s, m } = secuencia(nombre, tl, o);
   let r;
-  if (nombre === 'gancho') r = gancho(S, tl, m, dur);
-  else if (nombre === 'rebobina') r = rebobina(S, tl, m, dur);
-  else if (nombre === 'desenlace') r = desenlace(S, tl, m, dur);
-  else if (nombre === 'salvo') r = salvo(S, tl, m, dur);
-  else if (nombre === 'final') r = final(S, tl, m, dur);
+  if (nombre === 'gancho' || nombre === 'rebobina') r = secGancho(S, s, m);
+  else if (nombre === 'desenlace' || nombre === 'salvo') r = secDesenlace(S, s, m);
+  else if (nombre === 'final') r = secFinal(S, s, m);
   else { escena(S, { T: 1, k: 0 }); r = {}; const P = poseA(0); cam(S, P.p, P.m, P.fov); }
+  if (typeof window !== 'undefined' && typeof window.CAMDBG === 'function') {   // (pruebas) otra cámara
+    const c = window.CAMDBG(nombre, tl, s); if (c) { S.cam.up.set(...(c.up || [0, 1, 0])); cam(S, V(...c.p), V(...c.m), c.fov || 40, c.near || 0.03, 400, 0, true); }
+  }
+  if ((r.fundido || 0) > 0 && S.cam.near > 0.012) { S.cam.near = 0.012; S.cam.updateProjectionMatrix(); }   // el negro de main.js está a 0,02
   ponerRayos(S, r.rayos ?? 1);
   return { entorno: 'palacio', entornoOpc: { int: 0.85, rot: 0 }, exposicion: r.exposicion ?? 1.0, ...r };
 }
 
-// 1–2 · EL GANCHO (5,48 s, todo a cámara lenta ≈ 1/8): A (0–2,55) · B vértigo (2,55–4,45) · C el filo toca la cuerda y se congela
-const LENTO = 1 / 8, PRE = 0.12, T_C = 4.30;   // cámara lenta; el filo toca la cuerda PRE s antes de «todos» (y en «todos» ya ha entrado 1 cm)
+// 1–3a · EL GANCHO (0–5,48) y EL REBOBINADO (5,48–7,01): UN SOLO MOVIMIENTO DE CÁMARA. A: desde dentro de la multitud mirando arriba (el
+// primer fotograma); vuela por encima de los sombreros hacia la torre y sube pegada a ella mientras gira hacia la gente hasta el borde de la
+// plataforma, junto a las botas de Otis; mira abajo: EFECTO VÉRTIGO (se acerca a la bota y abre el campo: el suelo se hunde); sube a la
+// cuerda por detrás del ayudante (de espaldas) y en «todos» el filo toca la cuerda con la gente 13 m más abajo: TODO SE CONGELA (la cámara
+// sigue moviéndose despacio). En «Dos» todo vuelve atrás deprisa (contador 1854 → 1852) y la cámara se va hacia atrás y a la derecha
+// hasta pasar por detrás de una columna de hierro oscuro que tapa el cuadro justo al acabar (corte escondido a la fábrica).
+const LENTO = 1 / 8, PRE = 0.12;   // cámara lenta; el filo toca la cuerda PRE s antes de «todos» (y en «todos» ya ha entrado 1 cm)
 function golpeGancho(tl, m) {   // de 0 en «corten» al contacto (E.kc) un poco antes de «todos»; en «todos», 1 cm dentro de la cuerda
   const t0 = m.corten ?? 1.36, tTo = m.todos ?? 4.58, tc = tTo - PRE;
   if (tl <= t0) return 0;
   if (tl <= tc) return E.kc * Math.pow((tl - t0) / (tc - t0), 1.7);
   return lerp(E.kc, E.kd, cl((tl - tc) / (tTo - tc)));
 }
-function gancho(S, tl, m, dur) {
-  const tB = 2.55, tC = T_C, tTo = m.todos ?? 4.58, tc = tTo - PRE;
-  const cong = tl >= tTo, T = Math.min(tl, tTo);
-  escena(S, { T: T * 0.35, k: golpeGancho(T, m), fibras: T > tc ? (T - tc) * LENTO : -1, corte: T > tc ? 0.3 * (T - tc) / PRE : 0, sway: 0.004 * Math.sin(T * 0.4), modo: 'mirar',
-    vis: { R: tl >= tB && tl < tC, G: true } });
-  let sat = 1;
-  if (tl < tB) { const P = poseA(tl); cam(S, P.p, P.m, P.fov); }
-  else if (tl < tC) {
-    // B: EFECTO VÉRTIGO junto a las botas de Otis, mirando abajo a la multitud: la cámara se acerca al borde mientras abre el encuadre
-    // (el borde y las botas se quedan igual y el suelo se hunde)
-    const u = eio((tl - tB) / (tC - tB));
-    const V2 = vertigo(S, E.puntera, VERT.mira, VERT.sx, VERT.sy, lerp(VERT.d0, VERT.d1, u), VERT.d0, VERT.fov0);
-    cam(S, V2.p, V2.m, V2.fov, 0.03);
+let RAIL1 = null;
+function rail1(S, m) {
+  if (RAIL1) return RAIL1;
+  const tV0 = 3.05, tV1 = 3.66, asp = S.cam.aspect;
+  const vt = T => { const u = cl((T - tV0) / (tV1 - tV0)), g = 1 - (1 - u) * (1 - u); return vertPose(VERT.d0 * Math.pow(VERT.d1 / VERT.d0, g), asp); };
+  const c = V(0, Y_CORTE - 0.02, 0), col = E.columna;
+  const fin = m._rebobina_fin, fCol = col.cam;   // la cámara al acabar (tapada por la columna) y hacia dónde va
+  const fr = (y, p) => V(-Math.sin(y * RAD) * Math.cos(p * RAD), Math.sin(p * RAD), -Math.cos(y * RAD) * Math.cos(p * RAD));
+  const orb = (t, y, p, d, fov) => kA(t, c.clone().addScaledVector(fr(y, p), -d), y, p, fov);   // mirando al corte desde d
+  const v0 = vt(tV0), dV = vt(tV0 + 1e-3).p.sub(v0.p).multiplyScalar(1e3);   // cómo entra en el vértigo
+  RAIL1 = rail([
+    kF(0, poseA, 0),                                                     // = el primer fotograma (y el último de 'final')
+    kF(0.45, poseA, 0.45),                                               // (sigue el empuje lento de A)
+    kM(0.95, V(-0.64, 2.12, 15.4), V(-0.05, 8.0, 0), 45),               // arranca hacia la torre por encima de los sombreros
+    kM(1.4, V(-0.38, 2.75, 10.6), V(-0.02, 7.7, 0), 44),
+    kA(1.85, V(0.08, 4.0, 5.0), 8, 22, 42),                              // pegada a la torre, sube y empieza a girar hacia la gente
+    kA(2.2, V(0.36, 6.4, 2.7), 52, 6, 39),
+    kA(2.52, V(0.53, 8.95, 1.62), 100, -22, 35),
+    kA(2.8, v0.p.clone().addScaledVector(dV, -0.25).add(V(0, 0.18, 0)), 127, -47, 33),   // por encima del borde
+    kF(tV0, vt, tV0), kF(3.25, vt, 3.25), kF(3.45, vt, 3.45), kF(tV1, vt, tV1),   // EL VÉRTIGO
+    kA(3.9, V(0.31, 10.3, 0.78), 131, -46, 52),                          // sube por delante del travesaño
+    kA(4.1, V(0.40, 11.4, 0.50), 133, -40, 45),
+    kA(4.3, V(0.47, 12.6, 0.08), 134, -33, 42),                          // entre la cuerda y la guía, por encima del muelle
+    orb(4.46, 136, -27, 1.0, 41),                                        // el filo toca la cuerda; la gente, 13 m más abajo
+    orb(4.7, 135, -27, 1.04, 41),                                        // «todos» (4,58): congelado
+    orb(m.dos, 128, -28, 1.1, 42),                                       // (la cámara sigue, despacio)
+    kA(6.15, V(2.6, 11.6, -0.35), 116, -24, 44),                         // rebobina: atrás, gira a la derecha y baja
+    kA(6.6, V(5.3, 6.6, 0.35), 100, -6, 48),
+    { ...kA(fin, fCol.p, fCol.yaw / RAD, fCol.pitch / RAD, 50), v: { x: fCol.der.x * 1.6, y: -0.6, z: fCol.der.z * 1.6, yaw: 0, pitch: 0, roll: 0, fov: 0 } },
+  ]);
+  return RAIL1;
+}
+const sig1 = s => 0.07 * sm(s, 0.3, 0.6);   // sin suavizar en el primer fotograma (el bucle: idéntico a 'final')
+function secGancho(S, s, m) {
+  const tTo = m.todos, tc = tTo - PRE, R0 = m._rebobina, fin = m._rebobina_fin;
+  const r = {};
+  camRail(S, enRailS(rail1(S, m), s, sig1(s)), 0.03);
+  if (s < R0) {
+    const T = Math.min(s, tTo);
+    escena(S, { T: T * 0.35, k: golpeGancho(T, m), fibras: T > tc ? (T - tc) * LENTO : -1, corte: T > tc ? 0.3 * (T - tc) / PRE : 0, sway: 0.004 * Math.sin(T * 0.4), modo: 'mirar' });
+    r.sat = 1 - 0.75 * sm(s, tTo, tTo + 0.15);
   } else {
-    // C: desde arriba y detrás del ayudante (sin su cara): el filo en la cuerda, la cuerda que baja al muelle, Otis debajo y la gente al
-    // fondo, 12 m más abajo; en «todos», congelado y la cámara sigue girando despacio alrededor del corte
-    const C = camC(tl - tC); cam(S, C.p, C.m, C.fov, 0.03);
-    sat = 1 - 0.75 * sm(tl, tTo, tTo + 0.15);
+    // rebobina: sigue congelado; en «Dos» todo vuelve atrás deprisa: el hacha sube, las fibras vuelven a la cuerda, la plataforma baja
+    // al suelo y la gente se va andando de espaldas
+    const tD = m.dos, u = cl((s - tD) / (fin - 0.2 - tD));
+    const kk = u <= 0 ? E.kd : E.kd * (1 - eo(cl(u * 2.0)));
+    const fib = PRE * LENTO * (1 - cl(u * 6));
+    const yP = E.HP * (1 - sm(u, 0.2, 1));
+    const Tg = tTo * 0.35 - 7 * u;
+    escena(S, { T: u > 0 ? Tg : tTo * 0.35, k: kk, fibras: u > 0.17 ? -1 : fib, corte: 0.3 * (1 - cl(u * 6)), yPlat: yP, modo: u > 0 ? 'andar' : 'mirar', mop: { d: 2.2 * eio(u) } });
+    r.sat = 0.25;
+    const anio = s < m.anos ? '1854' : s < m.antes ? '1853' : '1852';
+    r.rotulos = [{ txt: anio, grande: true, pos: enPantalla(S, 3, 0, 0.42), w: 1.5, op: 1 - sm(s, fin - 0.3, fin - 0.12) }];
+    r.fundido = negroOut(s, fin);
   }
-  return { sat };
+  return r;
 }
-// el plano C (y el principio del rebobinado): s = segundos desde que empieza C
-const CAMC = { r: 1.15, y: 1.0, a0: 2.75, giro: 11 * RAD, mira: V(0, 0.02, 0.06), fov: 34 };
-function camC(s) {
-  const pc = V(0, Y_CORTE, 0), a = CAMC.a0 + s * CAMC.giro;
-  return { p: pc.clone().add(V(Math.sin(a) * CAMC.r, CAMC.y, Math.cos(a) * CAMC.r)), m: pc.clone().add(CAMC.mira), fov: CAMC.fov };
-}
-// efecto vértigo con el ancla quieta en la pantalla: la cámara mira siempre igual; a distancia d del ancla, el campo se abre para que el
-// ancla tenga el mismo tamaño (d · tan(fov/2) constante) y la posición se busca para que el ancla caiga en (sx, sy)
-const VERT = { mira: V(-0.45, -0.8, 0.4).normalize(), sx: 0.62, sy: -0.72, d0: 1.6, d1: 0.75, fov0: 32 };
-function vertigo(S, A, mira, sx, sy, d, d0, fov0) {
-  const t = Math.tan(fov0 * RAD / 2) * d0 / d, fov = 2 * Math.atan(t) / RAD;
-  const f = mira.clone().normalize(), r = new THREE.Vector3().crossVectors(f, V(0, 1, 0)).normalize(), u = new THREE.Vector3().crossVectors(r, f);
-  const dir = f.clone().addScaledVector(r, sx * t * S.cam.aspect).addScaledVector(u, sy * t).normalize();
-  const p = A.clone().addScaledVector(dir, -d);
-  return { p, m: p.clone().add(f), fov };
-}
-// 3a · REBOBINA (1,53 s): sigue congelado; en «Dos» todo vuelve atrás deprisa (contador 1854 → 1853 → 1852) y se va a negro
-function rebobina(S, tl, m, dur) {
-  const tD = m.dos ?? 0.15, tA = m.anos ?? 0.38, tN = m.antes ?? 0.70, tTo = 4.58;
-  const u = cl((tl - tD) / (dur - 0.2 - tD));             // 0 → 1 rebobinado
-  const kk = u <= 0 ? E.kd : E.kd * (1 - eo(cl(u * 2.0)));
-  const fib = PRE * LENTO * (1 - cl(u * 6));              // las fibras vuelven a la cuerda
-  const yP = E.HP * (1 - sm(u, 0.2, 1));                  // la plataforma baja al suelo
-  const Tg = tTo * 0.35 - 7 * u;
-  escena(S, { T: u > 0 ? Tg : tTo * 0.35, k: kk, fibras: u > 0.17 ? -1 : fib, corte: 0.3 * (1 - cl(u * 6)), yPlat: yP, modo: u > 0 ? 'andar' : 'mirar', mop: { d: 2.2 * eio(u) }, vis: { R: u > 0.2 } });
-  // cámara: sigue el giro del congelado y, al rebobinar, se aleja hacia atrás y abajo hasta ver la torre entera
-  const C = camC(5.48 - T_C + Math.min(tl, tD));
-  const ua = eio(u), p1 = V(-3.5, 5.0, -16.5), m1 = V(0, 6.0, 0);
-  cam(S, C.p.clone().lerp(p1, ua), C.m.clone().lerp(m1, ua), lerp(C.fov, 52, ua));
-  const anio = tl < tA ? '1854' : tl < tN ? '1853' : '1852';
-  return { sat: 0.2, fundido: sm(tl, dur - 0.2, dur), rotulos: [{ txt: anio, grande: true, pos: enPantalla(S, 3, 0, 0.42), w: 1.5, op: 1 }] };
-}
+
 // 7 · EL DESENLACE (7,57 s)
 function desenlace(S, tl, m, dur) {
   const tAh = m.ahora ?? 2.24, tCo = m.cortan ?? 3.10, tCu = m.cuerda ?? 3.53, tPl = m.plataforma ?? 4.33, tCa = m.cae ?? 4.89, tCe = m.centimetros ?? 5.53, tPa = m.para ?? 6.89;
@@ -1266,3 +1394,8 @@ function final(S, tl, m, dur) {
   cam(S, P.p, P.m, P.fov);
   return { fundido: 1 - sm(tl, 0, 0.3) };
 }
+
+// (provisional) desenlace y salvo con sus planos de antes, y final
+function marcasDesde(m, t0) { const o = {}; for (const k in m) o[k] = m[k] - t0; return o; }
+function secDesenlace(S, s, m) { const D = m._salvo; return s < D ? desenlace(S, s, m, D) : salvo(S, s - D, marcasDesde(m, D), m._salvo_fin - D); }
+function secFinal(S, s, m) { return final(S, s, m, m._final_fin); }
