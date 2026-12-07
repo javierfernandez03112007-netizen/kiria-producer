@@ -1,0 +1,560 @@
+[
+ {
+  "text": "Diez semanas entrenando igual… y uno gana el triple de glúteo.",
+  "start": 0.06,
+  "end": 4.07,
+  "words": [
+   {
+    "w": "Diez",
+    "start": 0.06,
+    "end": 0.38
+   },
+   {
+    "w": "semanas",
+    "start": 0.38,
+    "end": 0.86
+   },
+   {
+    "w": "entrenando",
+    "start": 0.86,
+    "end": 1.42
+   },
+   {
+    "w": "igual…",
+    "start": 1.42,
+    "end": 2.23
+   },
+   {
+    "w": "y",
+    "start": 2.23,
+    "end": 2.347
+   },
+   {
+    "w": "uno",
+    "start": 2.347,
+    "end": 2.62
+   },
+   {
+    "w": "gana",
+    "start": 2.62,
+    "end": 2.94
+   },
+   {
+    "w": "el",
+    "start": 2.94,
+    "end": 3.1
+   },
+   {
+    "w": "triple",
+    "start": 3.1,
+    "end": 3.5
+   },
+   {
+    "w": "de",
+    "start": 3.5,
+    "end": 3.66
+   },
+   {
+    "w": "glúteo.",
+    "start": 3.66,
+    "end": 4.07
+   }
+  ]
+ },
+ {
+  "text": "¿Cuál? Tienes tres segundos.",
+  "start": 4.37,
+  "end": 5.82,
+  "words": [
+   {
+    "w": "¿Cuál?",
+    "start": 4.37,
+    "end": 4.82
+   },
+   {
+    "w": "Tienes",
+    "start": 4.82,
+    "end": 5.12
+   },
+   {
+    "w": "tres",
+    "start": 5.12,
+    "end": 5.44
+   },
+   {
+    "w": "segundos.",
+    "start": 5.44,
+    "end": 5.82
+   }
+  ]
+ },
+ {
+  "text": "El B: baja hasta que la cadera pasa la rodilla.",
+  "start": 8.22,
+  "end": 11.14,
+  "words": [
+   {
+    "w": "El",
+    "start": 8.22,
+    "end": 8.3
+   },
+   {
+    "w": "B:",
+    "start": 8.3,
+    "end": 8.92
+   },
+   {
+    "w": "baja",
+    "start": 8.92,
+    "end": 9.3
+   },
+   {
+    "w": "hasta",
+    "start": 9.3,
+    "end": 9.54
+   },
+   {
+    "w": "que",
+    "start": 9.54,
+    "end": 9.7
+   },
+   {
+    "w": "la",
+    "start": 9.7,
+    "end": 9.78
+   },
+   {
+    "w": "cadera",
+    "start": 9.78,
+    "end": 10.26
+   },
+   {
+    "w": "pasa",
+    "start": 10.26,
+    "end": 10.66
+   },
+   {
+    "w": "la",
+    "start": 10.66,
+    "end": 10.74
+   },
+   {
+    "w": "rodilla.",
+    "start": 10.74,
+    "end": 11.14
+   }
+  ]
+ },
+ {
+  "text": "Segunda: ¿ves el fallo en sus rodillas?",
+  "start": 11.64,
+  "end": 13.91,
+  "words": [
+   {
+    "w": "Segunda:",
+    "start": 11.64,
+    "end": 12.49
+   },
+   {
+    "w": "¿ves",
+    "start": 12.49,
+    "end": 12.71
+   },
+   {
+    "w": "el",
+    "start": 12.71,
+    "end": 12.79
+   },
+   {
+    "w": "fallo",
+    "start": 12.79,
+    "end": 13.19
+   },
+   {
+    "w": "en",
+    "start": 13.19,
+    "end": 13.27
+   },
+   {
+    "w": "sus",
+    "start": 13.27,
+    "end": 13.43
+   },
+   {
+    "w": "rodillas?",
+    "start": 13.43,
+    "end": 13.91
+   }
+  ]
+ },
+ {
+  "text": "Se le meten hacia dentro. Empújalas hacia fuera, hacia donde apuntan los pies.",
+  "start": 14.71,
+  "end": 18.92,
+  "words": [
+   {
+    "w": "Se",
+    "start": 14.71,
+    "end": 14.8
+   },
+   {
+    "w": "le",
+    "start": 14.8,
+    "end": 14.96
+   },
+   {
+    "w": "meten",
+    "start": 14.96,
+    "end": 15.28
+   },
+   {
+    "w": "hacia",
+    "start": 15.28,
+    "end": 15.6
+   },
+   {
+    "w": "dentro.",
+    "start": 15.6,
+    "end": 16.22
+   },
+   {
+    "w": "Empújalas",
+    "start": 16.22,
+    "end": 16.91
+   },
+   {
+    "w": "hacia",
+    "start": 16.91,
+    "end": 17.15
+   },
+   {
+    "w": "fuera,",
+    "start": 17.15,
+    "end": 17.55
+   },
+   {
+    "w": "hacia",
+    "start": 17.55,
+    "end": 17.77
+   },
+   {
+    "w": "donde",
+    "start": 17.77,
+    "end": 18.01
+   },
+   {
+    "w": "apuntan",
+    "start": 18.01,
+    "end": 18.57
+   },
+   {
+    "w": "los",
+    "start": 18.57,
+    "end": 18.73
+   },
+   {
+    "w": "pies.",
+    "start": 18.73,
+    "end": 18.92
+   }
+  ]
+ },
+ {
+  "text": "Tercera: ¿la rodilla puede pasar la punta del pie?",
+  "start": 19.32,
+  "end": 22.17,
+  "words": [
+   {
+    "w": "Tercera:",
+    "start": 19.32,
+    "end": 20.09
+   },
+   {
+    "w": "¿la",
+    "start": 20.09,
+    "end": 20.16
+   },
+   {
+    "w": "rodilla",
+    "start": 20.16,
+    "end": 20.72
+   },
+   {
+    "w": "puede",
+    "start": 20.72,
+    "end": 21.04
+   },
+   {
+    "w": "pasar",
+    "start": 21.04,
+    "end": 21.36
+   },
+   {
+    "w": "la",
+    "start": 21.36,
+    "end": 21.52
+   },
+   {
+    "w": "punta",
+    "start": 21.52,
+    "end": 21.84
+   },
+   {
+    "w": "del",
+    "start": 21.84,
+    "end": 22.0
+   },
+   {
+    "w": "pie?",
+    "start": 22.0,
+    "end": 22.17
+   }
+  ]
+ },
+ {
+  "text": "Sí. Si la frenas, cargas más la cadera y la espalda baja.",
+  "start": 22.97,
+  "end": 26.46,
+  "words": [
+   {
+    "w": "Sí.",
+    "start": 22.97,
+    "end": 23.57
+   },
+   {
+    "w": "Si",
+    "start": 23.57,
+    "end": 23.66
+   },
+   {
+    "w": "la",
+    "start": 23.66,
+    "end": 23.77
+   },
+   {
+    "w": "frenas,",
+    "start": 23.77,
+    "end": 24.45
+   },
+   {
+    "w": "cargas",
+    "start": 24.45,
+    "end": 24.89
+   },
+   {
+    "w": "más",
+    "start": 24.89,
+    "end": 25.05
+   },
+   {
+    "w": "la",
+    "start": 25.05,
+    "end": 25.13
+   },
+   {
+    "w": "cadera",
+    "start": 25.13,
+    "end": 25.53
+   },
+   {
+    "w": "y",
+    "start": 25.53,
+    "end": 25.61
+   },
+   {
+    "w": "la",
+    "start": 25.61,
+    "end": 25.77
+   },
+   {
+    "w": "espalda",
+    "start": 25.77,
+    "end": 26.17
+   },
+   {
+    "w": "baja.",
+    "start": 26.17,
+    "end": 26.46
+   }
+  ]
+ },
+ {
+  "text": "La perfecta: pies al ancho de hombros, barra sobre el medio del pie, abdomen duro… y hasta abajo, sin redondear la espalda.",
+  "start": 26.86,
+  "end": 34.58,
+  "words": [
+   {
+    "w": "La",
+    "start": 26.86,
+    "end": 26.96
+   },
+   {
+    "w": "perfecta:",
+    "start": 26.96,
+    "end": 27.93
+   },
+   {
+    "w": "pies",
+    "start": 27.93,
+    "end": 28.11
+   },
+   {
+    "w": "al",
+    "start": 28.11,
+    "end": 28.35
+   },
+   {
+    "w": "ancho",
+    "start": 28.35,
+    "end": 28.67
+   },
+   {
+    "w": "de",
+    "start": 28.67,
+    "end": 28.75
+   },
+   {
+    "w": "hombros,",
+    "start": 28.75,
+    "end": 29.33
+   },
+   {
+    "w": "barra",
+    "start": 29.33,
+    "end": 29.79
+   },
+   {
+    "w": "sobre",
+    "start": 29.79,
+    "end": 30.03
+   },
+   {
+    "w": "el",
+    "start": 30.03,
+    "end": 30.11
+   },
+   {
+    "w": "medio",
+    "start": 30.11,
+    "end": 30.43
+   },
+   {
+    "w": "del",
+    "start": 30.43,
+    "end": 30.59
+   },
+   {
+    "w": "pie,",
+    "start": 30.59,
+    "end": 30.99
+   },
+   {
+    "w": "abdomen",
+    "start": 30.99,
+    "end": 31.53
+   },
+   {
+    "w": "duro…",
+    "start": 31.53,
+    "end": 32.27
+   },
+   {
+    "w": "y",
+    "start": 32.27,
+    "end": 32.35
+   },
+   {
+    "w": "hasta",
+    "start": 32.35,
+    "end": 32.67
+   },
+   {
+    "w": "abajo,",
+    "start": 32.67,
+    "end": 33.26
+   },
+   {
+    "w": "sin",
+    "start": 33.26,
+    "end": 33.39
+   },
+   {
+    "w": "redondear",
+    "start": 33.39,
+    "end": 34.11
+   },
+   {
+    "w": "la",
+    "start": 34.11,
+    "end": 34.27
+   },
+   {
+    "w": "espalda.",
+    "start": 34.27,
+    "end": 34.58
+   }
+  ]
+ },
+ {
+  "text": "¿Cuántas has acertado? Mándaselo a quien siempre se queda a medias.",
+  "start": 35.03,
+  "end": 38.442,
+  "words": [
+   {
+    "w": "¿Cuántas",
+    "start": 35.03,
+    "end": 35.38
+   },
+   {
+    "w": "has",
+    "start": 35.38,
+    "end": 35.54
+   },
+   {
+    "w": "acertado?",
+    "start": 35.54,
+    "end": 36.259
+   },
+   {
+    "w": "Mándaselo",
+    "start": 36.259,
+    "end": 36.884
+   },
+   {
+    "w": "a",
+    "start": 36.884,
+    "end": 36.964
+   },
+   {
+    "w": "quien",
+    "start": 36.964,
+    "end": 37.281
+   },
+   {
+    "w": "siempre",
+    "start": 37.281,
+    "end": 37.519
+   },
+   {
+    "w": "se",
+    "start": 37.519,
+    "end": 37.678
+   },
+   {
+    "w": "queda",
+    "start": 37.678,
+    "end": 37.995
+   },
+   {
+    "w": "a",
+    "start": 37.995,
+    "end": 38.075
+   },
+   {
+    "w": "medias.",
+    "start": 38.075,
+    "end": 38.442
+   }
+  ]
+ }
+]
