@@ -77,6 +77,9 @@ def sfx_track(path):
     # el EXTINTOR de polvo: el chorro (siseo fuerte) desde el primer fotograma hasta que lo suelta
     put("aire", 0.0, -21, c["y1"] - 0.2, 0.002, 0.25)
     put(mono(hiss(c["y1"] - 0.2, 5)), 0.0, -27, c["y1"] - 0.2, 0.002, 0.25)
+    # sin llamas, la batería sisea (ventea gas) cada vez más… hasta que revienta
+    ven = _env(_to(_tramo(_pitch(_load("aire"), 1.35), pop - 1.3, 0.3, 0.02), -31), [(0, 0.35), (pop - 1.6, 1.0), (pop - 1.3, 1.0)])
+    _put(out, ven, 1.3)
     # la LUPA de rayos X: se abre con un barrido; la celda que se calienta (un tono que sube) y las que fallan (chasquidos)
     put("glitch", c["bateria"] - 0.1, -27, 0.2, 0.001, 0.05)
     put(_pitch(w2, 1.4), c["bateria"] - 0.12, -28, 0.45, 0.01, 0.15)

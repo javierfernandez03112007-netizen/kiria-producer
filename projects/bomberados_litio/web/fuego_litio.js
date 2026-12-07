@@ -208,7 +208,7 @@ function texMancha(tipo) {
 const LV = /* glsl */`
 attribute vec3 iBase, iAxis; attribute vec4 iDim;
 uniform vec3 uCamL, uBend;
-varying vec2 vXY; varying vec4 vDim;
+varying vec2 vXY; varying vec4 vDim; varying float vWy;
 void main() {
   float h = iDim.x, w = iDim.y, y = position.y + 0.5;
   float ys = y * 1.16 - 0.16;
@@ -218,12 +218,12 @@ void main() {
   vec3 rt = cross(tg, uCamL - sp); float lr = length(rt); rt = lr > 1e-5 ? rt / lr : vec3(0.0, 0.0, 1.0);
   float hw = w * 2.7;
   vec3 p = sp + rt * position.x * 2.0 * hw;
-  vXY = vec2(position.x * 2.0 * hw, ys * h); vDim = iDim;
+  vXY = vec2(position.x * 2.0 * hw, ys * h); vDim = iDim; vWy = (modelMatrix * vec4(p, 1.0)).y;
   gl_Position = projectionMatrix * modelViewMatrix * vec4(p, 1.0);
 }`;
 const LF = /* glsl */`
-uniform sampler3D tRu; uniform float uT;
-varying vec2 vXY; varying vec4 vDim;
+uniform sampler3D tRu; uniform float uT, uSuelo;
+varying vec2 vXY; varying vec4 vDim; varying float vWy;
 void main() {
   float h = vDim.x, w = vDim.y, s = vDim.z, I = vDim.w;
   float y = vXY.y / h, yy = clamp(y, 0.0, 1.0), x = vXY.x;
@@ -240,7 +240,7 @@ void main() {
   float v = (1.0 - e) * (1.0 - 0.8 * yy) + (n2.r - 0.5) * (0.42 + 1.25 * yy) + (n3 - 0.5) * (0.22 + 0.3 * yy) + (n1.g - 0.5) * 0.5 * yy;
   v -= smoothstep(0.55, 1.05, yy + (n2.g - 0.5) * 0.5) * 0.7;
   v *= smoothstep(-0.15, 0.0, y);
-  float m = smoothstep(-0.03, 0.09, v) * I;
+  float m = smoothstep(-0.03, 0.09, v) * I * smoothstep(uSuelo - 0.003, uSuelo + 0.04, vWy);   // sin corte recto contra la acera
   if (m < 0.008) discard;
   float gl = smoothstep(0.0, 0.55, v) * (1.0 - 0.35 * yy);
   vec3 c = mix(vec3(0.93, 0.29, 0.035), vec3(1.0, 0.5, 0.09), smoothstep(0.0, 0.3, gl));
@@ -255,7 +255,7 @@ void main() {
 const JV = /* glsl */`
 attribute vec3 iBase, iAxis, iBend; attribute vec4 iDim;
 uniform vec3 uCamL;
-varying vec2 vXY; varying vec4 vDim;
+varying vec2 vXY; varying vec4 vDim; varying float vWy;
 void main() {
   float L = iDim.x, w = iDim.y, y = position.y + 0.5;
   float ys = y * 1.1 - 0.03, yp = max(ys, 0.0), yc = clamp(ys, 0.0, 1.0);
@@ -264,12 +264,12 @@ void main() {
   vec3 rt = cross(tg, uCamL - sp); float lr = length(rt); rt = lr > 1e-5 ? rt / lr : vec3(0.0, 1.0, 0.0);
   float hw = (0.02 + w * pow(yc, 0.75)) * 1.9;
   vec3 p = sp + rt * position.x * 2.0 * hw;
-  vXY = vec2(position.x * 2.0 * hw, ys * L); vDim = iDim;
+  vXY = vec2(position.x * 2.0 * hw, ys * L); vDim = iDim; vWy = (modelMatrix * vec4(p, 1.0)).y;
   gl_Position = projectionMatrix * modelViewMatrix * vec4(p, 1.0);
 }`;
 const JF = /* glsl */`
-uniform sampler3D tRu; uniform float uT;
-varying vec2 vXY; varying vec4 vDim;
+uniform sampler3D tRu; uniform float uT, uSuelo;
+varying vec2 vXY; varying vec4 vDim; varying float vWy;
 void main() {
   float L = vDim.x, w = vDim.y, s = fract(vDim.z), I = vDim.w, env = vDim.z > 1.5 ? 1.0 : 0.0;
   float y = vXY.y / L, yy = clamp(y, 0.0, 1.0), x = vXY.x;
@@ -286,7 +286,7 @@ void main() {
   float v = (1.0 - e) * (1.0 - 0.4 * yy) + (n2.r - 0.5) * (0.06 + 1.0 * tu) + (n3 - 0.5) * (0.05 + 0.3 * tu) + (n1.g - 0.5) * 0.3 * tu;
   v -= smoothstep(0.6, 1.02, yy + (n2.g - 0.5) * 0.45) * 0.8;
   v *= smoothstep(-0.01, 0.03, y);
-  float m = smoothstep(-0.03, 0.08, v) * I;
+  float m = smoothstep(-0.03, 0.08, v) * I * smoothstep(uSuelo - 0.003, uSuelo + 0.05, vWy);
   if (m < 0.008) discard;
   float gl = smoothstep(0.05, 0.85, v) * (1.0 - 0.35 * yy) * (1.0 - 0.45 * env);
   vec3 c = mix(vec3(0.9, 0.26, 0.03), vec3(1.0, 0.5, 0.09), smoothstep(0.0, 0.25, gl));
@@ -299,8 +299,8 @@ void main() {
 // opaco junto a la boquilla, se abre y se aclara; el ruido corre a ≈ 7 m/s. uCorte: parte del cono ya despegada de la
 // boquilla (al soltar el gatillo la cola sigue volando hasta el blanco).
 const PF = /* glsl */`
-uniform sampler3D tRu; uniform float uT, uEnvInt, uCorte; uniform vec3 uSunC; uniform mat3 uEnvRot;
-varying vec2 vXY; varying vec4 vDim;
+uniform sampler3D tRu; uniform float uT, uEnvInt, uCorte, uSuelo; uniform vec3 uSunC; uniform mat3 uEnvRot;
+varying vec2 vXY; varying vec4 vDim; varying float vWy;
 #include <common>
 #ifdef ENVMAP_TYPE_CUBE_UV
 uniform sampler2D envMap;
@@ -318,7 +318,7 @@ void main() {
   float tu = 0.15 + 0.85 * smoothstep(0.0, 0.7, yy);
   float v = (1.0 - e) + (n1.r - 0.5) * 0.9 * tu + (n2 - 0.5) * 0.55 * tu;
   float m = smoothstep(0.0, 0.4, v) * I * smoothstep(-0.01, 0.03, y) * smoothstep(uCorte - 0.02, uCorte + 0.06, y);
-  m *= 1.0 - smoothstep(0.78, 1.0, yy + (n1.g - 0.5) * 0.35);
+  m *= (1.0 - smoothstep(0.78, 1.0, yy + (n1.g - 0.5) * 0.35)) * smoothstep(uSuelo - 0.003, uSuelo + 0.06, vWy);
   if (m < 0.01) discard;
   float a = m * mix(0.95, 0.5, pow(yy, 0.7)) * mix(0.8, 1.0, n2) * (1.0 - 0.45 * env);
   vec3 amb = vec3(0.45, 0.5, 0.58);
@@ -333,22 +333,22 @@ void main() {
 // Bola del estallido («pop»): disco de ruido 3D que crece y se apaga en ≈ 0,25 s
 const BV = /* glsl */`
 attribute vec4 iPos, iDat;
-varying vec2 vQ; varying vec2 vD;
+varying vec2 vQ; varying vec2 vD; varying float vWy;
 void main() {
   vec4 mv = modelViewMatrix * vec4(iPos.xyz, 1.0);
   mv.xy += position.xy * 2.0 * iPos.w;
   gl_Position = projectionMatrix * mv;
-  vQ = position.xy * 2.0; vD = iDat.xy;
+  vQ = position.xy * 2.0; vD = iDat.xy; vWy = (vec4(mv.xyz - viewMatrix[3].xyz, 0.0) * viewMatrix).y;
 }`;
 const BF = /* glsl */`
-uniform sampler3D tRu; uniform float uT;
-varying vec2 vQ; varying vec2 vD;
+uniform sampler3D tRu; uniform float uT, uSuelo;
+varying vec2 vQ; varying vec2 vD; varying float vWy;
 void main() {
   float r = length(vQ);
   vec2 n = texture(tRu, vec3(vQ * 0.42 + vD.y * 3.7, uT * 2.4 + vD.y * 5.1)).rg;
   float n2 = texture(tRu, vec3(vQ * 1.15 + vD.y * 1.3, uT * 3.3 + 0.5)).r;
   float v = (1.0 - r) * 1.1 + (n.r - 0.5) * 0.95 + (n2 - 0.5) * 0.5 - 0.12;
-  float m = smoothstep(0.0, 0.16, v) * vD.x;
+  float m = smoothstep(0.0, 0.16, v) * vD.x * smoothstep(uSuelo - 0.003, uSuelo + 0.07, vWy);
   if (m < 0.01) discard;
   float gl = smoothstep(0.05, 0.75, v) * mix(0.55, 1.0, vD.x);
   vec3 c = mix(vec3(0.95, 0.36, 0.05), vec3(1.0, 0.62, 0.16), smoothstep(0.0, 0.3, gl));
@@ -361,7 +361,7 @@ void main() {
 const HV = /* glsl */`
 attribute vec4 iPos, iLuz, iVar, iFue, iNor, iCol;
 uniform mat3 uEnvRot; uniform float uEnvInt; uniform vec3 uAmbU, uAmbD;
-varying vec2 vQ, vC; varying vec2 vRot; varying vec4 vLuz; varying vec4 vCol; varying vec3 vAmbU, vAmbD; varying vec4 vFue; varying vec3 vNc; varying float vSem;
+varying vec2 vQ, vC; varying vec2 vRot; varying vec4 vLuz; varying vec4 vCol; varying vec3 vAmbU, vAmbD; varying vec4 vFue; varying vec3 vNc; varying float vSem; varying float vWy;
 #include <common>
 #ifdef ENVMAP_TYPE_CUBE_UV
 uniform sampler2D envMap;
@@ -373,7 +373,7 @@ void main() {
   mv.xyz += normalize(-mv.xyz) * min(r * 0.45, max(0.0, dc - 0.4) * 0.4);
   vec2 q = position.xy * 2.0 * r;
   mv.xy += vec2(iVar.x * q.x - iVar.y * q.y, iVar.y * q.x + iVar.x * q.y);
-  gl_Position = projectionMatrix * mv;
+  gl_Position = projectionMatrix * mv; vWy = (vec4(mv.xyz - viewMatrix[3].xyz, 0.0) * viewMatrix).y;
   float cel = iVar.z;
   vQ = position.xy; vC = vec2(mod(cel, 2.0), floor(cel * 0.5 + 0.01)) * 0.5;
   vRot = iVar.xy; vLuz = iLuz; vCol = iCol;
@@ -389,8 +389,8 @@ void main() {
 }`;
 // (2 lecturas por fragmento: ruido 2D y atlas; el octógono y el descarte por radio ahorran relleno con SwiftShader)
 const HF = /* glsl */`
-uniform sampler2D tPuf, tN2; uniform float uT; uniform vec3 uSunW, uSunC, uFueC;
-varying vec2 vQ, vC; varying vec2 vRot; varying vec4 vLuz; varying vec4 vCol; varying vec3 vAmbU, vAmbD; varying vec4 vFue; varying vec3 vNc; varying float vSem;
+uniform sampler2D tPuf, tN2; uniform float uT, uSuelo; uniform vec3 uSunW, uSunC, uFueC;
+varying vec2 vQ, vC; varying vec2 vRot; varying vec4 vLuz; varying vec4 vCol; varying vec3 vAmbU, vAmbD; varying vec4 vFue; varying vec3 vNc; varying float vSem; varying float vWy;
 #include <common>
 void main() {
   if (dot(vQ, vQ) > 0.25) discard;
@@ -398,7 +398,7 @@ void main() {
   vec4 nz = texture2D(tN2, vQ * (0.42 + 0.25 * ero) + vec2(vSem * 7.13, vSem * 3.71) + vec2(0.011, 0.017) * uT);
   vec2 ql = clamp(vQ + (nz.rg - 0.5) * (0.3 + 0.2 * ero), -0.5, 0.5);
   vec4 tx = texture2D(tPuf, (ql + 0.5) * 0.5 + vC);
-  float a = smoothstep(0.02, 0.95, tx.a * 1.15 - (0.3 + 0.45 * ero) * (nz.b - 0.5) - 0.05 - 0.12 * ero) * mix(0.78, 1.0, nz.a) * vLuz.w;
+  float a = smoothstep(0.02, 0.95, tx.a * 1.15 - (0.3 + 0.45 * ero) * (nz.b - 0.5) - 0.05 - 0.12 * ero) * mix(0.78, 1.0, nz.a) * vLuz.w * smoothstep(uSuelo - 0.003, uSuelo + 0.1, vWy);   // se funde con la acera (sin corte recto)
   if (a < 0.004) discard;
   vec3 alb = vCol.rgb; float lum = dot(alb, vec3(0.3333));
   vec2 nt = (tx.rg * 2.0 - 1.0) * mix(1.0, 0.55, smoothstep(0.3, 0.8, lum));     // el humo claro: relieve más suave
@@ -547,24 +547,25 @@ export function makeFuegoLitio(R, opts = {}) {
   // ---------------- LLAMAS de la plataforma
   const LL = lenguas(seed), NL = LL.length;
   const LG = inst(new THREE.PlaneGeometry(1, 1, 1, 12), [['iBase', 3], ['iAxis', 3], ['iDim', 4]], NL);
-  const uL = { tRu: { value: ru }, uT: { value: 0 }, uCamL: { value: V() }, uBend: { value: V() } };
+  const uSue = { value: SUELO };                      // altura de la acera: los sprites se funden con ella en vez de cortarse en recto
+  const uL = { tRu: { value: ru }, uT: { value: 0 }, uCamL: { value: V() }, uBend: { value: V() }, uSuelo: uSue };
   const llamas = new THREE.Mesh(LG.g, new THREE.ShaderMaterial({ uniforms: uL, vertexShader: LV, fragmentShader: LF, side: THREE.DoubleSide, ...premul }));
   llamas.frustumCulled = false; llamas.renderOrder = 22; llamas.name = 'llamas'; G.add(llamas);
   let areaMax = 0; LL.forEach(l => { areaMax += l.h * l.w; });
 
   // ---------------- CHORROS (2 láminas por chorro: el dardo y una envoltura más ancha y tenue) y BOLAS del estallido
   const JG = inst(new THREE.PlaneGeometry(1, 1, 1, 24), [['iBase', 3], ['iAxis', 3], ['iBend', 3], ['iDim', 4]], MAXJ * 2);
-  const uJ = { tRu: { value: ru }, uT: { value: 0 }, uCamL: { value: V() } };
+  const uJ = { tRu: { value: ru }, uT: { value: 0 }, uCamL: { value: V() }, uSuelo: uSue };
   const chorros = new THREE.Mesh(JG.g, new THREE.ShaderMaterial({ uniforms: uJ, vertexShader: JV, fragmentShader: JF, side: THREE.DoubleSide, ...premul }));
   chorros.frustumCulled = false; chorros.renderOrder = 22.2; chorros.name = 'chorros'; G.add(chorros);
   const BG = inst(new THREE.PlaneGeometry(1, 1), [['iPos', 4], ['iDat', 4]], MAXJ);
-  const uB = { tRu: { value: ru }, uT: { value: 0 } };
+  const uB = { tRu: { value: ru }, uT: { value: 0 }, uSuelo: uSue };
   const bolas = new THREE.Mesh(BG.g, new THREE.ShaderMaterial({ uniforms: uB, vertexShader: BV, fragmentShader: BF, ...premul }));
   bolas.frustumCulled = false; bolas.renderOrder = 22.4; bolas.name = 'bolas'; G.add(bolas);
 
   // ---------------- CONO DE POLVO (dos láminas: núcleo y envoltura)
   const PG = inst(new THREE.PlaneGeometry(1, 1, 1, 20), [['iBase', 3], ['iAxis', 3], ['iBend', 3], ['iDim', 4]], 2);
-  const uP = { tRu: { value: ru }, uT: { value: 0 }, uCorte: { value: 0 }, uCamL: { value: V() }, envMap: { value: null }, uEnvRot: { value: new THREE.Matrix3() }, uEnvInt: { value: 1 }, uSunC: { value: V(3, 3, 3) } };
+  const uP = { tRu: { value: ru }, uT: { value: 0 }, uCorte: { value: 0 }, uCamL: { value: V() }, envMap: { value: null }, uEnvRot: { value: new THREE.Matrix3() }, uEnvInt: { value: 1 }, uSunC: { value: V(3, 3, 3) }, uSuelo: uSue };
   const matP = new THREE.ShaderMaterial({ uniforms: uP, vertexShader: JV, fragmentShader: PF, transparent: true, depthWrite: false, side: THREE.DoubleSide });
   const cono = new THREE.Mesh(PG.g, matP); cono.frustumCulled = false; cono.renderOrder = 22.6; cono.name = 'cono_polvo'; cono.visible = false; G.add(cono);
 
@@ -572,7 +573,7 @@ export function makeFuegoLitio(R, opts = {}) {
   const NH = Math.round(150 * (opts.humo ?? 1)), NPC = 45, NPN = 75, NV = 68, NM = 18;
   const NS = NH + NPC + NPN + NV + NM;
   let env = null; const uH = { tPuf: { value: puf }, tN2: { value: ruido2D() }, uT: { value: 0 }, envMap: { value: null }, uEnvRot: { value: new THREE.Matrix3() }, uEnvInt: { value: 1 },
-    uAmbU: { value: V(0.9, 1.0, 1.1) }, uAmbD: { value: V(0.25, 0.22, 0.18) }, uSunW: { value: V(0, 1, 0) }, uSunC: { value: V(3, 3, 3) }, uFueC: { value: V(1, 0.5, 0.18) } };
+    uAmbU: { value: V(0.9, 1.0, 1.1) }, uAmbD: { value: V(0.25, 0.22, 0.18) }, uSunW: { value: V(0, 1, 0) }, uSunC: { value: V(3, 3, 3) }, uFueC: { value: V(1, 0.5, 0.18) }, uSuelo: uSue };
   const matH = new THREE.ShaderMaterial({ uniforms: uH, vertexShader: HV, fragmentShader: HF, transparent: true, depthWrite: false });
   const oct = new THREE.CircleGeometry(0.5 / Math.cos(Math.PI / 8), 8);      // octógono que contiene el disco del puff
   const mkPuf = (ord, nombre) => { const o = inst(oct, [['iPos', 4], ['iLuz', 4], ['iVar', 4], ['iFue', 4], ['iNor', 4], ['iCol', 4]], NS); o.m = new THREE.Mesh(o.g, matH); o.m.frustumCulled = false; o.m.renderOrder = ord; o.m.name = nombre; G.add(o.m); return o; };

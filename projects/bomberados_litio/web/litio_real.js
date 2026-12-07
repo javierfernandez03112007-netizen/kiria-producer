@@ -180,11 +180,19 @@ function vestibulo() {
 // mancha de hollín bajo el patinete (estaba ardiendo antes de empezar el vídeo)
 function makeHollin(r = 0.95) {
   const c = document.createElement('canvas'); c.width = c.height = 256; const x2 = c.getContext('2d');
-  const gr = x2.createRadialGradient(128, 128, 8, 128, 128, 128); gr.addColorStop(0, 'rgba(0,0,0,0.92)'); gr.addColorStop(0.45, 'rgba(0,0,0,0.6)'); gr.addColorStop(1, 'rgba(0,0,0,0)');
-  x2.fillStyle = gr; x2.fillRect(0, 0, 256, 256);
-  // salpicaduras irregulares (semilla fija)
+  // mancha de hollín: borde irregular y densidad a parches (ruido de valor con semilla fija), sin lunares
   let s = 7; const rn = () => { s = (s * 16807) % 2147483647; return s / 2147483647; };
-  for (let i = 0; i < 60; i++) { const a = rn() * 6.283, d = 30 + rn() * 80, rr2 = 4 + rn() * 16; x2.fillStyle = `rgba(0,0,0,${0.15 + rn() * 0.35})`; x2.beginPath(); x2.arc(128 + Math.cos(a) * d, 128 + Math.sin(a) * d * 0.7, rr2, 0, 7); x2.fill(); }
+  const NG = 32, tab = new Float32Array((NG + 1) * (NG + 1)); for (let i = 0; i < tab.length; i++) tab[i] = rn();
+  const vn = (x, y) => { const xi = Math.floor(x) % NG, yi = Math.floor(y) % NG, fx = x - Math.floor(x), fy = y - Math.floor(y), u = fx * fx * (3 - 2 * fx), v = fy * fy * (3 - 2 * fy);
+    const a = tab[yi * (NG + 1) + xi], b = tab[yi * (NG + 1) + xi + 1], c2 = tab[(yi + 1) * (NG + 1) + xi], d = tab[(yi + 1) * (NG + 1) + xi + 1]; return a + (b - a) * u + (c2 - a) * v + (a - b - c2 + d) * u * v; };
+  const fbm = (x, y) => 0.5 * vn(x * 4, y * 4) + 0.3 * vn(x * 9 + 5, y * 9 + 3) + 0.2 * vn(x * 21 + 9, y * 21 + 7);
+  const im = x2.createImageData(256, 256);
+  for (let j = 0; j < 256; j++) for (let i = 0; i < 256; i++) {
+    const x = i / 256, y = j / 256, rr = Math.hypot((x - 0.5) * 2, (y - 0.5) * 2) + (fbm(x, y) - 0.5) * 0.6;
+    const a = (1 - sm(0.2, 0.92, rr)) * (0.35 + 0.65 * fbm(x * 0.8 + 0.31, y * 0.8 + 0.57)) * 0.9;
+    im.data[(j * 256 + i) * 4 + 3] = Math.round(cl(a) * 255);
+  }
+  x2.putImageData(im, 0, 0);
   const tx = new THREE.CanvasTexture(c); tx.colorSpace = THREE.SRGBColorSpace;
   const m = new THREE.Mesh(new THREE.PlaneGeometry(2 * r * 1.3, 2 * r).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ color: 0x0b0907, map: tx, transparent: true, roughness: 1, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 }));
   m.receiveShadow = true; return m;
@@ -348,12 +356,11 @@ function lupaEstado(t) {
 }
 // cámara de la lupa: el paquete entero; luego se acerca a la celda 0 y sigue el frente de la cadena
 function bcamVec(t) {
-  const c = BBOX.getCenter(V()), sz = BBOX.getSize(V()), R0 = Math.max(sz.x, sz.z) * 1.25;
+  const c = BBOX.getCenter(V()), sz = BBOX.getSize(V()), R0 = Math.max(sz.x, sz.z) * 0.98;
   const a0 = -0.5 + 0.08 * (t - T.bateria);
   const lejos = [c.x + R0 * Math.sin(a0), c.y + R0 * 0.95, c.z + R0 * Math.cos(a0), c.x, c.y, c.z];
   // el frente: entre las celdas 0..4 según el tiempo
-  const fr = cl((t - T.celda) / Math.max(0.5, T.por4 - 0.3 - T.celda));
-  const fi = Math.min((BAT.n || 40) - 1, 4 * fr), i0 = Math.floor(fi), u = fi - i0;
+  const fi = Math.min((BAT.n || 40) - 1, mx(0, 0.75, e2(pr(t, T.enciende - 0.3, 0.7))) + mx(0, 1.4, e2(pr(t, T.lado - 0.3, 0.7)))), i0 = Math.floor(fi), u = fi - i0;   // en la celda 0; al «enciende», hacia la 1; luego sigue el frente
   const p = BAT.celda(i0).lerp(BAT.celda(Math.min((BAT.n || 40) - 1, i0 + 1)), u); BAT.G.localToWorld(p);
   const d = 0.17, a1 = -0.45 + 0.05 * (t - T.celda);
   const cerca = [p.x + d * Math.sin(a1), p.y + d * 0.95, p.z + d * Math.cos(a1), p.x, p.y, p.z];
@@ -369,6 +376,9 @@ function shot(t0, fn, tag, corte = false) { SH.push({ t0, fn, tag, corte }); }
 function curShot(t) { let s = SH[0]; for (const x of SH) if (t >= x.t0) s = x; return s; }
 const look = (tg, off, fov = 40) => { const p = tg.clone().add(off); return [p.x, p.y, p.z, tg.x, tg.y, tg.z, fov]; };
 const lookAt = (p, tg, fov = 40) => [p.x, p.y, p.z, tg.x, tg.y, tg.z, fov];
+// cámara en P; «foco» sale «despl» por debajo del centro (fracción de media pantalla; 0,27 ≈ y 1220 px, entre las tarjetas y el rótulo)
+const apunta = (P, foco, despl, fov) => { const D = foco.clone().sub(P), dist = D.length(); D.normalize(); const U = V(0, 1, 0).addScaledVector(D, -D.y).normalize();
+  return lookAt(P, foco.clone().addScaledVector(U, dist * despl * Math.tan(fov * Math.PI / 360)), fov); };
 let DECK, BATW, NOZ, NOZD, LZP, DECKA, REJ = [], JETS = [];
 const flash = t => { const u = ((t % 0.9) + 0.9) % 0.9; return (u < 0.07 || (u > 0.14 && u < 0.21)) ? 1 : 0; };   // destello doble de las luces azules
 
@@ -440,16 +450,20 @@ function setupTimes() {
   shot(T.por3 - 0.3, t => { const k = e2(pr(t, T.por3 - 0.3, T.por4 - T.por3)), a = mx(0.35, 0.95, k);
     return lookAt(V(deck.x + mx(1.7, 2.1, k) * Math.sin(a), mx(0.75, 1.05, k), deck.z + mx(1.7, 2.1, k) * Math.cos(a)), deck.clone().add(V(0, mx(0.95, 1.05, k), 0)), 46); }, 'lupa');
   // 3 · «Por eso, desde 2026, la norma le da letra propia: clase L»: el dron sube sobre la calle
-  shot(T.por4 - 0.3, t => { const k = e3(pr(t, T.por4 - 0.3, T.y5 - T.por4)); return lookAt(V(mx(-1.4, -3.4, k), mx(2.0, 12.5, k), mx(1.2, 3.6, k)), V(mx(0.3, 0.9, k), mx(0.6, 0.2, k), mx(-4.6, -4.0, k)), mx(48, 50, k)); }, 'dron', true);
+  shot(T.por4 - 0.3, t => { const k = e3(pr(t, T.por4 - 0.3, T.y5 - T.por4)); const P = V(mx(1.25, 1.4, k), mx(2.0, 12.5, k), mx(0.8, 3.4, k)), F = V(mx(0.2, 0.5, k), mx(0.5, 0.2, k), mx(-4.9, -4.3, k));
+    // con la ficha de la norma en pantalla, el patinete baja al tercio de abajo (entre la ficha y el rótulo): se apunta un poco por encima
+    const D = F.clone().sub(P), dist = D.length(); D.normalize(); const U = V(0, 1, 0).addScaledVector(D, -D.y).normalize();
+    const th = 0.112 * e2(pr(t, T.desde - 0.35, 0.7));
+    return lookAt(P, F.clone().addScaledVector(U, dist * Math.tan(th)), mx(46, 50, k)); }, 'dron', true);   // sale por el hueco entre los dos bomberos (nadie tapa el patinete)
   // 4 · «Y no basta con ahogar las llamas: hay que enfriarla»: por detrás del bombero de la manguera
   shot(T.y5 - 0.3, t => { const k = e2(pr(t, T.y5 - 0.3, T.se6 - T.y5)), h = b2();
     return lookAt(h.clone().addScaledVector(f2, mx(-1.25, -0.85, k)).addScaledVector(r2, mx(0.72, 0.6, k)).add(V(0, mx(0.3, 0.18, k), 0)), deck.clone().add(V(0, mx(0.45, 0.32, k), 0)), mx(46, 42, k)); }, 'agua', true);
   // 5 · «Se apagan las llamas. ¿Qué haces?»: cerca del patinete que humea, girando
-  shot(T.se6 - 0.3, t => { const k = e2(pr(t, T.se6 - 0.3, T.a - T.se6)), a = mx(0.45, 0.85, k);
-    return lookAt(V(deck.x + 1.65 * Math.sin(a), mx(0.7, 0.85, k), deck.z + 1.65 * Math.cos(a)), deck.clone().add(V(0, 0.45, 0)), 44); }, 'humea', true);
+  shot(T.se6 - 0.3, t => { const k = e2(pr(t, T.se6 - 0.3, T.a - T.se6)), a = mx(0.45, 0.8, k), r = mx(2.1, 2.25, k);   // el patinete entero, humeando
+    return apunta(V(deck.x + r * Math.sin(a), mx(1.2, 1.38, k), deck.z + r * Math.cos(a)), deck.clone().add(V(0, 0.28, 0)), 0.12, 42); }, 'humea', true);
   // 6 · las tres respuestas: el dron alrededor, el patinete abajo
-  shot(T.a - 0.3, t => { const k = e2(pr(t, T.a - 0.3, T.compartir - T.a)), a = mx(0.75, -0.25, k), d = mx(4.2, 4.8, k);
-    return lookAt(V(deck.x + d * Math.sin(a), mx(2.6, 3.4, k), deck.z + d * Math.cos(a)), deck.clone().add(V(0, mx(1.9, 2.2, k), 0)), 46); }, 'pregunta', true);
+  shot(T.a - 0.3, t => { const k = e2(pr(t, T.a - 0.3, T.compartir - T.a)), a = mx(0.75, 0.2, k), d = mx(4.2, 4.8, k);   // por el hueco entre los bomberos
+    return apunta(V(deck.x + d * Math.sin(a), mx(2.6, 3.4, k), deck.z + d * Math.cos(a)), deck.clone().add(V(0, 0.3, 0)), 0.27, 46); }, 'pregunta', true);
   // 7 · ¡mándaselo! y la marca: el dron se va calle arriba
   shot(T.compartir - 0.3, t => { const k = e3(pr(t, T.compartir - 0.3, T.end - T.compartir)); return lookAt(V(mx(3.2, 8.5, k), mx(4.5, 14, k), mx(3.8, 4.4, k)), V(mx(0.2, -1, k), mx(1.2, 1.0, k), -4.6), mx(48, 52, k)); }, 'cierre', true);
 }

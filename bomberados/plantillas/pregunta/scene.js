@@ -575,7 +575,12 @@ function share(t) {
     g.strokeStyle = GOLD; g.lineWidth = 4; g.stroke();
     g.beginPath(); g.arc(x, y - 18, 26, 0, 7); g.fillStyle = GOLD; g.fill();            // cabeza
     g.beginPath(); g.ellipse(x, y + 42, 44, 30, 0, Math.PI, 0); g.fill();               // hombros
-    txt(lab, x, y + 122, lab.length > 22 ? 20 : lab.length > 4 ? 24 : 34, GOLD, 700, 'center', 'SpaceMono');
+    // etiqueta legible sobre cualquier fondo: letra de los rótulos sobre una píldora oscura (cabe en la pantalla)
+    let fl = lab.length > 4 ? 40 : 48; g.font = `400 ${fl}px ${DISPLAY}`;
+    const mw = 2 * Math.min(x, 1080 - x) - 40, tw = g.measureText(lab).width; if (tw > mw) fl = Math.floor(fl * mw / tw);
+    g.font = `400 ${fl}px ${DISPLAY}`; const wl = g.measureText(lab).width + 28;
+    g.fillStyle = 'rgba(14,12,14,0.86)'; rr(x - wl / 2, y + 128 - fl * 0.92, wl, fl * 1.18, 12); g.fill();
+    txt(lab, x, y + 128, fl, GOLD, 400, 'center', DISPLAY);
   }
   const u = eio(prog(t, CUE.compartir, 1.2));
   const px = lerp(ax + 90, bx - 90, u), py = y - 150 * Math.sin(Math.PI * u);
