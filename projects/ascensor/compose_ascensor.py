@@ -85,6 +85,8 @@ def init():
     # (web/palacio.js, plano «salvo»): sin subtítulo abajo, para no leerla dos veces a la vez (como la cita de Tesla del Niágara)
     a, b = at("Todo", 8), LINES[7]["words"][-1]["end"]
     SUBS.chunks = [c for c in SUBS.chunks if not (a <= c["words"][0]["start"] <= b)]
+    # «1854.» también: el plano «desenlace» lo escribe arriba («NUEVA YORK · 1854») mientras se oye
+    SUBS.chunks = [c for c in SUBS.chunks if norm(c["words"][0]["w"]) != norm("1854")]
 
 
 # ---------------------------------------------------------------- efectos sintetizados (lo que no está en la biblioteca)
