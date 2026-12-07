@@ -625,6 +625,20 @@ datos oficiales, respuesta al final y pregunta de bando al cierre («¿abogado o
   (`render_chunk.sh`, ramas `render-ascensor-f1…f10` y `p1…p7`; tardan ≈ 2–5 min por trozo de 50–370 fotogramas) y recogido con
   `fetch_all.sh`. Límites revisados: 3–4 fotogramas oscuros en movimiento, salvo el final del ascensor de hoy (≈ 50,4–50,82 s), que se
   oscurecía 0,45 s con 14 fotogramas casi negros → se acorta a 4–6 (regla de Javi: nada de fundidos).
+  **Lecciones del render y el montaje (7-12)**:
+  - **Oscuro en movimiento ≠ corte escondido**: medir el brillo medio de cada fotograma en los límites. Subir hacia lo oscuro en 0,45 s se
+    lee como un fundido aunque la cámara se mueva. Lo que funciona es una «tapa»: algo negro a ≈ 20 cm del objetivo, con el borde suave, que
+    cruza el cuadro en 3–4 fotogramas (`ascensor.js`, plano «cierre»). Un objeto del decorado a 3–4 m tarda más de 1 s en cruzar.
+  - **Máquinas de ayuda**: rapidísimas (2–5 min por trozo). Se niegan, con razón, a renderizar una pieza si el último commit no dice que
+    está terminada: escribirlo en el mensaje del commit ANTES de mandarles el trozo. Un trozo por máquina, y la que acaba primero se lleva
+    el siguiente (o dos encadenados con `&&`).
+  - **`fetch_all.sh` solo añade los fotogramas que faltan**: para repetir un tramo, apartar antes sus fotogramas (`out/viejos/`) y volver a
+    lanzar `fetch_all.sh` (monta solo cuando están todos).
+  - **Texto escrito en la escena = sin subtítulo** también para fechas y lugares («NUEVA YORK · 1854» → fuera el subtítulo «1854.»).
+  - **Pendiente para `gente.js`** (lo pidió el subagente del palacio): crinolinas que desde arriba parecen bolas lisas de colores vivos →
+    campana con pliegues y colores apagados; botas de plástico brillante → cuero mate; la mano de maniquí del ayudante; mezclar 0,2–0,3 s al
+    cambiar de modo («mirar» → «susto», «aplaudir» → «sombreros»); caras de máscara incluso a 3–6 m. Y en `main.js`, el camino `sat`
+    (desaturar) cuesta ≈ 0,5 s por fotograma: podría ir en una pasada sin MSAA.
   Idea para otro vídeo con este inicio: Betty Lou Oliver (28-7-1945), la ascensorista que cayó 75 pisos en el Empire State después de que
   un bombardero B-25 chocara contra el edificio, y sobrevivió (Guinness: la caída en ascensor más larga sobrevivida).
 - **«Lotería de Navidad: ¿cuánto te devuelve de verdad tu décimo?» (`projects/loteria_navidad/`, 1-12-2026): elegida por Javi** entre cuatro ideas
