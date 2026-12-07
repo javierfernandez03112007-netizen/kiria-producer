@@ -164,7 +164,7 @@ function materiales() {
     templado: new THREE.MeshStandardMaterial({ color: 0x7d8288, metalness: 1, roughness: 0.3 }),
     negro: new THREE.MeshStandardMaterial({ color: 0x17181a, metalness: 0.1, roughness: 0.6 }),
     caja: new THREE.MeshStandardMaterial({ color: 0x33373c, metalness: 0.4, roughness: 0.48 }),
-    seccion: new THREE.MeshStandardMaterial({ color: 0xcfcbc3, metalness: 0.2, roughness: 0.55 }),  // caras cortadas (cabina)
+    seccion: new THREE.MeshStandardMaterial({ color: 0x26292c, metalness: 0.3, roughness: 0.55 }),  // caras cortadas (cabina): el gris acero del bastidor, algo más oscuro (claras, de cerca parecían un fallo)
     corteAcero: new THREE.MeshStandardMaterial({ color: 0xb9bcc0, metalness: 1, roughness: 0.36, normalMap: cep.nor, normalScale: new THREE.Vector2(0.3, 0.3), roughnessMap: cep.rough }),   // corte mecanizado de la caja del paracaídas
     cuna: new THREE.MeshStandardMaterial({ color: 0x59606a, metalness: 0.85, roughness: 0.3 }),      // cuñas: acero templado azulado…
     diente: new THREE.MeshStandardMaterial({ color: 0xd2d5d9, metalness: 1, roughness: 0.2 }),       // …con la cara dentada rectificada
@@ -882,7 +882,10 @@ function clavesParacaidas(o, K) {
   const Q = V(-0.06, -0.62, 1.15), Ql = V(-0.76, -0.56, 0.12);
   const P2 = V(-0.25, -0.56, 0.05), L2 = V(-0.80, -0.60, 0.0);
   const vQ = P2.clone().sub(Q).multiplyScalar(1.5 / (T.tP2 - T.tQ)), vQl = L2.clone().sub(Ql).multiplyScalar(1.5 / (T.tP2 - T.tQ));
-  const P2b = P2.clone().add(V(-0.03, 0, 0)), vP2 = V(-0.03 / (T.tP2b - T.tP2), 0, 0);   // se arrima despacio
+  // mientras muerden, la cámara se sigue arrimando a la caja por su línea de mirada (12 cm, con arranque y frenada suaves, sin pararse)
+  // y de ahí sale, curvando, a la vista entera
+  const haciaCaja = L2.clone().sub(P2).normalize();
+  const P2b = P2.clone().addScaledVector(haciaCaja, 0.12), vP2 = haciaCaja.clone().multiplyScalar(0.05), vP2b = haciaCaja.clone().multiplyScalar(0.04);
   const P3 = PH.clone().addScaledVector(VH, -(dur - T.tP3));
   const paso = (p, f) => ({ p, l: p, f });
   // subida: por delante del corte; mira la cabina que cae, luego arriba, y al final el limitador
@@ -908,7 +911,7 @@ function clavesParacaidas(o, K) {
     { t: T.tQ0, p: Q0, l: GR, f: 42, ap: cab, al: cab, vp: vQ0 },                                          // la grapa, desde arriba
     { t: T.tQ, p: Q, l: Ql, f: 40, ap: cab, al: cab, vp: vQ, vl: vQl },                                    // palanca, cable y caja
     { t: T.tP2, p: P2, l: L2, f: 36, ap: cab, al: cab, vp: vP2 },                                          // dentro de la caja (por el corte)
-    { t: T.tP2b, p: P2b, l: L2, f: 36, ap: cab, al: cab, vp: vP2.clone().multiplyScalar(0.5) },
+    { t: T.tP2b, p: P2b, l: L2, f: 36, ap: cab, al: cab, vp: vP2b },
     { t: T.tP3, p: P3, l: LH, f: 42, ap: cab, al: cab, vp: VH },                                            // el paracaídas en su guía
     { t: dur, p: PH, l: LH, f: 42, ap: cab, al: cab, vp: VH },
   ];

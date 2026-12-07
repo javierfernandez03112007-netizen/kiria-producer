@@ -1253,7 +1253,7 @@ export function plano(S, nombre, tl, o = {}) {
   const r = { entorno: 'taller', entornoOpc: { int: 0.55, fondo: 0x000000 }, rotulos: [], exposicion: 1.0, mb: 0 };
   const T = nombre === 'fabrica' ? tl : DUR_F + tl;           // los dos planos son un solo recorrido de cámara
   const rp = CAE.rompia, ts = T - DUR_F - rp;
-  if (nombre === 'fabrica') r.fundido = 1 - sm(tl, 0, 0.034);    // el primer fotograma, negro del todo (el pie derecho lo tapa)
+  if (nombre === 'fabrica') r.fundido = 1 - sm(tl, 0.008, 0.04);    // el primer fotograma, negro del todo; luego el pie derecho lo tapa
   const st = estado(S, ts, rp);
   posarGente(ts);
   for (const d of [...P.PO.L, ...P.PO.sube]) d.m.visible = false; P.PO.velo.visible = false; P.PO.velo2.visible = false;
