@@ -474,6 +474,7 @@ export async function makeChalet(R, opts = {}) {
 
   // --- ventanas de los lados y de atrás (persianas bajadas, sin hueco)
   const falsa = (eje, s, a0, a1, y0, y1) => {
+    if (eje === 'x' && s > 0) [a0, a1] = [-a1, -a0];          // a0..a1: z del mundo a lo largo del muro lateral
     const m = eje === 'x' ? M4(s * 5, 0, 0, s * PI / 2) : M4(0, 0, -9, PI);
     conM(m, () => {
       caja(mSill, a0 - 0.05, a1 + 0.05, y0 - 0.035, y0, -0.02, 0.045);
@@ -482,7 +483,7 @@ export async function makeChalet(R, opts = {}) {
     });
   };
   falsa('x', 1, -2.5, -1.3, 0.95, 2.25); falsa('x', 1, -6.2, -5.0, 4.05, 5.25); falsa('x', 1, -2.5, -1.3, 4.05, 5.25);
-  falsa('x', -1, 1.3, 2.5, 4.05, 5.25); falsa('x', -1, 5.4, 6.6, 0.95, 2.25);
+  falsa('x', -1, -2.5, -1.3, 4.05, 5.25); falsa('x', -1, -6.6, -5.4, 0.95, 2.25);
   falsa('z', 1, -3.4, -2.0, 4.05, 5.25); falsa('z', 1, 1.8, 3.4, 0.95, 2.25); falsa('z', 1, 1.8, 3.4, 4.05, 5.25);
 
   // --- porche y balcón
@@ -621,7 +622,7 @@ export async function makeChalet(R, opts = {}) {
   plano(mIP, 0.4, YK - Y0, '-x', 0.6, (Y0 + YK) / 2, -4.8, hsP, holP);
   plano(mIP, 0.9, YK - Y0, '+x', -0.6, (Y0 + YK) / 2, -0.75, hsP, holP);
   for (const [z, o2] of [[-4.6, '+z'], [-3.8, '-z']]) plano(mIP, 0.12, 2.2 - Y0, o2, 0.66, (Y0 + 2.2) / 2, z, hsP, holP);
-  plano(mIP, 0.12, 0.8, '-y', 0.66, 2.2, -4.2, hsP, holP);
+  plano(mIP, 0.12, 0.8, '-y', 0.66, 2.2, -4.2, hsP, holP); plano(mIS, 0.12, 0.8, '+y', 0.66, Y0, -4.2, hsP, () => 0.6);
   plano(mIP, 0.1, 2.25 - Y0, '-z', -0.55, (Y0 + 2.25) / 2, -MUR - 0.001, hsP, holP); plano(mIP, 0.1, 2.25 - Y0, '-z', 0.55, (Y0 + 2.25) / 2, -MUR - 0.001, hsP, holP);
   plano(mIP, 1.2, YK - 2.25, '-z', 0, (2.25 + YK) / 2, -MUR - 0.001, hsP, holP);
   { const a = Math.atan2(ST.tab, ST.paso), l = (ST.z0 + 5.0) / Math.cos(a) + 0.1, g = new THREE.BoxGeometry(0.06, 0.07, l).rotateX(a)
@@ -697,7 +698,7 @@ export async function makeChalet(R, opts = {}) {
   pl(mAsf, -150, 150, 7.0, 14.0, YC, 3.5);
   for (let x = -147; x < 150; x += 7.5) { const g = new THREE.PlaneGeometry(3.0, 0.12).rotateX(-PI / 2).translate(x, YC + 0.003, 10.5); add(mPint, g); }
   for (const z of [7.25, 13.75]) { const g = new THREE.PlaneGeometry(300, 0.1).rotateX(-PI / 2).translate(0, YC + 0.003, z); add(mPint, g); }
-  { const g = new THREE.PlaneGeometry(1600, 1600).rotateX(-PI / 2).translate(0, -0.06, 0); R.uvMundo(g, 7); add(mLejos, g); }
+  { const g = new THREE.PlaneGeometry(1600, 1600).rotateX(-PI / 2).translate(0, -0.3, 0); R.uvMundo(g, 7); add(mLejos, g); }
   pl(mAsf, -150, 150, -48, -41, -0.01, 3.5);
 
   // --- valla: murete con albardilla, pilares y verja; puertas
