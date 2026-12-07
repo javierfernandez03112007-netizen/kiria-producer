@@ -29,8 +29,8 @@ COUNT_LINE = V.get("count_line", 2)    # frase tras la que va la cuenta atrás
 PAUSE = {int(k): v for k, v in V.get("pause", {}).items()}   # pausa tras la frase i (antes del atempo)
 PAUSE_DEF = V.get("pause_def", 0.24)
 CORTAR = V.get("cortar", True)        # false = respetar todas las pausas de la toma (Javi, 6 nov: «respeta los tiempos e intervalos»)
-INNER_MAX = 0.17      # silencios internos (comas, puntos dentro de la frase) como máximo
-INNER_LONG = 0.3      # … y el «¿Verdadero o falso?» del gancho: pausa dramática dentro de la frase
+INNER_MAX = V.get("inner_max", 0.17)      # silencios internos (comas, puntos dentro de la frase) como máximo
+INNER_LONG = V.get("inner_long", 0.3)     # … y el «¿Verdadero o falso?» del gancho: pausa dramática dentro de la frase
 
 
 NUM = "cero uno dos tres cuatro cinco seis siete ocho nueve diez once doce trece catorce quince dieciseis diecisiete dieciocho diecinueve veinte".split()

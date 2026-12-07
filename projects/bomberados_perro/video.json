@@ -1,0 +1,264 @@
+{
+ "formato": "perro",
+ "estilo": "app",
+ "voz": {
+  "tempo": 1.0,
+  "count": 0,
+  "count_line": 0,
+  "cortar": true,
+  "pause_def": 0.5,
+  "inner_max": 0.24,
+  "inner_long": 0.4,
+  "pause": {
+   "6": 0.6
+  }
+ },
+ "realce": [
+  "compartir",
+  "marca"
+ ],
+ "compartir_a": "QUIEN TENGA PERRO",
+ "compartir_titulo": "¿A QUIÉN SE LO MANDAS?",
+ "portada": {
+  "titulo": "¿Y SI DENTRO ESTÁ TU PERRO?",
+  "etiqueta": "EL BOMBERO NO ENTRA",
+  "t": 0.5,
+  "oscurecer": true
+ },
+ "mezcla": {
+  "sfx": 0.85,
+  "ganancia": 0.0
+ },
+ "cues": {
+  "perro1": [
+   "perro",
+   1,
+   1
+  ],
+  "y1": [
+   "y",
+   1,
+   1
+  ],
+  "no1": [
+   "NO",
+   1,
+   1
+  ],
+  "no2": [
+   "No",
+   1,
+   2
+  ],
+  "manda": [
+   "manda",
+   1,
+   2
+  ],
+  "regla": [
+   "regla",
+   1,
+   2
+  ],
+  "arriesgar": [
+   "Arriesgar",
+   1,
+   3
+  ],
+  "mucho": [
+   "MUCHO",
+   1,
+   3
+  ],
+  "vida3": [
+   "vida",
+   1,
+   3
+  ],
+  "poco": [
+   "Poco",
+   1,
+   3
+  ],
+  "cosas": [
+   "cosas",
+   1,
+   3
+  ],
+  "y3": [
+   "Y",
+   1,
+   3
+  ],
+  "nada": [
+   "NADA",
+   1,
+   3
+  ],
+  "perdido": [
+   "perdido",
+   1,
+   3
+  ],
+  "muchas": [
+   "Muchas",
+   1,
+   4
+  ],
+  "sacan": [
+   "sacan",
+   1,
+   4
+  ],
+  "y4": [
+   "y",
+   1,
+   4
+  ],
+  "reaniman": [
+   "reaniman",
+   1,
+   4
+  ],
+  "oxigeno": [
+   "oxígeno",
+   1,
+   4
+  ],
+  "pero": [
+   "Pero",
+   1,
+   5
+  ],
+  "polemica": [
+   "polémica",
+   1,
+   5
+  ],
+  "desde": [
+   "desde",
+   1,
+   5
+  ],
+  "anio": [
+   "2022",
+   1,
+   5
+  ],
+  "ley": [
+   "ley",
+   1,
+   5
+  ],
+  "tu5": [
+   "tu",
+   1,
+   5
+  ],
+  "no5": [
+   "NO",
+   1,
+   5
+  ],
+  "cosa5": [
+   "cosa",
+   1,
+   5
+  ],
+  "es5": [
+   "Es",
+   1,
+   5
+  ],
+  "ser": [
+   "ser",
+   1,
+   5
+  ],
+  "vivo": [
+   "vivo",
+   1,
+   5
+  ],
+  "sensibilidad": [
+   "sensibilidad",
+   1,
+   5
+  ],
+  "entonces": [
+   "Entonces",
+   1,
+   6
+  ],
+  "cuenta": [
+   "cuenta",
+   1,
+   6
+  ],
+  "vida6": [
+   "vida",
+   1,
+   6
+  ],
+  "o6": [
+   "o",
+   1,
+   6
+  ],
+  "cosa6": [
+   "cosa",
+   1,
+   6
+  ],
+  "si7": [
+   "Si",
+   1,
+   7
+  ],
+  "entrarias": [
+   "entrarías",
+   1,
+   7
+  ],
+  "a": [
+   "A",
+   1,
+   7
+  ],
+  "b": [
+   "B",
+   1,
+   7
+  ],
+  "c": [
+   "C",
+   1,
+   7
+  ],
+  "mas": [
+   "más",
+   1,
+   7
+  ],
+  "compartir": [
+   "Mándaselo",
+   1,
+   8
+  ],
+  "acierta": [
+   "alguien",
+   1,
+   8
+  ],
+  "descripcion": [
+   "Opositas",
+   1,
+   9
+  ],
+  "marca": [
+   "Bomberados",
+   1,
+   9
+  ]
+ }
+}

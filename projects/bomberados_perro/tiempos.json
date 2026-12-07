@@ -1,0 +1,625 @@
+[
+ {
+  "text": "Tu casa está ardiendo. Tu perro sigue dentro… y el bombero NO entra.",
+  "start": 0.06,
+  "end": 4.77,
+  "words": [
+   {
+    "w": "Tu",
+    "start": 0.06,
+    "end": 0.3
+   },
+   {
+    "w": "casa",
+    "start": 0.3,
+    "end": 0.54
+   },
+   {
+    "w": "está",
+    "start": 0.54,
+    "end": 0.78
+   },
+   {
+    "w": "ardiendo.",
+    "start": 0.78,
+    "end": 1.64
+   },
+   {
+    "w": "Tu",
+    "start": 1.64,
+    "end": 1.77
+   },
+   {
+    "w": "perro",
+    "start": 1.77,
+    "end": 2.17
+   },
+   {
+    "w": "sigue",
+    "start": 2.17,
+    "end": 2.49
+   },
+   {
+    "w": "dentro…",
+    "start": 2.49,
+    "end": 3.29
+   },
+   {
+    "w": "y",
+    "start": 3.29,
+    "end": 3.38
+   },
+   {
+    "w": "el",
+    "start": 3.38,
+    "end": 3.49
+   },
+   {
+    "w": "bombero",
+    "start": 3.49,
+    "end": 4.13
+   },
+   {
+    "w": "NO",
+    "start": 4.13,
+    "end": 4.37
+   },
+   {
+    "w": "entra.",
+    "start": 4.37,
+    "end": 4.77
+   }
+  ]
+ },
+ {
+  "text": "No es que no quiera: manda una regla.",
+  "start": 5.27,
+  "end": 7.32,
+  "words": [
+   {
+    "w": "No",
+    "start": 5.27,
+    "end": 5.39
+   },
+   {
+    "w": "es",
+    "start": 5.39,
+    "end": 5.55
+   },
+   {
+    "w": "que",
+    "start": 5.55,
+    "end": 5.71
+   },
+   {
+    "w": "no",
+    "start": 5.71,
+    "end": 5.87
+   },
+   {
+    "w": "quiera:",
+    "start": 5.87,
+    "end": 6.39
+   },
+   {
+    "w": "manda",
+    "start": 6.39,
+    "end": 6.81
+   },
+   {
+    "w": "una",
+    "start": 6.81,
+    "end": 7.05
+   },
+   {
+    "w": "regla.",
+    "start": 7.05,
+    "end": 7.32
+   }
+  ]
+ },
+ {
+  "text": "Arriesgar MUCHO por una vida. Poco, por las cosas. Y NADA… por lo que ya está perdido.",
+  "start": 7.82,
+  "end": 13.34,
+  "words": [
+   {
+    "w": "Arriesgar",
+    "start": 7.82,
+    "end": 8.5
+   },
+   {
+    "w": "MUCHO",
+    "start": 8.5,
+    "end": 8.9
+   },
+   {
+    "w": "por",
+    "start": 8.9,
+    "end": 9.06
+   },
+   {
+    "w": "una",
+    "start": 9.06,
+    "end": 9.38
+   },
+   {
+    "w": "vida.",
+    "start": 9.38,
+    "end": 9.77
+   },
+   {
+    "w": "Poco,",
+    "start": 9.77,
+    "end": 10.34
+   },
+   {
+    "w": "por",
+    "start": 10.34,
+    "end": 10.57
+   },
+   {
+    "w": "las",
+    "start": 10.57,
+    "end": 10.81
+   },
+   {
+    "w": "cosas.",
+    "start": 10.81,
+    "end": 11.34
+   },
+   {
+    "w": "Y",
+    "start": 11.34,
+    "end": 11.56
+   },
+   {
+    "w": "NADA…",
+    "start": 11.56,
+    "end": 12.14
+   },
+   {
+    "w": "por",
+    "start": 12.14,
+    "end": 12.239
+   },
+   {
+    "w": "lo",
+    "start": 12.239,
+    "end": 12.36
+   },
+   {
+    "w": "que",
+    "start": 12.36,
+    "end": 12.52
+   },
+   {
+    "w": "ya",
+    "start": 12.52,
+    "end": 12.76
+   },
+   {
+    "w": "está",
+    "start": 12.76,
+    "end": 13.0
+   },
+   {
+    "w": "perdido.",
+    "start": 13.0,
+    "end": 13.34
+   }
+  ]
+ },
+ {
+  "text": "Muchas veces lo sacan… y hasta lo reaniman con oxígeno.",
+  "start": 13.84,
+  "end": 16.95,
+  "words": [
+   {
+    "w": "Muchas",
+    "start": 13.84,
+    "end": 14.1
+   },
+   {
+    "w": "veces",
+    "start": 14.1,
+    "end": 14.42
+   },
+   {
+    "w": "lo",
+    "start": 14.42,
+    "end": 14.66
+   },
+   {
+    "w": "sacan…",
+    "start": 14.66,
+    "end": 15.33
+   },
+   {
+    "w": "y",
+    "start": 15.33,
+    "end": 15.417
+   },
+   {
+    "w": "hasta",
+    "start": 15.417,
+    "end": 15.62
+   },
+   {
+    "w": "lo",
+    "start": 15.62,
+    "end": 15.78
+   },
+   {
+    "w": "reaniman",
+    "start": 15.78,
+    "end": 16.34
+   },
+   {
+    "w": "con",
+    "start": 16.34,
+    "end": 16.5
+   },
+   {
+    "w": "oxígeno.",
+    "start": 16.5,
+    "end": 16.95
+   }
+  ]
+ },
+ {
+  "text": "Pero aquí viene la polémica: desde 2022, para la ley, tu perro ya NO es una cosa. Es un ser vivo con sensibilidad.",
+  "start": 17.43,
+  "end": 25.25,
+  "words": [
+   {
+    "w": "Pero",
+    "start": 17.43,
+    "end": 17.62
+   },
+   {
+    "w": "aquí",
+    "start": 17.62,
+    "end": 17.86
+   },
+   {
+    "w": "viene",
+    "start": 17.86,
+    "end": 18.26
+   },
+   {
+    "w": "la",
+    "start": 18.26,
+    "end": 18.34
+   },
+   {
+    "w": "polémica:",
+    "start": 18.34,
+    "end": 19.13
+   },
+   {
+    "w": "desde",
+    "start": 19.13,
+    "end": 19.42
+   },
+   {
+    "w": "2022,",
+    "start": 19.42,
+    "end": 20.58
+   },
+   {
+    "w": "para",
+    "start": 20.58,
+    "end": 20.7
+   },
+   {
+    "w": "la",
+    "start": 20.7,
+    "end": 20.86
+   },
+   {
+    "w": "ley,",
+    "start": 20.86,
+    "end": 21.38
+   },
+   {
+    "w": "tu",
+    "start": 21.38,
+    "end": 21.53
+   },
+   {
+    "w": "perro",
+    "start": 21.53,
+    "end": 21.93
+   },
+   {
+    "w": "ya",
+    "start": 21.93,
+    "end": 22.25
+   },
+   {
+    "w": "NO",
+    "start": 22.25,
+    "end": 22.49
+   },
+   {
+    "w": "es",
+    "start": 22.49,
+    "end": 22.73
+   },
+   {
+    "w": "una",
+    "start": 22.73,
+    "end": 22.97
+   },
+   {
+    "w": "cosa.",
+    "start": 22.97,
+    "end": 23.48
+   },
+   {
+    "w": "Es",
+    "start": 23.48,
+    "end": 23.59
+   },
+   {
+    "w": "un",
+    "start": 23.59,
+    "end": 23.75
+   },
+   {
+    "w": "ser",
+    "start": 23.75,
+    "end": 23.99
+   },
+   {
+    "w": "vivo",
+    "start": 23.99,
+    "end": 24.39
+   },
+   {
+    "w": "con",
+    "start": 24.39,
+    "end": 24.63
+   },
+   {
+    "w": "sensibilidad.",
+    "start": 24.63,
+    "end": 25.25
+   }
+  ]
+ },
+ {
+  "text": "Entonces… ¿cuenta como una vida, o como una cosa?",
+  "start": 25.75,
+  "end": 29.29,
+  "words": [
+   {
+    "w": "Entonces…",
+    "start": 25.75,
+    "end": 26.8
+   },
+   {
+    "w": "¿cuenta",
+    "start": 26.8,
+    "end": 27.19
+   },
+   {
+    "w": "como",
+    "start": 27.19,
+    "end": 27.51
+   },
+   {
+    "w": "una",
+    "start": 27.51,
+    "end": 27.83
+   },
+   {
+    "w": "vida,",
+    "start": 27.83,
+    "end": 28.22
+   },
+   {
+    "w": "o",
+    "start": 28.22,
+    "end": 28.4
+   },
+   {
+    "w": "como",
+    "start": 28.4,
+    "end": 28.72
+   },
+   {
+    "w": "una",
+    "start": 28.72,
+    "end": 29.04
+   },
+   {
+    "w": "cosa?",
+    "start": 29.04,
+    "end": 29.29
+   }
+  ]
+ },
+ {
+  "text": "Si el bombero fueras tú, ¿entrarías? A: sí, es una vida. B: solo si el riesgo es pequeño. C: no, mi vida vale más.",
+  "start": 29.89,
+  "end": 38.66,
+  "words": [
+   {
+    "w": "Si",
+    "start": 29.89,
+    "end": 29.953
+   },
+   {
+    "w": "el",
+    "start": 29.953,
+    "end": 30.03
+   },
+   {
+    "w": "bombero",
+    "start": 30.03,
+    "end": 30.51
+   },
+   {
+    "w": "fueras",
+    "start": 30.51,
+    "end": 30.91
+   },
+   {
+    "w": "tú,",
+    "start": 30.91,
+    "end": 31.29
+   },
+   {
+    "w": "¿entrarías?",
+    "start": 31.29,
+    "end": 32.19
+   },
+   {
+    "w": "A:",
+    "start": 32.19,
+    "end": 32.64
+   },
+   {
+    "w": "sí,",
+    "start": 32.64,
+    "end": 33.16
+   },
+   {
+    "w": "es",
+    "start": 33.16,
+    "end": 33.34
+   },
+   {
+    "w": "una",
+    "start": 33.34,
+    "end": 33.66
+   },
+   {
+    "w": "vida.",
+    "start": 33.66,
+    "end": 34.11
+   },
+   {
+    "w": "B:",
+    "start": 34.11,
+    "end": 34.65
+   },
+   {
+    "w": "solo",
+    "start": 34.65,
+    "end": 34.95
+   },
+   {
+    "w": "si",
+    "start": 34.95,
+    "end": 35.19
+   },
+   {
+    "w": "el",
+    "start": 35.19,
+    "end": 35.27
+   },
+   {
+    "w": "riesgo",
+    "start": 35.27,
+    "end": 35.75
+   },
+   {
+    "w": "es",
+    "start": 35.75,
+    "end": 35.91
+   },
+   {
+    "w": "pequeño.",
+    "start": 35.91,
+    "end": 36.52
+   },
+   {
+    "w": "C:",
+    "start": 36.52,
+    "end": 37.04
+   },
+   {
+    "w": "no,",
+    "start": 37.04,
+    "end": 37.51
+   },
+   {
+    "w": "mi",
+    "start": 37.51,
+    "end": 37.69
+   },
+   {
+    "w": "vida",
+    "start": 37.69,
+    "end": 38.01
+   },
+   {
+    "w": "vale",
+    "start": 38.01,
+    "end": 38.41
+   },
+   {
+    "w": "más.",
+    "start": 38.41,
+    "end": 38.66
+   }
+  ]
+ },
+ {
+  "text": "¡Mándaselo a alguien que tenga perro!",
+  "start": 39.07,
+  "end": 40.88,
+  "words": [
+   {
+    "w": "¡Mándaselo",
+    "start": 39.07,
+    "end": 39.69
+   },
+   {
+    "w": "a",
+    "start": 39.69,
+    "end": 39.85
+   },
+   {
+    "w": "alguien",
+    "start": 39.85,
+    "end": 40.09
+   },
+   {
+    "w": "que",
+    "start": 40.09,
+    "end": 40.25
+   },
+   {
+    "w": "tenga",
+    "start": 40.25,
+    "end": 40.57
+   },
+   {
+    "w": "perro!",
+    "start": 40.57,
+    "end": 40.88
+   }
+  ]
+ },
+ {
+  "text": "¿Opositas? ¡Bomberados!",
+  "start": 41.25,
+  "end": 43.01,
+  "words": [
+   {
+    "w": "¿Opositas?",
+    "start": 41.25,
+    "end": 42.125
+   },
+   {
+    "w": "¡Bomberados!",
+    "start": 42.125,
+    "end": 43.01
+   }
+  ]
+ }
+]
