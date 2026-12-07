@@ -839,9 +839,10 @@ function polvo(G) {
       s0: lerp(0.5, 0.9, rnd(i * 8.1)), s1: lerp(2.2, 3.6, rnd(i * 9.7)), d: 0.04 + rnd(i * 2.2) * 0.12, rot: rnd(i * 1.9) * 6 });
   }
   // velo final (delante de la cámara)
-  const velo = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: texPolvo(7), transparent: true, depthWrite: false, depthTest: false, opacity: 0, color: 0xe6dccb }));
+  const velo = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: texPolvo(7), transparent: true, depthWrite: false, depthTest: false, opacity: 0, color: 0xd8cfbf }));
   velo.renderOrder = 25; velo.frustumCulled = false; velo.visible = false; G.add(velo);
-  const velo2 = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ color: 0xe9e0d0, transparent: true, depthWrite: false, depthTest: false, opacity: 0 }));
+  // con exposición 1,6 y tone mapping Neutral, 0xdbd3c3 sale (243, 234, 217): el mismo crema con que empieza «muelle» (freno.js)
+  const velo2 = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ color: 0xdbd3c3, transparent: true, depthWrite: false, depthTest: false, opacity: 0 }));
   velo2.renderOrder = 26; velo2.frustumCulled = false; velo2.visible = false; G.add(velo2);
   return { L, sube, velo, velo2 };
 }

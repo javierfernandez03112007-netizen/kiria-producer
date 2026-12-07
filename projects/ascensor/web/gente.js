@@ -14,6 +14,9 @@
 //   multitud(S, { n, centro, radio, radioMin, puntos, mira, cerca, cercaDe, seed, sombras }) → THREE.Group;
 //                                                  G.userData.animar(t, modo, opc) con modo 'mirar' | 'murmullo' | 'aplaudir' |
 //                                                  'sombreros' | 'congelado' | 'susto' | 'andar'
+//                                                  Los de lejos (horneados, ≈ 2 mil triángulos cada uno) NO dan sombra salvo sombras: true
+//                                                  (los asientan manchas de contacto); los de cerca (personas de verdad) sí.
+//   El hacha: el filo toca algo delante del pecho hacia k ≈ 0,55–0,65 (mango horizontal); filo() da el punto en cada k.
 // Todas devuelven la Persona del kit (p.G, p.posar(nombre, o), p.ik, p.apuntar, p.pegar, p.puño, p.mundo) con p.sombrero (la malla del
 // sombrero, o null). Poses nuevas (además de las del kit; todas continuas en su fase o k, sin saltos):
 //   'mirar_arriba' { k, brazos: 'abajo'|'cruzados'|'espalda'|'juntas'|'pecho' } · 'aplaudir' { fase, alto } · 'sombrero_en_alto' { k, fase }
@@ -628,7 +631,7 @@ function crearSombrero(P, tipo, o = {}) {
     base = { y: L.top - 0.07, z: L.cab.z + 0.004, inc: -0.05 };
   } else if (tipo === 'gorra') {
     const m = new THREE.Mesh(geoGorra(a, b, LOD), T.pano(o.color ?? 0x2a2826, 3)); G.add(m);
-    const v = new THREE.Mesh(geoVisera(a + 0.006, b), T.cuero(0x111111, 3)); G.add(v);
+    const v = new THREE.Mesh(geoVisera(a + 0.006, b), T.pano(0x161412, 3)); G.add(v);      // visera mate (forrada de paño): sin reflejos del cielo
     base = { y: L.top - 0.06, z: L.cab.z + 0.0, inc: -0.12 };
   } else if (tipo === 'capota') {
     const mm = o.paja ? T.paja(o.color) : T.seda(o.color ?? 0x1c1c1e, 3), gc = geoCapota(CU[P.cuerpoN], LOD);
@@ -713,7 +716,6 @@ function agarrar(P, s, c, d, o = {}) {
   }
   fijarOrientacion(P, `wrist.${s}`, best);
   P.puño(s, o.cierre ?? 0.82);
-  if (P._dbg) { const w = enCuerpo(P, `wrist.${s}`), cc = enCuerpo(P, `wrist.${s}`, D.off.clone()); P._dbg.push({ s, objetivo: c.toArray().map(v => +v.toFixed(3)), centro: cc.toArray().map(v => +v.toFixed(3)), err: +cc.distanceTo(c).toFixed(3), hombro: enCuerpo(P, `upperarm01.${s}`).distanceTo(c).toFixed(3) }); }
   return best;
 }
 
@@ -1430,7 +1432,7 @@ function coloresInst(tipo, s) {
 const MODELOS = [
   ['caballero', { cuerpo: 'hombre', sombrero: 'copa', seed: 11 }, 'abajo'],
   ['caballero', { cuerpo: 'hombre_alto', sombrero: 'copa', seed: 12 }, 'cruzados'],
-  ['caballero', { cuerpo: 'hombre_ancho', sombrero: 'copa', seed: 13 }, 'espalda'],
+  ['caballero', { cuerpo: 'hombre_ancho', sombrero: 'copa', seed: 13 }, 'abajo'],
   ['caballero', { cuerpo: 'hombre', sombrero: 'bombin', seed: 14 }, 'abajo'],
   ['caballero', { cuerpo: 'hombre_ancho', sombrero: 'bombin', seed: 15 }, 'abajo'],
   ['dama', { seed: 21, chal: true }, 'juntas'],
@@ -1465,7 +1467,7 @@ function modeloHorneado(S, mi) {
       return [h, l, 0, 0];
     };
   };
-  const D = reducir(H, 0.034, extra, 0.024);
+  const D = reducir(H, 0.07, extra, 0.05);        // celdas grandes: ≈ 2 mil triángulos por persona (se ven a ≥ 6–9 m)
   const g = new THREE.BufferGeometry(), nc = D.nc;
   g.setAttribute('position', new THREE.BufferAttribute(D.P[0], 3));
   g.setAttribute('normal', new THREE.BufferAttribute(D.N[0], 3));
@@ -1529,7 +1531,8 @@ function multitudLejos(S, G, pts, mira, seed, o) {
     });
     g.setAttribute('iCol', new THREE.InstancedBufferAttribute(iCol, 4));
     g.setAttribute('iVar', new THREE.InstancedBufferAttribute(iVar, 4));
-    mesh.castShadow = o.sombras !== false; mesh.receiveShadow = true;
+    // sin sombra propia por defecto (cuesta otra pasada entera de la multitud): la asientan las manchas de contacto; o.sombras = true la pone
+    mesh.castShadow = o.sombras === true; mesh.receiveShadow = true;
     mesh.frustumCulled = false;
     // cada modelo tiene sus pivotes: el material se comparte, así que los pivotes van por modelo con onBeforeRender
     mesh.onBeforeRender = () => { U.uNeck.value.copy(M.cuello); U.uHip.value.copy(M.cadera); UD.uNeck.value.copy(M.cuello); UD.uHip.value.copy(M.cadera); };

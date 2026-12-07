@@ -49,6 +49,8 @@ export function plano(S, nombre, tl, o) {
   const ent = { entorno: 'palacio', entornoOpc: { fondo: 0x0b0b0c } };
   fila.forEach(p => { p.G.visible = true; });
   mul.visible = nombre === 'multitud';
+  // como en el palacio: una sola luz con sombras (la de la multitud en su plano; la de la fila en los demás)
+  L.sol.castShadow = nombre !== 'multitud'; L.sol2.castShadow = nombre === 'multitud';
   if (nombre === 'fila') {
     // poses de reposo (de pie, mirando al frente) salvo el ayudante con el hacha arriba
     fila.forEach((p, k) => { if (p.tipo === 'ayudante') p.hacha(0); else p.posar('depie'); });
