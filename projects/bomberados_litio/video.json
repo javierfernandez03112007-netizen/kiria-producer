@@ -1,0 +1,79 @@
+{
+ "formato": "litio",
+ "estilo": "app",
+ "voz": {
+  "tempo": 1.0,
+  "count": 0,
+  "count_line": 0,
+  "cortar": true,
+  "pause_def": 0.45,
+  "inner_max": 0.24,
+  "inner_long": 0.4,
+  "pause": {
+   "6": 0.55
+  }
+ },
+ "realce": [
+  "compartir",
+  "marca"
+ ],
+ "compartir_a": "QUIEN TENGA PATINETE",
+ "compartir_titulo": "¿A QUIÉN SE LO MANDAS?",
+ "portada": {
+  "titulo": "¿POR QUÉ VUELVE A ARDER?",
+  "etiqueta": "FUEGO CLASE L",
+  "t": 1.5,
+  "oscurecer": true
+ },
+ "mezcla": {
+  "sfx": 0.85,
+  "ganancia": 0.0
+ },
+ "cues": {
+  "apagas": ["Apagas", 1, 1],
+  "fuego1": ["fuego", 1, 1],
+  "patinete": ["patinete", 1, 1],
+  "y1": ["y", 1, 1],
+  "vuelve": ["vuelve", 1, 1],
+  "arder": ["arder", 1, 1],
+  "el1": ["Él", 1, 1],
+  "solo1": ["solo", 1, 1],
+  "no2": ["No", 1, 2],
+  "normal": ["normal", 1, 2],
+  "es2": ["es", 2, 2],
+  "bateria": ["batería", 1, 2],
+  "litio": ["litio", 1, 2],
+  "por3": ["Por", 1, 3],
+  "dentro": ["dentro", 1, 3],
+  "celda": ["celda", 1, 3],
+  "calienta": ["calienta", 1, 3],
+  "sola": ["sola", 1, 3],
+  "y3": ["y", 1, 3],
+  "enciende": ["enciende", 1, 3],
+  "lado": ["lado", 1, 3],
+  "por4": ["Por", 1, 4],
+  "desde": ["desde", 1, 4],
+  "anio": ["2026", 1, 4],
+  "norma": ["norma", 1, 4],
+  "letra": ["letra", 1, 4],
+  "clase": ["clase", 1, 4],
+  "ele": ["L", 1, 4],
+  "y5": ["Y", 1, 5],
+  "basta": ["basta", 1, 5],
+  "ahogar": ["ahogar", 1, 5],
+  "llamas5": ["llamas", 1, 5],
+  "hay": ["hay", 1, 5],
+  "enfriarla": ["enfriarla", 1, 5],
+  "se6": ["Se", 1, 6],
+  "apagan": ["apagan", 1, 6],
+  "que6": ["Qué", 1, 6],
+  "a": ["A", 1, 6],
+  "b": ["B", 1, 6],
+  "manta": ["manta", 1, 6],
+  "c": ["C", 1, 6],
+  "sigues": ["sigues", 1, 6],
+  "compartir": ["Mándaselo", 1, 7],
+  "descripcion": ["Opositas", 1, 8],
+  "marca": ["Bomberados", 1, 8]
+ }
+}
