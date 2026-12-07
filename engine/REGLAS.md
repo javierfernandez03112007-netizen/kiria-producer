@@ -19,6 +19,12 @@
    explicada paso a paso y visualmente correcta (que funcione como de verdad). En el plan de imagen, cada frase va marcada **CLAVE** o
    **RELLENO** antes de construir nada. Lo que no: en «La central del Niágara», 6,2 s dando vueltas al edificio por fuera y 4,6 s de paisaje
    de noche para «Buffalo»; tocaba ≈ 1 s por fuera y entrar a los generadores.
+   **Y sin cortes de cámara (Javi, 7-12-2026: «que se vea el vídeo muy fluido, que no haya cortes de cámara al cambio de plano»)**: los
+   «planos cortos» de lo poco importante son **tramos rápidos de un mismo recorrido de cámara**, no cortes. Dentro de un escenario, una sola
+   cámara continua (la del último fotograma de un plano = la del primero del siguiente, con la misma velocidad). Entre escenarios, **cortes
+   escondidos en movimiento**: el plano que sale acaba con el cuadro tapado por algo de su escena (una columna oscura que cruza, un hueco, una
+   nube de polvo) con la cámara moviéndose, y el que entra lo destapa siguiendo **el mismo movimiento** (misma dirección en pantalla). Nunca
+   un fundido a negro sobre una imagen quieta. Primer vídeo así: «El ascensor de Otis» (`projects/ascensor/web/PIEZAS.md`, tabla de límites).
 
 ## Honestidad
 - No inventar cifras. Cada dato con fuente en `FUENTES.md`; los ejemplos propios, marcados «EJEMPLO».

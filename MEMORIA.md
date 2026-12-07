@@ -609,7 +609,17 @@ datos oficiales, respuesta al final y pregunta de bando al cierre («¿abogado o
   Ahora sí: cortan la cuerda… cae unos centímetros… y se para» → «Todo a salvo, caballeros» → hoy: varios cables, cada uno podría
   sostenerlo solo, y si se rompieran todos, el paracaídas (cuñas que muerden las guías, lo dispara el limitador de velocidad) → «Mándaselo
   a quien sube andando por miedo al ascensor». 11 frases, 149 palabras dichas, plan de imagen con CLAVE/RELLENO y el inicio segundo a
-  segundo en `guion.txt`, fuentes en `FUENTES.md` (las webs no abren desde aquí: fragmentos del buscador). Esperando la voz de Javi.
+  segundo en `guion.txt`, fuentes en `FUENTES.md` (las webs no abren desde aquí: fragmentos del buscador).
+  **En marcha (7-12)**: voz de Javi (ElevenLabs «Danny», 52,94 s con la cola, dice la última frase) → `tiempos.json`, `marcas.py` →
+  `web/historia.js` (12 planos), encargo de las piezas en `web/PIEZAS.md` (palacio, fábrica, freno en estudio blanco, ascensor de hoy y el
+  módulo `gente.js` de las personas de 1854; cinco subagentes a la vez; el límite de 5 h los paró a las ≈ 10:30 UTC y se reanudaron con
+  SendMessage). Montaje `compose_ascensor.py`: biblioteca del canal + sintetizado lo que falta (multitud que murmura y aplaude, cuerda que
+  cruje y se parte); el ambiente del palacio a cámara lenta es UNA tira continua (`cama_palacio`): el gancho usa su final y el plano final
+  el trozo de antes → el bucle suena sin costura. La clave de ElevenLabs sigue sin llegar (401): sin efectos nuevos.
+  **Javi (7-12): «Usa todas las máquinas que necesites»** (se usan las 2–6; la 1 sigue sin usarse) **y «que se vea el vídeo muy fluido, que
+  no haya cortes de cámara al cambio de plano»** → regla nueva en `engine/REGLAS.md` (regla 4): una sola cámara continua por escenario y,
+  entre escenarios, cortes escondidos en movimiento (tapado por algo oscuro o por polvo, misma dirección al destapar); tabla de límites en
+  `web/PIEZAS.md`.
   Idea para otro vídeo con este inicio: Betty Lou Oliver (28-7-1945), la ascensorista que cayó 75 pisos en el Empire State después de que
   un bombardero B-25 chocara contra el edificio, y sobrevivió (Guinness: la caída en ascensor más larga sobrevivida).
 - **«Lotería de Navidad: ¿cuánto te devuelve de verdad tu décimo?» (`projects/loteria_navidad/`, 1-12-2026): elegida por Javi** entre cuatro ideas

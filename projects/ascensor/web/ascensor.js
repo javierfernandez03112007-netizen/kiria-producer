@@ -33,7 +33,7 @@ const DP = { x: 0.873, y: 25.1, z: -0.457, r: 0.20 };  // polea de desvío (su l
 const BETA = 0.6266;                                   // 35,9°: tangente exterior entre las dos poleas
 const CWX = 1.05, CWZ = -0.55, CWH = 3.0, CWS = 3.34;   // contrapeso: centro, alto, casquillos
 const cwY = yc => 22.8 - yc;                           // 1:1: el contrapeso baja lo que sube la cabina
-const GV = { x: -0.855, y: 25.3, z: 0.39, r: 0.11 }, RGC = 0.004, ZG = 0.388;   // limitador y su cable (Ø 8 mm)
+const GV = { x: -0.845, y: 25.3, z: 0.39, r: 0.11 }, RGC = 0.004, ZG = 0.388;   // limitador y su cable (Ø 8 mm)
 const TY = 0.75;                                       // polea tensora del foso
 const EJE = { y: -0.425, z: -0.14 }, LB = 0.14, LP = 0.53, F0 = -5 * PI / 180;  // eje de sincronismo, manivela, palanca
 const DC = 0.035 * LP / LB;                            // lo que baja la cabina respecto al cable parado hasta que las cuñas tocan
@@ -371,8 +371,8 @@ async function cabina(M) {
   const EJ = new THREE.Group(); EJ.position.set(0, EJE.y, EJE.z); C.add(EJ);
   const ej = [cil(V(-0.786, 0, 0), V(0.786, 0, 0), 0.015, 16)];
   for (const s of [-1, 1]) ej.push(caja(s * 0.773, s * 0.783, -0.012, 0.012, -0.02, LB + 0.012), cil(V(s * 0.770, 0, LB), V(s * 0.786, 0, LB), 0.007, 10));
-  ej.push(caja(-0.755, -0.735, -0.015, 0.015, -0.03, LP + 0.02));                                       // palanca
-  ej.push(cajaR(-0.768, -0.722, -0.028, 0.028, LP - 0.022, LP + 0.022, 0.003));                         // grapa del cable del limitador
+  ej.push(caja(-0.745, -0.725, -0.015, 0.015, -0.03, LP + 0.02));                                       // palanca
+  ej.push(cajaR(-0.758, -0.712, -0.028, 0.028, LP - 0.022, LP + 0.022, 0.003));                         // grapa del cable del limitador
   malla(EJ, fusion(ej), M.palanca);   // pintado antracita (que el rótulo se lea encima y la caja sea lo más claro)
   const coj = [];
   for (const s of [-1, 1]) coj.push(cajaR(s * 0.53, s * 0.57, -0.025, 0.025, -0.025, 0.025, 0.004), caja(s * 0.538, s * 0.562, 0.025, EJE.y * -1 - 0.16, -0.008, 0.008));
@@ -874,9 +874,10 @@ function planoCierre(S, tl, o) {
   e.yc = y0 + sube; e.ycw = cwY(e.yc);
   pon(e);
   const yc = e.yc;
+  // la cámara sube con la cabina (la gente dentro, a salvo) y se va inclinando hacia el hueco oscuro de arriba
   const k = eio(cl(tl / dur));
-  const p = V(0.15, yc + 0.6 + 2.6 * k, 6.6 - 0.8 * k), l = V(0.05, yc + 1.2 + 4.5 * k, 0);
+  const p = V(0.15, yc + 0.7 + 0.5 * k, 6.2 - 0.5 * k), l = V(0.05, yc + 1.3 + 1.6 * k, 0);
   ponCam(S, p, l, 42);
-  luzCables(yc);
+  luzCables(y0);   // la luz se queda abajo: la cabina sube hacia lo oscuro
   return { ...ENT, rotulos: [], fundido: sm(tl, dur - 0.3, dur), exposicion: 1.0 };
 }

@@ -713,6 +713,7 @@ function agarrar(P, s, c, d, o = {}) {
   }
   fijarOrientacion(P, `wrist.${s}`, best);
   P.puño(s, o.cierre ?? 0.82);
+  if (P._dbg) { const w = enCuerpo(P, `wrist.${s}`), cc = enCuerpo(P, `wrist.${s}`, D.off.clone()); P._dbg.push({ s, objetivo: c.toArray().map(v => +v.toFixed(3)), centro: cc.toArray().map(v => +v.toFixed(3)), err: +cc.distanceTo(c).toFixed(3), hombro: enCuerpo(P, `upperarm01.${s}`).distanceTo(c).toFixed(3) }); }
   return best;
 }
 

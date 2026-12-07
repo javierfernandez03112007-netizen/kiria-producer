@@ -84,7 +84,31 @@ Tiempos definitivos (segundos del vídeo). Las marcas, en segundos **desde el in
 
 Y `gente.js` (no es una pieza con planos: es el módulo de las **personas de 1854** que usan `palacio.js` y `fabrica.js`).
 
-### Transiciones entre piezas (cada una la hace quien tiene el plano que sale y el que entra; respetad estos tiempos)
+### ⚠️ CAMBIO (Javi, 7-12, 11:30): «que se vea el vídeo muy fluido, que no haya cortes de cámara al cambio de plano»
+**Cero cortes de cámara en todo el vídeo.** Manda sobre todo lo de abajo que hable de «tres planos», «cortes secos» o «plano muy cerca»:
+- **Dentro de cada pieza, UNA sola cámara continua**: los «planos» A/B/C de un plano y los planos seguidos de la misma pieza (gancho →
+  rebobina, fabrica → cae, muelle → garras, desenlace → salvo, cables → paracaidas → cierre) son **un único recorrido de cámara**: la cámara en
+  el último fotograma de un plano = la del primero del siguiente (posición, mirada, FOV) y **la misma velocidad** (sin parones ni arranques
+  bruscos). Lo que antes era un corte a «muy cerca» es ahora un **empujón** o un **vuelo** de la cámara hasta allí (rápido si es RELLENO, con
+  aceleración y frenada suaves). Cerca de algo, la cámara puede pasar rozando (sin atravesar nada).
+- **Entre piezas, cortes escondidos en movimiento**: el plano que sale acaba con **el cuadro entero tapado por algo de su escena** (una columna
+  oscura que cruza, el hueco oscuro, la nube de polvo) **con la cámara moviéndose**; el que entra empieza **tapado por algo de la suya** y lo
+  destapa **siguiendo el mismo movimiento** (misma dirección en pantalla y velocidad parecida). `fundido` solo para dejar el cuadro tapado del
+  todo en 1–3 fotogramas justo en el límite; nunca un fundido a negro sobre una imagen quieta.
+- **60 fps y movimientos suaves**: curvas sin esquinas (Catmull-Rom o similar con `smoothstep` en los tramos), sin tirones de un fotograma a
+  otro; en los movimientos rápidos de cámara, **sin `mb`** (con 3 subfotogramas saldrían fantasmas).
+- El **bucle** sigue igual: último fotograma = primero.
+
+| Límite | Sale (acaba tapado por…) | Entra (empieza tapado por… y lo destapa) | Movimiento común |
+|---|---|---|---|
+| 7,01 rebobina → fabrica | `palacio`: la cámara, yéndose hacia atrás y a la derecha, pasa por detrás de una **columna de hierro oscura** que cruza el cuadro desde el borde derecho hasta taparlo entero | `fabrica`: un **pie derecho de madera oscura / pilar de ladrillo en sombra** tapa el cuadro y sale por el borde izquierdo | la cámara hacia la **derecha** (todo se desliza a la izquierda) |
+| 14,12 cae → muelle | `fabrica`: la cámara **avanza** hacia el golpe y la nube de polvo claro llena el cuadro | `freno`: polvo claro que se despeja mientras la cámara **sigue avanzando** | **hacia delante** |
+| 20,13 muelle → garras | `freno`: la misma cámara, sin corte (garras empieza donde acaba muelle y vuela hasta la cuerda) | — | continuo |
+| 26,37 garras → desenlace | `freno`: la cámara **se mete** en el hueco oscuro entre la garra y el diente | `palacio`: la cámara **sale del mismo hueco** de la plataforma de verdad (1854) — o avanza rozando una columna oscura — y abre a la composición del primer fotograma | el hueco (mismo objeto) |
+| 36,79 salvo → cables | `palacio`: la cámara **baja** pegada a la guía de la torre hasta lo oscuro | `ascensor`: desde lo oscuro, la cámara **sigue bajando** por el hueco | **hacia abajo** |
+| 50,82 cierre → final | `ascensor`: la cámara **sube** con la cabina hasta lo oscuro de arriba | `palacio`: la cámara **sigue subiendo** desde lo oscuro (entre los sombreros y levitas oscuras de la multitud) hasta el encuadre del primer fotograma | **hacia arriba** |
+
+### Transiciones entre piezas (versión anterior; donde choque con lo de arriba, manda lo de arriba)
 - **5,48** `gancho` → `rebobina`: mismo sitio, sin corte (el congelado sigue y empieza a ir hacia atrás).
 - **7,01** `rebobina` → `fabrica`: el rebobinado acaba en negro (`fundido` 1 en sus últimos 0,2 s) y `fabrica` empieza en negro y aparece
   (`fundido` de 1 a 0 en sus primeros 0,12 s), justo en «fábrica».
