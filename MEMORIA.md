@@ -620,6 +620,11 @@ datos oficiales, respuesta al final y pregunta de bando al cierre («¿abogado o
   no haya cortes de cámara al cambio de plano»** → regla nueva en `engine/REGLAS.md` (regla 4): una sola cámara continua por escenario y,
   entre escenarios, cortes escondidos en movimiento (tapado por algo oscuro o por polvo, misma dirección al destapar); tabla de límites en
   `web/PIEZAS.md`.
+  **Piezas terminadas (7-12, ≈ 16:50)**: gente, fábrica, freno, ascensor de hoy y **el palacio (imagen definitiva = la de 734fc05e**; su
+  subagente lo confirmó con la copia de trabajo igual y solo siguió midiendo velocidad). Render a 60 fps repartido en las máquinas 2–6
+  (`render_chunk.sh`, ramas `render-ascensor-f1…f10` y `p1…p7`; tardan ≈ 2–5 min por trozo de 50–370 fotogramas) y recogido con
+  `fetch_all.sh`. Límites revisados: 3–4 fotogramas oscuros en movimiento, salvo el final del ascensor de hoy (≈ 50,4–50,82 s), que se
+  oscurecía 0,45 s con 14 fotogramas casi negros → se acorta a 4–6 (regla de Javi: nada de fundidos).
   Idea para otro vídeo con este inicio: Betty Lou Oliver (28-7-1945), la ascensorista que cayó 75 pisos en el Empire State después de que
   un bombardero B-25 chocara contra el edificio, y sobrevivió (Guinness: la caída en ascensor más larga sobrevivida).
 - **«Lotería de Navidad: ¿cuánto te devuelve de verdad tu décimo?» (`projects/loteria_navidad/`, 1-12-2026): elegida por Javi** entre cuatro ideas
