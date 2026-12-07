@@ -31,6 +31,8 @@ TEXTURES = {
     # monte (barranco de bomberados_camillas): caliza, grava de río, tierra seca, hierba seca, corteza de pino
     "caliza": "rock_boulder_dry", "roca_grieta": "rock_face_03", "grava_rio": "ganges_river_pebbles", "grava": "rocky_trail",
     "tierra_seca": "dry_ground_rocks", "hierba_seca": "withered_grass", "suelo_matas": "grass_path_2", "corteza_pino": "pine_bark",
+    # chalet (bomberados_perro): teja árabe, tablas de la caseta, terrazo del suelo y piedra del zócalo
+    "tejas": "ceramic_roof_01", "madera": "weathered_planks", "terrazo": "terrazzo_tiles", "piedra": "rustic_stone_wall",
 }
 MODELS = ["fire_hydrant", "street_lamp_01", "concrete_road_barrier", "metal_trash_can", "utility_box_01",
           "modular_street_seating", "power_box_01", "potted_plant_02",
