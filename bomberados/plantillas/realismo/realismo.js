@@ -652,3 +652,7 @@ export function autobomba(o = {}) {
   G.userData = { L, W };
   return G;
 }
+
+// Para vestir personas propias desde una escena (p. ej. la ropa de 1854 de projects/ascensor/web/gente.js): persona(cuerpo, mats,
+// vestir, opc) crea la malla vestida (ver curioso() y bombero() de ejemplo), tela(o) la tela con trama y arrugas, RG las zonas del cuerpo.
+export { persona, tela, RG, limbS, rnd };

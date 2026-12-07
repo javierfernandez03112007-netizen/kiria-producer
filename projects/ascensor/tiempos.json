@@ -1,0 +1,804 @@
+[
+ {
+  "text": "Este hombre ha pedido que le corten la cuerda.",
+  "start": 0.0,
+  "end": 2.25,
+  "words": [
+   {
+    "w": "Este",
+    "start": 0.0,
+    "end": 0.4
+   },
+   {
+    "w": "hombre",
+    "start": 0.4,
+    "end": 0.64
+   },
+   {
+    "w": "ha",
+    "start": 0.64,
+    "end": 0.8
+   },
+   {
+    "w": "pedido",
+    "start": 0.8,
+    "end": 1.12
+   },
+   {
+    "w": "que",
+    "start": 1.12,
+    "end": 1.28
+   },
+   {
+    "w": "le",
+    "start": 1.28,
+    "end": 1.36
+   },
+   {
+    "w": "corten",
+    "start": 1.36,
+    "end": 1.84
+   },
+   {
+    "w": "la",
+    "start": 1.84,
+    "end": 1.92
+   },
+   {
+    "w": "cuerda.",
+    "start": 1.92,
+    "end": 2.25
+   }
+  ]
+ },
+ {
+  "text": "Si sale mal, se mata delante de todos.",
+  "start": 2.55,
+  "end": 4.93,
+  "words": [
+   {
+    "w": "Si",
+    "start": 2.55,
+    "end": 2.69
+   },
+   {
+    "w": "sale",
+    "start": 2.69,
+    "end": 3.09
+   },
+   {
+    "w": "mal,",
+    "start": 3.09,
+    "end": 3.48
+   },
+   {
+    "w": "se",
+    "start": 3.48,
+    "end": 3.62
+   },
+   {
+    "w": "mata",
+    "start": 3.62,
+    "end": 4.02
+   },
+   {
+    "w": "delante",
+    "start": 4.02,
+    "end": 4.42
+   },
+   {
+    "w": "de",
+    "start": 4.42,
+    "end": 4.58
+   },
+   {
+    "w": "todos.",
+    "start": 4.58,
+    "end": 4.93
+   }
+  ]
+ },
+ {
+  "text": "Dos años antes, en una fábrica de camas, Elisha Otis tenía que subir máquinas colgadas de una cuerda.",
+  "start": 5.63,
+  "end": 11.37,
+  "words": [
+   {
+    "w": "Dos",
+    "start": 5.63,
+    "end": 5.86
+   },
+   {
+    "w": "años",
+    "start": 5.86,
+    "end": 6.18
+   },
+   {
+    "w": "antes,",
+    "start": 6.18,
+    "end": 6.66
+   },
+   {
+    "w": "en",
+    "start": 6.66,
+    "end": 6.82
+   },
+   {
+    "w": "una",
+    "start": 6.82,
+    "end": 7.06
+   },
+   {
+    "w": "fábrica",
+    "start": 7.06,
+    "end": 7.46
+   },
+   {
+    "w": "de",
+    "start": 7.46,
+    "end": 7.54
+   },
+   {
+    "w": "camas,",
+    "start": 7.54,
+    "end": 8.17
+   },
+   {
+    "w": "Elisha",
+    "start": 8.17,
+    "end": 8.47
+   },
+   {
+    "w": "Otis",
+    "start": 8.47,
+    "end": 9.03
+   },
+   {
+    "w": "tenía",
+    "start": 9.03,
+    "end": 9.27
+   },
+   {
+    "w": "que",
+    "start": 9.27,
+    "end": 9.43
+   },
+   {
+    "w": "subir",
+    "start": 9.43,
+    "end": 9.75
+   },
+   {
+    "w": "máquinas",
+    "start": 9.75,
+    "end": 10.15
+   },
+   {
+    "w": "colgadas",
+    "start": 10.15,
+    "end": 10.71
+   },
+   {
+    "w": "de",
+    "start": 10.71,
+    "end": 10.79
+   },
+   {
+    "w": "una",
+    "start": 10.79,
+    "end": 11.03
+   },
+   {
+    "w": "cuerda.",
+    "start": 11.03,
+    "end": 11.37
+   }
+  ]
+ },
+ {
+  "text": "Y si la cuerda se rompía, todo caía.",
+  "start": 11.67,
+  "end": 13.92,
+  "words": [
+   {
+    "w": "Y",
+    "start": 11.67,
+    "end": 11.757
+   },
+   {
+    "w": "si",
+    "start": 11.757,
+    "end": 11.844
+   },
+   {
+    "w": "la",
+    "start": 11.844,
+    "end": 11.96
+   },
+   {
+    "w": "cuerda",
+    "start": 11.96,
+    "end": 12.28
+   },
+   {
+    "w": "se",
+    "start": 12.28,
+    "end": 12.44
+   },
+   {
+    "w": "rompía,",
+    "start": 12.44,
+    "end": 13.19
+   },
+   {
+    "w": "todo",
+    "start": 13.19,
+    "end": 13.39
+   },
+   {
+    "w": "caía.",
+    "start": 13.39,
+    "end": 13.92
+   }
+  ]
+ },
+ {
+  "text": "Así que inventó un freno: mientras la cuerda tira, un muelle se curva… y esconde dos garras.",
+  "start": 14.27,
+  "end": 19.98,
+  "words": [
+   {
+    "w": "Así",
+    "start": 14.27,
+    "end": 14.45
+   },
+   {
+    "w": "que",
+    "start": 14.45,
+    "end": 14.69
+   },
+   {
+    "w": "inventó",
+    "start": 14.69,
+    "end": 15.17
+   },
+   {
+    "w": "un",
+    "start": 15.17,
+    "end": 15.25
+   },
+   {
+    "w": "freno:",
+    "start": 15.25,
+    "end": 15.91
+   },
+   {
+    "w": "mientras",
+    "start": 15.91,
+    "end": 16.18
+   },
+   {
+    "w": "la",
+    "start": 16.18,
+    "end": 16.34
+   },
+   {
+    "w": "cuerda",
+    "start": 16.34,
+    "end": 16.74
+   },
+   {
+    "w": "tira,",
+    "start": 16.74,
+    "end": 17.26
+   },
+   {
+    "w": "un",
+    "start": 17.26,
+    "end": 17.38
+   },
+   {
+    "w": "muelle",
+    "start": 17.38,
+    "end": 17.78
+   },
+   {
+    "w": "se",
+    "start": 17.78,
+    "end": 17.94
+   },
+   {
+    "w": "curva…",
+    "start": 17.94,
+    "end": 18.53
+   },
+   {
+    "w": "y",
+    "start": 18.53,
+    "end": 18.66
+   },
+   {
+    "w": "esconde",
+    "start": 18.66,
+    "end": 19.3
+   },
+   {
+    "w": "dos",
+    "start": 19.3,
+    "end": 19.54
+   },
+   {
+    "w": "garras.",
+    "start": 19.54,
+    "end": 19.98
+   }
+  ]
+ },
+ {
+  "text": "Si la cuerda se rompe, el muelle se estira de golpe… y las garras se clavan en los dientes de las guías.",
+  "start": 20.28,
+  "end": 26.02,
+  "words": [
+   {
+    "w": "Si",
+    "start": 20.28,
+    "end": 20.374
+   },
+   {
+    "w": "la",
+    "start": 20.374,
+    "end": 20.49
+   },
+   {
+    "w": "cuerda",
+    "start": 20.49,
+    "end": 20.89
+   },
+   {
+    "w": "se",
+    "start": 20.89,
+    "end": 21.05
+   },
+   {
+    "w": "rompe,",
+    "start": 21.05,
+    "end": 21.63
+   },
+   {
+    "w": "el",
+    "start": 21.63,
+    "end": 21.768
+   },
+   {
+    "w": "muelle",
+    "start": 21.768,
+    "end": 22.09
+   },
+   {
+    "w": "se",
+    "start": 22.09,
+    "end": 22.25
+   },
+   {
+    "w": "estira",
+    "start": 22.25,
+    "end": 22.81
+   },
+   {
+    "w": "de",
+    "start": 22.81,
+    "end": 22.89
+   },
+   {
+    "w": "golpe…",
+    "start": 22.89,
+    "end": 23.53
+   },
+   {
+    "w": "y",
+    "start": 23.53,
+    "end": 23.602
+   },
+   {
+    "w": "las",
+    "start": 23.602,
+    "end": 23.69
+   },
+   {
+    "w": "garras",
+    "start": 23.69,
+    "end": 24.09
+   },
+   {
+    "w": "se",
+    "start": 24.09,
+    "end": 24.25
+   },
+   {
+    "w": "clavan",
+    "start": 24.25,
+    "end": 24.81
+   },
+   {
+    "w": "en",
+    "start": 24.81,
+    "end": 24.89
+   },
+   {
+    "w": "los",
+    "start": 24.89,
+    "end": 24.97
+   },
+   {
+    "w": "dientes",
+    "start": 24.97,
+    "end": 25.29
+   },
+   {
+    "w": "de",
+    "start": 25.29,
+    "end": 25.37
+   },
+   {
+    "w": "las",
+    "start": 25.37,
+    "end": 25.61
+   },
+   {
+    "w": "guías.",
+    "start": 25.61,
+    "end": 26.02
+   }
+  ]
+ },
+ {
+  "text": "1854. Ahora sí: cortan la cuerda… la plataforma cae unos centímetros… y se para.",
+  "start": 26.52,
+  "end": 33.59,
+  "words": [
+   {
+    "w": "1854.",
+    "start": 26.52,
+    "end": 28.61
+   },
+   {
+    "w": "Ahora",
+    "start": 28.61,
+    "end": 28.9
+   },
+   {
+    "w": "sí:",
+    "start": 28.9,
+    "end": 29.47
+   },
+   {
+    "w": "cortan",
+    "start": 29.47,
+    "end": 29.82
+   },
+   {
+    "w": "la",
+    "start": 29.82,
+    "end": 29.9
+   },
+   {
+    "w": "cuerda…",
+    "start": 29.9,
+    "end": 30.61
+   },
+   {
+    "w": "la",
+    "start": 30.61,
+    "end": 30.7
+   },
+   {
+    "w": "plataforma",
+    "start": 30.7,
+    "end": 31.26
+   },
+   {
+    "w": "cae",
+    "start": 31.26,
+    "end": 31.66
+   },
+   {
+    "w": "unos",
+    "start": 31.66,
+    "end": 31.9
+   },
+   {
+    "w": "centímetros…",
+    "start": 31.9,
+    "end": 32.99
+   },
+   {
+    "w": "y",
+    "start": 32.99,
+    "end": 33.111
+   },
+   {
+    "w": "se",
+    "start": 33.111,
+    "end": 33.26
+   },
+   {
+    "w": "para.",
+    "start": 33.26,
+    "end": 33.59
+   }
+  ]
+ },
+ {
+  "text": "«Todo a salvo, caballeros. Todo a salvo».",
+  "start": 34.09,
+  "end": 36.44,
+  "words": [
+   {
+    "w": "«Todo",
+    "start": 34.09,
+    "end": 34.31
+   },
+   {
+    "w": "a",
+    "start": 34.31,
+    "end": 34.39
+   },
+   {
+    "w": "salvo,",
+    "start": 34.39,
+    "end": 34.79
+   },
+   {
+    "w": "caballeros.",
+    "start": 34.79,
+    "end": 35.64
+   },
+   {
+    "w": "Todo",
+    "start": 35.64,
+    "end": 35.91
+   },
+   {
+    "w": "a",
+    "start": 35.91,
+    "end": 36.07
+   },
+   {
+    "w": "salvo».",
+    "start": 36.07,
+    "end": 36.44
+   }
+  ]
+ },
+ {
+  "text": "Hoy tu ascensor cuelga de varios cables, y cada uno podría sostenerlo él solo.",
+  "start": 36.94,
+  "end": 41.36,
+  "words": [
+   {
+    "w": "Hoy",
+    "start": 36.94,
+    "end": 37.15
+   },
+   {
+    "w": "tu",
+    "start": 37.15,
+    "end": 37.31
+   },
+   {
+    "w": "ascensor",
+    "start": 37.31,
+    "end": 37.79
+   },
+   {
+    "w": "cuelga",
+    "start": 37.79,
+    "end": 38.27
+   },
+   {
+    "w": "de",
+    "start": 38.27,
+    "end": 38.35
+   },
+   {
+    "w": "varios",
+    "start": 38.35,
+    "end": 38.67
+   },
+   {
+    "w": "cables,",
+    "start": 38.67,
+    "end": 39.24
+   },
+   {
+    "w": "y",
+    "start": 39.24,
+    "end": 39.37
+   },
+   {
+    "w": "cada",
+    "start": 39.37,
+    "end": 39.61
+   },
+   {
+    "w": "uno",
+    "start": 39.61,
+    "end": 39.85
+   },
+   {
+    "w": "podría",
+    "start": 39.85,
+    "end": 40.25
+   },
+   {
+    "w": "sostenerlo",
+    "start": 40.25,
+    "end": 40.89
+   },
+   {
+    "w": "él",
+    "start": 40.89,
+    "end": 41.13
+   },
+   {
+    "w": "solo.",
+    "start": 41.13,
+    "end": 41.36
+   }
+  ]
+ },
+ {
+  "text": "Y si se rompieran todos… lleva la idea de Otis: unas cuñas que muerden las guías. Se llama paracaídas.",
+  "start": 41.66,
+  "end": 48.79,
+  "words": [
+   {
+    "w": "Y",
+    "start": 41.66,
+    "end": 41.759
+   },
+   {
+    "w": "si",
+    "start": 41.759,
+    "end": 41.88
+   },
+   {
+    "w": "se",
+    "start": 41.88,
+    "end": 42.04
+   },
+   {
+    "w": "rompieran",
+    "start": 42.04,
+    "end": 42.76
+   },
+   {
+    "w": "todos…",
+    "start": 42.76,
+    "end": 43.57
+   },
+   {
+    "w": "lleva",
+    "start": 43.57,
+    "end": 43.88
+   },
+   {
+    "w": "la",
+    "start": 43.88,
+    "end": 43.96
+   },
+   {
+    "w": "idea",
+    "start": 43.96,
+    "end": 44.2
+   },
+   {
+    "w": "de",
+    "start": 44.2,
+    "end": 44.36
+   },
+   {
+    "w": "Otis:",
+    "start": 44.36,
+    "end": 45.12
+   },
+   {
+    "w": "unas",
+    "start": 45.12,
+    "end": 45.41
+   },
+   {
+    "w": "cuñas",
+    "start": 45.41,
+    "end": 45.81
+   },
+   {
+    "w": "que",
+    "start": 45.81,
+    "end": 45.97
+   },
+   {
+    "w": "muerden",
+    "start": 45.97,
+    "end": 46.45
+   },
+   {
+    "w": "las",
+    "start": 46.45,
+    "end": 46.61
+   },
+   {
+    "w": "guías.",
+    "start": 46.61,
+    "end": 47.31
+   },
+   {
+    "w": "Se",
+    "start": 47.31,
+    "end": 47.49
+   },
+   {
+    "w": "llama",
+    "start": 47.49,
+    "end": 47.98
+   },
+   {
+    "w": "paracaídas.",
+    "start": 47.98,
+    "end": 48.79
+   }
+  ]
+ },
+ {
+  "text": "Mándaselo a quien sube andando por miedo al ascensor.",
+  "start": 49.239,
+  "end": 51.744,
+  "words": [
+   {
+    "w": "Mándaselo",
+    "start": 49.239,
+    "end": 49.74
+   },
+   {
+    "w": "a",
+    "start": 49.74,
+    "end": 49.819
+   },
+   {
+    "w": "quien",
+    "start": 49.819,
+    "end": 50.054
+   },
+   {
+    "w": "sube",
+    "start": 50.054,
+    "end": 50.369
+   },
+   {
+    "w": "andando",
+    "start": 50.369,
+    "end": 50.762
+   },
+   {
+    "w": "por",
+    "start": 50.762,
+    "end": 50.919
+   },
+   {
+    "w": "miedo",
+    "start": 50.919,
+    "end": 51.155
+   },
+   {
+    "w": "al",
+    "start": 51.155,
+    "end": 51.312
+   },
+   {
+    "w": "ascensor.",
+    "start": 51.312,
+    "end": 51.744
+   }
+  ]
+ }
+]
