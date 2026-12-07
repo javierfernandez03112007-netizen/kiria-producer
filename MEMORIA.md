@@ -639,6 +639,11 @@ datos oficiales, respuesta al final y pregunta de bando al cierre («¿abogado o
     campana con pliegues y colores apagados; botas de plástico brillante → cuero mate; la mano de maniquí del ayudante; mezclar 0,2–0,3 s al
     cambiar de modo («mirar» → «susto», «aplaudir» → «sombreros»); caras de máscara incluso a 3–6 m. Y en `main.js`, el camino `sat`
     (desaturar) cuesta ≈ 0,5 s por fotograma: podría ir en una pasada sin MSAA.
+  **ENTREGADO (7-12, ≈ 17:30 UTC)**: `out/ascensor.mp4` (52,93 s, 1080 × 1920 a 60 fps, −15,0 LUFS, pico −2,2 dBFS, 0 saltos en `saltos.py`,
+  bucle exacto: el plano «final» llega al primer fotograma), `out/portada.jpg` y `out/miniatura.jpg` (Otis grande en la plataforma a
+  1,35 s con el hacha levantada encima; «HA PEDIDO QUE LE CORTEN» y «LA CUERDA» más grande, en amarillo) y `DESCRIPCION.txt`. Hora
+  propuesta: martes 8-12 (festivo) a las 10:00. **Mirar en Metricool su «Reel Skip Rate»** (gente que desliza antes de 3 s) frente al
+  26,1 % del ABS y el 34,5 % del Niágara: es la prueba del inicio nuevo (el clímax primero, congelado y rebobinado).
   Idea para otro vídeo con este inicio: Betty Lou Oliver (28-7-1945), la ascensorista que cayó 75 pisos en el Empire State después de que
   un bombardero B-25 chocara contra el edificio, y sobrevivió (Guinness: la caída en ascensor más larga sobrevivida).
 - **«Lotería de Navidad: ¿cuánto te devuelve de verdad tu décimo?» (`projects/loteria_navidad/`, 1-12-2026): elegida por Javi** entre cuatro ideas
