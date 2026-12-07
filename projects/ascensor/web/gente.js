@@ -176,13 +176,14 @@ function vestirCaballero(n, o) {
   const remangado = o.remangado;
   // cuello (dentro de la columna del cuello, por encima de su base): por detrás, el cuello alto de la levita; el corbatín; el cuello de la camisa
   const cuello = (x, y, z) => {
-    const dB = Math.min(L.dCuello(x, z), y - yBase), yLc = L.cuello + 0.022 * k;
-    if (levita && z < 0.02 && y < yLc) return ['levita', 0.017, 1, Math.min(yLc - y, 0.02 - z)];
-    const dAtras = levita && y < yLc ? z - 0.02 : 1;
+    // el cuello de la levita rodea el cuello por detrás y por los lados (delante, entre las solapas, se ve el corbatín)
+    const dB = Math.min(L.dCuello(x, z), y - yBase), yLc = L.cuello + 0.022 * k, ang = Math.atan2(Math.abs(x), z - L.col.z), dLado = (ang - 0.75) * 0.06;
+    if (levita && dLado > 0 && y < yLc) return ['levita', 0.017, 1, Math.min(yLc - y, dLado)];
+    const dAtras = levita && y < yLc ? -dLado : 1;
     if (y > yCorb0 && y < yCorb1 && !o.sinCorbata) return ['corbata', 0.013, 1, Math.min(y - yCorb0, yCorb1 - y, dAtras, dB)];
     const yc = yCam + (z > 0.05 ? 0.008 : 0);
     if (y < yc) return ['camisa', 0.006, 1, Math.min(yc - y, o.sinCorbata ? 1 : y > yCorb1 ? y - yCorb1 : yCorb0 - y, dAtras, y < yCorb0 ? dB : 1)];
-    return ['piel', 0, 1, Math.min(y - yc, levita && z < 0.02 ? y - yLc : 1)];
+    return ['piel', 0, 1, Math.min(y - yc, levita && dLado > 0 ? y - yLc : 1)];
   };
   // tronco: levita fuera de la V de las solapas; dentro, el chaleco (con su V) y la camisa; sin levita, el chaleco con sisas; abajo, el pantalón
   const tronco = (x, y, z) => {
@@ -371,6 +372,14 @@ function geoVisera(a, b) {
   for (let i = 0; i < p.count; i++) { const zz = p.getZ(i) - (r - 0.006); p.setY(i, p.getY(i) - zz * 0.32 - (p.getX(i) / a) ** 2 * 0.008); }
   g.computeVertexNormals(); return g;
 }
+// normales iguales en los vértices repetidos (polo y costura de una malla paramétrica): sin pliegues falsos
+function soldarNormales(g) {
+  const p = g.attributes.position, n = g.attributes.normal, M = new Map();
+  for (let i = 0; i < p.count; i++) { const k = `${p.getX(i).toFixed(5)},${p.getY(i).toFixed(5)},${p.getZ(i).toFixed(5)}`; if (!M.has(k)) M.set(k, []); M.get(k).push(i); }
+  const v = new THREE.Vector3();
+  for (const L of M.values()) { if (L.length < 2) continue; v.set(0, 0, 0); for (const i of L) v.x += n.getX(i), v.y += n.getY(i), v.z += n.getZ(i); v.normalize(); for (const i of L) n.setXYZ(i, v.x, v.y, v.z); }
+  n.needsUpdate = true;
+}
 // forma de la cabeza (en reposo): radio desde un centro en cada dirección (tabla lat × lon, sin huecos y suavizada), para ajustar capotas
 const RADIOS = new Map();
 function radioCabeza(C) {
@@ -437,17 +446,17 @@ function geoCapota(C, lod = 0) {
   for (let r = 0; r < 3; r++) for (let i = 0; i < nPh; i++) { const a = r === 0 ? nAl * W + i : b0 + (r - 1) * W + i, b = b0 + r * W + i; I.push(a, b, a + 1, b, b + 1, a + 1); }
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setIndex(I);
   const uv = []; for (let q = 0; q < P.length / 3; q++) uv.push(P[q * 3] * 6, P[q * 3 + 1] * 6 + P[q * 3 + 2] * 3); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
-  g.computeVertexNormals();
+  g.computeVertexNormals(); soldarNormales(g);
   // cintas: de la esquina de abajo del ala, por la mejilla, a un lazo bajo la barbilla
   const cintas = [];
   let chin = V(0, 1e9, 0); for (let i = 0; i < C.nv; i++) if (C.reg[i] === RG.head && Math.abs(C.pos[i * 3]) < 0.015 && C.pos[i * 3 + 2] > L.cab.z + 0.05 && C.pos[i * 3 + 1] < chin.y) chin.set(C.pos[i * 3], C.pos[i * 3 + 1], C.pos[i * 3 + 2]);
-  const nudo = V(0, chin.y - 0.012, chin.z + 0.012);
+  const nudo = V(0.008, chin.y + 0.004, chin.z + 0.026);
   for (const sx of [1, -1]) {
     // esquina: el punto del borde más bajo por delante en ese lado
     let best = null; for (let i = 0; i <= nPh; i++) { const e = (nAl * W + i) * 3; if (tipo[i] !== 'cara' || Math.sign(P[e]) !== sx) continue; if (!best || P[e + 1] < best.y) best = V(P[e], P[e + 1], P[e + 2]); }
     if (!best) continue;
-    const pts = [best.clone().add(V(-sx * 0.004, 0.01, -0.012)), best.clone().add(V(-sx * 0.012, -0.03, 0.004)), V(sx * 0.045, chin.y + 0.01, chin.z - 0.025), nudo.clone().add(V(sx * 0.012, 0, 0))];
-    const cur = new THREE.CatmullRomCurve3(pts), n = 14, ancho = 0.024 * s;
+    const pts = [best.clone().add(V(-sx * 0.006, 0.012, -0.012)), V(sx * 0.056, chin.y + 0.02, chin.z - 0.03), V(sx * 0.028, chin.y + 0.004, chin.z + 0.006), nudo.clone().add(V(sx * 0.01, 0, -0.004))];
+    const cur = new THREE.CatmullRomCurve3(pts), n = 16, ancho = 0.03 * s;
     const Q = [], J = [];
     for (let k = 0; k <= n; k++) {
       const p = cur.getPoint(k / n), tg = cur.getTangent(k / n), d = p.clone().sub(c).normalize();
@@ -459,10 +468,10 @@ function geoCapota(C, lod = 0) {
     const gc = new THREE.BufferGeometry(); gc.setAttribute('position', new THREE.Float32BufferAttribute(Q, 3)); gc.setIndex(J); gc.computeVertexNormals(); cintas.push(gc);
   }
   // el lazo: dos lazadas y dos caídas
-  const lazo = new THREE.TorusGeometry(0.016 * s, 0.005, 5, 10); lazo.scale(1, 0.55, 0.5);
-  for (const sx of [1, -1]) { const l = lazo.clone(); l.rotateZ(sx * 0.35); l.translate(nudo.x + sx * 0.017, nudo.y, nudo.z + 0.004); cintas.push(l); }
-  for (const sx of [1, -1]) { const cc = new THREE.BoxGeometry(0.018, 0.075 * s, 0.004); cc.translate(0, -0.0375 * s, 0); cc.rotateZ(sx * 0.18); cc.translate(nudo.x + sx * 0.008, nudo.y - 0.004, nudo.z + 0.006); cintas.push(cc); }
-  const nudoG = new THREE.SphereGeometry(0.008, 8, 6); nudoG.translate(nudo.x, nudo.y, nudo.z + 0.004); cintas.push(nudoG);
+  const lazo = new THREE.TorusGeometry(0.0135 * s, 0.0068, 6, 12); lazo.scale(1, 0.62, 0.38);
+  for (const sx of [1, -1]) { const l = lazo.clone(); l.rotateZ(sx * 0.3 - 0.1); l.translate(nudo.x + sx * 0.019, nudo.y + 0.002, nudo.z + 0.003); cintas.push(l); }
+  for (const sx of [1, -1]) { const cc = new THREE.BoxGeometry(0.02, 0.07 * s, 0.003); cc.translate(0, -0.035 * s, 0); cc.rotateZ(sx * 0.16); cc.rotateX(-0.25); cc.translate(nudo.x + sx * 0.007, nudo.y - 0.004, nudo.z + 0.004); cintas.push(cc); }
+  const nudoG = new THREE.SphereGeometry(0.0085, 8, 6); nudoG.scale(1, 0.8, 0.7); nudoG.translate(nudo.x, nudo.y, nudo.z + 0.004); cintas.push(nudoG);
   const cintasG = mergeGeometries(cintas.map(q => { const r = q.index ? q.toNonIndexed() : q; r.deleteAttribute('uv'); r.deleteAttribute('normal'); return r; }));
   cintasG.computeVertexNormals();
   return { casco: g, cintas: cintasG };

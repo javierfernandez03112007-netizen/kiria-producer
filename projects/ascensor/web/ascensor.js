@@ -164,12 +164,12 @@ function materiales() {
     caja: new THREE.MeshStandardMaterial({ color: 0x33373c, metalness: 0.4, roughness: 0.48 }),
     seccion: new THREE.MeshStandardMaterial({ color: 0xcfcbc3, metalness: 0.2, roughness: 0.55 }),  // caras cortadas (cabina)
     corteAcero: new THREE.MeshStandardMaterial({ color: 0xb9bcc0, metalness: 1, roughness: 0.36, normalMap: cep.nor, normalScale: new THREE.Vector2(0.3, 0.3), roughnessMap: cep.rough }),   // corte mecanizado de la caja del paracaídas
-    cuna: new THREE.MeshStandardMaterial({ color: 0x3a3e43, metalness: 0.75, roughness: 0.38 }),     // cuñas: pavonadas…
+    cuna: new THREE.MeshStandardMaterial({ color: 0x59606a, metalness: 0.85, roughness: 0.3 }),      // cuñas: acero templado azulado…
     diente: new THREE.MeshStandardMaterial({ color: 0xd2d5d9, metalness: 1, roughness: 0.2 }),       // …con la cara dentada rectificada
-    forro: new THREE.MeshStandardMaterial({ color: 0x55595e, metalness: 0.85, roughness: 0.34 }),    // planos inclinados
+    forro: new THREE.MeshStandardMaterial({ color: 0x25272a, metalness: 0.5, roughness: 0.55 }),     // planos inclinados (oscuros: que se distingan las cuñas)
     corona: new THREE.MeshStandardMaterial({ color: 0x8f9398, metalness: 1, roughness: 0.34 }),
     llanta: new THREE.MeshStandardMaterial({ color: 0x9a9ea3, metalness: 1, roughness: 0.28 }),
-    palanca: new THREE.MeshStandardMaterial({ color: 0xb8bcc1, metalness: 1, roughness: 0.3 }),
+    palanca: new THREE.MeshStandardMaterial({ color: 0x3b3f45, metalness: 0.45, roughness: 0.38 }),
     led: new THREE.MeshStandardMaterial({ color: 0x000000, emissive: 0xfff4e6, emissiveIntensity: 1.5 }),
     lampara: new THREE.MeshStandardMaterial({ color: 0x111111, emissive: 0xffecd2, emissiveIntensity: 2.2 }),
     motor: new THREE.MeshStandardMaterial({ color: 0x34393f, metalness: 0.25, roughness: 0.5 }),
@@ -339,7 +339,7 @@ async function cabina(M) {
       [0.003, 0.030, 0.090, 0.110, -0.042, 0.042], [-0.045, 0.003, 0.090, 0.110, 0.010, 0.042], [-0.045, 0.003, 0.090, 0.110, -0.042, -0.010],   // tapa
       [0.003, 0.030, -0.130, -0.115, -0.042, 0.042], [-0.045, 0.003, -0.130, -0.115, 0.010, 0.042], [-0.045, 0.003, -0.130, -0.115, -0.042, -0.010],   // fondo
     ];
-    for (const p of piezas) malla(B, caja(...p), sec);
+    for (const p of piezas) malla(B, uvm(caja(...p), 0.12), sec);
     malla(B, caja(0.020, 0.030, 0.110, 0.220, -0.06, 0.06), M.caja);                                   // placa de unión al travesaño
     const tor = [];
     for (const b of [-1, 1]) for (const [a, y] of [[-0.025, 0.06], [-0.025, -0.08], [0.012, 0.06], [0.012, -0.08]]) tor.push(hex(V(a, y, b * 0.065), V(a, y, b * 0.0695), 0.0055));
@@ -363,7 +363,7 @@ async function cabina(M) {
     // yugo bajo las cuñas y la varilla que sube a la manivela
     const Y = new THREE.Group(); B.add(Y);
     malla(Y, cajaR(0.003, 0.018, -0.109, -0.100, -0.036, 0.036, 0.0015), M.templado);
-    malla(Y, cil(V(0.0105, -0.100, 0), V(0.0105, 0.143, 0), 0.004, 10), M.acero);
+    malla(Y, cil(V(0.0105, -0.100, 0), V(0.0105, 0.143, 0), 0.003, 10), M.marco);
     yugos.push(Y);
     cajas.push(B);
   }
@@ -373,7 +373,7 @@ async function cabina(M) {
   for (const s of [-1, 1]) ej.push(caja(s * 0.773, s * 0.783, -0.012, 0.012, -0.02, LB + 0.012), cil(V(s * 0.770, 0, LB), V(s * 0.786, 0, LB), 0.007, 10));
   ej.push(caja(-0.755, -0.735, -0.015, 0.015, -0.03, LP + 0.02));                                       // palanca
   ej.push(cajaR(-0.768, -0.722, -0.028, 0.028, LP - 0.022, LP + 0.022, 0.003));                         // grapa del cable del limitador
-  malla(EJ, fusion(ej), M.palanca);
+  malla(EJ, fusion(ej), M.palanca);   // pintado antracita (que el rótulo se lea encima y la caja sea lo más claro)
   const coj = [];
   for (const s of [-1, 1]) coj.push(cajaR(s * 0.53, s * 0.57, -0.025, 0.025, -0.025, 0.025, 0.004), caja(s * 0.538, s * 0.562, 0.025, EJE.y * -1 - 0.16, -0.008, 0.008));
   const cj = malla(C, fusion(coj), M.marco); cj.position.set(0, EJE.y, EJE.z);
@@ -535,7 +535,7 @@ function cables(G, M) {
 
 // ------------------------------------------------------------------ CHISPAS (trazos cortos, sin halo)
 function chispas(G, M) {
-  const g = new THREE.BoxGeometry(0.0005, 0.0005, 1); g.translate(0, 0, -0.5);
+  const g = new THREE.BoxGeometry(0.00035, 0.00035, 1); g.translate(0, 0, -0.5);
   const I = new THREE.InstancedMesh(g, M.chispa, 90); I.frustumCulled = false; I.count = 0; I.renderOrder = 5;
   I.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(90 * 3), 3); G.add(I);
   return { I };
@@ -565,7 +565,7 @@ export async function build(S) {
   G.add(key, key.target);
   const contra = new THREE.DirectionalLight(0xd8e4f0, 0); G.add(contra, contra.target);
   const relleno = new THREE.PointLight(0xe8eef5, 0, 12, 2); G.add(relleno);
-  A = { G, M, cab, cw, lim, ten, cab6, ch, rayas, key, contra, relleno }; DBG.A = A;
+  A = { G, M, cab, cw, lim, ten, cab6, ch, rayas, key, contra, relleno, hormC: M.horm.color.clone(), galvC: M.galv.color.clone(), corteC: M.corte.color.clone() }; DBG.A = A;
   pon(estadoBase());
   return { G };
 }
@@ -687,10 +687,10 @@ function ponChispas(c) {
     const v = V(0.3 + rnd(i * 7.7) * 0.6, -0.15 - rnd(i * 6.1) * 0.5, side * rnd(i * 8.3) * 0.03).multiplyScalar(0.55);
     const g = -0.9, p = p0.clone().addScaledVector(v, age); p.y += 0.5 * g * age * age;
     const vv = v.clone(); vv.y += g * age;
-    const len = Math.min(0.03, vv.length() * 0.035 + 0.004), k = 1 - age / life;
+    const len = Math.min(0.02, vv.length() * 0.028 + 0.003), k = 1 - age / life;
     _q.setFromUnitVectors(V(0, 0, 1), vv.clone().normalize());
     _m4.compose(p, _q, V(1 + k, 1 + k, len)); I.setMatrixAt(n, _m4);
-    const hot = 0.5 + 0.5 * k; col.setXYZ(n, 1.6 * hot, (0.9 + 0.5 * k) * hot, (0.45 + 0.5 * k * k) * hot);
+    const hot = 0.45 + 0.55 * k; col.setXYZ(n, 1.5 * hot, (0.5 + 0.65 * k) * hot, (0.12 + 0.5 * k * k * k) * hot);
     n++;
   }
   I.count = n; I.instanceMatrix.needsUpdate = true; col.needsUpdate = true;
@@ -704,7 +704,8 @@ function ponCam(S, p, l, fov) { camara(S, p, l, fov); S.cam.near = 0.01; S.cam.f
 function luzCables(yc) {
   luces({ kI: 230, kAng: 0.5, kPos: V(-3.0, yc + 7.0, 8.0), kTgt: V(0.2, yc + 1.8, -0.4), contra: 0.8, cDir: V(0.5, 1, -0.9), relleno: 3.0, rPos: V(0.7, yc + 4.4, 0.35) });
 }
-function luces({ key, kI, kAng = 0.45, kPos, kTgt, contra = 0.5, cDir = V(-0.5, 1, -0.6), relleno = 0, rPos = V(0, 0, 0), cabina = 2.6 }) {
+function luces({ key, kI, kAng = 0.45, kPos, kTgt, contra = 0.5, cDir = V(-0.5, 1, -0.6), relleno = 0, rPos = V(0, 0, 0), cabina = 2.6, fondo = 1 }) {
+  A.M.horm.color.copy(A.hormC).multiplyScalar(fondo); A.M.galv.color.copy(A.galvC).multiplyScalar(lerp(1, fondo, 0.7)); A.M.corte.color.copy(A.corteC).multiplyScalar(fondo);
   A.key.position.copy(kPos); A.key.target.position.copy(kTgt); A.key.intensity = kI; A.key.angle = kAng; void key;
   A.contra.intensity = contra; A.contra.position.copy(kTgt).add(cDir.clone().multiplyScalar(10)); A.contra.target.position.copy(kTgt);
   A.relleno.intensity = relleno; A.relleno.position.copy(rPos);
@@ -834,16 +835,18 @@ function planoParacaidas(S, tl, o) {
   } else {                                // en la cabina: el cable parado tira de la palanca → las cuñas suben y muerden → el paracaídas entero
     const kIn = eio(cl((tl - (K.tLock + 0.3)) / 0.85)), kOut = eio(cl((tl - (tLa - 0.08)) / 0.62));
     const p1 = CL(-0.10, -0.72, 1.05), l1 = CL(-0.74, -0.58, 0.17);       // palanca, cable y caja
-    const p2 = CL(-0.40, -0.595, 0.17), l2 = CL(-0.80, -0.585, -0.005);    // dentro de la caja (por el corte)
-    const p3 = CL(-0.02, -0.50, 1.30), l3 = CL(-0.70, -0.66, 0.05);        // el paracaídas en su guía, bajo la cabina
+    const p2 = CL(-0.38, -0.55, 0.035), l2 = CL(-0.80, -0.60, 0.0);        // dentro de la caja (por el corte, casi de frente)
+    const p3 = CL(-0.16, -0.42, 0.80), l3 = CL(-0.77, -0.61, 0.0);         // el paracaídas en su guía, bajo la cabina
     p = p1.clone().lerp(p2, kIn).lerp(p3, kOut); l = l1.clone().lerp(l2, kIn).lerp(l3, kOut);
     p.x -= 0.015 * sm(tl, K.tCu + 0.4, tLa) * (1 - kOut);
-    fov = lerp(lerp(40, 36, kIn), 40, kOut);
-    const kTgt = CL(-0.76, -0.56, 0.0);
-    luces({ kI: 46, kAng: 0.42, kPos: CL(0.35, -0.15, 2.7), kTgt, contra: 1.2, cDir: V(-0.6, 0.8, -0.7), relleno: lerp(0.35, 0.12, kIn) + 0.5 * kOut, rPos: CL(-0.25, -0.45, 0.55), cabina: 2.6 });
+    fov = lerp(lerp(40, 36, kIn), 42, kOut);
+    const kTgt = CL(-0.76, -0.58, 0.0);
+    // la luz principal viaja con la cámara: de delante para la palanca, desde el lado de la cabina para ver dentro de la caja, de 3/4 al final
+    const kPos = CL(0.35, -0.15, 2.7).lerp(CL(0.0, -0.35, 0.45), kIn).lerp(CL(0.30, 0.05, 1.7), kOut), Ek = lerp(lerp(5.3, 6.5, kIn), 5.5, kOut);
+    luces({ kI: Ek * kPos.distanceToSquared(kTgt), kAng: lerp(0.3, 0.42, kIn), kPos, kTgt, contra: 1.2, cDir: V(-0.6, 0.8, -0.7), relleno: lerp(0.35, 0.15, kIn) + 0.3 * kOut, rPos: CL(-0.25, -0.45, 0.55).lerp(CL(-0.30, -0.50, 0.15), kIn * (1 - kOut)), cabina: 0, fondo: 0.55 });
     ent = ENT_CERCA;
     const op = sm(tl, tPa - 0.07, tPa + 0.08);
-    if (op > 0.003) { ponCam(S, p, l, fov); const d = 1.2; rot.push({ txt: 'PARACAÍDAS', punto: true, grande: true, pos: enPantalla(S.cam, 0.0, 0.64, d), w: anchoPant(S.cam, 0.70, d), op, linea: CL(-XG - 0.004, YB + 0.112, 0.066), lineaDesde: enPantalla(S.cam, -0.04, 0.56, d) }); }
+    if (op > 0.003) { ponCam(S, p, l, fov); const d = 1.0; rot.push({ txt: 'PARACAÍDAS', punto: true, grande: true, pos: enPantalla(S.cam, 0.0, 0.74, d), w: anchoPant(S.cam, 0.70, d), op, linea: CL(-XG - 0.004, YB + 0.112, 0.066), lineaDesde: enPantalla(S.cam, -0.08, 0.66, d) }); }
   }
   ponCam(S, p, l, fov);
   return { ...ent, rotulos: rot, exposicion: 1.0 };
