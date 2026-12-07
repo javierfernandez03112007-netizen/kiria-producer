@@ -1134,7 +1134,7 @@ function golpe(P, k) {
   // del pecho (aquí suele tocar la cuerda) · 1 = hoja abajo delante del cuerpo, a la izquierda
   const hR = enCuerpo(P, 'upperarm01.R'), pe = enCuerpo(P, 'spine01');
   const E = [0, 0.35, 0.6, 1];
-  const Kp = [hR.clone().add(V(0.12, 0.1, 0.12)), hR.clone().add(V(0.2, 0.2, 0.3)), pe.clone().add(V(-0.02, 0.06, 0.46)), pe.clone().add(V(0.06, -0.3, 0.38))];
+  const Kp = [hR.clone().add(V(0.12, 0.1, 0.12)), hR.clone().add(V(0.18, 0.12, 0.25)), pe.clone().add(V(-0.02, 0.06, 0.44)), pe.clone().add(V(0.04, -0.26, 0.34))];
   const Dd = [n3(-0.35, 0.8, -0.5), n3(-0.1, 0.85, 0.5), n3(0.25, 0.1, 1), n3(0.3, -0.7, 0.65)];
   const en = e => {        // posición del pomo y dirección del mango para el parámetro del arco e (Catmull-Rom entre claves)
     e = cl(e); let i = 0; while (i < 2 && e > E[i + 1]) i++;
@@ -1179,7 +1179,7 @@ function manosHacha(P) {
   const y = g.dir.clone(), zf = g.filoHacia.clone().sub(y.clone().multiplyScalar(g.filoHacia.dot(y))).normalize(), x = new THREE.Vector3().crossVectors(y, zf);
   h.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(x, y, zf)); h.position.copy(g.pomo); h.updateMatrix();
   // manos: la izquierda junto al pomo; la derecha cerca de la hoja al principio y resbala hacia la izquierda al golpear
-  const dR = lerp(0.4, 0.14, sm(g.e, 0.15, 0.65)), dL = 0.06, u = sm(g.e, 0.2, 0.9);
+  const dR = lerp(0.4, 0.14, sm(g.e, 0.08, 0.5)), dL = 0.06, u = sm(g.e, 0.2, 0.9);
   agarrar(P, 'L', g.pomo.clone().addScaledVector(g.dir, dL), g.dir.clone().negate(), { antebrazo: V(-0.5, 0.2, 1), codo: V(lerp(0.4, 0.8, u), -1, lerp(0.3, -0.1, u)) });
   agarrar(P, 'R', g.pomo.clone().addScaledVector(g.dir, dR), g.dir.clone().negate(), { antebrazo: V(-0.3, 0.3, 1), codo: V(-1, lerp(-0.4, -1, u), lerp(-0.1, -0.2, u)) });
   return true;
