@@ -110,6 +110,8 @@ function preparar() {
     [tSeg + 0.95, XB, 0.55, 0.04, -170, 5, 3.0, 30],
     [tMeten, XB, 0.5, 0.06, -174, 5, 2.8, 30],
     [tPies + 0.4, XB, 0.48, 0.08, -178, 5, 2.62, 30],
+    // «Tercera»: B de pie mientras gira; la cámara se aleja (se ve entero) y se acerca a las piernas cuando sale la pared
+    [tTer + 0.25, XB, 0.88, 0.06, -148, 5, 4.1, 30],
     [tTer + 0.9, XB, 0.6, 0.06, -112, 4, 2.95, 30],
     [tSi, XB, 0.58, 0.08, -108, 4, 2.8, 30],
     [tFren + 0.3, XB, 0.6, 0.02, -100, 5, 2.85, 30],

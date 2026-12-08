@@ -217,7 +217,7 @@ export class Hud {
       if (kL && kR) {
         const pul = 1 + 0.08 * Math.sin((t - 13.45) * 9);
         for (const k of [kL, kR]) this.aro(k.x, k.y, 62 * pul, { w: 10, color: ROJO, op: opR });
-        const mx = (kL.x + kR.x) / 2, yTop = Math.min(kL.y, kR.y) - 150;
+        const mx = (kL.x + kR.x) / 2, yTop = Math.min(kL.y, kR.y) - 60;     // entre las rodillas, a su altura (no en la entrepierna)
         if (opR > 0) this.texto('?', mx, yTop, { size: 150, peso: 900, color: ROJO, op: opR });
         for (const k of [kL, kR]) {
           const sg = Math.sign(k.x - mx) || 1, ki = ss(T.tMeten - 0.05, T.tMeten + 0.3, t), ko = ss(T.tEmp, T.tEmp + 0.35, t);
