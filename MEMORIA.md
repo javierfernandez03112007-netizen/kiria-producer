@@ -608,8 +608,11 @@ datos oficiales, respuesta al final y pregunta de bando al cierre («¿abogado o
   **Lecciones**:
   - **Dos barras de 2,2 m lado a lado se atraviesan** (el manguito de una dentro del disco de la otra): escalonar en profundidad (A 0,4 m
     más atrás) y medir la holgura entre las barras en todos los fotogramas.
-  - **Para quitar algo que está en el borde del cuadro, cortar de plano** en vez de hacerlo desaparecer: el disco, la sombra y la mano de A
-    seguían en la imagen y cualquier momento para esconderlo «saltaba».
+  - **Para quitar algo que está en el borde del cuadro, cambiar de plano** en vez de hacerlo desaparecer: el disco, la sombra y la mano de A
+    seguían en la imagen y cualquier momento para esconderlo «saltaba». **Y el cambio, escondido (regla 4 de `REGLAS.md`; primero salieron
+    cortes secos y hubo que rehacerlos)**: un disco de 20 kg igual que los de las barras, colgado de la cámara a 0,65 m, cruza de derecha
+    a izquierda en 0,3 s y el cambio cae en medio (`tapa()` en `historia.js`). El HUD borra sus rótulos dentro del círculo del disco
+    (`destination-out` con las dos caras proyectadas) y pinta el título y la pastilla después, encima.
   - **Zona segura de Instagram**: abajo tapa ≈ 1.510–1.874 px. La lista de la técnica crece hacia arriba desde 1.540 y la cámara de ese
     tramo se ajustó midiendo la caja de B en pantalla (que no la pise); los rótulos entre ≈ 480 y 1.250.
   - **Girar alrededor de alguien que se levanta en mitad del giro**, con la cámara baja y cerca, deja solo las piernas en el cuadro (≈ 1 s
