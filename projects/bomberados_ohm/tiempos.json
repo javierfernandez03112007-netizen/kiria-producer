@@ -1,0 +1,456 @@
+[
+ {
+  "text": "Si quieres ser bombero, la Reina de Inglaterra te puede salvar la vida.",
+  "start": 0.0,
+  "end": 3.946,
+  "words": [
+   {
+    "w": "Si",
+    "start": 0.0,
+    "end": 0.319
+   },
+   {
+    "w": "quieres",
+    "start": 0.319,
+    "end": 0.638
+   },
+   {
+    "w": "ser",
+    "start": 0.638,
+    "end": 0.877
+   },
+   {
+    "w": "bombero,",
+    "start": 0.877,
+    "end": 1.804
+   },
+   {
+    "w": "la",
+    "start": 1.804,
+    "end": 1.908
+   },
+   {
+    "w": "Reina",
+    "start": 1.908,
+    "end": 2.152
+   },
+   {
+    "w": "de",
+    "start": 2.152,
+    "end": 2.312
+   },
+   {
+    "w": "Inglaterra",
+    "start": 2.312,
+    "end": 2.87
+   },
+   {
+    "w": "te",
+    "start": 2.87,
+    "end": 2.949
+   },
+   {
+    "w": "puede",
+    "start": 2.949,
+    "end": 3.268
+   },
+   {
+    "w": "salvar",
+    "start": 3.268,
+    "end": 3.587
+   },
+   {
+    "w": "la",
+    "start": 3.587,
+    "end": 3.747
+   },
+   {
+    "w": "vida.",
+    "start": 3.747,
+    "end": 3.946
+   }
+  ]
+ },
+ {
+  "text": "Viva la Reina de Inglaterra: V igual a R por I.",
+  "start": 4.305,
+  "end": 7.912,
+  "words": [
+   {
+    "w": "Viva",
+    "start": 4.305,
+    "end": 4.703
+   },
+   {
+    "w": "la",
+    "start": 4.703,
+    "end": 4.863
+   },
+   {
+    "w": "Reina",
+    "start": 4.863,
+    "end": 5.181
+   },
+   {
+    "w": "de",
+    "start": 5.181,
+    "end": 5.261
+   },
+   {
+    "w": "Inglaterra:",
+    "start": 5.261,
+    "end": 6.188
+   },
+   {
+    "w": "V",
+    "start": 6.188,
+    "end": 6.666
+   },
+   {
+    "w": "igual",
+    "start": 6.666,
+    "end": 7.095
+   },
+   {
+    "w": "a",
+    "start": 7.095,
+    "end": 7.254
+   },
+   {
+    "w": "R",
+    "start": 7.254,
+    "end": 7.573
+   },
+   {
+    "w": "por",
+    "start": 7.573,
+    "end": 7.812
+   },
+   {
+    "w": "I.",
+    "start": 7.812,
+    "end": 7.912
+   }
+  ]
+ },
+ {
+  "text": "Los voltios no cambian… pero húmedo, tu cuerpo resiste la mitad.",
+  "start": 8.45,
+  "end": 12.684,
+  "words": [
+   {
+    "w": "Los",
+    "start": 8.45,
+    "end": 8.529
+   },
+   {
+    "w": "voltios",
+    "start": 8.529,
+    "end": 9.167
+   },
+   {
+    "w": "no",
+    "start": 9.167,
+    "end": 9.327
+   },
+   {
+    "w": "cambian…",
+    "start": 9.327,
+    "end": 10.223
+   },
+   {
+    "w": "pero",
+    "start": 10.223,
+    "end": 10.443
+   },
+   {
+    "w": "húmedo,",
+    "start": 10.443,
+    "end": 11.17
+   },
+   {
+    "w": "tu",
+    "start": 11.17,
+    "end": 11.31
+   },
+   {
+    "w": "cuerpo",
+    "start": 11.31,
+    "end": 11.638
+   },
+   {
+    "w": "resiste",
+    "start": 11.638,
+    "end": 12.196
+   },
+   {
+    "w": "la",
+    "start": 12.196,
+    "end": 12.356
+   },
+   {
+    "w": "mitad.",
+    "start": 12.356,
+    "end": 12.684
+   }
+  ]
+ },
+ {
+  "text": "¿Y la corriente que te atraviesa? A: la mitad. B: la misma. C: el doble.",
+  "start": 13.133,
+  "end": 18.514,
+  "words": [
+   {
+    "w": "¿Y",
+    "start": 13.133,
+    "end": 13.214
+   },
+   {
+    "w": "la",
+    "start": 13.214,
+    "end": 13.312
+   },
+   {
+    "w": "corriente",
+    "start": 13.312,
+    "end": 13.711
+   },
+   {
+    "w": "que",
+    "start": 13.711,
+    "end": 13.79
+   },
+   {
+    "w": "te",
+    "start": 13.79,
+    "end": 13.95
+   },
+   {
+    "w": "atraviesa?",
+    "start": 13.95,
+    "end": 14.867
+   },
+   {
+    "w": "A:",
+    "start": 14.867,
+    "end": 15.305
+   },
+   {
+    "w": "la",
+    "start": 15.305,
+    "end": 15.464
+   },
+   {
+    "w": "mitad.",
+    "start": 15.464,
+    "end": 16.112
+   },
+   {
+    "w": "B:",
+    "start": 16.112,
+    "end": 16.66
+   },
+   {
+    "w": "la",
+    "start": 16.66,
+    "end": 16.82
+   },
+   {
+    "w": "misma.",
+    "start": 16.82,
+    "end": 17.447
+   },
+   {
+    "w": "C:",
+    "start": 17.447,
+    "end": 17.985
+   },
+   {
+    "w": "el",
+    "start": 17.985,
+    "end": 18.095
+   },
+   {
+    "w": "doble.",
+    "start": 18.095,
+    "end": 18.514
+   }
+  ]
+ },
+ {
+  "text": "¡Mándaselo a quien quiera ser bombero!",
+  "start": 18.822,
+  "end": 20.835,
+  "words": [
+   {
+    "w": "¡Mándaselo",
+    "start": 18.822,
+    "end": 19.53
+   },
+   {
+    "w": "a",
+    "start": 19.53,
+    "end": 19.689
+   },
+   {
+    "w": "quien",
+    "start": 19.689,
+    "end": 19.849
+   },
+   {
+    "w": "quiera",
+    "start": 19.849,
+    "end": 20.247
+   },
+   {
+    "w": "ser",
+    "start": 20.247,
+    "end": 20.407
+   },
+   {
+    "w": "bombero!",
+    "start": 20.407,
+    "end": 20.835
+   }
+  ]
+ },
+ {
+  "text": "Esta y muchas reglas más, en el temario de Élite Bomberos.",
+  "start": 21.204,
+  "end": 25.01,
+  "words": [
+   {
+    "w": "Esta",
+    "start": 21.204,
+    "end": 21.523
+   },
+   {
+    "w": "y",
+    "start": 21.523,
+    "end": 21.762
+   },
+   {
+    "w": "muchas",
+    "start": 21.762,
+    "end": 22.001
+   },
+   {
+    "w": "reglas",
+    "start": 22.001,
+    "end": 22.4
+   },
+   {
+    "w": "más,",
+    "start": 22.4,
+    "end": 22.718
+   },
+   {
+    "w": "en",
+    "start": 22.718,
+    "end": 22.798
+   },
+   {
+    "w": "el",
+    "start": 22.798,
+    "end": 22.958
+   },
+   {
+    "w": "temario",
+    "start": 22.958,
+    "end": 23.436
+   },
+   {
+    "w": "de",
+    "start": 23.436,
+    "end": 23.974
+   },
+   {
+    "w": "Élite",
+    "start": 23.974,
+    "end": 24.472
+   },
+   {
+    "w": "Bomberos.",
+    "start": 24.472,
+    "end": 25.01
+   }
+  ]
+ },
+ {
+  "text": "75 euros al mes… y lo tienes todo en PDF desde el minuto 1.",
+  "start": 25.269,
+  "end": 29.713,
+  "words": [
+   {
+    "w": "75",
+    "start": 25.269,
+    "end": 25.987
+   },
+   {
+    "w": "euros",
+    "start": 25.987,
+    "end": 26.306
+   },
+   {
+    "w": "al",
+    "start": 26.306,
+    "end": 26.465
+   },
+   {
+    "w": "mes…",
+    "start": 26.465,
+    "end": 26.913
+   },
+   {
+    "w": "y",
+    "start": 26.913,
+    "end": 27.023
+   },
+   {
+    "w": "lo",
+    "start": 27.023,
+    "end": 27.182
+   },
+   {
+    "w": "tienes",
+    "start": 27.182,
+    "end": 27.621
+   },
+   {
+    "w": "todo",
+    "start": 27.621,
+    "end": 27.82
+   },
+   {
+    "w": "en",
+    "start": 27.82,
+    "end": 27.98
+   },
+   {
+    "w": "PDF",
+    "start": 27.98,
+    "end": 28.697
+   },
+   {
+    "w": "desde",
+    "start": 28.697,
+    "end": 28.936
+   },
+   {
+    "w": "el",
+    "start": 28.936,
+    "end": 29.016
+   },
+   {
+    "w": "minuto",
+    "start": 29.016,
+    "end": 29.414
+   },
+   {
+    "w": "1.",
+    "start": 29.414,
+    "end": 29.713
+   }
+  ]
+ }
+]
