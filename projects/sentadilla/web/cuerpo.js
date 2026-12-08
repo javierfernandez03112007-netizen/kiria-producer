@@ -116,7 +116,7 @@ export class Atleta {
   pierna(s, T, polo, pieQ) {
     const I = this.i, kh = I[`upperleg01.${s}`], kh2 = I[`upperleg02.${s}`], kk = I[`lowerleg01.${s}`], kk2 = I[`lowerleg02.${s}`], kf = I[`foot.${s}`];
     const Hp = this.pw[kh].clone();
-    const d0 = T.clone().sub(Hp), d = Math.min(d0.length(), (this.l1 + this.l2) * 0.9995), u = d0.normalize();
+    const d0 = T.clone().sub(Hp), L0 = d0.length(), d = Math.min(L0, (this.l1 + this.l2) * 0.9995), u = d0.normalize();
     const ca = cl((this.l1 * this.l1 + d * d - this.l2 * this.l2) / (2 * this.l1 * d), -1, 1), a = Math.acos(ca);
     const w = ortho(polo.clone(), u);
     const K = Hp.clone().addScaledVector(u, Math.cos(a) * this.l1).addScaledVector(w, Math.sin(a) * this.l1);
@@ -131,7 +131,8 @@ export class Atleta {
     const qS = qEntre(h0, sa0, h0.clone().cross(sa0), h, sa, h.clone().cross(sa));
     // el giro del muslo se reparte entre sus dos huesos (la cadera no se retuerce); la pierna igual con su giro
     this.ponW(kh, parteGiro(qT, ta0, 0.35)); this.ponW(kh2, qT); this.ponW(kk, parteGiro(qS, sa0, 0.5)); this.ponW(kk2, qS); this.ponW(kf, pieQ);
-    return { K, A, flex: Math.acos(cl(ta.dot(sa), -1, 1)) / D2R };
+    // «sobra»: lo que le falta a la pierna estirada para llegar al tobillo (si no es 0, el pie se despega del suelo)
+    return { K, A, flex: Math.acos(cl(ta.dot(sa), -1, 1)) / D2R, sobra: L0 - d };
   }
   // IK del brazo s: la muñeca a W, el codo hacia «polo»; la mano con la palma hacia delante agarrando la barra (eje de la barra «ejeB»)
   brazo(s, W, polo, ejeB, adelante, arriba) {
@@ -240,7 +241,7 @@ export class Atleta {
       this.fk(1);
     }
     this.fk(1);
-    this.pose = { ...q, flexL: out.L.flex, flexR: out.R.flex, rodillaL: out.L.K, rodillaR: out.R.K };
+    this.pose = { ...q, flexL: out.L.flex, flexR: out.R.flex, rodillaL: out.L.K, rodillaR: out.R.K, sobra: 0.5 * (out.L.sobra + out.R.sobra) };
     return this.pose;
   }
   aplicar() {
@@ -471,24 +472,45 @@ export class Atleta {
     let x = [q.dy ?? -0.2 * (r.flex / 90), q.dz ?? -0.12 * (r.flex / 90), q.tronco ?? 20];
     const nVar = r.frenada ? 3 : 2;
     const zPunta = r.zPunta ?? 0.2;                     // la punta del pie (x≈0,18; z≈0,22 en reposo, girada hacia fuera)
+    let flex = r.flex, sobra = 0;
     const res = x => {
       q.dy = x[0]; q.dz = x[1]; if (nVar === 3) q.tronco = x[2];
       const p = this.posar(q), c = this.cdm(r.conBarra !== false);
-      const e = [(0.5 * (p.flexL + p.flexR) - r.flex) / 40, (c.z - zMid) / 0.05];
+      // con «sobra» > 0, la cadera más allá de donde llega la pierna cuenta como flexión negativa (≈ 4° por mm, la misma
+      // pendiente que la pierna casi estirada): así no hay meseta (pierna bloqueada a 3,6°) donde Newton se quede parado
+      const e = [(0.5 * (p.flexL + p.flexR) - sobra * p.sobra - flex) / 40, (c.z - zMid) / 0.05];
       if (nVar === 3) e.push((Math.max(p.rodillaL.z, p.rodillaR.z) - zPunta) / 0.05);
       return e;
     };
-    for (let it = 0; it < 14; it++) {
-      const e0 = res(x);
-      if (Math.hypot(...e0) < 1e-4) break;
-      const J = [];
-      for (let j = 0; j < nVar; j++) { const xh = x.slice(); const h = j === 2 ? 0.2 : 0.002; xh[j] += h; const e1 = res(xh); J.push(e1.map((v, k) => (v - e0[k]) / h)); }
-      // resolver J^T·dx = −e (J[j][k] = ∂e_k/∂x_j)
-      const A = [], b = [];
-      for (let k = 0; k < nVar; k++) { A.push([]); for (let j = 0; j < nVar; j++) A[k].push(J[j][k]); b.push(-e0[k]); }
-      const dx = resolverLineal(A, b);
-      if (!dx) break;
-      for (let j = 0; j < nVar; j++) x[j] += cl(dx[j], j === 2 ? -15 : -0.12, j === 2 ? 15 : 0.12);
+    // Newton; con «freno» (paso a la mitad mientras el error no baje) solo en la continuación de abajo
+    const newton = (x, its, freno) => {
+      for (let it = 0; it < its; it++) {
+        const e0 = res(x), n0 = Math.hypot(...e0);
+        if (n0 < 1e-4) break;
+        const J = [];
+        for (let j = 0; j < nVar; j++) { const xh = x.slice(); const h = j === 2 ? 0.2 : 0.002; xh[j] += h; const e1 = res(xh); J.push(e1.map((v, k) => (v - e0[k]) / h)); }
+        // resolver J^T·dx = −e (J[j][k] = ∂e_k/∂x_j)
+        const A = [], b = [];
+        for (let k = 0; k < nVar; k++) { A.push([]); for (let j = 0; j < nVar; j++) A[k].push(J[j][k]); b.push(-e0[k]); }
+        const dx = resolverLineal(A, b);
+        if (!dx) break;
+        const paso = dx.map((d, j) => cl(d, j === 2 ? -15 : -0.12, j === 2 ? 15 : 0.12));
+        let k = 1;
+        if (freno) while (k > 1 / 64 && Math.hypot(...res(x.map((v, j) => v + k * paso[j]))) >= n0) k /= 2;
+        for (let j = 0; j < nVar; j++) x[j] += k * paso[j];
+      }
+      return Math.hypot(...res(x));
+    };
+    const err = newton(x, 14, false);
+    // Con poca flexión (< ≈ 21°) el arranque de arriba deja la pierna estirada del todo (la rodilla se queda a 3,6° pidas lo que
+    // pidas, con el pie despegado ≈ 1 cm del suelo) y al pasar de ≈ 21° la rodilla pega un salto. Si no ha llegado: se resuelve a
+    // 30° (ahí sí llega) y se baja la flexión poco a poco hasta la pedida, partiendo cada vez de la anterior y sin meseta (sobra).
+    if (err > 1e-3 && r.dy === undefined && r.dz === undefined && r.flex < 30) {
+      const y = [-0.2 * (30 / 90), -0.12 * (30 / 90), r.tronco ?? 20];
+      sobra = 4000;
+      for (flex = 30; ; flex = Math.max(r.flex, flex - 2)) { newton(y, 14, true); if (flex === r.flex) break; }
+      if (newton(y, 14, true) < err) x = y;
+      flex = r.flex; sobra = 0;
     }
     res(x);
     return this.pose;
