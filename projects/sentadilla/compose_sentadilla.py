@@ -194,7 +194,8 @@ def sfx_track(path):
 
 
 def main(dst=os.path.join(ROOT, "out", "sentadilla.mp4")):
-    missing = [k for k in range(N) if not os.path.exists(os.path.join(FRAMES, f"f{k * PASO:05d}.jpg"))]
+    n = min(N, int(round(float(os.environ["HASTA"]) * FPS))) if os.environ.get("HASTA") else N   # HASTA=13: solo los 13 primeros s
+    missing = [k for k in range(n) if not os.path.exists(os.path.join(FRAMES, f"f{k * PASO:05d}.jpg"))]
     if missing:
         sys.exit(f"faltan {len(missing)} fotogramas (p. ej. {[k * PASO for k in missing[:5]]})")
     os.makedirs(os.path.join(ROOT, "out"), exist_ok=True)
@@ -207,7 +208,7 @@ def main(dst=os.path.join(ROOT, "out", "sentadilla.mp4")):
            "-c:a", "aac", "-b:a", "192k", "-ar", "48000", "-ac", "2", "-shortest", "-movflags", "+faststart", dst]
     ff = subprocess.Popen(cmd, stdin=subprocess.PIPE)
     with Pool(int(os.environ.get("PROCS", 4)), initializer=init) as pool:
-        for buf in pool.imap(compose, range(N), chunksize=8):
+        for buf in pool.imap(compose, range(n), chunksize=8):
             ff.stdin.write(buf)
     ff.stdin.close()
     ff.wait()

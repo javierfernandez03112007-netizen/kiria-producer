@@ -597,6 +597,27 @@ datos oficiales, respuesta al final y pregunta de bando al cierre («¿abogado o
   (6) **seguimiento por zona** (Lucas-Kanade con ida y vuelta + semejanza con RANSAC, solo con la calle de detrás de cada título): uno
   de toda la imagen se iba con el suelo (baldosas, muy cerca) y fallaba hasta 60 px en las fachadas en un segundo; (7) ffmpeg
   `alimiter` trae `level=1` (vuelve a subir la salida al límite): ponerle `level=0`.
+- **«Sentadilla: ¿cuál de los dos?» (`projects/sentadilla/`, 7/8-12-2026). Javi (7-12): «Siguiente video de kiria que no supere 45 segundos
+  de otra cosa distinta… entrenamiento de gym… que se vea perfecto… el músculo enfocándolo con un tono distinto, el ejercicio viéndose y el
+  nombre y la técnica perfecta»** y «el guion distinto… más centrado en retener». Formato nuevo: **reto de tres preguntas** («A o B»,
+  cuenta atrás de 3 s, «¿Cuántas has acertado?»): Kubo 2019 (10 semanas, glúteo mayor +6,7 % hasta abajo frente a +2,2 % a medias = el
+  triple), rodillas hacia dentro (Myer 2014), la rodilla que pasa la punta del pie (Fry 2003) y la sentadilla perfecta con su lista de 5
+  puntos. 39,8 s, voz de Javi (ElevenLabs «Danny» v4), fuentes en `FUENTES.md`. Estilo de cuerpo humano que quiere Javi: ilustración médica
+  (piel real, el músculo en rojo con fibras, fondo claro y suave, HUD en tinta oscura con halo blanco). Atleta en `bake_atleta.py`, dos
+  atletas (A a medias, B hasta abajo) con un mismo reloj de repeticiones (2,438 s) y bucle exacto; tres planos con cortes secos (9,8 y 35,0 s).
+  **Lecciones**:
+  - **Dos barras de 2,2 m lado a lado se atraviesan** (el manguito de una dentro del disco de la otra): escalonar en profundidad (A 0,4 m
+    más atrás) y medir la holgura entre las barras en todos los fotogramas.
+  - **Para quitar algo que está en el borde del cuadro, cortar de plano** en vez de hacerlo desaparecer: el disco, la sombra y la mano de A
+    seguían en la imagen y cualquier momento para esconderlo «saltaba».
+  - **Zona segura de Instagram**: abajo tapa ≈ 1.510–1.874 px. La lista de la técnica crece hacia arriba desde 1.540 y la cámara de ese
+    tramo se ajustó midiendo la caja de B en pantalla (que no la pise); los rótulos entre ≈ 480 y 1.250.
+  - **Girar alrededor de alguien que se levanta en mitad del giro**, con la cámara baja y cerca, deja solo las piernas en el cuadro (≈ 1 s
+    de «pantalones»): en mitad del giro alejar la cámara y subir el punto al que mira (se ve entero, la cara pequeña) y volver a acercarse
+    cuando baja. Del lado al frente se cruza el eje de la barra: el disco pasa por delante del objetivo (sirve de cortinilla).
+  - `compose_*.py` con `HASTA=14` monta solo el principio mientras sigue el render: el gancho se revisa con voz, efectos y subtítulos
+    20 minutos antes. Los trozos de `Subs` son copias de las palabras: filtrar por tiempos, no por identidad.
+  - Ninguna máquina de ayuda sin el sí de Javi para este vídeo (preguntado el 7-12): render aquí, 3 procesos, ≈ 0,9 fotogramas/s.
 - **«El ascensor de Otis» (`projects/ascensor/`, guion del 7-12-2026): Javi (6-12): «Vamos con el siguiente y por favor perfecto que sea
   de enganche que no puedas parar de verlo vamos a cambiar los inicios».** Tema: la idea recomendada que quedaba del 6-12 (quedan la primera
   radiografía y el código de barras). **Inicio nuevo** (`engine/HOOKS.md`, «Inicios nuevos»), sacado de Metricool del 7-12 («Reel Skip

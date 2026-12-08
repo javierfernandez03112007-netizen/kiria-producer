@@ -105,6 +105,8 @@ function preparar() {
   const P2 = [
     [C1, XB, 0.5, 0.0, -58, 4, 2.85, 30],
     [11.3, XB, 0.5, 0.0, -66, 4, 2.65, 30],
+    // mientras gira al frente, B está de pie: la cámara se aleja y sube para que se vea entero (no solo las piernas)
+    [tSeg + 0.35, XB, 0.86, 0.02, -122, 5, 4.25, 30],
     [tSeg + 0.95, XB, 0.55, 0.04, -170, 5, 3.0, 30],
     [tMeten, XB, 0.5, 0.06, -174, 5, 2.8, 30],
     [tPies + 0.4, XB, 0.48, 0.08, -178, 5, 2.62, 30],
