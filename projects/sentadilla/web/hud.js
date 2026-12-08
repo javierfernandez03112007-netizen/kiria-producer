@@ -136,24 +136,7 @@ export class Hud {
     const g = this.g; g.clearRect(0, 0, W, H);
     const T = tiempos(), m = marca;
     const vent = (a, da, b, db) => ss(a, a + da, t) * (1 - ss(b, b + db, t));
-    // ---- cabecera: el nombre del ejercicio siempre arriba
-    this.texto('SENTADILLA CON BARRA', W / 2, 132, { size: 70, peso: 900, esp: 3 });
-    // segunda línea: semanas (al principio y al cerrar el bucle) → pregunta 1/3, 2/3, 3/3 → la perfecta
-    const tCual = m(2, 'Cuál');
-    const nSem = t < 0.45 ? 1 : Math.min(10, 1 + Math.floor((t - 0.45) / 0.1));
-    const opSem = Math.max(1 - ss(tCual - 0.35, tCual, t), ss(FIN - 0.6, FIN - 0.2, t));
-    const finBucle = t > FIN - 1;
-    const semTxt = finBucle ? 'SEMANA 1' : nSem === 10 ? '10 SEMANAS' : `SEMANA ${nSem}`;
-    if (opSem > 0) this.pastilla(semTxt, W / 2, 232, { size: 40, op: opSem, fondo: nSem === 10 && !finBucle ? ROJO : TINTA });
-    const preg = [[tCual, '1 / 3'], [T.tSeg, '2 / 3'], [T.tTer, '3 / 3'], [T.tPerf - 0.1, 'LA PERFECTA']];
-    for (let i = 0; i < preg.length; i++) {
-      const a = preg[i][0], b = i + 1 < preg.length ? preg[i + 1][0] : T.tCuant;
-      const op = ss(a, a + 0.25, t) * (1 - ss(b - 0.05, b + 0.15, t));
-      if (op <= 0) continue;
-      const pop = 1 + 0.25 * (1 - ss(a, a + 0.3, t));
-      const txt = i < 3 ? `PREGUNTA ${preg[i][1]}` : '✓  LA PERFECTA';
-      this.pastilla(txt, W / 2, 232, { size: 40 * pop, op, fondo: i < 3 ? TINTA : VERDE });
-    }
+    const tCual = m(2, 'Cuál'), finBucle = t > FIN - 1;
 
     // ---- A y B: una tarjeta encima de cada uno con la medida del glúteo («?» hasta «El B»)
     // (se cortan con el plano 1 y vuelven en el 3 cuando se va el «¿ ? / 3»)
@@ -295,7 +278,32 @@ export class Hud {
     const opMed = vent(tMed - 0.12, 0.2, FIN - 0.6, 0.3);
     if (opMed > 0) { const p = Q.p('A', 'cadL'); if (p) this.etiqueta('A MEDIAS', p.x, p.y, Math.max(p.x - 40, 300), p.y + 230, { op: opMed, color: ROJO, size: 54 }); }
 
+    // ---- la tapa de los cortes: el disco que cruza por delante del objetivo tapa también todo lo de la escena (rótulos, tarjetas, lista)
+    const tp = Q.tapa && Q.tapa();
+    if (tp) { g.save(); g.globalCompositeOperation = 'destination-out'; g.fillStyle = '#000'; for (const c of tp) { g.beginPath(); g.arc(c.x, c.y, c.r + 6, 0, Math.PI * 2); g.fill(); } g.restore(); }
+    this.cabecera(t, T, tCual);
     this.tex.needsUpdate = true;
+  }
+
+  // ---- cabecera: el nombre del ejercicio siempre arriba (encima de todo, también de la tapa)
+  cabecera(t, T, tCual) {
+    const m = marca;
+    this.texto('SENTADILLA CON BARRA', W / 2, 132, { size: 70, peso: 900, esp: 3 });
+    // segunda línea: semanas (al principio y al cerrar el bucle) → pregunta 1/3, 2/3, 3/3 → la perfecta
+    const nSem = t < 0.45 ? 1 : Math.min(10, 1 + Math.floor((t - 0.45) / 0.1));
+    const opSem = Math.max(1 - ss(tCual - 0.35, tCual, t), ss(FIN - 0.6, FIN - 0.2, t));
+    const finBucle = t > FIN - 1;
+    const semTxt = finBucle ? 'SEMANA 1' : nSem === 10 ? '10 SEMANAS' : `SEMANA ${nSem}`;
+    if (opSem > 0) this.pastilla(semTxt, W / 2, 232, { size: 40, op: opSem, fondo: nSem === 10 && !finBucle ? ROJO : TINTA });
+    const preg = [[tCual, '1 / 3'], [T.tSeg, '2 / 3'], [T.tTer, '3 / 3'], [T.tPerf - 0.1, 'LA PERFECTA']];
+    for (let i = 0; i < preg.length; i++) {
+      const a = preg[i][0], b = i + 1 < preg.length ? preg[i + 1][0] : T.tCuant;
+      const op = ss(a, a + 0.25, t) * (1 - ss(b - 0.05, b + 0.15, t));
+      if (op <= 0) continue;
+      const pop = 1 + 0.25 * (1 - ss(a, a + 0.3, t));
+      const txt = i < 3 ? `PREGUNTA ${preg[i][1]}` : '✓  LA PERFECTA';
+      this.pastilla(txt, W / 2, 232, { size: 40 * pop, op, fondo: i < 3 ? TINTA : VERDE });
+    }
   }
 
   tarjeta(letra, x, y, v, llen, o) {

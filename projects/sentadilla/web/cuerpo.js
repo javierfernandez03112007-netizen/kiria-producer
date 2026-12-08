@@ -537,7 +537,7 @@ export function crearBarra(o = {}) {
   }
   return G;
 }
-function discoBumper(color) {
+export function discoBumper(color) {
   const G = new THREE.Group();
   const goma = new THREE.MeshStandardMaterial({ color: color ?? 0x1b1c1e, roughness: 0.78, metalness: 0 });
   const cara = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.75, map: texDisco() });

@@ -10,6 +10,16 @@
 export const FIN = 39.8;
 export const XA = 0.84, XB = -0.84, ZA = 0.4;
 export const C1 = 9.8, C2 = 35.0;      // cortes de plano (caen justo en un fotograma a 30 y a 60 fps)
+// la tapa de los cortes (REGLAS, regla 4: sin cortes de cámara a la vista): un disco de 20 kg cruza por delante del objetivo, de derecha a
+// izquierda, a 0,65 m y en 0,3 s; tapa el cuadro entero ≈ 3 fotogramas (a 60 fps) y el cambio de plano cae justo en medio
+export const TAPA = { d: 0.65, dur: 0.3, x0: 0.34 };
+export function tapa(t) {
+  for (const c of [C1, C2]) {
+    const p = (t - (c - TAPA.dur / 2)) / TAPA.dur;
+    if (p >= 0 && p <= 1) return { x: TAPA.x0 * (1 - 2 * p), y: -0.012, giro: 0.35 * p };
+  }
+  return null;
+}
 
 const cl = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
 const ss = (a, b, x) => { const t = cl((x - a) / (b - a)); return t * t * (3 - 2 * t); };

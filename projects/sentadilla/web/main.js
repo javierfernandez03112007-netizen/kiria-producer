@@ -5,9 +5,9 @@
 //   window.LAB = { cam: […] } (sin poses) → la historia en t con otra cámara.
 import * as THREE from 'three';
 import * as R from '../../../bomberados/plantillas/realismo/realismo.js';
-import { cargarDatos, Atleta, crearBarra } from './cuerpo.js';
+import { cargarDatos, Atleta, crearBarra, discoBumper } from './cuerpo.js';
 import { materialAnatomia, COLORES } from './musculos.js';
-import { cargarMarcas, escena, FIN, XA, XB, ZA, mix } from './historia.js';
+import { cargarMarcas, escena, FIN, XA, XB, ZA, mix, tapa, TAPA } from './historia.js';
 import { Hud } from './hud.js';
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
@@ -58,6 +58,10 @@ async function build() {
   for (const a of [S.A, S.B]) { scene.add(a.G); a.barraG = crearBarra(); a.G.add(a.barraG); }
   prepararAnclas(S.A);
   S.hud = new Hud(S);
+  // la tapa de los cortes: un disco igual que los de las barras, colgado de la cámara (su eje mirando al objetivo)
+  S.tapaDisco = discoBumper(); S.tapa = new THREE.Group(); S.tapa.add(S.tapaDisco); S.tapa.rotation.y = Math.PI / 2; S.tapa.visible = false;
+  S.tapa.traverse(o => { if (o.isMesh) { o.castShadow = false; o.receiveShadow = false; o.frustumCulled = false; } });
+  cam.add(S.tapa);
 }
 // luces según el acimut de la cámara (como en las pruebas: principal casi enfrente de la cámara y alta; relleno desde la cámara)
 function luces(T, az) {
@@ -119,6 +123,12 @@ const Q = {
   w: (q, n) => puntoMundo(S[q], n),
   p: (q, n) => { const v = puntoMundo(S[q], n); if (!v) return null; const r = proy(v); return r.z < 1 ? r : null; },
   proy,
+  // círculos de pantalla de las dos caras del disco de la tapa (para que tape también los rótulos de la escena)
+  tapa: () => {
+    if (!S.tapa.visible) return null;
+    const f = (H / 2) / Math.tan(cam.fov * Math.PI / 360), p = S.tapa.position;
+    return [-0.033, 0.033].map(dz => { const z = -p.z + dz; return { x: W / 2 + p.x / z * f, y: H / 2 - p.y / z * f, r: 0.225 / z * f }; });
+  },
   visible: (q, n) => { const a = S[q]; if (IDX[n] === undefined || !a.G.visible) return true; const s = superficie(a, IDX[n]); if (!s.n) return true; return s.n.dot(cam.position.clone().sub(s.p.add(a.G.position))) > 0; },
 };
 
@@ -151,6 +161,8 @@ window.renderAt = t => {
   if (S.B.G.visible) { posarAtleta(S.B, E.B); musculos(S.B, E.musB, E.abdRojo); }
   if (L.cam) { cam.position.set(L.cam[0], L.cam[1], L.cam[2]); cam.lookAt(L.cam[3], L.cam[4], L.cam[5]); cam.fov = L.cam[6] || 30; }
   else { cam.position.set(...E.cam.pos); cam.lookAt(...E.cam.T); cam.fov = E.cam.fov; }
+  const tp = tapa(t); S.tapa.visible = !!tp && !L.sinTapa;
+  if (tp) { S.tapa.position.set(tp.x, tp.y, -TAPA.d); S.tapaDisco.rotation.x = tp.giro; }
   cam.updateProjectionMatrix(); cam.updateMatrixWorld();
   luces(V(...E.cam.T), L.cam ? Math.atan2(L.cam[0] - L.cam[3], -(L.cam[2] - L.cam[5])) * 180 / Math.PI : E.cam.az);
   S.hud.escena3d(t, Q);
