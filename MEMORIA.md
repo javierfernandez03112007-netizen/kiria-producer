@@ -630,6 +630,9 @@ datos oficiales, respuesta al final y pregunta de bando al cierre («¿abogado o
     encontró uno (20,7 s, bajada lenta y plano cerrado); el barrido, 965 poses de A y B que no llegaban. Arreglo en `resolver()`: si no llega, continuación desde 30°
     bajando de 2 en 2 con freno y lo que «sobra» de pierna contando como flexión negativa (sin meseta). Los fotogramas que ya convergían
     quedan idénticos: comparar los dos barridos dice exactamente cuáles volver a renderizar (683 de 2.388).
+  **Entregado el 8-12** (≈ 02:50): `out/sentadilla.mp4` (39,8 s, 1080×1920, 60 fps, −15,2 LUFS, 0 saltos en `engine/saltos.py`),
+  `out/portada.jpg`, `out/miniatura.jpg` y `DESCRIPCION.txt`; render aquí (4 procesos: repartir los que faltan con `--range 0 2388 w 8`
+  cuando solo quedan impares, o dos procesos se quedan sin trabajo). Hora propuesta: 10:00 (el 8-12 es festivo).
 - **«El ascensor de Otis» (`projects/ascensor/`, guion del 7-12-2026): Javi (6-12): «Vamos con el siguiente y por favor perfecto que sea
   de enganche que no puedas parar de verlo vamos a cambiar los inicios».** Tema: la idea recomendada que quedaba del 6-12 (quedan la primera
   radiografía y el código de barras). **Inicio nuevo** (`engine/HOOKS.md`, «Inicios nuevos»), sacado de Metricool del 7-12 («Reel Skip
