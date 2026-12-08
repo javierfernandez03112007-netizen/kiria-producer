@@ -634,13 +634,15 @@ datos oficiales, respuesta al final y pregunta de bando al cierre («¿abogado o
   `out/portada.jpg`, `out/miniatura.jpg` y `DESCRIPCION.txt`; render aquí (4 procesos: repartir los que faltan con `--range 0 2388 w 8`
   cuando solo quedan impares, o dos procesos se quedan sin trabajo). Hora propuesta: 10:00 (el 8-12 es festivo).
   👤 **Javi, 8-12, tras la entrega: «no me gusta nada esa forma de explicar, me gustaría coger una base ya establecida buena en la
-  que centrarnos y no cambiar mucho»** → el formato reto («A o B», preguntas, lista) queda descartado. Base fija propuesta: la de
-  `engine/FORMATO_HISTORIA_REAL.md` (Niágara, ascensor: historia real en orden + la máquina por dentro), cambiando solo el tema.
-  Pidió un coche revolucionario de ahora «con un motor impresionante» (no los voladores de Musk); propuestas del 8-12: Mate Rimac
-  (el motor de su BMW de 1984 revienta → lo hace eléctrico → jefe de Bugatti en 2021 → Tourbillon, V16 de 8,3 l sin turbo a 9.000 rpm
-  + 3 motores eléctricos = 1.800 CV, entregas en 2026), los motores YASA de flujo axial del AMG GT 4 puertas (13 kg y > 1.000 CV el de
-  récord) y Koenigsegg (récords del Jesko Absolut, junio de 2026). Descartado el coche ventilador de McMurtry (es la idea que Musk
-  vende para su Roadster).
+  que centrarnos y no cambiar mucho»** → el formato reto («A o B», preguntas, lista) queda descartado. Le propuse historias (Mate Rimac
+  y Bugatti, Koenigsegg) y contestó: **«no quiero explicar la historia de nadie, sino algo tecnológico de un coche, su motor, el coche en
+  sí si es exclusivo… imagina que han sacado un motor nuevo o una pieza nueva revolucionaria, pues de eso»** → base fija = la del ABS
+  («era tecnológica»: el coche por fuera, se entra y se ve la pieza por dentro paso a paso; lo que más le gustó del ABS fue «cuando se
+  muestra el motor y se ve cómo funciona por dentro»), sin historia de personas. Propuestas del 8-12 (elige él): el V16 del Bugatti
+  Tourbillon (8,3 l sin turbo, 9.000 rpm, 1.000 CV + 3 motores eléctricos = 1.800 CV, cuadro de relojeros suizos; entregas en 2026), el
+  turbo eléctrico del Porsche 911 Turbo S (un motor eléctrico entre la turbina y el compresor; dos eTurbos, 711 CV) y los motores YASA de
+  flujo axial del AMG GT 4 puertas (planos como una sartén; el de récord, 13 kg y > 1.000 CV; el coche lleva tres, 1.153 CV). Descartado
+  el coche ventilador de McMurtry (es la idea que Musk vende para su Roadster).
 - **«El ascensor de Otis» (`projects/ascensor/`, guion del 7-12-2026): Javi (6-12): «Vamos con el siguiente y por favor perfecto que sea
   de enganche que no puedas parar de verlo vamos a cambiar los inicios».** Tema: la idea recomendada que quedaba del 6-12 (quedan la primera
   radiografía y el código de barras). **Inicio nuevo** (`engine/HOOKS.md`, «Inicios nuevos»), sacado de Metricool del 7-12 («Reel Skip
