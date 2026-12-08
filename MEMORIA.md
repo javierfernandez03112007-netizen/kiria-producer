@@ -604,7 +604,7 @@ datos oficiales, respuesta al final y pregunta de bando al cierre («¿abogado o
   triple), rodillas hacia dentro (Myer 2014), la rodilla que pasa la punta del pie (Fry 2003) y la sentadilla perfecta con su lista de 5
   puntos. 39,8 s, voz de Javi (ElevenLabs «Danny» v4), fuentes en `FUENTES.md`. Estilo de cuerpo humano que quiere Javi: ilustración médica
   (piel real, el músculo en rojo con fibras, fondo claro y suave, HUD en tinta oscura con halo blanco). Atleta en `bake_atleta.py`, dos
-  atletas (A a medias, B hasta abajo) con un mismo reloj de repeticiones (2,438 s) y bucle exacto; tres planos con cortes secos (9,8 y 35,0 s).
+  atletas (A a medias, B hasta abajo) con un mismo reloj de repeticiones (2,438 s) y bucle exacto; tres planos (cambios a 9,8 y 35,0 s, escondidos).
   **Lecciones**:
   - **Dos barras de 2,2 m lado a lado se atraviesan** (el manguito de una dentro del disco de la otra): escalonar en profundidad (A 0,4 m
     más atrás) y medir la holgura entre las barras en todos los fotogramas.
@@ -620,7 +620,16 @@ datos oficiales, respuesta al final y pregunta de bando al cierre («¿abogado o
     cuando baja. Del lado al frente se cruza el eje de la barra: el disco pasa por delante del objetivo (sirve de cortinilla).
   - `compose_*.py` con `HASTA=14` monta solo el principio mientras sigue el render: el gancho se revisa con voz, efectos y subtítulos
     20 minutos antes. Los trozos de `Subs` son copias de las palabras: filtrar por tiempos, no por identidad.
-  - Ninguna máquina de ayuda sin el sí de Javi para este vídeo (preguntado el 7-12): render aquí, 3 procesos, ≈ 0,9 fotogramas/s.
+  - Ninguna máquina de ayuda sin el sí de Javi para este vídeo (preguntado el 7-12): render aquí, 3 procesos ≈ 0,6 fotogramas/s (≈ 5 s cada uno por
+    proceso; con 4 núcleos, 4 procesos).
+  - **Un resolvedor de pose (Newton) hay que comprobarlo en TODOS los fotogramas, no solo mirando saltos**: `web/barrido_poses.mjs`
+    guarda la pose de cada fotograma (flexión pedida y medida, equilibrio). Con menos de ≈ 21° de rodilla el arranque dejaba la pierna
+    estirada al límite del IK (3,6° pidieras lo que pidieras: ahí el error no cambia y Newton se para) con la cadera ≈ 1 cm por encima:
+    **pies flotando** siempre que estaban de pie, la rodilla saltando de 3,6° a 21° en un fotograma al empezar cada bajada y tres
+    fotogramas sueltos con el atleta en el aire o agachado (8,50, 8,53 y 35,37 s), todo ya en la vista previa. La búsqueda de saltos solo
+    encontró uno (20,7 s, bajada lenta y plano cerrado); el barrido, 965 poses de A y B que no llegaban. Arreglo en `resolver()`: si no llega, continuación desde 30°
+    bajando de 2 en 2 con freno y lo que «sobra» de pierna contando como flexión negativa (sin meseta). Los fotogramas que ya convergían
+    quedan idénticos: comparar los dos barridos dice exactamente cuáles volver a renderizar (683 de 2.388).
 - **«El ascensor de Otis» (`projects/ascensor/`, guion del 7-12-2026): Javi (6-12): «Vamos con el siguiente y por favor perfecto que sea
   de enganche que no puedas parar de verlo vamos a cambiar los inicios».** Tema: la idea recomendada que quedaba del 6-12 (quedan la primera
   radiografía y el código de barras). **Inicio nuevo** (`engine/HOOKS.md`, «Inicios nuevos»), sacado de Metricool del 7-12 («Reel Skip
