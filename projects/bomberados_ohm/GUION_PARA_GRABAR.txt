@@ -1,0 +1,52 @@
+«LA REINA DE INGLATERRA TE PUEDE SALVAR LA VIDA» — la ley de Ohm y su regla (idea de Adrián, Élite Bomberos; Notion,
+fila «MIÉRCOLES 9»: «venta de temario Élite Bomberos… mostrar las diferentes reglas que tenemos: Ley de Ohm, Viva la
+Reina de Inglaterra»). Primero el oficio y la venta en dos frases al final (ANALISIS.md). MÁXIMO 35 s: 81 palabras,
+como el del litio (32,7 s).
+
+LA IDEA, EN UNA FRASE: los voltios del cable no cambian, pero húmedo tu cuerpo resiste la mitad (1.600 → 800 ohmios)…
+y por V = R · I, con la mitad de resistencia pasa el DOBLE de corriente. La regla para no olvidarlo: «Viva la Reina de
+Inglaterra» (V, R, I).
+
+Voz: Danny (Relatable, Expressive and Warm, español peninsular) · Modelo: Eleven v3 · Estabilidad: Natural
+Pega el bloque ENTERO, DESDE LA PRIMERA LÍNEA, TAL CUAL (lo que va entre corchetes no se lee; las MAYÚSCULAS son énfasis).
+Saca 2 o 3 tomas y mándamelas.
+
+----- COPIAR DESDE AQUÍ (Eleven v3) -----
+[intrigued, urgent] Si quieres ser bombero… la Reina de INGLATERRA te puede salvar la vida.
+[playful, clear] Viva la Reina de Inglaterra: [emphatic] UVE igual a ERRE por I.
+[serious] Los voltios no cambian… [tense] pero húmedo, tu cuerpo resiste la MITAD.
+[challenging, playful] ¿Y la corriente que te atraviesa? A: la mitad. B: la misma. C: el doble.
+[excited, emphatic] ¡MÁNDASELO a quien quiera ser bombero!
+[proud] Esta y muchas reglas más, en el temario de… [excited, emphatic] ¡ÉLITE BOMBEROS!
+[energetic, clear] Setenta y cinco euros al mes… [emphatic] y lo tienes TODO en pe de efe desde el minuto uno.
+----- HASTA AQUÍ -----
+
+Si usas Multilingual v2, el mismo texto sin lo que va entre corchetes.
+
+GUION COMPLETO (voz y pantalla) — 3D de día, en una calle mojada después de la tormenta, con curiosos y el dron que no para:
+1. «Si quieres ser bombero… la Reina de Inglaterra te puede salvar la vida.» — primer fotograma: una farola tirada en la
+   acera (se ha partido por la base) y su cable roto metido en un charco, echando chispas. Cinta, la autobomba con las
+   luces, dos bomberos y curiosos grabando con el móvil. Un vecino va a cruzar por el charco. Rótulo «⚡ 230 V».
+2. «Viva la Reina de Inglaterra: V igual a R por I.» — la frase escrita encima de la calle; la V, la R y la I se encienden
+   en dorado y bajan a formar «V = R · I»: la V se queda sobre el cable (230 V), la R sobre el vecino y la I es la flecha
+   de la corriente.
+3. «Los voltios no cambian… pero húmedo, tu cuerpo resiste la mitad.» — «230 V» fijo sobre el cable; el vecino mete el
+   pie en el charco (salpica) y su R baja de «SECO 1.600 Ω» a «HÚMEDO 800 Ω» («÷2»). El bombero le para con el brazo.
+4. «¿Y la corriente que te atraviesa? A… B… C…» — la flecha «I = ?» sobre el vecino y tres tarjetas, «💬 COMENTA TU LETRA».
+5. «¡Mándaselo a quien quiera ser bombero!» — el avión de papel.
+6. «Esta y muchas reglas más, en el temario de Élite Bomberos.» — la regla en una tarjeta de temario («REGLA: VIVA LA
+   REINA DE INGLATERRA») y la placa de ÉLITE BOMBEROS.
+7. «75 euros al mes… y lo tienes todo en PDF desde el minuto 1.» — «75 €/MES · TODO EL TEMARIO EN PDF · DESDE EL
+   MINUTO 1» y «elitebomberos.com · enlace en la bio».
+
+Respuesta (comentario fijado): «📌 La C, el doble. Viva la Reina de Inglaterra: V = R · I, así que I = V / R. Con
+230 V: seco (1.600 Ω), unos 144 mA; húmedo (800 Ω), unos 288 mA. Y a partir de 30 mA ya es peligroso.»
+
+Fuentes (FUENTES.md): la ficha de Adrián en Notion (ley de Ohm y la regla «Viva la Reina de Inglaterra»); el temario
+oficial de bomberos del Ayuntamiento de Madrid (2025), tema «Riesgo eléctrico»: resistencia media del cuerpo 1.600 Ω en
+seco, 800 Ω húmedo y 200 Ω sumergido; con 230 V y 1.600 Ω, unos 144 mA, «muy por encima de los 30 mA»; y la web de
+Élite (plan de 75 €/mes con todo el temario en PDF y acceso inmediato).
+
+OJO (precio): Adrián escribió «Pagas 75 euros y lo tienes todo desde el minuto 1». En la web, 75 € es el plan Escalada,
+AL MES (todo el temario en PDF, sin matrícula ni permanencia). He puesto «al mes» para que no parezca un pago único.
+Si Adrián quería decir otra cosa (por ejemplo, el temario suelto de la tienda), se cambia esa frase.
