@@ -1,0 +1,85 @@
+«Este Bugatti tiene dieciséis cilindros… y aun así necesita tres motores eléctricos» (el Bugatti Tourbillon) — guion del 8-12-2026
+
+Javi (8-12): quiere una base fija («coger una base ya establecida buena… y no cambiar mucho») = la del ABS: algo tecnológico de un coche,
+sin historia de personas. Eligió «la primera» de las tres propuestas: el V16 sin turbo del Bugatti Tourbillon con sus tres motores eléctricos.
+Formato que pidió Javi para la imagen (8-12, mientras se escribía el guion):
+  «primero cámara dron y luego se mete dentro del coche, motor, etc., bien degradado, flujo óptico de verdad. Realismo, con fondo blanco, y el
+  coche se ve el Bugatti exacto al milímetro de detalle, que se diferencia en tonalidades grises, más oscuras o más claras. Luego el motor lo
+  sacamos del coche y lo explicamos cómo funciona, pero fuera del coche. Luego se vuelve a meter y se escucha el coche rugir y moviéndose, y ese
+  es el final. El comienzo, igual: el coche rugiendo en movimiento; mientras explica, se mete en el motor o lo que tengamos que explicar.»
+147 palabras dichas (≈ 54 s con la voz de Javi + ≈ 1,5 s de rugido sin voz antes del cierre). Fuentes de cada frase en FUENTES.md.
+Gancho: paradoja técnica (lo más «gasolina» que existe necesita motores eléctricos) + tensión gasolina contra eléctrico, con la acción ya en
+marcha en el primer fotograma (como el ABS: 26,1 % desliza antes de 3 s, el mejor arranque reciente). Pregunta antes del segundo 6 y respuesta
+hacia el 45 («hacen lo que hacían los turbos… pero desde parado»). Re-hook hacia los 20 s: mil doscientas explosiones por segundo.
+
+ESTILO (Javi, 8-12, y `engine/REFERENCIAS.md`, referencia 3, «estudio blanco»)
+- Estudio blanco infinito: suelo blanco con sombras de contacto suaves y un degradado muy suave a gris claro hacia el fondo. Nada de color:
+  todo en grises; cada pieza se distingue por su tono (más claro o más oscuro) y por su material (mate, satinado, metal, cristal ahumado).
+- El coche: el Bugatti Tourbillon exacto (modelo 3D del coche real, medidas de Bugatti: 4.671 × 2.051 × 1.189 mm, batalla 2.740 mm), en
+  grises; SIN logotipo ni letras (regla del canal: se quitan el escudo de la parrilla y los rótulos). La forma, la de verdad.
+- Cámara continua, sin cortes («flujo óptico de verdad»): un solo vuelo que va del dron al coche, entra, saca el motor, lo explica y vuelve.
+  Desenfoque de movimiento real (obturador de 180°) en las ruedas, el suelo y los vuelos rápidos; transiciones por dentro de las piezas o
+  por el montaje/desmontaje (las piezas vuelan a su sitio), nunca fundidos.
+- Un acento de cámara por idea; lo demás, quieto o a la deriva. Rótulos finos «• NOMBRE» con línea a la pieza y contadores grandes que suben
+  en directo. Nada de texto a la altura de los subtítulos (y ≈ 1.430).
+- La luz de las explosiones es la única luz «viva» (destello cálido muy breve dentro del cilindro); si hace falta para entender los rubíes del
+  cuadro, un rojo muy apagado solo en ellos.
+
+EL INICIO, SEGUNDO A SEGUNDO (0–6 s)
+- 0,00 s: primer fotograma YA en marcha (nada de plano de situación): el coche gris avanzando rápido por el estudio blanco, visto por un dron
+  que lo sigue desde arriba en diagonal y va bajando; ruedas y suelo con desenfoque de movimiento, la sombra de contacto corriendo debajo.
+  Sonido desde el fotograma 0: el motor rugiendo, subiendo de vueltas.
+- «dieciséis cilindros» (≈ 1,3 s): a través de la luneta, el motor se enciende por dentro: dieciséis destellos seguidos en dos filas en V
+  (rótulo «• V16»).
+- «tres motores eléctricos» (≈ 3,2 s): la carrocería se vuelve translúcida un instante (cristal gris) y se marcan los tres motores
+  eléctricos: dos en el eje delantero y uno detrás (rótulo «• 3 MOTORES ELÉCTRICOS»); vuelve a ser opaca.
+- «¿Para qué?» (≈ 4,5 s): el único acento del arranque: el dron se lanza en picado hacia el parabrisas.
+- «Al final te lo digo» (≈ 5,5 s): la cámara atraviesa el parabrisas sin corte y entra en la cabina.
+
+FRASE → LO QUE SE VE (cada cosa aparece en la palabra que la nombra; regla 4: RELLENO ≈ 1 s por plano, CLAVE con el tiempo que necesite)
+
+1. «Este Bugatti tiene dieciséis cilindros… y aun así necesita tres motores eléctricos.» — CLAVE (gancho, acción en marcha)
+   Ver «El inicio». Fuera: dron, coche rugiendo.
+2. «¿Para qué? Al final te lo digo.» — CLAVE (la pregunta)
+   Picado del dron y entrada por el parabrisas.
+3. «Sus relojes los montan relojeros suizos: más de seiscientas piezas, con zafiros y rubíes.» — RELLENO con dato (≈ 4 s, el detalle exclusivo)
+   «Sus relojes» → la cabina: el volante gira y el centro con los relojes se queda quieto (buje fijo, como el de verdad). «relojeros suizos» →
+   muy cerca: el cuadro por dentro, engranajes y ejes a la vista detrás del cristal; «más de seiscientas piezas» → se abre en capas un
+   instante (despiece) con el contador «600+ PIEZAS»; «zafiros y rubíes» → rótulos «• ZAFIRO» (el cristal) y «• RUBÍ» (los cojinetes).
+   La aguja del cuentavueltas sube.
+4. «Detrás de ti va el motor. Vamos a sacarlo.» — CLAVE (el paso de dentro a fuera)
+   «Detrás de ti» → la cámara gira hacia atrás entre los dos asientos y mira el motor por el hueco de detrás de la cabina. «Vamos a sacarlo» →
+   el V16 con su caja de cambios sube despacio, sale del coche y se posa sobre el suelo blanco; el coche se aparta (se desliza fuera del cuadro,
+   desenfocado). Desde aquí hasta la frase 10, todo pasa FUERA del coche.
+5. «En cada cilindro, una chispa hace explotar aire y gasolina… y la explosión empuja el pistón, que hace girar el cigüeñal.» — CLAVE (cómo funciona)
+   El motor fuera, abierto en corte. Un cilindro grande: «aire y gasolina» → entra la mezcla (niebla clara) por la válvula; «una chispa» → la
+   bujía chispea («• BUJÍA»); «explotar» → destello dentro de la cámara; «empuja el pistón» → el pistón baja de golpe («• PISTÓN»); «hace girar
+   el cigüeñal» → la biela hace girar el cigüeñal («• CIGÜEÑAL»). Que funcione como de verdad: admisión, compresión, explosión y escape.
+6. «A nueve mil vueltas, el motor hace mil doscientas explosiones por segundo.» — CLAVE (re-hook)
+   La cámara se aleja: el V16 entero en corte, dos filas de ocho en V con un mismo cigüeñal; los destellos siguen el orden de encendido cada
+   vez más deprisa. Contadores grandes que suben en directo: «9.000 VUELTAS/MIN» y «1.200 EXPLOSIONES/SEGUNDO».
+7. «Su antecesor llevaba cuatro turbos: meten aire a presión… más aire, más explosión.» — CLAVE
+   Cuatro turbos fantasma (gris muy claro, translúcidos) se enganchan al motor: el escape hace girar su turbina y el compresor empuja aire
+   dentro de los cilindros (estelas blancas); los destellos se hacen más grandes. Rótulo «• TURBO × 4».
+8. «Pero un turbo tarda en soplar: necesita que el motor ya vaya rápido.» — CLAVE (el problema)
+   Un cuentavueltas abajo: con pocas vueltas el turbo casi no gira y no entra aire extra; la aguja sube y el turbo se embala tarde.
+9. «Este no lleva ni uno: pesa ciento cincuenta kilos menos… pero le falta ese empujón.» — CLAVE
+   «ni uno» → los cuatro turbos fantasma se sueltan y se desvanecen; «pesa ciento cincuenta kilos menos» → contador «≈ 400 kg → 252 kg»
+   («−150 KG»); «le falta ese empujón» → una barra de «EMPUJE» que se queda corta con pocas vueltas.
+10. «Por eso lleva los eléctricos: hacen lo que hacían los turbos… pero desde parado.» — CLAVE (la respuesta, hacia el segundo 45)
+   Los tres motores eléctricos salen también del coche y vuelan a su sitio junto al motor: el sistema entero sobre el suelo blanco (V16 + caja
+   + motor eléctrico trasero; delante, el eje con dos motores eléctricos; la batería en T: túnel central y detrás de los asientos).
+   «desde parado» → la aguja en cero y los tres eléctricos ya empujando a tope: la barra de «EMPUJE» se llena desde abajo. Rótulos
+   «• MOTOR ELÉCTRICO × 3» y «• BATERÍA».
+11. «Mil de gasolina, ochocientos eléctricos: mil ochocientos caballos.» — CLAVE (el pago)
+   Todo vuelve a meterse en el coche (montaje: cada pieza vuela a su sitio) mientras suben los contadores «1.000 CV + 800 CV» → «1.800 CV».
+   Silencio de voz ≈ 1,5 s: el coche ruge y arranca (rótulo pequeño, sin voz: «0–100 KM/H · 2,0 S»).
+12. «Mándaselo a quien dice que la gasolina está muerta.» — RELLENO (cierre y bucle)
+   El dron sigue al coche rugiendo por el estudio blanco y vuelve a la posición del primer fotograma: el último fotograma es el primero.
+
+PIEZAS 3D: el coche (modelo 3D del Tourbillon real, pasado a grises, sin logos; pendiente de conseguir: ver la nota de MEMORIA del 8-12) ·
+el V16 en corte (bloque en V, 16 pistones, bielas, cigüeñal, bujías, válvulas, caja de cambios) · cuatro turbos fantasma · tres motores
+eléctricos, eje delantero y batería en T · cabina con volante de buje fijo y el cuadro de relojería por dentro · estudio blanco (suelo,
+degradado, sombras de contacto) · rótulos y contadores.
+SONIDO (biblioteca del canal, uno por suceso, sin música): motor rugiendo y subiendo de vueltas (0 s y final), dron (picado), clic mecánico
+del cuadro, piezas que se sueltan y encajan, chispa y explosiones, silbido del turbo, zumbido eléctrico, arrancada final.

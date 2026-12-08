@@ -643,6 +643,24 @@ datos oficiales, respuesta al final y pregunta de bando al cierre («¿abogado o
   turbo eléctrico del Porsche 911 Turbo S (un motor eléctrico entre la turbina y el compresor; dos eTurbos, 711 CV) y los motores YASA de
   flujo axial del AMG GT 4 puertas (planos como una sartén; el de récord, 13 kg y > 1.000 CV; el coche lleva tres, 1.153 CV). Descartado
   el coche ventilador de McMurtry (es la idea que Musk vende para su Roadster).
+- **«El Bugatti Tourbillon por dentro» (`projects/tourbillon/`, guion del 8-12-2026): vuelta a la base del ABS.** Javi eligió «la primera»
+  (el V16 sin turbo + tres motores eléctricos). Guion de 12 frases (147 palabras, ≈ 54 s + ≈ 1,5 s de rugido sin voz): gancho «Este Bugatti
+  tiene dieciséis cilindros… y aun así necesita tres motores eléctricos.» + «¿Para qué? Al final te lo digo.» → los relojes de Concepto (más
+  de 600 piezas, zafiros y rubíes) → «Detrás de ti va el motor. Vamos a sacarlo.» → chispa, pistón y cigüeñal → re-hook «a nueve mil vueltas,
+  mil doscientas explosiones por segundo» (cuenta propia: 16 × 9.000 ÷ 2 ÷ 60) → el Chiron llevaba cuatro turbos (más aire, más explosión),
+  pero un turbo tarda en soplar → el V16 no lleva ninguno (252 kg frente a 400–436: −150 kg), pero le falta ese empujón → respuesta «Por eso
+  lleva los eléctricos: hacen lo que hacían los turbos… pero desde parado» → «Mil de gasolina, ochocientos eléctricos: mil ochocientos
+  caballos» → «Mándaselo a quien dice que la gasolina está muerta». Fuentes en `FUENTES.md` (Bugatti no abre desde aquí: fragmentos del
+  buscador de Motor1, Top Gear, auto motor und sport, CAR, Wikipedia y Mazda). Archivos: `guion.txt` (plan de imagen), `script.txt`,
+  `script_elevenlabs.txt` y `script_elevenlabs_etiquetas.txt`.
+  👤 **Formato de imagen que pidió Javi (8-12)**: «primero cámara dron y luego se mete dentro del coche, motor, etc., bien degradado, flujo
+  óptico de verdad. Realismo, con fondo blanco, y el coche se ve el Bugatti exacto al milímetro de detalle, que se diferencia en tonalidades
+  grises, más oscuras o más claras; luego el motor lo sacamos del coche y lo explicamos cómo funciona, pero fuera del coche; luego se vuelve
+  a meter y se escucha el coche rugir y moviéndose, y ese es el final; el comienzo, igual: el coche rugiendo en movimiento» → plan en
+  `guion.txt`: estudio blanco en grises, sin logo ni letras, una sola cámara continua (dron → parabrisas → cabina → motor fuera de la frase
+  4 a la 10 → todo vuelve a entrar → rugido y arrancada → bucle). **Modelo 3D del coche**: hay uno gratis con licencia CC BY en Sketchfab
+  («Bugatti Tourbillon 2026», de vecarz), pero Sketchfab no responde desde aquí y la descarga pide cuenta → se le pide a Javi que lo baje en
+  GLB (si no, los hay de pago en CGTrader, TurboSquid y RenderHub). Falta: su MP3 (ElevenLabs, Danny) y el modelo.
 - **«El ascensor de Otis» (`projects/ascensor/`, guion del 7-12-2026): Javi (6-12): «Vamos con el siguiente y por favor perfecto que sea
   de enganche que no puedas parar de verlo vamos a cambiar los inicios».** Tema: la idea recomendada que quedaba del 6-12 (quedan la primera
   radiografía y el código de barras). **Inicio nuevo** (`engine/HOOKS.md`, «Inicios nuevos»), sacado de Metricool del 7-12 («Reel Skip

@@ -1,0 +1,12 @@
+[intrigued] Este Bugatti tiene dieciséis cilindros… y aun así necesita tres motores eléctricos.
+[mischievously] ¿Para qué? Al final te lo digo.
+[impressed] Sus relojes los montan relojeros suizos: más de seiscientas piezas, con zafiros y rubíes.
+[calm] Detrás de ti va el motor. [confident] Vamos a sacarlo.
+[confident] En cada cilindro, una chispa hace explotar aire y gasolina… y la explosión empuja el pistón, que hace girar el cigüeñal.
+[excited] A nueve mil vueltas, el motor hace mil doscientas explosiones por segundo.
+[confident] Su antecesor llevaba cuatro turbos: meten aire a presión… más aire, más explosión.
+[serious] Pero un turbo tarda en soplar: necesita que el motor ya vaya rápido.
+[intrigued] Este no lleva ni uno: pesa ciento cincuenta kilos menos… [serious] pero le falta ese empujón.
+[confident] Por eso lleva los eléctricos: hacen lo que hacían los turbos… [impressed] pero desde parado.
+[excited] Mil de gasolina, ochocientos eléctricos: mil ochocientos caballos.
+[mischievously] Mándaselo a quien dice que la gasolina está muerta.
