@@ -355,7 +355,7 @@ export class Hud {
     const m = marca;
     const items = [['Pies al ancho de hombros', m(8, 'pies'), m(8, 'hombros')], ['Barra sobre el medio del pie', m(8, 'barra'), m(8, 'pie')],
       ['Abdomen duro', m(8, 'abdomen'), m(8, 'duro')], ['Hasta abajo', m(8, 'hasta'), m(8, 'abajo')], ['Sin redondear la espalda', m(8, 'sin'), m(8, 'espalda')]];
-    const op = ss(items[0][1] - 0.35, items[0][1] - 0.05, t) * (t < C2 ? 1 : 0);
+    const op = ss(items[0][1] - 0.15, items[0][1] + 0.05, t) * (t < C2 ? 1 : 0);     // la tarjeta entra con su primera línea (no vacía)
     if (op <= 0) return;
     // en la franja de los subtítulos (los de esta frase no se ponen): la tarjeta crece hacia arriba desde 1.540 px (por encima de lo que
     // tapa Instagram); cada punto nuevo entra abajo y empuja a los demás
