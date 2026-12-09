@@ -678,6 +678,15 @@ datos oficiales, respuesta al final y pregunta de bando al cierre («¿abogado o
   y se limita con SU ancho (medido como se pinta), no solo por su centro; las vueltas visibles se integran (ángulo = ∫ velocidad), nunca
   `t · velocidad(t)` (da saltos y giros locos al cambiar la velocidad). Portada: `portada.py --render [T]` («16 CILINDROS…» + «Y NECESITA
   3 MOTORES ELÉCTRICOS»). Pendiente de Javi: el GLB de Sketchfab y si se pueden usar las máquinas de ayuda para este vídeo.
+  👤 Javi (9-12): «que el coche tenga la forma del Bugatti, no un coche liso normal» + 4 vistas del Tourbillon (3/4 delante, frente,
+  detrás, 3/4 detrás) → `coche.js` rehecho a partir de ellas (línea en C de dos tonos, herradura sin escudo, faros de 4 tiras, tomas de
+  malla con lama, espina central, barra de luz de lado a lado, dos salidas de escape, difusor con aletas, ruedas de turbina) y una segunda
+  vuelta para la trasera, el techo y el morro. **Inicio y final nuevos**: empieza con la cara del Bugatti (delante a la izquierda, bajo) y
+  UN giro de cámara alrededor del coche (≈ 45 °/s, frenando) hasta detrás y arriba para los tres motores; el final vuelve a la cara con
+  el coche viniendo hacia ti (bucle casi quieto en el empalme). **Encuadre en vertical (lección)**: el coche entero (4,7 × 2,05 m) solo
+  cabe mirado a lo largo (de frente, o desde delante/detrás y arriba); de lado o a 3/4 hay que irse a 13–19 m y queda diminuto → a 3/4 se
+  corta a propósito (cara entera, cola fuera) y antes de renderizar se proyectan los puntos clave (faros, motores, ruedas) en cada clave y
+  en la curva entera (la Catmull-Rom se pasa hacia atrás si la clave siguiente está lejos: mirar la distancia muestreada, no solo las claves).
 - **«El ascensor de Otis» (`projects/ascensor/`, guion del 7-12-2026): Javi (6-12): «Vamos con el siguiente y por favor perfecto que sea
   de enganche que no puedas parar de verlo vamos a cambiar los inicios».** Tema: la idea recomendada que quedaba del 6-12 (quedan la primera
   radiografía y el código de barras). **Inicio nuevo** (`engine/HOOKS.md`, «Inicios nuevos»), sacado de Metricool del 7-12 («Reel Skip
