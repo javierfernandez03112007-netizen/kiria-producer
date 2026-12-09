@@ -74,7 +74,7 @@ const yR = perfil([[ZB, 0.935], [-1.85, 0.950], [-1.55, 0.966], [-1.25, 0.985], 
 const wRb = perfil([[ZR, 0.24], [ZB, 0.24], [-1.85, 0.27], [-1.55, 0.325], [-1.25, 0.385], [-1.00, 0.43], [ZC0, 0.465], [-0.60, 0.64], [-0.25, 0.74], [0.30, 0.76], [0.70, 0.74], [ZC1, 0.70], [1.30, 0.62], [1.80, 0.52], [ZFb, 0.40]]);
 const wRt = perfil([[ZB, 0.12], [-1.85, 0.15], [-1.55, 0.195], [-1.25, 0.245], [-1.00, 0.29], [ZC0, 0.325], [-0.60, 0.50], [-0.20, 0.575], [0.30, 0.585], [0.70, 0.56], [ZC1, 0.52]]);
 // el capó se hunde un poco entre el nervio del centro y las aletas
-const hundeCapo = z => 0.02 * sm(z, ZC1, ZC1 + 0.3) * (1 - sm(z, 2.10, ZFb));
+const hundeCapo = z => 0.026 * sm(z, ZC1, ZC1 + 0.3) * (1 - sm(z, 2.10, ZFb));
 
 // Catmull-Rom centrípeto en el tramo p1→p2 (u de 0 a 1): no hace lazos aunque los puntos estén muy desiguales
 function crc(p0, p1, p2, p3, u) {
