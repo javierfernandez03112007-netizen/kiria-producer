@@ -246,10 +246,12 @@ const CAM = [
   [0.00, 3.30, 3.70, -7.60, 0.00, 0.45, 0.20, 32],
   [1.40, 3.10, 3.40, -6.70, 0.00, 0.50, -0.10, 32],
   [2.90, 2.70, 3.05, -5.60, 0.05, 0.55, -0.40, 32],     // «dieciséis cilindros»: los destellos por la luneta
-  [4.15, 1.80, 2.55, -3.80, 0.15, 0.70, 0.10, 34],     // «tres motores eléctricos»: carrocería de cristal
-  // picado: por encima del techo y dentro de la cabina, al sitio del conductor
-  [4.95, 0.46, 1.95, -0.32, 0.36, 0.80, 0.52, 40],
-  [5.55, 0.36, 0.99, 0.02, 0.36, 0.72, 0.70, 46],
+  // «tres motores eléctricos»: el dron sube y, por la carrocería de cristal, se ven los tres a la vez (1 y 2 delante, 3 detrás)
+  [3.55, 2.35, 4.05, -6.25, -0.03, 0.44, -0.45, 32],
+  [4.60, 2.00, 4.35, -5.80, -0.05, 0.42, -0.35, 32],
+  // picado: se lanza por encima del techo y entra en la cabina, al sitio del conductor
+  [5.25, 0.46, 1.95, -0.32, 0.36, 0.80, 0.52, 40],
+  [5.85, 0.36, 0.99, 0.02, 0.36, 0.72, 0.70, 46],
   // 2 · el cuadro de relojería
   [6.80, 0.37, 0.90, 0.30, 0.36, 0.705, 0.71, 40],
   [8.10, 0.36, 0.84, 0.44, 0.36, 0.70, 0.72, 34],
@@ -277,9 +279,10 @@ const CAM = [
   [33.60, 1.70, 2.20, 0.90, 0.00, 1.66, -0.80, 32],
   [36.50, 2.00, 2.30, 0.60, 0.00, 1.66, -0.85, 32],
   [39.50, 2.30, 2.50, 0.30, 0.00, 1.62, -0.75, 34],
-  // 9 · llegan los eléctricos y la batería: el conjunto entero
-  [42.50, 3.60, 3.10, 2.60, 0.00, 1.55, 0.00, 34],
-  [45.40, 4.00, 3.00, 3.20, 0.00, 1.50, 0.05, 34],
+  // 9 · llegan los eléctricos y la batería: el dron sube y se ve el sistema entero desde arriba (V16, caja, motor trasero, batería
+  //     y eje delantero, todo dentro del cuadro)
+  [42.50, 1.90, 5.60, 4.40, -0.15, 1.45, 0.05, 34],
+  [45.40, 1.50, 6.50, 5.00, -0.23, 1.40, 0.15, 34],
   // 10 · el coche vuelve y todo entra; contadores
   [47.40, 4.40, 2.70, 3.60, 0.00, 1.00, 0.00, 34],
   [49.40, 4.70, 2.20, 3.40, 0.00, 0.60, 0.10, 34],
@@ -338,7 +341,8 @@ function direccion(t) {
 
   // ---------- estados de las piezas
   // carrocería de cristal: «tres motores eléctricos», el picado, la salida del motor y la vuelta
-  const xray = Math.max(fade(t, M.dieciseis - 0.2, 5.85, 0.3), fade(t, M.ti, T_SALE[0] + 0.3, 0.3), fade(t, T_VUELVE[0], 49.3, 0.35));
+  // (el primero dura hasta que la cámara del picado ya está bajo el techo)
+  const xray = Math.max(fade(t, M.dieciseis - 0.2, 6.05, 0.3), fade(t, M.ti, T_SALE[0] + 0.3, 0.3), fade(t, T_VUELVE[0], 49.3, 0.35));
   const thD = giroRuedas(t, L.ruedas.del.r), thT = giroRuedas(t, L.ruedas.tras.r);
   P.coche?.set?.({ t, thDel: thD, thTras: thT, v: c.v, fantasma: xray, motorFuera: lev > 0.02 ? 1 : 0, interior: t > 4.6 && t < 14.6 ? 1 : 0 });
   // cuadro: volante que gira con el buje quieto; aguja de velocidad = velocidad del coche; despiece en «seiscientas piezas»
@@ -353,7 +357,7 @@ function direccion(t) {
   // batería abre la tapa (celdas) y, en «desde parado», la energía corre por los cables y los rotores empujan
   P.electrico?.set?.({ t, giroDel: integra(wElecDel, 0, t), giroTras: integra(wElecTras, 0, t),
     fantasma: fade(t, M.turbos9 - 0.2, F[8][1] + 0.35, 0.3), celdas: fade(t, M.hacen - 0.1, F[8][1] + 0.35, 0.3),
-    resalte: Math.max(fade(t, M.tres - 0.05, 5.1, 0.2), fade(t, M.ochocientos10 - 0.05, M.mil10b, 0.2)),
+    resalte: Math.max(fade(t, M.tres - 0.05, 4.95, 0.2), fade(t, M.ochocientos10 - 0.05, M.mil10b, 0.2)),
     flujo: Math.max(fade(t, M.pero9, F[8][1] + 0.35, 0.15), fade(t, M.ochocientos10 - 0.05, M.mil10b, 0.2)), empuje: empujeElec(t) });
 
   // ---------- cámara
@@ -434,7 +438,7 @@ function cigEn(t) {
   return Math.PI + 1.4 + integra(wCig, d, t);                   // del final de la frase 4 en adelante
 }
 function mbEn(t, c, mo) {
-  if (Math.abs(c.v) > 3 && (t < 5.0 || t > T_ARRANCA)) return 6;                                       // ruedas y suelo a 100 km/h
+  if (Math.abs(c.v) > 3 && (t < 5.6 || t > T_ARRANCA)) return 6;                                       // ruedas y suelo a 100 km/h
   if (t > F[3][1] && wCig(t) > 3.5 * VUELTA && (mo.fantasma > 0.05 || mo.corte > 0.05)) return 5;     // el V16 deprisa, visto por dentro
   if (mo.turbos > 0.05 && wTurbo(t) > 16) return 5;                                                    // los turbos soplando deprisa
   return 0;
@@ -497,7 +501,7 @@ function rotulosEn(t) {
   const motores = [['1', ancla('electrico', 'motorDelIzq', EJE, [0.30, 0.354, 1.37]), M.tres],
                    ['2', ancla('electrico', 'motorDelDer', EJE, [-0.30, 0.354, 1.37]), M.motores],
                    ['3', ancla('electrico', 'motorTras', TREN, LAYOUT.motorTrasero.c), M.electricos]];
-  for (const [n, a, t0] of motores) et(n, a, fade(t, t0 - 0.02, 5.0, 0.12), { dy: 0.11, fr: 0.30, punto: false, grande: true });
+  for (const [n, a, t0] of motores) et(n, a, fade(t, t0 - 0.02, 4.85, 0.12), { dy: 0.11, fr: 0.30, punto: false, grande: true });
 
   // 2 · el cuadro: «más de seiscientas piezas» (contador mientras se despieza), «zafiros» y «rubíes»
   fija('+' + fmt(cuenta(t, M.seiscientas - 0.05, M.piezas + 0.25, 600)), 0, 0.58, fade(t, M.seiscientas - 0.05, M.zafiros + 0.1, 0.15), { sub: 'PIEZAS', fr: 0.5, color: '#ffffff' });
