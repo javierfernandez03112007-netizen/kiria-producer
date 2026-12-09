@@ -10,11 +10,16 @@
 //    la puerta y vuelve por la talonera hasta el paso de la rueda de delante. Dentro de la C y todo el frente (capó, aletas de delante,
 //    parachoques), gris claro; fuera (techo, aletas de atrás, tapa del motor, cola), grafito. El bitono se pinta en el shader con el mismo
 //    dibujo que sigue la cinta, así el cambio de color queda justo debajo de ella;
-//  · delante: herradura alta con marco pulido, malla y barra vertical (sin escudo), dos tomas grandes de malla con una lama pulida encima,
-//    faros finos de cuatro tiras, un nervio en el centro del capó que sigue por el parabrisas y el techo, labio de carbono;
+//  · delante: morro largo, redondo en planta y de punta alta; aletas que asoman por encima del capó, y el capó algo hundido entre ellas y el
+//    nervio del centro; herradura alta con marco pulido, malla y barra vertical (sin escudo), dos tomas grandes de malla con una lama pulida
+//    encima, faros finos de cuatro tiras, labio de carbono;
 //  · de lado: aletas de atrás muy anchas y musculosas, talonera de carbono, espejos ovalados con brazo fino, llantas pulidas de radios en Y;
-//  · detrás: barra de luz fina de lado a lado en forma de ala (más alta en el centro, blanca), malla oscura con dos marcos de escape pulidos,
-//    difusor enorme con aletas, aleta central sobre la tapa del motor con rejillas a los lados;
+//    detrás de la rueda de atrás el fondo sube (el difusor) y la cola queda ligera;
+//  · arriba: el techo es una GOTA oscura que no acaba en la cabina: sigue por encima de la tapa del motor (con paneles de lamas a los lados)
+//    hasta la cola, con una espina en el centro del parabrisas a la cola; entre la gota y cada aleta, un valle;
+//  · detrás: las aletas siguen 15 cm detrás del panel de la cola y lo enmarcan (esquinas redondas); el panel, hundido, con una barra de luz
+//    fina en arco por su borde de arriba (más alta en el centro, baja en las puntas), malla oscura con dos marcos de escape, y partido por la
+//    aleta del centro (la espina que baja); debajo, el difusor en arco con sus aletas, que crecen hacia atrás sin colgar del coche;
 //  · silueta muy baja, parabrisas muy tumbado, cabina en gota más estrecha que las aletas, cola alta y cortada.
 // La cabina está ABIERTA por dentro (de 5,9 a 14 s la cámara va en el sitio del conductor): la carrocería tiene el hueco de la cabina, el
 // techo y los montantes tienen cara interior oscura y la carrocería, una capa interior oscura (lo de dentro lo pone cuadro.js).
@@ -45,21 +50,31 @@ function perfil(P) {   // P = [[z, v], …] con z creciente
   };
 }
 const ZR = L.cola, ZF = L.morro;
-// la cabina (cristal y techo) va de donde el techo cae sobre la tapa del motor (ZC0) a la base del parabrisas (ZC1); ZH = arriba del parabrisas
+// la carrocería va del panel de la cola (ZB) a la cara del morro (ZFb); por detrás, las puntas de las aletas siguen 15 cm más, hasta ZR,
+// y enmarcan el panel (hundido entre ellas); por delante, la herradura y el labio salen hasta ≈ ZF. XI = medio ancho del panel de la cola
+const ZB = ZR + 0.15, ZFb = ZF - 0.045, XI = 0.72;
+// el hueco de la cabina va de detrás de los asientos (ZC0) a la base del parabrisas (ZC1); ZH = arriba del parabrisas. La gota del techo
+// (oscura) no acaba en ZC0: sigue por encima de la tapa del motor y baja hasta la cola (ZB)
 const ZC0 = -0.86, ZC1 = 0.98, ZH = 0.24;
-// altura de la carrocería en el eje: tapa del motor (con la cola alta), base de la cabina (línea de cintura), capó (bajo, entre las aletas)
-const yT = perfil([[ZR, 0.95], [-2.10, 0.945], [-1.80, 0.93], [-1.40, 0.917], [-1.10, 0.912], [ZC0, 0.905], [-0.60, 0.888], [-0.20, 0.862], [0.30, 0.838], [0.70, 0.818], [ZC1, 0.797], [1.30, 0.765], [1.70, 0.725], [2.05, 0.68], [2.28, 0.637], [ZF, 0.60]]);
-// hombro (cresta de las aletas): la de atrás, alta y ancha; la de delante, por encima del capó
-const yS = perfil([[ZR, 0.955], [-2.18, 0.97], [-1.95, 0.983], [-1.60, 0.988], [-1.37, 0.982], [-1.05, 0.952], [-0.85, 0.915], [-0.50, 0.845], [-0.10, 0.80], [0.40, 0.785], [0.95, 0.81], [1.37, 0.85], [1.80, 0.82], [2.15, 0.745], [2.32, 0.675], [ZF, 0.625]]);
-const wS = perfil([[ZR, 0.90], [-2.20, 0.955], [-2.0, 0.995], [-1.75, 1.017], [-1.37, 1.0255], [-1.05, 1.005], [-0.80, 0.965], [-0.40, 0.935], [0.30, 0.925], [0.80, 0.95], [1.37, 1.012], [1.80, 0.99], [2.10, 0.95], [2.28, 0.89], [2.36, 0.83], [ZF, 0.74]]);
-// lado bajo (talonera) y fondo plano (sube en el difusor de atrás, enorme)
-const wB = perfil([[ZR, 0.87], [-2.20, 0.935], [-2.0, 0.975], [-1.75, 0.99], [-1.37, 1.0], [-1.05, 0.975], [-0.80, 0.94], [-0.40, 0.905], [0.30, 0.895], [0.80, 0.925], [1.37, 0.99], [1.80, 0.98], [2.10, 0.945], [2.28, 0.885], [2.36, 0.825], [ZF, 0.74]]);
-const yB = perfil([[ZR, 0.45], [-2.05, 0.30], [-1.80, 0.17], [-1.55, 0.105], [-1.0, 0.10], [1.90, 0.10], [2.20, 0.11], [ZF, 0.15]]);
-// la cabina: techo, ancho abajo (en gota: se estrecha hacia atrás) y ancho del techo. wRb sigue por delante y por detrás: es donde el capó y la
-// tapa del motor (planos) se juntan con la subida a las aletas
-const yR = perfil([[ZC0, 0.905], [-0.70, 1.0], [-0.50, 1.09], [-0.25, 1.16], [0.0, 1.189], [0.22, 1.178], [0.42, 1.12], [0.62, 1.035], [0.80, 0.93], [ZC1, 0.797]]);
-const wRb = perfil([[ZR, 0.38], [-1.70, 0.38], [-1.20, 0.40], [ZC0, 0.47], [-0.60, 0.64], [-0.25, 0.74], [0.30, 0.76], [0.70, 0.74], [ZC1, 0.70], [1.30, 0.62], [1.80, 0.52], [ZF, 0.40]]);
-const wRt = perfil([[ZC0, 0.34], [-0.60, 0.50], [-0.20, 0.575], [0.30, 0.585], [0.70, 0.56], [ZC1, 0.52]]);
+// altura de la carrocería en el eje: cubierta de atrás (el fondo de los valles entre la gota del techo y las aletas), base de la cabina
+// (línea de cintura), capó (bajo, entre las aletas)
+const yT = perfil([[ZR, 0.93], [ZB, 0.922], [-1.95, 0.899], [-1.75, 0.882], [-1.45, 0.876], [-1.15, 0.888], [ZC0, 0.900], [-0.60, 0.888], [-0.20, 0.862], [0.30, 0.838], [0.70, 0.818], [ZC1, 0.797], [1.30, 0.765], [1.70, 0.728], [2.05, 0.683], [2.25, 0.637], [ZFb, 0.598]]);
+// hombro (cresta de las aletas): la de atrás, alta y ancha (más alta que la cubierta); la de delante, bien por encima del capó
+const yS = perfil([[ZR, 0.955], [-2.18, 0.97], [-1.95, 0.983], [-1.60, 0.988], [-1.37, 0.982], [-1.05, 0.952], [-0.85, 0.915], [-0.50, 0.845], [-0.10, 0.80], [0.40, 0.785], [0.95, 0.812], [1.37, 0.866], [1.75, 0.848], [2.05, 0.789], [2.25, 0.706], [ZFb, 0.618]]);
+// ancho: por delante el morro es redondo en planta (esquinas de radio grande); por detrás, las aletas se cierran hacia las puntas
+const wS = perfil([[ZR, 0.935], [-2.17, 0.962], [ZB, 0.97], [-1.90, 0.998], [-1.75, 1.015], [-1.37, 1.0255], [-1.05, 1.005], [-0.80, 0.965], [-0.40, 0.935], [0.30, 0.925], [0.80, 0.95], [1.37, 1.012], [1.75, 0.996], [2.00, 0.968], [2.15, 0.93], [2.25, 0.875], [2.31, 0.80], [ZFb, 0.66]]);
+// lado bajo (talonera) y fondo: plano hasta delante del eje de atrás; ahí empieza el DIFUSOR, que sube hasta media cola. yB es la altura del
+// borde de fuera (lo que se ve de lado); aD, cuánto más sube el centro (el difusor es un arco: las aletas van dentro y de lado no se ven)
+const wB = perfil([[ZR, 0.905], [-2.17, 0.935], [ZB, 0.945], [-1.90, 0.972], [-1.75, 0.988], [-1.37, 1.0], [-1.05, 0.975], [-0.80, 0.94], [-0.40, 0.905], [0.30, 0.895], [0.80, 0.925], [1.37, 0.99], [1.75, 0.985], [2.00, 0.958], [2.15, 0.922], [2.25, 0.868], [2.31, 0.795], [ZFb, 0.65]]);
+const yB = perfil([[ZR, 0.45], [ZB, 0.42], [-1.90, 0.372], [-1.70, 0.305], [-1.50, 0.228], [-1.30, 0.152], [-1.12, 0.106], [-1.0, 0.10], [1.90, 0.10], [2.15, 0.112], [ZFb, 0.16]]);
+const aD0 = perfil([[ZR, 0.13], [ZB, 0.15], [-1.90, 0.13], [-1.70, 0.10], [-1.45, 0.055], [-1.25, 0.02], [-1.12, 0.0], [-1.0, 0.0]]), aD = z => Math.max(0, aD0(z));
+// la gota del techo: alto en el centro, ancho abajo y ancho del techo. Del parabrisas a la cola, sin escalón: sobre la cabina es el techo; detrás,
+// la tapa del motor (con las rejillas y la espina). wRb sigue por delante: es donde el capó (plano) se junta con la subida a las aletas
+const yR = perfil([[ZB, 0.935], [-1.85, 0.950], [-1.55, 0.966], [-1.25, 0.985], [-1.00, 1.008], [-0.78, 1.042], [-0.50, 1.09], [-0.25, 1.16], [0.0, 1.189], [0.22, 1.178], [0.42, 1.12], [0.62, 1.035], [0.80, 0.93], [ZC1, 0.797]]);
+const wRb = perfil([[ZR, 0.24], [ZB, 0.24], [-1.85, 0.27], [-1.55, 0.325], [-1.25, 0.385], [-1.00, 0.43], [ZC0, 0.465], [-0.60, 0.64], [-0.25, 0.74], [0.30, 0.76], [0.70, 0.74], [ZC1, 0.70], [1.30, 0.62], [1.80, 0.52], [ZFb, 0.40]]);
+const wRt = perfil([[ZB, 0.12], [-1.85, 0.15], [-1.55, 0.195], [-1.25, 0.245], [-1.00, 0.29], [ZC0, 0.325], [-0.60, 0.50], [-0.20, 0.575], [0.30, 0.585], [0.70, 0.56], [ZC1, 0.52]]);
+// el capó se hunde un poco entre el nervio del centro y las aletas
+const hundeCapo = z => 0.02 * sm(z, ZC1, ZC1 + 0.3) * (1 - sm(z, 2.10, ZFb));
 
 // Catmull-Rom centrípeto en el tramo p1→p2 (u de 0 a 1): no hace lazos aunque los puntos estén muy desiguales
 function crc(p0, p1, p2, p3, u) {
@@ -84,10 +99,10 @@ function muestrea(C, cuentas) {
 const CUENTAS = [3, 2, 2, 2, 4, 5, 3, 6, 3, 3];
 const KC = CUENTAS.slice(0, 8).reduce((a, b) => a + b, 0), NS = 1 + CUENTAS.reduce((a, b) => a + b, 0);
 function seccion(z) {
-  const yb = yB(z), yt = yT(z), ys = Math.max(yS(z), yb + 0.2), ws = wS(z), wb = wB(z), wc = wRb(z);
+  const yb = yB(z), yt = yT(z), ys = Math.max(yS(z), yb + 0.2), ws = wS(z), wb = wB(z), wc = wRb(z), ad = aD(z);
   const yMid = lerp(yb, ys, 0.45);
-  const C = [[0, yb], [wb * 0.55, yb], [wb - 0.05, yb + 0.006], [wb - 0.008, yb + 0.05], [wb, yb + 0.12], [lerp(wb, ws, 0.5) + 0.012, yMid],
-    [ws, ys - 0.035], [ws - 0.03, ys + 0.005], [wc, yt], [wc * 0.5, yt + 0.001], [0, yt]];
+  const C = [[0, yb + ad], [wb * 0.55, yb + 0.62 * ad], [wb - 0.05, yb + 0.006], [wb - 0.008, yb + 0.05], [wb, yb + 0.12], [lerp(wb, ws, 0.5) + 0.012, yMid],
+    [ws, ys - 0.035], [ws - 0.03, ys + 0.005], [wc, yt], [wc * 0.5, yt + 0.001 - hundeCapo(z)], [0, yt]];
   const P = muestrea(C, CUENTAS);
   for (const p of P) p[0] = Math.max(0, p[0]);
   P[0][0] = 0; P[NS - 1][0] = 0;
@@ -141,7 +156,7 @@ function tapa(z, h, mirando) {
 // reparto de z más denso en los extremos; con un anillo justo en cada borde del hueco de la cabina
 function zsCarroceria() {
   const z = []; const N = 150;
-  for (let i = 0; i <= N; i++) { const u = i / N, w = 0.5 - 0.5 * Math.cos(u * Math.PI); z.push(lerp(ZR, ZF, lerp(u, w, 0.45))); }
+  for (let i = 0; i <= N; i++) { const u = i / N, w = 0.5 - 0.5 * Math.cos(u * Math.PI); z.push(lerp(ZB, ZFb, lerp(u, w, 0.45))); }
   for (const c of [ZC0, ZC1]) { let k = 0; z.forEach((v, i) => { if (Math.abs(v - c) < Math.abs(z[k] - c)) k = i; }); z[k] = c; }
   return z;
 }
@@ -158,6 +173,25 @@ function xCab(z, y) {
   if (y >= h[NCB - 1][1]) return h[NCB - 1][0];
   for (let i = 0; i < NCB - 1; i++) { const a = h[i], b = h[i + 1]; if ((a[1] - y) * (b[1] - y) <= 0) return lerp(a[0], b[0], cl((y - a[1]) / ((b[1] - a[1]) || 1e-9))); }
   return h[0][0];
+}
+// y de la gota del techo en (x, z) (la x va de la base al centro, siempre bajando) y su normal
+function yCab(x, z) {
+  const h = secCab(z); x = Math.abs(x);
+  if (x >= h[0][0]) return h[0][1];
+  for (let i = 0; i < h.length - 1; i++) { const a = h[i], b = h[i + 1]; if ((a[0] - x) * (b[0] - x) <= 0) return lerp(a[1], b[1], cl((x - a[0]) / ((b[0] - a[0]) || 1e-9))); }
+  return h[h.length - 1][1];
+}
+function nCab(x, z) { const e = 0.006; return V(-(yCab(x + e, z) - yCab(x - e, z)) / (2 * e), 1, -(yCab(x, z + e) - yCab(x, z - e)) / (2 * e)).normalize(); }
+// las PUNTAS de las aletas de atrás (de ZB a ZR, solo |x| ≥ XI): la parte de la sección de fuera de x = XI, de abajo a arriba por fuera,
+// con n puntos; hacia la punta se redondean (en planta, con radio grande, y algo también de alto): x → XI + (x − XI)·f, y → yc + (y − yc)·g
+const fPunta = z => { const u = cl((ZB - z) / (ZB - ZR)); return Math.sqrt(1 - (0.94 * u) ** 2); };
+function contornoPunta(z, n) {
+  const h = seccion(z), corte = (a, b) => [XI, lerp(a[1], b[1], (XI - a[0]) / ((b[0] - a[0]) || 1e-9))];
+  let k0 = 1; while (h[k0][0] < XI) k0++;
+  let k1 = NS - 2; while (h[k1][0] < XI) k1--;
+  const C = [corte(h[k0 - 1], h[k0]), ...h.slice(k0, k1 + 1).map(p => [...p]), corte(h[k1 + 1], h[k1])], f = fPunta(z), g = lerp(1, f, 0.45);
+  const ys = C.map(p => p[1]), yc = (Math.min(...ys) + Math.max(...ys)) / 2;
+  return reparte(C, n).map(([x, y]) => [XI + (x - XI) * f, yc + (y - yc) * g]);
 }
 
 // ------------------------------------------------------------------ la LÍNEA EN C (vista de lado): media elipse de centro (z, y), semieje
@@ -190,7 +224,7 @@ function dentroSec(h, x, y) {   // ¿(|x|, y) dentro de la media sección h (cer
 const SUP = {};
 function sup(lado) {   // lado 1: el morro (se mira desde delante); −1: la cola
   if (SUP[lado]) return SUP[lado];
-  const N = 480, zA = lado > 0 ? 1.45 : -1.50, zE = lado > 0 ? ZF : ZR, H = [], Z = [];
+  const N = 480, zA = lado > 0 ? 1.45 : -1.50, zE = lado > 0 ? ZFb : ZB, H = [], Z = [];
   for (let i = 0; i <= N; i++) { const z = lerp(zA, zE, i / N); Z.push(z); H.push(seccion(z)); }
   const zEn = (x, y) => {
     if (dentroSec(H[N], x, y)) return zE;
@@ -206,6 +240,12 @@ function sup(lado) {   // lado 1: el morro (se mira desde delante); −1: la col
     return { p: V(x, y, z).addScaledVector(n, off), n };
   };
   return SUP[lado];
+}
+// y del fondo en (x, z), del centro a la talonera (en el difusor, un arco más alto en el centro)
+function yAbajo(x, z) {
+  const h = seccion(z); x = Math.abs(x);
+  for (let i = 0; i < 6; i++) { const a = h[i], b = h[i + 1]; if (x <= b[0]) return lerp(a[1], b[1], cl((x - a[0]) / ((b[0] - a[0]) || 1e-9))); }
+  return h[6][1];
 }
 // y de la parte de arriba de la carrocería en (x, z) (capó, cubierta, tapa del motor)
 function yArriba(x, z) {
@@ -453,15 +493,20 @@ function provisional(S) {
   const pint = pon(gCarr, conPasos(M.bitono), { sombra: true });
   // la cara de dentro (oscura, mate); se pinta después de la de fuera para que no cueste donde no se ve
   const capa = pon(gCarr, M.interior, { ro: 1 }); capa.userData.sinFantasma = true; dentro.push(capa);
-  pon(tapa(ZF, seccion(ZF), 1), M.bitono, { sombra: true });
-  pon(tapa(ZR, seccion(ZR), -1), M.bitono, { sombra: true });   // la cola, grafito (la malla y los escapes van encima)
+  pon(tapa(ZFb, seccion(ZFb), 1), M.bitono, { sombra: true });
+  pon(tapa(ZB, seccion(ZB), -1), M.bitono, { sombra: true });   // el panel de la cola, grafito (la malla, la luz y los escapes van encima)
 
-  // --- cabina: cristal (gota, muy tumbada) y encima el techo y los montantes de grafito con los huecos de las lunas
-  const zc = []; for (let i = 0; i <= 64; i++) zc.push(lerp(ZC0, ZC1, i / 64));
-  const gCab = loftAbierto(zc, secCab);
+  // --- la gota del techo: el cristal (solo donde puede haber lunas: de la C al parabrisas) y encima el techo de grafito, de la cola al
+  // parabrisas, con los huecos de las lunas
+  const zDe = (a, b, n) => { const r = []; for (let i = 0; i <= n; i++) r.push(lerp(a, b, i / n)); return r; };
+  const gCab = loftAbierto(zDe(-0.90, ZC1, 64), secCab);
   const cab = pon(gCab, M.cristal, { ro: 2 });
-  const gTecho = gCab.clone(); { const p = gTecho.attributes.position, n = gTecho.attributes.normal; for (let i = 0; i < p.count; i++) p.setXYZ(i, p.getX(i) + n.getX(i) * 0.0025, p.getY(i) + n.getY(i) * 0.0025, p.getZ(i) + n.getZ(i) * 0.0025); }
+  const gTecho = loftAbierto(zDe(ZB, ZC1, 110), secCab);
+  { const p = gTecho.attributes.position, n = gTecho.attributes.normal; for (let i = 0; i < p.count; i++) p.setXYZ(i, p.getX(i) + n.getX(i) * 0.0025, p.getY(i) + n.getY(i) * 0.0025, p.getZ(i) + n.getZ(i) * 0.0025); }
   pon(gTecho, M.cabina, { sombra: true });
+  // el final de la gota en la cola
+  { const h = secCab(ZB), pts = [...h, ...h.slice(0, -1).reverse().map(([x, y]) => [-x, y])].map(([x, y]) => [x * 1.01, y + 0.0025]);
+    const g = new THREE.ShapeGeometry(aShape(pts), 4); g.translate(0, 0, ZB - 0.001); pon(orienta(g, V(0, 0, -1)), M.bitono); }
 
   // --- la LÍNEA EN C (cinta pulida): borde del techo → C detrás de la puerta → talonera
   const normal = cercano([gCarr, gTecho]);
@@ -497,7 +542,7 @@ function provisional(S) {
 
   // --- delante: herradura, tomas de aire con su lama, faros de cuatro tiras, nervio del capó, labio
   const fr = sup(1), malla = [], luces = [], faros = [];
-  const hz = ZF;
+  const hz = ZFb;
   const herradura = (dx, dy) => { const s = new THREE.Shape();
     s.moveTo(-0.15 + dx, 0.17 + dy); s.lineTo(0.15 - dx, 0.17 + dy);
     s.bezierCurveTo(0.185 - dx, 0.17 + dy, 0.205 - dx, 0.30, 0.205 - dx, 0.38);
@@ -537,53 +582,83 @@ function provisional(S) {
     pts.push([0.86, ZF - 0.32], [-0.86, ZF - 0.32]);
     const g = new THREE.ExtrudeGeometry(aShape(pts), { depth: 0.022, bevelEnabled: false }); g.rotateX(Math.PI / 2); g.translate(0, 0.124, 0); carbono.push(g); }
 
-  // --- nervio central: capó (claro) → línea por el parabrisas → espina del techo → aleta sobre la tapa del motor (grafito)
-  const cresta = (z0, z1, n, yBase, hw, h) => {
+  // --- nervio central: capó (claro) → línea por el parabrisas → ESPINA (grafito) por el techo y la tapa del motor hasta la cola, donde baja
+  // como una aleta que parte el panel de atrás
+  const cresta = (z0, z1, n, yBase, hw, h, puntas = [true, true]) => {
     const zz = []; for (let i = 0; i <= n; i++) zz.push(lerp(z0, z1, i / n));
-    return loftAbierto(zz, z => { const t = Math.min(1, (z - z0) / 0.06, (z1 - z) / 0.06), f = 0.35 + 0.65 * sm(t, 0, 1), H = (typeof h === 'function' ? h(z) : h) * f, W = hw * (0.6 + 0.4 * f), y = yBase(z), P = [];
+    return loftAbierto(zz, z => { const t = Math.min(1, puntas[0] ? (z - z0) / 0.06 : 1, puntas[1] ? (z1 - z) / 0.06 : 1), f = 0.35 + 0.65 * sm(t, 0, 1), H = (typeof h === 'function' ? h(z) : h) * f, W = hw * (0.6 + 0.4 * f), y = yBase(z), P = [];
       for (let k = 0; k <= 6; k++) { const a = k / 6 * Math.PI / 2; P.push([W * Math.cos(a), y - 0.012 + (H + 0.012) * Math.sin(a)]); }
       return P; });
   };
-  pon(cresta(ZC1 - 0.01, 2.31, 60, z => yT(z), 0.03, 0.015), M.claro, { sombra: true });
-  pon(cresta(ZC0 + 0.03, ZH + 0.01, 50, z => yR(z) + 0.0025, 0.024, 0.012), M.grafito, { sombra: true });
-  pon(cresta(ZR + 0.015, ZC0 + 0.06, 60, z => yT(z), 0.022, z => lerp(0.04, 0.062, sm(z, ZR, -1.3)) * (1 - 0.25 * sm(z, -1.1, ZC0))), M.grafito, { sombra: true });
+  pon(cresta(ZC1 - 0.01, ZFb - 0.07, 60, z => yT(z), 0.03, 0.015), M.claro, { sombra: true });
+  const hEsp = z => lerp(0.012, 0.045, sm(z, -0.55, -1.40)), yEsp = z => yR(z) + 0.0025 + hEsp(z);
+  pon(cresta(ZB, ZH + 0.01, 120, z => yR(z) + 0.0025, 0.022, hEsp, [false, true]), M.grafito, { sombra: true });
+  { const zA = ZB + 0.05, zT = ZB - 0.09, s = new THREE.Shape();   // la aleta de la cola (de perfil: z, y), de 3,4 cm de grueso
+    const yd = yAbajo(0, ZB);
+    s.moveTo(zA, yEsp(zA) - 0.006); s.quadraticCurveTo(zT + 0.01, yEsp(zA) - 0.008, zT, 0.90); s.lineTo(zT, yd + 0.025); s.lineTo(ZB + 0.03, yd - 0.01); s.lineTo(ZB + 0.03, yEsp(zA) - 0.04); s.closePath();
+    const g = new THREE.ExtrudeGeometry(s, { depth: 0.022, bevelEnabled: true, bevelThickness: 0.006, bevelSize: 0.005, bevelSegments: 2, curveSegments: 12 });
+    g.rotateY(-Math.PI / 2); g.translate(0.011, 0, 0); g.deleteAttribute('uv'); pon(g, M.grafito, { sombra: true }); }
   { const pts = []; for (let i = 0; i <= 30; i++) { const z = lerp(ZH + 0.01, ZC1 - 0.03, i / 30); pts.push(V(0, yR(z) + 0.0042, z)); }
     const lin = pon(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 60, 0.0035, 6), M.grafito); lin.userData.sinFantasma = true; fuera.push(lin); }
 
-  // --- detrás: barra de luz en ala, malla con dos marcos de escape, difusor con aletas, rejillas a los lados de la aleta
-  const tr = sup(-1);
-  { const yc = x => 0.905 + 0.022 * (1 - (x / 0.975) ** 2);
-    const caja = banda(80, 2, (u, v) => { const x = lerp(-0.975, 0.975, u), y = yc(x) + (v - 0.5) * 0.034; return { p: tr(x, y, 0.002).p, uv: [x, y] }; });
-    caja.deleteAttribute('uv'); faros.push(orienta(caja, V(0, 0.2, -1)));
-    const b = banda(80, 1, (u, v) => { const x = lerp(-0.968, 0.968, u), y = yc(x) + (v - 0.5) * 0.011; return { p: tr(x, y, 0.0045).p, uv: [x, y] }; });
-    b.deleteAttribute('uv'); luces.push(orienta(b, V(0, 0.2, -1))); }
-  for (const sx of [1, -1]) {
-    const rr = (w, h, r) => { const s = new THREE.Shape(); s.moveTo(-w + r, -h); s.lineTo(w - r, -h); s.quadraticCurveTo(w, -h, w, -h + r); s.lineTo(w, h - r); s.quadraticCurveTo(w, h, w - r, h); s.lineTo(-w + r, h); s.quadraticCurveTo(-w, h, -w, h - r); s.lineTo(-w, -h + r); s.quadraticCurveTo(-w, -h, -w + r, -h); return s; };
-    const fuera_ = rr(0.125, 0.055, 0.026), dentro_ = rr(0.108, 0.039, 0.016);
-    const marco = new THREE.Shape(fuera_.getPoints(10)); marco.holes.push(new THREE.Path(dentro_.getPoints(10).reverse()));
-    const g = new THREE.ExtrudeGeometry(marco, { depth: 0.05, bevelEnabled: true, bevelThickness: 0.004, bevelSize: 0.004, bevelSegments: 2, curveSegments: 8 });
-    g.translate(sx * 0.30, 0.605, ZR - 0.03); g.deleteAttribute('uv'); cromo.push(g);
-    const hueco = new THREE.ShapeGeometry(dentro_, 8); hueco.rotateY(Math.PI); hueco.translate(sx * 0.30, 0.605, ZR - 0.008);
-    pon(hueco, M.negro);
-  }
-  // la malla de la cola, entre la barra de luz y el difusor (con los escapes dentro)
-  { const s = new THREE.Shape(), w = 0.79, y0 = 0.50, y1 = 0.872, r = 0.06;
-    s.moveTo(-w + r, y0); s.lineTo(w - r, y0); s.quadraticCurveTo(w, y0, w, y0 + r); s.lineTo(w, y1 - r); s.quadraticCurveTo(w, y1, w - r, y1); s.lineTo(-w + r, y1); s.quadraticCurveTo(-w, y1, -w, y1 - r); s.lineTo(-w, y0 + r); s.quadraticCurveTo(-w, y0, -w + r, y0);
-    const g = new THREE.ShapeGeometry(s, 8); g.rotateY(Math.PI); g.translate(0, 0, ZR - 0.002); malla.push(g); }
-  // el difusor: el fondo que sube desde el eje de atrás (oscuro y mate) y sus aletas
-  { const g = banda(16, 30, (u, v) => { const x = lerp(-0.64, 0.64, u), z = lerp(-1.56, ZR + 0.003, v); return { p: V(x, yB(z) - 0.004, z), uv: [x, z] }; });
-    pon(orienta(g, V(0, -1, -0.3)), M.difusor); }
-  { const al = [];
-    for (const xf of [-0.60, -0.40, -0.20, 0, 0.20, 0.40, 0.60]) {
-      const pts = []; for (let i = 0; i <= 24; i++) { const z = lerp(-1.55, ZR + 0.004, i / 24); pts.push([z, 0.104 + 0.03 * sm(z, -1.6, ZR)]); }
-      for (let i = 24; i >= 0; i--) { const z = lerp(-1.55, ZR + 0.004, i / 24); pts.push([z, yB(z) + 0.01]); }
-      const g = new THREE.ExtrudeGeometry(aShape(pts), { depth: 0.008, bevelEnabled: false }); g.rotateY(-Math.PI / 2); g.translate(xf + 0.004, 0, 0); al.push(g);
+  // --- la tapa del motor (la gota detrás de la cabina): a cada lado de la espina, un panel de lamas oscuro
+  { const z0 = -1.93, z1 = -1.10, zm = (z0 + z1) / 2, base = [], lamas = [];
+    const xa = 0.046, xb = z => 0.80 * wRb(z), e = u => Math.pow(1 - Math.pow(Math.abs(2 * u - 1), 8), 1 / 8);
+    base.push(banda(14, 44, (u, v) => { const zu = lerp(zm - (zm - z0) * (0.86 + 0.14 * e(u)), zm + (z1 - zm) * (0.86 + 0.14 * e(u)), v), x = lerp(xa, xb(zu), u); return { p: V(x, yCab(x, zu) + 0.0045, zu), uv: [x, zu] }; }));
+    const NL = 13;
+    for (let i = 0; i < NL; i++) {
+      const z = lerp(z0 + 0.045, z1 - 0.045, i / (NL - 1)), P = [], N = [];
+      for (let k = 0; k <= 12; k++) { const x = lerp(xa + 0.012, xb(z) - 0.014, k / 12); P.push(V(x, yCab(x, z) + 0.005, z)); N.push(nCab(x, z)); }
+      lamas.push(cinta(P, N, 0.022, 0.0055, 0.0005));
     }
-    carbono.push(...al); }
-  for (const sx of [1, -1]) {
-    const rej = banda(20, 6, (u, v) => { const z = lerp(-1.95, -1.03, u), e = Math.pow(1 - Math.pow(Math.abs(2 * u - 1), 8), 1 / 8);
-      const x = 0.245 + (v - 0.5) * 0.30 * e; return { p: V(sx * x, yArriba(x, z) + 0.0035, z), uv: [x, z] }; });
-    malla.push(orienta(rej, V(0, 1, 0)));
+    const mb = pon(conEspejo(orienta(mergeGeometries(base), V(0, 1, 0))), M.negro), ml = pon(conEspejo(mergeGeometries(lamas)), M.oscura, { sombra: true });
+    for (const m of [mb, ml]) { m.userData.sinFantasma = true; fuera.push(m); } }
+
+  // --- la COLA: las puntas de las aletas (siguen 15 cm detrás del panel y lo enmarcan, redondas en planta), la barra de luz fina en arco por
+  // el borde de arriba del panel, la malla oscura con los dos marcos de escape y el difusor
+  { const NP = 26, NZ = 14, zz = []; for (let j = NZ; j >= 0; j--) zz.push(lerp(ZB, ZR, Math.sin(j / NZ * Math.PI / 2)));   // de ZR a ZB
+    const an = zz.map(z => contornoPunta(z, NP)), P = [], UV = [], I = [];
+    zz.forEach((z, j) => an[j].forEach(([x, y]) => { P.push(x, y, z); UV.push(x, z); }));
+    for (let j = 0; j < NZ; j++) for (let k = 0; k < NP - 1; k++) { const a = j * NP + k, b = a + 1, c = a + NP, d = c + 1; I.push(a, b, c, b, d, c); }
+    const piel = new THREE.BufferGeometry(); piel.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); piel.setAttribute('uv', new THREE.Float32BufferAttribute(UV, 2)); piel.setIndex(I); piel.computeVertexNormals();
+    const pared = banda(1, NZ, (u, v) => { const j = Math.round(v * NZ), r = an[j], y = lerp(r[0][1], r[NP - 1][1], u); return { p: V(XI, y, zz[j]), uv: [zz[j], y] }; });
+    const fin = new THREE.ShapeGeometry(aShape(an[0]), 1); fin.translate(0, 0, ZR);
+    pon(conEspejo(mergeGeometries([piel, orienta(pared, V(-1, 0, 0)), orienta(fin, V(0, 0, -1))])), M.bitono, { sombra: true }); }
+  const yBarra = x => 0.888 + 0.018 * (1 - (x / XI) ** 2);
+  { const xe = XI - 0.014, Q = [V(xe, 0.80, 0), V(xe - 0.002, 0.845, 0), V(xe - 0.016, 0.876, 0)];
+    for (let i = 0; i <= 24; i++) { const x = lerp(xe - 0.045, -(xe - 0.045), i / 24); Q.push(V(x, yBarra(x), 0)); }
+    Q.push(V(-(xe - 0.016), 0.876, 0), V(-(xe - 0.002), 0.845, 0), V(-xe, 0.80, 0));
+    const C = new THREE.CatmullRomCurve3(Q, false, 'centripetal').getSpacedPoints(200);
+    const tira = (ancho, z) => banda(200, 1, (u, v) => { const i = Math.round(u * 200), a = C[Math.max(0, i - 1)], b = C[Math.min(200, i + 1)], t = b.clone().sub(a).normalize();
+      return { p: V(C[i].x - t.y * (v - 0.5) * ancho, C[i].y + t.x * (v - 0.5) * ancho, z), uv: [C[i].x, C[i].y] }; });
+    const caja = tira(0.024, ZB - 0.0015); caja.deleteAttribute('uv'); faros.push(orienta(caja, V(0, 0, -1)));
+    const luz = tira(0.0085, ZB - 0.003); luz.deleteAttribute('uv'); luces.push(orienta(luz, V(0, 0, -1))); }
+  const rectR = (w, h, r) => { const s = new THREE.Shape(); s.moveTo(-w + r, -h); s.lineTo(w - r, -h); s.quadraticCurveTo(w, -h, w, -h + r); s.lineTo(w, h - r); s.quadraticCurveTo(w, h, w - r, h); s.lineTo(-w + r, h); s.quadraticCurveTo(-w, h, -w, h - r); s.lineTo(-w, -h + r); s.quadraticCurveTo(-w, -h, -w + r, -h); return s; };
+  const ESC = [[0.235, 0.665], [-0.235, 0.665]], escF = rectR(0.105, 0.048, 0.024), escD = rectR(0.09, 0.034, 0.015);
+  { const xm = XI - 0.034, y0 = x => yAbajo(x, ZB) + 0.014, s = new THREE.Shape();   // la malla del panel, con los huecos de los escapes
+    s.moveTo(-xm + 0.03, y0(xm - 0.03));
+    for (let i = 1; i <= 24; i++) { const x = lerp(-xm + 0.03, xm - 0.03, i / 24); s.lineTo(x, y0(x)); }
+    s.quadraticCurveTo(xm, y0(xm), xm, y0(xm) + 0.03);
+    for (let i = 0; i <= 24; i++) { const x = lerp(xm, -xm, i / 24); s.lineTo(x, yBarra(x) - 0.017); }
+    s.lineTo(-xm, y0(xm) + 0.03); s.quadraticCurveTo(-xm, y0(xm), -xm + 0.03, y0(xm - 0.03));
+    for (const [ex, ey] of ESC) s.holes.push(new THREE.Path(escF.getPoints(8).map(p => new THREE.Vector2(p.x + ex, p.y + ey))));
+    const g = new THREE.ShapeGeometry(s, 8); g.translate(0, 0, ZB - 0.002); malla.push(orienta(g, V(0, 0, -1))); }
+  for (const [ex, ey] of ESC) {   // los marcos de los escapes, pulidos, metidos en la malla; dentro, negro
+    const marco = new THREE.Shape(escF.getPoints(10)); marco.holes.push(new THREE.Path(escD.getPoints(10).reverse()));
+    const g = new THREE.ExtrudeGeometry(marco, { depth: 0.022, bevelEnabled: true, bevelThickness: 0.004, bevelSize: 0.004, bevelSegments: 2, curveSegments: 8 });
+    g.translate(ex, ey, ZB - 0.012); g.deleteAttribute('uv'); cromo.push(g);
+    const hueco = new THREE.ShapeGeometry(escD, 8); hueco.translate(ex, ey, ZB - 0.004); pon(orienta(hueco, V(0, 0, -1)), M.negro);
+  }
+  // el difusor: sale del fondo plano delante del eje de atrás y sube hasta media cola, en arco (oscuro y mate); las aletas van dentro, sobre
+  // él, y crecen hacia atrás; ninguna baja del borde de fuera (de lado no se ven y nada cuelga)
+  const ZD = -1.13;
+  { const g = banda(16, 36, (u, v) => { const x = lerp(-0.64, 0.64, u), z = lerp(ZD, ZB - 0.001, v); return { p: V(x, yAbajo(x, z) - 0.004, z), uv: [x, z] }; });
+    pon(orienta(g, V(0, -1, -0.3)), M.difusor); }
+  for (const xf of [-0.60, -0.40, -0.20, 0, 0.20, 0.40, 0.60]) {
+    const n = 28, pts = [], gr = xf === 0 ? 0.014 : 0.008;
+    for (let i = 0; i <= n; i++) { const z = lerp(ZD - 0.02, ZB - 0.003, i / n); pts.push([z, yAbajo(xf, z) + 0.006]); }
+    for (let i = n; i >= 0; i--) { const z = lerp(ZD - 0.02, ZB - 0.003, i / n), ya = yAbajo(xf, z); pts.push([z, ya - 0.88 * (ya - yB(z))]); }
+    const g = new THREE.ExtrudeGeometry(aShape(pts), { depth: gr, bevelEnabled: false }); g.rotateY(-Math.PI / 2); g.translate(xf + gr / 2, 0, 0); carbono.push(g);
   }
 
   // --- espejos: carcasa ovalada (clara, media gota hacia delante) en un brazo fino (grafito) que sale de lo alto de la puerta, y luna oscura
@@ -609,14 +684,16 @@ function provisional(S) {
   pon(mergeGeometries(carbono.map(g => { for (const k of Object.keys(g.attributes)) if (!['position', 'normal', 'uv'].includes(k)) g.deleteAttribute(k); return g.index ? g.toNonIndexed() : g; })), M.carbono, { sombra: true });
 
   // pasos de rueda por dentro (negros) para que no se vea el interior de la carrocería
-  for (const [rr] of [[L.ruedas.del], [L.ruedas.tras]]) for (const sx of [1, -1]) {
-    const R = rr.r + 0.046, x0 = 0.60, x1 = wS(rr.z) - 0.035, g = new THREE.CylinderGeometry(R, R, x1 - x0, 40, 1, true, -Math.PI / 2 - 0.72, Math.PI + 1.44);   // arco de delante-abajo, por arriba, a detrás-abajo
+  // (detrás, el arco acaba a la altura del eje: detrás de la rueda el fondo ya ha subido con el difusor; el disco de dentro no baja del fondo)
+  for (const [rr, b] of [[L.ruedas.del, 0.72], [L.ruedas.tras, 0.06]]) for (const sx of [1, -1]) {
+    const R = rr.r + 0.046, x0 = 0.60, x1 = wS(rr.z) - 0.035, g = new THREE.CylinderGeometry(R, R, x1 - x0, 40, 1, true, -Math.PI / 2 - 0.72, Math.PI + 0.72 + b);   // arco de delante-abajo, por arriba, a detrás
     g.rotateZ(Math.PI / 2); g.rotateX(-Math.PI / 2);
     const m1 = pon(g, M.negro); m1.position.set(sx * (x0 + x1) / 2, rr.r, rr.z);
-    const d = pon(new THREE.CircleGeometry(R, 40), M.negro); d.rotation.y = Math.PI / 2; d.position.set(sx * 0.60, rr.r, rr.z);
+    const pts = []; for (let i = 0; i < 48; i++) { const a = i / 48 * Math.PI * 2, z = rr.z + R * Math.sin(a); pts.push([rr.z - z, Math.max(rr.r + R * Math.cos(a), yB(z) + 0.004) - rr.r]); }
+    const d = pon(new THREE.ShapeGeometry(aShape(pts)), M.negro); d.rotation.y = Math.PI / 2; d.position.set(sx * 0.60, rr.r, rr.z);
   }
   // bajos (plano oscuro) para que desde abajo-lejos no se vea a través (sin tapar el difusor)
-  { const g = new THREE.PlaneGeometry(1.30, 3.5).rotateX(Math.PI / 2); const m1 = pon(g, M.negro); m1.position.set(0, 0.098, 0.25); }
+  { const g = new THREE.PlaneGeometry(1.30, 3.10).rotateX(Math.PI / 2); const m1 = pon(g, M.negro); m1.position.set(0, 0.098, 0.45); }
   // ruedas
   const ruedas = [];
   for (const [rr, rl, del] of [[L.ruedas.del, 0.254, true], [L.ruedas.tras, 0.2667, false]]) for (const sx of [1, -1]) {
