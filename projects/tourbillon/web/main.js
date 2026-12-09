@@ -350,9 +350,10 @@ function direccion(t) {
   // ---------- estados de las piezas
   // carrocería de cristal: «tres motores eléctricos», el picado, la salida del motor y la vuelta
   // (el primero dura hasta que la cámara del picado ya está bajo el techo: cruza y = 1,19 a 5,47 s; se apaga entre 5,55 y 5,75)
+  // (entre 0 y 1 no se pinta un cristal a medias: renderAt funde la imagen del coche macizo con la del de cristal, ver FUNDIDO)
   const xray = Math.max(fade(t, M.dieciseis - 0.2, 5.75, 0.2), fade(t, M.ti, T_SALE[0] + 0.3, 0.3), fade(t, T_VUELVE[0], 49.3, 0.35));
   const thD = giroRuedas(t, L.ruedas.del.r), thT = giroRuedas(t, L.ruedas.tras.r);
-  P.coche?.set?.({ t, thDel: thD, thTras: thT, v: c.v, fantasma: xray, motorFuera: lev > 0.02 ? 1 : 0, interior: t > 4.6 && t < 14.6 ? 1 : 0 });
+  P.coche?.set?.({ t, thDel: thD, thTras: thT, v: c.v, fantasma: S.fantasmaFijo ?? xray, motorFuera: lev > 0.02 ? 1 : 0, interior: t > 4.6 && t < 14.6 ? 1 : 0 });
   // cuadro: volante que gira con el buje quieto; aguja de velocidad = velocidad del coche; despiece en «seiscientas piezas»
   const kmh = Math.abs(c.v) * 3.6;
   P.cuadro?.set?.({ t, giro: 0.55 * Math.sin((t - M.sus) * 1.6) * fade(t, M.sus, M.relojeros + 0.4, 0.4), vel: kmh,
@@ -383,7 +384,7 @@ function direccion(t) {
 
   // ---------- rótulos y contadores
   const rot = rotulosEn(t);
-  return { rotulos: rot, mb: mbEn(t, c, mo), exposicion: 1.0 };
+  return { rotulos: rot, mb: mbEn(t, c, mo), exposicion: 1.0, xray };
 }
 
 // ángulo = integral de la velocidad angular w(s) (rad/s) de a a t (punto medio, paso 1/120 s): sin saltos cuando la velocidad cambia
@@ -597,6 +598,35 @@ function renderMB(n, pinta) {
   Mb.q.material = Mb.fin; renderer.setRenderTarget(null); renderer.render(Mb.qs, Mb.qc);
 }
 
+// ------------------------------------------------------------------ FUNDIDO DE LOS RAYOS X (Javi, 8-12: «bien degradado»)
+// Mientras la carrocería pasa de maciza a cristal (o al revés) se pintan las dos imágenes enteras —el coche macizo (fantasma 0) y el
+// de cristal (fantasma 1)— y se encadenan en pantalla como en el montaje: la de cristal pesa xray y la maciza 1 − xray. Antes el
+// material cambiaba de golpe al empezar el fundido y saltos.py vio cinco saltos de un fotograma (1,15 s, 5,72 s, 12,22 s, 14,57 s y 49,27 s).
+let FX = null;
+function fxPreparar() {
+  if (FX) return FX;
+  const s = renderer.getDrawingBufferSize(new THREE.Vector2());
+  const tex = new THREE.FramebufferTexture(s.x, s.y);
+  const mat = new THREE.ShaderMaterial({ uniforms: { t: { value: tex }, a: { value: 1 } },
+    vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }',
+    fragmentShader: 'uniform sampler2D t; uniform float a; varying vec2 vUv; void main(){ gl_FragColor = vec4(texture2D(t, vUv).rgb, a); }',
+    transparent: true, depthTest: false, depthWrite: false, toneMapped: false });
+  const q = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), mat); q.frustumCulled = false;
+  const qs = new THREE.Scene(); qs.add(q);
+  FX = { tex, mat, qs, qc: new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1) };
+  return FX;
+}
+function pintaUna(r, pinta) { if (r && r.mb > 1) renderMB(r.mb, pinta); else { renderer.setRenderTarget(null); renderer.render(scene, cam); } }
+function renderFundido(a, pinta) {
+  const F = fxPreparar(), ac = renderer.autoClear;
+  S.fantasmaFijo = 0; pintaUna(pinta(0), pinta);                                    // el coche macizo → copia
+  renderer.setRenderTarget(null); renderer.copyFramebufferToTexture(F.tex);
+  S.fantasmaFijo = 1; pintaUna(pinta(0), pinta);                                    // el de cristal, en pantalla
+  S.fantasmaFijo = undefined;
+  F.mat.uniforms.a.value = 1 - a;                                                   // y el macizo encima con 1 − a
+  renderer.autoClear = false; renderer.setRenderTarget(null); renderer.render(F.qs, F.qc); renderer.autoClear = ac;
+}
+
 // ------------------------------------------------------------------ arranque y bucle de render
 async function build() {
   await cargarFuente();
@@ -628,7 +658,9 @@ window.renderAt = t => {
     return r;
   };
   const r = pinta(0);
-  if (r && r.mb > 1) renderMB(r.mb, pinta);
+  const a = (!L && r && r.xray) || 0;
+  if (a > 0.001 && a < 0.999) renderFundido(a, pinta);
+  else if (r && r.mb > 1) renderMB(r.mb, pinta);
   else renderer.render(scene, cam);
 };
 window.glLost = () => renderer.getContext().isContextLost();
