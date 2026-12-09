@@ -893,9 +893,10 @@ function construirCabina(S, M) {
       const u = k / K, z = lerp(z0, z1, u), yc = 0.212 + 0.055 * u, W = 0.205 - 0.018 * u * u, hb = 0.064 * (1 - 0.45 * u), redondo = k === K ? 0.82 : k === K - 1 ? 0.95 : 1;
       const ctrl = [[-W * 0.98, yc - 0.045], [W * 0.98, yc - 0.045], [W, yc + hb * 0.6], [W - 0.03, yc + hb], [W - 0.075, yc + hb * 0.8], [W - 0.09, yc + 0.012], [0, yc], [-W + 0.09, yc + 0.012], [-W + 0.075, yc + hb * 0.8], [-W + 0.03, yc + hb], [-W, yc + hb * 0.6]];
       secB.push(suave(ctrl, 44).map(([x, y]) => V(xc + x * redondo, lerp(yc, y, redondo), z)));
-      // casco de la banqueta: rodea los costados y el fondo; su cara de arriba queda dentro del cojín
-      const cc = [[-W - 0.014, yc + 0.012], [-W - 0.018, yS + 0.012], [W + 0.018, yS + 0.012], [W + 0.014, yc + 0.012], [W - 0.012, yc - 0.022], [-W + 0.012, yc - 0.022]];
-      if (k <= K - 1) secBc.push(suave(cc, 28).map(([x, y]) => V(xc + x, y, z + (k === K - 1 ? 0.015 : 0))));
+      // casco de la banqueta: rodea los costados y el fondo, con la pared a 3 cm por fuera de W; su cara de arriba queda dentro del cojín.
+      // Es un polígono de esquinas redondas: con una spline se abombaba hasta W + 5 cm y se metía 14 mm en el túnel
+      const cc = redondear([[-W - 0.03, yc + 0.012], [-W - 0.033, yS + 0.012], [W + 0.033, yS + 0.012], [W + 0.03, yc + 0.012], [W - 0.012, yc - 0.022], [-W + 0.012, yc - 0.022]], 0.01, 3);
+      if (k <= K - 1) secBc.push(cc.map(([x, y]) => V(xc + x, y, z + (k === K - 1 ? 0.015 : 0))));
     }
     const tono = p => Math.abs(p.x - xc) < 0.105 ? 0.075 : 0.03;   // piel gris (centro) y gris muy oscuro (laterales), lineal
     malla(loft(secB, tono), M.asiento); malla(loft(secBc), M.carbono);
@@ -912,8 +913,9 @@ function construirCabina(S, M) {
       const s = k / KR, P0 = A0.clone().lerp(A1, s), Pp = Pp0(s);   // la piel acaba algo por debajo del casco
       const W = Wr(s), B = Br(s), tt = k === KR ? 0.72 : k === KR - 1 ? 0.92 : 1, tc = k === KR ? 0.8 : k === KR - 1 ? 0.95 : 1;
       secR.push(suave(pielR(W, B), 48).map(([x, d]) => Pp.clone().addScaledVector(lat, x * tt).addScaledVector(fr, d * tt))); banda.push((W - 0.105) * tt);
-      // casco: rodea la espalda y los costados; su cara de delante queda dentro de la piel (una sección cerrada, sin láminas finas)
-      const cc = [[-W - 0.012, B * 0.3], [-W - 0.02, -0.01], [-W * 0.55, -0.072], [0, -0.078], [W * 0.55, -0.072], [W + 0.02, -0.01], [W + 0.012, B * 0.3], [W - 0.04, -0.006], [0, -0.018], [-W + 0.04, -0.006]];
+      // casco: rodea la espalda y los costados; su cara de delante queda dentro de la piel (una sección cerrada, sin láminas finas).
+      // Las alas, a W + 12 mm y W + 6 mm: con la spline el casco sale ≈ 2 cm por fuera de W y así deja ≥ 4 mm hasta el túnel
+      const cc = [[-W - 0.006, B * 0.3], [-W - 0.012, -0.01], [-W * 0.55, -0.072], [0, -0.078], [W * 0.55, -0.072], [W + 0.012, -0.01], [W + 0.006, B * 0.3], [W - 0.04, -0.006], [0, -0.018], [-W + 0.04, -0.006]];
       secRc.push(suave(cc, 40).map(([x, d]) => P0.clone().addScaledVector(lat, x * tc).addScaledVector(fr, (d + 0.02) * tc - 0.02)));
     }
     const tonoR = (p, k) => Math.abs(p.x - xc) < banda[k] ? 0.075 : 0.03;
