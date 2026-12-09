@@ -255,7 +255,7 @@ const CAM = [
   // 2 · el cuadro de relojería
   [6.80, 0.37, 0.90, 0.30, 0.36, 0.705, 0.71, 40],
   [8.10, 0.36, 0.84, 0.44, 0.36, 0.70, 0.72, 34],
-  [9.40, 0.40, 0.86, 0.36, 0.36, 0.705, 0.70, 38],
+  [9.40, 0.11, 0.945, 0.41, 0.36, 0.716, 0.647, 40],   // de lado: el despiece se lee por capas (de frente serían anillos)
   [10.70, 0.33, 0.85, 0.42, 0.36, 0.70, 0.72, 34],
   // 3 · «Detrás de ti va el motor»: la cámara se da la vuelta entre los asientos y mira el motor
   [11.60, 0.36, 0.96, 0.12, 0.36, 0.78, 0.80, 44],

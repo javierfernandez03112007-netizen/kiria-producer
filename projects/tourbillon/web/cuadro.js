@@ -771,10 +771,23 @@ function loft(secs, col) {
     for (let j = 0; j <= Mn; j++) { const p = secs[k][j % Mn]; if (j) su += p.distanceTo(secs[k][j - 1]); P.push(p.x, p.y, p.z); UV.push(su, sv); const c = col ? col(p, k, j % Mn) : 1; C.push(c, c, c); }
   }
   for (let k = 0; k < K - 1; k++) for (let j = 0; j < Mn; j++) { const a = k * (Mn + 1) + j, b = a + 1, c = a + Mn + 1, d = c + 1; I.push(a, b, c, b, d, c); }
+  // tapas: por «orejas» (earcut) en el plano de la sección, cada triángulo mirando hacia fuera. Un abanico desde el centro se da la vuelta
+  // cuando la sección es cóncava y su centro cae fuera (el frente de la banqueta, con el hueco entre las orejas, salía con dientes negros)
   for (const [k, sg] of [[0, -1], [K - 1, 1]]) {
-    const cc = cen(secs[k]), base = P.length / 3; P.push(cc.x, cc.y, cc.z); UV.push(0, 0); const c = col ? col(cc, k, -1) : 1; C.push(c, c, c);
-    for (let j = 0; j < Mn; j++) { const p = secs[k][j]; P.push(p.x, p.y, p.z); UV.push(p.x, p.y); const c2 = col ? col(p, k, j) : 1; C.push(c2, c2, c2); }
-    for (let j = 0; j < Mn; j++) { const a = base + 1 + j, b = base + 1 + (j + 1) % Mn; if (sg > 0) I.push(base, a, b); else I.push(base, b, a); }
+    const s = secs[k], base = P.length / 3, n = V(0, 0, 0);
+    for (let j = 0; j < Mn; j++) { const a = s[j], b = s[(j + 1) % Mn]; n.x += (a.y - b.y) * (a.z + b.z); n.y += (a.z - b.z) * (a.x + b.x); n.z += (a.x - b.x) * (a.y + b.y); }
+    n.normalize(); const u = Math.abs(n.x) < 0.9 ? V(1, 0, 0) : V(0, 1, 0); u.addScaledVector(n, -u.dot(n)).normalize(); const w = n.clone().cross(u);
+    let tris = THREE.ShapeUtils.triangulateShape(s.map(p => V2(p.dot(u), p.dot(w))), []), o = 0;
+    if (tris.length !== Mn - 2) {   // sección rara (no simple): abanico desde el centro, como antes
+      const cc = cen(s); P.push(cc.x, cc.y, cc.z); UV.push(0, 0); const c = col ? col(cc, k, -1) : 1; C.push(c, c, c); o = 1;
+      tris = s.map((_, j) => [-1, j, (j + 1) % Mn]);
+    }
+    for (let j = 0; j < Mn; j++) { const p = s[j]; P.push(p.x, p.y, p.z); UV.push(p.x, p.y); const c2 = col ? col(p, k, j) : 1; C.push(c2, c2, c2); }
+    const at = i => i < 0 ? base : base + o + i, pt = i => V(P[at(i) * 3], P[at(i) * 3 + 1], P[at(i) * 3 + 2]), e1 = V(0, 0, 0), e2 = V(0, 0, 0);
+    for (const [a, b, c] of tris) {
+      const pa = pt(a); e1.copy(pt(b)).sub(pa); e2.copy(pt(c)).sub(pa);
+      if (e1.cross(e2).dot(n) * sg >= 0) I.push(at(a), at(b), at(c)); else I.push(at(a), at(c), at(b));
+    }
   }
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(UV, 2));
   g.setAttribute('color', new THREE.Float32BufferAttribute(C, 3)); g.setIndex(I); g.computeVertexNormals();
