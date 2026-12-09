@@ -327,14 +327,12 @@ function materiales() {
   MT.levaB = MT.levaA.clone(); MT.levaB.clippingPlanes = [PLANO_LB];
   // el frente del cigüeñal (morro, apoyo 0 y brazo delantero) se va con el corte: así se ven las dos bielas en la muñequilla 1
   MT.aceroFc = C(MT.aceroF.clone()); MT.aceroPc = C(MT.aceroP.clone());
-  // cristal del fantasma: gris claro, casi transparente de frente y más visible de canto (Fresnel); no escribe profundidad
-  MT.cristal = C(std({ color: 0xdfe3e7, metalness: 0, roughness: 0.22, transparent: true, depthWrite: false, opacity: 1, envMapIntensity: 1.2 }));
-  fresnel(MT.cristal, 0.035, 0.42, 2.6);
-  // turbos fantasma: cristal esmerilado muy claro
-  MT.turbo = std({ color: 0xf2f4f6, metalness: 0, roughness: 0.5, transparent: true, depthWrite: false, opacity: 1 });
-  fresnel(MT.turbo, 0.10, 0.55, 2.2);
-  MT.turboR = std({ color: 0xe6e9ec, metalness: 0.2, roughness: 0.35, transparent: true, depthWrite: false, opacity: 1 });
-  fresnel(MT.turboR, 0.30, 0.7, 2.0);
+  // cristal del fantasma: casi transparente de frente; el canto, gris medio (el contorno del motor se lee sobre el blanco sin tapar el mecanismo)
+  MT.cristal = C(ahumado(0xdfe3e7, 0.03, 0.38, { a1: 0.42, p: 2.4, metal: 0, rough: 0.22 })); MT.cristal.envMapIntensity = 1.2;
+  // turbos fantasma: cristal ahumado con el contorno oscuro (carcasas, ruedas y tubos)
+  MT.turbo = ahumado(0xa7aaaf, 0.16, 0.85);
+  MT.turboR = ahumado(0x8a8e93, 0.45, 0.7, { metal: 0.5, rough: 0.3 });
+  MT.turboT = ahumado(0xb4b7bb, 0.10, 0.6);
   // las gemelas que se desvanecen (fantasma entre 0 y 1): mismas texturas, transparentes, escriben profundidad
   for (const n of ['aluF', 'aluM', 'aluMd', 'mag', 'carb', 'tit', 'goma', 'torn', 'int', 'port', 'camisa', 'bobina']) {
     const f = MT[n].clone(); f.transparent = true; f.depthWrite = true; f.clippingPlanes = [PLANO]; f.clipShadows = true;
@@ -353,6 +351,22 @@ diffuseColor.a = uOp * mix(uA0, uA1, fre);
 #include <opaque_fragment>`);
   };
   m.customProgramCacheKey = () => 'fresnel' + p;
+}
+// cristal ahumado (turbos fantasma, como el cristal del coche): la cara casi transparente y el BORDE oscuro. Sobre el estudio blanco
+// se lee por el contorno, como un dibujo técnico. cara = opacidad de frente; borde = cuánto se oscurece el canto (0–1)
+function ahumado(color, cara, borde, o = {}) {
+  const p = o.p ?? 1.8, m = new THREE.MeshStandardMaterial({ color, metalness: o.metal ?? 0.1, roughness: o.rough ?? 0.25, transparent: true, depthWrite: false, opacity: 1 });
+  m.userData.fr = { uOp: { value: 1 }, uCara: { value: cara }, uA1: { value: o.a1 ?? 1 }, uBorde: { value: borde } };
+  m.onBeforeCompile = s => {
+    Object.assign(s.uniforms, m.userData.fr);
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform float uOp, uCara, uA1, uBorde;')
+      .replace('#include <opaque_fragment>', `{ float fr = pow(1.0 - clamp(abs(dot(normalize(vViewPosition), normal)), 0.0, 1.0), ${p.toFixed(2)});
+  outgoingLight = mix(outgoingLight, vec3(0.016, 0.017, 0.020), uBorde * fr);
+  diffuseColor.a = uOp * mix(uCara, uA1, fr); }
+#include <opaque_fragment>`);
+  };
+  m.customProgramCacheKey = () => 'ahumado' + p;
+  return m;
 }
 
 // ================================================================== REGISTRO DE LA CARCASA (lo mismo sirve para el 3D y para la cara cortada)
@@ -930,7 +944,8 @@ function efectos(G) {
 const destello = (i, cig) => { const x = fase(i, cig); return sm(x, 0, 4) * (1 - sm(x, 10, 40)); };
 
 // ================================================================== CUATRO TURBOS FANTASMA (los del antecesor): dos por banco, por fuera
-const TURBO_P = [[0.52, 0.04, -0.95], [0.52, 0.04, -1.24]];   // (x, y relativa al eje, z) del banco A; el B es el espejo, DESF más atrás
+const TURBO_P = [[0.52, 0.04, -0.84], [0.52, 0.04, -1.15]];   // (x, y relativa al eje, z) del banco A; el B es el espejo, DESF más atrás
+// (cada uno junto a su colector 4 en 1; el de delante a la altura del centro del motor, donde mira la cámara de las frases 6–8)
 const turboEn = (b, g) => V((b ? -1 : 1) * TURBO_P[g][0], EJE + TURBO_P[g][1], TURBO_P[g][2] - b * DESF);
 function geoTurbo() {
   const L = [];
@@ -940,7 +955,7 @@ function geoTurbo() {
   L.push(new THREE.CylinderGeometry(0.031, 0.031, 0.06, 28).rotateX(PI / 2));             // cuerpo central
   L.push(tor(0.048, 0.027, -0.056));                                 // caracol de la turbina
   L.push(new THREE.CylinderGeometry(0.034, 0.034, 0.05, 28).rotateX(PI / 2).translate(0, 0, -0.098));   // salida de la turbina
-  const sale = new THREE.CylinderGeometry(0.024, 0.024, 0.07, 20); sale.rotateZ(PI / 2); sale.translate(0.07, 0.03, 0.052); L.push(sale);   // salida del compresor
+  const sale = new THREE.CylinderGeometry(0.024, 0.024, 0.12, 20); sale.translate(0.060, 0.055, 0.052); L.push(sale);   // salida del compresor (tangente, hacia arriba)
   const ent = new THREE.CylinderGeometry(0.025, 0.025, 0.07, 20); ent.translate(0.055, -0.045, -0.056); L.push(ent);                       // entrada de la turbina
   return fundir(L.map(g => { const r = g.index ? g.toNonIndexed() : g; r.computeVertexNormals(); return r; }));
 }
@@ -963,18 +978,22 @@ function turbos(G) {
   for (let b = 0; b < 2; b++) for (let g = 0; g < 2; g++) {
     const s = b ? -1 : 1, c = turboEn(b, g), [mx, my] = CENTRO_COL[g], zo = g === 0 ? c.z - 0.02 : zCol(b, 1) - 0.06;
     const pe = [V(s * mx, EJE + my - (g ? 0.02 : 0), zo), V(s * (mx + 0.08), EJE + my - 0.03, lerp(zo, c.z - 0.056, 0.5)), V(c.x + s * 0.055, c.y - 0.08, c.z - 0.056), V(c.x + s * 0.055, c.y - 0.05, c.z - 0.056)];
-    const pa = [V(c.x + s * 0.10, c.y + 0.03, c.z + 0.052), V(c.x + s * 0.10, c.y + 0.22, c.z + 0.02), V(s * 0.36, EJE + 0.44, c.z), V(s * 0.17, EJE + 0.45, c.z - 0.02)];
+    // aire: sube pegado al costado de la culata, pasa por encima de la tapa de levas y entra por el lado de la caja de aire
+    const pa = [V(c.x + s * 0.060, c.y + 0.112, c.z + 0.052), V(c.x + s * 0.060, c.y + 0.25, c.z + 0.052), V(s * 0.43, EJE + 0.45, c.z + 0.04), V(s * 0.30, EJE + 0.478, c.z + 0.034), V(s * 0.181, EJE + 0.47, c.z + 0.03)];
     const ce = new THREE.CatmullRomCurve3(pe, false, 'centripetal'), ca = new THREE.CatmullRomCurve3(pa, false, 'centripetal');
-    tub.push(new THREE.TubeGeometry(ce, 40, 0.026, 12), new THREE.TubeGeometry(ca, 48, 0.025, 12));
+    tub.push(new THREE.TubeGeometry(ce, 40, 0.026, 12), new THREE.TubeGeometry(ca, 56, 0.025, 12));
+    // abrazaderas en las dos puntas del tubo del aire y en la entrada de la turbina
+    for (const [p, d] of [[ca.getPointAt(0), ca.getTangentAt(0)], [ca.getPointAt(1), ca.getTangentAt(1)], [pe[2], Y1V]]) { const ab = new THREE.TorusGeometry(0.027, 0.004, 6, 28); orientar(ab, p, d, Z1V); tub.push(ab); }
     est.esc.push(new THREE.TubeGeometry(ce, 40, 0.017, 8)); est.aire.push(new THREE.TubeGeometry(ca, 48, 0.016, 8));
   }
-  T.tubos = new THREE.Mesh(fundir(tub), MT.turbo.clone()); fresnel(T.tubos.material, 0.08, 0.5, 2.2); T.tubos.renderOrder = 4; T.G.add(T.tubos);
+  T.tubos = new THREE.Mesh(fundir(tub), MT.turboT); T.tubos.renderOrder = 4; T.G.add(T.tubos);
   const EST_FS = c => `varying vec2 vUv; uniform float uF, uA; void main(){ float s = fract(vUv.x * 7.0 - uF + 0.25 * sin(vUv.y * 6.2832 * 2.0)); float a = smoothstep(0.0, 0.25, s) * (1.0 - smoothstep(0.35, 0.9, s)) * uA;
     float r = abs(fract(vUv.y * 2.0) - 0.5) * 2.0; a *= 0.6 + 0.4 * r; if (a < 0.003) discard; gl_FragColor = vec4(${c}, a);${FIN_FS} }`;
   const EST_VS = 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }';
   T.uA = { uF: { value: 0 }, uA: { value: 0 } }; T.uE = { uF: { value: 0 }, uA: { value: 0 } };
-  T.aire = new THREE.Mesh(fundir(est.aire), new THREE.ShaderMaterial({ uniforms: T.uA, vertexShader: EST_VS, fragmentShader: EST_FS('vec3(1.0)'), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }));
-  T.esc = new THREE.Mesh(fundir(est.esc), new THREE.ShaderMaterial({ uniforms: T.uE, vertexShader: EST_VS, fragmentShader: EST_FS('vec3(0.32, 0.33, 0.34)'), transparent: true, depthWrite: false }));
+  // estelas: el aire, gris medio azulado; el escape, gris más oscuro y cálido (las dos se ven sobre el blanco del estudio)
+  T.aire = new THREE.Mesh(fundir(est.aire), new THREE.ShaderMaterial({ uniforms: T.uA, vertexShader: EST_VS, fragmentShader: EST_FS('vec3(0.16, 0.19, 0.24)'), transparent: true, depthWrite: false }));
+  T.esc = new THREE.Mesh(fundir(est.esc), new THREE.ShaderMaterial({ uniforms: T.uE, vertexShader: EST_VS, fragmentShader: EST_FS('vec3(0.085, 0.075, 0.068)'), transparent: true, depthWrite: false }));
   for (const m of [T.aire, T.esc]) { m.renderOrder = 6; m.frustumCulled = false; T.G.add(m); }
   T.G.visible = false;
   return T;
@@ -1146,7 +1165,7 @@ export async function build(S) {
       }
       for (const m of [...T.casco, T.rC, T.rT]) m.instanceMatrix.needsUpdate = true;
       MT.turbo.userData.fr.uOp.value = MT.turboR.userData.fr.uOp.value = sm(tu, 0, 0.6);
-      T.tubos.material.userData.fr.uOp.value = sm(tu, 0.75, 1);
+      MT.turboT.userData.fr.uOp.value = sm(tu, 0.75, 1);
       T.uA.uA.value = cl(e.aireTurbo ?? 0) * sm(tu, 0.85, 1); T.uA.uF.value = gir * 0.12; T.aire.visible = T.uA.uA.value > 0.002;
       T.uE.uA.value = cl(e.escapeTurbo ?? 0) * sm(tu, 0.85, 1); T.uE.uF.value = gir * 0.10; T.esc.visible = T.uE.uA.value > 0.002;
     }
@@ -1192,6 +1211,8 @@ function frase4(M, F, tv) {
 // las claves de cámara del vídeo de la frase 4 a la 5 (main.js: [t, px, py, pz, mx, my, mz, fov], mundo, motor subido)
 const CAM4 = [[14.95, 0.70, 2.20, 1.05, 0.05, 1.62, -0.70, 36], [15.40, 0.55, 2.00, 0.60, 0.12, 1.72, -0.42, 32], [17.20, 0.42, 1.92, 0.36, 0.17, 1.76, -0.44, 30],
   [19.20, 0.40, 1.86, 0.34, 0.15, 1.70, -0.44, 30], [21.10, 0.36, 1.70, 0.40, 0.08, 1.62, -0.44, 32], [22.60, 1.40, 2.40, 1.30, 0.00, 1.68, -0.80, 32], [24.60, 2.00, 2.55, 0.80, 0.00, 1.66, -0.85, 32]];
+const CAM6 = [[26.20, 2.20, 2.40, 0.20, 0.00, 1.64, -0.85, 32], [28.40, 2.10, 2.20, -0.10, 0.00, 1.65, -0.85, 32], [31.00, 1.90, 2.30, 0.40, 0.00, 1.68, -0.82, 32],
+  [33.60, 1.70, 2.20, 0.90, 0.00, 1.66, -0.80, 32], [36.50, 2.00, 2.30, 0.60, 0.00, 1.66, -0.85, 32]];
 function clave(K, t) {   // interpolación suave entre claves (basta para las pruebas)
   if (t <= K[0][0]) return K[0].slice(1); if (t >= K[K.length - 1][0]) return K[K.length - 1].slice(1);
   let i = 0; while (t > K[i + 1][0]) i++;
@@ -1229,9 +1250,9 @@ export function demo(S, n, t) {
     kc(24.6);
     return { foco, mb: 5 };
   }
-  if (n === 'turbos') {   // los cuatro turbos llegan (t 0 → 1,2), se enganchan y soplan
+  if (n === 'turbos') {   // los cuatro turbos llegan (t 0 → 1,2), se enganchan y soplan; la cámara de las frases 6–8 del vídeo
     P.set({ t, cig: 2 * TAU * t, fantasma: 1, destellos: 1, destelloEsc: 1.6, turbos: sm(t, 0, 1.2), turboGiro: 12 * t, aireTurbo: sm(t, 1.0, 1.5), escapeTurbo: sm(t, 1.0, 1.5) });
-    c([2.10, 2.20, -0.10], [0, 1.65, -0.85], 32);
+    const k = clave(CAM6, 27.0 + 2.2 * t); c(k.slice(0, 3), k.slice(3, 6), k[6]);
     return { foco };
   }
   return { foco };
