@@ -249,6 +249,7 @@ function texturas() {
   for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) { const d = Math.hypot(x - N / 2, y + N * 1.6); hp[y * N + x] = 0.5 + 0.5 * Math.sin(d * 0.9) * 0.4 + 0.3 * rnd(x * 7.3 + y * 1.1); }
   const plan = normalMap(blur(hp, N, N, 1), N, N, 0.7);
   TX = { fund, mec, carbN, carbC, brun, plan };
+  for (const t of Object.values(TX)) t.anisotropy = 1;   // SwiftShader: el filtrado anisótropo multiplica las lecturas de textura
   return TX;
 }
 
@@ -312,18 +313,20 @@ function materiales() {
   MT.port = conGargantas(C(MT.int.clone()));
   MT.camisa = C(std({ color: 0xb4b8bc, metalness: 0.9, roughness: 0.24, normalMap: T.brun, normalScale: k2(0.12) }));
   // mecanismo (NO se corta)
-  MT.aceroF = std({ color: 0x7b7f83, metalness: 1, roughness: 0.3, normalMap: T.fund, normalScale: k2(0.07) });
-  MT.aceroP = std({ color: 0xaeb2b6, metalness: 1, roughness: 0.13 });
-  MT.piston = std({ color: 0xc7cacd, metalness: 0.9, roughness: 0.26, normalMap: T.mec, normalScale: k2(0.1) });
+  MT.aceroF = std({ color: 0x8c9094, metalness: 1, roughness: 0.34, normalMap: T.fund, normalScale: k2(0.07) });
+  MT.aceroP = std({ color: 0xb8bcc0, metalness: 1, roughness: 0.18 });
+  MT.piston = std({ color: 0xc7cacd, metalness: 0.9, roughness: 0.28, normalMap: T.mec, normalScale: k2(0.05) });
   MT.anillo = std({ color: 0x45484b, metalness: 1, roughness: 0.28 });
-  MT.muelle = std({ color: 0x55585b, metalness: 1, roughness: 0.34 });
+  MT.muelle = std({ color: 0x62666a, metalness: 1, roughness: 0.36 });
   MT.ceram = std({ color: 0xececea, metalness: 0, roughness: 0.2 });
   MT.bujia = std({ color: 0xc2c6ca, metalness: 1, roughness: 0.22 });
   MT.bobina = C(std({ color: 0x2c2e31, metalness: 0.05, roughness: 0.45, side: THREE.DoubleSide }));
   // la cara cortada del acero (frente del cigüeñal y los árboles de levas): gris claro mate, como la tapa del corte
   MT.corteAcero = std({ color: 0xa9adb1, metalness: 0.3, roughness: 0.5 });
   // árboles de levas: se cortan con su propio plano (un poco por delante del corte, para que se vean las levas del cilindro 1)
-  MT.levaA = std({ color: 0xa6aaae, metalness: 1, roughness: 0.16, clippingPlanes: [PLANO_LA], clipShadows: true });
+  // (acero rectificado, pero NO metal puro: en las vistas del fantasma reflejaban las dos banderas negras del estudio y se veían negros;
+  // con algo de difuso se leen gris acero desde cualquier lado)
+  MT.levaA = std({ color: 0xbcc0c4, metalness: 0.8, roughness: 0.35, clippingPlanes: [PLANO_LA], clipShadows: true });
   MT.levaB = MT.levaA.clone(); MT.levaB.clippingPlanes = [PLANO_LB];
   // el frente del cigüeñal (morro, apoyo 0 y brazo delantero) se va con el corte: así se ven las dos bielas en la muñequilla 1
   MT.aceroFc = C(MT.aceroF.clone()); MT.aceroPc = C(MT.aceroP.clone());
@@ -340,13 +343,21 @@ function materiales() {
     if (['aluF', 'aluM', 'aluMd', 'mag', 'carb', 'tit'].includes(n)) conHuecos(f); else if (n === 'port') conGargantas(f);
     MT[n + '_f'] = f;
   }
-  // variantes SIN CORTE (sin plano ni huecos) para cuando el corte está cerrado: sin `discard` la profundidad se prueba antes de
-  // sombrear, y lo que queda tapado casi no cuesta (en SwiftShader, una buena parte del fotograma)
+  // variantes SIN CORTE (sin plano ni huecos) para cuando el corte está cerrado: un sombreador más barato (en SwiftShader cada
+  // fragmento que se rasteriza se sombrea entero, tapado o no: lo que cuenta es cuánto se pinta y lo que cuesta cada fragmento)
   const sinCorte = m => { const c = m.clone(); c.clippingPlanes = null; c.clipShadows = false; return c; };
   for (const n of ['aluF', 'aluM', 'aluMd', 'mag', 'carb', 'tit', 'goma', 'torn', 'bobina']) { MT[n + '_s'] = sinCorte(MT[n]); MT[n + '_f_s'] = sinCorte(MT[n + '_f']); }
   for (const n of ['aluMd', 'tit', 'bobina']) MT[n + '_s'].side = MT[n + '_f_s'].side = THREE.FrontSide;   // por dentro solo se ven cortados
   MT.leva = sinCorte(MT.levaA);
   MT.cristal_s = vidrio(null);
+  // SwiftShader: en un metal puro la parte difusa del IBL se multiplica por 0; no se calcula (misma imagen, menos coste; como electrico.js)
+  for (const n of ['aceroF', 'aceroP', 'anillo', 'muelle', 'bujia', 'aceroFc', 'aceroPc', 'torn', 'torn_s']) metalPuro(MT[n]);
+}
+function metalPuro(m) {
+  m.onBeforeCompile = s => { s.fragmentShader = s.fragmentShader.replace('#include <lights_fragment_maps>',
+    '#if defined( USE_ENVMAP ) && defined( RE_IndirectSpecular )\n\tradiance += getIBLRadiance( geometryViewDir, geometryNormal, material.roughness );\n#endif'); };
+  m.customProgramCacheKey = () => 'metalPuro';
+  return m;
 }
 // cristal ahumado (turbos fantasma, como el cristal del coche): la cara casi transparente y el BORDE oscuro. Sobre el estudio blanco
 // se lee por el contorno, como un dibujo técnico. cara = opacidad de frente; borde = cuánto se oscurece el canto (0–1)
@@ -585,7 +596,10 @@ function carcasa() {
   // los dos colectores (4 en 1) de cada banco y su salida, que baja y acaba en una brida
   for (let b = 0; b < 2; b++) for (let g = 0; g < 2; g++) {
     const s = b ? -1 : 1, zm = zCol(b, g), sal = salidaEscape(b, g), [mx, my] = CENTRO_COL[g];
-    const cono = revYabierto([[0.044, 0], [0.040, 0.02], [0.031, 0.05]], 28, 0.6); cono.rotateX(-PI / 2); cono.translate(s * mx, EJE + my, zm + 0.004); addGeo('tit', cono); GHOST.push(cono);
+    // el cono, con pared por fuera y por dentro (está abierto por delante: con una sola cara se vería a través de él)
+    const pc = [[0.044, 0], [0.040, 0.02], [0.031, 0.05]], cono = revYabierto(pc, 28, 0.6), conoD = fundir([cono, revYabierto(pc, 28, 0.6, true)]);
+    for (const g of [cono, conoD]) { g.rotateX(-PI / 2); g.translate(s * mx, EJE + my, zm + 0.004); }
+    addGeo('tit', conoD); GHOST.push(cono);
     const t = new THREE.TubeGeometry(sal, 60, 0.031, 16, false); addGeo('tit', t); GHOST.push(new THREE.TubeGeometry(sal, 30, 0.031, 10, false));
     const fin = sal.getPointAt(1), dir = sal.getTangentAt(1), br = new THREE.CylinderGeometry(0.048, 0.048, 0.010, 28); orientar(br, fin, dir); addGeo('tit', br);
   }
@@ -595,8 +609,9 @@ function carcasa() {
 const espejoSi = (s, P) => (s > 0 ? P : espejoX(P));
 function salidaEscape(b, g) {   // salida del colector g del banco b: la de delante sigue por debajo del haz de atrás; las dos acaban en una brida
   const s = b ? -1 : 1, [mx, my] = CENTRO_COL[g], z0 = zCol(b, g) - 0.046;
-  const pts = g === 0 ? [V(s * mx, EJE + my, z0), V(s * mx, EJE + my - 0.004, z0 - 0.12), V(s * mx, EJE + my - 0.006, Z1 - 0.035)]
-    : [V(s * mx, EJE + my, z0), V(s * (mx + 0.02), EJE + my - 0.025, z0 - 0.04), V(s * 0.44, EJE - 0.035, z0 - 0.075)];
+  // (empieza 25 mm dentro del cono: así su boca abierta no asoma en la unión)
+  const pts = g === 0 ? [V(s * mx, EJE + my, z0 + 0.025), V(s * mx, EJE + my, z0), V(s * mx, EJE + my - 0.004, z0 - 0.12), V(s * mx, EJE + my - 0.006, Z1 - 0.035)]
+    : [V(s * mx, EJE + my, z0 + 0.025), V(s * mx, EJE + my, z0), V(s * (mx + 0.02), EJE + my - 0.025, z0 - 0.04), V(s * 0.44, EJE - 0.035, z0 - 0.075)];
   return new THREE.CatmullRomCurve3(pts, false, 'centripetal', 0.5);
 }
 function cajaCambios() {
@@ -1112,6 +1127,11 @@ export async function build(S) {
   E.chispa.position.copy(GAP); E.hilo.position.copy(GAP); E.hilo.quaternion.copy(QB[0]); E.hilo.scale.set(1, 0.0009, 1);
   const POSD = Array.from({ length: 16 }, (_, i) => { const b = i < 8 ? 0 : 1, [x, y] = xyDe(b, UD + 0.004, 0); return V(x, y, ZC(i)); });
   const TPOS = [0, 1].map(b => [0, 1].map(g => turboEn(b, g)));
+  // caras perpendiculares a z por las que pasa el corte (frentes y fondos de las piezas extruidas y del morro del cigüeñal): si el plano
+  // cae justo encima, la tapa y la cara se pelean en profundidad (manchas); se aparta 0,8 mm hacia delante
+  const CARAS = [...EXT.flatMap(e => [e.z0, e.z1]), Z0 + 0.008, Z0 + 0.022, Z0 + 0.041, Z0 + 0.044, Z0 + 0.052, ZM(0) - BW / 2, ZM(0) + BW / 2]
+    .filter(z => z < Z_FRENTE + 0.002 && z > Z_CORTE - 0.002);
+  const lejosDeCaras = z => { for (const c of CARAS) if (Math.abs(z - c) < 0.0006) return c + 0.0008; return z; };
 
   const est = { cig: 0 };
   function set(e = {}) {
@@ -1119,7 +1139,7 @@ export async function build(S) {
     est.cig = cig;
     G.updateWorldMatrix(true, false);
     // ---- el plano del corte (en mm enteros: la tapa solo se repinta cuando cambia) y los de los árboles de levas
-    const abierto = corte > 0.0005, zp = abierto ? Math.round(lerp(Z_FRENTE, Z_CORTE, corte) * 1000) / 1000 : 10;
+    const abierto = corte > 0.0005, zp = abierto ? lejosDeCaras(Math.round(lerp(Z_FRENTE, Z_CORTE, corte) * 1000) / 1000) : 10;
     const zL = [abierto ? Math.max(zp, ZC(0) + 0.03) : 10, abierto ? Math.max(zp, ZC(8) + 0.03) : 10];
     plano(PLANO, zp, G.matrixWorld); plano(PLANO_LA, zL[0], G.matrixWorld); plano(PLANO_LB, zL[1], G.matrixWorld);
     // ---- carcasa opaca → desvaneciéndose → cristal
@@ -1253,8 +1273,8 @@ function frase4(M, F, tv) {
 // las claves de cámara del vídeo de la frase 4 a la 5 (main.js: [t, px, py, pz, mx, my, mz, fov], mundo, motor subido)
 const CAM4 = [[14.95, 0.70, 2.20, 1.05, 0.05, 1.62, -0.70, 36], [15.40, 0.55, 2.00, 0.60, 0.12, 1.72, -0.42, 32], [17.20, 0.42, 1.92, 0.36, 0.17, 1.76, -0.44, 30],
   [19.20, 0.40, 1.86, 0.34, 0.15, 1.70, -0.44, 30], [21.10, 0.36, 1.70, 0.40, 0.08, 1.62, -0.44, 32], [22.60, 1.40, 2.40, 1.30, 0.00, 1.68, -0.80, 32], [24.60, 2.00, 2.55, 0.80, 0.00, 1.66, -0.85, 32]];
-const CAM6 = [[26.20, 2.20, 2.40, 0.20, 0.00, 1.64, -0.85, 32], [28.40, 2.10, 2.20, -0.10, 0.00, 1.65, -0.85, 32], [31.00, 1.90, 2.30, 0.40, 0.00, 1.68, -0.82, 32],
-  [33.60, 1.70, 2.20, 0.90, 0.00, 1.66, -0.80, 32], [36.50, 2.00, 2.30, 0.60, 0.00, 1.66, -0.85, 32]];
+const CAM6 = [[26.20, 2.20, 2.40, 0.20, 0.00, 1.64, -0.85, 32], [28.40, 2.25, 2.15, -0.50, 0.30, 1.66, -1.00, 32], [31.00, 2.15, 2.20, -0.30, 0.25, 1.66, -0.95, 32],
+  [33.60, 2.05, 2.20, -0.10, 0.20, 1.66, -0.95, 32], [36.50, 2.00, 2.30, 0.60, 0.00, 1.66, -0.85, 32]];   // (las de main.js)
 function clave(K, t) {   // interpolación suave entre claves (basta para las pruebas)
   if (t <= K[0][0]) return K[0].slice(1); if (t >= K[K.length - 1][0]) return K[K.length - 1].slice(1);
   let i = 0; while (t > K[i + 1][0]) i++;
