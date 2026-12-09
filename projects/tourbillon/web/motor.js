@@ -299,20 +299,20 @@ function materiales() {
   const T = texturas(), C = m => { m.clippingPlanes = [PLANO]; m.clipShadows = true; return m; };
   const std = o => new THREE.MeshStandardMaterial(o);
   // carcasa (se corta con el plano): aluminio fundido, aluminio mecanizado, magnesio de las tapas, carbono, titanio de los escapes
-  MT.aluF = conHuecos(C(std({ color: 0xc3c6c9, metalness: 0.55, roughness: 0.5, normalMap: T.fund, normalScale: k2(0.45) })));
+  MT.aluF = conHuecos(C(std({ color: 0xc3c6c9, metalness: 0.55, roughness: 0.5, normalMap: T.fund, normalScale: k2(0.14) })));
   MT.aluM = conHuecos(C(std({ color: 0xd2d5d8, metalness: 0.85, roughness: 0.27, normalMap: T.mec, normalScale: k2(0.18) })));
-  MT.mag = conHuecos(C(std({ color: 0x6b6f73, metalness: 0.35, roughness: 0.42, normalMap: T.fund, normalScale: k2(0.25) })));
+  MT.mag = conHuecos(C(std({ color: 0x6b6f73, metalness: 0.35, roughness: 0.42, normalMap: T.fund, normalScale: k2(0.10) })));
   MT.carb = conHuecos(C(std({ color: 0xffffff, map: T.carbC, metalness: 0.1, roughness: 0.3, normalMap: T.carbN, normalScale: k2(0.55) })));
   MT.tit = conHuecos(C(std({ color: 0x9a9ea2, metalness: 0.9, roughness: 0.33, normalMap: T.mec, normalScale: k2(0.12), side: THREE.DoubleSide })));
   MT.aluMd = conHuecos(C(MT.aluM.clone())); MT.aluMd.side = THREE.DoubleSide;   // trompetas (tubos abiertos: se ven por dentro)
   MT.goma = C(std({ color: 0x232527, metalness: 0, roughness: 0.62 }));
   MT.torn = C(std({ color: 0x74787c, metalness: 1, roughness: 0.3 }));
   // paredes de los huecos cortados (por dentro de la fundición) y de las camisas bruñidas
-  MT.int = C(std({ color: 0x9da1a5, metalness: 0.45, roughness: 0.62, normalMap: T.fund, normalScale: k2(0.5) }));
+  MT.int = C(std({ color: 0x9da1a5, metalness: 0.45, roughness: 0.62, normalMap: T.fund, normalScale: k2(0.16) }));
   MT.port = conGargantas(C(MT.int.clone()));
   MT.camisa = C(std({ color: 0xb4b8bc, metalness: 0.9, roughness: 0.24, normalMap: T.brun, normalScale: k2(0.12) }));
   // mecanismo (NO se corta)
-  MT.aceroF = std({ color: 0x7b7f83, metalness: 1, roughness: 0.3, normalMap: T.fund, normalScale: k2(0.15) });
+  MT.aceroF = std({ color: 0x7b7f83, metalness: 1, roughness: 0.3, normalMap: T.fund, normalScale: k2(0.07) });
   MT.aceroP = std({ color: 0xaeb2b6, metalness: 1, roughness: 0.13 });
   MT.piston = std({ color: 0xc7cacd, metalness: 0.9, roughness: 0.26, normalMap: T.mec, normalScale: k2(0.1) });
   MT.anillo = std({ color: 0x45484b, metalness: 1, roughness: 0.28 });
@@ -328,11 +328,12 @@ function materiales() {
   // el frente del cigüeñal (morro, apoyo 0 y brazo delantero) se va con el corte: así se ven las dos bielas en la muñequilla 1
   MT.aceroFc = C(MT.aceroF.clone()); MT.aceroPc = C(MT.aceroP.clone());
   // cristal del fantasma: casi transparente de frente; el canto, gris medio (el contorno del motor se lee sobre el blanco sin tapar el mecanismo)
-  MT.cristal = C(ahumado(0xdfe3e7, 0.03, 0.38, { a1: 0.42, p: 2.4, metal: 0, rough: 0.22 })); MT.cristal.envMapIntensity = 1.2;
+  MT.cristal = vidrio([PLANO]);
   // turbos fantasma: cristal ahumado con el contorno oscuro (carcasas, ruedas y tubos)
   MT.turbo = ahumado(0xa7aaaf, 0.16, 0.85);
   MT.turboR = ahumado(0x8a8e93, 0.45, 0.7, { metal: 0.5, rough: 0.3 });
-  MT.turboT = ahumado(0xb4b7bb, 0.10, 0.6);
+  // (los tubos, que ocupan mucha pantalla, con el cristal sin luces del fantasma del motor, más oscuro de canto)
+  MT.turboT = vidrio(null, { uOp: { value: 1 }, uCara: { value: 0.10 }, uA1: { value: 0.95 }, uBorde: { value: 0.62 }, uCol: { value: new THREE.Color(0.62, 0.64, 0.67) } });
   // las gemelas que se desvanecen (fantasma entre 0 y 1): mismas texturas, transparentes, escriben profundidad
   for (const n of ['aluF', 'aluM', 'aluMd', 'mag', 'carb', 'tit', 'goma', 'torn', 'int', 'port', 'camisa', 'bobina']) {
     const f = MT[n].clone(); f.transparent = true; f.depthWrite = true; f.clippingPlanes = [PLANO]; f.clipShadows = true;
@@ -343,8 +344,9 @@ function materiales() {
   // sombrear, y lo que queda tapado casi no cuesta (en SwiftShader, una buena parte del fotograma)
   const sinCorte = m => { const c = m.clone(); c.clippingPlanes = null; c.clipShadows = false; return c; };
   for (const n of ['aluF', 'aluM', 'aluMd', 'mag', 'carb', 'tit', 'goma', 'torn', 'bobina']) { MT[n + '_s'] = sinCorte(MT[n]); MT[n + '_f_s'] = sinCorte(MT[n + '_f']); }
+  for (const n of ['aluMd', 'tit', 'bobina']) MT[n + '_s'].side = MT[n + '_f_s'].side = THREE.FrontSide;   // por dentro solo se ven cortados
   MT.leva = sinCorte(MT.levaA);
-  MT.cristal_s = ahumado(0xdfe3e7, 0.03, 0.38, { a1: 0.42, p: 2.4, metal: 0, rough: 0.22 }); MT.cristal_s.envMapIntensity = 1.2; MT.cristal_s.userData.fr = MT.cristal.userData.fr;
+  MT.cristal_s = vidrio(null);
 }
 // cristal ahumado (turbos fantasma, como el cristal del coche): la cara casi transparente y el BORDE oscuro. Sobre el estudio blanco
 // se lee por el contorno, como un dibujo técnico. cara = opacidad de frente; borde = cuánto se oscurece el canto (0–1)
@@ -368,10 +370,12 @@ function ahumado(color, cara, borde, o = {}) {
 // SEC: piezas que no son extrusiones (cilindros, conductos, tubos): sec(zp) → [{ p: polígonos, tono, hueco }] (hueco = se borra).
 const EXT = [], SEC = [], GEO = {}, GHOST = [];
 const TONO = { alu: 0.80, culata: 0.84, camisa: 0.6, junta: 0.3, mag: 0.70, carb: 0.30, tit: 0.66, bobina: 0.24, acero: 0.55, goma: 0.2, alu2: 0.76 };
-// DENTRO: piezas que solo se ven por dentro (bancadas, torres de levas, trompetas, tubos de las bujías). Van en su propia malla, que
-// solo se pinta con el corte abierto o mientras la carcasa se desvanece (con la carcasa cerrada no se verían y cuestan mucho)
-let DENTRO = false;
-function addGeo(mat, g) { const k = DENTRO ? mat + '·d' : mat; (GEO[k] || (GEO[k] = [])).push(g); return g; }
+// DENTRO: piezas que solo se ven por dentro (bancadas, torres de levas, trompetas, tubos de las bujías). Van en sus propias mallas, que
+// no se pintan con la carcasa cerrada (no se verían y cuestan: SwiftShader sombrea todo lo que rasteriza, aunque quede tapado).
+// 1 = se ven por el corte (las de delante y las trompetas, que se ven en fila dentro de la caja de aire); 2 = solo mientras la carcasa
+// se desvanece (las de detrás: con el corte abierto las tapan la primera bancada y la primera torre)
+let DENTRO = 0;
+function addGeo(mat, g) { const k = DENTRO ? mat + (DENTRO === 1 ? '·d' : '·l') : mat; (GEO[k] || (GEO[k] = [])).push(g); return g; }
 // pieza extruida: contorno y agujeros en coordenadas del coche (x, y); b = bisel; lleno = su silueta para el fantasma (sin agujeros)
 function pieza(c, h, z0, z1, mat, tono, o = {}) {
   c = ccw(c); h = (h || []).map(ccw);
@@ -505,7 +509,7 @@ function carcasa() {
   const bancada = absY(redondear([[XSK, -0.040], intA[1], intA[2], ...espejoX([intA[2], intA[1], [XSK, -0.040]]), [-0.068, -0.040], [-0.054, -0.066], [0.054, -0.066], [0.068, -0.040]],
     [0.002, 0.006, 0.012, 0.012, 0.006, 0.002, 0.004, 0.012, 0.012, 0.004], 4));
   const agB = [circ(0, EJE, 0.0365, 48), circ(0.090, EJE + 0.026, 0.0145, 28), circ(-0.090, EJE + 0.026, 0.0145, 28)];
-  DENTRO = true; for (let j = 0; j < 9; j++) pieza(bancada, agB, ZM(j) - BW / 2, ZM(j) + BW / 2, 'aluF', TONO.alu, { ghost: false, b: 0.0012 }); DENTRO = false;
+  for (let j = 0; j < 9; j++) { DENTRO = j < 3 ? 1 : 2; pieza(bancada, agB, ZM(j) - BW / 2, ZM(j) + BW / 2, 'aluF', TONO.alu, { ghost: false, b: 0.0012 }); } DENTRO = 0;
   // ---- CÁRTER SECO (plano) y la bomba de aceite de varias etapas a su lado
   const carter = [[0.133, YRAIL], [0.133, -0.104], [0.119, -0.118], [-0.119, -0.118], [-0.133, -0.104], [-0.133, YRAIL], [-0.125, YRAIL], [-0.125, -0.102], [-0.113, -0.110], [0.113, -0.110], [0.125, -0.102], [0.125, YRAIL]];
   const carterL = [[0.133, YRAIL], [0.133, -0.104], [0.119, -0.118], [-0.119, -0.118], [-0.133, -0.104], [-0.133, YRAIL]];
@@ -526,7 +530,7 @@ function carcasa() {
     const agT = [vuAxy(circ(ci[0], ci[1], 0.0136, 32), b), vuAxy(circ(ce[0], ce[1], 0.0136, 32), b)];
     const zz = [[Z0 - 0.018, Z0], [Z1, Z1 + 0.018]];
     for (let k = 0; k < 7; k++) { const z = ZC(8 * b + k) - PASO / 2; zz.push([z - 0.009, z + 0.009]); }
-    zz.forEach(([z0, z1], k) => { DENTRO = k > 1; pieza(torre, agT, z0, z1, 'aluF', TONO.culata, { ghost: false, b: 0.0012 }); DENTRO = false; });   // las de los extremos cierran la cámara de levas
+    zz.forEach(([z0, z1], k) => { DENTRO = k < 2 ? 0 : k === 2 ? 1 : 2; pieza(torre, agT, z0, z1, 'aluF', TONO.culata, { ghost: false, b: 0.0012 }); DENTRO = 0; });   // las de los extremos cierran la cámara de levas
     for (const c of [ci, ce]) pieza(vuAxy(circ(c[0], c[1], 0.0165, 32), b), [], Z1 - 0.004, Z1 + 0.0005, 'aluM', TONO.alu, { ghost: false, b: 0.001 });   // tapones de los apoyos de atrás
     // tapa de levas (magnesio), con su tapa trasera
     const tapa = [[VH_I, U_JOINT], [VH_I + 0.005, U_JOINT], [VH_I + 0.005, U_TOP - 0.005], [VH_E - 0.005, U_TOP - 0.005], [VH_E - 0.005, U_JOINT], [VH_E, U_JOINT], [VH_E, U_TOP - 0.012], [VH_E - 0.012, U_TOP], [VH_I + 0.012, U_TOP], [VH_I, U_TOP - 0.012]];
@@ -564,7 +568,7 @@ function carcasa() {
   // dos tomas de aire detrás, hacia la toma del techo
   for (const s of [1, -1]) pieza(absY(espejoSi(s, rrect(0.035, 0.515, 0.115, 0.585, 0.03, 6))), [absY(espejoSi(s, rrect(0.041, 0.521, 0.109, 0.579, 0.025, 6)))], Z1 + 0.10, Z1 + 0.34, 'carb', TONO.carb, { b: 0.002 });
   // ---- TROMPETAS DE ADMISIÓN (16) y COLECTORES DE ESCAPE (16, 4 en 1)
-  DENTRO = true;
+  DENTRO = 1;
   for (let i = 0; i < 16; i++) {
     const b = i < 8 ? 0 : 1, { bz } = trompeta(b, ZC(i));
     addGeo('aluMd', bz.malla(false, 26)); GHOST.push(bz.malla(false, 16));
@@ -572,7 +576,7 @@ function carcasa() {
     // labio de la boca y la mariposa (en su cuerpo de acelerador)
     const s = b ? -1 : 1, lab = new THREE.TorusGeometry(RUN.rb + 0.002, 0.0035, 8, 40); lab.rotateX(PI / 2); lab.translate(s * RUN.xm, EJE + RUN.ym + 0.012, ZC(i)); addGeo('aluM', lab);
   }
-  DENTRO = false;
+  DENTRO = 0;
   for (let b = 0; b < 2; b++) for (let k = 0; k < 8; k++) {
     const cu = colector(b, k), t3 = tubo3(cu, R_ESC, 90);
     const g = new THREE.TubeGeometry(cu, 90, R_ESC, 14, false); addGeo('tit', g); GHOST.push(new THREE.TubeGeometry(cu, 40, R_ESC, 10, false));
@@ -865,6 +869,29 @@ function pintaTapa(zp) {
 // el final de los sombreadores propios: tono y espacio de color como los materiales de three (así se ven igual con y sin desenfoque de
 // movimiento, que pinta en un búfer lineal y aplica el tono al final)
 const FIN_FS = '\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n';
+// el cristal del fantasma del motor, SIN luces: es la malla transparente más grande y con más capas, y con un material PBR costaba más de
+// un segundo por fotograma. La cara casi transparente (un poco más clara la que mira arriba) y el canto gris medio (Fresnel)
+const U_VID = { uOp: { value: 1 }, uCara: { value: 0.03 }, uA1: { value: 0.42 }, uBorde: { value: 0.38 }, uCol: { value: new THREE.Color(0.86, 0.88, 0.90) } };
+const VID_VS = `#include <common>
+#include <clipping_planes_pars_vertex>
+varying vec3 vN; varying vec3 vV; varying float vArriba;
+void main() { vec4 mvPosition = modelViewMatrix * vec4(position, 1.0); vN = normalMatrix * normal; vV = -mvPosition.xyz; vArriba = normalize((modelMatrix * vec4(normal, 0.0)).xyz).y;
+  gl_Position = projectionMatrix * mvPosition;
+#include <clipping_planes_vertex>
+}`;
+const VID_FS = `#include <common>
+#include <clipping_planes_pars_fragment>
+uniform float uOp, uCara, uA1, uBorde; uniform vec3 uCol; varying vec3 vN; varying vec3 vV; varying float vArriba;
+void main() {
+#include <clipping_planes_fragment>
+  float fr = pow(1.0 - clamp(abs(dot(normalize(vV), normalize(vN))), 0.0, 1.0), 2.4);
+  vec3 c = mix(uCol * (0.84 + 0.16 * vArriba), vec3(0.016, 0.017, 0.020), uBorde * fr);
+  gl_FragColor = vec4(c, uOp * mix(uCara, uA1, fr));${FIN_FS}}`;
+function vidrio(planos, U = U_VID) {
+  const m = new THREE.ShaderMaterial({ uniforms: U, vertexShader: VID_VS, fragmentShader: VID_FS, transparent: true, depthWrite: false, clipping: !!planos });
+  if (planos) { m.clippingPlanes = planos; m.clipShadows = true; }
+  m.userData.fr = U; return m;
+}
 const GAS_VS = `varying vec3 vP; void main(){ vP = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`;
 const GAS_COMUN = `varying vec3 vP; uniform float uCorona, uZc, uT, uR, uA, uB, uMez, uLla, uLlena;
 uniform vec3 uBuj;
@@ -1001,9 +1028,11 @@ function turbos(G) {
 // ================================================================== MONTAJE: build(S) → { G, anc, set }
 const UNO = new THREE.Vector3(1, 1, 1);
 const _m4 = new THREE.Matrix4(), _m5 = new THREE.Matrix4(), _q = new THREE.Quaternion(), _v = new THREE.Vector3(), _s = new THREE.Vector3(), _n = new THREE.Vector3(), _e = new THREE.Euler();
+// orden de las instancias del mecanismo: los cilindros de delante primero (1, 9, 2, 10, 3, 11…), para poder pintar solo los primeros
+const ORD = [0, 8, 1, 9, 2, 10, 3, 11, 4, 12, 5, 13, 6, 14, 7, 15], RANGO = ORD.map((_, i) => ORD.indexOf(i));   // RANGO[i]: puesto del cilindro i
 const qDir = (dx, dy) => new THREE.Quaternion().setFromAxisAngle(Z1V, Math.atan2(-dx, dy));   // giro alrededor de z que lleva +Y a (dx, dy)
 const QB = BANCO.map(B => qDir(B.a[0], B.a[1]));                                               // +Y → eje de los cilindros del banco
-const UVM = { carb: 0.03, aluF: 0.12, aluM: 0.08, aluMd: 0.08, mag: 0.12, tit: 0.08, goma: 0.1, torn: 0.05, int: 0.08, port: 0.08, camisa: 0.05, bobina: 0.1 };
+const UVM = { carb: 0.03, aluF: 0.05, aluM: 0.08, aluMd: 0.08, mag: 0.05, tit: 0.08, goma: 0.1, torn: 0.05, int: 0.04, port: 0.04, camisa: 0.05, bobina: 0.1 };
 const plano = (P, z, Mw) => P.set(_n.set(0, 0, -1), z).applyMatrix4(Mw);
 // la sección del frente del cigüeñal que toca pintar en zp (0 amortiguador, 1 polea, 2 morro, 3 apoyo 0, 4 brazo delantero; −1 nada)
 function capaCig(zp) {
@@ -1028,7 +1057,7 @@ export async function build(S) {
   // tubos de las bujías (cruzan la cámara de levas) y bobinas de los 16 cilindros; tornillos
   const gBob = geoBobina(), gTub = revY([[0.0095, U_FLOOR - 0.004], [0.0125, U_FLOOR - 0.004], [0.0125, U_JOINT + 0.022], [0.0095, U_JOINT + 0.022]], 32, 0.6);
   for (let i = 0; i < 16; i++) { const b = i < 8 ? 0 : 1, o = V(0, EJE, ZC(i)), da = V(BANCO[b].a[0], BANCO[b].a[1], 0);
-    addGeo('bobina', orientar(gBob.clone(), o, da)); DENTRO = true; addGeo('aluF', orientar(gTub.clone(), o, da)); DENTRO = false; }
+    addGeo('bobina', orientar(gBob.clone(), o, da)); DENTRO = i % 8 < 2 ? 1 : 2; addGeo('aluF', orientar(gTub.clone(), o, da)); DENTRO = 0; }
   { const gt = geoTornillo(); for (const b of TORN) addGeo('torn', orientar(gt.clone(), V(b.p[0], b.p[1], b.z), V(...b.d))); }
   // huecos de las bocas y gargantas (coordenadas del coche = locales de G)
   HOYOS.forEach((h, k) => { U_HOY.uHA.value[k].set(h.o.x, h.o.y, h.o.z, h.r); U_HOY.uHB.value[k].set(h.d.x, h.d.y, h.d.z, h.hl); });
@@ -1043,7 +1072,7 @@ export async function build(S) {
     const op = new THREE.Mesh(g, MT[n]), fd = new THREE.Mesh(g, MT[n + '_f']);
     op.castShadow = op.receiveShadow = fd.castShadow = fd.receiveShadow = true; fd.visible = false; G.add(op, fd); VISTA.push({ n, op, fd, soloCorte, dentro });
   };
-  for (const k of Object.keys(GEO)) { const n = k.replace('·d', ''); mallaCarcasa(n, uvMetros(fundir(GEO[k]), UVM[n] ?? 0.1), false, k !== n); }
+  for (const k of Object.keys(GEO)) { const n = k.replace(/·[dl]$/, ''); mallaCarcasa(n, uvMetros(fundir(GEO[k]), UVM[n] ?? 0.1), false, k === n ? 0 : k.endsWith('·d') ? 1 : 2); }
   for (const [n, L] of [['int', PAREDES.int], ['camisa', PAREDES.camisa], ['port', PAREDES.puerto]]) if (L.length) mallaCarcasa(n, uvMetros(fundir(L), UVM[n]), true, true);
   const FADES = ['aluF', 'aluM', 'aluMd', 'mag', 'carb', 'tit', 'goma', 'torn', 'int', 'port', 'camisa', 'bobina'];
   // el cristal del fantasma: las siluetas llenas de la carcasa, en una sola malla
@@ -1063,7 +1092,7 @@ export async function build(S) {
   const PIS = iM(gp.piston, MT.piston, 16), ANI = iM(gp.anillos, MT.anillo, 16), BIE = iM(geoBiela(), MT.aceroF, 16);
   const VA = iM(geoValvula(RV_I), MT.aceroP, 32), VE = iM(geoValvula(RV_E), MT.aceroP, 32), VAS = iM(geoVaso(), MT.aceroP, 64), MUE = iM(geoMuelle(), MT.muelle, 64);
   const gb = geoBujia(), BM = iM(gb.met, MT.bujia, 16), BC = iM(gb.cer, MT.ceram, 16);
-  for (let i = 0; i < 16; i++) { const b = i < 8 ? 0 : 1, [x, y] = xyDe(b, UD + 0.007, 0); _m4.compose(_v.set(x, y, ZC(i)), QB[b], UNO); BM.setMatrixAt(i, _m4); BC.setMatrixAt(i, _m4); }
+  for (let i = 0; i < 16; i++) { const b = i < 8 ? 0 : 1, [x, y] = xyDe(b, UD + 0.007, 0); _m4.compose(_v.set(x, y, ZC(i)), QB[b], UNO); BM.setMatrixAt(RANGO[i], _m4); BC.setMatrixAt(RANGO[i], _m4); }
   const DV = [0, 1].map(b => ({ adm: dirValv(b, 'adm'), esc: dirValv(b, 'esc') })), AS = [0, 1].map(b => ({ adm: asiento(b, 'adm'), esc: asiento(b, 'esc') }));
   const QV = DV.map(d => ({ adm: qDir(d.adm.x, d.adm.y), esc: qDir(d.esc.x, d.esc.y) }));
   // ---- árboles de levas (cada uno gira en su eje) y la cara de su corte
@@ -1075,6 +1104,7 @@ export async function build(S) {
   const gTope = new THREE.CircleGeometry(1, 36);
   const TOPES = LEVAS.map(() => { const me = new THREE.Mesh(gTope, MT.corteAcero); me.visible = false; G.add(me); return me; });
   const MECA = [PIS, ANI, BIE, VA, VE, VAS, MUE, BM, BC, CIGM.rF, CIGM.rP, ...LEVAS];
+  for (const m of [ANI, VA, VE, VAS, MUE, BM, BC]) m.castShadow = false;   // sombras de piezas pequeñas: no se notan y cuestan
   // ---- efectos y turbos fantasma
   const E = efectos(G), T = turbos(G);
   const GAP = (() => { const [x, y] = xyDe(0, UD + 0.007 + 0.00165, 0); return V(x, y, ZC(0)); })();   // entre los electrodos de la bujía 1
@@ -1095,7 +1125,7 @@ export async function build(S) {
     // ---- carcasa opaca → desvaneciéndose → cristal
     const op = f < 0.001, fd = !op && f < 0.999, sc = abierto ? '' : '_s';   // sc: con el corte cerrado, los materiales sin plano
     for (const v of VISTA) {
-      const ok = v.soloCorte ? abierto : !v.dentro || abierto || fd;
+      const ok = v.soloCorte ? abierto : !v.dentro || fd || (abierto && v.dentro === 1);
       v.op.visible = ok && op; v.fd.visible = ok && fd;
       if (!v.soloCorte) { v.op.material = MT[v.n + sc]; v.fd.material = MT[v.n + '_f' + sc]; }
     }
@@ -1103,8 +1133,9 @@ export async function build(S) {
     VIDRIO.visible = !op; VIDRIO.material = abierto ? MT.cristal : MT.cristal_s; MT.cristal.userData.fr.uOp.value = f;
     // el mecanismo solo se pinta si se puede ver (carcasa abierta, cortada o de cristal); el frente del cigüeñal (polea y amortiguador)
     // asoma siempre
-    const meca = !op || abierto;
+    const meca = !op || abierto, pocos = op && abierto;   // pocos: con el corte abierto y la carcasa opaca solo se ven los cilindros 1, 2, 9 y 10
     for (const m of MECA) m.visible = meca;
+    for (const [m, n] of [[PIS, 1], [ANI, 1], [BIE, 1], [BM, 1], [BC, 1], [VA, 2], [VE, 2], [VAS, 4], [MUE, 4]]) m.count = n * (pocos ? 4 : 16);
     CIGM.fF.material = abierto ? MT.aceroFc : MT.aceroF; CIGM.fP.material = abierto ? MT.aceroPc : MT.aceroP;
     for (const gr of LEVAS) gr.children[0].material = abierto ? (gr.userData.b ? MT.levaB : MT.levaA) : MT.leva;
     TAP.visible = abierto && f < 0.999;
@@ -1117,23 +1148,22 @@ export async function build(S) {
     const kc = abierto ? capaCig(zp) : -1; TAPAC.forEach((m, k) => { m.visible = k === kc; m.position.z = zp; });
     // ---- pistones y bielas (biela-manivela de verdad)
     for (let i = 0; i < 16; i++) {
-      const p = piston(i, cig), b = p.b, z = ZC(i), [x, y] = xyDe(b, p.s, 0);
-      _m4.compose(_v.set(x, y, z), QB[b], UNO); PIS.setMatrixAt(i, _m4); ANI.setMatrixAt(i, _m4);
+      const p = piston(i, cig), b = p.b, z = ZC(i), [x, y] = xyDe(b, p.s, 0), r = RANGO[i];
+      _m4.compose(_v.set(x, y, z), QB[b], UNO); PIS.setMatrixAt(r, _m4); ANI.setMatrixAt(r, _m4);
       const px = RC * Math.sin(p.psi), py = EJE + RC * Math.cos(p.psi);
-      _q.setFromAxisAngle(Z1V, Math.atan2(-(x - px), y - py)); _m4.compose(_v.set(px, py, z), _q, UNO); BIE.setMatrixAt(i, _m4);
+      _q.setFromAxisAngle(Z1V, Math.atan2(-(x - px), y - py)); _m4.compose(_v.set(px, py, z), _q, UNO); BIE.setMatrixAt(r, _m4);
     }
     PIS.instanceMatrix.needsUpdate = ANI.instanceMatrix.needsUpdate = BIE.instanceMatrix.needsUpdate = true;
     // ---- válvulas, vasos y muelles (la válvula baja su alzada hacia la cámara; el muelle se comprime)
-    let kA = 0, kE = 0, k = 0;
     for (let i = 0; i < 16; i++) {
-      const b = i < 8 ? 0 : 1, z = ZC(i);
+      const b = i < 8 ? 0 : 1, z = ZC(i), r = RANGO[i];
       for (const q of ['adm', 'esc']) {
         const Lf = alzada(i, cig, q), dv = DV[b][q], o = AS[b][q], Q = QV[b][q], ZV = q === 'adm' ? ZV_I : ZV_E, IM = q === 'adm' ? VA : VE;
         for (const sz of [-1, 1]) {
-          const zz = z + sz * ZV;
-          _m4.compose(_v.set(o.x - dv.x * Lf, o.y - dv.y * Lf, zz), Q, UNO); IM.setMatrixAt(q === 'adm' ? kA++ : kE++, _m4);
+          const zz = z + sz * ZV, kv = 2 * r + (sz > 0 ? 1 : 0), k = 4 * r + (q === 'adm' ? 0 : 2) + (sz > 0 ? 1 : 0);
+          _m4.compose(_v.set(o.x - dv.x * Lf, o.y - dv.y * Lf, zz), Q, UNO); IM.setMatrixAt(kv, _m4);
           _m4.compose(_v.set(o.x + dv.x * (S_TOP - Lf), o.y + dv.y * (S_TOP - Lf), zz), Q, UNO); VAS.setMatrixAt(k, _m4);
-          _m4.compose(_v.set(o.x + dv.x * S_ASIENTO_M, o.y + dv.y * S_ASIENTO_M, zz), Q, _s.set(1, (L_MUELLE - Lf) / L_MUELLE, 1)); MUE.setMatrixAt(k, _m4); k++;
+          _m4.compose(_v.set(o.x + dv.x * S_ASIENTO_M, o.y + dv.y * S_ASIENTO_M, zz), Q, _s.set(1, (L_MUELLE - Lf) / L_MUELLE, 1)); MUE.setMatrixAt(k, _m4);
         }
       }
     }
@@ -1199,6 +1229,7 @@ export async function build(S) {
     caja: V(0, L.caja.y, (L.caja.z0 + L.caja.z1) / 2),
     montajeMotorTrasero: V(-0.150, L.motorTrasero.c[1], L.motorTrasero.c[2]),
   };
+  G.userData.partes = { VISTA, MECA, TAP, VIDRIO, CIG, E, T };   // (para medir el coste por partes en el laboratorio)
   set({});
   return { G, anc, set };
 }
