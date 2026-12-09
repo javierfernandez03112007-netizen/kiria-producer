@@ -179,6 +179,7 @@ function colgar() {
   const P = S.P;
   if (P.coche?.G) COCHE.add(P.coche.G);
   if (P.cuadro?.G) COCHE.add(P.cuadro.G);
+  if (P.cuadro?.cabina) COCHE.add(P.cuadro.cabina);   // asientos, salpicadero, consola… (mientras no vengan del modelo del coche)
   if (P.motor?.G) TREN.add(P.motor.G);
   if (P.electrico) {
     if (P.electrico.motorTras) TREN.add(P.electrico.motorTras);
@@ -343,12 +344,17 @@ function direccion(t) {
   // cuadro: volante que gira con el buje quieto; aguja de velocidad = velocidad del coche; despiece en «seiscientas piezas»
   const kmh = Math.abs(c.v) * 3.6;
   P.cuadro?.set?.({ t, giro: 0.55 * Math.sin((t - M.sus) * 1.6) * fade(t, M.sus, M.relojeros + 0.4, 0.4), vel: kmh,
-    rpm: t < 13 ? 1200 + kmh * 42 : 0, despiece: fade(t, M.seiscientas - 0.1, M.zafiros + 0.35, 0.45),
+    rpm: t < 13 ? 1200 + kmh * 42 : 0, despiece: fade(t, M.seiscientas - 0.1, M.zafiros + 0.35, 0.45), engranajes: t * 1.2,
     zafiro: fade(t, M.zafiros, F[1][1] + 0.4), rubi: fade(t, M.rubies, F[1][1] + 0.4) });
   // motor: ángulo del cigüeñal (integral de las vueltas), corte, chispa, llama, destellos, turbos
   const mo = motorEn(t);
   P.motor?.set?.(mo);
-  P.electrico?.set?.({ t, giroDel: t * 30 * (c.v > 0.1 ? 1 : 0.2), giroTras: t * 40, fantasma: 0, celdas: 0, resalte: fade(t, M.tres - 0.05, 5.1, 0.2) });
+  // eléctricos: se marcan en «tres motores eléctricos» y en «ochocientos eléctricos»; en la 9 se ven por dentro (rotor e imanes), la
+  // batería abre la tapa (celdas) y, en «desde parado», la energía corre por los cables y los rotores empujan
+  P.electrico?.set?.({ t, giroDel: integra(wElecDel, 0, t), giroTras: integra(wElecTras, 0, t),
+    fantasma: fade(t, M.turbos9 - 0.2, F[8][1] + 0.35, 0.3), celdas: fade(t, M.hacen - 0.1, F[8][1] + 0.35, 0.3),
+    resalte: Math.max(fade(t, M.tres - 0.05, 5.1, 0.2), fade(t, M.ochocientos10 - 0.05, M.mil10b, 0.2)),
+    flujo: Math.max(fade(t, M.pero9, F[8][1] + 0.35, 0.15), fade(t, M.ochocientos10 - 0.05, M.mil10b, 0.2)), empuje: empujeElec(t) });
 
   // ---------- cámara
   const k = camaraEn(t);
@@ -365,14 +371,38 @@ function direccion(t) {
 
   // ---------- rótulos y contadores
   const rot = rotulosEn(t);
-  return { rotulos: rot, mb: mbEn(t, c), exposicion: 1.0 };
+  return { rotulos: rot, mb: mbEn(t, c, mo), exposicion: 1.0 };
 }
 
-// el motor en el tiempo (ver PIEZAS.md, motor.js)
+// ángulo = integral de la velocidad angular w(s) (rad/s) de a a t (punto medio, paso 1/120 s): sin saltos cuando la velocidad cambia
+function integra(w, a, t, h = 1 / 120) { let ang = 0; for (let s = a; s < t; s += h) { const d = Math.min(h, t - s); ang += w(s + d / 2) * d; } return ang; }
+const VUELTA = 2 * Math.PI;
+// el motor en el tiempo (ver PIEZAS.md, motor.js). Las vueltas que SE VEN (las de verdad las dicen los contadores) cuentan lo mismo que
+// el sonido (compose_tourbillon.py): gira despacio mientras el coche corre (frases 1–2), se apaga en «Vamos a sacarlo», el ciclo a cámara
+// lenta en la 4, a tope en la 5, a medio gas con los turbos en la 6, despacio («el turbo tarda en soplar») y deprisa («que el motor ya vaya
+// rápido») en la 7, a medio gas en la 8, PARADO en la 9 (los eléctricos empujan desde parado) y arranca otra vez dentro del coche.
+function wCig(s) {   // rad/s, del final de la frase 4 en adelante
+  let w = 0.6 + 13.4 * sm(s, M.nueve, M.explosiones);          // 5 · a nueve mil vueltas (14 vueltas/s con desenfoque)
+  w = lerp(w, 2.0, sm(s, F[4][1], M.cuatro - 0.2));            // 6 · medio régimen: los turbos meten aire
+  w = lerp(w, 0.8, sm(s, M.pero7 - 0.1, M.turbo7 + 0.3));      // 7 · despacio: el turbo no sopla…
+  w = lerp(w, 10.0, sm(s, M.necesita7, M.rapido));             //     …hasta que el motor ya va rápido
+  w = lerp(w, 1.5, sm(s, F[6][1], M.uno));                     // 8 · sin turbos, a medio gas
+  w = lerp(w, 0, sm(s, M.eso - 0.1, M.electricos9));           // 9 · parado
+  w = lerp(w, 1.0, sm(s, T_BAJA[1], T_BAJA[1] + 0.5));         // dentro del coche otra vez: arranca (ralentí)
+  w = lerp(w, 12.0, sm(s, RUGIDO[0], RUGIDO[0] + 0.6));        // el rugido
+  return w * VUELTA;
+}
+function wTurbo(s) {  // rad/s de los turbos fantasma: soplan con el motor a medio gas (6), casi parados (7) hasta que el motor va rápido
+  let w = 12 * sm(s, M.meten - 0.6, M.meten);                  // (despacio a la vista: sin desenfoque los álabes no «giran al revés»)
+  w = lerp(w, 3, sm(s, M.pero7 - 0.1, M.turbo7 + 0.3));
+  w = lerp(w, 30, sm(s, M.necesita7 + 0.4, M.rapido + 0.2));   // tarde: el turbo sopla cuando el motor ya va rápido
+  return lerp(w, 8, sm(s, F[6][1], M.uno));
+}
+// motores eléctricos: giran con las ruedas cuando el coche se mueve y «empujan» (giran deprisa) desde parado en la frase 9 y en la arrancada
+const empujeElec = t => Math.max(fade(t, M.desde - 0.05, F[8][1] + 0.35, 0.1), fade(t, T_ARRANCA - 0.05, T_ARRANCA + 2.0, 0.1));
+const wElecDel = s => 30 * Math.min(1, Math.abs(cocheEn(s).v) / V0) + 45 * empujeElec(s);
+const wElecTras = s => 40 * Math.min(1, Math.abs(cocheEn(s).v) / V0) + 60 * empujeElec(s);
 function motorEn(t) {
-  // vueltas por segundo del motor que SE VEN (la de verdad la dicen los contadores): ralentí al principio; cámara lenta en la frase 4;
-  // acelera en la 5; la 6–8 a medio régimen con los turbos; parado del todo en «desde parado» no (el motor sigue: son los eléctricos los
-  // que empujan); vuelve a girar fuerte en el rugido.
   const cig = cigEn(t);
   return {
     t, cig,
@@ -381,9 +411,13 @@ function motorEn(t) {
     mezcla: sm(t, M.cilindro, M.chispa - 0.1) * (1 - sm(t, M.explotar - 0.05, M.explotar + 0.35)),
     chispa: fade(t, M.chispa + 0.05, M.chispa + 0.55, 0.06),
     llama: sm(t, M.explotar - 0.05, M.explotar + 0.25) * (1 - sm(t, M.empuja + 0.2, M.piston + 0.2)),
-    destellos: Math.max(fade(t, M.dieciseis + 0.05, M.necesita + 0.2, 0.1), fade(t, M.nueve, T_VUELVE[0], 0.3)),
+    // destellos de las explosiones mientras el motor gira (se apagan al pararse en la frase 9)
+    destellos: Math.max(fade(t, M.dieciseis + 0.05, M.necesita + 0.2, 0.1), fade(t, M.nueve, M.eso + 0.35, 0.3)),
     destelloEsc: 1 + 0.6 * fade(t, M.masaire, M.pero7 + 0.4, 0.4),
-    turbos: fade(t, M.cuatro - 0.1, M.uno + 0.2, 0.35), turboGiro: t * 60 * sm(t, M.necesita7 - 0.3, M.rapido), aireTurbo: fade(t, M.meten, M.uno, 0.3) * (0.3 + 0.7 * sm(t, M.necesita7, M.rapido)),
+    turbos: fade(t, M.cuatro - 0.1, M.uno + 0.2, 0.35),
+    turboGiro: integra(wTurbo, M.meten - 0.6, t),
+    // aire a presión: fuerte con los turbos (6), casi nada cuando el motor va despacio (7) y otra vez cuando ya va rápido
+    aireTurbo: fade(t, M.meten, M.uno, 0.3) * lerp(1, 0.1 + 0.9 * sm(t, M.necesita7 + 0.4, M.rapido + 0.2), sm(t, M.pero7 - 0.1, M.turbo7 + 0.3)),
     escapeTurbo: fade(t, M.meten, M.uno, 0.3),
   };
 }
@@ -391,20 +425,18 @@ function motorEn(t) {
 function cigEn(t) {
   // en la frase 4: el cilindro 1 se queda arriba (compresión → chispa → llama) y la explosión lo empuja hacia abajo justo en «empuja»
   const a = M.cilindro, b = M.empuja + 0.05, c = M.girar + 0.35, d = F[3][1] + 0.2;
-  if (t < a) return -1.2 + (t - a) * 6;                       // fuera de la frase 4: girando despacio
+  // antes: girando despacio mientras el coche corre; se para en «Vamos a sacarlo» y espera quieto al ciclo de la frase 4
+  if (t < a) return -1.2 - integra(s => 6 * (1 - sm(s, M.vamos, M.sacarlo + 0.6)), t, a);
   if (t < M.chispa) return -1.2 + 1.0 * sm(t, a, M.chispa);     // sube despacio comprimiendo
   if (t < b) return -0.2 + 0.2 * sm(t, M.chispa, b);            // casi quieto arriba: chispa y llama a cámara lenta
   if (t < c) return Math.PI * sm(t, b, c);                      // la explosión lo empuja hasta abajo (½ vuelta)
   if (t < d) return Math.PI + 1.4 * (t - c) / (d - c);          // sigue (escape) despacio
-  // del final de la frase 4 en adelante: acelera hasta «mil doscientas explosiones» (vueltas visibles: hasta 14/s con desenfoque)
-  const w = s => 2 * Math.PI * (0.6 + 13.4 * sm(s, M.nueve, M.explosiones));
-  let ang = Math.PI + 1.4, s = d; const h = 1 / 120;
-  for (; s < t; s += h) ang += w(s + h / 2) * Math.min(h, t - s);
-  return ang;
+  return Math.PI + 1.4 + integra(wCig, d, t);                   // del final de la frase 4 en adelante
 }
-function mbEn(t, c) {
-  if (Math.abs(c.v) > 3 && (t < 5.0 || t > T_ARRANCA)) return 6;   // ruedas y suelo a 100 km/h
-  if (t > M.nueve + 0.5 && t < M.cuatro) return 5;                // el V16 a tope
+function mbEn(t, c, mo) {
+  if (Math.abs(c.v) > 3 && (t < 5.0 || t > T_ARRANCA)) return 6;                                       // ruedas y suelo a 100 km/h
+  if (t > F[3][1] && wCig(t) > 3.5 * VUELTA && (mo.fantasma > 0.05 || mo.corte > 0.05)) return 5;     // el V16 deprisa, visto por dentro
+  if (mo.turbos > 0.05 && wTurbo(t) > 16) return 5;                                                    // los turbos soplando deprisa
   return 0;
 }
 // ---------- rótulos: ayudas. Cada rótulo va JUNTO a su pieza (en la imagen, como en las referencias) pero se coloca en la pantalla: se
@@ -415,12 +447,25 @@ const LIM = { x: 0.80, arriba: 0.80, abajo: -0.30 };
 function ancla(pieza, nombre, grupo, def) {      // punto de una pieza (sus coordenadas → mundo a través de su grupo)
   const P = S.P[pieza]; let a = P && P.anc ? P.anc[nombre] : null;
   if (typeof a === 'function') a = a();
+  if (Array.isArray(a) && a.length && (a[0].isVector3 || Array.isArray(a[0]))) {   // varios puntos (p. ej. los 4 turbos) → su centro
+    const c = V(0, 0, 0); for (const q of a) c.add(q.isVector3 ? q : V(...q)); a = c.multiplyScalar(1 / a.length);
+  }
   if (!a || (a.isVector3 && !isFinite(a.x))) a = def;
   return a ? mundo(grupo, a) : null;
 }
-function junto(p, dx = 0, dy = 0.14) {
+function junto(p, dx = 0, dy = 0.14, mx = LIM.x) {   // mx: hasta dónde puede ir el centro (para que el rótulo entero quepa)
   cam.updateMatrixWorld(); _p.copy(p).project(cam);
-  return V(cl(_p.x + dx, -LIM.x, LIM.x), cl(_p.y + dy, LIM.abajo, LIM.arriba), Math.min(_p.z, 0.9999)).unproject(cam);
+  return V(cl(_p.x + dx, -mx, mx), cl(_p.y + dy, LIM.abajo, LIM.arriba), Math.min(_p.z, 0.9999)).unproject(cam);
+}
+// qué parte del ancho del rótulo ocupa su texto (medido como lo pinta rotuloSet): con su mitad se sabe cuánto puede acercarse al borde
+const _mc = document.createElement('canvas').getContext('2d');
+function fracTexto(o) {
+  const Fn = FUENTE_OK ? 'InterK' : 'Arial';
+  _mc.font = `${o.grande ? 900 : 700} ${o.grande ? 190 : o.sub ? 104 : 118}px ${Fn}`;
+  let w = Math.min(_mc.measureText((o.punto ? '• ' : '') + o.txt).width, 968);
+  if (o.sub) { _mc.font = `600 58px ${Fn}`; w = Math.max(w, _mc.measureText(o.sub).width); }
+  if (o.barra != null) w = Math.max(w, 884);
+  return Math.min(1, w / 1024);
 }
 function enPantalla(x, y, d = 2) { cam.getWorldDirection(_f); _p.copy(cam.position).addScaledVector(_f, d).project(cam); return V(x, y, _p.z).unproject(cam); }
 function anchoEn(pos, fr) { cam.getWorldDirection(_f); const d = _f.dot(_p.copy(pos).sub(cam.position)); return fr * 2 * d * Math.tan(THREE.MathUtils.degToRad(cam.fov) / 2) * cam.aspect; }
@@ -432,9 +477,11 @@ function rotulosEn(t) {
   // rótulo con línea a su pieza
   const et = (txt, a, op, o = {}) => {
     if (!a || op <= 0.003) return;
-    const dx = o.dx ?? 0, dy = o.dy ?? 0.14, pos = junto(a, dx, dy);
-    const r = { txt, sub: o.sub, pos, w: anchoEn(pos, o.fr ?? 0.40), op, color: o.color || OSC, punto: o.punto ?? true, grande: o.grande, barra: o.barra };
-    if (o.linea !== false) { r.linea = a; r.lineaDesde = junto(a, dx, dy - (dy >= 0 ? 0.035 : -0.035)); }
+    const fr = o.fr ?? 0.40, punto = o.punto ?? true;
+    const mx = Math.min(0.85, Math.max(0, 0.95 - fr * fracTexto({ txt, sub: o.sub, punto, grande: o.grande, barra: o.barra })));
+    const dx = o.dx ?? 0, dy = o.dy ?? 0.14, pos = junto(a, dx, dy, mx);
+    const r = { txt, sub: o.sub, pos, w: anchoEn(pos, fr), op, color: o.color || OSC, punto, grande: o.grande, barra: o.barra };
+    if (o.linea !== false) { r.linea = a; r.lineaDesde = junto(a, dx, dy - (dy >= 0 ? 0.035 : -0.035), mx); }
     R_.push(r);
   };
   // rótulo fijo en la pantalla (contadores)
@@ -548,7 +595,7 @@ async function build() {
   for (let i = 0; i < 6; i++) ROT.push(rotuloMesh());
   await cargarPiezas(L && L.cargar ? L.cargar : L ? [L.pieza] : TODAS);
   if (L) {   // laboratorio: cada pieza tal cual, en coordenadas del coche (sin coche que la mueva)
-    for (const n in S.P) { const P = S.P[n]; for (const g of [P.G, P.ejeDel, P.motorTras, P.bateria]) if (g) scene.add(g); }
+    for (const n in S.P) { const P = S.P[n]; for (const g of [P.G, P.cabina, P.ejeDel, P.motorTras, P.bateria]) if (g) scene.add(g); }
   } else colgar();
 }
 
