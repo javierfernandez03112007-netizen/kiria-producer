@@ -242,13 +242,16 @@ function levantaEn(t) {
 // claves de cámara (coordenadas del COCHE mientras el coche se mueve con ella; del mundo cuando está parado o fuera; ver camaraEn)
 // [t, px, py, pz, mx, my, mz, fov]
 const CAM = [
-  // 1 · el dron detrás, arriba y a la izquierda, bajando poco a poco
-  [0.00, 3.30, 3.70, -7.60, 0.00, 0.45, 0.20, 32],
-  [1.40, 3.10, 3.40, -6.70, 0.00, 0.50, -0.10, 32],
-  [2.90, 2.70, 3.05, -5.60, 0.05, 0.55, -0.40, 32],     // «dieciséis cilindros»: los destellos por la luneta
-  // «tres motores eléctricos»: el dron sube y, por la carrocería de cristal, se ven los tres a la vez (1 y 2 delante, 3 detrás)
-  [3.55, 2.35, 4.05, -6.25, -0.03, 0.44, -0.45, 32],
-  [4.60, 2.00, 4.35, -5.80, -0.05, 0.42, -0.35, 32],
+  // 1 · el dron delante, a la izquierda y bajo: la cara del Bugatti (herradura y faros) que viene hacia ti rugiendo (rumbo 22°, 8,2 m)
+  [0.00, 3.03, 1.80, 8.76, 0.00, 0.52, 1.25, 34],
+  [0.55, 3.29, 1.87, 8.54, 0.00, 0.52, 1.15, 34],
+  // «dieciséis cilindros»: un solo giro alrededor del coche por la izquierda, subiendo (≈ 45 °/s, frena al final); el coche se vuelve de
+  // cristal y se ve el V16 con sus destellos. En vertical el coche entero solo cabe mirado a lo largo (de frente o desde atrás y arriba)
+  [1.85, 7.47, 3.88, 0.92, 0.00, 0.50, -0.40, 33],      // rumbo 80°: de lado, el V16 en el centro
+  [2.95, 5.52, 5.58, -4.63, -0.03, 0.47, -0.30, 32],    // rumbo 128°
+  // «tres motores eléctricos»: detrás y arriba (rumbo 148–153°); por la carrocería de cristal se ven los tres a la vez (1 y 2 delante, 3 detrás)
+  [3.80, 3.60, 6.24, -6.05, -0.05, 0.45, -0.20, 32],
+  [4.60, 2.62, 5.74, -5.43, -0.05, 0.45, -0.20, 32],    // se acerca un poco (sin echarse atrás antes del picado)
   // picado: se lanza por encima del techo y entra en la cabina, al sitio del conductor
   [5.25, 0.46, 1.95, -0.32, 0.36, 0.80, 0.52, 40],
   [5.85, 0.36, 0.99, 0.02, 0.36, 0.72, 0.70, 46],
@@ -289,12 +292,15 @@ const CAM = [
   [49.40, 4.70, 2.20, 3.40, 0.00, 0.60, 0.10, 34],
   [50.80, 4.80, 2.00, 3.00, 0.00, 0.55, 0.20, 34],
 ];
-// tras la arrancada la cámara vuelve al dron (coordenadas del coche) y acaba en la clave del primer fotograma (bucle)
+// tras la arrancada la cámara se engancha al coche (coordenadas del coche) delante y a la izquierda, y mientras el coche viene hacia ti
+// rugiendo gira despacio (≈ 12 → 2 °/s) hasta la clave del primer fotograma: la cara del Bugatti (bucle sin salto, casi quieta en el empalme)
 const CAM_FINAL = [
-  [52.00, 3.60, 3.20, -4.80, 0.00, 0.45, 0.60, 34],
-  [54.20, 3.40, 3.60, -6.90, 0.00, 0.45, 0.30, 32.5],
+  [52.00, 4.75, 2.05, 3.70, 0.00, 0.55, 0.45, 34],     // rumbo 56°
+  [53.90, 3.95, 1.90, 7.15, 0.00, 0.53, 1.00, 34],     // rumbo 33°
+  [55.20, 3.22, 1.82, 8.55, 0.00, 0.52, 1.20, 34],     // rumbo 24°
   [FIN, CAM[0][1], CAM[0][2], CAM[0][3], CAM[0][4], CAM[0][5], CAM[0][6], CAM[0][7]],
 ];
+const T_ENGANCHA = T_ARRANCA + 0.75;   // la cámara se queda atrás ≈ 0,5 m en la arrancada (el coche «salta») y se engancha
 function matCoche(t) { const c = cocheEn(t); return new THREE.Matrix4().makeTranslation(0, 0, c.z); }
 function camaraEn(t) {
   let p, m, fov;
@@ -303,8 +309,8 @@ function camaraEn(t) {
     p = V(k[0], k[1], k[2]).applyMatrix4(Mc); m = V(k[3], k[4], k[5]).applyMatrix4(Mc); fov = k[6];
   } else if (t < T_ARRANCA) {                       // coche parado en z = 0 (o fuera): coordenadas del mundo
     const k = claveEn(CAM, t); p = V(k[0], k[1], k[2]); m = V(k[3], k[4], k[5]); fov = k[6];
-  } else {                                          // arrancada: la cámara se queda atrás y el dron alcanza al coche
-    const k0 = claveEn(CAM, T_ARRANCA), Mc = matCoche(t), w = sm(t, T_ARRANCA + 0.15, CAM_FINAL[1][0] + 0.4);
+  } else {                                          // arrancada: la cámara se queda un poco atrás y se engancha al coche
+    const k0 = claveEn(CAM, T_ARRANCA), Mc = matCoche(t), w = sm(t, T_ARRANCA + 0.05, T_ENGANCHA);
     const KF = [[T_ARRANCA, ...k0], ...CAM_FINAL], k = claveEn(KF, t);
     const pl = V(k[0], k[1], k[2]).applyMatrix4(Mc), ml = V(k[3], k[4], k[5]).applyMatrix4(Mc);
     p = V(k0[0], k0[1], k0[2]).lerp(pl, w); m = V(k0[3], k0[4], k0[5]).lerp(ml, w); fov = k[6];
