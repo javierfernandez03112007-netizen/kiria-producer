@@ -259,8 +259,9 @@ const CAM = [
   [10.70, 0.33, 0.85, 0.42, 0.36, 0.70, 0.72, 34],
   // 3 · «Detrás de ti va el motor»: la cámara se da la vuelta entre los asientos y mira el motor
   [11.60, 0.36, 0.96, 0.12, 0.36, 0.78, 0.80, 44],
-  [12.55, 0.10, 0.98, 0.05, 0.02, 0.60, -0.85, 44],
-  [13.40, 0.04, 1.02, -0.02, 0.00, 0.62, -0.85, 44],
+  [12.05, 0.14, 1.03, 0.08, -0.70, 0.90, 0.05, 44],    // sube al pasillo por encima de los respaldos y gira por el lado del pasajero
+  [12.55, 0.08, 1.06, 0.10, 0.02, 0.58, -0.90, 58],    // (los respaldos acaban en y = 0,976; el pasillo entre ellos, ±0,26)
+  [13.40, 0.04, 1.30, 0.30, 0.00, 0.62, -0.90, 50],    // sube por el techo de cristal: el V16 entero detrás de los asientos
   // «Vamos a sacarlo»: el motor sube; la cámara sale por el techo con él
   [14.20, 0.10, 2.05, 0.55, 0.00, 1.55, -0.85, 42],
   [14.95, 0.70, 2.20, 1.05, 0.05, 1.62, -0.70, 36],
@@ -282,7 +283,7 @@ const CAM = [
   // 9 · llegan los eléctricos y la batería: el dron sube y se ve el sistema entero desde arriba (V16, caja, motor trasero, batería
   //     y eje delantero, todo dentro del cuadro)
   [42.50, 1.90, 5.60, 4.40, -0.15, 1.45, 0.05, 34],
-  [45.40, 1.50, 6.50, 5.00, -0.23, 1.40, 0.15, 34],
+  [45.40, 1.50, 6.50, 5.00, -0.23, 1.40, 0.15, 30],
   // 10 · el coche vuelve y todo entra; contadores
   [47.40, 4.40, 2.70, 3.60, 0.00, 1.00, 0.00, 34],
   [49.40, 4.70, 2.20, 3.40, 0.00, 0.60, 0.10, 34],
