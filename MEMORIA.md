@@ -665,6 +665,19 @@ datos oficiales, respuesta al final y pregunta de bando al cierre («¿abogado o
   SIN «¿Para qué? Al final te lo digo» → se trabaja con lo grabado (11 frases, 139 palabras; `script.txt` al día). `ajustar_voz.py` deja
   55,0 s con 0,6 s tras el gancho (picado del dron), 0,7 s tras «Vamos a sacarlo» y 1,6 s de rugido sin voz antes del cierre (50,9–52,5 s).
   Desde aquí tampoco responden CGTrader, Polyhaven.com, free3d ni MakerWorld (solo GitHub): el modelo tiene que llegar de Javi.
+  **En marcha (9-12)**: escena en `web/` (director `main.js` con una sola cámara continua; piezas encargadas a tres subagentes con
+  `web/PIEZAS.md`: `motor.js` V16 + caja + turbos fantasma, `electrico.js` eje delantero + motor trasero + batería en T, `cuadro.js`
+  volante de buje fijo + cuadro de relojería + cabina). Coche provisional propio en `coche.js` (carrocería por secciones, cristal con
+  borde oscuro tipo Fresnel para que se lea sobre blanco) y **cargador del modelo de verdad ya probado** (`assets/coche.glb`: lo gira con
+  el morro a +Z, lo escala a 4,671 m, lo pone en el suelo, pasa los colores a grises, esconde escudos/letras/matrículas por nombre y hace
+  girar las ruedas). **Sonido sin ElevenLabs (sigue en 401) ni biblioteca de motores**: `sonido.py` sintetiza el V16 por órdenes
+  (m·rpm/120: encendido 16/32/48, bancadas 8/24), escape, turbo, eléctrico (80 + 1.500·giro Hz: más alto chillaba), petardeos, rodadura
+  y chirrido; `compose_tourbillon.py` lleva la tabla de vueltas y carga por frase (las vueltas que SE VEN en `main.js` cuentan lo mismo:
+  se apaga al sacarlo, a tope en «nueve mil», despacio y luego deprisa en «necesita que el motor ya vaya rápido», parado en «desde
+  parado») y el bucle del sonido cruza su final con su principio. Lecciones: un rótulo junto a su pieza se coloca proyectando en pantalla
+  y se limita con SU ancho (medido como se pinta), no solo por su centro; las vueltas visibles se integran (ángulo = ∫ velocidad), nunca
+  `t · velocidad(t)` (da saltos y giros locos al cambiar la velocidad). Portada: `portada.py --render [T]` («16 CILINDROS…» + «Y NECESITA
+  3 MOTORES ELÉCTRICOS»). Pendiente de Javi: el GLB de Sketchfab y si se pueden usar las máquinas de ayuda para este vídeo.
 - **«El ascensor de Otis» (`projects/ascensor/`, guion del 7-12-2026): Javi (6-12): «Vamos con el siguiente y por favor perfecto que sea
   de enganche que no puedas parar de verlo vamos a cambiar los inicios».** Tema: la idea recomendada que quedaba del 6-12 (quedan la primera
   radiografía y el código de barras). **Inicio nuevo** (`engine/HOOKS.md`, «Inicios nuevos»), sacado de Metricool del 7-12 («Reel Skip
