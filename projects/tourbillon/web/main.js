@@ -247,13 +247,14 @@ const CAM = [
   [0.55, 3.29, 1.87, 8.54, 0.00, 0.52, 1.15, 34],
   // «dieciséis cilindros»: un solo giro alrededor del coche por la izquierda, subiendo (≈ 45 °/s, frena al final); el coche se vuelve de
   // cristal y se ve el V16 con sus destellos. En vertical el coche entero solo cabe mirado a lo largo (de frente o desde atrás y arriba)
-  [1.85, 7.47, 3.88, 0.92, 0.00, 0.50, -0.40, 33],      // rumbo 80°: de lado, el V16 en el centro
-  [2.95, 5.52, 5.58, -4.63, -0.03, 0.47, -0.30, 32],    // rumbo 128°
+  [1.85, 7.47, 3.88, 0.92, 0.00, 0.50, -0.75, 33],      // rumbo 80°: de lado, el V16 en el centro
+  [2.95, 5.52, 5.58, -4.63, -0.03, 0.47, -0.40, 32],    // rumbo 128°
   // «tres motores eléctricos»: detrás y arriba (rumbo 148–153°); por la carrocería de cristal se ven los tres a la vez (1 y 2 delante, 3 detrás)
   [3.80, 3.60, 6.24, -6.05, -0.05, 0.45, -0.20, 32],
   [4.60, 2.62, 5.74, -5.43, -0.05, 0.45, -0.20, 32],    // se acerca un poco (sin echarse atrás antes del picado)
   // picado: se lanza por encima del techo y entra en la cabina, al sitio del conductor
   [5.25, 0.46, 1.95, -0.32, 0.36, 0.80, 0.52, 40],
+  [5.50, 0.38, 1.12, -0.05, 0.36, 0.76, 0.60, 43],     // ya bajo el techo (y = 1,19): desde aquí se apaga el cristal sin velo
   [5.85, 0.36, 0.99, 0.02, 0.36, 0.72, 0.70, 46],
   // 2 · el cuadro de relojería
   [6.80, 0.37, 0.90, 0.30, 0.36, 0.705, 0.71, 40],
@@ -348,8 +349,8 @@ function direccion(t) {
 
   // ---------- estados de las piezas
   // carrocería de cristal: «tres motores eléctricos», el picado, la salida del motor y la vuelta
-  // (el primero dura hasta que la cámara del picado ya está bajo el techo)
-  const xray = Math.max(fade(t, M.dieciseis - 0.2, 6.05, 0.3), fade(t, M.ti, T_SALE[0] + 0.3, 0.3), fade(t, T_VUELVE[0], 49.3, 0.35));
+  // (el primero dura hasta que la cámara del picado ya está bajo el techo: cruza y = 1,19 a 5,47 s; se apaga entre 5,55 y 5,75)
+  const xray = Math.max(fade(t, M.dieciseis - 0.2, 5.75, 0.2), fade(t, M.ti, T_SALE[0] + 0.3, 0.3), fade(t, T_VUELVE[0], 49.3, 0.35));
   const thD = giroRuedas(t, L.ruedas.del.r), thT = giroRuedas(t, L.ruedas.tras.r);
   P.coche?.set?.({ t, thDel: thD, thTras: thT, v: c.v, fantasma: xray, motorFuera: lev > 0.02 ? 1 : 0, interior: t > 4.6 && t < 14.6 ? 1 : 0 });
   // cuadro: volante que gira con el buje quieto; aguja de velocidad = velocidad del coche; despiece en «seiscientas piezas»
