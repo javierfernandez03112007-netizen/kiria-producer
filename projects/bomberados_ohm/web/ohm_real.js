@@ -772,7 +772,7 @@ async function overlay(t) {
 window.renderAt = async t => { render3D(t); await overlay(t); };
 window.__T = () => T;
 window.renderCover = () => { window.SIN_TEXTOS = true; return window.renderAt(window.COVER_T ?? 1.0); };
-window.DBG = { scene, cam, THREE, update, get H() { return HELP; }, get E() { return E; }, get T() { return T; }, get C0() { return C0; }, get B1() { return B1; }, get B2() { return B2; }, get SPL() { return SPL; }, CEND, BASE };
+window.DBG = { scene, cam, THREE, update, get H() { return HELP; }, get E() { return E; }, get T() { return T; }, get C0() { return C0; }, get B1() { return B1; }, get B2() { return B2; }, get SPL() { return SPL; }, CEND, BASE, BURSTS };
 
 (async () => {
   try {
