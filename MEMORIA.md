@@ -677,7 +677,7 @@ datos oficiales, respuesta al final y pregunta de bando al cierre («¿abogado o
   parado») y el bucle del sonido cruza su final con su principio. Lecciones: un rótulo junto a su pieza se coloca proyectando en pantalla
   y se limita con SU ancho (medido como se pinta), no solo por su centro; las vueltas visibles se integran (ángulo = ∫ velocidad), nunca
   `t · velocidad(t)` (da saltos y giros locos al cambiar la velocidad). Portada: `portada.py --render [T]` («16 CILINDROS…» + «Y NECESITA
-  3 MOTORES ELÉCTRICOS»). Pendiente de Javi: el GLB de Sketchfab y si se pueden usar las máquinas de ayuda para este vídeo.
+  3 MOTORES ELÉCTRICOS»). El GLB de Sketchfab no llegó: el coche es el propio (`coche.js`), sin crédito CC BY en la descripción.
   👤 Javi (9-12): «que el coche tenga la forma del Bugatti, no un coche liso normal» + 4 vistas del Tourbillon (3/4 delante, frente,
   detrás, 3/4 detrás) → `coche.js` rehecho a partir de ellas (línea en C de dos tonos, herradura sin escudo, faros de 4 tiras, tomas de
   malla con lama, espina central, barra de luz de lado a lado, dos salidas de escape, difusor con aletas, ruedas de turbina) y una segunda
@@ -687,6 +687,20 @@ datos oficiales, respuesta al final y pregunta de bando al cierre («¿abogado o
   cabe mirado a lo largo (de frente, o desde delante/detrás y arriba); de lado o a 3/4 hay que irse a 13–19 m y queda diminuto → a 3/4 se
   corta a propósito (cara entera, cola fuera) y antes de renderizar se proyectan los puntos clave (faros, motores, ruedas) en cada clave y
   en la curva entera (la Catmull-Rom se pasa hacia atrás si la clave siguiente está lejos: mirar la distancia muestreada, no solo las claves).
+  👤 **Javi (9-12, 17:05 h): «Abre máquinas y que no tarde tanto»** → sin vista previa: render bueno (60 fps, PR 1) directo en las máquinas
+  «Lanzamiento · render 2–6» (`render_chunk.sh`, ramas `render-tourbillon-*`) y `fetch_all.sh`. **Truco: lo que no depende de la pieza
+  que aún se está terminando se renderiza primero**: entre 17,30 y 45,9 s el coche no se ve (`COCHE.visible`), así que el tramo del motor
+  (fotogramas 1038–2754, 5 trozos de ≈ 343) salió mientras se acababa la segunda vuelta del coche; luego el principio y el final con el
+  coche definitivo (e49079b2). `fetch_all.sh` acepta cada trozo según su tramo: el del motor desde el commit de `out/base_motor`, el resto
+  desde el de `out/base_coche` (se leen en cada vuelta). Tiempos: ≈ 5–10 min por trozo de ≈ 340 fotogramas (el principio con rayos X, 22
+  min); de «abre máquinas» a todos los fotogramas, ≈ 50 min. Comprobación: 1 fotograma de cada trozo hecho aquí → diferencia 0,00–0,06.
+  **Lecciones**: (1) **disco lleno al recoger el último trozo** (la cuota del contenedor: `.git` ocupa 16 GB con las ramas de render de
+  todos los vídeos anteriores) → se liberó `projects/ascensor/out/frames` (1,2 GB, vídeo ya entregado) y la caché de npm; antes de un
+  render grande, mirar `df -h /` y dejar ≥ 3 GB libres. (2) **`saltos.py` vio 5 saltos: la carrocería pasaba a rayos X de golpe** (al
+  empezar el fundido cambiaba el material entero: pintura → cristal) → fundido de verdad en `main.js` (`renderFundido`): en los
+  fotogramas de transición (0 < xray < 1) se pintan las dos imágenes enteras, el coche macizo y el de cristal, y se encadenan en
+  pantalla (copia con `FramebufferTexture` + cuadro con alfa 1 − xray), como un encadenado de montaje; solo esos 100 fotogramas se
+  rehicieron (≈ 5 min en las máquinas). (3) Portada con la cara del Bugatti (0 s): con los rayos X (4,40 s) el texto tapaba el coche.
 - **«El ascensor de Otis» (`projects/ascensor/`, guion del 7-12-2026): Javi (6-12): «Vamos con el siguiente y por favor perfecto que sea
   de enganche que no puedas parar de verlo vamos a cambiar los inicios».** Tema: la idea recomendada que quedaba del 6-12 (quedan la primera
   radiografía y el código de barras). **Inicio nuevo** (`engine/HOOKS.md`, «Inicios nuevos»), sacado de Metricool del 7-12 («Reel Skip
