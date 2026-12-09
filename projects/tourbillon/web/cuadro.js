@@ -20,7 +20,7 @@
 //   giro (rad; + = a la izquierda, antihorario visto por el conductor): gira el aro con sus radios; el buje y el cuadro NO giran
 //   vel (km/h, 0–550) · rpm (0–10.000) · potencia (CV, 0–1.800; por defecto ≈ 0,55·vel) · temp (°C, 50–130; 90) · gasolina, bateria (0–1)
 //   despiece (0–1): vista despiezada de relojería: las capas se separan a lo largo del eje del volante hacia el conductor (caja · platinas ·
-//     engranajes · puentes · tornillos y rubíes sueltos · esferas · agujas · cristal y biseles), primero las de delante; a 1, 8 cm en total
+//     engranajes · puentes · tornillos y rubíes sueltos · esferas · agujas · cristal y biseles), primero las de delante; a 1, 12 cm en total (≈ 1,5 cm entre capas)
 //   engranajes (rad): giro de las ruedas intermedias (las más grandes a la vista); las demás, con su relación (piñones de los motores ×5–6,
 //     ruedas de las agujas ÷5–6). Las agujas mueven también sus trenes. Para verlos girar sin parpadeo: ≈ 0,5–1,5 rad/s.
 //   zafiro (0–1): el cristal se marca con un reflejo que lo cruza (va con e.t si llega: una pasada cada 1,4 s) · rubi (0–1): rubíes más vivos
@@ -401,16 +401,16 @@ function materiales(S) {
   M.cristal.customProgramCacheKey = () => 'cristalZafiro';
   // el volante: piel negra con grano (el color va en los vértices: negro, y la marca gris de las 12)
   M.cuero = std({ color: 0xffffff, vertexColors: true, metalness: 0, roughness: 1, roughnessMap: repetir(T.cueroR, cue), normalMap: repetir(T.cueroN, cue), normalScale: k2(0.55) });
-  M.costura = std({ color: 0x8e9092, roughness: 0.75, metalness: 0 });
+  M.costura = std({ color: 0x66686b, roughness: 0.8, metalness: 0 });
   M.alu = std({ color: 0xaeb2b6, metalness: 1, roughness: 1, roughnessMap: repetir(T.cepR, 1, 1 / T.cepT), normalMap: repetir(T.cepN, 1, 1 / T.cepT), normalScale: k2(0.3) });
   M.aluPul = std({ color: 0xc9ccd0, metalness: 1, roughness: 0.14 });
   M.buje = std({ color: 0x45484d, metalness: 0.85, roughness: 0.38 });
   M.columna = std({ color: 0x1e1f21, metalness: 0, roughness: 0.6 });
   // la cabina (metros): piel con grano (asientos, túnel, puertas), alcantara (salpicadero), moqueta, carbono, aluminio, cristal ahumado
-  const cueM = 1 / (T.cueroT * 0.001 * 1.4);
+  const cueM = 1 / (T.cueroT * 0.001);   // la misma baldosa que en el volante: celdas de ≈ 1,3 mm
   M.asiento = std({ color: 0xffffff, vertexColors: true, metalness: 0, roughness: 1, roughnessMap: repetir(T.cueroR, cueM), normalMap: repetir(T.cueroN, cueM), normalScale: k2(0.6) });
-  M.piel = std({ color: 0x2e2f32, metalness: 0, roughness: 1, roughnessMap: repetir(T.cueroR, cueM), normalMap: repetir(T.cueroN, cueM), normalScale: k2(0.5) });
-  M.pielSal = std({ color: 0x3c3e41, metalness: 0, roughness: 1, roughnessMap: repetir(T.cueroR, cueM), normalMap: repetir(T.cueroN, cueM), normalScale: k2(0.45) });
+  M.piel = std({ color: 0x2e2f32, metalness: 0, roughness: 1, roughnessMap: repetir(T.cueroR, cueM), normalMap: repetir(T.cueroN, cueM), normalScale: k2(0.3) });
+  M.pielSal = std({ color: 0x3c3e41, metalness: 0, roughness: 1, roughnessMap: repetir(T.cueroR, cueM), normalMap: repetir(T.cueroN, cueM), normalScale: k2(0.2) });
   M.alcantara = std({ color: 0x313336, metalness: 0, roughness: 0.96, normalMap: repetir(T.alcN, 1 / T.alcT), normalScale: k2(0.35) });
   M.moqueta = S.R.pbr('moqueta', { rep: [3, 3], color: 0x37383b, rough: 1, sinColor: true, normal: 1, ao: false });
   M.carbono = std({ color: 0xffffff, map: repetir(T.carbC, 1 / T.carbT), metalness: 0.15, roughness: 1, roughnessMap: repetir(T.carbR, 1 / T.carbT), normalMap: repetir(T.carbN, 1 / T.carbT), normalScale: k2(0.35) });
@@ -425,7 +425,7 @@ function materiales(S) {
 // ================================================================== EL CUADRO (en mm)
 // Las capas del despiece, de atrás adelante, y cuánto se separan a despiece = 1 (mm, hacia el conductor)
 const CAPAS = ['caja', 'platina', 'engranajes', 'puentes', 'sueltos', 'esferas', 'agujas', 'cristal'];
-const SEP = [0, 10, 20, 31, 42, 54, 66, 80];
+const SEP = [0, 15, 30, 46, 62, 80, 98, 120];
 // orden de pintado (primero lo de delante: así el z-buffer descarta lo que queda tapado y no se sombrea dos veces)
 const ORDEN = { cristal: -40, agujas: -39, esferas: -38, sueltos: -37, puentes: -36, engranajes: -35, platina: -34, caja: -33 };
 // las tres esferas: centro (mm) y cotas de su pila (z): central y laterales (estas, algo más atrás)
@@ -717,7 +717,7 @@ function construirVolante(S, M) {
   const malla = (g, m, padre, sombra = true, orden = -36) => { const me = new THREE.Mesh(g, m); me.castShadow = sombra; me.receiveShadow = true; me.renderOrder = orden; padre.add(me); return me; };
   malla(geoAro(), M.cuero, aro);
   // costura: puntadas cruzadas sobre la junta de la piel (por dentro del aro)
-  { const { Rc, a, zc } = ARO, n = 300, g = new THREE.CapsuleGeometry(0.42, 2.4, 2, 6); g.rotateZ(PI / 2);
+  { const { Rc, a, zc } = ARO, n = 300, g = new THREE.CapsuleGeometry(0.36, 2.1, 2, 6); g.rotateZ(PI / 2);
     const im = new THREE.InstancedMesh(g, M.costura, n), mtx = new THREE.Matrix4();
     for (let i = 0; i < n; i++) {
       const u = (i + 0.5) / n * TAU, r = Rc - a - 0.15;
@@ -886,36 +886,48 @@ function construirCabina(S, M) {
     const rep = cajaR(-0.04, 0.04, 0, 0.12, -0.004, 0.004, 0.004, 1); rep.rotateX(-0.75); rep.translate(xH + 0.24, yS + 0.03, 1.0); malla(rep, M.aluCab); }
   // ASIENTOS baquet: casco de carbono y almohadillado de piel en dos grises (centro más claro), con los pasos del arnés
   for (const sg of [1, -1]) {
-    const xc = sg * (xH + 0.005);
+    const xc = sg * (xH + 0.02);   // algo hacia fuera del punto H: así el casco no toca el túnel (≥ 3 mm) ni la puerta
     // banqueta: secciones a lo largo de z
     const z0 = 0.05, z1 = 0.56, K = 14, secB = [], secBc = [];
     for (let k = 0; k <= K; k++) {
-      const u = k / K, z = lerp(z0, z1, u), yc = 0.212 + 0.055 * u, W = 0.215 - 0.018 * u * u, hb = 0.064 * (1 - 0.45 * u), redondo = k === K ? 0.82 : k === K - 1 ? 0.95 : 1;
-      const ctrl = [[-W * 0.98, yc - 0.045], [W * 0.98, yc - 0.045], [W, yc + hb * 0.6], [W - 0.03, yc + hb], [W - 0.075, yc + hb * 0.8], [0.12, yc + 0.012], [0, yc], [-0.12, yc + 0.012], [-W + 0.075, yc + hb * 0.8], [-W + 0.03, yc + hb], [-W, yc + hb * 0.6]];
+      const u = k / K, z = lerp(z0, z1, u), yc = 0.212 + 0.055 * u, W = 0.205 - 0.018 * u * u, hb = 0.064 * (1 - 0.45 * u), redondo = k === K ? 0.82 : k === K - 1 ? 0.95 : 1;
+      const ctrl = [[-W * 0.98, yc - 0.045], [W * 0.98, yc - 0.045], [W, yc + hb * 0.6], [W - 0.03, yc + hb], [W - 0.075, yc + hb * 0.8], [W - 0.09, yc + 0.012], [0, yc], [-W + 0.09, yc + 0.012], [-W + 0.075, yc + hb * 0.8], [-W + 0.03, yc + hb], [-W, yc + hb * 0.6]];
       secB.push(suave(ctrl, 44).map(([x, y]) => V(xc + x * redondo, lerp(yc, y, redondo), z)));
       // casco de la banqueta: rodea los costados y el fondo; su cara de arriba queda dentro del cojín
       const cc = [[-W - 0.014, yc + 0.012], [-W - 0.018, yS + 0.012], [W + 0.018, yS + 0.012], [W + 0.014, yc + 0.012], [W - 0.012, yc - 0.022], [-W + 0.012, yc - 0.022]];
       if (k <= K - 1) secBc.push(suave(cc, 28).map(([x, y]) => V(xc + x, y, z + (k === K - 1 ? 0.015 : 0))));
     }
-    const tono = p => Math.abs(p.x - xc) < 0.115 ? 0.075 : 0.03;   // piel gris (centro) y gris muy oscuro (laterales), lineal
+    const tono = p => Math.abs(p.x - xc) < 0.105 ? 0.075 : 0.03;   // piel gris (centro) y gris muy oscuro (laterales), lineal
     malla(loft(secB, tono), M.asiento); malla(loft(secBc), M.carbono);
     // respaldo: secciones a lo largo de la espina (de abajo arriba), inclinado hacia atrás; su pie se mete en el cojín de la banqueta
     const A0 = V(xc, 0.2, 0.09), A1 = V(xc, 0.975, -0.078), ax = A1.clone().sub(A0).normalize(), fr = V(0, 0, 1).addScaledVector(ax, -ax.z).normalize(), lat = V(1, 0, 0);
-    const KR = 22, secR = [], secRc = [];
+    const KR = 22, secR = [], secRc = [], Pp0 = s => A0.clone().lerp(A1, 0.004 + 0.98 * s), banda = [];
+    // medio ancho W y fondo de las orejas B a lo largo de la espina; sección de la piel (x lateral, d hacia delante). Su espalda es más
+    // estrecha que el casco (se queda ≥ 3 mm dentro de él en toda la altura; con la espalda tan ancha como las orejas, la curva asomaba
+    // por los costados del casco hasta 7 mm)
+    const Wr = s => s < 0.55 ? lerp(0.21, 0.225, s / 0.55) : s < 0.78 ? lerp(0.225, 0.14, sm(s, 0.55, 0.78)) : 0.14 - 0.012 * (s - 0.78) / 0.22;
+    const Br = s => s < 0.62 ? 0.075 : lerp(0.075, 0.032, sm(s, 0.62, 0.8));
+    const pielR = (W, B) => [[-W + 0.03, -0.026], [-W - 0.004, 0.02], [-W + 0.012, B], [-W + 0.065, B * 0.82], [-W + 0.1, 0.014], [0, 0], [W - 0.1, 0.014], [W - 0.065, B * 0.82], [W - 0.012, B], [W + 0.004, 0.02], [W - 0.03, -0.026], [0, -0.03]];
     for (let k = 0; k <= KR; k++) {
-      const s = k / KR, P0 = A0.clone().lerp(A1, s), Pp = A0.clone().lerp(A1, 0.004 + 0.98 * s);   // la piel acaba algo por debajo del casco
-      const W = s < 0.55 ? lerp(0.225, 0.25, s / 0.55) : s < 0.78 ? lerp(0.25, 0.15, sm(s, 0.55, 0.78)) : 0.15 - 0.012 * (s - 0.78) / 0.22;
-      const B = s < 0.62 ? 0.075 : lerp(0.075, 0.032, sm(s, 0.62, 0.8)), tt = k === KR ? 0.72 : k === KR - 1 ? 0.92 : 1, tc = k === KR ? 0.8 : k === KR - 1 ? 0.95 : 1;
-      const ctrl = [[-W, -0.03], [-W - 0.004, 0.02], [-W + 0.012, B], [-W + 0.065, B * 0.82], [-0.11, 0.014], [0, 0], [0.11, 0.014], [W - 0.065, B * 0.82], [W - 0.012, B], [W + 0.004, 0.02], [W, -0.03], [0, -0.036]];
-      secR.push(suave(ctrl, 48).map(([x, d]) => Pp.clone().addScaledVector(lat, x * tt).addScaledVector(fr, d * tt)));
+      const s = k / KR, P0 = A0.clone().lerp(A1, s), Pp = Pp0(s);   // la piel acaba algo por debajo del casco
+      const W = Wr(s), B = Br(s), tt = k === KR ? 0.72 : k === KR - 1 ? 0.92 : 1, tc = k === KR ? 0.8 : k === KR - 1 ? 0.95 : 1;
+      secR.push(suave(pielR(W, B), 48).map(([x, d]) => Pp.clone().addScaledVector(lat, x * tt).addScaledVector(fr, d * tt))); banda.push((W - 0.105) * tt);
       // casco: rodea la espalda y los costados; su cara de delante queda dentro de la piel (una sección cerrada, sin láminas finas)
-      const cc = [[-W - 0.012, B * 0.55], [-W - 0.02, -0.01], [-W * 0.55, -0.072], [0, -0.078], [W * 0.55, -0.072], [W + 0.02, -0.01], [W + 0.012, B * 0.55], [W - 0.025, B * 0.4], [W - 0.08, 0.0], [0, -0.015], [-W + 0.08, 0.0], [-W + 0.025, B * 0.4]];
+      const cc = [[-W - 0.012, B * 0.3], [-W - 0.02, -0.01], [-W * 0.55, -0.072], [0, -0.078], [W * 0.55, -0.072], [W + 0.02, -0.01], [W + 0.012, B * 0.3], [W - 0.04, -0.006], [0, -0.018], [-W + 0.04, -0.006]];
       secRc.push(suave(cc, 40).map(([x, d]) => P0.clone().addScaledVector(lat, x * tc).addScaledVector(fr, (d + 0.02) * tc - 0.02)));
     }
-    const tonoR = p => Math.abs(p.x - xc) < 0.105 ? 0.075 : 0.03;
+    const tonoR = (p, k) => Math.abs(p.x - xc) < banda[k] ? 0.075 : 0.03;
     malla(loft(secR, tonoR), M.asiento); malla(loft(secRc), M.carbono);
-    // pasos del arnés en la parte alta (rectángulos oscuros)
-    for (const dx of [-0.065, 0.065]) { const p = A0.clone().lerp(A1, 0.86).addScaledVector(lat, dx).addScaledVector(fr, 0.002); const g = cajaR(-0.022, 0.022, -0.01, 0.01, -0.004, 0.004, 0.004, 1); g.rotateX(-Math.atan2(ax.z, ax.y)); g.translate(p.x, p.y, p.z); malla(g, M.oscuro, false); }
+    // pasos del arnés en la parte alta: rectángulos oscuros que asoman ≈ 1 mm de la piel, girados con su pendiente (la sección k = 19)
+    { const s = 19 / KR, W = Wr(s);
+      const sec = suave(pielR(W, Br(s)), 960).filter(([x, d]) => d > 0.005 && Math.abs(x) < W - 0.02);
+      const dEn = x => sec.reduce((a, p) => Math.abs(p[0] - x) < Math.abs(a[0] - x) ? p : a)[1];
+      const base = new THREE.Matrix4().makeBasis(lat, ax, fr);   // x lateral, y por la espina, z hacia delante (la misma base que las secciones)
+      for (const dx of [-0.065, 0.065]) {
+        const g = cajaR(-0.022, 0.022, -0.009, 0.009, -0.004, 0.004, 0.003, 1);
+        g.rotateY(-Math.atan((dEn(dx + 0.01) - dEn(dx - 0.01)) / 0.02)); g.translate(dx, 0, dEn(dx) - 0.003);
+        g.applyMatrix4(base.clone().setPosition(Pp0(s))); malla(g, M.oscuro, false);
+      } }
   }
   return Cb;
 }
@@ -1004,7 +1016,7 @@ export function demo(S, nombre, t) {
   if (nombre === 'despiece') {  // 0 → 1 → 0 en 6 s, en tres cuartos
     const d = t < 3 ? sm(t, 0.2, 2.6) : 1 - sm(t, 3.4, 5.8);
     P.set({ t, despiece: d, vel: 80, rpm: 4200, engranajes: t * 0.8 });
-    S.U.camara(S, enC(0.2, 0.14, 0.26), enC(0, -0.005, 0.035), 38);
+    S.U.camara(S, enC(0.25, 0.12, 0.36), enC(0, -0.005, 0.055), 40);
     return { foco: c };
   }
   if (nombre === 'cabina') {    // vista general desde arriba y detrás; luego, desde el sitio del pasajero hacia el conductor (consola, pies)
@@ -1019,7 +1031,7 @@ export function demo(S, nombre, t) {
     S.U.camara(S, enC(0.01, -0.02, 0.24), enC(-0.006, 0.006, 0), 38);
     const rot = [];
     if (z > 0.01) { const p = P.anc.cristal(); rot.push({ txt: 'ZAFIRO', punto: true, pos: p.clone().addScaledVector(yd, 0.03).addScaledVector(xd, -0.01), linea: p, w: 0.05, op: z, color: '#ffffff' }); }
-    if (r > 0.01) { const p = P.anc.rubi(); rot.push({ txt: 'RUBÍ', punto: true, pos: p.clone().addScaledVector(yd, 0.035).addScaledVector(xd, 0.03), linea: p, w: 0.04, op: r, color: '#ffffff' }); }
+    if (r > 0.01) { const p = P.anc.rubi(); rot.push({ txt: 'RUBÍ', punto: true, pos: p.clone().addScaledVector(yd, 0.04).addScaledVector(xd, 0.004), linea: p, w: 0.04, op: r, color: '#ffffff' }); }
     return { foco: c, rotulos: rot };
   }
   if (nombre === 'video') {     // el tramo 5,0–13,5 s del vídeo: la cámara y el estado que pone main.js (sin coche; t0 en LAB.t0)
