@@ -279,9 +279,9 @@ const CAM = [
   [24.60, 2.00, 2.55, 0.80, 0.00, 1.66, -0.85, 32],
   [26.20, 2.20, 2.40, 0.20, 0.00, 1.64, -0.85, 32],
   // 6–8 · los turbos fantasma, el retraso, se van
-  [28.40, 2.25, 2.15, -0.50, 0.30, 1.66, -1.00, 32],   // los dos turbos de este lado enteros, con sus tubos de aire arriba
-  [31.00, 2.15, 2.20, -0.30, 0.25, 1.66, -0.95, 32],
-  [33.60, 2.05, 2.20, -0.10, 0.20, 1.66, -0.95, 32],
+  [28.40, 2.25, 2.15, -0.56, 0.30, 1.66, -1.06, 38],   // los dos turbos de este lado enteros (x de −0,82 a 0,83), con sus tubos de aire arriba
+  [31.00, 2.15, 2.20, -0.47, 0.25, 1.66, -1.12, 38],
+  [33.60, 2.05, 2.20, -0.31, 0.20, 1.66, -1.16, 38],
   [36.50, 2.00, 2.30, 0.60, 0.00, 1.66, -0.85, 32],
   [39.50, 2.30, 2.50, 0.30, 0.00, 1.62, -0.75, 34],
   // 9 · llegan los eléctricos y la batería: el dron sube y se ve el sistema entero desde arriba (V16, caja, motor trasero, batería
