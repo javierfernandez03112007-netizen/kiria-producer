@@ -701,6 +701,8 @@ datos oficiales, respuesta al final y pregunta de bando al cierre («¿abogado o
   fotogramas de transición (0 < xray < 1) se pintan las dos imágenes enteras, el coche macizo y el de cristal, y se encadenan en
   pantalla (copia con `FramebufferTexture` + cuadro con alfa 1 − xray), como un encadenado de montaje; solo esos 100 fotogramas se
   rehicieron (≈ 5 min en las máquinas). (3) Portada con la cara del Bugatti (0 s): con los rayos X (4,40 s) el texto tapaba el coche.
+  **Entregado el 9-12 a las 18:05**: `out/tourbillon.mp4` (55,97 s, 3.358 fotogramas, 1080 × 1920, 60 fps, −15,0 LUFS, 47 MB; 0 saltos;
+  bucle sin costura: 3357 → 0 cambia 0,33, menos que 0 → 1) + `out/portada.jpg` + `out/miniatura.jpg` + `DESCRIPCION.txt`.
 - **«El ascensor de Otis» (`projects/ascensor/`, guion del 7-12-2026): Javi (6-12): «Vamos con el siguiente y por favor perfecto que sea
   de enganche que no puedas parar de verlo vamos a cambiar los inicios».** Tema: la idea recomendada que quedaba del 6-12 (quedan la primera
   radiografía y el código de barras). **Inicio nuevo** (`engine/HOOKS.md`, «Inicios nuevos»), sacado de Metricool del 7-12 («Reel Skip
