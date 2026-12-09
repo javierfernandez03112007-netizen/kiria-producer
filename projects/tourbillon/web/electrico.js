@@ -17,8 +17,9 @@
 //    motor.js si está cargado; si no, x = X_MONTAJE). Su cable de alta tensión baja por fuera y va por abajo, junto al motor de gasolina,
 //    hasta la toma de atrás de la batería (es del motor: sale del coche con él y vuelve a enchufarse al bajar).
 //  · bateria — la T: carcasa de aluminio con nervios (bandeja + fondo + tapa atornillada), bridas de anclaje (es estructural), tomas de alta
-//    tensión (dos delante, una detrás), conectores y racores de aceite; dentro, 1.706 celdas 21700 de pie en filas al tresbolillo (dos
-//    pisos en el palo y dos en el travesaño; con la tapa de cristal se ve el piso de arriba: InstancedMesh).
+//    tensión (dos delante, una detrás), conectores y racores de aceite; dentro, 1.656 celdas 21700 de pie en filas al tresbolillo (dos
+//    pisos de 828 en el palo y el travesaño; con la tapa de cristal se ve el de arriba: un InstancedMesh con la tapa de cada celda —
+//    pliegue de la funda, engaste y polo + — en textura).
 //  · Por dentro de cada motor (fantasma): estator de chapa (cristal ahumado) con el bobinado de horquillas (barras en las 48 ranuras y sus
 //    cabezas a cada lado), rotor de 8 polos con los imanes por fuera (4 tramos por polo), eje, rodamientos; los engranajes en sus carcasas;
 //    el inversor con su condensador, el módulo de potencia y las tres pletinas de las fases.
@@ -32,7 +33,7 @@
 // anc: motorDelIzq, motorDelDer, ejeDel, motorTras, bateria, bateriaPalo, bateriaTravesano, cables ([izq, der, tras]: puntos medios) y
 //   además cableDelIzq, cableDelDer, cableTras, inversorDelIzq, inversorDelDer, inversorTras, reductoraDel, reductoraTras, palierIzq,
 //   palierDer, celda, conectorBateria.
-// demo: 'eje', 'trasero', 'bateria', 'sistema', 'resalte' (y 'cerca', 'celdas').
+// demo: 'eje', 'trasero', 'bateria', 'sistema', 'resalte' (y 'cerca', 'celdas', 'empuje').
 import * as THREE from 'three';
 import { mergeGeometries, toCreasedNormals } from 'three/addons/utils/BufferGeometryUtils.js';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
@@ -175,15 +176,16 @@ function engranaje(N, m, w, o = {}) {
   const dientes = d => { const q = []; for (let k = 0; k < N; k++) { const c = k * p;
     q.push(A(c - 0.5 * p, rf - d), A(c - 0.31 * p, rf - d), A(c - 0.26 * p + d / rp, rp - d * 0.3), A(c - 0.155 * p + d / ra, ra - d), A(c + 0.155 * p - d / ra, ra - d), A(c + 0.26 * p - d / rp, rp - d * 0.3), A(c + 0.31 * p, rf - d)); } return q; };
   const kH = o.helice ? o.helice * Math.tan(20 * PI / 180) / rp : 0;
+  const pasos = Math.max(1, Math.min(4, Math.round(Math.abs(kH) * w / 0.09)));   // tramos de la hélice: uno cada ≈ 5° de giro
   const ag = o.agujero ?? Math.max(0.012, rf * 0.3);
   const G = [];
   if (o.alma) {
     const rIn = rf - 0.0065, rCubo = Math.max(ag + 0.010, rf * 0.42);
-    G.push(extr(d => ({ c: dientes(d), h: [circ(0, 0, rIn + d, 64)] }), -w / 2, w / 2, 0.0006, 1, { torcer: kH, pasos: 4, pliegue: 0.5 }));
+    G.push(extr(d => ({ c: dientes(d), h: [circ(0, 0, rIn + d, 48)] }), -w / 2, w / 2, 0.0006, 1, { torcer: kH, pasos, pliegue: 0.5 }));
     const nA = N > 45 ? 6 : 5, rA = (rIn + rCubo) / 2, ra2 = Math.min((rIn - rCubo) * 0.34, rA * Math.sin(PI / nA) * 0.62);
-    G.push(extr(d => ({ c: circ(0, 0, rIn + 0.001 - d, 64), h: [circ(0, 0, rCubo - 0.002 + d, 48), ...Array.from({ length: nA }, (_, i) => circ(rA * Math.cos(i / nA * TAU), rA * Math.sin(i / nA * TAU), ra2 + d, 24))] }), -w * 0.2, w * 0.2, 0.0006, 1));
-    G.push(rev([[ag, -w / 2 - 0.002], [rCubo - 0.001, -w / 2 - 0.002], [rCubo, -w / 2 - 0.001], [rCubo, w / 2 + 0.001], [rCubo - 0.001, w / 2 + 0.002], [ag, w / 2 + 0.002]], 48));
-  } else G.push(extr(d => ({ c: dientes(d), h: [circ(0, 0, ag + d, 32)] }), -w / 2, w / 2, 0.0006, 1, { torcer: kH, pasos: 4, pliegue: 0.5 }));
+    G.push(extr(d => ({ c: circ(0, 0, rIn + 0.001 - d, 48), h: [circ(0, 0, rCubo - 0.002 + d, 32), ...Array.from({ length: nA }, (_, i) => circ(rA * Math.cos(i / nA * TAU), rA * Math.sin(i / nA * TAU), ra2 + d, 16))] }), -w * 0.2, w * 0.2, 0.0006, 1));
+    G.push(rev([[ag, -w / 2 - 0.002], [rCubo - 0.001, -w / 2 - 0.002], [rCubo, -w / 2 - 0.001], [rCubo, w / 2 + 0.001], [rCubo - 0.001, w / 2 + 0.002], [ag, w / 2 + 0.002]], 32));
+  } else G.push(extr(d => ({ c: dientes(d), h: [circ(0, 0, ag + d, 24)] }), -w / 2, w / 2, 0.0006, 1, { torcer: kH, pasos, pliegue: 0.5 }));
   return unir(G);
 }
 // fase para que dos engranajes engranen: a (Na dientes, ángulo θa) con b (Nb) en la dirección φab (de a hacia b): θb = −(Na/Nb)·θa + c
@@ -193,10 +195,11 @@ const faseEngrane = (Na, Nb, phiAB) => phiAB - PI - PI / Nb + (Na / Nb) * phiAB;
 let GEO_PERNO = null;
 function geoPerno() {
   if (GEO_PERNO) return GEO_PERNO;
-  const ar = new THREE.CylinderGeometry(0.0080, 0.0080, 0.0012, 18).rotateX(PI / 2).translate(0, 0, 0.0006);
-  const ca = new THREE.CylinderGeometry(0.0068, 0.0068, 0.0042, 6).rotateX(PI / 2).translate(0, 0, 0.0012 + 0.0021);
-  const ch = new THREE.CylinderGeometry(0.0052, 0.0066, 0.0010, 6).rotateX(PI / 2).translate(0, 0, 0.0054 + 0.0005);
-  return (GEO_PERNO = toCreasedNormals(unir([ar, ca, ch]), 0.5));
+  // (pocos triángulos: hay cientos; sin tapas de abajo, que van contra la pieza)
+  const ar = new THREE.CylinderGeometry(0.0080, 0.0080, 0.0012, 10, 1, true).rotateX(PI / 2).translate(0, 0, 0.0006);
+  const art = new THREE.RingGeometry(0.0066, 0.0080, 10, 1).translate(0, 0, 0.0012);
+  const ca = new THREE.CylinderGeometry(0.0056, 0.0068, 0.0052, 6, 1).rotateX(PI / 2).translate(0, 0, 0.0012 + 0.0026);
+  return (GEO_PERNO = toCreasedNormals(unir([ar, art, ca]), 0.5));
 }
 // tornillos (una malla instanciada): lista de [punto, dirección del eje] (e: escala; 1 = M8)
 function pernos(lista, mat, e = 1) {
@@ -210,25 +213,25 @@ function fuelle(z0, z1, r0, r1, n) {
   for (let i = 0; i <= M; i++) { const t = i / M, rb = lerp(r0, r1, t), a = 0.2 * rb * (0.5 - 0.5 * Math.cos(TAU * n * t)); P.push([rb + a, lerp(z0, z1, t)]); }
   return P;
 }
-// --- cable de alta tensión: funda corrugada (paso 6,5 mm) a lo largo de una curva por los puntos P. aU = (metros desde el principio, fracción)
+// --- cable de alta tensión: tubo liso a lo largo de una curva por los puntos P; la funda corrugada (paso 6,5 mm) la pone el sombreado
+// (inclina la normal a lo largo del cable: miles de triángulos menos). aU = (metros desde el principio, fracción); aT = tangente
 function geoCable(P, r = R_CABLE, o = {}) {
   const curva = new THREE.CatmullRomCurve3(P, false, 'centripetal', 0.5), len = curva.getLength();
-  const paso = o.paso ?? 0.0065, amp = o.amp ?? 0.0011, M = o.lados ?? 12, N = Math.max(8, Math.ceil(len / paso * 4));
-  const F = curva.computeFrenetFrames(N, false), pos = [], nor = [], uv = [], au = [], idx = [];
+  const M = o.lados ?? 10, N = Math.max(8, Math.ceil(len / 0.010));
+  const F = curva.computeFrenetFrames(N, false), pos = [], nor = [], uv = [], au = [], at = [], idx = [];
   for (let i = 0; i <= N; i++) {
     const s = i / N, Pt = curva.getPointAt(s), T = F.tangents[i], Nn = F.normals[i], B = F.binormals[i], u = s * len;
-    const rr = r + amp * Math.cos(TAU * u / paso), dr = -amp * TAU / paso * Math.sin(TAU * u / paso);
     for (let j = 0; j <= M; j++) {
       const a = j / M * TAU, d = Nn.clone().multiplyScalar(Math.cos(a)).addScaledVector(B, Math.sin(a));
-      pos.push(Pt.x + d.x * rr, Pt.y + d.y * rr, Pt.z + d.z * rr);
-      const n = d.clone().addScaledVector(T, -dr).normalize(); nor.push(n.x, n.y, n.z);
-      uv.push(u / 0.05, j / M); au.push(u, s);
+      pos.push(Pt.x + d.x * r, Pt.y + d.y * r, Pt.z + d.z * r); nor.push(d.x, d.y, d.z);
+      uv.push(u / 0.05, j / M); au.push(u, s); at.push(T.x, T.y, T.z);
     }
   }
   for (let i = 0; i < N; i++) for (let j = 0; j < M; j++) { const a = i * (M + 1) + j, b = a + M + 1; idx.push(a, b, a + 1, b, b + 1, a + 1); }
   const g = new THREE.BufferGeometry();
   g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3));
-  g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setAttribute('aU', new THREE.Float32BufferAttribute(au, 2)); g.setIndex(idx);
+  g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setAttribute('aU', new THREE.Float32BufferAttribute(au, 2));
+  g.setAttribute('aT', new THREE.Float32BufferAttribute(at, 3)); g.setIndex(idx);
   g.userData = { curva, len };
   return g;
 }
@@ -272,6 +275,20 @@ function texturas() {
   // rotor borroso (girando a toda velocidad): bandas a lo largo del eje (los tramos de imán) y nada alrededor
   { const W = 4, H = 256, c = new Float32Array(W * H); for (let y = 0; y < H; y++) { const t = y / H * 4, f = t - Math.floor(t); for (let x = 0; x < W; x++) c[y * W + x] = f < 0.03 || f > 0.97 ? 0.35 : 0.78 + 0.05 * Math.sin(y * 0.9); }
     TX.borroso = texDe(c, W, H, v => v, true); TX.borroso.wrapS = TX.borroso.wrapT = THREE.ClampToEdgeWrapping; }
+  // tapa de una celda 21700 vista desde arriba (el disco ocupa el cuadrado de uv; fuera del círculo, la funda de plástico): color,
+  // rugosidad (G) y metal (B) y el relieve en milímetros (pliegue de la funda, engaste, tapa plana y botón del polo +)
+  { const N = 128, h = new Float32Array(N * N), c = new Float32Array(N * N), ro = new Float32Array(N * N), me = new Float32Array(N * N);
+    for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
+      const i = y * N + x, r = Math.hypot((x + 0.5) / N * 2 - 1, (y + 0.5) / N * 2 - 1);
+      if (r > 0.90) { const s = Math.min(1, (r - 0.90) / 0.10); h[i] = 0.55 * Math.sqrt(1 - s * s); c[i] = 0.24; ro[i] = 0.36; me[i] = 0; }   // funda
+      else if (r > 0.79) { h[i] = 0.20 - 0.16 * Math.sin(Math.PI * (r - 0.79) / 0.11); c[i] = 0.60; ro[i] = 0.34; me[i] = 1; }               // engaste
+      else if (r > 0.42) { h[i] = 0.30; c[i] = 0.80; ro[i] = 0.30; me[i] = 1; }                                                                // tapa
+      else { h[i] = 0.30 + 0.35 * sm(0.42 - r, 0, 0.05); c[i] = 0.86; ro[i] = 0.24; me[i] = 1; }                                                // polo +
+    }
+    TX.celdaN = normalMap(blur(h, N, N, 1, false), N, N, 3.5, false);
+    TX.celdaC = texDe(c, N, N, v => v, true);
+    TX.celdaRM = texDe(ro, N, N, (v, i) => [0, v, me[i]]);
+    for (const t of [TX.celdaN, TX.celdaC, TX.celdaRM]) t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping; }
   return TX;
 }
 
@@ -319,7 +336,7 @@ function materiales() {
   // (el estudio tiene dos banderas negras detrás a la izquierda: un metal puro las refleja y se ve negro; la fundición lleva una parte
   // difusa para quedarse en gris claro desde cualquier lado)
   M.fundido = std({ color: 0xbfc2c5, metalness: 0.45, roughness: 0.52, roughnessMap: rep(T.granoR, 6), normalMap: rep(T.granoN, 16), normalScale: k2(0.10) });
-  M.fundidoOsc = std({ color: 0xa6a9ad, metalness: 0.3, roughness: 0.55, roughnessMap: rep(T.granoR, 6), normalMap: rep(T.granoN, 16), normalScale: k2(0.10) });
+  M.fundidoOsc = std({ color: 0xaeb1b5, metalness: 0.15, roughness: 0.6, roughnessMap: rep(T.granoR, 6), normalMap: rep(T.granoN, 16), normalScale: k2(0.10) });
   M.mecanizado = std({ color: 0xd3d6d9, metalness: 0.85, roughness: 0.30 });
   M.inversor = std({ color: 0x4f5257, metalness: 0.45, roughness: 0.42 });
   M.tapaInv = std({ color: 0xb0b3b7, metalness: 0.8, roughness: 0.32 });
@@ -334,8 +351,13 @@ function materiales() {
   M.cable.userData.u = { uFlujo: { value: 0 }, uFase: { value: 0 }, uFrente: { value: 0 } };
   conParche(M.cable, 'flujo', s => {
     Object.assign(s.uniforms, M.cable.userData.u);
-    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec2 aU; varying vec2 vU;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvU = aU;');
-    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform float uFlujo, uFase, uFrente; varying vec2 vU;')
+    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec2 aU; attribute vec3 aT; varying vec2 vU; varying vec3 vTv;')
+      .replace('#include <begin_vertex>', '#include <begin_vertex>\nvU = aU; vTv = normalize((modelViewMatrix * vec4(aT, 0.0)).xyz);');
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform float uFlujo, uFase, uFrente; varying vec2 vU; varying vec3 vTv;')
+      // funda corrugada: r = r0 + a·cos(2π s / p) → la normal se inclina a lo largo del cable; se apaga cuando el paso ocupa < 2 px
+      .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
+        { float k = 6.2831853 / 0.0065, fw = fwidth(vU.x) * k, A = 0.95 * (1.0 - smoothstep(1.2, 3.0, fw));
+          normal = normalize(normal + normalize(vTv) * (A * sin(vU.x * k))); }`)
       .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
         { float P = 0.36, f = fract((vU.x - uFase) / P), d = (f - 0.5) * P / 0.026;
           float pulso = exp(-d * d) * (1.0 - smoothstep(uFrente - 0.06, uFrente, vU.y));
@@ -351,8 +373,8 @@ function materiales() {
   // --- batería
   M.bateria = std({ color: 0xc4c7cb, metalness: 0.65, roughness: 0.38, roughnessMap: rep(T.cepR, 3, 12), normalMap: rep(T.cepN, 3, 12), normalScale: k2(0.25) });
   M.tapaBat = std({ color: 0x8e9196, metalness: 0.6, roughness: 0.45, roughnessMap: rep(T.granoR, 6), normalMap: rep(T.granoN, 16), normalScale: k2(0.08) });
-  M.funda = std({ color: 0x3a3c40, metalness: 0, roughness: 0.34 });       // funda de plástico de cada celda
-  M.polo = std({ color: 0xd2d4d7, metalness: 1, roughness: 0.24 });         // tapa (polo +) de cada celda
+  // cada celda: funda de plástico oscuro y tapa de acero niquelado con el polo +, todo en una textura (una sola malla instanciada)
+  M.celda = std({ color: 0xffffff, map: T.celdaC, metalness: 1, metalnessMap: T.celdaRM, roughness: 1, roughnessMap: T.celdaRM, normalMap: T.celdaN });
   M.portador = std({ color: 0x232427, metalness: 0, roughness: 0.7 });
   M.pletina = std({ color: 0xbdc0c4, metalness: 1, roughness: 0.28 });
   // --- cristal (fantasma y tapa de la batería)
@@ -433,37 +455,38 @@ function unidadMotor(o) {
       const rIn = Math.sqrt(rb * rb - w * w); q.push(P(rIn, -w), P(rfo, -w), P(rfo, w), P(rIn, w));
       const a0 = c + Math.asin(w / rb), a1 = (k + 1) / n * TAU - Math.asin(w / rb); for (let j = 1; j < 3; j++) { const a = lerp(a0, a1, j / 3); q.push([Math.cos(a) * rb, Math.sin(a) * rb]); } }
     return q; };
-  mot.estator = interna(G, extr(d => ({ c: circ(0, 0, MOT.rEst - d, 96), h: [ranurado(d)] }), zs0, zs1, 0.0008, 1), M.nucleo, false);
+  mot.estator = interna(G, extr(d => ({ c: circ(0, 0, MOT.rEst - d, 72), h: [ranurado(d)] }), zs0, zs1, 0, 1), M.nucleo, false);
   mot.estator.renderOrder = 2;
   // bobinado de horquillas: dos barras por ranura y, a cada lado, las cabezas (cada horquilla salta 6 ranuras, de la capa de fuera a la de
   // dentro); en el NDE, con la soldadura de las puntas
   const bob = [], r1 = 0.0800, r2 = 0.0700, n = MOT.ranuras, D = TAU / n;
   for (let k = 0; k < n; k++) {
     const c = k * D;
-    for (const r of [r1, r2]) bob.push(caja(0.0080, 0.0036, zs1 - zs0 + 0.016, 0.0008, 0, 0, 0, 1).translate(r, 0, (zs0 + zs1) / 2).rotateZ(c));
+    // (barras sin redondear y cabezas de sección rectangular: son finas, no se nota, y son 96 + 96 por motor)
+    for (const r of [r1, r2]) bob.push(new THREE.BoxGeometry(0.0080, 0.0036, zs1 - zs0 + 0.016).translate(r, 0, (zs0 + zs1) / 2).rotateZ(c));
     for (const lado of [0, 1]) {   // cabezas: 0 = DE (z < zs0), 1 = NDE (z > zs1)
       const P = [];
-      for (let i = 0; i <= 10; i++) {
-        const s = i / 10, a = c + s * MOT.paso * D, r = lerp(r1, r2, s), h = 0.004 + 0.021 * Math.min(1, (1 - Math.abs(2 * s - 1)) * 1.35);
+      for (let i = 0; i <= 6; i++) {
+        const s = i / 6, a = c + s * MOT.paso * D, r = lerp(r1, r2, s), h = 0.004 + 0.021 * Math.min(1, (1 - Math.abs(2 * s - 1)) * 1.35);
         P.push(V(r * Math.cos(a), r * Math.sin(a), lado ? zs1 + 0.004 + h : zs0 - 0.004 - h));
       }
       P.unshift(V(r1 * Math.cos(c), r1 * Math.sin(c), lado ? zs1 + 0.002 : zs0 - 0.002)); P.push(V(r2 * Math.cos(c + MOT.paso * D), r2 * Math.sin(c + MOT.paso * D), lado ? zs1 + 0.002 : zs0 - 0.002));
-      bob.push(barrido(P, secRR(0.0018, 0.0014, 0.0005, 1), i => { const p = P[i]; return V(p.x, p.y, 0).normalize(); }));
+      bob.push(barrido(P, [[0.0018, 0.0014], [-0.0018, 0.0014], [-0.0018, -0.0014], [0.0018, -0.0014]], i => { const p = P[i]; return V(p.x, p.y, 0).normalize(); }));
     }
   }
   const gBob = unir(bob), pa = gBob.attributes.position, xy = new Float32Array(pa.count * 2);
   for (let i = 0; i < pa.count; i++) { xy[2 * i] = pa.getX(i); xy[2 * i + 1] = pa.getY(i); }
   gBob.setAttribute('aXY', new THREE.BufferAttribute(xy, 2));
   mot.matBob = matBobinado();
-  mot.bobinado = interna(G, gBob, mot.matBob);
+  mot.bobinado = interna(G, gBob, mot.matBob, false);   // (sin sombra: va dentro del estator y la sombra cuesta)
   // rotor: núcleo de chapa, 8 polos de imanes por fuera (4 tramos por polo), discos de equilibrado, eje (hueco delante) y rodamientos
   const nucleo = rev([[0.0245, zs0], [MOT.rRotor, zs0], [MOT.rRotor, zs1], [0.0245, zs1]], 64);
   interna(rotor, uvMetros(nucleo), M.chapa);
   const im = [], nT = 4, lT = (zs1 - zs0 - (nT - 1) * 0.0015) / nT;
   for (let p = 0; p < MOT.polos; p++) for (let t = 0; t < nT; t++) {
     const c = p / MOT.polos * TAU, a = 20.5 * PI / 180, z0 = zs0 + t * (lT + 0.0015);
-    im.push(extr(d => { const q = []; for (let i = 0; i <= 10; i++) q.push([Math.cos(c - a + i / 10 * 2 * a) * (MOT.rIman - d), Math.sin(c - a + i / 10 * 2 * a) * (MOT.rIman - d)]);
-      for (let i = 10; i >= 0; i--) q.push([Math.cos(c - a + i / 10 * 2 * a) * (MOT.rRotor + 0.0002 + d), Math.sin(c - a + i / 10 * 2 * a) * (MOT.rRotor + 0.0002 + d)]); return { c: q }; }, z0, z0 + lT, 0.0005, 1));
+    im.push(extr(d => { const q = []; for (let i = 0; i <= 5; i++) q.push([Math.cos(c - a + i / 5 * 2 * a) * (MOT.rIman - d), Math.sin(c - a + i / 5 * 2 * a) * (MOT.rIman - d)]);
+      for (let i = 5; i >= 0; i--) q.push([Math.cos(c - a + i / 5 * 2 * a) * (MOT.rRotor + 0.0002 + d), Math.sin(c - a + i / 5 * 2 * a) * (MOT.rRotor + 0.0002 + d)]); return { c: q }; }, z0, z0 + lT, 0, 1));
   }
   interna(rotor, unir(im), M.iman);
   const disco = z => rev([[0.0245, z - 0.0045], [0.0595, z - 0.0045], [0.0600, z - 0.004], [0.0600, z + 0.004], [0.0595, z + 0.0045], [0.0245, z + 0.0045]], 64);
@@ -725,26 +748,32 @@ function construirBateria() {
   // ---------- CELDAS: 21700 de pie, al tresbolillo; dos pisos en el palo (5 módulos de 11 filas) y dos en el travesaño (5 filas); el piso
   // de arriba va primero (InstancedMesh.count = solo él: el de abajo queda tapado por el portador)
   const sup = [], inf = [];
+  // fila de celdas con los centros entre xc0 y xc1, centrada (par: n + 1 celdas; impar: n, desplazadas medio paso = tresbolillo)
   const filaX = (xc0, xc1, z, par, y, L) => { const n = Math.floor((xc1 - xc0) / CEL.paso + 1e-6) + (par ? 1 : 0), w = (n - 1) * CEL.paso; for (let i = 0; i < n; i++) L.push(V((xc0 + xc1) / 2 - w / 2 + i * CEL.paso, y, z)); };
   const fs = CEL.paso * Math.sqrt(3) / 2;
   const zMod = []; { const z0 = BP.z[0] + BAT.pared + 0.004, z1 = BP.z[1] - BAT.pared - 0.004, nm = 5, gap = 0.008, lm = (z1 - z0 - gap * (nm - 1)) / nm;
     for (let m = 0; m < nm; m++) zMod.push([z0 + m * (lm + gap), z0 + m * (lm + gap) + lm]); }
   for (const [pi, y] of [[0, Y_CEL.palo[1]], [1, Y_CEL.palo[0]]]) for (const [za, zb] of zMod) {
     const nf = Math.floor((zb - za - 2 * CEL.r) / fs) + 1, z0 = (za + zb) / 2 - (nf - 1) * fs / 2;
-    for (let f = 0; f < nf; f++) filaX(-0.105, 0.105 - CEL.paso, z0 + f * fs, f % 2 === 0, y, pi === 0 ? sup : inf);
+    for (let f = 0; f < nf; f++) filaX(-0.105, 0.105, z0 + f * fs, f % 2 === 0, y, pi === 0 ? sup : inf);   // 10 y 9 celdas
   }
   for (const [pi, y] of [[0, Y_CEL.trav[1]], [1, Y_CEL.trav[0]]]) {
     const za = BT.z[0] + BAT.pared + 0.004, zb = BT.z[1] - BAT.pared - 0.004, nf = Math.floor((zb - za - 2 * CEL.r) / fs) + 1, z0 = (za + zb) / 2 - (nf - 1) * fs / 2;
     for (let f = 0; f < nf; f++) filaX(BT.x[0] + BAT.pared + 0.012, BT.x[1] - BAT.pared - 0.012 - (f % 2 === 0 ? 0 : CEL.paso), z0 + f * fs, true, y, pi === 0 ? sup : inf);
   }
+  // en el travesaño, fuera las celdas que pisarían los separadores de módulo (x = ±0,24 y ±0,47)
+  const libre = p => p.z > BP.z[0] || [-0.47, -0.24, 0.24, 0.47].every(s => Math.abs(p.x - s) > CEL.r + 0.0016);
+  for (const L of [sup, inf]) { const k = L.filter(libre); L.length = 0; L.push(...k); }
   const todas = [...sup, ...inf];
-  const gFunda = torno([[CEL.r, 0], [CEL.r, CEL.h - 0.0016], [CEL.r - 0.0008, CEL.h - 0.0004], [CEL.r - 0.0024, CEL.h - 0.0004]], 14).rotateX(-PI / 2);
-  const gPolo = torno([[CEL.r - 0.0024, CEL.h - 0.0008], [0.0074, CEL.h + 0.0002], [0.0043, CEL.h + 0.0004], [0.0043, CEL.h + 0.0011], [0.0005, CEL.h + 0.0012]], 14).rotateX(-PI / 2);
-  for (const [g, mat] of [[gFunda, M.funda], [gPolo, M.polo]]) {
-    const m = new THREE.InstancedMesh(g, mat, todas.length), M4 = new THREE.Matrix4();
-    todas.forEach((p, i) => { M4.makeRotationY(rnd(i * 1.3) * TAU).setPosition(p); m.setMatrixAt(i, M4); });
-    m.count = sup.length; m.receiveShadow = true; m.castShadow = false; m.visible = false; G.add(m); CELDAS.push(m);
-  }
+  // una celda = la parte de arriba de la funda (lo demás queda tapado por las vecinas) + el disco de la tapa con su relieve en textura
+  // (36 triángulos); solo se dibuja el piso de arriba: el de abajo queda debajo del portador
+  const yT = CEL.h + 0.001, gFunda = new THREE.CylinderGeometry(CEL.r, CEL.r, 0.030, 12, 1, true).translate(0, yT - 0.015, 0);
+  gFunda.attributes.uv.array.fill(0.02);                                   // la esquina de la textura: plástico liso
+  const gTapa = new THREE.CircleGeometry(CEL.r, 12).rotateX(-PI / 2).translate(0, yT, 0);
+  { const uv = gTapa.attributes.uv, k = 1 / Math.cos(PI / 12); for (let i = 0; i < uv.count; i++) uv.setXY(i, 0.5 + (uv.getX(i) - 0.5) * k, 0.5 + (uv.getY(i) - 0.5) * k); }
+  const mC = new THREE.InstancedMesh(mergeGeometries([gFunda, gTapa]), M.celda, sup.length), M4 = new THREE.Matrix4();
+  sup.forEach((p, i) => { M4.makeRotationY(rnd(i * 1.3) * TAU).setPosition(p); mC.setMatrixAt(i, M4); });
+  mC.receiveShadow = true; mC.castShadow = false; mC.visible = false; G.add(mC); CELDAS.push(mC);
   CELDAS.total = todas.length; CELDAS.arriba = sup.length;
   // portadores (debajo del piso de arriba), separadores de módulo y pletinas de conexión entre filas
   const por = [extY(d => ({ c: pPalo(BAT.pared + 0.001 + d) }), Y_CEL.palo[1] - 0.006, Y_CEL.palo[1], 0.001, 1), extY(d => ({ c: pTrav(BAT.pared + 0.001 + d) }), Y_CEL.trav[1] - 0.006, Y_CEL.trav[1], 0.001, 1)];
@@ -753,6 +782,11 @@ function construirBateria() {
   for (let m = 0; m < zMod.length - 1; m++) sep.push(caja(0.236, CEL.h + 0.012, 0.0025, 0.001, 0, Y_CEL.palo[1] + (CEL.h + 0.012) / 2, (zMod[m][1] + zMod[m + 1][0]) / 2, 1));
   for (const x of [-0.47, -0.24, 0.24, 0.47]) sep.push(caja(0.0025, CEL.h + 0.012, BT.z[1] - BT.z[0] - 2 * BAT.pared - 0.002, 0.001, x, Y_CEL.trav[1] + (CEL.h + 0.012) / 2, (BT.z[0] + BT.z[1]) / 2, 1));
   for (const [za, zb] of zMod) sep.push(caja(0.232, 0.0016, 0.006, 0.0006, 0, Y_CEL.palo[1] + CEL.h + 0.0018, za + 0.004, 1), caja(0.232, 0.0016, 0.006, 0.0006, 0, Y_CEL.palo[1] + CEL.h + 0.0018, zb - 0.004, 1));
+  // pletinas de conexión sobre las celdas: una cada dos filas (entre fila y fila, pisando el borde de los polos)
+  for (const [za, zb] of zMod) { const nf = Math.floor((zb - za - 2 * CEL.r) / fs) + 1, z0 = (za + zb) / 2 - (nf - 1) * fs / 2;
+    for (let f = 0; f + 1 < nf; f += 2) sep.push(caja(0.214, 0.0012, 0.0055, 0.0005, 0, Y_CEL.palo[1] + CEL.h + 0.0018, z0 + (f + 0.5) * fs, 1)); }
+  { const za = BT.z[0] + BAT.pared + 0.004, zb = BT.z[1] - BAT.pared - 0.004, nf = Math.floor((zb - za - 2 * CEL.r) / fs) + 1, z0 = (za + zb) / 2 - (nf - 1) * fs / 2;
+    for (const [x0, x1] of [[-0.70, -0.475], [-0.465, -0.245], [-0.235, 0.235], [0.245, 0.465], [0.475, 0.70]]) for (let f = 0; f + 1 < nf; f += 2) sep.push(caja(x1 - x0, 0.0012, 0.0055, 0.0005, (x0 + x1) / 2, Y_CEL.trav[1] + CEL.h + 0.0018, z0 + (f + 0.5) * fs, 1)); }
   const mS = new THREE.Mesh(unir(sep), M.pletina); mS.visible = false; mS.receiveShadow = true; G.add(mS); CELDAS.push(mS);
   CELDAS.celda = sup[Math.floor(sup.length * 0.3)].clone().add(V(0, CEL.h, 0));
   return G;
