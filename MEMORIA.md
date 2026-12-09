@@ -660,7 +660,11 @@ datos oficiales, respuesta al final y pregunta de bando al cierre («¿abogado o
   `guion.txt`: estudio blanco en grises, sin logo ni letras, una sola cámara continua (dron → parabrisas → cabina → motor fuera de la frase
   4 a la 10 → todo vuelve a entrar → rugido y arrancada → bucle). **Modelo 3D del coche**: hay uno gratis con licencia CC BY en Sketchfab
   («Bugatti Tourbillon 2026», de vecarz), pero Sketchfab no responde desde aquí y la descarga pide cuenta → se le pide a Javi que lo baje en
-  GLB (si no, los hay de pago en CGTrader, TurboSquid y RenderHub). Falta: su MP3 (ElevenLabs, Danny) y el modelo.
+  GLB (si no, los hay de pago en CGTrader, TurboSquid y RenderHub).
+  **Voz recibida el 9-12** (ElevenLabs, Danny): grabó «El nuevo Bugatti tiene dieciséis cilindros y necesita tres motores eléctricos» y
+  SIN «¿Para qué? Al final te lo digo» → se trabaja con lo grabado (11 frases, 139 palabras; `script.txt` al día). `ajustar_voz.py` deja
+  55,0 s con 0,6 s tras el gancho (picado del dron), 0,7 s tras «Vamos a sacarlo» y 1,6 s de rugido sin voz antes del cierre (50,9–52,5 s).
+  Desde aquí tampoco responden CGTrader, Polyhaven.com, free3d ni MakerWorld (solo GitHub): el modelo tiene que llegar de Javi.
 - **«El ascensor de Otis» (`projects/ascensor/`, guion del 7-12-2026): Javi (6-12): «Vamos con el siguiente y por favor perfecto que sea
   de enganche que no puedas parar de verlo vamos a cambiar los inicios».** Tema: la idea recomendada que quedaba del 6-12 (quedan la primera
   radiografía y el código de barras). **Inicio nuevo** (`engine/HOOKS.md`, «Inicios nuevos»), sacado de Metricool del 7-12 («Reel Skip

@@ -1,0 +1,774 @@
+[
+ {
+  "text": "El nuevo Bugatti tiene dieciséis cilindros y necesita tres motores eléctricos.",
+  "start": 0.0,
+  "end": 4.91,
+  "words": [
+   {
+    "w": "El",
+    "start": 0.0,
+    "end": 0.16
+   },
+   {
+    "w": "nuevo",
+    "start": 0.16,
+    "end": 0.48
+   },
+   {
+    "w": "Bugatti",
+    "start": 0.48,
+    "end": 1.12
+   },
+   {
+    "w": "tiene",
+    "start": 1.12,
+    "end": 1.36
+   },
+   {
+    "w": "dieciséis",
+    "start": 1.36,
+    "end": 2.0
+   },
+   {
+    "w": "cilindros",
+    "start": 2.0,
+    "end": 2.77
+   },
+   {
+    "w": "y",
+    "start": 2.77,
+    "end": 2.88
+   },
+   {
+    "w": "necesita",
+    "start": 2.88,
+    "end": 3.49
+   },
+   {
+    "w": "tres",
+    "start": 3.49,
+    "end": 3.76
+   },
+   {
+    "w": "motores",
+    "start": 3.76,
+    "end": 4.24
+   },
+   {
+    "w": "eléctricos.",
+    "start": 4.24,
+    "end": 4.91
+   }
+  ]
+ },
+ {
+  "text": "Sus relojes los montan relojeros suizos: más de seiscientas piezas, con zafiros y rubíes.",
+  "start": 5.51,
+  "end": 11.34,
+  "words": [
+   {
+    "w": "Sus",
+    "start": 5.51,
+    "end": 5.667
+   },
+   {
+    "w": "relojes",
+    "start": 5.667,
+    "end": 6.21
+   },
+   {
+    "w": "los",
+    "start": 6.21,
+    "end": 6.37
+   },
+   {
+    "w": "montan",
+    "start": 6.37,
+    "end": 6.77
+   },
+   {
+    "w": "relojeros",
+    "start": 6.77,
+    "end": 7.33
+   },
+   {
+    "w": "suizos:",
+    "start": 7.33,
+    "end": 8.13
+   },
+   {
+    "w": "más",
+    "start": 8.13,
+    "end": 8.37
+   },
+   {
+    "w": "de",
+    "start": 8.37,
+    "end": 8.53
+   },
+   {
+    "w": "seiscientas",
+    "start": 8.53,
+    "end": 9.25
+   },
+   {
+    "w": "piezas,",
+    "start": 9.25,
+    "end": 10.0
+   },
+   {
+    "w": "con",
+    "start": 10.0,
+    "end": 10.151
+   },
+   {
+    "w": "zafiros",
+    "start": 10.151,
+    "end": 10.67
+   },
+   {
+    "w": "y",
+    "start": 10.67,
+    "end": 10.83
+   },
+   {
+    "w": "rubíes.",
+    "start": 10.83,
+    "end": 11.34
+   }
+  ]
+ },
+ {
+  "text": "Detrás de ti va el motor. Vamos a sacarlo.",
+  "start": 11.69,
+  "end": 14.25,
+  "words": [
+   {
+    "w": "Detrás",
+    "start": 11.69,
+    "end": 12.06
+   },
+   {
+    "w": "de",
+    "start": 12.06,
+    "end": 12.22
+   },
+   {
+    "w": "ti",
+    "start": 12.22,
+    "end": 12.46
+   },
+   {
+    "w": "va",
+    "start": 12.46,
+    "end": 12.62
+   },
+   {
+    "w": "el",
+    "start": 12.62,
+    "end": 12.78
+   },
+   {
+    "w": "motor.",
+    "start": 12.78,
+    "end": 13.41
+   },
+   {
+    "w": "Vamos",
+    "start": 13.41,
+    "end": 13.63
+   },
+   {
+    "w": "a",
+    "start": 13.63,
+    "end": 13.79
+   },
+   {
+    "w": "sacarlo.",
+    "start": 13.79,
+    "end": 14.25
+   }
+  ]
+ },
+ {
+  "text": "En cada cilindro, una chispa hace explotar aire y gasolina… y la explosión empuja el pistón, que hace girar el cigüeñal.",
+  "start": 14.95,
+  "end": 21.77,
+  "words": [
+   {
+    "w": "En",
+    "start": 14.95,
+    "end": 15.05
+   },
+   {
+    "w": "cada",
+    "start": 15.05,
+    "end": 15.29
+   },
+   {
+    "w": "cilindro,",
+    "start": 15.29,
+    "end": 15.97
+   },
+   {
+    "w": "una",
+    "start": 15.97,
+    "end": 16.09
+   },
+   {
+    "w": "chispa",
+    "start": 16.09,
+    "end": 16.57
+   },
+   {
+    "w": "hace",
+    "start": 16.57,
+    "end": 16.81
+   },
+   {
+    "w": "explotar",
+    "start": 16.81,
+    "end": 17.29
+   },
+   {
+    "w": "aire",
+    "start": 17.29,
+    "end": 17.69
+   },
+   {
+    "w": "y",
+    "start": 17.69,
+    "end": 17.77
+   },
+   {
+    "w": "gasolina…",
+    "start": 17.77,
+    "end": 18.65
+   },
+   {
+    "w": "y",
+    "start": 18.65,
+    "end": 18.722
+   },
+   {
+    "w": "la",
+    "start": 18.722,
+    "end": 18.81
+   },
+   {
+    "w": "explosión",
+    "start": 18.81,
+    "end": 19.29
+   },
+   {
+    "w": "empuja",
+    "start": 19.29,
+    "end": 19.85
+   },
+   {
+    "w": "el",
+    "start": 19.85,
+    "end": 19.93
+   },
+   {
+    "w": "pistón,",
+    "start": 19.93,
+    "end": 20.33
+   },
+   {
+    "w": "que",
+    "start": 20.33,
+    "end": 20.49
+   },
+   {
+    "w": "hace",
+    "start": 20.49,
+    "end": 20.73
+   },
+   {
+    "w": "girar",
+    "start": 20.73,
+    "end": 21.05
+   },
+   {
+    "w": "el",
+    "start": 21.05,
+    "end": 21.13
+   },
+   {
+    "w": "cigüeñal.",
+    "start": 21.13,
+    "end": 21.77
+   }
+  ]
+ },
+ {
+  "text": "A nueve mil vueltas, el motor hace mil doscientas explosiones por segundo.",
+  "start": 22.07,
+  "end": 26.12,
+  "words": [
+   {
+    "w": "A",
+    "start": 22.07,
+    "end": 22.203
+   },
+   {
+    "w": "nueve",
+    "start": 22.203,
+    "end": 22.514
+   },
+   {
+    "w": "mil",
+    "start": 22.514,
+    "end": 22.77
+   },
+   {
+    "w": "vueltas,",
+    "start": 22.77,
+    "end": 23.17
+   },
+   {
+    "w": "el",
+    "start": 23.17,
+    "end": 23.33
+   },
+   {
+    "w": "motor",
+    "start": 23.33,
+    "end": 23.65
+   },
+   {
+    "w": "hace",
+    "start": 23.65,
+    "end": 23.89
+   },
+   {
+    "w": "mil",
+    "start": 23.89,
+    "end": 24.106
+   },
+   {
+    "w": "doscientas",
+    "start": 24.106,
+    "end": 24.85
+   },
+   {
+    "w": "explosiones",
+    "start": 24.85,
+    "end": 25.49
+   },
+   {
+    "w": "por",
+    "start": 25.49,
+    "end": 25.65
+   },
+   {
+    "w": "segundo.",
+    "start": 25.65,
+    "end": 26.12
+   }
+  ]
+ },
+ {
+  "text": "Su antecesor llevaba cuatro turbos: meten aire a presión… más aire, más explosión.",
+  "start": 26.46,
+  "end": 31.73,
+  "words": [
+   {
+    "w": "Su",
+    "start": 26.46,
+    "end": 26.595
+   },
+   {
+    "w": "antecesor",
+    "start": 26.595,
+    "end": 27.21
+   },
+   {
+    "w": "llevaba",
+    "start": 27.21,
+    "end": 27.61
+   },
+   {
+    "w": "cuatro",
+    "start": 27.61,
+    "end": 27.93
+   },
+   {
+    "w": "turbos:",
+    "start": 27.93,
+    "end": 28.71
+   },
+   {
+    "w": "meten",
+    "start": 28.71,
+    "end": 29.05
+   },
+   {
+    "w": "aire",
+    "start": 29.05,
+    "end": 29.37
+   },
+   {
+    "w": "a",
+    "start": 29.37,
+    "end": 29.45
+   },
+   {
+    "w": "presión…",
+    "start": 29.45,
+    "end": 30.09
+   },
+   {
+    "w": "más",
+    "start": 30.09,
+    "end": 30.33
+   },
+   {
+    "w": "aire,",
+    "start": 30.33,
+    "end": 30.89
+   },
+   {
+    "w": "más",
+    "start": 30.89,
+    "end": 31.13
+   },
+   {
+    "w": "explosión.",
+    "start": 31.13,
+    "end": 31.73
+   }
+  ]
+ },
+ {
+  "text": "Pero un turbo tarda en soplar: necesita que el motor ya vaya rápido.",
+  "start": 32.03,
+  "end": 35.84,
+  "words": [
+   {
+    "w": "Pero",
+    "start": 32.03,
+    "end": 32.13
+   },
+   {
+    "w": "un",
+    "start": 32.13,
+    "end": 32.29
+   },
+   {
+    "w": "turbo",
+    "start": 32.29,
+    "end": 32.69
+   },
+   {
+    "w": "tarda",
+    "start": 32.69,
+    "end": 33.01
+   },
+   {
+    "w": "en",
+    "start": 33.01,
+    "end": 33.17
+   },
+   {
+    "w": "soplar:",
+    "start": 33.17,
+    "end": 33.87
+   },
+   {
+    "w": "necesita",
+    "start": 33.87,
+    "end": 34.37
+   },
+   {
+    "w": "que",
+    "start": 34.37,
+    "end": 34.45
+   },
+   {
+    "w": "el",
+    "start": 34.45,
+    "end": 34.53
+   },
+   {
+    "w": "motor",
+    "start": 34.53,
+    "end": 34.85
+   },
+   {
+    "w": "ya",
+    "start": 34.85,
+    "end": 35.09
+   },
+   {
+    "w": "vaya",
+    "start": 35.09,
+    "end": 35.49
+   },
+   {
+    "w": "rápido.",
+    "start": 35.49,
+    "end": 35.84
+   }
+  ]
+ },
+ {
+  "text": "Este no lleva ni uno: pesa ciento cincuenta kilos menos… pero le falta ese empujón.",
+  "start": 36.19,
+  "end": 41.5,
+  "words": [
+   {
+    "w": "Este",
+    "start": 36.19,
+    "end": 36.49
+   },
+   {
+    "w": "no",
+    "start": 36.49,
+    "end": 36.65
+   },
+   {
+    "w": "lleva",
+    "start": 36.65,
+    "end": 37.05
+   },
+   {
+    "w": "ni",
+    "start": 37.05,
+    "end": 37.21
+   },
+   {
+    "w": "uno:",
+    "start": 37.21,
+    "end": 37.73
+   },
+   {
+    "w": "pesa",
+    "start": 37.73,
+    "end": 38.07
+   },
+   {
+    "w": "ciento",
+    "start": 38.07,
+    "end": 38.358
+   },
+   {
+    "w": "cincuenta",
+    "start": 38.358,
+    "end": 38.87
+   },
+   {
+    "w": "kilos",
+    "start": 38.87,
+    "end": 39.35
+   },
+   {
+    "w": "menos…",
+    "start": 39.35,
+    "end": 39.97
+   },
+   {
+    "w": "pero",
+    "start": 39.97,
+    "end": 40.15
+   },
+   {
+    "w": "le",
+    "start": 40.15,
+    "end": 40.31
+   },
+   {
+    "w": "falta",
+    "start": 40.31,
+    "end": 40.71
+   },
+   {
+    "w": "ese",
+    "start": 40.71,
+    "end": 40.95
+   },
+   {
+    "w": "empujón.",
+    "start": 40.95,
+    "end": 41.5
+   }
+  ]
+ },
+ {
+  "text": "Por eso lleva los eléctricos: hacen lo que hacían los turbos… pero desde parado.",
+  "start": 41.81,
+  "end": 46.02,
+  "words": [
+   {
+    "w": "Por",
+    "start": 41.81,
+    "end": 41.91
+   },
+   {
+    "w": "eso",
+    "start": 41.91,
+    "end": 42.15
+   },
+   {
+    "w": "lleva",
+    "start": 42.15,
+    "end": 42.55
+   },
+   {
+    "w": "los",
+    "start": 42.55,
+    "end": 42.71
+   },
+   {
+    "w": "eléctricos:",
+    "start": 42.71,
+    "end": 43.56
+   },
+   {
+    "w": "hacen",
+    "start": 43.56,
+    "end": 43.84
+   },
+   {
+    "w": "lo",
+    "start": 43.84,
+    "end": 43.92
+   },
+   {
+    "w": "que",
+    "start": 43.92,
+    "end": 44.08
+   },
+   {
+    "w": "hacían",
+    "start": 44.08,
+    "end": 44.4
+   },
+   {
+    "w": "los",
+    "start": 44.4,
+    "end": 44.56
+   },
+   {
+    "w": "turbos…",
+    "start": 44.56,
+    "end": 45.19
+   },
+   {
+    "w": "pero",
+    "start": 45.19,
+    "end": 45.36
+   },
+   {
+    "w": "desde",
+    "start": 45.36,
+    "end": 45.68
+   },
+   {
+    "w": "parado.",
+    "start": 45.68,
+    "end": 46.02
+   }
+  ]
+ },
+ {
+  "text": "Mil de gasolina, ochocientos eléctricos: mil ochocientos caballos.",
+  "start": 46.37,
+  "end": 50.87,
+  "words": [
+   {
+    "w": "Mil",
+    "start": 46.37,
+    "end": 46.64
+   },
+   {
+    "w": "de",
+    "start": 46.64,
+    "end": 46.8
+   },
+   {
+    "w": "gasolina,",
+    "start": 46.8,
+    "end": 47.6
+   },
+   {
+    "w": "ochocientos",
+    "start": 47.6,
+    "end": 48.32
+   },
+   {
+    "w": "eléctricos:",
+    "start": 48.32,
+    "end": 49.18
+   },
+   {
+    "w": "mil",
+    "start": 49.18,
+    "end": 49.322
+   },
+   {
+    "w": "ochocientos",
+    "start": 49.322,
+    "end": 50.24
+   },
+   {
+    "w": "caballos.",
+    "start": 50.24,
+    "end": 50.87
+   }
+  ]
+ },
+ {
+  "text": "Mándaselo a quien dice que la gasolina está muerta.",
+  "start": 52.467,
+  "end": 54.756,
+  "words": [
+   {
+    "w": "Mándaselo",
+    "start": 52.467,
+    "end": 52.984
+   },
+   {
+    "w": "a",
+    "start": 52.984,
+    "end": 53.062
+   },
+   {
+    "w": "quien",
+    "start": 53.062,
+    "end": 53.295
+   },
+   {
+    "w": "dice",
+    "start": 53.295,
+    "end": 53.529
+   },
+   {
+    "w": "que",
+    "start": 53.529,
+    "end": 53.607
+   },
+   {
+    "w": "la",
+    "start": 53.607,
+    "end": 53.685
+   },
+   {
+    "w": "gasolina",
+    "start": 53.685,
+    "end": 54.23
+   },
+   {
+    "w": "está",
+    "start": 54.23,
+    "end": 54.386
+   },
+   {
+    "w": "muerta.",
+    "start": 54.386,
+    "end": 54.756
+   }
+  ]
+ }
+]
