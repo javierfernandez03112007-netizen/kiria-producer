@@ -1,10 +1,12 @@
-# Fuentes: «Este Bugatti tiene dieciséis cilindros… y aun así necesita tres motores eléctricos» (Bugatti Tourbillon)
+# Fuentes: «El nuevo Bugatti tiene dieciséis cilindros y necesita tres motores eléctricos» (Bugatti Tourbillon)
 
-Guion del 8-12-2026. Cada frase con su fuente. Las páginas de Bugatti (newsroom.bugatti.com, www.bugatti.com) no se pudieron abrir desde
+Guion del 8-12-2026. Cada frase con su fuente. **Voz grabada el 9-12**: Javi cambió la primera frase («El nuevo Bugatti tiene dieciséis
+cilindros y necesita tres motores eléctricos») y no grabó «¿Para qué? Al final te lo digo», así que las frases del vídeo van numeradas
+una menos que aquí a partir de la 3 (la «frase 5» de aquí es la 4 del vídeo, etc.). Los datos no cambian. Las páginas de Bugatti (newsroom.bugatti.com, www.bugatti.com) no se pudieron abrir desde
 aquí (la red del entorno no las resuelve): las frases citadas salen de los fragmentos que devuelve el buscador para esas mismas páginas y
 de los medios que las recogen. CV = PS (caballo de vapor métrico); los medios ingleses dan «bhp» (1 PS = 0,986 bhp: 1.800 PS ≈ 1.775 bhp).
 
-## 1. «Este Bugatti tiene dieciséis cilindros… y aun así necesita tres motores eléctricos» (frase 1)
+## 1. «El nuevo Bugatti tiene dieciséis cilindros y necesita tres motores eléctricos» (frase 1)
 - **Motor1, «The evolution of Bugatti power, from Veyron to Tourbillon»**: V16 de 8,3 litros atmosférico (sin turbo), corta a 9.000 rpm,
   1.000 PS. https://www.motor1.com/news/724270/bugatti-hypercar-evolution-veyron-tourbillon/
 - **Ficha técnica de Bugatti** (kit de prensa del estreno, 06-2024, alojado por Motor1): 9.000 rpm.
