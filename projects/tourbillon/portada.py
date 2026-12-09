@@ -3,7 +3,7 @@ en grises corriendo por el estudio blanco, visto por el dron; con la carrocería
 Encima, el gancho en Impact (la letra de los subtítulos; RECETA: «portada con la frase del gancho en grande»), arriba, sobre el blanco
 del estudio: «16 CILINDROS…» en blanco y «Y NECESITA 3 MOTORES ELÉCTRICOS» en amarillo (el color de las palabras clave). FUENTES.md.
     python3 portada.py --render [T]     (saca out/cover/f%05d.jpg con la escena en el segundo T y compone)
-    python3 portada.py [T]              (solo compone; T por defecto 4,40 s)"""
+    python3 portada.py [T]              (solo compone; T por defecto 0 s: la cara del coche)"""
 import os
 import subprocess
 import sys
@@ -14,11 +14,11 @@ ROOT = os.path.dirname(os.path.abspath(__file__))
 FONT = os.path.join(ROOT, "..", "..", "engine", "fonts", "impact.ttf")
 W, H, MINI_Y = 1080, 1920, 150
 ARGS = [a for a in sys.argv[1:] if not a.startswith("--")]
-T = float(ARGS[0]) if ARGS else 4.40          # 4,40 s: el coche de cristal con el V16 dentro y los tres motores eléctricos marcados
+T = float(ARGS[0]) if ARGS else 0.0           # 0 s: la cara del Bugatti (herradura y faros) sobre el blanco; con 4,40 s (rayos X) el texto tapaba el coche
 FRAME = os.path.join(ROOT, "out", "cover", "f%05d.jpg" % round(T * 60))
 # (texto, color, centro en y, escala): arriba, sobre el fondo blanco (el coche queda en el centro y abajo); la cifra, más grande
-LINES = [("16 CILINDROS…", (245, 245, 245), 330, 1.45), ("Y NECESITA 3 MOTORES", (255, 213, 74), 505, 1.0),
-         ("ELÉCTRICOS", (255, 213, 74), 640, 1.0)]
+LINES = [("16 CILINDROS…", (245, 245, 245), 300, 1.45), ("Y NECESITA 3 MOTORES", (255, 213, 74), 470, 1.0),
+         ("ELÉCTRICOS", (255, 213, 74), 600, 1.0)]
 ANCHO = 960                                    # ninguna línea más ancha que esto
 
 
