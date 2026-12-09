@@ -123,21 +123,25 @@ function materiales() {
     luzRoja: new THREE.MeshPhysicalMaterial({ color: 0x5a5c60, emissive: 0x9a9da2, emissiveIntensity: 0.5, roughness: 0.25, metalness: 0 }),
   };
   // la carrocería «fantasma»: cristal gris claro con el borde más visible (Fresnel); deja ver el motor y los eléctricos de dentro
-  MAT.fantasma = fantasmaMat(0xd8dadd);
-  MAT.fantasmaOsc = fantasmaMat(0xa9acb0);
+  MAT.fantasma = fantasmaMat(0xa7aaaf);
+  MAT.fantasmaOsc = fantasmaMat(0x6f7277);
   return MAT;
 }
 export function fantasmaMat(color) {
-  const m = new THREE.MeshPhysicalMaterial({ color, metalness: 0, roughness: 0.18, transparent: true, opacity: 0.2, depthWrite: false, side: THREE.DoubleSide, clearcoat: 1, clearcoatRoughness: 0.05 });
-  m.userData.op = { value: 0.2 };
+  // uOp: opacidad del borde (1 = macizo); uCara: cuánto se ve la cara de frente respecto al borde (1 = igual; 0,1 = casi transparente).
+  // Sobre el estudio blanco el cristal se lee por el BORDE OSCURO (como un dibujo técnico), no por el brillo.
+  const m = new THREE.MeshPhysicalMaterial({ color, metalness: 0.1, roughness: 0.2, transparent: true, opacity: 1, depthWrite: false, side: THREE.DoubleSide, clearcoat: 1, clearcoatRoughness: 0.05 });
+  m.userData.op = { value: 0.5 }; m.userData.cara = { value: 0.22 };
   m.onBeforeCompile = s => {
-    s.uniforms.uOp = m.userData.op;
-    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform float uOp;')
+    s.uniforms.uOp = m.userData.op; s.uniforms.uCara = m.userData.cara;
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform float uOp; uniform float uCara;')
       .replace('#include <dithering_fragment>', `#include <dithering_fragment>
-        { float fr = pow(1.0 - abs(dot(normalize(vNormal), normalize(vViewPosition))), 2.2);
-          gl_FragColor.a = uOp * mix(0.22, 1.0, fr); gl_FragColor.rgb = mix(gl_FragColor.rgb, vec3(1.0), 0.25 * fr); }`);
+        { float fr = pow(1.0 - abs(dot(normalize(vNormal), normalize(vViewPosition))), 1.8);
+          float trans = 1.0 - uCara;
+          gl_FragColor.a = uOp * mix(uCara, 1.0, fr);
+          gl_FragColor.rgb = mix(gl_FragColor.rgb, vec3(0.13, 0.135, 0.145), 0.55 * fr * trans); }`);
   };
-  m.customProgramCacheKey = () => 'fantasmaCoche';
+  m.customProgramCacheKey = () => 'fantasmaCoche2';
   return m;
 }
 
@@ -155,7 +159,7 @@ function conPasos(mat) {
             enPaso(vCoche, ${L.ruedas.tras.z.toFixed(3)}, ${L.ruedas.tras.r.toFixed(3)}, ${(L.ruedas.tras.r + 0.04).toFixed(3)})) discard;`);
   };
   m.customProgramCacheKey = () => 'pasos_' + mat.type + (mat.userData.op ? 'f' : '');
-  if (mat.userData.op) { m.userData.op = mat.userData.op; const f = m.onBeforeCompile, g = mat.onBeforeCompile; m.onBeforeCompile = (s, r) => { f(s, r); g(s, r); }; }
+  if (mat.userData.op) { m.userData.op = mat.userData.op; m.userData.cara = mat.userData.cara; const f = m.onBeforeCompile, g = mat.onBeforeCompile; m.onBeforeCompile = (s, r) => { f(s, r); g(s, r); }; }
   return m;
 }
 
@@ -294,7 +298,7 @@ export async function build(S) {
       ult = f;
       C.cuerpo.traverse(m => {
         if (!m.isMesh || !orig.has(m)) return;
-        if (f > 0.02) { const fm = fant.get(m); m.material = fm; fm.userData.op.value = lerp(1.0, 0.16, sm(f, 0, 1)); m.castShadow = false; m.renderOrder = 5; }
+        if (f > 0.02) { const fm = fant.get(m), u = sm(f, 0, 1); m.material = fm; fm.userData.op.value = lerp(1.0, 0.62, u); fm.userData.cara.value = lerp(1.0, 0.08, u); m.castShadow = false; m.renderOrder = 5; }
         else { m.material = orig.get(m); m.castShadow = m.material !== M.cristal; m.renderOrder = m.material === M.cristal ? 2 : 0; }
       });
     }

@@ -129,7 +129,7 @@ function rotuloMesh() {
 }
 function rotuloSet(L, o) {
   if (!o || (o.op ?? 1) <= 0.003) { L.m.visible = false; L.ln.visible = false; return; }
-  const key = [o.txt, o.sub, o.punto, o.grande, o.alin, o.color].join('|');
+  const key = [o.txt, o.sub, o.punto, o.grande, o.alin, o.color, o.barra == null ? '' : Math.round(o.barra * 200)].join('|');
   if (L.key !== key) {
     L.key = key; const g = L.c.getContext('2d'), w = L.c.width, h = L.c.height; g.clearRect(0, 0, w, h);
     const Fn = FUENTE_OK ? 'InterK' : 'Arial', al = o.alin || 'centro', peso = o.grande ? 900 : 700;
@@ -141,8 +141,13 @@ function rotuloSet(L, o) {
     let fs = o.grande ? 190 : o.sub ? 104 : 118;
     g.font = `${peso} ${fs}px ${Fn}`;
     const ancho = g.measureText(txt).width; if (ancho > w - 56) { fs = Math.floor(fs * (w - 56) / ancho); g.font = `${peso} ${fs}px ${Fn}`; }
-    g.fillText(txt, x0, o.sub ? h * 0.36 : h * 0.52);
+    g.fillText(txt, x0, o.sub || o.barra != null ? h * 0.36 : h * 0.52);
     if (o.sub) { g.font = `600 58px ${Fn}`; g.fillStyle = oscuro ? o.color : 'rgba(255,255,255,0.86)'; g.fillText(o.sub, x0, h * 0.82); }
+    if (o.barra != null) {   // barra de «empuje»: marco fino y relleno hasta o.barra (0–1)
+      const bx = 70, bw = w - 140, by = h * 0.74, bh = 34, col = o.color || '#ffffff';
+      g.shadowColor = 'rgba(0,0,0,0)'; g.lineWidth = 5; g.strokeStyle = col; g.globalAlpha = 0.5; g.strokeRect(bx, by, bw, bh); g.globalAlpha = 1;
+      g.fillStyle = col; g.fillRect(bx + 7, by + 7, Math.max(0, (bw - 14) * cl(o.barra)), bh - 14);
+    }
     L.tex.needsUpdate = true;
     L.ln.material.color.set(o.color || '#ffffff');
   }
@@ -242,7 +247,7 @@ const CAM = [
   [2.90, 2.70, 3.05, -5.60, 0.05, 0.55, -0.40, 32],     // «dieciséis cilindros»: los destellos por la luneta
   [4.15, 1.80, 2.55, -3.80, 0.15, 0.70, 0.10, 34],     // «tres motores eléctricos»: carrocería de cristal
   // picado: por encima del techo y dentro de la cabina, al sitio del conductor
-  [4.95, 0.75, 1.75, -1.05, 0.36, 0.78, 0.55, 40],
+  [4.95, 0.46, 1.95, -0.32, 0.36, 0.80, 0.52, 40],
   [5.55, 0.36, 0.99, 0.02, 0.36, 0.72, 0.70, 46],
   // 2 · el cuadro de relojería
   [6.80, 0.37, 0.90, 0.30, 0.36, 0.705, 0.71, 40],
@@ -332,7 +337,7 @@ function direccion(t) {
 
   // ---------- estados de las piezas
   // carrocería de cristal: «tres motores eléctricos», el picado, la salida del motor y la vuelta
-  const xray = Math.max(fade(t, M.tres - 0.05, 5.15, 0.25), fade(t, M.ti, T_SALE[0] + 0.3, 0.3), fade(t, T_VUELVE[0], 49.3, 0.35));
+  const xray = Math.max(fade(t, M.dieciseis - 0.2, 5.85, 0.3), fade(t, M.ti, T_SALE[0] + 0.3, 0.3), fade(t, T_VUELVE[0], 49.3, 0.35));
   const thD = giroRuedas(t, L.ruedas.del.r), thT = giroRuedas(t, L.ruedas.tras.r);
   P.coche?.set?.({ t, thDel: thD, thTras: thT, v: c.v, fantasma: xray, motorFuera: lev > 0.02 ? 1 : 0, interior: t > 4.6 && t < 14.6 ? 1 : 0 });
   // cuadro: volante que gira con el buje quieto; aguja de velocidad = velocidad del coche; despiece en «seiscientas piezas»
@@ -402,15 +407,99 @@ function mbEn(t, c) {
   if (t > M.nueve + 0.5 && t < M.cuatro) return 5;                // el V16 a tope
   return 0;
 }
+// ---------- rótulos: ayudas. Cada rótulo va JUNTO a su pieza (en la imagen, como en las referencias) pero se coloca en la pantalla: se
+// proyecta el punto de la pieza, se desplaza (dx, dy) en coordenadas de pantalla (−1…1) y se mete dentro del cuadro útil (sin tapar los
+// subtítulos de abajo ni la barra de arriba de Instagram).
+const _p = new THREE.Vector3(), _f = new THREE.Vector3();
+const LIM = { x: 0.80, arriba: 0.80, abajo: -0.30 };
+function ancla(pieza, nombre, grupo, def) {      // punto de una pieza (sus coordenadas → mundo a través de su grupo)
+  const P = S.P[pieza]; let a = P && P.anc ? P.anc[nombre] : null;
+  if (typeof a === 'function') a = a();
+  if (!a || (a.isVector3 && !isFinite(a.x))) a = def;
+  return a ? mundo(grupo, a) : null;
+}
+function junto(p, dx = 0, dy = 0.14) {
+  cam.updateMatrixWorld(); _p.copy(p).project(cam);
+  return V(cl(_p.x + dx, -LIM.x, LIM.x), cl(_p.y + dy, LIM.abajo, LIM.arriba), Math.min(_p.z, 0.9999)).unproject(cam);
+}
+function enPantalla(x, y, d = 2) { cam.getWorldDirection(_f); _p.copy(cam.position).addScaledVector(_f, d).project(cam); return V(x, y, _p.z).unproject(cam); }
+function anchoEn(pos, fr) { cam.getWorldDirection(_f); const d = _f.dot(_p.copy(pos).sub(cam.position)); return fr * 2 * d * Math.tan(THREE.MathUtils.degToRad(cam.fov) / 2) * cam.aspect; }
+const fmt = n => String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, '.');   // 9000 → «9.000» (en español con punto)
+const cuenta = (t, a, b, hasta) => hasta * sm(t, a, b);                           // contador que sube de 0 a «hasta» entre a y b
+
 function rotulosEn(t) {
-  const P = S.P, R_ = [];
-  const add = o => { if ((o.op ?? 1) > 0.003) R_.push(o); };
-  // 1 · «• V16» y «• 3 MOTORES ELÉCTRICOS» (en el coche)
-  if (P.motor?.anc && t < 6) {
-    const pm = mundo(TREN, P.motor.anc.bloque || [0, 0.6, -0.8]);
-    add({ txt: 'V16', punto: true, pos: pm.clone().add(V(0.0, 1.25, -0.2)), linea: pm, lineaDesde: pm.clone().add(V(0, 1.12, -0.2)), w: 1.9, op: fade(t, M.dieciseis, M.necesita + 0.1), color: OSC });
+  const R_ = [];
+  // rótulo con línea a su pieza
+  const et = (txt, a, op, o = {}) => {
+    if (!a || op <= 0.003) return;
+    const dx = o.dx ?? 0, dy = o.dy ?? 0.14, pos = junto(a, dx, dy);
+    const r = { txt, sub: o.sub, pos, w: anchoEn(pos, o.fr ?? 0.40), op, color: o.color || OSC, punto: o.punto ?? true, grande: o.grande, barra: o.barra };
+    if (o.linea !== false) { r.linea = a; r.lineaDesde = junto(a, dx, dy - (dy >= 0 ? 0.035 : -0.035)); }
+    R_.push(r);
+  };
+  // rótulo fijo en la pantalla (contadores)
+  const fija = (txt, x, y, op, o = {}) => {
+    if (op <= 0.003) return;
+    const pos = enPantalla(x, y, 2);
+    R_.push({ txt, sub: o.sub, pos, w: anchoEn(pos, o.fr ?? 0.62), op, color: o.color || OSC, grande: o.grande ?? true, barra: o.barra });
+  };
+  const bloque = ancla('motor', 'bloque', TREN, [0, LAYOUT.motor.eje + 0.25, (LAYOUT.motor.z0 + LAYOUT.motor.z1) / 2]);
+
+  // 1 · «dieciséis cilindros»: el V16 dentro del coche de cristal · «tres motores eléctricos»: se encienden uno a uno (1, 2, 3)
+  et('V16', bloque, fade(t, M.dieciseis, M.necesita + 0.1), { dy: 0.20, fr: 0.30 });
+  const motores = [['1', ancla('electrico', 'motorDelIzq', EJE, [0.30, 0.354, 1.37]), M.tres],
+                   ['2', ancla('electrico', 'motorDelDer', EJE, [-0.30, 0.354, 1.37]), M.motores],
+                   ['3', ancla('electrico', 'motorTras', TREN, LAYOUT.motorTrasero.c), M.electricos]];
+  for (const [n, a, t0] of motores) et(n, a, fade(t, t0 - 0.02, 5.0, 0.12), { dy: 0.11, fr: 0.30, punto: false, grande: true });
+
+  // 2 · el cuadro: «más de seiscientas piezas» (contador mientras se despieza), «zafiros» y «rubíes»
+  fija('+' + fmt(cuenta(t, M.seiscientas - 0.05, M.piezas + 0.25, 600)), 0, 0.58, fade(t, M.seiscientas - 0.05, M.zafiros + 0.1, 0.15), { sub: 'PIEZAS', fr: 0.5, color: '#ffffff' });
+  et('ZAFIRO', ancla('cuadro', 'cristal', COCHE, [0.36, 0.72, 0.62]), fade(t, M.zafiros - 0.02, F[1][1] + 0.3, 0.15), { dx: -0.22, dy: 0.30, color: '#ffffff', fr: 0.34 });
+  et('RUBÍ', ancla('cuadro', 'rubi', COCHE, [0.40, 0.70, 0.62]), fade(t, M.rubies - 0.02, F[1][1] + 0.3, 0.15), { dx: 0.24, dy: 0.20, color: '#ffffff', fr: 0.28 });
+
+  // 3 · «Detrás de ti va el motor»
+  et('MOTOR', bloque, fade(t, M.motor3, M.sacarlo + 0.6, 0.2), { dy: 0.18, fr: 0.32 });
+
+  // 4 · el cilindro en corte: bujía, aire + gasolina, pistón, cigüeñal
+  et('BUJÍA', ancla('motor', 'bujia1', TREN, [0.17, 0.74, -0.40]), fade(t, M.chispa - 0.05, M.aire - 0.05, 0.15), { dx: 0.18, dy: 0.16, fr: 0.32 });
+  et('AIRE + GASOLINA', ancla('motor', 'camara1', TREN, [0.15, 0.66, -0.40]), fade(t, M.aire - 0.05, M.explosion + 0.05, 0.15), { dx: -0.10, dy: 0.24, fr: 0.52, punto: false });
+  et('PISTÓN', ancla('motor', 'piston1', TREN, [0.12, 0.55, -0.40]), fade(t, M.piston - 0.05, M.girar - 0.05, 0.15), { dx: 0.22, dy: 0.10, fr: 0.34 });
+  et('CIGÜEÑAL', ancla('motor', 'ciguenal', TREN, [0, LAYOUT.motor.eje, -0.40]), fade(t, M.ciguenal - 0.1, F[3][1] + 0.4, 0.15), { dx: 0.16, dy: -0.14, fr: 0.40 });
+
+  // 5 · contadores: 9.000 vueltas por minuto → 1.200 explosiones por segundo (16 × 9.000 ÷ 2 ÷ 60)
+  fija(fmt(cuenta(t, M.nueve - 0.05, M.vueltas + 0.3, 9000)), 0, 0.60, fade(t, M.nueve - 0.05, M.mil5 - 0.05, 0.15), { sub: 'VUELTAS POR MINUTO' });
+  fija(fmt(cuenta(t, M.mil5 - 0.05, M.explosiones + 0.2, 1200)), 0, 0.60, fade(t, M.mil5 - 0.05, F[4][1] + 0.3, 0.15), { sub: 'EXPLOSIONES POR SEGUNDO' });
+
+  // 6 · el antecesor: 4 turbos; más aire, más explosión
+  const turbos = ancla('motor', 'turbos', TREN, [0, LAYOUT.motor.eje + 0.10, LAYOUT.motor.z1 - 0.15]);
+  et('4 TURBOS', turbos, fade(t, M.cuatro - 0.05, M.masaire - 0.1, 0.15), { dy: 0.20, fr: 0.40, sub: 'SU ANTECESOR' });
+  fija('+ AIRE = + EXPLOSIÓN', 0, 0.62, fade(t, M.masaire - 0.05, F[5][1] + 0.25, 0.15), { grande: false, fr: 0.62 });
+
+  // 7 · el turbo tarda en soplar: la barra del empuje se llena tarde, cuando el motor ya va rápido
+  const llenaTurbo = 0.06 + 0.94 * sm(t, M.necesita7 - 0.1, M.rapido + 0.2);
+  fija('EMPUJE DEL TURBO', 0, 0.60, fade(t, M.pero7 + 0.1, F[6][1] + 0.3, 0.2), { grande: false, fr: 0.62, barra: llenaTurbo });
+
+  // 8 · sin turbos: 0 turbos, 150 kg menos, le falta el empujón
+  et('0 TURBOS', bloque, fade(t, M.este - 0.05, M.ciento - 0.1, 0.15), { dy: 0.22, fr: 0.36 });
+  fija('−150 KG', 0, 0.60, fade(t, M.ciento - 0.05, M.pero8 - 0.05, 0.15), { sub: 'MÁS LIGERO' });
+  fija('EMPUJE', 0, 0.60, fade(t, M.pero8 - 0.02, F[7][1] + 0.25, 0.15), { grande: false, fr: 0.62, barra: 0.22 });
+
+  // 9 · los eléctricos llegan; «pero desde parado»: la barra se llena de golpe sin que el motor gire
+  const ejeA = ancla('electrico', 'ejeDel', EJE, LAYOUT.ejeDelantero.c), batA = ancla('electrico', 'bateria', BAT, [0, 0.26, 0.4]);
+  et('2 MOTORES ELÉCTRICOS', ejeA, fade(t, M.electricos9 - 0.05, M.pero9 - 0.05, 0.15), { dy: 0.16, fr: 0.56 });
+  et('BATERÍA', batA, fade(t, M.hacen - 0.05, M.pero9 - 0.05, 0.15), { dy: -0.12, fr: 0.32 });
+  fija('EMPUJE', 0, 0.60, fade(t, M.pero9 - 0.02, F[8][1] + 0.25, 0.12), { grande: false, fr: 0.62, barra: 0.06 + 0.94 * sm(t, M.desde - 0.02, M.desde + 0.22) });
+
+  // 10 · 1.000 de gasolina + 800 eléctricos = 1.800 CV
+  et(fmt(cuenta(t, M.mil10 - 0.05, M.gasolina10 + 0.2, 1000)) + ' CV', bloque, fade(t, M.mil10 - 0.05, M.mil10b - 0.1, 0.15), { dy: 0.22, fr: 0.42, sub: 'GASOLINA' });
+  et(fmt(cuenta(t, M.ochocientos10 - 0.05, M.electricos10 + 0.2, 800)) + ' CV', ejeA, fade(t, M.ochocientos10 - 0.05, M.mil10b - 0.1, 0.15), { dy: 0.20, fr: 0.36, sub: 'ELÉCTRICOS' });
+  fija(fmt(cuenta(t, M.mil10b - 0.05, M.caballos + 0.25, 1800)) + ' CV', 0, 0.60, fade(t, M.mil10b - 0.05, RUGIDO[0] - 0.05, 0.15));
+
+  // 11 · el rugido y la arrancada: 0–100 km/h en 2,0 s (la cifra sube con el coche)
+  if (t > RUGIDO[0] - 0.1) {
+    const kmh = Math.min(100, Math.abs(cocheEn(t).v) * 3.6);
+    fija(fmt(kmh) + ' KM/H', 0, 0.60, fade(t, T_ARRANCA - 0.05, T_ARRANCA + 2.9, 0.15), { sub: t > T_ARRANCA + 2.0 ? '0–100 EN 2,0 S' : ' ' });
   }
-  if (t < 6) add({ txt: '3 MOTORES ELÉCTRICOS', punto: true, pos: mundo(COCHE, [0, 2.05, 0.4]), w: 3.2, op: fade(t, M.tres, 5.0), color: OSC });
   return R_;
 }
 
