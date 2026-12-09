@@ -270,12 +270,113 @@ function provisional(S) {
 }
 
 // ------------------------------------------------------------------ EL COCHE DE VERDAD (assets/coche.glb, cuando llegue)
-// Se pasa a grises por tipo de material (pintura, carbono, cristal, goma, llanta, luces, interior) y se esconden escudo y letras.
-const GLB = { archivo: '../assets/coche.glb', escala: null, rotY: 0, ocultar: /logo|badge|emblem|macaron|bugatti|letter|text|script/i };
+// Vale para cualquier GLB de coche (p. ej. el de Sketchfab): lo gira para que mire a +Z (si GLB.rotY es null, lo adivina: el eje largo va a
+// z y el morro es el extremo más bajo), lo escala a 4,671 m de largo, lo apoya en el suelo y lo deja entre los ejes de layout.js. Los
+// materiales se quedan (relieve, rugosidad, metal) pero su color pasa a GRIS en el shader: la luminancia, apretada entre un gris oscuro y uno
+// claro (lo oscuro queda gris oscuro, no negro; lo claro, gris claro). El cristal pasa a nuestro cristal y las luces a nuestro blanco. Se
+// esconden escudo, letras y matrícula (por nombre de malla, de sus padres o de su material). Las ruedas (por nombre) se agrupan por
+// esquinas y giran sobre su centro; las pinzas de freno no giran.
+const GLB = { archivo: window.COCHE_GLB || '../assets/coche.glb', rotY: window.COCHE_ROTY ?? null,
+  ocultar: /logo|badge|emblem|macaron|bugatti|letter|lettering|text|script|plate|matricul|licen/i,
+  ruedas: /wheel|tire|tyre|rim|rueda|llanta|neum|disc|rotor/i, fijo: /caliper|pinza|brake_?cal|steer|volante/i,
+  cristal: /glass|window|windshield|windscreen|cristal|vidrio|lens/i, luz: /light|lamp|led|faro|emiss|drl/i };
 async function cargarGLB() {
   try { const r = await fetch(GLB.archivo, { method: 'HEAD' }); if (!r.ok) return null; } catch (e) { return null; }
-  const gl = await new GLTFLoader().loadAsync(GLB.archivo);
+  const { DRACOLoader } = await import('three/addons/loaders/DRACOLoader.js');
+  const { MeshoptDecoder } = await import('three/addons/libs/meshopt_decoder.module.js');
+  const ld = new GLTFLoader(); const dr = new DRACOLoader(); dr.setDecoderPath('./node_modules/three/examples/jsm/libs/draco/gltf/');
+  ld.setDRACOLoader(dr); ld.setMeshoptDecoder(MeshoptDecoder);
+  const gl = await ld.loadAsync(GLB.archivo);
   return gl.scene;
+}
+const nombres = o => { let s = ''; for (let p = o; p; p = p.parent) s += ' ' + (p.name || ''); return s; };
+// pasa el color de un material a gris (en el shader, después de la textura de color)
+function aGris(mat) {
+  if (mat.userData.gris) return mat;
+  mat.userData.gris = true;
+  const prev = mat.onBeforeCompile;
+  mat.onBeforeCompile = (sh, r) => {
+    if (prev) prev(sh, r);
+    sh.fragmentShader = sh.fragmentShader.replace('#include <map_fragment>', `#include <map_fragment>
+      { float lu = dot(diffuseColor.rgb, vec3(0.2126, 0.7152, 0.0722)); diffuseColor.rgb = vec3(0.035 + 0.62 * pow(lu, 0.62)); }`)
+      .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
+      totalEmissiveRadiance = vec3(dot(totalEmissiveRadiance, vec3(0.2126, 0.7152, 0.0722)));`);
+  };
+  const k = mat.customProgramCacheKey ? mat.customProgramCacheKey.bind(mat) : () => '';
+  mat.customProgramCacheKey = () => k() + '|gris';
+  mat.needsUpdate = true;
+  return mat;
+}
+function normalizarGLB(raiz, M) {
+  const G = new THREE.Group(); G.name = 'cocheGLB';
+  const caja = new THREE.Box3(), tam = new THREE.Vector3(), cen = new THREE.Vector3();
+  // 0) fuera el suelo o el plano de sombra que traen muchos modelos (plano y tan grande como todo): si no, falsearía la caja
+  { raiz.updateMatrixWorld(true); const todo = new THREE.Box3().setFromObject(raiz, true).getSize(new THREE.Vector3()), mx = Math.max(todo.x, todo.z), fuera = [];
+    raiz.traverse(o => { if (!o.isMesh) return; const z = new THREE.Box3().setFromObject(o, true).getSize(new THREE.Vector3());
+      if (z.y < 0.004 * mx && Math.max(z.x, z.z) > 0.9 * mx) fuera.push(o); });
+    for (const o of fuera) { o.parent.remove(o); console.error(`INFO coche GLB: quito el plano «${o.name}» (suelo o sombra)`); } }
+  // 1) giro: el eje largo a z; el morro (extremo más bajo) a +z
+  let rot = GLB.rotY;
+  if (rot == null) {
+    raiz.updateMatrixWorld(true); caja.setFromObject(raiz, true); caja.getSize(tam);
+    rot = tam.x > tam.z ? Math.PI / 2 : 0;
+    raiz.rotation.y += rot; raiz.updateMatrixWorld(true); caja.setFromObject(raiz, true); caja.getSize(tam); caja.getCenter(cen);
+    // altura máxima en el 15 % de cada extremo (muestreando vértices)
+    const v = new THREE.Vector3(); let hD = 0, hT = 0;
+    raiz.traverse(o => { if (!o.isMesh || !o.geometry.attributes.position) return; const P = o.geometry.attributes.position, paso = Math.max(1, Math.floor(P.count / 4000));
+      for (let i = 0; i < P.count; i += paso) { v.fromBufferAttribute(P, i).applyMatrix4(o.matrixWorld); const u = (v.z - caja.min.z) / tam.z;
+        if (u > 0.85) hD = Math.max(hD, v.y); else if (u < 0.15) hT = Math.max(hT, v.y); } });
+    if (hD > hT) { raiz.rotation.y += Math.PI; rot += Math.PI; }
+    console.error(`INFO coche GLB: giro ${(rot * 180 / Math.PI).toFixed(0)}° (altura delante ${hD.toFixed(2)}, detrás ${hT.toFixed(2)})`);
+  } else raiz.rotation.y += rot;
+  raiz.updateMatrixWorld(true); caja.setFromObject(raiz, true); caja.getSize(tam);
+  // 2) escala al largo de Bugatti y 3) al suelo, centrado de lado y con los voladizos de layout.js
+  const e = L.largo / tam.z; raiz.scale.multiplyScalar(e); raiz.updateMatrixWorld(true); caja.setFromObject(raiz, true);
+  raiz.position.x -= (caja.min.x + caja.max.x) / 2; raiz.position.y -= caja.min.y; raiz.position.z += ZR - caja.min.z;
+  raiz.updateMatrixWorld(true); caja.setFromObject(raiz, true); caja.getSize(tam);
+  console.error(`INFO coche GLB: ${tam.x.toFixed(3)} × ${tam.y.toFixed(3)} × ${tam.z.toFixed(3)} m (Bugatti: ${L.ancho} × ${L.alto} × ${L.largo})`);
+  G.add(raiz);
+  // 4) materiales: gris, cristal, luces; esconder marcas
+  const mallas = [];
+  raiz.traverse(o => {
+    if (!o.isMesh) return;
+    const mats = Array.isArray(o.material) ? o.material : [o.material], nm = nombres(o) + ' ' + mats.map(m => m.name || '').join(' ');
+    if (GLB.ocultar.test(nm)) { o.visible = false; return; }
+    const m0 = mats[0], vidrio = GLB.cristal.test(nm) || (m0.transparent && m0.opacity < 0.9) || (m0.transmission || 0) > 0.05;
+    const luz = !vidrio && (GLB.luz.test(nm) || (m0.emissive && m0.emissive.getHex() !== 0 && (m0.emissiveIntensity ?? 1) > 0.05));
+    const nuevo = mats.map(m => vidrio ? M.cristal : luz ? M.luz : aGris(m));
+    o.material = Array.isArray(o.material) ? nuevo : nuevo[0];
+    o.castShadow = !vidrio; o.receiveShadow = true; mallas.push(o);
+  });
+  // 5) ruedas: las mallas con nombre de rueda, por esquinas (signo de x y de z); cada esquina gira sobre el centro de su caja
+  const esquinas = new Map();
+  raiz.updateMatrixWorld(true);
+  raiz.traverse(o => {
+    if (!o.isMesh || !o.visible) return;
+    const nm = nombres(o) + ' ' + ((Array.isArray(o.material) ? o.material[0] : o.material).name || '');
+    if (!GLB.ruedas.test(nm) || GLB.fijo.test(nm)) return;
+    const b = new THREE.Box3().setFromObject(o, true), c = b.getCenter(new THREE.Vector3());
+    if (c.y > 0.9) return;                                   // (un «wheel» que no está abajo: el volante u otra cosa)
+    const k = (c.x > 0 ? 'I' : 'D') + (c.z > 0 ? 'del' : 'tras');
+    if (!esquinas.has(k)) esquinas.set(k, { mallas: [], caja: new THREE.Box3(), mayor: null, d: 0 });
+    const q = esquinas.get(k), d = b.getSize(new THREE.Vector3()).length(); q.mallas.push(o); q.caja.union(b);
+    if (d > q.d) { q.d = d; q.mayor = b; }                  // la malla más grande de la esquina (el neumático) marca el centro del giro
+  });
+  // las ruedas tocan el suelo (y = 0) aunque el modelo traiga algo más bajo que ellas
+  if (esquinas.size) {
+    let y0 = 0; for (const q of esquinas.values()) y0 += q.mayor.min.y; y0 /= esquinas.size;
+    raiz.position.y -= y0; raiz.updateMatrixWorld(true); for (const q of esquinas.values()) q.mayor.translate(V(0, -y0, 0));
+    if (Math.abs(y0) > 0.005) console.error(`INFO coche GLB: bajo el coche ${(y0 * 100).toFixed(1)} cm para que las ruedas toquen el suelo`);
+  }
+  const ruedas = [];
+  for (const [k, q] of esquinas) {
+    const c = q.mayor.getCenter(new THREE.Vector3()), piv = new THREE.Group(); piv.name = 'rueda_' + k; piv.position.copy(c); G.add(piv);
+    G.updateMatrixWorld(true);
+    for (const o of q.mallas) piv.attach(o);
+    ruedas.push({ gira: piv, del: k.endsWith('del'), sx: k[0] === 'I' ? 1 : -1, eje: 'x' });
+    console.error(`INFO coche GLB: rueda ${k} en (${c.x.toFixed(2)}, ${c.y.toFixed(2)}, ${c.z.toFixed(2)}) con ${q.mallas.length} mallas`);
+  }
+  return { G, cuerpo: raiz, ruedas, mallas: [] };
 }
 
 // ------------------------------------------------------------------ build / set
@@ -283,16 +384,17 @@ export async function build(S) {
   const G = new THREE.Group(); G.name = 'coche';
   const glb = await cargarGLB();
   let C;
-  if (glb) { C = { G: glb, cuerpo: glb, ruedas: [], mallas: [] }; G.add(glb); }   // (se completa cuando llegue el modelo)
+  if (glb) { C = normalizarGLB(glb, materiales()); G.add(C.G); }
   else { C = provisional(S); G.add(C.G); }
   // materiales originales de cada malla de la carrocería (para volver de «fantasma»)
   const M = materiales(), orig = new Map(), fant = new Map();
-  C.cuerpo.traverse(m => { if (m.isMesh) { orig.set(m, m.material); fant.set(m, conPasosSi(m.material === M.oscura || m.material === M.carbono ? M.fantasmaOsc : M.fantasma, m)); } });
+  const oscuro = m => m.material === M.oscura || m.material === M.carbono || (m.material.color && m.material.color.getHSL({}).l < 0.12);
+  C.cuerpo.traverse(m => { if (m.isMesh && m.visible) { orig.set(m, m.material); fant.set(m, conPasosSi(oscuro(m) ? M.fantasmaOsc : M.fantasma, m)); } });
   function conPasosSi(f, m) { return C.mallas.includes(m) ? conPasos(f) : f; }
   const anc = { morro: V(0, 0.5, ZF), cola: V(0, 0.8, ZR), techo: V(0, L.alto, 0), tapaMotor: V(0, 0.98, -1.2), parabrisas: V(0, 1.0, 0.7) };
   let ult = -1;
   function set(e = {}) {
-    for (const w of C.ruedas) w.gira.rotation.z = (w.del ? (e.thDel || 0) : (e.thTras || 0)) * w.sx;
+    for (const w of C.ruedas) { const th = w.del ? (e.thDel || 0) : (e.thTras || 0); if (w.eje === 'x') w.gira.rotation.x = th; else w.gira.rotation.z = th * w.sx; }
     const f = cl(e.fantasma || 0);
     if (f !== ult) {
       ult = f;
