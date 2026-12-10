@@ -15,9 +15,11 @@ El hilo de todo el vídeo: POLVO DE HIERRO flotando que dibuja el campo magnéti
 pero en el aire y moviéndose con el motor. Si Javi lo prefiere en blanco (como el Bugatti), se cambia el fondo; las piezas valen igual.
 Cámara: una sola y continua; tranquila, con UN acento por idea (`engine/REFERENCIAS.md`); cortes escondidos en la oscuridad.
 
-VOZ: 127 palabras. Danny a velocidad 0,9–0,95. ‖ = silencio con la imagen enseñando la idea. Tiempos aproximados hasta tener la voz.
+VOZ: 123 palabras. Danny a velocidad 0,9–0,95. ‖ = silencio con la imagen enseñando la idea. Tiempos aproximados hasta tener la voz.
+Arranque (Javi, 10-12): directo con quién lo ha hecho, como una noticia («Ferrari ha hecho…», «Tesla…», «McLaren…»); nada de «Este
+motor…» / «Este coche…». «Mercedes ha hecho» = YASA, su empresa de motores (100 % de Mercedes-Benz desde 2021; ver FUENTES.md).
 
-1 [CLAVE · gancho · 0,0–5,5 s] «Este motor pesa menos de trece kilos… y tiene más de mil caballos.» ‖ 0,4 s
+1 [CLAVE · gancho · 0,0–5,5 s] «Mercedes ha hecho un motor de menos de trece kilos… con más de mil caballos.» ‖ 0,4 s
   Fotograma 0: la cámara va a ras del disco que gira a tope, a dos dedos de los imanes, que pasan por debajo como un tren de plata;
   encima, el polvo de hierro dibuja arcos que tiemblan con cada imán. Sonido ya en marcha (zumbido agudo).
   LO NUNCA VISTO: ir subido en un motor, viendo su campo magnético.
@@ -62,8 +64,8 @@ VOZ: 127 palabras. Danny a velocidad 0,9–0,95. ‖ = silencio con la imagen en
   «lejos del eje» → el disco se embala y el polvo de hierro gira en un remolino enorme por el borde. Plano héroe: el motor entero.
   LO NUNCA VISTO: una puerta que se convierte en un motor.
 
-8 [CLAVE · final · 47–53,5 s] «Mercedes compró la empresa inglesa que lo diseñó… y su nuevo AMG eléctrico ya lleva tres.» ‖ 0,8 s
-  Junto al disco se escribe letra a letra un rótulo fino: «YASA · OXFORD → MERCEDES-BENZ · 2021».
+8 [CLAVE · final · 47–52 s] «Y ya va en un coche: el nuevo AMG eléctrico lleva tres.» ‖ 0,8 s
+  «coche» → alrededor del disco empieza a dibujarse un coche con líneas de luz.
   «tres» → salen tres discos (los de serie, algo más gruesos, «24 KG» cada uno) y vuelan a su sitio, uno delante y dos detrás, mientras
   alrededor se dibuja el coche con líneas de luz y se vuelve de cristal (rayos X: nada de primeros planos de carrocería).
   Contador «1.169 CV». El coche arranca hacia la cámara.

@@ -37,7 +37,9 @@ Las webs se consultaron con el buscador el 10-12-2026 (fragmentos y resúmenes d
 - «Un motor normal… es una lata, con los imanes cerca del eje»: simplificación (en el radial los imanes van en el rotor, dentro del
   estátor, a menos distancia del eje que el borde del motor).
 
-## La empresa y el coche (frase 8)
+## «Mercedes ha hecho» (frase 1) · la empresa y el coche (frase 8)
+- El prototipo lo hizo YASA, la empresa de motores de Mercedes-Benz (100 % suya desde el 22-7-2021, filial con sede en Oxford): las
+  noticias del récord la presentan como «Mercedes-owned YASA». En la descripción se dice que es YASA.
 - YASA: nació en 2009 en la Universidad de Oxford (tesis de Tim Woolmer); **Mercedes-Benz la compró el 22-7-2021** y sigue en Oxford.
   - Business Wire: https://www.businesswire.com/news/home/20210722005414/en/
   - tech.eu: https://tech.eu/2021/07/22/mercedes-benz-acquires-oxford-based-electric-motor-startup-yasa/

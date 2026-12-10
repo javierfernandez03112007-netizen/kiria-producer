@@ -1,9 +1,9 @@
-[impressed] Este motor pesa menos de trece kilos… [excited] y tiene más de mil caballos.
+[excited] Mercedes ha hecho un motor de menos de trece kilos… [impressed] con más de mil caballos.
 [intrigued] Los mismos que el uve dieciséis del Bugatti… [impressed] que pesa como veinte de estos.
 [mischievously] Y su truco lo usas tú cada vez que abres una puerta.
 [calm] Dentro, unas bobinas de cobre se encienden una tras otra… [intrigued] y los imanes las persiguen.
 [calm] Un motor normal hace lo mismo… [serious] pero es una lata, con los imanes cerca del eje.
 [serious] Empujar cerca del eje cuesta: [mischievously] prueba a abrir una puerta empujando junto a las bisagras.
 [confident] Este empuja desde el pomo: [impressed] es un plato con los imanes en el borde, lejos del eje.
-[confident] Mercedes compró la empresa inglesa que lo diseñó… [excited] y su nuevo a eme ge eléctrico ya lleva tres.
+[confident] Y ya va en un coche: [excited] el nuevo a eme ge eléctrico lleva tres.
 [mischievously] Mándaselo a quien cree que un motor potente tiene que ser grande.

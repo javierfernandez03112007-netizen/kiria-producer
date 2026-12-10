@@ -714,6 +714,9 @@ datos oficiales, respuesta al final y pregunta de bando al cierre («¿abogado o
   frase 7 con el mejor plano (la puerta que gira sobre sus bisagras y se convierte en el disco). Plan de imagen con «LO NUNCA VISTO» por
   frase en `guion.txt`: estudio negro de anuncio de producto, cobre que se enciende y polvo de hierro que dibuja el campo magnético como
   hilo de todo el vídeo; báscula con el V16 del Tourbillon contra 20 discos; la cámara dentro del hueco del motor. Fuentes en `FUENTES.md`.
+  👤 **Javi (10-12, tras leer el guion): «No des información de este motor este coche… empieza directo, Ferrari ha hecho…, Tesla, McLaren…»**
+  → la primera frase pasa a «Mercedes ha hecho un motor de menos de trece kilos… con más de mil caballos» y la 8 a «Y ya va en un coche: el
+  nuevo AMG eléctrico lleva tres» (123 palabras). Regla en `engine/HOOKS.md` («Empezar directo: quién lo ha hecho»).
 - **«El ascensor de Otis» (`projects/ascensor/`, guion del 7-12-2026): Javi (6-12): «Vamos con el siguiente y por favor perfecto que sea
   de enganche que no puedas parar de verlo vamos a cambiar los inicios».** Tema: la idea recomendada que quedaba del 6-12 (quedan la primera
   radiografía y el código de barras). **Inicio nuevo** (`engine/HOOKS.md`, «Inicios nuevos»), sacado de Metricool del 7-12 («Reel Skip
