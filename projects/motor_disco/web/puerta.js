@@ -3,9 +3,9 @@
 // fondo fresado con planeadora (arcos finos que estiran los reflejos), tres bisagras de barril pesadas y un pomo redondo pulido.
 //   · frase 3: con su marco de cámara acorazada y un VACÍO NEGRO detrás; sube del suelo de espejo, se desbloquea, se abre sola hacia
 //     dentro y la cámara la cruza (corte escondido en la oscuridad del hueco).
-//   · frase 5: colgada de su poste (el eje), vista alta de tres cuartos y luego con la cámara baja a su lado; la flecha «FUERZA» empuja a
-//     un palmo de las bisagras: cruje y apenas se mueve (2–3°); el medidor se va al rojo; cota «r» (del eje, saliendo del barril de las
-//     bisagras, al punto de empuje, a la altura de la flecha: r ⟂ F).
+//   · frase 5: colgada de su poste (el eje), vista alta de tres cuartos (quieta mientras llega la flecha) y luego la cámara baja despacio
+//     a su lado; la flecha de luz empuja a un palmo de las bisagras: cruje y apenas se mueve (2–3°); el medidor (con «FUERZA» encima) se
+//     va al rojo; cota «r» (del eje, saliendo del barril de las bisagras, al punto de empuje, a la altura de la flecha: r ⟂ F).
 //   · frase 6: la flecha se va al pomo y la «r» crece con ella, la aguja baja; en «pomo» la puerta sale disparada y NO PARA: da vueltas sobre su poste dejando
 //     una estela de luz (el pomo), y en cada vuelta nacen más hojas de la estela (1 → 2 → 6 → 12 → 24) hasta que se aplanan y se funden
 //     en un plato (bisagra = eje, pomo = imán): los pomos se vuelven los 24 imanes del borde, cota «R» (eje → pomo) y el plato ES el
@@ -768,9 +768,16 @@ function camaraMundo(P, p, m, fov, ap = 0, foco = null) {
 }
 const W_ = (P, p) => { P.G.updateMatrixWorld(); return p.clone().applyMatrix4(P.G.matrixWorld); };
 function rot(txt, ancla, op, o = {}) { return { txt, ancla, op, fr: o.fr ?? 0.40, dx: o.dx ?? 0, dy: o.dy ?? 0.05, grande: !!o.grande }; }
-// el rótulo «r», a media cota (debajo); el rótulo «FUERZA» va a media flecha
+// el rótulo «r», a media cota (debajo)
 const anclaR = (P, c, psi) => W_(P, cota1A(c, psi).add(cota1B(c, psi)).multiplyScalar(0.5));
-const anclaFuerza =(P, e) => W_(P, local(e.flecha.x, PD.pomoY + 0.02, PD.zC + (e.flecha.z ?? 0.004) + (e.flecha.retro || 0) + LF * 0.55, e.flecha.psi ?? e.psi));
+// «FUERZA» va encima del medidor (que viaja con la flecha y mira a la cámara): el punto de arriba de su bisel, en el mundo. (Junto a la
+// flecha tapaba el medidor en la vista alta de la frase 5.) Necesita e.camara (mundo).
+const anclaMedidor = (P, e) => {
+  const fl = e.flecha || {}, md = e.medidor || {};
+  const c = W_(P, local((fl.x ?? PD.palmo) - 0.02, PD.pomoY + 0.27 - (e.bajo || 0), PD.zC + (fl.z ?? 0.004) + LF * 0.80 + (fl.retro || 0), fl.psi ?? e.psi));
+  const f = e.camara.m.clone().sub(e.camara.p).normalize(), arriba = V(0, 1, 0).addScaledVector(f, -f.y).normalize();
+  return c.addScaledVector(arriba, 0.115 * eo(cl((md.op ?? 1) * 1.4)) * P.G.scale.x);
+};
 // temblor de la hoja empujada junto a las bisagras (rad)
 const tiembla = t => (0.10 * Math.sin(t * TAU * 13.0) * Math.sin(t * TAU * 2.3 + 1.0) + 0.05 * Math.sin(t * TAU * 29.0)) * GR;
 
@@ -822,13 +829,16 @@ export function estadoFrase3(t, M, P) {
 // ---- FRASE 5 · «…como empujar una puerta junto a las bisagras.»: vista alta de tres cuartos (la puerta y su cota «r» desde arriba)
 // → la cámara baja en arco a su lado, delante a la izquierda (puerta enorme); la flecha empuja a un palmo de las bisagras:
 // cruje y apenas se mueve; el medidor al rojo; cota «r»
+// (Javi: «explicarlo lentamente y mejor», sin latigazos) la cámara se queda quieta arriba mientras la flecha llega y empuja (la «r» y la
+// fuerza, vistas desde arriba) y, cuando cruje, baja despacio: 1,6 s con smoothstep (pico ≈ 3,6 m/s; antes 0,6 s con eio∘sm: ≈ 30 m/s).
+// Acaba en el mismo sitio y con la misma deriva que antes, así que la frase 6 (que sale de cam5 en «Este») no cambia.
 function cam5(t, M) {
-  const pu = mk(M, 'puerta5') - AV;
-  const s = eio(sm(t, pu - 0.02, pu + 0.58));
+  const pu = mk(M, 'puerta5') - AV, bi = mk(M, 'bisagras') - AV;
+  const s = sm(t, bi - 0.12, bi + 1.48);
   const arriba = polar(PD.azCam + 12 * GR, 2.30, 3.95), mArriba = V(0.45, 0.95, 0.05), medio = polar(PD.azCam + 6 * GR, 3.30, 2.30);
   const pBaja = polar(PD.azCam, 2.90, 0.40), mBaja = V(0.30, 1.05, 0.05);
   const u = 1 - s, p = arriba.clone().multiplyScalar(u * u).addScaledVector(medio, 2 * u * s).addScaledVector(pBaja, s * s);
-  const m = mArriba.clone().lerp(mBaja, eio(sm(t, pu + 0.02, pu + 0.55)));
+  const m = mArriba.clone().lerp(mBaja, s);
   p.lerp(m, Math.min(0.10, Math.max(0, t - (pu + 0.58)) * 0.035));     // después, deriva lenta hacia la pieza (≈ 3,5 %/s)
   return { p, m, fov: lerp(36, 40, s), ap: lerp(0.0004, 0.0009, s) };
 }
@@ -853,7 +863,7 @@ export function estadoFrase5(t, M, P) {
   e.estudio = { centro: W_(P, V(0.5, 0, 0)), altura: 0.0, sombra: 0.2, charco: 1, giroLuz: GIRO6 };
   e.negro = 1;
   e.rotulos = [
-    rot('FUERZA', anclaFuerza(P, e), sm(t, tF - 0.02, tF + 0.14), { dy: 0.075, dx: 0.10 }),
+    rot('FUERZA', anclaMedidor(P, e), sm(t, tF - 0.02, tF + 0.14), { dy: 0.05, dx: 0 }),
     rot('r', anclaR(P, e.cota1, psi), e.cota1.op * sm(t, pu - 0.1, pu + 0.15), { dy: -0.045, fr: 0.5 }),
   ];
   e.mb = t > tF - 0.20 && t < tF + 0.03 ? 24 : 10;          // (la flecha llega volando: más subfotogramas, sin escalones)
@@ -949,7 +959,7 @@ export function estadoFrase6(t, M, P) {
   e.negro = 1;
   // rótulos
   e.rotulos = [
-    rot('FUERZA', anclaFuerza(P, e), 1 - sm(t, tb - 0.05, tb + 0.12), { dy: 0.075, dx: 0.10 }),
+    rot('FUERZA', anclaMedidor(P, e), 1 - sm(t, tb - 0.05, tb + 0.12), { dy: 0.05, dx: 0 }),
     rot('r', anclaR(P, e.cota1, psi), e.cota1.op, { dy: -0.045, fr: 0.5 }),
     rot('R', W_(P, V(0.5 * P.rIman * Math.cos(e.cota2.az), PD.yT + 0.11, -0.5 * P.rIman * Math.sin(e.cota2.az))), e.cota2.op * sm(t, bo + 0.08, bo + 0.25), { dy: 0.06, fr: 0.42, grande: true }),
   ];
