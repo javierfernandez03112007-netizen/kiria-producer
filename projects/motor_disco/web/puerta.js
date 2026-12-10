@@ -4,8 +4,9 @@
 //   · frase 3: con su marco de cámara acorazada y un VACÍO NEGRO detrás; sube del suelo de espejo, se desbloquea, se abre sola hacia
 //     dentro y la cámara la cruza (corte escondido en la oscuridad del hueco).
 //   · frase 5: colgada de su poste (el eje), vista alta de tres cuartos y luego con la cámara baja a su lado; la flecha «FUERZA» empuja a
-//     un palmo de las bisagras: cruje y apenas se mueve (2–3°); el medidor se va al rojo; cota «r» (eje → punto de empuje).
-//   · frase 6: la flecha se va al pomo, la aguja baja; en «pomo» la puerta sale disparada y NO PARA: da vueltas sobre su poste dejando
+//     un palmo de las bisagras: cruje y apenas se mueve (2–3°); el medidor se va al rojo; cota «r» (del eje, saliendo del barril de las
+//     bisagras, al punto de empuje, a la altura de la flecha: r ⟂ F).
+//   · frase 6: la flecha se va al pomo y la «r» crece con ella, la aguja baja; en «pomo» la puerta sale disparada y NO PARA: da vueltas sobre su poste dejando
 //     una estela de luz (el pomo), y en cada vuelta nacen más hojas de la estela (1 → 2 → 6 → 12 → 24) hasta que se aplanan y se funden
 //     en un plato (bisagra = eje, pomo = imán): los pomos se vuelven los 24 imanes del borde, cota «R» (eje → pomo) y el plato ES el
 //     rotor de disco.js (24 imanes = 24 hojas).
@@ -24,8 +25,12 @@
 //     aplana  0–1 la altura de las hojas → grueso del plato     funde  0–1 cada hoja se abre en una cuña de 15° y se juntan
 //     iman  0–1 los pomos → imanes      rotor  0–1 fundido (tramado por subfotograma, con t) de las cuñas al rotor de disco.js
 //     sinRotor  true: no pinta su rotor propio (el director ya ha puesto el suyo con P.colocar)
-//     estela {int, largo}   flecha {op, x, presion, retro}   medidor {op, aguja, rojo}   cota1 {op, prog} («r»)  cota2 {op, prog, az} («R»)
-//     luz 0–1 (su estudio propio)   giroLuz rad (gira ese estudio: la caja grande donde se refleja la cara que mira la cámara)
+//     estela {int, largo}   flecha {op, x, presion, retro, psi}   medidor {op, aguja, rojo}   cota1 {op, prog, x, y, psi} («r»: del eje
+//     a (x, y) en la cara)   cota2 {op, prog, az} («R»)
+//     luz 0–1 (su estudio propio: sin banda en 'marco', con una banda tenue bajo el horizonte en 'libre', para que la hoja que gira nunca
+//     se quede negra)   giroLuz rad (gira ese estudio: la caja grande donde se refleja la cara que mira la cámara)
+//     comoDisco 0–1 las hojas toman el color y la rugosidad del acero de los platos de disco.js   aEscena 0–1 fracción de subfotogramas
+//     (tramado) en que las hojas usan la luz de la escena (scene.environment, girada giroEsc, intensidad luzEsc): antes del traspaso
 //     camPos Vector3 del mundo (hacia ella mira el medidor; si no, S.cam)    t  s
 //   P.estadoFrase3(t, M) / P.estadoFrase5(t, M) / P.estadoFrase6(t, M)   → TODO lo de ese instante: P.set(e) y listo. Además traen:
 //     e.camara {p, m, fov, ap, foco} (mundo; mi cámara del laboratorio, el director puede usar la suya), e.rotulos [{txt, ancla, op, fr,
@@ -36,12 +41,16 @@
 //   TRASPASO al disco de verdad (frase 6, desde e.traspaso, ≈ «plato» + 0,0 s): el plato fundido es el rotor de abajo de disco.js (rotInf)
 //     con los imanes hacia arriba, CERRADO (exp = 0), escala PD.k = 7 (radio 0,16 → 1,12 m) y su centro en el eje a PD.Yd = 1,2475 m:
 //       P.colocar(S.MOT)                       // el grupo que lleva D.G (y el polvo) toma la posición, el giro y la escala del plato
-//       D.set({ ang: e.ang, exp: 0, ... });     D.partes.estator.visible = D.partes.rotSup.visible = false   (luego, lo que quiera)
+//       D.set({ ang: e.ang, exp: 0, ... });     y el estátor y el plato de arriba fuera de la vista (dir6.js: exp grande, el grupo subido;
+//                                              así no se toca su visible, que limpia() no repone)
 //       P.set({ ...e, sinRotor: true })         // o P.G.visible = false
 //     P.ancla.disco() → { pos, quat, escala } del mundo (lo mismo, a mano). Sin salto: el rotor propio de P es el mismo disco.js (calidad 1).
 //   P.ancla.pomo(j), P.ancla.eje(y), P.ancla.empuje(), P.ancla.disco()      puntos del mundo
-//   P.partes = { montaje, marco, vacio, hojas[], bisagras, poste, flecha, medidor, cotas, estela, rotor, mats, entorno }
+//   P.partes = { montaje, marco, vacio, hojas[], bisagras, poste, flecha, medidor, cotas, estela, rotor, mats, entorno, entornoB }
 //     (E.ocultarEnReflejo(P.partes.cotas) y (P.partes.estela): las líneas de luz no salen bien en el espejo borroso del suelo)
+//   CON EL DIRECTOR (dir3.js, dir5.js, dir6.js): await compartida(K) → { P, M } (una sola puerta para los tres tramos, registrada como
+//     K.piezas.puerta) y aplica(P, e, r, K, o) (cámara, estudio, puerta, rótulos, r.mb / r.negro / r.dof; o.camara, o.estudio, o.puerta
+//     para cambiar algo). CAM6 = la cámara quieta del final de la frase 6 (de ahí sale el plano héroe de dir6.js).
 // Sonido (compose_motor.py, sin cambios): frase 3 puerta acorazada desde «abrir» − 0,05 (desbloqueo en «abrir», suelta en «puerta») y
 // zambullida en «puerta» + 0,55; frase 5 flecha en «bisagras» − 0,20, crujido en + 0,02, medidor en + 0,15; frase 6 flecha en «empuja»,
 // golpe en «pomo» + 0,02, un «vuuum» por vuelta (fase entera = la hoja pasa rozando la cámara), regla en «borde», encaje en «plato».
@@ -56,7 +65,10 @@ const V = (x, y, z) => new THREE.Vector3(x, y, z);
 const TAU = Math.PI * 2, GR = Math.PI / 180;
 const AV = 0.03;                                   // compose_motor.py: at() = principio de la palabra − 0,03 s
 const LF = 0.48;                                   // largo de la flecha de luz (punta en su origen, apunta a −Z)
-const hash = t => { const s = Math.sin(t * 9187.13 + 13.7) * 43758.5453; return s - Math.floor(s); };
+// tramado de un subfotograma (0–1): su sitio dentro del obturador de 1/120 s (main.js y el laboratorio reparten los subfotogramas uno por
+// tramo alrededor de fotogramas en múltiplos de 1/60 s). «tramado(t) < s» enciende justo una fracción s de ellos: fundido limpio, sin ruido.
+// (Se reparten en el tiempo del obturador: vale para fundir cosas que giran rápido y se parecen, como las cuñas y el rotor.)
+const tramado = t => Math.min(0.9999, Math.max(0, (t - Math.round(t * 60) / 60) * 120 + 0.5));
 // punto del marco de la hoja girada ψ (x radial, y, z grueso) → coordenadas de la puerta (P.G)
 const local = (x, y, z, psi = 0) => { const c = Math.cos(psi), s = Math.sin(psi); return V(x * c + z * s, y, -x * s + z * c); };
 
@@ -80,6 +92,9 @@ PD.Rp = DISCO.DIM.R * PD.k;                        // radio del plato (1,12 m)
 PD.Yd = PD.pomoY + 0.0325 * PD.k;                  // centro del disco cerrado: el plato queda a la altura del pomo
 PD.yB = PD.Yd - 0.0375 * PD.k;                     // cara de abajo del plato (la de fuera del rotor)
 PD.yT = PD.Yd - 0.0275 * PD.k;                     // asiento de los imanes = cara de arriba de las cuñas
+// extremos de la cota «r» (c = {x, y, psi}): en el eje (sale del barril de las bisagras) y en la cara, donde empuja la flecha (r ⟂ F)
+const cota1A = (c, psi, bajo = 0) => local(0, (c.y ?? PD.pomoY) - bajo, 0, c.psi ?? psi);
+const cota1B = (c, psi, bajo = 0) => local(c.x ?? PD.palmo, (c.y ?? PD.pomoY) - bajo, PD.zC + 0.004, c.psi ?? psi);
 
 // ------------------------------------------------------------------ marcas de la voz
 export const MP = {
@@ -186,8 +201,11 @@ function materiales() {
 // derecho (la hoja que se abre hacia dentro la barre), una tira cenital (los cantos de arriba), una tira vertical delante a la izquierda
 // y otra de contra detrás a la derecha (cantos, bisagras, pomo), una caja detrás y alta (las caras de arriba: el plato) y una caja baja
 // delante, bajo el horizonte (las hojas de pie vistas desde arriba en la frase 6 destellan al pasar). Se gira con giroLuz según la cámara.
+// Con banda (frases 5 y 6, la puerta en su poste): además una banda tenue de 360° bajo el horizonte (de −8° a −45°): una cara de pie vista
+// desde arriba refleja justo esa franja, así la hoja que gira nunca se queda negra (luz suave constante; la caja baja da el destello).
 const GIRO5 = 1.5 * Math.PI - PD.azCam;            // frase 5: la caja, en el reflejo de la cara de delante vista desde la cámara
 const GIRO6 = PD.azCam - 1.5 * Math.PI;            // frase 6: la caja de detrás, en el reflejo de la cara de arriba del plato
+export { GIRO5, GIRO6, AV };
 function texLuz(w, h, f) {
   const c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d'), im = g.createImageData(w, h);
   for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
@@ -196,8 +214,15 @@ function texLuz(w, h, f) {
   }
   g.putImageData(im, 0, 0); return new THREE.CanvasTexture(c);
 }
-function entornoPuerta(renderer) {
+function entornoPuerta(renderer, banda = false) {
   const sc = new THREE.Scene(); sc.background = new THREE.Color(0, 0, 0);
+  if (banda) {
+    // cilindro abierto (radio 6 m) de y = −6 (−45°) a y = −0,84 (−8°), con los bordes suaves y algo más claro arriba
+    const tb = texLuz(4, 128, (u, v) => sm(v, 0.0, 0.35) * (1 - sm(v, 0.80, 1.0)) * (0.75 + 0.25 * v));
+    const cil = new THREE.Mesh(new THREE.CylinderGeometry(6, 6, 5.16, 64, 1, true),
+      new THREE.MeshBasicMaterial({ map: tb, color: new THREE.Color(0.24, 0.24, 0.24), side: THREE.DoubleSide }));
+    cil.position.y = -0.84 - 5.16 / 2; sc.add(cil);
+  }
   const borde = (u, a = 0.6) => 1 - sm(u, a, 1.0);
   const caja = texLuz(128, 256, (u, v) => borde(u, 0.55) * sm(v, 0.0, 0.10) * (1 - sm(v, 0.94, 1.0)) * (0.06 + 0.94 * Math.pow(v, 1.6)));
   const tira = texLuz(64, 256, (u, v) => borde(u, 0.5) * (1 - sm(Math.abs(v * 2 - 1), 0.80, 1.0)));
@@ -457,11 +482,16 @@ export function build(S, o = {}) {
     hojas.push({ giro, crece, mats, pomo, pomoM, iman, imanCen: gi.cen });
   }
 
-  // ---- su estudio (PMREM propio) en todos los aceros de la puerta; los imanes se quedan con el de la escena (como los de disco.js)
-  const entorno = entornoPuerta(S.renderer);
-  const matsEnv = [MT.pomo, MT.pomo0, MT.barril, MT.pavon, MT.marco];
-  for (const h of hojas) matsEnv.push(h.mats.panel, h.mats.canto, h.mats.borde);
+  // ---- su estudio (PMREM propio) en todos los aceros de la puerta; los imanes se quedan con el de la escena (como los de disco.js).
+  // Dos: sin banda (frase 3, con su marco) y con la banda tenue bajo el horizonte (frases 5 y 6). Para el traspaso, las hojas pasan a la
+  // luz de la escena (envEsc) y a su acero (el de los platos de disco.js) antes de fundirse con el rotor: sin salto de brillo.
+  const entorno = entornoPuerta(S.renderer), entornoB = entornoPuerta(S.renderer, true);
+  const envEsc = S.scene ? S.scene.environment : null;
+  const matsEnv = [MT.pomo, MT.pomo0, MT.barril, MT.pavon, MT.marco], matsHoja = [];
+  for (const h of hojas) { matsEnv.push(h.mats.panel, h.mats.canto, h.mats.borde); matsHoja.push(h.mats.panel, h.mats.canto, h.mats.borde); }
   for (const m of matsEnv) { m.envMap = entorno; m.userData.I = m.envMapIntensity; }
+  for (const m of matsHoja) { m.userData.c0 = m.color.clone(); m.userData.r0 = m.roughness; m.userData.a0 = m.anisotropy || 0; }
+  const aceroC = rotor ? rotor.partes.mats.acero.color.clone() : new THREE.Color(0xbfc2c7), aceroR = rotor ? rotor.partes.mats.acero.roughness : 0.25;
 
   // ---- flecha de luz «FUERZA» (tubo y punta de neón con pulsos que corren hacia la punta) y el medidor que lleva detrás
   const flecha = new THREE.Group(); flecha.name = 'flecha'; G.add(flecha);
@@ -518,7 +548,7 @@ export function build(S, o = {}) {
 
   const P = {
     G, PD,
-    partes: { montaje, marco, vacio, hojas, bisagras, poste, flecha, medidor, cotas: cotas.m, estela: estela.m, rotor, mats: MT, entorno },
+    partes: { montaje, marco, vacio, hojas, bisagras, poste, flecha, medidor, cotas: cotas.m, estela: estela.m, rotor, mats: MT, entorno, entornoB },
     estado: {},
     rIman: hojas[0].imanCen.x,                        // radio de los imanes (centro del anillo) en el plato: la «R»
   };
@@ -550,7 +580,8 @@ export function build(S, o = {}) {
   P.set = (e = {}) => {
     const st = P.estado = {
       escena: 'libre', bajo: 0, psi: 0, pomoGiro: 0, oscuro: 0, hojas: null, aplana: 0, funde: 0, iman: 0, rotor: 0, sinRotor: false, t: 0,
-      estela: null, flecha: null, medidor: null, cota1: null, cota2: null, luz: 1, giroLuz: 0, camPos: null, ...e,
+      estela: null, flecha: null, medidor: null, cota1: null, cota2: null, luz: 1, giroLuz: 0, camPos: null,
+      aEscena: 0, comoDisco: 0, giroEsc: 0, luzEsc: 1, ...e,
     };
     const conMarco = st.escena === 'marco';
     montaje.position.y = -st.bajo;
@@ -558,8 +589,9 @@ export function build(S, o = {}) {
     MORFO.uFA.value = st.aplana; MORFO.uFF.value = st.funde;
 
     // fundido tramado: en cada subfotograma se ve o lo mío o el rotor (con muchos subfotogramas, un encadenado limpio)
-    const verRotor = !!rotor && !st.sinRotor && st.rotor > 0 && hash(st.t) < st.rotor;
-    const verMio = !(st.rotor > 0 && hash(st.t) < st.rotor);
+    const tr = tramado(st.t);
+    const verRotor = !!rotor && !st.sinRotor && st.rotor > 0 && tr < st.rotor;
+    const verMio = !(st.rotor > 0 && tr < st.rotor);
     if (rotor) {
       rotor.G.visible = verRotor;
       if (verRotor) rotor.set({ ang: st.psi, exp: 0, onda: 0, luz: 0, base: 0, halo: 0, luzPunto: 0 });
@@ -574,7 +606,7 @@ export function build(S, o = {}) {
     const eje = V(Math.sin(ry), -Math.cos(ry) * Math.sin(rx), Math.cos(ry) * Math.cos(rx));   // hacia dónde apunta el pomo
     const bola = pp.clone().addScaledVector(eje, PD.pomoZ * Math.max(sP, 0.3));
     P.estado.bola = bola;
-    const flash = Math.sin(Math.PI * sm(fi, 0.25, 0.9)) ** 2 * 1.8;
+    const flash = Math.sin(Math.PI * sm(fi, 0.25, 0.9)) ** 2 * 0.6;
     matIman.emissive.setRGB(colLuz[0] * flash, colLuz[1] * flash, colLuz[2] * flash);
     // hojas
     const ap = st.hojas;
@@ -606,9 +638,20 @@ export function build(S, o = {}) {
       poste.visible = !conMarco && verMio;
     }
 
-    // su estudio: intensidad y giro; la hoja 0 (y su pomo) se apagan al entrar en el vacío
-    for (const m of matsEnv) { m.envMapIntensity = m.userData.I * st.luz; m.envMapRotation.set(0, st.giroLuz, 0); }
+    // su estudio (con banda fuera del marco): intensidad y giro; la hoja 0 (y su pomo) se apagan al entrar en el vacío
+    const envP = conMarco ? entorno : entornoB;
+    for (const m of matsEnv) { m.envMap = envP; m.envMapIntensity = m.userData.I * st.luz; m.envMapRotation.set(0, st.giroLuz, 0); }
     for (const m of [hojas[0].mats.panel, hojas[0].mats.canto, hojas[0].mats.borde, MT.pomo0]) m.envMapIntensity *= 1 - 0.88 * st.oscuro;
+    // antes del traspaso las hojas se vuelven el acero de los platos (color y rugosidad) y pasan a la luz de la escena (tramado: en una
+    // fracción aEscena de los subfotogramas), con su giro (giroEsc = el giroLuz de E.set) y su intensidad
+    const cd = cl(st.comoDisco);
+    for (const m of matsHoja) {
+      m.color.copy(m.userData.c0).lerp(aceroC, cd); m.roughness = lerp(m.userData.r0, aceroR, cd);
+      if (m.userData.a0 > 0) m.anisotropy = lerp(m.userData.a0, 0.08, cd);     // (sigue > 0: el mismo programa)
+    }
+    if (envEsc && st.aEscena > 0 && tr < st.aEscena) {
+      for (const m of matsHoja) { m.envMap = envEsc; m.envMapIntensity = st.luzEsc; m.envMapRotation.set(0, st.giroEsc, 0); }
+    }
 
     // flecha y medidor
     const camW = st.camPos || (S.cam ? S.cam.position : V(0, 1, 5));
@@ -652,8 +695,8 @@ export function build(S, o = {}) {
       else flechita(fin, u);
     };
     if (st.cota1) {
-      const psiC = st.cota1.psi ?? st.psi, yc = PD.pomoY - 0.13, zc = PD.T / 2 + 0.05;
-      const A = local(0, yc - st.bajo, zc, psiC), B = local(st.cota1.x ?? PD.palmo, yc - st.bajo, zc, psiC);
+      // «r»: del eje de las bisagras (sale del barril) al punto de empuje en la cara, a la altura de la flecha (r ⟂ F)
+      const A = cota1A(st.cota1, st.psi, st.bajo), B = cota1B(st.cota1, st.psi, st.bajo);
       cota(A, B, V(0, 1, 0), st.cota1.prog ?? 1, st.cota1.op);
     }
     if (st.cota2) {
@@ -725,8 +768,9 @@ function camaraMundo(P, p, m, fov, ap = 0, foco = null) {
 }
 const W_ = (P, p) => { P.G.updateMatrixWorld(); return p.clone().applyMatrix4(P.G.matrixWorld); };
 function rot(txt, ancla, op, o = {}) { return { txt, ancla, op, fr: o.fr ?? 0.40, dx: o.dx ?? 0, dy: o.dy ?? 0.05, grande: !!o.grande }; }
-// el rótulo «FUERZA» va a media flecha
-const anclaFuerza = (P, e) => W_(P, local(e.flecha.x, PD.pomoY + 0.02, PD.zC + (e.flecha.z ?? 0.004) + (e.flecha.retro || 0) + LF * 0.55, e.flecha.psi ?? e.psi));
+// el rótulo «r», a media cota (debajo); el rótulo «FUERZA» va a media flecha
+const anclaR = (P, c, psi) => W_(P, cota1A(c, psi).add(cota1B(c, psi)).multiplyScalar(0.5));
+const anclaFuerza =(P, e) => W_(P, local(e.flecha.x, PD.pomoY + 0.02, PD.zC + (e.flecha.z ?? 0.004) + (e.flecha.retro || 0) + LF * 0.55, e.flecha.psi ?? e.psi));
 // temblor de la hoja empujada junto a las bisagras (rad)
 const tiembla = t => (0.10 * Math.sin(t * TAU * 13.0) * Math.sin(t * TAU * 2.3 + 1.0) + 0.05 * Math.sin(t * TAU * 29.0)) * GR;
 
@@ -810,9 +854,9 @@ export function estadoFrase5(t, M, P) {
   e.negro = 1;
   e.rotulos = [
     rot('FUERZA', anclaFuerza(P, e), sm(t, tF - 0.02, tF + 0.14), { dy: 0.075, dx: 0.10 }),
-    rot('r', W_(P, local(PD.palmo / 2, PD.pomoY - 0.13, PD.T / 2 + 0.05, psi)), e.cota1.op * sm(t, pu - 0.1, pu + 0.15), { dy: -0.045, fr: 0.5 }),
+    rot('r', anclaR(P, e.cota1, psi), e.cota1.op * sm(t, pu - 0.1, pu + 0.15), { dy: -0.045, fr: 0.5 }),
   ];
-  e.mb = 10;
+  e.mb = t > tF - 0.20 && t < tF + 0.03 ? 24 : 10;          // (la flecha llega volando: más subfotogramas, sin escalones)
   return e;
 }
 
@@ -821,6 +865,8 @@ export function estadoFrase5(t, M, P) {
 // vueltas/s r(u) = 0,9 + 6,6·u^1,5; un «vuuum» cuando la fase es un número entero de vueltas (fase 0 en a6). La hoja pasa en cada uno
 // por el acimut de la cámara (PD.azCam). Antes de a6, el golpe: arranca en «pomo» − 0,03 + 0,02, sube en 0,07 s a ωp y cae suave hasta
 // 0,9 vueltas/s justo en a6 (ωp sale de que tiene que llegar a ese ángulo).
+// la cámara de la frase 6 al acabar (quieta desde ≈ 30,1 s): plato entero de tres cuartos (coordenadas de la puerta; polar en PD.azCam)
+export const CAM6 = { d: 6.40, y: 4.00, my: 0.98, fov: 36, ap: 0.0012 };
 export function ley6(M) {
   const pomo = mk(M, 'pomo') - AV, a6 = pomo + 0.45, fin = mk(M, 'plato') - AV + 0.30, d6 = fin - a6;
   const phiFin = 0.9 * d6 + 6.6 * d6 / 2.5;
@@ -831,7 +877,7 @@ export function ley6(M) {
 }
 export function estadoFrase6(t, M, P) {
   const L = ley6(M);
-  const es = mk(M, 'este') - AV, em = mk(M, 'empuja') - AV, bo = mk(M, 'borde') - AV, pl = mk(M, 'plato') - AV, f7 = mk(M, 'f7');
+  const es = mk(M, 'este') - AV, em = mk(M, 'empuja') - AV, bo = mk(M, 'borde') - AV, pl = mk(M, 'plato') - AV;
   const tLlega = em + 0.02;                               // la flecha llega al pomo (sonido «flecha»)
   const tb = L.pomo + 0.02;                               // golpe (sonido «puerta_vuela»)
   const psiRef = PD.azCam, psiB = 5.0 * GR;
@@ -860,6 +906,11 @@ export function estadoFrase6(t, M, P) {
   // su estudio gira mientras la puerta da vueltas (no se nota): de la cara que mira la cámara (frase 5) a la cara de arriba del plato
   const e = { escena: 'libre', bajo: 0, psi, t, luz: 1, giroLuz: lerp(GIRO5, GIRO6, sm(t, tb, tb + 0.35)), hojas, aplana, funde, iman, rotor, ang: psi, w };
   e.traspaso = rotor >= 1;
+  // ya aplanadas, las cuñas se vuelven el acero de los platos y pasan a la luz de la escena (la del rotor): el fundido con el rotor de
+  // disco.js no cambia el brillo
+  e.comoDisco = eio(sm(t, L.tPhi(3.6), L.tPhi(4.5)));
+  e.aEscena = sm(t, L.tPhi(3.75), L.tPhi(4.55));
+  e.giroEsc = GIRO6; e.luzEsc = 1;
   // ---- estela de luz del pomo: desde el golpe hasta que el plato es el rotor
   e.estela = { int: sm(t, tb, tb + 0.12) * (1 - sm(t, L.tPhi(4.6), pl + 0.22)) * (0.8 + 0.2 * sm(t, L.a6, L.tPhi(2))), largo: Math.min(TAU * 0.97, Math.max(0.15, w * 0.30), Math.max(0.03, psi - psiB)) };   // (no más larga que lo recorrido)
   // ---- flecha: deja las bisagras, va por la cara hasta el pomo (llega con su sonido) y empuja la bola; en «pomo» sale con la hoja
@@ -874,24 +925,23 @@ export function estadoFrase6(t, M, P) {
   // medidor: con la flecha en el pomo, la aguja cae (hace falta mucha menos fuerza); se apaga con el golpe
   const tM5 = mk(M, 'bisagras') - AV + 0.15, baja = eio(sm(t, tLlega, tLlega + 0.40));
   e.medidor = { op: 1 - sm(t, tb + 0.02, tb + 0.20), aguja: lerp(aguja5(t, tM5), 0.16 + 0.004 * Math.sin(t * TAU * 6), baja), rojo: rojo5(t, tM5) * (1 - sm(t, tLlega, tLlega + 0.22)) };
-  // cotas: la «r» se apaga al soltarse la flecha; la «R» (eje → imanes) se dibuja en «borde» y se queda hasta el final
-  e.cota1 = { op: 1 - sm(t, es + 0.05, es + 0.30), prog: 1, x: PD.palmo };
-  e.cota2 = { op: sm(t, bo, bo + 0.10) * (1 - sm(t, f7 - 0.35, f7 - 0.05)), prog: eo(sm(t, bo + 0.02, bo + 0.30)), az: PD.azCam + Math.PI / 2 + 0.10 };
+  // cotas: la «r» va con la flecha (del eje a donde empuja: crece hasta el pomo) y se apaga con el golpe; la «R» (eje → imanes) se dibuja
+  // en «borde» y se apaga al acabar la frase (antes de que se cierre el motor encima: dir6.js)
+  e.cota1 = { op: 1 - sm(t, tb - 0.04, tb + 0.10), prog: 1, x: e.flecha.x, psi: e.flecha.psi };
+  e.cota2 = { op: sm(t, bo, bo + 0.10) * (1 - sm(t, pl + 0.40, pl + 0.58)), prog: eo(sm(t, bo + 0.02, bo + 0.30)), az: PD.azCam + Math.PI / 2 + 0.10 };
   // ---- cámara: sale de donde la dejó la frase 5; sigue a la flecha hasta ver la puerta entera; el golpe la echa atrás y arriba (un solo
-  // movimiento, en su acimut: la hoja pasa rozándola en los primeros «vuuum») hasta el plato entero de tres cuartos; plano héroe que
-  // gira despacio y se acerca
+  // movimiento, en su acimut: la hoja pasa rozándola en los primeros «vuuum») hasta el plato entero de tres cuartos (CAM6: quieta desde
+  // ≈ 30,1 s; el plano héroe del final lo mueve dir6.js desde ahí)
   const az = PD.azCam, c5 = cam5(Math.min(t, es), M);
   const sigue = eio(sm(t, es + 0.05, tLlega + 0.30));
   const pA = c5.p.clone().lerp(polar(az + 4 * GR, 3.90, 0.80), sigue), mA = c5.m.clone().lerp(V(0.72, 1.12, 0.16), sigue);
   const golpe = eo(sm(t, tb - 0.06, tb + 0.45));        // el golpe la echa atrás: arranca fuerte y frena (la vuelta entera, en cuadro)
   const subeC = eio(sm(t, tb + 0.45, L.tPhi(4.4)));     // y luego sube despacio hasta el plato de tres cuartos
-  const pB = polar(az, 6.90, 2.70), pC = polar(az, 6.40, 4.00);
-  let p = pA.clone().lerp(pB, golpe).lerp(pC, subeC);
-  const m = mA.clone().lerp(V(0.05, 1.05, 0.0), golpe).lerp(V(0.0, 0.98, 0.0), subeC);
-  const heroe = eio(sm(t, L.fin - 0.05, f7));           // héroe: gira despacio alrededor del plato y se acerca un 8 %
-  if (heroe > 0) p = polar(az - 20 * GR * heroe, 6.40 * (1 - 0.08 * heroe), 4.00 - 0.50 * heroe);
-  const fov = lerp(lerp(lerp(c5.fov, 38, sigue), 38, golpe), 36, subeC);
-  e.camara = camaraMundo(P, p, m, fov, lerp(0.0009, 0.0012, golpe));
+  const pB = polar(az, 6.90, 2.70), pC = polar(az, CAM6.d, CAM6.y);
+  const p = pA.clone().lerp(pB, golpe).lerp(pC, subeC);
+  const m = mA.clone().lerp(V(0.05, 1.05, 0.0), golpe).lerp(V(0.0, CAM6.my, 0.0), subeC);
+  const fov = lerp(lerp(lerp(c5.fov, 38, sigue), 38, golpe), CAM6.fov, subeC);
+  e.camara = camaraMundo(P, p, m, fov, lerp(0.0009, CAM6.ap, golpe));
   e.camPos = e.camara.p;
   // (el espejo del suelo, más tenue mientras gira: las hojas y la estela salen a manchas en el reflejo borroso)
   const reflejo = 1 - 0.5 * sm(t, tb, tb + 0.30) * (1 - sm(t, L.tPhi(4.4), L.fin));
@@ -900,9 +950,42 @@ export function estadoFrase6(t, M, P) {
   // rótulos
   e.rotulos = [
     rot('FUERZA', anclaFuerza(P, e), 1 - sm(t, tb - 0.05, tb + 0.12), { dy: 0.075, dx: 0.10 }),
-    rot('r', W_(P, local(PD.palmo / 2, PD.pomoY - 0.13, PD.T / 2 + 0.05, psi)), e.cota1.op, { dy: -0.045, fr: 0.5 }),
+    rot('r', anclaR(P, e.cota1, psi), e.cota1.op, { dy: -0.045, fr: 0.5 }),
     rot('R', W_(P, V(0.5 * P.rIman * Math.cos(e.cota2.az), PD.yT + 0.11, -0.5 * P.rIman * Math.sin(e.cota2.az))), e.cota2.op * sm(t, bo + 0.08, bo + 0.25), { dy: 0.06, fr: 0.42, grande: true }),
   ];
-  e.mb = t > tb ? 16 : 10;
+  // subfotogramas: 24 mientras la flecha viaja al pomo, 32 donde las hojas pasan más deprisa por delante y se aplastan (≈ 29,5–29,9 s),
+  // 16 mientras gira
+  e.mb = t <= tb ? (t > es + 0.06 && t < tLlega + 0.08 ? 24 : 10) : t > L.tPhi(1.85) && t < L.tPhi(3.6) ? 32 : 16;
   return e;
+}
+
+// ================================================================== CON EL DIRECTOR (main.js: tramos dir3.js, dir5.js y dir6.js)
+// Una sola puerta para los tres tramos: la primera llamada la construye (con su rotor propio para el traspaso), la cuelga en la escena,
+// la registra como pieza ('puerta': el director la esconde fuera de su tramo) y saca del espejo del suelo las líneas de luz.
+let COMPARTIDA = null;
+export function compartida(K) {
+  if (!COMPARTIDA) COMPARTIDA = (async () => {
+    const M = await cargarMarcas();
+    const P = build(K.S, { rotor: true });
+    K.scene.add(P.G); K.pieza('puerta', P.G);
+    K.E.ocultarEnReflejo(P.partes.cotas); K.E.ocultarEnReflejo(P.partes.estela);
+    return { P, M };
+  })();
+  return COMPARTIDA;
+}
+// aplica un estado de las coreografías con el kit del director: cámara (la de e, o o.camara = {p, m, fov, ap, foco} del mundo), estudio,
+// la puerta, los rótulos y los ajustes del fotograma (r.mb, r.negro, r.dof). P.G ya colocado (posición, giro, escala) antes de pedir e.
+export function aplica(P, e, r, K, o = {}) {
+  const c = o.camara || e.camara;
+  K.camara(c.p, c.m, c.fov);
+  r.dof = c.ap > 0 ? { ap: c.ap, foco: c.foco ?? c.p.distanceTo(c.m) } : null;
+  K.E.set(o.estudio || e.estudio);
+  P.G.visible = true;
+  P.set({ ...e, ...(o.puerta || {}), camPos: K.cam.position });
+  for (const q of e.rotulos || []) {
+    if (!(q.op > 0.003)) continue;
+    const pos = K.junto(q.ancla, q.dx, q.dy);
+    r.rotulos.push({ txt: q.txt, pos, w: K.anchoEn(pos, q.fr), op: q.op, grande: q.grande });
+  }
+  r.mb = e.mb; r.negro = e.negro ?? 1;
 }
