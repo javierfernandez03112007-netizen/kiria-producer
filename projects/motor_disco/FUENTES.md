@@ -57,9 +57,16 @@ Las webs se consultaron con el buscador el 10-12-2026 (fragmentos y resúmenes d
   - WardsAuto: https://wardsauto.com/news/mercedes-amg-unveils-new-electric-gt-4-door-coupe/820505/
   - CAR: https://www.carmagazine.co.uk/spy-shots/mercedes-benz/amg-electric-car
   - Automotive World: https://www.automotiveworld.com/news/mercedes-amg-launches-electric-gt-4-door-coupe/
-- «Ya lleva tres» = tres motores de ese tipo (los de serie, ≈ 24 kg); NO son el prototipo de 12,7 kg. En la imagen, «24 KG» en cada uno.
+- «Ya lleva tres» = tres motores de ese tipo (los de serie, ≈ 24 kg según WardsAuto); NO son el prototipo de 12,7 kg. En la imagen NO se pone
+  su peso (10-12: ninguna fuente de Mercedes lo da); solo «HASTA 1.169 CV» (el GT 63).
+  - Mercedes-Benz, producción en Berlín-Marienfelde (9-6-2026): https://group.mercedes-benz.com/company/production/news/axial-flux-motor-berlin.html
+  - Design News (la presentación de los motores: el de delante, 9 cm de ancho; los dos de atrás, 8 cm cada uno):
+    https://www.designnews.com/automotive-engineering/sit-in-on-the-mercedes-amg-gt-4-door-coupe-briefing-on-its-axial-flux-motors
 - Cuenta: 860 kW × 1,3596 = 1.169 CV.
 
 ## Pendiente de confirmar antes de entregar
 - Abrir la nota de YASA del 22-10-2025 (si responde) para copiar la frase exacta del 12,7 kg y los 750 kW.
-- El peso de cada motor del AMG (24 kg según WardsAuto) en una fuente de Mercedes.
+- ~~El peso de cada motor del AMG (24 kg según WardsAuto) en una fuente de Mercedes.~~ Buscado el 10-12: no aparece en ninguna de Mercedes →
+  fuera de la imagen; en la descripción va con «según WardsAuto».
+- El récord (12,7 kg, 750 kW de pico, 59 kW/kg, no oficial; continuo 350–400 kW estimado; el anterior, 13,1 kg y 550 kW) confirmado el 10-12
+  en Electrek, electrive, New Atlas, CleanTechnica y Carscoops (que citan la nota de YASA).

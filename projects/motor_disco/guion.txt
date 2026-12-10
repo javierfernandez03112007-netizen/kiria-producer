@@ -65,8 +65,8 @@ Tiempos aproximados hasta tener la voz.
 
 7 [CLAVE · final · 35,2–40,0 s] «Y ya está en un coche: el nuevo AMG eléctrico lleva tres.» ‖ 0,4 s
   «coche» → alrededor del disco se dibuja un coche con líneas de luz que se vuelve de cristal (rayos X: nada de primeros planos de
-  carrocería). «tres» → salen tres discos (los de serie, algo más gruesos, «24 KG» cada uno) y vuelan a su sitio, uno delante y dos
-  detrás. Contador «1.169 CV». El coche arranca hacia la cámara.
+  carrocería). «tres» → salen tres discos (los de serie, algo más gruesos; SIN peso: ninguna fuente de Mercedes lo da) y vuelan a su sitio, uno delante y dos
+  detrás. Contador «HASTA 1.169 CV». El coche arranca hacia la cámara.
 
 8 [CIERRE · 40,4–45,0 s] «Mándaselo a quien cree que más grande es más potente.»
   La cámara se mete en el motor trasero del coche que pasa y acaba otra vez a ras del disco girando: bucle con el fotograma 0.
