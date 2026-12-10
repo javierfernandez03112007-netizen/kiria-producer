@@ -1,0 +1,461 @@
+[
+ {
+  "text": "Si quieres ser bombero: este coche pesa 2 toneladas… y el cabrestante no puede con él.",
+  "start": 0.0,
+  "end": 5.418,
+  "words": [
+   {
+    "w": "Si",
+    "start": 0.0,
+    "end": 0.239
+   },
+   {
+    "w": "quieres",
+    "start": 0.239,
+    "end": 0.559
+   },
+   {
+    "w": "ser",
+    "start": 0.559,
+    "end": 0.798
+   },
+   {
+    "w": "bombero:",
+    "start": 0.798,
+    "end": 1.617
+   },
+   {
+    "w": "este",
+    "start": 1.617,
+    "end": 1.756
+   },
+   {
+    "w": "coche",
+    "start": 1.756,
+    "end": 2.155
+   },
+   {
+    "w": "pesa",
+    "start": 2.155,
+    "end": 2.555
+   },
+   {
+    "w": "2",
+    "start": 2.555,
+    "end": 2.794
+   },
+   {
+    "w": "toneladas…",
+    "start": 2.794,
+    "end": 3.672
+   },
+   {
+    "w": "y",
+    "start": 3.672,
+    "end": 3.816
+   },
+   {
+    "w": "el",
+    "start": 3.816,
+    "end": 3.96
+   },
+   {
+    "w": "cabrestante",
+    "start": 3.96,
+    "end": 4.63
+   },
+   {
+    "w": "no",
+    "start": 4.63,
+    "end": 4.79
+   },
+   {
+    "w": "puede",
+    "start": 4.79,
+    "end": 5.109
+   },
+   {
+    "w": "con",
+    "start": 5.109,
+    "end": 5.269
+   },
+   {
+    "w": "él.",
+    "start": 5.269,
+    "end": 5.418
+   }
+  ]
+ },
+ {
+  "text": "¿Le falta motor? No… le sobra cable enrollado.",
+  "start": 5.828,
+  "end": 9.24,
+  "words": [
+   {
+    "w": "¿Le",
+    "start": 5.828,
+    "end": 5.987
+   },
+   {
+    "w": "falta",
+    "start": 5.987,
+    "end": 6.386
+   },
+   {
+    "w": "motor?",
+    "start": 6.386,
+    "end": 7.105
+   },
+   {
+    "w": "No…",
+    "start": 7.105,
+    "end": 7.763
+   },
+   {
+    "w": "le",
+    "start": 7.763,
+    "end": 7.903
+   },
+   {
+    "w": "sobra",
+    "start": 7.903,
+    "end": 8.302
+   },
+   {
+    "w": "cable",
+    "start": 8.302,
+    "end": 8.701
+   },
+   {
+    "w": "enrollado.",
+    "start": 8.701,
+    "end": 9.24
+   }
+  ]
+ },
+ {
+  "text": "Cada capa engorda el tambor… y le quita un 10% de fuerza.",
+  "start": 9.699,
+  "end": 13.601,
+  "words": [
+   {
+    "w": "Cada",
+    "start": 9.699,
+    "end": 9.819
+   },
+   {
+    "w": "capa",
+    "start": 9.819,
+    "end": 10.218
+   },
+   {
+    "w": "engorda",
+    "start": 10.218,
+    "end": 10.777
+   },
+   {
+    "w": "el",
+    "start": 10.777,
+    "end": 10.857
+   },
+   {
+    "w": "tambor…",
+    "start": 10.857,
+    "end": 11.455
+   },
+   {
+    "w": "y",
+    "start": 11.455,
+    "end": 11.575
+   },
+   {
+    "w": "le",
+    "start": 11.575,
+    "end": 11.735
+   },
+   {
+    "w": "quita",
+    "start": 11.735,
+    "end": 12.054
+   },
+   {
+    "w": "un",
+    "start": 12.054,
+    "end": 12.214
+   },
+   {
+    "w": "10%",
+    "start": 12.214,
+    "end": 13.092
+   },
+   {
+    "w": "de",
+    "start": 13.092,
+    "end": 13.172
+   },
+   {
+    "w": "fuerza.",
+    "start": 13.172,
+    "end": 13.601
+   }
+  ]
+ },
+ {
+  "text": "¿Qué haces? A: acercar el camión. B: alejarlo y sacar más cable. C: tirar más rápido.",
+  "start": 14.06,
+  "end": 21.434,
+  "words": [
+   {
+    "w": "¿Qué",
+    "start": 14.06,
+    "end": 14.289
+   },
+   {
+    "w": "haces?",
+    "start": 14.289,
+    "end": 15.128
+   },
+   {
+    "w": "A:",
+    "start": 15.128,
+    "end": 15.696
+   },
+   {
+    "w": "acercar",
+    "start": 15.696,
+    "end": 16.205
+   },
+   {
+    "w": "el",
+    "start": 16.205,
+    "end": 16.285
+   },
+   {
+    "w": "camión.",
+    "start": 16.285,
+    "end": 17.123
+   },
+   {
+    "w": "B:",
+    "start": 17.123,
+    "end": 17.752
+   },
+   {
+    "w": "alejarlo",
+    "start": 17.752,
+    "end": 18.361
+   },
+   {
+    "w": "y",
+    "start": 18.361,
+    "end": 18.44
+   },
+   {
+    "w": "sacar",
+    "start": 18.44,
+    "end": 18.76
+   },
+   {
+    "w": "más",
+    "start": 18.76,
+    "end": 18.999
+   },
+   {
+    "w": "cable.",
+    "start": 18.999,
+    "end": 19.768
+   },
+   {
+    "w": "C:",
+    "start": 19.768,
+    "end": 20.376
+   },
+   {
+    "w": "tirar",
+    "start": 20.376,
+    "end": 20.835
+   },
+   {
+    "w": "más",
+    "start": 20.835,
+    "end": 20.995
+   },
+   {
+    "w": "rápido.",
+    "start": 20.995,
+    "end": 21.434
+   }
+  ]
+ },
+ {
+  "text": "¡Mándaselo a quien quiera ser bombero!",
+  "start": 21.763,
+  "end": 23.709,
+  "words": [
+   {
+    "w": "¡Mándaselo",
+    "start": 21.763,
+    "end": 22.512
+   },
+   {
+    "w": "a",
+    "start": 22.512,
+    "end": 22.592
+   },
+   {
+    "w": "quien",
+    "start": 22.592,
+    "end": 22.751
+   },
+   {
+    "w": "quiera",
+    "start": 22.751,
+    "end": 23.071
+   },
+   {
+    "w": "ser",
+    "start": 23.071,
+    "end": 23.23
+   },
+   {
+    "w": "bombero!",
+    "start": 23.23,
+    "end": 23.709
+   }
+  ]
+ },
+ {
+  "text": "Esto y mucho más, en el temario de Élite Bomberos.",
+  "start": 24.058,
+  "end": 27.561,
+  "words": [
+   {
+    "w": "Esto",
+    "start": 24.058,
+    "end": 24.428
+   },
+   {
+    "w": "y",
+    "start": 24.428,
+    "end": 24.587
+   },
+   {
+    "w": "mucho",
+    "start": 24.587,
+    "end": 24.907
+   },
+   {
+    "w": "más,",
+    "start": 24.907,
+    "end": 25.146
+   },
+   {
+    "w": "en",
+    "start": 25.146,
+    "end": 25.306
+   },
+   {
+    "w": "el",
+    "start": 25.306,
+    "end": 25.465
+   },
+   {
+    "w": "temario",
+    "start": 25.465,
+    "end": 25.944
+   },
+   {
+    "w": "de",
+    "start": 25.944,
+    "end": 26.453
+   },
+   {
+    "w": "Élite",
+    "start": 26.453,
+    "end": 26.982
+   },
+   {
+    "w": "Bomberos.",
+    "start": 26.982,
+    "end": 27.561
+   }
+  ]
+ },
+ {
+  "text": "75 euros al mes… y lo tienes todo en PDF desde el minuto 1.",
+  "start": 27.86,
+  "end": 32.391,
+  "words": [
+   {
+    "w": "75",
+    "start": 27.86,
+    "end": 28.579
+   },
+   {
+    "w": "euros",
+    "start": 28.579,
+    "end": 28.978
+   },
+   {
+    "w": "al",
+    "start": 28.978,
+    "end": 29.138
+   },
+   {
+    "w": "mes…",
+    "start": 29.138,
+    "end": 29.557
+   },
+   {
+    "w": "y",
+    "start": 29.557,
+    "end": 29.655
+   },
+   {
+    "w": "lo",
+    "start": 29.655,
+    "end": 29.776
+   },
+   {
+    "w": "tienes",
+    "start": 29.776,
+    "end": 30.255
+   },
+   {
+    "w": "todo",
+    "start": 30.255,
+    "end": 30.495
+   },
+   {
+    "w": "en",
+    "start": 30.495,
+    "end": 30.654
+   },
+   {
+    "w": "PDF",
+    "start": 30.654,
+    "end": 31.293
+   },
+   {
+    "w": "desde",
+    "start": 31.293,
+    "end": 31.532
+   },
+   {
+    "w": "el",
+    "start": 31.532,
+    "end": 31.692
+   },
+   {
+    "w": "minuto",
+    "start": 31.692,
+    "end": 32.091
+   },
+   {
+    "w": "1.",
+    "start": 32.091,
+    "end": 32.391
+   }
+  ]
+ }
+]
