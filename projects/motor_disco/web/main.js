@@ -1,0 +1,412 @@
+// «El motor de 13 kilos»: EL DIRECTOR. Estudio negro de anuncio de producto, el motor de flujo axial (disco.js) y el polvo de hierro que
+// dibuja su campo (campo.js). Aquí se decide todo lo que pasa en el tiempo (tiempos de la voz: historia.js ← ../tiempos.json): el
+// estado del motor, la cámara, el polvo, las letras de luz del suelo, los rótulos y los contadores.
+// Contrato con capture.mjs: window.ready / window.failed / window.renderAt(t) / window.glLost / window.dbgEval.
+//
+// Cada fotograma se pinta en HDR lineal y se ACUMULA (n subfotogramas): desenfoque de movimiento real (obturador de 180° a 60 fps),
+// desenfoque de foco real (la cámara se mueve por la apertura apuntando al plano de foco) y antialias (sub-píxel). Después: florecido
+// (bloom) de lo que pasa de 1, viñeta, tono (Neutral), grano fino. Los rótulos van encima, nítidos y sin tono.
+//
+// TRAMOS hechos (fotogramas de estilo): frase 1 (0 → 4,5 s: a ras de los imanes → el disco flota, «12,7 KG» en el suelo, «1.000 CV»)
+// y frase 4 (14,3 → 19,1 s: el motor despiezado, la luz corre por las bobinas, la cámara se mete en el hueco, «BOBINAS», «IMANES»).
+// El resto del tiempo: el disco girando en el estudio (plano de espera) hasta que lleguen sus piezas.
+import * as THREE from 'three';
+import * as R from '../../../bomberados/plantillas/realismo/realismo.js';
+import * as U from './util.js';
+import { M, F, FIN, cargarTiempos } from './historia.js';
+import { buildEstudio } from './estudio.js';
+import * as DISCO from './disco.js';
+import * as CAMPO from './campo.js';
+
+const { cl, sm, lerp, eio } = U;
+const V = (x, y, z) => new THREE.Vector3(x, y, z);
+const PR = window.PR || 1, W = 1080, H = 1920;
+const renderer = new THREE.WebGLRenderer({ antialias: false, preserveDrawingBuffer: true });
+renderer.setPixelRatio(PR); renderer.setSize(W, H); document.body.appendChild(renderer.domElement);
+R.prepararRenderer(renderer, { exposicion: 1.0 });
+renderer.shadowMap.enabled = false;
+const scene = new THREE.Scene();
+const cam = new THREE.PerspectiveCamera(30, W / H, 0.004, 60); scene.add(cam);
+const HUD = new THREE.Scene();                     // rótulos y contadores (encima de todo, después del tono)
+const S = { scene, cam, renderer, V, THREE, U, M, F, FIN, P: {} };
+window.S = S; window.END = FIN;
+const Y0 = 0.24;                                    // altura del centro del motor sobre el suelo
+const MOTC = V(0, Y0, 0);
+
+// ------------------------------------------------------------------ RÓTULOS (como en el Tourbillon, en blanco: estudio negro)
+let FUENTE_OK = false;
+async function cargarFuente() {
+  try {
+    for (const [fam, f, w] of [['InterK', 'Inter-Bold.otf', 700], ['InterK', 'Inter-Black.otf', 900], ['InterK', 'Inter-SemiBold.otf', 600]]) {
+      const ff = new FontFace(fam, `url(../../../engine/fonts/${f})`, { weight: String(w) }); await ff.load(); document.fonts.add(ff);
+    }
+    FUENTE_OK = true;
+  } catch (e) { console.error('ERROR fuente', e); }
+}
+const ROT = [];
+function rotuloMesh() {
+  const c = document.createElement('canvas'); c.width = 1024; c.height = 256; const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4;
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(1, 0.25), new THREE.MeshBasicMaterial({ map: tex, transparent: true, depthWrite: false, depthTest: false, toneMapped: false }));
+  m.renderOrder = 30; m.visible = false; m.frustumCulled = false; HUD.add(m);
+  const lg = new THREE.BufferGeometry().setFromPoints([V(0, 0, 0), V(0, 0, 0)]);
+  const ln = new THREE.Line(lg, new THREE.LineBasicMaterial({ color: 0xffffff, transparent: true, depthTest: false, toneMapped: false }));
+  ln.renderOrder = 29; ln.visible = false; ln.frustumCulled = false; HUD.add(ln);
+  const pt = new THREE.Mesh(new THREE.CircleGeometry(1, 24), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, depthTest: false, toneMapped: false }));
+  pt.renderOrder = 29; pt.visible = false; pt.frustumCulled = false; HUD.add(pt);
+  return { m, c, tex, ln, pt, key: '' };
+}
+function rotuloSet(L, o) {
+  if (!o || (o.op ?? 1) <= 0.003) { L.m.visible = false; L.ln.visible = false; L.pt.visible = false; return; }
+  const key = [o.txt, o.sub, o.punto, o.grande, o.alin, o.color].join('|');
+  if (L.key !== key) {
+    L.key = key; const g = L.c.getContext('2d'), w = L.c.width, h = L.c.height; g.clearRect(0, 0, w, h);
+    const Fn = FUENTE_OK ? 'InterK' : 'Arial', al = o.alin || 'centro', peso = o.grande ? 900 : 700;
+    g.textAlign = al === 'izq' ? 'left' : al === 'der' ? 'right' : 'center'; g.textBaseline = 'middle';
+    const x0 = al === 'izq' ? 24 : al === 'der' ? w - 24 : w / 2;
+    g.shadowColor = 'rgba(0,0,0,0.65)'; g.shadowBlur = 16; g.shadowOffsetY = 3; g.fillStyle = o.color || '#ffffff';
+    const txt = (o.punto ? '• ' : '') + o.txt;
+    let fs = o.grande ? 190 : o.sub ? 104 : 112;
+    g.font = `${peso} ${fs}px ${Fn}`;
+    const ancho = g.measureText(txt).width; if (ancho > w - 56) { fs = Math.floor(fs * (w - 56) / ancho); g.font = `${peso} ${fs}px ${Fn}`; }
+    g.fillText(txt, x0, o.sub ? h * 0.36 : h * 0.52);
+    if (o.sub) { g.font = `600 58px ${Fn}`; g.fillStyle = 'rgba(255,255,255,0.86)'; g.fillText(o.sub, x0, h * 0.82); }
+    L.tex.needsUpdate = true;
+  }
+  const op = o.op ?? 1;
+  L.m.visible = true; L.m.material.opacity = op; L.m.position.copy(o.pos); L.m.quaternion.copy(cam.quaternion); L.m.scale.setScalar(o.w ?? 0.3);
+  if (o.linea) {
+    const p = L.ln.geometry.attributes.position, a = o.lineaDesde || o.pos;
+    p.setXYZ(0, a.x, a.y, a.z); p.setXYZ(1, o.linea.x, o.linea.y, o.linea.z); p.needsUpdate = true;
+    L.ln.visible = true; L.ln.material.opacity = op * 0.9;
+    // punto en la pieza (un círculo pequeño de tamaño fijo en pantalla)
+    const d = cam.position.distanceTo(o.linea), r = 0.0042 * d * Math.tan(THREE.MathUtils.degToRad(cam.fov) / 2);
+    L.pt.visible = true; L.pt.material.opacity = op; L.pt.position.copy(o.linea); L.pt.quaternion.copy(cam.quaternion); L.pt.scale.setScalar(r);
+  } else { L.ln.visible = false; L.pt.visible = false; }
+}
+const _p = new THREE.Vector3(), _f = new THREE.Vector3();
+const LIM = { x: 0.80, arriba: 0.80, abajo: -0.30 };
+const _mc = document.createElement('canvas').getContext('2d');
+function fracTexto(o) {
+  const Fn = FUENTE_OK ? 'InterK' : 'Arial';
+  _mc.font = `${o.grande ? 900 : 700} ${o.grande ? 190 : o.sub ? 104 : 112}px ${Fn}`;
+  let w = Math.min(_mc.measureText((o.punto ? '• ' : '') + o.txt).width, 968);
+  if (o.sub) { _mc.font = `600 58px ${Fn}`; w = Math.max(w, _mc.measureText(o.sub).width); }
+  return Math.min(1, w / 1024);
+}
+function junto(p, dx = 0, dy = 0.14, mx = LIM.x) {
+  cam.updateMatrixWorld(); _p.copy(p).project(cam);
+  return V(cl(_p.x + dx, -mx, mx), cl(_p.y + dy, LIM.abajo, LIM.arriba), Math.min(_p.z, 0.9999)).unproject(cam);
+}
+function enPantalla(x, y, d = 2) { cam.getWorldDirection(_f); _p.copy(cam.position).addScaledVector(_f, d).project(cam); return V(x, y, _p.z).unproject(cam); }
+function anchoEn(pos, fr) { cam.getWorldDirection(_f); const d = _f.dot(_p.copy(pos).sub(cam.position)); return fr * 2 * d * Math.tan(THREE.MathUtils.degToRad(cam.fov) / 2) * cam.aspect; }
+const fmt = n => String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+const fade = (t, a, b, e = 0.18) => sm(t, a - 0.02, a + e) * (1 - sm(t, b - e, b));
+
+// ------------------------------------------------------------------ LETRAS DE LUZ EN EL SUELO («12,7 KG»): se escriben de izquierda a
+// derecha con una punta más caliente, como si una luz las fuera trazando; aditivas (florecen con el bloom)
+function letrasSuelo(txt, ancho = 0.40) {
+  const c = document.createElement('canvas'); c.width = 2048; c.height = 512; const g = c.getContext('2d');
+  g.fillStyle = '#000'; g.fillRect(0, 0, 2048, 512);
+  g.font = `600 ${FUENTE_OK ? 300 : 280}px ${FUENTE_OK ? 'InterK' : 'Arial'}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#fff';
+  g.fillText(txt, 1024, 270);
+  // dónde empieza y acaba la tinta (para que la escritura recorra solo las letras)
+  const d = g.getImageData(0, 0, 2048, 512).data; let x0 = 2048, x1 = 0;
+  for (let x = 0; x < 2048; x += 2) for (let y = 0; y < 512; y += 4) if (d[(y * 2048 + x) * 4] > 40) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); }
+  const tex = new THREE.CanvasTexture(c); tex.anisotropy = 8;
+  const mat = new THREE.ShaderMaterial({
+    uniforms: { map: { value: tex }, prog: { value: 0 }, intens: { value: 0 }, col: { value: new THREE.Color(1.0, 0.96, 0.9) }, x0: { value: x0 / 2048 }, x1: { value: x1 / 2048 } },
+    vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+    fragmentShader: `uniform sampler2D map; uniform float prog, intens, x0, x1; uniform vec3 col; varying vec2 vUv;
+      void main() {
+        float a = texture2D(map, vUv).r;
+        float px = mix(x0 - 0.01, x1 + 0.01, prog);
+        float on = 1.0 - smoothstep(px - 0.015, px + 0.002, vUv.x);
+        float dx = (vUv.x - px) / 0.010;
+        float hot = exp(-dx * dx) * (1.0 - smoothstep(0.96, 1.0, prog));
+        gl_FragColor = vec4(col * a * intens * (on * 1.6 + hot * 7.0), 1.0);
+      }`,
+    transparent: true, depthWrite: false, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneFactor, toneMapped: false,
+  });
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(ancho, ancho / 4), mat);
+  m.rotation.x = -Math.PI / 2; m.renderOrder = 4; m.frustumCulled = false;
+  return m;
+}
+
+// ------------------------------------------------------------------ CÁMARA: claves con Catmull-Rom no uniforme (pasa por cada clave sin
+// parones). Una clave = [t, ...valores]. Las de la frase 4 van en coordenadas polares alrededor del eje del motor (θ, ρ, y), así los
+// caminos curvan alrededor del disco en vez de cortarlo.
+function crNU(K, t, j) {
+  const n = K.length;
+  if (t <= K[0][0]) return K[0][j];
+  if (t >= K[n - 1][0]) return K[n - 1][j];
+  let i = 0; while (i < n - 2 && t > K[i + 1][0]) i++;
+  const k1 = K[i], k2 = K[i + 1];
+  const k0 = i > 0 ? K[i - 1] : [k1[0] - (k2[0] - k1[0]), ...k1.slice(1)];
+  const k3 = i + 2 < n ? K[i + 2] : [k2[0] + (k2[0] - k1[0]), ...k2.slice(1)];
+  const [t0, t1, t2, t3] = [k0[0], k1[0], k2[0], k3[0]], [p0, p1, p2, p3] = [k0[j], k1[j], k2[j], k3[j]];
+  const A1 = ((t1 - t) * p0 + (t - t0) * p1) / (t1 - t0), A2 = ((t2 - t) * p1 + (t - t1) * p2) / (t2 - t1), A3 = ((t3 - t) * p2 + (t - t2) * p3) / (t3 - t2);
+  const B1 = ((t2 - t) * A1 + (t - t0) * A2) / (t2 - t0), B2 = ((t3 - t) * A2 + (t - t1) * A3) / (t3 - t1);
+  return ((t2 - t) * B1 + (t - t1) * B2) / (t2 - t1);
+}
+const claveEn = (K, t) => K[0].slice(1).map((_, j) => crNU(K, t, j + 1));
+const polar = (th, rho, y) => V(rho * Math.cos(th), y, -rho * Math.sin(th));
+function integra(w, a, t, h = 1 / 120) { let ang = 0; for (let s = a; s < t; s += h) { const d = Math.min(h, t - s); ang += w(s + d / 2) * d; } return ang; }
+const VUELTA = 2 * Math.PI;
+
+// ================================================================== LA HISTORIA EN EL TIEMPO
+let D = null, C = null, E = null, KG = null;
+
+// ---- FRASE 1 · gancho: a ras de los imanes (motor abierto) → un solo empujón atrás y arriba mientras el motor se cierra → el disco
+// flota sobre el suelo negro; «trece kilos» → «12,7 KG» se escribe con luz en el suelo; «con más de mil» → se embala y sube «1.000 CV».
+const F1 = {
+  // vueltas/s: casi quieto en el macro (de tan cerca, hasta despacio los arcos cruzan el cuadro en un segundo), algo más al alejarse,
+  // y «con más de mil» → se embala
+  w: s => VUELTA * (0.02 + 0.28 * sm(s, 0.5, M.motor + 0.7) + 2.4 * sm(s, M.con - 0.05, M.mil + 0.35)),
+  cierra: t => 1 - eio(sm(t, M.motor + 0.1, M.trece + 0.55)),                            // abierto → cerrado («clac» ≈ 2,5 s)
+  // cámara: A = a un dedo de los imanes, por fuera del anillo y mirando hacia el eje: los arcos del campo se ven de frente, anidados
+  // como arcoíris sobre cada junta, y el anillo se curva y se pierde a los lados; arriba, desenfocado, el techo de cobre del estátor.
+  // B = el disco entero flotando; el paso es una curva de Bézier (un solo empujón atrás y arriba, por delante del motor)
+  A: t => {
+    const yf = Y0 - DISCO.DIM.cara - DISCO.DIM.sep;            // cara de los imanes del plato de abajo (abierto)
+    const th = -Math.PI / 2 + 0.12 - 0.035 * t;
+    const p = polar(th, 0.158, yf + 0.0080), m = polar(th + 0.05, 0.116, yf + 0.0150);   // algo hacia arriba: entra el techo de cobre
+    return { p, m, fov: 50 };
+  },
+  B: t => ({ p: V(0.07 - 0.012 * t, 0.905, 1.04), m: V(0, 0.150, 0), fov: 30 }),
+  camara(t) {
+    const s = eio(sm(t, M.motor - 0.08, M.kilos + 0.75));
+    const a = F1.A(Math.min(t, M.motor)), b = F1.B(t);
+    const c1 = a.p.clone().add(V(0.06, 0.05, 0.16)), c2 = b.p.clone().add(V(0.10, -0.32, -0.28));
+    const u = 1 - s, p = a.p.clone().multiplyScalar(u * u * u).addScaledVector(c1, 3 * u * u * s).addScaledVector(c2, 3 * u * s * s).addScaledVector(b.p, s * s * s);
+    const sl = eio(sm(t, M.motor - 0.08, M.kilos + 0.45));
+    const m = a.m.clone().lerp(b.m, sl);
+    return { p, m, s, fov: lerp(a.fov, b.fov, eio(sm(t, M.motor, M.kilos + 0.6))), ap: 0.00028 * (1 - sm(s, 0.05, 0.5)) };
+  },
+};
+function frase1(t, r) {
+  const ex = F1.cierra(t), ang = integra(F1.w, 0, t);
+  const w = F1.w(t);
+  const c = F1.camara(t);
+  // las bobinas, tibias (un brillo de brasa en el techo del macro); al cerrarse, apagadas; «mil caballos» → se calientan un poco
+  D.set({ ang, exp: ex, sep: DISCO.DIM.sep, onda: 0, luz: 0, base: lerp(0.34, 0.16, c.s) + 0.22 * sm(t, M.con, M.caballos), cola: 0.7, halo: 0.0, luzPunto: 0 });
+  C.set({ t, arcos: lerp(1.6, 1.0, c.s), hilo: lerp(6, 1, c.s), chispas: lerp(2.6, 1, c.s), limaduras: lerp(1.1, 1, c.s), ejes: 0, remolino: sm(t, M.con + 0.1, M.mil + 0.5), motas: 0.7, w });
+  U.camara(S, c.p, c.m, c.fov);
+  r.dof = c.ap > 0 ? { ap: c.ap, foco: c.p.distanceTo(c.m) * 0.7 } : null;
+  r.mb = c.ap > 0 ? 20 : 12;
+  r.umbral = lerp(0.55, 1.2, c.s); r.bloom = lerp(2.2, 1, c.s);      // de cerca, los hilos de campo florecen como filamentos
+  // luces: de cerca, las tiras de lado (los imanes casi negros con un brillo suave; los arcos de luz mandan); de lejos, la caja detrás del disco
+  E.set({ centro: MOTC, altura: Y0, sombra: 0.6 * (1 - ex * 0.5), charco: lerp(0.6, 3.2, c.s), giroLuz: lerp(-Math.PI / 2, 0, c.s) });
+  // «12,7 KG» en el suelo, bajo el disco
+  KG.position.set(0, 0.0012, 0.035);
+  KG.material.uniforms.prog.value = eio(sm(t, M.trece - 0.02, M.kilosFin + 0.05));
+  KG.material.uniforms.intens.value = sm(t, M.trece - 0.05, M.trece + 0.1);
+  // «0 → 1.000 CV»: cae en el 1.000 justo en «mil»
+  const cv = 1000 * eio(sm(t, M.con - 0.05, M.mil + 0.02));
+  if (t > M.con - 0.1) r.rotulos.push({ txt: fmt(cv) + ' CV', pos: enPantalla(0, 0.62, 2), w: anchoEn(enPantalla(0, 0.62, 2), 0.56), op: sm(t, M.con - 0.08, M.con + 0.1), grande: true });
+  r.exposicion = 1.0;
+}
+
+// ---- FRASE 4 · idea 1: el motor despiezado; «se encienden una tras otra» → una luz corre por el anillo, bobina a bobina, y el polvo
+// atraviesa cada bobina encendida de plato a plato; la cámara se mete en el hueco entre los imanes y las bobinas y avanza por él (más
+// despacio que la luz: la luz se aleja por el túnel); «persiguen» → los imanes de abajo arrancan y se van detrás de la luz.
+const F4 = {
+  t0: 13.9,                                           // sale de la oscuridad (el corte de la puerta)
+  ola0: -1.9,                                         // dónde se enciende la primera bobina (delante, a la izquierda de la cámara)
+  wOla: s => 0.9 + 0.3 * sm(s, 17.55, 18.2),          // rad/s de la ola: ≈ 2,6 bobinas/s (se ven una tras otra), luego algo más
+  wPlatos: s => (0.9 + 0.3 * sm(s, 17.55, 18.2)) * sm(s, M.imanes - 0.2, M.persiguen + 0.25),
+  K: [  // fuera del motor: [t, θ, ρ, y, θm, ρm, ym, fov, apertura]
+    [13.90, -0.62, 0.98, 0.64, -0.62, 0.00, 0.24, 30, 0],
+    [15.13, -0.78, 0.72, 0.47, -0.74, 0.03, 0.225, 31, 0],
+    [16.17, -0.92, 0.54, 0.31, -0.80, 0.07, 0.212, 33, 0],
+    [16.90, -1.00, 0.42, 0.212, -0.95, 0.10, 0.195, 36, 0.0002],
+    [17.55, -1.08, 0.25, 0.170, -0.80, 0.125, 0.166, 46, 0.0003],
+  ],
+  // dentro del hueco la cámara va por el centro del túnel, detrás de la luz y algo más despacio que ella: la luz se aleja por el túnel
+  // y los imanes de abajo, cuando arrancan, se van tras ella
+  sepDentro: 0.052,                                   // dentro, los platos se acercan (el túnel deja ver techo de cobre y suelo de imanes)
+  dentro: (t, onda, sep) => {
+    const th = onda - (0.45 + 0.22 * Math.max(0, t - 17.6));
+    const y = Y0 + (-DISCO.DIM.cara - sep - DISCO.DIM.hZ) / 2;     // a media altura entre la cara de los imanes y las bobinas
+    return { th, rho: 0.1265, y, thm: th + 0.55, rhom: 0.123, ym: y - 0.002, fov: 66, ap: 0.0004 };
+  },
+};
+function frase4(t, r) {
+  const onda = F4.ola0 + integra(F4.wOla, M.encienden, t);
+  const ang = 0.13 + integra(F4.wPlatos, F4.t0, t);
+  const luz = sm(t, M.encienden - 0.04, M.encienden + 0.22);
+  const b = eio(sm(t, 17.25, 18.05)), sep = lerp(DISCO.DIM.sep, F4.sepDentro, b);
+  D.set({ ang, exp: 1, sep, onda, luz, base: 0.02, cola: 0.8, halo: 0.5, luzPunto: lerp(1, 2.6, b) });   // dentro manda la luz de las bobinas
+  C.set({ t, arcos: 0.8, ejes: 1.0, remolino: 0, motas: 0.5, w: F4.wPlatos(t) });
+  // cámara: claves por fuera → dentro del túnel (fundido entre los dos caminos, en coordenadas polares)
+  const kf = claveEn(F4.K, Math.min(t, 17.55));
+  const dn = F4.dentro(t, onda, sep);
+  const th = lerp(kf[0], dn.th, b), rho = lerp(kf[1], dn.rho, b), y = lerp(kf[2], dn.y, b);
+  const thm = lerp(kf[3], dn.thm, b), rhom = lerp(kf[4], dn.rhom, b), ym = lerp(kf[5], dn.ym, b);
+  const p = polar(th, rho, y), m = polar(thm, rhom, ym);
+  U.camara(S, p, m, lerp(kf[6], dn.fov, b));
+  const ap = lerp(kf[7], dn.ap, b);
+  r.dof = ap > 0 ? { ap, foco: p.distanceTo(m) * 0.6 } : null;
+  r.mb = 10;
+  // luces: la caja grande detrás del motor visto desde la cámara; dentro del túnel, delante (los imanes la reflejan a ras)
+  E.set({ centro: MOTC, altura: Y0, sombra: 0.3, giroLuz: lerp(th + Math.PI / 2, th, b), luz: lerp(0.85, 0.2, b) });
+  KG.material.uniforms.intens.value = 0;
+  r.negro = sm(t, F4.t0, F4.t0 + 0.45);
+  // rótulos: «• BOBINAS DE COBRE» (una bobina de delante) y «• IMANES» (los del plato de abajo, delante de la cámara)
+  const bob = D.ancla.bobina(14, 1);              // la que está encendida en «encienden una tras otra»
+  et(r, 'BOBINAS DE COBRE', bob, fade(t, M.bobinas - 0.05, M.otraFin - 0.1), { dy: 0.22, dx: -0.06, fr: 0.60 });
+  const im = D.ancla.punto(0.136, th + 0.50, -DISCO.DIM.cara - sep, 'estator');
+  et(r, 'IMANES', im, fade(t, M.imanes - 0.05, 20.6), { dy: 0.26, dx: 0.10, fr: 0.38 });
+  r.exposicion = 1.0;
+}
+function et(r, txt, a, op, o = {}) {
+  if (!a || op <= 0.003) return;
+  const fr = o.fr ?? 0.40, punto = o.punto ?? true;
+  const mx = Math.min(0.85, Math.max(0, 0.95 - fr * fracTexto({ txt, sub: o.sub, punto })));
+  const dx = o.dx ?? 0, dy = o.dy ?? 0.14, pos = junto(a, dx, dy, mx);
+  const q = { txt, sub: o.sub, pos, w: anchoEn(pos, fr), op, punto };
+  q.linea = a; q.lineaDesde = junto(a, dx, dy - (dy >= 0 ? 0.035 : -0.035), mx);
+  r.rotulos.push(q);
+}
+
+// ---- espera (lo que aún no tiene sus piezas): el disco cerrado girando, cámara que orbita despacio
+function espera(t, r) {
+  D.set({ ang: t * 2.0, exp: 0, onda: 0, luz: 0, base: 0.12 });
+  C.set({ t, arcos: 0, ejes: 0, remolino: 0.4, motas: 0.6, w: 2.0 });
+  const az = 0.4 + t * 0.05;
+  U.camara(S, V(Math.sin(az) * 1.15, 0.80, Math.cos(az) * 1.15), V(0, 0.18, 0), 30);
+  E.set({ centro: MOTC, altura: Y0 });
+  KG.material.uniforms.intens.value = 0;
+  r.mb = 6;
+}
+
+function direccion(t) {
+  const r = { rotulos: [], mb: 1, exposicion: 1.0, negro: 1, dof: null };
+  if (t < (F[2] ? F[2][0] : 5.3) - 0.2) frase1(t, r);
+  else if (t >= F4.t0 && t < 20.8) frase4(t, r);
+  else espera(t, r);
+  return r;
+}
+
+// ------------------------------------------------------------------ ACUMULACIÓN, FLORECIDO Y TONO
+let PO = null;
+function postPreparar() {
+  if (PO) return PO;
+  const s = renderer.getDrawingBufferSize(new THREE.Vector2());
+  const rt = (w, h, o = {}) => new THREE.WebGLRenderTarget(Math.max(1, Math.round(w)), Math.max(1, Math.round(h)), { type: THREE.HalfFloatType, depthBuffer: false, ...o });
+  const rtMS = new THREE.WebGLRenderTarget(s.x, s.y, { type: THREE.HalfFloatType, samples: 4 });
+  const rt1 = new THREE.WebGLRenderTarget(s.x, s.y, { type: THREE.HalfFloatType });
+  const acc = rt(s.x, s.y);
+  const niv = []; let w = s.x / 2, h = s.y / 2; for (let i = 0; i < 6; i++) { niv.push({ d: rt(w, h), u: rt(w, h) }); w /= 2; h /= 2; }
+  const vs = 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }';
+  const sh = (fs, u, o = {}) => new THREE.ShaderMaterial({ uniforms: u, vertexShader: vs, fragmentShader: fs, depthTest: false, depthWrite: false, toneMapped: false, ...o });
+  const suma = sh('uniform sampler2D t; uniform float k; varying vec2 vUv; void main(){ gl_FragColor = vec4(texture2D(t, vUv).rgb * k, 1.0); }',
+    { t: { value: null }, k: { value: 1 } }, { blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneFactor, blendEquation: THREE.AddEquation });
+  const filtro = sh(`uniform sampler2D t; uniform vec2 px; uniform float umbral; varying vec2 vUv;
+    void main(){
+      vec3 c = (texture2D(t, vUv + px * vec2(-1.0, -1.0)).rgb + texture2D(t, vUv + px * vec2(1.0, -1.0)).rgb + texture2D(t, vUv + px * vec2(-1.0, 1.0)).rgb + texture2D(t, vUv + px * vec2(1.0, 1.0)).rgb) * 0.25;
+      float b = max(c.r, max(c.g, c.b)), kn = umbral * 0.5;
+      float so = clamp(b - umbral + kn, 0.0, 2.0 * kn); so = so * so / (4.0 * kn + 1e-4);
+      c *= max(so, b - umbral) / max(b, 1e-4);
+      gl_FragColor = vec4(min(c, vec3(60.0)), 1.0);
+    }`, { t: { value: null }, px: { value: new THREE.Vector2() }, umbral: { value: 1.2 } });
+  const baja = sh(`uniform sampler2D t; uniform vec2 px; varying vec2 vUv;
+    void main(){
+      vec3 c = texture2D(t, vUv).rgb * 4.0;
+      c += texture2D(t, vUv + px * vec2(-1.0, -1.0)).rgb + texture2D(t, vUv + px * vec2(1.0, -1.0)).rgb + texture2D(t, vUv + px * vec2(-1.0, 1.0)).rgb + texture2D(t, vUv + px * vec2(1.0, 1.0)).rgb;
+      gl_FragColor = vec4(c / 8.0, 1.0);
+    }`, { t: { value: null }, px: { value: new THREE.Vector2() } });
+  const sube = sh(`uniform sampler2D t; uniform sampler2D b; uniform vec2 px; uniform float kb; varying vec2 vUv;
+    void main(){
+      vec3 c = texture2D(t, vUv).rgb * 4.0;
+      c += (texture2D(t, vUv + px * vec2(-1.0, 0.0)).rgb + texture2D(t, vUv + px * vec2(1.0, 0.0)).rgb + texture2D(t, vUv + px * vec2(0.0, -1.0)).rgb + texture2D(t, vUv + px * vec2(0.0, 1.0)).rgb) * 2.0;
+      c += texture2D(t, vUv + px * vec2(-1.0, -1.0)).rgb + texture2D(t, vUv + px * vec2(1.0, -1.0)).rgb + texture2D(t, vUv + px * vec2(-1.0, 1.0)).rgb + texture2D(t, vUv + px * vec2(1.0, 1.0)).rgb;
+      gl_FragColor = vec4(c / 16.0 + texture2D(b, vUv).rgb * kb, 1.0);
+    }`, { t: { value: null }, b: { value: null }, px: { value: new THREE.Vector2() }, kb: { value: 1 } });
+  const fin = new THREE.ShaderMaterial({
+    uniforms: { tA: { value: acc.texture }, tB: { value: niv[0].u.texture }, kB: { value: 0.06 }, vig: { value: 0.28 }, negro: { value: 1 }, semilla: { value: 0 }, res: { value: new THREE.Vector2(s.x, s.y) } },
+    vertexShader: vs,
+    fragmentShader: `uniform sampler2D tA, tB; uniform float kB, vig, negro, semilla; uniform vec2 res; varying vec2 vUv;
+      float h(vec2 p){ return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
+      void main(){
+        vec3 c = texture2D(tA, vUv).rgb + texture2D(tB, vUv).rgb * kB;
+        vec2 q = (vUv - 0.5) * vec2(res.x / res.y, 1.0);
+        c *= (1.0 - vig * smoothstep(0.18, 0.78, length(q))) * negro;
+        gl_FragColor = vec4(c, 1.0);
+        #include <tonemapping_fragment>
+        #include <colorspace_fragment>
+        float n = h(gl_FragCoord.xy + semilla) + h(gl_FragCoord.yx * 1.37 + semilla * 1.7) - 1.0;
+        gl_FragColor.rgb += n * (1.4 / 255.0);
+      }`, depthTest: false, depthWrite: false });
+  const q = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), suma); q.frustumCulled = false;
+  const qs = new THREE.Scene(); qs.add(q);
+  PO = { rtMS, rt1, acc, niv, suma, filtro, baja, sube, fin, q, qs, qc: new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1) };
+  return PO;
+}
+function pasa(mat, destino) { const P = PO; P.q.material = mat; renderer.setRenderTarget(destino); renderer.render(P.qs, P.qc); }
+const HALTON = (i, b) => { let f = 1, r = 0; while (i > 0) { f /= b; r += f * (i % b); i = Math.floor(i / b); } return r; };
+const _r = new THREE.Vector3(), _u = new THREE.Vector3(), _fw = new THREE.Vector3(), _foc = new THREE.Vector3();
+// mueve la cámara por la apertura (desenfoque de foco) para el subfotograma i de n
+function apertura(dof, i, n) {
+  if (!dof || !(dof.ap > 0) || n < 2) return;
+  const k = (i * 7) % n, rr = dof.ap * Math.sqrt((k + 0.5) / n), a = k * 2.39996 + 0.6;
+  cam.updateMatrixWorld();
+  _r.setFromMatrixColumn(cam.matrixWorld, 0); _u.setFromMatrixColumn(cam.matrixWorld, 1); cam.getWorldDirection(_fw);
+  _foc.copy(cam.position).addScaledVector(_fw, dof.foco);
+  cam.position.addScaledVector(_r, rr * Math.cos(a)).addScaledVector(_u, rr * Math.sin(a));
+  cam.lookAt(_foc);
+}
+function renderFrame(r0, pinta) {
+  const P = postPreparar(), n = Math.max(1, Math.min(window.MBMAX || 99, r0.mb || 1)), ac = renderer.autoClear;
+  const destino = n >= 4 ? P.rt1 : P.rtMS;
+  renderer.setRenderTarget(P.acc); renderer.setClearColor(0x000000, 1); renderer.clear();
+  for (let i = 0; i < n; i++) {
+    S.mbSub = i > 0;
+    const r = n > 1 ? pinta((i / (n - 1) - 0.5) * (0.5 / 60)) : r0;
+    apertura(r.dof, i, n);
+    if (n >= 4) { const jx = HALTON(i + 1, 2) - 0.5, jy = HALTON(i + 1, 3) - 0.5; cam.setViewOffset(W, H, jx / PR, jy / PR, W, H); }
+    renderer.setRenderTarget(destino); renderer.render(scene, cam);
+    if (n >= 4) cam.clearViewOffset();
+    P.suma.uniforms.t.value = destino.texture; P.suma.uniforms.k.value = 1 / n;
+    renderer.autoClear = false; pasa(P.suma, P.acc); renderer.autoClear = ac;
+  }
+  S.mbSub = false;
+  // florecido
+  const kb = r0.bloom ?? 1;
+  P.filtro.uniforms.t.value = P.acc.texture; P.filtro.uniforms.px.value.set(0.5 / P.acc.width, 0.5 / P.acc.height); P.filtro.uniforms.umbral.value = r0.umbral ?? 1.2;
+  pasa(P.filtro, P.niv[0].d);
+  for (let i = 1; i < P.niv.length; i++) { const s = P.niv[i - 1].d; P.baja.uniforms.t.value = s.texture; P.baja.uniforms.px.value.set(1 / s.width, 1 / s.height); pasa(P.baja, P.niv[i].d); }
+  for (let i = P.niv.length - 2; i >= 0; i--) {
+    const s = i === P.niv.length - 2 ? P.niv[i + 1].d : P.niv[i + 1].u;
+    P.sube.uniforms.t.value = s.texture; P.sube.uniforms.b.value = P.niv[i].d.texture; P.sube.uniforms.px.value.set(1 / s.width, 1 / s.height); P.sube.uniforms.kb.value = 1;
+    pasa(P.sube, P.niv[i].u);
+  }
+  P.fin.uniforms.kB.value = 0.05 * kb; P.fin.uniforms.negro.value = r0.negro ?? 1; P.fin.uniforms.semilla.value = (r0.t || 0) * 37.0 % 100;
+  renderer.toneMappingExposure = r0.exposicion ?? 1.0;
+  pasa(P.fin, null);
+}
+
+// ------------------------------------------------------------------ arranque y bucle de render
+async function build() {
+  renderer.debug.onShaderError = (gl, prog, vs, fs) => { console.error('ERROR shader', gl.getProgramInfoLog(prog), gl.getShaderInfoLog(vs), gl.getShaderInfoLog(fs)); };
+  await cargarFuente();
+  await cargarTiempos();
+  E = await buildEstudio(S);
+  D = DISCO.build(S, { calidad: 1 }); S.P.disco = D;
+  C = CAMPO.build(S, D); S.P.campo = C;
+  const MOT = new THREE.Group(); MOT.name = 'MOTOR'; MOT.position.copy(MOTC); MOT.add(D.G, C.G); scene.add(MOT); S.MOT = MOT;
+  KG = letrasSuelo('12,7 KG', 0.40); scene.add(KG); E.ocultarEnReflejo(KG);
+  for (let i = 0; i < 6; i++) ROT.push(rotuloMesh());
+}
+
+window.renderAt = t => {
+  const pinta = (dt = 0) => { const r = direccion(t + dt); r.t = t; return r; };
+  const r = pinta(0);
+  renderFrame(r, pinta);
+  // rótulos (con la cámara del centro del obturador)
+  const rc = pinta(0);
+  for (let i = 0; i < ROT.length; i++) rotuloSet(ROT[i], rc.rotulos && rc.rotulos[i]);
+  const ac = renderer.autoClear; renderer.autoClear = false; renderer.setRenderTarget(null); renderer.render(HUD, cam); renderer.autoClear = ac;
+};
+window.glLost = () => renderer.getContext().isContextLost();
+window.dbgEval = s => eval(s);
+build().then(R.listo).then(() => { renderer.compile(scene, cam); window.ready = true; }).catch(e => { console.error('ERROR', e.stack || e); window.failed = String(e.stack || e); });
