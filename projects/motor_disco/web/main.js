@@ -7,9 +7,10 @@
 // desenfoque de foco real (la cámara se mueve por la apertura apuntando al plano de foco) y antialias (sub-píxel). Después: florecido
 // (bloom) de lo que pasa de 1, viñeta, tono (Neutral), grano fino. Los rótulos van encima, nítidos y sin tono.
 //
-// TRAMOS hechos (fotogramas de estilo): frase 1 (0 → 4,5 s: a ras de los imanes → el disco flota, «12,7 KG» en el suelo, «1.000 CV»)
-// y frase 4 (14,3 → 19,1 s: el motor despiezado, la luz corre por las bobinas, la cámara se mete en el hueco, «BOBINAS», «IMANES»).
-// El resto del tiempo: el disco girando en el estudio (plano de espera) hasta que lleguen sus piezas.
+// TRAMOS de aquí: frase 1 (0 → 4,5 s: a ras de los imanes → el disco flota, «12,7 KG» en el suelo, «1.000 CV») y frase 4 (14,3 → 19,1 s:
+// el motor despiezado, la luz corre por las bobinas, la cámara se mete en el hueco, «BOBINAS», «IMANES»).
+// TRAMOS de otros archivos (dir2.js, dir3.js, dir5a.js, …): cada pieza dirige su trozo del tiempo con el contrato de «TRAMOS DE ARCHIVO»
+// (más abajo); el director los carga solos si existen. Lo que no tenga tramo: el disco girando en el estudio (plano de espera).
 import * as THREE from 'three';
 import * as R from '../../../bomberados/plantillas/realismo/realismo.js';
 import * as U from './util.js';
@@ -279,9 +280,61 @@ function espera(t, r) {
   r.mb = 6;
 }
 
+// ================================================================== TRAMOS DE ARCHIVO (dirN.js): cada pieza dirige su trozo del tiempo
+// Contrato (dir2.js, dir3.js, dir5a.js, dir5b.js, dir6.js, dir7.js, dir8.js; los que existan se cargan solos, ver ARCHIVOS):
+//   export const tramo = { nombre, desde: M => s, hasta: M => s }   [desde, hasta) en segundos, con las marcas de la voz M (historia.js)
+//   export async function preparar(K)   una vez al cargar (con M ya leído de la voz): construye sus piezas, las cuelga en K.scene y las
+//                                       registra con K.pieza(nombre, objeto) (así el director las esconde fuera de su tramo)
+//   export function dirige(t, r, K)     el instante t (se llama en cada subfotograma, t puede ir ±4 ms): estado de las piezas, cámara
+//                                       (K.camara(p, m, fov)), estudio (K.E.set), rótulos (K.et junto a una pieza, K.cartel fijo en pantalla)
+//                                       y los ajustes del fotograma en r = { rotulos: [], mb, exposicion, negro, dof: { ap, foco }, umbral, bloom }
+// Cada fotograma tiene que salir SOLO de t (los trozos se renderizan sueltos en varias máquinas): nada de estado que pase de un fotograma
+// al siguiente. Antes de cada dirige el director deja la escena limpia (limpia()): las piezas registradas escondidas, el motor (K.MOT = disco
+// + polvo) visible, en MOTC, sin giro y a escala 1, las letras del suelo apagadas, la cámara con near 0,004 y far 60. Cada tramo enciende y
+// mueve lo suyo (y vuelve a poner D.set / C.set / E.set en cada llamada: no guardan nada).
+// Un tramo de archivo manda sobre frase1 / frase4 si se pisan (así un archivo puede hacer su transición de entrada sobre el final del
+// anterior; K.frase1 / K.frase4 / K.F1 / K.F4 están para eso). Probar con el director:
+//   PAGE=projects/motor_disco/web/index.html PR=0.5 node capture.mjs <carpeta> t1,t2,…     (desde la raíz del repo)
+const ARCHIVOS = ['dir2.js', 'dir3.js', 'dir5a.js', 'dir5b.js', 'dir6.js', 'dir7.js', 'dir8.js'];
+const TRAMOS = [], PIEZAS = [];
+let K = null;
+function cartel(r, o) {                          // rótulo fijo en pantalla (x, y en −1…1; fr = ancho en fracción de la pantalla)
+  const pos = enPantalla(o.x ?? 0, o.y ?? 0.62, 2);
+  r.rotulos.push({ txt: o.txt, sub: o.sub, pos, w: anchoEn(pos, o.fr ?? 0.56), op: o.op ?? 1, grande: o.grande, punto: o.punto, color: o.color });
+}
+async function cargarTramos() {
+  K = {
+    THREE, S, scene, cam, renderer, HUD, U, V, M, F, FIN, MOTC, Y0, DISCO, DIM: DISCO.DIM, D, C, E, KG, MOT: S.MOT,
+    piezas: {}, pieza(nombre, ob) { K.piezas[nombre] = ob; PIEZAS.push(ob); return ob; },
+    camara: (p, m, fov) => U.camara(S, p, m, fov),
+    et, cartel, enPantalla, anchoEn, junto, fade, fmt, polar, claveEn, crNU, integra, VUELTA, sm, eio, lerp, cl,
+    frase1, frase4, F1, F4, espera,
+  };
+  window.K = K;
+  for (const a of ARCHIVOS) {
+    const url = new URL('./' + a, import.meta.url);
+    const hay = await fetch(url, { method: 'HEAD' }).then(x => x.ok).catch(() => false);
+    if (!hay) continue;
+    const mod = await import(url.href);                    // si el archivo existe y falla, que falle a lo grande
+    await mod.preparar(K);
+    TRAMOS.push({ nombre: mod.tramo.nombre || a, desde: mod.tramo.desde(M), hasta: mod.tramo.hasta(M), dirige: mod.dirige });
+  }
+  TRAMOS.sort((a, b) => a.desde - b.desde);
+  console.log('tramos: ' + TRAMOS.map(x => `${x.nombre} ${x.desde.toFixed(2)}–${x.hasta.toFixed(2)}`).join(' · '));
+}
+function limpia() {
+  for (const o of PIEZAS) o.visible = false;
+  const MOT = S.MOT; MOT.visible = true; MOT.position.copy(MOTC); MOT.rotation.set(0, 0, 0); MOT.scale.setScalar(1);
+  D.G.visible = true; C.G.visible = true;
+  KG.material.uniforms.intens.value = 0;
+  if (cam.near !== 0.004 || cam.far !== 60) { cam.near = 0.004; cam.far = 60; cam.updateProjectionMatrix(); }
+}
 function direccion(t) {
   const r = { rotulos: [], mb: 1, exposicion: 1.0, negro: 1, dof: null };
-  if (t < (F[2] ? F[2][0] : 5.3) - 0.2) frase1(t, r);
+  limpia();
+  const tr = TRAMOS.find(x => t >= x.desde && t < x.hasta);
+  if (tr) tr.dirige(t, r, K);
+  else if (t < (F[2] ? F[2][0] : 5.3) - 0.2) frase1(t, r);
   else if (t >= F4.t0 && t < 20.8) frase4(t, r);
   else espera(t, r);
   return r;
@@ -344,6 +397,18 @@ function postPreparar() {
 }
 function pasa(mat, destino) { const P = PO; P.q.material = mat; renderer.setRenderTarget(destino); renderer.render(P.qs, P.qc); }
 const HALTON = (i, b) => { let f = 1, r = 0; while (i > 0) { f /= b; r += f * (i % b); i = Math.floor(i / b); } return r; };
+// Obturador y sub-píxel DESCORRELADOS (de lab_bascula.js): con el sub-píxel (Halton 2,3) en el mismo orden que el tiempo, lo que cae
+// deprisa sumaba sus copias en grupos de 3 y dejaba rayas horizontales cada ≈ 3 px. Cada subfotograma va en su tramo del obturador con un
+// desplazamiento al azar (fijo) y las parejas de sub-píxel en un orden barajado (fijo): el antialias de lo quieto queda igual.
+const BAR = {};
+function barajado(n) {
+  if (BAR[n]) return BAR[n];
+  let a = (0x9e3779b9 ^ Math.imul(n, 0x85ebca6b)) | 0;
+  const rnd = () => { a = (a + 0x6d2b79f5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+  const p = [...Array(n).keys()];
+  for (let i = n - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); const x = p[i]; p[i] = p[j]; p[j] = x; }
+  return (BAR[n] = { p, u: p.map(() => rnd()) });
+}
 const _r = new THREE.Vector3(), _u = new THREE.Vector3(), _fw = new THREE.Vector3(), _foc = new THREE.Vector3();
 // mueve la cámara por la apertura (desenfoque de foco) para el subfotograma i de n
 function apertura(dof, i, n) {
@@ -359,11 +424,12 @@ function renderFrame(r0, pinta) {
   const P = postPreparar(), n = Math.max(1, Math.min(window.MBMAX || 99, r0.mb || 1)), ac = renderer.autoClear;
   const destino = n >= 4 ? P.rt1 : P.rtMS;
   renderer.setRenderTarget(P.acc); renderer.setClearColor(0x000000, 1); renderer.clear();
+  const bz = barajado(n);
   for (let i = 0; i < n; i++) {
     S.mbSub = i > 0;
-    const r = n > 1 ? pinta((i / (n - 1) - 0.5) * (0.5 / 60)) : r0;
+    const r = n > 1 ? pinta(((i + bz.u[i]) / n - 0.5) * (0.5 / 60)) : r0;   // obturador de 1/120 s, por tramos (ver barajado)
     apertura(r.dof, i, n);
-    if (n >= 4) { const jx = HALTON(i + 1, 2) - 0.5, jy = HALTON(i + 1, 3) - 0.5; cam.setViewOffset(W, H, jx / PR, jy / PR, W, H); }
+    if (n >= 4) { const k = bz.p[i] + 1, jx = HALTON(k, 2) - 0.5, jy = HALTON(k, 3) - 0.5; cam.setViewOffset(W, H, jx / PR, jy / PR, W, H); }
     renderer.setRenderTarget(destino); renderer.render(scene, cam);
     if (n >= 4) cam.clearViewOffset();
     P.suma.uniforms.t.value = destino.texture; P.suma.uniforms.k.value = 1 / n;
@@ -396,6 +462,7 @@ async function build() {
   const MOT = new THREE.Group(); MOT.name = 'MOTOR'; MOT.position.copy(MOTC); MOT.add(D.G, C.G); scene.add(MOT); S.MOT = MOT;
   KG = letrasSuelo('12,7 KG', 0.40); scene.add(KG); E.ocultarEnReflejo(KG);
   for (let i = 0; i < 6; i++) ROT.push(rotuloMesh());
+  await cargarTramos();
 }
 
 window.renderAt = t => {

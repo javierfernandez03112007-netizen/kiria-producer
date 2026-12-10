@@ -10,7 +10,7 @@ export const M = {
   imanes: 18.01, imanesFin: 18.49, persiguen: 18.65, persiguenFin: 19.14,
   normal: 21.09,
 };
-export const FIN = 45.0;
+export const FIN = 41.9;                      // fin del vídeo: voz hasta 41,02 s + cola; el último fotograma enlaza con el 0 (bucle)
 
 // palabras que se buscan en la voz: [clave, frase, palabra, cuál (1 = la primera)]
 const CLAVES = [
