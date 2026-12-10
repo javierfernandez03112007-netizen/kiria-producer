@@ -1,13 +1,15 @@
-EL MOTOR DE 13 KILOS · guion y plan de imagen (10-12-2026)
+EL MOTOR DE 13 KILOS · guion y plan de imagen (10-12-2026) · 45 s (Javi, 10-12: «45 segundos de vídeo»)
 
 Base: la del ABS y el Tourbillon (una pieza de coche por dentro, sin historia de personas; Javi, 8-12).
-Regla 5 nueva (Javi, 10-12): «hay que explicarlo lentamente y mejor porque hay momentos donde no llama la atención; quiero que todo lo que
-se vea sea perfecto y espectacular, que nadie haya visto y le impresione ver» (`engine/REGLAS.md`).
-Por eso: TRES ideas y ni una más, cada una con 6–7 s en pantalla, la pieza funcionando de verdad y una pausa para mirarla:
+Regla 5 (Javi, 10-12): «hay que explicarlo lentamente y mejor porque hay momentos donde no llama la atención; quiero que todo lo que se
+vea sea perfecto y espectacular, que nadie haya visto y le impresione ver» (`engine/REGLAS.md`).
+Arranque (Javi, 10-12): directo con quién lo ha hecho, como una noticia («Ferrari ha hecho…»); nada de «Este motor…» / «Este coche…».
+«Mercedes ha hecho» = YASA, su empresa de motores (100 % de Mercedes-Benz desde 2021; ver FUENTES.md).
+Solo DOS ideas, cada una con ≈ 6–7 s y la pieza funcionando de verdad:
   (1) cómo gira: las bobinas se encienden una tras otra y los imanes las persiguen;
-  (2) un motor normal es una lata con los imanes cerca del eje;
-  (3) el truco (la respuesta): los imanes en el borde de un plato = empujar una puerta desde el pomo y no junto a las bisagras.
-Bucle abierto: «Y su truco lo usas tú cada vez que abres una puerta» (≈ 12 s) → la respuesta, con el mejor plano, en la frase 7 (≈ 39–46 s).
+  (2) el truco: un motor normal tiene los imanes cerca del eje (empujar una puerta junto a las bisagras); este, en el borde de un plato
+      (empujar desde el pomo).
+Bucle abierto: «Y su truco lo usas tú al abrir una puerta» (≈ 10 s) → la respuesta, con el mejor plano, en la frase 6 (≈ 29–34 s).
 
 MUNDO: estudio negro con suelo de espejo oscuro y dos tiras de luz largas (luz de anuncio de producto: los metales se leen por sus reflejos).
 Plata, acero oscuro y cobre. El único color es el cobre de las bobinas, que se pone naranja-blanco cuando le llega la corriente.
@@ -15,11 +17,10 @@ El hilo de todo el vídeo: POLVO DE HIERRO flotando que dibuja el campo magnéti
 pero en el aire y moviéndose con el motor. Si Javi lo prefiere en blanco (como el Bugatti), se cambia el fondo; las piezas valen igual.
 Cámara: una sola y continua; tranquila, con UN acento por idea (`engine/REFERENCIAS.md`); cortes escondidos en la oscuridad.
 
-VOZ: 123 palabras. Danny a velocidad 0,9–0,95. ‖ = silencio con la imagen enseñando la idea. Tiempos aproximados hasta tener la voz.
-Arranque (Javi, 10-12): directo con quién lo ha hecho, como una noticia («Ferrari ha hecho…», «Tesla…», «McLaren…»); nada de «Este
-motor…» / «Este coche…». «Mercedes ha hecho» = YASA, su empresa de motores (100 % de Mercedes-Benz desde 2021; ver FUENTES.md).
+VOZ: ≈ 105 palabras, 8 frases. Danny a velocidad 0,9–0,95 → ≈ 42–44 s de voz + silencios cortos (‖) = 45 s.
+Tiempos aproximados hasta tener la voz.
 
-1 [CLAVE · gancho · 0,0–5,5 s] «Mercedes ha hecho un motor de menos de trece kilos… con más de mil caballos.» ‖ 0,4 s
+1 [CLAVE · gancho · 0,0–5,6 s] «Mercedes ha hecho un motor de menos de trece kilos… con más de mil caballos.» ‖ 0,3 s
   Fotograma 0: la cámara va a ras del disco que gira a tope, a dos dedos de los imanes, que pasan por debajo como un tren de plata;
   encima, el polvo de hierro dibuja arcos que tiemblan con cada imán. Sonido ya en marcha (zumbido agudo).
   LO NUNCA VISTO: ir subido en un motor, viendo su campo magnético.
@@ -27,18 +28,18 @@ motor…» / «Este coche…». «Mercedes ha hecho» = YASA, su empresa de moto
   «trece kilos» → en el suelo, bajo el disco, se escribe con luz «12,7 KG».
   «mil caballos» → el disco se embala, el polvo se arremolina y sube un contador «0 → 1.000 CV».
 
-2 [CLAVE · contraste · 5,9–11 s] «Los mismos que el V16 del Bugatti… que pesa como veinte de estos.» ‖ 0,4 s
+2 [CLAVE · contraste · 5,9–10,8 s] «Los mismos que el V16 del Bugatti… que pesa como veinte de estos.» ‖ 0,3 s
   «V16» → el motor del Bugatti (el de `projects/tourbillon/web/motor.js`) cae desde arriba sobre el plato izquierdo de una báscula gigante
   de dos brazos: golpe seco y polvo; el disco, en el otro plato, sale despedido hacia arriba y vuelve a caer. «252 KG» bajo el V16.
-  «veinte de estos» → llueven discos iguales y se apilan como monedas en el plato derecho (contador 1…20, un clic metálico cada uno)
-  hasta que el brazo queda recto justo en el 20.
+  «veinte de estos» → llueven discos iguales y se apilan como monedas en el plato derecho (contador 1…20 en ≈ 1,5 s, un clic metálico cada
+  uno) hasta que el brazo queda recto justo en el 20.
   LO NUNCA VISTO: el motor de un superdeportivo pesado contra motores eléctricos.
 
-3 [CLAVE · bucle abierto · 11,4–16,5 s] «Y su truco lo usas tú cada vez que abres una puerta.» ‖ 0,6 s
+3 [CLAVE · bucle abierto · 11,1–14,6 s] «Y su truco lo usas tú al abrir una puerta.» ‖ 0,4 s
   «puerta» → delante de la báscula se levanta una puerta alta de acero (una losa con bisagras y pomo, como de cámara acorazada); se abre
   sola hacia dentro y la cámara la cruza: corte escondido en la oscuridad del hueco.
 
-4 [CLAVE · idea 1 · 17–24 s] «Dentro, unas bobinas de cobre se encienden una tras otra… y los imanes las persiguen.» ‖ 0,8 s
+4 [CLAVE · idea 1 · 15,0–21,6 s] «Dentro, unas bobinas de cobre se encienden una tras otra… y los imanes las persiguen.» ‖ 0,5 s
   Al salir de la oscuridad: el motor despiezado en el aire. Los dos platos de imanes, separados (uno arriba, otro abajo), y en medio el
   anillo de bobinas de cobre.
   «se encienden una tras otra» → una luz naranja-blanca corre por el anillo, bobina a bobina, y el polvo de hierro atraviesa cada bobina
@@ -47,36 +48,33 @@ motor…» / «Este coche…». «Mercedes ha hecho» = YASA, su empresa de moto
   LO NUNCA VISTO: la cámara va DENTRO del hueco entre los imanes y las bobinas, viéndolas pasar como un túnel.
   Etiquetas finas con línea: «• BOBINAS DE COBRE», «• IMANES».
 
-5 [CLAVE · idea 2 · 24,8–31 s] «Un motor normal hace lo mismo… pero es una lata, con los imanes cerca del eje.» ‖ 0,5 s
-  Las piezas se cierran solas (clac) y el disco se aparta; entra a su lado un motor eléctrico normal (cilindro plateado).
-  «lata» → se vuelve de cristal (rayos X con fundido de verdad, `renderFundido` del Tourbillon): bobinas por fuera y, dentro, el rotor
-  con los imanes girando cerca del eje. Cota de ingeniería: «r» corta del eje a los imanes; «• IMANES CERCA DEL EJE».
+5 [CLAVE · idea 2, la pregunta · 22,1–29,0 s] «Un motor normal tiene esos imanes cerca del eje: como empujar una puerta junto a las bisagras.» ‖ 0,5 s
+  «motor normal» → las piezas se cierran solas (clac) y el disco se aparta; entra a su lado un motor eléctrico normal (cilindro plateado)
+  que se vuelve de cristal (rayos X con fundido de verdad, `renderFundido` del Tourbillon): bobinas por fuera y, dentro, el rotor con los
+  imanes girando cerca del eje. Cota de ingeniería: «r» corta del eje a los imanes.
+  «puerta» → la cota «r» se convierte en la puerta de acero vista desde arriba y la cámara baja a su lado (puerta enorme, cámara baja).
+  «junto a las bisagras» → una flecha de luz «FUERZA» empuja a un palmo de las bisagras: la puerta cruje y apenas se mueve (2–3°); la aguja
+  de un medidor se va al rojo.
 
-6 [CLAVE · idea 3, la pregunta · 31,5–38 s] «Empujar cerca del eje cuesta: prueba a abrir una puerta empujando junto a las bisagras.» ‖ 0,8 s
-  La cota «r» se convierte en la puerta de acero vista desde arriba y la cámara baja a su lado (puerta enorme, cámara baja).
-  «junto a las bisagras» → una flecha de luz «FUERZA» empuja a un palmo de las bisagras: la puerta cruje y apenas se mueve (2–3°);
-  la aguja de un medidor se va al rojo.
-
-7 [CLAVE · LA RESPUESTA · 38,8–46 s] «Este empuja desde el pomo: es un plato con los imanes en el borde, lejos del eje.» ‖ 1,0 s
+6 [CLAVE · LA RESPUESTA · 29,5–34,6 s] «Este empuja desde el pomo: sus imanes van en el borde de un plato.» ‖ 0,6 s
   «pomo» → la flecha se va al borde, al pomo: la puerta se abre de golpe… y no para: sigue girando sobre sus bisagras, vuelta entera,
   dejando una estela de luz; con cada vuelta salen más hojas hasta que se funden en un plato (bisagra = eje, pomo = imán).
-  «imanes en el borde» → los pomos se vuelven los imanes del borde y el plato es el disco del motor; cota «R» larga.
-  «lejos del eje» → el disco se embala y el polvo de hierro gira en un remolino enorme por el borde. Plano héroe: el motor entero.
+  «borde de un plato» → los pomos se vuelven los imanes del borde y el plato es el disco del motor; cota «R» larga; el disco se embala y
+  el polvo de hierro gira en un remolino enorme por el borde. Plano héroe: el motor entero.
   LO NUNCA VISTO: una puerta que se convierte en un motor.
 
-8 [CLAVE · final · 47–52 s] «Y ya va en un coche: el nuevo AMG eléctrico lleva tres.» ‖ 0,8 s
-  «coche» → alrededor del disco empieza a dibujarse un coche con líneas de luz.
-  «tres» → salen tres discos (los de serie, algo más gruesos, «24 KG» cada uno) y vuelan a su sitio, uno delante y dos detrás, mientras
-  alrededor se dibuja el coche con líneas de luz y se vuelve de cristal (rayos X: nada de primeros planos de carrocería).
-  Contador «1.169 CV». El coche arranca hacia la cámara.
+7 [CLAVE · final · 35,2–40,0 s] «Y ya está en un coche: el nuevo AMG eléctrico lleva tres.» ‖ 0,4 s
+  «coche» → alrededor del disco se dibuja un coche con líneas de luz que se vuelve de cristal (rayos X: nada de primeros planos de
+  carrocería). «tres» → salen tres discos (los de serie, algo más gruesos, «24 KG» cada uno) y vuelan a su sitio, uno delante y dos
+  detrás. Contador «1.169 CV». El coche arranca hacia la cámara.
 
-9 [CIERRE · 54–59 s] «Mándaselo a quien cree que un motor potente tiene que ser grande.»
+8 [CIERRE · 40,4–45,0 s] «Mándaselo a quien cree que más grande es más potente.»
   La cámara se mete en el motor trasero del coche que pasa y acaba otra vez a ras del disco girando: bucle con el fotograma 0.
 
 SONIDO (biblioteca del canal + `sonido.py`; la clave de ElevenLabs sigue en 401): zumbido eléctrico que sube con las vueltas; golpe grave
 del V16 en la báscula; un clic metálico por cada disco (20); crujido de la puerta y su golpe al abrirse; zumbido con chispazo suave en
 cada bobina; arrancada del coche. Sin música. −15 LUFS.
 
-ANTES DE CONSTRUIR TODO: fotogramas de estilo de las frases 1, 2, 4 y 7 para Javi.
+ANTES DE CONSTRUIR TODO: fotogramas de estilo de las frases 1, 2, 4 y 6 para Javi.
 ANTES DE ENTREGAR: medir la atención en la vista previa (ningún tramo de más de 1,5 s sin cambio visible ni más de 3 s con el mismo
 encuadre sin que pase algo nuevo) y `engine/saltos.py`.

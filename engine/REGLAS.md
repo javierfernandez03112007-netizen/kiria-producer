@@ -28,8 +28,9 @@
 5. **Más despacio, mejor explicado y todo espectacular (Javi, 10-12-2026: «hay que explicarlo lentamente y mejor porque hay momentos donde
    no llama la atención; quiero que todo lo que se vea sea perfecto y espectacular, que nadie haya visto y le impresione ver»).**
    - **Pocas ideas, explicadas despacio**: dos o tres como mucho. Cada una ≈ 6–7 s en pantalla con la pieza funcionando de verdad, una
-     comparación que se entienda sin pensar (empujar una puerta junto a las bisagras) y una pausa para mirarla. Guion de ≈ 120–130 palabras
-     (no 145); voz a velocidad 0,9–0,95 y silencios de 0,5–1 s detrás de cada idea clave, con la imagen enseñándola.
+     comparación que se entienda sin pensar (empujar una puerta junto a las bisagras) y una pausa para mirarla. Guion corto: ≈ 105 palabras
+     para 45 s (Javi, 10-12: «45 segundos de vídeo»), ≈ 125 para 55 s; voz a velocidad 0,9–0,95 y silencios cortos detrás de cada idea
+     clave, con la imagen enseñándola. Si no cabe, se quita una idea, nunca se acelera.
    - **Ningún plano de paso**: cada segundo enseña algo que impresiona y que no sale en otros vídeos: lo invisible a la vista (campos,
      fuerzas, calor, corrientes), la cámara dentro de la pieza a su escala, cámara lenta de lo rapidísimo, una transformación imposible (la
      puerta que se convierte en el motor), pesos y tamaños contra algo que se reconoce (una báscula). En el plan de imagen, cada frase lleva

@@ -717,6 +717,10 @@ datos oficiales, respuesta al final y pregunta de bando al cierre («¿abogado o
   👤 **Javi (10-12, tras leer el guion): «No des información de este motor este coche… empieza directo, Ferrari ha hecho…, Tesla, McLaren…»**
   → la primera frase pasa a «Mercedes ha hecho un motor de menos de trece kilos… con más de mil caballos» y la 8 a «Y ya va en un coche: el
   nuevo AMG eléctrico lleva tres» (123 palabras). Regla en `engine/HOOKS.md` («Empezar directo: quién lo ha hecho»).
+  👤 **Javi (10-12): «45 segundos de vídeo»** (como la sentadilla) → 8 frases, ≈ 105 palabras y solo dos ideas: (1) las bobinas se encienden
+  una tras otra y los imanes las persiguen; (2) la lata con los imanes cerca del eje = empujar junto a las bisagras, y este = desde el pomo
+  (la lata y la puerta van en una sola frase). Bucle «Y su truco lo usas tú al abrir una puerta»; cierre «Mándaselo a quien cree que más
+  grande es más potente». Voz a 0,9–0,95.
 - **«El ascensor de Otis» (`projects/ascensor/`, guion del 7-12-2026): Javi (6-12): «Vamos con el siguiente y por favor perfecto que sea
   de enganche que no puedas parar de verlo vamos a cambiar los inicios».** Tema: la idea recomendada que quedaba del 6-12 (quedan la primera
   radiografía y el código de barras). **Inicio nuevo** (`engine/HOOKS.md`, «Inicios nuevos»), sacado de Metricool del 7-12 («Reel Skip
