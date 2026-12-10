@@ -286,7 +286,8 @@ function espera(t, r) {
 
 // ================================================================== TRAMOS DE ARCHIVO (dirN.js): cada pieza dirige su trozo del tiempo
 // Contrato (dir2.js, dir3.js, dir5.js, dir6.js, dir7.js, dir8.js; los que existan se cargan solos, ver ARCHIVOS):
-//   export const tramo = { nombre, desde: M => s, hasta: M => s }   [desde, hasta) en segundos, con las marcas de la voz M (historia.js)
+//   export const tramo = { nombre, desde: (M, F) => s, hasta: (M, F) => s }   [desde, hasta) en segundos, con las marcas de la voz M y
+//                                       las frases F (historia.js: F[n] = [inicio, fin] de la frase n)
 //   export async function preparar(K)   una vez al cargar (con M ya leído de la voz): construye sus piezas, las cuelga en K.scene y las
 //                                       registra con K.pieza(nombre, objeto) (así el director las esconde fuera de su tramo)
 //   export function dirige(t, r, K)     el instante t (se llama en cada subfotograma, t puede ir ±4 ms): estado de las piezas, cámara
@@ -321,7 +322,7 @@ async function cargarTramos() {
     if (!hay) continue;
     const mod = await import(url.href);                    // si el archivo existe y falla, que falle a lo grande
     await mod.preparar(K);
-    TRAMOS.push({ nombre: mod.tramo.nombre || a, desde: mod.tramo.desde(M), hasta: mod.tramo.hasta(M), dirige: mod.dirige });
+    TRAMOS.push({ nombre: mod.tramo.nombre || a, desde: mod.tramo.desde(M, F), hasta: mod.tramo.hasta(M, F), dirige: mod.dirige });
   }
   TRAMOS.sort((a, b) => a.desde - b.desde);
   console.log('tramos: ' + TRAMOS.map(x => `${x.nombre} ${x.desde.toFixed(2)}–${x.hasta.toFixed(2)}`).join(' · '));
