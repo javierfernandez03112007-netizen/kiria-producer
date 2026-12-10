@@ -4,9 +4,10 @@ Los instantes salen de la voz (tiempos.json): son las mismas marcas que web/hist
 de 20 discos, la luz que corre por las bobinas, la arrancada del coche) están en las constantes de abajo: hay que dejarlas IGUAL que en
 web/historia.js cuando esté hecho.
 
-Efectos: de la biblioteca del canal (projects/*/assets/sfx) y, lo que no está en ella (el zumbido del motor eléctrico que sube y baja con las
-vueltas, las bobinas que se encienden una tras otra, la puerta que no para de girar), SINTETIZADO aquí y en sonido.py (el del Tourbillon): la
-clave de ElevenLabs sigue sin llegar (401), así que no se pueden generar.
+Efectos: de la biblioteca del canal (projects/*/assets/sfx) y, lo que no está en ella (el motor eléctrico, las bobinas que se encienden una
+tras otra, la puerta que no para de girar), SINTETIZADO aquí y en sonido.py (el del Tourbillon): la clave de ElevenLabs sigue sin llegar
+(401), así que no se pueden generar. El motor suena SOLO en tres momentos (Javi, 10-12: «reduce el sonido del motor, úsalo pocas veces en
+momentos indicados y que suene a motor»): ver motores().
 
     python3 compose_motor.py [--test t1 t2 …] [--sfx]      (FRAMES_DIR=out/prev FPS_IN=30 para la vista previa)
 """
@@ -19,6 +20,8 @@ from multiprocessing import Pool
 
 import cv2
 import numpy as np
+from scipy.interpolate import PchipInterpolator
+from scipy.signal import fftconvolve
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(ROOT, "..", ".."))
@@ -96,7 +99,7 @@ def sample(name, sr=SR):                          # mono, sin el silencio del pr
 
 def times():
     k = lambda w, li, n=1: at(w, li, n)
-    return dict(motor=k("motor", 1), trece=k("trece", 1), mil=k("mil", 1), caballos=k("caballos", 1),
+    return dict(motor=k("motor", 1), trece=k("trece", 1), con=k("con", 1), mil=k("mil", 1), caballos=k("caballos", 1),
                 los2=k("Los", 2), v16=k("V16", 2), bugatti=k("Bugatti", 2), veinte=k("veinte", 2),
                 truco=k("truco", 3), usas=k("usas", 3), abrir=k("abrir", 3), puerta3=k("puerta", 3),
                 dentro=k("Dentro", 4), bobinas=k("bobinas", 4), encienden=k("encienden", 4), imanes4=k("imanes", 4), persiguen=k("persiguen", 4),
@@ -122,25 +125,75 @@ def sm(x, a, b):
     t = np.clip((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t)
 
 
-def suave(x, f=6):
-    """Sin escalones (paso bajo) y sin arrancar de cero: el filtro empieza ya en el primer valor (si no, el bucle tendría un «arranque»)."""
-    return so.lp(x - x[0], f, 1) + x[0]
+def pchip(keys, t):
+    """keys = [(segundo, valor), …] → el valor en cada t, suave y sin pasarse."""
+    ts, vs = zip(*keys)
+    return PchipInterpolator(ts, vs)(np.clip(t, ts[0], ts[-1]))
 
 
-def zumbido(giro, f0=110.0, f1=1000.0, seed=21, fase_fin=None):
-    """Motor eléctrico de flujo axial: zumbido limpio que sube con el giro (0–1): la nota del rotor, su octava, un subarmónico que le da
-    cuerpo y un poco del silbido del inversor. Giro 0 = silencio. fase_fin = muestra en la que la fase debe volver a cero (bucle sin costura:
-    se corrige la frecuencia, menos de 1 Hz, en el último segundo y medio antes de esa muestra)."""
-    r = np.random.default_rng(seed); n = len(giro)
-    f = f0 + (f1 - f0) * giro
-    if fase_fin:
-        ph_fin = 2 * np.pi * f[:fase_fin].sum() / SR; per = 4 * np.pi           # el subarmónico (½) también tiene que cerrar
-        d = ph_fin % per; adj = -d if d < per / 2 else per - d
-        L = int(1.5 * SR); f[fase_fin - L:fase_fin] += adj / (2 * np.pi) / (L / SR)
-    ph = 2 * np.pi * np.concatenate([[0.0], np.cumsum(f)[:-1]]) / SR
-    y = np.sin(ph) * 0.55 + np.sin(2 * ph + 0.7) * 0.22 + np.sin(0.5 * ph) * 0.30 + np.sin(3 * ph + 0.2) * 0.08
-    inv = so.bp(r.standard_normal(n), 6000, 9000) * 0.03 * giro
-    return (y + inv) * np.clip(giro * 4, 0, 1)
+def lento(r, n, f=4.0):
+    """Ruido lento (± 1, hasta ≈ f Hz): lo que varía cada armónico de un motor de verdad (ningún imán ni ninguna bobina es igual)."""
+    k = int(n / SR * f * 2) + 4
+    x = so.lp(np.interp(np.arange(n), np.linspace(0, n, k), r.standard_normal(k)), f)
+    return x / (np.abs(x).max() + 1e-9)
+
+
+# los órdenes del motor (frecuencia = orden × vueltas por segundo del eje) y su peso. 8 pares de polos: la fuerza magnética late 16 veces
+# por vuelta → mandan el 16 y el 32 (el «iiiin» que sube con las vueltas), algo del 8, el 24 y el 48; las 18 ranuras del estátor dan el
+# 18 y el 14, que baten con el 16 (eso es la aspereza, el «rrr» que hace que suene a motor y no a un tono); el 1 y el 2: el desequilibrio
+# del rotor (el temblor grave). Los demás, poco y al azar.
+ORDENES = {1: 0.30, 2: 0.20, 8: 0.22, 14: 0.15, 16: 1.0, 18: 0.26, 24: 0.16, 32: 0.42, 34: 0.10, 40: 0.07, 48: 0.16, 64: 0.06}
+
+
+def motor_e(giro, carga, seed=41, fmax=70.0, engranaje=0.0):
+    """Motor eléctrico que suena a motor (sintetizado como el V16 de sonido.py, por órdenes del giro del eje, no como un tono).
+    giro (0–1: las vueltas del eje / las máximas, fmax vueltas/s) y carga (0–1: cuánto empuja), un valor por muestra.
+      · los órdenes de ORDENES, cada uno con su variación lenta; con carga, más armónicos altos y más saturación (acelerando a fondo suena
+        más áspero y más fuerte);
+      · el inversor: dos bandas que se separan de su portadora al subir el giro (el «iiu» de los eléctricos al arrancar), muy flojo;
+      · el aire que mueve el rotor, los rodamientos y la carcasa que tiembla con el par;
+      · engranaje (0–1): la reductora de un coche (orden no entero, con bandas a ± 1): el silbido de los eléctricos de carreras.
+    Sin normalizar: suena más fuerte con más giro y más carga (a tope, pico ≈ 1)."""
+    r = np.random.default_rng(seed); n = len(giro); t = np.arange(n) / SR
+    fs = fmax * giro                                                   # vueltas por segundo
+    ph = 2 * np.pi * np.cumsum(fs) / SR
+    amp = r.uniform(0.006, 0.03, 65) * np.where(np.arange(65) < 40, 1.0, 0.5)
+    for m, a in ORDENES.items(): amp[m] = a
+    fase = r.uniform(0, 2 * np.pi, 65); tilt = 0.5 * (carga - 0.4)
+    y = np.zeros(n)
+    for m in range(1, 65):
+        f = m * fs
+        g = amp[m] * np.clip((10000 - f) / 3000, 0, 1) * (np.maximum(f, 40) / 900.0) ** tilt
+        y += g * (1 + 0.3 * lento(r, n)) * np.sin(m * ph + fase[m])
+    y *= 1 + 0.22 * np.sin(ph + fase[0]) + 0.08 * np.sin(2 * ph + fase[1])     # el rotor no está perfectamente centrado: late una vez por vuelta
+    if engranaje:
+        for o, a in ((23.4, 0.5), (22.4, 0.15), (24.4, 0.15), (46.8, 0.18)):
+            g = engranaje * a * (0.4 + 0.6 * carga) * np.clip((10000 - o * fs) / 3000, 0, 1)
+            y += g * (1 + 0.25 * lento(r, n)) * np.sin(o * ph + r.uniform(0, 2 * np.pi))
+    y /= np.abs(y).max() + 1e-9
+    pc = 2 * np.pi * 5200.0 * t
+    inv = (np.sin(pc + 16 * ph) + np.sin(pc - 16 * ph)) * 0.018 * np.clip(giro * 8, 0, 1) * (1 - sm(giro, 0.35, 0.8))
+    ru = r.standard_normal(n)
+    aire = (so.bp(ru, 250, 900) * (1 - giro) + so.bp(ru, 700, 2600) * giro + so.bp(ru, 2200, 6500) * giro ** 2 * 0.5) * giro ** 1.5
+    aire = aire / (np.abs(aire).max() + 1e-9) * 0.22 * (1 + 0.3 * np.sin(2 * ph))
+    rodamientos = so.hp(r.standard_normal(n), 4500) * 0.015 * giro
+    carcasa = so.lp(r.standard_normal(n), 110, 4); carcasa *= 0.25 * carga * np.sqrt(giro) / (np.abs(carcasa).max() + 1e-9)
+    x = y + inv + aire + rodamientos + carcasa
+    drive = 1.2 + 1.6 * carga
+    x = np.tanh(x * drive) / np.tanh(drive)
+    x = so.pico_eq(x, 1100, 3, 1.0); x = so.pico_eq(x, 2900, -4, 1.3); x = so.hp(so.lp(x, 8500), 30)
+    return x * (0.12 + 0.88 * giro ** 0.8) * (0.55 + 0.45 * carga)
+
+
+def sala(x, rt=0.5, wet=0.3, seed=3):
+    """El estudio: primeras reflexiones (el suelo, que brilla, y las paredes) y una cola corta; el motor suena en un sitio, no dentro de la
+    cabeza. Devuelve x con la cola (más largo)."""
+    r = np.random.default_rng(seed); n = int(rt * SR); t = np.arange(n) / SR
+    cola = so.lp(r.standard_normal(n), 4500) * np.exp(-6.9 * t / rt) * (t > 0.015)
+    ir = cola / np.sqrt(np.sum(cola ** 2)) * np.sqrt(0.5)
+    for d, g in ((0.006, 0.5), (0.013, 0.35), (0.019, 0.3), (0.027, 0.22)): ir[int(d * SR)] += g
+    out = np.concatenate([x, np.zeros(n)]); w = fftconvolve(x, ir); out[:len(w)] += w * wet
+    return out
 
 
 def bobina(f=180.0, seed=0):
@@ -162,23 +215,66 @@ def puerta_gira(dur, r0=0.9, r1=7.5, seed=23):
     return so.norma(y)
 
 
-def cama(T_, Z, n):
-    """Los dos zumbidos: el disco (flujo axial) y el motor normal de la frase 5. Tras FIN, lo del principio (bucle)."""
-    t = np.arange(n) / SR
-    G = [(0.0, 0.5), (T_["mil"] - 0.05, 0.5), (T_["caballos"] + 0.35, 1.0), (4.60, 1.0),
-         (5.45, 0.0),                                                                                     # «mil caballos»: se embala; sube a la báscula y se posa parado (dir2: 4,55 → 5,45)
-         (T_["imanes4"] - 0.17, 0.0), (T_["persiguen"] + 0.3, 0.55), (20.80, 0.55),                     # los imanes persiguen a la luz: arrancan (main.js: wPlatos)
-         (21.40, 0.0),                                                                                    # frenan y se cierran (dir5: 20,8 → 21,4)
-         (T_["plato"] - 0.25, 0.0), (T_["plato"] + 0.9, 1.0), (T_["coche"] - 0.6, 1.0), (T_["coche"], 0.55),   # la puerta hecha plato se embala
-         (Z["arranca"] - 0.05, 0.55), (Z["arranca"] + 0.9, 1.0), (Z["dentro"] + 0.2, 1.0), (Z["dentro"] + 1.2, 0.5),
-         (END, 0.5), (END + 2.0, 0.5)]
-    giro = np.clip(suave(np.interp(t, *zip(*G))), 0, 1)
-    disco = so.norma(zumbido(giro, fase_fin=int(round(END * SR))), 1.0)
-    # el motor normal (frase 5): sus imanes, cerca del eje, giran en los rayos X
-    g2 = np.clip(suave(np.interp(t, [0, T_["tiene"] - 0.05, T_["tiene"] + 0.4, T_["puerta5"] - 0.2, T_["puerta5"] + 0.3, END + 2],
-                                 [0, 0, 0.35, 0.35, 0, 0])), 0, 1)
-    normal = so.norma(zumbido(g2, 80.0, 620.0, seed=31) + 1e-9, 1.0) * 0.8
-    return disco + normal
+def tramo(t0, t1):
+    n = int(round((t1 - t0) * SR)); return n, t0 + np.arange(n) / SR
+
+
+def motor_frase1(T_):
+    """1 · «…con más de mil caballos»: el disco se embala con el contador (main.js, F1.w: de 0,3 a 2,7 vueltas/s entre «con» − 0,05 y
+    «mil» + 0,35), sigue a tope y, al despegar hacia la báscula (dir2.js: ARRANCA 4,55), frena hasta pararse al posarse (POSA 5,45: el clunk)."""
+    t0, t1 = 2.70, 5.55; n, t = tramo(t0, t1)
+    con, mil, mot = T_["con"] + 0.03, T_["mil"] + 0.03, T_["motor"] + 0.03          # las marcas de historia.js (el comienzo de la palabra)
+    w = lambda s: 0.25 + 0.05 * sm(s, 0.5, mot + 0.7) + 2.4 * sm(s, con - 0.05, mil + 0.35)
+    x = np.clip((t - 4.55) / 0.90, 0, 1)
+    giro = np.where(t < 4.55, w(t), w(4.55) * (1 - 3 * x * x + 2 * x ** 3)) / 2.7      # dir2.js, angVuelo: frena hasta 0 en POSA
+    carga = pchip([(2.70, 0.9), (3.70, 0.9), (3.95, 0.35), (4.50, 0.35), (4.62, 0.7), (5.30, 0.55), (5.50, 0.2)], t)
+    return t0, motor_e(giro, carga, seed=41) * sm(t, 2.74, 2.92) * (1 - sm(t, 5.38, 5.50))
+
+
+def motor_heroe(T_):
+    """2 · Plano héroe: el estátor y el plato de arriba se cierran sobre el rotor («clac», dir6.js: T.clac = «plato» + 0,95 ≈ 31,20) y el
+    motor arranca de verdad (el remolino de polvo de hierro crece); la cámara gira alrededor y se aleja: se va antes de la frase 7 (33,03)."""
+    c = T_["plato"] + 0.95
+    t0, t1 = c - 0.02, c + 2.0; n, t = tramo(t0, t1)
+    giro = pchip([(c, 0.25), (c + 0.08, 0.30), (c + 0.62, 0.93), (c + 1.0, 1.0), (t1, 1.0)], t)
+    carga = pchip([(c, 1.0), (c + 0.55, 0.95), (c + 0.9, 0.4), (t1, 0.35)], t)
+    return t0, motor_e(giro, carga, seed=43) * sm(t, c - 0.01, c + 0.05) * (1 - sm(t, c + 1.15, c + 1.95))
+
+
+def motor_coche(T_, Z):
+    """3 · El coche arranca hacia la cámara (coche.js: 26 m/s² durante 1 s desde «tres» + 1,25) y le pasa al lado; la cámara se engancha
+    detrás del motor de atrás (arranque + 0,66 → + 1,08) y se mete en él; el motor se suelta (dentro + 0,06) y se va parando (dentro + 0,2 →
+    + 1,2). Distancia y Doppler de verdad: la cámara quieta en (2,05; 1,30; −9) de la escena y el coche (su centro) en (0; 0,5; −s)."""
+    arr, den, c = Z["arranca"], Z["dentro"], 343.0
+    t0, t1 = arr - 0.08, den + 1.0
+    n, tau = tramo(t0 - 0.05, t1)                                     # el tiempo del coche (lo que suena allí)
+    d = np.clip(tau - arr, 0, None); v = 26 * np.minimum(d, 1.0)
+    giro = (0.10 + 0.90 * np.minimum(d, 1.0) ** 0.85) * (1 - 0.85 * sm(tau, den + 0.2, den + 1.2))
+    carga = pchip([(arr - 0.1, 1.0), (arr + 0.95, 1.0), (arr + 1.15, 0.5), (den + 0.15, 0.5), (den + 0.35, 0.15), (t1, 0.1)], tau)
+    xs = motor_e(giro, carga, seed=47, engranaje=0.8)
+    xs += so.norma(so.rodadura(v) + 1e-9, 0.35) * sm(tau, arr, arr + 0.3) * (1 - sm(tau, den - 0.1, den + 0.3))   # ruedas y aire
+    xs *= sm(tau, arr - 0.07, arr + 0.02)
+    m, t = tramo(t0, t1)                                              # el tiempo de la cámara (lo que oye)
+    dd = np.clip(t - arr, 0, None); s = 13 * np.minimum(dd, 1.0) ** 2 + 26 * np.maximum(dd - 1.0, 0)
+    centro = np.stack([np.zeros(m), np.full(m, 0.5), -s], 1)
+    motor = np.stack([np.full(m, 0.058), np.full(m, 0.40), 1.34 - s], 1)              # el de atrás a la derecha (DC.huecos[2] en la escena)
+    KD = [(arr + 0.89, 1.99, 0.90, 0.00), (arr + 1.03, 1.15, 0.95, 0.72), (den, 0.66, 0.58, 0.90), (den + 0.30, 0.50, 0.34, 0.72),
+          (den + 0.70, 0.46, 0.25, 0.62)]                                               # coche.js, cámara D (detrás del motor de atrás)
+    off = np.stack([np.interp(t, [k[0] for k in KD], [k[i] for k in KD]) for i in (1, 2, 3)], 1)
+    bD = sm(t, arr + 0.66, arr + 1.08)[:, None]
+    cam = np.array([2.05, 1.30, -9.0]) * (1 - bD) + (motor + off) * bD
+    r = np.linalg.norm(cam - (centro * (1 - bD) + motor * bD), axis=1)
+    y = np.interp(t - r / c, tau, xs) * np.minimum(1.0, 2.2 / r)                    # retardo (Doppler) y distancia (1 a 2,2 m: al pasar)
+    return t0, y * (1 - sm(t, den + 0.5, den + 1.0))
+
+
+def motores(T_, Z, n, habla, g_hueco=0.088, g_voz=0.025):
+    """El motor, solo en sus tres momentos, en la sala; más bajo mientras habla Javi (habla: 0–1, un valor por muestra). Niveles medidos
+    (sonoridad momentánea, la voz ≈ −13 LUFS al hablar): ≈ −21 en los huecos y ≈ −29 bajo la voz; la cama de antes iba a −16 y −24."""
+    out = np.zeros(n + SR)
+    for (t0, y), g in ((motor_frase1(T_), 1.0), (motor_heroe(T_), 0.72), (motor_coche(T_, Z), 1.16)):
+        y = sala(y) * g; s = int(round(t0 * SR)); e = min(len(out), s + len(y)); out[s:e] += y[:e - s]
+    return out[:n] * (g_hueco - (g_hueco - g_voz) * habla)
 
 
 def sfx_track(path):
@@ -197,12 +293,11 @@ def sfx_track(path):
         fo = min(len(x), int(fade_ * SR)); x[len(x) - fo:] *= np.cos(np.linspace(0, np.pi / 2, fo)) ** 2
         mezcla(x, t0, g)
 
-    # la cama: el zumbido del motor, bajo la voz; algo más alto donde no habla nadie. Cierra en fase con el principio (bucle sin costura)
+    # el motor: solo en tres momentos (motores()), más bajo mientras habla Javi. Antes y después, nada: el bucle no tiene costura
     nE = int(round(END * SR)); t = np.arange(nE) / SR
     habla = np.zeros(nE)
     for l in LINES: habla = np.maximum(habla, sm(t, l["start"] - 0.15, l["start"] + 0.05) * (1 - sm(t, l["end"] + 0.05, l["end"] + 0.35)))
-    habla = np.maximum(habla, sm(t, END - 0.45, END - 0.02) * habla[0])      # el final acaba al nivel del principio (la voz empieza en el 0)
-    mezcla(cama(T_, Z, nE) * (0.18 - 0.11 * habla), 0.0)
+    mezcla(motores(T_, Z, nE, habla), 0.0)
 
     # 1 · «trece kilos»: «12,7 KG» se escribe con luz en el suelo; «mil caballos»: el contador sube y el disco se embala
     put("robot_neuronas/monta", T_["motor"] + 0.12, 0.6, 0.20, 0.2)          # «motor»: el motor abierto se cierra de golpe (main.js: M.motor + 0,10)

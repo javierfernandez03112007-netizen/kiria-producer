@@ -62,6 +62,11 @@ esto, `CLAUDE.md` y los `.md` de `engine/` son la memoria. Actualízala cuando c
   y solo se vio en el montaje. Comprobación rápida: una hoja con la franja y 1180–1700 cada 0,5 s (`ffmpeg -vf fps=2,crop=1080:520:0:1180`)
   y, donde haya un rótulo cerca, fotograma a fotograma; los rótulos que se mueven con la cámara pueden cruzar la franja en las transiciones.
   Arreglar solo el tramo afectado: apartar esos fotogramas de `out/frames`, nuevo `out/base`, el recolector otra vez y uno o dos trozos.
+  (8) **El ruido del motor** (Javi: «reduce el sonido del motor, úsalo pocas veces en momentos indicados y que suene a motor»): nada de
+  camas continuas de tonos puros (un zumbido todo el vídeo cansa y no suena a motor). El motor solo donde se le ve trabajar (aquí 3 veces:
+  se embala, el plano héroe, el coche que arranca y pasa), sintetizado **por órdenes del giro** con aspereza (órdenes vecinos que baten y
+  el rotor que late una vez por vuelta), aire, carcasa y una sala corta (`motor_e()` y `motores()` en `projects/motor_disco/compose_motor.py`).
+  Niveles medidos (sonoridad momentánea): ≈ −21 LUFS en los huecos y ≈ −29 bajo la voz (la voz va a ≈ −13); la cama vieja iba a −16 y −24.
 - Las máquinas «Bomberados · render N» solo aceptan órdenes de la sesión BOMBERADOS (rechazan las de otras sesiones): para los vídeos de
   kiria.ai se crean máquinas propias con `create_session` (4-11-2026: «Lanzamiento · render 1–6», etiqueta `kiria-render-lan`).
 
