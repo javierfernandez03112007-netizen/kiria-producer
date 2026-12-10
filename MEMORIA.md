@@ -66,7 +66,10 @@ esto, `CLAUDE.md` y los `.md` de `engine/` son la memoria. Actualízala cuando c
   camas continuas de tonos puros (un zumbido todo el vídeo cansa y no suena a motor). El motor solo donde se le ve trabajar (aquí 3 veces:
   se embala, el plano héroe, el coche que arranca y pasa), sintetizado **por órdenes del giro** con aspereza (órdenes vecinos que baten y
   el rotor que late una vez por vuelta), aire, carcasa y una sala corta (`motor_e()` y `motores()` en `projects/motor_disco/compose_motor.py`).
-  Niveles medidos (sonoridad momentánea): ≈ −21 LUFS en los huecos y ≈ −29 bajo la voz (la voz va a ≈ −13); la cama vieja iba a −16 y −24.
+  Niveles medidos en la mezcla final (sonoridad momentánea): ≈ −24 LUFS en los huecos (el coche al pasar, −22) y ≈ −32 bajo la voz (la
+  voz va a ≈ −13); la cama vieja iba a −18 y −27. Ojo al medir: `ffmpeg -ac 1` de un WAV estéreo a f32le SUMA los canales (+3 dB); a
+  s16 los promedia. Y si solo cambia el sonido, montar el audio nuevo sobre el vídeo aprobado con `-c:v copy` (la imagen queda idéntica:
+  x264 con VBV y varios hilos no da el mismo archivo dos veces).
 - Las máquinas «Bomberados · render N» solo aceptan órdenes de la sesión BOMBERADOS (rechazan las de otras sesiones): para los vídeos de
   kiria.ai se crean máquinas propias con `create_session` (4-11-2026: «Lanzamiento · render 1–6», etiqueta `kiria-render-lan`).
 

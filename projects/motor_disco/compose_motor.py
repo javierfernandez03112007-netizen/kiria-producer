@@ -270,7 +270,8 @@ def motor_coche(T_, Z):
 
 def motores(T_, Z, n, habla, g_hueco=0.088, g_voz=0.025):
     """El motor, solo en sus tres momentos, en la sala; más bajo mientras habla Javi (habla: 0–1, un valor por muestra). Niveles medidos
-    (sonoridad momentánea, la voz ≈ −13 LUFS al hablar): ≈ −21 en los huecos y ≈ −29 bajo la voz; la cama de antes iba a −16 y −24."""
+    en la mezcla final (sonoridad momentánea; la voz ≈ −13 LUFS al hablar): ≈ −24 en los huecos (el coche al pasar, −22) y ≈ −32 bajo la
+    voz; la cama de antes iba a −18 y −27."""
     out = np.zeros(n + SR)
     for (t0, y), g in ((motor_frase1(T_), 1.0), (motor_heroe(T_), 0.72), (motor_coche(T_, Z), 1.16)):
         y = sala(y) * g; s = int(round(t0 * SR)); e = min(len(out), s + len(y)); out[s:e] += y[:e - s]
