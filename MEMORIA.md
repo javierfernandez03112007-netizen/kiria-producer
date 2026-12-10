@@ -57,7 +57,11 @@ esto, `CLAUDE.md` y los `.md` de `engine/` son la memoria. Actualízala cuando c
   renderizar; (4) las máquinas nuevas «Motor 13 kg · render 1–7» se quedan paradas pidiendo permiso para `send_message` hasta que Javi
   lo da en la app (renderizan y suben, pero no avisan ni aceptan más órdenes); (5) los agentes Opus en paralelo agotaron el límite de 5 h
   (3,5 h perdidas): mejor 2 a la vez y pedirles que sean económicos; (6) escenas grandes por tramos de archivo (`web/dirN.js` con un
-  contrato común en `main.js`): cada agente hace su tramo sin tocar los de los demás.
+  contrato común en `main.js`): cada agente hace su tramo sin tocar los de los demás; (7) **revisar el vídeo YA MONTADO, con los
+  subtítulos**, no solo los fotogramas: el «12,7 KG» escrito en el suelo caía detrás de «trece kilos» (franja de subtítulos ≈ y 1430–1540)
+  y solo se vio en el montaje. Comprobación rápida: una hoja con la franja y 1180–1700 cada 0,5 s (`ffmpeg -vf fps=2,crop=1080:520:0:1180`)
+  y, donde haya un rótulo cerca, fotograma a fotograma; los rótulos que se mueven con la cámara pueden cruzar la franja en las transiciones.
+  Arreglar solo el tramo afectado: apartar esos fotogramas de `out/frames`, nuevo `out/base`, el recolector otra vez y uno o dos trozos.
 - Las máquinas «Bomberados · render N» solo aceptan órdenes de la sesión BOMBERADOS (rechazan las de otras sesiones): para los vídeos de
   kiria.ai se crean máquinas propias con `create_session` (4-11-2026: «Lanzamiento · render 1–6», etiqueta `kiria-render-lan`).
 
