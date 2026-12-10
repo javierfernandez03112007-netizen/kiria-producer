@@ -10,12 +10,13 @@ from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
 FONT = os.path.join(ROOT, "..", "..", "engine", "fonts", "impact.ttf")
-W, H, MINI_Y = 1080, 1920, 150
+W, H, MINI_Y = 1080, 1920, 80
 ARGS = [a for a in sys.argv[1:] if not a.startswith("--")]
 T = float(ARGS[0]) if ARGS else 1.0
 FRAME = os.path.join(ROOT, "out", "frames", "f%05d.jpg" % round(T * 60))
-# (texto, color, centro en y, escala): arriba, sobre el negro del estudio (el motor queda en el centro); la cifra del peso, más grande
-LINES = [("12,7 KILOS…", (245, 245, 245), 270, 1.45), ("Y MÁS DE 1.000 CV", (255, 213, 74), 450, 1.0)]
+# (texto, color, centro en y, escala): arriba, sobre el negro del estudio (el motor queda en el centro); la cifra del peso, más grande.
+# Con aire hasta el plato de arriba (a 270/450 la línea amarilla lo tocaba, 10-12); la miniatura recorta desde MINI_Y con el texto igual.
+LINES = [("12,7 KILOS…", (245, 245, 245), 215, 1.45), ("Y MÁS DE 1.000 CV", (255, 213, 74), 395, 1.0)]
 ANCHO = 960                                    # ninguna línea más ancha que esto
 
 
@@ -42,7 +43,7 @@ def text(img, dy):
 def main():
     base = Image.open(FRAME).convert("RGB").resize((W, H))
     img = base.copy(); text(img, 0); img.save(os.path.join(ROOT, "out", "portada.jpg"), quality=95)
-    m = base.crop((0, MINI_Y, W, MINI_Y + 1350)); text(m, -MINI_Y + 40); m.save(os.path.join(ROOT, "out", "miniatura.jpg"), quality=95)
+    m = base.crop((0, MINI_Y, W, MINI_Y + 1350)); text(m, -MINI_Y); m.save(os.path.join(ROOT, "out", "miniatura.jpg"), quality=95)
     print("portada → out/portada.jpg · miniatura → out/miniatura.jpg (letra %d)" % tam())
 
 
