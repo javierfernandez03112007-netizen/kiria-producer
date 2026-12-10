@@ -50,6 +50,14 @@ esto, `CLAUDE.md` y los `.md` de `engine/` son la memoria. Actualízala cuando c
   y avisa con `send_message`. `fetch_compose.sh` recoge los trozos y compone solo al tener todos los fotogramas.
 - Rendimiento: ≈ 0,6 fotogramas/s por máquina de 4 núcleos (3 procesos). Un vídeo de 72 s (4.352 fotogramas) con 6 máquinas: ≈ 35–45 min.
 - Pendiente de permiso: borrar ramas `render-*` antiguas y archivar las sesiones de ayuda (no hacerlo sin que lo diga).
+- **Lecciones del 10-12 (motor de 13 kilos):** (1) las órdenes a las máquinas, **de una en una** (`send_message` en paralelo: dos veces
+  llegó la primera, se reinició el contenedor y las demás quedaron «did not run» aunque alguna sí había llegado); (2) **no mandar otra
+  orden a una máquina hasta que avise «SUBIDO»** (`render_chunk.sh` borra los fotogramas si cambió la escena y pisaría el trozo en marcha);
+  (3) «Lanzamiento · render 2–6» van rapidísimas (≈ 90–350 fotogramas a 60 fps en 3–15 min): el cuello de botella es revisar, no
+  renderizar; (4) las máquinas nuevas «Motor 13 kg · render 1–7» se quedan paradas pidiendo permiso para `send_message` hasta que Javi
+  lo da en la app (renderizan y suben, pero no avisan ni aceptan más órdenes); (5) los agentes Opus en paralelo agotaron el límite de 5 h
+  (3,5 h perdidas): mejor 2 a la vez y pedirles que sean económicos; (6) escenas grandes por tramos de archivo (`web/dirN.js` con un
+  contrato común en `main.js`): cada agente hace su tramo sin tocar los de los demás.
 - Las máquinas «Bomberados · render N» solo aceptan órdenes de la sesión BOMBERADOS (rechazan las de otras sesiones): para los vídeos de
   kiria.ai se crean máquinas propias con `create_session` (4-11-2026: «Lanzamiento · render 1–6», etiqueta `kiria-render-lan`).
 
