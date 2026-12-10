@@ -96,7 +96,7 @@ def sample(name, sr=SR):                          # mono, sin el silencio del pr
 
 def times():
     k = lambda w, li, n=1: at(w, li, n)
-    return dict(trece=k("trece", 1), mil=k("mil", 1), caballos=k("caballos", 1),
+    return dict(motor=k("motor", 1), trece=k("trece", 1), mil=k("mil", 1), caballos=k("caballos", 1),
                 los2=k("Los", 2), v16=k("V16", 2), bugatti=k("Bugatti", 2), veinte=k("veinte", 2),
                 truco=k("truco", 3), usas=k("usas", 3), abrir=k("abrir", 3), puerta3=k("puerta", 3),
                 dentro=k("Dentro", 4), bobinas=k("bobinas", 4), encienden=k("encienden", 4), imanes4=k("imanes", 4), persiguen=k("persiguen", 4),
@@ -165,10 +165,10 @@ def puerta_gira(dur, r0=0.9, r1=7.5, seed=23):
 def cama(T_, Z, n):
     """Los dos zumbidos: el disco (flujo axial) y el motor normal de la frase 5. Tras FIN, lo del principio (bucle)."""
     t = np.arange(n) / SR
-    G = [(0.0, 0.5), (T_["mil"] - 0.05, 0.5), (T_["caballos"] + 0.35, 1.0), (T_["los2"] - 0.25, 1.0),
-         (T_["los2"] + 0.35, 0.0),                                                                       # «mil caballos»: se embala; a la báscula, parado
-         (T_["persiguen"] - 0.05, 0.0), (T_["persiguen"] + 0.7, 0.55), (T_["un5"] - 0.1, 0.55),          # los imanes persiguen a la luz: arranca
-         (T_["normal"] + 0.2, 0.0),                                                                       # se cierra y se aparta
+    G = [(0.0, 0.5), (T_["mil"] - 0.05, 0.5), (T_["caballos"] + 0.35, 1.0), (4.60, 1.0),
+         (5.45, 0.0),                                                                                     # «mil caballos»: se embala; sube a la báscula y se posa parado (dir2: 4,55 → 5,45)
+         (T_["imanes4"] - 0.17, 0.0), (T_["persiguen"] + 0.3, 0.55), (20.80, 0.55),                     # los imanes persiguen a la luz: arrancan (main.js: wPlatos)
+         (21.40, 0.0),                                                                                    # frenan y se cierran (dir5: 20,8 → 21,4)
          (T_["plato"] - 0.25, 0.0), (T_["plato"] + 0.9, 1.0), (T_["coche"] - 0.6, 1.0), (T_["coche"], 0.55),   # la puerta hecha plato se embala
          (Z["arranca"] - 0.05, 0.55), (Z["arranca"] + 0.9, 1.0), (Z["dentro"] + 0.2, 1.0), (Z["dentro"] + 1.2, 0.5),
          (END, 0.5), (END + 2.0, 0.5)]
@@ -205,9 +205,13 @@ def sfx_track(path):
     mezcla(cama(T_, Z, nE) * (0.18 - 0.11 * habla), 0.0)
 
     # 1 · «trece kilos»: «12,7 KG» se escribe con luz en el suelo; «mil caballos»: el contador sube y el disco se embala
+    put("robot_neuronas/monta", T_["motor"] + 0.12, 0.6, 0.20, 0.2)          # «motor»: el motor abierto se cierra de golpe (main.js: M.motor + 0,10)
     put("robot_neuronas/dibujo", T_["trece"] + 0.02, 1.1, 0.14, 0.3)
     put("gta6/contador", T_["mil"] + 0.02, 1.2, 0.13, 0.3)
-    # 2 · el V16 cae en la báscula (golpe grave y resonancia de metal); el disco sale despedido y vuelve; «252 KG»; llueven 20 discos
+    # 2 · el disco sube a la báscula y se posa en su plato (dir2.js: ARRANCA 4,55 · POSA 5,45)
+    put("cerradura/whoosh", 4.50, 0.5, 0.07, 0.2)
+    put("cerradura/clunk", 5.44, 0.4, 0.10, 0.2)
+    #     el V16 cae en la báscula (golpe grave y resonancia de metal); el disco sale despedido y vuelve; «252 KG»; llueven 20 discos
     put("cerradura/whoosh", Z["golpe_v16"] - 0.32, 0.4, 0.08, 0.15)
     put("robo_banco/hormigon", Z["golpe_v16"], 0.8, 0.50, 0.3)
     put("cerradura/metal", Z["golpe_v16"] + 0.01, 1.2, 0.16, 0.5)
@@ -223,18 +227,20 @@ def sfx_track(path):
     put("economia/whoosh_largo", T_["truco"] - 0.05, 0.9, 0.10, 0.3)
     put("robo_banco/puerta", T_["abrir"] - 0.05, 2.0, 0.30, 0.5)
     put("cerradura/zambullida", T_["puerta3"] + 0.55, 0.8, 0.16, 0.3)
-    # 4 · dentro: el motor despiezado; la luz corre bobina a bobina; los imanes las persiguen (la cámara en el hueco, como un túnel)
+    # 4 · dentro: el motor despiezado; la luz corre bobina a bobina; «y los imanes»: la cámara se va atrás y arriba (el motor entero) y los
+    #     imanes persiguen a la luz
     put("robot_neuronas/despiece", T_["dentro"] - 0.02, 1.0, 0.20, 0.3)
     put("economia/linea", T_["bobinas"] + 0.02, 0.6, 0.08, 0.2)
     a, d, k = Z["bobinas"]
     for i in range(k):
         mezcla(bobina(170 + 9 * i, seed=i), a + d * i / k, 0.11)
     put("quimica/encendido", Z["bobinas"][0] - 0.05, 1.2, 0.10, 0.4)
+    put("cerradura/whoosh_largo", T_["imanes4"] - 0.30, 0.9, 0.05, 0.3)     # la cámara se aleja (main.js: 17,62 → 18,5)
     put("economia/linea", T_["imanes4"] + 0.02, 0.6, 0.08, 0.2)
     put("robo_banco/linea", T_["persiguen"] - 0.05, 1.0, 0.14, 0.4)
     # 5 · se cierra (clac) y llega el motor normal; rayos X; cota «r»; la cota se hace puerta; la flecha empuja junto a las bisagras:
     #     cruje y apenas se mueve; el medidor al rojo
-    put("robot_neuronas/monta", T_["un5"] - 0.02, 0.6, 0.20, 0.2)
+    put("robot_neuronas/monta", 20.99, 0.6, 0.20, 0.2)                         # clac del disco al cerrarse (dir5.js: TCLAC = 21,00)
     put("cerradura/whoosh", T_["normal"] - 0.05, 0.5, 0.07, 0.2)
     put("medicina/negatoscopio", T_["tiene"] + 0.02, 0.8, 0.16, 0.3)
     put("robo_banco/regla", T_["eje"] + 0.02, 0.6, 0.14, 0.2)
@@ -249,6 +255,7 @@ def sfx_track(path):
     mezcla(pg * (1 - sm(tg, d6 - 0.5, d6)), a6, 0.18)
     put("robo_banco/regla", T_["borde"] + 0.02, 0.6, 0.14, 0.2)
     put("cerradura/alineado", T_["plato"] + 0.02, 0.7, 0.14, 0.3)
+    put("robot_neuronas/monta", T_["plato"] + 0.94, 0.6, 0.22, 0.2)          # el motor se cierra de golpe sobre el plato (dir6.js: T.clac ≈ 31,20)
     # 7 · el coche se dibuja con luz y se vuelve de cristal; salen los tres discos y encajan; «1.169 CV»; el coche arranca hacia la cámara
     put("robot_neuronas/dibujo", T_["coche"] + 0.02, 1.1, 0.14, 0.3)
     put("ade/holograma", T_["coche"] + 0.55, 0.9, 0.12, 0.3)
@@ -260,6 +267,7 @@ def sfx_track(path):
     put("cerradura/whoosh_largo", Z["arranca"] + 0.35, 1.1, 0.18, 0.4)
     # 8 · la cámara se mete en el motor de atrás y acaba a ras del disco (el fotograma 0)
     put("cerradura/zambullida", Z["dentro"] - 0.05, 0.8, 0.14, 0.3)
+    put("robot_neuronas/despiece", Z["dentro"] + 0.48, 0.9, 0.12, 0.3)       # el motor suelto se abre (coche.js: T.suelta + 0,40) → fotograma 0
     sfx.write(path, out[:nE], drive=1.0, level=0.9)
 
 
