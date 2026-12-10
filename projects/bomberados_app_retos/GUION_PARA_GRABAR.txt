@@ -1,34 +1,28 @@
-DÍA 7/7 · RETOS DIARIOS (domingo 6) — anuncio de Adrián Luna, ENFOQUE NUEVO (pautas de Javi del 1 dic)
+DÍA 7/7 · RETOS DIARIOS (fila «DOMINGO 6», vídeo 1) — anuncio de Adrián Luna. Versión del 10 dic (≤ 35 s).
 
 Voz: Danny (Relatable, Expressive and Warm, español peninsular) · Modelo: Eleven v3 · Estabilidad: Natural
-Pega el bloque TAL CUAL (lo que va entre corchetes no se lee; las MAYÚSCULAS son énfasis). Saca 2 o 3 tomas y mándamelas.
-Pautas de Javi (1 dic): la 1.ª frase segmenta («Si opositas a bombero…») y deja una intriga que se resuelve en la 2.ª;
-20–35 s; rótulos de 3–5 palabras; cierre con pregunta directa; la imagen, normal y clara (la cámara sigue lo que pasa, nada borroso).
-≈ 35 s (87 palabras). Lo más fuerte, la marca del final (★). Sin cuenta atrás.
+Pega el bloque TAL CUAL (lo que va entre corchetes no se lee; las MAYÚSCULAS son énfasis). Saca 2 o 3 tomas y mándame la mejor.
+≈ 32–34 s (86 palabras). Cambios respecto al del 1 dic: frase 4 más corta y cierre con «Comenta: ACEPTO» (algo concreto que escribir).
 
 ----- COPIAR DESDE AQUÍ (Eleven v3) -----
 [intrigued, close to the mic] Si opositas a bombero… [mysterious] hay algo que vale MÁS que estudiar diez horas un solo día.
 [emphatic, slow] La constancia. [proud, sincere] Adrián sacó su plaza gracias a ella… y a la disciplina.
 [excited] Por eso hemos creado los RETOS DIARIOS de Bomberados.
-[upbeat] Cada día, un pequeño reto: [motivating] mantienes el hábito… y no pierdes la motivación.
+[upbeat] Cada día, un reto pequeño: [motivating] no pierdes el hábito… ni la motivación.
 [excited] Y si completas NOVENTA días de retos… [thrilled] te llevas un mes de Bomberados Pro GRATIS.
 [sincere, serious] Porque no gana quien más estudia un día… [emphatic] sino quien no se RINDE.
-[challenging] ¿Aceptas el reto de los NOVENTA días?
+[challenging] ¿Aceptas el reto de los NOVENTA días? [playful] Comenta: ACEPTO.
 [proud, excited] ¡BOMBERADOS!
 ----- HASTA AQUÍ -----
 
-Si usas Multilingual v2, el mismo texto sin lo que va entre corchetes.
-(«once con noventa» y «noventa» van escritos así para que Danny no lea mal la cifra; en los subtítulos salen 11,90 € y 90.)
+(«diez» y «noventa» van escritos así para que Danny no lea mal la cifra; en los subtítulos salen 10 y 90.)
 
-ROTULOS (3–5 palabras por golpe, *naranja*): MÁS QUE *10 HORAS* / *CONSTANCIA* / RETOS *DIARIOS* / CADA DÍA, *UN RETO* / 90 DÍAS = *1 MES PRO* / QUIEN *NO SE RINDE* / ¿ACEPTAS *EL RETO*?
+ROTULOS (3–5 palabras por golpe): MÁS QUE *10 HORAS* / *CONSTANCIA* / RETOS *DIARIOS* / CADA DÍA, *UN RETO* /
+90 DÍAS = *1 MES PRO* / QUIEN *NO SE RINDE* / ¿ACEPTAS *EL RETO*? / COMENTA *ACEPTO*
 
-QUÉ SE VE (todo claro y normal: plató oscuro con la rejilla de la app, el móvil con la app en acción, la cámara siguiendo lo que pasa, sin desenfoque)
-1. «Si opositas a bombero… hay algo que vale más que estudiar diez horas un solo día» — PRIMER FOTOGRAMA: dos columnas de luz en el plató: una que sube de golpe hasta 10 H un solo día y se apaga, y una fila de días pequeños que se encienden uno detrás de otro.
-2. «La constancia. Adrián sacó su plaza gracias a ella… y a la disciplina» — la fila de días gana a la columna; rótulo CONSTANCIA · DISCIPLINA y debajo «ADRIÁN LUNA · BOMBERO».
-3. «Por eso hemos creado los retos diarios de BOMBERADOS» — el móvil: RETO DE HOY (recreado al estilo de la app: 10 preguntas → ¡RETO COMPLETADO!).
-4. «Cada día, un pequeño reto…» — un calendario que se marca día a día con la racha 🔥 1, 2, 3…
-5. ★ «Si completas 90 días… un mes de BOMBERADOS PRO gratis» — la barra 0/90 se llena hasta 90/90 y se abre un regalo: 1 MES PRO GRATIS.
-6. «No gana quien más estudia un día, sino quien no se rinde» — vuelven las dos columnas: la de días gana.
-7. «¿Aceptas el reto de los 90 días?» — botón ACEPTO EL RETO con 💬.
-8. ★ «BOMBERADOS» — placa dorada con el contador 90 DÍAS.
-★ = momentos de venta: los más fuertes del vídeo.
+QUÉ SE VE: el escritorio de estudio de las flashcards (normal, de día, nítido; la cámara sigue lo que pasa):
+1. Gancho: un solo día de 10 horas (reloj que corre, apuntes que se apilan, tazas) frente a 1 hora cada día.
+2. Constancia: el calendario de mesa pasa días y en cada uno se marca el reto; la racha sube.
+3. El móvil: RETO DE HOY (recreado con el estilo de la app) → ¡RETO COMPLETADO!
+4. 0/90 → 90/90 y el regalo que se abre: 1 MES DE BOMBERADOS PRO GRATIS.
+5. Las dos maneras otra vez: gana la de cada día. ¿Aceptas el reto? → «ACEPTO» → placa BOMBERADOS.
