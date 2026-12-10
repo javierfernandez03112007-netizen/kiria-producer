@@ -9,7 +9,7 @@
 //
 // TRAMOS de aquí: frase 1 (0 → 4,5 s: a ras de los imanes → el disco flota, «12,7 KG» en el suelo, «1.000 CV») y frase 4 (14,3 → 19,1 s:
 // el motor despiezado, la luz corre por las bobinas, la cámara se mete en el hueco, «BOBINAS», «IMANES»).
-// TRAMOS de otros archivos (dir2.js, dir3.js, dir5a.js, …): cada pieza dirige su trozo del tiempo con el contrato de «TRAMOS DE ARCHIVO»
+// TRAMOS de otros archivos (dir2.js, dir3.js, dir5.js, …): cada pieza dirige su trozo del tiempo con el contrato de «TRAMOS DE ARCHIVO»
 // (más abajo); el director los carga solos si existen. Lo que no tenga tramo: el disco girando en el estudio (plano de espera).
 import * as THREE from 'three';
 import * as R from '../../../bomberados/plantillas/realismo/realismo.js';
@@ -160,43 +160,47 @@ let D = null, C = null, E = null, KG = null;
 // ---- FRASE 1 · gancho: a ras de los imanes (motor abierto) → un solo empujón atrás y arriba mientras el motor se cierra → el disco
 // flota sobre el suelo negro; «trece kilos» → «12,7 KG» se escribe con luz en el suelo; «con más de mil» → se embala y sube «1.000 CV».
 const F1 = {
-  // vueltas/s: casi quieto en el macro (de tan cerca, hasta despacio los arcos cruzan el cuadro en un segundo), algo más al alejarse,
-  // y «con más de mil» → se embala
-  w: s => VUELTA * (0.02 + 0.28 * sm(s, 0.5, M.motor + 0.7) + 2.4 * sm(s, M.con - 0.05, M.mil + 0.35)),
-  cierra: t => 1 - eio(sm(t, M.motor + 0.1, M.trece + 0.55)),                            // abierto → cerrado («clac» ≈ 2,5 s)
-  // cámara: A = a un dedo de los imanes, por fuera del anillo y mirando hacia el eje: los arcos del campo se ven de frente, anidados
-  // como arcoíris sobre cada junta, y el anillo se curva y se pierde a los lados; arriba, desenfocado, el techo de cobre del estátor.
-  // B = el disco entero flotando; el paso es una curva de Bézier (un solo empujón atrás y arriba, por delante del motor)
-  A: t => {
-    const yf = Y0 - DISCO.DIM.cara - DISCO.DIM.sep;            // cara de los imanes del plato de abajo (abierto)
-    const th = -Math.PI / 2 + 0.12 - 0.035 * t;
-    const p = polar(th, 0.158, yf + 0.0080), m = polar(th + 0.05, 0.116, yf + 0.0150);   // algo hacia arriba: entra el techo de cobre
-    return { p, m, fov: 50 };
+  // vueltas/s: girando tranquilo desde el fotograma 0 (el mismo giro con el que acaba el vídeo: bucle), y «con más de mil» → se embala
+  w: s => VUELTA * (0.25 + 0.05 * sm(s, 0.5, M.motor + 0.7) + 2.4 * sm(s, M.con - 0.05, M.mil + 0.35)),
+  // abierto → cerrado: los imanes se atraen (cada vez más deprisa) y el motor se cierra de golpe en «motor» («clac»), con un rebote
+  cierra: t => {
+    const b = M.motor + 0.10, a = b - 0.75;
+    if (t < b) return 1 - Math.pow(cl((t - a) / (b - a)), 2.2);
+    const d = t - b; return 0.035 * Math.exp(-d / 0.05) * Math.abs(Math.sin(Math.PI * d / 0.075));
   },
-  B: t => ({ p: V(0.07 - 0.012 * t, 0.905, 1.04), m: V(0, 0.150, 0), fov: 30 }),
+  // cámara: un solo movimiento atrás y arriba alrededor del eje, ya en marcha en el fotograma 0. FOTOGRAMA 0: el motor ABIERTO entero, de
+  // tres cuartos y algo bajo: se leen sus tres capas (plato de imanes, anillo de cobre tibio, plato de imanes) con los arcos del polvo de
+  // hierro entre ellas. (Antes era un macro a ras de los imanes: no se leía como un motor.) Acaba en el disco entero flotando (≈ 3,4 s).
+  // Las claves con t < 0 son la cola del vídeo (dir8.js → frase1(t − FIN)): más cerca, para llegar al fotograma 0 ya alejándose.
+  K: [  // [t, az, el, r, y del punto de mira, fov]
+    [-1.2, 0.70, 0.36, 0.74, 0.236, 38],
+    [0.0, 0.60, 0.42, 0.92, 0.236, 38],
+    [1.3, 0.44, 0.48, 1.06, 0.215, 35],
+    [2.5, 0.20, 0.55, 1.20, 0.175, 31.5],
+    [3.4, 0.06, 0.62, 1.28, 0.152, 30],
+    [4.6, 0.02, 0.63, 1.30, 0.150, 30],
+    [5.5, 0.00, 0.635, 1.31, 0.150, 30],
+  ],
   camara(t) {
-    const s = eio(sm(t, M.motor - 0.08, M.kilos + 0.75));
-    const a = F1.A(Math.min(t, M.motor)), b = F1.B(t);
-    const c1 = a.p.clone().add(V(0.06, 0.05, 0.16)), c2 = b.p.clone().add(V(0.10, -0.32, -0.28));
-    const u = 1 - s, p = a.p.clone().multiplyScalar(u * u * u).addScaledVector(c1, 3 * u * u * s).addScaledVector(c2, 3 * u * s * s).addScaledVector(b.p, s * s * s);
-    const sl = eio(sm(t, M.motor - 0.08, M.kilos + 0.45));
-    const m = a.m.clone().lerp(b.m, sl);
-    return { p, m, s, fov: lerp(a.fov, b.fov, eio(sm(t, M.motor, M.kilos + 0.6))), ap: 0.00028 * (1 - sm(s, 0.05, 0.5)) };
+    const [az, el, rr, my, fov] = claveEn(F1.K, t);
+    const m = V(0, my, 0), p = U.orbita(m, rr, az, el);
+    return { p, m, s: eio(sm(t, 0.2, 3.3)), fov, ap: 0.00012 * (1 - sm(t, 0.3, 1.6)) };
   },
 };
+// t < 0 vale (es la «cola» del vídeo: dir8.js acaba llamando a frase1(t − FIN) y el último fotograma es el fotograma 0)
 function frase1(t, r) {
-  const ex = F1.cierra(t), ang = integra(F1.w, 0, t);
+  const ex = F1.cierra(t), ang = t >= 0 ? integra(F1.w, 0, t) : -integra(F1.w, t, 0);
   const w = F1.w(t);
   const c = F1.camara(t);
-  // las bobinas, tibias (un brillo de brasa en el techo del macro); al cerrarse, apagadas; «mil caballos» → se calientan un poco
-  D.set({ ang, exp: ex, sep: DISCO.DIM.sep, onda: 0, luz: 0, base: lerp(0.34, 0.16, c.s) + 0.22 * sm(t, M.con, M.caballos), cola: 0.7, halo: 0.0, luzPunto: 0 });
-  C.set({ t, arcos: lerp(1.6, 1.0, c.s), hilo: lerp(6, 1, c.s), chispas: lerp(2.6, 1, c.s), limaduras: lerp(1.1, 1, c.s), ejes: 0, remolino: sm(t, M.con + 0.1, M.mil + 0.5), motas: 0.7, w });
+  // las bobinas, tibias (un brillo de brasa entre los platos); al cerrarse, apagadas; «mil caballos» → se calientan un poco
+  D.set({ ang, exp: ex, sep: DISCO.DIM.sep, onda: 0, luz: 0, base: lerp(0.30, 0.16, c.s) + 0.22 * sm(t, M.con, M.caballos), cola: 0.7, halo: 0.0, luzPunto: 0 });
+  C.set({ t, arcos: lerp(0.85, 1.0, c.s), hilo: lerp(0.9, 1, c.s), chispas: lerp(0.7, 1, c.s), limaduras: lerp(0.8, 1, c.s), ejes: 0, remolino: sm(t, M.con + 0.1, M.mil + 0.5), motas: 0.7, w });
   U.camara(S, c.p, c.m, c.fov);
-  r.dof = c.ap > 0 ? { ap: c.ap, foco: c.p.distanceTo(c.m) * 0.7 } : null;
-  r.mb = c.ap > 0 ? 20 : 12;
-  r.umbral = lerp(0.55, 1.2, c.s); r.bloom = lerp(2.2, 1, c.s);      // de cerca, los hilos de campo florecen como filamentos
-  // luces: de cerca, las tiras de lado (los imanes casi negros con un brillo suave; los arcos de luz mandan); de lejos, la caja detrás del disco
-  E.set({ centro: MOTC, altura: Y0, sombra: 0.6 * (1 - ex * 0.5), charco: lerp(0.6, 3.2, c.s), giroLuz: lerp(-Math.PI / 2, 0, c.s) });
+  r.dof = c.ap > 0 ? { ap: c.ap, foco: c.p.distanceTo(c.m) } : null;
+  r.mb = c.ap > 0 ? 16 : 12;
+  r.umbral = lerp(0.85, 1.2, c.s); r.bloom = lerp(1.6, 1, c.s);      // los hilos de campo florecen un poco
+  // luces: la caja detrás del disco; al principio algo girada (un reflejo que barre los platos mientras la cámara se mueve)
+  E.set({ centro: MOTC, altura: Y0, sombra: 0.6 * (1 - ex * 0.5), charco: lerp(2.2, 3.2, c.s), giroLuz: lerp(0.35, 0, c.s) });
   // «12,7 KG» en el suelo, bajo el disco
   KG.position.set(0, 0.0012, 0.035);
   KG.material.uniforms.prog.value = eio(sm(t, M.trece - 0.02, M.kilosFin + 0.05));
@@ -281,7 +285,7 @@ function espera(t, r) {
 }
 
 // ================================================================== TRAMOS DE ARCHIVO (dirN.js): cada pieza dirige su trozo del tiempo
-// Contrato (dir2.js, dir3.js, dir5a.js, dir5b.js, dir6.js, dir7.js, dir8.js; los que existan se cargan solos, ver ARCHIVOS):
+// Contrato (dir2.js, dir3.js, dir5.js, dir6.js, dir7.js, dir8.js; los que existan se cargan solos, ver ARCHIVOS):
 //   export const tramo = { nombre, desde: M => s, hasta: M => s }   [desde, hasta) en segundos, con las marcas de la voz M (historia.js)
 //   export async function preparar(K)   una vez al cargar (con M ya leído de la voz): construye sus piezas, las cuelga en K.scene y las
 //                                       registra con K.pieza(nombre, objeto) (así el director las esconde fuera de su tramo)
@@ -295,7 +299,7 @@ function espera(t, r) {
 // Un tramo de archivo manda sobre frase1 / frase4 si se pisan (así un archivo puede hacer su transición de entrada sobre el final del
 // anterior; K.frase1 / K.frase4 / K.F1 / K.F4 están para eso). Probar con el director:
 //   PAGE=projects/motor_disco/web/index.html PR=0.5 node capture.mjs <carpeta> t1,t2,…     (desde la raíz del repo)
-const ARCHIVOS = ['dir2.js', 'dir3.js', 'dir5a.js', 'dir5b.js', 'dir6.js', 'dir7.js', 'dir8.js'];
+const ARCHIVOS = ['dir2.js', 'dir3.js', 'dir5.js', 'dir6.js', 'dir7.js', 'dir8.js'];
 const TRAMOS = [], PIEZAS = [];
 let K = null;
 function cartel(r, o) {                          // rótulo fijo en pantalla (x, y en −1…1; fr = ancho en fracción de la pantalla)
