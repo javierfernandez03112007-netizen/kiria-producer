@@ -703,6 +703,17 @@ datos oficiales, respuesta al final y pregunta de bando al cierre («¿abogado o
   rehicieron (≈ 5 min en las máquinas). (3) Portada con la cara del Bugatti (0 s): con los rayos X (4,40 s) el texto tapaba el coche.
   **Entregado el 9-12 a las 18:05**: `out/tourbillon.mp4` (55,97 s, 3.358 fotogramas, 1080 × 1920, 60 fps, −15,0 LUFS, 47 MB; 0 saltos;
   bucle sin costura: 3357 → 0 cambia 0,33, menos que 0 → 1) + `out/portada.jpg` + `out/miniatura.jpg` + `DESCRIPCION.txt`.
+- **«El motor de 13 kilos» (`projects/motor_disco/`, guion del 10-12-2026)**. Datos de Metricool del 10-12: el ABS es el mejor del mes con
+  mucho (74.063 visualizaciones, 121 guardados, 208 compartidos) → se sigue con su base (coches por dentro). Propuesta: el motor de flujo
+  axial de YASA (prototipo de 12,7 kg y 750 kW de pico, récord no oficial del 22-10-2025; Mercedes compró YASA en 2021 y el AMG GT 4 puertas
+  eléctrico lleva tres de serie, ≈ 24 kg cada uno, 1.169 CV en el GT 63). 👤 **Javi (10-12): «Lo de la automoción está muy bien pero hay que
+  explicarlo lentamente y mejor porque hay momentos donde no llama la atención, quiero que todo lo que se vea sea perfecto y espectacular
+  que nadie haya visto y le impresione ver»** → regla 5 de `engine/REGLAS.md`. Guion de 9 frases y 127 palabras con solo tres ideas (las
+  bobinas que se encienden y los imanes detrás; el motor normal es una lata con los imanes cerca del eje; el truco = imanes en el borde de
+  un plato = empujar una puerta desde el pomo). Bucle abierto «Y su truco lo usas tú cada vez que abres una puerta» y la respuesta en la
+  frase 7 con el mejor plano (la puerta que gira sobre sus bisagras y se convierte en el disco). Plan de imagen con «LO NUNCA VISTO» por
+  frase en `guion.txt`: estudio negro de anuncio de producto, cobre que se enciende y polvo de hierro que dibuja el campo magnético como
+  hilo de todo el vídeo; báscula con el V16 del Tourbillon contra 20 discos; la cámara dentro del hueco del motor. Fuentes en `FUENTES.md`.
 - **«El ascensor de Otis» (`projects/ascensor/`, guion del 7-12-2026): Javi (6-12): «Vamos con el siguiente y por favor perfecto que sea
   de enganche que no puedas parar de verlo vamos a cambiar los inicios».** Tema: la idea recomendada que quedaba del 6-12 (quedan la primera
   radiografía y el código de barras). **Inicio nuevo** (`engine/HOOKS.md`, «Inicios nuevos»), sacado de Metricool del 7-12 («Reel Skip

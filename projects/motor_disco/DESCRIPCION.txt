@@ -1,0 +1,16 @@
+Este motor pesa menos de 13 kilos… y tiene más de 1.000 caballos. ⚡🧲
+
+🧲 Es un motor de flujo axial: un plato en vez de una lata. Lo diseña YASA, una empresa que nació en la Universidad de Oxford en 2009 y que Mercedes-Benz compró en 2021.
+🏆 Su prototipo pesa 12,7 kg y dio 750 kW (unos 1.020 CV) de pico en el banco de pruebas: 59 kW por kilo, un récord no oficial que anunció la propia YASA el 22 de octubre de 2025. De forma continua, unos 350–400 kW.
+⚖️ El V16 del Bugatti Tourbillon da 1.000 CV y pesa 252 kg (sin tubos ni intercoolers): lo mismo que unos 20 de estos discos.
+🔁 Dentro, las bobinas de cobre reciben corriente una tras otra y los imanes las persiguen.
+🚪 El truco: los imanes van en el borde de un plato, lejos del eje. Como una puerta: empujando desde el pomo cuesta mucho menos que junto a las bisagras.
+🚗 El nuevo Mercedes-AMG GT 4 puertas eléctrico lleva tres motores así (uno delante y dos detrás), de unos 24 kg cada uno: hasta 860 kW (1.169 CV) en el GT 63.
+
+👇 Mándaselo a quien cree que un motor potente tiene que ser grande.
+
+📚 Fuentes: YASA (22-10-2025), Electrek, electrive, New Atlas e IEEE Spectrum (el récord); Mercedes-AMG, Design News, CarExpert, Autocar, InsideEVs y WardsAuto (el AMG GT eléctrico y sus motores); Business Wire y tech.eu (la compra de YASA, 22-7-2021); auto motor und sport (el peso del V16); Wikipedia (motor de flujo axial: el par crece con el cubo del diámetro).
+Ojo: el de 12,7 kg es un prototipo y su potencia es de pico; el peso es el del motor solo (sin electrónica, refrigeración ni batería). Los del AMG son los de serie. «Unos 20 de estos» es una cuenta nuestra (252 ÷ 12,7 ≈ 19,8).
+El motor, la báscula, la puerta y el coche son una recreación en 3D (sin marcas).
+
+#motores #cocheselectricos #ingenieria #tecnologia #coches

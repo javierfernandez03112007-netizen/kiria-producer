@@ -25,6 +25,20 @@
    escondidos en movimiento**: el plano que sale acaba con el cuadro tapado por algo de su escena (una columna oscura que cruza, un hueco, una
    nube de polvo) con la cámara moviéndose, y el que entra lo destapa siguiendo **el mismo movimiento** (misma dirección en pantalla). Nunca
    un fundido a negro sobre una imagen quieta. Primer vídeo así: «El ascensor de Otis» (`projects/ascensor/web/PIEZAS.md`, tabla de límites).
+5. **Más despacio, mejor explicado y todo espectacular (Javi, 10-12-2026: «hay que explicarlo lentamente y mejor porque hay momentos donde
+   no llama la atención; quiero que todo lo que se vea sea perfecto y espectacular, que nadie haya visto y le impresione ver»).**
+   - **Pocas ideas, explicadas despacio**: dos o tres como mucho. Cada una ≈ 6–7 s en pantalla con la pieza funcionando de verdad, una
+     comparación que se entienda sin pensar (empujar una puerta junto a las bisagras) y una pausa para mirarla. Guion de ≈ 120–130 palabras
+     (no 145); voz a velocidad 0,9–0,95 y silencios de 0,5–1 s detrás de cada idea clave, con la imagen enseñándola.
+   - **Ningún plano de paso**: cada segundo enseña algo que impresiona y que no sale en otros vídeos: lo invisible a la vista (campos,
+     fuerzas, calor, corrientes), la cámara dentro de la pieza a su escala, cámara lenta de lo rapidísimo, una transformación imposible (la
+     puerta que se convierte en el motor), pesos y tamaños contra algo que se reconoce (una báscula). En el plan de imagen, cada frase lleva
+     escrito su «LO NUNCA VISTO»; si no lo tiene, se rediseña antes de construir.
+   - **Perfecto**: materiales y luz de anuncio de producto (estudio negro con reflejos de tira o estudio blanco con sombras de contacto). Lo
+     que no se pueda hacer perfecto de cerca (la carrocería de un coche) sale poco, o de cristal (rayos X) o dibujado con líneas de luz.
+   - **Antes del render bueno**, fotogramas de estilo de los planos clave para Javi. **Antes de entregar**, medir la atención en la vista
+     previa: ningún tramo de más de 1,5 s sin cambio visible, ni más de 3 s con el mismo encuadre sin que pase algo nuevo.
+   Primer vídeo así: «El motor de 13 kilos» (`projects/motor_disco/guion.txt`).
 
 ## Honestidad
 - No inventar cifras. Cada dato con fuente en `FUENTES.md`; los ejemplos propios, marcados «EJEMPLO».
