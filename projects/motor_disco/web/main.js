@@ -163,6 +163,9 @@ const VUELTA = 2 * Math.PI;
 
 // ================================================================== LA HISTORIA EN EL TIEMPO
 let D = null, C = null, E = null, KG = null;
+// dónde van las letras «12,7 KG» en el suelo: más atrás y algo más pequeñas que al principio (0,40 de ancho a z = 0,035), porque allí caían
+// encima de los subtítulos de «trece kilos» (10-12). Se fijan también al crearlas: un trozo de render que empiece en dir2.js las ve igual.
+const KG_POS = [0, 0.0012, -0.05];
 
 // ---- FRASE 1 · gancho: a ras de los imanes (motor abierto) → un solo empujón atrás y arriba mientras el motor se cierra → el disco
 // flota sobre el suelo negro; «trece kilos» → «12,7 KG» se escribe con luz en el suelo; «con más de mil» → se embala y sube «1.000 CV».
@@ -208,8 +211,8 @@ function frase1(t, r) {
   r.umbral = lerp(0.85, 1.2, c.s); r.bloom = lerp(1.6, 1, c.s);      // los hilos de campo florecen un poco
   // luces: la caja detrás del disco; al principio algo girada (un reflejo que barre los platos mientras la cámara se mueve)
   E.set({ centro: MOTC, altura: Y0, sombra: 0.6 * (1 - ex * 0.5), charco: lerp(2.2, 3.2, c.s), giroLuz: lerp(0.35, 0, c.s) });
-  // «12,7 KG» en el suelo, bajo el disco
-  KG.position.set(0, 0.0012, 0.035);
+  // «12,7 KG» en el suelo, bajo el disco (KG_POS: entre el disco y los subtítulos)
+  KG.position.set(...KG_POS);
   KG.material.uniforms.prog.value = eio(sm(t, M.trece - 0.02, M.kilosFin + 0.05));
   KG.material.uniforms.intens.value = sm(t, M.trece - 0.05, M.trece + 0.1);
   // «0 → 1.000 CV»: cae en el 1.000 justo en «mil»
@@ -469,7 +472,7 @@ async function build() {
   D = DISCO.build(S, { calidad: 1 }); S.P.disco = D;
   C = CAMPO.build(S, D); S.P.campo = C;
   const MOT = new THREE.Group(); MOT.name = 'MOTOR'; MOT.position.copy(MOTC); MOT.add(D.G, C.G); scene.add(MOT); S.MOT = MOT;
-  KG = letrasSuelo('12,7 KG', 0.40); scene.add(KG); E.ocultarEnReflejo(KG);
+  KG = letrasSuelo('12,7 KG', 0.32); KG.position.set(...KG_POS); scene.add(KG); E.ocultarEnReflejo(KG);
   for (let i = 0; i < 6; i++) ROT.push(rotuloMesh());
   await cargarTramos();
 }
