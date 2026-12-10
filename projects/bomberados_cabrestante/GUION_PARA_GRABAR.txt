@@ -1,0 +1,57 @@
+«EL CABRESTANTE NO PUEDE CON EL COCHE» — la física del cabrestante (idea de Adrián, Élite Bomberos; Notion, fila
+«JUEVES 10»: «OBJETIVO: venta de temario Élite Bomberos… CABESTRANTE. FÍSICA: plantear la siguiente cuestión: más metros
+desplegados de cable → más capacidad de tracción»). Primero el oficio y la venta en dos frases al final (ANALISIS.md).
+MÁXIMO 35 s: 88 palabras leídas, como el de Ohm (85 → 30,9 s).
+
+LA IDEA, EN UNA FRASE: el motor del cabrestante gira siempre con la misma fuerza, pero cada capa de cable enrollada
+engorda el tambor y le quita un 10 % de tiro… así que, cuanto MÁS cable fuera, MÁS tira (la pregunta: ¿qué haces?).
+
+Voz: Danny (Relatable, Expressive and Warm, español peninsular) · Modelo: Eleven v3 · Estabilidad: Natural
+Pega el bloque ENTERO, DESDE LA PRIMERA LÍNEA, TAL CUAL (lo que va entre corchetes no se lee; las MAYÚSCULAS son énfasis).
+Saca 2 o 3 tomas y mándamelas.
+
+----- COPIAR DESDE AQUÍ (Eleven v3) -----
+[urgent, intrigued] Si quieres ser bombero: este coche pesa dos toneladas… y el cabrestante NO puede con él.
+[surprised] ¿Le falta motor? [serious] No… le sobra cable enrollado.
+[clear] Cada capa engorda el tambor… [emphatic] y le quita un DIEZ por ciento de fuerza.
+[challenging, playful] ¿Qué haces? A: acercar el camión. B: alejarlo y sacar más cable. C: tirar más rápido.
+[excited, emphatic] ¡MÁNDASELO a quien quiera ser bombero!
+[proud] Esto y mucho más, en el temario de… [excited, emphatic] ¡ÉLITE BOMBEROS!
+[energetic, clear] Setenta y cinco euros al mes… [emphatic] y lo tienes TODO en pe de efe desde el minuto uno.
+----- HASTA AQUÍ -----
+
+Si usas Multilingual v2, el mismo texto sin lo que va entre corchetes.
+
+GUION COMPLETO (voz y pantalla) — 3D de día, en una carretera de campo, con curiosos y el dron que no para:
+1. «Si quieres ser bombero: este coche pesa dos toneladas… y el cabrestante no puede con él.» — primer fotograma: un
+   coche se ha salido de la carretera y está de morro en la cuneta, con las ruedas de atrás en el aire. La autobomba, en
+   el arcén, tira de él con el cabrestante de delante: el cable de acero tenso y vibrando, el motor que se esfuerza… y el
+   coche no se mueve. Rótulos «2.000 KG» sobre el coche y «✕ NO SALE». Cinta, curiosos grabando con el móvil, un
+   bombero con el mando a un lado (fuera de la línea del cable).
+2. «¿Le falta motor? No… le sobra cable enrollado.» — el dron va al tambor del cabrestante: el cable está enrollado en
+   muchas capas («5 CAPAS»).
+3. «Cada capa engorda el tambor… y le quita un 10 % de fuerza.» — una lupa sobre el tambor, en corte: las capas aparecen
+   una a una y la fuerza baja en números redondos: 100 % → 90 % → 80 % → 70 % → 60 % (la flecha de fuerza del cable
+   encoge).
+4. «¿Qué haces? A: acercar el camión. B: alejarlo y sacar más cable. C: tirar más rápido.» — tres tarjetas sobre la
+   escena (A: flecha hacia el coche, B: flecha hacia atrás con el cable que sale, C: el mando a tope) y «💬 COMENTA TU
+   LETRA».
+5. «¡Mándaselo a quien quiera ser bombero!» — el avión de papel.
+6. «Esto y mucho más, en el temario de Élite Bomberos.» — la ficha del temario («CABRESTANTE: −10 % POR CAPA · DEJA 5
+   VUELTAS EN EL TAMBOR») y la placa de ÉLITE BOMBEROS.
+7. «75 euros al mes… y lo tienes todo en PDF desde el minuto 1.» — «75 €/MES · TODO EL TEMARIO EN PDF · DESDE EL
+   MINUTO 1» y «elitebomberos.com · enlace en la bio».
+
+Respuesta (comentario fijado): «📌 La B. El motor del cabrestante gira siempre con la misma fuerza, pero cada capa de
+cable engorda el tambor y el cable tira con menos (cerca de un 10 % menos por capa, con cable de acero). Por eso la fuerza
+del fabricante es la de la PRIMERA capa: cuanto más cable fuera, más tira. Eso sí: deja siempre al menos 5 vueltas en el
+tambor.»
+
+Fuentes (FUENTES.md): la ficha de Adrián en Notion («más metros desplegados de cable → más capacidad de tracción»); la
+Instrucción Técnica 021 de los Bomberos Forales de Álava (equipos de elevación, tracción y tiro): «por cada vuelta de cable
+de acero en el tambor se pierde aproximadamente un 10 % de la fuerza de arrastre» y «debemos dejar al menos 5 vueltas en el
+tambor»; WARN (fabricante de cabrestantes): la capacidad se mide con la primera capa, y para los tiros más duros hay que
+sacar cable hasta esa capa; y la web de Élite (plan de 75 €/mes con todo el temario en PDF).
+
+OJO (precio): como en el de Ohm, he puesto «75 euros al mes» (en la web, 75 € es el plan Escalada al mes). Adrián escribió
+«Pagas 75 euros y lo tienes todo desde el minuto 1»: si es un pago único, se cambia esa frase.
