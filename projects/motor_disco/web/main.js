@@ -58,7 +58,7 @@ function rotuloMesh() {
 }
 function rotuloSet(L, o) {
   if (!o || (o.op ?? 1) <= 0.003) { L.m.visible = false; L.ln.visible = false; L.pt.visible = false; return; }
-  const key = [o.txt, o.sub, o.punto, o.grande, o.alin, o.color].join('|');
+  const key = [o.txt, o.sub, o.punto, o.grande, o.alin, o.color, o.caja].join('|');
   if (L.key !== key) {
     L.key = key; const g = L.c.getContext('2d'), w = L.c.width, h = L.c.height; g.clearRect(0, 0, w, h);
     const Fn = FUENTE_OK ? 'InterK' : 'Arial', al = o.alin || 'centro', peso = o.grande ? 900 : 700;
@@ -69,6 +69,13 @@ function rotuloSet(L, o) {
     let fs = o.grande ? 190 : o.sub ? 104 : 112;
     g.font = `${peso} ${fs}px ${Fn}`;
     const ancho = g.measureText(txt).width; if (ancho > w - 56) { fs = Math.floor(fs * (w - 56) / ancho); g.font = `${peso} ${fs}px ${Fn}`; }
+    if (o.caja) {        // pastilla oscura detrás del texto: se lee también sobre una pieza clara (el plato plateado de imanes)
+      const aw = Math.min(g.measureText(txt).width, w - 56), xc = al === 'izq' ? x0 + aw / 2 : al === 'der' ? x0 - aw / 2 : x0;
+      const rh = fs * 1.32, rw = aw + fs * 0.62, rx = xc - rw / 2, ry = h * 0.52 - rh / 2, rr = rh / 2;
+      g.save(); g.shadowColor = 'rgba(0,0,0,0)'; g.fillStyle = 'rgba(6,7,9,0.66)';
+      g.beginPath(); g.moveTo(rx + rr, ry); g.arcTo(rx + rw, ry, rx + rw, ry + rh, rr); g.arcTo(rx + rw, ry + rh, rx, ry + rh, rr);
+      g.arcTo(rx, ry + rh, rx, ry, rr); g.arcTo(rx, ry, rx + rw, ry, rr); g.closePath(); g.fill(); g.restore();
+    }
     g.fillText(txt, x0, o.sub ? h * 0.36 : h * 0.52);
     if (o.sub) { g.font = `600 58px ${Fn}`; g.fillStyle = 'rgba(255,255,255,0.86)'; g.fillText(o.sub, x0, h * 0.82); }
     L.tex.needsUpdate = true;
@@ -212,55 +219,52 @@ function frase1(t, r) {
 }
 
 // ---- FRASE 4 · idea 1: el motor despiezado; «se encienden una tras otra» → una luz corre por el anillo, bobina a bobina, y el polvo
-// atraviesa cada bobina encendida de plato a plato; la cámara se mete en el hueco entre los imanes y las bobinas y avanza por él (más
-// despacio que la luz: la luz se aleja por el túnel); «persiguen» → los imanes de abajo arrancan y se van detrás de la luz.
+// atraviesa cada bobina encendida de plato a plato (cámara cerca, a la altura de las bobinas, que se desliza con la luz); «y los imanes»
+// → UN movimiento atrás y arriba hasta ver el motor ENTERO de tres cuartos: la luz da vueltas por el anillo y los platos de imanes
+// arrancan y se van detrás de ella («persiguen»); en la pausa la cámara sigue girando despacio hacia el frente, donde la recoge la
+// frase 5 (dir5.js funde K.F4.camara → la de lata.js entre 20,8 y 21,45). (Antes la cámara se metía en el hueco entre imanes y bobinas:
+// 3 s del mismo plano oscuro, no se entendía; 10-12.)
 const F4 = {
   t0: 13.9,                                           // sale de la oscuridad (el corte de la puerta)
   ola0: -1.9,                                         // dónde se enciende la primera bobina (delante, a la izquierda de la cámara)
   wOla: s => 0.9 + 0.3 * sm(s, 17.55, 18.2),          // rad/s de la ola: ≈ 2,6 bobinas/s (se ven una tras otra), luego algo más
   wPlatos: s => (0.9 + 0.3 * sm(s, 17.55, 18.2)) * sm(s, M.imanes - 0.2, M.persiguen + 0.25),
-  K: [  // fuera del motor: [t, θ, ρ, y, θm, ρm, ym, fov, apertura]
-    [13.90, -0.62, 0.98, 0.64, -0.62, 0.00, 0.24, 30, 0],
-    [15.13, -0.78, 0.72, 0.47, -0.74, 0.03, 0.225, 31, 0],
-    [16.17, -0.92, 0.54, 0.31, -0.80, 0.07, 0.212, 33, 0],
-    [16.90, -1.00, 0.42, 0.212, -0.95, 0.10, 0.195, 36, 0.0002],
-    [17.55, -1.08, 0.25, 0.170, -0.80, 0.125, 0.166, 46, 0.0003],
+  K: [  // [t, θ, ρ, y, θm, ρm, ym, fov, apertura, foco (fracción de la distancia al punto de mira)]
+    [13.90, -0.62, 0.98, 0.64, -0.62, 0.00, 0.24, 30, 0, 1],
+    [15.13, -0.78, 0.72, 0.47, -0.74, 0.03, 0.225, 31, 0, 1],
+    [16.17, -0.92, 0.54, 0.31, -0.80, 0.07, 0.212, 33, 0, 0.8],
+    [16.90, -1.00, 0.42, 0.212, -0.95, 0.10, 0.195, 36, 0.0002, 0.6],
+    [17.62, -0.90, 0.40, 0.222, -0.74, 0.10, 0.200, 36, 0.0002, 0.6],     // se desliza con la luz (bobina a bobina)
+    [18.50, -1.06, 0.86, 0.60, -1.06, 0.00, 0.215, 36.5, 0.00010, 0.95],   // «y los imanes»: atrás y arriba, el motor entero
+    [19.35, -1.17, 0.90, 0.62, -1.17, 0.00, 0.220, 36, 0.00008, 0.95],   // «persiguen»: casi quieta (se ve girar los platos)
+    [20.45, -1.31, 0.95, 0.645, -1.31, 0.00, 0.230, 35, 0.00008, 0.95],  // la pausa: gira despacio hacia el frente
+    [21.60, -1.42, 1.02, 0.68, -1.42, 0.00, 0.240, 34, 0.00008, 0.95],   // (válida hasta 21,5: el fundido de dir5.js)
   ],
-  // dentro del hueco la cámara va por el centro del túnel, detrás de la luz y algo más despacio que ella: la luz se aleja por el túnel
-  // y los imanes de abajo, cuando arrancan, se van tras ella
-  sepDentro: 0.052,                                   // dentro, los platos se acercan (el túnel deja ver techo de cobre y suelo de imanes)
-  dentro: (t, onda, sep) => {
-    const th = onda - (0.45 + 0.22 * Math.max(0, t - 17.6));
-    const y = Y0 + (-DISCO.DIM.cara - sep - DISCO.DIM.hZ) / 2;     // a media altura entre la cara de los imanes y las bobinas
-    return { th, rho: 0.1265, y, thm: th + 0.55, rhom: 0.123, ym: y - 0.002, fov: 66, ap: 0.0004 };
+  camara(t) {
+    const k = claveEn(F4.K, t), p = polar(k[0], k[1], k[2]), m = polar(k[3], k[4], k[5]);
+    return { p, m, fov: k[6], ap: k[7], foco: p.distanceTo(m) * k[8], th: k[0] };
   },
 };
 function frase4(t, r) {
   const onda = F4.ola0 + integra(F4.wOla, M.encienden, t);
   const ang = 0.13 + integra(F4.wPlatos, F4.t0, t);
   const luz = sm(t, M.encienden - 0.04, M.encienden + 0.22);
-  const b = eio(sm(t, 17.25, 18.05)), sep = lerp(DISCO.DIM.sep, F4.sepDentro, b);
-  D.set({ ang, exp: 1, sep, onda, luz, base: 0.02, cola: 0.8, halo: 0.5, luzPunto: lerp(1, 2.6, b) });   // dentro manda la luz de las bobinas
+  const sep = DISCO.DIM.sep;
+  D.set({ ang, exp: 1, sep, onda, luz, base: 0.02, cola: 0.8, halo: 0.5, luzPunto: 1 });
   C.set({ t, arcos: 0.8, ejes: 1.0, remolino: 0, motas: 0.5, w: F4.wPlatos(t) });
-  // cámara: claves por fuera → dentro del túnel (fundido entre los dos caminos, en coordenadas polares)
-  const kf = claveEn(F4.K, Math.min(t, 17.55));
-  const dn = F4.dentro(t, onda, sep);
-  const th = lerp(kf[0], dn.th, b), rho = lerp(kf[1], dn.rho, b), y = lerp(kf[2], dn.y, b);
-  const thm = lerp(kf[3], dn.thm, b), rhom = lerp(kf[4], dn.rhom, b), ym = lerp(kf[5], dn.ym, b);
-  const p = polar(th, rho, y), m = polar(thm, rhom, ym);
-  U.camara(S, p, m, lerp(kf[6], dn.fov, b));
-  const ap = lerp(kf[7], dn.ap, b);
-  r.dof = ap > 0 ? { ap, foco: p.distanceTo(m) * 0.6 } : null;
+  const c = F4.camara(t), th = c.th;
+  U.camara(S, c.p, c.m, c.fov);
+  r.dof = c.ap > 0 ? { ap: c.ap, foco: c.foco } : null;
   r.mb = 10;
-  // luces: la caja grande detrás del motor visto desde la cámara; dentro del túnel, delante (los imanes la reflejan a ras)
-  E.set({ centro: MOTC, altura: Y0, sombra: 0.3, giroLuz: lerp(th + Math.PI / 2, th, b), luz: lerp(0.85, 0.2, b) });
+  // luces: la caja grande detrás del motor visto desde la cámara
+  E.set({ centro: MOTC, altura: Y0, sombra: 0.3, giroLuz: th + Math.PI / 2, luz: 0.85 });
   KG.material.uniforms.intens.value = 0;
   r.negro = sm(t, F4.t0, F4.t0 + 0.45);
   // rótulos: «• BOBINAS DE COBRE» (una bobina de delante) y «• IMANES» (los del plato de abajo, delante de la cámara)
   const bob = D.ancla.bobina(14, 1);              // la que está encendida en «encienden una tras otra»
   et(r, 'BOBINAS DE COBRE', bob, fade(t, M.bobinas - 0.05, M.otraFin - 0.1), { dy: 0.22, dx: -0.06, fr: 0.60 });
-  const im = D.ancla.punto(0.136, th + 0.50, -DISCO.DIM.cara - sep, 'estator');
-  et(r, 'IMANES', im, fade(t, M.imanes - 0.05, 20.6), { dy: 0.26, dx: 0.10, fr: 0.38 });
+  const im = D.ancla.punto(0.136, th + 0.35, -DISCO.DIM.cara - sep, 'estator');
+  et(r, 'IMANES', im, fade(t, M.imanes - 0.05, 20.6), { dy: 0.12, dx: 0.17, fr: 0.40, caja: true });   // sobre el plato: con pastilla oscura
   r.exposicion = 1.0;
 }
 function et(r, txt, a, op, o = {}) {
@@ -268,7 +272,7 @@ function et(r, txt, a, op, o = {}) {
   const fr = o.fr ?? 0.40, punto = o.punto ?? true;
   const mx = Math.min(0.85, Math.max(0, 0.95 - fr * fracTexto({ txt, sub: o.sub, punto })));
   const dx = o.dx ?? 0, dy = o.dy ?? 0.14, pos = junto(a, dx, dy, mx);
-  const q = { txt, sub: o.sub, pos, w: anchoEn(pos, fr), op, punto };
+  const q = { txt, sub: o.sub, pos, w: anchoEn(pos, fr), op, punto, caja: o.caja };
   q.linea = a; q.lineaDesde = junto(a, dx, dy - (dy >= 0 ? 0.035 : -0.035), mx);
   r.rotulos.push(q);
 }
