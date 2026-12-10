@@ -130,8 +130,9 @@ export function dirige(t, r, K) {
   B.luz({ giro: c.az * 0.3 + GIRO, k: K.eio(ent) });
   const cen = K.MOTC.clone().lerp(new THREE.Vector3(POS[0], 0, POS[2]), ent);
   K.E.set({ centro: cen, altura: K.lerp(Math.max(0.24, K.MOT.position.y), 1.4, ent), sombra: 0.6 * (1 - ent), charco: K.lerp(3.2, 2.5, ent), reflejo: 1.0, giroLuz: K.lerp(0, c.az * 0.6 + GIRO, ent), luz: 1.0 });
-  // lo de la frase 1 que se va: «12,7 KG» en el suelo y «1.000 CV»
-  K.KG.material.uniforms.prog.value = 1; K.KG.material.uniforms.intens.value = 1 - K.sm(t, 4.50, 4.95);
+  // lo de la frase 1 que se va: «12,7 KG» en el suelo y «1.000 CV». Las letras se apagan deprisa en cuanto el disco despega: con la
+  // cámara en marcha bajan por la pantalla y en ≈ 4,55 s pasaban por detrás del subtítulo (10-12)
+  K.KG.material.uniforms.prog.value = 1; K.KG.material.uniforms.intens.value = 1 - K.sm(t, 4.45, 4.53);
   const cv = 1 - K.sm(t, 4.55, 4.95);
   if (cv > 0.003) K.cartel(r, { txt: '1.000 CV', x: 0, y: 0.62, fr: 0.56, grande: true, op: cv });
   // desenfoque de movimiento: más subfotogramas cuando algo va deprisa (el vuelo del disco, la caída del V16, el golpe, la lluvia)
