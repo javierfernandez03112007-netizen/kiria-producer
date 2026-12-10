@@ -51,6 +51,9 @@ export const MOTC = V(0, 0.24, 0);          // el disco del fotograma 0 (main.js
 const QZ = a => new THREE.Quaternion().setFromAxisAngle(V(0, 0, 1), a);
 const Q_HUECO = [QZ(-Math.PI / 2), QZ(-Math.PI / 2), QZ(Math.PI / 2)];
 const Q_COCHE = new THREE.Quaternion().setFromAxisAngle(V(0, 1, 0), Math.PI);
+const EJE_Y = V(0, 1, 0), GR = Math.PI / 180;
+const PHI_E = -8 * GR;                     // acimut (escena) de la cámara al entrar: desde −Z (delante del coche) hacia +X
+const PHI6_GIRO = 230 * GR - 1.5 * Math.PI; // giroLuz con que acaba dir6.js (GIRO6 de puerta.js)
 
 // ------------------------------------------------------------------ perfiles a lo largo del coche (z → valor): Hermite con tangentes de
 // Catmull-Rom (de projects/tourbillon/web/coche.js)
@@ -353,7 +356,7 @@ export function build(S, o = {}) {
     const c = e.coche || e;
     const st = K.st = { pos: V(0, 0, 0), lineas: -1, reposo: 0.45, cristal: -1, disuelve: 0, ruedas: 0, giroLuz: 0, t: 0, huecos: [0, 0, 0], discos: [], visible: true, ...c };
     G.visible = st.visible !== false;
-    G.position.copy(st.pos); G.quaternion.copy(Q_COCHE); G.scale.setScalar(1);
+    G.position.copy(st.pos); G.quaternion.copy(st.quat || Q_COCHE); G.scale.setScalar(1);
     G.updateMatrixWorld(true);
     const keep = 1 - st.disuelve, enc = st.lineas > -0.5 ? 1 : 0;
     lin.set({ reloj: st.lineas, int: 2.0, punta: 6, reposo: st.reposo, apaga: keep * enc });
@@ -423,9 +426,20 @@ function integra(w, a, t, h = 1 / 240) { if (t <= a) return 0; let s = a, ang = 
 const fmt = n => String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, '.');
 
 // el fotograma 0 de main.js (frase1 con t < 0: la cola del vídeo): copia de F1.K para el laboratorio; el director pasa los suyos (K.F1)
-export const F1K = [[-1.2, 0.70, 0.30, 0.74, 0.236, 38], [0.0, 0.60, 0.35, 0.92, 0.236, 38], [1.3, 0.44, 0.43, 1.06, 0.215, 35]];
+export const F1K = [[-1.2, 0.70, 0.36, 0.74, 0.236, 38], [0.0, 0.60, 0.42, 0.92, 0.236, 38], [1.3, 0.44, 0.48, 1.06, 0.215, 35]];
 export function F1cam(tc) { const [az, el, rr, my, fov] = claveEn(F1K, tc); const m = V(0, my, 0); return { p: U.orbita(m, rr, az, el), m, fov }; }
 export const W_F1 = TAU * 0.25;             // rad/s del disco en el fotograma 0 (F1.w con t < 0,5)
+// lo que hace frase1(tc) con tc < 0 (copia para el laboratorio; con el director, opciones() lo graba de K.frase1 en cada instante)
+export function F1copia(tc) {
+  const c = F1cam(tc), ap = 0.00012;
+  return {
+    disco: { ang: W_F1 * tc, exp: 1, sep: DISCO.DIM.sep, onda: 0, luz: 0, base: 0.30, cola: 0.7, halo: 0, luzPunto: 0 },
+    campo: { t: tc, arcos: 0.85, hilo: 0.9, chispas: 0.7, limaduras: 0.8, ejes: 0, remolino: 0, motas: 0.7, w: W_F1 },
+    estudio: { centro: MOTC.clone(), altura: 0.24, sombra: 0.3, charco: 2.2, giroLuz: 0.35 },
+    camara: { p: c.p, m: c.m, fov: c.fov, ap },
+    r: { mb: 16, umbral: 0.85, bloom: 1.6, dof: { ap, foco: c.p.distanceTo(c.m) } },
+  };
+}
 // la cámara entre dos poses: el punto de mira en línea recta, la dirección por el arco y la distancia en escala logarítmica (un alejamiento
 // grande —del disco al coche entero— va igual de suave al principio que al final)
 function mezclaCam(a, b, k) {
@@ -479,26 +493,33 @@ function heroeEsc(t, T, inicioY) {
 
 export function estado(t, M, o = {}) {
   const T = marcas(M, o), e = { t, T };
+  // cómo deja el disco el tramo anterior (dir6.js: K.MOT en MOTC, cerrado, a 7,5 vueltas/s, con el remolino; su cámara a ≈ 1,1 m)
   const ini = o.inicio || {};
-  const iPos = ini.pos || MOTC, ang0 = ini.ang ?? 0, w0 = ini.w ?? 17, exp0 = ini.exp ?? 0, base0 = ini.base ?? 0.2;
+  const iPos = ini.pos || MOTC, w0 = ini.w ?? TAU * 7.5, exp0 = ini.exp ?? 0, base0 = ini.base ?? 0.18;
   const camF1 = o.F1cam || F1cam, angF1 = o.angF1 || (tc => W_F1 * tc), wF1 = o.wF1 ?? W_F1;
   const s = recorrido(t, T);
   const carEsc = V(0, 0, -s);
+  const tc = t - T.fin;
+  const f1 = t > T.dentro + 0.3 ? (o.F1estado || F1copia)(tc) : null;      // lo que pone frase1 en este instante (el final)
 
-  // ---- Δ: el mundo = la escena + Δ (horizontal). Al principio el disco está donde lo dejó el tramo anterior; desde el arranque, en MOTC
+  // ---- el mundo = la escena girada θ alrededor de la vertical + desplazada (no se ve: suelo negro y liso, entorno en el infinito y girado
+  // con ella). θ0 hace que la cámara de la entrada sea la del tramo anterior sin dar la vuelta; vuelve a 0 durante la persecución.
+  // El desplazamiento pone el disco donde lo dejó el tramo anterior al principio y en MOTC desde el arranque.
+  const th0 = o.giro0 ?? 0, th = th0 * (1 - eio(sm(t, T.arr + 0.30, T.dentro)));
+  const qY = new THREE.Quaternion().setFromAxisAngle(EJE_Y, th);
   const hIni = aEsc(DC.heroe, 0), hEsc = heroeEsc(t, T, iPos.y);
   const wL = eio(sm(t, T.arr + 0.25, T.arr + 0.95));
   const ref = hIni.clone().lerp(hEsc, wL), obj = iPos.clone().lerp(MOTC, wL);
-  const DL = V(obj.x - ref.x, 0, obj.z - ref.z);
-  const W = p => p.clone().add(DL);
+  const W = p => { const d = V(p.x - ref.x, 0, p.z - ref.z).applyAxisAngle(EJE_Y, th); return V(obj.x + d.x, p.y, obj.z + d.z); };
 
-  // ---- giro del disco del director: a tope al llegar, medio mientras se dibuja el coche, a tope al arrancar, el del fotograma 0 al final;
-  // una corrección repartida en el giro rápido hace que en FIN − cola caiga justo en el ángulo de frase1
+  // ---- giro del disco del director (en su grupo; en el mundo, + θ): a tope al llegar, medio mientras se dibuja el coche, a tope al
+  // arrancar, el del fotograma 0 al final; una corrección repartida en el giro rápido hace que en FIN − cola caiga en el ángulo de frase1
   const w = x => {
     if (x < T.arr - 0.05) return lerp(w0, 2.4, sm(x, T.coche - 0.6, T.coche));
     if (x < T.dentro + 0.2) return lerp(2.4, 17, sm(x, T.arr - 0.05, T.arr + 0.9));
     return lerp(17, wF1, sm(x, T.dentro + 0.2, T.dentro + 1.2));
   };
+  const ang0 = (ini.ang ?? 0) - th0;
   const total = ang0 + integra(w, T.ent, T.cola);
   let delta = (angF1(T.cola - T.fin) - total) % TAU; if (delta > Math.PI) delta -= TAU; if (delta < -Math.PI) delta += TAU;
   const ang = ang0 + integra(w, T.ent, t) + delta * sm(t, T.arr + 0.3, T.dentro + 0.5);
@@ -511,22 +532,26 @@ export function estado(t, M, o = {}) {
     escY = lerp(DC.escSerie, 1, sm(t, T.suelta + 0.25, T.llega - 0.2));
   }
   const heroW = W(hEsc);
-  e.mot = { pos: heroW, quat, escala: V(1, escY, 1) };
+  e.mot = { pos: heroW, quat: qY.clone().multiply(quat), escala: V(1, escY, 1) };
   const exp = t < T.ola ? lerp(exp0, 0, eio(sm(t, T.ent, T.ent + 0.5))) : eio(sm(t, T.suelta + 0.40, T.llega - 0.05));
   const pulso = (t0, k, tau = 0.35) => (t > t0 ? k * Math.exp(-(t - t0) / tau) : 0);
   const fin0 = sm(t, T.llega - 0.4, T.cola);                                       // entra el estado del fotograma 0
   const base = lerp(base0, 0.10, sm(t, T.ent, T.ent + 0.6)) + pulso(T.ola, 0.6) + pulso(T.sale(2) + 0.5, 0.7, 0.3)
     + 0.40 * sm(t, T.arr, T.arr + 0.6) * (1 - sm(t, T.suelta, T.suelta + 0.6));
-  e.disco = { ang, exp, sep: DISCO.DIM.sep, onda: 0, luz: 0, base: lerp(base, 0.30, fin0), cola: 0.7, halo: 0, luzPunto: 0 };
-  // polvo: el remolino del tramo anterior se va; al abrirse, los arcos del fotograma 0 (con t − FIN: el mismo dibujo que en el segundo 0)
-  const kc = sm(t, T.llega - 0.45, T.cola - 0.2), tc = t - T.fin;
-  e.campo = { t: tc, arcos: 1.35 * kc, hilo: 2.6, chispas: 1.7 * kc, limaduras: 1.05 * kc, ejes: 0,
-    remolino: (ini.remolino ?? 1) * (1 - sm(t, T.ent, T.ent + 0.7)), motas: lerp(0.35, 0.7, sm(t, T.suelta, T.cola)), w: lerp(w(t), wF1, fin0) };
+  e.disco = { ang, exp, sep: DISCO.DIM.sep, onda: 0, luz: 0, base: f1 ? lerp(base, f1.disco.base, fin0) : base, cola: 0.7, halo: 0, luzPunto: 0 };
+  // polvo: el remolino del tramo anterior se va; al abrirse, los arcos del fotograma 0. Su reloj pasa de t a t − FIN (el mismo dibujo que
+  // en el segundo 0) en el arranque, con las motas apagadas y la cámara barriendo
+  const kc = sm(t, T.llega - 0.45, T.cola - 0.2), cambio = T.arr + 0.50;
+  const fc = f1 ? f1.campo : { arcos: 0, hilo: 1, chispas: 0, limaduras: 0, motas: 0.7, remolino: 0, w: wF1 };
+  const motas = t < cambio ? lerp(ini.motas ?? 0.55, 0.35, sm(t, T.ent, T.ent + 1.0)) * (1 - sm(t, cambio - 0.30, cambio - 0.05))
+    : lerp(0, fc.motas, sm(t, cambio + 0.10, T.cola - 0.3));
+  e.campo = { t: t < cambio ? t : tc, arcos: fc.arcos * kc, hilo: fc.hilo, chispas: fc.chispas * kc, limaduras: fc.limaduras * kc, ejes: 0,
+    remolino: (ini.remolino ?? 1.6) * (1 - sm(t, T.ent, T.ent + 0.8)) + (fc.remolino || 0) * kc, motas, w: Math.min(20, lerp(w(t), fc.w, fin0)) };
 
   // ---- el coche: líneas, cristal, discos de serie, ruedas, disolverse
   const disuelve = sm(t, T.suelta, T.suelta + 0.55);
   e.coche = {
-    pos: W(carEsc), t,
+    pos: W(carEsc), quat: qY.clone().multiply(Q_COCHE), t,
     lineas: t - T.ola, reposo: lerp(0.5, 0.32, sm(t, T.vid, T.vid + 0.8)),
     cristal: t > T.vid ? t - T.vid : -1, disuelve, ruedas: s / DC.rR,
     huecos: [0, 1, 2].map(i => pulso(T.sale(i) + 0.5, 1, 0.25)), visible: disuelve < 0.999,
@@ -541,14 +566,15 @@ export function estado(t, M, o = {}) {
     }),
   };
 
-  // ---- cámara. A: junto al disco (relativa a él); B: atrás y arriba, el coche entero, y baja delante para el arranque (escena);
-  // C: quieta, mira el coche que se le viene encima y le pasa al lado; D: se engancha al motor de atrás; E: la de frase1 (mundo)
-  const hRel = hEsc;
-  const camA = { p: hRel.clone().add(V(lerp(0.46, 0.40, sm(t, T.ent, T.ola)), lerp(0.36, 0.42, sm(t, T.ent, T.ola)), lerp(-0.86, -0.80, sm(t, T.ent, T.ola)))),
-    m: hRel.clone().add(V(0, -0.012, 0)), fov: 34 };
+  // ---- cámara. A: junto al disco (relativa a él, la del tramo anterior: gira despacio y se aleja); B: atrás y arriba, el coche entero,
+  // y baja delante para el arranque (escena); C: quieta, mira el coche que se le viene encima y le pasa al lado; D: se engancha al motor
+  // de atrás; E: la de frase1 (mundo). La entrada empieza en la cámara del tramo anterior (o.cam0)
+  const dA = (ini.camD ?? 1.10) + 0.10 * (t - T.ent), elA = ini.camEl ?? 21 * GR, phA = PHI_E + 9 * GR * (t - T.ent);
+  const camA = { p: hEsc.clone().add(V(dA * Math.cos(elA) * Math.sin(phA), dA * Math.sin(elA), -dA * Math.cos(elA) * Math.cos(phA))),
+    m: hEsc.clone(), fov: ini.camFov ?? 38 };
   const KB = [   // [t, px, py, pz, mx, my, mz, fov]  (escena: el coche en reposo en el origen, morro a −Z)
-    [T.ola + 1.10, 1.30, 3.80, -8.30, 0, 0.42, -0.25, 34],
-    [T.tres - 0.10, 1.00, 3.55, -8.00, 0, 0.42, -0.20, 34],
+    [T.ola + 1.10, 1.30, 3.80, -8.30, 0, 0.42, -0.25, 36],
+    [T.tres - 0.10, 1.00, 3.55, -8.00, 0, 0.42, -0.20, 36],
     [T.cont, 1.00, 2.65, -8.60, 0, 0.50, -0.05, 37],
     [T.arr, 2.05, 1.30, -9.00, 0, 0.60, 0.10, 40],
   ];
@@ -557,8 +583,7 @@ export function estado(t, M, o = {}) {
   let cam = mezclaCam(camA, camB, eio(sm(t, T.ola, T.ola + 1.10)));
   let ap = lerp(0.0011, 0.0032, sm(t, T.ola, T.ola + 1.0));
   if (t > T.arr) cam.m = V(0, lerp(0.60, 0.70, sm(t, T.arr, T.arr + 0.8)), carEsc.z + 0.10);         // C: sigue el coche con la mirada
-  // D: detrás del motor de atrás (desplazamientos en ejes de la escena, detrás = +Z)
-  const KD = [
+  const KD = [   // D: detrás del motor de atrás (desplazamientos en ejes de la escena, detrás = +Z)
     [T.arr + 0.89, 1.99, 0.90, 0.00, 40],
     [T.arr + 1.03, 1.15, 0.95, 0.72, 39],
     [T.dentro, 0.66, 0.58, 0.90, 38],
@@ -572,29 +597,37 @@ export function estado(t, M, o = {}) {
     ap = lerp(ap, 0.0006, bD);
   }
   cam = { p: W(cam.p), m: W(cam.m), fov: cam.fov };
-  // E: hacia la cámara de frase1 (mundo)
-  const bE = eio(sm(t, T.dentro + 0.55, T.cola));
-  if (bE > 0) { const f = camF1(tc); cam = mezclaCam(cam, { p: f.p.clone(), m: f.m.clone(), fov: f.fov }, bE); }
+  if (o.cam0) {                                                                    // entrada: desde la cámara del tramo anterior
+    const k0 = eio(sm(t, T.ent, T.ent + 0.6));
+    if (k0 < 1) { const c0 = o.cam0(t); cam = mezclaCam({ p: c0.p.clone(), m: c0.m.clone(), fov: c0.fov }, cam, k0); }
+  }
+  const bE = eio(sm(t, T.dentro + 0.55, T.cola));                                // E: hacia la cámara de frase1 (mundo)
+  if (bE > 0) { const f = f1.camara; cam = mezclaCam(cam, { p: f.p.clone(), m: f.m.clone(), fov: f.fov }, bE); }
   const dist = cam.p.distanceTo(cam.m);
-  ap = lerp(ap, 0.00012, bE);
+  ap = lerp(ap, f1 ? f1.camara.ap ?? 0.00012 : 0.00012, bE);
   e.camara = { p: cam.p, m: cam.m, fov: cam.fov, ap, foco: dist * lerp(0.92, 1.0, bE) };
   if (t > T.ola + 0.6 && t < T.arr + 0.9 && bD < 0.5) e.camara.foco = cam.p.distanceTo(W(V(0, 0.55, carEsc.z - 0.3)));   // a foco, el coche
 
-  // ---- estudio: el charco bajo el coche y luego bajo el disco; las tiras giran a las de frase1
+  // ---- estudio: el charco bajo el coche y luego bajo el disco; las tiras (giradas con el mundo) pasan de las del tramo anterior a las
+  // del coche y al final a las de frase1
   const cE = W(V(0, 0, carEsc.z)).lerp(heroW, sm(t, T.arr + 0.5, T.dentro)), kE = sm(t, T.ent, T.ent + 0.8);
   const alt = lerp(lerp(iPos.y, 1.6, kE), 0.24, sm(t, T.arr + 0.6, T.llega));
+  const gEsc = lerp((ini.giroLuz ?? -0.7) - th0, 0.35, eio(sm(t, T.ent, T.ola + 1.1)));
+  const fe = f1 ? f1.estudio : { centro: MOTC, altura: 0.24, sombra: 0.3, charco: 2.2, giroLuz: 0.35 }, kF = sm(t, T.suelta, T.cola);
   e.estudio = {
-    centro: V(cE.x, 0, cE.z).lerp(V(MOTC.x, 0, MOTC.z), fin0), altura: lerp(alt, 0.24, fin0),
-    sombra: lerp(lerp(0.3, 0.0, kE), 0.3, sm(t, T.suelta, T.cola)), charco: lerp(lerp(2.2, 1.2, kE), 2.2, sm(t, T.suelta, T.cola)),
-    giroLuz: lerp(0.35, -0.7, sm(t, T.suelta, T.cola)), luz: 1.0,
+    centro: V(cE.x, 0, cE.z).lerp(V(fe.centro.x, 0, fe.centro.z), fin0), altura: lerp(alt, fe.altura ?? 0.24, fin0),
+    sombra: lerp(lerp(ini.sombra ?? 0.55, 0.0, kE), fe.sombra ?? 0.55, kF), charco: lerp(lerp(ini.charco ?? 0.8, 1.2, kE), fe.charco ?? 1, kF),
+    giroLuz: lerp(gEsc, fe.giroLuz ?? 0, kF) + th, luz: lerp(1.0, fe.luz ?? 1.0, kF), reflejo: lerp(1.0, fe.reflejo ?? 1.0, kF),
   };
   e.coche.giroLuz = Math.atan2(cam.p.x - cam.m.x, cam.p.z - cam.m.z) + Math.PI * 0.85;
 
   // ---- render
   e.negro = 1;
-  e.mb = t > T.dentro + 0.4 ? 16 : t > T.arr - 0.1 ? 14 : 10;
+  e.mb = t > T.dentro + 0.4 ? (f1 ? f1.r.mb || 16 : 16) : t > T.arr - 0.1 ? 14 : 10;
   e.dof = { ap: e.camara.ap, foco: e.camara.foco };
-  e.umbral = lerp(1.1, 0.85, fin0); e.bloom = lerp(1.25, 1.6, fin0);
+  const kI = sm(t, T.ent, T.ent + 0.8);
+  e.umbral = lerp(lerp(ini.umbral ?? 1.0, 1.1, kI), f1 ? f1.r.umbral ?? 1 : 1, fin0);
+  e.bloom = lerp(lerp(ini.bloom ?? 1.35, 1.25, kI), f1 ? f1.r.bloom ?? 1 : 1, fin0);
 
   // ---- rótulos: «HASTA 1.169 CV» (cuenta de 0 a 1.169)
   e.rotulos = [];
@@ -605,4 +638,46 @@ export function estado(t, M, o = {}) {
     e.rotulos.push({ txt: fmt(cv) + ' CV', pantalla: [0, 0.62], op: opC, fr: 0.56, grande: true });
   }
   return e;
+}
+
+// ================================================================== PARA EL DIRECTOR (dir7.js y dir8.js, contrato de main.js)
+// opciones(K, d6): las de estado() con lo del director (FIN, frase1) y el final del tramo anterior (dir6.js: su estado y su cámara en la
+// entrada; θ0 para que la cámara siga girando hacia el mismo lado sin dar la vuelta). Las dos (dir7 y dir8) usan las mismas.
+let OPC = null;
+export function opciones(K, d6) {
+  if (OPC) return OPC;
+  const desde = (K.F && K.F[7] ? K.F[7][0] : MC.f7) - 0.1;
+  const o = { fin: K.FIN, desde, cola: 1.0,
+    F1cam: tc => { const c = K.F1.camara(tc); return { p: c.p, m: c.m, fov: c.fov }; },
+    angF1: tc => (tc >= 0 ? K.integra(K.F1.w, 0, tc) : -K.integra(K.F1.w, tc, 0)), wF1: K.F1.w(-0.5),
+    // lo que pone frase1(tc) (se graba llamándola con D.set, C.set y E.set cambiados por grabadoras: si main.js cambia el fotograma 0,
+    // el final del coche llega igual a él)
+    F1estado: tc => {
+      const g = {}, sD = K.D.set, sC = K.C.set, sE = K.E.set, r = { rotulos: [] };
+      K.D.set = x => { g.disco = { ...x }; }; K.C.set = x => { g.campo = { ...x }; }; K.E.set = x => { g.estudio = { ...x }; };
+      try { K.frase1(tc, r); } finally { K.D.set = sD; K.C.set = sC; K.E.set = sE; }
+      const c = K.F1.camara(tc);
+      g.camara = { p: c.p, m: c.m, fov: c.fov, ap: c.ap }; g.r = r;
+      return g;
+    } };
+  if (d6 && d6.estado && d6.camara) {
+    const s6 = d6.estado(desde, K, false), c6 = d6.camara(desde, K);
+    const v = c6.p.clone().sub(c6.m), dd = v.length();
+    o.inicio = { pos: s6.pos.clone(), ang: s6.ang, w: s6.w, exp: s6.exp, base: s6.base, remolino: s6.remolino, motas: s6.motas,
+      camD: dd, camEl: Math.asin(cl(v.y / dd, -1, 1)), camFov: c6.fov, giroLuz: PHI6_GIRO, sombra: 0.55, charco: 0.8, umbral: 1.0, bloom: 1.35 };
+    o.giro0 = PHI_E - Math.atan2(v.x, -v.z);              // (en la escena la cámara entra con acimut PHI_E; en el mundo, la de dir6)
+    o.cam0 = t => d6.camara(t, K);
+  }
+  return (OPC = o);
+}
+// aplica el estado en el fotograma del director: coche, disco (K.MOT, K.D, K.C), estudio, cámara, rótulos y ajustes
+export function aplica(e, r, K, car) {
+  car.set(e);
+  const MOT = K.MOT;
+  MOT.visible = true; MOT.position.copy(e.mot.pos); MOT.quaternion.copy(e.mot.quat); MOT.scale.copy(e.mot.escala); MOT.updateMatrixWorld(true);
+  K.D.partes.estator.visible = true; K.D.partes.rotSup.visible = true;
+  K.D.set(e.disco); K.C.set(e.campo); K.E.set(e.estudio);
+  K.camara(e.camara.p, e.camara.m, e.camara.fov);
+  r.mb = e.mb; r.negro = e.negro; r.dof = e.dof; r.umbral = e.umbral; r.bloom = e.bloom; r.exposicion = 1.0;
+  for (const q of e.rotulos) K.cartel(r, { txt: q.txt, x: q.pantalla[0], y: q.pantalla[1], fr: q.fr, op: q.op, grande: q.grande });
 }

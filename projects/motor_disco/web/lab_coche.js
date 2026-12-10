@@ -31,15 +31,12 @@ function direccion(t) {
     r.mb = e.mb; r.negro = e.negro; r.umbral = e.umbral; r.bloom = e.bloom; r.dof = e.dof;
     for (const q of e.rotulos) LB.et(r, q);
   } else {
-    // la cola: frase1(t − FIN) de main.js (copia)
-    const tc = t - FIN, f = COCHE.F1cam(tc);
+    // la cola: frase1(t − FIN) de main.js (copia: coche.F1copia)
+    const f = COCHE.F1copia(t - FIN);
     K.G.visible = false;
     MOT.position.copy(COCHE.MOTC); MOT.quaternion.identity(); MOT.scale.setScalar(1);
-    D.set({ ang: COCHE.W_F1 * tc, exp: 1, sep: DISCO.DIM.sep, onda: 0, luz: 0, base: 0.30, cola: 0.7, halo: 0, luzPunto: 0 });
-    C.set({ t: tc, arcos: 1.35, hilo: 2.6, chispas: 1.7, limaduras: 1.05, ejes: 0, remolino: 0, motas: 0.7, w: COCHE.W_F1 });
-    E.set({ centro: COCHE.MOTC, altura: 0.24, sombra: 0.3, charco: 2.2, giroLuz: -0.7 });
-    c = { p: f.p, m: f.m, fov: f.fov, ap: 0.00012, foco: f.p.distanceTo(f.m) };
-    r.mb = 16; r.umbral = 0.85; r.bloom = 1.6; r.dof = { ap: c.ap, foco: c.foco };
+    D.set(f.disco); C.set(f.campo); E.set(f.estudio);
+    c = f.camara; r.mb = f.r.mb; r.umbral = f.r.umbral; r.bloom = f.r.bloom; r.dof = f.r.dof;
   }
   if (window.CAMLAB) { c = { p: V(...window.CAMLAB.slice(0, 3)), m: V(...window.CAMLAB.slice(3, 6)), fov: window.CAMLAB[6] ?? 34 }; r.dof = null; }
   U.camara(S, c.p, c.m, c.fov);
