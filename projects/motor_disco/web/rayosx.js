@@ -3,8 +3,9 @@
 //   const L = lineasLuz({ px, profundidad, orden })   trazos de luz en 3D, de grosor fijo en píxeles, que SE DIBUJAN SOLOS: cada punto
 //     del trazo tiene su instante de aparición; al llegar el reloj a ese instante se enciende con una punta caliente y luego queda a su
 //     nivel de reposo. Aditivos y en HDR (florecen con el bloom del director). Se cuelgan donde se quiera (L.m es la malla).
-//       L.trazo(puntos, { t0, t1, k, col, ancho, reposo })   puntos = [Vector3] en coordenadas del padre; se dibuja de t0 a t1 (en el reloj
-//                                                       de las líneas: el que se quiera, p. ej. segundos); k = brillo; col = [r,g,b]
+//       L.trazo(puntos, { t0, t1, ts, k, col, ancho })    puntos = [Vector3] en coordenadas del padre; se dibuja de t0 a t1 (en el reloj
+//                                                       de las líneas: el que se quiera, p. ej. segundos) o con ts = un instante por
+//                                                       punto; k = brillo; col = [r,g,b]; ancho = multiplicador del grosor
 //       L.fin()                                          crea la geometría (una vez, después de todos los trazos)
 //       L.set({ reloj, int, punta, reposo, apaga })      reloj = instante; int = brillo general; punta = brillo de la punta (≈ 6);
 //                                                       reposo = nivel tras pasar la punta (0–1); apaga = multiplicador final
@@ -84,9 +85,11 @@ export function lineasLuz(o = {}) {
       const t0 = e.t0 ?? 0, t1 = e.t1 ?? t0 + 0.5, k = e.k ?? 1, an = e.ancho ?? 1, col = e.col || [1.0, 0.96, 0.90];
       const Ls = [0]; for (let i = 1; i < P.length; i++) Ls.push(Ls[i - 1] + P[i].distanceTo(P[i - 1]));
       const tot = Ls[Ls.length - 1] || 1;
+      // e.ts: un instante por punto (p. ej. una ola que sale de un sitio: cada tramo se enciende de su punta más temprana a la otra)
+      const T = e.ts || Ls.map(l => t0 + (t1 - t0) * l / tot);
       for (let i = 1; i < P.length; i++) {
         const a = P[i - 1], b = P[i];
-        seg.push([a.x, a.y, a.z, b.x, b.y, b.z, t0 + (t1 - t0) * Ls[i - 1] / tot, t0 + (t1 - t0) * Ls[i] / tot, k, an, ...col]);
+        seg.push([a.x, a.y, a.z, b.x, b.y, b.z, T[i - 1], T[i], k, an, ...col]);
       }
     },
     fin() {
@@ -190,26 +193,35 @@ export function conEntorno(obj, tex) {
 
 // ------------------------------------------------------------------ CORTE DEL ESCÁNER
 // Encadena el onBeforeCompile que ya tenga el material. Necesita la posición en el mundo (se calcula en el vértice).
+//   (U.uEsf = 1: en vez de un plano, una ESFERA que crece: uPlano = (centro xyz, radio) y se ve lo de dentro con lado = +1; U.uKeep: además
+//   solo queda esa fracción de los píxeles, al azar (disolver); U.uBrillo: brilla una franja justo detrás de la banda (color U.uBrilloCol),
+//   como el frente de una ola; detrás y no en la banda tramada, para que el brillo no salga punteado)
 export function corteMat(mat, U, lado = 1) {
   const prev = Object.prototype.hasOwnProperty.call(mat, 'onBeforeCompile') ? mat.onBeforeCompile : null;
   const k0 = Object.prototype.hasOwnProperty.call(mat, 'customProgramCacheKey') ? mat.customProgramCacheKey() : mat.type;
+  for (const [k, v] of Object.entries(corteUniformes())) if (!U[k]) U[k] = v;
   mat.onBeforeCompile = (s, r) => {
     if (prev) prev(s, r);
-    s.uniforms.uPlano = U.uPlano; s.uniforms.uBanda = U.uBanda; s.uniforms.uSemilla = U.uSemilla;
+    for (const k of ['uPlano', 'uBanda', 'uSemilla', 'uEsf', 'uKeep', 'uBrillo', 'uBrilloCol']) s.uniforms[k] = U[k];
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vMundoC;')
       .replace('#include <project_vertex>', '#include <project_vertex>\n  vMundoC = (modelMatrix * vec4(transformed, 1.0)).xyz;');
     s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
-      varying vec3 vMundoC; uniform vec4 uPlano; uniform float uBanda, uSemilla;
+      varying vec3 vMundoC; uniform vec4 uPlano; uniform float uBanda, uSemilla, uEsf, uKeep, uBrillo; uniform vec3 uBrilloCol;
+      float dCorte;
       float hashC(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233)) + uSemilla * 7.13) * 43758.5453); }`)
       .replace('void main() {', `void main() {
-        { float dC = (dot(uPlano.xyz, vMundoC) + uPlano.w) * ${lado > 0 ? '1.0' : '-1.0'};
-          float uC = clamp(0.5 + dC / max(uBanda, 1e-5), 0.0, 1.0);
+        { float dP = dot(uPlano.xyz, vMundoC) + uPlano.w, dE = uPlano.w - length(vMundoC - uPlano.xyz);
+          dCorte = mix(dP, dE, uEsf) * ${lado > 0 ? '1.0' : '-1.0'};
+          float uC = clamp(0.5 + dCorte / max(uBanda, 1e-5), 0.0, 1.0);
           float hC = hashC(floor(gl_FragCoord.xy));
-          if (${lado > 0 ? 'hC' : '1.0 - hC'} >= uC) discard; }`);
+          if (${lado > 0 ? 'hC >= uC * uKeep' : '1.0 - hC >= uC'}) discard; }`)
+      .replace('#include <dithering_fragment>', `#include <dithering_fragment>
+        if (uBrillo > 0.0) { float bC = (dCorte - uBanda) / (2.0 * max(uBanda, 1e-5)); gl_FragColor.rgb += uBrilloCol * uBrillo * exp(-bC * bC * 2.0); }`);
   };
-  mat.customProgramCacheKey = () => `corte${lado}|${k0}`;
+  mat.customProgramCacheKey = () => `corte2${lado}|${k0}`;
   return mat;
 }
 export function corteUniformes() {
-  return { uPlano: { value: new THREE.Vector4(0, -1, 0, -1e3) }, uBanda: { value: 0.03 }, uSemilla: { value: 0 } };
+  return { uPlano: { value: new THREE.Vector4(0, -1, 0, -1e3) }, uBanda: { value: 0.03 }, uSemilla: { value: 0 },
+    uEsf: { value: 0 }, uKeep: { value: 1 }, uBrillo: { value: 0 }, uBrilloCol: { value: new THREE.Color(0.8, 0.9, 1.0) } };
 }
