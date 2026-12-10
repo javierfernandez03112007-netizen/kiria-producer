@@ -65,6 +65,10 @@ Los mejores arranques del canal (Brasil 20 %, GTA 22 %, Derecho 24 %) tienen alg
 6. Sonido desde el fotograma 0 (lo que cruje, la gente) y silencio de golpe en el congelado.
 7. Bucle: el último fotograma vuelve a ser el del clímax congelado.
 Objetivo: menos del 25 % desliza antes de 3 s. Comprobarlo en Metricool («Reel Skip Rate») a las 24 h y apuntarlo aquí.
+**Resultado (Metricool, 10-12-2026): NO funcionó.** Ascensor 37,8 % desliza antes de 3 s (3.032 visualizaciones, 22,8 s de media), peor
+que el ABS 26,2 % (74.063), la Luna 25,5 % (5.906; «El programa que llevó al hombre a la Luna se tejió a mano», el objeto raro ya en
+pantalla) y el Niágara 32,1 % (8.121). El clímax congelado y rebobinado no mejora el arranque → para la línea de coches (base del ABS y
+del Tourbillon) se vuelve al inicio del ABS: **la pieza ya funcionando en el primer fotograma + un «tú» o el dato dentro de la imagen**.
 
 ## Las 45 plantillas
 

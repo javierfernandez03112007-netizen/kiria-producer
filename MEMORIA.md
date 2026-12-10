@@ -750,6 +750,9 @@ datos oficiales, respuesta al final y pregunta de bando al cierre («¿abogado o
   1,35 s con el hacha levantada encima; «HA PEDIDO QUE LE CORTEN» y «LA CUERDA» más grande, en amarillo) y `DESCRIPCION.txt`. Hora
   propuesta: martes 8-12 (festivo) a las 10:00. **Mirar en Metricool su «Reel Skip Rate»** (gente que desliza antes de 3 s) frente al
   26,1 % del ABS y el 34,5 % del Niágara: es la prueba del inicio nuevo (el clímax primero, congelado y rebobinado).
+  **Resultado (Metricool, 10-12): no funcionó** → ascensor 37,8 % (3.032 visualizaciones, 22,8 s de media) frente a ABS 26,2 % (74.063
+  visualizaciones, 121 guardados, 208 compartidos: el mejor del mes con mucho), Luna 25,5 % (5.906), Niágara 32,1 % (8.121), cámara
+  40,1 % y Lotería 46,5 %. Apuntado en `engine/HOOKS.md`. El 10-12 aún no estaban subidos ni la sentadilla ni el Tourbillon.
   Idea para otro vídeo con este inicio: Betty Lou Oliver (28-7-1945), la ascensorista que cayó 75 pisos en el Empire State después de que
   un bombardero B-25 chocara contra el edificio, y sobrevivió (Guinness: la caída en ascensor más larga sobrevivida).
 - **«Lotería de Navidad: ¿cuánto te devuelve de verdad tu décimo?» (`projects/loteria_navidad/`, 1-12-2026): elegida por Javi** entre cuatro ideas
