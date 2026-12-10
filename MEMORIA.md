@@ -721,6 +721,15 @@ datos oficiales, respuesta al final y pregunta de bando al cierre («¿abogado o
   una tras otra y los imanes las persiguen; (2) la lata con los imanes cerca del eje = empujar junto a las bisagras, y este = desde el pomo
   (la lata y la puerta van en una sola frase). Bucle «Y su truco lo usas tú al abrir una puerta»; cierre «Mándaselo a quien cree que más
   grande es más potente». Voz a 0,9–0,95.
+  Voz de Javi (ElevenLabs, 10-12, 34,2 s, igual que el guion palabra por palabra) → con pausas para la imagen, 41,3 s (`tiempos.json`).
+  Montaje listo antes de la imagen (`compose_motor.py`): zumbido del motor SINTETIZADO que sube y baja con las vueltas y cierra en fase con
+  el principio (bucle sin costura), clic de cada uno de los 20 discos, bobinas que se encienden una a una, la puerta que gira (un «vuuum» por
+  vuelta, cada vez más seguido) y efectos de la biblioteca; `--audio` saca voz + efectos sin imagen (−15,0 LUFS medidos). Comprobado el
+  10-12: ninguna fuente de Mercedes da el peso de cada motor del AMG (24 kg es de WardsAuto) → no sale en la imagen; «HASTA 1.169 CV» sí.
+  Imagen por piezas, en paralelo en este contenedor (sin máquinas de ayuda: no están aprobadas para este vídeo): base, disco, polvo de
+  hierro y frases 1 y 4 (`main.js`, `disco.js`, `campo.js`, `estudio.js`); báscula con el V16 y 20 discos (`bascula.js`); la puerta que se
+  convierte en el disco (`puerta.js`); después, el motor normal en rayos X y el coche de cristal. Cada pieza con su página de laboratorio
+  (`lab_*.html`).
 - **«El ascensor de Otis» (`projects/ascensor/`, guion del 7-12-2026): Javi (6-12): «Vamos con el siguiente y por favor perfecto que sea
   de enganche que no puedas parar de verlo vamos a cambiar los inicios».** Tema: la idea recomendada que quedaba del 6-12 (quedan la primera
   radiografía y el código de barras). **Inicio nuevo** (`engine/HOOKS.md`, «Inicios nuevos»), sacado de Metricool del 7-12 («Reel Skip
