@@ -1,0 +1,588 @@
+[
+ {
+  "text": "Mercedes ha hecho un motor de menos de trece kilos… con más de mil caballos.",
+  "start": 0.0,
+  "end": 4.5,
+  "words": [
+   {
+    "w": "Mercedes",
+    "start": 0.0,
+    "end": 0.64
+   },
+   {
+    "w": "ha",
+    "start": 0.64,
+    "end": 0.72
+   },
+   {
+    "w": "hecho",
+    "start": 0.72,
+    "end": 0.96
+   },
+   {
+    "w": "un",
+    "start": 0.96,
+    "end": 1.12
+   },
+   {
+    "w": "motor",
+    "start": 1.12,
+    "end": 1.36
+   },
+   {
+    "w": "de",
+    "start": 1.36,
+    "end": 1.52
+   },
+   {
+    "w": "menos",
+    "start": 1.52,
+    "end": 1.76
+   },
+   {
+    "w": "de",
+    "start": 1.76,
+    "end": 1.92
+   },
+   {
+    "w": "trece",
+    "start": 1.92,
+    "end": 2.32
+   },
+   {
+    "w": "kilos…",
+    "start": 2.32,
+    "end": 2.88
+   },
+   {
+    "w": "con",
+    "start": 2.88,
+    "end": 3.12
+   },
+   {
+    "w": "más",
+    "start": 3.12,
+    "end": 3.28
+   },
+   {
+    "w": "de",
+    "start": 3.28,
+    "end": 3.44
+   },
+   {
+    "w": "mil",
+    "start": 3.44,
+    "end": 3.92
+   },
+   {
+    "w": "caballos.",
+    "start": 3.92,
+    "end": 4.5
+   }
+  ]
+ },
+ {
+  "text": "Los mismos que el V16 del Bugatti… que pesa como veinte de estos.",
+  "start": 5.3,
+  "end": 9.3,
+  "words": [
+   {
+    "w": "Los",
+    "start": 5.3,
+    "end": 5.44
+   },
+   {
+    "w": "mismos",
+    "start": 5.44,
+    "end": 5.68
+   },
+   {
+    "w": "que",
+    "start": 5.68,
+    "end": 5.84
+   },
+   {
+    "w": "el",
+    "start": 5.84,
+    "end": 6.0
+   },
+   {
+    "w": "V16",
+    "start": 6.0,
+    "end": 6.72
+   },
+   {
+    "w": "del",
+    "start": 6.72,
+    "end": 6.8
+   },
+   {
+    "w": "Bugatti…",
+    "start": 6.8,
+    "end": 7.6
+   },
+   {
+    "w": "que",
+    "start": 7.6,
+    "end": 7.76
+   },
+   {
+    "w": "pesa",
+    "start": 7.76,
+    "end": 8.08
+   },
+   {
+    "w": "como",
+    "start": 8.08,
+    "end": 8.32
+   },
+   {
+    "w": "veinte",
+    "start": 8.32,
+    "end": 8.8
+   },
+   {
+    "w": "de",
+    "start": 8.8,
+    "end": 8.96
+   },
+   {
+    "w": "estos.",
+    "start": 8.96,
+    "end": 9.3
+   }
+  ]
+ },
+ {
+  "text": "Y su truco lo usas tú al abrir una puerta.",
+  "start": 11.1,
+  "end": 13.22,
+  "words": [
+   {
+    "w": "Y",
+    "start": 11.1,
+    "end": 11.181
+   },
+   {
+    "w": "su",
+    "start": 11.181,
+    "end": 11.28
+   },
+   {
+    "w": "truco",
+    "start": 11.28,
+    "end": 11.6
+   },
+   {
+    "w": "lo",
+    "start": 11.6,
+    "end": 11.76
+   },
+   {
+    "w": "usas",
+    "start": 11.76,
+    "end": 12.08
+   },
+   {
+    "w": "tú",
+    "start": 12.08,
+    "end": 12.32
+   },
+   {
+    "w": "al",
+    "start": 12.32,
+    "end": 12.48
+   },
+   {
+    "w": "abrir",
+    "start": 12.48,
+    "end": 12.8
+   },
+   {
+    "w": "una",
+    "start": 12.8,
+    "end": 12.96
+   },
+   {
+    "w": "puerta.",
+    "start": 12.96,
+    "end": 13.22
+   }
+  ]
+ },
+ {
+  "text": "Dentro, unas bobinas de cobre se encienden una tras otra… y los imanes las persiguen.",
+  "start": 14.32,
+  "end": 19.14,
+  "words": [
+   {
+    "w": "Dentro,",
+    "start": 14.32,
+    "end": 14.98
+   },
+   {
+    "w": "unas",
+    "start": 14.98,
+    "end": 15.13
+   },
+   {
+    "w": "bobinas",
+    "start": 15.13,
+    "end": 15.61
+   },
+   {
+    "w": "de",
+    "start": 15.61,
+    "end": 15.69
+   },
+   {
+    "w": "cobre",
+    "start": 15.69,
+    "end": 16.01
+   },
+   {
+    "w": "se",
+    "start": 16.01,
+    "end": 16.17
+   },
+   {
+    "w": "encienden",
+    "start": 16.17,
+    "end": 16.73
+   },
+   {
+    "w": "una",
+    "start": 16.73,
+    "end": 17.05
+   },
+   {
+    "w": "tras",
+    "start": 17.05,
+    "end": 17.21
+   },
+   {
+    "w": "otra…",
+    "start": 17.21,
+    "end": 17.8
+   },
+   {
+    "w": "y",
+    "start": 17.8,
+    "end": 17.894
+   },
+   {
+    "w": "los",
+    "start": 17.894,
+    "end": 18.01
+   },
+   {
+    "w": "imanes",
+    "start": 18.01,
+    "end": 18.49
+   },
+   {
+    "w": "las",
+    "start": 18.49,
+    "end": 18.65
+   },
+   {
+    "w": "persiguen.",
+    "start": 18.65,
+    "end": 19.14
+   }
+  ]
+ },
+ {
+  "text": "Un motor normal tiene esos imanes cerca del eje: como empujar una puerta junto a las bisagras.",
+  "start": 20.74,
+  "end": 25.42,
+  "words": [
+   {
+    "w": "Un",
+    "start": 20.74,
+    "end": 20.845
+   },
+   {
+    "w": "motor",
+    "start": 20.845,
+    "end": 21.09
+   },
+   {
+    "w": "normal",
+    "start": 21.09,
+    "end": 21.41
+   },
+   {
+    "w": "tiene",
+    "start": 21.41,
+    "end": 21.73
+   },
+   {
+    "w": "esos",
+    "start": 21.73,
+    "end": 21.97
+   },
+   {
+    "w": "imanes",
+    "start": 21.97,
+    "end": 22.45
+   },
+   {
+    "w": "cerca",
+    "start": 22.45,
+    "end": 22.61
+   },
+   {
+    "w": "del",
+    "start": 22.61,
+    "end": 22.85
+   },
+   {
+    "w": "eje:",
+    "start": 22.85,
+    "end": 23.42
+   },
+   {
+    "w": "como",
+    "start": 23.42,
+    "end": 23.57
+   },
+   {
+    "w": "empujar",
+    "start": 23.57,
+    "end": 24.05
+   },
+   {
+    "w": "una",
+    "start": 24.05,
+    "end": 24.21
+   },
+   {
+    "w": "puerta",
+    "start": 24.21,
+    "end": 24.45
+   },
+   {
+    "w": "junto",
+    "start": 24.45,
+    "end": 24.61
+   },
+   {
+    "w": "a",
+    "start": 24.61,
+    "end": 24.69
+   },
+   {
+    "w": "las",
+    "start": 24.69,
+    "end": 24.85
+   },
+   {
+    "w": "bisagras.",
+    "start": 24.85,
+    "end": 25.42
+   }
+  ]
+ },
+ {
+  "text": "Este empuja desde el pomo: sus imanes van en el borde de un plato.",
+  "start": 26.82,
+  "end": 30.63,
+  "words": [
+   {
+    "w": "Este",
+    "start": 26.82,
+    "end": 27.16
+   },
+   {
+    "w": "empuja",
+    "start": 27.16,
+    "end": 27.72
+   },
+   {
+    "w": "desde",
+    "start": 27.72,
+    "end": 27.88
+   },
+   {
+    "w": "el",
+    "start": 27.88,
+    "end": 28.04
+   },
+   {
+    "w": "pomo:",
+    "start": 28.04,
+    "end": 28.84
+   },
+   {
+    "w": "sus",
+    "start": 28.84,
+    "end": 28.92
+   },
+   {
+    "w": "imanes",
+    "start": 28.92,
+    "end": 29.4
+   },
+   {
+    "w": "van",
+    "start": 29.4,
+    "end": 29.56
+   },
+   {
+    "w": "en",
+    "start": 29.56,
+    "end": 29.64
+   },
+   {
+    "w": "el",
+    "start": 29.64,
+    "end": 29.72
+   },
+   {
+    "w": "borde",
+    "start": 29.72,
+    "end": 30.04
+   },
+   {
+    "w": "de",
+    "start": 30.04,
+    "end": 30.12
+   },
+   {
+    "w": "un",
+    "start": 30.12,
+    "end": 30.28
+   },
+   {
+    "w": "plato.",
+    "start": 30.28,
+    "end": 30.63
+   }
+  ]
+ },
+ {
+  "text": "Y ya está en un coche: el nuevo AMG eléctrico lleva tres.",
+  "start": 33.03,
+  "end": 36.84,
+  "words": [
+   {
+    "w": "Y",
+    "start": 33.03,
+    "end": 33.1
+   },
+   {
+    "w": "ya",
+    "start": 33.1,
+    "end": 33.34
+   },
+   {
+    "w": "está",
+    "start": 33.34,
+    "end": 33.5
+   },
+   {
+    "w": "en",
+    "start": 33.5,
+    "end": 33.66
+   },
+   {
+    "w": "un",
+    "start": 33.66,
+    "end": 33.74
+   },
+   {
+    "w": "coche:",
+    "start": 33.74,
+    "end": 34.48
+   },
+   {
+    "w": "el",
+    "start": 34.48,
+    "end": 34.594
+   },
+   {
+    "w": "nuevo",
+    "start": 34.594,
+    "end": 34.86
+   },
+   {
+    "w": "AMG",
+    "start": 34.86,
+    "end": 35.58
+   },
+   {
+    "w": "eléctrico",
+    "start": 35.58,
+    "end": 36.06
+   },
+   {
+    "w": "lleva",
+    "start": 36.06,
+    "end": 36.46
+   },
+   {
+    "w": "tres.",
+    "start": 36.46,
+    "end": 36.84
+   }
+  ]
+ },
+ {
+  "text": "Mándaselo a quien cree que más grande es más potente.",
+  "start": 38.638,
+  "end": 41.019,
+  "words": [
+   {
+    "w": "Mándaselo",
+    "start": 38.638,
+    "end": 39.081
+   },
+   {
+    "w": "a",
+    "start": 39.081,
+    "end": 39.158
+   },
+   {
+    "w": "quien",
+    "start": 39.158,
+    "end": 39.313
+   },
+   {
+    "w": "cree",
+    "start": 39.313,
+    "end": 39.544
+   },
+   {
+    "w": "que",
+    "start": 39.544,
+    "end": 39.775
+   },
+   {
+    "w": "más",
+    "start": 39.775,
+    "end": 39.93
+   },
+   {
+    "w": "grande",
+    "start": 39.93,
+    "end": 40.238
+   },
+   {
+    "w": "es",
+    "start": 40.238,
+    "end": 40.392
+   },
+   {
+    "w": "más",
+    "start": 40.392,
+    "end": 40.624
+   },
+   {
+    "w": "potente.",
+    "start": 40.624,
+    "end": 41.019
+   }
+  ]
+ }
+]
