@@ -46,8 +46,10 @@ const cam = new THREE.PerspectiveCamera(50, W2 / H2, 0.1, 4000);
 const P = 48, RW = 5, ACE = 3.5, SY = 0.15, FON = 11, NB = 7, BI = RW + ACE;
 const PB = 4.4, PIS = 3.1, COLW = 3.2;
 const cerca = (i, j) => i >= -2 && i <= 1 && j >= -2 && j <= 1;      // manzanas con ventanas de verdad (alrededor del cruce)
-const HDRI_ROT = 2.2;
-const TRK = { z: 1.6, v: 7.2, x0: -5 };
+const NB2 = 10;                                                       // anillo de manzanas lejanas (solo cajas) y, detrás, un frente que cierra las calles
+const HDRI_ROT = 1.42;                                                // el sol al SE (detrás y a la izquierda del dron, que mira al norte)
+const SOL_ALTURA = 64;                                                // y más alto que en la foto (53°): sombras más cortas, calles con sol
+const TRK = { z: 1.6, v: 4.2, x0: -8.5 };
 const trkX = t => TRK.x0 + TRK.v * t;
 const PLACA = V(-9.45, SY + 3.7, BI - 0.02);                          // la placa de la C/ MAYOR (fachada S de la manzana NO)
 const NX = { '-6': 'C/ DEL PILAR', '-5': 'C/ DE LA PAZ', '-4': 'C/ ANCHA', '-3': 'C/ DEL MOLINO', '-2': 'C/ DE LA FUENTE', '-1': 'C/ NUEVA', 0: 'C/ MAYOR',
@@ -160,12 +162,17 @@ function texRotulo(s, bg, fg, cruz = false) {   // rótulo de tienda (genérico,
 // ------------------------------------------------------------------ build
 let PLACAS = [];
 async function build() {
-  E = await R.entorno(renderer, scene, { hdri: 'wide_street_01', rotacion: HDRI_ROT, sombraTam: 140, sombraRes: 2048 });
+  // la foto HDRI solo da la luz y los reflejos; el fondo es un cielo de degradado nítido (la foto, de lejos, sale borrosa)
+  E = await R.entorno(renderer, scene, { hdri: 'wide_street_01', rotacion: HDRI_ROT, sombraTam: 140, sombraRes: 2048, fondo: false });
+  { const h = Math.hypot(E.dir.x, E.dir.z), el = SOL_ALTURA * Math.PI / 180; E.dir.set(E.dir.x / h * Math.cos(el), Math.sin(el), E.dir.z / h * Math.cos(el)); }
+  cielo();
   await R.cargarCuerpos();
   // suelo: asfalto en toda la ciudad y, fuera, un llano gris (solo se ve desde muy alto, ya con el mapa encima)
-  const asf = R.pbr('asfalto', { rep: [1, 1], color: 0x8a8a88, rough: 0.92 });
-  { const g2 = R.uvMundo(new THREE.PlaneGeometry(2 * NB * P + 40, 2 * NB * P + 40).rotateX(-Math.PI / 2), 4.5); const m = new THREE.Mesh(g2, asf); m.receiveShadow = true; scene.add(m); }
-  { const m = new THREE.Mesh(new THREE.PlaneGeometry(20000, 20000).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ color: 0x6c6a64, roughness: 1 })); m.position.y = -0.05; scene.add(m); }
+  const asf = R.pbr('asfalto', { rep: [1, 1], color: 0x6f6f6d, rough: 0.92 });
+  // (planos troceados: los triángulos enormes pierden precisión de profundidad en el render por CPU y el llano «salía» por encima)
+  { const g2 = R.uvMundo(new THREE.PlaneGeometry(2 * NB2 * P + 80, 2 * NB2 * P + 80, 48, 48).rotateX(-Math.PI / 2), 4.5); const m = new THREE.Mesh(g2, asf); m.receiveShadow = true; scene.add(m); }
+  { const m = new THREE.Mesh(new THREE.PlaneGeometry(20000, 20000, 40, 40).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ color: 0x6c6a64, roughness: 1 })); m.position.y = -1.5; scene.add(m); }
+  E.sol.shadow.bias = -0.0001; E.sol.shadow.normalBias = 0.05; E.sol.shadow.mapSize.set(3072, 3072);
   // materiales de los edificios
   const FAC = [R.pbr('fachada', { color: 0xf0e2c8 }), R.pbr('fachada', { color: 0xe2c6a2 }), R.pbr('fachada2', { color: 0xe8e2d6 }),
     R.pbr('fachada', { color: 0xd6b088 }), R.pbr('ladrillo', { color: 0xd8c2b2 }), R.pbr('fachada', { color: 0xe8cdc2 })];
@@ -269,6 +276,34 @@ async function build() {
       }
     }
   }
+  // ---- anillo lejano: manzanas de una pieza (fachada pintada) y, detrás, un frente continuo que cierra todas las calles
+  // (así al fondo de la avenida hay fachadas y cielo, no la foto borrosa del HDRI)
+  const caja = (x0, z0, x1, z1, yT, col, tc) => {
+    for (const [ax, az, bx, bz, s0] of [[x1, z0, x0, z0, -x1], [x0, z1, x1, z1, x0], [x0, z0, x0, z1, z0], [x1, z1, x1, z0, -z1]]) {
+      MBAJ.pared(ax, az, bx, bz, SY, SY + PB, s0, (s, y) => [s / (4 * COLW), (y - SY) / PB]);
+      MVEN[col].pared(ax, az, bx, bz, SY + PB, yT, s0, (s, y) => [s / (4 * COLW), (y - SY - PB) / (2 * PIS)]);
+    }
+    TECHOS[tc].techo(x0, z0, x1, z1, yT, 4);
+  };
+  for (let i = -NB2; i < NB2; i++) for (let j = -NB2; j < NB2; j++) {
+    if (i >= -NB && i < NB && j >= -NB && j < NB) continue;
+    const rnd = mulberry(3 + (i + 50) * 173 + (j + 50) * 619);
+    const x0 = i * P + BI, x1 = (i + 1) * P - BI, z0 = j * P + BI, z1 = (j + 1) * P - BI;
+    ACERA.techo(x0 - ACE, z0 - ACE, x1 + ACE, z1 + ACE, SY, 2);
+    caja(x0, z0, x1, z1, SY + PB + (4 + Math.floor(rnd() * 5)) * PIS + 0.4, Math.floor(rnd() * 6), Math.floor(rnd() * 3));
+  }
+  { const E0 = NB2 * P + BI, E1 = E0 + 14;
+    for (let lado = 0; lado < 4; lado++) {
+      const rnd = mulberry(500 + lado * 77); let a = -E1;
+      while (a < E1 - 1) {
+        const b = Math.min(E1, a + 12 + rnd() * 9), col = Math.floor(rnd() * 6), yT = SY + PB + (5 + Math.floor(rnd() * 6)) * PIS + 0.4, tc = Math.floor(rnd() * 3);
+        if (lado === 0) caja(a, E0, b, E1, yT, col, tc); else if (lado === 1) caja(a, -E1, b, -E0, yT, col, tc);
+        else if (lado === 2) caja(E0, a, E1, b, yT, col, tc); else caja(-E1, a, -E0, b, yT, col, tc);
+        a = b;
+      }
+    }
+    ACERA.techo(-E1, E0 - ACE, E1, E0, SY, 2); ACERA.techo(-E1, -E0, E1, -E0 + ACE, SY, 2); ACERA.techo(E0 - ACE, -E0, E0, E0, SY, 2); ACERA.techo(-E0, -E0, -E0 + ACE, E0, SY, 2);
+  }
   MFAC.forEach(m => m.crear()); MVEN.forEach(m => m.crear()); MBAJ.crear(); MMED.crear(); TECHOS.forEach(m => m.crear()); ACERA.crear();
   [marco, vidrio, persiana, losa, baranda, cierre, puerta, cornisa, rotulos, pretil, caseton, clima].forEach(L => L.crear());
   // ---- marcas viales: pasos de cebra en todos los cruces y la línea discontinua de la C/ MAYOR y la avenida
@@ -338,6 +373,20 @@ async function build() {
     const c = R.curioso({ seed: s }); c.G.position.set(x0, SY, z0); c.G.rotation.y = Math.atan2(dx, dz); scene.add(c.G); ANDAN.push({ P: c, x0, z0, dx, dz });
   }
 }
+// el cielo: una esfera con degradado (horizonte claro → cénit azul), nítida, que va con la cámara y se dibuja la primera
+let CIELO = null;
+function cielo() {
+  const R0 = 1000, geo = new THREE.SphereGeometry(R0, 48, 24), pos = geo.attributes.position, col = [];
+  const zen = new THREE.Color(0x3d78c2), med = new THREE.Color(0x86b0dc), hor = new THREE.Color(0xdbe6ee), c = new THREE.Color();
+  for (let i = 0; i < pos.count; i++) {
+    const h = pos.getY(i) / R0;
+    if (h <= 0) c.copy(hor); else if (h < 0.22) c.copy(hor).lerp(med, h / 0.22); else c.copy(med).lerp(zen, Math.min(1, (h - 0.22) / 0.6));
+    col.push(c.r, c.g, c.b);
+  }
+  geo.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
+  const m = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.BackSide, depthWrite: false, depthTest: false, fog: false, toneMapped: false }));
+  m.renderOrder = -10; m.frustumCulled = false; scene.add(m); CIELO = m;
+}
 // coches sencillos (cajas repetidas): carrocería con su color, cristales, techo y ruedas; miran a +X con ry = 0
 function cochesSimples(L) {
   const n = L.length; if (!n) return;
@@ -389,21 +438,27 @@ let T = {}, KEYS = [];
 function setupTimes() {
   T = { ...CUE, end: END };
   // la cámara: fotogramas clave (t, posición, punto al que mira, fov) con interpolación de Hermite (nunca se para)
+  // El dron, al sur del cruce y sobre la avenida, mira al norte (ojo: mirando al norte, +X sale a la IZQUIERDA): la placa de la
+  // C/ MAYOR queda a la derecha y la autobomba entra por la derecha y cruza hacia la izquierda. Se aleja y sube despacio
+  // girando un poco con la autobomba; al decir «muchas» sube de golpe y se queda en picado sobre la cuadrícula.
   const m1 = (T.muchas + T.callejero) / 2;
   KEYS = [
-    [-1.0, [3.0, 5.9, -7.4], [-4.6, 2.5, 3.6], 50],
-    [0.0, [2.6, 6.4, -9.6], [-3.5, 2.2, 3.5], 50],
-    [T.calle, [1.7, 10.0, -19.0], [4.5, 1.2, 3.0], 50],
-    [T.muchas + 0.3, [1.2, 20.0, -33.0], [10.0, 0.0, 2.0], 50],
-    [m1 + 0.4, [2.0, 64.0, -37.0], [8.0, 0.0, 0.0], 50],
-    [T.callejero, [7.0, 148.0, -33.0], [4.0, 0.0, 0.0], 50],
-    [T.geografia, [22.0, 245.0, -48.0], [0.0, 0.0, 0.0], 50],
+    [-1.0, [-3.9, 8.4, -16.6], [-5.4, 2.7, 4.0], 56],
+    [0.0, [-3.6, 8.9, -18.0], [-4.8, 2.6, 4.0], 56],
+    [1.4, [-3.1, 9.8, -20.2], [-3.4, 2.4, 4.0], 56],
+    [Math.max(2.9, T.gps), [-2.4, 11.4, -22.8], [-3.0, 2.2, 4.2], 55],
+    // sube por encima de la avenida (nunca de lado contra una fachada) y se va poniendo en picado
+    [T.muchas + 0.3, [-1.0, 24.0, -29.0], [1.5, 0.0, 6.0], 52],
+    [m1 + 0.4, [1.0, 72.0, -45.0], [4.0, 0.0, 9.0], 50],
+    [T.callejero, [4.0, 200.0, -82.0], [5.0, 0.0, 12.0], 50],
+    [T.geografia, [12.0, 320.0, -110.0], [2.0, 0.0, 10.0], 50],
     [T.geografia + 1.6, [90.0, 900.0, -170.0], [0.0, 0.0, 0.0], 50],
-    [T.cual - 1.3, [-170.0, 1000.0, 150.0], [0.0, 0.0, 0.0], 50],
-    [T.cual - 0.4, [-130.0, 560.0, 140.0], [0.0, 0.0, 0.0], 50],
-    [T.cual + 0.5, [-70.0, 330.0, 72.0], [0.0, 0.0, 0.0], 50],
-    [T.marca, [-30.0, 196.0, 42.0], [0.0, 0.0, 0.0], 50],
-    [T.end + 0.6, [-16.0, 168.0, 33.0], [0.0, 0.0, 0.0], 50],
+    // la vuelta: desde el SE (con el sol a la espalda: fachadas con luz), en diagonal
+    [T.cual - 1.3, [170.0, 1000.0, -150.0], [0.0, 0.0, 0.0], 50],
+    [T.cual - 0.4, [130.0, 560.0, -140.0], [0.0, 0.0, 0.0], 50],
+    [T.cual + 0.5, [70.0, 330.0, -72.0], [0.0, 0.0, 0.0], 50],
+    [T.marca, [30.0, 196.0, -42.0], [0.0, 0.0, 0.0], 50],
+    [T.end + 0.6, [16.0, 168.0, -33.0], [0.0, 0.0, 0.0], 50],
   ];
 }
 function camVec(t) {
@@ -445,12 +500,14 @@ function update(t) {
   animar(t);
   const v = (window.CAM_OVR && window.CAM_OVR(t, HELP, T)) || camVec(t);
   cam.position.set(v[0], v[1], v[2]); _m.lookAt(cam.position, V(v[3], v[4], v[5]), V(0, 1, 0)); cam.quaternion.setFromRotationMatrix(_m);
+  if (CIELO) CIELO.position.copy(cam.position);
   cam.fov = v[6]; ALT = v[1];
-  cam.near = cl(ALT * 0.004, 0.08, 4); cam.far = Math.max(1600, ALT * 4);
+  cam.near = cl(ALT * 0.05, 0.3, 8); cam.far = Math.max(1600, ALT * 4);
   cam.updateProjectionMatrix(); cam.updateMatrixWorld();
-  // la sombra sigue a lo que se ve (más grande cuanto más alto va el dron)
-  const tg = V(v[3], 0, v[5]), tam = cl(ALT * 2.2, 140, 900), sc = E.sol.shadow.camera;
-  if (Math.abs(sc.right - tam / 2) > 0.5) { sc.left = sc.bottom = -tam / 2; sc.right = sc.top = tam / 2; sc.far = 900; sc.updateProjectionMatrix(); }
+  // la sombra: una caja que cubre lo que se ve (cuando el dron va bajo, adelantada hacia donde mira; más grande cuanto más alto)
+  const fw = V(v[3] - v[0], 0, v[5] - v[2]), fl = fw.length(); if (fl > 1e-3) fw.multiplyScalar(1 / fl);
+  const tg = V(v[3], 0, v[5]).addScaledVector(fw, 55 * (1 - sm(30, 120, ALT))), tam = cl(Math.max(230, ALT * 2.4), 230, 1000), sc = E.sol.shadow.camera;
+  if (Math.abs(sc.right - tam / 2) > 0.5 || sc.far !== 800) { sc.left = sc.bottom = -tam / 2; sc.right = sc.top = tam / 2; sc.near = 50; sc.far = 800; sc.updateProjectionMatrix(); }
   E.sol.target.position.copy(tg); E.sol.position.copy(tg).addScaledVector(E.dir, 400);
 }
 function render3D(t) { update(t); renderer.render(scene, cam); }
@@ -500,11 +557,12 @@ function chip(x, y, text, col, a, px = 52, s = 1) {
 
 // ------------------------------------------------------------------ capa 2D: la placa (la de verdad, en grande) y el GPS tachado
 function placaGrande(t) {
-  const a = win(t, 0.15, T.muchas - 0.05); if (a <= 0.01) return;
+  const t0 = T.calle - 0.12;                                           // sale al decir «cualquier CALLE»
+  const a = win(t, t0, T.muchas - 0.05); if (a <= 0.01) return;
   const p = proj(PLACA.clone().add(V(0, 0, -0.03)));
   const vis = p.ok ? sm(40, 110, p.x) * (1 - sm(W2 - 110, W2 - 40, p.x)) * sm(420, 500, p.y) * (1 - sm(1380, 1440, p.y)) : 0;
   const k = a * vis; if (k <= 0.01) return;
-  const bx = cl(p.x - 30, 290, 790), by = cl(p.y - 330, 520, 1150), s = mx(0.8, 1, bk(pr(t, 0.15, 0.4)));
+  const bx = cl(p.x - 30, 290, 790), by = cl(p.y - 330, 520, 1150), s = mx(0.8, 1, bk(pr(t, t0, 0.4)));
   g.save(); g.globalAlpha = k;
   g.strokeStyle = 'rgba(255,255,255,0.95)'; g.lineWidth = 5; g.lineCap = 'round';
   g.beginPath(); g.arc(p.x, p.y, 16, 0, 7); g.stroke();
@@ -521,39 +579,63 @@ function placaGrande(t) {
 // ------------------------------------------------------------------ capa 2D: los nombres de las calles (el callejero) y el toque
 const CALLES = []; for (let k = -NB + 1; k < NB; k++) { CALLES.push({ n: NX[k], eje: 'x', k }); CALLES.push({ n: NZ[k], eje: 'z', k }); }
 function aparicion(s, t0) { return t0 + 0.06 * (Math.abs(s.k) * 2 + (s.eje === 'z' ? 1 : 0)); }
+// Cada nombre va en un punto FIJO de su calle (así no salta mientras el dron se mueve): se elige una vez con la cámara de un
+// instante de referencia (el más alto mientras se ven: luego solo se separan), lo más cerca del centro, fuera de los cruces y
+// sin pisar a los demás. Primero la C/ MAYOR y la avenida.
+const ETQ_PX = 40, ANCLAS = {};
+function medidaEtq(s) { g.font = `400 ${ETQ_PX}px Bebas`; const mayor = s.k === 0 && s.eje === 'x'; return { w: g.measureText(s.n).width + (mayor ? 46 : 0) + 44, h: ETQ_PX * 1.35 }; }
+function cajaEtq(p, ang, m, mg = 10) { const c = Math.abs(Math.cos(ang)), sn = Math.abs(Math.sin(ang)), ex = c * m.w / 2 + sn * m.h / 2, ey = sn * m.w / 2 + c * m.h / 2; return [p.x - ex - mg, p.y - ey - mg, p.x + ex + mg, p.y + ey + mg]; }
+function anguloEtq(s, w) { const p = proj(w), q = proj(s.eje === 'x' ? V(w.x + 10, w.y, w.z) : V(w.x, w.y, w.z + 10)); let a = Math.atan2(q.y - p.y, q.x - p.x); if (a > Math.PI / 2) a -= Math.PI; if (a < -Math.PI / 2) a += Math.PI; return { p, a }; }
+function anclas(fase, tr, t, yMax) {
+  if (ANCLAS[fase]) return ANCLAS[fase];
+  update(tr);
+  const hecho = [], out = [];
+  const orden = CALLES.map(s => {
+    const c = [];
+    for (let u = -NB * P + 2; u <= NB * P - 2; u += 4) {
+      const r = ((u % P) + P) % P; if (r < BI + 5 || r > P - BI - 5) continue;
+      const w = s.eje === 'x' ? V(u, 0.3, s.k * P) : V(s.k * P, 0.3, u), { p, a } = anguloEtq(s, w);
+      if (!p.ok || p.x < 150 || p.x > 930) continue;
+      const bx = cajaEtq(p, a, medidaEtq(s), 0); if (bx[1] < 450 || bx[3] > yMax || bx[0] < 30 || bx[2] > W2 - 30) continue;
+      c.push({ w, p, a, d: Math.hypot(p.x - 540, (p.y - 900) * 0.8) });
+    }
+    c.sort((A, B) => A.d - B.d);
+    const pri = s.k === 0 ? (s.eje === 'x' ? -3000 : -2000) : 0;
+    return { s, c, d0: c.length ? c[0].d + pri : 1e9 };
+  }).filter(e => e.c.length).sort((A, B) => A.d0 - B.d0);
+  for (const { s, c } of orden) {
+    const m = medidaEtq(s);
+    for (const e of c.slice(0, 16)) {
+      const b = cajaEtq(e.p, e.a, m, 14);
+      if (hecho.some(h => b[0] < h[2] && b[2] > h[0] && b[1] < h[3] && b[3] > h[1])) continue;
+      hecho.push(b); out.push({ s, w: e.w, m }); break;
+    }
+  }
+  update(t);
+  ANCLAS[fase] = out; return out;
+}
 function etiquetasCalles(t) {
   const a1 = sm(T.callejero - 0.15, T.callejero, t) * (1 - sm(T.geografia + 0.05, T.geografia + 0.35, t));
   const a2 = sm(T.cual + 0.15, T.cual + 0.4, t) * (1 - sm(T.marca - 0.4, T.marca - 0.15, t));
   const a = Math.max(a1, a2); if (a <= 0.01) return null;
-  const t0 = a2 > a1 ? T.cual + 0.2 : T.callejero - 0.12;
-  const hecho = [], out = {};
-  const L = CALLES.map(s => {
-    let best = null;
-    for (let m = -NB; m < NB; m++) {
-      const c = (m + 0.5) * P, w = s.eje === 'x' ? V(c, 0.3, s.k * P) : V(s.k * P, 0.3, c), p = proj(w);
-      if (!p.ok || p.x < 170 || p.x > 910 || p.y < 470 || p.y > 1330) continue;
-      const q = proj(s.eje === 'x' ? V(c + 10, 0.3, s.k * P) : V(s.k * P, 0.3, c + 10));
-      let ang = Math.atan2(q.y - p.y, q.x - p.x); if (ang > Math.PI / 2) ang -= Math.PI; if (ang < -Math.PI / 2) ang += Math.PI;
-      const d = Math.hypot(p.x - 540, p.y - 900) + (s.k === 0 && s.eje === 'x' ? -400 : 0);
-      if (!best || d < best.d) best = { p, ang, d, w };
-    }
-    return { s, best };
-  }).filter(e => e.best).sort((A, B) => A.best.d - B.best.d);
-  for (const { s, best } of L) {
+  const f2 = a2 > a1, t0 = f2 ? T.cual + 0.2 : T.callejero - 0.12;
+  // en la vuelta, el comentario ocupa la franja de y ≈ 1210–1330: los nombres se quedan por encima
+  const yMax = f2 ? 1140 : 1330, L = f2 ? anclas('vuelta', T.cual + 0.45, t, yMax) : anclas('callejero', T.geografia - 0.1, t, yMax);
+  const out = {};
+  for (const { s, w, m } of L) {
     const k = pr(t, aparicion(s, t0), 0.25); if (k <= 0) continue;
-    const mayor = s.k === 0 && s.eje === 'x', px = 40;
-    g.font = `400 ${px}px Bebas`; const tw = g.measureText(s.n).width + (mayor ? 46 : 0), w = tw + 44, h = px * 1.35;
-    const c = Math.cos(best.ang), sn = Math.sin(best.ang), ex = Math.abs(c) * w / 2 + Math.abs(sn) * h / 2, ey = Math.abs(sn) * w / 2 + Math.abs(c) * h / 2;
-    const box = [best.p.x - ex - 8, best.p.y - ey - 8, best.p.x + ex + 8, best.p.y + ey + 8];
-    if (hecho.some(b => box[0] < b[2] && box[2] > b[0] && box[1] < b[3] && box[3] > b[1])) continue;
-    hecho.push(box);
+    const { p, a: ang } = anguloEtq(s, w); if (!p.ok) continue;
+    // se apagan al acercarse a los bordes, a la franja de los subtítulos y a la del rótulo
+    const bx = cajaEtq(p, ang, m, 0);
+    const kb = sm(-10, 50, bx[0]) * (1 - sm(W2 - 50, W2 + 10, bx[2])) * sm(400, 450, bx[1]) * (1 - sm(yMax, yMax + 40, bx[3])); if (kb <= 0.01) continue;
+    const mayor = s.k === 0 && s.eje === 'x', px = ETQ_PX, wd = m.w, h = m.h;
     const ok = mayor && t > T.interactivos + 0.15 && a1 > 0, col = ok ? GREEN2 : mayor ? OR : 'rgba(255,255,255,0.55)';
-    g.save(); g.globalAlpha = a * cl(k * 2); g.translate(best.p.x, best.p.y); g.rotate(best.ang); const sc = 0.7 + 0.3 * bk(k); g.scale(sc, sc);
-    rr(-w / 2, -h / 2, w, h, h / 2); g.fillStyle = 'rgba(12,13,16,0.88)'; g.fill(); g.lineWidth = mayor ? 5 : 3; g.strokeStyle = col; g.stroke();
+    g.save(); g.globalAlpha = a * cl(k * 2) * kb; g.translate(p.x, p.y); g.rotate(ang); const sc = 0.7 + 0.3 * bk(k); g.scale(sc, sc);
+    rr(-wd / 2, -h / 2, wd, h, h / 2); g.fillStyle = 'rgba(12,13,16,0.88)'; g.fill(); g.lineWidth = mayor ? 5 : 3; g.strokeStyle = col; g.stroke();
     txt(s.n, mayor ? 23 : 0, px * 0.36, px, mayor ? (ok ? GREEN2 : '#FFD9BF') : WHITE2, 400, 'center', 'Bebas');
-    if (mayor) { if (ok) checkMark(-w / 2 + 30, 0, 26, GREEN2, 6); else { g.fillStyle = OR; g.beginPath(); g.arc(-w / 2 + 28, 0, 9, 0, 7); g.fill(); } }
+    if (mayor) { if (ok) checkMark(-wd / 2 + 30, 0, 26, GREEN2, 6); else { g.fillStyle = OR; g.beginPath(); g.arc(-wd / 2 + 28, 0, 9, 0, 7); g.fill(); } }
     g.restore();
-    if (mayor) out.mayor = best;
+    if (mayor) out.mayor = { p, w };
   }
   return out;
 }
@@ -817,8 +899,10 @@ function comentario(t) {
 }
 function captions(t) {
   const gps = (x, y, r) => iconoGPS(x, y, r, pr(t, T.gps - 0.12, 0.3));
+  const T1 = Math.max(1.55, T.calle + 0.15);                           // a quién va (no está en la voz): el primer segundo y medio
   const C = [
-    [['¿LLEGARÍAS', 'SIN', 'GPS?'], ['SIN', 'GPS?'], -1, T.muchas - 0.12, OR, gps],
+    [['SI', 'OPOSITAS', 'A', 'BOMBERO'], ['BOMBERO'], -1, T1, OR],
+    [['¿LLEGARÍAS', 'SIN', 'GPS?'], ['SIN', 'GPS?'], T1, T.muchas - 0.12, OR, gps],
     [['ENTRA', 'EN', 'EL', 'EXAMEN:', 'CALLEJERO'], ['CALLEJERO'], T.muchas - 0.12, T.bomberados3 - 0.1, GOLD2],
     [['CALLEJEROS', 'INTERACTIVOS'], ['INTERACTIVOS'], T.bomberados3 - 0.1, T.ayuntamientos - 0.12, OR],
     [['DE', 'TODA', 'ESPAÑA'], ['TODA', 'ESPAÑA'], T.ayuntamientos - 0.12, T.practica - 0.12, GOLD2],

@@ -7,7 +7,7 @@
  "mezcla": {"sfx": 0.85, "ganancia": 0.0},
  "lema": ["Callejeros y geografía", "de toda España."],
  "cues": {
-  "si1": ["Si", 1, 1], "sabrias": ["sabrías", 1, 1], "calle": ["calle", 1, 1], "ciudad1": ["ciudad", 1, 1], "gps": ["GPS", 1, 1],
+  "sabrias":["sabrías", 1, 1], "calle": ["calle", 1, 1], "ciudad1": ["ciudad", 1, 1], "gps": ["GPS", 1, 1],
   "muchas": ["muchas", 1, 2], "preguntan": ["preguntan", 1, 2], "callejero": ["callejero", 1, 2],
   "bomberados3": ["BOMBERADOS", 1, 3], "interactivos": ["interactivos", 1, 3], "geografia": ["geografía", 1, 3],
   "ayuntamientos": ["ayuntamientos", 1, 3], "consorcios": ["consorcios", 1, 3], "espana": ["España", 1, 3],
