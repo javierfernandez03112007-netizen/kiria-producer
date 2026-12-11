@@ -1,504 +1,464 @@
 [
  {
-  "text": "Si opositas a bombero… ¿sabrías llegar a cualquier calle de tu ciudad sin GPS?",
+  "text": "¿Sabrías llegar a cualquier calle de tu ciudad… sin GPS?",
   "start": 0.0,
-  "end": 4.67,
+  "end": 3.669,
   "words": [
    {
-    "w": "Si",
+    "w": "¿Sabrías",
     "start": 0.0,
-    "end": 0.199
-   },
-   {
-    "w": "opositas",
-    "start": 0.199,
-    "end": 0.874
-   },
-   {
-    "w": "a",
-    "start": 0.874,
-    "end": 1.072
-   },
-   {
-    "w": "bombero…",
-    "start": 1.072,
-    "end": 1.589
-   },
-   {
-    "w": "¿sabrías",
-    "start": 1.889,
-    "end": 2.246
+    "end": 0.56
    },
    {
     "w": "llegar",
-    "start": 2.246,
-    "end": 2.603
+    "start": 0.56,
+    "end": 0.88
    },
    {
     "w": "a",
-    "start": 2.603,
-    "end": 2.802
+    "start": 0.88,
+    "end": 0.96
    },
    {
     "w": "cualquier",
-    "start": 2.802,
-    "end": 3.16
+    "start": 0.96,
+    "end": 1.36
    },
    {
     "w": "calle",
-    "start": 3.16,
-    "end": 3.517
+    "start": 1.36,
+    "end": 1.759
    },
    {
     "w": "de",
-    "start": 3.517,
-    "end": 3.716
+    "start": 1.759,
+    "end": 1.839
    },
    {
     "w": "tu",
-    "start": 3.716,
-    "end": 3.915
+    "start": 1.839,
+    "end": 1.999
    },
    {
-    "w": "ciudad",
-    "start": 3.915,
-    "end": 4.272
+    "w": "ciudad…",
+    "start": 1.999,
+    "end": 2.559
    },
    {
     "w": "sin",
-    "start": 4.272,
-    "end": 4.471
+    "start": 2.559,
+    "end": 2.879
    },
    {
     "w": "GPS?",
-    "start": 4.471,
-    "end": 4.67
+    "start": 2.879,
+    "end": 3.669
    }
   ]
  },
  {
   "text": "En muchas oposiciones te lo preguntan: es el callejero.",
-  "start": 4.97,
-  "end": 8.526,
+  "start": 4.289,
+  "end": 7.538,
   "words": [
    {
     "w": "En",
-    "start": 4.97,
-    "end": 5.169
+    "start": 4.289,
+    "end": 4.394
    },
    {
     "w": "muchas",
-    "start": 5.169,
-    "end": 5.526
+    "start": 4.394,
+    "end": 4.639
    },
    {
     "w": "oposiciones",
-    "start": 5.526,
-    "end": 6.36
+    "start": 4.639,
+    "end": 5.278
    },
    {
     "w": "te",
-    "start": 6.36,
-    "end": 6.559
+    "start": 5.278,
+    "end": 5.438
    },
    {
     "w": "lo",
-    "start": 6.559,
-    "end": 6.757
+    "start": 5.438,
+    "end": 5.598
    },
    {
     "w": "preguntan:",
-    "start": 6.757,
-    "end": 7.273
+    "start": 5.598,
+    "end": 6.398
    },
    {
     "w": "es",
-    "start": 7.453,
-    "end": 7.652
+    "start": 6.398,
+    "end": 6.638
    },
    {
     "w": "el",
-    "start": 7.652,
-    "end": 7.851
+    "start": 6.638,
+    "end": 6.798
    },
    {
     "w": "callejero.",
-    "start": 7.851,
-    "end": 8.526
+    "start": 6.798,
+    "end": 7.538
    }
   ]
  },
  {
-  "text": "Y en BOMBERADOS tienes callejeros interactivos de muchos municipios y geografía de distintas zonas de España.",
-  "start": 8.826,
-  "end": 15.498,
+  "text": "En BOMBERADOS tienes callejeros interactivos y geografía de ayuntamientos y consorcios de toda España.",
+  "start": 8.038,
+  "end": 13.196,
   "words": [
    {
-    "w": "Y",
-    "start": 8.826,
-    "end": 9.025
-   },
-   {
-    "w": "en",
-    "start": 9.025,
-    "end": 9.223
+    "w": "En",
+    "start": 8.038,
+    "end": 8.16
    },
    {
     "w": "BOMBERADOS",
-    "start": 9.223,
-    "end": 9.898
+    "start": 8.16,
+    "end": 8.717
    },
    {
     "w": "tienes",
-    "start": 9.898,
-    "end": 10.256
+    "start": 8.717,
+    "end": 8.957
    },
    {
     "w": "callejeros",
-    "start": 10.256,
-    "end": 10.931
+    "start": 8.957,
+    "end": 9.597
    },
    {
     "w": "interactivos",
-    "start": 10.931,
-    "end": 11.764
-   },
-   {
-    "w": "de",
-    "start": 11.764,
-    "end": 11.963
-   },
-   {
-    "w": "muchos",
-    "start": 11.963,
-    "end": 12.321
-   },
-   {
-    "w": "municipios",
-    "start": 12.321,
-    "end": 12.996
+    "start": 9.597,
+    "end": 10.157
    },
    {
     "w": "y",
-    "start": 12.996,
-    "end": 13.194
+    "start": 10.157,
+    "end": 10.317
    },
    {
     "w": "geografía",
-    "start": 13.194,
-    "end": 13.71
+    "start": 10.317,
+    "end": 10.877
    },
    {
     "w": "de",
-    "start": 13.71,
-    "end": 13.909
+    "start": 10.877,
+    "end": 10.957
    },
    {
-    "w": "distintas",
-    "start": 13.909,
-    "end": 14.425
+    "w": "ayuntamientos",
+    "start": 10.957,
+    "end": 11.597
    },
    {
-    "w": "zonas",
-    "start": 14.425,
-    "end": 14.783
+    "w": "y",
+    "start": 11.597,
+    "end": 11.676
+   },
+   {
+    "w": "consorcios",
+    "start": 11.676,
+    "end": 12.316
    },
    {
     "w": "de",
-    "start": 14.783,
-    "end": 14.982
+    "start": 12.316,
+    "end": 12.476
+   },
+   {
+    "w": "toda",
+    "start": 12.476,
+    "end": 12.796
    },
    {
     "w": "España.",
-    "start": 14.982,
-    "end": 15.498
+    "start": 12.796,
+    "end": 13.196
    }
   ]
  },
  {
   "text": "Practica el de tu ayuntamiento, con modos avanzados para ponerte a prueba.",
-  "start": 15.798,
-  "end": 20.505,
+  "start": 13.616,
+  "end": 17.185,
   "words": [
    {
     "w": "Practica",
-    "start": 15.798,
-    "end": 16.314
+    "start": 13.616,
+    "end": 13.916
    },
    {
     "w": "el",
-    "start": 16.314,
-    "end": 16.513
+    "start": 13.916,
+    "end": 14.076
    },
    {
     "w": "de",
-    "start": 16.513,
-    "end": 16.712
+    "start": 14.076,
+    "end": 14.156
    },
    {
     "w": "tu",
-    "start": 16.712,
-    "end": 16.91
+    "start": 14.156,
+    "end": 14.316
    },
    {
     "w": "ayuntamiento,",
-    "start": 16.91,
-    "end": 17.744
+    "start": 14.316,
+    "end": 15.155
    },
    {
     "w": "con",
-    "start": 17.844,
-    "end": 18.043
+    "start": 15.155,
+    "end": 15.275
    },
    {
     "w": "modos",
-    "start": 18.043,
-    "end": 18.4
+    "start": 15.275,
+    "end": 15.595
    },
    {
     "w": "avanzados",
-    "start": 18.4,
-    "end": 19.075
+    "start": 15.595,
+    "end": 16.155
    },
    {
     "w": "para",
-    "start": 19.075,
-    "end": 19.433
+    "start": 16.155,
+    "end": 16.315
    },
    {
     "w": "ponerte",
-    "start": 19.433,
-    "end": 19.949
+    "start": 16.315,
+    "end": 16.795
    },
    {
     "w": "a",
-    "start": 19.949,
-    "end": 20.148
+    "start": 16.795,
+    "end": 16.955
    },
    {
     "w": "prueba.",
-    "start": 20.148,
-    "end": 20.505
+    "start": 16.955,
+    "end": 17.185
    }
   ]
  },
  {
-  "text": "Además, miles de preguntas de cada territorio y exámenes oficiales gratis dentro de la comunidad.",
-  "start": 20.805,
-  "end": 27.061,
+  "text": "Además, miles de preguntas de cada territorio… y exámenes oficiales gratis dentro de la comunidad.",
+  "start": 17.565,
+  "end": 22.933,
   "words": [
    {
     "w": "Además,",
-    "start": 20.805,
-    "end": 21.321
+    "start": 17.565,
+    "end": 18.205
    },
    {
     "w": "miles",
-    "start": 21.421,
-    "end": 21.779
+    "start": 18.205,
+    "end": 18.634
    },
    {
     "w": "de",
-    "start": 21.779,
-    "end": 21.977
+    "start": 18.634,
+    "end": 18.794
    },
    {
     "w": "preguntas",
-    "start": 21.977,
-    "end": 22.494
+    "start": 18.794,
+    "end": 19.194
    },
    {
     "w": "de",
-    "start": 22.494,
-    "end": 22.692
+    "start": 19.194,
+    "end": 19.354
    },
    {
     "w": "cada",
-    "start": 22.692,
-    "end": 23.05
+    "start": 19.354,
+    "end": 19.594
    },
    {
-    "w": "territorio",
-    "start": 23.05,
-    "end": 23.725
+    "w": "territorio…",
+    "start": 19.594,
+    "end": 20.374
    },
    {
     "w": "y",
-    "start": 23.725,
-    "end": 23.923
+    "start": 20.374,
+    "end": 20.474
    },
    {
     "w": "exámenes",
-    "start": 23.923,
-    "end": 24.598
+    "start": 20.474,
+    "end": 20.954
    },
    {
     "w": "oficiales",
-    "start": 24.598,
-    "end": 25.273
+    "start": 20.954,
+    "end": 21.514
    },
    {
     "w": "gratis",
-    "start": 25.273,
-    "end": 25.631
+    "start": 21.514,
+    "end": 21.993
    },
    {
     "w": "dentro",
-    "start": 25.631,
-    "end": 25.988
+    "start": 21.993,
+    "end": 22.233
    },
    {
     "w": "de",
-    "start": 25.988,
-    "end": 26.187
+    "start": 22.233,
+    "end": 22.313
    },
    {
     "w": "la",
-    "start": 26.187,
-    "end": 26.386
+    "start": 22.313,
+    "end": 22.473
    },
    {
     "w": "comunidad.",
-    "start": 26.386,
-    "end": 27.061
+    "start": 22.473,
+    "end": 22.933
    }
   ]
  },
  {
-  "text": "Todo por 11,90 € al mes.",
-  "start": 27.361,
-  "end": 29.601,
+  "text": "Todo… por solo 11,90 €.",
+  "start": 23.293,
+  "end": 25.852,
   "words": [
    {
-    "w": "Todo",
-    "start": 27.361,
-    "end": 27.801
+    "w": "Todo…",
+    "start": 23.293,
+    "end": 23.793
    },
    {
     "w": "por",
-    "start": 27.801,
-    "end": 28.041
+    "start": 23.793,
+    "end": 23.913
+   },
+   {
+    "w": "solo",
+    "start": 23.913,
+    "end": 24.383
    },
    {
     "w": "11,90",
-    "start": 28.041,
-    "end": 28.881
+    "start": 24.383,
+    "end": 25.432
    },
    {
-    "w": "€",
-    "start": 28.881,
-    "end": 29.121
-   },
-   {
-    "w": "al",
-    "start": 29.121,
-    "end": 29.361
-   },
-   {
-    "w": "mes.",
-    "start": 29.361,
-    "end": 29.601
+    "w": "€.",
+    "start": 25.432,
+    "end": 25.852
    }
   ]
  },
  {
-  "text": "¿Tu zona no está? Pregúntanos: seguimos ampliando.",
-  "start": 29.901,
-  "end": 33.001,
+  "text": "¿Tu zona no está? ¡Pregúntanos! Seguimos ampliando.",
+  "start": 26.212,
+  "end": 29.351,
   "words": [
    {
     "w": "¿Tu",
-    "start": 29.901,
-    "end": 30.1
+    "start": 26.212,
+    "end": 26.312
    },
    {
     "w": "zona",
-    "start": 30.1,
-    "end": 30.457
+    "start": 26.312,
+    "end": 26.552
    },
    {
     "w": "no",
-    "start": 30.457,
-    "end": 30.656
+    "start": 26.552,
+    "end": 26.792
    },
    {
     "w": "está?",
-    "start": 30.656,
-    "end": 31.013
+    "start": 26.792,
+    "end": 27.282
    },
    {
-    "w": "Pregúntanos:",
-    "start": 31.113,
-    "end": 31.788
+    "w": "¡Pregúntanos!",
+    "start": 27.282,
+    "end": 28.232
    },
    {
-    "w": "seguimos",
-    "start": 31.968,
-    "end": 32.484
+    "w": "Seguimos",
+    "start": 28.232,
+    "end": 28.711
    },
    {
     "w": "ampliando.",
-    "start": 32.484,
-    "end": 33.001
+    "start": 28.711,
+    "end": 29.351
    }
   ]
  },
  {
-  "text": "¿Cuál es tu callejero? Te leo en comentarios.",
-  "start": 33.301,
-  "end": 35.943,
+  "text": "¿Cuál es tu callejero? Comenta tu ciudad.",
+  "start": 29.701,
+  "end": 31.85,
   "words": [
    {
     "w": "¿Cuál",
-    "start": 33.301,
-    "end": 33.5
+    "start": 29.701,
+    "end": 29.831
    },
    {
     "w": "es",
-    "start": 33.5,
-    "end": 33.698
+    "start": 29.831,
+    "end": 29.911
    },
    {
     "w": "tu",
-    "start": 33.698,
-    "end": 33.897
+    "start": 29.911,
+    "end": 30.071
    },
    {
     "w": "callejero?",
-    "start": 33.897,
-    "end": 34.572
+    "start": 30.071,
+    "end": 30.931
    },
    {
-    "w": "Te",
-    "start": 34.672,
-    "end": 34.871
+    "w": "Comenta",
+    "start": 30.931,
+    "end": 31.431
    },
    {
-    "w": "leo",
-    "start": 34.871,
-    "end": 35.07
+    "w": "tu",
+    "start": 31.431,
+    "end": 31.591
    },
    {
-    "w": "en",
-    "start": 35.07,
-    "end": 35.268
-   },
-   {
-    "w": "comentarios.",
-    "start": 35.268,
-    "end": 35.943
+    "w": "ciudad.",
+    "start": 31.591,
+    "end": 31.85
    }
   ]
  },
  {
   "text": "BOMBERADOS.",
-  "start": 36.243,
-  "end": 37.083,
+  "start": 32.11,
+  "end": 33.11,
   "words": [
    {
     "w": "BOMBERADOS.",
-    "start": 36.243,
-    "end": 37.083
+    "start": 32.11,
+    "end": 33.11
    }
   ]
  }
