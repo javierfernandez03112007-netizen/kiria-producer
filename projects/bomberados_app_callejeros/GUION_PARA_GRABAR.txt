@@ -1,36 +1,32 @@
-DÍA 6/7 · GEOGRAFÍA Y CALLEJEROS (sábado 5) — anuncio de Adrián Luna, ENFOQUE NUEVO (pautas de Javi del 1 dic)
+DÍA 6/7 · GEOGRAFÍA Y CALLEJEROS (fila «SABADO 5», vídeo 1) — anuncio de Adrián Luna. Versión del 11 dic (≤ 35 s).
 
 Voz: Danny (Relatable, Expressive and Warm, español peninsular) · Modelo: Eleven v3 · Estabilidad: Natural
-Pega el bloque TAL CUAL (lo que va entre corchetes no se lee; las MAYÚSCULAS son énfasis). Saca 2 o 3 tomas y mándamelas.
-Pautas de Javi (1 dic): la 1.ª frase segmenta («Si opositas a bombero…») y deja una intriga que se resuelve en la 2.ª;
-20–35 s; rótulos de 3–5 palabras; cierre con pregunta directa; la imagen, normal y clara (la cámara sigue lo que pasa, nada borroso).
-≈ 35 s (88 palabras). Lo más fuerte, la marca del final (★). Sin cuenta atrás.
+Pega el bloque TAL CUAL (lo que va entre corchetes no se lee; las MAYÚSCULAS son énfasis). Saca 2 o 3 tomas y mándame la mejor.
+≈ 32–34 s (86 palabras). Cambios respecto al del 1 dic: el precio, como lo dice Adrián («por solo 11,90 €», sin «al mes»),
+«de ayuntamientos y consorcios de toda España» (su gancho) y cierre con algo concreto que escribir («Comenta tu ciudad»).
 
 ----- COPIAR DESDE AQUÍ (Eleven v3) -----
 [intrigued, close to the mic] Si opositas a bombero… [challenging] ¿sabrías llegar a CUALQUIER calle de tu ciudad… sin GPS?
 [serious] En muchas oposiciones te lo preguntan: [emphatic] es el CALLEJERO.
-[confident, upbeat] Y en Bomberados tienes callejeros INTERACTIVOS de muchos municipios… y geografía de distintas zonas de España.
+[confident, upbeat] En Bomberados tienes callejeros INTERACTIVOS y geografía de ayuntamientos y consorcios de toda España.
 [quick] Practica el de TU ayuntamiento, [challenging] con modos avanzados para ponerte a prueba.
 [upbeat] Además, MILES de preguntas de cada territorio… y exámenes oficiales gratis dentro de la comunidad.
-[emphatic, slow] Todo… por ONCE con noventa euros al mes.
+[emphatic, slow] Todo… por solo ONCE con noventa euros.
 [playful] ¿Tu zona no está? [excited] ¡Pregúntanos! [confident] Seguimos ampliando.
-[challenging, warm] ¿Cuál es tu callejero? Te leo en comentarios.
+[challenging, warm] ¿Cuál es tu callejero? Comenta tu ciudad.
 [proud, excited] ¡BOMBERADOS!
 ----- HASTA AQUÍ -----
 
-Si usas Multilingual v2, el mismo texto sin lo que va entre corchetes.
-(«once con noventa» y «noventa» van escritos así para que Danny no lea mal la cifra; en los subtítulos salen 11,90 € y 90.)
+(«once con noventa» va escrito así para que Danny no lea mal la cifra; en los subtítulos sale 11,90 €.)
 
-ROTULOS (3–5 palabras por golpe, *naranja*): ¿LLEGARÍAS *SIN GPS*? / ENTRA EN EL EXAMEN: *CALLEJERO* / CALLEJEROS *INTERACTIVOS* / TU *AYUNTAMIENTO* / MILES DE *PREGUNTAS* / *11,90 €* AL MES / ¿TU ZONA? *PREGÚNTANOS* / ¿CUÁL ES *TU CALLEJERO*?
+ROTULOS (3–5 palabras por golpe): ¿LLEGARÍAS *SIN GPS*? / ENTRA EN EL EXAMEN: *CALLEJERO* / CALLEJEROS *INTERACTIVOS* /
+TU *AYUNTAMIENTO* / MILES DE *PREGUNTAS* / POR SOLO *11,90 €* / ¿TU ZONA? *PREGÚNTANOS* / COMENTA *TU CIUDAD*
 
-QUÉ SE VE (todo claro y normal: plató oscuro con la rejilla de la app, el móvil con la app en acción, la cámara siguiendo lo que pasa, sin desenfoque)
-1. «Si opositas a bombero… ¿sabrías llegar a cualquier calle de tu ciudad sin GPS?» — PRIMER FOTOGRAMA: una ciudad en 3D vista desde arriba, de día, y una autobomba que avanza por sus calles; aparece el rótulo de una calle y un GPS tachado.
-2. «En muchas oposiciones te lo preguntan: es el callejero» — la ciudad se queda en plano de calles con nombres (callejero) y rótulo CALLEJERO.
-3. «Callejeros interactivos de muchos municipios y geografía de distintas zonas» — la cámara sube hasta el mapa de España con chinchetas en muchos municipios; algún río y sierra marcados.
-4. «Practica el de tu ayuntamiento, con modos avanzados» — vuelta a la ciudad: pregunta del juego ¿DÓNDE ESTÁ…?, el dedo toca la calle y sale ✓ verde. (Recreado; si llega la grabación real, va la grabación).
-5. «Miles de preguntas de cada territorio y exámenes oficiales gratis» — un contador que sube hasta MILES y una pila de exámenes con la etiqueta GRATIS.
-6. ★ «Todo por 11,90 € al mes» — la etiqueta 11,90 €/MES cae sobre el mapa.
-7. «¿Tu zona no está? Pregúntanos: seguimos ampliando» — una provincia sin chincheta… y cae su chincheta.
-8. «¿Cuál es tu callejero? Te leo en comentarios» — rótulo con 💬.
-9. ★ «BOMBERADOS» — placa dorada sobre el mapa lleno de chinchetas.
-★ = momentos de venta: los más fuertes del vídeo.
+QUÉ SE VE (vida real, de día, nítido; el dron no se para):
+1. Gancho: una ciudad de verdad vista desde el dron; la autobomba con los rotativos cruza un cruce; el rótulo de una calle y un GPS tachado.
+2. «Es el callejero»: el dron sube y las calles se llenan con sus nombres (el plano de la ciudad sobre la ciudad).
+3. Sigue subiendo hasta el mapa de España con chinchetas en muchos ayuntamientos y consorcios.
+4. El móvil: el juego del callejero (¿DÓNDE ESTÁ…?, el dedo toca la calle → ✓) y los modos (recreado con el estilo de la app).
+5. Contador de preguntas que sube a MILES y exámenes oficiales con la etiqueta GRATIS.
+6. La etiqueta 11,90 € cae sobre el mapa.
+7. Una zona sin chincheta… y cae su chincheta. 8. «Comenta tu ciudad» con un comentario. 9. Placa BOMBERADOS.
