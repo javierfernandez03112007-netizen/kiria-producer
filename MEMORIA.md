@@ -70,6 +70,14 @@ esto, `CLAUDE.md` y los `.md` de `engine/` son la memoria. Actualízala cuando c
   voz va a ≈ −13); la cama vieja iba a −18 y −27. Ojo al medir: `ffmpeg -ac 1` de un WAV estéreo a f32le SUMA los canales (+3 dB); a
   s16 los promedia. Y si solo cambia el sonido, montar el audio nuevo sobre el vídeo aprobado con `-c:v copy` (la imagen queda idéntica:
   x264 con VBV y varios hilos no da el mismo archivo dos veces).
+  (9) **Los parones** (Javi, 11-12: «hay parones innecesarios, el ritmo es perfecto, solo evita los parones: que sea todo seguido y
+  fluido»): huecos sin voz de 1,1–2,4 s entre frases con la imagen quieta o lenta se notan como paradas (venían de las pausas de
+  `ajustar_voz.py`, puestas para «explicarlo lentamente»). Arreglo sin volver a renderizar, en el montaje (`DEPRISA` en
+  `compose_motor.py`): medir el movimiento por fotograma en cada hueco y mirar una hoja de cada uno; lo quieto pasa a 6–8×, lo lento a
+  1,5–3,5×, la acción y todo lo que se dice a su velocidad. La voz se copia muestra a muestra (cada tramo ahorra fotogramas ENTEROS),
+  efectos y motor en el instante de su suceso (`a_salida()`), y en lo acelerado cada fotograma es la media en luz lineal de los de la
+  escena que caen en el obturador alargado (sin saltos de 2 y 3 fotogramas). 41,9 → 38,1 s; los huecos quedan en 0,8–1,6 s, con acción.
+  Para los próximos: entre frases ≤ 0,9 s de silencio, salvo que la imagen tenga acción que lo pida.
 - Las máquinas «Bomberados · render N» solo aceptan órdenes de la sesión BOMBERADOS (rechazan las de otras sesiones): para los vídeos de
   kiria.ai se crean máquinas propias con `create_session` (4-11-2026: «Lanzamiento · render 1–6», etiqueta `kiria-render-lan`).
 

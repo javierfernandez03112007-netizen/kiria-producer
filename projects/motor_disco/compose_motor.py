@@ -9,7 +9,11 @@ tras otra, la puerta que no para de girar), SINTETIZADO aquí y en sonido.py (el
 (401), así que no se pueden generar. El motor suena SOLO en tres momentos (Javi, 10-12: «reduce el sonido del motor, úsalo pocas veces en
 momentos indicados y que suene a motor»): ver motores().
 
-    python3 compose_motor.py [--test t1 t2 …] [--sfx]      (FRAMES_DIR=out/prev FPS_IN=30 para la vista previa)
+Sin parones (Javi, 11-12): los fotogramas, la voz y las marcas están en tiempo de ESCENA (41,9 s); el vídeo montado, en tiempo de SALIDA
+(≈ 38,1 s): los tramos de DEPRISA (huecos sin voz con la imagen quieta o lenta) pasan más deprisa y todo lo demás va igual. Ver a_salida().
+
+    python3 compose_motor.py [--test t1 t2 …] [--sfx] [--audio]   (--test: instantes del vídeo montado; FRAMES_DIR=out/prev FPS_IN=30
+                                                                    para la vista previa)
 """
 import json
 import os
@@ -67,19 +71,38 @@ SUBS = None
 SUB_Y0 = int(os.environ.get("SUB_Y0", 1430))     # en el tercio de abajo: los rótulos de la escena van arriba y la pieza en el centro
 
 
-def compose(fi):
-    t = fi / FPS
-    img = cv2.imread(os.path.join(FRAMES, f"f{fi:05d}.jpg"))
+def leer(f):
+    img = cv2.imread(os.path.join(FRAMES, f"f{min(N - 1, max(0, f)):05d}.jpg"))
     if img is None and os.environ.get("TEST_FONDO"): img = np.full((H, W, 3), 40, np.uint8)     # (solo --test sin fotogramas)
     if img.shape[1] != W: img = cv2.resize(img, (W, H), interpolation=cv2.INTER_LANCZOS4)
-    img = img.astype(np.float32) / 255
-    SUBS.draw(img, t, 1 - prog(t, END - 0.45, 0.3))              # el último subtítulo se va antes del último fotograma (bucle)
+    return img
+
+
+_A_LINEAL = np.array([(c / 255) / 12.92 if c <= 10 else ((c / 255 + 0.055) / 1.055) ** 2.4 for c in range(256)], np.float32)
+
+
+def compose(fi):
+    t = fi / FPS                                                   # tiempo del vídeo montado (sin parones, ver DEPRISA)
+    s = float(a_escena(t)); p = s * FPS; k = float(np.interp(s, _G, _V))
+    if k < 1 + 1e-6:
+        img = leer(int(round(p))).astype(np.float32) / 255         # a su velocidad: el fotograma de la escena, tal cual
+    else:
+        # más deprisa: la media, en luz lineal, de los fotogramas de la escena que caen dentro del obturador alargado k veces (pesos por
+        # solape). Es el desenfoque de movimiento que tendría la escena a esa velocidad, y no avanza a saltos de 2 y 3 fotogramas
+        ancho = 1 + (k - 1) * OBTURADOR; a, b = p - ancho / 2, p + ancho / 2
+        acc, tot = 0.0, 0.0
+        for f in range(int(np.floor(a + 0.5)), int(np.ceil(b - 0.5)) + 1):
+            w = min(f + 0.5, b) - max(f - 0.5, a)
+            if w > 1e-6: acc = acc + w * _A_LINEAL[leer(f)]; tot += w
+        x = np.clip(acc / tot, 0, 1)
+        img = np.where(x <= 0.0031308, 12.92 * x, 1.055 * np.power(x, 1 / 2.4) - 0.055).astype(np.float32)
+    SUBS.draw(img, t, 1 - prog(t, END_S - 0.45, 0.3))            # el último subtítulo se va antes del último fotograma (bucle)
     return (np.clip(img, 0, 1) * 255 + 0.5).astype(np.uint8).tobytes()
 
 
 def init():
     global SUBS
-    SUBS = Subs(LINES, KEY, {}, y=SUB_Y0, size=96, style="accent", accent=hex_bgr(WH), stroke=8, face="impact")
+    SUBS = Subs(LINES_S, KEY, {}, y=SUB_Y0, size=96, style="accent", accent=hex_bgr(WH), stroke=8, face="impact")
 
 
 # ---------------------------------------------------------------- efectos
@@ -123,6 +146,80 @@ def tramos(T_):
 
 def sm(x, a, b):
     t = np.clip((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t)
+
+
+# ---------------------------------------------------------------- sin parones
+# Javi (11-12): «hay parones innecesarios, el ritmo es perfecto, solo evita los parones: que sea todo seguido y fluido». Entre frase y
+# frase la voz callaba 0,8–2,4 s mientras la imagen enseñaba la idea, y en varios de esos huecos la imagen se quedaba casi quieta (medido:
+# diferencia entre fotogramas < 0,5 de 255) o iba muy despacio. Esos tramos pasan más deprisa; lo que se dice y lo que se ve mientras
+# se habla va a su velocidad. Los fotogramas son los mismos (out/frames, en tiempo de ESCENA, el de web/historia.js y tiempos.json); el
+# vídeo montado va en tiempo de SALIDA, más corto. (desde, hasta, cuántas veces más deprisa), en tiempo de escena, siempre DENTRO de un
+# silencio de la voz (≥ 0,04 s de margen); entre velocidades, rampas suaves de RAMPA s.
+DEPRISA = [(10.00, 11.05, 8.0),    # tras «veinte de estos»: la báscula ya equilibrada, quieta
+           (13.62, 14.10, 2.0),    # el negro al cruzar la puerta, hasta que aparece el motor despiezado
+           (19.25, 20.62, 2.2),    # tras «persiguen»: los imanes siguen dando vueltas detrás de la luz
+           (25.46, 26.12, 1.25),   # tras «bisagras»: la cámara rodea la puerta que no se mueve…
+           (26.15, 26.76, 6.0),    #   … y se queda quieta
+           (31.28, 32.95, 3.5),    # plano héroe tras el «clac»: el motor gira y la cámara se aleja despacio
+           (36.90, 37.28, 2.0),    # los tres discos acaban de encajar en el coche
+           (37.72, 38.02, 1.5)]    # «HASTA 1.169 CV» ya quieto y el coche empieza a moverse
+RAMPA = 0.08
+OBTURADOR = 0.5                                                       # main.js: 180° a 60 fps (cada fotograma, medio fotograma expuesto)
+_DT = 0.0005
+_G = np.arange(0.0, END + 2.0, _DT)                                  # tiempo de escena, cada medio milisegundo
+_V = np.ones_like(_G)                                                 # velocidad: segundos de escena por segundo de vídeo
+
+
+def _ahorro(p, k):                                                    # lo que se ahorra un tramo (sumado como en _SAL)
+    return float(np.sum(_DT * (1 - 1 / (1 + (k - 1) * p[:-1]))))
+
+
+for _a, _b, _k in DEPRISA:
+    # cada tramo ahorra un número ENTERO de fotogramas (se ajusta su velocidad, muy poco): así, fuera de los tramos, cada fotograma del
+    # vídeo es uno de la escena tal cual (no la mezcla de dos) y la voz va con un desfase entero de muestras
+    _p = sm(_G, _a, _a + RAMPA) * (1 - sm(_G, _b - RAMPA, _b)); _obj = round(_ahorro(_p, _k) * FPS) / FPS
+    _lo, _hi = 1.0, 4.0 * _k
+    for _ in range(80):
+        _m = 0.5 * (_lo + _hi); _lo, _hi = (_m, _hi) if _ahorro(_p, _m) < _obj else (_lo, _m)
+    _V += (0.5 * (_lo + _hi) - 1) * _p
+_SAL = np.concatenate([[0.0], np.cumsum(_DT / _V[:-1])])             # el instante del vídeo de cada instante de escena
+
+
+def a_salida(t):
+    """Tiempo de escena (fotogramas, voz grabada, marcas, efectos) → tiempo del vídeo montado."""
+    return np.interp(t, _G, _SAL)
+
+
+def a_escena(t):
+    """Tiempo del vídeo montado → tiempo de escena."""
+    return np.interp(t, _SAL, _G)
+
+
+END_S = float(a_salida(END))                                          # lo que dura el vídeo montado
+N_S = int(round(END_S * FPS))
+LINES_S = [dict(l, start=float(a_salida(l["start"])), end=float(a_salida(l["end"])),
+                words=[dict(w, start=float(a_salida(w["start"])), end=float(a_salida(w["end"]))) for w in l["words"]]) for l in LINES]
+
+
+def rejilla(t0, t1):
+    """Las muestras de audio del vídeo montado entre los instantes de ESCENA t0 y t1: (instante del vídeo de la primera, tiempo de escena
+    de cada una). Lo sintetizado se calcula sobre el tiempo de escena (va con la imagen) pero muestra a muestra en el del vídeo: donde la
+    imagen va más deprisa, el motor sube y baja más deprisa, sin cambiar de tono."""
+    o0, o1 = float(a_salida(t0)), float(a_salida(t1)); n = int(round((o1 - o0) * SR))
+    return o0, a_escena(o0 + np.arange(n) / SR)
+
+
+def voz_seguida(dst=os.path.join(ROOT, "out", "voz_seguida.wav")):
+    """La voz de Javi en el tiempo del vídeo: cada muestra toma la de su instante de escena. En las frases es la misma voz, muestra a
+    muestra; en los tramos que van más deprisa solo hay silencio."""
+    raw = subprocess.run(["ffmpeg", "-v", "quiet", "-i", AUDIO, "-ac", "1", "-ar", str(SR), "-f", "f32le", "-"], capture_output=True, check=True).stdout
+    x = np.frombuffer(raw, np.float32)
+    s = a_escena(np.arange(int(round(END_S * SR))) / SR); src = np.round(s * SR).astype(np.int64)
+    y = np.where(src < len(x), x[np.minimum(src, len(x) - 1)], 0) / np.interp(s, _G, _V) ** 4   # (lo que queda en los huecos, a −65 dB, fuera)
+    y = y.astype(np.float32)
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "f32le", "-ar", str(SR), "-ac", "1", "-i", "-", "-c:a", "pcm_f32le", dst],
+                   input=y.tobytes(), check=True)
+    return dst
 
 
 def pchip(keys, t):
@@ -215,30 +312,27 @@ def puerta_gira(dur, r0=0.9, r1=7.5, seed=23):
     return so.norma(y)
 
 
-def tramo(t0, t1):
-    n = int(round((t1 - t0) * SR)); return n, t0 + np.arange(n) / SR
-
-
 def motor_frase1(T_):
     """1 · «…con más de mil caballos»: el disco se embala con el contador (main.js, F1.w: de 0,3 a 2,7 vueltas/s entre «con» − 0,05 y
-    «mil» + 0,35), sigue a tope y, al despegar hacia la báscula (dir2.js: ARRANCA 4,55), frena hasta pararse al posarse (POSA 5,45: el clunk)."""
-    t0, t1 = 2.70, 5.55; n, t = tramo(t0, t1)
+    «mil» + 0,35), sigue a tope y, al despegar hacia la báscula (dir2.js: ARRANCA 4,55), frena hasta pararse al posarse (POSA 5,45: el clunk).
+    Todos los motores devuelven (instante del VÍDEO en que empiezan, muestras); t es el tiempo de ESCENA de cada muestra (rejilla())."""
+    o0, t = rejilla(2.70, 5.55)
     con, mil, mot = T_["con"] + 0.03, T_["mil"] + 0.03, T_["motor"] + 0.03          # las marcas de historia.js (el comienzo de la palabra)
     w = lambda s: 0.25 + 0.05 * sm(s, 0.5, mot + 0.7) + 2.4 * sm(s, con - 0.05, mil + 0.35)
     x = np.clip((t - 4.55) / 0.90, 0, 1)
     giro = np.where(t < 4.55, w(t), w(4.55) * (1 - 3 * x * x + 2 * x ** 3)) / 2.7      # dir2.js, angVuelo: frena hasta 0 en POSA
     carga = pchip([(2.70, 0.9), (3.70, 0.9), (3.95, 0.35), (4.50, 0.35), (4.62, 0.7), (5.30, 0.55), (5.50, 0.2)], t)
-    return t0, motor_e(giro, carga, seed=41) * sm(t, 2.74, 2.92) * (1 - sm(t, 5.38, 5.50))
+    return o0, motor_e(giro, carga, seed=41) * sm(t, 2.74, 2.92) * (1 - sm(t, 5.38, 5.50))
 
 
 def motor_heroe(T_):
     """2 · Plano héroe: el estátor y el plato de arriba se cierran sobre el rotor («clac», dir6.js: T.clac = «plato» + 0,95 ≈ 31,20) y el
     motor arranca de verdad (el remolino de polvo de hierro crece); la cámara gira alrededor y se aleja: se va antes de la frase 7 (33,03)."""
     c = T_["plato"] + 0.95
-    t0, t1 = c - 0.02, c + 2.0; n, t = tramo(t0, t1)
+    t1 = c + 2.0; o0, t = rejilla(c - 0.02, t1)
     giro = pchip([(c, 0.25), (c + 0.08, 0.30), (c + 0.62, 0.93), (c + 1.0, 1.0), (t1, 1.0)], t)
     carga = pchip([(c, 1.0), (c + 0.55, 0.95), (c + 0.9, 0.4), (t1, 0.35)], t)
-    return t0, motor_e(giro, carga, seed=43) * sm(t, c - 0.01, c + 0.05) * (1 - sm(t, c + 1.15, c + 1.95))
+    return o0, motor_e(giro, carga, seed=43) * sm(t, c - 0.01, c + 0.05) * (1 - sm(t, c + 1.15, c + 1.95))
 
 
 def motor_coche(T_, Z):
@@ -247,14 +341,14 @@ def motor_coche(T_, Z):
     + 1,2). Distancia y Doppler de verdad: la cámara quieta en (2,05; 1,30; −9) de la escena y el coche (su centro) en (0; 0,5; −s)."""
     arr, den, c = Z["arranca"], Z["dentro"], 343.0
     t0, t1 = arr - 0.08, den + 1.0
-    n, tau = tramo(t0 - 0.05, t1)                                     # el tiempo del coche (lo que suena allí)
+    q0, tau = rejilla(t0 - 0.05, t1)                                  # lo que suena en el coche (tau: su tiempo de escena)
     d = np.clip(tau - arr, 0, None); v = 26 * np.minimum(d, 1.0)
     giro = (0.10 + 0.90 * np.minimum(d, 1.0) ** 0.85) * (1 - 0.85 * sm(tau, den + 0.2, den + 1.2))
     carga = pchip([(arr - 0.1, 1.0), (arr + 0.95, 1.0), (arr + 1.15, 0.5), (den + 0.15, 0.5), (den + 0.35, 0.15), (t1, 0.1)], tau)
     xs = motor_e(giro, carga, seed=47, engranaje=0.8)
     xs += so.norma(so.rodadura(v) + 1e-9, 0.35) * sm(tau, arr, arr + 0.3) * (1 - sm(tau, den - 0.1, den + 0.3))   # ruedas y aire
     xs *= sm(tau, arr - 0.07, arr + 0.02)
-    m, t = tramo(t0, t1)                                              # el tiempo de la cámara (lo que oye)
+    o0, t = rejilla(t0, t1); m = len(t)                               # lo que oye la cámara
     dd = np.clip(t - arr, 0, None); s = 13 * np.minimum(dd, 1.0) ** 2 + 26 * np.maximum(dd - 1.0, 0)
     centro = np.stack([np.zeros(m), np.full(m, 0.5), -s], 1)
     motor = np.stack([np.full(m, 0.058), np.full(m, 0.40), 1.34 - s], 1)              # el de atrás a la derecha (DC.huecos[2] en la escena)
@@ -264,8 +358,9 @@ def motor_coche(T_, Z):
     bD = sm(t, arr + 0.66, arr + 1.08)[:, None]
     cam = np.array([2.05, 1.30, -9.0]) * (1 - bD) + (motor + off) * bD
     r = np.linalg.norm(cam - (centro * (1 - bD) + motor * bD), axis=1)
-    y = np.interp(t - r / c, tau, xs) * np.minimum(1.0, 2.2 / r)                    # retardo (Doppler) y distancia (1 a 2,2 m: al pasar)
-    return t0, y * (1 - sm(t, den + 0.5, den + 1.0))
+    oye, suena = o0 + np.arange(m) / SR, q0 + np.arange(len(tau)) / SR             # (en tiempo del vídeo)
+    y = np.interp(oye - r / c, suena, xs) * np.minimum(1.0, 2.2 / r)                 # retardo (Doppler) y distancia (1 a 2,2 m: al pasar)
+    return o0, y * (1 - sm(t, den + 0.5, den + 1.0))
 
 
 def motores(T_, Z, n, habla, g_hueco=0.088, g_voz=0.025):
@@ -273,20 +368,26 @@ def motores(T_, Z, n, habla, g_hueco=0.088, g_voz=0.025):
     en la mezcla final (sonoridad momentánea; la voz ≈ −13 LUFS al hablar): ≈ −24 en los huecos (el coche al pasar, −22) y ≈ −32 bajo la
     voz; la cama de antes iba a −18 y −27."""
     out = np.zeros(n + SR)
-    for (t0, y), g in ((motor_frase1(T_), 1.0), (motor_heroe(T_), 0.72), (motor_coche(T_, Z), 1.16)):
-        y = sala(y) * g; s = int(round(t0 * SR)); e = min(len(out), s + len(y)); out[s:e] += y[:e - s]
+    for (o0, y), g in ((motor_frase1(T_), 1.0), (motor_heroe(T_), 0.72), (motor_coche(T_, Z), 1.16)):
+        y = sala(y) * g; s = int(round(o0 * SR)); e = min(len(out), s + len(y)); out[s:e] += y[:e - s]
     return out[:n] * (g_hueco - (g_hueco - g_voz) * habla)
 
 
 def sfx_track(path):
+    """La pista de efectos, en el tiempo del VÍDEO (sin parones): cada efecto se pone en el instante de escena de su suceso, pasado a
+    a_salida(); los efectos de la biblioteca duran lo que duran (no se aceleran)."""
     from engine import sfx
-    out = np.zeros(int((END + 1) * SR))
+    out = np.zeros(int((END_S + 1) * SR))
     T_ = times(); Z = tramos(T_)
 
-    def mezcla(x, t0, g=1.0):
-        sfx.mix(out, x, max(0.0, t0), g)
+    def mezcla(x, t0, g=1.0, salida=False):
+        sfx.mix(out, x, max(0.0, t0 if salida else float(a_salida(t0))), g)
 
     def put(name, t0, dur, g=1.0, fade_=0.08, start=0.0, rate=1.0):
+        # sin los parones, un efecto largo se metería más en la frase siguiente: acaba, respecto a ella, donde acababa antes
+        sig = min((l["start"] for l in LINES if l["start"] > t0 + 0.05), default=None)
+        if sig is not None:
+            dur = min(dur, max(0.15, float(a_salida(sig)) + max(0.0, t0 + dur - sig) - float(a_salida(t0))))
         x = sample(name)[int(start * SR):]
         if rate != 1.0: x = np.interp(np.arange(0, len(x) - 1, rate), np.arange(len(x)), x)
         x = x[:max(1, int(dur * SR))].copy()
@@ -295,10 +396,10 @@ def sfx_track(path):
         mezcla(x, t0, g)
 
     # el motor: solo en tres momentos (motores()), más bajo mientras habla Javi. Antes y después, nada: el bucle no tiene costura
-    nE = int(round(END * SR)); t = np.arange(nE) / SR
+    nE = int(round(END_S * SR)); t = np.arange(nE) / SR
     habla = np.zeros(nE)
-    for l in LINES: habla = np.maximum(habla, sm(t, l["start"] - 0.15, l["start"] + 0.05) * (1 - sm(t, l["end"] + 0.05, l["end"] + 0.35)))
-    mezcla(motores(T_, Z, nE, habla), 0.0)
+    for l in LINES_S: habla = np.maximum(habla, sm(t, l["start"] - 0.15, l["start"] + 0.05) * (1 - sm(t, l["end"] + 0.05, l["end"] + 0.35)))
+    mezcla(motores(T_, Z, nE, habla), 0.0, salida=True)
 
     # 1 · «trece kilos»: «12,7 KG» se escribe con luz en el suelo; «mil caballos»: el contador sube y el disco se embala
     put("robot_neuronas/monta", T_["motor"] + 0.12, 0.6, 0.20, 0.2)          # «motor»: el motor abierto se cierra de golpe (main.js: M.motor + 0,10)
@@ -374,13 +475,14 @@ def main(dst=os.path.join(ROOT, "out", "motor_disco.mp4")):
     os.makedirs(os.path.join(ROOT, "out"), exist_ok=True)
     sfxp = os.path.join(ROOT, "out", "sfx.wav")
     sfx_track(sfxp)
+    voz = voz_seguida()                                               # la voz ya en el tiempo del vídeo montado (sin parones)
     cmd = ["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "bgr24", "-s", f"{W}x{H}", "-r", str(FPS),
-           "-i", "-", "-i", AUDIO, "-i", sfxp, "-filter_complex", AFILTRO,
+           "-i", "-", "-i", voz, "-i", sfxp, "-filter_complex", AFILTRO,
            "-map", "0:v", "-map", "[a]", "-c:v", "libx264", "-preset", os.environ.get("PRESET", "medium"), "-crf", "20", "-maxrate", "7M", "-bufsize", "14M", "-pix_fmt", "yuv420p",
            "-c:a", "aac", "-b:a", "192k", "-ar", "48000", "-ac", "2", "-shortest", "-movflags", "+faststart", dst]
     ff = subprocess.Popen(cmd, stdin=subprocess.PIPE)
     with Pool(int(os.environ.get("PROCS", 4)), initializer=init) as pool:
-        for buf in pool.imap(compose, range(N), chunksize=8):
+        for buf in pool.imap(compose, range(N_S), chunksize=8):
             ff.stdin.write(buf)
     ff.stdin.close()
     ff.wait()
@@ -394,8 +496,8 @@ AFILTRO = ("[1:a]loudnorm=I=-15:TP=-1.5:LRA=11,aresample=48000,aformat=channel_l
 def solo_audio(dst=os.path.join(ROOT, "out", "audio_prueba.wav")):
     """Voz + efectos sin imagen, con la misma cadena que el vídeo (para escuchar y medir antes de tener fotogramas)."""
     sfxp = os.path.join(ROOT, "out", "sfx.wav"); sfx_track(sfxp)
-    subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-t", f"{END:.3f}", "-i", "anullsrc=r=48000:cl=stereo", "-i", AUDIO, "-i", sfxp,
-                    "-filter_complex", AFILTRO.replace("duration=first", "duration=longest") + ";[a]atrim=0:" + f"{END:.3f}" + "[b]",
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-t", f"{END_S:.3f}", "-i", "anullsrc=r=48000:cl=stereo", "-i", voz_seguida(), "-i", sfxp,
+                    "-filter_complex", AFILTRO.replace("duration=first", "duration=longest") + ";[a]atrim=0:" + f"{END_S:.3f}" + "[b]",
                     "-map", "[b]", dst], check=True)
     print("audio →", dst)
 
