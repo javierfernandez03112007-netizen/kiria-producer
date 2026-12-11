@@ -2,496 +2,496 @@
  {
   "text": "Si opositas a bombero… hay algo que vale más que estudiar diez horas un solo día.",
   "start": 0.0,
-  "end": 5.226,
+  "end": 4.584,
   "words": [
    {
     "w": "Si",
     "start": 0.0,
-    "end": 0.199
+    "end": 0.24
    },
    {
     "w": "opositas",
-    "start": 0.199,
-    "end": 0.874
+    "start": 0.24,
+    "end": 0.799
    },
    {
     "w": "a",
-    "start": 0.874,
-    "end": 1.072
+    "start": 0.799,
+    "end": 0.959
    },
    {
     "w": "bombero…",
-    "start": 1.072,
-    "end": 1.589
+    "start": 0.959,
+    "end": 1.798
    },
    {
     "w": "hay",
-    "start": 1.889,
-    "end": 2.087
+    "start": 1.798,
+    "end": 1.918
    },
    {
     "w": "algo",
-    "start": 2.087,
-    "end": 2.445
+    "start": 1.918,
+    "end": 2.077
    },
    {
     "w": "que",
-    "start": 2.445,
-    "end": 2.643
+    "start": 2.077,
+    "end": 2.237
    },
    {
     "w": "vale",
-    "start": 2.643,
-    "end": 3.001
+    "start": 2.237,
+    "end": 2.557
    },
    {
     "w": "más",
-    "start": 3.001,
-    "end": 3.2
+    "start": 2.557,
+    "end": 2.717
    },
    {
     "w": "que",
-    "start": 3.2,
-    "end": 3.398
+    "start": 2.717,
+    "end": 2.876
    },
    {
     "w": "estudiar",
-    "start": 3.398,
-    "end": 3.915
+    "start": 2.876,
+    "end": 3.356
    },
    {
     "w": "diez",
-    "start": 3.915,
-    "end": 4.113
+    "start": 3.356,
+    "end": 3.675
    },
    {
     "w": "horas",
-    "start": 4.113,
-    "end": 4.471
+    "start": 3.675,
+    "end": 3.995
    },
    {
     "w": "un",
-    "start": 4.471,
-    "end": 4.67
+    "start": 3.995,
+    "end": 4.155
    },
    {
     "w": "solo",
-    "start": 4.67,
-    "end": 5.027
+    "start": 4.155,
+    "end": 4.394
    },
    {
     "w": "día.",
-    "start": 5.027,
-    "end": 5.226
+    "start": 4.394,
+    "end": 4.584
    }
   ]
  },
  {
   "text": "La constancia. Adrián sacó su plaza gracias a ella… y a la disciplina.",
-  "start": 5.526,
-  "end": 10.097,
+  "start": 5.114,
+  "end": 9.858,
   "words": [
    {
     "w": "La",
-    "start": 5.526,
-    "end": 5.725
+    "start": 5.114,
+    "end": 5.433
    },
    {
     "w": "constancia.",
-    "start": 5.725,
-    "end": 6.241
+    "start": 5.433,
+    "end": 6.801
    },
    {
     "w": "Adrián",
-    "start": 6.341,
-    "end": 6.698
+    "start": 6.801,
+    "end": 7.191
    },
    {
     "w": "sacó",
-    "start": 6.698,
-    "end": 7.056
+    "start": 7.191,
+    "end": 7.51
    },
    {
     "w": "su",
-    "start": 7.056,
-    "end": 7.255
+    "start": 7.51,
+    "end": 7.67
    },
    {
     "w": "plaza",
-    "start": 7.255,
-    "end": 7.612
+    "start": 7.67,
+    "end": 7.99
    },
    {
     "w": "gracias",
-    "start": 7.612,
-    "end": 7.969
+    "start": 7.99,
+    "end": 8.309
    },
    {
     "w": "a",
-    "start": 7.969,
-    "end": 8.168
+    "start": 8.309,
+    "end": 8.469
    },
    {
     "w": "ella…",
-    "start": 8.168,
-    "end": 8.526
+    "start": 8.469,
+    "end": 8.949
    },
    {
     "w": "y",
-    "start": 8.826,
-    "end": 9.024
+    "start": 8.949,
+    "end": 9.029
    },
    {
     "w": "a",
-    "start": 9.024,
-    "end": 9.223
+    "start": 9.029,
+    "end": 9.108
    },
    {
     "w": "la",
-    "start": 9.223,
-    "end": 9.422
+    "start": 9.108,
+    "end": 9.268
    },
    {
     "w": "disciplina.",
-    "start": 9.422,
-    "end": 10.097
+    "start": 9.268,
+    "end": 9.858
    }
   ]
  },
  {
   "text": "Por eso hemos creado los retos diarios de BOMBERADOS.",
-  "start": 10.397,
-  "end": 13.455,
+  "start": 10.357,
+  "end": 12.974,
   "words": [
    {
     "w": "Por",
-    "start": 10.397,
-    "end": 10.596
+    "start": 10.357,
+    "end": 10.467
    },
    {
     "w": "eso",
-    "start": 10.596,
-    "end": 10.953
+    "start": 10.467,
+    "end": 10.627
    },
    {
     "w": "hemos",
-    "start": 10.953,
-    "end": 11.311
+    "start": 10.627,
+    "end": 10.866
    },
    {
     "w": "creado",
-    "start": 11.311,
-    "end": 11.668
+    "start": 10.866,
+    "end": 11.266
    },
    {
     "w": "los",
-    "start": 11.668,
-    "end": 11.867
+    "start": 11.266,
+    "end": 11.426
    },
    {
     "w": "retos",
-    "start": 11.867,
-    "end": 12.224
+    "start": 11.426,
+    "end": 11.745
    },
    {
     "w": "diarios",
-    "start": 12.224,
-    "end": 12.582
+    "start": 11.745,
+    "end": 12.145
    },
    {
     "w": "de",
-    "start": 12.582,
-    "end": 12.78
+    "start": 12.145,
+    "end": 12.304
    },
    {
     "w": "BOMBERADOS.",
-    "start": 12.78,
-    "end": 13.455
+    "start": 12.304,
+    "end": 12.974
    }
   ]
  },
  {
   "text": "Cada día, un reto pequeño: no pierdes el hábito… ni la motivación.",
-  "start": 13.755,
-  "end": 18.307,
+  "start": 13.363,
+  "end": 17.248,
   "words": [
    {
     "w": "Cada",
-    "start": 13.755,
-    "end": 14.112
+    "start": 13.363,
+    "end": 13.583
    },
    {
     "w": "día,",
-    "start": 14.112,
-    "end": 14.311
+    "start": 13.583,
+    "end": 13.902
    },
    {
     "w": "un",
-    "start": 14.411,
-    "end": 14.61
+    "start": 13.902,
+    "end": 14.062
    },
    {
     "w": "reto",
-    "start": 14.61,
-    "end": 14.967
+    "start": 14.062,
+    "end": 14.462
    },
    {
     "w": "pequeño:",
-    "start": 14.967,
-    "end": 15.484
+    "start": 14.462,
+    "end": 15.161
    },
    {
     "w": "no",
-    "start": 15.664,
-    "end": 15.862
+    "start": 15.161,
+    "end": 15.261
    },
    {
     "w": "pierdes",
-    "start": 15.862,
-    "end": 16.22
+    "start": 15.261,
+    "end": 15.66
    },
    {
     "w": "el",
-    "start": 16.22,
-    "end": 16.418
+    "start": 15.66,
+    "end": 15.82
    },
    {
     "w": "hábito…",
-    "start": 16.418,
-    "end": 16.935
+    "start": 15.82,
+    "end": 16.319
    },
    {
     "w": "ni",
-    "start": 17.235,
-    "end": 17.433
+    "start": 16.319,
+    "end": 16.539
    },
    {
     "w": "la",
-    "start": 17.433,
-    "end": 17.632
+    "start": 16.539,
+    "end": 16.699
    },
    {
     "w": "motivación.",
-    "start": 17.632,
-    "end": 18.307
+    "start": 16.699,
+    "end": 17.248
    }
   ]
  },
  {
   "text": "Y si completas 90 días de retos… te llevas un mes de BOMBERADOS PRO gratis.",
-  "start": 18.607,
-  "end": 24.307,
+  "start": 17.688,
+  "end": 22.402,
   "words": [
    {
     "w": "Y",
-    "start": 18.607,
-    "end": 18.847
+    "start": 17.688,
+    "end": 17.782
    },
    {
     "w": "si",
-    "start": 18.847,
-    "end": 19.087
+    "start": 17.782,
+    "end": 17.897
    },
    {
     "w": "completas",
-    "start": 19.087,
-    "end": 19.727
+    "start": 17.897,
+    "end": 18.537
    },
    {
     "w": "90",
-    "start": 19.727,
-    "end": 20.167
+    "start": 18.537,
+    "end": 19.016
    },
    {
     "w": "días",
-    "start": 20.167,
-    "end": 20.407
+    "start": 19.016,
+    "end": 19.256
    },
    {
     "w": "de",
-    "start": 20.407,
-    "end": 20.647
+    "start": 19.256,
+    "end": 19.415
    },
    {
     "w": "retos…",
-    "start": 20.647,
-    "end": 21.087
+    "start": 19.415,
+    "end": 20.115
    },
    {
     "w": "te",
-    "start": 21.387,
-    "end": 21.627
+    "start": 20.115,
+    "end": 20.216
    },
    {
     "w": "llevas",
-    "start": 21.627,
-    "end": 22.067
+    "start": 20.216,
+    "end": 20.454
    },
    {
     "w": "un",
-    "start": 22.067,
-    "end": 22.307
+    "start": 20.454,
+    "end": 20.614
    },
    {
     "w": "mes",
-    "start": 22.307,
-    "end": 22.547
+    "start": 20.614,
+    "end": 20.774
    },
    {
     "w": "de",
-    "start": 22.547,
-    "end": 22.787
+    "start": 20.774,
+    "end": 20.854
    },
    {
     "w": "BOMBERADOS",
-    "start": 22.787,
-    "end": 23.627
+    "start": 20.854,
+    "end": 21.653
    },
    {
     "w": "PRO",
-    "start": 23.627,
-    "end": 23.867
+    "start": 21.653,
+    "end": 21.972
    },
    {
     "w": "gratis.",
-    "start": 23.867,
-    "end": 24.307
+    "start": 21.972,
+    "end": 22.402
    }
   ]
  },
  {
   "text": "Porque no gana quien más estudia un día, sino quien no se rinde.",
-  "start": 24.607,
-  "end": 28.243,
+  "start": 22.821,
+  "end": 26.207,
   "words": [
    {
     "w": "Porque",
-    "start": 24.607,
-    "end": 24.964
+    "start": 22.821,
+    "end": 22.931
    },
    {
     "w": "no",
-    "start": 24.964,
-    "end": 25.163
+    "start": 22.931,
+    "end": 23.091
    },
    {
     "w": "gana",
-    "start": 25.163,
-    "end": 25.521
+    "start": 23.091,
+    "end": 23.49
    },
    {
     "w": "quien",
-    "start": 25.521,
-    "end": 25.719
+    "start": 23.49,
+    "end": 23.65
    },
    {
     "w": "más",
-    "start": 25.719,
-    "end": 25.918
+    "start": 23.65,
+    "end": 23.89
    },
    {
     "w": "estudia",
-    "start": 25.918,
-    "end": 26.434
+    "start": 23.89,
+    "end": 24.289
    },
    {
     "w": "un",
-    "start": 26.434,
-    "end": 26.633
+    "start": 24.289,
+    "end": 24.449
    },
    {
     "w": "día,",
-    "start": 26.633,
-    "end": 26.832
+    "start": 24.449,
+    "end": 24.859
    },
    {
     "w": "sino",
-    "start": 26.932,
-    "end": 27.289
+    "start": 24.859,
+    "end": 25.168
    },
    {
     "w": "quien",
-    "start": 27.289,
-    "end": 27.488
+    "start": 25.168,
+    "end": 25.488
    },
    {
     "w": "no",
-    "start": 27.488,
-    "end": 27.687
+    "start": 25.488,
+    "end": 25.648
    },
    {
     "w": "se",
-    "start": 27.687,
-    "end": 27.885
+    "start": 25.648,
+    "end": 25.807
    },
    {
     "w": "rinde.",
-    "start": 27.885,
-    "end": 28.243
+    "start": 25.807,
+    "end": 26.207
    }
   ]
  },
  {
   "text": "¿Aceptas el reto de los 90 días? Comenta: ACEPTO.",
-  "start": 28.543,
-  "end": 32.583,
+  "start": 26.666,
+  "end": 30.102,
   "words": [
    {
     "w": "¿Aceptas",
-    "start": 28.543,
-    "end": 29.183
+    "start": 26.666,
+    "end": 27.166
    },
    {
     "w": "el",
-    "start": 29.183,
-    "end": 29.423
+    "start": 27.166,
+    "end": 27.246
    },
    {
     "w": "reto",
-    "start": 29.423,
-    "end": 29.863
+    "start": 27.246,
+    "end": 27.565
    },
    {
     "w": "de",
-    "start": 29.863,
-    "end": 30.103
+    "start": 27.565,
+    "end": 27.645
    },
    {
     "w": "los",
-    "start": 30.103,
-    "end": 30.343
+    "start": 27.645,
+    "end": 27.805
    },
    {
     "w": "90",
-    "start": 30.343,
-    "end": 30.783
+    "start": 27.805,
+    "end": 28.204
    },
    {
     "w": "días?",
-    "start": 30.783,
-    "end": 31.023
+    "start": 28.204,
+    "end": 28.863
    },
    {
     "w": "Comenta:",
-    "start": 31.123,
-    "end": 31.763
+    "start": 28.863,
+    "end": 29.563
    },
    {
     "w": "ACEPTO.",
-    "start": 31.943,
-    "end": 32.583
+    "start": 29.563,
+    "end": 30.102
    }
   ]
  },
  {
   "text": "BOMBERADOS.",
-  "start": 32.883,
-  "end": 33.723,
+  "start": 30.412,
+  "end": 31.35,
   "words": [
    {
     "w": "BOMBERADOS.",
-    "start": 32.883,
-    "end": 33.723
+    "start": 30.412,
+    "end": 31.35
    }
   ]
  }
