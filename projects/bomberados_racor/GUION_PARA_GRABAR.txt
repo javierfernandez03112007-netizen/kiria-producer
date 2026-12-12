@@ -1,0 +1,58 @@
+«¿QUÉ PUNTA VA CON CUÁL?» — el RACOR BARCELONA (idea de Adrián, Élite Bomberos; Notion, fila «SABADO 12»: «OBJETIVO:
+venta de temario Élite Bomberos… ¿Cómo se empalman las mangueras…? RACOR Barcelona: obligatorio en España para la línea de
+impulsión; 3 garras a 120°; piezas simétricas; poco peso; Real Decreto 824/1982; UNE 23400; 25, 45, 70 y 100 mm»).
+Primero el oficio y la venta en dos frases al final (ANALISIS.md). MÁXIMO 35 s: 89 palabras leídas, como el del
+cabrestante (88 → 33,6 s).
+
+LA IDEA, EN UNA FRASE: las mangueras de bomberos no tienen macho ni hembra: las dos puntas son IGUALES (racor Barcelona),
+así que cualquier tramo empalma con cualquiera, sin perder tiempo buscando la punta buena.
+
+Voz: Danny (Relatable, Expressive and Warm, español peninsular) · Modelo: Eleven v3 · Estabilidad: Natural
+Pega el bloque ENTERO, DESDE LA PRIMERA LÍNEA, TAL CUAL (lo que va entre corchetes no se lee; las MAYÚSCULAS son énfasis).
+Saca 2 o 3 tomas y mándamelas.
+
+----- COPIAR DESDE AQUÍ (Eleven v3) -----
+[urgent, alarmed] Si quieres ser bombero: ha reventado una manguera… y el fuego sigue.
+[urgent] Cambia ese tramo YA. [intrigued] ¿Qué punta va con cuál?
+[surprised, confident] Da igual: no hay macho ni hembra. [emphatic] Las dos son IGUALES.
+[clear] Las enfrentas, giras… [satisfied] y sus tres garras las enganchan.
+[challenging, playful] ¿Y las mangueras de otro pueblo? A: encajan siempre. B: solo las de tu marca. C: con adaptador.
+[excited, emphatic] ¡MÁNDASELO a quien quiera ser bombero!
+[proud] Esto y mucho más, en el temario de… [excited, emphatic] ¡ÉLITE BOMBEROS!
+[energetic, clear] Setenta y cinco euros al mes… [emphatic] y lo tienes TODO en pe de efe desde el minuto uno.
+----- HASTA AQUÍ -----
+
+Si usas Multilingual v2, el mismo texto sin lo que va entre corchetes.
+
+GUION COMPLETO (voz y pantalla) — 3D de día, en un polígono: una nave ardiendo, curiosos y el dron que no para:
+1. «Si quieres ser bombero: ha reventado una manguera… y el fuego sigue.» — primer fotograma: la línea de manguera va de
+   la autobomba a un bombero que ataca el fuego de la nave con la lanza; a mitad de la línea, un tramo REVIENTA: el agua
+   sale disparada de lado, la manguera se desinfla y el chorro de la lanza se cae delante del fuego. Rótulo «¡REVIENTA!».
+   Cinta, curiosos grabando con el móvil.
+2. «Cambia ese tramo YA. ¿Qué punta va con cuál?» — otro bombero llega corriendo con un rollo de manguera nuevo y lo tira
+   (se desenrolla en el suelo); sobre sus dos puntas, «¿MACHO?» y «¿HEMBRA?».
+3. «Da igual: no hay macho ni hembra. Las dos son IGUALES.» — una lupa sobre las dos puntas: son idénticas («=»). Al lado,
+   la manguera de jardín de casa, con macho y hembra, tachada.
+4. «Las enfrentas, giras… y sus tres garras las enganchan.» — en la lupa, los dos racores se enfrentan, se iluminan las
+   tres garras («3 GARRAS · 120°»), giran y ¡clac!; el agua vuelve y el chorro de la lanza se levanta otra vez.
+5. «¿Y las mangueras de otro pueblo? A: encajan siempre. B: solo las de tu marca. C: con adaptador.» — llega una autobomba
+   de otro parque («OTRO PUEBLO») y su manguera llega hasta la nuestra con un «?» en la unión; tres tarjetas A/B/C sobre la
+   escena y «💬 COMENTA TU LETRA».
+6. «¡Mándaselo a quien quiera ser bombero!» — el avión de papel.
+7. «Esto y mucho más, en el temario de Élite Bomberos.» — la ficha del temario («RACOR BARCELONA · SIMÉTRICO · 3 GARRAS A
+   120° · 25 · 45 · 70 · 100 MM · UNE 23400») y la placa de ÉLITE BOMBEROS.
+8. «75 euros al mes… y lo tienes todo en PDF desde el minuto 1.» — «75 €/MES · TODO EL TEMARIO EN PDF · DESDE EL MINUTO 1»
+   y «elitebomberos.com · enlace en la bio».
+
+Respuesta (comentario fijado): «📌 La A. En España, todas las mangueras de impulsión de los bomberos llevan el mismo racor:
+el racor Barcelona (lo fija el Real Decreto 824/1982, con la norma UNE 23400). Es simétrico, sin macho ni hembra: cualquier
+manguera empalma con otra del mismo diámetro (25, 45, 70 o 100 mm), venga del parque que venga. Para pasar de un diámetro a
+otro, una reducción.»
+
+Fuentes (FUENTES.md): la ficha de Adrián en Notion; el Real Decreto 824/1982 en el BOE (diámetros de las mangueras contra
+incendios y sus racores de conexión); la norma UNE 23400 (racores de conexión); fichas de fabricantes («racor simétrico:
+cualquier racor empalma con cualquier otro, dentro de la misma talla»).
+
+OJO (precio): como en Ohm y en el cabrestante, «75 euros al mes» (en la web, 75 € es el plan Escalada al mes). Si Adrián
+quería decir un pago único, se cambia esa frase. No se dice «el mejor temario» (lo pedía la ficha, pero no se puede
+comprobar).
