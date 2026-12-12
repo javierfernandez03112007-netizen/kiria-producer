@@ -97,7 +97,7 @@ export function dirige(t, r, k) {
     fov = lerp(VM.fov, 34, sm(kl, 0.1, 0.9));
     up = VM.up.clone().lerp(w.up, sm(kl, 0.3, 0.9)).normalize();
     // el millón sigue ahí mientras se cruza (de 34.000 a ≈ 600 km) y se apaga antes de llegar (brillo, no millon: millon los apagaría por anillos)
-    K.O.set({ SOL: w.SOL, Q: w.Q, millon: 1, brillo: 1 - sm(kl, 0.25, 0.6), tM: t, punto: sm(dist, 1500, 25000), fase: T4.FASE_SAT() });
+    K.O.set({ SOL: w.SOL, Q: w.Q, millon: 1, brillo: 1 - sm(kl, 0.25, 0.6), tM: t, punto: sm(dist, 60, 3000), fase: T4.FASE_SAT() });
     r.mb = 8;
     if (S) S.grupo.visible = dist < 60000;
   } else if (t < tVuelve + 0.35) {

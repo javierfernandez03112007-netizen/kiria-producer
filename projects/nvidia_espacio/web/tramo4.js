@@ -228,8 +228,9 @@ export function dirige(t, r, k) {
   const upC = up.clone().lerp(POLO, sm(dist, 2e6, 2e7)).normalize();
   K.camara(pc, mir, fov, upC); K.rango(Math.max(1, dist));
   r.sombra = { centro: V(0, 0, 0), radio: 9 };
-  // el satélite visto de lejos es el punto de luz de orbita.js; de cerca, la pieza (cruce entre 1 y 25 km)
-  const kPunto = sm(dist, 1500, 25000);
+  // el satélite visto de lejos es el punto de luz de orbita.js; de cerca, la pieza (el punto sigue hasta que la pieza ya se ve: a 60 m
+  // ocupa ≈ 10 % del alto)
+  const kPunto = sm(dist, 60, 3000);
   O_set(t, { dibujo: dib * sm(dist, 2.5e6, 9e6) * (lejos2 ? 1 - sm(t, tMillon + 0.5, tMillon + 1.0) : 1), fase: fStop, punto: kPunto, millon: lejos2 ? sm(t, M.millon + 0.05, M.millon + 1.25) : 0 });
   g.visible = dist < 60000;
 
