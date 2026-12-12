@@ -1,0 +1,15 @@
+<!doctype html><html><head><meta charset="utf-8">
+<style>html,body{margin:0;background:#000;overflow:hidden}canvas{position:absolute;left:0;top:0}</style>
+<script type="importmap">{"imports":{"three":"./node_modules/three/build/three.module.js","three/addons/":"./node_modules/three/examples/jsm/"}}</script>
+<script>
+// listo = la capa 2D (scene.js: fuentes, tiempos, venta) Y la escena 3D realista (racor_real.js)
+let _r2d = false; window.READY3D = false;
+Object.defineProperty(window, 'ready', { get: () => _r2d && window.READY3D, set: v => { _r2d = v; }, configurable: true });
+// la configuración de este vídeo está en video.json: si queda un pregunta.json (solo con la voz), scene.js no debe leerlo
+const _fetch = window.fetch.bind(window);
+window.fetch = (u, ...a) => (String(u).endsWith('pregunta.json') ? Promise.resolve(new Response('', { status: 404 })) : _fetch(u, ...a));
+</script>
+</head><body>
+<script src="../../../bomberados/plantillas/pregunta/scene.js"></script>
+<script type="module" src="./racor_real.js"></script>
+</body></html>
