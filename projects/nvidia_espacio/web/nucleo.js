@@ -15,7 +15,7 @@
 //         P0: Vector3 (km, dónde está el origen de CERCA; lo normal: (0, RT + altura, 0), así en CERCA arriba = +y, norte = −z, este = +x),
 //         SOL: Vector3 (unitario, hacia el Sol), Q: Quaternion (giro de la Tierra: K.T.giro(lon, lat, rumbo) pone ese punto debajo),
 //         rotTierra (rad, si no hay Q), luces (0–1, ciudades),
-//         sombra: { centro: Vector3 (m), radio (m) } (caja de la sombra del Sol en CERCA),
+//         sombra: { centro: Vector3 (m), radio (m), sesgo (normalBias, m; 0,02 si no se dice) } (caja de la sombra del Sol en CERCA),
 //         entorno: false (no rehacer el reflejo de la Tierra: planos sin piezas, solo la Tierra) }
 //   K.et(r, q)  rótulo junto a una pieza (q.ancla, en metros) o fijo en pantalla (q.pantalla = [x, y]); como en el motor.
 // Contrato con capture.mjs: window.ready / window.failed / window.renderAt(t) / window.glLost / window.dbgEval.
@@ -55,6 +55,7 @@ export function crearNucleo({ M = {}, F = [], FIN = 45, nRot = 6 } = {}) {
     sol.color.copy(SOLC).lerp(_c.setRGB(1.0, 0.5, 0.22), rojo * 0.85);
     sol.intensity = 4.2 * k * (1 - 0.35 * rojo);
     const ce = rc?.centro || SOMBRA.centro, ra = rc?.radio || SOMBRA.radio;
+    sol.shadow.normalBias = rc?.sesgo ?? 0.02;                // piezas pequeñas (el termo: 9 cm) piden menos (≈ 0,0012 × escala)
     sol.target.position.copy(ce); sol.position.copy(ce).addScaledVector(SOL, ra * 3);
     const c = sol.shadow.camera;
     if (c.right !== ra || c.far !== ra * 6) { c.left = -ra; c.right = ra; c.top = ra; c.bottom = -ra; c.near = 0.01; c.far = ra * 6; c.updateProjectionMatrix(); }

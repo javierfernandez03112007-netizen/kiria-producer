@@ -4,7 +4,7 @@
 //   3 «Y su gran problema lo entiendes con tu termo.»
 // desde 0 hasta F[4][0] − 0,1 (la cámara acaba dentro de la boca del termo, en negro; tramo4.js sale del negro).
 //
-// EL MUNDO: en órbita a 520 km sobre la noche de Europa, mirando al este, justo antes del amanecer. El Sol está 23° por debajo del
+// EL MUNDO: en órbita a 520 km sobre Madrid, de noche, mirando al este, justo antes del amanecer (tramo8.js vuelve aquí: bucle). El Sol está 23° por debajo del
 // horizonte (desde 520 km el borde de la Tierra está a −22,4°): delante, el borde de la Tierra con su línea fina naranja y azul.
 //   · 0,0: el armario de centro de datos (armario.js) flota delante, de pie, girando muy despacio, con las puertas abiertas y los cables
 //     ondeando como algas; la cámara ya se le acerca.
@@ -36,15 +36,32 @@ function giroArmario(t) {
 
 export async function preparar(k) {
   K = k; M = K.M; F = K.F;
-  Q1 = K.T.giro(14, 47, -90);                   // debajo, Europa central de noche; el este hacia −z (donde amanece)
+  Q1 = K.T.giro(-3.7, 40.4, -90);               // debajo, Madrid de noche; el este hacia −z (donde amanece), el norte hacia −x
 }
+// las primeras claves de la cámara (también las usa tramo8.js para acabar en este mismo encuadre: bucle). La de −3,2 solo sirve para que
+// el final llegue a este encuadre todavía en movimiento.
+function KS_INI() {
+  return [
+    // desde arriba (≈ 20° hacia abajo) y mirando hacia donde va a salir el Sol: el borde de la Tierra pasa justo por detrás del armario
+    // (mitad contra la noche, mitad contra el cielo) y en «espacio» el Sol asoma junto a su canto derecho
+    [-3.2, -0.57, 3.47, 9.38, 0.0, 0.05, 0, 33],
+    [-0.5, -0.43, 2.62, 7.03, 0.0, 0.05, 0, 33],
+    [M.ia, -0.37, 2.27, 6.1, 0.0, 0.05, 0, 33],
+    [M.espacio + 0.4, -0.27, 2.02, 5.25, 0.05, 0.1, 0, 33],
+  ];
+}
+// ---- para tramo8.js: el mundo del principio, la cámara de las primeras claves (t ≤ M.ia: no dependen de las piezas) y el armario
+export const mundo1 = () => ({ Q: Q1, P0: V(0, K.RT + ALT, 0), ALT });
+export const camaraIni = t => K.claves(KS_INI(), t);
+export const solIni = t => solEn(t);
+export const giroIni = t => giroArmario(t);
 
 export function dirige(t, r, k) {
   K = k;
   const { sm, cl, lerp, eio, et, cartel, claves, ventana } = K;
   const A = K.P.armario, Tm = K.P.termo;
   r.P0 = V(0, K.RT + ALT, 0); r.Q = Q1; r.SOL = solEn(t); r.luces = 1;
-  r.sombra = { centro: V(0, 0, 0), radio: 2.2 };
+  r.sombra = { centro: V(0, 0, 0), radio: 2.2, sesgo: t > M.problema - 0.6 ? 0.0025 : 0.006 };
   r.mb = 6;
   r.negro = sm(t, -0.2, 0.12);
 
@@ -60,7 +77,8 @@ export function dirige(t, r, k) {
     A.grupo.visible = true; A.grupo.quaternion.copy(qa);
     const encendidos = 72 * sm(t, M.superordenador - 0.1, M.ia + 0.45);
     const contados = 72 * cl((t - (M.setenta + 0.05)) / (M.chips + 0.75 - M.setenta));
-    A.set({ encendidos, contados: t > M.setenta ? contados : 0, brillo: 1, puertas: 1 - sm(t, tCaja - 0.1, tCaja + 0.35), cables: t,
+    // (la puerta la cierra y la abre el propio pliegue: puertas se queda en 1)
+    A.set({ encendidos, contados: t > M.setenta ? contados : 0, brillo: 1, puertas: 1, cables: t,
       pliegue: sm(t, tCaja, tPliegaFin), fantasma: sm(t, tPliegaFin - 0.25, tPliegaFin + 0.2) * (1 - sm(t, M.problema + 0.6, M.problema + 1.1)) });
   }
   const an = (n, d) => (A && A.anclas && A.anclas[n] ? A.anclas[n].clone() : d.clone()).applyQuaternion(qa);
@@ -76,16 +94,15 @@ export function dirige(t, r, k) {
     const giro = (1 - k) * 5.5 + t * 0.25;
     qt = new THREE.Quaternion().setFromEuler(new THREE.Euler(R2D(lerp(70, 38, k)), giro, R2D(lerp(-40, -22, k)), 'XYZ'));
     Tm.grupo.visible = true; Tm.grupo.position.copy(p); Tm.grupo.quaternion.copy(qt);
-    Tm.set({ tapon: sm(t, M.termo - 0.15, M.termo + 0.75), corte: 0, termicoCafe: 0.92 });
+    // (boca 1: por dentro negro del todo para la zambullida; el tapón se va hacia la derecha de la cámara)
+    Tm.set({ tapon: sm(t, M.termo - 0.15, M.termo + 0.75), taponRumbo: 0.4, corte: 0, termicoCafe: 0.92, boca: sm(t, tBoca - 0.5, tBoca + 0.1), olas: t });
   }
   const ejeT = V(0, 1, 0).applyQuaternion(qt);
   const boca = (Tm && Tm.anclas && Tm.anclas.boca ? Tm.anclas.boca.clone() : V(0, 0.16, 0)).applyQuaternion(qt).add(Tm ? Tm.grupo.position : posT);
 
   // ---- cámara (claves en metros, alrededor del armario; la Tierra delante)
   const KS = [
-    [-0.5, 1.75, -0.15, 7.6, 0.0, 0.05, 0, 33],
-    [M.ia, 1.45, -0.3, 6.6, 0.0, 0.05, 0, 33],
-    [M.espacio + 0.4, 1.15, -0.4, 5.6, 0.05, 0.1, 0, 33],
+    ...KS_INI(),
     // «Setenta y dos chips»: entre las bandejas
     [M.chips, chipsA.x * 0.4 + 0.55, chipsA.y - 0.1, 2.0, chipsA.x * 0.5, chipsA.y - 0.25, chipsA.z * 0.4, 36],
     [M.chips + 0.8, chipsA.x * 0.4 + 0.3, chipsA.y - 0.55, 1.35, chipsA.x * 0.5, chipsA.y - 0.6, chipsA.z * 0.4, 38],

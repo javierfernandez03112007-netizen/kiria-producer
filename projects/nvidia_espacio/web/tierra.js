@@ -147,7 +147,8 @@ export async function crearTierra(LEJOS, renderer) {
       void main(){
         float r = length(vUv - 0.5) * 2.0 * 10.0;           // en radios del Sol (el cuadro mide 20 radios)
         float disco = 1.0 - smoothstep(0.9, 1.05, r);
-        float halo = 0.5 * exp(-r * 1.1) + 0.05 * exp(-r * 0.3);
+        // (el halo se apaga del todo antes del borde del cuadro: si no, se ve el cuadro gris contra el negro)
+        float halo = (0.5 * exp(-r * 1.1) + 0.05 * exp(-r * 0.3)) * (1.0 - smoothstep(6.0, 9.8, r));
         gl_FragColor = vec4(tinte * (disco * 90.0 + halo * 8.0) * k, 1.0);
       }`,
   });

@@ -97,7 +97,7 @@ export async function preparar(k) {
     const a1 = ala.clone(); a1.position.x = 4.0; const a2 = ala.clone(); a2.position.x = -4.0;
     a1.rotation.x = a2.rotation.x = Math.PI / 2; g.add(a1, a2);
     PH = { grupo: g, set: () => {}, anclas: { caja: V(0, 0, 0) } };
-    K.scene.add(g);
+    K.scene.add(g); K.HUDS.push(g);               // (main.js lo apaga antes de cada fotograma: solo se ve en este tramo)
   }
   // el cartel de las barras («ocho veces más»)
   const c = document.createElement('canvas'); c.width = 1024; c.height = 420;

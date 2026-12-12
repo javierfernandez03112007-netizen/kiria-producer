@@ -65,8 +65,9 @@ async function intenta(arch, fn) {
   const url = new URL('./' + arch, import.meta.url);
   const hay = await fetch(url, { method: 'HEAD' }).then(x => x.ok).catch(() => false);
   if (!hay) { console.log(`(todavía no hay ${arch})`); return null; }
-  const mod = await import(url.href);
-  return fn(mod);
+  // una pieza a medio hacer no para el render: se sigue sin ella
+  try { const mod = await import(url.href); return await fn(mod); }
+  catch (e) { console.error(`(${arch} falla: ${e.message}; sigo sin él)`); return null; }
 }
 async function build() {
   await cargarTiempos();

@@ -51,7 +51,7 @@ export function dirige(t, r, k) {
   const w = mundo();
   const S = K.P.satelite, Tm = K.P.termo;
   r.P0 = w.P0sat.clone(); r.Q = w.Q; r.SOL = w.SOL; r.luces = 1;
-  r.sombra = { centro: V(0, 0, 0), radio: 9 };
+  r.sombra = { centro: V(0, 0, 0), radio: 9, sesgo: 0.012 };
   r.mb = 6;
   const ini = tramo.desde(M, F);
 
@@ -112,6 +112,9 @@ export function dirige(t, r, k) {
     const dH = lerp(21, 19.5, sm(t, tRadFin, F[8][0]));
     p = caja.clone().addScaledVector(dir, t < tRadFin ? d : dH); m = caja.clone().lerp(V(0, -1.0, 0).applyQuaternion(qs), k1); fov = lerp(34, 36, k1);
   }
+  // salida: barrido rápido hacia el negro del espacio (el corte escondido: tramo8.js entra con el barrido contrario)
+  const fin = tramo.hasta(M, F), kw = cl((t - (fin - 0.3)) / 0.3);
+  if (kw > 0) { m = m.clone().addScaledVector(w.up, p.distanceTo(m) * 3.2 * kw * kw); r.mb = 8; }
   K.camara(p, m, fov, up);
   K.rango(Math.max(1, p.distanceTo(m)));
 
@@ -157,7 +160,7 @@ export function dirige(t, r, k) {
   if (opC > 0.01) et(r, { txt: 'EL CALOR SE QUEDA DENTRO', ancla: caja, dy: -0.3, op: opC, fr: 0.62 });
   if (Tm && termo) {
     const L = (n, d) => (Tm.anclas && Tm.anclas[n] ? Tm.anclas[n].clone() : d.clone()).multiplyScalar(Tm.grupo.scale.x).applyQuaternion(Tm.grupo.quaternion).add(Tm.grupo.position);
-    et(r, { txt: 'CAFÉ = CHIPS', ancla: L('cafe', V(0, 0, 0)), dx: -0.35, dy: 0.2, op: ventana(t, M.cafe + 0.15, tVuelve - 0.2, 0.15), fr: 0.42, punto: true, linea: true });
+    et(r, { txt: 'CAFÉ = CHIPS', ancla: L('cafe', V(0, 0, 0)), dx: -0.52, dy: 0.2, op: ventana(t, M.cafe + 0.15, tVuelve - 0.2, 0.15), fr: 0.42, punto: true, linea: true });
     et(r, { txt: 'VACÍO', ancla: L('vacio', V(0.04, 0, 0)), dx: 0.32, dy: 0.05, op: ventana(t, M.termo2 - 0.05, tVuelve - 0.2, 0.15), fr: 0.3, punto: true, linea: true });
     et(r, { txt: 'PARED FRÍA', ancla: L('paredFuera', V(0.045, -0.05, 0)), dx: 0.3, dy: -0.18, op: ventana(t, M.termo2 + 0.2, tVuelve - 0.2, 0.15), fr: 0.36, punto: true, linea: true });
   }
