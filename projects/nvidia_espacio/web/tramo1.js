@@ -1,0 +1,127 @@
+// «IA en el espacio» · TRAMO DE LAS FRASES 1, 2 Y 3 (contrato de main.js):
+//   1 «Nvidia ha hecho un superordenador de IA… para el espacio.»
+//   2 «Setenta y dos chips de IA, en una caja de media tonelada.»
+//   3 «Y su gran problema lo entiendes con tu termo.»
+// desde 0 hasta F[4][0] − 0,1 (la cámara acaba dentro de la boca del termo, en negro; tramo4.js sale del negro).
+//
+// EL MUNDO: en órbita a 520 km sobre la noche de Europa, mirando al este, justo antes del amanecer. El Sol está 23° por debajo del
+// horizonte (desde 520 km el borde de la Tierra está a −22,4°): delante, el borde de la Tierra con su línea fina naranja y azul.
+//   · 0,0: el armario de centro de datos (armario.js) flota delante, de pie, girando muy despacio, con las puertas abiertas y los cables
+//     ondeando como algas; la cámara ya se le acerca.
+//   · «superordenador»: los 72 chips se encienden en ola, de arriba abajo.
+//   · «espacio»: el Sol asoma por el borde de la Tierra detrás del armario (destello) y lo tiñe de oro.
+//   · «Setenta y dos chips»: la cámara entra entre las bandejas; los chips destellan uno a uno con el contador 0 → 72.
+//   · «caja»: sale hacia atrás y el armario se pliega en la caja (un tercio); su silueta de antes queda en líneas finas («1/3»).
+//   · «media tonelada»: «• KYBER GALAXY · ≈ 500 KG».
+//   · «problema»: entra el termo (termo.js) dando vueltas lentas y se queda junto a la caja.
+//   · «termo»: el tapón se desenrosca y se va girando; la cámara se mete por la boca negra (negro hasta tramo4.js).
+import * as THREE from 'three';
+
+const V = (x, y, z) => new THREE.Vector3(x, y, z);
+const R2D = THREE.MathUtils.degToRad;
+export const tramo = { nombre: 'tramo1 (frases 1–3: el armario, la caja y el termo)', desde: () => -1, hasta: (M, F) => F[4][0] - 0.1 };
+
+let K, M, F, Q1;
+const ALT = 520;
+// el Sol: 23° por debajo del horizonte; asoma en «espacio» y sigue subiendo despacio
+function solEn(t) {
+  const el = -23.4 + 1.85 * K.sm(t, M.ia - 0.1, M.espacio + 0.35) + 2.2 * K.sm(t, M.espacio + 0.35, F[4][0]);
+  return K.solDir(8, el);
+}
+// giro del armario: de pie, girando muy despacio sobre sí mismo, algo inclinado (flota)
+function giroArmario(t) {
+  const e = new THREE.Euler(R2D(4) * Math.sin(t * 0.7), R2D(-28) + t * 0.16, R2D(6) + R2D(2) * Math.sin(t * 0.5), 'YXZ');
+  return new THREE.Quaternion().setFromEuler(e);
+}
+
+export async function preparar(k) {
+  K = k; M = K.M; F = K.F;
+  Q1 = K.T.giro(14, 47, -90);                   // debajo, Europa central de noche; el este hacia −z (donde amanece)
+}
+
+export function dirige(t, r, k) {
+  K = k;
+  const { sm, cl, lerp, eio, et, cartel, claves, ventana } = K;
+  const A = K.P.armario, Tm = K.P.termo;
+  r.P0 = V(0, K.RT + ALT, 0); r.Q = Q1; r.SOL = solEn(t); r.luces = 1;
+  r.sombra = { centro: V(0, 0, 0), radio: 2.2 };
+  r.mb = 6;
+  r.negro = sm(t, -0.2, 0.12);
+
+  // ---- tiempos
+  const tCaja = M.caja - 0.05, tPliegaFin = M.caja + 1.25;
+  const tTermo = M.problema - 0.35;              // entra el termo
+  const tBoca = M.termo + 0.25;                  // empieza la zambullida
+  const tNegro = F[4][0] - 0.25;                 // ya dentro: negro
+
+  // ---- el armario
+  const qa = giroArmario(t);
+  if (A) {
+    A.grupo.visible = true; A.grupo.quaternion.copy(qa);
+    const encendidos = 72 * sm(t, M.superordenador - 0.1, M.ia + 0.45);
+    const contados = 72 * cl((t - (M.setenta + 0.05)) / (M.chips + 0.75 - M.setenta));
+    A.set({ encendidos, contados: t > M.setenta ? contados : 0, brillo: 1, puertas: 1 - sm(t, tCaja - 0.1, tCaja + 0.35), cables: t,
+      pliegue: sm(t, tCaja, tPliegaFin), fantasma: sm(t, tPliegaFin - 0.25, tPliegaFin + 0.2) * (1 - sm(t, M.problema + 0.6, M.problema + 1.1)) });
+  }
+  const an = (n, d) => (A && A.anclas && A.anclas[n] ? A.anclas[n].clone() : d.clone()).applyQuaternion(qa);
+  const cen = an('centro', V(0, 0, 0)), chipsA = an('chipsArriba', V(0, 0.8, 0.2)), caja = an('caja', V(0, 0, 0)), cajaA = an('cajaArriba', V(0, 0.38, 0));
+
+  // ---- el termo: entra por la derecha dando vueltas y se queda junto a la caja, inclinado con la boca hacia la cámara
+  const posT = V(0.95, 0.12, 0.55);
+  let qt = new THREE.Quaternion();
+  if (Tm && t > tTermo - 0.1) {
+    const k = eio(cl((t - tTermo) / 1.3));
+    const desde = V(3.6, 0.9, -0.4);
+    const p = desde.clone().lerp(posT, k);
+    const giro = (1 - k) * 5.5 + t * 0.25;
+    qt = new THREE.Quaternion().setFromEuler(new THREE.Euler(R2D(lerp(70, 38, k)), giro, R2D(lerp(-40, -22, k)), 'XYZ'));
+    Tm.grupo.visible = true; Tm.grupo.position.copy(p); Tm.grupo.quaternion.copy(qt);
+    Tm.set({ tapon: sm(t, M.termo - 0.15, M.termo + 0.75), corte: 0, termicoCafe: 0.92 });
+  }
+  const ejeT = V(0, 1, 0).applyQuaternion(qt);
+  const boca = (Tm && Tm.anclas && Tm.anclas.boca ? Tm.anclas.boca.clone() : V(0, 0.16, 0)).applyQuaternion(qt).add(Tm ? Tm.grupo.position : posT);
+
+  // ---- cámara (claves en metros, alrededor del armario; la Tierra delante)
+  const KS = [
+    [-0.5, 1.75, -0.15, 7.6, 0.0, 0.05, 0, 33],
+    [M.ia, 1.45, -0.3, 6.6, 0.0, 0.05, 0, 33],
+    [M.espacio + 0.4, 1.15, -0.4, 5.6, 0.05, 0.1, 0, 33],
+    // «Setenta y dos chips»: entre las bandejas
+    [M.chips, chipsA.x * 0.4 + 0.55, chipsA.y - 0.1, 2.0, chipsA.x * 0.5, chipsA.y - 0.25, chipsA.z * 0.4, 36],
+    [M.chips + 0.8, chipsA.x * 0.4 + 0.3, chipsA.y - 0.55, 1.35, chipsA.x * 0.5, chipsA.y - 0.6, chipsA.z * 0.4, 38],
+    // «caja»: hacia atrás mientras se pliega
+    [M.caja + 0.35, 1.2, 0.2, 3.6, caja.x, caja.y, caja.z, 34],
+    [M.tonelada, 1.5, 0.35, 3.3, caja.x, caja.y + 0.05, caja.z, 34],
+    // «problema»: plano de los dos (la caja y el termo que llega)
+    [M.problema + 0.4, 1.9, 0.45, 3.2, 0.45, 0.08, 0.2, 34],
+    [tBoca, posT.x + 0.9, posT.y + 0.55, posT.z + 1.6, posT.x, posT.y + 0.05, posT.z, 34],
+  ];
+  let [px, py, pz, mx, my, mz, fov] = claves(KS, t);
+  let p = V(px, py, pz), m = V(mx, my, mz);
+  if (Tm && t > tBoca - 0.6) {
+    // la zambullida: la cámara se pone en el eje del termo y entra por la boca
+    const kz = eio(cl((t - (tBoca - 0.6)) / (tNegro - tBoca + 0.6)));
+    const dEje = lerp(1.1, -0.06, kz);
+    const pe = boca.clone().addScaledVector(ejeT, dEje), me = boca.clone().addScaledVector(ejeT, -0.4);
+    const ka = sm(kz, 0.0, 0.55);
+    p.lerp(pe, ka); m.lerp(me, ka); fov = lerp(fov, 40, ka);
+    r.mb = 8;
+  }
+  K.camara(p, m, fov);
+  K.rango(Math.max(0.05, p.distanceTo(m)));
+  r.dof = null;
+  if (t > tNegro) r.negro = 1 - sm(t, tNegro, tNegro + 0.12);
+
+  // ---- rótulos
+  if (t > M.setenta - 0.1 && t < M.caja + 0.2) {
+    const op = ventana(t, M.setenta, M.caja - 0.15, 0.15);
+    const n = Math.min(72, Math.floor(72 * cl((t - (M.setenta + 0.05)) / (M.chips + 0.75 - M.setenta))));
+    cartel(r, { txt: String(n), sub: 'chips de IA', grande: true, y: 0.62, fr: 0.46, op });
+  }
+  if (t > tPliegaFin - 0.3 && t < M.problema + 1.0) {
+    const op = ventana(t, tPliegaFin - 0.1, M.problema + 0.6, 0.2);
+    et(r, { txt: '1/3', sub: 'del tamaño', ancla: cajaA.clone().add(V(0.0, 0.25, 0)), dy: 0.1, op: op * (1 - sm(t, M.media - 0.1, M.media + 0.1)), fr: 0.3 });
+    et(r, { txt: 'KYBER GALAXY · ≈ 500 KG', ancla: cajaA, dy: 0.16, op: sm(t, M.media - 0.05, M.media + 0.15) * (1 - sm(t, M.problema + 0.3, M.problema + 0.6)), fr: 0.62, punto: true, linea: true });
+  }
+  return r;
+}

@@ -15,7 +15,8 @@
 //         P0: Vector3 (km, dónde está el origen de CERCA; lo normal: (0, RT + altura, 0), así en CERCA arriba = +y, norte = −z, este = +x),
 //         SOL: Vector3 (unitario, hacia el Sol), Q: Quaternion (giro de la Tierra: K.T.giro(lon, lat, rumbo) pone ese punto debajo),
 //         rotTierra (rad, si no hay Q), luces (0–1, ciudades),
-//         sombra: { centro: Vector3 (m), radio (m) } (caja de la sombra del Sol en CERCA) }
+//         sombra: { centro: Vector3 (m), radio (m) } (caja de la sombra del Sol en CERCA),
+//         entorno: false (no rehacer el reflejo de la Tierra: planos sin piezas, solo la Tierra) }
 //   K.et(r, q)  rótulo junto a una pieza (q.ancla, en metros) o fijo en pantalla (q.pantalla = [x, y]); como en el motor.
 // Contrato con capture.mjs: window.ready / window.failed / window.renderAt(t) / window.glLost / window.dbgEval.
 import * as THREE from 'three';
@@ -148,7 +149,7 @@ export function crearNucleo({ M = {}, F = [], FIN = 45, nRot = 6 } = {}) {
     const op = q.op ?? 1; if (!(op > 0.003)) return;
     const fr = q.fr ?? 0.40;
     if (q.pantalla) {
-      const pos = enPantalla(q.pantalla[0], q.pantalla[1], 2);
+      const pos = enPantalla(q.pantalla[0], q.pantalla[1], Math.max(2, cam.near * 4));
       r.rotulos.push({ txt: q.txt, sub: q.sub, pos, w: anchoEn(pos, fr), op, grande: q.grande, punto: q.punto, alin: q.alin, color: q.color });
       return;
     }
@@ -263,7 +264,7 @@ export function crearNucleo({ M = {}, F = [], FIN = 45, nRot = 6 } = {}) {
     const P = postPreparar(), n = Math.max(1, Math.min(window.MBMAX || 99, r0.mb || 1)), ac = renderer.autoClear;
     const destino = n >= 4 ? P.rt1 : P.rtMS;
     T.set({ SOL: r0.SOL || SOL_DEF, Q: r0.Q, rot: r0.rotTierra || 0, luces: r0.luces ?? 1 });
-    entorno(T, r0.P0 || P0_DEF, r0.SOL || SOL_DEF, r0.Q, r0.rotTierra || 0);
+    if (r0.entorno !== false) entorno(T, r0.P0 || P0_DEF, r0.SOL || SOL_DEF, r0.Q, r0.rotTierra || 0);
     renderer.setRenderTarget(P.acc); renderer.setClearColor(0x000000, 1); renderer.clear();
     const bz = barajado(n);
     for (let i = 0; i < n; i++) {
