@@ -132,7 +132,7 @@ class Manguera {
       let a = mx(RF_A, RH, pp), b = mx(RF_B, RH, pp);
       if (esp) { a = b = RESP; } else { const r0 = Math.min(s, L - s); if (r0 < 0.16) { const kk = sm(0.16, 0.095, r0); a = mx(a, RESP, kk); b = mx(b, RESP, kk); } }
       // en el suelo: apoyada (el centro, a b del suelo); en el aire, el centro de la curva
-      const g0 = hS(p.x, p.z), cy = Math.max(p.y + (p.y < g0 + 0.03 ? b : 0), g0 + b);
+      const g0 = hS(p.x, p.z), cy = Math.max(p.y, g0 + b);
       for (let j = 0; j <= NR; j++) {
         const th = j / NR * TAU, co = Math.cos(th), si = Math.sin(th), o = (i * (NR + 1) + j);
         this.pos[o * 3] = p.x + sd.x * a * co + up.x * b * si; this.pos[o * 3 + 1] = cy + sd.y * a * co + up.y * b * si; this.pos[o * 3 + 2] = p.z + sd.z * a * co + up.z * b * si;
@@ -151,6 +151,10 @@ class Manguera {
 }
 // el racor de una punta de manguera: la cara mira hacia fuera (d), 5 cm más allá del final del tubo
 const _q = new THREE.Quaternion(), _m4 = new THREE.Matrix4();
+let ALU = null;   // un solo material de aluminio (una sola textura) para todos los racores
+const racor = (o = {}) => { const r = makeRacor({ ...o, alu: ALU || undefined }); if (!ALU) ALU = r.userData.alu; return r; };
+// acoplar: B mira a A (eje opuesto) y va girado 60° sobre su eje → sus garras quedan sobre las rampas de A (ver racor_obj.js)
+const GB = Math.PI / 3;
 function orientaRacor(Rc, p, d, giro = 0, alzar = 0) {
   const z = d.clone().normalize(), x = new THREE.Vector3().crossVectors(UP, z); if (x.lengthSq() < 1e-6) x.set(1, 0, 0); x.normalize();
   const y = new THREE.Vector3().crossVectors(z, x);
@@ -171,7 +175,7 @@ function panelBombeo(A) {
   for (const b of BOCA) {
     add3(new THREE.CylinderGeometry(0.042, 0.042, 0.13, 24).rotateZ(Math.PI / 2), alu, A, -4.36, b.y, b.z);
     const v = add3(new THREE.BoxGeometry(0.03, 0.2, 0.035), rojo, A, -4.34, b.y + 0.12, b.z); v.name = 'llave';
-    const r = makeRacor(); r.name = 'racor_boca'; orientaRacor(r, V(0, 0, 0), V(-1, 0, 0)); r.position.set(b.x, b.y, b.z); A.add(r);
+    const r = racor(); r.name = 'racor_boca'; orientaRacor(r, V(0, 0, 0), V(-1, 0, 0), GB); r.position.set(b.x, b.y, b.z); A.add(r);
   }
 }
 
@@ -225,14 +229,15 @@ async function build() {
   add3(new THREE.BoxGeometry(3.6, 2.6, 3.2), negroDentro, scene, 6.7, 5.8, ZF - 0.25 - 1.6).castShadow = false;
   { const s = R.pbr('hormigon', { rep: [1, 1], color: 0x2a2826 }); const p = plano(8.6, 8.6, s, -3.5, Y0 + 0.005, ZF - 4.6, 2); void p; }
   HUECOS = [
-    { nombre: 'porton', centro: V(-3.5, Y0 + 2.3, ZF), normal: V(0, 0, 1), w: 5.0, h: 4.6, tipo: 'llamas', suelo: Y0, techo: 6.2, fondo: 8.4, ancho: 8.0 },
+    // las llamas salen por la parte de arriba del portón (los gases calientes); por abajo entra aire y se ve el fuego dentro
+    { nombre: 'porton', centro: V(-3.5, 3.55, ZF), normal: V(0, 0, 1), w: 4.6, h: 2.3, tipo: 'llamas', suelo: Y0, techo: 6.2, fondo: 8.4, ancho: 8.0 },
     { nombre: 'ventana', centro: V(6.7, 5.8, ZF), normal: V(0, 0, 1), w: 2.6, h: 1.0, tipo: 'humo', suelo: 4.55, techo: 2.4, fondo: 3.0, ancho: 3.4 },
   ];
   // ---- naves vecinas (cerradas) y las de enfrente
   const nave = (x0, x1, zf, alto, col, fondo = 30) => {
     const m = R.pbr('chapa', { sinColor: true, color: col, rough: 0.6, metal: 0.5, rep: [1, 1], normal: 0.9 });
     const s = Math.sign(zf); const g = R.uvMundo(new THREE.BoxGeometry(x1 - x0, alto, fondo), 1.0);
-    add3(g, m, scene, (x0 + x1) / 2, ACERA + alto / 2, zf - s * fondo / 2);
+    add3(g, m, scene, (x0 + x1) / 2, ACERA + alto / 2, zf + s * fondo / 2);
     return m;
   };
   nave(-44, -12.6, -15.5, 8.6, 0x8a9aae); nave(12.6, 44, -14.5, 7.0, 0xcfc2a2);
@@ -248,8 +253,9 @@ async function build() {
   AB2 = R.autobomba({ luces: true, color: 0xd99a12 }); AB2.position.set(-60, 0, 1.8); scene.add(AB2);
   AB2.traverse(o => { if (o.isMesh && o.material && o.material.emissive && o.material.emissive.getHex() === 0x2a5cff) { o.material = o.material.clone(); AZUL2.push(o.material); } });
   AB2.traverse(o => { if (o.isMesh && Math.abs(o.position.x - 4.27) < 0.01 && Math.abs(o.position.y - 0.95) < 0.01) o.material = new THREE.MeshStandardMaterial({ color: 0x3a3c3f, roughness: 0.45, metalness: 0.5 }); });
-  { const alu = new THREE.MeshStandardMaterial({ color: 0xb9bdc2, metalness: 0.85, roughness: 0.38 }); caja(1.1, 0.9, 0.05, alu, 1.2, 1.3, -1.278, 0, AB2);
-    add3(new THREE.CylinderGeometry(0.042, 0.042, 0.12, 24).rotateX(Math.PI / 2), alu, AB2, BOCA2.x, BOCA2.y, -1.31); }
+  { const alu = new THREE.MeshStandardMaterial({ color: 0xb9bdc2, metalness: 0.85, roughness: 0.38 }); caja(1.1, 0.9, 0.05, alu, BOCA2.x, 1.3, -1.278, 0, AB2);
+    add3(new THREE.CylinderGeometry(0.042, 0.042, 0.12, 24).rotateX(Math.PI / 2), alu, AB2, BOCA2.x, BOCA2.y, -1.31);
+    const r = racor(); r.name = 'racor_boca2'; orientaRacor(r, V(), V(0, 0, -1), GB); r.position.copy(BOCA2); AB2.add(r); }
   LUZAZUL2 = new THREE.PointLight(0x3a66ff, 0, 16, 2); AB2.add(LUZAZUL2); LUZAZUL2.position.set(3.75, 3.2, 0);
   // ---- mobiliario: farolas, hidrante, armario de la luz; coches aparcados en las parcelas
   try {
@@ -276,13 +282,13 @@ async function build() {
   LANZA = makeLanza(); scene.add(LANZA);
   poseLanza();
   // ---- mangueras y racores
-  const roja = R.pbr('tela_traje', { color: 0xb2261c, rough: 0.82, rep: [1, 1], normal: 0.6 });
-  const blanca = R.pbr('tela_traje', { color: 0xe6e1d4, rough: 0.82, rep: [1, 1], normal: 0.6 });
+  const roja = R.pbr('tela_traje', { color: 0xb2261c, rough: 0.82, rep: [1, 1], normal: 0.6, sinColor: true });
+  const blanca = R.pbr('tela_traje', { color: 0xf7f6f2, rough: 0.72, rep: [1, 1], normal: 0.6, sinColor: true });
   for (const k of ['T1', 'T2', 'T2n', 'T3', 'RES']) { M[k] = new Manguera(roja, k === 'RES' ? 90 : 200, 14, 'manguera_' + k); scene.add(M[k].mesh); }
   M.BL = new Manguera(blanca, 200, 14, 'manguera_otro'); scene.add(M.BL.mesh);
-  for (const k of ['T1a', 'T1b', 'T2a', 'T2b', 'T2na', 'T2nb', 'T3a', 'T3b', 'RESa', 'RESb', 'BLb', 'LZ']) { const r = makeRacor(); r.name = 'racor_' + k; scene.add(r); RC[k] = r;
+  for (const k of ['T1a', 'T1b', 'T2a', 'T2b', 'T2na', 'T2nb', 'T3a', 'T3b', 'RESa', 'RESb', 'BLa', 'BLb', 'LZ']) { const r = racor(); r.name = 'racor_' + k; scene.add(r); RC[k] = r;
     if (!/LZ/.test(k)) { const a = makeAtado(); r.add(a); } }
-  ROLLO = makeRollo(roja); scene.add(ROLLO.G); ROLLO2 = makeRollo(blanca); scene.add(ROLLO2.G);
+  ROLLO = makeRollo(0xb2261c); scene.add(ROLLO.G); ROLLO2 = makeRollo(0xf7f6f2); scene.add(ROLLO2.G);
   // ---- cintas y curiosos (con el móvil): a la izquierda, a la derecha (tras la autobomba) y enfrente
   cordon([V(-7.4, ACERA, -4.15), V(-7.4, ACERA, -6.0), V(-7.6, ACERA, -9.0), V(-7.8, ACERA, -12.6)]);
   cordon([V(16.2, ACERA, -4.15), V(16.2, ACERA, -6.0), V(16.0, ACERA, -9.0)]);
@@ -297,76 +303,75 @@ async function build() {
     const dd = V(foco.x - px, 0.3, foco.z - pz).normalize(); c.G.updateMatrixWorld(true); dd.applyQuaternion(c.G.quaternion.clone().invert());
     c.posar(pose, { hacia: pose === 'señalando' ? dd : V(0.2, -0.15, 1), cabeza: [0.1 * ((s % 3) - 1), 0.08] }); scene.add(c.G); CUR.push(c);
   }
+  // dónde suelta B2 el rollo (se calcula una vez: los fotogramas se pintan desordenados)
+  animaB2(TL.suelta); SUELTA.copy(manosB2());
 }
 
 // ------------------------------------------------------------------ dónde está cada cosa (planta)
-const ROT_SOL = window.ROT_SOL ?? 2.35;
+const ROT_SOL = window.ROT_SOL ?? 0.35;     // sol del ESE (por detrás y a la derecha de la cámara)
 const OBJ = V(-3.5, ACERA + 1.7, ZF - 0.4);        // adonde apunta la lanza (dentro del portón)
 const PB1 = V(-2.7, ACERA, -9.5), PB4 = V(-2.1, ACERA, -8.05);
 const J1 = V(2.4, ACERA, -6.5), J2 = V(-1.3, ACERA, -8.3);
 const DJ1 = V(-0.82, 0, -0.57).normalize(), DJ2 = V(-0.7, 0, -0.71).normalize();   // sentido del agua en cada unión
-const ALT_J = 0.049;                                // altura del eje de los racores acoplados sobre el suelo
-const NRM = V(-0.44, 0, 0.9).normalize();            // de lado del tramo 2, hacia la calle
-const BOCA2 = V(1.2, 1.0, -1.25);                    // la boca de la otra autobomba (su marco; lado −Z)
+const ALT_J = 0.049, HJ = ACERA + ALT_J;            // eje de los racores sobre el suelo (con una garra abajo toca el suelo)
+const NRM = V(-0.44, 0, 0.9).normalize();            // hacia la calle: ahí se apartan las puntas del tramo roto
+const BOCA2 = V(-1.0, 0.95, -1.40);                  // la boca de la otra autobomba (su marco: lado −Z, oculta tras ella)
+const UNION = V(4.2, 0, -0.35);                     // donde se encuentran nuestra manguera de reserva y la del otro pueblo
+const B2A = V(8.7, 0, -3.65), B2B = V(3.25, 0, -7.05), KN = V(3.0, 0, -7.0);   // B2: sale de la autobomba, tira el rollo, se agacha en J1
 const M = {}, RC = {};
-let ROLLO, ROLLO2;
+let ROLLO, ROLLO2, SUELTA = V();
 
-// los puntos de cada tramo (planta [x, z] o aire [x, y, z])
-const fj = (J, D, s) => [J.x - D.x * s, J.z - D.z * s];           // antes de la unión (s m), sobre el suelo
-const fja = (J, D, s, h) => [J.x - D.x * s, J.y + h, J.z - D.z * s]; // antes de la unión, en el aire
+// los puntos de cada tramo (planta [x, z] o aire [x, y, z: el centro]); las puntas, rectas con el eje del racor y luego al suelo
+const sale = (J, D, h = HJ) => [[J.x + D.x * 0.05, h, J.z + D.z * 0.05], [J.x + D.x * 0.15, h - 0.002, J.z + D.z * 0.15], [J.x + D.x * 0.45, J.z + D.z * 0.45]];
+const llega = (J, D, h = HJ) => [[J.x - D.x * 0.45, J.z - D.z * 0.45], [J.x - D.x * 0.15, h - 0.002, J.z - D.z * 0.15], [J.x - D.x * 0.05, h, J.z - D.z * 0.05]];
 function ptsT1() {
-  const b = AB.localToWorld(BOCA[0].clone()); const o = b.clone().add(V(-0.05, 0, 0));
-  return [[o.x, o.y, o.z], [o.x - 0.2, o.y - 0.03, o.z - 0.02], [o.x - 0.42, o.y - 0.3, o.z - 0.1], [o.x - 0.55, 0.22, o.z - 0.25], [5.6, -3.0], [5.15, -3.4], [4.75, -3.8], [4.45, -4.25],
-    [4.05, -4.8], [3.55, -5.4], [3.1, -5.85], fj(J1, DJ1, 0.42), fja(J1, DJ1, 0.16, ALT_J - 0.004), fja(J1, DJ1, 0.05, ALT_J)];
+  const b = AB.localToWorld(BOCA[0].clone()), o = b.clone().add(V(-0.05, 0, 0));
+  return [[o.x, o.y, o.z], [o.x - 0.1, o.y, o.z], [o.x - 0.2, o.y - 0.012, o.z - 0.01], [o.x - 0.42, o.y - 0.3, o.z - 0.1], [o.x - 0.55, 0.24, o.z - 0.25], [5.6, -3.0], [5.15, -3.4], [4.75, -3.8], [4.45, -4.25],
+    [4.05, -4.8], [3.55, -5.4], [3.1, -5.85], ...llega(J1, DJ1)];
 }
 const T2PTS = [[1.85, -6.88], [1.05, -7.12], [0.25, -7.24], [-0.45, -7.52], [-0.92, -7.92]];
-function ptsT2(sep) {
-  // sep: 0 acoplado … 1 desacoplado (las puntas, apartadas 35 cm hacia la nave)
-  const a = J1.clone().addScaledVector(DJ1, 0.05), b = J2.clone().addScaledVector(DJ2, -0.05), o = V(0.44, 0, -0.9).multiplyScalar(0.38 * sep);
-  return [[a.x + o.x, ALT_J + ACERA - 0.02 * sep, a.z + o.z], [a.x + DJ1.x * 0.14 + o.x * 0.8, ALT_J + ACERA - 0.006 - 0.02 * sep, a.z + DJ1.z * 0.14 + o.z * 0.8], [J1.x + DJ1.x * 0.42 + o.x * 0.5, J1.z + DJ1.z * 0.42 + o.z * 0.5],
-    ...T2PTS, [J2.x - DJ2.x * 0.42 + o.x * 0.5, J2.z - DJ2.z * 0.42 + o.z * 0.5], [b.x - DJ2.x * 0.09 + o.x * 0.8, ALT_J + ACERA - 0.006 - 0.02 * sep, b.z - DJ2.z * 0.09 + o.z * 0.8], [b.x + o.x, ALT_J + ACERA - 0.02 * sep, b.z + o.z]];
+function ptsT2(sep) {    // sep: 0 acoplado … 1 desacoplado (las puntas, 38 cm hacia la calle; el medio no se mueve)
+  const o = NRM.clone().multiplyScalar(0.38 * sep), A = J1.clone().add(o), B = J2.clone().add(o);
+  const mid = T2PTS.map(([x, z], i) => { const u = (i + 1) / (T2PTS.length + 1), w = Math.max(0, 1 - 2.2 * Math.min(u, 1 - u)); return [x + o.x * w, z + o.z * w]; });
+  return [...sale(A, DJ1), ...mid, ...llega(B, DJ2)];
 }
-// el tramo nuevo: tirado al lado del roto (hacia la calle); sus puntas, libres (a 50–60 cm de J1 y J2) hasta que se acoplan (c)
-const SL = V(2.05, 0, -5.95), EL = V(-1.65, 0, -7.6);
+// el tramo nuevo: tirado al lado del roto (hacia la nave); sus puntas, libres (SL, EL) hasta que se acoplan (c)
+const T2N0 = [[1.39, -7.95], [0.62, -8.14], [-0.11, -8.35]], T2N1 = [[1.25, -7.55], [0.45, -7.8], [-0.35, -7.75]];
+const SL = V(2.31, 0, -7.72), DSL = V(-0.971, 0, -0.24).normalize(), EL = V(-1.02, 0, -8.61), DEL = V(-0.961, 0, -0.276).normalize();
 function ptsT2n(c) {
-  const a = J1.clone().addScaledVector(DJ1, 0.05), b = J2.clone().addScaledVector(DJ2, -0.05);
-  const s0 = SL.clone().lerp(a, c), e0 = EL.clone().lerp(b, c);
-  const mid = T2PTS.map(([x, z], i) => { const u = (i + 1) / (T2PTS.length + 1), off = 0.62 * Math.sin(Math.PI * u) + 0.25; return [x + NRM.x * off, z + NRM.z * off]; });
-  const d0 = V(-0.85, 0, -0.5).normalize().lerp(DJ1, c).normalize(), d1 = V(-0.75, 0, -0.62).normalize().lerp(DJ2, c).normalize();
-  return [[s0.x, mx(RESP, ALT_J, c) + ACERA, s0.z], [s0.x + d0.x * 0.14, mx(RESP, ALT_J - 0.006, c) + ACERA, s0.z + d0.z * 0.14], [s0.x + d0.x * 0.45, s0.z + d0.z * 0.45], ...mid,
-    [e0.x - d1.x * 0.45, e0.z - d1.z * 0.45], [e0.x - d1.x * 0.14, mx(RESP, ALT_J - 0.006, c) + ACERA, e0.z - d1.z * 0.14], [e0.x, mx(RESP, ALT_J, c) + ACERA, e0.z]];
+  const s0 = SL.clone().lerp(J1, c), e0 = EL.clone().lerp(J2, c), d0 = DSL.clone().lerp(DJ1, c).normalize(), d1 = DEL.clone().lerp(DJ2, c).normalize();
+  const mid = T2N0.map((q, i) => [mx(q[0], T2N1[i][0], c), mx(q[1], T2N1[i][1], c)]);
+  return [...sale(s0, d0), ...mid, ...llega(e0, d1)];
 }
-function ptsT3() {
-  const a = J2.clone().addScaledVector(DJ2, 0.05), cola = LANZA.localToWorld(LANZA.userData.cola.clone().add(V(0, 0, -0.06))), dz = LANZA.localToWorld(V(0, 0, -1)).sub(LANZA.position).normalize();
-  return [[a.x, ALT_J + ACERA, a.z], [a.x + DJ2.x * 0.14, ALT_J + ACERA - 0.006, a.z + DJ2.z * 0.14], [J2.x + DJ2.x * 0.45, J2.z + DJ2.z * 0.45], [-1.9, -8.82], [-2.2, -8.98],
-    [-2.32, 0.3, -9.18], [cola.x + dz.x * 0.25 + 0.05, cola.y - 0.22, cola.z + dz.z * 0.25], [cola.x + dz.x * 0.08, cola.y - 0.03, cola.z + dz.z * 0.08], [cola.x, cola.y, cola.z]];
+function ptsT3() {     // de J2 a la lanza de B1 (la punta, recta con la lanza)
+  const cola = LANZA.localToWorld(LANZA.userData.cola.clone().add(V(0, 0, -0.06))), dz = LANZA.localToWorld(V(0, 0, -1)).sub(LANZA.position).normalize();
+  const q = (k, dy = 0) => [cola.x + dz.x * k, cola.y + dz.y * k + dy, cola.z + dz.z * k];
+  return [...sale(J2, DJ2), [-1.9, -8.82], [-2.15, -8.98], [-2.3, 0.3, -9.2], q(0.32, -0.12), q(0.2), q(0.1), q(0)];
 }
-function ptsRES() {
-  const b = AB.localToWorld(BOCA[1].clone()); const o = b.clone().add(V(-0.05, 0, 0));
-  return [[o.x, o.y, o.z], [o.x - 0.2, o.y - 0.03, o.z + 0.02], [o.x - 0.4, o.y - 0.32, o.z + 0.08], [o.x - 0.55, 0.2, o.z + 0.2], [5.65, -0.62], [5.2, -0.42], [UNION.x + 0.32, UNION.z + 0.02],
-    [UNION.x + 0.12, RESP, UNION.z], [UNION.x + 0.02, RESP, UNION.z]];
+function ptsRES() {    // la de reserva: de la otra boca hasta UNION (la punta, libre en el suelo)
+  const b = AB.localToWorld(BOCA[1].clone()), o = b.clone().add(V(-0.05, 0, 0)), RF = UNION.clone().add(V(0.16, 0, 0));
+  return [[o.x, o.y, o.z], [o.x - 0.1, o.y, o.z], [o.x - 0.2, o.y - 0.012, o.z + 0.01], [o.x - 0.4, o.y - 0.32, o.z + 0.08], [o.x - 0.55, 0.22, o.z + 0.2], [5.65, -0.62], [5.2, -0.42],
+    ...llega(RF, V(-1, 0, 0))];
 }
-const UNION = V(4.15, 0, -0.38);                    // donde se encuentran nuestra manguera de reserva y la del otro pueblo
-function ptsBL(xf) {
-  const b = AB2.localToWorld(BOCA2.clone().add(V(0, 0, -0.09)));
-  return [[b.x, b.y, b.z], [b.x + 0.02, b.y - 0.2, b.z - 0.12], [b.x + 0.05, 0.25, b.z - 0.35], [b.x + 0.3, b.z - 0.75], [b.x + 1.2, b.z - 1.05], [UNION.x - 1.4, UNION.z + 0.05], [UNION.x - 0.75, UNION.z],
-    [UNION.x - 0.5, RESP, UNION.z], [UNION.x - 0.4, RESP, UNION.z]];
+function ptsBL() {     // la del otro pueblo: de su boca (lado norte) al suelo, a lo largo de su autobomba y hasta UNION
+  const b = AB2.localToWorld(BOCA2.clone()), o = b.clone().add(V(0, 0, -0.05)), BF = UNION.clone().add(V(-0.16, 0, 0));
+  return [[o.x, o.y, o.z], [o.x, o.y, o.z - 0.1], [o.x + 0.01, o.y - 0.012, o.z - 0.2], [o.x + 0.06, 0.4, o.z - 0.42], [o.x + 0.3, -0.3], [-1.0, -0.32], [1.0, -0.28],
+    [2.7, -0.33], ...llega(BF, V(1, 0, 0))];
 }
 
 // ------------------------------------------------------------------ el rollo de manguera (plana, enrollada)
-function makeRollo(mat) {
+function makeRollo(color) {
   const G = new THREE.Group(); G.name = 'rollo';
   const cara = (() => { const c = document.createElement('canvas'); c.width = c.height = 256; const x = c.getContext('2d');
-    x.fillStyle = '#7a1a14'; x.fillRect(0, 0, 256, 256); x.strokeStyle = '#3a0c09'; x.lineWidth = 2;
+    x.fillStyle = '#c4c4c4'; x.fillRect(0, 0, 256, 256); x.strokeStyle = '#5a5a5a'; x.lineWidth = 2;
     for (let r = 20; r < 128; r += 4.2) { x.beginPath(); x.arc(128, 128, r, 0, 7); x.stroke(); }
     const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; })();
-  const lado = mat.clone();
-  const caraM = new THREE.MeshStandardMaterial({ map: cara, roughness: 0.85, color: mat.color });
+  const lado = R.pbr('tela_traje', { color, rough: 0.82, rep: [2, 0.5], normal: 0.6, sinColor: true });
+  const caraM = new THREE.MeshStandardMaterial({ map: cara, roughness: 0.85, color });
   const cil = new THREE.Mesh(new THREE.CylinderGeometry(1, 1, 0.085, 48, 1, false), [lado, caraM, caraM]);
-  cil.rotation.x = Math.PI / 2; cil.castShadow = cil.receiveShadow = true;
+  cil.rotation.x = Math.PI / 2; cil.castShadow = cil.receiveShadow = true; cil.name = 'rollo';
   const pivote = new THREE.Group(); pivote.add(cil); G.add(pivote);
-  const r = makeRacor(); r.add(makeAtado()); G.add(r); r.visible = false;
-  return { G, cil, pivote, racor: r, set(R0, ang) { cil.scale.set(R0, 1, R0); pivote.rotation.z = ang; } };
+  return { G, cil, pivote, set(R0, ang) { cil.scale.set(R0, 1, R0); pivote.rotation.z = ang; } };
 }
 const radioRollo = Lres => Math.sqrt(0.032 * 0.032 + Math.max(0, Lres) * 0.0042 / Math.PI);
 
@@ -381,12 +386,12 @@ function mezcla(P, A, B, k) {
 }
 const esPierna = n => /leg|foot|toe|pelvis|root/.test(n);
 // piernas de andar y brazos de otra pose
-function andarCon(P, fase, brazos) {
+function andarCon(P, fase, brazos, w = 1) {
   const nombres = Object.keys(P.bone);
   P.posar('andando', { fase }); const A = snap(P);
   aplica(P, brazos);
-  nombres.forEach((n, i) => { if (esPierna(n)) P.bone[n].quaternion.copy(A.q[i]); });
-  P.bone.root.position.copy(A.r); P.mesh.updateMatrixWorld(true);
+  nombres.forEach((n, i) => { if (esPierna(n)) P.bone[n].quaternion.copy(brazos.q[i]).slerp(A.q[i], w); });
+  P.bone.root.position.copy(brazos.r).lerp(A.r, w); P.mesh.updateMatrixWorld(true);
 }
 // B1: la lanza (mano derecha en la empuñadura, la izquierda delante), apuntando al portón
 const LZ_A = V(-0.075, 1.03, 0.30), LZ_B = V(-0.045, 1.13, 0.72);     // cola y punta de la lanza (cuerpo de B1)
@@ -407,22 +412,22 @@ function setupTimes() {
   TL = {
     revienta: -0.25,                       // el tramo revienta (antes del primer fotograma)
     cierra: T.cambia + 0.3,                // el de la bomba cierra la boca
-    andar0: 1.5, andar1: T.ya - 0.2,       // B2 llega con el rollo
+    andar0: -0.7, andar1: T.ya - 0.2,      // B2 llega con el rollo (ya venía andando)
     suelta: T.ya - 0.02, toca: T.ya + 0.22, rueda1: T.ya + 1.05,
     agacha0: T.va + 0.25, agacha1: T.va + 0.85,
     separa0: T.da - 0.1, separa1: T.da + 0.6,              // desacoplan el tramo roto
     lupa0: T.da - 0.22, lupa1: T.enganchan + 0.55,
     acopla0: T.enfrentas - 0.05, acopla1: T.giras + 0.1,   // las puntas del tramo nuevo van a J1 y J2
     abre: T.enganchan + 0.2,                                // vuelve el agua
-    llega0: T.enfrentas - 0.2, llega1: T.pueblo,           // la autobomba de otro pueblo
+    llega0: T.pueblo - 1.6, llega1: T.pueblo,              // la autobomba de otro pueblo (frena 1,6 s)
     tira2: T.pueblo + 0.25, tira2b: T.pueblo + 1.05,
   };
 }
 // presiones (0..1)
 const Pbomba = t => (1 - sm(TL.cierra, TL.cierra + 0.5, t)) + sm(TL.abre, TL.abre + 0.35, t);
-const Pdesp = t => { const caida = mx(1, 0.12, e2(pr(t, TL.revienta, 1.1))); return t < TL.abre ? caida * (1 - sm(TL.cierra, TL.cierra + 0.55, t)) : sm(TL.abre + 0.15, TL.abre + 0.8, t); };
+const Pdesp = t => { const caida = mx(1, 0.04, e2(pr(t, TL.revienta, 1.1))); return t < TL.abre ? caida * (1 - sm(TL.cierra, TL.cierra + 0.55, t)) : sm(TL.abre + 0.15, TL.abre + 0.8, t); };
 // cuánto del tramo nuevo está desplegado (m) y dónde va el rollo
-let L2N = 5.2;
+let L2N = 4.0;
 function rolloEstado(t) {
   if (t < TL.suelta) return { fase: 'mano', s: 0 };
   if (t < TL.toca) return { fase: 'aire', k: pr(t, TL.suelta, TL.toca - TL.suelta) };
@@ -434,25 +439,24 @@ function rolloEstado(t) {
 // [t, posición, foco, desplazamiento vertical del foco en pantalla (fracción de media altura), fov]
 let KEYS = [];
 function setupCamara() {
-  const burst = V(0.55, 0.3, -7.2);
   KEYS = [
-    [-1.0, V(7.6, 6.6, 7.4), V(-0.6, 0.9, -8.6), 0.0, 44],
-    [0.0, V(7.2, 6.3, 6.6), V(-0.5, 0.9, -8.5), 0.0, 44],
-    [2.0, V(6.4, 5.8, 5.0), V(-0.3, 0.8, -8.2), 0.02, 43],
-    [4.0, V(6.1, 5.4, 3.0), V(0.4, 0.5, -7.4), 0.04, 42],
-    [6.0, V(5.9, 5.1, 1.2), V(0.9, 0.3, -6.9), 0.06, 41],
-    [8.5, V(5.3, 5.2, -0.2), V(0.6, 0.3, -7.2), 0.06, 41],
-    [11.0, V(4.5, 5.3, -0.9), V(0.4, 0.3, -7.4), 0.06, 41],
-    [13.5, V(3.4, 5.6, -0.6), V(-0.6, 0.6, -8.2), 0.04, 42],
-    [15.2, V(3.0, 7.4, 4.4), V(0.4, 0.6, -4.6), 0.0, 44],
-    [17.0, V(2.4, 8.6, 8.6), V(1.6, 0.4, -2.2), -0.02, 44],
-    [20.0, V(1.6, 8.9, 9.6), V(1.9, 0.4, -2.0), -0.02, 44],
-    [22.5, V(0.9, 9.4, 10.4), V(1.6, 0.6, -2.6), 0.0, 44],
-    [27.0, V(-0.6, 11.6, 12.0), V(0.6, 1.2, -4.0), 0.0, 45],
-    [34.5, V(-2.4, 14.0, 13.4), V(-0.6, 2.0, -6.0), 0.0, 46],
-    [36.0, V(-2.8, 14.5, 13.7), V(-0.8, 2.2, -6.4), 0.0, 46],
+    [-1.0, V(6.2, 4.5, 2.4), V(-1.4, 0.8, -9.8), 0.0, 46],
+    [0.0, V(6.0, 4.4, 1.9), V(-1.3, 0.8, -9.7), 0.0, 46],       // el reventón, el bombero de la lanza y el portón ardiendo
+    [2.6, V(5.7, 4.3, 1.2), V(-0.7, 0.75, -9.2), 0.0, 46],
+    [4.3, V(5.9, 4.5, 0.6), V(1.0, 0.6, -8.2), 0.0, 46],         // llega B2 con el rollo (por la derecha)
+    [5.7, V(5.6, 4.6, 0.3), V(0.8, 0.5, -8.2), 0.0, 46],         // lo tira; ¿macho? ¿hembra?
+    [7.2, V(5.3, 4.3, 0.3), V(-0.4, 0.8, -9.2), 0.0, 47],        // la lupa; el fuego arriba
+    [10.5, V(5.1, 4.1, 0.1), V(-0.8, 1.0, -9.6), 0.0, 48],
+    [13.6, V(4.8, 4.2, 0.0), V(-1.2, 1.2, -10.0), 0.0, 48],      // vuelve el agua: el chorro se levanta
+    [14.6, V(6.6, 4.35, 1.4), V(-1.3, 1.0, -7.6), 0.0, 48],
+    [15.3, V(10.0, 4.7, 3.8), V(0.2, 0.7, -1.2), -0.18, 48],    // gira hacia la calle: llega la de otro pueblo (de frente)
+    [16.5, V(13.0, 5.0, 5.3), V(1.6, 0.5, 0.0), -0.27, 48],     // su manguera blanca llega a la nuestra: «?»
+    [19.6, V(13.6, 5.1, 5.7), V(1.5, 0.5, 0.1), -0.27, 48],
+    [22.4, V(13.4, 5.6, 6.2), V(1.2, 0.6, -0.2), -0.25, 48],
+    [27.0, V(11.5, 9.5, 10.5), V(0.5, 1.0, -3.0), 0.0, 48],
+    [34.5, V(8.0, 13.5, 14.0), V(-0.5, 2.0, -6.0), 0.0, 48],
+    [36.0, V(7.4, 14.0, 14.4), V(-0.7, 2.2, -6.4), 0.0, 48],
   ];
-  void burst;
 }
 function hermite(t, get) {
   const K = KEYS, n = K.length;
@@ -475,38 +479,38 @@ function camVec(t) {
 
 // ------------------------------------------------------------------ animación de la escena
 const flash = t => { const u = ((t % 0.9) + 0.9) % 0.9; return (u < 0.07 || (u > 0.14 && u < 0.21)) ? 1 : 0; };
-let BURST = V(), BURSTD = V(), CHORRO = { p0: V(), d: V(), aterriza: null }, POS2 = { x: 0 }, ROLLOW = V(), SFREE = V(), EFREE = V(), UNIONW = V(), RB2 = V();
-const P2 = { carga: null, suelta: null, mira: null, agacha: null };
-function camino(t) {      // B2: de la autobomba al sitio desde donde tira el rollo
-  const A = V(8.7, 0, -3.65), B = V(2.75, 0, -5.45), k = e2(pr(t, TL.andar0, TL.andar1 - TL.andar0)), kk = 0.15 * k + 0.85 * e3(k) ;
-  const p = A.clone().lerp(B, kk); const d = A.distanceTo(B) * kk; return { p, d, dir: B.clone().sub(A).normalize() };
-}
+const BURST = V(), BURSTD = V(), SFREE = V(), EFREE = V(), UNIONW = V();
+const CHORRO = { aterriza: null };
+// avance con aceleración y frenada (trapecio de velocidad)
+const trap = (k, a = 0.15) => { k = cl(k); const v = 1 / (1 - a); return k < a ? v * k * k / (2 * a) : k > 1 - a ? 1 - v * (1 - k) * (1 - k) / (2 * a) : v * (k - a / 2); };
+const yawA = Math.atan2(B2B.x - B2A.x, B2B.z - B2A.z), yawT = Math.atan2(DJ1.x, DJ1.z), yawK = Math.atan2(J1.x - KN.x, J1.z - KN.z);
 function animaB2(t) {
-  const C2 = camino(t);
-  const carga = poseS(B2, 'carga', () => B2.posar('sujetar', { manos: V(0, 1.18, 0.34), ancho: 0.3, cabeza: [0, 0.05] }));
-  const tira = poseS(B2, 'tira', () => B2.posar('sujetar', { manos: V(0, 1.35, 0.62), ancho: 0.32, cabeza: [0, 0.18] }));
-  const mira = poseS(B2, 'mira', () => B2.posar('depie', { cabeza: [0.15, 0.3] }));
-  const agacha = poseS(B2, 'agacha', () => B2.posar('agachado', { manos: V(0, 0.28, 0.55), cabeza: [0, 0.3] }));
-  const KN = V(2.6, 0, -5.78);
+  const carga = poseS(B2, 'carga', () => B2.posar('sujetar', { manos: V(0, 1.12, 0.36), ancho: 0.16, cabeza: [0, 0.05] }));
+  const tira = poseS(B2, 'tira', () => B2.posar('sujetar', { manos: V(0, 1.28, 0.6), ancho: 0.16, cabeza: [0, 0.15] }));
+  const mira = poseS(B2, 'mira', () => B2.posar('depie', { cabeza: [0.1, 0.3] }));
+  const agacha = poseS(B2, 'agacha', () => B2.posar('agachado', { manos: V(0, 0.3, 0.55), cabeza: [0, 0.25] }));
+  const D = B2A.distanceTo(B2B), dir = B2B.clone().sub(B2A).normalize();
   if (t < TL.andar1) {
-    B2.G.position.set(C2.p.x, hR(C2.p.x, C2.p.z) * sm(-3.9, -4.15, C2.p.z) + (C2.p.z < -4 ? 0 : 0), C2.p.z);
-    B2.G.position.y = ACERA * sm(-3.95, -4.1, -Math.abs(C2.p.z) * -1 > 0 ? 0 : -Math.abs(C2.p.z)) ;
-    B2.G.position.y = ACERA * sm(3.95, 4.15, Math.abs(C2.p.z));
-    B2.G.rotation.y = Math.atan2(C2.dir.x, C2.dir.z);
-    const mov = t > TL.andar0 ? 1 : 0;
-    if (mov) andarCon(B2, C2.d / 1.45, carga); else aplica(B2, carga);
+    const k = trap(pr(t, TL.andar0, TL.andar1 - TL.andar0)), p = B2A.clone().addScaledVector(dir, D * k);
+    B2.G.position.set(p.x, ACERA * sm(3.95, 4.15, Math.abs(p.z)), p.z); B2.G.rotation.y = yawA;
+    const w = sm(TL.andar0, TL.andar0 + 0.3, t) * (1 - sm(TL.andar1 - 0.35, TL.andar1, t));
+    if (w > 0) andarCon(B2, D * k / 1.45, carga, w); else aplica(B2, carga);
   } else if (t < TL.agacha0) {
-    const p = camino(TL.andar1).p; B2.G.position.set(p.x, ACERA, p.z);
-    const dirT = V(-0.86, 0, -0.5); B2.G.rotation.y = mx(Math.atan2(C2.dir.x, C2.dir.z), Math.atan2(dirT.x, dirT.z), e2(pr(t, TL.andar1, 0.25)));
+    B2.G.position.set(B2B.x, ACERA, B2B.z);
+    B2.G.rotation.y = mx(yawA, yawT, e2(pr(t, TL.andar1, 0.3)));
     if (t < TL.suelta) mezcla(B2, carga, tira, e2(pr(t, TL.andar1, TL.suelta - TL.andar1)));
     else mezcla(B2, tira, mira, e2(pr(t, TL.suelta + 0.1, 0.5)));
   } else {
-    const p = camino(TL.andar1).p, k = e2(pr(t, TL.agacha0, TL.agacha1 - TL.agacha0));
-    B2.G.position.set(mx(p.x, KN.x, k), ACERA, mx(p.z, KN.z, k));
-    const a0 = Math.atan2(-0.86, -0.5), a1 = Math.atan2(J1.x + 0.15 - KN.x, J1.z + 0.25 - KN.z); B2.G.rotation.y = mx(a0, a1, k);
+    const k = e2(pr(t, TL.agacha0, TL.agacha1 - TL.agacha0));
+    B2.G.position.set(mx(B2B.x, KN.x, k), ACERA, mx(B2B.z, KN.z, k)); B2.G.rotation.y = mx(yawT, yawK, k);
     mezcla(B2, mira, agacha, k);
   }
   B2.G.updateMatrixWorld(true);
+}
+function manosB2() {
+  B2.mesh.updateMatrixWorld(true);
+  const h = B2.bone['wrist.L'].getWorldPosition(V()).add(B2.bone['wrist.R'].getWorldPosition(V())).multiplyScalar(0.5);
+  return h.addScaledVector(V(Math.sin(B2.G.rotation.y), 0, Math.cos(B2.G.rotation.y)), 0.06);
 }
 function animar(t) {
   // luces de las autobombas
@@ -514,73 +518,65 @@ function animar(t) {
   AZUL.forEach(m => { m.emissiveIntensity = 0.5 + 3.2 * Math.max(f, f2 * 0.7); }); if (LUZAZUL) LUZAZUL.intensity = 8 * Math.max(f, f2 * 0.6);
   AZUL2.forEach(m => { m.emissiveIntensity = 0.5 + 3.2 * Math.max(g1, g2 * 0.7); }); if (LUZAZUL2) LUZAZUL2.intensity = 8 * Math.max(g1, g2 * 0.6);
   // la autobomba de otro pueblo: entra frenando y se para (morro en x = 1,9)
-  const XF = 1.9, D2 = 48, k2 = pr(t, TL.llega0, TL.llega1 - TL.llega0), xf = XF - D2 * Math.pow(1 - k2, 2.2);
-  AB2.position.set(xf - 4.25, 0, 1.8); AB2.rotation.z = 0; AB2.position.y = 0.0;
-  // cabeceo al frenar
-  AB2.rotation.z = -0.012 * Math.sin(Math.PI * cl((t - TL.llega1 + 0.5) / 0.9)) * (t > TL.llega1 - 0.5 ? 1 : 0);
+  const XF = 1.9, D2 = 9, Tf = TL.llega1 - TL.llega0, v0 = 2 * D2 / Tf, k2 = pr(t, TL.llega0, Tf);
+  const xf = t < TL.llega0 ? XF - D2 - v0 * (TL.llega0 - t) : XF - D2 * (1 - k2) * (1 - k2);
+  AB2.position.set(xf - 4.25, 0, 1.8);
+  AB2.rotation.z = -0.012 * Math.sin(Math.PI * cl((t - TL.llega1 + 0.5) / 0.9)) * (t > TL.llega1 - 0.5 ? 1 : 0);   // cabeceo al frenar
   AB2.updateMatrixWorld(true);
   // B2 con el rollo
   animaB2(t);
   // ---- las mangueras
-  const pb = Pbomba(t), pd = Pdesp(t), revS = 0.5;
+  const pb = Pbomba(t), pd = Pdesp(t);
   M.T1.set(ptsT1(), () => pb);
   const sep = e2(pr(t, TL.separa0, TL.separa1 - TL.separa0));
-  M.T2.set(ptsT2(sep), (s, L) => (t < TL.revienta ? 1 : s < L * revS ? pb : pd * (1 - sep)));
+  M.T2.set(ptsT2(sep), (s, L) => (t < TL.revienta ? 1 : mx(pb, pd * (1 - sep), sm(L / 2 - 0.06, L / 2 + 0.06, s))));
   M.T3.set(ptsT3(), () => pd);
   M.RES.set(ptsRES(), () => 0);
   // el tramo nuevo: en el rollo → desplegándose → acoplado (con agua al abrir)
-  const cA = e2(pr(t, TL.acopla0, TL.acopla1 - TL.acopla0));
-  const RE = rolloEstado(t);
-  const pts2n = ptsT2n(cA);
+  const cA = e2(pr(t, TL.acopla0, TL.acopla1 - TL.acopla0)), RE = rolloEstado(t);
   M.T2n.mesh.visible = RE.fase === 'rueda' || RE.fase === 'fin';
-  if (M.T2n.mesh.visible) M.T2n.set(pts2n, () => (t > TL.abre ? sm(TL.abre, TL.abre + 0.5, t) : 0), RE.fase === 'fin' ? null : RE.s);
-  else M.T2n.set(pts2n, () => 0, 0.05);
+  M.T2n.set(ptsT2n(cA), () => (t > TL.abre ? sm(TL.abre, TL.abre + 0.5, t) : 0), RE.fase === 'fin' ? null : M.T2n.mesh.visible ? RE.s : 0.05);
   L2N = M.T2n.L;
   // el rollo: en las manos de B2, en el aire, rodando y desenrollándose; al acabar, desaparece (la punta queda en el suelo)
   {
     const Lres = RE.fase === 'mano' || RE.fase === 'aire' ? L2N : Math.max(0, L2N - RE.s), R0 = radioRollo(Lres);
     ROLLO.G.visible = RE.fase !== 'fin';
     if (RE.fase === 'mano') {
-      B2.mesh.updateMatrixWorld(true); const h = B2.bone['wrist.L'].getWorldPosition(V()).add(B2.bone['wrist.R'].getWorldPosition(V())).multiplyScalar(0.5);
-      const fw = V(Math.sin(B2.G.rotation.y), 0, Math.cos(B2.G.rotation.y));
-      ROLLOW.copy(h).addScaledVector(fw, 0.07).add(V(0, 0.07, 0)); ROLLO.G.position.copy(ROLLOW); ROLLO.G.rotation.set(0, B2.G.rotation.y + Math.PI / 2, 0); ROLLO.set(R0, 0);
+      ROLLO.G.position.copy(manosB2()); ROLLO.G.rotation.set(0, B2.G.rotation.y + Math.PI / 2, 0); ROLLO.set(R0, 0);
     } else if (RE.fase === 'aire') {
-      const a = ROLLO.G.userData.suelta || ROLLOW.clone(); ROLLO.G.userData.suelta = a;
       const land = M.T2n.punto(0.45); land.y = hS(land.x, land.z) + R0;
-      const k = RE.k, p = a.clone().lerp(land, k); p.y += 0.45 * 4 * k * (1 - k) * 0.6;
+      const k = RE.k, p = SUELTA.clone().lerp(land, k); p.y += 0.35 * 4 * k * (1 - k);
       const dir = M.T2n.punto(0.9).sub(M.T2n.punto(0.3)).normalize();
-      ROLLO.G.position.copy(p); ROLLO.G.rotation.set(0, Math.atan2(dir.x, dir.z) + Math.PI / 2, 0); ROLLO.set(R0, -k * 3.0);
+      ROLLO.G.position.copy(p); ROLLO.G.rotation.set(0, mx(B2.G.rotation.y, Math.atan2(dir.x, dir.z), k) + Math.PI / 2, 0); ROLLO.set(R0, k * 2.5);
     } else if (RE.fase === 'rueda') {
       const s = RE.s, p = M.T2n.punto(s), q = M.T2n.punto(Math.min(L2N, s + 0.2)), dir = q.clone().sub(p).normalize();
       p.y = hS(p.x, p.z) + R0; p.addScaledVector(dir, R0 * 0.35);
-      ROLLO.G.position.copy(p); ROLLO.G.rotation.set(0, Math.atan2(dir.x, dir.z) + Math.PI / 2, 0); ROLLO.set(R0, -3.0 - s / 0.09);
+      ROLLO.G.position.copy(p); ROLLO.G.rotation.set(0, Math.atan2(dir.x, dir.z) + Math.PI / 2, 0); ROLLO.set(R0, 2.5 + (s - 0.45) / 0.075);
     }
-    if (RE.fase !== 'aire') ROLLO.G.userData.suelta = null;
   }
-  // la manguera del otro pueblo: sale de su boca y se despliega hasta la nuestra
+  // la manguera del otro pueblo: sale de su boca y rueda hasta la nuestra (los últimos 7 m, a la vista)
   {
-    const kb = pr(t, TL.tira2, TL.tira2b - TL.tira2), ver = t >= TL.tira2;
-    M.BL.mesh.visible = ver && t > TL.llega1 - 0.01;
-    const pts = ptsBL();
-    M.BL.set(pts, () => 0, kb < 1 ? 0.3 + 6.0 * (1 - Math.pow(1 - kb, 1.5)) : null);
-    const Lb = M.BL.L, sv = kb < 1 ? 0.3 + 6.0 * (1 - Math.pow(1 - kb, 1.5)) : Lb;
-    ROLLO2.G.visible = M.BL.mesh.visible && kb < 1 && sv < Lb;
-    if (ROLLO2.G.visible) { const R0 = radioRollo(Lb - sv) * 0.85, p = M.BL.punto(sv), q = M.BL.punto(Math.min(Lb, sv + 0.2)), dir = q.clone().sub(p).normalize(); p.y = hS(p.x, p.z) + R0;
-      ROLLO2.G.position.copy(p); ROLLO2.G.rotation.set(0, Math.atan2(dir.x, dir.z) + Math.PI / 2, 0); ROLLO2.set(R0, -sv / 0.09); }
+    const kb = pr(t, TL.tira2, TL.tira2b - TL.tira2), u = 1 - Math.pow(1 - kb, 1.6);
+    M.BL.mesh.visible = t >= TL.tira2;
+    M.BL.set(ptsBL(), () => 0, null); const Lb = M.BL.L, sv = mx(Lb - 7.0, Lb, u);
+    if (kb < 1) M.BL.set(ptsBL(), () => 0, sv);
+    ROLLO2.G.visible = M.BL.mesh.visible && kb < 1;
+    if (ROLLO2.G.visible) { const R0 = radioRollo(Lb - sv), p = M.BL.punto(sv), q = M.BL.punto(Math.min(Lb, sv + 0.2)), dir = q.clone().sub(p).normalize(); p.y = hS(p.x, p.z) + R0;
+      p.addScaledVector(dir, R0 * 0.35); ROLLO2.G.position.copy(p); ROLLO2.G.rotation.set(0, Math.atan2(dir.x, dir.z) + Math.PI / 2, 0); ROLLO2.set(R0, sv / 0.075); }
   }
-  // ---- los racores de las puntas
+  // ---- los racores de las puntas (A: giro 0; B, el que mira contra corriente: GB)
   const ponR = (k, H, cual, giro = 0, vis = true) => { const e = cual === 'ini' ? H.ini : H.fin; orientaRacor(RC[k], e.p, e.d, giro); RC[k].visible = vis; };
   ponR('T1a', M.T1, 'ini'); ponR('T1b', M.T1, 'fin');
-  ponR('T2a', M.T2, 'ini'); ponR('T2b', M.T2, 'fin');
-  ponR('T3a', M.T3, 'ini'); ponR('T3b', M.T3, 'fin');
+  ponR('T2a', M.T2, 'ini', GB); ponR('T2b', M.T2, 'fin');
+  ponR('T3a', M.T3, 'ini', GB); ponR('T3b', M.T3, 'fin');
   ponR('RESa', M.RES, 'ini'); ponR('RESb', M.RES, 'fin');
   const v2n = M.T2n.mesh.visible;
-  ponR('T2na', M.T2n, 'ini', 0, v2n); ponR('T2nb', M.T2n, 'fin', 0, v2n && RE.fase === 'fin');
-  ponR('BLb', M.BL, 'fin', 0, M.BL.mesh.visible && pr(t, TL.tira2, TL.tira2b - TL.tira2) >= 1);
-  // el de la lanza, acoplado al del tramo 3
-  { const e = M.T3.fin; RC.LZ.position.copy(e.p).addScaledVector(e.d, 0.1); orientaRacor(RC.LZ, e.p.clone().addScaledVector(e.d, 0.1), e.d.clone().negate()); RC.LZ.position.copy(e.p).addScaledVector(e.d, 0.05); }
-  SFREE.copy(M.T2n.ini.p); EFREE.copy(M.T2n.fin.p); UNIONW.set(UNION.x - 0.2, RESP + 0.02, UNION.z);
-  // el reventón: un punto del tramo 2 (a la mitad), el agua sale de lado (hacia la calle) y hacia arriba
+  ponR('T2na', M.T2n, 'ini', GB, v2n); ponR('T2nb', M.T2n, 'fin', 0, v2n && RE.fase === 'fin');
+  ponR('BLa', M.BL, 'ini', 0, M.BL.mesh.visible); ponR('BLb', M.BL, 'fin', GB, M.BL.mesh.visible && pr(t, TL.tira2, TL.tira2b - TL.tira2) >= 1);
+  // el de la lanza, acoplado al del tramo 3 (mira hacia atrás)
+  { const e = M.T3.fin; orientaRacor(RC.LZ, e.p.clone().addScaledVector(e.d, 0.1), e.d.clone().negate(), GB); }
+  SFREE.copy(M.T2n.ini.p); EFREE.copy(M.T2n.fin.p); UNIONW.copy(UNION).setY(HJ - ACERA + 0.02);
+  // el reventón: un punto del tramo 2 (a la mitad); el agua sale de lado (hacia la calle) y hacia arriba
   BURST.copy(M.T2.punto(M.T2.L * 0.5)); BURST.y = hS(BURST.x, BURST.z) + RH * 1.2;
   { const a = M.T2.punto(M.T2.L * 0.5 + 0.1), b = M.T2.punto(M.T2.L * 0.5 - 0.1), tg = a.sub(b).normalize(), n = V(-tg.z, 0, tg.x); if (n.z < 0) n.negate(); BURSTD.copy(n).multiplyScalar(0.62).add(V(0, 0.78, 0)).normalize(); }
 }
@@ -595,7 +591,7 @@ function agua(t) {
   if (v > 0.6) {
     const vel = dir.clone().multiplyScalar(v);
     // vuelo hasta el suelo, o hasta 1,2 m dentro del portón
-    const ya = ACERA + 0.01, a = 0.5 * GRAV, bq = vel.y, cq = ya - tip.y, Tg = (bq + Math.sqrt(bq * bq - 4 * a * cq * -1 * -1 + 4 * a * (tip.y - ya))) / (2 * a);
+    const ya = ACERA + 0.01, Tg = (vel.y + Math.sqrt(vel.y * vel.y + 2 * GRAV * Math.max(0, tip.y - ya))) / GRAV;
     const Tz = vel.z < -0.1 ? (ZF - 1.2 - tip.z) / vel.z : 99, Tv = Math.max(0.05, Math.min(Tg, Tz));
     const k = sm(0.6, 2.0, v);
     W.chorro(tip, vel, Tv, k, 0.012, mx(0.075, 0.05, pd));
@@ -617,12 +613,12 @@ function agua(t) {
   // 2 · el REVENTÓN: abanico de chorros de lado y hacia arriba, gotas y rocío
   const pb = Pbomba(t), kb = t > TL.revienta ? cl(1 - sm(TL.cierra + 0.05, TL.cierra + 0.55, t)) * sm(TL.revienta, TL.revienta + 0.08, t) : 0;
   if (kb > 0.003 && t < TL.abre) {
-    const vb = 8.2 * Math.sqrt(Math.max(0.05, pb)), side = V(-BURSTD.z, 0, BURSTD.x).normalize();
-    for (let j = 0; j < 6; j++) {
-      const a = (j / 5 - 0.5) * 0.9 + 0.12 * Math.sin(t * 3.1 + j * 1.7), b = 0.18 * Math.sin(t * 2.3 + j * 2.9) + (j % 2 ? 0.1 : -0.06);
+    const vb = 5.4 * Math.sqrt(Math.max(0.05, pb)), side = V(-BURSTD.z, 0, BURSTD.x).normalize();
+    for (let j = 0; j < 5; j++) {
+      const a = (j / 4 - 0.5) * 0.9 + 0.12 * Math.sin(t * 3.1 + j * 1.7), b = 0.18 * Math.sin(t * 2.3 + j * 2.9) + (j % 2 ? 0.1 : -0.06);
       const d = BURSTD.clone().addScaledVector(side, Math.sin(a)).add(V(0, b, 0)).normalize(), vel = d.multiplyScalar(vb * mx(0.75, 1.08, rnd(j * 3.3)));
       const Tv = (vel.y + Math.sqrt(vel.y * vel.y + 2 * GRAV * (BURST.y - ACERA))) / GRAV;
-      W.chorro(BURST, vel, Tv * 0.98, kb * mx(0.55, 0.9, rnd(j * 7.7)), 0.007, mx(0.06, 0.11, rnd(j * 5.1)));
+      W.chorro(BURST, vel, Tv * 0.98, kb * mx(0.45, 0.8, rnd(j * 7.7)), 0.006, mx(0.05, 0.09, rnd(j * 5.1)));
       const land = BURST.clone().addScaledVector(vel, Tv); land.y = ACERA;
       if (j % 2 === 0) salpica(t + j * 0.37, land, vel, kb * 0.8, 5 + j, 0.5);
     }
@@ -632,7 +628,7 @@ function agua(t) {
       if (born < TL.revienta) continue;
       const r = j => rnd(i * 7.9 + cyc * 33.3 + j * 2.9);
       const a = (r(1) - 0.5) * 1.25, b = (r(2) - 0.4) * 0.5, d = BURSTD.clone().addScaledVector(side, Math.sin(a)).add(V(0, b, 0)).normalize();
-      const pbb = Pbomba(born), vv = 8.2 * Math.sqrt(Math.max(0.03, pbb)) * mx(0.45, 1.15, r(3)) * (born > TL.cierra ? 1 - sm(TL.cierra, TL.cierra + 0.5, born) : 1);
+      const pbb = Pbomba(born), vv = 5.4 * Math.sqrt(Math.max(0.03, pbb)) * mx(0.35, 1.15, r(3)) * (born > TL.cierra ? 1 - sm(TL.cierra, TL.cierra + 0.5, born) : 1);
       if (vv < 0.4) continue;
       const x = BURST.x + d.x * vv * aa, y = BURST.y + d.y * vv * aa - 0.5 * GRAV * aa * aa, z = BURST.z + d.z * vv * aa;
       if (y < ACERA) continue;
@@ -686,7 +682,7 @@ function salpica(t, P, vel, k, seed, esc = 1) {
 // ------------------------------------------------------------------ LA LUPA: dos racores en una escena aparte (render a textura)
 const LS = new THREE.Scene(), LC = new THREE.PerspectiveCamera(30, 1, 0.01, 20);
 let RT = null, DISCO = null, LA = null, LB = null, LUZL = null;
-const LUPA = { cx: 540, cy: 870, r: 292 };
+const LUPA = { cx: 540, cy: 850, r: 270 };
 function buildLupa() {
   const RS = Math.round(640 * PRX);
   RT = new THREE.WebGLRenderTarget(RS, RS, { type: THREE.HalfFloatType, samples: 4 });
@@ -702,11 +698,13 @@ function buildLupa() {
   // mancha mojada bajo los racores
   { const m = new THREE.MeshStandardMaterial({ color: 0x101112, roughness: 0.15, transparent: true, opacity: 0.55, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
     const d = new THREE.Mesh(new THREE.CircleGeometry(0.42, 48).rotateX(-Math.PI / 2), m); d.position.set(0.05, 0.001, -0.08); d.scale.set(1.3, 1, 0.8); LS.add(d); }
-  const roja = R.pbr('tela_traje', { color: 0xb2261c, rough: 0.82, rep: [1, 1], normal: 0.6 });
+  const roja = R.pbr('tela_traje', { color: 0xb2261c, rough: 0.82, rep: [1, 1], normal: 0.6, sinColor: true });
+  // cada pieza: grupo con y = arriba y z = hacia donde mira la cara; dentro, el racor (girado sobre su eje) y su manguera,
+  // que sale por detrás y baja al suelo
   const pieza = () => {
-    const G = new THREE.Group(), r = makeRacor({ brillo: true }); r.add(makeAtado()); G.add(r);
-    // la manguera: sale de la espiga hacia atrás y baja al suelo
-    const cur = new THREE.CatmullRomCurve3([V(0, 0, -0.05), V(0, 0, -0.16), V(0, -0.012, -0.28), V(0.01, -0.024, -0.45), V(0.03, -0.026, -0.8), V(0.06, -0.026, -1.6)], false, 'centripetal');
+    const G = new THREE.Group(), r = racor({ brillo: true }); r.add(makeAtado()); G.add(r);
+    const yb = RESP - HL;
+    const cur = new THREE.CatmullRomCurve3([V(0, 0, -0.05), V(0, 0, -0.15), V(0, yb * 0.55, -0.3), V(0, yb, -0.48), V(0.01, yb, -0.8), V(0.04, yb, -1.6)], false, 'centripetal');
     const tubo = new THREE.Mesh(new THREE.TubeGeometry(cur, 120, RESP, 20, false), roja); tubo.castShadow = tubo.receiveShadow = true;
     const uvs = tubo.geometry.attributes.uv; for (let i = 0; i < uvs.count; i++) uvs.setXY(i, uvs.getX(i) * 1.6 * 3.2, uvs.getY(i)); uvs.needsUpdate = true;
     G.add(tubo); G.userData = { racor: r, tubo };
@@ -714,40 +712,31 @@ function buildLupa() {
   };
   LA = pieza(); LB = pieza(); LS.add(LA, LB);
 }
-// orientación de un racor de la lupa: eje (d), giro sobre su eje
-function poseLupa(G, pos, d, giro) {
-  const z = d.clone().normalize(), x = new THREE.Vector3().crossVectors(UP, z); if (x.lengthSq() < 1e-6) x.set(1, 0, 0); x.normalize();
-  const y = new THREE.Vector3().crossVectors(z, x); _m4.makeBasis(x, y, z);
-  G.quaternion.setFromRotationMatrix(_m4).multiply(_q.setFromAxisAngle(V(0, 0, 1), Math.PI / 2 + giro)); G.position.copy(pos);
+// pieza mirando a d (horizontal), con el racor girado «ang» sobre su eje
+function poseLupa(G, pos, d, ang) {
+  G.position.copy(pos); G.rotation.set(0, Math.atan2(d.x, d.z), 0);
+  G.userData.racor.rotation.set(0, 0, ang);
 }
 const HL = 0.05;   // altura del eje de los racores sobre el suelo, en la lupa
 function animaLupa(t) {
-  // 1 · iguales: uno al lado del otro, mirando a la cámara; al decir «las dos son iguales» giran juntos una vuelta
-  // 2 · se enfrentan (A mira a +X, B a −X), se acercan, B gira 30° y las garras quedan enganchadas
-  const kE = e3(pr(t, T.enfrentas - 0.15, 0.75)), kA = e3(pr(t, T.enfrentas + 0.5, T.giras - T.enfrentas - 0.45)), kG = e3(pr(t, T.giras, 0.62));
-  const spin = TAU * e3(pr(t, T.las3 + 0.05, T.iguales - T.las3 + 0.25));
-  const dA = V(Math.sin(spin * (1 - kE)), 0, Math.cos(spin * (1 - kE))).lerp(V(1, 0, 0), kE).normalize();
-  const dB = V(Math.sin(spin * (1 - kE)), 0, Math.cos(spin * (1 - kE))).lerp(V(-1, 0, 0), kE).normalize();
+  // 1 · iguales: uno al lado del otro, de cara a la cámara (lo mismo: tres garras, la junta…)
+  // 2 · se enfrentan (A mira a +X, B a −X) con las garras de B entre las de A (β = 30°), se juntan y B gira 30° (β = 0):
+  //     sus garras quedan sobre las rampas de A y las de A sobre las de B (ver racor_obj.js). ¡Clac!
+  // Con la pieza B girada 180° alrededor de Y respecto de A, «B = A·Ry(π)·Rz(−β)» es, en su propio marco, Rz(−90° − β), que
+  // por la simetría de 120° es lo mismo que Rz(150° − β): pasa de 90° (como A) a 120° (β = 30°) y a 150° (β = 0).
+  const kE = e3(pr(t, T.enfrentas - 0.15, 0.75)), kA = e3(pr(t, T.enfrentas + 0.55, T.giras - T.enfrentas - 0.6)), kG = e3(pr(t, T.giras, 0.62));
+  const aA = Math.PI / 2 * kE, dA = V(Math.sin(aA), 0, Math.cos(aA)), dB = V(-Math.sin(aA), 0, Math.cos(aA));
   const gap = mx(0.16, 0.0, kA), sepX = mx(0.085, gap / 2, kE);
-  // las garras de B: giradas 30° (para meterlas entre las de A) y, al girar, enganchadas (β = 0)
-  const beta = (RAC.giro * Math.PI / 180) * (1 - kG) * kE;
-  const tiembla = 0.0015 * Math.sin(t * 60) * Math.exp(-Math.max(0, t - T.enganchan) / 0.08) * (t > T.enganchan ? 1 : 0);
-  poseLupa(LA, V(-sepX, HL, 0), dA, 0);
-  // B = A girado 180° (cara contra cara) y luego −β sobre su eje: en el marco de B, giro = −β; con la base de poseLupa
-  // (x = UP × z), girar 180° alrededor de Y cambia el signo de x: el giro equivalente es π − (π/2·2) … se calcula directo:
-  poseLupa(LB, V(sepX + tiembla, HL, 0), dB, -beta);
-  if (kE > 0.999) {   // acoplados: B exactamente como A·Ry(π)·Rz(−β)
-    LB.quaternion.copy(LA.quaternion).multiply(_q.setFromAxisAngle(V(0, 1, 0), Math.PI)).multiply(new THREE.Quaternion().setFromAxisAngle(V(0, 0, 1), -beta));
-    LB.position.set(gap / 2 + tiembla, HL, 0).add(V(0, 0, 0));
-    LA.position.set(-gap / 2, HL, 0);
-  }
-  // garras que brillan (al decir «tres garras») y un destello al enganchar
-  const gl = win(t, T.tres - 0.05, T.enganchan + 0.35) * (0.6 + 0.4 * Math.sin(t * 9)) + 0.0;
+  const d2r = Math.PI / 180;
+  poseLupa(LA, V(-sepX, HL, 0), dA, 90 * d2r);
+  poseLupa(LB, V(sepX, HL, 0), dB, (90 + 30 * kE + 30 * kG) * d2r);
+  // garras que brillan (al decir «tres garras») hasta el clac
+  const gl = win(t, T.tres - 0.05, T.enganchan + 0.35) * (0.6 + 0.4 * Math.sin(t * 9));
   for (const G of [LA, LB]) G.userData.racor.userData.garraM.emissiveIntensity = 1.6 * gl;
-  // la cámara de la lupa: delante y algo arriba; gira despacio
+  // la cámara de la lupa: delante y algo arriba; gira despacio; un golpe seco al engancharse
   const ang = mx(-0.22, 0.18, pr(t, TL.lupa0, TL.lupa1 - TL.lupa0)), dist = mx(0.62, 0.5, kE), alt = mx(0.26, 0.2, kE);
-  LC.position.set(Math.sin(ang) * dist, alt, Math.cos(ang) * dist); LC.lookAt(0, HL - 0.005, 0); LC.fov = 30; LC.updateProjectionMatrix();
-  LUZL.target.position.set(0, 0, 0);
+  const golpe = t > T.enganchan ? 0.004 * Math.sin((t - T.enganchan) * 70) * Math.exp(-(t - T.enganchan) / 0.08) : 0;
+  LC.position.set(Math.sin(ang) * dist, alt + golpe, Math.cos(ang) * dist); LC.lookAt(0, HL - 0.005 + golpe, 0); LC.fov = 30; LC.updateProjectionMatrix();
 }
 // el disco de la lupa delante de la cámara principal (círculo de pantalla cx, cy, r en px)
 function ponDisco(r) {
@@ -774,7 +763,7 @@ function render3D(t) {
     renderer.setRenderTarget(RT); renderer.render(LS, LC); renderer.setRenderTarget(null);
     ponDisco((LUPA.r - 5) * s0); DISCO.visible = true; DISCO.material.opacity = cl(aL * 1.2);
   }
-  if (F) F.set(t, cam, { k: 1 - 0.3 * sm(TL.abre + 1.5, TL.abre + 8, t) });
+  if (F) F.set(t, cam, { k: tt => 1 - 0.3 * sm(TL.abre + 1.5, TL.abre + 8, tt) });
   renderer.render(scene, cam);
   DISCO.visible = false;
 }
@@ -803,7 +792,7 @@ function captions(t) {
     [['CAMBIA', 'ESE', 'TRAMO', 'YA'], ['TRAMO', 'YA'], T.cambia - 0.1, T.que2 - 0.1, GOLD2],
     [['¿QUÉ', 'PUNTA', 'VA', 'CON', 'CUÁL?'], ['PUNTA'], T.que2 - 0.1, TL.lupa0 + 0.1, CYAN2],
     [['¿Y', 'LAS', 'DE', 'OTRO', 'PUEBLO?'], ['OTRO', 'PUEBLO?'], T.y5 - 0.1, T.a - 0.1, GOLD2],
-    [['💬', 'COMENTA', 'TU', 'LETRA'], ['LETRA'], T.adaptador + 0.35, T.compartir - 0.3, GOLD2],
+    [['💬', 'COMENTA', 'TU', 'LETRA'], ['LETRA'], T.c + 0.4, T.compartir - 0.1, GOLD2],
   ];
   for (const [w, kk, t0, t1, col] of C) punchText(w, kk, win(t, t0, t1), TY, col, 100);
 }
@@ -837,7 +826,7 @@ function etiquetas(t) {
   rotulo(win(t, T.punta - 0.08, TL.lupa0 + 0.15), SFREE, 160, -260, 640, (x, y) => etiqueta(x, y, '¿MACHO?', CYAN2), 900, 1250);
   rotulo(win(t, T.va - 0.05, TL.lupa0 + 0.15), EFREE, -170, -250, 640, (x, y) => etiqueta(x, y, '¿HEMBRA?', '#FF6FB5'), 900, 1250);
   // la autobomba de otro pueblo y la unión «?»
-  { const w = AB2.localToWorld(V(3.2, 3.3, 0)); rotulo(win(t, T.otro - 0.1, T.a - 0.05), w, 120, -260, 640, (x, y) => etiqueta(x, y, 'OTRO PUEBLO', GOLD2, 70), 900, 1000); }
+  { const w = AB2.localToWorld(V(4.0, 2.4, 0)); rotulo(win(t, Math.max(T.otro - 0.1, TL.llega1 - 0.5), T.a - 0.05), w, 250, 150, 640, (x, y) => etiqueta(x, y, 'OTRO PUEBLO', GOLD2, 70), 700, 720); }
   {
     const a = win(t, TL.tira2b - 0.05, T.compartir - 0.2); if (a > 0.01) { const p = proj(UNIONW); if (p.ok) {
       const s = bk(pr(t, TL.tira2b - 0.05, 0.4)), yy = p.y - 120;
@@ -851,9 +840,10 @@ function etiquetas(t) {
 function lupa2D(t) {
   const a = win(t, TL.lupa0, TL.lupa1); if (a <= 0.01) return;
   const { cx, cy, r: RL } = LUPA, s0 = bk(pr(t, TL.lupa0, 0.45)) * (1 - e2(pr(t, TL.lupa1 - 0.3, 0.3)));
-  const pw = proj(J2.clone().add(V(0, 0.05, 0)));
+  // el hilo: a la unión (J2 o J1) que quede fuera del círculo
+  const pw = [J2, J1].map(J => proj(J.clone().setY(HJ))).find(p => p.ok && p.x > 30 && p.x < 1050 && p.y < 1650 && Math.hypot(p.x - cx, p.y - cy) > RL * s0 + 45);
   g.save(); g.globalAlpha = a;
-  if (pw.ok) { const ang = Math.atan2(pw.y - cy, pw.x - cx), d = Math.hypot(pw.y - cy, pw.x - cx); if (d > RL * s0 + 20) { g.strokeStyle = 'rgba(255,255,255,0.85)'; g.lineWidth = 6; g.beginPath(); g.moveTo(cx + Math.cos(ang) * RL * s0, cy + Math.sin(ang) * RL * s0); g.lineTo(pw.x, pw.y); g.stroke(); g.beginPath(); g.arc(pw.x, pw.y, 18, 0, 7); g.stroke(); } }
+  if (pw) { const ang = Math.atan2(pw.y - cy, pw.x - cx); g.strokeStyle = 'rgba(255,255,255,0.85)'; g.lineWidth = 6; g.beginPath(); g.moveTo(cx + Math.cos(ang) * RL * s0, cy + Math.sin(ang) * RL * s0); g.lineTo(pw.x, pw.y); g.stroke(); g.beginPath(); g.arc(pw.x, pw.y, 18, 0, 7); g.stroke(); }
   g.beginPath(); g.arc(cx, cy, RL * s0, 0, 7); g.lineWidth = 12; g.strokeStyle = '#F4F6F8'; g.stroke();
   // «=» entre los dos racores (al decir «iguales») y la etiqueta
   const ke = win(t, T.iguales - 0.08, T.enfrentas - 0.1);
@@ -875,7 +865,7 @@ function lupa2D(t) {
 // la manguera de jardín (con macho y hembra), debajo de la lupa; al decir «no hay macho ni hembra», tachada
 function manguerasJardin(t) {
   const a = win(t, T.macho - 0.1, T.las3 + 0.35); if (a <= 0.01) return;
-  const y = 1268, km = e2(pr(t, T.macho - 0.1, 0.3)), kh = e2(pr(t, T.hembra - 0.1, 0.3)), kx = e2(pr(t, T.hembra + 0.45, 0.3));
+  const y = 1218, km = e2(pr(t, T.macho - 0.1, 0.3)), kh = e2(pr(t, T.hembra - 0.1, 0.3)), kx = e2(pr(t, T.hembra + 0.45, 0.3));
   g.save(); g.globalAlpha = a;
   rr(70, y - 92, 940, 184, 26); g.fillStyle = 'rgba(8,10,14,0.88)'; g.fill();
   txt('EN CASA:', 110, y + 12, 46, '#AAB3BF', 400, 'left', 'Bebas');
