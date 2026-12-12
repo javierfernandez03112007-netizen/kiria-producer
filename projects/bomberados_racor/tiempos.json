@@ -1,0 +1,503 @@
+[
+ {
+  "text": "Si quieres ser bombero: ha reventado una manguera… y el fuego sigue.",
+  "start": 0.0,
+  "end": 3.835,
+  "words": [
+   {
+    "w": "Si",
+    "start": 0.0,
+    "end": 0.32
+   },
+   {
+    "w": "quieres",
+    "start": 0.32,
+    "end": 0.639
+   },
+   {
+    "w": "ser",
+    "start": 0.639,
+    "end": 0.799
+   },
+   {
+    "w": "bombero:",
+    "start": 0.799,
+    "end": 1.538
+   },
+   {
+    "w": "ha",
+    "start": 1.538,
+    "end": 1.649
+   },
+   {
+    "w": "reventado",
+    "start": 1.649,
+    "end": 2.157
+   },
+   {
+    "w": "una",
+    "start": 2.157,
+    "end": 2.317
+   },
+   {
+    "w": "manguera…",
+    "start": 2.317,
+    "end": 2.896
+   },
+   {
+    "w": "y",
+    "start": 2.896,
+    "end": 3.036
+   },
+   {
+    "w": "el",
+    "start": 3.036,
+    "end": 3.116
+   },
+   {
+    "w": "fuego",
+    "start": 3.116,
+    "end": 3.515
+   },
+   {
+    "w": "sigue.",
+    "start": 3.515,
+    "end": 3.835
+   }
+  ]
+ },
+ {
+  "text": "Cambia ese tramo ya. ¿Qué punta va con cuál?",
+  "start": 4.165,
+  "end": 6.861,
+  "words": [
+   {
+    "w": "Cambia",
+    "start": 4.165,
+    "end": 4.554
+   },
+   {
+    "w": "ese",
+    "start": 4.554,
+    "end": 4.714
+   },
+   {
+    "w": "tramo",
+    "start": 4.714,
+    "end": 5.113
+   },
+   {
+    "w": "ya.",
+    "start": 5.113,
+    "end": 5.832
+   },
+   {
+    "w": "¿Qué",
+    "start": 5.832,
+    "end": 5.912
+   },
+   {
+    "w": "punta",
+    "start": 5.912,
+    "end": 6.248
+   },
+   {
+    "w": "va",
+    "start": 6.248,
+    "end": 6.471
+   },
+   {
+    "w": "con",
+    "start": 6.471,
+    "end": 6.631
+   },
+   {
+    "w": "cuál?",
+    "start": 6.631,
+    "end": 6.861
+   }
+  ]
+ },
+ {
+  "text": "Da igual: no hay macho ni hembra. Las dos son iguales.",
+  "start": 7.161,
+  "end": 10.646,
+  "words": [
+   {
+    "w": "Da",
+    "start": 7.161,
+    "end": 7.43
+   },
+   {
+    "w": "igual:",
+    "start": 7.43,
+    "end": 7.989
+   },
+   {
+    "w": "no",
+    "start": 7.989,
+    "end": 8.069
+   },
+   {
+    "w": "hay",
+    "start": 8.069,
+    "end": 8.229
+   },
+   {
+    "w": "macho",
+    "start": 8.229,
+    "end": 8.709
+   },
+   {
+    "w": "ni",
+    "start": 8.709,
+    "end": 8.868
+   },
+   {
+    "w": "hembra.",
+    "start": 8.868,
+    "end": 9.428
+   },
+   {
+    "w": "Las",
+    "start": 9.428,
+    "end": 9.667
+   },
+   {
+    "w": "dos",
+    "start": 9.667,
+    "end": 9.907
+   },
+   {
+    "w": "son",
+    "start": 9.907,
+    "end": 10.147
+   },
+   {
+    "w": "iguales.",
+    "start": 10.147,
+    "end": 10.646
+   }
+  ]
+ },
+ {
+  "text": "Las enfrentas, giras… y sus tres garras las enganchan.",
+  "start": 11.015,
+  "end": 14.461,
+  "words": [
+   {
+    "w": "Las",
+    "start": 11.015,
+    "end": 11.185
+   },
+   {
+    "w": "enfrentas,",
+    "start": 11.185,
+    "end": 11.984
+   },
+   {
+    "w": "giras…",
+    "start": 11.984,
+    "end": 12.743
+   },
+   {
+    "w": "y",
+    "start": 12.743,
+    "end": 12.869
+   },
+   {
+    "w": "sus",
+    "start": 12.869,
+    "end": 13.023
+   },
+   {
+    "w": "tres",
+    "start": 13.023,
+    "end": 13.263
+   },
+   {
+    "w": "garras",
+    "start": 13.263,
+    "end": 13.662
+   },
+   {
+    "w": "las",
+    "start": 13.662,
+    "end": 13.902
+   },
+   {
+    "w": "enganchan.",
+    "start": 13.902,
+    "end": 14.461
+   }
+  ]
+ },
+ {
+  "text": "¿Y las mangueras de otro pueblo? A: encajan siempre. B: solo las de tu marca. C: con adaptador.",
+  "start": 14.91,
+  "end": 22.061,
+  "words": [
+   {
+    "w": "¿Y",
+    "start": 14.91,
+    "end": 14.996
+   },
+   {
+    "w": "las",
+    "start": 14.996,
+    "end": 15.1
+   },
+   {
+    "w": "mangueras",
+    "start": 15.1,
+    "end": 15.579
+   },
+   {
+    "w": "de",
+    "start": 15.579,
+    "end": 15.659
+   },
+   {
+    "w": "otro",
+    "start": 15.659,
+    "end": 15.899
+   },
+   {
+    "w": "pueblo?",
+    "start": 15.899,
+    "end": 16.628
+   },
+   {
+    "w": "A:",
+    "start": 16.628,
+    "end": 17.187
+   },
+   {
+    "w": "encajan",
+    "start": 17.187,
+    "end": 17.896
+   },
+   {
+    "w": "siempre.",
+    "start": 17.896,
+    "end": 18.625
+   },
+   {
+    "w": "B:",
+    "start": 18.625,
+    "end": 19.225
+   },
+   {
+    "w": "solo",
+    "start": 19.225,
+    "end": 19.574
+   },
+   {
+    "w": "las",
+    "start": 19.574,
+    "end": 19.814
+   },
+   {
+    "w": "de",
+    "start": 19.814,
+    "end": 19.894
+   },
+   {
+    "w": "tu",
+    "start": 19.894,
+    "end": 20.054
+   },
+   {
+    "w": "marca.",
+    "start": 20.054,
+    "end": 20.703
+   },
+   {
+    "w": "C:",
+    "start": 20.703,
+    "end": 21.312
+   },
+   {
+    "w": "con",
+    "start": 21.312,
+    "end": 21.492
+   },
+   {
+    "w": "adaptador.",
+    "start": 21.492,
+    "end": 22.061
+   }
+  ]
+ },
+ {
+  "text": "¡Mándaselo a quien quiera ser bombero!",
+  "start": 22.5,
+  "end": 24.378,
+  "words": [
+   {
+    "w": "¡Mándaselo",
+    "start": 22.5,
+    "end": 23.169
+   },
+   {
+    "w": "a",
+    "start": 23.169,
+    "end": 23.249
+   },
+   {
+    "w": "quien",
+    "start": 23.249,
+    "end": 23.489
+   },
+   {
+    "w": "quiera",
+    "start": 23.489,
+    "end": 23.809
+   },
+   {
+    "w": "ser",
+    "start": 23.809,
+    "end": 23.968
+   },
+   {
+    "w": "bombero!",
+    "start": 23.968,
+    "end": 24.378
+   }
+  ]
+ },
+ {
+  "text": "Esto y mucho más, en el temario de Élite Bomberos.",
+  "start": 24.767,
+  "end": 28.223,
+  "words": [
+   {
+    "w": "Esto",
+    "start": 24.767,
+    "end": 25.087
+   },
+   {
+    "w": "y",
+    "start": 25.087,
+    "end": 25.247
+   },
+   {
+    "w": "mucho",
+    "start": 25.247,
+    "end": 25.566
+   },
+   {
+    "w": "más,",
+    "start": 25.566,
+    "end": 25.806
+   },
+   {
+    "w": "en",
+    "start": 25.806,
+    "end": 25.966
+   },
+   {
+    "w": "el",
+    "start": 25.966,
+    "end": 26.126
+   },
+   {
+    "w": "temario",
+    "start": 26.126,
+    "end": 26.685
+   },
+   {
+    "w": "de",
+    "start": 26.685,
+    "end": 27.204
+   },
+   {
+    "w": "Élite",
+    "start": 27.204,
+    "end": 27.644
+   },
+   {
+    "w": "Bomberos.",
+    "start": 27.644,
+    "end": 28.223
+   }
+  ]
+ },
+ {
+  "text": "75 euros al mes… y lo tienes todo en PDF desde el minuto 1.",
+  "start": 28.532,
+  "end": 33.056,
+  "words": [
+   {
+    "w": "75",
+    "start": 28.532,
+    "end": 29.321
+   },
+   {
+    "w": "euros",
+    "start": 29.321,
+    "end": 29.641
+   },
+   {
+    "w": "al",
+    "start": 29.641,
+    "end": 29.801
+   },
+   {
+    "w": "mes…",
+    "start": 29.801,
+    "end": 30.24
+   },
+   {
+    "w": "y",
+    "start": 30.24,
+    "end": 30.36
+   },
+   {
+    "w": "lo",
+    "start": 30.36,
+    "end": 30.52
+   },
+   {
+    "w": "tienes",
+    "start": 30.52,
+    "end": 30.959
+   },
+   {
+    "w": "todo",
+    "start": 30.959,
+    "end": 31.159
+   },
+   {
+    "w": "en",
+    "start": 31.159,
+    "end": 31.319
+   },
+   {
+    "w": "PDF",
+    "start": 31.319,
+    "end": 32.038
+   },
+   {
+    "w": "desde",
+    "start": 32.038,
+    "end": 32.277
+   },
+   {
+    "w": "el",
+    "start": 32.277,
+    "end": 32.357
+   },
+   {
+    "w": "minuto",
+    "start": 32.357,
+    "end": 32.757
+   },
+   {
+    "w": "1.",
+    "start": 32.757,
+    "end": 33.056
+   }
+  ]
+ }
+]
