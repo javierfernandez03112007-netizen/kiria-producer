@@ -24,5 +24,5 @@ Real Decreto 824/1982, de 26 de marzo; UNE 23400; cuatro tipos por diámetro nom
 - Entre diámetros distintos (70 → 45, 45 → 25) se usa una reducción, también con racor Barcelona.
 
 ## 3. La venta
-- Web de Élite Bomberos (ver `bomberados/WEB_ELITE.md`): plan de 75 €/mes con todo el temario en PDF. CONFIRMAR con
-  Adrián, como en Ohm y el cabrestante.
+- Web de Élite Bomberos (ver `bomberados/WEB_ELITE.md`): plan de 75 €/mes con todo el temario en PDF (Javi, 12 dic:
+  «todos los datos son respaldados por Adrián»).
