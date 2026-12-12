@@ -1,0 +1,432 @@
+[
+ {
+  "w": "Si",
+  "start": 0.0,
+  "end": 0.24
+ },
+ {
+  "w": "opositas",
+  "start": 0.24,
+  "end": 0.8
+ },
+ {
+  "w": "a",
+  "start": 0.8,
+  "end": 0.96
+ },
+ {
+  "w": "Bombero,",
+  "start": 0.96,
+  "end": 1.76
+ },
+ {
+  "w": "hay",
+  "start": 1.76,
+  "end": 2.0
+ },
+ {
+  "w": "un",
+  "start": 2.0,
+  "end": 2.08
+ },
+ {
+  "w": "número",
+  "start": 2.08,
+  "end": 2.4
+ },
+ {
+  "w": "que",
+  "start": 2.4,
+  "end": 2.48
+ },
+ {
+  "w": "dice",
+  "start": 2.48,
+  "end": 2.8
+ },
+ {
+  "w": "tu",
+  "start": 2.8,
+  "end": 2.96
+ },
+ {
+  "w": "nivel",
+  "start": 2.96,
+  "end": 3.36
+ },
+ {
+  "w": "frente",
+  "start": 3.36,
+  "end": 3.68
+ },
+ {
+  "w": "a",
+  "start": 3.68,
+  "end": 3.84
+ },
+ {
+  "w": "toda",
+  "start": 3.84,
+  "end": 4.16
+ },
+ {
+  "w": "España.",
+  "start": 4.16,
+  "end": 4.88
+ },
+ {
+  "w": "Se",
+  "start": 4.88,
+  "end": 5.04
+ },
+ {
+  "w": "llama",
+  "start": 5.04,
+  "end": 5.44
+ },
+ {
+  "w": "Rankinelo",
+  "start": 5.44,
+  "end": 6.56
+ },
+ {
+  "w": "y",
+  "start": 6.56,
+  "end": 6.8
+ },
+ {
+  "w": "está",
+  "start": 6.8,
+  "end": 6.96
+ },
+ {
+  "w": "en",
+  "start": 6.96,
+  "end": 7.12
+ },
+ {
+  "w": "Bomberados.",
+  "start": 7.12,
+  "end": 8.16
+ },
+ {
+  "w": "Cada",
+  "start": 8.16,
+  "end": 8.4
+ },
+ {
+  "w": "vez",
+  "start": 8.4,
+  "end": 8.56
+ },
+ {
+  "w": "que",
+  "start": 8.56,
+  "end": 8.64
+ },
+ {
+  "w": "te",
+  "start": 8.64,
+  "end": 8.8
+ },
+ {
+  "w": "enfrentas",
+  "start": 8.8,
+  "end": 9.28
+ },
+ {
+  "w": "a",
+  "start": 9.28,
+  "end": 9.44
+ },
+ {
+  "w": "otro",
+  "start": 9.44,
+  "end": 9.6
+ },
+ {
+  "w": "opositor,",
+  "start": 9.6,
+  "end": 10.4
+ },
+ {
+  "w": "tu",
+  "start": 10.4,
+  "end": 10.56
+ },
+ {
+  "w": "número",
+  "start": 10.56,
+  "end": 10.96
+ },
+ {
+  "w": "se",
+  "start": 10.96,
+  "end": 11.12
+ },
+ {
+  "w": "mueve.",
+  "start": 11.12,
+  "end": 11.84
+ },
+ {
+  "w": "Si",
+  "start": 11.84,
+  "end": 12.0
+ },
+ {
+  "w": "ganas",
+  "start": 12.0,
+  "end": 12.4
+ },
+ {
+  "w": "a",
+  "start": 12.4,
+  "end": 12.48
+ },
+ {
+  "w": "alguien",
+  "start": 12.48,
+  "end": 12.8
+ },
+ {
+  "w": "con",
+  "start": 12.8,
+  "end": 12.96
+ },
+ {
+  "w": "más",
+  "start": 12.96,
+  "end": 13.2
+ },
+ {
+  "w": "puntos",
+  "start": 13.2,
+  "end": 13.44
+ },
+ {
+  "w": "que",
+  "start": 13.44,
+  "end": 13.6
+ },
+ {
+  "w": "tú,",
+  "start": 13.6,
+  "end": 13.92
+ },
+ {
+  "w": "sumas",
+  "start": 13.92,
+  "end": 14.48
+ },
+ {
+  "w": "más.",
+  "start": 14.48,
+  "end": 14.96
+ },
+ {
+  "w": "Si",
+  "start": 14.96,
+  "end": 15.2
+ },
+ {
+  "w": "pierdes,",
+  "start": 15.2,
+  "end": 15.92
+ },
+ {
+  "w": "puedes",
+  "start": 15.92,
+  "end": 16.32
+ },
+ {
+  "w": "perderlos.",
+  "start": 16.32,
+  "end": 17.28
+ },
+ {
+  "w": "Así",
+  "start": 17.28,
+  "end": 17.84
+ },
+ {
+  "w": "cada",
+  "start": 17.84,
+  "end": 18.24
+ },
+ {
+  "w": "partida",
+  "start": 18.24,
+  "end": 18.72
+ },
+ {
+  "w": "cuenta.",
+  "start": 18.72,
+  "end": 19.44
+ },
+ {
+  "w": "Mira",
+  "start": 19.44,
+  "end": 19.84
+ },
+ {
+  "w": "el",
+  "start": 19.84,
+  "end": 19.92
+ },
+ {
+  "w": "ranking",
+  "start": 19.92,
+  "end": 20.32
+ },
+ {
+  "w": "de",
+  "start": 20.32,
+  "end": 20.4
+ },
+ {
+  "w": "tu",
+  "start": 20.4,
+  "end": 20.56
+ },
+ {
+  "w": "provincia,",
+  "start": 20.56,
+  "end": 21.12
+ },
+ {
+  "w": "el",
+  "start": 21.12,
+  "end": 21.28
+ },
+ {
+  "w": "nacional,",
+  "start": 21.28,
+  "end": 21.92
+ },
+ {
+  "w": "y",
+  "start": 21.92,
+  "end": 22.08
+ },
+ {
+  "w": "reta",
+  "start": 22.08,
+  "end": 22.56
+ },
+ {
+  "w": "a",
+  "start": 22.56,
+  "end": 22.64
+ },
+ {
+  "w": "quien",
+  "start": 22.64,
+  "end": 22.88
+ },
+ {
+  "w": "quieras.",
+  "start": 22.88,
+  "end": 23.52
+ },
+ {
+  "w": "Ya",
+  "start": 23.52,
+  "end": 23.76
+ },
+ {
+  "w": "no",
+  "start": 23.76,
+  "end": 23.92
+ },
+ {
+  "w": "estudias",
+  "start": 23.92,
+  "end": 24.48
+ },
+ {
+  "w": "solo.",
+  "start": 24.48,
+  "end": 24.88
+ },
+ {
+  "w": "¿Serás",
+  "start": 24.88,
+  "end": 25.44
+ },
+ {
+  "w": "tú",
+  "start": 25.44,
+  "end": 25.6
+ },
+ {
+  "w": "el",
+  "start": 25.6,
+  "end": 25.76
+ },
+ {
+  "w": "número",
+  "start": 25.76,
+  "end": 26.08
+ },
+ {
+  "w": "uno",
+  "start": 26.08,
+  "end": 26.32
+ },
+ {
+  "w": "de",
+  "start": 26.32,
+  "end": 26.4
+ },
+ {
+  "w": "tu",
+  "start": 26.4,
+  "end": 26.56
+ },
+ {
+  "w": "provincia?",
+  "start": 26.56,
+  "end": 27.28
+ },
+ {
+  "w": "Comenta",
+  "start": 27.28,
+  "end": 27.76
+ },
+ {
+  "w": "la",
+  "start": 27.76,
+  "end": 27.92
+ },
+ {
+  "w": "tuya.",
+  "start": 27.92,
+  "end": 28.56
+ },
+ {
+  "w": "Bomberados.",
+  "start": 28.56,
+  "end": 29.6
+ },
+ {
+  "w": "Pruébala",
+  "start": 29.6,
+  "end": 30.16
+ },
+ {
+  "w": "gratis",
+  "start": 30.16,
+  "end": 30.64
+ },
+ {
+  "w": "cinco",
+  "start": 30.64,
+  "end": 30.96
+ },
+ {
+  "w": "días.",
+  "start": 30.96,
+  "end": 31.478
+ }
+]
