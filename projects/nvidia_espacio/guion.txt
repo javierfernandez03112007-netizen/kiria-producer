@@ -1,0 +1,108 @@
+IA EN EL ESPACIO (Nvidia Kyber Galaxy) · guion y plan de imagen (12-12-2026) · ≈ 45 s
+
+Pedido (Javi, 11-12): «Vamos a hacer un vídeo perfecto explicándolo / Todo al detalle muy gráfico y dinámico de lo que ha sacado
+Nvidia» → eligió «IA en el espacio»: Kyber Galaxy, el superordenador Vera Rubin NVL72 preparado para el espacio y diseñado con SpaceX
+(presentado el 1-12-2026 en la GTC de Washington; datos y enlaces en FUENTES.md).
+Base: la del motor de 13 kilos (regla 5 de `engine/REGLAS.md`: más despacio, mejor explicado y todo espectacular) y su arranque
+(Javi, 10-12): directo con quién lo ha hecho, como una noticia («Nvidia ha hecho…»).
+Lo que falló en el Nvidia del 13-11 (2.835 visitas en 28 h, 14,5 s de media): actualidad lejana sin «tú» (RECETA §8). Aquí el «tú» va en
+las frases 3, 6, 8 y 9 (tu termo, tus preguntas a la IA, mándaselo).
+Solo DOS ideas, cada una con ≈ 6–7 s y la pieza funcionando de verdad:
+  (1) por qué arriba: allí el Sol casi nunca se pone → un panel da hasta ocho veces más;
+  (2) el problema y su solución: en el vacío no hay aire que se lleve el calor (el termo) → radiadores como alas que lo sueltan como
+      luz invisible (infrarroja).
+Bucle abierto: «Y su gran problema lo entiendes con tu termo» (≈ 8 s) → la respuesta, con el mejor plano, en las frases 6 y 7 (≈ 22–34 s).
+Re-hook hacia los 20 s: «hasta un millón de satélites».
+
+MUNDO: la órbita de verdad. La Tierra real (texturas de la NASA, dominio público: día, noche con las luces de las ciudades, nubes y la
+línea azul de la atmósfera en el borde), el negro del espacio con pocas estrellas y UNA sola luz dura, la del Sol: sin luz de relleno,
+sombras negras, como en las fotos de la Estación Espacial. Realismo de producto (`engine/REFERENCIAS.md`): aluminio anodizado negro,
+cobre, manta térmica dorada, vidrio azul oscuro de las células solares, radiadores blancos. Sin logos ni marcas.
+El hilo de todo el vídeo: LA LUZ QUE ENTRA Y LA QUE SALE. La del Sol entra en los paneles como polvo de oro; el calor sale de los
+radiadores como ondas rojas (la luz infrarroja, invisible, a la vista con los colores de una cámara térmica). Lo invisible, a la vista.
+Cámara: una sola y continua; tranquila, con UN acento por idea (`engine/REFERENCIAS.md`); cortes escondidos en la oscuridad (la boca del
+termo, la noche de la Tierra).
+
+VOZ: ≈ 118 palabras habladas, 9 frases. Danny a velocidad 0,9–0,95 (el motor: 106 palabras → 34,2 s de voz) → ≈ 38 s de voz + silencios
+cortos (‖, nunca más de 0,6 s: lección de los parones del 11-12) = ≈ 45 s. Tiempos aproximados hasta tener la voz.
+«2027» y no «el año que viene»: el vídeo se seguirá viendo en enero.
+
+1 [CLAVE · gancho · 0,0–3,2 s] «Nvidia ha hecho un superordenador de IA… para el espacio.» ‖ 0,3 s
+  Fotograma 0: en órbita, sobre el borde de la Tierra justo antes del amanecer, flota un armario de centro de datos de los de tierra
+  (negro, de dos metros, con las puertas abiertas y cientos de chips encendidos; los cables sueltos ondean despacio como algas). Ya se
+  mueve: gira muy despacio sobre sí mismo y la cámara se le acerca.
+  LO NUNCA VISTO: un armario de centro de datos flotando en el espacio como un astronauta.
+  «superordenador de IA» → los chips se encienden en ola, de arriba abajo.
+  «para el espacio» → el Sol asoma por el borde de la Tierra detrás del armario: destello, y el armario se tiñe de oro.
+
+2 [CLAVE · qué es · 3,5–7,6 s] «Setenta y dos chips de IA, en una caja de media tonelada.» ‖ 0,3 s
+  «Setenta y dos chips» → la cámara entra entre las bandejas: los chips (cuadrados de silicio con sus memorias alrededor) se encienden uno
+  a uno, muy deprisa, con un contador «0 → 72» (≈ 1 s, un clic por cada fila).
+  «en una caja» → sale hacia atrás y el armario se pliega sobre sí mismo como un mecanismo: las bandejas se juntan, los cables se recogen
+  y queda una caja compacta, sin cables, de un tercio del tamaño; el armario de antes queda dibujado en líneas finas alrededor («1/3»).
+  «media tonelada» → etiqueta 3D con línea: «• KYBER GALAXY · ≈ 500 KG».
+  LO NUNCA VISTO: un superordenador entero que se pliega hasta un tercio en el aire.
+
+3 [CLAVE · bucle abierto · 7,9–10,8 s] «Y su gran problema lo entiendes con tu termo.» ‖ 0,5 s
+  «termo» → entra dando vueltas lentas un termo de acero de los de toda la vida (sin marca) y se queda flotando junto a la caja, con la
+  Tierra detrás. El tapón se desenrosca solo y se aleja girando; la cámara se mete por la boca negra del termo: corte escondido en la
+  oscuridad.
+  LO NUNCA VISTO: un termo flotando en órbita junto a un superordenador… y entrar en él.
+
+4 [CLAVE · idea 1, la energía · 11,3–17,2 s] «¿Por qué arriba? Allí el Sol casi nunca se pone: un panel da hasta ocho veces más.» ‖ 0,5 s
+  Al salir de la oscuridad: la cara de noche de la Tierra, con las luces de las ciudades, muy cerca.
+  «¿Por qué arriba?» → la cámara sube deprisa (el acento de esta idea) hasta ver la Tierra entera, mitad día y mitad noche.
+  «el Sol casi nunca se pone» → la órbita se dibuja con una línea de luz justo sobre la frontera entre el día y la noche; el satélite (la
+  caja, ya montada en su satélite) la recorre a toda velocidad y siempre está al sol, mientras abajo la Tierra gira y las ciudades pasan
+  del día a la noche.
+  LO NUNCA VISTO: una órbita donde siempre está amaneciendo.
+  «un panel» → el satélite despliega sus alas solares (paneles en acordeón) y la luz del Sol llega como polvo de oro.
+  «ocho veces más» → al lado, en pequeño, un panel en un tejado con su barra de energía, que se para de noche y con las nubes («EN TU
+  TEJADO ×1», EJEMPLO); la barra del satélite se llena sin parar: «ARRIBA: HASTA ×8».
+
+5 [CLAVE · re-hook · 17,7–21,3 s] «Y SpaceX ya puede subir hasta un millón de satélites así.» ‖ 0,4 s
+  «un millón» → la cámara se aleja muy deprisa y el satélite se queda en un punto de luz; alrededor de la Tierra se encienden más y más
+  puntos en anillos que pasan cerca de los polos (órbitas heliosíncronas) hasta envolverla como una red de luz; contador «1.000.000».
+  Etiqueta: «PERMISO PARA HASTA 1.000.000» (es un permiso, no satélites hechos).
+  LO NUNCA VISTO: la Tierra envuelta en un millón de satélites.
+
+6 [CLAVE · idea 2, el problema · 21,7–28,1 s] «Pero en el vacío no hay aire que se lleve el calor: los chips son el café de tu termo.» ‖ 0,5 s
+  La cámara vuelve a la carrera hacia UNO de los puntos (un solo empujón): es nuestro satélite. La caja se vuelve de cristal y se ve por
+  dentro con los colores de una cámara térmica: los chips trabajando, en naranja-blanco.
+  «en el vacío no hay aire» → alrededor de la caja, la etiqueta «VACÍO» y ni una mota de aire.
+  «que se lleve el calor» → el calor no tiene quién se lo lleve y se amontona: el naranja crece hasta llenar la caja.
+  «los chips son el café de tu termo» → la caja se transforma en el termo cortado por la mitad: el café dentro (naranja-blanco), la pared
+  de dentro, el hueco de vacío («VACÍO») y la pared de fuera, fría (azul). Los chips quedan justo donde está el café.
+  LO NUNCA VISTO: un superordenador que se convierte en un termo, visto con una cámara térmica.
+
+7 [CLAVE · LA RESPUESTA · 28,6–33,7 s] «Por eso despliega radiadores, como alas, que sueltan el calor en forma de luz invisible.» ‖ 0,6 s
+  El termo vuelve a ser la caja; unos tubos de líquido se encienden en naranja y llevan el calor de los chips hacia fuera.
+  «despliega radiadores, como alas» → dos grandes radiadores blancos se despliegan como alas (de canto al Sol, como los de verdad) y el
+  líquido caliente los recorre.
+  «luz invisible» → los radiadores brillan en rojo (cámara térmica) y sueltan ondas rojas que se alejan hacia el negro del espacio.
+  Plano héroe: el satélite entero sobre la línea del amanecer, con las alas solares de oro bebiendo luz y los radiadores soltando ondas
+  rojas (la luz que entra y la que sale). Etiquetas: «• RADIADORES», «• LUZ INFRARROJA (INVISIBLE)».
+  LO NUNCA VISTO: ver a un satélite «respirar» su calor convertido en luz.
+
+8 [CLAVE · final + tú · 34,3–40,1 s] «El primero sube en 2027… y tus preguntas a la IA podrían contestarse allí arriba.» ‖ 0,4 s
+  «El primero sube» (RELLENO, ≈ 1,5 s) → la cofia de un cohete se abre en dos en órbita (sin marcas) y sale la caja; «2027» → cifras 3D
+  al lado.
+  «tus preguntas a la IA» → la cámara cae hacia la Tierra de noche hasta una ciudad: de un móvil sale un punto de luz («TU PREGUNTA») que
+  sube por una línea fina atravesando la atmósfera hasta el satélite; los chips destellan y la respuesta baja («LA RESPUESTA»).
+  LO NUNCA VISTO: seguir tu pregunta desde el móvil hasta la órbita y vuelta.
+
+9 [CIERRE · 40,5–43,4 s] «Mándaselo a quien se lo pregunta todo a ChatGPT.»
+  La cámara sube con la respuesta, pasa junto al satélite y acaba con el encuadre del fotograma 0 (el borde de la Tierra justo antes del
+  amanecer, con la silueta oscura en el mismo sitio): bucle.
+
+SONIDO (biblioteca del canal + `sonido.py`; la clave de ElevenLabs sigue en 401): uno por suceso y cortado al terminar, sin música ni
+fondo continuo: zumbido eléctrico al encenderse los chips; clics del contador 72; mecanismo metálico al plegarse el armario; el tapón del
+termo; servo de las alas solares; subida de tono con el contador del millón; el calor que crece (un grave que sube); los radiadores al
+desplegarse; pulsos suaves con las ondas rojas; la cofia que se abre; un «tic» de mensaje al subir la pregunta y otro al bajar la
+respuesta. −15 LUFS.
+
+PORTADA: el plano héroe de la frase 7 (o el fotograma 0) con «UN SUPERORDENADOR DE IA… EN EL ESPACIO» en grande.
+
+ANTES DE CONSTRUIR TODO: fotogramas de estilo de las frases 1, 4, 6 y 7 para Javi.
+ANTES DE ENTREGAR: medir la atención en la vista previa (ningún tramo de más de 1,5 s sin cambio visible ni más de 3 s con el mismo
+encuadre sin que pase algo nuevo), sin parones (huecos sin voz cortos y nada quieto) y `engine/saltos.py`.

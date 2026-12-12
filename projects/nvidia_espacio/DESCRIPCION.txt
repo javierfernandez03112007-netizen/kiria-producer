@@ -1,0 +1,16 @@
+Nvidia ha hecho un superordenador de IA… para el espacio. 🛰️🔥
+
+🧠 Se llama Kyber Galaxy y Nvidia lo presentó el 1 de diciembre de 2026, diseñado junto a SpaceX: 72 chips de IA (GPU Rubin) y 36 procesadores Vera que trabajan como una sola máquina, en una caja sin cables de un tercio del tamaño de la de tierra y de unos 500 kg.
+☀️ ¿Por qué arriba? En la órbita adecuada el Sol casi nunca se pone: según Google (Project Suncatcher), allí un panel solar puede dar hasta 8 veces más que en la Tierra.
+🛰️ El 25 de noviembre, la FCC (el regulador de EE. UU.) dio permiso a SpaceX para lanzar hasta 1 millón de satélites que sean centros de datos. La propia SpaceX dice que la tecnología aún no está probada.
+☕ El gran problema: en el vacío no hay aire que se lleve el calor. Es lo que pasa en tu termo: el vacío entre sus dos paredes guarda el café caliente.
+🪽 La solución: un líquido lleva el calor de los chips a unos radiadores que se despliegan como alas y lo sueltan en forma de luz infrarroja, invisible para nuestros ojos.
+📅 Nvidia quiere lanzar el primero en 2027 en un satélite de SpaceX. Su idea: más capacidad para la IA que usamos en la Tierra y procesar allí mismo los datos de los satélites.
+
+👇 Mándaselo a quien se lo pregunta todo a ChatGPT.
+
+📚 Fuentes: nota de prensa y blog de Nvidia (GTC de Washington, 1-12-2026); TechSpot, TechPowerUp, TechRadar, Forbes, Xataka, Infobae y La Nación (Kyber Galaxy); CNBC, NPR, NBC y la orden de la FCC DA-26-113A1 (el millón de satélites); Google Research (Project Suncatcher, 4-11-2025); Foro Económico Mundial y SatNews (por qué enfriar en el espacio es tan difícil).
+Ojo: es un plan. Nvidia no da fecha exacta («cuando y si está disponible») ni consumo. Los 500 kg los dio Ian Buck, de Nvidia, según la prensa. El «hasta 8 veces» es un cálculo de Google para la órbita adecuada, frente a un panel en la Tierra a latitudes medias. El millón es un permiso, no satélites ya hechos.
+El satélite, el termo y la Tierra son una recreación en 3D (sin marcas).
+
+#nvidia #spacex #inteligenciaartificial #espacio #tecnologia

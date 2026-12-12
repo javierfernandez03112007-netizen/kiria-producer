@@ -758,6 +758,18 @@ datos oficiales, respuesta al final y pregunta de bando al cierre («¿abogado o
   hierro y frases 1 y 4 (`main.js`, `disco.js`, `campo.js`, `estudio.js`); báscula con el V16 y 20 discos (`bascula.js`); la puerta que se
   convierte en el disco (`puerta.js`); después, el motor normal en rayos X y el coche de cristal. Cada pieza con su página de laboratorio
   (`lab_*.html`).
+- **«IA en el espacio» (`projects/nvidia_espacio/`, guion del 12-12-2026)**. 👤 Javi (11-12): «Vamos a hacer un vídeo perfecto
+  explicándolo / Todo al detalle muy gráfico y dinámico de lo que ha sacado Nvidia» → entre las novedades de Nvidia eligió «IA en el
+  espacio»: Kyber Galaxy, el Vera Rubin NVL72 para el espacio diseñado con SpaceX (GTC de Washington, 1-12-2026: 72 GPU Rubin + 36 CPU
+  Vera, ≈ 500 kg según Ian Buck, un tercio del tamaño, refrigeración líquida y radiadores desplegables; Nvidia quiere lanzar el primero en
+  2027 en un satélite de SpaceX). Guion de 9 frases y ≈ 118 palabras habladas (el motor: 106 palabras → 34,2 s de voz) con la base del
+  motor (regla 5 y arranque directo con la marca) y dos ideas: (1) por qué arriba: allí el Sol casi nunca se pone y un panel da hasta 8
+  veces más (Google, Project Suncatcher); (2) en el vacío no hay aire que se lleve el calor (los chips = el café de tu termo) → radiadores
+  como alas que lo sueltan como luz invisible. Re-hook: la FCC deja a SpaceX subir hasta un millón de satélites así (25-11-2026; es un
+  permiso). «Tú» en cuatro frases (lo que le faltó al Nvidia del 13-11). Hilo de la imagen: la luz que entra (el Sol, polvo de oro) y la
+  que sale (el calor, ondas rojas con colores de cámara térmica). «2027» y no «el año que viene» (el vídeo se verá en enero). Para
+  ElevenLabs: «Envidia», «Espéis Ex» (si no, lee la X como «equis») y «chat ge pe te». Fuentes en `FUENTES.md` (WebFetch no abre las
+  webs de Nvidia ni de la prensa: datos cruzados con varias búsquedas; los 220 kW de consumo son una estimación de la prensa y no se usan).
 - **«El ascensor de Otis» (`projects/ascensor/`, guion del 7-12-2026): Javi (6-12): «Vamos con el siguiente y por favor perfecto que sea
   de enganche que no puedas parar de verlo vamos a cambiar los inicios».** Tema: la idea recomendada que quedaba del 6-12 (quedan la primera
   radiografía y el código de barras). **Inicio nuevo** (`engine/HOOKS.md`, «Inicios nuevos»), sacado de Metricool del 7-12 («Reel Skip
