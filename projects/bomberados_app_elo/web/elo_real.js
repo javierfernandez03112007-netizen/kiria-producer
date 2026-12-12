@@ -17,7 +17,8 @@
 //  7. «Mira el ranking de tu provincia, el nacional… y reta»: TÚ 7.º de tu provincia, 312.º de España, y RETAR.
 //  8. «Ya no estudias solo»: hilos rojos de tu chincheta a otras de toda España.
 //  9. «¿Serás tú el número 1 de tu provincia? Comenta la tuya»: el podio con el 1.º tapado y el comentario «Mi provincia es…».
-// 10. placa BOMBERADOS (closing() de scene.js) con el lema (video.json).
+// 10. placa BOMBERADOS (closing() de scene.js) con el lema (video.json) y, con «Pruébala gratis 5 días» (cue prueba), su botón;
+//     la cámara sube despacio sobre la mesa hasta el último fotograma.
 // Cifras de EJEMPLO con la fórmula Elo clásica (K = 32): ver FUENTES.md. Los sonidos (sfx_track.py) repiten estas mismas
 // cuentas (cada tablilla, los toques, los cambios de plano): si se cambia un tiempo aquí, cambiarlo también allí.
 import * as THREE from 'three';
@@ -414,8 +415,9 @@ function setupTimes() {
   T = { ...CUE, end: END };
   setupFlaps();
   // el móvil
-  PT.tapJugar = T.cada3 + 0.2; PT.duel1 = PT.tapJugar + 0.22; PT.found1 = T.enfrentas + 0.05;
-  PT.q1 = [0, 1, 2, 3, 4].map(i => mx(T.enfrentas + 0.9, T.ganas - 0.3, i / 4)); PT.res1 = T.ganas + 0.08; PT.mas = T.mas4 - 0.05;
+  PT.tapJugar = T.cada3 + 0.2; PT.duel1 = PT.tapJugar + 0.22;
+  PT.found1 = Math.max(PT.duel1 + 0.35, T.otro ?? T.enfrentas + 0.05);   // «a otro opositor»: aparece el rival
+  PT.q1 = [0, 1, 2, 3, 4].map(i => mx(PT.found1 + 0.3, T.ganas - 0.3, i / 4)); PT.res1 = T.ganas + 0.08; PT.mas = T.mas4 - 0.05;
   PT.duel2 = T.pierdes - 0.75; PT.q2 = [0, 1, 2, 3, 4].map(i => mx(PT.duel2 + 0.4, T.pierdes + 0.25, i / 4)); PT.res2 = T.pierdes + 0.4;
   PT.rank = T.mira - 0.7; PT.natTap = T.nacional - 0.08; PT.retar = T.reta + 0.12;
   // el mapa: la onda de «toda España» sale de tu chincheta; los hilos de «ya no estudias solo», uno detrás de otro
@@ -423,7 +425,7 @@ function setupTimes() {
   PINW = PINS.map(([lo, la]) => mapWorld(lo, la, PIN_H));
   const dmax = Math.max(...PINW.map(p => Math.hypot(p.x - MEW.x, p.z - MEW.z)));
   WAVE = PINW.map(p => T.toda + 0.05 + 0.75 * Math.hypot(p.x - MEW.x, p.z - MEW.z) / dmax);
-  THREADS.forEach((th, k) => { th.t0 = T.ya + 0.05 + k * 0.07; });
+  THREADS.forEach((th, k) => { th.t0 = T.ya + 0.05 + k * 0.06; });
   setupShots();
 }
 
@@ -469,7 +471,7 @@ function screenDuel(x, t, D) {
   const qT = D.n === 1 ? PT.q1 : PT.q2, tRes = D.n === 1 ? PT.res1 : PT.res2, found = D.n === 2 || t >= PT.found1;
   x.fillStyle = UI.bg; x.fillRect(0, 0, 720, 1480);
   uiHeader(x, 'Partida ELO', `Partida ${D.n} · 1 contra 1`);
-  const kc = e3(pr(t, tRes + 0.25, 0.55)), myNow = Math.round(mx(D.me, D.me2, kc));
+  const kc = e3(pr(t, tRes + 0.2, 0.5)), myNow = Math.round(mx(D.me, D.me2, kc));
   for (const s of [0, 1]) {
     const X = s ? 376 : 40, me = s === 0, cx = X + 152;
     const hi = !me && D.win && t >= PT.mas ? 0.6 + 0.4 * Math.cos((t - PT.mas) * 9) : 0;   // el rival con más puntos
@@ -607,8 +609,8 @@ function setupShots() {
   shot(T.ya - 0.35, drift(mapV(MEW.x, MEW.z, 0.66, 0.99, 0.03), mapV(MEW.x, MEW.z, 0.62, 0.95, -0.02), T.ya - 0.35, T.seras - 0.3), 'solo', 0.9);
   // 10 · el podio de tu provincia
   shot(T.seras - 0.3, drift(podV(-0.04, 0.64, 0.19), podV(0.03, 0.60, 0.175), T.seras - 0.3, T.marca - 0.25), 'podio', 0.9);
-  // 11 · cierre: la mesa entera desde arriba
-  shot(T.marca - 0.25, t => lerpV([0.04, DY + 1.25, 0.42, 0.04, DY, -0.02, 42], [0.04, DY + 1.38, 0.46, 0.04, DY, -0.02, 42], (t - T.marca + 0.25) / 3), 'cierre', 0.95);
+  // 11 · cierre (placa + «Pruébala gratis 5 días»): la mesa entera desde arriba, subiendo despacio hasta el último fotograma
+  shot(T.marca - 0.25, drift([0.04, DY + 1.25, 0.42, 0.04, DY, -0.02, 42], [0.015, DY + 1.42, 0.48, 0.015, DY, -0.02, 42], T.marca - 0.25, T.end), 'cierre', 0.95);
 }
 function curShot(t) { let s = SH[0]; for (const x of SH) if (t >= x.t0) s = x; return s; }
 const _m = new THREE.Matrix4();
@@ -677,14 +679,14 @@ function comentario(t) {                                             // «Coment
   rr(110, y - 58, 860, 116, 58); g.fillStyle = 'rgba(250,250,252,0.97)'; g.fill();
   g.beginPath(); g.arc(174, y, 36, 0, 7); g.fillStyle = '#d9dbe0'; g.fill();
   g.fillStyle = '#a7abb4'; g.beginPath(); g.arc(174, y - 10, 13, 0, 7); g.fill(); g.beginPath(); g.ellipse(174, y + 20, 22, 14, 0, Math.PI, 0); g.fill();
-  const s = 'Mi provincia es…', n = Math.round(s.length * pr(t, T.tuya - 0.1, 0.6));
+  const s = 'Mi provincia es…', n = Math.round(s.length * pr(t, T.comenta + 0.15, 0.55));
   if (n === 0) txt('Añade un comentario…', 234, y + 14, 40, '#8b8f98', 600);
   else {
     txt(s.slice(0, n), 234, y + 16, 48, '#14161a', 800);
     g.font = '800 48px Inter'; const cw = g.measureText(s.slice(0, n)).width;
     if (Math.floor(t * 2.4) % 2 === 0) { g.fillStyle = OR; g.fillRect(240 + cw, y - 22, 4, 48); }
   }
-  const ks = pr(t, T.tuya + 0.55, 0.15);
+  const ks = pr(t, T.comenta + 0.75, 0.15);                         // se envía
   g.beginPath(); g.arc(908, y, 36, 0, 7); g.fillStyle = ks > 0 ? OR : '#c9ccd3'; g.fill();
   g.fillStyle = '#FFFFFF'; g.beginPath(); g.moveTo(892, y - 18); g.lineTo(928, y); g.lineTo(892, y + 18); g.lineTo(898, y); g.closePath(); g.fill();
   g.restore();
@@ -728,6 +730,13 @@ async function overlay(t) {
     ring(V(POD.x, DY + 0.074 + 0.018, POD.z + 0.004), t, T.uno - 0.08, 0.6, 40, 150, OR, 8);
     comentario(t);
     captions(t);
+    // la placa: una banda oscura suave detrás de la placa, el lema y el botón (para que se lean sobre el mapa)
+    const ca = sm(T.marca - 0.1, T.marca + 0.3, t);
+    if (ca > 0) {
+      const gb = g.createLinearGradient(0, 640, 0, 1560);
+      gb.addColorStop(0, 'rgba(6,7,9,0)'); gb.addColorStop(0.22, 'rgba(6,7,9,0.5)'); gb.addColorStop(0.82, 'rgba(6,7,9,0.5)'); gb.addColorStop(1, 'rgba(6,7,9,0)');
+      g.save(); g.globalAlpha = ca; g.fillStyle = gb; g.fillRect(0, 640, W2, 920); g.restore();
+    }
     closing(t);
   }
   const fo = sm(T.end - 0.3, T.end, t); if (fo > 0) { g.globalAlpha = fo; g.fillStyle = '#000'; g.fillRect(0, 0, W2, H2); }
@@ -739,7 +748,7 @@ window.renderAt = async t => {
   update(t);
   renderer.setRenderTarget(rtMS); renderer.setClearColor(0x000000, 1); renderer.clear(); renderer.render(scene, cam);
   finMat.uniforms.tSrc.value = rtMS.texture; finMat.uniforms.uTime.value = t;
-  finMat.uniforms.uDim.value = (curShot(t).tag === 'cierre' ? mx(1, 0.5, sm(T.marca - 0.2, T.marca + 0.25, t)) : 1) * (1 - sm(T.end - 0.3, T.end, t));
+  finMat.uniforms.uDim.value = (curShot(t).tag === 'cierre' ? mx(1, 0.45, sm(T.marca - 0.2, T.marca + 0.25, t)) : 1) * (1 - sm(T.end - 0.3, T.end, t));
   renderer.setRenderTarget(null); renderer.render(finScene, quadCam);
   await overlay(t);
 };
