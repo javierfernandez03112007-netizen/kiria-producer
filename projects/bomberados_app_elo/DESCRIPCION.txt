@@ -9,7 +9,7 @@ Se llama RANKING ELO. Y está en BOMBERADOS.
 
 👇 ¿Serás tú el número 1 de tu provincia? Comenta la tuya.
 
-🚒 BOMBERADOS. Enlace en la bio.
+🚒 BOMBERADOS. Pruébala gratis 5 días: enlace en la bio.
 
 #bomberos #oposicionesbombero #opositores #oposiciones #ranking #testoposiciones #bomberados
 
@@ -17,7 +17,7 @@ Se llama RANKING ELO. Y está en BOMBERADOS.
 
 Versión corta (TikTok):
 
-🇪🇸 Si opositas a bombero, hay un número que dice tu nivel frente a toda España: el ranking ELO de BOMBERADOS. Cada partida cuenta. ¿Serás tú el número 1 de tu provincia? Comenta la tuya 👇 #bomberos #oposicionesbombero #bomberados
+🇪🇸 Si opositas a bombero, hay un número que dice tu nivel frente a toda España: el ranking ELO de BOMBERADOS. Cada partida cuenta. ¿Serás tú el número 1 de tu provincia? Comenta la tuya 👇 Pruébala gratis 5 días. #bomberos #oposicionesbombero #bomberados
 
 ---
 
@@ -29,4 +29,4 @@ NOTAS PARA LA ENTREGA (no publicar):
 - Serie «DÍA 5/7» de Adrián Luna (Notion, fila «VIERNES 4», vídeo 1), con las pautas de Javi del 1 dic y ≤ 35 s: mismas funciones que el texto de Adrián (ranking ELO, ganar a uno con más puntos suma más, perder resta, ranking provincial y nacional, retar), sin añadir ninguna.
 - Las cifras de ELO en pantalla (1.200, 1.450, +26, 1.050, −23) son de EJEMPLO, calculadas con la fórmula Elo clásica (K = 32): cambiarlas por las reales si llega la grabación.
 - Pantallas del ranking, del duelo y del botón de retar: recreadas con el estilo de la app (faltan grabaciones).
-- Sin «prueba gratis 5 días» (serie de anuncios).
+- La toma de Javi (12 dic 09:47) acaba con «Pruébala gratis cinco días», que no estaba en el guion: se ha dejado (píldora en la placa final). CONFIRMAR con Adrián que la prueba de 5 días existe (la web no la menciona; ver bomberados/WEB_ELITE.md); si no, se corta la frase y la píldora.
