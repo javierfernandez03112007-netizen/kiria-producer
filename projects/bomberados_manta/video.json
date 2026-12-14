@@ -7,5 +7,221 @@
   "count_line": 0,
   "cortar": false,
   "pause_def": 0.45
+ },
+ "realce": [
+  "marca",
+  "prueba"
+ ],
+ "portada": {
+  "titulo": "¿POR QUÉ ESTA MANTA?",
+  "etiqueta": "¿PREPARAS BOMBEROS?",
+  "t": 1.0,
+  "oscurecer": true
+ },
+ "mezcla": {
+  "sfx": 0.85,
+  "ganancia": 0.0
+ },
+ "cues": {
+  "por": [
+   "Por",
+   1,
+   1
+  ],
+  "manta1": [
+   "manta",
+   1,
+   1
+  ],
+  "cable1": [
+   "cable",
+   1,
+   1
+  ],
+  "cabrestante": [
+   "cabrestante",
+   1,
+   1
+  ],
+  "siempre": [
+   "Siempre",
+   1,
+   2
+  ],
+  "colocar": [
+   "colocar",
+   1,
+   2
+  ],
+  "algo": [
+   "algo",
+   1,
+   2
+  ],
+  "peso": [
+   "peso",
+   1,
+   2
+  ],
+  "sobre": [
+   "sobre",
+   1,
+   2
+  ],
+  "cable2": [
+   "cable",
+   1,
+   2
+  ],
+  "una2": [
+   "una",
+   1,
+   2
+  ],
+  "manta2": [
+   "manta",
+   1,
+   2
+  ],
+  "asi": [
+   "Así",
+   1,
+   3
+  ],
+  "si3": [
+   "si",
+   1,
+   3
+  ],
+  "rompe": [
+   "rompe",
+   1,
+   3
+  ],
+  "cae": [
+   "cae",
+   1,
+   3
+  ],
+  "suelo": [
+   "suelo",
+   1,
+   3
+  ],
+  "y3": [
+   "y",
+   1,
+   3
+  ],
+  "neutraliza": [
+   "neutraliza",
+   1,
+   3
+  ],
+  "efecto": [
+   "efecto",
+   1,
+   3
+  ],
+  "latigo": [
+   "látigo",
+   1,
+   3
+  ],
+  "lo": [
+   "Lo",
+   1,
+   4
+  ],
+  "sabias": [
+   "sabías",
+   1,
+   4
+  ],
+  "comenta": [
+   "Comenta",
+   1,
+   4
+  ],
+  "si4": [
+   "sí",
+   1,
+   4
+  ],
+  "no4": [
+   "no",
+   1,
+   4
+  ],
+  "todavia": [
+   "Todavía",
+   1,
+   5
+  ],
+  "apuntes": [
+   "apuntes",
+   1,
+   5
+  ],
+  "nunca": [
+   "nunca",
+   1,
+   5
+  ],
+  "temario": [
+   "temario",
+   1,
+   6
+  ],
+  "marca": [
+   "Élite",
+   1,
+   6
+  ],
+  "resumido": [
+   "resumido",
+   1,
+   6
+  ],
+  "organizado": [
+   "organizado",
+   1,
+   6
+  ],
+  "actualizado": [
+   "actualizado",
+   1,
+   6
+  ],
+  "pagas": [
+   "Pagas",
+   1,
+   7
+  ],
+  "prueba": [
+   "75",
+   1,
+   7
+  ],
+  "mes": [
+   "mes",
+   1,
+   7
+  ],
+  "todo": [
+   "todo",
+   1,
+   7
+  ],
+  "minuto": [
+   "minuto",
+   1,
+   7
+  ],
+  "pdf": [
+   "PDF",
+   1,
+   7
+  ]
  }
 }
