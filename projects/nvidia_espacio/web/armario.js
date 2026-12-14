@@ -12,13 +12,18 @@
 // barata (solo mueve, escala y cambia uniformes, matrices y colores de instancias: se puede llamar en cada subfotograma).
 //   encendidos  0–72 (0)  GPU encendidas, en orden: la bandeja de arriba primero, de izquierda a derecha (vista desde el frente), y hacia
 //                         abajo (la ola «de arriba abajo»). Con decimales, la que se está encendiendo sube poco a poco, con un pequeño golpe
-//                         de brillo al llegar. Con cada bandeja: sus 2 CPU (más tenues), sus dos luces del frente y la luz azulada que
-//                         dejan los chips en el techo de la bandeja de encima. Brillo blanco frío con un toque azul (florece).
+//                         de brillo al llegar. Con cada bandeja: sus 2 CPU (más tenues), la barra de luz del frente, el piloto (de ámbar a
+//                         blanco azulado), las luces de sus 8 discos, la luz de los chips en lo que los rodea y unas manchas azuladas suaves
+//                         en la cara de abajo de la bandeja de encima. Brillo blanco frío con un toque azul (florece). Cuando la ola pasa por
+//                         el medio (≈ 39–41) se encienden las luces de enlace de los conmutadores, de izquierda a derecha.
 //   contados    0–72 (0)  el contador «0 → 72»: la GPU número i destella cuando contados pasa por i y el destello se apaga en las ≈ 6
 //                         siguientes (mismo orden que encendidos): una onda de destellos que baja por el armario. 0 = sin destellos.
-//   brillo      0–1 (1)   multiplica todo lo que brilla (chips, luces de las bandejas).
-//   leds        0–1 (1)   luces de reposo de los estantes de corriente (ámbar) y de los conmutadores (azul tenue): ayudan a leer la
-//                         silueta de noche, con los chips apagados.
+//   brillo      ≥ 0 (1)   multiplica todo lo que brilla con los chips (chips, barras y pilotos encendidos, discos, enlaces y las líneas de
+//                         luz); sin tope: tramo8.js lo sube a 2,5 un momento.
+//   leds        0–2 (1)   lo que se ve de noche con los chips apagados: líneas de luz del frente (cantos de los postes, techo y base), del
+//                         canto libre y el de arriba de la puerta y, más tenues, del contorno de cada lado; pilotos ámbar de las bandejas y
+//                         de los estantes de corriente, azules de los conmutadores y tenues de los discos. 0 = todo apagado. Las líneas se
+//                         apagan con el pliegue (0,80–0,90): en la caja no hay ninguna.
 //   puertas     0–1 (1)   la puerta delantera (malla negra perforada con su maneta, bisagras a la izquierda): 0 cerrada, 1 abierta 110°.
 //   cables      s (0)     tiempo (segundos) de las ondas de los 8 cables sueltos (salen por detrás y por debajo): ondean despacio como
 //                         algas, con ondas que viajan hacia la punta. Se recogen solos con el pliegue.
@@ -38,9 +43,16 @@
 //                         tercios (y = ±0,375).
 // ANCLAS (THREE.Vector3 en coordenadas del grupo; set() las mueve con las piezas): centro, chipsArriba (la primera GPU de la bandeja de
 //   arriba), chipsMedio (la bandeja 9), puerta (la maneta), cables (de donde salen), caja (centro de la caja), cajaArriba (encima del
-//   techo), placa (la placa blanca), puertos (entre los dos conectores), fantasmaArriba (arriba del armario dibujado).
+//   techo), placa (la placa blanca), puertos (entre los dos conectores), fantasmaArriba (arriba del armario dibujado), contando (la GPU
+//   que destella ahora con «contados»: para que la cámara siga la onda, que de 36 a 72 va por las bandejas de abajo) y encendiendo (la
+//   GPU que se está encendiendo con «encendidos»).
+// DEVUELVE { grupo, set, anclas, materiales (las copias, por si hay que retocar algo), realce }.
+//   realce (THREE.Vector3, por defecto 1,5 · 0,22 · 0): el realce de la manta dorada y de las cintas: x = dos luces suaves pegadas a la
+//   cámara (arriba a la derecha y abajo a la izquierda; el Sol vale 4,2), y = canto cálido de Fresnel. Solo actúa donde el Sol y el relleno
+//   no llegan (de noche o a contraluz el metal solo refleja el negro del espacio y la caja salía como un bloque negro). 0, 0 = metal sin ayuda.
 // Térmico (termico.js): todos los materiales son copias de los de materiales.js con TM.termizar (chips 0,85; placas 0,6; marco 0,3;
-//   mantas 0,22; placa blanca 0,45; cables 0,35). No toca los materiales compartidos.
+//   mantas 0,22; placa blanca 0,45; cables 0,35). No toca los materiales compartidos. Coste: ≈ 99.000 triángulos (≈ 39.000 dan sombra),
+//   167 mallas (21 con instancias).
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 
@@ -207,10 +219,11 @@ export function crearArmario(THREE, MT, TM) {
   function retocar(m, o = {}) {
     m.defines = { ...(m.defines || {}) };
     if (o.ao) m.defines.ARM_AO = ''; if (o.luz) m.defines.ARM_LUZ = ''; if (o.glow) m.defines.ARM_GLOW = ''; if (o.spill) m.defines.ARM_SPILL = '';
+    if (o.realce) m.defines.ARM_REALCE = '';
     const U = { uOcZ: { value: new THREE.Vector2(-0.36, 0.40) }, uOcMin: { value: o.ocMin ?? 0.14 }, uLuzCol: { value: new THREE.Color(0.45, 0.66, 1.0).multiplyScalar(0.05) },
       uSpill: { value: new THREE.Color(0.45, 0.66, 1.0).multiplyScalar(o.spill || 0) } };
     m.onBeforeCompile = sh => {
-      Object.assign(sh.uniforms, U);
+      Object.assign(sh.uniforms, U, { uRealce: REALCE });
       sh.vertexShader = sh.vertexShader
         .replace('#include <common>', `#include <common>
           varying float vArmZ;
@@ -241,7 +254,7 @@ export function crearArmario(THREE, MT, TM) {
           }`);
       sh.fragmentShader = sh.fragmentShader
         .replace('#include <common>', `#include <common>
-          varying float vArmZ; uniform vec2 uOcZ; uniform float uOcMin; uniform vec3 uLuzCol;
+          varying float vArmZ; uniform vec2 uOcZ; uniform float uOcMin; uniform vec3 uLuzCol; uniform vec3 uRealce;
           #ifdef ARM_LUZ
             varying vec4 vArmLuz; varying vec2 vArmXZ;
             float armBajo(vec2 c){ vec2 d = vArmXZ - c; float k = 0.0055 / (0.0055 + dot(d, d)); return k * sqrt(k); }
@@ -270,6 +283,24 @@ export function crearArmario(THREE, MT, TM) {
                     + 0.5 * armUno(q, n, vec3(${XC[0]}, 0.0125, ${ZC}), vArmG4.y) + 0.5 * armUno(q, n, vec3(${XC[1]}, 0.0125, ${ZC}), vArmG4.w);
             totalEmissiveRadiance += uSpill * s * (diffuseColor.rgb + 0.025); }
           #endif`)
+        .replace('#include <lights_fragment_maps>', `#include <lights_fragment_maps>
+          #ifdef ARM_REALCE
+          { // realce de la manta (y de las cintas): dos luces suaves pegadas a la cámara (arriba a la derecha y abajo a la izquierda; la de
+            // relleno de nucleo.js llega de arriba a la izquierda) y un canto cálido de Fresnel, solo donde el Sol y el relleno no llegan:
+            // de noche o a contraluz las arrugas siguen chispeando en oro (el metal solo refleja el entorno, y de noche es negro)
+            vec3 ya = reflectedLight.directSpecular + reflectedLight.directDiffuse;
+            float falta = 1.0 - smoothstep(0.04, 0.5, dot(ya, vec3(0.2126, 0.7152, 0.0722)));
+            if (falta > 0.001) {
+              IncidentLight rl; rl.visible = true;
+              rl.direction = normalize(vec3(0.55, 0.5, 0.67)); rl.color = vec3(1.0, 0.95, 0.88) * (uRealce.x * falta);
+              RE_Direct(rl, geometryPosition, geometryNormal, geometryViewDir, geometryClearcoatNormal, material, reflectedLight);
+              rl.direction = normalize(vec3(-0.6, -0.3, 0.74)); rl.color = vec3(1.0, 0.95, 0.88) * (0.65 * uRealce.x * falta);
+              RE_Direct(rl, geometryPosition, geometryNormal, geometryViewDir, geometryClearcoatNormal, material, reflectedLight);
+              float nvr = saturate(dot(geometryNormal, geometryViewDir));
+              totalEmissiveRadiance += diffuseColor.rgb * (uRealce.y * falta * pow(1.0 - nvr, 3.0));
+            }
+          }
+          #endif`)
         .replace('#include <aomap_fragment>', `#include <aomap_fragment>
           #ifdef ARM_AO
           { float oc = mix(uOcMin, 1.0, smoothstep(uOcZ.x, uOcZ.y, vArmZ));
@@ -284,11 +315,14 @@ export function crearArmario(THREE, MT, TM) {
   }
 
   // ---------------------------------------------------------------- materiales (copias: no se tocan los compartidos)
+  // realce de la manta dorada y las cintas (ver retocar): x = luces pegadas a la cámara (el Sol vale 4,2), y = canto de Fresnel; 0, 0 =
+  // metal «de verdad» (a contraluz y de noche, casi negro). Se devuelve como A.realce para retocarlo desde fuera
+  const REALCE = { value: new THREE.Vector3(1.5, 0.22, 0) };
   const tDado = texDado(THREE);
   const M = {
     // (el negro de materiales.js es de terciopelo (albedo 0,6 %): de noche, con la luz de relleno, el armario era una silueta sin nada;
     //  el anodizado negro de verdad refleja un 2–3 %. Los metales, sin el mapa de cepillado: aquí eran espejos que solo reflejaban el negro)
-    negro: termo(cp(MT.aluNegro, { color: new THREE.Color(0x1d2025), roughness: 0.4, clearcoatRoughness: 0.3 }), 0.3),
+    negro: termo(cp(MT.aluNegro, { color: new THREE.Color(0x1d2025), roughness: 0.4, clearcoat: 0.7, clearcoatRoughness: 0.07 }), 0.3),
     negroInt: termo(retocar(cp(MT.aluNegro, { color: new THREE.Color(0x16181c) }), { ao: true, luz: true, spill: 1.0 }), 0.55),
     frenteC: termo(cp(MT.aluNegro, { color: blanco(), map: texFrenteC(THREE) }), 0.5),
     frenteS: termo(cp(MT.aluNegro, { color: blanco(), map: texFrenteS(THREE) }), 0.5),
@@ -304,13 +338,15 @@ export function crearArmario(THREE, MT, TM) {
     metal: termo(cp(MT.aluGris, { roughnessMap: null, roughness: 0.4 }), 0.3),
     goma: termo(retocar(cp(MT.goma), { ao: true, spill: 1.6 }), 0.5),
     gomaExt: termo(cp(MT.goma), 0.3),
-    // goma negra: brillo estrecho y flojo (a contraluz, con el brillo ancho, los cables parecían de color crema)
-    cable: termo(cp(MT.cable, { roughness: 0.4, clearcoat: 0, specularIntensity: 0.45 }), 0.35),
+    // goma negra satinada
+    cable: termo(cp(MT.cable, { roughness: 0.45, clearcoat: 0.15, clearcoatRoughness: 0.35, specularIntensity: 0.7 }), 0.35),
     acero: termo(cp(MT.acero, { roughnessMap: null, roughness: 0.36, anisotropy: 0 }), 0.3),
-    oro: termo(cp(MT.oro, { normalMap: MT.normalArrugas(11, 3) }), 0.22),
-    cinta: termo(cp(MT.mliPlata, { normalScale: new THREE.Vector2(0.18, 0.18), roughness: 0.32 }), 0.22),
+    oro: termo(retocar(cp(MT.oro, { normalMap: MT.normalArrugas(11, 3), roughness: 0.28 }), { realce: true }), 0.22),
+    cinta: termo(retocar(cp(MT.mliPlata, { normalScale: new THREE.Vector2(0.18, 0.18), roughness: 0.32 }), { realce: true }), 0.22),
     blanco: termo(cp(MT.blanco), 0.45),
-    malla: termo(cp(MT.aluNegro, { alphaMap: texMalla(THREE, [1, 1]), transparent: true, depthWrite: false, side: THREE.DoubleSide }), 0.3),
+    // chapa perforada pintada (mate, sin barniz: con brillo, a contraluz rasante el Sol la volvía un espejo blanco)
+    malla: termo(cp(MT.aluNegro, { color: new THREE.Color(0x1a1c20), roughness: 0.62, clearcoat: 0, metalness: 0.2, specularIntensity: 0.55, alphaMap: texMalla(THREE, [1, 1]),
+      transparent: true, depthWrite: false, side: THREE.DoubleSide }), 0.3),
     riel: termo(cp(MT.aluNegro, { color: blanco(), map: texRiel(THREE, [1, 16]) }), 0.3),
     techo: termo(cp(MT.aluNegro, { color: blanco(), map: texTecho(THREE) }), 0.3),
     lomo: termo(cp(MT.aluNegro, { color: blanco(), map: texLomo(THREE, [1, 30]) }), 0.5),
@@ -476,7 +512,10 @@ export function crearArmario(THREE, MT, TM) {
   const LEDL = [];
   // C: barra (se enciende con sus GPU) y piloto (ámbar en reposo, blanco azulado al encenderse); S: 4 de estado (azul en reposo) y 8 de
   // enlace entre los puertos (se encienden cuando la ola pasa por el medio); P: 6 ámbar (una por fuente)
-  SC.forEach((s, t) => { LEDL.push({ s, x: -0.0886, y: 0.0105, w: 0.0125, h: 0.0034, tipo: 'C', k: t }); LEDL.push({ s, x: 0.082, y: 0.0105, w: 0.0045, h: 0.0034, tipo: 'Cr', k: t }); });
+  SC.forEach((s, t) => {
+    LEDL.push({ s, x: -0.0886, y: 0.0105, w: 0.0125, h: 0.0034, tipo: 'C', k: t }); LEDL.push({ s, x: 0.082, y: 0.0105, w: 0.0105, h: 0.0034, tipo: 'Cr', k: t });
+    for (let j = 0; j < 8; j++) LEDL.push({ s, x: (582 + j * 52) / 1536 * TB - TB / 2, y: 0.0042, w: 0.0062, h: 0.0012, tipo: 'D', k: t, j });   // discos E1.S
+  });
   SS.forEach((s, k) => {
     for (let j = 0; j < 4; j++) LEDL.push({ s, x: 0.1595 + j * 0.0095, y: 0.0092, w: 0.0055, h: 0.0034, tipo: 'S', k });
     for (let j = 0; j < 8; j++) LEDL.push({ s, x: (318 + 62 * (2 * j + 1)) / 1536 * TB - TB / 2, y: 0.0092, w: 0.0019, h: 0.0062, tipo: 'L', k, j });
@@ -491,14 +530,18 @@ export function crearArmario(THREE, MT, TM) {
   const tele = [];                                                       // tramos telescópicos: { m, lado, x0, dx } (lado 1 arriba, −1 abajo)
   const conPivote = (g, lado) => g.translate(0, -lado * LT / 2, 0);      // el pivote en el extremo de fuera (el que se lleva el techo o la base)
   const M_LINEA = new THREE.MeshBasicMaterial({ color: 0xffffff }); termo(M_LINEA, 0.4);   // líneas de luz del frente de los postes
+  const M_LADO = new THREE.MeshBasicMaterial({ color: 0xffffff }); termo(M_LADO, 0.4);     // las de los lados (más tenues): de noche, el
+  // lado sin luz era un agujero negro; con su contorno (canto de atrás, techo y base) el armario se lee como una caja
   for (const sx of [-1, 1]) for (const sz of [-1, 1]) {
     const pc = pieza(new RoundedBoxGeometry(0.045, 2 * YC, 0.045, 2, 0.008), M.negro, est); pc.position.set(sx * XP, 0, sz * ZP);
     for (const lado of [1, -1]) {
       const m = pieza(conPivote(new RoundedBoxGeometry(0.041, LT, 0.041, 2, 0.007), lado), M.negro, lado > 0 ? arriba : abajo);
       m.position.set(sx * XP, lado * YI, sz * ZP); tele.push({ m, lado });
-      if (sz > 0) { const l = new THREE.Mesh(conPivote(new THREE.BoxGeometry(0.0026, LT - 0.02, 0.0008), lado), M_LINEA); l.position.set(-sx * 0.0125, 0, 0.0209); m.add(l); }
+      if (sz > 0) { const l = new THREE.Mesh(conPivote(new THREE.BoxGeometry(0.0026, LT - 0.02, 0.0008), lado), M_LINEA); l.position.set(sx * 0.0125, 0, 0.0209); m.add(l); }
+      else { const l = new THREE.Mesh(conPivote(new THREE.BoxGeometry(0.0008, LT - 0.02, 0.0026), lado), M_LADO); l.position.set(sx * 0.0209, 0, -0.0125); m.add(l); }
     }
-    if (sz > 0) { const l = new THREE.Mesh(new THREE.BoxGeometry(0.0026, 2 * YC - 0.03, 0.0008), M_LINEA); l.position.set(-sx * 0.0145, 0, 0.0229); pc.add(l); }
+    if (sz > 0) { const l = new THREE.Mesh(new THREE.BoxGeometry(0.0026, 2 * YC - 0.03, 0.0008), M_LINEA); l.position.set(sx * 0.0145, 0, 0.0229); pc.add(l); }
+    else { const l = new THREE.Mesh(new THREE.BoxGeometry(0.0008, 2 * YC - 0.03, 0.0026), M_LADO); l.position.set(sx * 0.0229, 0, -0.0145); pc.add(l); }
     // riel de montaje con agujeros cuadrados (detrás del poste, hacia dentro)
     const zr = sz * 0.4945;
     pieza(new THREE.BoxGeometry(0.022, 2 * YC, 0.003), M.riel, est, false).position.set(sx * 0.252, 0, zr);
@@ -519,7 +562,10 @@ export function crearArmario(THREE, MT, TM) {
   // techo (con rejillas, cáncamos y entrada de cables) y base (con ruedas y patas que se esconden)
   pieza(new RoundedBoxGeometry(W, TAPA, D, 2, 0.012), M.negro, arriba).position.y = YI + TAPA / 2;
   pieza(new THREE.BoxGeometry(0.44, 0.0008, 0.77), M.techo, arriba, false).position.y = YI + TAPA + 0.0004;
-  for (const [g, y] of [[arriba, YI + TAPA / 2], [abajo, -YI - TAPA / 2]]) { const l = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.0026, 0.0008), M_LINEA); l.position.set(0, y, D / 2 + 0.0004); g.add(l); }
+  for (const [g, y] of [[arriba, YI + TAPA / 2], [abajo, -YI - TAPA / 2]]) {
+    const l = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.0026, 0.0008), M_LINEA); l.position.set(0, y, D / 2 + 0.0004); g.add(l);
+    for (const sx of [-1, 1]) { const ll = new THREE.Mesh(new THREE.BoxGeometry(0.0008, 0.0026, D - 0.05), M_LADO); ll.position.set(sx * (W / 2 + 0.0004), y, 0); g.add(ll); }
+  }
   {
     const k = Kit();
     for (const sx of [-1, 1]) for (const sz of [-1, 1]) {
@@ -556,9 +602,16 @@ export function crearArmario(THREE, MT, TM) {
     k.caja(WD, 0.028, 0.014, WD / 2, oy + h / 2 - 0.014, -0.007).caja(WD, 0.028, 0.014, WD / 2, oy - h / 2 + 0.014, -0.007)
       .caja(0.026, h - 0.056, 0.014, 0.013, oy, -0.007).caja(0.026, h - 0.056, 0.014, WD - 0.013, oy, -0.007);
     pieza(k.unir(), M.negro, g);
+    // línea de luz en el canto libre (abierta 110°, ese canto mira hacia delante: dibuja la puerta en la oscuridad)
+    const tira = new THREE.Mesh(new THREE.BoxGeometry(0.0008, h - 0.014, 0.0045), M_LINEA); tira.position.set(WD + 0.0004, oy, -0.007); g.add(tira);
+    if (piv) { const t2 = new THREE.Mesh(new THREE.BoxGeometry(WD - 0.03, 0.0008, 0.0045), M_LINEA); t2.position.set(WD / 2 + 0.008, piv * 0.0004, -0.007); g.add(t2); }
     const pg = new THREE.PlaneGeometry(WD - 0.04, h - 0.04), p = pg.attributes.position, uv = pg.attributes.uv;
     for (let i = 0; i < p.count; i++) uv.setXY(i, p.getX(i) / 0.024, p.getY(i) / 0.024);
-    const ml = new THREE.Mesh(pg, M.malla); ml.position.set(WD / 2, oy, -0.007); ml.receiveShadow = true; g.add(ml);
+    // los tramos de arriba y abajo encogen al plegarse: su chapa lleva su propia copia del mapa (repeat.y = escala: agujeros redondos)
+    let mat = M.malla;
+    if (piv) { mat = M.malla.clone(); mat.alphaMap = M.malla.alphaMap.clone(); termo(mat, 0.3); }
+    const ml = new THREE.Mesh(pg, mat); ml.position.set(WD / 2, oy, -0.007); ml.receiveShadow = true; g.add(ml);
+    g.userData.mapa = piv ? mat.alphaMap : null;
     puerta.add(g); return g;
   }
   const pMedio = tramoPuerta(2 * YC, 0), pArriba = tramoPuerta(LT, 1), pAbajo = tramoPuerta(LT, -1);
@@ -647,7 +700,7 @@ export function crearArmario(THREE, MT, TM) {
     const p1 = new THREE.Vector3().crossVectors(d, Math.abs(d.z) < 0.9 ? V(0, 0, 1) : V(1, 0, 0)).normalize(), p2 = new THREE.Vector3().crossVectors(d, p1).normalize();
     const nv = (NCAB + 1) * (RCAB + 1), pos = new Float32Array(nv * 3), nor = new Float32Array(nv * 3), uv = new Float32Array(nv * 2), idx = [];
     for (let k = 0; k <= NCAB; k++) for (let j = 0; j <= RCAB; j++) { const o = k * (RCAB + 1) + j; uv[o * 2] = k / NCAB * c.L * 8; uv[o * 2 + 1] = j / RCAB; }
-    for (let k = 0; k < NCAB; k++) for (let j = 0; j < RCAB; j++) { const q = k * (RCAB + 1) + j, w = q + RCAB + 1; idx.push(q, w, q + 1, w, w + 1, q + 1); }
+    for (let k = 0; k < NCAB; k++) for (let j = 0; j < RCAB; j++) { const q = k * (RCAB + 1) + j, w = q + RCAB + 1; idx.push(q, q + 1, w, w, q + 1, w + 1); }   // caras hacia fuera
     const g = new THREE.BufferGeometry();
     g.setAttribute('position', new THREE.BufferAttribute(pos, 3).setUsage(THREE.DynamicDrawUsage));
     g.setAttribute('normal', new THREE.BufferAttribute(nor, 3).setUsage(THREE.DynamicDrawUsage));
@@ -684,11 +737,11 @@ export function crearArmario(THREE, MT, TM) {
   }
   // ---------------------------------------------------------------- anclas
   const anclas = { centro: V(0, 0, 0), chipsArriba: V(), chipsMedio: V(), puerta: V(), cables: V(...CAB[0].a), caja: V(0, 0, 0), cajaArriba: V(0, HC / 2, 0),
-    placa: V(), puertos: V(), fantasmaArriba: V(0, YF, 0) };
+    placa: V(), puertos: V(), fantasmaArriba: V(0, YF, 0), contando: V(), encendiendo: V() };
 
   // ---------------------------------------------------------------- set(estado)
   const _m = new THREE.Matrix4(), _m2 = new THREE.Matrix4(), _q = new THREE.Quaternion(), _s = new THREE.Vector3(), _p = new THREE.Vector3(), _b = new THREE.Vector3(),
-    _c = new THREE.Color(), _y = V(0, 1, 0);
+    _c = new THREE.Color(), _c2 = new THREE.Color(), _y = V(0, 1, 0);
   const G = new Float32Array(108), FR = new Float32Array(18);
   const COL = { C: new THREE.Color(0.50, 0.84, 1.0), S: new THREE.Color(0.32, 0.62, 1.0), P: new THREE.Color(1.0, 0.56, 0.20), off: new THREE.Color(0.016, 0.017, 0.019) };
   const asiento = (x, a, n) => (x <= 0 || x >= 1) ? 0 : a * Math.sin(n * Math.PI * x) * Math.exp(-5 * x);
@@ -742,6 +795,7 @@ export function crearArmario(THREE, MT, TM) {
     puerta.rotation.y = -(THREE.MathUtils.degToRad(110) * pu * (1 - cierre) + reb * pu);
     pArriba.position.set(0, yT, -0.016 * paso); pArriba.scale.y = Math.max(1e-3, kT);
     pAbajo.position.set(0, yB, -0.016 * paso); pAbajo.scale.y = Math.max(1e-3, kB);
+    pArriba.userData.mapa.repeat.y = pArriba.scale.y; pAbajo.userData.mapa.repeat.y = pAbajo.scale.y;
     maneta.position.z = -0.034 * sm(pl, 0.85, 0.88);
 
     // 3) los chips: encendido (con golpe al llegar) + destello del contador; CPU con su vecina; luz en la bandeja de encima
@@ -749,7 +803,7 @@ export function crearArmario(THREE, MT, TM) {
       const d = enc - i, c = con - i;
       const g = d <= 0 ? 0 : (d >= 1 ? 1 : d * d * (3 - 2 * d)) * (1 + 0.45 * Math.exp(-Math.pow((d - 1.05) / 0.55, 2)));
       const fl = c <= 0 ? 0 : (c < 0.3 ? c / 0.3 : Math.exp(-(c - 0.3) * 0.8)) * (1 - sm(c, 5, 6.5));
-      G[i] = br * (g + 2.4 * fl);
+      G[i] = br * (g + 4.0 * fl);
     }
     for (let j = 0; j < 36; j++) G[72 + j] = 0.5 * G[(j >> 1) * 4 + 1 + 2 * (j & 1)];
     aGlow.array.set(G); aGlow.needsUpdate = true; G4.array.set(G.subarray(0, 72)); G4.needsUpdate = true;
@@ -771,15 +825,17 @@ export function crearArmario(THREE, MT, TM) {
       const l = LEDL[i]; let k, col;
       tr(AL, i, l.x, Y[l.s] + l.y, 0.5006, l.w, l.h, 1);
       if (l.tipo === 'C') { k = (4.0 * sm(enc - 4 * l.k, 0, 0.6) + 0.6 * Math.max(0, FR[l.k] - 1)) * br; col = COL.C; }
-      else if (l.tipo === 'Cr') { const u = sm(enc - 4 * l.k, 0, 0.6); _c.copy(COL.P).multiplyScalar(1.5 * lz * (1 - u)).addScaledVector(COL.C, 3.0 * br * u).add(COL.off).toArray(CLR, i * 3); continue; }
+      else if (l.tipo === 'Cr') { const u = sm(enc - 4 * l.k, 0, 0.6); _c.copy(COL.P).multiplyScalar(1.5 * lz * (1 - u)).add(_c2.copy(COL.C).multiplyScalar(3.0 * br * u)).add(COL.off).toArray(CLR, i * 3); continue; }
       else if (l.tipo === 'S') { k = Math.max(1.4 * lz, 3.2 * br * sm(enc, 39.2 + l.k * 0.12, 40 + l.k * 0.12)); col = COL.S; }
+      else if (l.tipo === 'D') { k = Math.max(0.55 * lz, 1.8 * br * sm(enc - 4 * l.k, 0.2 + l.j * 0.06, 0.8 + l.j * 0.06)); col = COL.S; }
       else if (l.tipo === 'L') { k = Math.max(0.35 * lz, 2.4 * br * sm(enc, 39.0 + l.j * 0.11 + l.k * 0.05, 39.6 + l.j * 0.11 + l.k * 0.05)); col = COL.C; }
       else { k = 1.8 * lz; col = COL.P; }
       _c.copy(col).multiplyScalar(k).add(COL.off).toArray(CLR, i * 3);
     }
     iLed.instanceMatrix.needsUpdate = true; iLed.instanceColor.needsUpdate = true;
     const kl = lz * (1 - sm(pl, 0.80, 0.90));
-    M_LINEA.visible = kl > 0.001; M_LINEA.color.copy(COL.C).multiplyScalar(kl * (1.6 + 0.9 * br * sm(enc, 0, 4)));
+    M_LINEA.visible = M_LADO.visible = kl > 0.001; M_LINEA.color.copy(COL.C).multiplyScalar(kl * (1.6 + 0.9 * br * sm(enc, 0, 4)));
+    M_LADO.color.copy(M_LINEA.color).multiplyScalar(0.55);
 
     // 5) la piel de la caja: mantas, cintas, botones, placa blanca y conectores
     const kx = eo(sm(pl, 0.78, 0.90)), kb = eo(sm(pl, 0.80, 0.92)), kf = eo(sm(pl, 0.86, 0.95));
@@ -819,6 +875,8 @@ export function crearArmario(THREE, MT, TM) {
     // 8) anclas (en coordenadas del grupo)
     anclas.chipsArriba.set(XG[0], (Y[SC[0]] + 0.0125) * sy, ZG);
     anclas.chipsMedio.set(XG[1], (Y[SC[8]] + 0.0125) * sy, ZG);
+    { const ic = Math.min(71, Math.max(0, Math.floor(con))), ie = Math.min(71, Math.max(0, Math.floor(enc)));
+      anclas.contando.set(XG[ic & 3], (Y[SC[ic >> 2]] + 0.0125) * sy, ZG); anclas.encendiendo.set(XG[ie & 3], (Y[SC[ie >> 2]] + 0.0125) * sy, ZG); }
     { const a = puerta.rotation.y, px = 0.497, pz = 0.03 + maneta.position.z;
       anclas.puerta.set(puerta.position.x + px * Math.cos(a) + pz * Math.sin(a), 0, puerta.position.z - px * Math.sin(a) + pz * Math.cos(a)); }
     anclas.cajaArriba.set(0, (yT + TAPA) * sy + 0.01, 0);
@@ -827,5 +885,5 @@ export function crearArmario(THREE, MT, TM) {
     anclas.cables.set(CAB[0].a[0], (yB - TAPA) * sy, CAB[0].a[2]);
   }
   set({});
-  return { grupo, set, anclas, materiales: M };
+  return { grupo, set, anclas, materiales: M, realce: REALCE.value };
 }

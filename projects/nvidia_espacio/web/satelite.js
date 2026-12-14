@@ -10,33 +10,47 @@
 // está detrás de la caja (−z). Simetría de 180° alrededor de z: ala derecha (+x) y radiador de arriba (+y, con su bisagra en la arista +x)
 // por un lado; ala izquierda (−x) y radiador de abajo (−y, bisagra en la arista −x) por el otro. Envergadura desplegada ≈ 16 m; de
 // punta a punta de los radiadores ≈ 7,1 m.
-// set(estado): números; lo que falta toma su valor por defecto; el mismo estado da la misma imagen (sin relojes; azar con semilla).
-//   alas        0–1 (1)   alas solares. 0 = plegadas contra el cuerpo; 0–0,35 el yugo sale y el paquete se abre del cuerpo; 0,3–0,96 los
-//                         paneles se abren uno tras otro en acordeón; 1 = planas, mirando al Sol
+// set(estado): números; lo que falta toma su valor por defecto; el mismo estado da la misma imagen (sin relojes; azar con semilla). Es
+// barato (solo mueve piezas y uniformes): se puede llamar varias veces por fotograma (subfotogramas del desenfoque de movimiento).
+//   alas        0–1 (1)   alas solares. 0 = plegadas contra el cuerpo; 0–0,32 el yugo sale y el paquete se abre del cuerpo; 0,3–1 los
+//                         paneles se abren uno tras otro en acordeón; 1 = abiertas (cada panel ±0,7° fuera del plano, como los de verdad)
+//   alasAz      grados (−14)  hacia dónde miran las células de las alas abiertas: giro hacia +x (−14 = algo hacia −x) …
+//   alasEl      grados (9)    … y hacia +y. Con (0, 0) miran justo al Sol. El reflejo del Sol se ve donde la normal de las células es la
+//                         bisectriz entre el Sol y la cámara: con (−14, 9), en la cámara de cerca de tramo4 (de −38° a −12° hacia −x,
+//                         +0,32 en y, 24 → 19 m) el reflejo cruza las alas de la izquierda a la derecha. (−40…40; se aplican con alas 0–0,32)
+//   brillo      0–2 (1)   chispas de Sol en las células (unas pocas, cerca del reflejo) y el brillo de una célula a otra (0 = sin ellos)
 //   radiadores  0–1 (1)   radiadores. 0 = plegados (dos tramos) contra el costado; 0–0,6 el tramo de la raíz sube como un ala
 //                         (gira 180°); 0,35–1 se abre el segundo tramo; 1 = rectos a lo largo de ±y
-//   radGiro     grados (0) los radiadores giran sobre su eje largo (0 = de canto al Sol; 10–20 = cogen algo de luz, más bonitos)
+//   radGiro     grados (0) los radiadores giran sobre su eje largo (0 = de canto al Sol; 10–20 = cogen algo de luz). −30…30
 //   liquido     0–1 (1)   hasta dónde ha llegado el líquido caliente: 0–0,1 tubos de dentro de la caja; 0,1–0,3 tubos de la caja a la raíz
 //                         de cada radiador; 0,3–0,84 el serpentín del radiador (de la raíz a la punta); 0,84–0,9 el regreso por el borde;
 //                         0,9–1 el regreso a la caja. Se ve como un brillo naranja en los tubos (vista normal) y con su temperatura (térmica)
 //   flujo       s (0)     tiempo de los pulsos que corren por los tubos en el sentido del líquido
 //   luzTubos    0–2 (1)   intensidad del brillo naranja de los tubos en la vista normal (0 = cobre sin brillo aunque haya líquido)
 //   cristal     0–1 (0)   la manta de oro de la caja se borra de arriba abajo (con un borde de luz) y queda de cristal: se ven las 6 hojas
-//                         con los 72 chips (silicio + 8 memorias HBM cada uno), las 36 CPU con su placa fría y los colectores de cobre
+//                         con los 72 chips (silicio + 8 memorias HBM cada uno), las 36 CPU con su placa fría y los colectores de cobre, todo
+//                         en la cara −x de cada hoja (la que ven las cámaras del lado −x); el volumen de calor aparece con 0–0,5
 //   calor       0–1 (0,5) temperatura de los chips y de la caja (vista térmica): 0 = fríos (morado), 0,5 = rojo-naranja, 1 = blanco; el
-//                         volumen de calor crece desde los chips y por encima de ≈ 0,6 llena la caja de naranja
+//                         volumen de calor crece desde los chips (0,3: hilos en cada fila) y por encima de ≈ 0,6 llena la caja
 //   chipsLuz    0–1 (0)   los chips se encienden también en la vista normal (brillo con el color de su temperatura)
-//   rojoRad     0–1 (0)   los radiadores brillan en rojo en la vista normal (el color térmico de su temperatura, solo lo caliente)
-//   ondas       0–1 (0)   ondas infrarrojas: frentes con la forma del radiador que salen de sus dos caras, crecen y se apagan al alejarse
-//   tOndas      s (0)     tiempo de las ondas (una nueva cada 0,72 s por cara; cada una vive 3,6 s y se aleja ≈ 3,4 m)
-//   polvo       0–1 (0)   polvo de oro: chispas que llegan desde el Sol (+z) y se absorben en las células (más en lo que mira al Sol)
-//   tPolvo      s (0)     tiempo del polvo (cada chispa tarda ≈ 2–3 s en llegar)
+//   rojoRad     0–1 (−1)  los radiadores brillan en la vista normal con el color térmico de su temperatura (solo lo caliente: la raíz
+//                         amarilla-naranja, la punta roja). −1 (por defecto) = 0,75 × ondas
+//   ondas       0–1 (0)   ondas infrarrojas: conchas de luz roja que salen de las dos caras de cada radiador; nacen planas, con su forma, y
+//                         al alejarse se abomban, se redondean, crecen y se apagan; brillan sobre todo de canto (de frente casi no tapan).
+//                         Solo con los radiadores abiertos (radiadores > 0,88)
+//   tOndas      s (0)     tiempo de las ondas (3 por cara en vuelo: una nueva cada 0,9 s; cada una vive 2,7 s y se aleja ≈ 3 m)
+//   polvo       0–1 (0)   polvo de oro: trazos de luz dorada paralelos a la luz del Sol que bajan hacia las células, se encienden en sus
+//                         últimos ≈ 2 m y se apagan en ellas con un destello (solo en los paneles que miran al Sol)
+//   tPolvo      s (0)     tiempo del polvo (cada trazo tarda ≈ 2–3 s desde que nace, a 4,2 m de su célula)
 //   laser       0–1 (0)   la boca del terminal láser se enciende (verde)
-// Vista térmica: el director pone TM.U.term = 1 y TM.U.plano (todo lo de esta pieza está termizado). Temperaturas: chips 0,5–1 (calor),
-// caja 0,22–0,7 (calor), líquido 0,92 → 0,62 (se enfría por el radiador), radiadores según el líquido (raíz caliente, punta más fría),
-// células 0,42, cuerpo y mantas 0,13–0,2.
+// Vista térmica: el director pone TM.U.term = 1 y TM.U.plano (todo lo de esta pieza está termizado, menos las ondas y el polvo, que son
+// luz). Temperaturas: chips 0,5–1 (calor), caja 0,22–0,7 (calor), líquido 0,93 → 0,62 (se enfría por el radiador), radiadores según el
+// líquido (raíz caliente, punta más fría), células 0,42, cuerpo y mantas 0,13–0,2.
+// Mantas (oro y plata): de lejos suben su rugosidad con lo que ocupa un téxel en pantalla (las arrugas filtradas ya no dispersan el Sol):
+// siguen doradas y brillantes en vez de reflejar el negro del espacio.
 // anclas (Vector3 en coordenadas del grupo; las que se mueven se actualizan en set()): caja, chips, cpu, alaIzq, alaDer, radIzq, radDer,
 //   radArriba (= radDer), radAbajo (= radIzq), tubo, tuboAbajo, laser, antena, bus, puntaAlaIzq, puntaAlaDer.
+// Coste: ≈ 153.000 triángulos, ≈ 170 llamadas de dibujo.
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 
@@ -79,11 +93,12 @@ export function crearSatelite(THREE, MT, TM) {
     return o;
   }
   // manta (MLI) abombada: w × h en el plano xy (normal +z), abombado b en el centro, uv en metros / esc
-  function manta(w, h, b, nx = 12, ny = 12, esc = 0.42) {
+  function manta(w, h, b, nx = 12, ny = 12, esc = 0.42, sem = 0) {
     const g = new THREE.PlaneGeometry(w, h, nx, ny), p = g.attributes.position, uv = g.attributes.uv;
+    const ou = 0.37 * w + 3.7 * rnd(sem * 7.3 + 1), ov = 0.21 * h + 3.1 * rnd(sem * 5.1 + 2);   // (cada manta, sus arrugas)
     for (let i = 0; i < p.count; i++) {
       const x = p.getX(i), y = p.getY(i), u = 2 * x / w, v = 2 * y / h;
-      p.setZ(i, b * (1 - u ** 4) * (1 - v ** 4)); uv.setXY(i, x / esc + 0.37 * w, y / esc + 0.21 * h);
+      p.setZ(i, b * (1 - u ** 4) * (1 - v ** 4)); uv.setXY(i, x / esc + ou, y / esc + ov);
     }
     g.computeVertexNormals(); return g;
   }
@@ -131,7 +146,7 @@ export function crearSatelite(THREE, MT, TM) {
       g.drawImage(ci, x, y, bw, th); gr.drawImage(ri, x, y, bw, th);
     }
     // (las células de materiales.js son casi negras: un velo azul las aclara un poco, para que el ala se lea de lejos)
-    g.globalCompositeOperation = 'screen'; g.fillStyle = 'rgba(52,70,160,0.22)';
+    g.globalCompositeOperation = 'screen'; g.fillStyle = 'rgba(40,62,170,0.2)';
     for (let b = 0; b < 2; b++) g.fillRect(bx + b * (bw + gap), by, bw, H - 2 * by);
     g.globalCompositeOperation = 'source-over';
     g.fillStyle = 'rgba(200,204,212,0.85)'; g.fillRect(W / 2 - 3, by, 6, H - 2 * by);               // barra colectora del canal
@@ -176,13 +191,14 @@ export function crearSatelite(THREE, MT, TM) {
       prev(sh, r);
       Object.assign(sh.uniforms, o.uniforms || {});
       if (!sh.vertexShader.includes('vTempL = tl;')) console.error('ERROR satelite.js: termico.js ha cambiado (falta «vTempL = tl;»)');
+      // (cada trozo en sus propias líneas: los #if / #ifdef tienen que empezar línea)
       sh.vertexShader = sh.vertexShader
-        .replace('#include <common>', '#include <common>\n' + (o.declV || '') + '\nvarying vec3 vSat;')
-        .replace('vTempL = tl;', `${o.codigoV || ''}\n vTempL = tl + (${o.extra || '0.0'}); vSat = vec3(${o.vSat || '0.0, 0.0, 0.0'});`);
+        .replace('#include <common>', '#include <common>\n' + (o.declV || '') + '\nvarying vec3 vSat;\n')
+        .replace('vTempL = tl;', `\n${o.codigoV || ''}\n vTempL = tl + (${o.extra || '0.0'}); vSat = vec3(${o.vSat || '0.0, 0.0, 0.0'});\n`);
       sh.fragmentShader = sh.fragmentShader
-        .replace('#include <common>', '#include <common>\n' + (o.declF || '') + '\nvarying vec3 vSat;')
-        .replace('#include <clipping_planes_fragment>', '#include <clipping_planes_fragment>\n' + (o.inicio || ''))
-        .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n' + (o.emis || ''));
+        .replace('#include <common>', '#include <common>\n' + (o.declF || '') + '\nvarying vec3 vSat;\n')
+        .replace('#include <clipping_planes_fragment>', '#include <clipping_planes_fragment>\n' + (o.inicio || '') + '\n')
+        .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n' + (o.emis || '') + '\n');
     };
     mat.customProgramCacheKey = () => 'satX|' + clave;
     mat.needsUpdate = true;
@@ -215,13 +231,15 @@ export function crearSatelite(THREE, MT, TM) {
 
   // manta arrugada vista de lejos: el mapa de arrugas se filtra (mipmaps), la manta se queda lisa como un espejo y, contra el negro,
   // se ve oscura; se sube la rugosidad con lo que ocupa un téxel en pantalla (las arrugas siguen dispersando el Sol: oro brillante)
-  const RUGOSO = `#ifdef USE_NORMALMAP
+  const RUGOSO = `
+#ifdef USE_NORMALMAP
     { vec2 dU = fwidth(vNormalMapUv) * 512.0; roughnessFactor = mix(roughnessFactor, 0.5, smoothstep(0.6, 5.0, max(dU.x, dU.y))); }
-    #endif`;
+#endif
+`;
   const oroMLI = () => Object.assign(MT.oro.clone(), { metalness: 0.9, roughness: 0.27, normalScale: new THREE.Vector2(1.15, 1.15) });
   const mMarco = term(MT.aluNegro.clone(), tCaja);
-  const mOroCaja = termX(oroMLI(), tCaja, 'oroCaja', { ...BORRA, emis: BORRA.emis + RUGOSO });
-  const mCintaCaja = termX(MT.mliPlata.clone(), tCaja, 'cintaCaja', { ...BORRA, emis: BORRA.emis + RUGOSO });
+  const mOroCaja = termX(oroMLI(), tCaja, 'oroCaja', { ...BORRA, emis: BORRA.emis + '\n' + RUGOSO });
+  const mCintaCaja = termX(MT.mliPlata.clone(), tCaja, 'cintaCaja', { ...BORRA, emis: BORRA.emis + '\n' + RUGOSO });
   const mBlancoCaja = termX(MT.blanco.clone(), tCaja, 'blancoCaja', BORRA);
   const mVidrio = term(MT.vidrio.clone(), tCaja, { opacoEnTermico: false });
   mVidrio.opacity = 0.11;
@@ -244,7 +262,7 @@ export function crearSatelite(THREE, MT, TM) {
   // células: cada una con su vidrio un poco torcido (semilla por panel, aSem): cuando el Sol se refleja hacia la cámara chispean unas
   // pocas (y cambian al moverse la cámara) + un brillo ancho que varía de una célula a otra. Solo en los paneles ya abiertos (mirando al
   // Sol, sin sombras de otro panel). brillo (set) lo escala.
-  const mCelulas = termX(Object.assign(MT.celulas.clone(), { map: tp.map, roughnessMap: tp.rough }), T(0.42), 'celulas', {
+  const mCelulas = termX(Object.assign(MT.celulas.clone(), { map: tp.map, roughnessMap: tp.rough, roughness: 1.7, specularIntensity: 0.45, iridescence: 0.22, clearcoat: 0.15, clearcoatRoughness: 0.1 }), T(0.42), 'celulas', {
     uniforms: { uBrillo: U.brillo },
     declV: 'attribute float aSem;', vSat: 'aSem, 0.0, 0.0',
     declF: 'uniform float uBrillo;',
@@ -258,9 +276,9 @@ export function crearSatelite(THREE, MT, TM) {
         float hC = fract(sin(dot(sd, vec2(73.156, 52.235))) * 15731.743);
         vec3 Ls = directionalLights[0].direction, Hs = normalize(Ls + normalize(vViewPosition));
         vec3 Tt = normalize(cross(normal, abs(normal.y) < 0.9 ? vec3(0.0, 1.0, 0.0) : vec3(1.0, 0.0, 0.0))), Bt = cross(normal, Tt);
-        float an = hA * 6.2832, rr = 0.015 + 0.07 * hB + 0.2 * pow(hB, 6.0);
+        float an = hA * 6.2832, rr = 0.01 + 0.04 * hB + 0.06 * pow(hB, 12.0);
         vec3 Nc = normalize(normal + (Tt * cos(an) + Bt * sin(an)) * rr);
-        float gl = pow(max(dot(Nc, Hs), 0.0), 900.0) * 1.3 + pow(max(dot(normal, Hs), 0.0), 40.0) * 0.1 * (0.35 + hC);
+        float gl = pow(max(dot(Nc, Hs), 0.0), 900.0) * 0.6 + pow(max(dot(normal, Hs), 0.0), 60.0) * 0.035 * (0.3 + hC);
         float cel = 1.0 - smoothstep(0.25, 0.5, roughnessFactor), abierto = smoothstep(0.85, 0.93, dot(normal, Ls));
         totalEmissiveRadiance += directionalLights[0].color * gl * cel * abierto * uBrillo * vec3(0.85, 0.9, 1.0);
       }
@@ -339,7 +357,8 @@ export function crearSatelite(THREE, MT, TM) {
   }
   // DENTRO: 6 hojas verticales (planos y–z), cada una con 6 filas de [GPU · CPU · GPU] en su cara +x = 72 GPU + 36 CPU
   const interior = new THREE.Group(); cajaG.add(interior);
-  const HOJAS = [-0.2, -0.12, -0.04, 0.04, 0.12, 0.2], FILAS = [-0.4125, -0.2475, -0.0825, 0.0825, 0.2475, 0.4125], ZG = 0.165;
+  // (los componentes en la cara −x de cada hoja: las cámaras del director miran la caja desde el lado −x)
+  const HOJAS = [-0.2, -0.12, -0.04, 0.04, 0.12, 0.2], FILAS = [-0.4125, -0.2475, -0.0825, 0.0825, 0.2475, 0.4125], ZG = 0.165, SX = -1;
   {
     const L = lote();
     for (const x of HOJAS) L.add(rbox(0.004, 0.96, 0.62, 0.0015), [x, 0, 0]);
@@ -355,12 +374,12 @@ export function crearSatelite(THREE, MT, TM) {
     HOJAS.forEach((x, b) => FILAS.forEach((y, r) => {
       for (const zg of [-ZG, ZG]) {
         const to = (rnd(b * 17 + r * 5 + (zg > 0 ? 1 : 0)) - 0.5) * 0.07;
-        sus.push({ p: [x + 0.0035, y, zg], s: [0.003, 0.105, 0.115] });
-        for (const dz of [-0.0145, 0.0145]) dies.push({ p: [x + 0.0058, y, zg + dz], s: [0.0016, 0.034, 0.025], a: to });
-        for (const dy of [-0.031, 0.031]) for (const dz of [-0.0195, -0.0065, 0.0065, 0.0195]) hbm.push({ p: [x + 0.006, y + dy, zg + dz], s: [0.0022, 0.012, 0.0105] });
+        sus.push({ p: [x + SX * 0.0035, y, zg], s: [0.003, 0.105, 0.115] });
+        for (const dz of [-0.0145, 0.0145]) dies.push({ p: [x + SX * 0.0058, y, zg + dz], s: [0.0016, 0.034, 0.025], a: to });
+        for (const dy of [-0.031, 0.031]) for (const dz of [-0.0195, -0.0065, 0.0065, 0.0195]) hbm.push({ p: [x + SX * 0.006, y + dy, zg + dz], s: [0.0022, 0.012, 0.0105] });
       }
-      sus.push({ p: [x + 0.0035, y, 0], s: [0.003, 0.075, 0.075] });
-      cpu.push({ p: [x + 0.011, y, 0], s: [1, 1, 1] });
+      sus.push({ p: [x + SX * 0.0035, y, 0], s: [0.003, 0.075, 0.075] });
+      cpu.push({ p: [x + SX * 0.011, y, 0], s: [1, 1, 1] });
     }));
     inst(caja1.clone(), mSustrato, sus);
     inst(caja1.clone(), mDie, dies, 'aTo');
@@ -368,12 +387,12 @@ export function crearSatelite(THREE, MT, TM) {
     inst(rbox(0.012, 0.062, 0.062, 0.003), mCpu, cpu);
     // colectores de cobre: dos tubos verticales por hoja (delante y detrás) y cuatro colectores horizontales arriba y abajo
     const cil = new THREE.CylinderGeometry(0.008, 0.008, 1, 10, 24);
-    inst(cil.clone(), mManifV, HOJAS.flatMap(x => [-0.27, 0.27].map(z => ({ p: [x + 0.014, 0, z], s: [1, 0.96, 1] }))));
-    inst(cil.clone(), mManifH, [-1, 1].flatMap(sy => [-0.27, 0.27].map(z => ({ p: [0.014, sy * 0.492, z], r: [0, 0, PI / 2], s: [1.2, 0.44, 1.2] }))));
+    inst(cil.clone(), mManifV, HOJAS.flatMap(x => [-0.27, 0.27].map(z => ({ p: [x + SX * 0.014, 0, z], s: [1, 0.96, 1] }))));
+    inst(cil.clone(), mManifH, [-1, 1].flatMap(sy => [-0.27, 0.27].map(z => ({ p: [SX * 0.014, sy * 0.492, z], r: [0, 0, PI / 2], s: [1.2, 0.44, 1.2] }))));
   }
   anclas.caja = V(0, 0, 0);
-  anclas.chips = V(HOJAS[5] + 0.007, FILAS[3], ZG);
-  anclas.cpu = V(HOJAS[5] + 0.017, FILAS[3], 0);
+  anclas.chips = V(HOJAS[0] + SX * 0.007, FILAS[3], ZG);
+  anclas.cpu = V(HOJAS[0] + SX * 0.017, FILAS[3], 0);
 
   // ================================================================== EL CUERPO (bus): 1,30 × 2,00 × 1,10 m detrás de la caja
   const busG = new THREE.Group(); busG.name = 'bus'; grupo.add(busG);
@@ -388,8 +407,10 @@ export function crearSatelite(THREE, MT, TM) {
     busG.add(L.malla(mAlu));
     // mantas: plata delante y detrás (dos por cara), oro arriba y abajo; espejos OSR en los costados
     const pl = lote(), or = lote(), wF = BX - 2 * e, hF = BY - 2 * e, dF = BZ - 2 * e;
-    for (const [z, ry] of [[BZ0 - 0.008, 0], [BZ1 + 0.008, PI]]) for (const s of [-1, 1]) pl.add(manta(wF + 0.01, hF / 2 + 0.004, 0.024, 12, 12), [0, s * hF / 4, z], [0, ry, 0]);
-    for (const s of [-1, 1]) for (const k of [-1, 1]) or.add(manta(wF / 2 + 0.006, dF + 0.01, 0.022, 10, 10), [k * wF / 4, s * (BY / 2 - 0.008), BZC], [-s * PI / 2, 0, 0]);
+    // (de 2 × 2, abombadas y con arrugas grandes: de lejos no es una hoja blanca lisa; entre manta y manta se ve el cuerpo)
+    let sm0 = 0;
+    for (const [z, ry] of [[BZ0 - 0.008, 0], [BZ1 + 0.008, PI]]) for (const s of [-1, 1]) for (const k of [-1, 1]) pl.add(manta(wF / 2 - 0.006, hF / 2 - 0.006, 0.035, 10, 12, 0.75, ++sm0), [k * wF / 4, s * hF / 4, z], [0, ry, 0]);
+    for (const s of [-1, 1]) for (const k of [-1, 1]) or.add(manta(wF / 2 - 0.004, dF + 0.01, 0.03, 10, 10, 0.7, ++sm0), [k * wF / 4, s * (BY / 2 - 0.008), BZC], [-s * PI / 2, 0, 0]);
     busG.add(pl.malla(mPlata), or.malla(mOroBus));
     const os = lote();
     for (const s of [-1, 1]) os.add(new THREE.PlaneGeometry(dF, hF), [s * (BX / 2 - 0.004), 0, BZC], [0, s * PI / 2, 0]);
@@ -505,6 +526,8 @@ export function crearSatelite(THREE, MT, TM) {
   grupo.add(alaD.fijo, alaIG);
   const ALAS = [alaI, alaD];                                          // índice 0 = izquierda (−x), 1 = derecha (+x)
   // a: despliegue; az, el: hacia dónde miran las células ya abiertas (rad; az hacia +x, el hacia +y), las dos alas igual
+  // los paneles abiertos no quedan perfectamente en un plano (±0,7°, fijo): el reflejo del Sol salta de un panel a otro
+  const RES = [0, 1].map(i => Array.from({ length: NP }, (_, k) => (k ? (rnd(i * 37 + k * 11 + 5) - 0.5) * 1.4 * PI / 180 : 0)));
   function ponAlas(a, az, el) {
     const e = eio(sm(a, 0.0, 0.32));
     ALAS.forEach((A, i) => {
@@ -512,7 +535,10 @@ export function crearSatelite(THREE, MT, TM) {
       A.eje.rotation.x = -s * el * e;
       A.raiz.rotation.y = (PI / 2) * (1 - e) + s * az * e;
       A.nodos[0].rotation.y = -PI * (1 - eio(sm(a, 0.04, 0.36)));
-      for (let k = 1; k < NP; k++) A.nodos[k].rotation.y = (DZ(k) > 0 ? -PI : PI) * (1 - eio(sm(a, 0.3 + (k - 1) * 0.09, 0.6 + (k - 1) * 0.09)));
+      for (let k = 1; k < NP; k++) {
+        const ek = eio(sm(a, 0.3 + (k - 1) * 0.09, 0.6 + (k - 1) * 0.09));
+        A.nodos[k].rotation.y = (DZ(k) > 0 ? -PI : PI) * (1 - ek) + (RES[i][k] - RES[i][k - 1]) * ek;
+      }
     });
   }
 
@@ -585,10 +611,13 @@ export function crearSatelite(THREE, MT, TM) {
   anclas.tubo = V(0.17, 0.85, BZ0 + 0.045);
   anclas.tuboAbajo = V(-0.17, -0.85, BZ0 + 0.045);
 
-  // ================================================================== ONDAS INFRARROJAS (frentes con la forma del radiador, desde sus dos caras)
-  const NO = 5, PER = 0.72, ODIST = 3.4, OH = RYH + RG / 2 + RL - RG;  // ondas en vuelo por cara, periodo (s), recorrido (m), largo
+  // ================================================================== ONDAS INFRARROJAS (conchas de luz roja desde las dos caras)
+  // Cada concha nace pegada a su cara, plana y con la forma del radiador (rectángulo redondeado); al alejarse se abomba, se redondea
+  // (de lejos, el frente de una placa es una esfera), crece hacia los lados y se apaga. Brilla sobre todo donde se ve de canto
+  // (fresnel) y se desvanece hacia su borde: de frente casi no tapa. Tiembla un poco (calor) y es más viva cerca de la raíz.
+  const NO = 3, PER = 0.9, ODIST = 3.0, OH = RYH + RG / 2 + RL - RG;  // conchas en vuelo por cara, periodo (s), recorrido (m), largo
   const uOnd = { uT: { value: 0 }, uK: { value: 0 }, uPer: { value: PER }, uN: { value: NO }, uDist: { value: ODIST }, uW: { value: RW }, uH: { value: OH } };
-  const geoOnda = new THREE.InstancedBufferGeometry().copy(new THREE.PlaneGeometry(1, 1, 16, 32));
+  const geoOnda = new THREE.InstancedBufferGeometry().copy(new THREE.PlaneGeometry(1, 1, 28, 44));
   {
     const fa = [], la = [];
     for (const s of [-1, 1]) for (let i = 0; i < NO; i++) { fa.push(i / NO + (s > 0 ? 0.5 / NO : 0)); la.push(s); }
@@ -600,29 +629,42 @@ export function crearSatelite(THREE, MT, TM) {
     uniforms: uOnd, transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, toneMapped: false,
     vertexShader: `attribute float aFase; attribute float aLado;
       uniform float uT, uPer, uN, uDist, uW, uH;
-      varying vec2 vQ; varying float vPh; varying vec3 vWp;
-      void main(){
+      varying float vPh, vS; varying vec3 vN, vWp; varying vec2 vQ;
+      // q en [-0,5, 0,5]²: el punto de la concha en la fase ph (x: hacia fuera de la cara; y: a lo largo; z: a lo ancho)
+      vec3 concha(vec2 q, float ph) {
+        vec2 r = q * 2.0;
+        float s = max(abs(r.x), abs(r.y));                          // 0 en el centro, 1 en el borde
+        float p = mix(7.0, 2.2, sqrt(ph));                          // del rectángulo redondeado a la elipse
+        float m = pow(pow(abs(r.x), p) + pow(abs(r.y), p), 1.0 / p);
+        vec2 e = m > 1e-5 ? r * s / m : r;                          // el borde del cuadrado cae sobre la superelipse
+        float g = 1.0 + 0.6 * ph;                                   // crece hacia los lados
+        float h = (0.03 + 0.55 * ph) * 0.5 * uW;                    // abombado
+        float t = 0.016 * sin(e.y * 7.0 - uT * 4.0 + aFase * 13.0) * ph;
+        float x = 0.035 + ph * uDist + h * (1.0 - s * s) + t;
+        return vec3(aLado * x, e.y * 0.5 * uH * g, e.x * 0.5 * uW * g);
+      }
+      void main() {
         float ph = fract(uT / (uPer * uN) + aFase);
-        vec2 q = position.xy, r = q * 2.0;
-        float g = 1.0 + ph * 0.6, d = 0.03 + ph * uDist;
-        float domo = (1.0 - clamp(dot(r, r) * 0.5, 0.0, 1.0)) * 0.32 * ph * uDist;
-        vec3 p = vec3(aLado * (d + domo), q.y * uH * g, q.x * uW * g);
-        vQ = q; vPh = ph;
-        vec4 wp = modelMatrix * vec4(p, 1.0); vWp = wp.xyz;
+        vec2 q = position.xy;
+        vec3 p = concha(q, ph), pa = concha(q + vec2(0.004, 0.0), ph), pb = concha(q + vec2(0.0, 0.004), ph);
+        vec4 wp = modelMatrix * vec4(p, 1.0);
+        vWp = wp.xyz; vN = mat3(modelMatrix) * cross(pa - p, pb - p); vPh = ph; vQ = q; vS = 2.0 * max(abs(q.x), abs(q.y));
         gl_Position = projectionMatrix * viewMatrix * wp;
       }`,
-    fragmentShader: `uniform float uK; varying vec2 vQ; varying float vPh; varying vec3 vWp;
+    fragmentShader: `uniform float uK, uT; varying float vPh, vS; varying vec3 vN, vWp; varying vec2 vQ;
       ${TM.PALETA_GLSL}
-      float sdCaja(vec2 p, vec2 b, float r){ vec2 q = abs(p) - b + r; return length(max(q, 0.0)) + min(max(q.x, q.y), 0.0) - r; }
-      void main(){
-        float sd = sdCaja(vQ, vec2(0.5), 0.17);
-        float borde = exp(-pow(sd / 0.028, 2.0)), eco = 0.45 * exp(-pow((sd + 0.085) / 0.018, 2.0));
-        float lam = smoothstep(0.02, -0.3, sd) * 0.2;
-        vec3 n = normalize(cross(dFdx(vWp), dFdy(vWp))), v = normalize(cameraPosition - vWp);
-        float fres = 0.3 + 1.1 * pow(1.0 - abs(dot(n, v)), 2.0);
-        float env = smoothstep(0.0, 0.06, vPh) * pow(1.0 - vPh, 1.6);
-        vec3 c = paletaTermica(mix(0.8, 0.53, vPh));
-        gl_FragColor = vec4(c * (borde * fres + eco + lam * fres) * env * uK * 2.4, 1.0);
+      float hs(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+      float ruido(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
+        return mix(mix(hs(i), hs(i + vec2(1.0, 0.0)), f.x), mix(hs(i + vec2(0.0, 1.0)), hs(i + vec2(1.0, 1.0)), f.x), f.y); }
+      void main() {
+        vec3 v = normalize(cameraPosition - vWp), n = normalize(vN);
+        float fres = pow(1.0 - abs(dot(n, v)), 2.0);
+        float borde = smoothstep(1.0, 0.7, vS);
+        float vida = smoothstep(0.0, 0.1, vPh) * pow(1.0 - vPh, 1.7);
+        float tiembla = 0.7 + 0.6 * ruido(vQ * vec2(4.0, 7.0) + vec2(vPh * 3.0, -uT * 0.6));
+        float raiz = 1.15 - 0.3 * (vQ.y + 0.5);
+        float a = (0.07 + 1.5 * fres) * borde * vida * tiembla * raiz;
+        gl_FragColor = vec4(paletaTermica(mix(0.68, 0.55, vPh)) * a * uK * 2.3, 1.0);
       }`,
   });
   for (const R of RADS) {
@@ -631,46 +673,69 @@ export function crearSatelite(THREE, MT, TM) {
   }
 
   // ================================================================== POLVO DE ORO (la luz del Sol que entra en las células)
-  const CARAS = [...alaI.caras, ...alaD.caras], NPOL = 2400;
-  const uPol = { uPan: { value: CARAS.map(() => new THREE.Matrix4()) }, uT: { value: 0 }, uK: { value: 0 }, uDist: { value: 5.0 }, uPx: { value: 1000 } };
-  const gPol = new THREE.BufferGeometry();
+  // Trazos de luz dorada que bajan del Sol (+z) hacia las células y se apagan en ellas con un destello. Nacen invisibles a ≈ 4 m y se
+  // encienden al acercarse (no llenan el cielo de puntos); convergen sobre su célula. Cada uno es un rectángulo en pantalla de la cola
+  // (dónde estaba hace un momento) a la cabeza, con un mínimo de grosor en píxeles y su brillo repartido si es más fino.
+  const CARAS = [...alaI.caras, ...alaD.caras], NPOL = 720;
+  const uPol = { uPan: { value: CARAS.map(() => new THREE.Matrix4()) }, uT: { value: 0 }, uK: { value: 0 }, uDist: { value: 4.2 }, uLen: { value: 0.6 }, uPx: { value: 1000 }, uRes: { value: new THREE.Vector2(1080, 1920) } };
+  const gPol = new THREE.InstancedBufferGeometry().copy(new THREE.PlaneGeometry(1, 1, 1, 1));
   {
-    const n = NPOL, pos = new Float32Array(n * 3), pan = new Float32Array(n), uv = new Float32Array(n * 2), fa = new Float32Array(n), ve = new Float32Array(n), se = new Float32Array(n);
+    const n = NPOL, pan = new Float32Array(n), uv = new Float32Array(n * 2), fa = new Float32Array(n), ve = new Float32Array(n), se = new Float32Array(n);
     for (let i = 0; i < n; i++) {
       pan[i] = i % CARAS.length; uv[i * 2] = (rnd(i * 3.1 + 1) - 0.5) * PW * 0.96; uv[i * 2 + 1] = (rnd(i * 5.7 + 2) - 0.5) * PH * 0.97;
-      fa[i] = rnd(i * 1.3 + 7); ve[i] = 1.6 + 0.9 * rnd(i * 2.9 + 3); se[i] = rnd(i * 4.3 + 9) * 6.28;
+      fa[i] = rnd(i * 1.3 + 7); ve[i] = 1.5 + 0.9 * rnd(i * 2.9 + 3); se[i] = rnd(i * 4.3 + 9) * 6.28;
     }
-    gPol.setAttribute('position', new THREE.BufferAttribute(pos, 3)); gPol.setAttribute('aPan', new THREE.BufferAttribute(pan, 1));
-    gPol.setAttribute('aUV', new THREE.BufferAttribute(uv, 2)); gPol.setAttribute('aFase', new THREE.BufferAttribute(fa, 1));
-    gPol.setAttribute('aVel', new THREE.BufferAttribute(ve, 1)); gPol.setAttribute('aSem', new THREE.BufferAttribute(se, 1));
+    gPol.setAttribute('aPan', new THREE.InstancedBufferAttribute(pan, 1)); gPol.setAttribute('aUV', new THREE.InstancedBufferAttribute(uv, 2));
+    gPol.setAttribute('aFase', new THREE.InstancedBufferAttribute(fa, 1)); gPol.setAttribute('aVel', new THREE.InstancedBufferAttribute(ve, 1));
+    gPol.setAttribute('aSem', new THREE.InstancedBufferAttribute(se, 1));
+    gPol.instanceCount = n;
   }
   const matPol = new THREE.ShaderMaterial({
     uniforms: uPol, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false,
     vertexShader: `attribute float aPan; attribute vec2 aUV; attribute float aFase; attribute float aVel; attribute float aSem;
-      uniform mat4 uPan[${CARAS.length}]; uniform float uT, uK, uDist, uPx;
-      varying float vA; varying float vFl;
-      void main(){
+      uniform mat4 uPan[${CARAS.length}]; uniform float uT, uK, uDist, uLen, uPx; uniform vec2 uRes;
+      varying vec2 vC; varying float vA, vFl, vL, vW;
+      // d: metros que le faltan (hacia el Sol, +z); se acerca a su sitio dando una vuelta suave
+      vec3 camino(vec3 tgt, float d) { float k = 0.018 * d; return tgt + vec3(sin(aSem + d * 0.8) * k, cos(aSem * 1.7 + d * 0.6) * k, d); }
+      void main() {
         mat4 Mp = uPan[int(aPan + 0.5)];
         vec3 tgt = (Mp * vec4(aUV, 0.0, 1.0)).xyz, nrm = normalize(mat3(Mp) * vec3(0.0, 0.0, 1.0));
-        float ph = fract(uT * aVel / uDist + aFase), d = (1.0 - ph) * uDist;
-        vec3 p = tgt + vec3(sin(aSem + d * 1.9), cos(aSem * 1.7 + d * 1.4), 1.0 / 0.03) * 0.03 * d;
-        vec4 mv = modelViewMatrix * vec4(p, 1.0);
-        gl_Position = projectionMatrix * mv;
-        float fl = smoothstep(0.9, 0.985, ph) * (1.0 - smoothstep(0.985, 1.0, ph));
-        float px = 0.016 * (1.0 + 2.2 * fl) * uPx / max(-mv.z, 0.01);
-        gl_PointSize = max(px, 1.8);
-        vA = uK * clamp(nrm.z, 0.0, 1.0) * smoothstep(0.0, 0.12, ph) * (0.6 + 2.4 * fl) * min(1.0, px * px / 3.24);
-        vFl = fl;
+        float D = uDist + uLen, ph = fract(uT * aVel / D + aFase), d = uDist - ph * D;
+        vec4 hc = projectionMatrix * (modelViewMatrix * vec4(camino(tgt, max(d, 0.0)), 1.0));
+        vec4 tc = projectionMatrix * (modelViewMatrix * vec4(camino(tgt, max(d + uLen, 0.0)), 1.0));
+        vA = 0.0; vFl = 0.0; vC = vec2(0.0); vL = 0.0; vW = 1.0;
+        if (hc.w < 0.05 || tc.w < 0.05) { gl_Position = vec4(2.0, 2.0, 2.0, 1.0); return; }
+        vec2 hs = hc.xy / hc.w * 0.5 * uRes, ts = tc.xy / tc.w * 0.5 * uRes, ax = hs - ts;
+        float L = length(ax);
+        vec2 dr = L > 1e-3 ? ax / L : vec2(1.0, 0.0), pr = vec2(-dr.y, dr.x);
+        float wf = 0.009 * uPx / hc.w, w = max(wf, 1.0);              // medio grosor en px (9 mm; al menos 1 px)
+        float al = position.x + 0.5;                                  // 0 = cola, 1 = cabeza
+        vec2 sp = mix(ts - dr * w, hs + dr * w, al) + pr * w * position.y * 2.0;
+        float cw = mix(tc.w, hc.w, al);
+        gl_Position = vec4(sp / (0.5 * uRes) * cw, mix(tc.z / tc.w, hc.z / hc.w, al) * cw, cw);
+        vC = vec2(mix(-w, L + w, al), position.y * 2.0 * w); vL = L; vW = w;
+        vFl = d < 0.0 ? exp(d / (0.4 * uLen)) : exp(-pow(d / 0.06, 2.0));
+        vA = uK * clamp(nrm.z, 0.0, 1.0) * smoothstep(0.25, 0.6, ph) * (0.3 + 0.7 * ph) * (wf / w);
       }`,
-    fragmentShader: `varying float vA; varying float vFl;
-      void main(){
-        vec2 c = gl_PointCoord - 0.5; float a = exp(-dot(c, c) * 14.0);
-        gl_FragColor = vec4(mix(vec3(1.0, 0.6, 0.2), vec3(1.0, 0.9, 0.65), vFl) * a * vA * 3.2, 1.0);
+    fragmentShader: `varying vec2 vC; varying float vA, vFl, vL, vW;
+      void main() {
+        if (vA <= 0.0) discard;
+        float lado = exp(-vC.y * vC.y / (vW * vW) * 2.2);
+        float cola = pow(clamp(vC.x / max(vL, 1e-3), 0.0, 1.0), 1.6) * lado * step(0.0, vC.x);
+        vec2 dh = vec2(vC.x - vL, vC.y);
+        float cab = exp(-dot(dh, dh) / (vW * vW) * 1.6);
+        vec3 c = vec3(1.0, 0.64, 0.24) * (cola * 0.55 + cab) + vec3(1.0, 0.88, 0.62) * cab * vFl * 3.0;
+        gl_FragColor = vec4(c * vA * 1.8, 1.0);
       }`,
   });
-  const polvo = new THREE.Points(gPol, matPol); polvo.frustumCulled = false; polvo.renderOrder = 6; grupo.add(polvo);
+  const polvo = new THREE.Mesh(gPol, matPol); polvo.frustumCulled = false; polvo.renderOrder = 6; grupo.add(polvo);
   const _vb = new THREE.Vector2();
-  polvo.onBeforeRender = (renderer, sc, camera) => { renderer.getDrawingBufferSize(_vb); uPol.uPx.value = _vb.y / (2 * Math.tan(THREE.MathUtils.degToRad(camera.fov || 30) / 2)); };
+  polvo.onBeforeRender = (renderer, sc, camera) => {
+    const rt = renderer.getRenderTarget();
+    if (rt) _vb.set(rt.width, rt.height); else renderer.getDrawingBufferSize(_vb);
+    uPol.uRes.value.copy(_vb);
+    uPol.uPx.value = _vb.y / (2 * Math.tan(THREE.MathUtils.degToRad(camera.fov || 30) / 2));
+  };
 
   // ================================================================== EL CALOR DENTRO DE LA CAJA (volumen trazado por rayos; solo en térmico)
   const uVol = { uCal: { value: 0.5 }, uOn: { value: 0 }, uTerm: TM.U.term, uPlano: TM.U.plano, uAncho: TM.U.ancho, uB: { value: V(OX, OY, OZ) }, uInvM: { value: new THREE.Matrix4() }, uMod: { value: new THREE.Matrix4() } };
@@ -682,7 +747,7 @@ export function crearSatelite(THREE, MT, TM) {
       varying vec3 vLoc;
       ${TM.PALETA_GLSL}
       float campo(vec3 p, float sig){
-        float hx = p.x - 0.006 + 0.2, dx = hx - 0.08 * clamp(floor(hx / 0.08 + 0.5), 0.0, 5.0);
+        float hx = p.x - (${(SX * 0.006).toFixed(4)}) + 0.2, dx = hx - 0.08 * clamp(floor(hx / 0.08 + 0.5), 0.0, 5.0);
         float hy = p.y + 0.4125, dy = max(abs(hy - 0.165 * clamp(floor(hy / 0.165 + 0.5), 0.0, 5.0)) - 0.05, 0.0);
         float hz = p.z + 0.165, dz = max(abs(hz - 0.165 * clamp(floor(hz / 0.165 + 0.5), 0.0, 2.0)) - 0.055, 0.0);
         return exp(-(dx * dx + dy * dy + dz * dz) / (2.0 * sig * sig));
@@ -729,12 +794,14 @@ export function crearSatelite(THREE, MT, TM) {
   const posGrupo = (o, local, dst) => dst.copy(local).applyMatrix4(relGrupo(o, _m));
   for (const k of ['alaIzq', 'alaDer', 'puntaAlaIzq', 'puntaAlaDer', 'radIzq', 'radDer']) anclas[k] = V(0, 0, 0);
   const _a = V(0, 0, 0), _b = V(0, 0, 0), CERO = V(0, 0, 0), PUNTA = V(PW / 2, 0, 0), MEDIO = V(0, RYH, RZC);
-  const DEF = { alas: 1, radiadores: 1, radGiro: 0, liquido: 1, flujo: 0, luzTubos: 1, cristal: 0, calor: 0.5, chipsLuz: 0, rojoRad: -1, ondas: 0, tOndas: 0, polvo: 0, tPolvo: 0, laser: 0 };
+  const DEF = { alas: 1, alasAz: -14, alasEl: 9, brillo: 1, radiadores: 1, radGiro: 0, liquido: 1, flujo: 0, luzTubos: 1, cristal: 0, calor: 0.5, chipsLuz: 0, rojoRad: -1, ondas: 0, tOndas: 0, polvo: 0, tPolvo: 0, laser: 0 };
+  const RAD = PI / 180;
   function set(e = {}) {
     const s = {};
     for (const k in DEF) { const v = e[k]; s[k] = typeof v === 'number' && Number.isFinite(v) ? v : DEF[k]; }
     const rad = cl(s.radiadores), cal = cl(s.calor), cr = cl(s.cristal);
-    ponAlas(cl(s.alas)); ponRadiadores(rad, s.radGiro);
+    ponAlas(cl(s.alas), cl(s.alasAz, -40, 40) * RAD, cl(s.alasEl, -40, 40) * RAD); ponRadiadores(rad, cl(s.radGiro, -30, 30));
+    U.brillo.value = Math.max(0, s.brillo);
     // líquido y radiadores al rojo (por defecto, rojoRad acompaña a las ondas)
     U.liq.value = cl(s.liquido); U.flujo.value = s.flujo; U.luzTubo.value = Math.max(0, s.luzTubos);
     U.rojo.value = cl(s.rojoRad >= 0 ? s.rojoRad : 0.75 * s.ondas);
