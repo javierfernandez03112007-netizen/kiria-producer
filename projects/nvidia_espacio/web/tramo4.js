@@ -1,7 +1,7 @@
 // «IA en el espacio» · TRAMO DE LAS FRASES 4 Y 5 (contrato de main.js):
 //   4 «¿Por qué arriba? Allí el Sol casi nunca se pone: un panel da hasta ocho veces más.»
 //   5 «Y SpaceX ya puede subir hasta un millón de satélites así.»
-// desde F[4][0] − 0,1 (sale del negro de la boca del termo) hasta F[6][0] − 0,1 (tramo6.js empuja la cámara hacia uno de los puntos).
+// desde F[4][0] − 0,1 (sale del negro de la boca del termo) hasta 0,9 s antes de «vacío» (tramo6.js empuja la cámara hacia uno de los puntos).
 //
 // EL MUNDO (todo con la misma Tierra y el mismo Sol): 12 de diciembre, el Sol sobre el trópico de Capricornio (23° S) a 80° O → atardecer
 // en España; la noche de Europa al norte, el día del Atlántico y de América. La Tierra gira de verdad sobre su eje (giro GIRO) mientras la
@@ -18,7 +18,7 @@ import * as THREE from 'three';
 
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
 const R2D = THREE.MathUtils.degToRad;
-export const tramo = { nombre: 'tramo4 (frases 4 y 5: la órbita del amanecer y el millón)', desde: (M, F) => F[4][0] - 0.1, hasta: (M, F) => F[6][0] - 0.1 };
+export const tramo = { nombre: 'tramo4 (frases 4 y 5: la órbita del amanecer y el millón)', desde: (M, F) => F[4][0] - 0.1, hasta: (M, F) => Math.min(F[6][0] - 0.1, M.vacio - 0.9) };
 
 let K, M, F, Q0, POLO, SOL, PH = null, BAR = null;
 const GIRO = R2D(32);                          // lo que gira la Tierra mientras el satélite da la vuelta (frase 4)
@@ -275,7 +275,7 @@ export function dirige(t, r, k) {
   if (lejos2) {
     const kc = sm(t, M.millon + 0.05, M.millon + 1.1);
     const n = 1e6 * Math.pow(kc, 2.2);
-    const fuera = 1 - sm(t, tramo.hasta(M, F) - 0.25, tramo.hasta(M, F) - 0.02);   // se apagan antes del empujón de tramo6.js
+    const fuera = 1;                             // (siguen en el empujón de tramo6.js, que los apaga en sus primeros 0,4 s)
     const op = sm(t, M.millon - 0.05, M.millon + 0.15) * fuera;
     cartel(r, { txt: miles(n), grande: true, y: 0.66, fr: 0.62, op });
     cartel(r, { txt: 'PERMISO PARA HASTA 1.000.000', sub: 'de satélites que son centros de datos', y: 0.5, fr: 0.62, op: sm(t, M.millon + 0.5, M.millon + 0.8) * fuera });

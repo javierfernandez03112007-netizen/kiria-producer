@@ -71,6 +71,7 @@ async function intenta(arch, fn) {
 }
 async function build() {
   await cargarTiempos();
+  K.FIN = K.S.FIN = window.END = FIN;          // (FIN sale de la voz: crearNucleo lo recibió antes de leerla)
   MT = crearMateriales(); TM = crearTermico(); O = crearOrbita(K.LEJOS);
   P.armario = await intenta('armario.js', m => m.crearArmario(THREE, MT, TM));
   P.satelite = await intenta('satelite.js', m => m.crearSatelite(THREE, MT, TM));

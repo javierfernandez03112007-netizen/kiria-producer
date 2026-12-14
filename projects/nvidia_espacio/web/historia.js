@@ -14,7 +14,8 @@ export const M = {
   primero: 34.5, sube: 35.0, anio: 35.35, anioFin: 36.6, preguntas: 37.35, ia2: 38.3, arriba2: 39.55, arriba2Fin: 40.1,
   mandaselo: 40.5, chatgpt: 42.55, chatgptFin: 43.4,
 };
-export const FIN = 44.6;                      // fin del vídeo: voz hasta ≈ 43,4 s + cola; el último fotograma enlaza con el 0 (bucle)
+export let FIN = 44.6;                        // fin del vídeo: voz + COLA; el último fotograma enlaza con el 0 (bucle)
+const COLA = 1.2;                             // tras «ChatGPT»: la vuelta al armario del principio
 
 // palabras que se buscan en la voz: [clave, frase, palabra, cuál (1 = la primera)] (se repasan cuando llegue tiempos.json)
 const CLAVES = [
@@ -35,6 +36,7 @@ export async function cargarTiempos() {
     const r = await fetch(new URL('../tiempos.json', import.meta.url)); if (!r.ok) throw new Error('HTTP ' + r.status);
     const d = await r.json();
     d.forEach((f, i) => { F[i + 1] = [f.start, f.end]; });
+    FIN = d[d.length - 1].end + COLA;
     for (const [k, fi, w, nth = 1] of CLAVES) {
       const fr = d[fi - 1]; if (!fr) continue;
       const hits = fr.words.filter(x => limpia(x.w) === limpia(w));

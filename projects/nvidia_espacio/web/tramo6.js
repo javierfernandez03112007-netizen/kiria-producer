@@ -1,7 +1,7 @@
 // «IA en el espacio» · TRAMO DE LAS FRASES 6 Y 7 (contrato de main.js):
 //   6 «Pero en el vacío no hay aire que se lleve el calor: los chips son el café de tu termo.»
 //   7 «Por eso despliega radiadores, como alas, que sueltan el calor en forma de luz invisible.»
-// desde F[6][0] − 0,1 (la vista del millón de tramo4.js) hasta F[8][0] − 0,1 (tramo8.js).
+// desde 0,9 s antes de «vacío» (la vista del millón de tramo4.js) hasta F[8][0] − 0,1 (tramo8.js).
 //
 //   · empujón: de la Tierra envuelta en el millón (34.000 km) a UNO de los puntos: nuestro satélite, hasta su caja (3 m).
 //   · «vacío … aire»: la caja se vuelve de cristal y un barrido la pasa a cámara térmica: los chips trabajando; «VACÍO · ni una mota de aire».
@@ -16,7 +16,7 @@ import * as T4 from './tramo4.js';
 
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
 const R2D = THREE.MathUtils.degToRad;
-export const tramo = { nombre: 'tramo6 (frases 6–7: el calor, el termo y los radiadores)', desde: (M, F) => F[6][0] - 0.1, hasta: (M, F) => F[8][0] - 0.1 };
+export const tramo = { nombre: 'tramo6 (frases 6–7: el calor, el termo y los radiadores)', desde: (M, F) => Math.min(F[6][0] - 0.1, M.vacio - 0.9), hasta: (M, F) => F[8][0] - 0.1 };
 
 let K, M, F, W = null, VM = null, CH = null, ESC_T = 3.4;
 
@@ -56,7 +56,7 @@ export function dirige(t, r, k) {
   const ini = tramo.desde(M, F);
 
   // ---- tiempos
-  const tCaja = ini + 0.95;                     // ya junto a la caja
+  const tCaja = ini + 0.85;                     // ya junto a la caja (con «vacío»)
   const tVacio = M.vacio - 0.1;                 // la caja se vuelve de cristal y térmica
   const tCalor = M.calor - 0.1, tCalorFin = M.chips2 + 0.1;
   const tCafe = M.cafe - 0.12;                  // destello: la caja pasa a ser el termo
@@ -100,6 +100,12 @@ export function dirige(t, r, k) {
     K.O.set({ SOL: w.SOL, Q: w.Q, millon: 1, brillo: 1 - sm(kl, 0.25, 0.6), tM: t, punto: sm(dist, 25, 500), fase: T4.FASE_SAT(), foco: w.P0sat,
       vecinos: 0.3 + 0.7 * sm(kl, 0.0, 0.25) });
     r.mb = 8;
+    // los carteles del millón (tramo4.js) se apagan al arrancar: así da tiempo a leer el permiso sin frenar el empujón
+    const fC = 1 - sm(t, ini + 0.05, ini + 0.4);
+    if (fC > 0.01) {
+      cartel(r, { txt: K.miles(1e6), grande: true, y: 0.66, fr: 0.62, op: fC });
+      cartel(r, { txt: 'PERMISO PARA HASTA 1.000.000', sub: 'de satélites que son centros de datos', y: 0.5, fr: 0.62, op: fC });
+    }
     r.luces = 1 - sm(kl, 0.1, 0.35);              // (las ciudades del fondo, apagadas mientras la cámara corre: si no, rayas naranjas)
     if (S) S.grupo.visible = dist < 60000;
   } else if (t < tVuelve + 0.35) {

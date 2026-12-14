@@ -1,0 +1,655 @@
+[
+ {
+  "text": "Nvidia ha hecho un superordenador de IA… para el espacio.",
+  "start": 0.06,
+  "end": 3.75,
+  "words": [
+   {
+    "w": "Nvidia",
+    "start": 0.06,
+    "end": 0.62
+   },
+   {
+    "w": "ha",
+    "start": 0.62,
+    "end": 0.7
+   },
+   {
+    "w": "hecho",
+    "start": 0.7,
+    "end": 1.02
+   },
+   {
+    "w": "un",
+    "start": 1.02,
+    "end": 1.1
+   },
+   {
+    "w": "superordenador",
+    "start": 1.1,
+    "end": 1.9
+   },
+   {
+    "w": "de",
+    "start": 1.9,
+    "end": 2.14
+   },
+   {
+    "w": "IA…",
+    "start": 2.14,
+    "end": 2.82
+   },
+   {
+    "w": "para",
+    "start": 2.82,
+    "end": 3.02
+   },
+   {
+    "w": "el",
+    "start": 3.02,
+    "end": 3.26
+   },
+   {
+    "w": "espacio.",
+    "start": 3.26,
+    "end": 3.75
+   }
+  ]
+ },
+ {
+  "text": "Setenta y dos chips de IA, en una caja de media tonelada.",
+  "start": 4.22,
+  "end": 7.62,
+  "words": [
+   {
+    "w": "Setenta",
+    "start": 4.22,
+    "end": 4.572
+   },
+   {
+    "w": "y",
+    "start": 4.572,
+    "end": 4.716
+   },
+   {
+    "w": "dos",
+    "start": 4.716,
+    "end": 4.94
+   },
+   {
+    "w": "chips",
+    "start": 4.94,
+    "end": 5.34
+   },
+   {
+    "w": "de",
+    "start": 5.34,
+    "end": 5.5
+   },
+   {
+    "w": "IA,",
+    "start": 5.5,
+    "end": 6.01
+   },
+   {
+    "w": "en",
+    "start": 6.01,
+    "end": 6.08
+   },
+   {
+    "w": "una",
+    "start": 6.08,
+    "end": 6.24
+   },
+   {
+    "w": "caja",
+    "start": 6.24,
+    "end": 6.56
+   },
+   {
+    "w": "de",
+    "start": 6.56,
+    "end": 6.72
+   },
+   {
+    "w": "media",
+    "start": 6.72,
+    "end": 7.12
+   },
+   {
+    "w": "tonelada.",
+    "start": 7.12,
+    "end": 7.62
+   }
+  ]
+ },
+ {
+  "text": "Y su gran problema lo entiendes con tu termo.",
+  "start": 8.19,
+  "end": 10.18,
+  "words": [
+   {
+    "w": "Y",
+    "start": 8.19,
+    "end": 8.284
+   },
+   {
+    "w": "su",
+    "start": 8.284,
+    "end": 8.4
+   },
+   {
+    "w": "gran",
+    "start": 8.4,
+    "end": 8.64
+   },
+   {
+    "w": "problema",
+    "start": 8.64,
+    "end": 9.04
+   },
+   {
+    "w": "lo",
+    "start": 9.04,
+    "end": 9.2
+   },
+   {
+    "w": "entiendes",
+    "start": 9.2,
+    "end": 9.68
+   },
+   {
+    "w": "con",
+    "start": 9.68,
+    "end": 9.76
+   },
+   {
+    "w": "tu",
+    "start": 9.76,
+    "end": 9.92
+   },
+   {
+    "w": "termo.",
+    "start": 9.92,
+    "end": 10.18
+   }
+  ]
+ },
+ {
+  "text": "¿Por qué arriba? Allí el Sol casi nunca se pone: un panel da hasta ocho veces más.",
+  "start": 10.77,
+  "end": 15.88,
+  "words": [
+   {
+    "w": "¿Por",
+    "start": 10.77,
+    "end": 10.88
+   },
+   {
+    "w": "qué",
+    "start": 10.88,
+    "end": 11.12
+   },
+   {
+    "w": "arriba?",
+    "start": 11.12,
+    "end": 11.91
+   },
+   {
+    "w": "Allí",
+    "start": 11.91,
+    "end": 12.12
+   },
+   {
+    "w": "el",
+    "start": 12.12,
+    "end": 12.28
+   },
+   {
+    "w": "Sol",
+    "start": 12.28,
+    "end": 12.6
+   },
+   {
+    "w": "casi",
+    "start": 12.6,
+    "end": 12.92
+   },
+   {
+    "w": "nunca",
+    "start": 12.92,
+    "end": 13.16
+   },
+   {
+    "w": "se",
+    "start": 13.16,
+    "end": 13.32
+   },
+   {
+    "w": "pone:",
+    "start": 13.32,
+    "end": 14.0
+   },
+   {
+    "w": "un",
+    "start": 14.0,
+    "end": 14.08
+   },
+   {
+    "w": "panel",
+    "start": 14.08,
+    "end": 14.48
+   },
+   {
+    "w": "da",
+    "start": 14.48,
+    "end": 14.72
+   },
+   {
+    "w": "hasta",
+    "start": 14.72,
+    "end": 15.04
+   },
+   {
+    "w": "ocho",
+    "start": 15.04,
+    "end": 15.36
+   },
+   {
+    "w": "veces",
+    "start": 15.36,
+    "end": 15.68
+   },
+   {
+    "w": "más.",
+    "start": 15.68,
+    "end": 15.88
+   }
+  ]
+ },
+ {
+  "text": "Y SpaceX ya puede subir hasta un millón de satélites así.",
+  "start": 16.4,
+  "end": 19.65,
+  "words": [
+   {
+    "w": "Y",
+    "start": 16.4,
+    "end": 16.664
+   },
+   {
+    "w": "SpaceX",
+    "start": 16.664,
+    "end": 17.28
+   },
+   {
+    "w": "ya",
+    "start": 17.28,
+    "end": 17.44
+   },
+   {
+    "w": "puede",
+    "start": 17.44,
+    "end": 17.68
+   },
+   {
+    "w": "subir",
+    "start": 17.68,
+    "end": 18.0
+   },
+   {
+    "w": "hasta",
+    "start": 18.0,
+    "end": 18.24
+   },
+   {
+    "w": "un",
+    "start": 18.24,
+    "end": 18.4
+   },
+   {
+    "w": "millón",
+    "start": 18.4,
+    "end": 18.72
+   },
+   {
+    "w": "de",
+    "start": 18.72,
+    "end": 18.88
+   },
+   {
+    "w": "satélites",
+    "start": 18.88,
+    "end": 19.52
+   },
+   {
+    "w": "así.",
+    "start": 19.52,
+    "end": 19.65
+   }
+  ]
+ },
+ {
+  "text": "Pero en el vacío no hay aire que se lleve el calor: los chips son el café de tu termo.",
+  "start": 20.55,
+  "end": 25.15,
+  "words": [
+   {
+    "w": "Pero",
+    "start": 20.55,
+    "end": 20.671
+   },
+   {
+    "w": "en",
+    "start": 20.671,
+    "end": 20.732
+   },
+   {
+    "w": "el",
+    "start": 20.732,
+    "end": 20.82
+   },
+   {
+    "w": "vacío",
+    "start": 20.82,
+    "end": 21.3
+   },
+   {
+    "w": "no",
+    "start": 21.3,
+    "end": 21.46
+   },
+   {
+    "w": "hay",
+    "start": 21.46,
+    "end": 21.62
+   },
+   {
+    "w": "aire",
+    "start": 21.62,
+    "end": 21.94
+   },
+   {
+    "w": "que",
+    "start": 21.94,
+    "end": 22.1
+   },
+   {
+    "w": "se",
+    "start": 22.1,
+    "end": 22.18
+   },
+   {
+    "w": "lleve",
+    "start": 22.18,
+    "end": 22.5
+   },
+   {
+    "w": "el",
+    "start": 22.5,
+    "end": 22.58
+   },
+   {
+    "w": "calor:",
+    "start": 22.58,
+    "end": 23.2
+   },
+   {
+    "w": "los",
+    "start": 23.2,
+    "end": 23.32
+   },
+   {
+    "w": "chips",
+    "start": 23.32,
+    "end": 23.88
+   },
+   {
+    "w": "son",
+    "start": 23.88,
+    "end": 24.04
+   },
+   {
+    "w": "el",
+    "start": 24.04,
+    "end": 24.2
+   },
+   {
+    "w": "café",
+    "start": 24.2,
+    "end": 24.52
+   },
+   {
+    "w": "de",
+    "start": 24.52,
+    "end": 24.6
+   },
+   {
+    "w": "tu",
+    "start": 24.6,
+    "end": 24.76
+   },
+   {
+    "w": "termo.",
+    "start": 24.76,
+    "end": 25.15
+   }
+  ]
+ },
+ {
+  "text": "Por eso despliega radiadores, como alas, que sueltan el calor en forma de luz invisible.",
+  "start": 25.69,
+  "end": 30.46,
+  "words": [
+   {
+    "w": "Por",
+    "start": 25.69,
+    "end": 25.77
+   },
+   {
+    "w": "eso",
+    "start": 25.77,
+    "end": 25.93
+   },
+   {
+    "w": "despliega",
+    "start": 25.93,
+    "end": 26.65
+   },
+   {
+    "w": "radiadores,",
+    "start": 26.65,
+    "end": 27.36
+   },
+   {
+    "w": "como",
+    "start": 27.36,
+    "end": 27.53
+   },
+   {
+    "w": "alas,",
+    "start": 27.53,
+    "end": 28.16
+   },
+   {
+    "w": "que",
+    "start": 28.16,
+    "end": 28.26
+   },
+   {
+    "w": "sueltan",
+    "start": 28.26,
+    "end": 28.74
+   },
+   {
+    "w": "el",
+    "start": 28.74,
+    "end": 28.82
+   },
+   {
+    "w": "calor",
+    "start": 28.82,
+    "end": 29.14
+   },
+   {
+    "w": "en",
+    "start": 29.14,
+    "end": 29.3
+   },
+   {
+    "w": "forma",
+    "start": 29.3,
+    "end": 29.54
+   },
+   {
+    "w": "de",
+    "start": 29.54,
+    "end": 29.62
+   },
+   {
+    "w": "luz",
+    "start": 29.62,
+    "end": 29.94
+   },
+   {
+    "w": "invisible.",
+    "start": 29.94,
+    "end": 30.46
+   }
+  ]
+ },
+ {
+  "text": "El primero sube en 2027… y tus preguntas a la IA podrían contestarse allí arriba.",
+  "start": 31.04,
+  "end": 36.14,
+  "words": [
+   {
+    "w": "El",
+    "start": 31.04,
+    "end": 31.134
+   },
+   {
+    "w": "primero",
+    "start": 31.134,
+    "end": 31.46
+   },
+   {
+    "w": "sube",
+    "start": 31.46,
+    "end": 31.78
+   },
+   {
+    "w": "en",
+    "start": 31.78,
+    "end": 31.94
+   },
+   {
+    "w": "2027…",
+    "start": 31.94,
+    "end": 33.32
+   },
+   {
+    "w": "y",
+    "start": 33.32,
+    "end": 33.419
+   },
+   {
+    "w": "tus",
+    "start": 33.419,
+    "end": 33.54
+   },
+   {
+    "w": "preguntas",
+    "start": 33.54,
+    "end": 33.94
+   },
+   {
+    "w": "a",
+    "start": 33.94,
+    "end": 34.02
+   },
+   {
+    "w": "la",
+    "start": 34.02,
+    "end": 34.26
+   },
+   {
+    "w": "IA",
+    "start": 34.26,
+    "end": 34.66
+   },
+   {
+    "w": "podrían",
+    "start": 34.66,
+    "end": 35.06
+   },
+   {
+    "w": "contestarse",
+    "start": 35.06,
+    "end": 35.62
+   },
+   {
+    "w": "allí",
+    "start": 35.62,
+    "end": 35.86
+   },
+   {
+    "w": "arriba.",
+    "start": 35.86,
+    "end": 36.14
+   }
+  ]
+ },
+ {
+  "text": "Mándaselo a quien se lo pregunta todo a ChatGPT.",
+  "start": 36.66,
+  "end": 39.28,
+  "words": [
+   {
+    "w": "Mándaselo",
+    "start": 36.66,
+    "end": 37.22
+   },
+   {
+    "w": "a",
+    "start": 37.22,
+    "end": 37.3
+   },
+   {
+    "w": "quien",
+    "start": 37.3,
+    "end": 37.54
+   },
+   {
+    "w": "se",
+    "start": 37.54,
+    "end": 37.62
+   },
+   {
+    "w": "lo",
+    "start": 37.62,
+    "end": 37.7
+   },
+   {
+    "w": "pregunta",
+    "start": 37.7,
+    "end": 38.1
+   },
+   {
+    "w": "todo",
+    "start": 38.1,
+    "end": 38.34
+   },
+   {
+    "w": "a",
+    "start": 38.34,
+    "end": 38.5
+   },
+   {
+    "w": "ChatGPT.",
+    "start": 38.5,
+    "end": 39.28
+   }
+  ]
+ }
+]
