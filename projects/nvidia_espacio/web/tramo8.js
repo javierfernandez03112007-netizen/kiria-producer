@@ -255,7 +255,8 @@ export function dirige(t, r, k) {
     c = camA(t);
     // entrada: barrido que baja del negro del espacio
     const kw = cl((t - ini) / 0.32);
-    if (kw < 1) { mirOff = c.dist * 0.8 * (1 - kw) * (1 - kw); r.mb = 8; }   // (con 3,2, 0,2 s de negro antes de que entrara la cofia)
+    // (0,45: la punta de la cofia asoma con ≈ 0,40 × la distancia; con 3,2 y con 0,8 había 0,2 y 0,1 s de negro antes de que entrara)
+    if (kw < 1) { mirOff = c.dist * 0.45 * (1 - kw) * (1 - kw); r.mb = 8; }
   } else if (t < tCity) {
     // la caída: la cámara se aleja de la caja en línea recta hacia su sitio sobre Madrid (≈ 230 km de altura: siempre bajando, sin
     // pasar más cerca de la textura borrosa), con el avance en logaritmos (de metros a cientos de km); primero mira a la caja que se

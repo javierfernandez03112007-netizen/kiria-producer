@@ -124,9 +124,10 @@ export function dirige(t, r, k) {
     p = caja.clone().addScaledVector(dir, t < tRadFin ? d : dH); m = caja.clone().lerp(V(0, -1.0, 0).applyQuaternion(qs), k1); fov = lerp(34, 36, k1);
   }
   // salida: barrido rápido hacia el negro del espacio (el corte escondido: tramo8.js entra con el barrido contrario)
-  // (0,9 y no 3,2: con 3,2 el satélite salía del cuadro a un tercio del barrido y quedaban 0,2 s de negro, más los de tramo8.js)
+  // (0,5: el satélite sale del cuadro con ≈ 0,47 × la distancia; con 3,2 y con 0,9 quedaban 0,37 y 0,2 s de negro entre los dos
+  // barridos; así el radiador se ve, borroso, abajo del todo hasta el último fotograma y el negro es de 1–2 fotogramas)
   const fin = tramo.hasta(M, F), kw = cl((t - (fin - 0.3)) / 0.3);
-  if (kw > 0) { m = m.clone().addScaledVector(w.up, p.distanceTo(m) * 0.9 * kw * kw); r.mb = 8; }
+  if (kw > 0) { m = m.clone().addScaledVector(w.up, p.distanceTo(m) * 0.5 * kw * kw); r.mb = 8; }
   K.camara(p, m, fov, up);
   K.rango(Math.max(1, p.distanceTo(m)));
 
