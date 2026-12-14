@@ -770,6 +770,23 @@ datos oficiales, respuesta al final y pregunta de bando al cierre («¿abogado o
   que sale (el calor, ondas rojas con colores de cámara térmica). «2027» y no «el año que viene» (el vídeo se verá en enero). Para
   ElevenLabs: «Envidia», «Espéis Ex» (si no, lee la X como «equis») y «chat ge pe te». Fuentes en `FUENTES.md` (WebFetch no abre las
   webs de Nvidia ni de la prensa: datos cruzados con varias búsquedas; los 220 kW de consumo son una estimación de la prensa y no se usan).
+  **Escena (13–14-12, a la espera de la voz de Javi: «la voz la genera él»)**: `web/nucleo.js` pinta dos mundos, LEJOS en km (la Tierra en
+  el origen) y CERCA en metros (origen en el satélite, `r.P0`), con cuatro directores: `tramo1.js` (frases 1–3: armario, cuenta de 72 chips
+  que la cámara sigue bandeja a bandeja, pliegue en la caja dorada, termo), `tramo4.js` (4–5: siempre al sol, paneles ×8, el millón),
+  `tramo6.js` (6–7: vacío, termo en corte, radiadores en cámara térmica, luz infrarroja) y `tramo8.js` (8–9: cofia y «2027», Madrid, el hilo
+  de la pregunta y la respuesta, vuelta al satélite por el hilo de oro y bucle con el fotograma 0). Tiempos provisionales en `historia.js`
+  (M, F) hasta el MP3. Piezas con su laboratorio: `tierra.js` (texturas de Solar System Scope, CC BY 4.0; las luces de las ciudades se
+  rompen en puntos de cerca), `armario.js`, `satelite.js` + `termico.js`, `termo.js`, `orbita.js`. Probar desde la raíz:
+  `FPS=30 PR=0.5 node projects/nvidia_espacio/web/capture.mjs <carpeta> t1,t2,…` (PR=1 para los fotogramas de estilo).
+  **Lecciones**: (1) a 6.900 km del centro de la Tierra un float32 solo distingue ≈ 0,5 m: lo que se mira de cerca en LEJOS se guarda
+  desde el satélite (el hilo: vértices − P0 y el objeto en P0); (2) los puntos de LEJOS a menos de 1 km de la cámara los corta su plano
+  cercano → `r.cercaL` (km); (3) un brillo del Sol en la manta plateada pasaba del máximo del half float y salía un punto negro con halo
+  blanco que parpadeaba → la pasada `suma` lo deja en 64 y un NaN toma el color de sus vecinos; (4) `capture.mjs` no lee `MBMAX` del
+  entorno: sin desenfoque se prueba con `LABINIT='window.MBMAX=1'`; (5) rótulos encima de fondos claros: contorno oscuro suave
+  (`conSombra`); (6) un acercamiento en logaritmos de 830 km a 7 m pasa por varias decenas de km sin nada en pantalla: dejar algo que guíe la
+  vista (el hilo de oro y el punto de luz). Con el MP3: tiempos → `historia.js`, vista previa con la comprobación de atención, render a
+  60 fps, montaje como el del motor (subtítulos, efectos de la biblioteca, −15 LUFS, sin parones), `saltos.py`, portada (héroe de la
+  frase 7 con «UN SUPERORDENADOR DE IA… EN EL ESPACIO») y entrega.
 - **«El ascensor de Otis» (`projects/ascensor/`, guion del 7-12-2026): Javi (6-12): «Vamos con el siguiente y por favor perfecto que sea
   de enganche que no puedas parar de verlo vamos a cambiar los inicios».** Tema: la idea recomendada que quedaba del 6-12 (quedan la primera
   radiografía y el código de barras). **Inicio nuevo** (`engine/HOOKS.md`, «Inicios nuevos»), sacado de Metricool del 7-12 («Reel Skip
