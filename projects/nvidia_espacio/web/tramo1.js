@@ -8,7 +8,7 @@
 // horizonte (desde 520 km el borde de la Tierra está a −22,4°): delante, el borde de la Tierra con su línea fina naranja y azul.
 //   · 0,0: el armario de centro de datos (armario.js) flota delante, de pie, girando muy despacio, con las puertas abiertas y los cables
 //     ondeando como algas; la cámara ya se le acerca.
-//   · «superordenador»: los 72 chips se encienden en ola, de arriba abajo.
+//   · desde 0,1 s hasta «superordenador»: los 72 chips se encienden en ola, de arriba abajo.
 //   · «espacio»: el Sol asoma por el borde de la Tierra detrás del armario (destello) y lo tiñe de oro.
 //   · «Setenta y dos chips»: la cámara entra entre las bandejas; los chips destellan uno a uno con el contador 0 → 72.
 //   · «caja»: sale hacia atrás y el armario se pliega en la caja (un tercio); su silueta de antes queda en líneas finas («1/3»).
@@ -72,7 +72,7 @@ export function dirige(t, r, k) {
   const tCaja = M.caja - 0.05, tPliegaFin = M.caja + 1.25;
   const tTermo = M.problema - 0.35;              // entra el termo
   const tBoca = M.termo + 0.25;                  // empieza la zambullida
-  const tNegro = F[4][0] - 0.25;                 // ya dentro: negro
+  const tNegro = tramo.hasta(M, F) - 0.04;       // cruza la boca: negro (2–3 fotogramas antes de tramo4.js)
   // con el termo la cámara mira hacia abajo: las luces de las ciudades, tan cerca, serían manchas naranjas enormes
   r.luces = 1 - 0.97 * sm(t, M.problema - 0.4, M.problema + 0.2);
 
@@ -84,7 +84,9 @@ export function dirige(t, r, k) {
       Y_BANDEJAS = [];
       for (let i = 0; i < 18; i++) { A.set({ contados: i * 4 + 2 }); Y_BANDEJAS.push(A.anclas.contando.y); }
     }
-    const encendidos = 72 * sm(t, M.superordenador - 0.1, M.ia + 0.45);
+    // (desde el primer fotograma: con la ola en «superordenador», el primer segundo era el armario oscuro casi quieto y, con el final
+    // apagado, el bucle pasaba 1,2 s a oscuras)
+    const encendidos = 72 * sm(t, 0.1, M.superordenador + 0.6);
     const contados = 72 * cl((t - (M.setenta + 0.05)) / (M.chips + 0.75 - M.setenta));
     // (la puerta la cierra y la abre el propio pliegue: puertas se queda en 1)
     A.set({ encendidos, contados: t > M.setenta ? contados : 0, brillo: 1, puertas: 1, cables: t,
@@ -151,9 +153,12 @@ export function dirige(t, r, k) {
     m.y += dy * wC; p.y += dy * wC * 0.75;
   }
   if (Tm && t > tBoca - 0.6) {
-    // la zambullida: la cámara se pone en el eje del termo y entra por la boca
-    const kz = eio(cl((t - (tBoca - 0.6)) / (tNegro - tBoca + 0.6)));
-    const dEje = lerp(1.1, -0.06, kz);
+    // la zambullida: la cámara se pone en el eje del termo y entra por la boca. Acelera y no frena: cruza la boca (negro) a 0,04 s del
+    // final del tramo, y tramo4.js sale del negro enseguida (con eio frenaba junto a la boca y quedaban 0,4 s de negro y un fundido)
+    const ts = tBoca - 0.6, tb = tNegro, u = (t - ts) / (tb - ts), a = 0.5;
+    const e = u < a ? u * u / (2 * a * (1 - a / 2)) : (u - a / 2) / (1 - a / 2);       // 0 → 1 en tb (y sigue, ya dentro)
+    const kz = Math.min(e, 1.3);
+    const dEje = 0.04 + (1.1 - 0.04) * (1 - kz);
     const pe = boca.clone().addScaledVector(ejeT, dEje), me = boca.clone().addScaledVector(ejeT, -0.4);
     const ka = sm(kz, 0.0, 0.55);
     p.lerp(pe, ka); m.lerp(me, ka); fov = lerp(fov, 40, ka);
@@ -162,7 +167,7 @@ export function dirige(t, r, k) {
   K.camara(p, m, fov);
   K.rango(Math.max(0.05, p.distanceTo(m)));
   r.dof = null;
-  if (t > tNegro) r.negro = 1 - sm(t, tNegro, tNegro + 0.12);
+  if (t > tNegro) r.negro = 1 - sm(t, tNegro, tNegro + 0.03);
 
   // ---- rótulos
   if (t > M.setenta - 0.1 && t < M.caja + 0.2) {

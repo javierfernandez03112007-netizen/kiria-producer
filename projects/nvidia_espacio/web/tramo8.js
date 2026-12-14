@@ -215,7 +215,9 @@ export function dirige(t, r, k) {
   const tLlega = M.ia2 + 0.5;                   // llega al satélite: destello
   const tBaja0 = tLlega + 0.2, tBaja1 = M.arriba2 + 0.55;   // la respuesta baja
   const tPush = Math.max(tBaja1 + 0.05, F[9][0] - 0.3), tPushFin = tPush + 1.5;
-  const tDespliega = tPushFin - 0.1, tPuertas = tDespliega + 1.0, tApaga = tDespliega + 1.4;
+  // (se apaga de golpe justo antes del bucle: el fotograma 0 está apagado y tramo1.js enciende la ola a los 0,1 s; si se apagaba en
+  // tDespliega + 1,4, el bucle pasaba más de 1 s a oscuras)
+  const tDespliega = tPushFin - 0.1, tPuertas = tDespliega + 1.0, tApaga = FIN - 0.45;
 
   r.P0 = P0.clone(); r.Q = Q1;
   // las luces de las ciudades de la textura (borrosas de cerca): bajan sobre Madrid (allí mandan los puntos de crearCiudad) y vuelven
@@ -253,7 +255,7 @@ export function dirige(t, r, k) {
     c = camA(t);
     // entrada: barrido que baja del negro del espacio
     const kw = cl((t - ini) / 0.32);
-    if (kw < 1) { mirOff = c.dist * 3.2 * (1 - kw) * (1 - kw); r.mb = 8; }
+    if (kw < 1) { mirOff = c.dist * 0.8 * (1 - kw) * (1 - kw); r.mb = 8; }   // (con 3,2, 0,2 s de negro antes de que entrara la cofia)
   } else if (t < tCity) {
     // la caída: la cámara se aleja de la caja en línea recta hacia su sitio sobre Madrid (≈ 230 km de altura: siempre bajando, sin
     // pasar más cerca de la textura borrosa), con el avance en logaritmos (de metros a cientos de km); primero mira a la caja que se
@@ -320,7 +322,7 @@ export function dirige(t, r, k) {
       A.set({ encendidos: 0, contados: 0, brillo: 1, puertas: 1, cables: t - FIN, pliegue: 1, fantasma: 0 });
     } else {
       A.grupo.quaternion.copy(T1.giroIni(t - FIN)); A.grupo.position.set(0, 0, 0);
-      A.set({ encendidos: 72 * (1 - sm(t, tApaga, tApaga + 1.0)), contados: 0, brillo: 1 + 1.5 * (1 - sm(t, tPush, tPush + 0.5)),
+      A.set({ encendidos: 72 * (1 - sm(t, tApaga, tApaga + 0.3)), contados: 0, brillo: 1 + 1.5 * (1 - sm(t, tPush, tPush + 0.5)),
         puertas: 1, cables: t - FIN, pliegue: 1 - sm(t, tDespliega, tDespliega + 1.3), fantasma: 0 });
     }
     A.grupo.visible = distM < 60000 && (t < tDive + 0.5 || t >= tPush);

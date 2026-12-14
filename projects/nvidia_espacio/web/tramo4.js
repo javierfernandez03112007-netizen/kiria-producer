@@ -152,7 +152,7 @@ export function dirige(t, r, k) {
   const ini = tramo.desde(M, F);
   const q = giroEn(t);
   r.Q = q; r.SOL = SOL; r.luces = 1;
-  r.negro = sm(t, ini, ini + 0.35);
+  r.negro = sm(t, ini, ini + 0.06);              // (sale del negro de la boca del termo casi de golpe: nada de fundidos)
   const fase = faseEn(t);
   const fStop = faseFinal();
   O_set(t, { dibujo: 0, fase, punto: 0, millon: 0 });   // (antes de posSat: deja puesto el eje de la Tierra)
@@ -203,7 +203,10 @@ export function dirige(t, r, k) {
     const k0 = cl((t - tPanel) / (tCerca - tPanel));
     const c = camLejos(tPanel, giroEn(tPanel));
     const dLejos = c.p.distanceTo(P0sat) * 1000;
-    dist = zoom(dLejos, dCerca, k0);
+    // en logaritmos, arranque corto y frenada larga: lo lejano (el satélite es un punto en el negro) pasa deprisa y el satélite llega
+    // despacio, se ve crecer (con eio, dos tercios del empujón eran el punto solo y el satélite entraba de golpe al final)
+    const a = 0.15, g = (k0 < a ? k0 * k0 / (2 * a) : k0 - a / 2) / (1 - a / 2);
+    dist = Math.exp(lerp(Math.log(dLejos), Math.log(dCerca), 1 - Math.pow(1 - g, 3)));
     const dIni = c.p.clone().sub(P0sat).normalize();
     const kl = Math.log(dLejos / dist) / Math.log(dLejos / dCerca);          // 0 lejos → 1 cerca
     dir = dIni.clone().lerp(dirC, sm(kl, 0.1, 0.7)).normalize();
@@ -263,7 +266,7 @@ export function dirige(t, r, k) {
   if (kb > 0.01) {
     const kt = cl((t - (M.ocho - 0.1)) / (F[4][1] - M.ocho + 0.1));
     pintaBarras(kt, 0);
-    const pos = K.enPantalla(0, -0.56, Math.max(2, K.cam.near * 4));
+    const pos = K.enPantalla(0, 0.55, Math.max(2, K.cam.near * 4));   // (arriba: el satélite va en medio y los subtítulos abajo)
     BAR.m.visible = true; BAR.m.material.opacity = kb; BAR.m.position.copy(pos); BAR.m.quaternion.copy(K.cam.quaternion); BAR.m.scale.setScalar(K.anchoEn(pos, 0.86));
   }
   if (t > tCerca - 0.1 && t < tMillon) {

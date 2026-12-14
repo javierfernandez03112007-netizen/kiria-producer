@@ -180,10 +180,16 @@ export function crearNucleo({ M = {}, F = [], FIN = 45, nRot = 6 } = {}) {
       return;
     }
     if (!q.ancla) return;
+    // si lo que señala sale del cuadro, el rótulo se apaga (si no, se quedaba pegado al borde con la línea apuntando fuera, como «LUZ
+    // INFRARROJA» en el barrido hacia el cohete); detrás de la cámara, nada
+    cam.updateMatrixWorld(); _p.copy(q.ancla).applyMatrix4(cam.matrixWorldInverse);
+    if (_p.z > -cam.near) return;
+    _p.copy(q.ancla).project(cam);
+    const opF = op * (1 - sm(Math.max(Math.abs(_p.x), Math.abs(_p.y)), 1.02, 1.3)); if (!(opF > 0.003)) return;
     const punto = q.punto ?? false;
     const mx = Math.min(0.85, Math.max(0, 0.95 - fr * fracTexto({ txt: q.txt, sub: q.sub, punto, grande: q.grande })));
     const dx = q.dx ?? 0, dy = q.dy ?? 0.14, pos = junto(q.ancla, dx, dy, mx);
-    const o = { txt: q.txt, sub: q.sub, pos, w: anchoEn(pos, fr), op, punto, grande: q.grande, color: q.color };
+    const o = { txt: q.txt, sub: q.sub, pos, w: anchoEn(pos, fr), op: opF, punto, grande: q.grande, color: q.color };
     if (q.linea) { o.linea = q.ancla; o.lineaDesde = junto(q.ancla, dx, dy - (dy >= 0 ? 0.035 : -0.035), mx); }
     r.rotulos.push(o);
   }

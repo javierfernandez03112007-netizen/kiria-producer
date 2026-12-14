@@ -4,7 +4,8 @@
 // desde 0,9 s antes de «vacío» (la vista del millón de tramo4.js) hasta F[8][0] − 0,1 (tramo8.js).
 //
 //   · empujón: de la Tierra envuelta en el millón (34.000 km) a UNO de los puntos: nuestro satélite, hasta su caja (3 m).
-//   · «vacío … aire»: la caja se vuelve de cristal y un barrido la pasa a cámara térmica: los chips trabajando; «VACÍO · ni una mota de aire».
+//   · «vacío … aire»: la caja se vuelve de cristal y un barrido la pasa a cámara térmica: los chips trabajando (sin rótulo: ya lo dice
+//     el subtítulo).
 //   · «calor»: el calor no tiene quién se lo lleve y se amontona: el naranja crece hasta llenar la caja.
 //   · «café … termo»: la caja se convierte (destello) en el termo cortado por la mitad, en térmico: el café naranja-blanco con los chips
 //     dentro, la pared de dentro, el hueco de vacío (negro: «VACÍO») y la pared de fuera, fría (azul).
@@ -123,8 +124,9 @@ export function dirige(t, r, k) {
     p = caja.clone().addScaledVector(dir, t < tRadFin ? d : dH); m = caja.clone().lerp(V(0, -1.0, 0).applyQuaternion(qs), k1); fov = lerp(34, 36, k1);
   }
   // salida: barrido rápido hacia el negro del espacio (el corte escondido: tramo8.js entra con el barrido contrario)
+  // (0,9 y no 3,2: con 3,2 el satélite salía del cuadro a un tercio del barrido y quedaban 0,2 s de negro, más los de tramo8.js)
   const fin = tramo.hasta(M, F), kw = cl((t - (fin - 0.3)) / 0.3);
-  if (kw > 0) { m = m.clone().addScaledVector(w.up, p.distanceTo(m) * 3.2 * kw * kw); r.mb = 8; }
+  if (kw > 0) { m = m.clone().addScaledVector(w.up, p.distanceTo(m) * 0.9 * kw * kw); r.mb = 8; }
   K.camara(p, m, fov, up);
   K.rango(Math.max(1, p.distanceTo(m)));
 
@@ -164,10 +166,8 @@ export function dirige(t, r, k) {
   if (fl > 0) { r.exposicion = (r.exposicion || 1) * (1 + 3.5 * fl * fl); r.mb = 8; }
 
   // ---- rótulos
-  const opV = ventana(t, M.vacio, tCafe - 0.25, 0.2);
-  if (opV > 0.01) et(r, { txt: 'VACÍO', sub: 'ni una mota de aire', ancla: caja.clone().add(V(0, 0.75, 0).applyQuaternion(qs)), dy: 0.12, op: opV, fr: 0.66 });
-  const opC = ventana(t, M.calor + 0.1, tCafe - 0.25, 0.2);
-  if (opC > 0.01) et(r, { txt: 'EL CALOR SE QUEDA DENTRO', ancla: caja, dy: -0.3, op: opC, fr: 0.62 });
+  // (sin los títulos «VACÍO · ni una mota de aire» y «EL CALOR SE QUEDA DENTRO»: decían lo mismo que el subtítulo a la vez, y el segundo,
+  // blanco sobre la caja ya amarilla, casi no se leía; el calor lo cuenta la cámara térmica)
   if (Tm && termo) {
     const L = (n, d) => (Tm.anclas && Tm.anclas[n] ? Tm.anclas[n].clone() : d.clone()).multiplyScalar(Tm.grupo.scale.x).applyQuaternion(Tm.grupo.quaternion).add(Tm.grupo.position);
     et(r, { txt: 'CAFÉ = CHIPS', ancla: L('cafe', V(0, 0, 0)), dx: -0.52, dy: 0.2, op: ventana(t, M.cafe + 0.15, tVuelve - 0.2, 0.15), fr: 0.42, punto: true, linea: true });

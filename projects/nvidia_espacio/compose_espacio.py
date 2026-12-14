@@ -99,7 +99,7 @@ def init():
 def sucesos():
     s = {}
     # tramo1.js (frases 1–3)
-    s["enciende"] = M("superordenador", 1) - 0.1                  # los 72 chips se encienden en ola (hasta «IA» + 0,45)
+    s["enciende"] = 0.1                                           # los 72 chips se encienden en ola (hasta «superordenador» + 0,6)
     s["sol"] = M("espacio", 1) - 0.3                              # el Sol asoma por el borde de la Tierra detrás del armario
     s["cuenta"] = M("setenta", 2) + 0.05                          # contador 0 → 72 (hasta «chips» + 0,75)
     s["cuentaFin"] = M("chips", 2) + 0.75
@@ -138,7 +138,7 @@ def sucesos():
     tB1 = M("arriba", 8) + 0.55
     s["vuelta"] = max(tB1 + 0.05, F(9)[0] - 0.3)                  # vuelta al satélite por el hilo (1,5 s)
     s["despliega"] = s["vuelta"] + 1.5 - 0.1                      # la caja se despliega en el armario (1,3 s)
-    s["apaga"] = s["despliega"] + 1.4                             # se apagan los chips → fotograma 0
+    s["apaga"] = END - 0.45                                       # se apagan los chips de golpe (0,3 s) → fotograma 0
     return s
 
 
