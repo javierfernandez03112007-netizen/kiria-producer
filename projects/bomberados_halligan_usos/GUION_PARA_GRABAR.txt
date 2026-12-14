@@ -1,16 +1,16 @@
-«¿PARA QUÉ SE USA?» — la barra HALLIGAN, sus partes y sus usos. v2: la idea de Adrián TAL CUAL.
+«¿PARA QUÉ SE USA?» — la barra HALLIGAN y cómo funciona. v2: SOLO lo que escribe Adrián.
 Notion, fila «DOMINGO 13» (su fecha de Publicación pone 8 dic). La ficha dice:
 «OBJETIVO: venta de temario Élite Bomberos. ¿Estás preparando bomberos y todavía estudias con apuntes que no terminan
-nunca? … Pagas 75 euros y lo tienes todo desde el minuto 1 para descargar en pdf. ¿Sabes para qué se usa esta
-herramienta? MOSTRAMOS HALLIGAN: herramienta multiuso que añade a la función de palanca la capacidad de cortar metal,
-golpear y perforar… en un extremo un pico en forma de punta y otro plano con una base para golpear, y en el otro extremo
-una garra afilada en forma de tenaza… apertura de puertas y ventanas, cerraduras, candados, cortar chapa, apoyo o
-apuntalamiento».
-La v1 («¿Hacia dónde abre?», con las bisagras) NO seguía la ficha. Javi, 14 dic: «no has captado la idea del vídeo».
+nunca? Tenemos el mejor temario de bomberos: único, resumido, organizado y actualizado. Pagas 75 euros y lo tienes todo
+desde el minuto 1 para descargar en pdf. ¿Sabes para qué se usa esta herramienta? MOSTRAMOS HALLIGAN. Herramienta multiuso
+que añade a la función de palanca la capacidad de cortar metal, golpear y perforar. Formada por una barra rígida de metal,
+disponiendo en un extremo de un pico en forma de punta y otro plano con una base para golpear, y en el otro extremo de una
+garra afilada en forma de tenaza. Estos elementos permiten utilizar a la barra para la apertura de puertas y ventanas,
+cerraduras, candados, para cortar chapa, usarla de apoyo o apuntalamiento, etc.»
+Javi, 14 dic: la v1 (las bisagras, el humo) «no ha captado la idea»: «mostramos cómo funciona la herramienta Halligan, no
+nada de humo… céntrate en lo que escribe Adrián y no te inventes nada».
+De la ficha solo se quita «el mejor» y «único», porque no se pueden comprobar.
 MÁXIMO 35 s: 88 palabras leídas (el del racor tenía 89 y duró 34,3 s).
-
-LA IDEA, EN UNA FRASE: enseñar la Halligan como viene en el temario (qué es, sus partes y para qué se usa, uso a uso) y
-vender el temario que lo explica así.
 
 Voz: Danny (Relatable, Expressive and Warm, español peninsular) · Modelo: Eleven v3 · Estabilidad: Natural
 Pega el bloque ENTERO, DESDE LA PRIMERA LÍNEA, TAL CUAL. Lo que va entre corchetes no se lee; las MAYÚSCULAS son énfasis.
@@ -19,50 +19,51 @@ Saca 2 o 3 tomas y mándamelas. Comprueba que la toma tiene la PRIMERA y la ÚLT
 ----- COPIAR DESDE AQUÍ (Eleven v3) -----
 [curious, intrigued] ¿Sabes para qué se usa esta herramienta?
 [confident] Es la Halligan: hace palanca… [emphatic] y además corta metal, golpea y perfora.
-[clear] En un extremo, pico y parte plana; en el otro, una garra afilada.
-[energetic] Abre puertas, ventanas, cerraduras y candados, corta chapa… [surprised] y hasta sirve para apuntalar.
+[clear] En un extremo, pico y parte plana; en el otro, una garra en forma de tenaza.
+[energetic] Abre puertas, ventanas, cerraduras y candados, corta chapa… [surprised] y hasta apuntala.
 [challenging, playful] ¿Cuántos usos sabías? Comenta tu número.
 [sympathetic] ¿Todavía estudias con apuntes que no terminan nunca?
-[proud] Esto y mucho más, resumido, en el temario de… [excited, emphatic] ¡ÉLITE BOMBEROS!
-[energetic, clear] Setenta y cinco euros al mes… [emphatic] y lo tienes TODO en pe de efe desde el minuto uno.
+[proud] El temario de ÉLITE BOMBEROS: [confident] resumido, organizado y actualizado.
+[energetic, clear] Pagas setenta y cinco euros al mes… [emphatic] y lo tienes TODO desde el minuto uno, en pe de efe.
 ----- HASTA AQUÍ -----
 
 Si usas Multilingual v2, pega el mismo texto sin lo que va entre corchetes.
 
 GUION COMPLETO (voz y pantalla)
-Escena 3D de día, en la calle de barrio del v1: la vivienda con humo por las rendijas, el local de al lado con su puerta de
-chapa, curiosos tras la cinta y la autobomba. El dron no para.
+SIN HISTORIA INVENTADA: ni humo, ni fuego, ni víctimas, ni curiosos, ni calle. Solo la Halligan y cómo funciona.
+Plató limpio de luz de día, con suelo y fondo claros. La barra va en grande, y junto a cada uso, el objeto real: una puerta
+en su marco, una ventana, una cerradura, un candado, una chapa y un puntal. La barra hace cada uso sola, como en una
+demostración, y la cámara no para.
 
 1. «¿Sabes para qué se usa esta herramienta?»
-   Primer fotograma raro: la Halligan da vueltas en el aire delante de la puerta que echa humo, y el guante del bombero la
-   caza al vuelo. Rótulos «SI QUIERES SER BOMBERO» y «¿PARA QUÉ SE USA?», con un «?» grande sobre la barra.
+   Primer fotograma: la Halligan entra girando en el aire y aterriza de pie. Rótulo «¿PARA QUÉ SE USA?», con un «?» grande
+   sobre la barra.
 2. «Es la Halligan: hace palanca… y además corta metal, golpea y perfora.»
    Rótulo «HALLIGAN». Saltan cuatro fichas, una al oír cada verbo, cada una con su gesto:
-   - «PALANCA»: la garra entra en el marco y la barra hace fuerza.
-   - «CORTA METAL».
+   - «PALANCA»: la garra se mete bajo un canto y lo levanta.
+   - «CORTA METAL»: un corte en una chapa.
    - «GOLPEA»: un golpe seco con la base.
-   - «PERFORA»: el pico agujerea la chapa del local.
-3. «En un extremo, pico y parte plana; en el otro, una garra afilada.»
-   Lupa sobre la barra: «PICO» y «PARTE PLANA» (con su base para golpear) en un extremo; en el otro, «GARRA» («EN FORMA DE
+   - «PERFORA»: el pico agujerea la chapa.
+3. «En un extremo, pico y parte plana; en el otro, una garra en forma de tenaza.»
+   Lupa sobre la barra. En un extremo, «PICO» y «PARTE PLANA» (con su «BASE PARA GOLPEAR»); en el otro, «GARRA» («EN FORMA DE
    TENAZA»).
-4. «Abre puertas, ventanas, cerraduras y candados, corta chapa… y hasta sirve para apuntalar.»
-   Contador «USOS 1/6 … 6/6», un uso por palabra:
-   - la puerta de la vivienda cede;
-   - la reja de la ventana sale;
-   - el bombín de la cerradura salta;
-   - el candado de la persiana del local se parte;
+4. «Abre puertas, ventanas, cerraduras y candados, corta chapa… y hasta apuntala.»
+   Contador «USOS 1/6 … 6/6», un uso por palabra, cada uno en su objeto:
+   - la garra entre la puerta y el marco, y la puerta se abre;
+   - la ventana se abre;
+   - el bombín sale de la cerradura;
+   - el candado se parte;
    - la chapa se abre en V;
-   - la Halligan queda calzada sujetando la persiana (apuntalar).
+   - la barra queda calzada sujetando una persiana (apoyo o apuntalamiento).
 5. «¿Cuántos usos sabías? Comenta tu número.»
    Botones 0 1 2 3 4 5 6 y «💬 COMENTA TU NÚMERO».
 6. «¿Todavía estudias con apuntes que no terminan nunca?»
-   Un curioso (el opositor) con un tocho de apuntes que no para de crecer; los folios se desenrollan por la acera. Rótulo
-   «APUNTES QUE NO TERMINAN NUNCA».
-7. «Esto y mucho más, resumido, en el temario de Élite Bomberos.»
+   Un tocho de apuntes que no para de crecer. Rótulo «APUNTES QUE NO TERMINAN NUNCA».
+7. «El temario de Élite Bomberos: resumido, organizado y actualizado.»
    El tocho se encoge en una sola ficha: «BARRA HALLIGAN · PALANCA, CORTE, GOLPE Y PERFORACIÓN · PUERTAS, VENTANAS,
-   CERRADURAS, CANDADOS, CHAPA Y APUNTALAMIENTO». Luego, la placa de ÉLITE BOMBEROS: «Temario resumido, organizado y
-   actualizado».
-8. «75 euros al mes… y lo tienes todo en PDF desde el minuto 1.»
-   «75 €/MES», el icono «PDF» y «DESDE EL MINUTO 1».
+   CERRADURAS, CANDADOS, CHAPA, APOYO O APUNTALAMIENTO». Luego, la placa ÉLITE BOMBEROS con «RESUMIDO · ORGANIZADO ·
+   ACTUALIZADO».
+8. «Pagas 75 euros al mes… y lo tienes todo desde el minuto 1, en PDF.»
+   «75 €/MES», «DESDE EL MINUTO 1» y el icono «PDF».
 
-Portada: el fotograma de 1,2 s, con «¿PARA QUÉ SE USA?» y «SI QUIERES SER BOMBERO».
+Portada: el fotograma de 1,2 s, con «¿PARA QUÉ SE USA?» y «¿PREPARAS BOMBEROS?».
