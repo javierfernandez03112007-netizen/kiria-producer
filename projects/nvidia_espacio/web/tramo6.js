@@ -159,7 +159,7 @@ export function dirige(t, r, k) {
 
   // ---- rótulos
   const opV = ventana(t, M.vacio, tCafe - 0.25, 0.2);
-  if (opV > 0.01) et(r, { txt: 'VACÍO', sub: 'ni una mota de aire', ancla: caja.clone().add(V(0, 0.75, 0).applyQuaternion(qs)), dy: 0.12, op: opV, fr: 0.44 });
+  if (opV > 0.01) et(r, { txt: 'VACÍO', sub: 'ni una mota de aire', ancla: caja.clone().add(V(0, 0.75, 0).applyQuaternion(qs)), dy: 0.12, op: opV, fr: 0.66 });
   const opC = ventana(t, M.calor + 0.1, tCafe - 0.25, 0.2);
   if (opC > 0.01) et(r, { txt: 'EL CALOR SE QUEDA DENTRO', ancla: caja, dy: -0.3, op: opC, fr: 0.62 });
   if (Tm && termo) {

@@ -22,6 +22,7 @@ const R2D = THREE.MathUtils.degToRad;
 export const tramo = { nombre: 'tramo1 (frases 1–3: el armario, la caja y el termo)', desde: () => -1, hasta: (M, F) => F[4][0] - 0.1 };
 
 let K, M, F, Q1;
+let Y_BANDEJAS = null;                            // altura de las 18 bandejas de GPU del armario (para seguir la onda del contador)
 const ALT = 520;
 export const RELLENO = 1.4;                     // luz de relleno de nucleo.js (tramo8.js acaba con la misma: bucle)
 // el Sol: 23° por debajo del horizonte; asoma en «espacio» y sigue subiendo despacio
@@ -79,6 +80,10 @@ export function dirige(t, r, k) {
   const qa = giroArmario(t);
   if (A) {
     A.grupo.visible = true; A.grupo.quaternion.copy(qa);
+    if (!Y_BANDEJAS && A.anclas && A.anclas.contando) {
+      Y_BANDEJAS = [];
+      for (let i = 0; i < 18; i++) { A.set({ contados: i * 4 + 2 }); Y_BANDEJAS.push(A.anclas.contando.y); }
+    }
     const encendidos = 72 * sm(t, M.superordenador - 0.1, M.ia + 0.45);
     const contados = 72 * cl((t - (M.setenta + 0.05)) / (M.chips + 0.75 - M.setenta));
     // (la puerta la cierra y la abre el propio pliegue: puertas se queda en 1)
@@ -129,6 +134,22 @@ export function dirige(t, r, k) {
   }
   let [px, py, pz, mx, my, mz, fov] = claves(KS, t);
   let p = V(px, py, pz), m = V(mx, my, mz);
+  // «Setenta y dos chips»: la mirada baja con la onda del contador (de 36 a 72 va por las bandejas de abajo, que si no se quedan fuera);
+  // la altura de la onda, promediada en ±0,24 s (entre las dos tandas de bandejas hay un hueco: sin promedio sería un salto); empieza
+  // a seguirla pronto (con la cuenta aún arriba) para que no dé un tirón hacia abajo
+  const wC = Y_BANDEJAS ? sm(t, M.setenta + 0.35, M.chips + 0.2) * (1 - sm(t, M.chips + 0.8, M.caja + 0.3)) : 0;
+  if (wC > 0.001) {
+    const yOnda = tt => {
+      const c = 72 * cl((tt - (M.setenta + 0.05)) / (M.chips + 0.75 - M.setenta));
+      const f = Math.min(17, Math.max(0, c / 4 - 0.5)), i0 = Math.floor(f), i1 = Math.min(17, i0 + 1);
+      return lerp(Y_BANDEJAS[i0], Y_BANDEJAS[i1], f - i0);
+    };
+    let ys = 0; for (let j = -3; j <= 3; j++) ys += yOnda(t + j * 0.08); ys /= 7;
+    const loc = A.anclas.chipsArriba.clone(); loc.y = ys;
+    const yW = loc.applyQuaternion(qa).y;
+    const dy = (yW + 0.04) - m.y;
+    m.y += dy * wC; p.y += dy * wC * 0.75;
+  }
   if (Tm && t > tBoca - 0.6) {
     // la zambullida: la cámara se pone en el eje del termo y entra por la boca
     const kz = eio(cl((t - (tBoca - 0.6)) / (tNegro - tBoca + 0.6)));

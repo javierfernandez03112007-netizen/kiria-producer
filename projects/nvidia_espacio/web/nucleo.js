@@ -128,13 +128,21 @@ export function crearNucleo({ M = {}, F = [], FIN = 45, nRot = 6 } = {}) {
       const Fn = FUENTE_OK ? 'InterK' : 'Arial', al = o.alin || 'centro', peso = o.grande ? 900 : 700;
       g.textAlign = al === 'izq' ? 'left' : al === 'der' ? 'right' : 'center'; g.textBaseline = 'middle';
       const x0 = al === 'izq' ? 24 : al === 'der' ? w - 24 : w / 2;
-      g.shadowColor = 'rgba(0,0,0,0.65)'; g.shadowBlur = 16; g.shadowOffsetY = 3; g.fillStyle = o.color || '#ffffff';
+      // un contorno oscuro suave (como el de los subtítulos) con su sombra difusa y, encima, la letra con una sombra pegada: se lee
+      // también encima de la manta plateada y de los brillos del Sol (en fondo negro no se nota)
+      const conSombra = (s, x, y, b1) => {
+        const fsz = parseFloat(g.font.split(' ')[1]) || 100;
+        g.save(); g.lineJoin = 'round'; g.lineWidth = Math.max(4, 0.12 * fsz); g.strokeStyle = 'rgba(0,0,0,0.6)';
+        g.shadowOffsetY = 2; g.shadowColor = 'rgba(0,0,0,0.85)'; g.shadowBlur = b1; g.strokeText(s, x, y); g.restore();
+        g.shadowOffsetY = 1; g.shadowColor = 'rgba(0,0,0,0.6)'; g.shadowBlur = 6; g.fillText(s, x, y);
+      };
+      g.fillStyle = o.color || '#ffffff';
       const txt = (o.punto ? '• ' : '') + o.txt;
       let fs = o.grande ? 190 : o.sub ? 104 : 112;
       g.font = `${peso} ${fs}px ${Fn}`;
       const ancho = g.measureText(txt).width; if (ancho > w - 56) { fs = Math.floor(fs * (w - 56) / ancho); g.font = `${peso} ${fs}px ${Fn}`; }
-      g.fillText(txt, x0, o.sub ? h * 0.36 : h * 0.52);
-      if (o.sub) { g.font = `600 58px ${Fn}`; g.fillStyle = 'rgba(255,255,255,0.86)'; g.fillText(o.sub, x0, h * 0.82); }
+      conSombra(txt, x0, o.sub ? h * 0.36 : h * 0.52, o.sub ? 14 : 20);
+      if (o.sub) { g.font = `600 58px ${Fn}`; g.fillStyle = 'rgba(255,255,255,0.92)'; conSombra(o.sub, x0, h * 0.82, 10); }
       L.tex.needsUpdate = true;
     }
     const op = o.op ?? 1;
@@ -192,8 +200,23 @@ export function crearNucleo({ M = {}, F = [], FIN = 45, nRot = 6 } = {}) {
     const niv = []; let w = s.x / 2, h = s.y / 2; for (let i = 0; i < 6; i++) { niv.push({ d: rt(w, h), u: rt(w, h) }); w /= 2; h /= 2; }
     const vs = 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }';
     const sh = (fs, u, o = {}) => new THREE.ShaderMaterial({ uniforms: u, vertexShader: vs, fragmentShader: fs, depthTest: false, depthWrite: false, toneMapped: false, ...o });
-    const suma = sh('uniform sampler2D t; uniform float k; varying vec2 vUv; void main(){ gl_FragColor = vec4(texture2D(t, vUv).rgb * k, 1.0); }',
-      { t: { value: null }, k: { value: 1 } }, { blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneFactor, blendEquation: THREE.AddEquation });
+    // (un brillo del Sol en la manta plateada puede pasar del máximo de half float: sale infinito y, al pasar el tono, un punto negro con un
+    // halo blanco; aquí se queda en 64, muy brillante pero finito, y un NaN toma el color de sus vecinos)
+    const suma = sh(`uniform sampler2D t; uniform float k; uniform vec2 px; varying vec2 vUv;
+      vec3 lee(vec2 uv){ vec3 c = texture2D(t, uv).rgb; return any(isnan(c)) ? vec3(-1.0) : min(max(c, vec3(0.0)), vec3(64.0)); }
+      void main(){
+        vec3 c = lee(vUv);
+        if (c.r < 0.0) {
+          vec3 s = vec3(0.0); float n = 0.0, w;
+          vec3 v = lee(vUv + vec2(px.x, 0.0)); w = step(0.0, v.r); s += v * w; n += w;
+          v = lee(vUv - vec2(px.x, 0.0)); w = step(0.0, v.r); s += v * w; n += w;
+          v = lee(vUv + vec2(0.0, px.y)); w = step(0.0, v.r); s += v * w; n += w;
+          v = lee(vUv - vec2(0.0, px.y)); w = step(0.0, v.r); s += v * w; n += w;
+          c = n > 0.0 ? s / n : vec3(0.0);
+        }
+        gl_FragColor = vec4(c * k, 1.0);
+      }`,
+      { t: { value: null }, k: { value: 1 }, px: { value: new THREE.Vector2(1 / s.x, 1 / s.y) } }, { blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneFactor, blendEquation: THREE.AddEquation });
     const filtro = sh(`uniform sampler2D t; uniform vec2 px; uniform float umbral; varying vec2 vUv;
       void main(){
         vec3 c = (texture2D(t, vUv + px * vec2(-1.0, -1.0)).rgb + texture2D(t, vUv + px * vec2(1.0, -1.0)).rgb + texture2D(t, vUv + px * vec2(-1.0, 1.0)).rgb + texture2D(t, vUv + px * vec2(1.0, 1.0)).rgb) * 0.25;

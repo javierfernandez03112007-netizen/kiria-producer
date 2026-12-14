@@ -126,24 +126,42 @@ function crearCiudad() {
 
 // el hilo de luz de Madrid al satélite (puntos muy juntos: grosor constante en pantalla, como el anillo de orbita.js).
 // u = 0 en la ciudad, 1 en el satélite. q = dónde va la pregunta (azul); rr = dónde va la respuesta (oro, baja de 1 a 0).
+// Dos tandas: 3000 puntos repartidos por igual (el hilo visto de lejos) y 6000 cada vez más juntos hacia el satélite (de 1 m a 100 km, en
+// logaritmos), para que en la vuelta de la frase 9, con la cámara ya pegada al satélite, el hilo siga siendo una línea y no puntos sueltos.
+// En la vuelta (vuelta = 1) manda la tanda que sale bien junta en pantalla y la luz no depende de lo juntos que estén (realce = la luz
+// que tenía el hilo visto de lado, para que no cambie al empezar la vuelta).
 function crearHilo() {
-  const N = 3000, pos = new Float32Array(N * 3), uu = new Float32Array(N);
-  for (let i = 0; i < N; i++) { const u = i / (N - 1), p = MAD.clone().lerp(P0, u); pos[i * 3] = p.x; pos[i * 3 + 1] = p.y; pos[i * 3 + 2] = p.z; uu[i] = u; }
+  const L = MAD.distanceTo(P0), N1 = 3000, N2 = 6000, N = N1 + N2, RL = 1e5, dMin = 0.001;
+  const pos = new Float32Array(N * 3), uu = new Float32Array(N), paso = new Float32Array(N), tanda = new Float32Array(N);
+  for (let i = 0; i < N; i++) {
+    let u;
+    if (i < N1) { u = i / (N1 - 1); paso[i] = L / (N1 - 1); }
+    else { const d = dMin * Math.pow(RL, (i - N1) / (N2 - 1)); u = 1 - d / L; paso[i] = d * Math.log(RL) / (N2 - 1); tanda[i] = 1; }
+    // (guardados desde el satélite: a 6900 km del centro de la Tierra un float32 solo distingue medio metro y de cerca el hilo saldría a puntos)
+    const p = MAD.clone().lerp(P0, u).sub(P0); pos[i * 3] = p.x; pos[i * 3 + 1] = p.y; pos[i * 3 + 2] = p.z; uu[i] = u;
+  }
   const geo = new THREE.BufferGeometry();
   geo.setAttribute('position', new THREE.BufferAttribute(pos, 3)); geo.setAttribute('u', new THREE.BufferAttribute(uu, 1));
-  const U = { q: { value: -1 }, rr: { value: 2 }, on: { value: 1 }, pr: { value: window.PR || 1 }, grosor: { value: 3.2 } };
+  geo.setAttribute('paso', new THREE.BufferAttribute(paso, 1)); geo.setAttribute('tanda', new THREE.BufferAttribute(tanda, 1));
+  const U = { q: { value: -1 }, rr: { value: 2 }, on: { value: 1 }, pr: { value: window.PR || 1 }, grosor: { value: 3.2 },
+    vuelta: { value: 0 }, pasoU: { value: L / (N1 - 1) }, realce: { value: 3 } };
   const mat = new THREE.ShaderMaterial({ uniforms: U, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
-    vertexShader: `attribute float u; uniform float q, rr, on, pr, grosor; varying vec3 vC;
+    vertexShader: `attribute float u, paso, tanda; uniform float q, rr, on, pr, grosor, vuelta, pasoU, realce; varying vec3 vC;
       void main(){
         vec3 c = vec3(0.0);
         if (u <= q) { float d = q - u; c = vec3(0.5, 0.78, 1.0) * (0.5 + 2.6 * exp(-d * 28.0)); }
         if (u >= rr) { float d = u - rr; c = vec3(1.0, 0.68, 0.26) * (0.6 + 3.0 * exp(-d * 28.0)); }
-        vC = c * on;
         vec4 mv = modelViewMatrix * vec4(position, 1.0); gl_Position = projectionMatrix * mv;
         gl_PointSize = grosor * pr;
+        // separación en pantalla entre puntos, en grosores (km → px a esa profundidad; el alto de la imagen son 1920·pr px)
+        float aPx = projectionMatrix[1][1] * 960.0 / (max(-mv.z, 1e-6) * grosor);
+        float sU = pasoU * aPx, sP = paso * aPx, w;
+        if (vuelta < 0.5) w = tanda < 0.5 ? 1.0 : 0.0;
+        else { float x = smoothstep(0.35, 0.6, sU); w = (tanda < 0.5 ? 1.0 - x : x) * min(1.0, sP / 0.5) * realce; }
+        vC = c * on * w;
       }`,
     fragmentShader: `varying vec3 vC; void main(){ if (dot(vC, vC) < 1e-6) discard; vec2 q = gl_PointCoord - 0.5; float a = smoothstep(0.5, 0.0, length(q)); gl_FragColor = vec4(vC * a, 1.0); }` });
-  const pts = new THREE.Points(geo, mat); pts.frustumCulled = false; pts.renderOrder = 3; pts.visible = false;
+  const pts = new THREE.Points(geo, mat); pts.frustumCulled = false; pts.renderOrder = 3; pts.visible = false; pts.position.copy(P0);
   return { obj: pts, U };
 }
 
@@ -258,6 +276,7 @@ export function dirige(t, r, k) {
       const dist = zoom(a.dist, b.dist, kk), kl = Math.log(a.dist / dist) / Math.log(a.dist / b.dist);
       c = cam(a.mir.clone().lerp(b.mir, sm(kk, 0.0, 0.35)), a.dir.clone().lerp(b.dir, sm(kl, 0.2, 0.9)), dist, lerp(a.fov, b.fov, sm(kl, 0.3, 1)));
       r.mb = 8;
+      r.cercaL = Math.min(1, Math.max(0.005, dist * 0.3));   // (el hilo pasa a menos de 1 km de la cámara: que no lo corte el plano cercano)
     } else c = b;
   }
   const pCam = c.mir.clone().addScaledVector(c.dir, c.dist);
@@ -313,11 +332,15 @@ export function dirige(t, r, k) {
     CIUDAD.obj.visible = true; CIUDAD.U.k.value = 0.7 * Math.min(1.2, Math.pow(280 / dMad, 0.85)) * sm(t, tDive + 0.2, tCity);
     HILO.obj.visible = true;
     HILO.U.q.value = t < tSube ? -1 : uQ; HILO.U.rr.value = t < tBaja0 ? 2 : uR;
-    HILO.U.on.value = sm(c.dist, 40, 220);
+    // en la vuelta (frase 9) el hilo de oro se queda encendido: la cámara sube por él hasta el satélite y se apaga cuando ya se ve la caja
+    const vuelta = t >= tPush;
+    HILO.U.vuelta.value = vuelta ? 1 : 0;
+    HILO.U.on.value = vuelta ? sm(distM, 15, 70) : sm(c.dist, 40, 220);
     BRILLOS.obj.visible = true;
     const flash = Math.max(0, 1 - Math.abs(t - tLlega) / 0.18);
-    const kPunto = sm(distM, 40, 2500);           // el punto de luz sigue hasta que la caja ya se ve (a 40 m ocupa ≈ 2 % del alto)
-    BRILLOS.set(0, P0, [1.0, 0.92, 0.76], (0.8 + 4.0 * flash) * kPunto, 30 + 30 * flash);
+    // el punto de luz del satélite sigue hasta que la caja ya se ve (a 40 m ocupa ≈ 2 % del alto); en la vuelta, más fuerte y hasta más cerca
+    const kPunto = vuelta ? sm(distM, 15, 150) : sm(distM, 40, 2500), kV = vuelta ? sm(t, tPush, tPush + 0.35) : 0;
+    BRILLOS.set(0, P0, [1.0, 0.92, 0.76], (0.8 + 4.0 * flash + 1.8 * kV) * kPunto, 30 + 30 * flash + 24 * kV);
     const pulso = 0.6 + 0.4 * Math.sin((t - tCity) * 18.0);
     const kq = t < tSube ? sm(t, tCity, tCity + 0.15) * pulso : (t < tLlega ? 1 : 0);
     BRILLOS.set(1, enHilo(uQ), [0.6, 0.82, 1.0], 1.4 * kq, 26);
