@@ -3,7 +3,7 @@ con los radiadores desplegados soltando el calor, sobre la línea del amanecer) 
     LABINIT='window.SIN_ROTULOS=1' FPS=60 PR=1 node projects/nvidia_espacio/web/capture.mjs projects/nvidia_espacio/out/portada_base T
 (desde la raíz; deja out/portada_base/f%05d.jpg). Encima, el gancho en Impact (la letra de los subtítulos; RECETA: «portada con la frase del
 gancho en grande»): «UN SUPERORDENADOR DE IA…» en blanco y «¡PARA EL ESPACIO!» en amarillo (el color de las palabras clave).
-    python3 portada.py [T]              (T por defecto 29,0 s)"""
+    python3 portada.py [T]              (T por defecto 30,2 s: el satélite real; con 29,0, la vista térmica)"""
 import os
 import sys
 
@@ -13,7 +13,7 @@ ROOT = os.path.dirname(os.path.abspath(__file__))
 FONT = os.path.join(ROOT, "..", "..", "engine", "fonts", "impact.ttf")
 W, H, MINI_Y = 1080, 1920, 80
 ARGS = [a for a in sys.argv[1:] if not a.startswith("--")]
-T = float(ARGS[0]) if ARGS else 29.0
+T = float(ARGS[0]) if ARGS else 30.2
 FRAME = os.path.join(ROOT, "out", "portada_base", "f%05d.jpg" % round(T * 60))
 # (texto, color, centro en y, escala): arriba, sobre el negro del espacio (el satélite queda en el centro)
 LINES = [("UN SUPERORDENADOR DE IA…", (245, 245, 245), 215, 1.0), ("¡PARA EL ESPACIO!", (255, 213, 74), 370, 1.35)]

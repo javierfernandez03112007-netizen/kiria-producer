@@ -787,6 +787,25 @@ datos oficiales, respuesta al final y pregunta de bando al cierre («¿abogado o
   vista (el hilo de oro y el punto de luz). Con el MP3: tiempos → `historia.js`, vista previa con la comprobación de atención, render a
   60 fps, montaje como el del motor (subtítulos, efectos de la biblioteca, −15 LUFS, sin parones), `saltos.py`, portada (héroe de la
   frase 7 con «UN SUPERORDENADOR DE IA… EN EL ESPACIO») y entrega.
+  **Voz, vista previa y render (14-12)**: voz de Javi (ElevenLabs «Danny», 39,28 s + cola 1,2 = 40,48 s; 2.429 fotogramas a 60 fps).
+  Montaje `compose_espacio.py` (subtítulos, 37 efectos de la biblioteca, −15 LUFS). 👤 **Javi (14-12, 19:30): «que le queda, más
+  rápido»** → aprobó las máquinas 2–6 y empezar el render final sin esperar a que viera la vista previa: trozos de 304 y luego de 152 y
+  76 (ramas `render-espacio-e*`, `out/base` = f4f5bf18); cada trozo de 304 tardó ≈ 6 min → todo en ≈ 20 min. Los cambios que salieron de
+  la revisión (cohete, final) se hicieron en los trozos que aún no se habían mandado: **mandar primero los trozos ya comprobados y
+  guardar para el final los que tocan lo que se está revisando**. Portada: el satélite real con los radiadores al rojo (T = 30,2 s,
+  `SIN_ROTULOS`); alternativa en vista térmica (`out/portada_termica.jpg`, T = 29,0).
+  **Lecciones del montaje (14-12)**: (1) **rótulo cuyo ancla sale del cuadro**: `junto()` lo dejaba pegado al borde con la línea
+  apuntando fuera («LUZ INFRARROJA» en el barrido al cohete) → `et()` lo apaga cuando el ancla sale (|ndc| de 1,02 a 1,3) o queda detrás
+  de la cámara; **`projects/nvidia_espacio/rotulos_audit.mjs`** repasa en 1 min todos los rótulos SIN pintar (llama a la dirección de cada instante) y dice cuándo
+  sale cada ancla («RADIADORES» aparecía 0,4 s antes de que entrara el radiador: ahora sale con él). (2) **Barridos de corte escondido**:
+  medir el brillo de cada fotograma (`projects/nvidia_espacio/brillo.py`); el objeto sale del cuadro con ≈ 0,47 × la distancia, así que el barrido no debe pasar de
+  ≈ 0,5 × la distancia (con 3,2 quedaban 0,37 s de negro; con 0,5 y 0,45, 2 fotogramas a 30 fps). (3) **Zambullida en el termo**: curva
+  que acelera y no frena (rampa y recta) para cruzar la boca justo al final del tramo, negro 0,03 s y el tramo siguiente entra en 0,06 s
+  (antes: 13 fotogramas negros y 0,33 s de fundido). (4) Títulos-frase que repiten la voz («VACÍO · ni una mota de aire», «EL CALOR SE QUEDA
+  DENTRO») fuera: solo rótulos «• NOMBRE» y contadores. (5) La comprobación de atención marcó el principio (la ola de chips esperaba a
+  «superordenador» → empieza a los 0,1 s) y el final (armario abierto quieto 1,6 s → la cámara lo rodea 16° y se frena justo en el
+  encuadre del fotograma 0, sin velocidad propia: el bucle no se nota; y los chips se apagan 0,45 s antes del bucle). (6) El cartel de las
+  barras caía en la franja de los subtítulos → arriba (y = +0,55).
 - **«El ascensor de Otis» (`projects/ascensor/`, guion del 7-12-2026): Javi (6-12): «Vamos con el siguiente y por favor perfecto que sea
   de enganche que no puedas parar de verlo vamos a cambiar los inicios».** Tema: la idea recomendada que quedaba del 6-12 (quedan la primera
   radiografía y el código de barras). **Inicio nuevo** (`engine/HOOKS.md`, «Inicios nuevos»), sacado de Metricool del 7-12 («Reel Skip
