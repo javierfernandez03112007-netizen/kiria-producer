@@ -1,0 +1,247 @@
+{
+ "formato": "halligan_usos",
+ "estilo": "app",
+ "voz": {
+  "tempo": 1.0,
+  "count": 0,
+  "count_line": 0,
+  "cortar": false,
+  "pause_def": 0.45
+ },
+ "realce": [
+  "marca",
+  "prueba"
+ ],
+ "portada": {
+  "titulo": "¿PARA QUÉ SE USA?",
+  "etiqueta": "¿PREPARAS BOMBEROS?",
+  "t": 1.2,
+  "oscurecer": true
+ },
+ "mezcla": {
+  "sfx": 0.85,
+  "ganancia": 0.0
+ },
+ "cues": {
+  "sabes": [
+   "Sabes",
+   1,
+   1
+  ],
+  "usa": [
+   "usa",
+   1,
+   1
+  ],
+  "herramienta": [
+   "herramienta",
+   1,
+   1
+  ],
+  "es": [
+   "Es",
+   1,
+   2
+  ],
+  "halligan": [
+   "Halligan",
+   1,
+   2
+  ],
+  "palanca": [
+   "palanca",
+   1,
+   2
+  ],
+  "ademas": [
+   "además",
+   1,
+   2
+  ],
+  "corta": [
+   "corta",
+   1,
+   2
+  ],
+  "metal": [
+   "metal",
+   1,
+   2
+  ],
+  "golpea": [
+   "golpea",
+   1,
+   2
+  ],
+  "perfora": [
+   "perfora",
+   1,
+   2
+  ],
+  "extremo": [
+   "extremo",
+   1,
+   3
+  ],
+  "pico": [
+   "pico",
+   1,
+   3
+  ],
+  "plana": [
+   "plana",
+   1,
+   3
+  ],
+  "otro": [
+   "otro",
+   1,
+   3
+  ],
+  "garra": [
+   "garra",
+   1,
+   3
+  ],
+  "tenaza": [
+   "tenaza",
+   1,
+   3
+  ],
+  "abre": [
+   "Abre",
+   1,
+   4
+  ],
+  "puertas": [
+   "puertas",
+   1,
+   4
+  ],
+  "ventanas": [
+   "ventanas",
+   1,
+   4
+  ],
+  "cerraduras": [
+   "cerraduras",
+   1,
+   4
+  ],
+  "candados": [
+   "candados",
+   1,
+   4
+  ],
+  "corta4": [
+   "corta",
+   1,
+   4
+  ],
+  "chapa": [
+   "chapa",
+   1,
+   4
+  ],
+  "hasta": [
+   "hasta",
+   1,
+   4
+  ],
+  "apuntala": [
+   "apuntala",
+   1,
+   4
+  ],
+  "cuantos": [
+   "Cuántos",
+   1,
+   5
+  ],
+  "usos": [
+   "usos",
+   1,
+   5
+  ],
+  "comenta": [
+   "Comenta",
+   1,
+   5
+  ],
+  "numero": [
+   "número",
+   1,
+   5
+  ],
+  "todavia": [
+   "Todavía",
+   1,
+   6
+  ],
+  "apuntes": [
+   "apuntes",
+   1,
+   6
+  ],
+  "nunca": [
+   "nunca",
+   1,
+   6
+  ],
+  "temario": [
+   "temario",
+   1,
+   7
+  ],
+  "marca": [
+   "Élite",
+   1,
+   7
+  ],
+  "resumido": [
+   "resumido",
+   1,
+   7
+  ],
+  "organizado": [
+   "organizado",
+   1,
+   7
+  ],
+  "actualizado": [
+   "actualizado",
+   1,
+   7
+  ],
+  "pagas": [
+   "Pagas",
+   1,
+   8
+  ],
+  "prueba": [
+   "75",
+   1,
+   8
+  ],
+  "mes": [
+   "mes",
+   1,
+   8
+  ],
+  "todo": [
+   "todo",
+   1,
+   8
+  ],
+  "minuto": [
+   "minuto",
+   1,
+   8
+  ],
+  "pdf": [
+   "PDF",
+   1,
+   8
+  ]
+ }
+}
