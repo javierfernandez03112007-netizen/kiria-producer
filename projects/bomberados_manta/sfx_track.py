@@ -121,7 +121,7 @@ def sfx_track(path):
 
     # ---- 3 · SI SE ROMPE (chasquido; el motor se para) · CAE AL SUELO · SIN MANTA (latigazo) · CON MANTA ✓ · EFECTO LÁTIGO tachado
     pop(c["si3"] - 0.12, 0.9, -28)
-    put(mono(chasquido(60)), rompe - 0.01, -21, 0.7, 0.0005, 0.25)
+    put(mono(chasquido(60)), rompe - 0.01, -26, 0.7, 0.0005, 0.25)
     put(mono(clack(61, 300, 0.05)), rompe + 0.05, -29, 0.14, 0.001, 0.05)
     put(_pitch(golpe, 0.7), rompe, -30, 0.4, 0.002, 0.2)
     put(_pitch(w2, 0.9), rompe + 0.02, -34, 0.4, 0.01, 0.1)                # el cable cae con la manta
