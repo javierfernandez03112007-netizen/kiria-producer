@@ -207,6 +207,7 @@ export function dirige(t, r, k) {
   r.SOL = K.solDir(8, el);
   r.sombra = { centro: V(0, 0, 0), radio: 3.2 };
   r.mb = 6;
+  r.relleno = T1.RELLENO;                        // (la misma luz de relleno que el principio: bucle)
 
   // ---- la pregunta y la respuesta (posición en el hilo)
   const uQ = t < tSube ? 0 : (() => { const x = cl((t - tSube) / (tLlega - tSube)); return x * x * (3 - 2 * x); })();

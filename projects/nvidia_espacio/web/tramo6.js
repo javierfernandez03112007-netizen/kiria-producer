@@ -97,13 +97,17 @@ export function dirige(t, r, k) {
     fov = lerp(VM.fov, 34, sm(kl, 0.1, 0.9));
     up = VM.up.clone().lerp(w.up, sm(kl, 0.3, 0.9)).normalize();
     // el millón sigue ahí mientras se cruza (de 34.000 a ≈ 600 km) y se apaga antes de llegar (brillo, no millon: millon los apagaría por anillos)
-    K.O.set({ SOL: w.SOL, Q: w.Q, millon: 1, brillo: 1 - sm(kl, 0.25, 0.6), tM: t, punto: sm(dist, 60, 3000), fase: T4.FASE_SAT() });
+    K.O.set({ SOL: w.SOL, Q: w.Q, millon: 1, brillo: 1 - sm(kl, 0.25, 0.6), tM: t, punto: sm(dist, 25, 500), fase: T4.FASE_SAT(), foco: w.P0sat,
+      vecinos: 0.3 + 0.7 * sm(kl, 0.0, 0.25) });
     r.mb = 8;
+    r.luces = 1 - sm(kl, 0.1, 0.35);              // (las ciudades del fondo, apagadas mientras la cámara corre: si no, rayas naranjas)
     if (S) S.grupo.visible = dist < 60000;
   } else if (t < tVuelve + 0.35) {
     // junto a la caja (y al termo, que ocupa su sitio)
-    const d = lerp(3.3, 2.9, sm(t, tCaja, tCafe));
+    // (con el termo se acerca a 2,3 m: así el hueco de vacío, negro, se lee bien cuando sale «VACÍO»)
+    const d = lerp(3.3, 2.9, sm(t, tCaja, tCafe)) - 0.6 * sm(t, M.cafe + 0.25, M.termo2 - 0.1) * (1 - sm(t, tVuelve - 0.1, tVuelve + 0.3));
     p = caja.clone().addScaledVector(dirCaja, d); m = caja.clone(); fov = 34;
+    r.luces = sm(t, tCaja, tCaja + 0.7);
   } else {
     // se aleja hasta el satélite entero y pasa a la vista de héroe
     const k1 = eio(cl((t - (tVuelve + 0.35)) / (tRadFin - tVuelve - 0.1)));
@@ -145,7 +149,7 @@ export function dirige(t, r, k) {
     Tm.grupo.quaternion.copy(qT); Tm.grupo.position.copy(caja);
     const esc = ESC_T * (0.92 + 0.08 * eio(cl((t - tCafe) / 0.4)));
     Tm.grupo.scale.setScalar(esc);
-    Tm.set({ tapon: 0, corte: 1, termicoCafe: 0.95, olas: t });
+    Tm.set({ tapon: 0, corte: 1, termicoCafe: 0.85, olas: t });   // (a 0,85 el café es amarillo y los chips, blancos, se distinguen)
     CH.visible = true; ponChips(Tm, sm(t, tCafe + 0.25, tCafe + 0.6));
     CH.position.copy(Tm.grupo.position); CH.quaternion.copy(qT); CH.scale.setScalar(esc);
   } else CH.visible = false;

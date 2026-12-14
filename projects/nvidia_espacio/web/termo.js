@@ -15,6 +15,11 @@
 //                paredFuera (en la cara cortada, lado +x), fondo, arriba (lo más alto del tapón cerrado), garganta (dentro del cuello)
 //   TT.medidas   alto, altoConTapon, radio, radioBoca, yBoca, yCafe, hueco (m)
 //   TT.materiales / TT.temps   por si hay que retocar algo desde fuera
+//   TT.realce    uniformes ({ value }) del realce del acero de fuera, para que se lea a contraluz (el amanecer de la frase 3): entorno
+//                (1,8: reflejo del entorno ×), borde (1,3: los cantos cogen lo que hay alrededor), luz (1,2: dos luces suaves pegadas a la
+//                cámara, arriba a la izquierda y a la derecha, sin sombras, solo para este acero: las rayas del cepillado y el disco torneado
+//                del tapón). 1, 0, 0 = acero «de verdad» (solo el Sol y la Tierra: a contraluz sale casi negro). No tocan la vista térmica
+//   TT.triangulos ≈ 125.000 (las dos mitades y las caras del corte)
 // set(estado): números (los que faltan valen lo de por defecto; el resultado depende solo de ellos, en cualquier orden). Solo mueve,
 // enciende/apaga y cambia uniformes: nada se crea dentro.
 //   tapon        0–1 (0)     0–0,6: el tapón se desenrosca (2 vueltas a izquierdas vistas desde arriba, subiendo 1 cm por la rosca: en
@@ -55,7 +60,11 @@ export function crearTermo(THREE, MT, TM) {
   const Cte = v => [v, 0];
 
   // ---------------------------------------------------------------- uniformes y texturas (una vez)
-  const U = { ola: { value: new THREE.Vector4(0, 0, 0.035, 0.0645) }, tc: { value: 0.92 } };
+  const U = { ola: { value: new THREE.Vector4(0, 0, 0.035, 0.0645) }, tc: { value: 0.92 },
+    // realce del acero de fuera (para que se lea a contraluz, en el amanecer de la frase 3): reflejo del entorno × entorno; borde =
+    // Fresnel de lo que hay alrededor (muy difuminado, medio desaturado) en los cantos; luz = dos luces suaves pegadas a la cámara (arriba
+    // a la izquierda y a la derecha, sin sombras), solo para el acero de fuera: las rayas de brillo del cepillado y el disco del tapón
+    entorno: { value: 1.8 }, borde: { value: 1.3 }, luz: { value: 1.2 } };
   // oclusión por profundidad (aoMap por uv1.x = cuánta luz del entorno llega): con scene.environment, envMapIntensity no vale (r170)
   const texAO = (() => {
     const N = 256, d = new Uint8Array(N * 4);
@@ -116,10 +125,34 @@ export function crearTermo(THREE, MT, TM) {
   // (su replace mete su bloque justo detrás de '#include <opaque_fragment>', delante del nuestro) y usa sus uniformes (uTerm, uPlano…)
   function prepara(key, temp, o = {}) {
     const m = M[key];
-    if (o.corte || o.olas || o.negro) {
+    if (o.corte || o.olas || o.negro || o.acero) {
       m.onBeforeCompile = sh => {
         if (o.olas) sh.uniforms.uOla = U.ola;
         if (o.corte) sh.uniforms.uTc = U.tc;
+        if (o.acero) {
+          Object.assign(sh.uniforms, { uEntornoT: U.entorno, uBordeT: U.borde, uLuzT: U.luz });
+          sh.fragmentShader = sh.fragmentShader
+            .replace('#include <common>', `#include <common>
+              uniform float uEntornoT, uBordeT, uLuzT;`)
+            .replace('#include <lights_fragment_maps>', `#include <lights_fragment_maps>
+              {
+                if ( uLuzT > 0.0 ) {
+                  IncidentLight luzR; luzR.visible = true;
+                  luzR.direction = normalize( vec3( -0.55, 0.65, 0.5 ) ); luzR.color = vec3( 0.86, 0.91, 1.0 ) * ( 0.8 * uLuzT );
+                  RE_Direct( luzR, geometryPosition, geometryNormal, geometryViewDir, geometryClearcoatNormal, material, reflectedLight );
+                  luzR.direction = normalize( vec3( 0.85, -0.35, 0.25 ) ); luzR.color = vec3( 0.86, 0.91, 1.0 ) * uLuzT;
+                  RE_Direct( luzR, geometryPosition, geometryNormal, geometryViewDir, geometryClearcoatNormal, material, reflectedLight );
+                }
+                float nvR = saturate( dot( geometryNormal, geometryViewDir ) ), frR = pow( 1.0 - nvR, 3.0 );
+                #if defined( USE_ENVMAP ) && defined( RE_IndirectSpecular ) && defined( ENVMAP_TYPE_CUBE_UV )
+                  radiance *= uEntornoT;
+                  vec3 rvR = inverseTransformDirection( reflect( - geometryViewDir, geometryNormal ), viewMatrix );
+                  vec3 bgR = textureCubeUV( envMap, envMapRotation * rvR, 0.85 ).rgb * envMapIntensity;
+                  bgR = mix( vec3( dot( bgR, vec3( 0.2126, 0.7152, 0.0722 ) ) ), bgR, 0.45 );     // medio desaturado: acero, no latón
+                  totalEmissiveRadiance += bgR * uBordeT * frR * diffuseColor.rgb;
+                #endif
+              }`);
+        }
         sh.vertexShader = sh.vertexShader
           .replace('#include <common>', `#include <common>
             ${o.corte ? 'attribute float aTA; attribute float aTB; uniform float uTc;' : ''}
@@ -135,13 +168,13 @@ export function crearTermo(THREE, MT, TM) {
     }
     const u = { value: temp }; temps[key] = u;
     TM.termizar(m, u, o.corte ? { grad: [0, 0, 1, 1e5] } : o.grad ? { grad: o.grad } : {});
-    if (o.corte || o.olas || o.negro) {   // otra clave de programa: si no, compartiría el de otro material termizado sin este parche
-      const tag = 'termico|termo-' + (o.corte ? 'c' : '') + (o.olas ? 'o' : '') + (o.negro ? 'n' : '');
+    if (o.corte || o.olas || o.negro || o.acero) {   // otra clave de programa: si no, compartiría el de otro termizado sin este parche
+      const tag = 'termico|termo-' + (o.corte ? 'c' : '') + (o.olas ? 'o' : '') + (o.negro ? 'n' : '') + (o.acero ? 'a' : '');
       m.customProgramCacheKey = () => tag; m.defines = Object.assign(m.defines || {}, { TERMO_PARCHE: 1 });
     }
   }
-  prepara('cuerpo', 0.12); prepara('cuello', -0.0667, { grad: [0, 1, 0, 3.111] }); prepara('vaso', 0.22);
-  prepara('fondo', 0.12); prepara('pie', 0.12);
+  prepara('cuerpo', 0.12, { acero: true }); prepara('cuello', -0.0667, { grad: [0, 1, 0, 3.111], acero: true });
+  prepara('vaso', 0.22, { acero: true }); prepara('fondo', 0.12, { acero: true }); prepara('pie', 0.12);
   prepara('interior', 1.077, { grad: [0, 1, 0, -4.15] });          // café − 0,1 a la altura del café, más fría hacia el cuello
   prepara('plata', 0.0, { negro: true }); prepara('gap', 0.0, { negro: true });
   prepara('inserto', 1.444, { grad: [0, 1, 0, -6.98] });
@@ -267,7 +300,7 @@ export function crearTermo(THREE, MT, TM) {
   }
   // rosca: hélice a derechas (sube al girar a izquierdas visto desde arriba) de un diente redondeado; macho (hacia fuera) o hembra (hacia
   // dentro); r0 = radio de la base del diente, yc0 = altura de su línea media en φ = fa; los extremos se afinan (sin tapas)
-  function rosca({ g = 'cuerpo', dy = 0, r0, macho, yc0, fa, vueltas, mat, corte, temp, aoF = null, porVuelta = 80 }) {
+  function rosca({ g = 'cuerpo', dy = 0, r0, macho, yc0, fa, vueltas, mat, corte, temp, aoF = null, porVuelta = 160 }) {
     const alto = 1.2, ancho = 2.4, cresta = 0.9;
     const keys = macho
       ? [k(0, -ancho / 2, 0, mat), k(alto, -cresta / 2, 0.25, mat), k(alto, cresta / 2, 0.25, mat), k(0, ancho / 2, 0, null)]
@@ -475,5 +508,6 @@ export function crearTermo(THREE, MT, TM) {
     U.ola.value.set(A1 / 0.0387, A2 / 0.0387, 0.035, 0.0645);
   }
   set({});
-  return { grupo, set, anclas, eje: new THREE.Vector3(0, 1, 0), medidas, materiales: M, temps, triangulos, partes: { taponG, frenteC, frenteT } };
+  return { grupo, set, anclas, eje: new THREE.Vector3(0, 1, 0), medidas, materiales: M, temps, triangulos, partes: { taponG, frenteC, frenteT },
+    realce: { entorno: U.entorno, borde: U.borde, luz: U.luz } };
 }

@@ -11,6 +11,10 @@
 //   4 el corte en térmico, como en tramo6 (con los chips)                  10 el mismo, de cerca: el hueco de vacío negro
 //   8 el corte de cerca (labio, roscas, junta), aspecto normal
 //   9 retrato: el termo entero al Sol de lado, con la Tierra de día debajo (para ver el acero)
+//   11 de estudio: el termo de pie, de lado y de cerca, con el vaso subido (tapon 0,58)
+//   12, 13 como 4 y 10 con el café a 0,85 (los chips, a 0,99, se leen mucho mejor que con 0,95)
+//   14 frase 3 a 1 m: el termo entero con el tapón saliendo (tapon 0,68)
+//   20–23 el plano 0 con el realce del acero: sin realce, por defecto, fuerte, solo las luces
 //   PAGE=projects/nvidia_espacio/web/lab_termo.html PR=0.5 FPS=1 node projects/nvidia_espacio/web/capture.mjs <carpeta> 0,1,2,3,4
 import * as THREE from 'three';
 import { crearNucleo } from './nucleo.js';
@@ -39,7 +43,12 @@ async function build() {
   CH.instanceMatrix.needsUpdate = true;
   window.TT = TT;
   window.INFO = () => ({ triangulos: TT.triangulos, mallas: TT.grupo.children.length });
+  for (const k in TT.realce) REALCE[k] = TT.realce[k].value;
 }
+const REALCE = {};
+// variantes del realce del acero para la frase 3 (planos 20–23 = plano 0 con: sin realce, el de por defecto, fuerte, solo la luz)
+// [entorno, borde, luz]
+const VARIANTES = { 20: [1, 0, 0], 21: null, 22: [2.2, 2.0, 2.4], 23: [1, 0, 1.5] };
 const solDir = (az, el) => { const a = R2D(az), e = R2D(el); return V(Math.sin(a) * Math.cos(e), Math.sin(e), -Math.cos(a) * Math.cos(e)); };
 function mira(pc, obj, fov, up = V(0, 1, 0)) { cam.position.copy(pc); cam.up.copy(up); cam.lookAt(obj); cam.fov = fov; cam.updateProjectionMatrix(); }
 
@@ -65,18 +74,32 @@ function termo6(pc, objetivo, fov) {
   CH.visible = true; CH.position.copy(g.position); CH.quaternion.copy(qT); CH.scale.setScalar(3.4);
 }
 function direccion(t) {
-  const n = Math.round(t), g = TT.grupo;
-  const r = { rotulos: [], mb: 1, exposicion: 1.0, negro: 1, dof: null, sombra: { centro: V(0, 0.03, 0), radio: 0.3, sesgo: 0.0012 } };
+  let n = Math.round(t); const g = TT.grupo;
+  for (const k in REALCE) TT.realce[k].value = REALCE[k];
+  if (n in VARIANTES) { const v = VARIANTES[n]; if (v) [TT.realce.entorno.value, TT.realce.borde.value, TT.realce.luz.value] = v; n = 0; }
+  // (LABINIT="window.MBLAB=6" para medir con el desenfoque de movimiento del director)
+  const r = { rotulos: [], mb: window.MBLAB || 1, exposicion: 1.0, negro: 1, dof: null, sombra: { centro: V(0, 0.03, 0), radio: 0.3, sesgo: 0.0012 } };
   r.P0 = V(0, RT + 520, 0); r.Q = K.T.giro(-20, 30, 0); r.SOL = solDir(200, 32);
   TM.U.term.value = 0; TM.U.plano.value.set(0, 1, 0, 1e6); TM.U.ancho.value = 0.05;
   g.position.set(0, 0, 0); g.rotation.set(0, 0, 0); g.scale.setScalar(1);
   caja.visible = false; CH.visible = false;
   const est = { tapon: 0, corte: 0, boca: 0, taponRumbo: 0.4, termicoCafe: 0.92, olas: 3.3 };
-  if (n === 0 || n === 1 || n === 7) {           // frase 3: la clave de cámara de tramo1 antes de la zambullida (a 1,9 m)
+  if (n === 14) {                                 // 14: el termo entero con el tapón saliendo (tapon 0,68), a 1 m, desde la clave de tramo1
+    mundo3(r); est.tapon = 0.68;
+    mira(POS_T.clone().add(V(0.9, 0.55, 1.6).normalize().multiplyScalar(1.0)), POS_T.clone().add(V(-0.02, 0.07, 0.02)), 34);
+  } else if (n === 0 || n === 1 || n === 7 || n === 11) { // frase 3: la clave de cámara de tramo1 antes de la zambullida (a 1,9 m)
     mundo3(r);
-    est.tapon = n === 1 ? 0.5 : n === 7 ? 0.8 : 0;
-    if (n === 1) mira(POS_T.clone().add(V(0.9, 0.55, 1.6).multiplyScalar(0.3)), POS_T.clone().add(V(0, 0.03, 0)), 30);
-    else mira(POS_T.clone().add(V(0.9, 0.55, 1.6)), POS_T.clone().add(V(0, 0.05, 0)), 34);
+    est.tapon = n === 1 || n === 11 ? 0.58 : n === 7 ? 0.75 : 0;
+    if (n === 1 || n === 11) {                    // de cerca y de lado (algo por debajo del vaso): la rosca del cuello asomando
+      const c = g.localToWorld(V(0, 0.094, 0)), a = V(0, 1, 0).applyQuaternion(g.quaternion);
+      const k = V(0.9, 0.55, 1.6).normalize(), kp = k.clone().addScaledVector(a, -k.dot(a)).normalize().addScaledVector(a, n === 1 ? -0.3 : -0.12).normalize();
+      if (n === 1) mira(c.clone().addScaledVector(kp, 0.36), c, 30);
+      else {                                      // 11: de estudio, para ver la rosca: el termo de pie, la cámara de lado
+        caja.visible = false; g.position.set(0, 0, 0); g.quaternion.identity(); r.SOL = solDir(245, 22); r.Q = K.T.giro(-20, 30, 0);
+        r.sombra = { centro: V(0, 0.09, 0), radio: 0.2, sesgo: 0.0008 };
+        mira(V(0.05, 0.075, 0.29), V(0, 0.096, 0), 20);
+      }
+    } else mira(POS_T.clone().add(V(0.9, 0.55, 1.6)), POS_T.clone().add(V(0, 0.05, 0)), 34);
   } else if (n === 2 || n === 5) {                // la zambullida (tramo1: en el eje, mirando 0,4 m hacia dentro, fov 40)
     const { eje, boca } = mundo3(r);
     est.tapon = 1; est.boca = 1;
@@ -85,14 +108,13 @@ function direccion(t) {
     est.corte = n === 3 ? 1 : 0.35; g.scale.setScalar(3.4);
     r.SOL = solDir(205, 30); r.sombra = { centro: V(0, 0.05, 0), radio: 0.8, sesgo: 0.004 };
     mira(V(1.2, 0.45, 2.45), V(0.02, 0.04, 0), 32);
-  } else if (n === 4 || n === 10) {               // térmico, como en tramo6 (10: de cerca, el hueco de vacío)
-    est.corte = 1; est.termicoCafe = 0.95;
+  } else if (n === 4 || n === 10 || n === 12 || n === 13) {  // térmico, como en tramo6 (10: de cerca, el hueco de vacío; 12–13: café 0,85)
+    est.corte = 1; est.termicoCafe = n >= 12 ? 0.85 : 0.95;
     const d = V(Math.sin(R2D(-14)), 0.3, Math.cos(R2D(-14))).normalize();
-    if (n === 4) termo6(d.clone().multiplyScalar(2.9), V(0, 0, 0), 34);
-    else termo6(d.clone().multiplyScalar(2.9), V(0, 0, 0), 9);
+    termo6(d.clone().multiplyScalar(2.9), V(0, 0, 0), 34);
     TM.U.term.value = 1; TM.U.plano.value.set(1, 0, 0, 1e6);
     r.sombra = { centro: V(0, 0, 0), radio: 0.8, sesgo: 0.004 };
-    if (n === 10) {                               // apunta al hueco de vacío del lado +x (el de «VACÍO»)
+    if (n === 10 || n === 13) {                   // apunta al hueco de vacío del lado +x (el de «VACÍO»)
       g.updateMatrixWorld();
       const a = g.localToWorld(TT.anclas.vacio.clone());
       mira(cam.position.clone(), a, 9);

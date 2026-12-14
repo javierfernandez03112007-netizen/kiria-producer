@@ -23,6 +23,7 @@ export const tramo = { nombre: 'tramo1 (frases 1–3: el armario, la caja y el t
 
 let K, M, F, Q1;
 const ALT = 520;
+export const RELLENO = 1.4;                     // luz de relleno de nucleo.js (tramo8.js acaba con la misma: bucle)
 // el Sol: 23° por debajo del horizonte; asoma en «espacio» y sigue subiendo despacio
 function solEn(t) {
   const el = -23.4 + 1.85 * K.sm(t, M.ia - 0.1, M.espacio + 0.35) + 2.2 * K.sm(t, M.espacio + 0.35, F[4][0]);
@@ -64,12 +65,15 @@ export function dirige(t, r, k) {
   r.sombra = { centro: V(0, 0, 0), radio: 2.2, sesgo: t > M.problema - 0.6 ? 0.0025 : 0.006 };
   r.mb = 6;
   r.negro = sm(t, -0.2, 0.12);
+  r.relleno = RELLENO;                           // (a contraluz del amanecer el armario era una silueta negra)
 
   // ---- tiempos
   const tCaja = M.caja - 0.05, tPliegaFin = M.caja + 1.25;
   const tTermo = M.problema - 0.35;              // entra el termo
   const tBoca = M.termo + 0.25;                  // empieza la zambullida
   const tNegro = F[4][0] - 0.25;                 // ya dentro: negro
+  // con el termo la cámara mira hacia abajo: las luces de las ciudades, tan cerca, serían manchas naranjas enormes
+  r.luces = 1 - 0.97 * sm(t, M.problema - 0.4, M.problema + 0.2);
 
   // ---- el armario
   const qa = giroArmario(t);
@@ -113,6 +117,16 @@ export function dirige(t, r, k) {
     [M.problema + 0.4, 1.9, 0.45, 3.2, 0.45, 0.08, 0.2, 34],
     [tBoca, posT.x + 0.9, posT.y + 0.55, posT.z + 1.6, posT.x, posT.y + 0.05, posT.z, 34],
   ];
+  // el tapón se va hacia la derecha de la cámara: taponRumbo va en los ejes del termo, así que se calcula con la cámara (de las claves,
+  // antes de la zambullida) y el giro del termo en M.termo (fijo: el tapón no cambia de rumbo mientras se va)
+  if (Tm && t > tTermo - 0.1) {
+    const tc = M.termo, c = claves(KS, tc);
+    const kc = eio(cl((tc - tTermo) / 1.3));
+    const qc = new THREE.Quaternion().setFromEuler(new THREE.Euler(R2D(lerp(70, 38, kc)), (1 - kc) * 5.5 + tc * 0.25, R2D(lerp(-40, -22, kc)), 'XYZ'));
+    const mC = new THREE.Matrix4().lookAt(V(c[0], c[1], c[2]), V(c[3], c[4], c[5]), V(0, 1, 0));
+    const dl = V(1, 0, 0).applyMatrix4(new THREE.Matrix4().extractRotation(mC)).applyQuaternion(qc.invert());
+    Tm.set({ tapon: sm(t, M.termo - 0.15, M.termo + 0.75), taponRumbo: Math.atan2(-dl.z, dl.x), corte: 0, termicoCafe: 0.92, boca: sm(t, tBoca - 0.5, tBoca + 0.1), olas: t });
+  }
   let [px, py, pz, mx, my, mz, fov] = claves(KS, t);
   let p = V(px, py, pz), m = V(mx, my, mz);
   if (Tm && t > tBoca - 0.6) {

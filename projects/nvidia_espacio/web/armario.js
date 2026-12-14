@@ -134,7 +134,7 @@ function texPCB(THREE) {
   }, true, [1, 1]);
 }
 // frentes: cada uno es un lienzo con el color del aluminio negro (#111317) y sus huecos, rejillas y etiquetas lisas
-function base(g, w, h) { g.fillStyle = '#111317'; g.fillRect(0, 0, w, h); }
+function base(g, w, h) { g.fillStyle = '#1b1d22'; g.fillRect(0, 0, w, h); }
 function rejilla(g, x, y, ww, hh, paso, r) { g.fillStyle = '#030304'; for (let j = y + paso / 2; j < y + hh; j += paso) for (let i = x + paso / 2 + ((j / paso | 0) % 2) * paso / 2; i < x + ww; i += paso) { g.beginPath(); g.arc(i, j, r, 0, Math.PI * 2); g.fill(); } }
 function puerto(g, x, y, ww, hh) {
   g.fillStyle = '#5a5e66'; g.fillRect(x, y, ww, hh);
@@ -206,18 +206,22 @@ export function crearArmario(THREE, MT, TM) {
   // glow: brillo por instancia (atributo aGlow) que multiplica el emisivo. Cada variante lleva su «define» (clave de programa propia).
   function retocar(m, o = {}) {
     m.defines = { ...(m.defines || {}) };
-    if (o.ao) m.defines.ARM_AO = ''; if (o.luz) m.defines.ARM_LUZ = ''; if (o.glow) m.defines.ARM_GLOW = '';
-    const U = { uOcZ: { value: new THREE.Vector2(-0.36, 0.40) }, uOcMin: { value: o.ocMin ?? 0.14 }, uLuzCol: { value: new THREE.Color(0.42, 0.64, 1.0).multiplyScalar(0.55) } };
+    if (o.ao) m.defines.ARM_AO = ''; if (o.luz) m.defines.ARM_LUZ = ''; if (o.glow) m.defines.ARM_GLOW = ''; if (o.spill) m.defines.ARM_SPILL = '';
+    const U = { uOcZ: { value: new THREE.Vector2(-0.36, 0.40) }, uOcMin: { value: o.ocMin ?? 0.14 }, uLuzCol: { value: new THREE.Color(0.45, 0.66, 1.0).multiplyScalar(0.05) },
+      uSpill: { value: new THREE.Color(0.45, 0.66, 1.0).multiplyScalar(o.spill || 0) } };
     m.onBeforeCompile = sh => {
       Object.assign(sh.uniforms, U);
       sh.vertexShader = sh.vertexShader
         .replace('#include <common>', `#include <common>
           varying float vArmZ;
           #ifdef ARM_LUZ
-            attribute float aLuz; varying float vArmLuz;
+            attribute vec4 aLuz; varying vec4 vArmLuz; varying vec2 vArmXZ;
           #endif
           #ifdef ARM_GLOW
             attribute float aGlow; varying float vArmGlow;
+          #endif
+          #ifdef ARM_SPILL
+            attribute vec4 aG4; varying vec4 vArmG4; varying vec3 vArmL; varying vec3 vArmN;
           #endif`)
         .replace('#include <begin_vertex>', `#include <begin_vertex>
           { vec4 armP = vec4(transformed, 1.0);
@@ -226,27 +230,45 @@ export function crearArmario(THREE, MT, TM) {
             #endif
             vArmZ = armP.z;
             #ifdef ARM_LUZ
-              vArmLuz = aLuz * step(objectNormal.y, -0.5);
+              vArmLuz = aLuz * step(objectNormal.y, -0.5); vArmXZ = transformed.xz;
             #endif
             #ifdef ARM_GLOW
               vArmGlow = aGlow;
+            #endif
+            #ifdef ARM_SPILL
+              vArmG4 = aG4; vArmL = transformed; vArmN = objectNormal;
             #endif
           }`);
       sh.fragmentShader = sh.fragmentShader
         .replace('#include <common>', `#include <common>
           varying float vArmZ; uniform vec2 uOcZ; uniform float uOcMin; uniform vec3 uLuzCol;
           #ifdef ARM_LUZ
-            varying float vArmLuz;
+            varying vec4 vArmLuz; varying vec2 vArmXZ;
+            float armBajo(vec2 c){ vec2 d = vArmXZ - c; float k = 0.0055 / (0.0055 + dot(d, d)); return k * sqrt(k); }
           #endif
           #ifdef ARM_GLOW
             varying float vArmGlow;
+          #endif
+          #ifdef ARM_SPILL
+            varying vec4 vArmG4; varying vec3 vArmL; varying vec3 vArmN; uniform vec3 uSpill;
+            float armUno(vec3 q, vec3 n, vec3 c, float g){ vec3 d = c - q; float r2 = dot(d, d); return g * (0.3 + 0.7 * max(dot(n, d * inversesqrt(r2 + 1e-6)), 0.0)) * 0.0022 / (r2 + 0.0022); }
           #endif`)
         .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
           #ifdef ARM_GLOW
             totalEmissiveRadiance *= vArmGlow;
           #endif
           #ifdef ARM_LUZ
-            totalEmissiveRadiance += uLuzCol * vArmLuz * exp(-pow((vArmZ - 0.40) / 0.16, 2.0));
+          { float s = vArmLuz.x * armBajo(vec2(${XG[0]}, ${ZG})) + vArmLuz.y * armBajo(vec2(${XG[1]}, ${ZG}))
+                    + vArmLuz.z * armBajo(vec2(${XG[2]}, ${ZG})) + vArmLuz.w * armBajo(vec2(${XG[3]}, ${ZG}))
+                    + 0.5 * (vArmLuz.y * armBajo(vec2(${XC[0]}, ${ZC})) + vArmLuz.w * armBajo(vec2(${XC[1]}, ${ZC})));
+            totalEmissiveRadiance += uLuzCol * s; }
+          #endif
+          #ifdef ARM_SPILL
+          { vec3 n = normalize(vArmN), q = vArmL;
+            float s = armUno(q, n, vec3(${XG[0]}, 0.0125, ${ZG}), vArmG4.x) + armUno(q, n, vec3(${XG[1]}, 0.0125, ${ZG}), vArmG4.y)
+                    + armUno(q, n, vec3(${XG[2]}, 0.0125, ${ZG}), vArmG4.z) + armUno(q, n, vec3(${XG[3]}, 0.0125, ${ZG}), vArmG4.w)
+                    + 0.5 * armUno(q, n, vec3(${XC[0]}, 0.0125, ${ZC}), vArmG4.y) + 0.5 * armUno(q, n, vec3(${XC[1]}, 0.0125, ${ZC}), vArmG4.w);
+            totalEmissiveRadiance += uSpill * s * (diffuseColor.rgb + 0.025); }
           #endif`)
         .replace('#include <aomap_fragment>', `#include <aomap_fragment>
           #ifdef ARM_AO
@@ -264,24 +286,27 @@ export function crearArmario(THREE, MT, TM) {
   // ---------------------------------------------------------------- materiales (copias: no se tocan los compartidos)
   const tDado = texDado(THREE);
   const M = {
-    negro: termo(cp(MT.aluNegro), 0.3),
-    negroInt: termo(retocar(cp(MT.aluNegro), { ao: true, luz: true }), 0.55),
+    // (el negro de materiales.js es de terciopelo (albedo 0,6 %): de noche, con la luz de relleno, el armario era una silueta sin nada;
+    //  el anodizado negro de verdad refleja un 2–3 %. Los metales, sin el mapa de cepillado: aquí eran espejos que solo reflejaban el negro)
+    negro: termo(cp(MT.aluNegro, { color: new THREE.Color(0x1d2025), roughness: 0.4, clearcoatRoughness: 0.3 }), 0.3),
+    negroInt: termo(retocar(cp(MT.aluNegro, { color: new THREE.Color(0x16181c) }), { ao: true, luz: true, spill: 1.0 }), 0.55),
     frenteC: termo(cp(MT.aluNegro, { color: blanco(), map: texFrenteC(THREE) }), 0.5),
     frenteS: termo(cp(MT.aluNegro, { color: blanco(), map: texFrenteS(THREE) }), 0.5),
     frenteP: termo(cp(MT.aluNegro, { color: blanco(), map: texFrenteP(THREE) }), 0.45),
-    pcb: termo(retocar(cp(MT.pcb, { color: blanco(), map: texPCB(THREE) }), { ao: true }), 0.6),
+    pcb: termo(retocar(cp(MT.pcb, { color: blanco(), map: texPCB(THREE) }), { ao: true, spill: 1.6 }), 0.6),
     sustrato: termo(retocar(new THREE.MeshPhysicalMaterial({ color: 0x14241c, metalness: 0.1, roughness: 0.4, clearcoat: 0.6, clearcoatRoughness: 0.25,
       emissive: new THREE.Color(0.40, 0.62, 1.0).multiplyScalar(0.5), emissiveMap: texHalo(THREE) }), { ao: true, glow: true }), 0.7),
-    dado: termo(retocar(cp(MT.silicio, { map: tDado, emissive: new THREE.Color(0.74, 0.87, 1.0).multiplyScalar(4.2), emissiveMap: tDado }), { ao: true, glow: true }), 0.85),
-    hbm: termo(retocar(cp(MT.hbm), { ao: true }), 0.75),
-    cobre: termo(retocar(cp(MT.cobre), { ao: true }), 0.6),
+    dado: termo(retocar(cp(MT.silicio, { map: tDado, emissive: new THREE.Color(0.74, 0.87, 1.0).multiplyScalar(2.6), emissiveMap: tDado }), { ao: true, glow: true }), 0.85),
+    hbm: termo(retocar(cp(MT.hbm), { ao: true, spill: 2.2 }), 0.75),
+    cobre: termo(retocar(cp(MT.cobre), { ao: true, spill: 1.2 }), 0.6),
     cobreExt: termo(cp(MT.cobre), 0.5),
-    metalInt: termo(retocar(cp(MT.aluGris), { ao: true }), 0.55),
-    metal: termo(cp(MT.aluGris), 0.3),
-    goma: termo(retocar(cp(MT.goma), { ao: true }), 0.5),
+    metalInt: termo(retocar(cp(MT.aluGris, { roughnessMap: null, roughness: 0.45 }), { ao: true, spill: 1.2 }), 0.55),
+    metal: termo(cp(MT.aluGris, { roughnessMap: null, roughness: 0.4 }), 0.3),
+    goma: termo(retocar(cp(MT.goma), { ao: true, spill: 1.6 }), 0.5),
     gomaExt: termo(cp(MT.goma), 0.3),
-    cable: termo(cp(MT.cable), 0.35),
-    acero: termo(cp(MT.acero), 0.3),
+    // goma negra: brillo estrecho y flojo (a contraluz, con el brillo ancho, los cables parecían de color crema)
+    cable: termo(cp(MT.cable, { roughness: 0.4, clearcoat: 0, specularIntensity: 0.45 }), 0.35),
+    acero: termo(cp(MT.acero, { roughnessMap: null, roughness: 0.36, anisotropy: 0 }), 0.3),
     oro: termo(cp(MT.oro, { normalMap: MT.normalArrugas(11, 3) }), 0.22),
     cinta: termo(cp(MT.mliPlata, { normalScale: new THREE.Vector2(0.18, 0.18), roughness: 0.32 }), 0.22),
     blanco: termo(cp(MT.blanco), 0.45),
@@ -402,4 +427,405 @@ export function crearArmario(THREE, MT, TM) {
     for (let i = 0; i < 6; i++) { const x = -TB / 2 + (i + 0.8) * TB / 6; kMe.tubo([[x, 0.0055, 0.4995], [x, 0.0055, 0.5105], [x, 0.0215, 0.5105], [x, 0.0215, 0.4995]], 0.0016, 6); }
     return { n: kN.unir(), f: kF.unir(), me: kMe.unir() };
   }
-  // <<SIGUE-2>>
+  // ---------------------------------------------------------------- montaje
+  const grupo = new THREE.Group(); grupo.name = 'armario';
+  const cont = new THREE.Group(); grupo.add(cont);                       // todo lo que se pliega (el asiento final lo escala en y)
+  const est = new THREE.Group(); cont.add(est);                          // lo fijo del armario (el tercio del medio)
+  const arriba = new THREE.Group(), abajo = new THREE.Group(); cont.add(arriba, abajo);   // lo que baja con el techo / sube con la base
+  const sombra = (o, c = true) => { o.castShadow = c; o.receiveShadow = true; return o; };
+  const pieza = (geo, mat, padre, c = true) => { const m = sombra(new THREE.Mesh(geo, mat), c); padre.add(m); return m; };
+
+  // ranuras: fondo de cada pieza desplegada (Y0) y plegada (Y1), y su retraso en el pliegue (las del medio primero)
+  const NR = RAN.length, Y0 = new Float32Array(NR), Y1 = new Float32Array(NR), IN = new Float32Array(NR), Y = new Float32Array(NR);
+  {
+    let a = YI - 0.011, b = RAN.reduce((s, t) => s + PASO1[t], 0) / 2;
+    for (let i = 0; i < NR; i++) { const t = RAN[i]; a -= PASO0[t]; b -= PASO1[t]; Y0[i] = a; Y1[i] = b; }
+    const c1 = i => Math.abs(Y1[i] + GRUE[RAN[i]] / 2); let mx = 0;
+    for (let i = 0; i < NR; i++) mx = Math.max(mx, c1(i));
+    for (let i = 0; i < NR; i++) IN[i] = 0.20 + 0.10 * c1(i) / mx;
+  }
+  const SC = [], SS = [], SP = [];
+  RAN.forEach((t, i) => (t === 'C' ? SC : t === 'S' ? SS : SP).push(i));
+  const DUR = 0.48;                                                      // lo que tarda cada ranura en llegar (en pliegue)
+
+  // ---------------------------------------------------------------- bandejas (instancias: una geometría por material y por tipo)
+  const bandejas = new THREE.Group(); cont.add(bandejas);
+  const matrizComun = n => { const a = new THREE.InstancedBufferAttribute(new Float32Array(n * 16), 16); a.setUsage(THREE.DynamicDrawUsage); return a; };
+  function instancias(geo, mat, n, padre, cs = true, mc = null) {
+    const m = new THREE.InstancedMesh(geo, mat, n); m.frustumCulled = false; sombra(m, cs); padre.add(m);
+    if (mc) m.instanceMatrix = mc; else { const e = new THREE.Matrix4(); for (let i = 0; i < n; i++) m.setMatrixAt(i, e); m.instanceMatrix.setUsage(THREE.DynamicDrawUsage); }
+    return m;
+  }
+  const gC = bandejaC(), gS = bandejaS(), gP = estanteP();
+  const LUZ = {};
+  // aLuz: brillo de las 4 GPU de la bandeja de abajo (su luz en la cara de abajo de esta: manchas azuladas suaves en el «techo» de cada hueco)
+  for (const [k, g, n] of [['C', gC.n, 18], ['S', gS.n, 9], ['P', gP.n, 4]]) { LUZ[k] = new THREE.InstancedBufferAttribute(new Float32Array(n * 4), 4); LUZ[k].setUsage(THREE.DynamicDrawUsage); g.setAttribute('aLuz', LUZ[k]); }
+  const G4 = new THREE.InstancedBufferAttribute(new Float32Array(72), 4); G4.setUsage(THREE.DynamicDrawUsage);   // brillo de las 4 GPU de cada bandeja (luz en lo de alrededor)
+  for (const k in gC) gC[k].setAttribute('aG4', G4);
+  gS.n.setAttribute('aG4', new THREE.InstancedBufferAttribute(new Float32Array(36), 4)); gP.n.setAttribute('aG4', new THREE.InstancedBufferAttribute(new Float32Array(16), 4));
+  const MC = matrizComun(18), MS = matrizComun(9), MP = matrizComun(4);
+  const matC = { n: M.negroInt, f: M.frenteC, p: M.pcb, h: M.hbm, cu: M.cobre, mi: M.metalInt, me: M.metal, g: M.goma, e: M.etiqueta };
+  for (const k in gC) instancias(gC[k], matC[k], 18, bandejas, !['e', 'mi', 'h'].includes(k), MC);
+  instancias(gS.n, M.negroInt, 9, bandejas, true, MS); instancias(gS.f, M.frenteS, 9, bandejas, true, MS); instancias(gS.me, M.metal, 9, bandejas, false, MS);
+  instancias(gP.n, M.negroInt, 4, bandejas, true, MP); instancias(gP.f, M.frenteP, 4, bandejas, true, MP); instancias(gP.me, M.metal, 4, bandejas, false, MP);
+  // los chips: 72 GPU (0–71) y 36 CPU (72–107); sustrato y dado comparten la geometría y el brillo de cada uno (aGlow)
+  const gPaq = new THREE.BoxGeometry(1, 1, 1);
+  const aGlow = new THREE.InstancedBufferAttribute(new Float32Array(108), 1); aGlow.setUsage(THREE.DynamicDrawUsage); gPaq.setAttribute('aGlow', aGlow);
+  const iSub = instancias(gPaq, M.sustrato, 108, bandejas, true), iDado = instancias(gPaq, M.dado, 108, bandejas, false);
+  // luces del frente: 2 por bandeja de cálculo, 4 por conmutador, 6 por estante de corriente
+  const LEDL = [];
+  // C: barra (se enciende con sus GPU) y piloto (ámbar en reposo, blanco azulado al encenderse); S: 4 de estado (azul en reposo) y 8 de
+  // enlace entre los puertos (se encienden cuando la ola pasa por el medio); P: 6 ámbar (una por fuente)
+  SC.forEach((s, t) => { LEDL.push({ s, x: -0.0886, y: 0.0105, w: 0.0125, h: 0.0034, tipo: 'C', k: t }); LEDL.push({ s, x: 0.082, y: 0.0105, w: 0.0045, h: 0.0034, tipo: 'Cr', k: t }); });
+  SS.forEach((s, k) => {
+    for (let j = 0; j < 4; j++) LEDL.push({ s, x: 0.1595 + j * 0.0095, y: 0.0092, w: 0.0055, h: 0.0034, tipo: 'S', k });
+    for (let j = 0; j < 8; j++) LEDL.push({ s, x: (318 + 62 * (2 * j + 1)) / 1536 * TB - TB / 2, y: 0.0092, w: 0.0019, h: 0.0062, tipo: 'L', k, j });
+  });
+  SP.forEach((s, k) => { for (let j = 0; j < 6; j++) LEDL.push({ s, x: -TB / 2 + (j + 0.13) * TB / 6, y: 0.0215, w: 0.0075, h: 0.0036, tipo: 'P', k }); });
+  const iLed = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 0.0012), M.led, LEDL.length); iLed.frustumCulled = false; bandejas.add(iLed);
+  { const c = new THREE.Color(0, 0, 0), e = new THREE.Matrix4(); for (let i = 0; i < LEDL.length; i++) { iLed.setColorAt(i, c); iLed.setMatrixAt(i, e); } }
+  iLed.instanceMatrix.setUsage(THREE.DynamicDrawUsage); iLed.instanceColor.setUsage(THREE.DynamicDrawUsage);
+
+  // ---------------------------------------------------------------- postes, rieles, paneles, techo, base, ruedas y lomo
+  const XP = W / 2 - 0.0225, ZP = D / 2 - 0.0225, LT = YI - YC;          // LT = 0,75: lo que mide cada tramo que se esconde
+  const tele = [];                                                       // tramos telescópicos: { m, lado, x0, dx } (lado 1 arriba, −1 abajo)
+  const conPivote = (g, lado) => g.translate(0, -lado * LT / 2, 0);      // el pivote en el extremo de fuera (el que se lleva el techo o la base)
+  const M_LINEA = new THREE.MeshBasicMaterial({ color: 0xffffff }); termo(M_LINEA, 0.4);   // líneas de luz del frente de los postes
+  for (const sx of [-1, 1]) for (const sz of [-1, 1]) {
+    const pc = pieza(new RoundedBoxGeometry(0.045, 2 * YC, 0.045, 2, 0.008), M.negro, est); pc.position.set(sx * XP, 0, sz * ZP);
+    for (const lado of [1, -1]) {
+      const m = pieza(conPivote(new RoundedBoxGeometry(0.041, LT, 0.041, 2, 0.007), lado), M.negro, lado > 0 ? arriba : abajo);
+      m.position.set(sx * XP, lado * YI, sz * ZP); tele.push({ m, lado });
+      if (sz > 0) { const l = new THREE.Mesh(conPivote(new THREE.BoxGeometry(0.0026, LT - 0.02, 0.0008), lado), M_LINEA); l.position.set(-sx * 0.0125, 0, 0.0209); m.add(l); }
+    }
+    if (sz > 0) { const l = new THREE.Mesh(new THREE.BoxGeometry(0.0026, 2 * YC - 0.03, 0.0008), M_LINEA); l.position.set(-sx * 0.0145, 0, 0.0229); pc.add(l); }
+    // riel de montaje con agujeros cuadrados (detrás del poste, hacia dentro)
+    const zr = sz * 0.4945;
+    pieza(new THREE.BoxGeometry(0.022, 2 * YC, 0.003), M.riel, est, false).position.set(sx * 0.252, 0, zr);
+    for (const lado of [1, -1]) {
+      const m = pieza(conPivote(new THREE.BoxGeometry(0.022, LT, 0.003), lado), M.riel, lado > 0 ? arriba : abajo, false);
+      m.position.set(sx * 0.252, lado * YI, zr - sz * 0.004); tele.push({ m, lado });
+    }
+  }
+  // paneles de los lados: el del medio fijo; los de arriba y abajo dan un paso hacia dentro y se meten detrás
+  const lados = [];
+  for (const sx of [-1, 1]) {
+    pieza(new THREE.BoxGeometry(0.010, 2 * YC, 1.01), M.negro, est).position.set(sx * 0.295, 0, 0);
+    for (const lado of [1, -1]) {
+      const m = pieza(conPivote(new THREE.BoxGeometry(0.010, LT, 1.01), lado), M.negro, lado > 0 ? arriba : abajo);
+      m.position.set(sx * 0.295, lado * YI, 0); tele.push({ m, lado }); lados.push({ m, sx });
+    }
+  }
+  // techo (con rejillas, cáncamos y entrada de cables) y base (con ruedas y patas que se esconden)
+  pieza(new RoundedBoxGeometry(W, TAPA, D, 2, 0.012), M.negro, arriba).position.y = YI + TAPA / 2;
+  pieza(new THREE.BoxGeometry(0.44, 0.0008, 0.77), M.techo, arriba, false).position.y = YI + TAPA + 0.0004;
+  for (const [g, y] of [[arriba, YI + TAPA / 2], [abajo, -YI - TAPA / 2]]) { const l = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.0026, 0.0008), M_LINEA); l.position.set(0, y, D / 2 + 0.0004); g.add(l); }
+  {
+    const k = Kit();
+    for (const sx of [-1, 1]) for (const sz of [-1, 1]) {
+      const x = sx * 0.268, z = sz * 0.505, y = YI + TAPA;
+      k.cil(0.012, 0.002, 16, x, y + 0.001, z).cil(0.005, 0.01, 10, x, y + 0.006, z);
+      const t = new THREE.TorusGeometry(0.015, 0.0036, 8, 20); t.rotateY(sx * sz > 0 ? 0.6 : -0.6); t.translate(x, y + 0.026, z); k.geo(t);
+    }
+    pieza(k.unir(), M.metal, arriba);
+  }
+  pieza(new RoundedBoxGeometry(W, TAPA, D, 2, 0.012), M.negro, abajo).position.y = -YI - TAPA / 2;
+  const ruedas = new THREE.Group(); ruedas.position.y = -H / 2; abajo.add(ruedas);
+  {
+    const kM = Kit(), kG = Kit();
+    for (const sx of [-1, 1]) for (const sz of [-1, 1]) {
+      const x = sx * 0.235, z = sz * 0.43;
+      kM.caja(0.05, 0.004, 0.05, x, -0.002, z).cil(0.013, 0.012, 14, x, -0.010, z).caja(0.036, 0.004, 0.034, x, -0.017, z)
+        .caja(0.004, 0.05, 0.034, x - 0.0165, -0.04, z).caja(0.004, 0.05, 0.034, x + 0.0165, -0.04, z).cil(0.004, 0.038, 8, x, -0.06, z, 'x').cil(0.012, 0.024, 14, x, -0.06, z, 'x');
+      kG.cil(0.03, 0.021, 22, x, -0.06, z, 'x');
+      const xf = sx * 0.255, zf = sz * 0.30;
+      kM.cil(0.006, 0.03, 10, xf, -0.015, zf); kG.cil(0.022, 0.008, 18, xf, -0.034, zf);
+    }
+    pieza(kM.unir(), M.metal, ruedas); pieza(kG.unir(), M.gomaExt, ruedas);
+  }
+  // lomo de cables (cartuchos de cobre forrado y barras de corriente) detrás: encoge con el pliegue
+  const lomo = new THREE.Group(); cont.add(lomo);
+  for (const x of [-0.15, -0.05, 0.05, 0.15]) pieza(new THREE.BoxGeometry(0.085, 2 * YI - 0.02, 0.026), M.lomo, lomo).position.set(x, 0, -0.523);
+  for (const x of [-0.21, 0.21]) pieza(new THREE.BoxGeometry(0.014, 2 * YI - 0.02, 0.006), M.cobreExt, lomo).position.set(x, 0, -0.518);
+
+  // ---------------------------------------------------------------- la puerta: tres tramos (marco + chapa perforada), bisagras a la izquierda
+  const WD = 0.527;
+  const puerta = new THREE.Group(); puerta.position.set(-0.2635, 0, 0.5455); est.add(puerta);
+  function tramoPuerta(h, piv) {                                         // piv: 0 centro, 1 pivote arriba, −1 pivote abajo
+    const g = new THREE.Group(), oy = -piv * h / 2, k = Kit();
+    k.caja(WD, 0.028, 0.014, WD / 2, oy + h / 2 - 0.014, -0.007).caja(WD, 0.028, 0.014, WD / 2, oy - h / 2 + 0.014, -0.007)
+      .caja(0.026, h - 0.056, 0.014, 0.013, oy, -0.007).caja(0.026, h - 0.056, 0.014, WD - 0.013, oy, -0.007);
+    pieza(k.unir(), M.negro, g);
+    const pg = new THREE.PlaneGeometry(WD - 0.04, h - 0.04), p = pg.attributes.position, uv = pg.attributes.uv;
+    for (let i = 0; i < p.count; i++) uv.setXY(i, p.getX(i) / 0.024, p.getY(i) / 0.024);
+    const ml = new THREE.Mesh(pg, M.malla); ml.position.set(WD / 2, oy, -0.007); ml.receiveShadow = true; g.add(ml);
+    puerta.add(g); return g;
+  }
+  const pMedio = tramoPuerta(2 * YC, 0), pArriba = tramoPuerta(LT, 1), pAbajo = tramoPuerta(LT, -1);
+  pArriba.position.y = YI; pAbajo.position.y = -YI;
+  {
+    const k = Kit();
+    k.cil(0.0065, 0.05, 12, 0.0, 0.24, -0.007).cil(0.0065, 0.05, 12, 0.0, -0.24, -0.007);
+    pieza(k.unir(), M.metal, pMedio);
+  }
+  const maneta = new THREE.Group(); pMedio.add(maneta);
+  {
+    const k = Kit();
+    k.caja(0.012, 0.17, 0.012, 0.497, 0, 0.027).caja(0.01, 0.012, 0.022, 0.497, 0.066, 0.011).caja(0.01, 0.012, 0.022, 0.497, -0.066, 0.011).cil(0.008, 0.012, 14, 0.497, 0.112, 0.006, 'z');
+    pieza(k.unir(), M.metal, maneta);
+  }
+  // ---------------------------------------------------------------- la piel de la caja: mantas doradas (dos mitades por lado, de los bordes
+  // a la costura del medio), cintas en las costuras y botones; placa blanca sobre el techo y dos conectores de líquido
+  function manta(ancho, alto, piv, sem) {                                // plano que mira a +z, algo hinchado (como las mantas de verdad)
+    const g = new THREE.PlaneGeometry(ancho, alto, 18, 8), p = g.attributes.position, uv = g.attributes.uv;
+    for (let i = 0; i < p.count; i++) {
+      const x = p.getX(i), y = p.getY(i), u = x / ancho + 0.5, v = y / alto + 0.5, b = Math.sin(Math.PI * u) * Math.sin(Math.PI * v);
+      p.setZ(i, b * (0.0042 + 0.0014 * Math.sin(u * 9.0 + sem) * Math.sin(v * 7.0 + sem * 2.0)));
+      uv.setXY(i, x / 0.9 + sem * 0.37, y / 0.9 + sem * 0.21);
+    }
+    g.computeVertexNormals(); g.translate(0, -piv * alto / 2, 0);
+    return g;
+  }
+  const caras = [                                                        // [giro y, x, z, ancho]
+    [Math.PI / 2, W / 2 - 0.0055, 0, 1.006], [-Math.PI / 2, -(W / 2 - 0.0055), 0, 1.006],
+    [0, 0, D / 2 - 0.0015, 0.526], [Math.PI, 0, -(D / 2 - 0.0015), 0.526],
+  ];
+  const piel = [], cintas = [], botonesBase = [];
+  caras.forEach(([ry, x, z, an], ci) => {
+    const fg = new THREE.Group(); fg.rotation.y = ry; fg.position.set(x, 0, z); cont.add(fg);
+    const mitades = [];
+    for (const piv of [1, -1]) { const m = pieza(manta(an, YC - 0.001, piv, ci * 2 + (piv > 0 ? 0 : 1)), M.oro, fg); m.position.y = piv * YC; m.visible = false; mitades.push(m); }
+    piel.push(mitades);
+    const cs = [];
+    const cinta = (w, h, px, py, eje) => { const m = pieza(new THREE.BoxGeometry(w, h, 0.0012), M.cinta, fg, false); m.position.set(px, py, 0.0009); m.visible = false; cs.push({ m, eje }); };
+    cinta(an, 0.024, 0, 0, 'x'); cinta(an, 0.016, 0, YC - 0.008, 'x'); cinta(an, 0.016, 0, -YC + 0.008, 'x');
+    cinta(0.018, 2 * YC, an / 2 - 0.009, 0, 'y'); cinta(0.018, 2 * YC, -an / 2 + 0.009, 0, 'y');
+    cintas.push(cs);
+    fg.updateMatrix();
+    for (const sy of [-1, 1]) for (const yy of [0.045, YC - 0.045]) for (const sxx of [-1, 1]) {
+      const m = new THREE.Matrix4().makeTranslation(sxx * (an / 2 - 0.035), sy * yy, 0.0045 * (yy < 0.1 ? 0.25 : 0.25)); botonesBase.push(fg.matrix.clone().multiply(m));
+    }
+  });
+  const gBoton = new THREE.CylinderGeometry(0.0065, 0.0072, 0.003, 14); gBoton.rotateX(Math.PI / 2);
+  const iBoton = new THREE.InstancedMesh(gBoton, M.metal, botonesBase.length); iBoton.frustumCulled = false; iBoton.visible = false; cont.add(iBoton);
+  iBoton.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+  // placa blanca de la interfaz con el radiador (se despliega desde atrás sobre el techo) con su tornillería
+  const placa = new THREE.Group(); placa.position.set(0, YI + TAPA, -0.47); placa.visible = false; arriba.add(placa);
+  {
+    const g = new RoundedBoxGeometry(0.52, 0.006, 0.94, 1, 0.0025); g.translate(0, 0.004, 0.47); pieza(g, M.blanco, placa);
+    const k = Kit();
+    for (let i = 0; i < 9; i++) for (const sx of [-1, 1]) k.cil(0.0045, 0.003, 12, sx * 0.243, 0.0083, 0.03 + i * 0.11);
+    for (const x of [-0.16, 0, 0.16]) for (const z of [0.022, 0.918]) k.cil(0.0045, 0.003, 12, x, 0.0083, z);
+    pieza(k.unir(), M.metal, placa, false);
+  }
+  const puertos = [];
+  for (const [x, mat] of [[-0.12, M.anilloA], [0.12, M.anilloR]]) {
+    const g = new THREE.Group(); g.position.set(x, YI + TAPA, -0.33); g.visible = false; arriba.add(g);
+    const kM = Kit(), kA = Kit();
+    kM.cil(0.034, 0.006, 28, 0, 0.010, 0).cil(0.026, 0.014, 6, 0, 0.020, 0).cil(0.016, 0.008, 20, 0, 0.066, 0);
+    kA.cil(0.019, 0.034, 24, 0, 0.044, 0).cil(0.0225, 0.012, 28, 0, 0.052, 0);
+    pieza(kM.unir(), M.metal, g); pieza(kA.unir(), M.acero, g);
+    pieza(new THREE.CylinderGeometry(0.0229, 0.0229, 0.003, 28), mat, g, false).position.y = 0.041;
+    puertos.push(g);
+  }
+
+  // ---------------------------------------------------------------- cables sueltos (algas): tubo que se rehace en cada set() con ondas que
+  // viajan hacia la punta; conector de metal con funda de goma en la punta; se recogen hacia dentro con el pliegue
+  const NCAB = 30, RCAB = 8;
+  const CAB = [
+    { a: [-0.20, -H / 2, -0.42], d: [-0.25, -1, -0.30], L: 1.15, r: 0.018, f: 0.3 },
+    { a: [-0.07, -H / 2, -0.47], d: [-0.05, -1, -0.45], L: 0.95, r: 0.019, f: 1.9 },
+    { a: [0.05, -H / 2, -0.38], d: [0.12, -1, -0.20], L: 1.30, r: 0.016, f: 3.1 },
+    { a: [0.19, -H / 2, -0.46], d: [0.35, -1, -0.42], L: 1.05, r: 0.017, f: 4.4 },
+    { a: [0.11, -H / 2, -0.25], d: [0.06, -1, 0.04], L: 0.80, r: 0.014, f: 5.3 },
+    { a: [-0.12, -0.62, -0.537], d: [-0.22, -0.45, -1], L: 0.90, r: 0.011, f: 0.9 },
+    { a: [0.02, -0.18, -0.537], d: [0.10, -0.60, -1], L: 1.10, r: 0.010, f: 2.6 },
+    { a: [0.14, 0.35, -0.537], d: [0.30, -0.50, -1], L: 0.85, r: 0.011, f: 3.8 },
+  ];
+  const cabs = CAB.map((c, i) => {
+    const d = V(...c.d).normalize(), a = V(...c.a);
+    const p1 = new THREE.Vector3().crossVectors(d, Math.abs(d.z) < 0.9 ? V(0, 0, 1) : V(1, 0, 0)).normalize(), p2 = new THREE.Vector3().crossVectors(d, p1).normalize();
+    const nv = (NCAB + 1) * (RCAB + 1), pos = new Float32Array(nv * 3), nor = new Float32Array(nv * 3), uv = new Float32Array(nv * 2), idx = [];
+    for (let k = 0; k <= NCAB; k++) for (let j = 0; j <= RCAB; j++) { const o = k * (RCAB + 1) + j; uv[o * 2] = k / NCAB * c.L * 8; uv[o * 2 + 1] = j / RCAB; }
+    for (let k = 0; k < NCAB; k++) for (let j = 0; j < RCAB; j++) { const q = k * (RCAB + 1) + j, w = q + RCAB + 1; idx.push(q, w, q + 1, w, w + 1, q + 1); }
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.BufferAttribute(pos, 3).setUsage(THREE.DynamicDrawUsage));
+    g.setAttribute('normal', new THREE.BufferAttribute(nor, 3).setUsage(THREE.DynamicDrawUsage));
+    g.setAttribute('uv', new THREE.BufferAttribute(uv, 2)); g.setIndex(idx);
+    const m = pieza(g, M.cable, cont); m.frustumCulled = false;
+    const P = Array.from({ length: NCAB + 1 }, () => new THREE.Vector3()), T = P.map(() => new THREE.Vector3()), N = P.map(() => new THREE.Vector3());
+    return { ...c, i, d, a, p1, p2, g, m, P, T, N };
+  });
+  {                                                                      // pasacables de goma en la base
+    const k = Kit();
+    for (const c of CAB) if (c.a[1] === -H / 2) { const t = new THREE.TorusGeometry(c.r + 0.006, 0.0045, 8, 20); t.rotateX(Math.PI / 2); t.translate(c.a[0], -H / 2 - 0.001, c.a[2]); k.geo(t); }
+    pieza(k.unir(), M.gomaExt, abajo, false);
+  }
+  const gFunda = new THREE.CylinderGeometry(0.0135, 0.0105, 0.028, 14); gFunda.translate(0, 0.014, 0);
+  const kCon = Kit(); kCon.cil(0.016, 0.045, 18, 0, 0.0505, 0).cil(0.0172, 0.006, 18, 0, 0.069, 0).cil(0.0105, 0.004, 14, 0, 0.0745, 0);
+  const iFunda = new THREE.InstancedMesh(gFunda, M.gomaExt, CAB.length), iCon = new THREE.InstancedMesh(kCon.unir(), M.acero, CAB.length);
+  for (const im of [iFunda, iCon]) { im.frustumCulled = false; sombra(im); im.instanceMatrix.setUsage(THREE.DynamicDrawUsage); cont.add(im); }
+
+  // ---------------------------------------------------------------- el armario de antes en líneas finas (fuera de cont: no se asienta)
+  const fant = new THREE.Group(); fant.visible = false; grupo.add(fant);
+  const TF = 0.0035, XF = W / 2 + 0.004, ZF = D / 2 + 0.004, YF = H / 2 + 0.004, LV = YF - HC / 2;
+  const fMid = [], fV = [], fTick = [], fH = [];
+  const barra = (g, x, y, z) => { const m = new THREE.Mesh(g, M.fantasma); m.position.set(x, y, z); m.renderOrder = 5; fant.add(m); return m; };
+  for (const sx of [-1, 1]) for (const sz of [-1, 1]) {
+    fMid.push(barra(new THREE.BoxGeometry(TF, HC, TF), sx * XF, 0, sz * ZF));
+    for (const lado of [1, -1]) {
+      fV.push(barra(new THREE.BoxGeometry(TF, LV, TF).translate(0, lado * LV / 2, 0), sx * XF, lado * HC / 2, sz * ZF));
+      fTick.push(barra(new THREE.BoxGeometry(0.05, TF, TF).translate(sx * 0.025, 0, 0), sx * XF, lado * HC / 2, sz * ZF));
+    }
+  }
+  for (const lado of [1, -1]) {
+    for (const sz of [-1, 1]) fH.push(barra(new THREE.BoxGeometry(2 * XF, TF, TF).translate(XF, 0, 0), -XF, lado * YF, sz * ZF));
+    for (const sx of [-1, 1]) fH.push(barra(new THREE.BoxGeometry(TF, TF, 2 * ZF).translate(0, 0, -ZF), sx * XF, lado * YF, ZF));
+  }
+  // ---------------------------------------------------------------- anclas
+  const anclas = { centro: V(0, 0, 0), chipsArriba: V(), chipsMedio: V(), puerta: V(), cables: V(...CAB[0].a), caja: V(0, 0, 0), cajaArriba: V(0, HC / 2, 0),
+    placa: V(), puertos: V(), fantasmaArriba: V(0, YF, 0) };
+
+  // ---------------------------------------------------------------- set(estado)
+  const _m = new THREE.Matrix4(), _m2 = new THREE.Matrix4(), _q = new THREE.Quaternion(), _s = new THREE.Vector3(), _p = new THREE.Vector3(), _b = new THREE.Vector3(),
+    _c = new THREE.Color(), _y = V(0, 1, 0);
+  const G = new Float32Array(108), FR = new Float32Array(18);
+  const COL = { C: new THREE.Color(0.50, 0.84, 1.0), S: new THREE.Color(0.32, 0.62, 1.0), P: new THREE.Color(1.0, 0.56, 0.20), off: new THREE.Color(0.016, 0.017, 0.019) };
+  const asiento = (x, a, n) => (x <= 0 || x >= 1) ? 0 : a * Math.sin(n * Math.PI * x) * Math.exp(-5 * x);
+  const tr = (arr, k, x, y, z, sx = 1, sy = 1, sz = 1) => { _m.makeScale(sx, sy, sz).setPosition(x, y, z); _m.toArray(arr, k * 16); };
+
+  function tuboCable(c, tt, Lv) {
+    const off = c.L - Lv, P = c.P, T = c.T, N = c.N, giro = c.i % 2 ? 1 : -1;
+    for (let k = 0; k <= NCAB; k++) {
+      const s = Lv * k / NCAB, m = s + off, A = 0.11 * c.L * Math.pow(s / c.L, 1.35);
+      const w1 = Math.sin(4.0 * m - 1.5 * tt + c.f), w2 = Math.sin(2.9 * m - 1.1 * tt + c.f * 1.7 + 1.3);
+      P[k].copy(c.a).addScaledVector(c.d, s).addScaledVector(c.p1, A * w1 + giro * 0.10 * s * s).addScaledVector(c.p2, 0.6 * A * w2);
+    }
+    for (let k = 0; k <= NCAB; k++) T[k].subVectors(P[Math.min(NCAB, k + 1)], P[Math.max(0, k - 1)]).normalize();
+    N[0].copy(c.p1).addScaledVector(T[0], -c.p1.dot(T[0])).normalize();
+    for (let k = 1; k <= NCAB; k++) N[k].copy(N[k - 1]).addScaledVector(T[k], -N[k - 1].dot(T[k])).normalize();
+    const pos = c.g.attributes.position.array, nor = c.g.attributes.normal.array;
+    for (let k = 0; k <= NCAB; k++) {
+      const n = N[k], b = _b.crossVectors(T[k], n);
+      for (let j = 0; j <= RCAB; j++) {
+        const a = j / RCAB * Math.PI * 2, ca = Math.cos(a), sa = Math.sin(a), o = (k * (RCAB + 1) + j) * 3;
+        const nx = n.x * ca + b.x * sa, ny = n.y * ca + b.y * sa, nz = n.z * ca + b.z * sa;
+        nor[o] = nx; nor[o + 1] = ny; nor[o + 2] = nz;
+        pos[o] = P[k].x + nx * c.r; pos[o + 1] = P[k].y + ny * c.r; pos[o + 2] = P[k].z + nz * c.r;
+      }
+    }
+    c.g.attributes.position.needsUpdate = true; c.g.attributes.normal.needsUpdate = true;
+  }
+
+  function set(e = {}) {
+    const enc = cl(e.encendidos ?? 0, 0, 72), con = e.contados ?? 0, br = Math.max(0, e.brillo ?? 1), lz = cl(e.leds ?? 1, 0, 2);
+    const pu = cl(e.puertas ?? 1), tt = e.cables ?? 0, pl = cl(e.pliegue ?? 0), fa = cl(e.fantasma ?? 0);
+
+    // 1) el pliegue: cada ranura con su retraso; el techo y la base con la última; telescopios; asiento
+    const ue = x => { x = cl(x); return x * x * (3 - 2 * x); };
+    for (let i = 0; i < NR; i++) Y[i] = Y0[i] + (Y1[i] - Y0[i]) * ue((pl - IN[i]) / DUR);
+    const uT = ue((pl - IN[0]) / DUR), uB = ue((pl - IN[NR - 1]) / DUR);
+    const sy = 1 + asiento((pl - 0.78) / 0.12, -0.012, 3) + asiento((pl - 0.90) / 0.10, -0.007, 3);
+    cont.scale.y = sy;
+    arriba.position.y = -DY * uT; abajo.position.y = DY * uB;
+    const yT = YI - DY * uT, yB = -YI + DY * uB;
+    const kT = Math.min(1, (yT + YC - 0.003) / LT), kB = Math.min(1, (-yB + YC - 0.003) / LT);
+    for (const t of tele) t.m.scale.y = Math.max(1e-3, t.lado > 0 ? kT : kB);
+    const paso = sm(pl, 0.17, 0.27);
+    for (const l of lados) l.m.position.x = l.sx * (0.295 - 0.013 * paso);
+    lomo.scale.y = 1 + (YC / YI - 1) * (uT + uB) / 2;
+    const kr = eio(sm(pl, 0.06, 0.30));
+    ruedas.position.y = -H / 2 + 0.055 * kr; ruedas.scale.setScalar(Math.max(1e-3, 1 - 0.8 * kr));
+
+    // 2) la puerta: abierta según «puertas»; encoge con el armario; se cierra de golpe (0,72–0,84) con un rebote pequeño
+    const cierre = sm(pl, 0.72, 0.84), reb = pl > 0.84 && pl < 0.90 ? Math.sin(Math.PI * (pl - 0.84) / 0.06) * 0.055 : 0;
+    puerta.rotation.y = -(THREE.MathUtils.degToRad(110) * pu * (1 - cierre) + reb * pu);
+    pArriba.position.set(0, yT, -0.016 * paso); pArriba.scale.y = Math.max(1e-3, kT);
+    pAbajo.position.set(0, yB, -0.016 * paso); pAbajo.scale.y = Math.max(1e-3, kB);
+    maneta.position.z = -0.034 * sm(pl, 0.85, 0.88);
+
+    // 3) los chips: encendido (con golpe al llegar) + destello del contador; CPU con su vecina; luz en la bandeja de encima
+    for (let i = 0; i < 72; i++) {
+      const d = enc - i, c = con - i;
+      const g = d <= 0 ? 0 : (d >= 1 ? 1 : d * d * (3 - 2 * d)) * (1 + 0.45 * Math.exp(-Math.pow((d - 1.05) / 0.55, 2)));
+      const fl = c <= 0 ? 0 : (c < 0.3 ? c / 0.3 : Math.exp(-(c - 0.3) * 0.8)) * (1 - sm(c, 5, 6.5));
+      G[i] = br * (g + 2.4 * fl);
+    }
+    for (let j = 0; j < 36; j++) G[72 + j] = 0.5 * G[(j >> 1) * 4 + 1 + 2 * (j & 1)];
+    aGlow.array.set(G); aGlow.needsUpdate = true; G4.array.set(G.subarray(0, 72)); G4.needsUpdate = true;
+    for (let t = 0; t < 18; t++) FR[t] = (G[t * 4] + G[t * 4 + 1] + G[t * 4 + 2] + G[t * 4 + 3]) / 4;
+    const bajo = (arr, k, s) => { const t = SC.indexOf(s + 1); if (t >= 0) arr.set(G.subarray(t * 4, t * 4 + 4), k * 4); else arr.fill(0, k * 4, k * 4 + 4); };
+    SC.forEach((s, t) => bajo(LUZ.C.array, t, s)); SS.forEach((s, k) => bajo(LUZ.S.array, k, s)); SP.forEach((s, k) => bajo(LUZ.P.array, k, s));
+    LUZ.C.needsUpdate = LUZ.S.needsUpdate = LUZ.P.needsUpdate = true;
+
+    // 4) matrices: bandejas, chips y luces del frente
+    SC.forEach((s, t) => tr(MC.array, t, 0, Y[s], 0)); MC.needsUpdate = true;
+    SS.forEach((s, k) => tr(MS.array, k, 0, Y[s], 0)); MS.needsUpdate = true;
+    SP.forEach((s, k) => tr(MP.array, k, 0, Y[s], 0)); MP.needsUpdate = true;
+    const A1 = iSub.instanceMatrix.array, A2 = iDado.instanceMatrix.array;
+    for (let i = 0; i < 72; i++) { const y = Y[SC[i >> 2]], x = XG[i & 3]; tr(A1, i, x, y + 0.0095, ZG, 0.100, 0.0024, 0.100); tr(A2, i, x, y + 0.0114, ZG, 0.040, 0.0014, 0.040); }
+    for (let j = 0; j < 36; j++) { const y = Y[SC[j >> 1]], x = XC[j & 1]; tr(A1, 72 + j, x, y + 0.0095, ZC, 0.075, 0.0024, 0.075); tr(A2, 72 + j, x, y + 0.0114, ZC, 0.034, 0.0014, 0.028); }
+    iSub.instanceMatrix.needsUpdate = true; iDado.instanceMatrix.needsUpdate = true;
+    const AL = iLed.instanceMatrix.array, CLR = iLed.instanceColor.array;
+    for (let i = 0; i < LEDL.length; i++) {
+      const l = LEDL[i]; let k, col;
+      tr(AL, i, l.x, Y[l.s] + l.y, 0.5006, l.w, l.h, 1);
+      if (l.tipo === 'C') { k = (4.0 * sm(enc - 4 * l.k, 0, 0.6) + 0.6 * Math.max(0, FR[l.k] - 1)) * br; col = COL.C; }
+      else if (l.tipo === 'Cr') { const u = sm(enc - 4 * l.k, 0, 0.6); _c.copy(COL.P).multiplyScalar(1.5 * lz * (1 - u)).addScaledVector(COL.C, 3.0 * br * u).add(COL.off).toArray(CLR, i * 3); continue; }
+      else if (l.tipo === 'S') { k = Math.max(1.4 * lz, 3.2 * br * sm(enc, 39.2 + l.k * 0.12, 40 + l.k * 0.12)); col = COL.S; }
+      else if (l.tipo === 'L') { k = Math.max(0.35 * lz, 2.4 * br * sm(enc, 39.0 + l.j * 0.11 + l.k * 0.05, 39.6 + l.j * 0.11 + l.k * 0.05)); col = COL.C; }
+      else { k = 1.8 * lz; col = COL.P; }
+      _c.copy(col).multiplyScalar(k).add(COL.off).toArray(CLR, i * 3);
+    }
+    iLed.instanceMatrix.needsUpdate = true; iLed.instanceColor.needsUpdate = true;
+    const kl = lz * (1 - sm(pl, 0.80, 0.90));
+    M_LINEA.visible = kl > 0.001; M_LINEA.color.copy(COL.C).multiplyScalar(kl * (1.6 + 0.9 * br * sm(enc, 0, 4)));
+
+    // 5) la piel de la caja: mantas, cintas, botones, placa blanca y conectores
+    const kx = eo(sm(pl, 0.78, 0.90)), kb = eo(sm(pl, 0.80, 0.92)), kf = eo(sm(pl, 0.86, 0.95));
+    [kx, kx, kf, kb].forEach((k, ci) => { for (const m of piel[ci]) { m.visible = k > 0.002; m.scale.y = Math.max(1e-3, k); } });
+    const kc = sm(pl, 0.91, 0.97);
+    for (const cs of cintas) for (const c of cs) { c.m.visible = kc > 0.002; if (c.eje === 'x') c.m.scale.x = Math.max(1e-3, kc); else c.m.scale.y = Math.max(1e-3, kc); }
+    const kbt = eo(sm(pl, 0.93, 0.985)); iBoton.visible = kbt > 0.002;
+    if (iBoton.visible) { _m2.makeScale(kbt, kbt, kbt); botonesBase.forEach((b, i) => { _m.multiplyMatrices(b, _m2); iBoton.setMatrixAt(i, _m); }); iBoton.instanceMatrix.needsUpdate = true; }
+    const kp = eio(sm(pl, 0.85, 0.95)); placa.visible = kp > 0.002; placa.scale.z = Math.max(1e-3, kp);
+    const kq = eo(sm(pl, 0.92, 1.0));
+    puertos.forEach((g, i) => { g.visible = pl > 0.915; g.position.y = YI + TAPA - 0.06 * (1 - kq); g.rotation.y = (i ? 1 : -1) * 2.2 * (1 - kq); });
+
+    // 6) los cables: se recogen uno tras otro (0,02–0,29); el conector entra el último
+    cabs.forEach((c, ci) => {
+      const sc = c.r / 0.0115, fin = 0.0775 * sc + 0.008;               // el conector (escalado con el cable) entra entero y desaparece
+      const q = eio(sm(pl, 0.02 + 0.012 * ci, 0.20 + 0.012 * ci)), Lv = c.L - (c.L + fin) * q, vis = Lv > 0.004;
+      c.m.visible = vis;
+      if (vis) tuboCable(c, tt, Lv);
+      const dentro = q > 0.9995;
+      _q.setFromUnitVectors(_y, vis ? c.T[NCAB] : c.d); _s.setScalar(dentro ? 1e-4 : sc);
+      _m.compose(vis ? c.P[NCAB] : _p.copy(c.a).addScaledVector(c.d, Lv), _q, _s);
+      iFunda.setMatrixAt(ci, _m); iCon.setMatrixAt(ci, _m);
+    });
+    iFunda.instanceMatrix.needsUpdate = true; iCon.instanceMatrix.needsUpdate = true;
+
+    // 7) el armario de antes en líneas: aristas verticales desde la caja hacia fuera, luego los rectángulos de arriba y abajo
+    fant.visible = fa > 0.001;
+    if (fant.visible) {
+      M.fantasma.opacity = sm(fa, 0, 0.15);
+      const kv = eo(sm(fa, 0.0, 0.6)), kh = eo(sm(fa, 0.45, 1.0)), km = sm(fa, 0, 0.2), kk = sm(fa, 0.5, 0.8);
+      for (const m of fMid) m.scale.y = Math.max(1e-3, km);
+      for (const m of fV) m.scale.y = Math.max(1e-3, kv);
+      for (const m of fTick) m.scale.x = Math.max(1e-3, kk);
+      for (const m of fH) { if (m.geometry.parameters.width > 0.1) m.scale.x = Math.max(1e-3, kh); else m.scale.z = Math.max(1e-3, kh); }
+    }
+
+    // 8) anclas (en coordenadas del grupo)
+    anclas.chipsArriba.set(XG[0], (Y[SC[0]] + 0.0125) * sy, ZG);
+    anclas.chipsMedio.set(XG[1], (Y[SC[8]] + 0.0125) * sy, ZG);
+    { const a = puerta.rotation.y, px = 0.497, pz = 0.03 + maneta.position.z;
+      anclas.puerta.set(puerta.position.x + px * Math.cos(a) + pz * Math.sin(a), 0, puerta.position.z - px * Math.sin(a) + pz * Math.cos(a)); }
+    anclas.cajaArriba.set(0, (yT + TAPA) * sy + 0.01, 0);
+    anclas.placa.set(0, (yT + TAPA + 0.007) * sy, 0);
+    anclas.puertos.set(0, (yT + TAPA + 0.075) * sy, -0.33);
+    anclas.cables.set(CAB[0].a[0], (yB - TAPA) * sy, CAB[0].a[2]);
+  }
+  set({});
+  return { grupo, set, anclas, materiales: M };
+}

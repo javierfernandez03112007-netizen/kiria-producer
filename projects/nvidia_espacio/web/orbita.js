@@ -5,7 +5,9 @@
 //     del amanecer (sol casi constante, como presenta SpaceX sus satélites de Starmind), entre 500 y 2.000 km; se encienden por tandas
 //     (millon 0–1) y se mueven por su órbita (t, s). Es un PERMISO para hasta 1.000.000: el dibujo no dice que existan.
 //   const O = crearOrbita(LEJOS)
-//   O.set({ SOL, Q, dibujo, fase, punto, millon, tM, brillo, grosor, red })   Q = el giro de la Tierra (el mismo que T.set),   red = brillo de las líneas de las órbitas del millón   SOL = dirección del Sol (unitaria, ejes de LEJOS)
+//   O.set({ SOL, Q, dibujo, fase, punto, millon, tM, brillo, grosor, red, foco })   Q = el giro de la Tierra (el mismo que T.set),   red = brillo de las líneas de las órbitas del millón   SOL = dirección del Sol (unitaria, ejes de LEJOS)
+//   foco (km, ejes de LEJOS; opcional): el millón se enciende desde ese punto hacia fuera (los vecinos primero) y no anillo a anillo
+//   vecinos (0–1; con foco): el enjambre de satélites alrededor del foco, para verlo de cerca (ver «los vecinos»)
 //   O.posSat(fase, SOL)   dónde está el satélite (km) en esa fase
 import * as THREE from 'three';
 import { RT } from './tierra.js';
@@ -100,17 +102,21 @@ export function crearOrbita(LEJOS) {
         float ang = 6.2831853 * d.z + w * tM * 60.0 * mueve;
         return (u * cos(ang) + v * sin(ang)) * (Re + d.y);
       }
-      float alSol(vec3 p){ float dS = dot(p, sol); float hS = length(p - sol * dS); return (dS > 0.0 || hS > Re + 40.0) ? 1.0 : 0.1; }`;
+      float alSol(vec3 p){ float dS = dot(p, sol); float hS = length(p - sol * dS); return (dS > 0.0 || hS > Re + 40.0) ? 1.0 : 0.1; }
+      // el orden en que se enciende cada punto: el de su anillo o, con foco (conFoco 1), su distancia al foco (nuestro satélite): se
+      // encienden primero los vecinos y la ola de luces da la vuelta a la Tierra
+      uniform vec3 foco; uniform float conFoco;
+      float orden(vec4 d, vec3 p){ return mix(d.w, 0.93 * clamp(length(p - foco) / (2.0 * Re + 4000.0), 0.0, 1.0) + 0.04 * fract(d.w * 53.1), conFoco); }`;
   const gM = new THREE.BufferGeometry();
   gM.setAttribute('position', new THREE.BufferAttribute(pM, 3)); gM.setAttribute('dat', new THREE.BufferAttribute(aM, 4));
   const uniM = { millon: { value: 0 }, tM: { value: 0 }, sol: { value: SOL }, pr: { value: window.PR || 1 }, Re: { value: RT }, brillo: { value: 1 },
-    sN: { value: new THREE.Vector3() }, polo: { value: POLO }, red: { value: 1 } };
+    sN: { value: new THREE.Vector3() }, polo: { value: POLO }, red: { value: 1 }, foco: { value: new THREE.Vector3() }, conFoco: { value: 0 } };
   const matM = new THREE.ShaderMaterial({
     uniforms: uniM, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
     vertexShader: `${VS_ORB} uniform float pr; varying float vK;
       void main(){
         vec3 p = posOrb(dat, 1.0);
-        float on = smoothstep(dat.w, dat.w + 0.04, millon);
+        float o = orden(dat, p), on = smoothstep(o, o + 0.04, millon);
         vK = on * alSol(p) * (0.6 + 0.4 * fract(dat.w * 91.7));
         vec4 mv = modelViewMatrix * vec4(p, 1.0);
         gl_Position = projectionMatrix * mv;
@@ -128,7 +134,7 @@ export function crearOrbita(LEJOS) {
     vertexShader: `${VS_ORB} varying float vK;
       void main(){
         vec3 p = posOrb(dat, 0.0);
-        float on = smoothstep(dat.w, dat.w + 0.06, millon);
+        float o = orden(dat, p), on = smoothstep(o, o + 0.06, millon);
         vK = on * alSol(p);
         gl_Position = projectionMatrix * modelViewMatrix * vec4(p, 1.0);
       }`,
@@ -136,13 +142,46 @@ export function crearOrbita(LEJOS) {
   });
   const lineas = new THREE.LineSegments(gL, matL); lineas.frustumCulled = false; lineas.renderOrder = 3; O.grupo.add(lineas);
 
+  // ---- los vecinos: el millón visto de cerca. Los 90.000 puntos de arriba quedan a cientos de km unos de otros: de cerca no se ve
+  // ninguno. Estos 7.000 rodean a nuestro satélite (el foco) en su misma capa, de 0,4 a 3.000 km (repartidos en logaritmos: a cualquier
+  // distancia de la cámara hay vecinos a la vista) y se encienden en la misma ola que el millón: al alejarse la cámara, cada vez más
+  // lucecitas alrededor, antes de que se vea la Tierra entera con su nube. O.set({ vecinos: 0–1 }).
+  const NV = 7000, aV = new Float32Array(NV * 4);
+  for (let i = 0; i < NV; i++) {
+    const D = 0.4 * Math.pow(7500, rnd());                                    // de 0,4 a 3.000 km
+    aV[i * 4] = rnd() * Math.PI * 2; aV[i * 4 + 1] = D; aV[i * 4 + 2] = (rnd() - 0.35) * Math.min(0.3 * D, 160); aV[i * 4 + 3] = rnd();
+  }
+  const gV = new THREE.BufferGeometry();
+  gV.setAttribute('position', new THREE.BufferAttribute(new Float32Array(NV * 3), 3)); gV.setAttribute('dat', new THREE.BufferAttribute(aV, 4));
+  uniM.vec = { value: 0 };
+  const matV = new THREE.ShaderMaterial({
+    uniforms: uniM, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
+    vertexShader: `${VS_ORB} uniform float pr, vec; varying float vK;
+      void main(){
+        vec3 up = normalize(foco), e1 = normalize(cross(polo, up)), e2 = cross(up, e1);
+        vec3 p = normalize(foco + (e1 * cos(dat.x) + e2 * sin(dat.x)) * dat.y) * (length(foco) + dat.z);
+        float o = 0.93 * clamp(length(p - foco) / (2.0 * Re + 4000.0), 0.0, 1.0) + 0.04 * fract(dat.w * 53.1);
+        float on = smoothstep(o, o + 0.04, millon) * vec;
+        vK = on * alSol(p) * (0.55 + 0.45 * fract(dat.w * 91.7));
+        gl_Position = projectionMatrix * modelViewMatrix * vec4(p, 1.0);
+        gl_PointSize = (3.0 + 2.6 * fract(dat.w * 37.0)) * pr * min(on * 4.0, 1.0);
+      }`,
+    // (más brillantes que los de lejos: de cerca, cada uno es un satélite al Sol)
+    fragmentShader: `uniform float brillo; varying float vK;
+      void main(){ if (vK <= 0.001) discard; vec2 q = gl_PointCoord - 0.5; float r = length(q) * 2.0; float a = exp(-r * r * 7.0) + 0.25 * exp(-r * 2.5);
+        gl_FragColor = vec4(vec3(1.0, 0.9, 0.7) * a * vK * brillo * 3.2, 1.0); }`,
+  });
+  const vecinos = new THREE.Points(gV, matV); vecinos.frustumCulled = false; vecinos.renderOrder = 3; O.grupo.add(vecinos);
+
   const B = {};
   O.posSat = (fase, s = SOL, out = new THREE.Vector3()) => {
     baseOrbita(s, POLO, 0, B);
     const ang = fase * Math.PI * 2;
     return out.copy(B.u).multiplyScalar(Math.cos(ang)).addScaledVector(B.v, Math.sin(ang)).multiplyScalar(RT + ALT);
   };
-  O.set = ({ SOL: s, Q, dibujo = 0, fase = 0, punto = 0, millon = 0, tM = 0, brillo = 1, grosor = 3, red = 1 } = {}) => {
+  O.set = ({ SOL: s, Q, dibujo = 0, fase = 0, punto = 0, millon = 0, tM = 0, brillo = 1, grosor = 3, red = 1, foco = null, vecinos: kv = 0 } = {}) => {
+    uniM.conFoco.value = foco ? 1 : 0; if (foco) uniM.foco.value.copy(foco);
+    vecinos.visible = !!foco && kv > 0.001 && millon > 0.001; uniM.vec.value = kv;
     if (s) SOL.copy(s).normalize();
     POLO.set(0, 1, 0); if (Q) POLO.applyQuaternion(Q);
     baseOrbita(SOL, POLO, 0, B);

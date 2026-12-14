@@ -16,7 +16,8 @@
 //         SOL: Vector3 (unitario, hacia el Sol), Q: Quaternion (giro de la Tierra: K.T.giro(lon, lat, rumbo) pone ese punto debajo),
 //         rotTierra (rad, si no hay Q), luces (0–1, ciudades),
 //         sombra: { centro: Vector3 (m), radio (m), sesgo (normalBias, m; 0,02 si no se dice) } (caja de la sombra del Sol en CERCA),
-//         entorno: false (no rehacer el reflejo de la Tierra: planos sin piezas, solo la Tierra) }
+//         entorno: false (no rehacer el reflejo de la Tierra: planos sin piezas, solo la Tierra),
+//         relleno: intensidad o { k, color, dir } (luz suave desde la cámara para las piezas a contraluz; ver luzRelleno) }
 //   K.et(r, q)  rótulo junto a una pieza (q.ancla, en metros) o fijo en pantalla (q.pantalla = [x, y]); como en el motor.
 // Contrato con capture.mjs: window.ready / window.failed / window.renderAt(t) / window.glLost / window.dbgEval.
 import * as THREE from 'three';
@@ -47,6 +48,20 @@ export function crearNucleo({ M = {}, F = [], FIN = 45, nRot = 6 } = {}) {
   sol.castShadow = true; sol.shadow.mapSize.set(2048, 2048); sol.shadow.bias = -0.0004; sol.shadow.normalBias = 0.02; sol.shadow.radius = 2;
   scene.add(sol, sol.target);
   const SOMBRA = { centro: V(0, 0, 0), radio: 6 };
+  // relleno: luz suave que llega de detrás de la cámara (arriba a la izquierda), la de las fotos de producto. De noche sobre la Tierra el
+  // reflejo del entorno es casi negro y, a contraluz del amanecer, las piezas eran siluetas. r.relleno = intensidad (0: nada; el Sol es
+  // 4,2) o { k, color: [r, g, b], dir: [x, y, z] en ejes de la cámara }. Siempre encendida (con 0): si no, cambiar el número de luces
+  // recompila todos los materiales.
+  const relleno = new THREE.DirectionalLight(0xb8c8ff, 0); scene.add(relleno, relleno.target);
+  const _rd = new THREE.Vector3(), _rf = new THREE.Vector3();
+  function luzRelleno(rr) {
+    const o = typeof rr === 'number' ? { k: rr } : (rr || { k: 0 });
+    relleno.intensity = o.k || 0;
+    if (o.color) relleno.color.setRGB(o.color[0], o.color[1], o.color[2]); else relleno.color.setRGB(0.74, 0.82, 1.0);
+    _rd.set(...(o.dir || [-0.55, 0.5, 1])).normalize().applyQuaternion(cam.quaternion);
+    cam.getWorldDirection(_rf);
+    relleno.target.position.copy(cam.position).add(_rf); relleno.position.copy(relleno.target.position).addScaledVector(_rd, 10);
+  }
   function luzSol(P0, SOL, rc) {
     // ¿el Sol, visto desde P0, está tapado por la Tierra o rozando la atmósfera? hm = altura mínima del rayo hacia el Sol (km)
     const hm = P0.dot(SOL) < 0 ? _a.copy(P0).cross(SOL).length() - RT : 1e9;
@@ -253,7 +268,7 @@ export function crearNucleo({ M = {}, F = [], FIN = 45, nRot = 6 } = {}) {
     if (jx !== undefined) camL.setViewOffset(W, H, jx / PR, jy / PR, W, H); else camL.clearViewOffset();
     camL.updateMatrixWorld();
     T.alCamara(camL);
-    luzSol(P0, SOL, r.sombra);
+    luzSol(P0, SOL, r.sombra); luzRelleno(r.relleno);
     renderer.setRenderTarget(destino); renderer.setClearColor(0x000000, 1); renderer.clear(true, true, true);
     const ac = renderer.autoClear; renderer.autoClear = false;
     if (r.lejos !== false) renderer.render(LEJOS, camL);
