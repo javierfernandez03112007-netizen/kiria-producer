@@ -1,0 +1,426 @@
+[
+ {
+  "text": "¿Por qué ponemos una manta encima del cable del cabrestante?",
+  "start": 0.0,
+  "end": 3.008,
+  "words": [
+   {
+    "w": "¿Por",
+    "start": 0.0,
+    "end": 0.319
+   },
+   {
+    "w": "qué",
+    "start": 0.319,
+    "end": 0.478
+   },
+   {
+    "w": "ponemos",
+    "start": 0.478,
+    "end": 0.876
+   },
+   {
+    "w": "una",
+    "start": 0.876,
+    "end": 1.036
+   },
+   {
+    "w": "manta",
+    "start": 1.036,
+    "end": 1.354
+   },
+   {
+    "w": "encima",
+    "start": 1.354,
+    "end": 1.673
+   },
+   {
+    "w": "del",
+    "start": 1.673,
+    "end": 1.832
+   },
+   {
+    "w": "cable",
+    "start": 1.832,
+    "end": 2.071
+   },
+   {
+    "w": "del",
+    "start": 2.071,
+    "end": 2.231
+   },
+   {
+    "w": "cabrestante?",
+    "start": 2.231,
+    "end": 3.008
+   }
+  ]
+ },
+ {
+  "text": "Siempre hay que colocar algo con cierto peso sobre el cable… una manta.",
+  "start": 3.834,
+  "end": 7.957,
+  "words": [
+   {
+    "w": "Siempre",
+    "start": 3.834,
+    "end": 4.223
+   },
+   {
+    "w": "hay",
+    "start": 4.223,
+    "end": 4.382
+   },
+   {
+    "w": "que",
+    "start": 4.382,
+    "end": 4.541
+   },
+   {
+    "w": "colocar",
+    "start": 4.541,
+    "end": 4.94
+   },
+   {
+    "w": "algo",
+    "start": 4.94,
+    "end": 5.179
+   },
+   {
+    "w": "con",
+    "start": 5.179,
+    "end": 5.338
+   },
+   {
+    "w": "cierto",
+    "start": 5.338,
+    "end": 5.736
+   },
+   {
+    "w": "peso",
+    "start": 5.736,
+    "end": 6.055
+   },
+   {
+    "w": "sobre",
+    "start": 6.055,
+    "end": 6.294
+   },
+   {
+    "w": "el",
+    "start": 6.294,
+    "end": 6.374
+   },
+   {
+    "w": "cable…",
+    "start": 6.374,
+    "end": 7.17
+   },
+   {
+    "w": "una",
+    "start": 7.17,
+    "end": 7.569
+   },
+   {
+    "w": "manta.",
+    "start": 7.569,
+    "end": 7.957
+   }
+  ]
+ },
+ {
+  "text": "Así, si el cable se rompe, cae al suelo… y neutraliza el efecto látigo.",
+  "start": 8.366,
+  "end": 12.967,
+  "words": [
+   {
+    "w": "Así,",
+    "start": 8.366,
+    "end": 8.844
+   },
+   {
+    "w": "si",
+    "start": 8.844,
+    "end": 9.003
+   },
+   {
+    "w": "el",
+    "start": 9.003,
+    "end": 9.083
+   },
+   {
+    "w": "cable",
+    "start": 9.083,
+    "end": 9.481
+   },
+   {
+    "w": "se",
+    "start": 9.481,
+    "end": 9.64
+   },
+   {
+    "w": "rompe,",
+    "start": 9.64,
+    "end": 10.218
+   },
+   {
+    "w": "cae",
+    "start": 10.218,
+    "end": 10.437
+   },
+   {
+    "w": "al",
+    "start": 10.437,
+    "end": 10.596
+   },
+   {
+    "w": "suelo…",
+    "start": 10.596,
+    "end": 11.254
+   },
+   {
+    "w": "y",
+    "start": 11.254,
+    "end": 11.394
+   },
+   {
+    "w": "neutraliza",
+    "start": 11.394,
+    "end": 12.03
+   },
+   {
+    "w": "el",
+    "start": 12.03,
+    "end": 12.11
+   },
+   {
+    "w": "efecto",
+    "start": 12.11,
+    "end": 12.509
+   },
+   {
+    "w": "látigo.",
+    "start": 12.509,
+    "end": 12.967
+   }
+  ]
+ },
+ {
+  "text": "¿Lo sabías? Comenta sí o no.",
+  "start": 13.405,
+  "end": 15.695,
+  "words": [
+   {
+    "w": "¿Lo",
+    "start": 13.405,
+    "end": 13.624
+   },
+   {
+    "w": "sabías?",
+    "start": 13.624,
+    "end": 14.401
+   },
+   {
+    "w": "Comenta",
+    "start": 14.401,
+    "end": 14.978
+   },
+   {
+    "w": "sí",
+    "start": 14.978,
+    "end": 15.357
+   },
+   {
+    "w": "o",
+    "start": 15.357,
+    "end": 15.536
+   },
+   {
+    "w": "no.",
+    "start": 15.536,
+    "end": 15.695
+   }
+  ]
+ },
+ {
+  "text": "¿Todavía estudias con apuntes que no terminan nunca?",
+  "start": 16.213,
+  "end": 18.823,
+  "words": [
+   {
+    "w": "¿Todavía",
+    "start": 16.213,
+    "end": 16.572
+   },
+   {
+    "w": "estudias",
+    "start": 16.572,
+    "end": 17.05
+   },
+   {
+    "w": "con",
+    "start": 17.05,
+    "end": 17.209
+   },
+   {
+    "w": "apuntes",
+    "start": 17.209,
+    "end": 17.767
+   },
+   {
+    "w": "que",
+    "start": 17.767,
+    "end": 17.847
+   },
+   {
+    "w": "no",
+    "start": 17.847,
+    "end": 18.006
+   },
+   {
+    "w": "terminan",
+    "start": 18.006,
+    "end": 18.564
+   },
+   {
+    "w": "nunca?",
+    "start": 18.564,
+    "end": 18.823
+   }
+  ]
+ },
+ {
+  "text": "El temario de Élite Bomberos: resumido, organizado y actualizado.",
+  "start": 19.271,
+  "end": 23.513,
+  "words": [
+   {
+    "w": "El",
+    "start": 19.271,
+    "end": 19.38
+   },
+   {
+    "w": "temario",
+    "start": 19.38,
+    "end": 19.759
+   },
+   {
+    "w": "de",
+    "start": 19.759,
+    "end": 19.918
+   },
+   {
+    "w": "Élite",
+    "start": 19.918,
+    "end": 20.476
+   },
+   {
+    "w": "Bomberos:",
+    "start": 20.476,
+    "end": 21.193
+   },
+   {
+    "w": "resumido,",
+    "start": 21.193,
+    "end": 21.99
+   },
+   {
+    "w": "organizado",
+    "start": 21.99,
+    "end": 22.627
+   },
+   {
+    "w": "y",
+    "start": 22.627,
+    "end": 22.786
+   },
+   {
+    "w": "actualizado.",
+    "start": 22.786,
+    "end": 23.513
+   }
+  ]
+ },
+ {
+  "text": "Pagas 75 euros al mes… y lo tienes todo desde el minuto 1, en PDF.",
+  "start": 23.902,
+  "end": 29.06,
+  "words": [
+   {
+    "w": "Pagas",
+    "start": 23.902,
+    "end": 24.22
+   },
+   {
+    "w": "75",
+    "start": 24.22,
+    "end": 25.017
+   },
+   {
+    "w": "euros",
+    "start": 25.017,
+    "end": 25.336
+   },
+   {
+    "w": "al",
+    "start": 25.336,
+    "end": 25.495
+   },
+   {
+    "w": "mes…",
+    "start": 25.495,
+    "end": 25.933
+   },
+   {
+    "w": "y",
+    "start": 25.933,
+    "end": 26.053
+   },
+   {
+    "w": "lo",
+    "start": 26.053,
+    "end": 26.212
+   },
+   {
+    "w": "tienes",
+    "start": 26.212,
+    "end": 26.69
+   },
+   {
+    "w": "todo",
+    "start": 26.69,
+    "end": 26.929
+   },
+   {
+    "w": "desde",
+    "start": 26.929,
+    "end": 27.168
+   },
+   {
+    "w": "el",
+    "start": 27.168,
+    "end": 27.328
+   },
+   {
+    "w": "minuto",
+    "start": 27.328,
+    "end": 27.726
+   },
+   {
+    "w": "1,",
+    "start": 27.726,
+    "end": 28.224
+   },
+   {
+    "w": "en",
+    "start": 28.224,
+    "end": 28.363
+   },
+   {
+    "w": "PDF.",
+    "start": 28.363,
+    "end": 29.06
+   }
+  ]
+ }
+]
