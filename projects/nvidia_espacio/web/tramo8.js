@@ -200,6 +200,7 @@ export async function preparar(k) {
 // ------------------------------------------------------------------ cámara: a dónde mira (km, LEJOS), desde qué dirección, a qué distancia (km)
 const cam = (mir, dir, dist, fov, up = UP) => ({ mir, dir: dir.clone().normalize(), dist, fov, up });
 const aM = p => p.clone().sub(P0).multiplyScalar(1000);          // km (LEJOS) → m (CERCA)
+const GIRO_W = (typeof window !== 'undefined' && window.GIRO_W) || 0.065;   // (ancho del giro hacia Madrid en la caída; ver «la caída»)
 
 export function dirige(t, r, k) {
   K = k;
@@ -267,7 +268,9 @@ export function dirige(t, r, k) {
     const a = camA(tDive), b = camC1(tCity), kk = cl((t - tDive) / (tCity - tDive));
     const pA = a.mir.clone().addScaledVector(a.dir, a.dist), pB = b.mir.clone().addScaledVector(b.dir, b.dist);
     const R0 = pA.distanceTo(pB) / a.dist, g = (Math.exp(Math.log(R0) * eio(kk)) - 1) / (R0 - 1);
-    const p = pA.clone().lerp(pB, g), mir = a.mir.clone().lerp(b.mir, sm(g, 0.002, 0.35));
+    // (el giro hacia la ciudad empieza cuando la caja aún se ve: con sm(g, 0,002, 0,35) quedaban 10 fotogramas negros a 60 fps entre la
+    // caja ya invisible y las luces; la inclinación crece ≈ 4,6·g / w² rad y la Tierra entra a ≈ 30°: con w = 0,065, 2 fotogramas)
+    const p = pA.clone().lerp(pB, g), mir = a.mir.clone().lerp(b.mir, sm(g, 0, GIRO_W));
     c = cam(mir, p.clone().sub(mir), p.distanceTo(mir), lerp(a.fov, b.fov, sm(g, 0.01, 0.5)));
     r.mb = 8;
   } else if (t < tPush) {

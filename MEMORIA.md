@@ -805,7 +805,14 @@ datos oficiales, respuesta al final y pregunta de bando al cierre («¿abogado o
   DENTRO») fuera: solo rótulos «• NOMBRE» y contadores. (5) La comprobación de atención marcó el principio (la ola de chips esperaba a
   «superordenador» → empieza a los 0,1 s) y el final (armario abierto quieto 1,6 s → la cámara lo rodea 16° y se frena justo en el
   encuadre del fotograma 0, sin velocidad propia: el bucle no se nota; y los chips se apagan 0,45 s antes del bucle). (6) El cartel de las
-  barras caía en la franja de los subtítulos → arriba (y = +0,55).
+  barras caía en la franja de los subtítulos → arriba (y = +0,55). (7) **Repasar el brillo del vídeo ENTERO antes de entregar, no solo los
+  cortes conocidos**: `RACHAS=1 python3 projects/nvidia_espacio/brillo.py out/frames 60 0 41` lista las rachas negras (< 1,5) y oscuras (< 6).
+  Con el vídeo ya montado salió una que nadie había mirado: la caída del satélite a Madrid (32,9 s) tenía 10 fotogramas negros a 60 fps
+  (la caja ya invisible y la cámara aún sin girar hacia la ciudad: en una caída con avance en logaritmos, un giro con `sm(g, …)` lineal en
+  la distancia llega tarde) → giro con `sm(g, 0, 0,065)` en `tramo8.js`: 2 fotogramas. Se rehicieron solo esos 58 fotogramas y se volvió
+  a montar (en esta máquina, 3 procesos a PR 1 van a ≈ 40 s por fotograma cada uno, ≈ 13 min para 58: una máquina de ayuda tarda menos;
+  para un trozo nuevo, apartar antes sus fotogramas de `out/frames` y poner en `out/base` el commit nuevo). Las rachas largas de «oscuro» que quedan son planos de espacio con algo
+  pequeño moviéndose (el satélite que llega desde lejos a los 13,9 s, el final), no negros.
 - **«El ascensor de Otis» (`projects/ascensor/`, guion del 7-12-2026): Javi (6-12): «Vamos con el siguiente y por favor perfecto que sea
   de enganche que no puedas parar de verlo vamos a cambiar los inicios».** Tema: la idea recomendada que quedaba del 6-12 (quedan la primera
   radiografía y el código de barras). **Inicio nuevo** (`engine/HOOKS.md`, «Inicios nuevos»), sacado de Metricool del 7-12 («Reel Skip
