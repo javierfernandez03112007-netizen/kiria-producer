@@ -492,7 +492,7 @@ function interrogante(t) {
 // 2 · las cuatro fichas: PALANCA · CORTA METAL · GOLPEA · PERFORA (cada una con su gesto dibujado)
 function ficha(t, i, lab, t0, dibu) {
   const a = win(t, t0 - 0.06, T.extremo - 0.3); if (a <= 0.01) return;
-  const x = 150 + i * 260, y = 420, s = 0.7 + 0.3 * bk(pr(t, t0 - 0.06, 0.35)), k = pr(t, t0, 0.45);
+  const x = 150 + i * 260, y = 575, s = 0.7 + 0.3 * bk(pr(t, t0 - 0.06, 0.35)), k = pr(t, t0, 0.45);
   g.save(); g.globalAlpha = a; g.translate(x, y); g.scale(s, s);
   rr(-118, -118, 236, 236, 26); g.fillStyle = 'rgba(8,10,14,0.9)'; g.fill(); g.lineWidth = 5; g.strokeStyle = GOLD2; g.stroke();
   g.save(); g.translate(0, -22); dibu(k); g.restore();
@@ -567,7 +567,7 @@ function usos(t) {
   const a = win(t, T.abre - 0.15, T.todavia - 0.1); if (a <= 0.01) return;
   let n = 0; USOS.forEach(([c]) => { if (t >= T[c] - 0.05) n++; });
   const tl = n ? T[USOS[n - 1][0]] - 0.05 : T.abre, pop = bk(pr(t, tl, 0.3));
-  g.save(); g.globalAlpha = a; g.translate(540, 330); g.scale(0.9 + 0.1 * pop, 0.9 + 0.1 * pop);
+  g.save(); g.globalAlpha = a; g.translate(540, 515); g.scale(0.9 + 0.1 * pop, 0.9 + 0.1 * pop);
   rr(-220, -62, 440, 124, 30); g.fillStyle = 'rgba(8,10,14,0.9)'; g.fill(); g.lineWidth = 5; g.strokeStyle = GOLD2; g.stroke();
   txt('USOS', -80, 30, 80, '#FFFFFF', 400, 'center', 'Bebas'); txt(`${n}/6`, 90, 32, 96, GOLD2, 400, 'center', 'Bebas');
   g.restore();
