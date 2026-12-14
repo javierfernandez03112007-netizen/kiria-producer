@@ -51,6 +51,23 @@ export async function crearTierra(LEJOS, renderer) {
     fragmentShader: `uniform sampler2D tDia, tNoche, tBRN; uniform vec3 sol, tau; uniform float luces, Re, Hs;
       varying vec3 vN; varying vec3 vP; varying vec2 vUv;
       ${CHAP}
+      float hashC(vec2 c, float s) {                                     // número al azar por celda (enteros, sin senos: no se degrada lejos)
+        uvec2 q = uvec2(ivec2(c) + ivec2(65536)) * uvec2(1597334673u, 3812015801u);
+        uint n = (q.x ^ q.y ^ uint(s * 977.0)) * 1597334673u;
+        return float(n) * (1.0 / 4294967296.0);
+      }
+      // un punto de luz por celda (si toca): posición, brillo (pocos muy fuertes, muchos flojos) y color (sodio naranja o led blanco);
+      // media 1 para no cambiar el brillo de la ciudad vista de lejos. xyz = color por brillo, w = brillo.
+      vec4 chispas(vec2 uv, float sc, float P) {
+        vec2 g = uv * vec2(4096.0, 2048.0) * sc, c = floor(g), f = fract(g);
+        float hh = hashC(c, sc);
+        vec2 pp = vec2(fract(hh * 7.13), fract(hh * 3.71)) * 0.5 + 0.25;
+        float on = step(1.0 - P, fract(hh * 13.7)), a = fract(hh * 31.1);
+        float d2 = dot(f - pp, f - pp);
+        float v = on * exp(-d2 * 50.0) / (0.0628 * P) * (0.25 + 3.0 * a * a * a);
+        vec3 tinte = fract(hh * 91.3) > 0.72 ? vec3(0.86, 1.03, 1.3) : vec3(1.05, 0.98, 0.9);
+        return vec4(tinte * v, v);
+      }
       void main(){
         vec3 n = normalize(vN), v = normalize(cameraPosition - vP), l = normalize(sol);
         float mu = dot(n, l), nv = max(dot(n, v), 0.0), X = Re / Hs;
@@ -74,7 +91,26 @@ export async function crearTierra(LEJOS, renderer) {
         // las ciudades de noche (la textura trae un fondo azul oscuro: se quita)
         float noche01 = 1.0 - smoothstep(-0.16, 0.03, mu);
         vec3 ciudad = max(noche - vec3(0.06, 0.06, 0.10), vec3(0.0));
-        col += ciudad * ciudad * vec3(1.0, 0.78, 0.5) * 9.0 * luces * noche01 * (1.0 - 0.75 * nube);
+        vec3 brilloC = ciudad * ciudad;
+        // de cerca la textura (≈ 10 km por téxel) se estira y cada ciudad sería una mancha naranja borrosa: se rompe en puntos de luz (barrios,
+        // pueblos, carreteras) con el mismo brillo medio, como en las fotos nocturnas desde la Estación Espacial. Los puntos van en una rejilla
+        // fija sobre el suelo (no bailan al mover la cámara) y sólo salen las rejillas que la pantalla puede ver: magMin = píxeles por téxel en
+        // la dirección más aplastada (cerca del horizonte); una rejilla sale cuando sus celdas miden más de 2–4,5 píxeles, y al acercarse se
+        // pasa a la siguiente, más fina (1,5 → 3 → 6 → 12 celdas por téxel).
+        vec2 fw = fwidth(vUv) * vec2(4096.0, 2048.0);
+        float magMin = 1.0 / max(max(fw.x, fw.y), 1e-4);
+        vec3 tinteC = vec3(1.0);
+        if (magMin > 3.0 && brilloC.r > 1e-5) {
+          float P = clamp(sqrt(brilloC.r) * 4.0, 0.15, 0.85);              // más puntos donde la ciudad es más densa
+          vec4 m = vec4(1.0);
+          for (int e = 0; e < 4; e++) {
+            float sc = 1.5 * pow(2.0, float(e)), w = smoothstep(2.0, 4.5, magMin / sc);
+            if (w <= 0.0) break;
+            m = mix(m, chispas(vUv, sc, P), w * 0.62);                     // queda algo del resplandor de fondo entre los puntos
+          }
+          brilloC *= m.w; tinteC = m.xyz / max(m.w, 1e-4);
+        }
+        col += brilloC * tinteC * vec3(1.0, 0.78, 0.5) * 9.0 * luces * noche01 * (1.0 - 0.75 * nube);
         // el aire entre el suelo y la cámara (que está por encima de la atmósfera): apaga el suelo del borde; la bruma la pone la atmósfera
         col *= exp(-tau * chap(X, 0.0, nv));
         gl_FragColor = vec4(col, 1.0);
