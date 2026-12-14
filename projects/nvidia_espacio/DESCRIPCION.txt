@@ -11,6 +11,6 @@ Nvidia ha hecho un superordenador de IA… para el espacio. 🛰️🔥
 
 📚 Fuentes: nota de prensa y blog de Nvidia (GTC de Washington, 1-12-2026); TechSpot, TechPowerUp, TechRadar, Forbes, Xataka, Infobae y La Nación (Kyber Galaxy); CNBC, NPR, NBC y la orden de la FCC DA-26-113A1 (el millón de satélites); Google Research (Project Suncatcher, 4-11-2025); Foro Económico Mundial y SatNews (por qué enfriar en el espacio es tan difícil).
 Ojo: es un plan. Nvidia no da fecha exacta («cuando y si está disponible») ni consumo. Los 500 kg los dio Ian Buck, de Nvidia, según la prensa. El «hasta 8 veces» es un cálculo de Google para la órbita adecuada, frente a un panel en la Tierra a latitudes medias. El millón es un permiso, no satélites ya hechos.
-El satélite, el termo y la Tierra son una recreación en 3D (sin marcas).
+El satélite, el termo y la Tierra son una recreación en 3D (sin marcas). Texturas de la Tierra: Solar System Scope (CC BY 4.0), a partir de imágenes de la NASA.
 
 #nvidia #spacex #inteligenciaartificial #espacio #tecnologia

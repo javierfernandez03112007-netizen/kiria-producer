@@ -85,3 +85,9 @@ Nvidia ni de la prensa (WebFetch no las encuentra): cada dato se ha cruzado con 
 ## Contexto (no va en el vídeo)
 - Starcloud ya llevó una GPU H100 a la órbita en noviembre de 2025: https://en.wikipedia.org/wiki/Starcloud
 - No se menciona la dimisión de Jensen Huang (vídeo del 13-11) ni la bolsa.
+
+## Imagen
+- Texturas de la Tierra (día, noche con las luces de las ciudades, relieve/rugosidad/nubes; 4096 px, las de los ejemplos de three.js):
+  Solar System Scope, licencia CC BY 4.0 (https://www.solarsystemscope.com/textures/), hechas a partir de imágenes de la NASA. El crédito
+  va en DESCRIPCION.txt.
+- De cerca, las luces de las ciudades se rompen en puntos (detalle inventado sobre la textura, con el mismo brillo medio): recreación.
