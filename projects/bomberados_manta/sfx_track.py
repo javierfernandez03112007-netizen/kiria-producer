@@ -101,7 +101,7 @@ def sfx_track(path):
 
     d = rompe + 0.02
     put(mono(clack(10)), 0.0, -30, 0.12, 0.001, 0.05)
-    put(mono(motor_cab(d, 20)), 0.0, -27, d, 0.001, 0.06)
+    put(mono(motor_cab(d, 20)), 0.0, -29, d, 0.001, 0.06)
     put(mono(crujido(d, 40, int(d * 2.5))), 0.1, -34, d, 0.01, 0.06)
 
     # ---- 1 · ¿POR QUÉ ESTA MANTA? (el «?»), CABLE, CABRESTANTE
@@ -114,25 +114,25 @@ def sfx_track(path):
     put(_pitch(wh, 0.75), sube0, -33, 0.5, 0.02, 0.15)                    # la manta sube
     pop(c["algo"] - 0.1, 1.05, -26)
     put(_pitch(w2, 0.6), cae1 - 0.36, -34, 0.4, 0.02, 0.1)                # cae (el aire en la tela)
-    put(mono(sordo(50)), cae1, -22, 0.35, 0.001, 0.12)                     # golpe sordo sobre el cable
+    put(mono(sordo(50)), cae1, -24, 0.35, 0.001, 0.12)                     # golpe sordo sobre el cable
     put(mono(tanido(165, 0.9, 51)), cae1, -31, 0.9, 0.001, 0.3)            # el cable se hunde y vibra
     pop(c["sobre"] - 0.08, 1.12, -27)
     pop(c["una2"] - 0.1, 1.0, -26); tk(c["una2"] - 0.08)
 
     # ---- 3 · SI SE ROMPE (chasquido; el motor se para) · CAE AL SUELO · SIN MANTA (latigazo) · CON MANTA ✓ · EFECTO LÁTIGO tachado
     pop(c["si3"] - 0.12, 0.9, -28)
-    put(mono(chasquido(60)), rompe - 0.01, -17, 0.7, 0.0005, 0.25)
+    put(mono(chasquido(60)), rompe - 0.01, -21, 0.7, 0.0005, 0.25)
     put(mono(clack(61, 300, 0.05)), rompe + 0.05, -29, 0.14, 0.001, 0.05)
     put(_pitch(golpe, 0.7), rompe, -30, 0.4, 0.002, 0.2)
     put(_pitch(w2, 0.9), rompe + 0.02, -34, 0.4, 0.01, 0.1)                # el cable cae con la manta
-    put(mono(sordo(62, 60, 0.4)), suelo, -21, 0.4, 0.001, 0.15)            # al asfalto
+    put(mono(sordo(62, 60, 0.4)), suelo, -23, 0.4, 0.001, 0.15)            # al asfalto
     for i, dt in enumerate((0.0, 0.07, 0.15, 0.26)):
         put(mono(clack(63 + i, 900 + 230 * i, 0.02)), suelo + dt, -31 - 2 * i, 0.12, 0.001, 0.05)
     pop(c["cae"] - 0.08, 1.05, -27)
     put(_pitch(wh, 1.35), lat0 - 0.02, -29, 0.6, 0.01, 0.15)               # el fantasma: silbido del latigazo
-    put(mono(restallido(70)), lat0 + 0.5, -22, 0.25, 0.0005, 0.1)          # y restalla arriba
-    pop(lat0, 0.85, -27)                                                    # SIN MANTA
-    pop(lat0 + 0.25, 1.2, -26); tk(lat0 + 0.27)                             # CON MANTA ✓
+    put(mono(restallido(70)), lat0 + 0.5, -24, 0.25, 0.0005, 0.1)          # y restalla arriba
+    tk(c["cae"] + 0.04)                                                     # CON MANTA ✓ (antes)
+    pop(lat0, 0.85, -27)                                                    # SIN MANTA (después)
     pop(c["y3"] - 0.05, 1.15, -28)
     pop(c["efecto"] - 0.08, 0.9, -26)
     put(_pitch(golpe, 0.9), c["efecto"] + 0.12, -27, 0.4, 0.002, 0.2)       # ✕ y tachado

@@ -466,10 +466,11 @@ function actualizaFantasma(t) {
   const on = t > TL.lat0 - 0.02 && t < TL.fade1;
   FANT.visible = on; if (!on) return;
   const ph = pr(t, TL.lat0, TL.lat1 - TL.lat0), N = 30, ds = UB * L3 / N, p = P1.clone(), pts = [P1.clone()];
+  const W = V(0, Math.cos(0.45), 0).addScaledVector(LAT, -Math.sin(0.45));   // el plano del latigazo, ladeado hacia el campo (lejos del frontal)
   for (let i = 1; i <= N; i++) {
-    const v = (i - 0.5) / N, x = ph * 1.45 - 0.45 * v;
-    const th = 1.5 * e3(cl(x)) + 0.42 * Math.sin(Math.PI * cl(x)) * v * v;
-    p.addScaledVector(DH, Math.cos(th) * ds); p.y += Math.sin(th) * ds;
+    const v = (i - 0.5) / N, x = cl(ph * 1.4 - 0.4 * v);     // la forma final: sube inclinado hacia el coche y la punta se riza hacia atrás
+    const th = (0.7 + 1.35 * v * v) * e3(x) + 0.3 * Math.sin(Math.PI * x) * v;
+    p.addScaledVector(DH, Math.cos(th) * ds).addScaledVector(W, Math.sin(th) * ds);
     pts.push(p.clone());
   }
   FANTPTS = pts;
@@ -558,18 +559,18 @@ function setupCamara() {
   const U = V(0, 1, 0), S = LAT;
   const at = (base, s, d, u) => base.clone().addScaledVector(S, s).addScaledVector(DH, d).addScaledVector(U, u);
   const K = [
-    [-1.0, at(M0, 3.3, -2.05, 1.95), at(M0, 0, 0.35, 0.02), 0.0, 44],
-    [0.0, at(M0, 3.2, -1.95, 1.9), at(M0, 0, 0.35, 0.03), 0.0, 44],
-    [T.siempre, at(M0, 2.75, -1.35, 1.5), at(M0, 0, 0.12, 0.22), 0.0, 44],
-    [T.peso, at(M0, 2.6, -0.95, 1.3), at(M0, 0, 0.05, 0.2), 0.0, 44],
+    [-1.0, at(MID, 5.3, -3.6, 2.45), at(MID, 0, -0.55, 0.12), 0.0, 44],
+    [0.0, at(MID, 5.2, -3.5, 2.4), at(MID, 0, -0.55, 0.12), 0.0, 44],
+    [T.siempre - 0.2, at(MID, 4.5, -2.9, 2.1), at(MID, 0, -0.5, 0.16), 0.0, 44],
+    [T.peso, at(M0, 2.6, -0.95, 1.3), at(M0, 0, 0.05, 0.22), 0.0, 44],
     [T.manta2 + 0.2, at(M0, 2.75, -0.45, 1.3), at(M0, 0, 0.3, 0.08), 0.0, 44],
-    [T.rompe - 0.45, at(MID, 4.4, -1.0, 2.0), at(MID, 0, 0.35, 0.12), 0.0, 44],
-    [TL.suelo + 0.1, at(MID, 4.8, -0.7, 2.15), at(MID, 0, 0.1, 0.2), 0.0, 44],
-    [TL.lat1, at(MID, 5.5, -0.3, 2.3), at(MID, 0, -0.45, 0.85), 0.0, 44],
-    [T.efecto + 0.5, at(MID, 5.8, 0.0, 2.5), at(MID, 0, -0.4, 0.75), 0.0, 44],
-    [T.sabias, at(MID, 5.6, 0.5, 3.7), at(MID, 0, 0.0, 0.1), 0.0, 44],
-    [T.no4 + 0.2, at(MID, 5.2, 1.3, 5.0), at(MID, 0, 0.2, 0.0), 0.0, 46],
-    [T.end + 1.5, at(MID, 5.0, 3.0, 7.2), at(MID, 0, 0.6, 0.0), 0.0, 48],
+    [T.rompe - 0.45, at(MID, 5.0, -2.2, 2.2), at(MID, 0, 0.2, 0.1), 0.0, 44],
+    [TL.suelo + 0.1, at(MID, 5.3, -2.0, 2.3), at(MID, 0, 0.1, 0.25), 0.0, 44],
+    [TL.lat1, at(MID, 5.8, -1.6, 2.6), at(MID, 0, -0.2, 0.9), 0.0, 44],
+    [T.efecto + 0.5, at(MID, 6.0, -1.3, 2.8), at(MID, 0, -0.2, 0.8), 0.0, 44],
+    [T.sabias, at(MID, 5.6, -0.6, 4.0), at(MID, 0, 0.0, 0.1), 0.0, 44],
+    [T.no4 + 0.2, at(MID, 5.2, 0.4, 5.2), at(MID, 0, 0.2, 0.0), 0.0, 46],
+    [T.end + 1.5, at(MID, 5.0, 2.2, 7.2), at(MID, 0, 0.6, 0.0), 0.0, 48],
   ];
   for (let i = 1; i < K.length; i++) if (K[i][0] < K[i - 1][0] + 0.15) K[i][0] = K[i - 1][0] + 0.15;
   KEYS = K;
@@ -639,7 +640,7 @@ function pastilla(x, y, texto, colFondo, colTexto, px = 46) {
   txt(texto, x, y + px * 0.37, px, colTexto, 400, 'center', 'Bebas');
 }
 // un rótulo con su línea al punto de la escena (fuera de la franja de los subtítulos: y ≥ 470)
-function rotulo(a, world, dx, dy, dibuja, xmin = 190, xmax = 890, ymin = 480, ymax = 1330) {
+function rotulo(a, world, dx, dy, dibuja, xmin = 190, xmax = 890, ymin = 480, ymax = 1260) {
   if (a <= 0.01 || !world) return null;
   const p = proj(world); if (!p.ok) return null;
   const bx = cl(p.x + dx, xmin, xmax), by = cl(p.y + dy, ymin, ymax);
@@ -692,17 +693,18 @@ function rotura(t) {
   g.restore();
 }
 function sinCon(t) {
+  // primero CON MANTA ✓ (la de verdad: el cable cae al suelo con ella, «cae al suelo»)…
+  const ac = win(t, T.cae - 0.05, TL.lat0 - 0.04);
+  rotulo(ac, cableEn(UM, t, V()), 120, 260, (x, y) => { const s = pop(t, T.cae - 0.05); g.translate(x, y); g.scale(s, s);
+    g.font = '400 64px Bebas'; const tw = g.measureText('CON MANTA').width, w = tw + 150; caja2D(0, 0, w, 92, GREEN2); txt('CON MANTA', -36, 23, 64, '#FFFFFF', 400, 'center', 'Bebas');
+    g.beginPath(); g.arc(w / 2 - 48, 0, 30, 0, 7); g.fillStyle = GREEN2; g.fill(); check(w / 2 - 48, 1, 1, '#08120c'); });
+  // …y después SIN MANTA (el fantasma rojo da el latigazo; con «efecto látigo», tachado)
   const af = win(t, TL.lat0 - 0.02, TL.fade1);
   if (af > 0.01 && FANTPTS.length) {
     const tip = FANTPTS[Math.round(FANTPTS.length * 0.72)];
     rotulo(af, tip, -230, -40, (x, y) => { const s = pop(t, TL.lat0); g.translate(x, y); g.scale(s, s); etiqueta(0, 0, 'SIN MANTA', RED2, 64); });
-    // tachado: una ✕ roja sobre el latigazo
     const kx = bk(pr(t, T.efecto + 0.12, 0.3)) * (1 - sm(TL.fade0, TL.fade1, t)); if (kx > 0.01) { const q = proj(FANTPTS[Math.round(FANTPTS.length * 0.5)]); if (q.ok) { g.save(); g.globalAlpha = cl(kx); g.beginPath(); g.arc(q.x, q.y, 70 * kx, 0, 7); g.fillStyle = RED2; g.fill(); cruz(q.x, q.y, 2.1 * kx, '#FFFFFF', 8); g.restore(); } }
   }
-  const ac = win(t, TL.lat0 + 0.25, T.lo - 0.1);
-  rotulo(ac, cableEn(UM, t, V()), 120, 260, (x, y) => { const s = pop(t, TL.lat0 + 0.25); g.translate(x, y); g.scale(s, s);
-    g.font = '400 64px Bebas'; const tw = g.measureText('CON MANTA').width, w = tw + 150; caja2D(0, 0, w, 92, GREEN2); txt('CON MANTA', -36, 23, 64, '#FFFFFF', 400, 'center', 'Bebas');
-    g.beginPath(); g.arc(w / 2 - 48, 0, 30, 0, 7); g.fillStyle = GREEN2; g.fill(); check(w / 2 - 48, 1, 1, '#08120c'); });
 }
 // EFECTO LÁTIGO, tachado
 function latigo(t) {
