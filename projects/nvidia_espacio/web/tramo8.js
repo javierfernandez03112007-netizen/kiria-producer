@@ -244,10 +244,13 @@ export function dirige(t, r, k) {
     const u = s < tBaja0 ? uQ : uR, kk = cl((s - tSube) / (tPush - tSube));
     return cam(MAD.clone().add(V(0, 150 + 160 * u, 0)), dirC2.clone().applyAxisAngle(UP, R2D(lerp(-4, 5, kk))), lerp(880, 830, kk), 40);
   };
+  // (con el armario ya abierto, el final se quedaba quieto 1,6 s: la cámara rodea el armario 16° en sentido contrario a su giro y se frena
+  // justo en el encuadre del fotograma 0, sin velocidad propia, así el bucle no se nota)
+  const giroFin = s => R2D(16) * (1 - sm(s, tPushFin - 0.5, FIN));
   const camKS = s => {
     const [px, py, pz, mx, my, mz, fov] = T1.camaraIni(s - FIN);
     const p = V(px, py, pz), m = V(mx, my, mz);
-    return cam(P0.clone().addScaledVector(m, 0.001), p.clone().sub(m), p.distanceTo(m) / 1000, fov);
+    return cam(P0.clone().addScaledVector(m, 0.001), p.clone().sub(m).applyAxisAngle(UP, giroFin(s)), p.distanceTo(m) / 1000, fov);
   };
 
   let c, mirOff = 0;
