@@ -139,10 +139,10 @@ function pintaBarras(k, ciclo) {
   };
   fila(150, 'EN TU TEJADO', 'EJEMPLO', tejado, '#9fb3c8', '×1');
   // el tiempo del tejado: sol, nubes o noche
-  const xi = x0 + 520, yi = 112;
+  const xi = x0 + 580, yi = 112;                  // (columna de los iconos entre «EJEMPLO», que acaba en ≈ 582, y «HASTA ×8», que empieza en ≈ 690)
   if (estado === 1) iconoSol(g, xi, yi, 30, 1); else if (estado > 0) iconoNube(g, xi, yi, 30, 1); else iconoLuna(g, xi, yi, 30, 1);
   fila(330, 'ARRIBA', null, arriba, '#ffc94a', 'HASTA ×8');
-  iconoSol(g, x0 + 520, 292, 30, 1);
+  iconoSol(g, xi, 292, 30, 1);
   tex.needsUpdate = true;
 }
 
