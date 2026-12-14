@@ -1,0 +1,54 @@
+«¿POR QUÉ ESTA MANTA?» — curiosidad del cabrestante: la manta sobre el cable. SOLO lo que escribe Adrián.
+Notion, fila «VIERNES 11» (su fecha de Publicación pone 8 dic). La ficha dice:
+«OBJETIVO: venta de temario Élite Bomberos. ¿Estás preparando bomberos y todavía estudias con apuntes que no terminan
+nunca? Tenemos el mejor temario de bomberos: único, resumido, organizado y actualizado. Pagas 75 euros y lo tienes todo
+desde el minuto 1 para descargar en pdf. CURIOSIDAD CABESTRANTE: Siempre deberemos colocar algo con cierto peso (una manta)
+sobre el cable, para que, en caso de rotura, caiga al suelo y neutralice el efecto látigo.»
+Javi, 14 dic: «con lo que tiene Adri no hacemos ni más ni menos, podemos mejorarlo pero siempre basado en lo que él haya
+puesto». De la ficha solo se quita «el mejor» y «único», porque no se pueden comprobar.
+MÁXIMO 35 s: 79 palabras leídas, unos 31 s.
+
+Voz: Danny (Relatable, Expressive and Warm, español peninsular) · Modelo: Eleven v3 · Estabilidad: Natural
+Pega el bloque ENTERO, DESDE LA PRIMERA LÍNEA, TAL CUAL. Lo que va entre corchetes no se lee; las MAYÚSCULAS son énfasis.
+Saca 2 o 3 tomas y mándamelas. Comprueba que la toma tiene la PRIMERA y la ÚLTIMA frase.
+
+----- COPIAR DESDE AQUÍ (Eleven v3) -----
+[curious, intrigued] ¿Por qué ponemos una manta encima del cable del cabrestante?
+[clear] Siempre hay que colocar algo con cierto peso sobre el cable… [emphatic] una manta.
+[serious] Así, si el cable se rompe, cae al suelo… [emphatic] y neutraliza el efecto látigo.
+[challenging, playful] ¿Lo sabías? Comenta SÍ o NO.
+[sympathetic] ¿Todavía estudias con apuntes que no terminan nunca?
+[proud] El temario de ÉLITE BOMBEROS: [confident] resumido, organizado y actualizado.
+[energetic, clear] Pagas setenta y cinco euros al mes… [emphatic] y lo tienes TODO desde el minuto uno, en pe de efe.
+----- HASTA AQUÍ -----
+
+Si usas Multilingual v2, pega el mismo texto sin lo que va entre corchetes.
+
+GUION COMPLETO (voz y pantalla)
+SIN HISTORIA INVENTADA: ni fuego, ni heridos, ni curiosos. Solo lo que hace falta para enseñar la ficha. De día, en la
+carretera del vídeo del cabrestante: la autobomba tira con el cabrestante delantero de un coche y el cable va tenso. La
+cámara no para.
+
+1. «¿Por qué ponemos una manta encima del cable del cabrestante?»
+   Primer fotograma: el cable tenso entre el cabrestante y el coche, con una manta doblada encima, a media distancia.
+   Un «?» grande sobre la manta y el rótulo «¿POR QUÉ ESTA MANTA?».
+2. «Siempre hay que colocar algo con cierto peso sobre el cable… una manta.»
+   La manta cae sobre el cable y se asienta; el cable se comba un poco con su peso. Rótulos «SIEMPRE», «ALGO CON PESO» y
+   «UNA MANTA».
+3. «Así, si el cable se rompe, cae al suelo… y neutraliza el efecto látigo.»
+   - «SI SE ROMPE»: el cable se parte cerca del coche.
+   - «CAE AL SUELO»: con el peso de la manta, el cable cae al suelo.
+   - «EFECTO LÁTIGO»: una repetición rápida con el rótulo «SIN MANTA», donde el cable roto sale disparado hacia atrás
+     como un látigo. Después, «CON MANTA», con el cable quieto en el suelo y el «EFECTO LÁTIGO» tachado.
+4. «¿Lo sabías? Comenta SÍ o NO.»
+   Botones «SÍ» y «NO» y «💬 COMENTA».
+5. «¿Todavía estudias con apuntes que no terminan nunca?»
+   Un tocho de apuntes que no para de crecer. Rótulo «APUNTES QUE NO TERMINAN NUNCA».
+6. «El temario de Élite Bomberos: resumido, organizado y actualizado.»
+   El tocho se encoge en una sola ficha: «CABRESTANTE · CURIOSIDAD · ALGO CON PESO (UNA MANTA) SOBRE EL CABLE: SI SE
+   ROMPE, CAE AL SUELO Y NEUTRALIZA EL EFECTO LÁTIGO». Luego, la placa ÉLITE BOMBEROS con «RESUMIDO · ORGANIZADO ·
+   ACTUALIZADO».
+7. «Pagas 75 euros al mes… y lo tienes todo desde el minuto 1, en PDF.»
+   «75 €/MES», «DESDE EL MINUTO 1» y el icono «PDF».
+
+Portada: el fotograma de 1,0 s, con «¿POR QUÉ ESTA MANTA?» y «¿PREPARAS BOMBEROS?».
