@@ -530,7 +530,6 @@ function punchText(words, keys, a, y, col, px = 100) {
 const win = (t, t0, t1) => sm(t0, t0 + 0.12, t) * (1 - sm(t1 - 0.12, t1, t));
 function captions(t) {
   const C = [
-    [['SI', 'QUIERES', 'SER', 'BOMBERO'], ['BOMBERO'], -1, T.sale - 0.1, GOLD2],
     [['SALE', 'HUMO', 'POR', 'DEBAJO'], ['HUMO', 'DEBAJO'], T.sale - 0.1, T.sabes - 0.1, RED2],
     [['¿PARA', 'QUÉ', 'SIRVE?'], ['SIRVE?'], T.sabes - 0.1, T.halligan - 0.1, CYAN2],
     [['LA', 'BARRA', 'HALLIGAN'], ['HALLIGAN'], T.halligan - 0.1, T.para2 - 0.1, GOLD2],
@@ -541,6 +540,8 @@ function captions(t) {
     [['💬', 'COMENTA', 'TU', 'LETRA'], ['LETRA'], T.c + 0.4, T.compartir - 0.1, GOLD2],
   ];
   for (const [w, kk, t0, t1, col] of C) punchText(w, kk, win(t, t0, t1), TY, col, 100);
+  // la toma empieza en «Sale humo…» (sin «Si quieres ser bombero»): la frase que segmenta va escrita encima, el primer segundo y medio
+  punchText(['SI', 'QUIERES', 'SER', 'BOMBERO'], ['BOMBERO'], win(t, -1, 1.7), TY - 165, GOLD2, 100);
 }
 function rotulo(a, world, dx, dy, ymin, dibuja, xmax = 880, ymax = 1330, xmin = 200) {
   if (a <= 0.01 || !world) return null;
@@ -686,13 +687,13 @@ function venta(t) {
     g.save(); g.translate(540, 1190); g.scale(ps, ps);
     rr(-300, -86, 600, 172, 86); g.fillStyle = '#FF7A2F'; g.shadowColor = 'rgba(255,122,47,0.8)'; g.shadowBlur = 40; g.fill(); g.shadowBlur = 0;
     txt('75 €/MES', 0, 40, 120, '#FFFFFF', 400, 'center', 'Bebas'); g.restore();
-    const kp = e2(pr(t, T.todo - 0.1, 0.4)); g.globalAlpha = a * kp;
+    const kp = e2(pr(t, T.prueba + 0.55, 0.4)); g.globalAlpha = a * kp;
     g.save(); g.translate(540, 1370);
     g.font = '400 60px Bebas'; const lt = 'TODO EL TEMARIO EN PDF · DESDE EL MINUTO 1', wt = g.measureText(lt).width, w = wt + 150;
     rr(-w / 2, -56, w, 112, 28); g.fillStyle = 'rgba(8,10,14,0.92)'; g.fill(); g.lineWidth = 4; g.strokeStyle = GOLD2; g.stroke();
     g.fillStyle = '#D23A2A'; rr(-w / 2 + 28, -34, 64, 68, 8); g.fill(); txt('PDF', -w / 2 + 60, 12, 30, '#FFFFFF', 400, 'center', 'Bebas');
     txt(lt, 40, 21, 60, '#FFFFFF', 400, 'center', 'Bebas'); g.restore();
-    g.globalAlpha = a * pr(t, T.minuto, 0.4);
+    g.globalAlpha = a * pr(t, T.prueba + 0.95, 0.4);
     txt('elitebomberos.com · enlace en la bio', 540, 1500, 42, '#D5DBE4', 700, 'center');
   }
   g.restore();

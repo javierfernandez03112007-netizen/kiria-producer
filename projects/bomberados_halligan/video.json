@@ -26,16 +26,6 @@
   "ganancia": 0.0
  },
  "cues": {
-  "si1": [
-   "Si",
-   1,
-   1
-  ],
-  "bombero1": [
-   "bombero",
-   1,
-   1
-  ],
   "sale": [
    "sale",
    1,
@@ -257,17 +247,12 @@
    7
   ],
   "todo": [
-   "todo",
-   1,
-   7
-  ],
-  "pdf": [
-   "PDF",
+   "mes",
    1,
    7
   ],
   "minuto": [
-   "minuto",
+   "mes",
    1,
    7
   ]

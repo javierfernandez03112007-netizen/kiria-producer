@@ -1,485 +1,415 @@
 [
  {
-  "text": "Si quieres ser bombero: sale humo por debajo de la puerta… y hay alguien dentro.",
-  "start": 0.0,
-  "end": 5.048,
+  "text": "Sale humo por debajo de la puerta… y hay alguien dentro.",
+  "start": 0.06,
+  "end": 3.049,
   "words": [
    {
-    "w": "Si",
-    "start": 0.0,
-    "end": 0.199
-   },
-   {
-    "w": "quieres",
-    "start": 0.199,
-    "end": 0.556
-   },
-   {
-    "w": "ser",
-    "start": 0.556,
-    "end": 0.755
-   },
-   {
-    "w": "bombero:",
-    "start": 0.755,
-    "end": 1.271
-   },
-   {
-    "w": "sale",
-    "start": 1.451,
-    "end": 1.809
+    "w": "Sale",
+    "start": 0.06,
+    "end": 0.379
    },
    {
     "w": "humo",
-    "start": 1.809,
-    "end": 2.166
+    "start": 0.379,
+    "end": 0.698
    },
    {
     "w": "por",
-    "start": 2.166,
-    "end": 2.365
+    "start": 0.698,
+    "end": 0.857
    },
    {
     "w": "debajo",
-    "start": 2.365,
-    "end": 2.881
+    "start": 0.857,
+    "end": 1.176
    },
    {
     "w": "de",
-    "start": 2.881,
-    "end": 3.08
+    "start": 1.176,
+    "end": 1.256
    },
    {
     "w": "la",
-    "start": 3.08,
-    "end": 3.278
+    "start": 1.256,
+    "end": 1.335
    },
    {
     "w": "puerta…",
-    "start": 3.278,
-    "end": 3.636
+    "start": 1.335,
+    "end": 1.953
    },
    {
     "w": "y",
-    "start": 3.936,
-    "end": 4.135
+    "start": 1.953,
+    "end": 2.053
    },
    {
     "w": "hay",
-    "start": 4.135,
-    "end": 4.333
+    "start": 2.053,
+    "end": 2.292
    },
    {
     "w": "alguien",
-    "start": 4.333,
-    "end": 4.691
+    "start": 2.292,
+    "end": 2.691
    },
    {
     "w": "dentro.",
-    "start": 4.691,
-    "end": 5.048
+    "start": 2.691,
+    "end": 3.049
    }
   ]
  },
  {
   "text": "¿Sabes para qué sirve esta barra, la Halligan? Para abrir esa puerta.",
-  "start": 5.498,
-  "end": 9.829,
+  "start": 3.677,
+  "end": 7.404,
   "words": [
    {
     "w": "¿Sabes",
-    "start": 5.498,
-    "end": 5.855
+    "start": 3.677,
+    "end": 3.886
    },
    {
     "w": "para",
-    "start": 5.855,
-    "end": 6.213
+    "start": 3.886,
+    "end": 4.126
    },
    {
     "w": "qué",
-    "start": 6.213,
-    "end": 6.412
+    "start": 4.126,
+    "end": 4.285
    },
    {
     "w": "sirve",
-    "start": 6.412,
-    "end": 6.769
+    "start": 4.285,
+    "end": 4.604
    },
    {
     "w": "esta",
-    "start": 6.769,
-    "end": 7.127
+    "start": 4.604,
+    "end": 4.763
    },
    {
     "w": "barra,",
-    "start": 7.127,
-    "end": 7.484
+    "start": 4.763,
+    "end": 5.162
    },
    {
     "w": "la",
-    "start": 7.584,
-    "end": 7.783
+    "start": 5.162,
+    "end": 5.242
    },
    {
     "w": "Halligan?",
-    "start": 7.783,
-    "end": 8.299
+    "start": 5.242,
+    "end": 6.298
    },
    {
     "w": "Para",
-    "start": 8.399,
-    "end": 8.756
+    "start": 6.298,
+    "end": 6.517
    },
    {
     "w": "abrir",
-    "start": 8.756,
-    "end": 9.114
+    "start": 6.517,
+    "end": 6.836
    },
    {
     "w": "esa",
-    "start": 9.114,
-    "end": 9.471
+    "start": 6.836,
+    "end": 7.075
    },
    {
     "w": "puerta.",
-    "start": 9.471,
-    "end": 9.829
+    "start": 7.075,
+    "end": 7.404
    }
   ]
  },
  {
   "text": "Pero antes, mira las bisagras: si se ven, la puerta abre hacia ti.",
-  "start": 10.279,
-  "end": 14.512,
+  "start": 7.882,
+  "end": 12.137,
   "words": [
    {
     "w": "Pero",
-    "start": 10.279,
-    "end": 10.636
+    "start": 7.882,
+    "end": 8.032
    },
    {
     "w": "antes,",
-    "start": 10.636,
-    "end": 10.994
+    "start": 8.032,
+    "end": 8.51
    },
    {
     "w": "mira",
-    "start": 11.094,
-    "end": 11.451
+    "start": 8.51,
+    "end": 8.829
    },
    {
     "w": "las",
-    "start": 11.451,
-    "end": 11.65
+    "start": 8.829,
+    "end": 8.988
    },
    {
     "w": "bisagras:",
-    "start": 11.65,
-    "end": 12.166
+    "start": 8.988,
+    "end": 9.955
    },
    {
     "w": "si",
-    "start": 12.346,
-    "end": 12.545
+    "start": 9.955,
+    "end": 10.104
    },
    {
     "w": "se",
-    "start": 12.545,
-    "end": 12.744
+    "start": 10.104,
+    "end": 10.264
    },
    {
     "w": "ven,",
-    "start": 12.744,
-    "end": 12.942
+    "start": 10.264,
+    "end": 10.762
    },
    {
     "w": "la",
-    "start": 13.042,
-    "end": 13.241
+    "start": 10.762,
+    "end": 10.902
    },
    {
     "w": "puerta",
-    "start": 13.241,
-    "end": 13.599
+    "start": 10.902,
+    "end": 11.221
    },
    {
     "w": "abre",
-    "start": 13.599,
-    "end": 13.956
+    "start": 11.221,
+    "end": 11.619
    },
    {
     "w": "hacia",
-    "start": 13.956,
-    "end": 14.314
+    "start": 11.619,
+    "end": 12.018
    },
    {
     "w": "ti.",
-    "start": 14.314,
-    "end": 14.512
+    "start": 12.018,
+    "end": 12.137
    }
   ]
  },
  {
   "text": "Esta no las enseña. ¿Hacia dónde abre? A: hacia ti. B: hacia dentro. C: no se sabe.",
-  "start": 14.962,
-  "end": 20.868,
+  "start": 12.715,
+  "end": 20.099,
   "words": [
    {
     "w": "Esta",
-    "start": 14.962,
-    "end": 15.319
+    "start": 12.715,
+    "end": 12.895
    },
    {
     "w": "no",
-    "start": 15.319,
-    "end": 15.518
+    "start": 12.895,
+    "end": 13.054
    },
    {
     "w": "las",
-    "start": 15.518,
-    "end": 15.717
+    "start": 13.054,
+    "end": 13.293
    },
    {
     "w": "enseña.",
-    "start": 15.717,
-    "end": 16.233
+    "start": 13.293,
+    "end": 14.12
    },
    {
     "w": "¿Hacia",
-    "start": 16.333,
-    "end": 16.691
+    "start": 14.12,
+    "end": 14.33
    },
    {
     "w": "dónde",
-    "start": 16.691,
-    "end": 17.048
+    "start": 14.33,
+    "end": 14.649
    },
    {
     "w": "abre?",
-    "start": 17.048,
-    "end": 17.405
+    "start": 14.649,
+    "end": 15.496
    },
    {
     "w": "A:",
-    "start": 17.505,
-    "end": 17.704
+    "start": 15.496,
+    "end": 16.064
    },
    {
     "w": "hacia",
-    "start": 17.884,
-    "end": 18.242
+    "start": 16.064,
+    "end": 16.402
    },
    {
     "w": "ti.",
-    "start": 18.242,
-    "end": 18.44
+    "start": 16.402,
+    "end": 17.04
    },
    {
     "w": "B:",
-    "start": 18.54,
-    "end": 18.739
+    "start": 17.04,
+    "end": 17.668
    },
    {
     "w": "hacia",
-    "start": 18.919,
-    "end": 19.277
+    "start": 17.668,
+    "end": 17.997
    },
    {
     "w": "dentro.",
-    "start": 19.277,
-    "end": 19.634
+    "start": 17.997,
+    "end": 18.784
    },
    {
     "w": "C:",
-    "start": 19.734,
-    "end": 19.933
+    "start": 18.784,
+    "end": 19.382
    },
    {
     "w": "no",
-    "start": 20.113,
-    "end": 20.312
+    "start": 19.382,
+    "end": 19.591
    },
    {
     "w": "se",
-    "start": 20.312,
-    "end": 20.51
+    "start": 19.591,
+    "end": 19.83
    },
    {
     "w": "sabe.",
-    "start": 20.51,
-    "end": 20.868
+    "start": 19.83,
+    "end": 20.099
    }
   ]
  },
  {
   "text": "¡Mándaselo a quien quiera ser bombero!",
-  "start": 21.318,
-  "end": 23.958,
+  "start": 20.618,
+  "end": 22.451,
   "words": [
    {
     "w": "¡Mándaselo",
-    "start": 21.318,
-    "end": 22.158
+    "start": 20.618,
+    "end": 21.265
    },
    {
     "w": "a",
-    "start": 22.158,
-    "end": 22.398
+    "start": 21.265,
+    "end": 21.345
    },
    {
     "w": "quien",
-    "start": 22.398,
-    "end": 22.638
+    "start": 21.345,
+    "end": 21.584
    },
    {
     "w": "quiera",
-    "start": 22.638,
-    "end": 23.078
+    "start": 21.584,
+    "end": 21.903
    },
    {
     "w": "ser",
-    "start": 23.078,
-    "end": 23.318
+    "start": 21.903,
+    "end": 22.062
    },
    {
     "w": "bombero!",
-    "start": 23.318,
-    "end": 23.958
+    "start": 22.062,
+    "end": 22.451
    }
   ]
  },
  {
   "text": "Esto y mucho más, en el temario de Élite Bomberos.",
-  "start": 24.408,
-  "end": 28.508,
+  "start": 22.86,
+  "end": 26.387,
   "words": [
    {
     "w": "Esto",
-    "start": 24.408,
-    "end": 24.848
+    "start": 22.86,
+    "end": 23.179
    },
    {
     "w": "y",
-    "start": 24.848,
-    "end": 25.088
+    "start": 23.179,
+    "end": 23.418
    },
    {
     "w": "mucho",
-    "start": 25.088,
-    "end": 25.528
+    "start": 23.418,
+    "end": 23.657
    },
    {
     "w": "más,",
-    "start": 25.528,
-    "end": 25.768
+    "start": 23.657,
+    "end": 23.976
    },
    {
     "w": "en",
-    "start": 25.868,
-    "end": 26.108
+    "start": 23.976,
+    "end": 24.135
    },
    {
     "w": "el",
-    "start": 26.108,
-    "end": 26.348
+    "start": 24.135,
+    "end": 24.295
    },
    {
     "w": "temario",
-    "start": 26.348,
-    "end": 26.988
+    "start": 24.295,
+    "end": 24.853
    },
    {
     "w": "de",
-    "start": 26.988,
-    "end": 27.228
+    "start": 24.853,
+    "end": 25.371
    },
    {
     "w": "Élite",
-    "start": 27.228,
-    "end": 27.868
+    "start": 25.371,
+    "end": 25.809
    },
    {
     "w": "Bomberos.",
-    "start": 27.868,
-    "end": 28.508
+    "start": 25.809,
+    "end": 26.387
    }
   ]
  },
  {
-  "text": "75 euros al mes… y lo tienes todo en PDF desde el minuto 1.",
-  "start": 28.958,
-  "end": 34.018,
+  "text": "75 euros al mes.",
+  "start": 26.686,
+  "end": 28.211,
   "words": [
    {
     "w": "75",
-    "start": 28.958,
-    "end": 29.398
+    "start": 26.686,
+    "end": 27.404
    },
    {
     "w": "euros",
-    "start": 29.398,
-    "end": 29.838
+    "start": 27.404,
+    "end": 27.723
    },
    {
     "w": "al",
-    "start": 29.838,
-    "end": 30.078
+    "start": 27.723,
+    "end": 27.882
    },
    {
-    "w": "mes…",
-    "start": 30.078,
-    "end": 30.318
-   },
-   {
-    "w": "y",
-    "start": 30.618,
-    "end": 30.858
-   },
-   {
-    "w": "lo",
-    "start": 30.858,
-    "end": 31.098
-   },
-   {
-    "w": "tienes",
-    "start": 31.098,
-    "end": 31.538
-   },
-   {
-    "w": "todo",
-    "start": 31.538,
-    "end": 31.978
-   },
-   {
-    "w": "en",
-    "start": 31.978,
-    "end": 32.218
-   },
-   {
-    "w": "PDF",
-    "start": 32.218,
-    "end": 32.458
-   },
-   {
-    "w": "desde",
-    "start": 32.458,
-    "end": 32.898
-   },
-   {
-    "w": "el",
-    "start": 32.898,
-    "end": 33.138
-   },
-   {
-    "w": "minuto",
-    "start": 33.138,
-    "end": 33.778
-   },
-   {
-    "w": "1.",
-    "start": 33.778,
-    "end": 34.018
+    "w": "mes.",
+    "start": 27.882,
+    "end": 28.211
    }
   ]
  }
