@@ -172,7 +172,7 @@ export function crearNucleo({ M = {}, F = [], FIN = 45, nRot = 6 } = {}) {
   function enPantalla(x, y, d = 2) { cam.getWorldDirection(_f); _p.copy(cam.position).addScaledVector(_f, d).project(cam); return V(x, y, _p.z).unproject(cam); }
   function anchoEn(pos, fr) { cam.getWorldDirection(_f); const d = _f.dot(_p.copy(pos).sub(cam.position)); return fr * 2 * d * Math.tan(THREE.MathUtils.degToRad(cam.fov) / 2) * cam.aspect; }
   function et(r, q) {
-    const op = q.op ?? 1; if (!(op > 0.003)) return;
+    const op = q.op ?? 1; if (!(op > 0.003) || window.SIN_ROTULOS) return;    // (SIN_ROTULOS: la base de la portada, portada.py)
     const fr = q.fr ?? 0.40;
     if (q.pantalla) {
       const pos = enPantalla(q.pantalla[0], q.pantalla[1], Math.max(2, cam.near * 4));
