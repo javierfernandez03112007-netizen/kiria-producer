@@ -323,7 +323,7 @@ export function dirige(t, r, k) {
     BRILLOS.set(2, enHilo(uR), [1.0, 0.72, 0.3], t >= tBaja0 && t < tBaja1 + 0.15 ? 1.6 : 0, 30);
     if (flash > 0) r.exposicion = 1 + 0.25 * flash;
     // rótulos
-    et(r, { txt: 'TU PREGUNTA', sub: 'desde tu móvil', ancla: aM(enHilo(uQ)), dx: 0.05, dy: 0.1, op: ventana(t, tCity + 0.1, tLlega - 0.1, 0.15), fr: 0.44, punto: true, linea: true });
+    et(r, { txt: 'TU PREGUNTA', sub: 'desde tu móvil', ancla: aM(enHilo(uQ)), dx: 0.12, dy: 0.16, op: ventana(t, tCity + 0.1, tLlega - 0.1, 0.15), fr: 0.44, punto: true, linea: true });
     et(r, { txt: 'LA RESPUESTA', ancla: aM(enHilo(uR)), dx: 0.05, dy: -0.1, op: ventana(t, tBaja0 + 0.1, tBaja1, 0.15), fr: 0.44, punto: true, linea: true });
   }
   return r;
