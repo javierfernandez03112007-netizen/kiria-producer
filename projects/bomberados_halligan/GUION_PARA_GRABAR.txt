@@ -1,0 +1,54 @@
+«¿HACIA DÓNDE ABRE?» — la barra HALLIGAN y las bisagras (idea de Adrián, Élite Bomberos; Notion, fila «DOMINGO 13»:
+«OBJETIVO: venta de temario Élite Bomberos… ¿Sabes para qué se usa esta herramienta? MOSTRAMOS HALLIGAN: herramienta
+multiuso que añade a la función de palanca la capacidad de cortar metal, golpear y perforar… en un extremo un pico en forma
+de punta y otro plano con una base para golpear, y en el otro extremo una garra afilada en forma de tenaza… apertura de
+puertas y ventanas, cerraduras, candados, cortar chapa, apoyo o apuntalamiento»). Primero el oficio y la venta en dos
+frases al final. MÁXIMO 35 s: 86 palabras leídas (el del racor: 89 → 34,3 s).
+
+LA IDEA, EN UNA FRASE: antes de forzar una puerta con la Halligan, el bombero mira las bisagras: si se ven, la puerta abre
+hacia ti (hay que tirar); si no se ven, abre hacia dentro (hay que empujar).
+
+Voz: Danny (Relatable, Expressive and Warm, español peninsular) · Modelo: Eleven v3 · Estabilidad: Natural
+Pega el bloque ENTERO, DESDE LA PRIMERA LÍNEA, TAL CUAL (lo que va entre corchetes no se lee; las MAYÚSCULAS son énfasis).
+Saca 2 o 3 tomas y mándamelas.
+
+----- COPIAR DESDE AQUÍ (Eleven v3) -----
+[urgent, alarmed] Si quieres ser bombero: sale humo por debajo de la puerta… y hay alguien dentro.
+[intrigued] ¿Sabes para qué sirve esta barra, la Halligan? [confident] Para abrir esa puerta.
+[clear] Pero antes, mira las bisagras: [emphatic] si se ven, la puerta abre HACIA TI.
+[challenging, playful] Esta no las enseña. ¿Hacia dónde abre? A: hacia ti. B: hacia dentro. C: no se sabe.
+[excited, emphatic] ¡MÁNDASELO a quien quiera ser bombero!
+[proud] Esto y mucho más, en el temario de… [excited, emphatic] ¡ÉLITE BOMBEROS!
+[energetic, clear] Setenta y cinco euros al mes… [emphatic] y lo tienes TODO en pe de efe desde el minuto uno.
+----- HASTA AQUÍ -----
+
+Si usas Multilingual v2, el mismo texto sin lo que va entre corchetes.
+
+GUION COMPLETO (voz y pantalla) — 3D de día, en una calle de barrio, con curiosos y el dron que no para:
+1. «Si quieres ser bombero: sale humo por debajo de la puerta… y hay alguien dentro.» — primer fotograma: la puerta de
+   una vivienda en planta baja, cerrada, con humo gris saliendo por la rendija de abajo y por la cerradura; una vecina
+   señala la ventana; cinta y curiosos grabando con el móvil; llega un bombero con el ERA. Rótulo «¡HAY ALGUIEN DENTRO!».
+2. «¿Sabes para qué sirve esta barra, la Halligan? Para abrir esa puerta.» — el bombero levanta la barra (con el hacha en
+   la otra mano); rótulos sobre sus tres puntas: «PICO», «PARTE PLANA», «GARRA».
+3. «Pero antes, mira las bisagras: si se ven, la puerta abre hacia ti.» — el dron pasa a la puerta de al lado (la salida
+   de emergencia de un local o la puerta de un garaje): una lupa sobre sus bisagras, a la vista; la puerta se abre «hacia
+   ti» con una flecha y el rótulo «BISAGRAS A LA VISTA → ABRE HACIA TI».
+4. «Esta no las enseña. ¿Hacia dónde abre? A: hacia ti. B: hacia dentro. C: no se sabe.» — vuelta a la puerta del humo:
+   la lupa sobre su canto: sin bisagras («?»); el bombero apoya la Halligan junto a la cerradura (sin abrirla todavía);
+   tres tarjetas A/B/C y «💬 COMENTA TU LETRA».
+5. «¡Mándaselo a quien quiera ser bombero!» — el avión de papel.
+6. «Esto y mucho más, en el temario de Élite Bomberos.» — la ficha del temario («BARRA HALLIGAN · PALANCA, CORTE, GOLPE Y
+   PERFORACIÓN · PICO · PARTE PLANA · GARRA») y la placa de ÉLITE BOMBEROS.
+7. «75 euros al mes… y lo tienes todo en PDF desde el minuto 1.» — «75 €/MES · TODO EL TEMARIO EN PDF · DESDE EL MINUTO 1»
+   y «elitebomberos.com · enlace en la bio».
+
+Respuesta (comentario fijado): «📌 La B. Las bisagras van del lado hacia el que abre la puerta: si desde fuera no las ves,
+están por dentro y la puerta abre hacia dentro (hay que empujar). Si las ves, abre hacia ti (hay que tirar). Por eso,
+antes de forzar una puerta, el bombero mira las bisagras: así sabe cómo meter la Halligan.»
+
+Fuentes (FUENTES.md): la ficha de Adrián en Notion (la Halligan y sus partes); guía de técnicas de entrada forzada de la
+Academia Nacional de Bomberos de Chile («Si las bisagras SE VEN, quiere decir que abre hacia ti»); Fire Engineering
+(las puertas que abren hacia dentro se reconocen porque no se ven las bisagras).
+
+Precio: «75 euros al mes», como en los anteriores (Javi, 12 dic: «todos los datos son respaldados por Adrián»). No se dice
+«el mejor temario» (lo pide la ficha, pero no se puede comprobar).
