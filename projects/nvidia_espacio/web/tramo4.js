@@ -197,7 +197,7 @@ export function dirige(t, r, k) {
   const dirC = ez.clone().multiplyScalar(Math.cos(ang)).addScaledVector(ex, Math.sin(ang)).addScaledVector(ey, 0.32).normalize();
   const dCerca = lerp(24, 19, sm(t, tCerca, tMillon));
   const mira = ey.clone().multiplyScalar(-0.6);
-  let dist, dir, mir, fov = 34;
+  let dist, dir, mir, fov = 34, upMillon = null;
   if (t < tCerca) {
     // empujón: de la cámara de lejos (≈ 30.000 km) al satélite, siempre mirándolo (está en el centro desde antes de empezar)
     const k0 = cl((t - tPanel) / (tCerca - tPanel));
@@ -216,29 +216,40 @@ export function dirige(t, r, k) {
     dist = dCerca; dir = dirC; mir = mira;
     r.luces = sm(t, tCerca + 0.2, tCerca + 0.9);
   } else {
-    // alejamiento del millón: del satélite a 34.000 km; mira al satélite y, al final, al centro de la Tierra
-    const k1 = cl((t - tMillon) / 1.05);
+    // alejamiento del millón: del satélite a 34.000 km en 1,45 s, en logaritmos con arranque y frenada suaves (lo más rápido, × 2,7 cada
+    // 4 fotogramas: se lee; con eio era cada fotograma y medio y todo se borraba); mira al satélite y, ya lejos, al centro de la Tierra
+    const k1 = cl((t - tMillon) / 1.45);
     const dLejos = 34000e3;
-    dist = zoom(dCerca, dLejos, k1);
+    dist = Math.exp(lerp(Math.log(dCerca), Math.log(dLejos), sm(k1, 0, 1)));
     const kl = Math.log(dist / dCerca) / Math.log(dLejos / dCerca);          // 0 cerca → 1 lejos
     const dFin = P0sat.clone().normalize().applyAxisAngle(POLO, R2D(-30)).add(SOL.clone().multiplyScalar(0.45)).normalize();
-    // la cámara sube por encima del satélite mientras aún está cerca: así, detrás de él, ya se ve la Tierra (de lado, detrás solo había
-    // la noche: negro); luego mira al centro de la Tierra, casi en la misma línea (gira poco: sin barrido borroso)
-    dir = dirC.clone().lerp(dFin, sm(kl, 0.02, 0.5)).normalize();
-    mir = mira.clone().lerp(V(0, 0, 0).sub(P0sat).multiplyScalar(1000), sm(kl, 0.5, 1));
+    // A (cerca): la cámara sube hasta casi encima del satélite (que sigue en el centro): detrás de él se ve la Tierra de noche con sus
+    // ciudades y, alrededor, los vecinos que se encienden (de lado, detrás solo había espacio negro). B (lejos): desde ahí, el satélite y
+    // el centro de la Tierra están casi en la misma línea: se pasa a mirar al centro sin barrido y la cámara rodea la Tierra hasta la vista
+    // final (sin giros bruscos: con eio y de lado, la Tierra entraba de golpe y borrosa)
+    const dArriba = up.clone().addScaledVector(SOL, 0.12).normalize();
+    const kA = sm(kl, 0.0, 0.4), kB = sm(kl, 0.5, 1);
+    dir = dirC.clone().lerp(dArriba, kA).normalize().lerp(dFin, kB).normalize();
+    mir = mira.clone().multiplyScalar(1 - kA).lerp(V(0, 0, 0).sub(P0sat).multiplyScalar(1000), sm(kl, 0.4, 0.65));
     fov = lerp(34, 38, sm(kl, 0.4, 1));
-    r.mb = 8;
-    r.luces = 1 - sm(t, tMillon, tMillon + 0.1) * (1 - sm(kl, 0.7, 0.95));  // (lo mismo al alejarse: vuelven ya lejos)
+    // arriba en pantalla: de la vertical del lugar (cámara de lado) al norte (cámara encima, mirando abajo), y lejos, el polo
+    const norteH = POLO.clone().addScaledVector(up, -POLO.dot(up)).normalize();
+    upMillon = up.clone().lerp(norteH, kA).normalize();
+    r.mb = 8; r.obt = 0.4;                      // obturador corto: los satélites que se encienden son puntos, no rayas
+    r.cercaL = Math.min(1, Math.max(0.002, dist / 1000 * 0.25));   // (con 1 km fijo, los vecinos más cercanos que eso se cortaban: negro)
+    r.luces = 1;
   }
   const pc = dir.clone().multiplyScalar(dist);
-  const upC = up.clone().lerp(POLO, sm(dist, 2e6, 2e7)).normalize();
+  const upC = (upMillon || up).clone().lerp(POLO, sm(dist, 2e6, 2e7)).normalize();
   K.camara(pc, mir, fov, upC); K.rango(Math.max(1, dist));
   r.sombra = { centro: V(0, 0, 0), radio: 9 };
   // el satélite visto de lejos es el punto de luz de orbita.js; de cerca, la pieza (el punto sigue hasta que la pieza ya se ve bien: a
   // 500 m ocupa ≈ 9 % del ancho; a 25 m, todo)
   const kPunto = sm(dist, 25, 500);
   O_set(t, { dibujo: dib * sm(dist, 2.5e6, 9e6) * (lejos2 ? 1 - sm(t, tMillon + 0.5, tMillon + 1.0) : 1), fase: fStop, punto: kPunto, millon: lejos2 ? sm(t, M.millon + 0.05, M.millon + 1.25) : 0, foco: P0sat,
-    vecinos: lejos2 ? sm(t, tMillon + 0.1, tMillon + 0.3) * (1 - 0.7 * sm(Math.log(dist / dCerca) / Math.log(34000e3 / dCerca), 0.8, 1)) : 0 });
+    vecinos: lejos2 ? sm(t, tMillon + 0.1, tMillon + 0.3) * (1 - 0.7 * sm(Math.log(dist / dCerca) / Math.log(34000e3 / dCerca), 0.8, 1)) : 0,
+    // la ola de los vecinos: empieza dentro del cuadro (se ve cómo se van encendiendo alrededor) y luego corre más que la cámara
+    vecinosOla: lejos2 ? dist / 1000 * lerp(0.8, 6, sm(t, tMillon + 0.25, tMillon + 0.8)) + 0.08 : -1 });
   g.visible = dist < 60000;
 
   // ---- el satélite: alas en «panel», polvo de oro mientras se llena la barra

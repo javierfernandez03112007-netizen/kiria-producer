@@ -17,7 +17,9 @@
 //         rotTierra (rad, si no hay Q), luces (0–1, ciudades),
 //         sombra: { centro: Vector3 (m), radio (m), sesgo (normalBias, m; 0,02 si no se dice) } (caja de la sombra del Sol en CERCA),
 //         entorno: false (no rehacer el reflejo de la Tierra: planos sin piezas, solo la Tierra),
-//         relleno: intensidad o { k, color, dir } (luz suave desde la cámara para las piezas a contraluz; ver luzRelleno) }
+//         relleno: intensidad o { k, color, dir } (luz suave desde la cámara para las piezas a contraluz; ver luzRelleno),
+//         obt: fracción del obturador (1 = 180°; menos en los alejamientos de vértigo, para que los puntos no se borren),
+//         cercaL: plano cercano de la cámara de LEJOS en km (1 si no se dice; menos cuando los vecinos de orbita.js están a menos de 1 km) }
 //   K.et(r, q)  rótulo junto a una pieza (q.ancla, en metros) o fijo en pantalla (q.pantalla = [x, y]); como en el motor.
 // Contrato con capture.mjs: window.ready / window.failed / window.renderAt(t) / window.glLost / window.dbgEval.
 import * as THREE from 'three';
@@ -264,7 +266,8 @@ export function crearNucleo({ M = {}, F = [], FIN = 45, nRot = 6 } = {}) {
     T.set({ SOL, Q: r.Q, rot: r.rotTierra || 0, luces: r.luces ?? 1 });
     cam.updateMatrixWorld();
     camL.position.copy(P0).addScaledVector(cam.position, 0.001); camL.quaternion.copy(cam.quaternion);
-    if (camL.fov !== cam.fov) { camL.fov = cam.fov; camL.updateProjectionMatrix(); }
+    const nL = r.cercaL ?? 1;                                  // plano cercano de LEJOS (km): 1 km, o menos si hay puntos de LEJOS muy cerca
+    if (camL.fov !== cam.fov || camL.near !== nL) { camL.fov = cam.fov; camL.near = nL; camL.updateProjectionMatrix(); }
     if (jx !== undefined) camL.setViewOffset(W, H, jx / PR, jy / PR, W, H); else camL.clearViewOffset();
     camL.updateMatrixWorld();
     T.alCamara(camL);
@@ -285,7 +288,7 @@ export function crearNucleo({ M = {}, F = [], FIN = 45, nRot = 6 } = {}) {
     const bz = barajado(n);
     for (let i = 0; i < n; i++) {
       S.mbSub = i > 0;
-      const r = n > 1 ? pinta(((i + bz.u[i]) / n - 0.5) * (0.5 / 60)) : r0;
+      const r = n > 1 ? pinta(((i + bz.u[i]) / n - 0.5) * (0.5 / 60) * (r0.obt ?? 1)) : r0;   // obt: fracción del obturador de 180°
       apertura(r.dof, i, n);
       let jx, jy;
       if (n >= 4) { const k = bz.p[i] + 1; jx = HALTON(k, 2) - 0.5; jy = HALTON(k, 3) - 0.5; cam.setViewOffset(W, H, jx / PR, jy / PR, W, H); }
