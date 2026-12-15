@@ -57,6 +57,15 @@ TITULOS = [
     dict(nombre="IA", texto="IA", size=820, color=GO, cx=540, base=1075, t0=2.72, golpe=0.24, espacio=24, zona=(100, 250, 980, 1080)),
 ]
 T_GOLPE, GOLPE = 2.80, 0.03      # el golpe de cámara al caer «IA» (con el sonido grave): +3 % que vuelve en 0,4 s
+
+# Las MINIATURAS de la gente a la que se pregunta (Javi, 15-12: en «a preguntar a la gente»): seis tarjetas con la cara de cada uno
+# hablando (en movimiento, de su propio tramo), detrás de Javi y pegadas a la calle como GRANADA; salen una tras otra en «gente» y la
+# «IA» las echa fuera de la pantalla al caer. (persona de montaje.GENTE, centro x, y en el fotograma de GRANADA, giro en grados)
+# (las dos de en medio, las últimas: así no se mezclan con las letras de GRANADA, que se van hacia arriba hasta 2,1 s)
+MINIS = [("gris", 195, 500, -7, 1.76), ("gorra", 885, 470, 6, 1.81), ("barba", 215, 1250, -4, 1.86), ("cocinero", 865, 1230, 7, 1.91),
+         ("cardigan", 150, 880, 4, 2.00), ("chaqueta", 930, 850, -5, 2.05)]
+MINI_T0, MINI_POP, MINI_FUERA, MINI_SALIDA = 1.76, 0.22, 2.72, 0.17
+MINI_W, MINI_H, MINI_BORDE, MINI_R = 230, 300, 10, 22
 CENTRO_GOLPE = (540, 900)        # hacia su cara
 
 
@@ -102,10 +111,81 @@ def anim(T, k, t):
     return a, np.array([[s, 0, cx * (1 - s)], [0, s, cy * (1 - s)], [0, 0, 1]], np.float64)
 
 
+def preparar_minis():
+    """Las caras (montaje.cara) y el marco de las tarjetas: blanco con esquinas redondeadas y sombra suave hacia abajo."""
+    import montaje
+    n = int(round((MINI_FUERA + MINI_SALIDA - MINI_T0) * FPS)) + 2
+    w2, h2, pad = MINI_W + 2 * MINI_BORDE, MINI_H + 2 * MINI_BORDE, 40
+    def redondo(w, h, r, ss=4):
+        im = Image.new("L", (w * ss, h * ss), 0)
+        ImageDraw.Draw(im).rounded_rectangle((0, 0, w * ss - 1, h * ss - 1), radius=r * ss, fill=255)
+        return np.asarray(im.resize((w, h), Image.LANCZOS), np.float32) / 255
+    marco = np.zeros((h2 + 2 * pad, w2 + 2 * pad), np.float32)
+    marco[pad:pad + h2, pad:pad + w2] = redondo(w2, h2, MINI_R)
+    dentro = np.zeros_like(marco)
+    dentro[pad + MINI_BORDE:pad + MINI_BORDE + MINI_H, pad + MINI_BORDE:pad + MINI_BORDE + MINI_W] = redondo(MINI_W, MINI_H, MINI_R - 6)
+    sombra = np.roll(cv2.GaussianBlur(marco, (0, 0), 13), 12, axis=0) * 0.5
+    caras = [montaje.cara(p, n, MINI_W, MINI_H) for p, _, _, _, _ in MINIS]
+    return dict(caras=caras, marco=marco, dentro=dentro, sombra=sombra, pad=pad, n=n)
+
+
+MINI = None
+
+
+def tarjeta(k, i):
+    """La tarjeta k con la cara en su fotograma i: color premultiplicado + opacidad (float32)."""
+    m = MINI
+    cara = m["caras"][k][min(i, m["n"] - 1)].astype(np.float32) / 255
+    h, w = m["marco"].shape
+    C = np.zeros((h, w, 3), np.float32)
+    p, b = m["pad"], MINI_BORDE
+    C[p + b:p + b + MINI_H, p + b:p + b + MINI_W] = cara
+    a_card = m["marco"]
+    col = (1 - m["dentro"])[..., None] * 0.97 + m["dentro"][..., None] * C          # marco blanco roto, cara dentro
+    A = a_card + m["sombra"] * (1 - a_card)
+    return np.dstack([col * a_card[..., None], A])
+
+
+def capa_minis(fi, t):
+    if not (MINI_T0 <= t < MINI_FUERA + MINI_SALIDA):
+        return None
+    global MINI
+    if MINI is None:
+        MINI = preparar_minis()
+    G = TITULOS[0]
+    Mt = G["track"].get(fi, np.eye(3))
+    out = None
+    for k, (_, cx, cy, rot, t0) in enumerate(MINIS):
+        if t < t0:
+            continue
+        p = clamp((t - t0) / MINI_POP)
+        s = 0.35 + 0.65 * eback(p)
+        a = clamp((t - t0) / 0.06)
+        ang = rot - 12 * (1 - eo(p))
+        q = clamp((t - MINI_FUERA) / MINI_SALIDA)
+        dx, dy = cx - 540, cy - 900                                        # la «IA» las echa hacia fuera, desde el centro
+        L_ = np.hypot(dx, dy)
+        ox, oy = dx / L_ * 950 * q * q, dy / L_ * 950 * q * q
+        s *= 1 + 0.45 * q
+        spr = tarjeta(k, int(round((t - MINI_T0) * FPS)))
+        h, w = spr.shape[:2]
+        R = cv2.getRotationMatrix2D((w / 2, h / 2), ang, s)
+        R[:, 2] += (cx + ox - w / 2, cy + oy - h / 2)
+        Mf = (Mt @ np.vstack([R, [0, 0, 1]]))[:2]
+        L = cv2.warpAffine(spr, Mf, (W, H), flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_CONSTANT) * a
+        out = L if out is None else L + out * (1 - L[..., 3:4])
+    return out
+
+
 def capa(fi, t):
-    """Los títulos de este fotograma (color premultiplicado + opacidad), ya pegados a la calle; None si no hay ninguno."""
+    """Los títulos de este fotograma (color premultiplicado + opacidad), ya pegados a la calle; None si no hay ninguno.
+    Orden de abajo arriba: GRANADA, las miniaturas, IA."""
     out = None
     for T in TITULOS:
+        if T["nombre"] == "IA":
+            Lm = capa_minis(fi, t)
+            if Lm is not None:
+                out = Lm if out is None else Lm + out * (1 - Lm[..., 3:4])
         if t < T["t0"] or (T.get("t_fuera") and t > T["t_fuera"] + T["escalon_fuera"] * len(T["texto"]) + T["fuera"]):
             continue
         Mt = T["track"].get(fi, np.eye(3))
@@ -171,6 +251,7 @@ def decoder():
 VOZ = "highpass=f=80,acompressor=threshold=-24dB:ratio=2.5:attack=5:release=90:makeup=2"
 SFX = [  # (archivo de assets/sfx, segundo en que empieza, ganancia): el «whoosh» tiene su pico a 0,1–0,2 s; el golpe, al principio
     ("whoosh.mp3", 0.84, 0.12),
+    ("pop.mp3", MINI_T0 - 0.01, 0.45),                     # las miniaturas
     ("impacto.mp3", T_GOLPE - 0.01, 0.42),
 ]
 
