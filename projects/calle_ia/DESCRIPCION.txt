@@ -11,3 +11,22 @@ La frase que más nos quedó: «Lo que hacen las manos no lo hace la IA». 👐
 Entrevistas reales grabadas en Granada (diciembre de 2026). Son opiniones de cada persona, no datos.
 
 #inteligenciaartificial #granada #entrevistas #ia #calle
+
+
+———— VERSIÓN CORTA (TikTok) ————
+
+«Lo que hacen las manos no lo hace la IA» 👐 Salimos a la calle en Granada a preguntar por la IA 🎤
+
+🎓 ¿Mejora la educación o es un atraso? 💼 ¿Y el trabajo? 🧓 Un consejo para quien le tiene miedo.
+
+👇 ¿Tú qué dices: mejora o atraso?
+
+#inteligenciaartificial #entrevistas #granada #ia #calle
+
+
+———— NOTAS DE ENTREGA ————
+
+- Vídeo: out/calle_ia.mp4 (69,4 s, 1080 × 1920, 60 fps, −15 LUFS), sacado de los originales del iPhone en 1080p.
+- Portada: out/portada.jpg (9:16): el cocinero con la frase del gancho, como el primer segundo del vídeo. Miniatura para la cuadrícula:
+  out/miniatura.jpg (4:5); en TikTok la cuadrícula recorta a 3:4 y la frase también queda dentro.
+- TikTok: no hace falta marcar «Contenido generado por IA»: son grabaciones reales y sin voz de IA (solo se han añadido rótulos y emojis).
