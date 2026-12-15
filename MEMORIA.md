@@ -638,9 +638,13 @@ datos oficiales, respuesta al final y pregunta de bando al cierre («¿abogado o
   a los lados) hasta que no sobre ni falte una palabra; (2) palabras pegadas sin hueco («es decir hay», «la mano un…», «porque que
   realmente»): cortar dentro hace oír «y hay» o «de un»; o se deja la frase entera o se corta en una pausa de verdad; (3) caras: plantilla
   de la cabeza (de un fotograma de referencia) buscada cada 0,2 s en cada tramo y recta ajustada; este OpenCV no trae los Haar
-  (`cv2.data` vacío) ni `ximgproc` (filtro guiado propio en numpy en `mascara.py`); (4) las grabaciones llegan a 720 × 1280 (≈ 2,6 Mbps):
-  plano medio con la cabeza ≈ 21 % del ancho y nitidez es lo más cerrado que aguanta; si Javi manda los originales, mismos nombres en
-  `raw/` y borrar `out/cabezas.json`; (5) un efecto que pisa una palabra (el «whoosh» largo del gris al color sobre el «Hoy») se corta
+  (`cv2.data` vacío) ni `ximgproc` (filtro guiado propio en numpy en `mascara.py`); (4) **la app comprime los vídeos de más de ≈ 30 MB**
+  (llegaron a 720 × 1280 y 2,4 Mbps; los de menos, como su presentación, llegan originales) y en plano medio se veían borrosos; Javi
+  preguntó «¿tiene muy mala resolución?» → **los originales, por una carpeta de Google Drive** («cualquier persona con el enlace»):
+  `engine/baja_drive.py` (hosts drive.google.com y drive.usercontent.google.com en el entorno); 1080 × 1920 HEVC a ≈ 12 Mbps, sonido
+  idéntico al milisegundo, así que los mismos cortes valen: mismos nombres en `raw/` (copias en `raw/comprimidos/`), borrar
+  `out/cabezas.json`, volver a sacar la presentación (las miniaturas salen de las entrevistas) y el montaje. **En el próximo vídeo
+  grabado, pedir los originales por Drive desde el principio**; (5) un efecto que pisa una palabra (el «whoosh» largo del gris al color sobre el «Hoy») se corta
   en `sfx_lista` con un cuarto valor «hasta» (bajada de 50 ms) en vez de adelantarlo mucho; (6) la palabra grande en pantalla esconde
   el subtítulo **hasta que entra el trozo siguiente**, no solo mientras está ella: si no, su propio subtítulo asoma 2 fotogramas al irse.
 - **«Sentadilla: ¿cuál de los dos?» (`projects/sentadilla/`, 7/8-12-2026). Javi (7-12): «Siguiente video de kiria que no supere 45 segundos
@@ -1549,6 +1553,9 @@ datos oficiales, respuesta al final y pregunta de bando al cierre («¿abogado o
 - Dominios pedidos para el entorno: `www.boe.es`, `boe.es`, `www.ciencia.gob.es` (verificar datos), `polyhaven.com`, `api.polyhaven.com`,
   `dl.polyhaven.org` (texturas, modelos y luces HDRI CC0 para más realismo). Comprobar en cada sesión nueva que responden.
 - Reconocedor de voz: Parakeet TDT v3 (sherpa-onnx), ver `projects/derecho/asr_parakeet.py` (el modelo se descarga aparte).
+- **Vídeos grabados por Javi**: la app de Claude comprime los de más de ≈ 30 MB (a 720p). Que los suba a una carpeta de **Google Drive**
+  compartida con «cualquier persona con el enlace» y bajarlos con `python3 engine/baja_drive.py <enlace> <carpeta>` (el entorno
+  «Predeterminado» ya deja drive.google.com y drive.usercontent.google.com desde el 15-12-2026). Nunca se suben al repo.
 - Plan futuro: tarea programada nocturna (buscar noticias del nicho, analizar competencia, guion, voz, vídeo con plantillas fijas) y
   publicación vía Metricool **solo tras revisión de Javi** al principio. Conectores sugeridos: Metricool y vidIQ (claude.ai → conectores).
 

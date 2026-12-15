@@ -12,7 +12,7 @@ Orden (ver PIEZAS):
   4. pregunta 2, TRABAJO: «es una pregunta alucinante» → «va a afectar totalmente» (Excel, PDF) →
      «muchísimos trabajos… van a ser sustituidos» → el cocinero: informática sí, la cocina no: «lo que hacen las manos…» (otra vez en gris);
   5. pregunta 3, UN CONSEJO para la gente mayor: «que se lancen», «una biblioteca interactiva en la palma de la mano»;
-  6. cierre: todas las caras y «¿Y TÚ QUÉ OPINAS?».
+  6. cierre: todas las caras y «¿Y TÚ QUÉ DICES? ¿MEJORA O ATRASO?».
 Cómo se edita:
   · cortes: el reconocedor (Parakeet, out/asr) dice qué palabras entran en cada tramo, pero sus tiempos no valen para cortar (adelanta
     hasta 0,5 s la primera palabra tras una pausa y se salta algún «eh»): cada corte va al hueco de voz medido en la energía, relativa al
@@ -28,8 +28,11 @@ Cómo se edita:
     luego queda arriba el rótulo «PREGUNTA n · TEMA» mientras responden;
   · voz: cada pieza igualada (las preguntas llegan más fuertes), filtro de graves, compresión suave, −15 LUFS con loudnorm lineal en
     dos pasadas y limitador (level=0); efectos de la biblioteca del canal en assets/sfx, uno por suceso, sin música.
-Las grabaciones NO se suben al repo (raw/ en .gitignore). Si Javi manda los originales (1080 × 1920), basta con dejarlos en raw/ con el
-mismo nombre: el encuadre va en unidades de 720 de ancho y los tiempos no cambian (borrar out/cabezas.json).
+Las grabaciones NO se suben al repo (raw/ en .gitignore). Las que llegaron por la app venían comprimidas (720 × 1280 a 2,4 Mbps:
+la app comprime los vídeos de más de ≈ 30 MB) y se veían borrosas al ampliarlas; desde el 15-12 raw/ tiene los ORIGINALES del iPhone
+(1080 × 1920 HEVC a ≈ 12 Mbps, bajados de una carpeta de Drive con engine/baja_drive.py; las copias quedan en raw/comprimidos/).
+Mismo nombre y mismos tiempos (el sonido es idéntico al milisegundo): el encuadre va en unidades de 720 de ancho, así que vale para
+cualquier tamaño (al cambiar de grabación, borrar out/cabezas.json).
 
     python3 montaje.py --cortes            (lista de cortes → out/cortes.txt y audio → out/montaje_audio.wav)
     python3 montaje.py --verifica          (vuelve a oír cada tramo cortado)
@@ -873,7 +876,8 @@ def matriz(P, k, t):
 
 
 def look(img, gris):
-    """Nitidez (la grabación es de 720 y se amplía ≈ 1,8×), un punto más de color y contraste, viñeta suave; o blanco y negro."""
+    """Nitidez (el plano medio amplía la grabación ≈ 1,1–1,9× desde los originales de 1080), un punto más de color y contraste, viñeta
+    suave; o blanco y negro."""
     img = cv2.addWeighted(img, 1.55, cv2.GaussianBlur(img, (0, 0), 1.4), -0.55, 0)
     Y = img @ YW
     if gris:
