@@ -630,7 +630,7 @@ datos oficiales, respuesta al final y pregunta de bando al cierre («¿abogado o
   de las dos niñas óbvialo»** (IMG_9063 fuera del todo: pieza, miniatura y mosaico). Montaje de ≈ 69 s: corto en gris (el cocinero, «lo que
   hacen las manos no lo hace la IA», frase grande palabra a palabra) → presentación (con seis miniaturas de caras detrás de Javi en «a la
   gente», que la «IA» echa fuera) → 3 preguntas (tarjeta blanca «PREGUNTA n/3» con la pregunta que se va oscureciendo al decirla, y luego
-  rótulo arriba «PREGUNTA n · TEMA») con sus respuestas → mosaico de caras y «¿Y TÚ QUÉ DICES? ¿MEJORA O ATRASO? 👇» (pregunta de bando de la RECETA). **Entregado el 15-12-2026** (69,43 s; render ≈ 9 min con 4 procesos de un hilo cada uno). Lecciones: (1) **los tiempos del
+  rótulo arriba «PREGUNTA n · TEMA») con sus respuestas → mosaico de caras y «¿Y TÚ QUÉ DICES? ¿MEJORA O ATRASO? 👇» (pregunta de bando de la RECETA). **Entregado el 15-12-2026** (69,43 s; render ≈ 9 min con 4 procesos de un hilo cada uno) y **vuelto a entregar el mismo día desde los originales de 1080p** (ver (4); 149 MB, render ≈ 8 min, mismos saltos buscados, −15 LUFS). Lecciones: (1) **los tiempos del
   reconocedor no sirven para cortar**: Parakeet (sherpa-onnx, en `transcribir.py`; Scribe de ElevenLabs da 401 con la cabecera del
   entorno) adelanta hasta 0,5 s la primera palabra tras una pausa, da finales cortos y se salta palabras sueltas o frases enteras.
   Cortar en el hueco de voz de la energía, relativo al ruido de alrededor (percentiles 10 y 90 en ±1,5 s; la calle va de −90 dB con el
