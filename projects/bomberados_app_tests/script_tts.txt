@@ -4,5 +4,5 @@
 [confident] Y estudias EXACTAMENTE lo que necesitas mejorar.
 [teasing] ¿Quieres ir un paso más allá? [intense] Simulacros en tiempo real, [fast] con tu tiempo… y tu sistema de corrección.
 [warm, emphatic] Tu oposición… a TU manera.
-[challenging] Dime: ¿cuántas preguntas le pondrías a tu primer simulacro?
+[challenging, playful] ¿Cuántas preguntas le pondrías a tu primer simulacro? [warm] Comenta tu número.
 [proud, excited] ¡BOMBERADOS PRO!

@@ -357,71 +357,81 @@
   ]
  },
  {
-  "text": "Dime: ¿cuántas preguntas le pondrías a tu primer simulacro?",
+  "text": "¿Cuántas preguntas le pondrías a tu primer simulacro? Comenta tu número.",
   "start": 24.405,
-  "end": 27.802,
+  "end": 28.596,
   "words": [
    {
-    "w": "Dime:",
+    "w": "¿Cuántas",
     "start": 24.405,
     "end": 24.762
    },
    {
-    "w": "¿cuántas",
-    "start": 24.942,
-    "end": 25.3
-   },
-   {
     "w": "preguntas",
-    "start": 25.3,
-    "end": 25.816
+    "start": 24.762,
+    "end": 25.279
    },
    {
     "w": "le",
-    "start": 25.816,
-    "end": 26.015
+    "start": 25.279,
+    "end": 25.477
    },
    {
     "w": "pondrías",
-    "start": 26.015,
-    "end": 26.372
+    "start": 25.477,
+    "end": 25.835
    },
    {
     "w": "a",
-    "start": 26.372,
-    "end": 26.571
+    "start": 25.835,
+    "end": 26.034
    },
    {
     "w": "tu",
-    "start": 26.571,
-    "end": 26.77
+    "start": 26.034,
+    "end": 26.232
    },
    {
     "w": "primer",
-    "start": 26.77,
-    "end": 27.127
+    "start": 26.232,
+    "end": 26.59
    },
    {
     "w": "simulacro?",
-    "start": 27.127,
-    "end": 27.802
+    "start": 26.59,
+    "end": 27.265
+   },
+   {
+    "w": "Comenta",
+    "start": 27.365,
+    "end": 27.881
+   },
+   {
+    "w": "tu",
+    "start": 27.881,
+    "end": 28.08
+   },
+   {
+    "w": "número.",
+    "start": 28.08,
+    "end": 28.596
    }
   ]
  },
  {
   "text": "BOMBERADOS PRO.",
-  "start": 28.102,
-  "end": 29.182,
+  "start": 28.896,
+  "end": 29.976,
   "words": [
    {
     "w": "BOMBERADOS",
-    "start": 28.102,
-    "end": 28.942
+    "start": 28.896,
+    "end": 29.736
    },
    {
     "w": "PRO.",
-    "start": 28.942,
-    "end": 29.182
+    "start": 29.736,
+    "end": 29.976
    }
   ]
  }
