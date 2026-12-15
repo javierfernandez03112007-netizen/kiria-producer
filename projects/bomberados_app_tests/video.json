@@ -3,7 +3,7 @@
  "estilo": "app",
  "voz": {"tempo": 1.0, "count": 0, "count_line": -1, "cortar": false, "pause_def": 0.3},
  "realce": ["marca"],
- "portada": {"titulo": "TESTS A TU MEDIDA", "etiqueta": "BOMBERADOS PRO", "t": 9.6, "oscurecer": true},
+ "portada": {"titulo": "TESTS A TU MEDIDA", "etiqueta": "BOMBERADOS PRO", "t": 9.49, "oscurecer": true},
  "mezcla": {"sfx": 1.0, "ganancia": 0.0},
  "cues": {
   "opositas": ["opositas", 1, 1], "corta": ["corta…", 1, 1], "algo": ["algo", 1, 1],
