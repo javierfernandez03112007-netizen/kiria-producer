@@ -3,7 +3,7 @@
  "estilo": "app",
  "voz": {"tempo": 1.0, "count": 0, "count_line": -1, "cortar": false, "pause_def": 0.3},
  "realce": ["marca"],
- "portada": {"titulo": "TESTS A TU MEDIDA", "etiqueta": "BOMBERADOS PRO", "t": 3.0, "oscurecer": true},
+ "portada": {"titulo": "TESTS A TU MEDIDA", "etiqueta": "BOMBERADOS PRO", "t": 9.6, "oscurecer": true},
  "mezcla": {"sfx": 1.0, "ganancia": 0.0},
  "cues": {
   "opositas": ["opositas", 1, 1], "corta": ["corta…", 1, 1], "algo": ["algo", 1, 1],
@@ -12,7 +12,7 @@
   "exactamente": ["exactamente", 1, 4], "mejorar": ["mejorar.", 1, 4],
   "paso": ["paso", 1, 5], "simulacros": ["Simulacros", 1, 5], "tiempo5": ["tiempo", 2, 5], "correccion": ["corrección.", 1, 5],
   "manera": ["manera.", 1, 6],
-  "cuantas": ["¿cuántas", 1, 7], "simulacro7": ["simulacro?", 1, 7],
+  "cuantas": ["¿Cuántas", 1, 7], "simulacro7": ["simulacro?", 1, 7], "comenta": ["Comenta", 1, 7],
   "marca": ["BOMBERADOS", 1, 8]
  }
 }

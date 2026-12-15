@@ -4,6 +4,9 @@
 // grabaciones REALES de la app (ruleta, modo estudio), un portátil con la versión web REAL (simulacro: opciones por pregunta,
 // tiempo, corrección y el examen con su reloj), libros, lámpara, reloj, gafas, libretas y una planta (objetos escaneados CC0).
 // Primeros planos del móvil y del portátil, un corte cada 1–2 s, sin desenfoque ni resplandor; rótulos de 3–5 palabras abajo.
+// 15 dic (guion nuevo, cierre «¿Cuántas preguntas le pondrías a tu primer simulacro? Comenta tu número»): el móvil y el portátil,
+// más abajo en el encuadre (la franja de los subtítulos, y 250–420, cae sobre el fondo); el reloj del simulacro, de frente y en
+// el centro; «COMENTA TU NÚMERO» al decir «Comenta».
 import { THREE, cl, mx, sm, pr, eO, bk, pulse, V, COL, T, scene, cam, makePhone, paintRec, canvasTex, RoundedBoxGeometry,
   camShots, title2D, chip, plate2D, FX, start, realism, model } from '../../bomberados_app_comun/web/app.js';
 
@@ -76,7 +79,7 @@ start(async () => {
     if (t < T.respuestas - 0.2) ls = ['simu', mx(0.5, 3.5, pr(t, 0, T.respuestas)), { zoom: 1.0, cx: 0.5, cy: 0.0 }];
     else if (t < t4 - 0.1) ls = ['simu', 21.6, { zoom: 1.9, cx: 0.32, cy: 0.69 }];                                   // opciones por pregunta
     else if (t < T.simulacros - 0.1) ls = ['simu', mx(16.2, 18.4, pr(t, t4, T.simulacros - t4)), { zoom: 1.0, cy: 0.5 }];
-    else if (t < T.tiempo5 - 0.15) ls = ['simu', mx(23.8, 26.8, pr(t, T.simulacros, T.tiempo5 - T.simulacros)), { zoom: 1.6, cx: 0.36, cy: 0.16 }];   // el examen y su reloj
+    else if (t < T.tiempo5 - 0.15) ls = ['simu', mx(23.8, 26.8, pr(t, T.simulacros, T.tiempo5 - T.simulacros)), { zoom: 2.0, cx: 0.14, cy: 0.10 }];   // el examen: su reloj (99:58 bajando), en el centro del plano
     else if (t < T.correccion - 0.2) ls = ['simu', mx(18.0, 19.6, pr(t, T.tiempo5 - 0.15, T.correccion - T.tiempo5)), { zoom: 1.8, cx: 0.32, cy: 0.8 }];   // tiempo
     else if (t < t5) ls = ['simu', mx(20.4, 22.4, pr(t, T.correccion - 0.2, 1.4)), { zoom: 1.8, cx: 0.32, cy: 0.56 }];  // corrección
     else ls = ['simu', mx(25.2, 30.0, pr(t, t5, T.end - t5)), { zoom: 1.4, cx: 0.5, cy: 0.2 }];
@@ -84,23 +87,32 @@ start(async () => {
   }
 
   // ---------------- planos (coordenadas del escritorio; móvil en (−0,36, 0,92, −0,95), portátil en (0,16, 0,93, −1,02))
+  // Los subtítulos de compose.py van en y≈250–420 px: en los primeros planos el móvil y la pantalla del portátil quedan MÁS ABAJO
+  // (la cámara, un poco más lejos y apuntando por encima del aparato) y arriba queda el fondo: la ventana, los libros, la pared.
   const Pm = [-0.36, 0.915, -0.95], Lp = [0.15, 0.95, -1.07];
   const near = (c, dx, dy, dz) => [c[0] + dx, c[1] + dy, c[2] + dz];
+  const PU = 0.016, PB = 0.1, LU = 0.012;     // móvil: cámara y mira 1,6 cm más arriba (baja en el encuadre) y 10 cm más lejos; portátil: 1,2 cm
+  const mov = (t, a, b, l = [0, 0, 0]) => ({ t, p: near(Pm, a[0], a[1] + PU, a[2] + PB), p2: near(Pm, b[0], b[1] + PU, b[2] + PB), l: near(Pm, l[0], l[1] + PU, l[2]), fov: 34 });
+  const lap = (t, a, b) => ({ t, p: near(Lp, a[0], a[1] + LU, a[2]), p2: near(Lp, b[0], b[1] + LU, b[2]), l: near(Lp, 0, LU, 0), fov: 34 });
+  // el reloj del simulacro en la pantalla del portátil (zoom 2,0 de la grabación: 27 % desde la izquierda, 34 % desde arriba) y la
+  // normal de la pantalla (tapa inclinada 0,32 rad, portátil girado −0,08): la cámara se acerca de frente al reloj
+  const Clk = [0.1, 0.981, -1.186], Nl = [-0.076, 0.315, 0.946];
+  const along = (d, dx = 0) => [Clk[0] + Nl[0] * d + dx, Clk[1] + Nl[1] * d, Clk[2] + Nl[2] * d];
   const shots = camShots([
-    { t: 0, p: near(Pm, 0.05, 0.04, 0.36), p2: near(Pm, 0.03, 0.03, 0.3), l: Pm, fov: 34 },                     // el móvil: la ruleta gira
+    mov(0, [0.05, 0.04, 0.36], [0.03, 0.03, 0.3]),                                                                   // el móvil: la ruleta gira
     { t: T.corta - 0.1, p: [-0.05, 1.24, 0.15], p2: [-0.02, 1.22, 0.05], l: [-0.1, 0.95, -1.0], fov: 34 },          // el escritorio entero y la ventana
-    { t: t1 - 0.05, p: near(Lp, 0.06, 0.08, 0.62), p2: near(Lp, 0.03, 0.06, 0.52), l: Lp, fov: 34 },                // el portátil: BOMBERADOS PRO
-    { t: T.tema - 0.15, p: near(Pm, -0.04, 0.04, 0.33), p2: near(Pm, -0.02, 0.03, 0.29), l: Pm, fov: 34 },           // tema
-    { t: T.numero - 0.1, p: near(Pm, 0.05, 0.02, 0.31), p2: near(Pm, 0.03, 0.02, 0.28), l: near(Pm, 0, -0.01, 0), fov: 34 },   // número de preguntas
-    { t: T.respuestas - 0.2, p: near(Lp, -0.05, 0.05, 0.5), p2: near(Lp, -0.03, 0.04, 0.44), l: Lp, fov: 34 },       // opciones por pregunta (web)
-    { t: t3 - 0.1, p: near(Pm, 0.04, 0.04, 0.33), p2: near(Pm, 0.02, 0.03, 0.3), l: Pm, fov: 34 },                   // aciertos y fallos
+    lap(t1 - 0.05, [0.06, 0.08, 0.62], [0.03, 0.06, 0.52]),                                                          // el portátil: BOMBERADOS PRO
+    mov(T.tema - 0.15, [-0.04, 0.04, 0.33], [-0.02, 0.03, 0.29]),                                                    // tema
+    mov(T.numero - 0.1, [0.05, 0.02, 0.31], [0.03, 0.02, 0.28]),                                                     // número de preguntas
+    lap(T.respuestas - 0.2, [-0.05, 0.05, 0.5], [-0.03, 0.04, 0.44]),                                                // opciones por pregunta (web)
+    mov(t3 - 0.1, [0.04, 0.04, 0.33], [0.02, 0.03, 0.3]),                                                            // aciertos y fallos
     { t: T.mejorar - 0.2, p: [-0.62, 1.12, -0.35], p2: [-0.58, 1.1, -0.42], l: near(Pm, 0, -0.01, 0), fov: 34 },    // desde un lado
     { t: t4 - 0.1, p: [0.35, 1.2, -0.2], p2: [0.3, 1.16, -0.32], l: Lp, fov: 34 },                                   // el portátil: simulacro
-    { t: T.simulacros - 0.1, p: near(Lp, 0.02, 0.05, 0.5), p2: near(Lp, 0.01, 0.04, 0.45), l: Lp, fov: 34 },
-    { t: T.tiempo5 - 0.15, p: near(Lp, -0.06, 0.04, 0.46), p2: near(Lp, -0.04, 0.04, 0.42), l: Lp, fov: 34 },
-    { t: T.correccion - 0.2, p: near(Lp, 0.06, 0.04, 0.46), p2: near(Lp, 0.04, 0.04, 0.42), l: Lp, fov: 34 },
+    { t: T.simulacros - 0.1, p: along(0.42, 0.02), p2: along(0.35, -0.01), l: Clk, fov: 34 },                         // el reloj del examen, de frente
+    lap(T.tiempo5 - 0.15, [-0.06, 0.04, 0.46], [-0.04, 0.04, 0.42]),                                                 // tu tiempo
+    lap(T.correccion - 0.2, [0.06, 0.04, 0.46], [0.04, 0.04, 0.42]),                                                 // tu corrección
     { t: t5 - 0.1, p: [0.1, 1.3, 0.35], p2: [0.05, 1.28, 0.22], l: [0.0, 1.0, -1.1], fov: 34 },                       // a tu manera: la casa
-    { t: t6 - 0.1, p: near(Lp, 0.1, 0.1, 0.62), p2: near(Lp, 0.05, 0.08, 0.55), l: Lp, fov: 34 },                    // ¿cuántas preguntas?
+    lap(t6 - 0.1, [0.1, 0.1, 0.62], [0.05, 0.08, 0.55]),                                                             // ¿cuántas preguntas? · comenta tu número
     { t: t7 - 0.1, p: [0.0, 1.32, 0.45], p2: [0.0, 1.3, 0.3], l: [0.0, 1.05, -1.2], fov: 34 }]);                     // placa
   const Yax = new THREE.Vector3(0, 1, 0);
   const camF = t => { const c = shots(t); c.p.applyAxisAngle(Yax, YAW); c.l.applyAxisAngle(Yax, YAW); return c; };
@@ -112,6 +124,7 @@ start(async () => {
       FX.flash = 0;
     },
     async overlay(t) {
+      if (window.COVER_T !== undefined) return;                     // portada (COVER=1): el fotograma limpio, sin rótulos; el título lo pone portada.py
       const on = (a, b) => sm(a - 0.12, a + 0.08, t) * (1 - sm(b - 0.15, b, t));
       title2D(['¿LA RULETA SE', 'QUEDA *CORTA*?'], 1540, 120, on(T.corta, t1 - 0.05), { scale: 0.85 + 0.15 * bk(pr(t, T.corta - 0.12, 0.4)) });
       plate2D(t, t1 + 0.1, 'PRO', 1480, t2);
@@ -128,8 +141,10 @@ start(async () => {
       [['10 PREGUNTAS · *15 MIN*', COL.TEAL], ['50 PREGUNTAS · *SIN TIEMPO*', COL.ORANGE], ['100 PREGUNTAS · *EXAMEN*', COL.PINK]].forEach(([s, c], i) =>
         chip(540, 1240 + i * 130, s, c, on(t5 + i * 0.3, t6 - 0.1), 0.9 + 0.1 * bk(pr(t, t5 + i * 0.3 - 0.1, 0.4)), 58));
       title2D('A *TU MANERA*', 1700, 120, on(T.manera - 0.5, t6 - 0.1));
-      title2D(['¿CUÁNTAS PREGUNTAS', '*PONDRÍAS*?'], 1500, 110, on(T.cuantas, t7 - 0.1));
-      ['20', '50', '100'].forEach((n, i) => chip(300 + i * 240, 1750, `💬 *${n}*`, COL.ORANGE, on(T.simulacro7 - 0.3 + i * 0.15, t7 - 0.1), 1 + 0.1 * pulse(t, T.simulacro7 - 0.2 + i * 0.15, 0.1), 60));
+      title2D(['¿CUÁNTAS PREGUNTAS', '*PONDRÍAS*?'], 1500, 110, on(T.cuantas, T.comenta - 0.05));
+      title2D('💬 COMENTA *TU NÚMERO*', 1545, 104, on(T.comenta, t7 - 0.1), { scale: 0.85 + 0.15 * bk(pr(t, T.comenta - 0.12, 0.4)) });
+      ['20', '50', '100'].forEach((n, i) => chip(300 + i * 240, 1750, `💬 *${n}*`, COL.ORANGE, on(T.simulacro7 - 0.3 + i * 0.15, t7 - 0.1),
+        1 + 0.1 * pulse(t, T.simulacro7 - 0.2 + i * 0.15, 0.1) + 0.08 * pulse(t, T.comenta + 0.7 + i * 0.12, 0.1), 60));
       if (t > t7 - 0.15) { plate2D(t, t7, 'PRO', 1380); title2D('TU OPOSICIÓN, *A TU MANERA*', 1580, 70, sm(t7 + 0.3, t7 + 0.6, t)); }
     },
   };

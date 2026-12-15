@@ -33,8 +33,11 @@ def sfx_track(path):
     put("nota", c["cuantas"] - 0.05, -30, 0.8)
     for i in range(3):
         put("toque", c["simulacro7"] - 0.3 + i * 0.15, -29, 0.25, pitch=1.0 + 0.1 * i)
+    # «Comenta tu número»: el rótulo cambia a COMENTA TU NÚMERO (un golpe suave, como un comentario que entra)
+    put("burbuja", c["comenta"] - 0.02, -28, 0.3, 0.001, 0.08)
+    put("golpe", c["comenta"], -35, 0.5, 0.002, 0.2)
     # venta
     put("destello", c["marca"] - 0.04, -24, 0.6, 0.002, 0.2)
     put("marca", c["marca"] - 0.05, -25, 1.2, 0.002, 0.3)
-    put("brasas", 0.0, -40, END, 0.5, 0.6, track=amb)
+    put(_loop(LD("aire"), END + 0.5), 0.0, -44, END, 0.4, 0.8, track=amb)   # aire de la habitación (como en el ELO y los retos; antes, brasas del plató)
     cierre(path, out, amb)
