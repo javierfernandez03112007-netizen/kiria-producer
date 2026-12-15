@@ -14,6 +14,7 @@ Todo lo hablado con Javi en la conversación de octubre–noviembre 2026 sobre B
   (#FF7A1A), tarjetas oscuras con borde fino, círculos de letra turquesa/naranja/rosa/violeta, rejilla de puntos.
 
 ## Reglas fijas (de Javi)
+- **MÓVIL Y PORTÁTIL: SIN CORTES FUERTES, EL APARATO ENTERO Y LOS CAMBIOS DENTRO DE LA PANTALLA (Javi, 15 dic, tras la v1 de Tests PRO):** «que no haya cortes tan fuertes en el video, y cuando enfoques el portatil o el movil que no se acerque tanto, que se vea bien, y si dentro del dispositivo vas a cambiar lo que hay dentro que se cambie en el dispositivo no hagas un plano nuevo, es decir como si abres una ventana nueva en el ordenador». En la práctica: la cámara va en UN movimiento continuo (de un aparato a otro, deslizándose, nunca un corte seco); el móvil se ve entero con su soporte (≈ 55–65 % del alto) y el portátil entero (pantalla completa y borde del teclado); nada de primerísimos planos de un trozo de pantalla; lo que cambia en la pantalla cambia EN la pantalla, a la vista: en el móvil, la pantalla nueva entra deslizándose y se ve el toque; en el portátil, ventanas que se abren o desplazamiento; para que algo se lea, un aro o una ficha encima, no un plano nuevo.
 - **HAZ EL VÍDEO DE LA FICHA DE ADRIÁN, TAL CUAL (Javi, 14 dic, con la Halligan: «no has captado la idea del vídeo»).**
   - El contenido es el de su ficha de Notion. En la Halligan eran: qué es, sus partes, sus usos y su venta del temario.
   - No cambies su idea por una regla o pregunta mía. En la v1 metí la de las bisagras, que no estaba en la ficha.
