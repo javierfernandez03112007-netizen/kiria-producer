@@ -630,7 +630,7 @@ datos oficiales, respuesta al final y pregunta de bando al cierre («¿abogado o
   de las dos niñas óbvialo»** (IMG_9063 fuera del todo: pieza, miniatura y mosaico). Montaje de ≈ 69 s: corto en gris (el cocinero, «lo que
   hacen las manos no lo hace la IA», frase grande palabra a palabra) → presentación (con seis miniaturas de caras detrás de Javi en «a la
   gente», que la «IA» echa fuera) → 3 preguntas (tarjeta blanca «PREGUNTA n/3» con la pregunta que se va oscureciendo al decirla, y luego
-  rótulo arriba «PREGUNTA n · TEMA») con sus respuestas → mosaico de caras y «¿Y TÚ QUÉ OPINAS? 👇». Lecciones: (1) **los tiempos del
+  rótulo arriba «PREGUNTA n · TEMA») con sus respuestas → mosaico de caras y «¿Y TÚ QUÉ DICES? ¿MEJORA O ATRASO? 👇» (pregunta de bando de la RECETA). **Entregado el 15-12-2026** (69,43 s; render ≈ 9 min con 4 procesos de un hilo cada uno). Lecciones: (1) **los tiempos del
   reconocedor no sirven para cortar**: Parakeet (sherpa-onnx, en `transcribir.py`; Scribe de ElevenLabs da 401 con la cabecera del
   entorno) adelanta hasta 0,5 s la primera palabra tras una pausa, da finales cortos y se salta palabras sueltas o frases enteras.
   Cortar en el hueco de voz de la energía, relativo al ruido de alrededor (percentiles 10 y 90 en ±1,5 s; la calle va de −90 dB con el
@@ -640,7 +640,9 @@ datos oficiales, respuesta al final y pregunta de bando al cierre («¿abogado o
   de la cabeza (de un fotograma de referencia) buscada cada 0,2 s en cada tramo y recta ajustada; este OpenCV no trae los Haar
   (`cv2.data` vacío) ni `ximgproc` (filtro guiado propio en numpy en `mascara.py`); (4) las grabaciones llegan a 720 × 1280 (≈ 2,6 Mbps):
   plano medio con la cabeza ≈ 21 % del ancho y nitidez es lo más cerrado que aguanta; si Javi manda los originales, mismos nombres en
-  `raw/` y borrar `out/cabezas.json`.
+  `raw/` y borrar `out/cabezas.json`; (5) un efecto que pisa una palabra (el «whoosh» largo del gris al color sobre el «Hoy») se corta
+  en `sfx_lista` con un cuarto valor «hasta» (bajada de 50 ms) en vez de adelantarlo mucho; (6) la palabra grande en pantalla esconde
+  el subtítulo **hasta que entra el trozo siguiente**, no solo mientras está ella: si no, su propio subtítulo asoma 2 fotogramas al irse.
 - **«Sentadilla: ¿cuál de los dos?» (`projects/sentadilla/`, 7/8-12-2026). Javi (7-12): «Siguiente video de kiria que no supere 45 segundos
   de otra cosa distinta… entrenamiento de gym… que se vea perfecto… el músculo enfocándolo con un tono distinto, el ejercicio viéndose y el
   nombre y la técnica perfecta»** y «el guion distinto… más centrado en retener». Formato nuevo: **reto de tres preguntas** («A o B»,
