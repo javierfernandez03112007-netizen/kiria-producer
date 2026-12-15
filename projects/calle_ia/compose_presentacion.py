@@ -37,7 +37,8 @@ sys.path.insert(0, os.path.join(ROOT, "..", ".."))
 from engine.fin_draw import clamp, eback, eo, hex_bgr  # noqa: E402
 from engine.subs import Subs, norm  # noqa: E402
 
-SRC = os.environ.get("SRC", os.path.join(ROOT, "raw", "presentacion_IMG_9059.mov"))
+SRC = os.environ.get("SRC") or next((q for q in (os.path.join(ROOT, "raw", n) for n in ("presentacion_IMG_9059.mov", "IMG_9059.mov"))
+                                     if os.path.exists(q)), os.path.join(ROOT, "raw", "IMG_9059.mov"))
 FPS, W, H = 60, 1080, 1920
 END = 4.00                       # la última palabra («artificial») acaba en 3,75 s: un respiro corto y corte
 N = int(round(END * FPS))

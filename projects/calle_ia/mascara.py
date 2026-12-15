@@ -135,6 +135,36 @@ def limite(s):
     return chico + (grande - chico) * wy
 
 
+def filtro_guiado(I, p, r, eps):
+    """Filtro guiado con guía EN COLOR (He et al. 2010), el mismo que cv2.ximgproc.guidedFilter, para cuando OpenCV viene sin «contrib»
+    (aquí: opencv-python-headless 5.1). I: guía H × W × 3 en 0–255; p: la silueta en 0–1; eps se suma a las varianzas (unidades de 0–255²).
+    La inversa de la matriz de covarianzas 3 × 3 de cada píxel, por cofactores y en float64 (en float32 se pierde precisión)."""
+    k = (2 * r + 1, 2 * r + 1)
+    f = lambda x: cv2.boxFilter(x, cv2.CV_64F, k, normalize=True, borderType=cv2.BORDER_REFLECT)
+    I = I.astype(np.float64)
+    p = p.astype(np.float64)
+    m = [f(I[..., c]) for c in range(3)]
+    mp = f(p)
+    cp = [f(I[..., c] * p) - m[c] * mp for c in range(3)]
+    v = lambda a, b: f(I[..., a] * I[..., b]) - m[a] * m[b]
+    s00, s11, s22 = v(0, 0) + eps, v(1, 1) + eps, v(2, 2) + eps
+    s01, s02, s12 = v(0, 1), v(0, 2), v(1, 2)
+    c00, c01, c02 = s11 * s22 - s12 * s12, s02 * s12 - s01 * s22, s01 * s12 - s02 * s11
+    c11, c12, c22 = s00 * s22 - s02 * s02, s01 * s02 - s00 * s12, s00 * s11 - s01 * s01
+    det = s00 * c00 + s01 * c01 + s02 * c02
+    a0 = (c00 * cp[0] + c01 * cp[1] + c02 * cp[2]) / det
+    a1 = (c01 * cp[0] + c11 * cp[1] + c12 * cp[2]) / det
+    a2 = (c02 * cp[0] + c12 * cp[1] + c22 * cp[2]) / det
+    b = mp - a0 * m[0] - a1 * m[1] - a2 * m[2]
+    return (f(a0) * I[..., 0] + f(a1) * I[..., 1] + f(a2) * I[..., 2] + f(b)).astype(np.float32)
+
+
+def guiado(guia, m):
+    if hasattr(cv2, "ximgproc"):
+        return cv2.ximgproc.guidedFilter(guia, m, GUIA_R, GUIA_EPS)
+    return filtro_guiado(guia, m, GUIA_R, GUIA_EPS)
+
+
 def refinar():
     """U²-Net dentro de SAM, apretada, pegada a los bordes de la imagen y suavizada en el tiempo → out/mask/m%04d.png."""
     dec, ms = decoder(), []
@@ -149,7 +179,7 @@ def refinar():
         m = np.clip((u.astype(np.float32) / 255 - lo) / (hi - lo), 0, 1)
         m = m * m * (3 - 2 * m)
         guia = np.frombuffer(buf, np.uint8).reshape(H, W, 3).astype(np.float32)          # en 0–255 (ver arriba)
-        m = cv2.ximgproc.guidedFilter(guia, m, GUIA_R, GUIA_EPS).clip(0, 1) * limite(s)
+        m = guiado(guia, m).clip(0, 1) * limite(s)
         ms.append(m.astype(np.float16))
     dec.kill()
     n = len(ms)
