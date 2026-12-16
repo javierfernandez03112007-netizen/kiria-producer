@@ -20,6 +20,7 @@ const mix = (a, b, k) => a + (b - a) * k;
 const RG = { head: 0, neck: 1, torso: 2, uarm: 3, farm: 4, hand: 5, thigh: 6, shin: 7, foot: 8, eye: 9 };
 const LIMB = s => ({ ua: [`upperarm01.${s}`, `upperarm02.${s}`], la: [`lowerarm01.${s}`, `lowerarm02.${s}`], ul: [`upperleg01.${s}`, `upperleg02.${s}`], ll: [`lowerleg01.${s}`, `lowerleg02.${s}`] });
 const UP = V(0, 1, 0);
+const CASCO_DY = 0.022;      // el casco del kit lleva el borde a la altura de los ojos: se sube un poco
 
 // ------------------------------------------------------------------ herramientas de pose (de rautek_pose.js)
 // Cada persona cuelga del grupo «padre»: su P.G es el marco de la pelvis (posición y giro) dentro de él.
@@ -283,6 +284,7 @@ export function makeHeimlich(R, padre, o = {}) {
   P._escote = escoteSuave(P, o.camiseta ?? 0xcdd6e0, o.piel ?? 0xc8987a);
   // ---- el bombero: traje de intervención, casco con la visera subida y sin verdugo (se le ve la cara)
   const F = R.bombero({ traje: o.traje ?? 'marino', cuerpo: o.cuerpo ?? 'hombre', visera: false });
+  { const c = F.G.getObjectByName('casco'); if (c) c.position.y += CASCO_DY; }     // el borde, por encima de las cejas (se le ven los ojos)
   if (Array.isArray(F.mesh.material)) {
     const ms = F.mesh.material, piel = ms.find(x => x.color && x.color.getHex() === 0xb98068);
     if (piel) F.mesh.material = ms.map(x => (x.color && x.color.getHex() === 0x2b2c30 ? piel : x));
@@ -505,10 +507,13 @@ export function makeHeimlich(R, padre, o = {}) {
       const t = T[s]; t.W.add(dJ);
       if (su > 0) {
         const sg = s === 'L' ? 1 : -1, hom = hueso(F, `upperarm01.${s}`);
-        const fuera = enV(enCintura(s, 1.7, 0.12, -0.03).p);
-        const cuelga = hom.clone().addScaledVector(fx, sg * 0.07).addScaledVector(fy, -0.52).addScaledVector(fz, 0.08);
-        const k1 = sm(0, 0.5, su), k2 = sm(0.4, 1, su);
-        t.W = t.W.clone().lerp(fuera, k1).lerp(cuelga, k2);
+        // al final, las manos a los lados de su cintura, por fuera (la sujeta por si se cae): colgando atravesarían su cadera,
+        // porque él sigue pegado detrás de ella
+        const cuelga = enV(enCintura(s, 1.85, 0.15, -0.06).p);
+        const k1 = sm(0, 0.5, su), k2 = sm(0.5, 1, su);
+        // se aparta de la barriga y rodea la cintura por fuera (no la atraviesa) antes de bajar el brazo
+        const fuera = enV(enCintura(s, mix(0.15, 1.7, k1), mix(0.09, 0.14, k1), -0.03).p);
+        t.W = t.W.clone().lerp(fuera, sm(0, 0.15, su)).lerp(cuelga, k2);
         t.dir = t.dir.clone().lerp(fy.clone().negate().addScaledVector(fz, 0.15), k2); t.pal = t.pal.clone().lerp(fx.clone().multiplyScalar(-sg), k2);
         t.cierre = mix(t.cierre, 0.35, k2);
       }
@@ -566,7 +571,7 @@ export function makeHeimlich(R, padre, o = {}) {
       pulmon: W(puntoHueso(P, 'spine01', V(0, 1.245 * kV, 0.03))), traq0: W(puntoHueso(P, 'spine01', V(0, 1.345 * kV, 0.035))),
       traq1: W(puntoHueso(P, 'neck02', V(0, 1.43 * kV, 0.03))), bocaIn: W(puntoHueso(P, 'head', V(0, M.yBoca, M.zBoca - 0.012))),
       arribaP: dirH('spine01', V(0, 1, 0)), izquierdaP: dirH('spine01', V(1, 0, 0)), adelanteC: dirH('head', V(0, 0, 1)),
-      cascoC: W(puntoHueso(F, 'head', V(0, F.info.top - 0.095, F.info.cz - 0.012))),
+      cascoC: W(puntoHueso(F, 'head', V(0, F.info.top - 0.095 + CASCO_DY, F.info.cz - 0.012))),
       cara: W(puntoHueso(P, 'head', V(0, M.yBoca + 0.055, M.zBoca - 0.03))),
     };
   }
@@ -629,7 +634,7 @@ export function makeHeimlich(R, padre, o = {}) {
       const n = pa.clone().sub(cx).setY(0).normalize(), pen = -pb.clone().sub(pa).dot(n); if (pen > res.manosV_cuello) res.manosV_cuello = pen;
     }
     // el casco (esfera ≈ 0,16 m) frente a la cabeza de ella
-    const casco = padre.localToWorld(puntoHueso(F, 'head', V(0, F.info.top - 0.095, F.info.cz - 0.012)));
+    const casco = padre.localToWorld(puntoHueso(F, 'head', V(0, F.info.top - 0.095 + CASCO_DY, F.info.cz - 0.012)));
     let dmin = 9; for (let i = 0; i < P.C.nv; i += 3) if (RGp[i] === RG.head) { pa.set(a[i * 3], a[i * 3 + 1], a[i * 3 + 2]); dmin = Math.min(dmin, pa.distanceTo(casco)); }
     res.casco = 0.165 - dmin;
     res.alcance = F._alcance;

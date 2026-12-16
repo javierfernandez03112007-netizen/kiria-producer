@@ -64,7 +64,7 @@ def sfx_track(path):
     t0c = min(c["hasta"] - 0.22, t2 - 0.92)
     cuenta = [t0c, (t0c + t2) / 2, t2]
     sale = cuenta[2] + 0.1
-    alivio0 = sale + 0.4
+    alivio0 = sale + 0.6
     paso0 = c["detras"] - 0.18
     paso1 = paso0 + max(0.6, min(0.8, c["rodeando"] + 0.1 - paso0))
     pico = lambda t: t + 0.08              # noqa: E731  el puño llega al fondo de la compresión (pulsoJ)

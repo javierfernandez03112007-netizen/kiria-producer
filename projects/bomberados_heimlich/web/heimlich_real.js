@@ -164,7 +164,7 @@ function setupTimes() {
   TL.pulm = [T.comprime + 0.05, T.aire + 0.02];
   { const t2 = T.salga + 0.02, t0 = Math.min(T.hasta - 0.22, t2 - 0.92); TL.cuenta = [t0, (t0 + t2) / 2, t2]; }
   TL.sale = TL.cuenta[2] + 0.1;                 // el trozo sale de la boca en el pico de la tercera
-  TL.alivio0 = TL.sale + 0.4; TL.suelta0 = TL.sale + 0.6;
+  TL.suelta0 = TL.sale + 0.3; TL.alivio0 = TL.sale + 0.6;   // primero suelta él (las manos se van por fuera) y luego ella baja los brazos
   // los pasos del bombero en «detrás»
   TL.paso0 = T.detras - 0.18; TL.paso1 = TL.paso0 + Math.max(0.6, Math.min(0.8, T.rodeando + 0.1 - TL.paso0));
   // la boca de ella cuando sale el trozo (el trozo vuela desde ahí)
@@ -615,7 +615,7 @@ function venta(t) {
   const a = pr(t, T.marca - 0.12, 0.35); if (a <= 0) return;
   g.save(); g.globalAlpha = a;
   const s = mx(0.6, 1, bk(pr(t, T.marca - 0.12, 0.55)));
-  g.save(); g.translate(540, 520); g.scale(s, s);
+  g.save(); g.translate(540, 538); g.scale(s, s);      // arriba, como mucho en y ≈ 439 (con el rebote): libre la franja 250–420
   g.font = '400 128px Bebas'; const tw = g.measureText('ÉLITE BOMBEROS').width, pw = tw + 100, ph = 190;
   rr(-pw / 2, -ph / 2, pw, ph, 32);
   const pg = g.createLinearGradient(0, -ph / 2, 0, ph / 2); pg.addColorStop(0, '#FFD65C'); pg.addColorStop(1, '#E88C1E');
