@@ -1,0 +1,67 @@
+«¿DÓNDE VA EL PUÑO?» — la MANIOBRA DE HEIMLICH, SOLO lo que escribe Adrián.
+Notion, fila «MARTES 15 DICIEMBRE» (430d785b-2d75-803a-b711-ec884bfc4bdb). La ficha dice:
+«OBJETIVO: venta de temario elite bomberos. ¿Estás preparando bomberos y todavía estudias con apuntes que no terminan
+nunca? Tenemos el mejor temario de bomberos: único, resumido, organizado y actualizado. Pagas 75 euros y lo tienes todo
+desde el minuto 1 para descargar en pdf.
+Que es la maniobra de heimlich. La Maniobra de Heimlich, también conocida como compresiones abdominales, es una técnica
+utilizada para desobstruir las vías aéreas en personas que están sufriendo una asfixia debido a un cuerpo extraño.
+¿Cómo se realiza? Posición del socorrista: Colocarse detrás de la persona, rodeando su cintura con los brazos. Colocar las
+manos: Hacer un puño con una mano y colocarlo justo por encima del ombligo, entre el esternón y el abdomen. Tomar el puño
+con la otra mano. Aplicar las compresiones abdominales: Tirar hacia adentro y hacia arriba con fuerza y rapidez, imitando
+un "movimiento de J". Este movimiento comprime los pulmones y provoca que el objeto se expulse con una corriente de aire.
+En niños haremos el mismo procedimiento, pero con menos fuerza. Repetir el ciclo: Continuar con las compresiones
+abdominales hasta que el objeto sea expulsado o la persona pierda la conciencia.»
+Javi, 14 dic: «con lo que tiene Adri no hacemos ni más ni menos, podemos mejorarlo pero siempre basado en lo que él haya
+puesto». De la venta solo se quita «el mejor» y «único», porque no se pueden comprobar. Lo que no cabe en la voz
+(«compresiones abdominales», «entre el esternón y el abdomen», «todo desde el minuto 1», «PDF») va escrito en pantalla.
+MÁXIMO 35 s: 84 palabras leídas, unos 34 s (medido con los tiempos de la toma de la manta). La venta, al final y en dos
+frases (ANALISIS.md).
+
+Voz: Danny (Relatable, Expressive and Warm, español peninsular) · Modelo: Eleven v3 · Estabilidad: Natural
+Pega el bloque ENTERO, DESDE LA PRIMERA LÍNEA, TAL CUAL. Lo que va entre corchetes no se lee; las MAYÚSCULAS son énfasis.
+Saca 2 o 3 tomas y mándamelas. Comprueba que la toma tiene la PRIMERA y la ÚLTIMA frase.
+
+----- COPIAR DESDE AQUÍ (Eleven v3) -----
+[urgent, alarmed] Se está atragantando delante de ti… [challenging] ¿dónde pones el puño?
+[confident] Maniobra de Heimlich: [clear] por DETRÁS, rodeando su cintura.
+[precise] El puño, justo encima del ombligo… [quick] y la otra mano, agarrándolo.
+[intense] Hacia DENTRO y hacia ARRIBA, fuerte y rápido: [emphatic] como una J.
+[amazed] Comprime los pulmones… y el aire lo EXPULSA.
+[serious] Hasta que salga, o pierda la conciencia. [softer] En niños, menos fuerza.
+[challenging, playful] ¿Lo sabías? Comenta SÍ o NO.
+[sympathetic] ¿Apuntes que no terminan nunca? [proud] ÉLITE BOMBEROS: temario resumido, organizado y actualizado, [energetic, clear] por setenta y cinco euros al mes.
+----- HASTA AQUÍ -----
+
+Si usas Multilingual v2, pega el mismo texto sin lo que va entre corchetes.
+
+GUION COMPLETO (voz y pantalla)
+SIN HISTORIA INVENTADA: solo lo que hace falta para enseñar la ficha. Exterior y de día, en el patio de un parque de
+bomberos con la autobomba aparcada detrás: un bombero (el socorrista) y una persona que se atraganta. Sin curiosos. La
+cámara no para y nunca se acerca a menos de 2,5 m (teleobjetivo para encuadrar).
+
+1. «Se está atragantando delante de ti… ¿dónde pones el puño?»
+   Primer fotograma (ALARMA): la persona con las dos manos en el cuello, sin poder respirar, y el bombero que llega por
+   detrás con el puño cerrado. Un «?» grande en la barriga y el rótulo «¿DÓNDE VA EL PUÑO?».
+2. «Maniobra de Heimlich: por detrás, rodeando su cintura.»
+   «MANIOBRA DE HEIMLICH» con «COMPRESIONES ABDOMINALES · ASFIXIA POR UN CUERPO EXTRAÑO». El bombero se pone detrás y
+   le rodea la cintura con los brazos: «DETRÁS» y «RODEA LA CINTURA».
+3. «El puño, justo encima del ombligo… y la otra mano, agarrándolo.»
+   Aro en el ombligo y el puño que se coloca JUSTO ENCIMA: «ENCIMA DEL OMBLIGO · ENTRE ESTERNÓN Y ABDOMEN». La otra mano
+   agarra el puño: «LA OTRA MANO, AGARRÁNDOLO».
+4. «Hacia dentro y hacia arriba, fuerte y rápido: como una J.»
+   La compresión: el puño va hacia DENTRO y luego hacia ARRIBA, y una flecha en forma de J se dibuja sobre la barriga.
+   «FUERTE Y RÁPIDO».
+5. «Comprime los pulmones… y el aire lo expulsa.»
+   Esquema por dentro, encima del cuerpo: los pulmones se aprietan, una flecha de aire sube por la tráquea y el trozo sale
+   por la boca. «COMPRIME LOS PULMONES» → «EL AIRE LO EXPULSA».
+6. «Hasta que salga, o pierda la conciencia. En niños, menos fuerza.»
+   El contador de compresiones «×1, ×2, ×3…» hasta que sale: «HASTA QUE SALGA · O PIERDA LA CONCIENCIA». Luego «EN NIÑOS:
+   MENOS FUERZA», con la flecha J más pequeña y el medidor de fuerza que baja.
+7. «¿Lo sabías? Comenta sí o no.»
+   Botones «SÍ» y «NO» y «💬 COMENTA».
+8. «¿Apuntes que no terminan nunca? Élite Bomberos: temario resumido, organizado y actualizado, por 75 euros al mes.»
+   El tocho de apuntes que crece y se encoge en una sola ficha: «HEIMLICH · DETRÁS · PUÑO ENCIMA DEL OMBLIGO · HACIA DENTRO
+   Y HACIA ARRIBA (J)». Luego, la placa ÉLITE BOMBEROS con «RESUMIDO · ORGANIZADO · ACTUALIZADO», «75 €/MES», «TODO
+   DESDE EL MINUTO 1» y el icono «PDF».
+
+Portada: el primer fotograma, con «¿DÓNDE VA EL PUÑO?» y «MANIOBRA DE HEIMLICH».

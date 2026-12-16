@@ -1,0 +1,468 @@
+[
+ {
+  "text": "Se está atragantando delante de ti… ¿dónde pones el puño?",
+  "start": 0.0,
+  "end": 3.875,
+  "words": [
+   {
+    "w": "Se",
+    "start": 0.0,
+    "end": 0.199
+   },
+   {
+    "w": "está",
+    "start": 0.199,
+    "end": 0.556
+   },
+   {
+    "w": "atragantando",
+    "start": 0.556,
+    "end": 1.39
+   },
+   {
+    "w": "delante",
+    "start": 1.39,
+    "end": 1.906
+   },
+   {
+    "w": "de",
+    "start": 1.906,
+    "end": 2.105
+   },
+   {
+    "w": "ti…",
+    "start": 2.105,
+    "end": 2.303
+   },
+   {
+    "w": "¿dónde",
+    "start": 2.603,
+    "end": 2.961
+   },
+   {
+    "w": "pones",
+    "start": 2.961,
+    "end": 3.318
+   },
+   {
+    "w": "el",
+    "start": 3.318,
+    "end": 3.517
+   },
+   {
+    "w": "puño?",
+    "start": 3.517,
+    "end": 3.875
+   }
+  ]
+ },
+ {
+  "text": "Maniobra de Heimlich: por detrás, rodeando su cintura.",
+  "start": 4.325,
+  "end": 7.465,
+  "words": [
+   {
+    "w": "Maniobra",
+    "start": 4.325,
+    "end": 4.841
+   },
+   {
+    "w": "de",
+    "start": 4.841,
+    "end": 5.04
+   },
+   {
+    "w": "Heimlich:",
+    "start": 5.04,
+    "end": 5.397
+   },
+   {
+    "w": "por",
+    "start": 5.577,
+    "end": 5.776
+   },
+   {
+    "w": "detrás,",
+    "start": 5.776,
+    "end": 6.134
+   },
+   {
+    "w": "rodeando",
+    "start": 6.234,
+    "end": 6.75
+   },
+   {
+    "w": "su",
+    "start": 6.75,
+    "end": 6.948
+   },
+   {
+    "w": "cintura.",
+    "start": 6.948,
+    "end": 7.465
+   }
+  ]
+ },
+ {
+  "text": "El puño, justo encima del ombligo… y la otra mano, agarrándolo.",
+  "start": 7.915,
+  "end": 12.506,
+  "words": [
+   {
+    "w": "El",
+    "start": 7.915,
+    "end": 8.114
+   },
+   {
+    "w": "puño,",
+    "start": 8.114,
+    "end": 8.471
+   },
+   {
+    "w": "justo",
+    "start": 8.571,
+    "end": 8.929
+   },
+   {
+    "w": "encima",
+    "start": 8.929,
+    "end": 9.445
+   },
+   {
+    "w": "del",
+    "start": 9.445,
+    "end": 9.644
+   },
+   {
+    "w": "ombligo…",
+    "start": 9.644,
+    "end": 10.16
+   },
+   {
+    "w": "y",
+    "start": 10.46,
+    "end": 10.658
+   },
+   {
+    "w": "la",
+    "start": 10.658,
+    "end": 10.857
+   },
+   {
+    "w": "otra",
+    "start": 10.857,
+    "end": 11.215
+   },
+   {
+    "w": "mano,",
+    "start": 11.215,
+    "end": 11.572
+   },
+   {
+    "w": "agarrándolo.",
+    "start": 11.672,
+    "end": 12.506
+   }
+  ]
+ },
+ {
+  "text": "Hacia dentro y hacia arriba, fuerte y rápido: como una J.",
+  "start": 12.956,
+  "end": 17.009,
+  "words": [
+   {
+    "w": "Hacia",
+    "start": 12.956,
+    "end": 13.313
+   },
+   {
+    "w": "dentro",
+    "start": 13.313,
+    "end": 13.671
+   },
+   {
+    "w": "y",
+    "start": 13.671,
+    "end": 13.87
+   },
+   {
+    "w": "hacia",
+    "start": 13.87,
+    "end": 14.227
+   },
+   {
+    "w": "arriba,",
+    "start": 14.227,
+    "end": 14.743
+   },
+   {
+    "w": "fuerte",
+    "start": 14.843,
+    "end": 15.201
+   },
+   {
+    "w": "y",
+    "start": 15.201,
+    "end": 15.399
+   },
+   {
+    "w": "rápido:",
+    "start": 15.399,
+    "end": 15.916
+   },
+   {
+    "w": "como",
+    "start": 16.096,
+    "end": 16.453
+   },
+   {
+    "w": "una",
+    "start": 16.453,
+    "end": 16.811
+   },
+   {
+    "w": "J.",
+    "start": 16.811,
+    "end": 17.009
+   }
+  ]
+ },
+ {
+  "text": "Comprime los pulmones… y el aire lo expulsa.",
+  "start": 17.459,
+  "end": 20.46,
+  "words": [
+   {
+    "w": "Comprime",
+    "start": 17.459,
+    "end": 17.975
+   },
+   {
+    "w": "los",
+    "start": 17.975,
+    "end": 18.174
+   },
+   {
+    "w": "pulmones…",
+    "start": 18.174,
+    "end": 18.69
+   },
+   {
+    "w": "y",
+    "start": 18.99,
+    "end": 19.189
+   },
+   {
+    "w": "el",
+    "start": 19.189,
+    "end": 19.388
+   },
+   {
+    "w": "aire",
+    "start": 19.388,
+    "end": 19.745
+   },
+   {
+    "w": "lo",
+    "start": 19.745,
+    "end": 19.944
+   },
+   {
+    "w": "expulsa.",
+    "start": 19.944,
+    "end": 20.46
+   }
+  ]
+ },
+ {
+  "text": "Hasta que salga, o pierda la conciencia. En niños, menos fuerza.",
+  "start": 20.91,
+  "end": 24.666,
+  "words": [
+   {
+    "w": "Hasta",
+    "start": 20.91,
+    "end": 21.267
+   },
+   {
+    "w": "que",
+    "start": 21.267,
+    "end": 21.466
+   },
+   {
+    "w": "salga,",
+    "start": 21.466,
+    "end": 21.824
+   },
+   {
+    "w": "o",
+    "start": 21.924,
+    "end": 22.122
+   },
+   {
+    "w": "pierda",
+    "start": 22.122,
+    "end": 22.48
+   },
+   {
+    "w": "la",
+    "start": 22.48,
+    "end": 22.679
+   },
+   {
+    "w": "conciencia.",
+    "start": 22.679,
+    "end": 23.195
+   },
+   {
+    "w": "En",
+    "start": 23.295,
+    "end": 23.493
+   },
+   {
+    "w": "niños,",
+    "start": 23.493,
+    "end": 23.851
+   },
+   {
+    "w": "menos",
+    "start": 23.951,
+    "end": 24.308
+   },
+   {
+    "w": "fuerza.",
+    "start": 24.308,
+    "end": 24.666
+   }
+  ]
+ },
+ {
+  "text": "¿Lo sabías? Comenta sí o no.",
+  "start": 25.116,
+  "end": 26.885,
+  "words": [
+   {
+    "w": "¿Lo",
+    "start": 25.116,
+    "end": 25.315
+   },
+   {
+    "w": "sabías?",
+    "start": 25.315,
+    "end": 25.672
+   },
+   {
+    "w": "Comenta",
+    "start": 25.772,
+    "end": 26.288
+   },
+   {
+    "w": "sí",
+    "start": 26.288,
+    "end": 26.487
+   },
+   {
+    "w": "o",
+    "start": 26.487,
+    "end": 26.686
+   },
+   {
+    "w": "no.",
+    "start": 26.686,
+    "end": 26.885
+   }
+  ]
+ },
+ {
+  "text": "¿Apuntes que no terminan nunca? Élite Bomberos: temario resumido, organizado y actualizado, por 75 euros al mes.",
+  "start": 27.335,
+  "end": 36.695,
+  "words": [
+   {
+    "w": "¿Apuntes",
+    "start": 27.335,
+    "end": 27.975
+   },
+   {
+    "w": "que",
+    "start": 27.975,
+    "end": 28.215
+   },
+   {
+    "w": "no",
+    "start": 28.215,
+    "end": 28.455
+   },
+   {
+    "w": "terminan",
+    "start": 28.455,
+    "end": 29.095
+   },
+   {
+    "w": "nunca?",
+    "start": 29.095,
+    "end": 29.535
+   },
+   {
+    "w": "Élite",
+    "start": 29.635,
+    "end": 30.275
+   },
+   {
+    "w": "Bomberos:",
+    "start": 30.275,
+    "end": 30.915
+   },
+   {
+    "w": "temario",
+    "start": 31.095,
+    "end": 31.735
+   },
+   {
+    "w": "resumido,",
+    "start": 31.735,
+    "end": 32.575
+   },
+   {
+    "w": "organizado",
+    "start": 32.675,
+    "end": 33.715
+   },
+   {
+    "w": "y",
+    "start": 33.715,
+    "end": 33.955
+   },
+   {
+    "w": "actualizado,",
+    "start": 33.955,
+    "end": 34.995
+   },
+   {
+    "w": "por",
+    "start": 35.095,
+    "end": 35.335
+   },
+   {
+    "w": "75",
+    "start": 35.335,
+    "end": 35.775
+   },
+   {
+    "w": "euros",
+    "start": 35.775,
+    "end": 36.215
+   },
+   {
+    "w": "al",
+    "start": 36.215,
+    "end": 36.455
+   },
+   {
+    "w": "mes.",
+    "start": 36.455,
+    "end": 36.695
+   }
+  ]
+ }
+]

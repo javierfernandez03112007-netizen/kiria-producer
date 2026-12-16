@@ -1,0 +1,29 @@
+{
+ "formato": "heimlich",
+ "estilo": "app",
+ "voz": {
+  "tempo": 1.0,
+  "count": 0,
+  "count_line": 0,
+  "cortar": false,
+  "pause_def": 0.45
+ },
+ "realce": [
+  "marca",
+  "prueba"
+ ],
+ "portada": {
+  "titulo": "¿DÓNDE VA EL PUÑO?",
+  "etiqueta": "MANIOBRA DE HEIMLICH",
+  "t": 1.0,
+  "oscurecer": true
+ },
+ "mezcla": {
+  "sfx": 0.85,
+  "ganancia": 0.0
+ },
+ "cues": {
+  "marca": ["Élite", 1, 8],
+  "prueba": ["75", 1, 8]
+ }
+}
