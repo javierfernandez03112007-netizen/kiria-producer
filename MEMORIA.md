@@ -835,6 +835,19 @@ datos oficiales, respuesta al final y pregunta de bando al cierre («¿abogado o
   a montar (en esta máquina, 3 procesos a PR 1 van a ≈ 40 s por fotograma cada uno, ≈ 13 min para 58: una máquina de ayuda tarda menos;
   para un trozo nuevo, apartar antes sus fotogramas de `out/frames` y poner en `out/base` el commit nuevo). Las rachas largas de «oscuro» que quedan son planos de espacio con algo
   pequeño moviéndose (el satélite que llega desde lejos a los 13,9 s, el final), no negros.
+  Publicado el 15-12 a las 10:09: 532 visualizaciones a las 10 h (el motor de 13 kilos tenía 3.109 a esa hora); 88 % pasa de 3 s, pero
+  12 s de media (el motor, 22 s). El arreglo del satélite de los 13,9 s ya no se puede aplicar.
+- **«El volante sin barra» (`projects/volante/`, guion del 16-12-2026; «steer-by-wire» del nuevo Mercedes EQS).** Datos (Notion, captura
+  del 15-12 a las 20:33): **el motor de 13 kilos es el mejor de diciembre con mucha diferencia: 231.988 visualizaciones en 83 h** (3.109 a las
+  11 h → 211.261 a las 35 h; sigue sumando ≈ 4.900 cada 12 h; 79 % pasa de 3 s; 1.617 compartidos), frente al ABS 77.011, el Tourbillon
+  17.961 y la Luna 10.371. Las carreras «por dentro» siguen sumando solas (Derecho 1,09 millones, +2.388 en 12 h; Industrial 728 mil,
+  +3.329). Se le propusieron el turbo eléctrico, la batería de 36 s y el airbag; 👤 **Javi (16-12): «algo innovador, tecnológico»** →
+  la dirección sin barra del EQS (opción desde 2026, de ZF): pieza nueva, por dentro, con «tú» y con miedo que resolver («¿y si falla?»).
+  Guion de 10 frases y 123 palabras (≈ 52 s) con tres ideas: la barra de siempre → ya no existe; el volante es un mando, un ordenador y un
+  motor en las ruedas; todo doble y, si fallara todo, gira con las ruedas de atrás y frenando cada rueda (Mercedes). Plan de imagen con
+  «LO NUNCA VISTO» por frase en `guion.txt` (estudio negro del motor; la señal como pulsos de luz por un cable: el hilo del vídeo). Fuentes en
+  `FUENTES.md` (las webs de Mercedes no abren desde aquí). Falta: la voz de Javi.
+  Ojo: la captura de métricas de las 08:33 del 16-12 no llegó a Notion (la tarea se lanzó, pero no escribió filas).
 - **«El ascensor de Otis» (`projects/ascensor/`, guion del 7-12-2026): Javi (6-12): «Vamos con el siguiente y por favor perfecto que sea
   de enganche que no puedas parar de verlo vamos a cambiar los inicios».** Tema: la idea recomendada que quedaba del 6-12 (quedan la primera
   radiografía y el código de barras). **Inicio nuevo** (`engine/HOOKS.md`, «Inicios nuevos»), sacado de Metricool del 7-12 («Reel Skip

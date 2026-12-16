@@ -1,0 +1,87 @@
+EL VOLANTE SIN BARRA (dirección por cable, «steer-by-wire») · guion y plan de imagen (16-12-2026) · ≈ 52 s
+
+Por qué este tema: Javi (16-12): «algo innovador, tecnológico». Datos de Metricool (captura del 15-12, 20:33): el motor de 13 kilos lleva
+231.988 visualizaciones en 83 h (el mejor de diciembre con mucha diferencia; sigue sumando ≈ 4.900 cada 12 h; 79 % pasa de 3 s) frente al
+ABS 77.011, el Tourbillon 17.961 y la Luna 10.371. Se sigue con su base: una pieza nueva de coche, por dentro, sin historia de personas
+(Javi, 8-12), con la regla 5 de `engine/REGLAS.md` (pocas ideas, despacio, todo espectacular) y el arranque directo con la marca (Javi, 10-12).
+La pieza: la dirección «steer-by-wire» del nuevo Mercedes EQS (opción desde 2026; la fabrica ZF; ver FUENTES.md). No hay barra entre el
+volante y las ruedas: sensores, ordenadores y un motor en el eje delantero.
+
+TRES ideas, cada una con ≈ 6–7 s y la pieza funcionando de verdad:
+  (1) lo normal: el volante gira una barra de acero que mueve las ruedas → en este, la barra no existe;
+  (2) cómo funciona: el volante es un mando (sensor) → un ordenador → un motor junto a las ruedas;
+  (3) la respuesta a «¿y si falla?»: todo doble (si una señal se corta, sigue la otra) y, si fallara todo, gira con las ruedas de atrás y
+      frenando cada rueda por separado.
+Bucle abierto: «¿Y si falla? Al final te lo digo.» (≈ 3,5 s) → la respuesta en las frases 8 y 9 (≈ 34–48 s), con el mejor plano.
+Re-hook (frase 7): «de tope a tope, menos de media vuelta» (170°; un volante normal da unas dos vueltas y media).
+
+MUNDO: el estudio negro del motor de 13 kilos (suelo de espejo oscuro y dos tiras de luz largas: los metales se leen por sus reflejos).
+Volante de cuero negro y aluminio, barra de acero pulido, ruedas oscuras con discos de freno. El coche nunca de cerca: dibujado con líneas
+de luz o de cristal (rayos X). El hilo de todo el vídeo: LA SEÑAL, pulsos de luz blanca que corren por un cable fino (lo invisible, a la
+vista), como el polvo de hierro del motor. El único color: el cobre del motor de la dirección (naranja al recibir corriente) y los discos de
+freno al rojo en la frase 9.
+Cámara: una sola y continua; tranquila, con UN acento por idea (`engine/REFERENCIAS.md`); cortes escondidos en la oscuridad.
+
+VOZ: 123 palabras, 10 frases. Danny a 0,9–0,95 → ≈ 50 s de voz + silencios cortos (‖) ≈ 52–53 s. Tiempos aproximados hasta tener la voz.
+
+1 [CLAVE · gancho · 0,0–3,2 s] «Mercedes ha desconectado el volante de las ruedas.» ‖ 0,3 s
+  Fotograma 0: un volante flota en el estudio negro y gira solo; metro y medio delante, las dos ruedas delanteras giran A LA VEZ que él,
+  sin nada que las una. Solo una línea fina de pulsos de luz chispea en el aire entre los dos cada vez que gira. La cámara pasa justo por
+  el hueco donde debería estar la barra (su contorno, en línea discontinua).
+  LO NUNCA VISTO: un volante que mueve unas ruedas a distancia, sin tocarlas.
+  «desconectado» → la línea discontinua de la barra se borra de un tirón.
+
+2 [CLAVE · la pregunta · 3,5–6,3 s] «¿Y si falla? Al final te lo digo.» ‖ 0,4 s
+  «falla» → la línea de luz parpadea con un chasquido eléctrico y se apaga 3 fotogramas: las ruedas tiemblan. Un solo empujón de cámara
+  hacia ellas (el acento de la tensión). Vuelve la luz.
+
+3 [CLAVE · idea 1, lo normal · 6,7–12,4 s] «En tu coche, el volante gira una barra de acero que mueve las ruedas.» ‖ 0,3 s
+  «coche» → alrededor de las piezas se dibuja un coche con líneas de luz que se vuelve de cristal (rayos X, como el motor de 13 kilos).
+  «barra de acero» → dentro aparece la barra de un coche normal y une el volante con el eje delantero; la cámara baja pegada a ella, a su
+  escala, mientras gira.
+  «mueve las ruedas» → abajo, el piñón empuja la cremallera, que se desliza y gira las ruedas. Etiquetas finas con línea: «• BARRA DE
+  ACERO», «• CREMALLERA».
+  LO NUNCA VISTO: ir montado en la barra de la dirección hasta los engranajes.
+
+4 [CLAVE · la transformación · 12,7–15,5 s] «En este, esa barra ya no existe.» ‖ 0,4 s
+  «ya no existe» → la barra se deshace en polvo de acero de abajo arriba y el polvo sale volando; el volante queda flotando, sin nada.
+  LO NUNCA VISTO: la pieza que siempre ha estado ahí, desapareciendo.
+
+5 [CLAVE · idea 2a · 15,9–21,6 s] «El volante es como el mando de una consola: solo dice cuánto lo giras.» ‖ 0,4 s
+  «mando de una consola» → el volante se transforma en un mando de consola genérico (sin marca) con su palanca, y vuelve a ser volante.
+  «cuánto lo giras» → un anillo-sensor detrás del volante se enciende y de él salen números que cambian con el giro («32°», EJEMPLO).
+  LO NUNCA VISTO: el instante en que un giro de las manos se convierte en un número.
+
+6 [CLAVE · idea 2b · 22,0–27,3 s] «Un ordenador lo lee… y un motor junto a las ruedas las gira.» ‖ 0,5 s
+  «ordenador» → los números se vuelven pulsos de luz que corren por el cable; la cámara va DENTRO del cable con ellos, a su escala, hasta
+  una caja negra que se abre en despiece: los chips se encienden. «• ORDENADOR».
+  «motor junto a las ruedas» → los pulsos llegan a un motor eléctrico en el eje delantero (despiece: el cobre de sus bobinas se pone
+  naranja, guiño al motor de 13 kilos); el motor mueve la cremallera y las ruedas giran. «• MOTOR».
+
+7 [CLAVE · re-hook · 27,8–33,9 s] «Para aparcar ya no cruzas las manos: de tope a tope, menos de media vuelta.» ‖ 0,4 s
+  Plano cenital: el coche de líneas de luz entra en un hueco de aparcamiento. A un lado, el fantasma de un volante normal da vueltas y
+  vueltas; al otro, el volante nuevo gira poco y las ruedas llegan al tope.
+  «de tope a tope» → arco de cota alrededor del volante con «170°»; marca de «MEDIA VUELTA · 180°» que no llega a tocar.
+
+8 [CLAVE · LA RESPUESTA, 1 · 34,3–40,4 s] «¿Y si falla? Lo lleva todo doble: si una señal se corta, la otra sigue.» ‖ 0,4 s
+  «doble» → el cable se abre en DOS cables paralelos, cada uno con sus pulsos, dos ordenadores y la batería de reserva encendida.
+  «se corta» → una cuchilla corta un cable con chispa: sus pulsos se apagan.
+  «la otra sigue» → el otro sigue llevando pulsos y las ruedas siguen girando igual.
+  LO NUNCA VISTO: cortar la dirección de un coche en marcha… y que siga girando.
+
+9 [CLAVE · LA RESPUESTA, 2 (el mejor plano) · 40,8–48,1 s] «Y si fallara todo, aún puede girar: con las ruedas de atrás… y frenando
+  cada rueda por separado.» ‖ 0,5 s
+  «fallara todo» → se corta el segundo cable: todo a oscuras y en silencio 0,2 s.
+  «ruedas de atrás» → la cámara barre hacia atrás: las ruedas traseras giran solas («10°»).
+  «frenando cada rueda por separado» → los discos de freno se ponen al rojo uno a uno y el coche de líneas de luz dibuja la curva sin volante.
+  LO NUNCA VISTO: un coche que gira sin dirección.
+
+10 [CIERRE · 48,6–53,1 s] «¿Tú te fiarías? Mándaselo a quien no se subiría ni loco.»
+  El coche se endereza; la cámara vuelve a la cabina, al volante que flota y gira solo con la línea de luz: bucle con el fotograma 0.
+
+SONIDO (solo biblioteca del canal, uno por suceso, cortado al terminar): chasquido eléctrico de la señal; zumbido corto del motor de la
+dirección; polvo de acero que se va (soplido); corte con chispa; silencio de 0,2 s; frenada suave. Sin música. −15 LUFS.
+
+ANTES DE CONSTRUIR TODO: fotogramas de estilo de las frases 1, 4, 6 y 9 para Javi.
+ANTES DE ENTREGAR: medir la atención en la vista previa (ningún tramo de más de 1,5 s sin cambio visible ni más de 3 s con el mismo
+encuadre sin que pase algo nuevo), `engine/saltos.py` y `RACHAS=1 brillo.py`.

@@ -1,0 +1,10 @@
+[serious] Mercedes ha desconectado el volante… [intrigued] de las ruedas.
+[worried] ¿Y si falla? [mischievously] Al final te lo digo.
+[calm] En tu coche, el volante gira una barra de acero… [confident] que mueve las ruedas.
+[serious] En este, esa barra… [impressed] ya no existe.
+[intrigued] El volante es como el mando de una consola: [confident] solo dice cuánto lo giras.
+[calm] Un ordenador lo lee… [impressed] y un motor junto a las ruedas las gira.
+[excited] Para aparcar ya no cruzas las manos: [impressed] de tope a tope, menos de media vuelta.
+[serious] ¿Y si falla? [confident] Lo lleva todo doble: si una señal se corta, la otra sigue.
+[serious] Y si fallara todo, aún puede girar: [impressed] con las ruedas de atrás… y frenando cada rueda por separado.
+[mischievously] ¿Tú te fiarías? Mándaselo a quien no se subiría ni loco.
