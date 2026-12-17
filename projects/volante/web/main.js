@@ -166,6 +166,14 @@ let K = null, E = null, P = null, C = null;
 // detrás de lo que se mira (recorta las siluetas: el neumático, el aro del volante) y una principal suave arriba a un lado de la cámara
 const LUZ = { contra: new THREE.DirectionalLight(0xffffff, 0), clave: new THREE.DirectionalLight(0xffffff, 0), suelo: new THREE.DirectionalLight(0xffffff, 0) };
 for (const l of Object.values(LUZ)) { scene.add(l); scene.add(l.target); }
+// (versión 2b, Javi: «un poco más vistoso todo») COLOR: la contra (las siluetas) azul eléctrico, la principal cálida y la de abajo violeta,
+// con la misma luminancia que antes (k); un punto más de exposición y de florecido. Los colores van en lineal.
+const LOOK = {
+  contra: new THREE.Color(0.40, 0.70, 1.0), kContra: 1.5, clave: new THREE.Color(1.0, 0.84, 0.66), kClave: 1.15,
+  suelo: new THREE.Color(0.62, 0.42, 1.0), kSuelo: 1.9, expo: 1.15, bloom: 1.6,
+};
+window.LOOK = LOOK;
+LUZ.contra.color.copy(LOOK.contra); LUZ.clave.color.copy(LOOK.clave); LUZ.suelo.color.copy(LOOK.suelo);
 const _fl = new THREE.Vector3(), _rt = new THREE.Vector3(), _ob = new THREE.Vector3(), _up = new THREE.Vector3(0, 1, 0);
 function luces(r) {
   cam.updateMatrixWorld(); cam.getWorldDirection(_fl);
@@ -173,9 +181,9 @@ function luces(r) {
   const L = { contra: 3.2, clave: 0.9, suelo: 0.35, lado: 1, ...(r.luces || {}) };
   _ob.copy(cam.position).addScaledVector(_fl, L.dist ?? 2.2);
   const f = _fl.clone().setY(0).normalize();
-  LUZ.contra.position.copy(_ob).addScaledVector(f, 6).addScaledVector(_up, 3.2).addScaledVector(_rt, 2.2 * L.lado); LUZ.contra.target.position.copy(_ob); LUZ.contra.intensity = L.contra;
-  LUZ.clave.position.copy(_ob).addScaledVector(f, -4).addScaledVector(_up, 5).addScaledVector(_rt, -3.5 * L.lado); LUZ.clave.target.position.copy(_ob); LUZ.clave.intensity = L.clave;
-  LUZ.suelo.position.copy(_ob).addScaledVector(f, -2).addScaledVector(_up, -1.2).addScaledVector(_rt, 1.0 * L.lado); LUZ.suelo.target.position.copy(_ob); LUZ.suelo.intensity = L.suelo;
+  LUZ.contra.position.copy(_ob).addScaledVector(f, 6).addScaledVector(_up, 3.2).addScaledVector(_rt, 2.2 * L.lado); LUZ.contra.target.position.copy(_ob); LUZ.contra.intensity = L.contra * LOOK.kContra;
+  LUZ.clave.position.copy(_ob).addScaledVector(f, -4).addScaledVector(_up, 5).addScaledVector(_rt, -3.5 * L.lado); LUZ.clave.target.position.copy(_ob); LUZ.clave.intensity = L.clave * LOOK.kClave;
+  LUZ.suelo.position.copy(_ob).addScaledVector(f, -2).addScaledVector(_up, -1.2).addScaledVector(_rt, 1.0 * L.lado); LUZ.suelo.target.position.copy(_ob); LUZ.suelo.intensity = L.suelo * LOOK.kSuelo;
 }
 function direccion(t, tv = t) {   // t = segundo de la escena; tv = segundo del vídeo (la cámara va con él: planos.js)
   const r = { rotulos: [], mb: 8, exposicion: 1.0, negro: 1, dof: null, tv };
@@ -291,8 +299,8 @@ function renderFrame(r0, pinta) {
     P.sube.uniforms.t.value = s.texture; P.sube.uniforms.b.value = P.niv[i].d.texture; P.sube.uniforms.px.value.set(1 / s.width, 1 / s.height); P.sube.uniforms.kb.value = 1;
     pasa(P.sube, P.niv[i].u);
   }
-  P.fin.uniforms.kB.value = 0.05 * kb; P.fin.uniforms.negro.value = r0.negro ?? 1; P.fin.uniforms.semilla.value = (r0.t || 0) * 37.0 % 100;
-  renderer.toneMappingExposure = r0.exposicion ?? 1.0;
+  P.fin.uniforms.kB.value = 0.05 * kb * LOOK.bloom; P.fin.uniforms.negro.value = r0.negro ?? 1; P.fin.uniforms.semilla.value = (r0.t || 0) * 37.0 % 100;
+  renderer.toneMappingExposure = (r0.exposicion ?? 1.0) * LOOK.expo;
   pasa(P.fin, null);
 }
 

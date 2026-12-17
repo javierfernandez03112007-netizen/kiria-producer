@@ -155,13 +155,13 @@ export function buildCoche(S, padre, o = {}) {
   const G = new THREE.Group(); G.name = 'carroceria'; padre.add(G);
   const UC = corteUniformes(); UC.uEsf.value = 1; UC.uBanda.value = 0.06; UC.uBrilloCol.value.setRGB(0.75, 0.88, 1.0);
   const geo = loft(zsCarroceria(Math.round(150 * q) + 40));
-  const vidrio = cristalMat({ cara: 0.010, borde: 0.16, rim: 0.50, refl: 0.35, potRim: 3.0, lado: THREE.FrontSide });
+  const vidrio = cristalMat({ cara: 0.010, borde: 0.16, rim: 0.50, refl: 0.35, potRim: 3.0, lado: THREE.FrontSide, rimCol: [0.50, 0.80, 1.0] });
   const carroceria = new THREE.Mesh(geo, conPasos(corteMat(vidrio, UC, +1))); carroceria.renderOrder = 9; G.add(carroceria);
   const giraLuz = conEntorno(G, entornoProducto(S.renderer));
 
   // ---- LÍNEAS DE LUZ: ola desde el volante (reloj = s desde que empieza; velocidad VL)
   const VL = 3.2, H0 = DC.heroe;
-  const lin = lineasLuz({ px: 1.05, profundidad: true, orden: 14, nombre: 'lineasCoche', anchoPunta: 0.07, decae: 0.30 });
+  const lin = lineasLuz({ px: 1.05, profundidad: true, orden: 14, nombre: 'lineasCoche', anchoPunta: 0.07, decae: 0.30, col: [0.50, 0.82, 1.0] });   // (2b) líneas azul eléctrico
   const C1 = [0.80, 0.90, 1.0], C2 = [1.0, 0.24, 0.16];
   const ola = P => P.map(p => p.distanceTo(H0) / VL);
   const pon = (P, k = 1, ancho = 1, col = C1) => { if (P.length > 1) lin.trazo(P, { ts: ola(P), k, ancho, col }); };

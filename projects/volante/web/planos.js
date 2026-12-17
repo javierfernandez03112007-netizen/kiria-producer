@@ -290,9 +290,9 @@ function tramos(Kk, t) {
   }
   return Kk[Kk.length - 1].slice(1);
 }
-function ambiente(t, r, giroLuz) {
+function ambiente(t, r, giroLuz, fondo = 1) {      // fondo: el halo de color del horizonte (versión 2b); se apaga con el apagón de la 9
   const a = tramos(AMB, t);
-  K.E.set({ centro: V(a[0], 0, a[1]), altura: a[2], sombra: a[3], charco: a[4], giroLuz });
+  K.E.set({ centro: V(a[0], 0, a[1]), altura: a[2], sombra: a[3], charco: a[4], giroLuz, fondo });
   r.luces = { contra: a[5], clave: a[6], suelo: a[7], lado: a[8] };
   r.umbral = 1.0; r.bloom = 1.25;
   // el gancho (y la vuelta a él al final) con un punto más de luz: es el fotograma que decide si se quedan (sin saltos: entra y sale suave)
@@ -548,7 +548,7 @@ function frase9(t, r) {
   // el coche vuelve a dibujarse (más deprisa) en «aún puede girar»
   const vl = t - T.vuelve9;
   C.set({ lineas: vl > 0 ? vl * 1.4 : -1, reposo: 0.45, cristal: vl > 0.45 ? (vl - 0.45) * 1.3 : -1, vidrio: 1 - 0.65 * ven(t, 37.1, 37.45, 38.2, 38.7), apaga: 1, t, giroLuz: st.giroLuz });
-  ambiente(t, r, st.giroLuz);
+  ambiente(t, r, st.giroLuz, 1 - 0.8 * apagon);
   // el apagón es que se mueren las luces (cables, chips, batería) y la imagen baja un poco: con 0,62 la media del fotograma caía a 2,4
   // durante 1 s (58 fotogramas «oscuros»; regla de Javi: como mucho 3–4); con 0,2 queda entre 6,4 y 9,1 y las cajas muertas se ven
   r.exposicion = 1 - 0.2 * apagon;

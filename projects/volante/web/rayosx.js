@@ -82,7 +82,7 @@ export function lineasLuz(o = {}) {
     // un trazo: polilínea que se dibuja de t0 a t1 (proporcional a su largo)
     trazo(P, e = {}) {
       if (P.length < 2) return;
-      const t0 = e.t0 ?? 0, t1 = e.t1 ?? t0 + 0.5, k = e.k ?? 1, an = e.ancho ?? 1, col = e.col || [1.0, 0.96, 0.90];
+      const t0 = e.t0 ?? 0, t1 = e.t1 ?? t0 + 0.5, k = e.k ?? 1, an = e.ancho ?? 1, col = e.col || o.col || [1.0, 0.96, 0.90];
       const Ls = [0]; for (let i = 1; i < P.length; i++) Ls.push(Ls[i - 1] + P[i].distanceTo(P[i - 1]));
       const tot = Ls[Ls.length - 1] || 1;
       // e.ts: un instante por punto (p. ej. una ola que sale de un sitio: cada tramo se enciende de su punta más temprana a la otra)

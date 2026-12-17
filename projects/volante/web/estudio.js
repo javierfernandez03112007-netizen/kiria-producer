@@ -46,6 +46,7 @@ const SUELO = {
     centro: { value: new THREE.Vector3() }, charco: { value: 0.012 }, charcoR: { value: 0.75 },
     sombra: { value: 0.0 }, sombraR: { value: 0.22 }, lejos: { value: new THREE.Vector2(1.2, 4.5) },
     base: { value: new THREE.Color(0.0016, 0.0016, 0.0018) },
+    bA: { value: new THREE.Color(0, 0, 0) }, bB: { value: new THREE.Color(0, 0, 0) }, bK: { value: 0 }, bGiro: { value: 0 },
   },
   vertexShader: /* glsl */`
     uniform mat4 textureMatrix; varying vec4 vUv; varying vec3 vW;
@@ -60,6 +61,7 @@ const SUELO = {
   fragmentShader: /* glsl */`
     uniform vec3 color; uniform sampler2D tDiffuse; varying vec4 vUv; varying vec3 vW;
     uniform vec2 px; uniform float borroso, fuerza, charco, charcoR, sombra, sombraR; uniform vec3 centro; uniform vec2 lejos; uniform vec3 base;
+    uniform vec3 bA, bB; uniform float bK, bGiro;
     #include <logdepthbuf_pars_fragment>
     void main() {
       #include <logdepthbuf_fragment>
@@ -76,9 +78,13 @@ const SUELO = {
       vec3 Vd = normalize(cameraPosition - vW);
       float fr = 0.22 + 0.78 * pow(1.0 - clamp(Vd.y, 0.0, 1.0), 4.0);
       float lej = 1.0 - smoothstep(lejos.x, lejos.y, d);
-      vec3 c = base + vec3(1.0) * charco * exp(-d * d / (charcoR * charcoR));
+      vec3 c = base + vec3(0.62, 0.82, 1.0) * charco * exp(-d * d / (charcoR * charcoR));     // (2b) el charco, azulado
       c *= 1.0 - sombra * exp(-d * d / (sombraR * sombraR));
       c += r * fuerza * fr * lej * (1.0 - 0.6 * sombra * exp(-d * d / (sombraR * sombraR * 0.5)));
+      // (2b) bruma del color del fondo a lo lejos: el suelo se funde con el halo del horizonte
+      vec3 dl = vW - cameraPosition; float dc = length(dl.xz);
+      float az = atan(dl.x, dl.z) + bGiro;
+      c += mix(bA, bB, 0.5 + 0.5 * sin(az)) * bK * 0.92 * smoothstep(1.5, 30.0, dc);
       gl_FragColor = vec4(c, 1.0);
       #include <tonemapping_fragment>
       #include <colorspace_fragment>
@@ -107,12 +113,16 @@ export async function buildEstudio(S, o = {}) {
     [[0.0, 0.55, -6.0], 7.0, 0.5, 2.6, 0],                // tira baja y ancha, casi en el horizonte: las caras planas vistas a ras
                                                           // (imanes en el macro, el suelo del túnel) brillan a lo lejos y se apagan cerca
   ];
+  // (versión 2b, «más vistoso») las tiras con color, con la misma luminancia: la vertical de la izquierda azul eléctrico, la de contra de la
+  // derecha ámbar, el rebote de abajo violeta y la baja del horizonte azulada; la caja y la cenital, blancas (un poco frías)
+  const COL = o.colores ?? [[0.92, 0.96, 1.0], [1, 1, 1], [0.40, 0.72, 1.0, 1.45], [1.0, 0.58, 0.30, 1.5], [0.62, 0.45, 1.0, 1.8], [0.55, 0.80, 1.0, 1.25]];
   const tirasEnv = [];
   const tc = texCaja();
-  for (const [p, w, h, I, gz, tipo] of TIRAS) {
-    const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map: tipo === 'caja' ? tc : tt, color: new THREE.Color(I, I, I), side: THREE.DoubleSide }));
+  TIRAS.forEach(([p, w, h, I, gz, tipo], i) => {
+    const c = COL[i] || [1, 1, 1], k = I * (c[3] ?? 1);
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map: tipo === 'caja' ? tc : tt, color: new THREE.Color(c[0] * k, c[1] * k, c[2] * k), side: THREE.DoubleSide }));
     m.position.set(...p); m.lookAt(0, 0, 0); if (gz) m.rotateZ(gz); env.add(m); tirasEnv.push(m);
-  }
+  });
   const pm = new THREE.PMREMGenerator(renderer);
   const envRT = pm.fromScene(env, 0, 0.1, 100); pm.dispose();
   scene.environment = envRT.texture; scene.environmentIntensity = o.entorno ?? 1.0;
@@ -120,12 +130,33 @@ export async function buildEstudio(S, o = {}) {
   // (las tiras NO están en la escena: el suelo de espejo solo refleja la pieza, el polvo y las letras; fondo negro limpio)
   const tirasEsc = new THREE.Group();
 
+  // ---- (versión 2b, «más vistoso») el fondo ya no es negro plano: una cúpula lejana con un halo de color justo encima del horizonte
+  // (azul eléctrico que vira a violeta según hacia dónde mire la cámara: al girar alrededor del coche el fondo cambia de color despacio).
+  // Lo más claro está en el horizonte y se apaga hacia arriba; el suelo (muy grande: su borde cae en el horizonte) se va tiñendo del mismo
+  // color a lo lejos, así no queda una franja negra entre el suelo y el fondo. Va en el mundo (no pegada a la pantalla).
+  const UD = { cA: { value: new THREE.Color(0.010, 0.040, 0.080) }, cB: { value: new THREE.Color(0.040, 0.014, 0.070) }, k: { value: o.fondo ?? 1 }, giro: { value: 0 } };
+  const domo = new THREE.Mesh(new THREE.SphereGeometry(26, 64, 32), new THREE.ShaderMaterial({
+    uniforms: UD, side: THREE.BackSide, depthWrite: false,
+    vertexShader: 'varying vec3 vD; void main(){ vD = (modelMatrix * vec4(position, 1.0)).xyz - cameraPosition; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',   // dirección vista desde la cámara: el halo siempre en SU horizonte
+    fragmentShader: `uniform vec3 cA, cB; uniform float k, giro; varying vec3 vD;
+      void main(){
+        vec3 d = normalize(vD);
+        float e = d.y, a = atan(d.x, d.z) + giro;
+        // lo más claro, en el horizonte; por debajo, igual de claro: en los planos altos el suelo acaba (plano lejano, 60 m) un poco antes
+        // del horizonte y con la franja apagada quedaba una raya oscura entre el suelo teñido y el halo
+        float banda = exp(-pow(max(e, 0.0) / 0.26, 2.0));
+        gl_FragColor = vec4(mix(cA, cB, 0.5 + 0.5 * sin(a)) * banda * k, 1.0);
+      }`,
+  }));
+  domo.renderOrder = -10; domo.frustumCulled = false; domo.name = 'domo'; scene.add(domo);
+
   // ---- suelo de espejo oscuro
   const W = 1080, H = 1920, f = 3;
   const tw = Math.round(W * PR / f), th = Math.round(H * PR / f);
-  const suelo = new Reflector(new THREE.PlaneGeometry(40, 40), { textureWidth: tw, textureHeight: th, clipBias: 0.002, multisample: 0, shader: SUELO });
+  const suelo = new Reflector(new THREE.PlaneGeometry(240, 240), { textureWidth: tw, textureHeight: th, clipBias: 0.002, multisample: 0, shader: SUELO });
   suelo.rotateX(-Math.PI / 2); suelo.position.y = 0; suelo.renderOrder = -5; scene.add(suelo);
   const Uf = suelo.material.uniforms; Uf.px.value.set(1 / tw, 1 / th);
+  Uf.bA.value = UD.cA.value; Uf.bB.value = UD.cB.value;
   // el reflejo se pinta una vez por fotograma (no en cada subfotograma del desenfoque) y sin los objetos marcados
   const ocultos = new Set();
   const antes = suelo.onBeforeRender;
@@ -146,8 +177,9 @@ export async function buildEstudio(S, o = {}) {
       Uf.charcoR.value = 0.55 + alt * 0.8;
       Uf.sombra.value = (e.sombra ?? 0.55) * Math.exp(-alt * 1.2);
       Uf.sombraR.value = 0.13 + alt * 0.28;
-      Uf.fuerza.value = 0.62 * (e.reflejo ?? 1);
+      Uf.fuerza.value = 0.72 * (e.reflejo ?? 1);                    // (2b) el reflejo del suelo, un poco más fuerte
       scene.environmentRotation.set(0, e.giroLuz ?? 0, 0);
+      UD.k.value = e.fondo ?? 1; UD.giro.value = e.giroLuz ?? 0; Uf.bK.value = UD.k.value; Uf.bGiro.value = UD.giro.value;
       scene.environmentIntensity = e.luz ?? 1.0;
     },
   };

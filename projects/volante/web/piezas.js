@@ -86,7 +86,8 @@ function materiales() {
     goma: new THREE.MeshStandardMaterial({ color: 0x29292d, metalness: 0, roughness: 0.56 }),
     llanta: new THREE.MeshStandardMaterial({ color: 0x9fa3a9, metalness: 1, roughness: 0.22, side: THREE.DoubleSide }),
     llantaOsc: new THREE.MeshStandardMaterial({ color: 0x121316, metalness: 0.6, roughness: 0.5 }),
-    pinza: new THREE.MeshStandardMaterial({ color: 0x26272a, metalness: 0.6, roughness: 0.38 }),
+    // (2b, «más vistoso») pinzas de freno rojas lacadas (como las de un coche deportivo): el punto de color de las ruedas
+    pinza: new THREE.MeshPhysicalMaterial({ color: new THREE.Color(0.52, 0.030, 0.018), metalness: 0.0, roughness: 0.30, clearcoat: 1, clearcoatRoughness: 0.08 }),
     cobre: new THREE.MeshStandardMaterial({ color: 0xc0703a, metalness: 1, roughness: 0.30, emissive: 0x000000 }),
     hierro: new THREE.MeshStandardMaterial({ color: 0x5a5d62, metalness: 1, roughness: 0.42 }),
     plastico: new THREE.MeshPhysicalMaterial({ color: 0x25262a, roughness: 0.42, metalness: 0, clearcoat: 0.3, clearcoatRoughness: 0.4 }),
@@ -422,7 +423,7 @@ function cable(M, puntos, o = {}) {
   G.add(nucleo);
   const uP = {
     t: { value: 0 }, vel: { value: o.vel || 2.4 }, per: { value: o.per || 0.06 }, largo: { value: largo }, base: { value: 0.35 }, intens: { value: 1 },
-    uc: { value: 2 }, tc: { value: 1e9 }, hueco: { value: 0 }, ancho: { value: 0.11 }, uA: UCo.uA, uB: UCo.uB, uMax: UCo.uMax, act: { value: new Array(32).fill(0) }, col: { value: new THREE.Color(0.80, 0.90, 1.0) },
+    uc: { value: 2 }, tc: { value: 1e9 }, hueco: { value: 0 }, ancho: { value: 0.11 }, uA: UCo.uA, uB: UCo.uB, uMax: UCo.uMax, act: { value: new Array(32).fill(0) }, col: { value: new THREE.Color(0.30, 0.80, 1.0).multiplyScalar(1.35) },   // (2b) la señal, cian eléctrico
   };
   const pulsos = new THREE.Mesh(new THREE.TubeGeometry(cur, 400, (o.r || 0.0042) * 1.55, 10, false), new THREE.ShaderMaterial({
     uniforms: uP, vertexShader: VS_P, fragmentShader: FS_P, transparent: true, depthWrite: false,
