@@ -208,8 +208,9 @@ export function buildCoche(S, padre, o = {}) {
     UC.uPlano.value.set(cO.x, cO.y, cO.z, st.cristal < 0 ? -1 : st.cristal * VL * 1.15);
     UC.uKeep.value = 1; UC.uSemilla.value = (st.t * 60) % 97;
     UC.uBrillo.value = st.cristal > 0 && st.cristal < 1.4 ? 1.0 * (1 - sm(st.cristal, 0.6, 1.3)) : 0;
-    vidrio.userData.u.op.value = ap;
-    carroceria.visible = st.cristal > 0;
+    const kv = st.vidrio ?? 1;                       // el cristal se puede quitar (de cerca tapa las piezas): quedan las líneas
+    vidrio.userData.u.op.value = ap * kv;
+    carroceria.visible = st.cristal > 0 && kv > 0.002;
     giraLuz(st.giroLuz);
   };
   C.set({});

@@ -71,27 +71,28 @@ function materiales() {
   const g2 = U.ruido(64, 512, 4, 3, 11);
   const nCepillo = U.normalMap(U.blur(g2, 64, 512, 1, true), 64, 512, 0.8); nCepillo.repeat.set(1, 1);
   const M = {
-    cuero: new THREE.MeshPhysicalMaterial({ color: 0x1a1a1c, roughness: 0.50, metalness: 0, normalMap: nCuero, normalScale: new THREE.Vector2(0.45, 0.45),
+    cuero: new THREE.MeshPhysicalMaterial({ color: 0x252528, roughness: 0.48, metalness: 0, normalMap: nCuero, normalScale: new THREE.Vector2(0.45, 0.45),
       sheen: 0.5, sheenRoughness: 0.45, sheenColor: new THREE.Color(0.30, 0.30, 0.32) }),
     piano: new THREE.MeshPhysicalMaterial({ color: 0x050506, roughness: 0.16, metalness: 0, clearcoat: 1, clearcoatRoughness: 0.06 }),
     alu: new THREE.MeshStandardMaterial({ color: 0xd2d5d9, metalness: 1, roughness: 0.20, normalMap: nCepillo, normalScale: new THREE.Vector2(0.15, 0.15) }),
     acero: new THREE.MeshStandardMaterial({ color: 0xd8dbdf, metalness: 1, roughness: 0.13 }),
     aceroOsc: new THREE.MeshStandardMaterial({ color: 0x8e9196, metalness: 1, roughness: 0.30 }),
-    caja: new THREE.MeshStandardMaterial({ color: 0x34363a, metalness: 0.85, roughness: 0.36 }),
-    negro: new THREE.MeshStandardMaterial({ color: 0x141416, metalness: 0.4, roughness: 0.42 }),
-    goma: new THREE.MeshStandardMaterial({ color: 0x1c1c1f, metalness: 0, roughness: 0.62 }),
+    caja: new THREE.MeshStandardMaterial({ color: 0x44474c, metalness: 0.85, roughness: 0.34 }),
+    negro: new THREE.MeshStandardMaterial({ color: 0x1e1f22, metalness: 0.4, roughness: 0.40 }),
+    goma: new THREE.MeshStandardMaterial({ color: 0x29292d, metalness: 0, roughness: 0.56 }),
     llanta: new THREE.MeshStandardMaterial({ color: 0x9fa3a9, metalness: 1, roughness: 0.22, side: THREE.DoubleSide }),
     llantaOsc: new THREE.MeshStandardMaterial({ color: 0x121316, metalness: 0.6, roughness: 0.5 }),
     pinza: new THREE.MeshStandardMaterial({ color: 0x26272a, metalness: 0.6, roughness: 0.38 }),
     cobre: new THREE.MeshStandardMaterial({ color: 0xc0703a, metalness: 1, roughness: 0.30, emissive: 0x000000 }),
     hierro: new THREE.MeshStandardMaterial({ color: 0x5a5d62, metalness: 1, roughness: 0.42 }),
-    plastico: new THREE.MeshPhysicalMaterial({ color: 0x1b1c1f, roughness: 0.42, metalness: 0, clearcoat: 0.3, clearcoatRoughness: 0.4 }),
+    plastico: new THREE.MeshPhysicalMaterial({ color: 0x25262a, roughness: 0.42, metalness: 0, clearcoat: 0.3, clearcoatRoughness: 0.4 }),
     pcb: new THREE.MeshStandardMaterial({ color: 0x0b120e, metalness: 0.1, roughness: 0.55 }),
     chip: new THREE.MeshStandardMaterial({ color: 0x0b0b0c, metalness: 0.2, roughness: 0.32, emissive: 0x000000 }),
     luz: new THREE.MeshStandardMaterial({ color: 0x000000, metalness: 0, roughness: 1, emissive: new THREE.Color(0.85, 0.92, 1.0), emissiveIntensity: 0 }),
     cable: new THREE.MeshStandardMaterial({ color: 0x101012, metalness: 0.2, roughness: 0.38 }),
     hoja: new THREE.MeshStandardMaterial({ color: 0xe2e5e8, metalness: 1, roughness: 0.10 }),
   };
+  M.gomaR = new THREE.MeshPhysicalMaterial({ color: 0x29292d, metalness: 0, roughness: 0.56, specularIntensity: 1 });        // el neumático de las ruedas (aparte: las ruedas pueden quedar en penumbra)
   return M;
 }
 
@@ -224,7 +225,7 @@ function rueda(M, q) {
   const perfilN = [...fl.map(([x, z]) => [x, -z]).reverse(), ...hom.map(([x, z]) => [x, -z]).reverse(), ...banda, ...hom, ...fl];
   // dibujo de la banda (surcos): se ve rodar
   const gN = U.torno(perfilN, nr * 2);
-  gira.add(new THREE.Mesh(gN, M.goma));
+  gira.add(new THREE.Mesh(gN, M.gomaR));
   const aro = [[rLl + 0.012, -a + 0.012], [rLl, -a + 0.02], [rLl - 0.01, -a + 0.04], [rLl - 0.012, a - 0.05], [rLl - 0.004, a - 0.02], [rLl + 0.01, a - 0.006], [rLl + 0.014, a - 0.016]];
   gira.add(new THREE.Mesh(U.torno(aro, nr), M.llanta));
   const rad = [], zR = rr => a - 0.022 - 0.045 * (1 - rr / rLl) ** 1.5;
@@ -312,7 +313,7 @@ function cable(M, puntos, o = {}) {
   G.add(nucleo);
   const uP = {
     t: { value: 0 }, vel: { value: o.vel || 2.4 }, per: { value: o.per || 0.06 }, largo: { value: largo }, base: { value: 0.35 }, intens: { value: 1 },
-    uc: { value: 2 }, tc: { value: 1e9 }, hueco: { value: 0 }, ancho: { value: 0.11 }, uA: UCo.uA, uB: UCo.uB, uMax: { value: 1 }, act: { value: new Array(32).fill(0) }, col: { value: new THREE.Color(0.80, 0.90, 1.0) },
+    uc: { value: 2 }, tc: { value: 1e9 }, hueco: { value: 0 }, ancho: { value: 0.11 }, uA: UCo.uA, uB: UCo.uB, uMax: UCo.uMax, act: { value: new Array(32).fill(0) }, col: { value: new THREE.Color(0.80, 0.90, 1.0) },
   };
   const pulsos = new THREE.Mesh(new THREE.TubeGeometry(cur, 400, (o.r || 0.0042) * 1.55, 10, false), new THREE.ShaderMaterial({
     uniforms: uP, vertexShader: VS_P, fragmentShader: FS_P, transparent: true, depthWrite: false,
@@ -324,7 +325,8 @@ function cable(M, puntos, o = {}) {
   return {
     uDe,
     G, cur, largo, nucleo, pulsos, uP, UCo,
-    // e = { vis, nucleo, pulsos, act(te), corte: { u, t }, hueco (fracción) }
+    // e = { vis, nucleo (0 = sin el cable de goma: solo los pulsos), revela 0–1 (el cable se dibuja desde el volante), pulsos, act(te),
+    //       corte: { u, t }, hueco (fracción), esconde: [uA, uB] (tramo dentro de una caja) }
     set(e, t) {
       G.visible = (e.vis ?? 0) > 0.002;
       if (!G.visible) return;
@@ -336,7 +338,7 @@ function cable(M, puntos, o = {}) {
       uP.uc.value = e.corte ? e.corte.u : 2; uP.tc.value = e.corte ? e.corte.t : 1e9;
       uP.hueco.value = UCo.hueco.value = e.hueco || 0; UCo.uc.value = e.corte ? e.corte.u : 2;
       uP.base.value = e.base ?? 0.35;
-      UCo.uMax.value = e.nucleo === undefined ? 1 : e.nucleo * 1.001;
+      UCo.uMax.value = (e.revela ?? 1) * 1.001;
       if (e.esconde) { UCo.uA.value = e.esconde[0]; UCo.uB.value = e.esconde[1]; } else { UCo.uA.value = UCo.uB.value = 2; }
     },
   };
@@ -525,6 +527,7 @@ export function build(S, o = {}) {
 
   // ---- motor de la dirección por cable (en la cremallera, donde estaba el piñón): carcasa que se abre en dos, estátor de cobre, rotor
   const mot = new THREE.Group(); mot.name = 'motor'; piezas.add(mot);
+  const CMOT = V((D.MOT[0] + D.MOT[1]) / 2, D.yCr, D.zCr);       // el motor aparece y se recoge escalando desde aquí
   const motTapa = [], motCobre = [];
   {
     const [xa, xb] = D.MOT, R = D.rMot, xm = (xa + xb) / 2, L = xb - xa;
@@ -568,8 +571,12 @@ export function build(S, o = {}) {
       const br = new THREE.Mesh(cilEntre(V(0, -0.06, 0), V(lado * D.brazo[0], -0.06, D.brazo[1]), 0.010, 0.008, 14), M.aceroOsc); piv.add(br);
       const mg = new THREE.Mesh(U.torno([[0.0, -0.09], [0.045, -0.09], [0.05, -0.05], [0.05, 0.05], [0.045, 0.09], [0, 0.09]], 24).rotateX(-Math.PI / 2), M.caja); mg.position.x = lado * 0.01; piv.add(mg);
     }
-    ruedas.push({ ...w, piv, lado, del });
+    // el freno al rojo alumbra la llanta y el neumático por dentro (se ve también desde el lado de fuera del coche)
+    const luzFreno = new THREE.PointLight(0xff5a1a, 0, 1.4, 2); luzFreno.position.set(lado * (D.via - D.kp + 0.06), 0, 0); piv.add(luzFreno);
+    ruedas.push({ ...w, piv, lado, del, luzFreno });
   }
+  // materiales de las ruedas con su color de siempre: P.set({ ruedasLuz }) las deja en penumbra (fuera del foco del estudio)
+  const matsRueda = [M.llanta, M.llantaOsc, M.gomaR, M.pinza, ...ruedas.map(r => r.discoMat)].map(m => [m, m.color.clone()]);
 
   // ---- cable(s), ordenadores, batería, cuchillas, chispas
   const S0 = D.W0.clone().addScaledVector(D.dir, 0.076).addScaledVector(D.Y, -0.047);
@@ -637,7 +644,7 @@ export function build(S, o = {}) {
   }
 
   // ---- textos 3D: lectura del sensor, cotas, «10°»
-  const txt = { lectura: texto3D({ ancho: 0.20 }), cota: texto3D({ ancho: 0.26 }), media1: texto3D({ ancho: 0.24, h: 192 }), media2: texto3D({ ancho: 0.24, h: 192 }), trasera: texto3D({ ancho: 0.34 }) };
+  const txt = { lectura: texto3D({ ancho: 0.20 }), cota: texto3D({ ancho: 0.26 }), media1: texto3D({ ancho: 0.34, h: 192 }), media2: texto3D({ ancho: 0.24, h: 192 }), trasera: texto3D({ ancho: 0.34 }) };
   for (const m of Object.values(txt)) { m.visible = false; G.add(m); }
 
   // ---- arco de cota (los 170°) y marcas de media vuelta: líneas de luz alrededor del volante (en su plano)
@@ -669,7 +676,7 @@ export function build(S, o = {}) {
 
   // el escáner del mando: corte complementario en el volante (lado −1: se ve debajo del plano) y en el mando (+1)
   {
-    const UMan = corteUniformes(); UMan.uBanda.value = 0.014; UMan.uBrilloCol.value.setRGB(0.85, 0.92, 1.0);
+    const UMan = corteUniformes(); UMan.uBanda.value = 0.010; UMan.uBrilloCol.value.setRGB(0.85, 0.92, 1.0);
     const hechos = new Map();
     const corta = (obj, lado) => obj.traverse(m => {
       if (!m.isMesh) return;
@@ -725,7 +732,7 @@ export function build(S, o = {}) {
     if (P.UMan) {
       if (kM <= 0.001) P.UMan.uPlano.value.set(0, 1, 0, -1e3);    // todo volante
       if (kM >= 0.999) P.UMan.uPlano.value.set(0, 1, 0, 1e3);     // todo mando
-      P.UMan.uBrillo.value = kM > 0.001 && kM < 0.999 ? 2.5 : 0;
+      P.UMan.uBrillo.value = kM > 0.001 && kM < 0.999 ? 0.35 : 0;    // una raya fina de luz, no un fogonazo
       P.UMan.uSemilla.value = (t * 60) % 97;
     }
     VOL.fijo.visible = !normal && volVis > 0.002;
@@ -761,9 +768,15 @@ export function build(S, o = {}) {
     const crV = st.cremallera ?? 1;
     cr.visible = crV > 0.001;
     barra.position.x = s;
-    pinon.visible = normal;
+    pinon.visible = normal && !(P._polvo && t > P._polvo.t0 + 0.05);
     pinon.rotation.y = -s / D.rP;
     URevCr.uPlano.value.set(0, 1, 0, crV >= 0.999 ? 1e3 : -lerp(0.6, 0.2, crV));
+    // luz de las ruedas (1 = normal; menos = en penumbra: en los planos del volante quedan en el borde y no deben llamar la atención)
+    const kr = st.ruedasLuz ?? 1;
+    if (kr !== P._kr) {                  // penumbra de las ruedas: color, reflejos del entorno y (en la goma) también el brillo de las luces
+      P._kr = kr;
+      for (const [m, c] of matsRueda) { m.color.copy(c).multiplyScalar(kr); m.envMapIntensity = kr; if (m.isMeshPhysicalMaterial) m.specularIntensity = kr; }
+    }
     // ruedas: giro y rodadura; las bieletas de la rótula interior al brazo
     ruedas.forEach((r, i) => {
       r.piv.rotation.y = r.del ? dF : dR;
@@ -771,6 +784,7 @@ export function build(S, o = {}) {
       const h = (st.frenos || [])[i] || 0;
       r.discoMat.emissive.setRGB(1.0 * sm(h, 0.0, 0.5), 0.16 * sm(h, 0.3, 1.0) + 0.02 * h, 0.03 * sm(h, 0.6, 1.0));
       r.discoMat.emissiveIntensity = 7 * h * h;
+      r.luzFreno.intensity = 2.5 * h * h;
     });
     G.updateMatrixWorld(true);
     ruedas.slice(0, 2).forEach((r, i) => {
@@ -784,6 +798,7 @@ export function build(S, o = {}) {
     const mv = st.motor || {};
     mot.visible = !normal && (mv.vis ?? 1) > 0.002;
     if (mot.visible) {
+      const kv = eio(cl(mv.vis ?? 1)); mot.scale.setScalar(Math.max(1e-3, kv)); mot.position.copy(CMOT).multiplyScalar(1 - kv);
       const ab = eio(mv.abre ?? 0);
       motTapa[0].position.y = 0.075 * ab; motTapa[1].position.y = -0.060 * ab;
       motTapa[0].position.z = 0.02 * ab; motTapa[1].position.z = 0.02 * ab;
@@ -797,7 +812,7 @@ export function build(S, o = {}) {
       const v = e || {};
       E.G.visible = (v.vis ?? 0) > 0.002;
       if (!E.G.visible) continue;
-      E.G.scale.setScalar(lerp(0.6, 1, eio(v.vis ?? 0)));
+      E.G.scale.setScalar(Math.max(1e-3, eio(v.vis ?? 0)));
       E.tapa.position.y = 0.055 * eio(v.abre ?? 0);
       const ch = v.chips ?? 0;
       for (const l of E.chipsLuz) l.material.emissiveIntensity = 6 * ch;
@@ -806,7 +821,7 @@ export function build(S, o = {}) {
     {
       const v = st.bateria || {};
       bat.G.visible = (v.vis ?? 0) > 0.002;
-      bat.G.scale.setScalar(lerp(0.6, 1, eio(v.vis ?? 0)));
+      bat.G.scale.setScalar(Math.max(1e-3, eio(v.vis ?? 0)));
       bat.luz.material.emissiveIntensity = 7 * (v.luz ?? 0);
     }
     cuchillas.forEach((c, i) => {
