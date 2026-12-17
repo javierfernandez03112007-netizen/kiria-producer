@@ -27,6 +27,30 @@ const HUD = new THREE.Scene();                     // rótulos (encima de todo, 
 const S = { scene, cam, renderer, V, THREE, U, M, F, FIN, P: {} };
 window.S = S; window.END = FIN;
 
+// ------------------------------------------------------------------ EL RELOJ (versión 2, Javi: «hay varios parones»): la voz nueva tiene
+// las pausas más cortas; la escena sigue en sus segundos (historia.js) y cada fotograma del vídeo (n) se pinta en el segundo o = S(n) de la
+// escena (reloj.json, de reloj.py): velocidad 1 mientras se habla; en las pausas, más deprisa y sin tirones (H, velocidad 1 en los bordes).
+// Con window.CAMS (depuración y portada) no se usa: el t que se pide es ya el de la escena.
+let RELOJ = null;
+async function cargarReloj() {
+  try {
+    const r = await fetch(new URL('./reloj.json', import.meta.url)); if (!r.ok) throw new Error('HTTP ' + r.status);
+    RELOJ = await r.json(); window.END = RELOJ.fin_video;
+  } catch (e) { console.error('ERROR reloj.json (la escena va con el reloj del vídeo)', e); }
+}
+function escena(n) {
+  if (!RELOJ || window.CAMS) return n;
+  const T = RELOJ.tramos;
+  if (n <= T[0][0]) return n - T[0][0] + T[0][2];
+  for (const [n0, n1, o0, o1] of T) {
+    if (n > n1) continue;
+    const x = (n - n0) / (n1 - n0), r = (o1 - o0) / (n1 - n0);
+    return o0 + (n1 - n0) * ((2 - 2 * r) * x * x * x + (3 * r - 3) * x * x + x);
+  }
+  return T[T.length - 1][3] + (n - T[T.length - 1][1]);
+}
+window.escena = escena;
+
 // ------------------------------------------------------------------ RÓTULOS (como en el Tourbillon, en blanco: estudio negro)
 let FUENTE_OK = false;
 async function cargarFuente() {
@@ -277,6 +301,7 @@ async function build() {
   renderer.debug.onShaderError = (gl, prog, vs, fs) => { console.error('ERROR shader', gl.getProgramInfoLog(prog), gl.getShaderInfoLog(vs), gl.getShaderInfoLog(fs)); };
   await cargarFuente();
   await cargarTiempos();
+  await cargarReloj();
   E = await buildEstudio(S);
   P = PZ.build(S, { calidad: 1 }); scene.add(P.G); S.P.piezas = P;
   C = buildCoche(S, P.G); S.P.coche = C;
@@ -290,8 +315,8 @@ async function build() {
   await PL.preparar(K);
 }
 
-window.renderAt = t => {
-  const pinta = (dt = 0) => { const r = direccion(t + dt); r.t = t; return r; };
+window.renderAt = t => {          // t = segundo del vídeo (el obturador también: en las pausas la estela de movimiento sale más larga)
+  const pinta = (dt = 0) => { const r = direccion(escena(t + dt)); r.t = t; return r; };
   const r = pinta(0);
   renderFrame(r, pinta);
   // rótulos (con la cámara del centro del obturador)

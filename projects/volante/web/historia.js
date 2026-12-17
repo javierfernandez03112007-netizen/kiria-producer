@@ -1,6 +1,7 @@
-// «El volante sin barra»: LA HISTORIA EN EL TIEMPO. Las frases y las palabras clave salen de la voz de Javi (../tiempos.json, que
-// escribe ajustar_voz.py): si la voz se vuelve a ajustar, todo lo que pasa en la imagen se mueve con ella. Los valores de aquí abajo
-// son los de la voz del 17-12 (45,7 s) y solo se usan si no se puede leer el JSON.
+// «El volante sin barra»: LA HISTORIA EN EL TIEMPO DE LA ESCENA. Las frases y las palabras clave salen de la primera voz de Javi
+// (tiempos_escena.json: la de la primera entrega, 45,7 s). Desde la versión 2 la voz tiene las pausas más cortas (../tiempos.json) y el
+// vídeo pasa por la escena con su reloj (reloj.json, de reloj.py; main.js): aquí todo sigue en segundos de la escena. Los valores de aquí
+// abajo son los de ese JSON y solo se usan si no se puede leer.
 //   F[n] = [inicio, fin] de la frase n (1–10)       M.<clave> = segundo en que empieza esa palabra (M.<clave>Fin = en que acaba)
 export const F = [null, [0.0, 2.48], [2.98, 3.61], [4.51, 8.32], [9.32, 11.41], [12.91, 17.1], [18.0, 21.46], [22.96, 27.61], [28.71, 33.43],
   [34.33, 40.29], [41.99, 45.451]];
@@ -15,7 +16,7 @@ export const M = {
   fallara: 34.49, todo9: 35.13, puede: 35.91, girar: 36.15, ruedas9: 37.19, atras: 37.67, frenando: 38.39, cada: 39.11, rueda9: 39.27, separado: 39.83,
   fiarias: 42.22, mandaselo: 43.13, loco: 45.19,
 };
-export const FIN = 46.55;                     // fin del vídeo: voz hasta 45,45 s + cola; el último fotograma enlaza con el 0 (bucle)
+export const FIN = 46.55;                     // fin de la escena: voz hasta 45,45 s + cola; el último fotograma enlaza con el 0 (bucle)
 
 // palabras que se buscan en la voz: [clave, frase, palabra, cuál (1 = la primera)]
 const CLAVES = [
@@ -38,7 +39,7 @@ const limpia = s => s.toLowerCase().replace(/[…,.:;¿?¡!«»"]/g, '').trim();
 
 export async function cargarTiempos() {
   try {
-    const r = await fetch(new URL('../tiempos.json', import.meta.url)); if (!r.ok) throw new Error('HTTP ' + r.status);
+    const r = await fetch(new URL('./tiempos_escena.json', import.meta.url)); if (!r.ok) throw new Error('HTTP ' + r.status);
     const d = await r.json();
     d.forEach((f, i) => { F[i + 1] = [f.start, f.end]; });
     for (const [k, fi, w, nth = 1] of CLAVES) {
@@ -47,7 +48,7 @@ export async function cargarTiempos() {
       const h = hits[nth - 1]; if (!h) { console.error(`ERROR tiempos: no encuentro «${w}» en la frase ${fi}`); continue; }
       M[k] = h.start; M[k + 'Fin'] = h.end;
     }
-  } catch (e) { console.error('ERROR tiempos.json (uso los de historia.js)', e); }
+  } catch (e) { console.error('ERROR tiempos_escena.json (uso los de historia.js)', e); }
 }
 // en qué frase está t (0 = antes de la primera o en un silencio entre frases: devuelve la anterior)
 export function fraseEn(t) { let n = 0; for (let i = 1; i < F.length; i++) if (F[i] && t >= F[i][0] - 0.25) n = i; return n; }

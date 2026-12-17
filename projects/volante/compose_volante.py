@@ -1,12 +1,12 @@
 """Compone «El volante sin barra»: fotogramas 3D (out/frames a 60 fps; la vista previa, out/prev a 30) + subtítulos palabra a palabra en
 Impact + la voz de Javi (ElevenLabs, Danny v4, 17-12, ajustada con ajustar_voz.py) + efectos de la biblioteca del canal (projects/*/assets/
-sfx), uno por suceso, cortados al terminar. Sin música. Los instantes salen de la voz (tiempos.json) y de las mismas marcas que web/planos.js.
+sfx), uno por suceso, cortados al terminar. Sin música. Los subtítulos salen de la voz (tiempos.json); los efectos, de las mismas marcas que
+web/planos.js, que van en segundos de la escena (web/tiempos_escena.json) y se pasan al vídeo con el reloj (reloj.py → web/reloj.json).
 
     python3 compose_volante.py [--test t1 t2 …] [--sfx] [--audio]      (FRAMES_DIR=out/prev FPS_IN=30 para la vista previa)
 """
 import json
 import os
-import re
 import subprocess
 import sys
 from multiprocessing import Pool
@@ -19,25 +19,35 @@ sys.path.insert(0, os.path.join(ROOT, "..", ".."))
 from engine.fin_draw import prog, hex_bgr  # noqa: E402
 from engine.subs import Subs, norm  # noqa: E402
 from engine import sfx  # noqa: E402
+sys.path.insert(0, ROOT)
+import reloj  # noqa: E402
 
 FPS, W, H = int(os.environ.get("FPS_IN", 60)), 1080, 1920
 LINES = json.load(open(os.path.join(ROOT, "tiempos.json")))
-END = float(re.search(r"export const FIN = ([\d.]+);", open(os.path.join(ROOT, "web", "historia.js"), encoding="utf-8").read()).group(1))
+RELOJ = json.load(open(os.path.join(ROOT, "web", "reloj.json")))
+END = RELOJ["fin_video"]                                       # 42,05 s (la escena, 46,55 s: en las pausas va más deprisa)
 N = int(round(END * FPS))
 FRAMES = os.environ.get("FRAMES_DIR", os.path.join(ROOT, "out", "frames"))
 AUDIO = os.path.join(ROOT, "assets", "voz.mp3")
 WORDS = [dict(w, n=norm(w["w"]), line=i + 1) for i, l in enumerate(LINES) for w in l["words"]]
+ESCENA = json.load(open(os.path.join(ROOT, "web", "tiempos_escena.json")))
+WORDS_ESCENA = [dict(w, n=norm(w["w"]), line=i + 1) for i, l in enumerate(ESCENA) for w in l["words"]]
 SR = sfx.SR
 
 
-def at(word, line, k=1):
+def at(word, line, k=1, words=None):
     c = 0
-    for w in WORDS:
+    for w in (words or WORDS):
         if w["line"] == line and w["n"] == norm(word):
             c += 1
             if c == k:
                 return w["start"]
     raise KeyError(word)
+
+
+def video(o):
+    """segundo de la escena → segundo del vídeo"""
+    return reloj.Sinv(o, RELOJ["tramos"])
 
 
 # ---------------------------------------------------------------- subtítulos (Impact; la palabra clave en amarillo)
@@ -91,8 +101,8 @@ def sample(name):                                  # mono, sin el silencio del p
 
 
 def marcas():
-    """Los sucesos de la imagen (las mismas cuentas que preparar() de web/planos.js)."""
-    M = lambda w, li, k=1: at(w, li, k)
+    """Los sucesos de la imagen (las mismas cuentas que preparar() de web/planos.js, en segundos de la escena) → segundos del vídeo."""
+    M = lambda w, li, k=1: at(w, li, k, WORDS_ESCENA)
     T = dict(burst=M("desconectado", 1) + 0.05, falla=M("falla", 2) + 0.04,
              lineas=M("coche", 3) + 0.02, barra=M("barra", 3) - 0.02,
              este=M("este", 4) + 0.12, polvo=M("ya", 4) + 0.02,
@@ -102,8 +112,9 @@ def marcas():
              falla8=M("falla", 8) + 0.04, doble=M("doble", 8) - 0.05, corta=M("corta", 8) + 0.06, sigue=M("sigue", 8),
              corta2=M("fallara", 9) + 0.10, vuelve9=M("puede", 9) - 0.30, atras=M("ruedas", 9),
              frenos=[M("frenando", 9) + 0.05, M("cada", 9), M("rueda", 9) + 0.12, M("separado", 9) + 0.05],
-             endereza=M("fiarías", 10), mandaselo=M("Mándaselo", 10))
-    return T
+             endereza=M("fiarías", 10), mandaselo=M("Mándaselo", 10),
+             whoosh6=21.70, whoosh7=28.15)          # los vuelos de cámara de las claves 21,55 → 22,45 y 27,60 → 28,30 de web/planos.js
+    return {k: ([video(x) for x in v] if isinstance(v, list) else video(v)) for k, v in T.items()}
 
 
 def sfx_track(path):
@@ -137,7 +148,7 @@ def sfx_track(path):
     put("quimica/encendido", T["abre"] - 0.02, 1.0, 0.13, 0.35)
     put("robot_neuronas/zumbido", T["motor"] - 0.03, T["gira6"] + 0.25 - T["motor"], 0.14, 0.4)
     # el vuelo del eje al sitio del conductor (claves 21,55 → 22,45 de web/planos.js)
-    put("economia/whoosh_largo", 21.70, 0.9, 0.09, 0.4)
+    put("economia/whoosh_largo", T["whoosh6"], 0.9, 0.09, 0.4)
     # 7 · el volante fantasma de un coche normal da vueltas de tope a tope; este: del tope izquierdo al derecho (el arco), «MEDIA VUELTA»
     put("magisterio/peonza", T["fantasma"], T["tope1"] - 0.30 - T["fantasma"], 0.12, 0.3, rate=1.3)
     put("cerradura/clunk", T["barre"] - 0.06, 0.4, 0.16, 0.2)                    # el tope de la izquierda
@@ -145,7 +156,7 @@ def sfx_track(path):
     put("lanzamiento/cifra", T["media"] + 0.02, 0.5, 0.18, 0.15)                 # «170°» y «MEDIA VUELTA»
     # 8 · la cámara pasa por encima del volante; «¿Y si falla?»: el cable parpadea; «doble»: la otra caja, el otro cable y la batería;
     #     la cuchilla corta un cable (chispas); «la otra sigue»
-    put("cerradura/whoosh", 28.15, 0.5, 0.10, 0.2)
+    put("cerradura/whoosh", T["whoosh7"], 0.5, 0.10, 0.2)
     put("ade/letrero_off", T["falla8"] - 0.04, 0.8, 0.18, 0.3)
     put("cerradura/alineado", T["doble"] + 0.02, 0.7, 0.16, 0.2)
     put("magisterio/chispa", T["corta"] - 0.02, 0.6, 0.22, 0.2)

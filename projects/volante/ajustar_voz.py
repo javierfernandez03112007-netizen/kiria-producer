@@ -23,7 +23,10 @@ TEMPO = 1.0           # Javi (11-11-2026): la voz a su velocidad natural, sin ac
 # parpadea y las ruedas que tiemblan; tras «mueve las ruedas», los engranajes; tras «ya no existe», el polvo de acero que se va; tras
 # «lo giras», el número del sensor; tras «las gira», el motor y las ruedas; tras «media vuelta», la cota de 170°; tras «sigue», el cable
 # cortado y el otro que sigue; tras «por separado», el coche que gira sin dirección (el clímax)
-PAUSE = {1: 0.5, 2: 0.9, 3: 1.0, 4: 1.5, 5: 0.9, 6: 1.5, 7: 1.1, 8: 0.9, 9: 1.7}
+# Javi (17-12, tras ver el vídeo): «hay varios parones» → los huecos de 1,0–1,7 s se notaban como paradas (la lección 9 de MEMORIA:
+# entre frases ≤ 0,9 s). Ahora 0,45–0,8 s; la escena va en su reloj de antes (web/tiempos_escena.json) y main.js la pasa al de la voz
+# con web/reloj.json (reloj.py): en cada hueco la imagen va más deprisa, en lo que se dice a su velocidad
+PAUSE = {1: 0.45, 2: 0.6, 3: 0.6, 4: 0.7, 5: 0.6, 6: 0.8, 7: 0.6, 8: 0.6, 9: 0.7}
 PAUSE_DEF = 0.6
 INNER_MAX = 0.2      # silencios internos (comas) como máximo
 INNER_LONG = 0.6      # silencio tras «…» dentro de la frase: pausa dramática (el «12,7 KG», el V16 que cae, la luz que corre)
