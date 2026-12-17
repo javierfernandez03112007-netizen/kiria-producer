@@ -777,6 +777,9 @@ export function build(S, o = {}) {
       P._kr = kr;
       for (const [m, c] of matsRueda) { m.color.copy(c).multiplyScalar(kr); m.envMapIntensity = kr; if (m.isMeshPhysicalMaterial) m.specularIntensity = kr; }
     }
+    // la rueda delantera del otro lado: en el gancho no está (asomaba cortada por el borde); crece y se encoge desde su pivote
+    const kl = st.lejana ?? 1;
+    ruedas[1].piv.visible = kl > 0.002; ruedas[1].piv.scale.setScalar(Math.max(0.002, kl));
     // ruedas: giro y rodadura; las bieletas de la rótula interior al brazo
     ruedas.forEach((r, i) => {
       r.piv.rotation.y = r.del ? dF : dR;
@@ -792,7 +795,8 @@ export function build(S, o = {}) {
       _a.set(lado * D.xRot + s, D.yCr, D.zCr);
       _b.set(lado * D.brazo[0], -0.06, D.brazo[1]).applyAxisAngle(V(0, 1, 0), dF).add(r.piv.position);
       const m = bieletas[i]; _d.copy(_b).sub(_a); const L = _d.length();
-      m.position.copy(_a).addScaledVector(_d, 0.5); m.quaternion.setFromUnitVectors(V(0, 1, 0), _d.normalize()); m.scale.set(1, L, 1);
+      const kb = i === 1 ? Math.max(0.002, kl) : 1;
+      m.position.copy(_a).addScaledVector(_d, 0.5); m.quaternion.setFromUnitVectors(V(0, 1, 0), _d.normalize()); m.scale.set(kb, L, kb);
     });
     // motor de la dirección por cable
     const mv = st.motor || {};

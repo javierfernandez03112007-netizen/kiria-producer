@@ -115,13 +115,14 @@ const giroRotor = dF => -K.PZ.desplaza(dF) / 0.004;
 // ================================================================== CÁMARA: UNA lista de claves para todo el vídeo (cúbica monótona:
 // pasa por cada clave sin saltos entre frases y sin pasarse de largo). Clave = [t, px, py, pz, mx, my, mz, fov, apertura]
 const CAM = [
-  // 1–2 · gancho: tres cuartos por delante y a la izquierda; empuje lento; en «falla», el acento (un empujón corto)
-  [-1.6, 2.74, 1.22, 2.69, 0.25, 0.80, 1.15, 40, 0.0012],
-  [0.0, 2.60, 1.20, 2.60, 0.25, 0.80, 1.15, 40, 0.0012],
-  [1.6, 2.48, 1.18, 2.53, 0.25, 0.80, 1.15, 40, 0.0012],
-  [3.25, 2.36, 1.16, 2.45, 0.25, 0.79, 1.15, 40, 0.0012],
-  [3.62, 2.13, 1.10, 2.31, 0.26, 0.74, 1.18, 40, 0.0014],
-  [4.50, 2.08, 1.09, 2.28, 0.26, 0.74, 1.18, 40, 0.0014],
+  // 1–2 · gancho: tres cuartos por delante y a la izquierda (la rueda entera, sin salirse por los lados); empuje lento; en «falla», el
+  //     acento (un empujón corto)
+  [-1.6, 3.29, 1.31, 3.03, 0.25, 0.80, 1.15, 40, 0.0012],
+  [0.0, 3.12, 1.29, 2.92, 0.25, 0.80, 1.15, 40, 0.0012],
+  [1.6, 2.97, 1.26, 2.83, 0.25, 0.80, 1.15, 40, 0.0012],
+  [3.25, 2.82, 1.24, 2.74, 0.25, 0.79, 1.15, 40, 0.0012],
+  [3.62, 2.54, 1.18, 2.56, 0.26, 0.74, 1.18, 40, 0.0014],
+  [4.50, 2.48, 1.17, 2.52, 0.26, 0.74, 1.18, 40, 0.0014],
   // 3 · el coche se dibuja (lejos, arriba, por delante a la derecha) → la cadena: volante, barra, piñón, cremallera y la rueda de este lado
   //     entera (la del otro lado queda del todo fuera del cuadro: nada cortado por los bordes)
   [5.45, -2.20, 2.60, 4.60, 0.20, 0.55, 0.50, 40, 0.0004],
@@ -172,9 +173,9 @@ const CAM = [
   [42.20, 3.20, 3.60, -4.60, 0.00, 0.35, 0.10, 40, 0.0003],
   [43.10, 4.70, 3.00, -2.20, 0.05, 0.45, 0.30, 40, 0.0003],
   [43.90, 4.50, 2.30, 0.80, 0.15, 0.65, 0.80, 40, 0.0005],
-  [44.70, 3.00, 1.55, 2.50, 0.25, 0.80, 1.15, 40, 0.0010],
-  [45.60, 2.80, 1.28, 2.62, 0.25, 0.80, 1.15, 40, 0.0012],
-  [46.55, 2.74, 1.22, 2.69, 0.25, 0.80, 1.15, 40, 0.0012],
+  [44.70, 3.61, 1.72, 2.80, 0.25, 0.80, 1.15, 40, 0.0010],
+  [45.60, 3.36, 1.39, 2.94, 0.25, 0.80, 1.15, 40, 0.0012],
+  [46.55, 3.29, 1.31, 3.03, 0.25, 0.80, 1.15, 40, 0.0012],
 ];
 // Interpolación de las claves: cúbica MONÓTONA por coordenada (Fritsch–Butland, tiempos no uniformes). Pasa por cada clave sin
 // pasarse nunca de largo (Catmull-Rom se salía en las esperas: dos claves casi iguales junto a un movimiento grande); donde una
@@ -272,6 +273,7 @@ function frase1(t, r) {
   const { P, C } = K;
   const st = base(t);
   st.volPose = 0;
+  st.lejana = 0;                   // la rueda delantera del otro lado no está en el gancho (asomaría cortada por el borde)
   st.vol = VOL1(t); st.dF = K.PZ.dDeVolCable(VOL1(t - 0.06));
   st.motor.gira = giroRotor(st.dF);
   st.sensor = 0.35 + 0.5 * cl(Math.abs(dVOL1(t)) / 2.2);
@@ -295,6 +297,7 @@ function frase34(t, r) {
   const st = base(t);
   // el volante deja de girar solo, baja a su sitio mientras se dibuja el coche y luego gira de verdad (coche normal)
   st.volPose = sm(t, T.baja[0], T.baja[1]);
+  st.lejana = sm(t, T.lineas, T.lineas + 0.5);     // la rueda del otro lado crece en su sitio mientras se dibuja el coche
   const vF = x => VOL1(x) * (1 - sm(x, K.F[3][0], T.normal - 0.02));
   const pz = P._polvo;
   const normal = t >= T.normal && t < pz.t1;
@@ -526,6 +529,7 @@ function frase10(t, r) {
   // el volante sube de su sitio al gancho y vuelve a girar solo
   const ks = sm(t, T.sube[0], T.sube[1]), kv = sm(t, T.sube[0] + 0.2, T.sube[1] + 0.15);
   st.volPose = 1 - ks;
+  st.lejana = 1 - sm(t, 43.9, 44.6);               // y se encoge antes de volver al encuadre del gancho
   st.vol = VOL1(t - T.fin) * kv;
   st.dF = K.PZ.dDeVolCable(VOL1(t - T.fin - 0.06)) * kv;
   st.motor.gira = giroRotor(st.dF);
