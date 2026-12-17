@@ -31,7 +31,9 @@ Mercedes ha desconectado el volante de las ruedas 😳 ¿Y si falla?
 
 - Vídeo (versión 2, 17-12): out/volante.mp4 (42,05 s, 1080 × 1920, 60 fps). Voz: la de ElevenLabs que mandó Javi (Danny), a su
   velocidad; entre frases, silencios cortos (0,45–0,8 s) y la escena acompasada a ellos: sin parones. Volante nuevo, más real (tipo
-  «yoke» del EQS), y las dos ruedas delanteras a la vista en el gancho, en «que mueve las ruedas» y en el final.
+  «yoke» del EQS), y las dos ruedas delanteras a la vista en el gancho, en «que mueve las ruedas» y en el final. Look más vistoso
+  («un poco más vistoso todo»): fondo con halo azul y violeta en vez de negro, luces de color, pinzas de freno rojas y la señal en cian.
+  Los colores (pinzas rojas, luces) son de la recreación, no del coche real.
 - Portada: out/portada.jpg (9:16): el volante nuevo flotando encima del eje con las dos ruedas, unidos solo por el cable de luz, con la
   frase del gancho y «¿Y SI FALLA?» en amarillo. Miniatura para la cuadrícula: out/miniatura.jpg (4:5); en TikTok la cuadrícula recorta a 3:4 y el texto
   queda dentro.
