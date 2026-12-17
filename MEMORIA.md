@@ -893,6 +893,10 @@ datos oficiales, respuesta al final y pregunta de bando al cierre («¿abogado o
   queda una franja negra entre el suelo y el halo); (b) el suelo muy grande (240 m) y con bruma a lo lejos, y la cúpula igual de clara por
   debajo del horizonte: el plano lejano (60 m) corta el suelo antes del horizonte y en los planos altos quedaba una raya oscura; (c) lo que
   tiene que ser oscuro (el apagón de la frase 9) apaga también el halo (`ambiente(t, r, giroLuz, fondo)`), si no el apagón no se lee.
+  **ENTREGADA la versión 2 (con el look 2b) el 17-12 a las 19:50 UTC** (`out/volante.mp4`: 42,05 s, 2.523 fotogramas, −15,0 LUFS, pico
+  −2,2 dBFS, 32,7 MB; render en esta máquina con 3 procesos, 57 min a 0,74 fotogramas/s) + portada y miniatura con el look nuevo.
+  Comprobaciones: 0 saltos en 2.522 pasos; ninguna racha negra ni oscura (la v1 tenía una de 14 fotogramas); brillo medio 21 (mín 10);
+  el bucle enlaza (último → primero 1,85, como un paso normal).
   Ojo: la captura de métricas de las 08:33 del 16-12 no llegó a Notion (la tarea se lanzó, pero no escribió filas).
 - **«El ascensor de Otis» (`projects/ascensor/`, guion del 7-12-2026): Javi (6-12): «Vamos con el siguiente y por favor perfecto que sea
   de enganche que no puedas parar de verlo vamos a cambiar los inicios».** Tema: la idea recomendada que quedaba del 6-12 (quedan la primera
