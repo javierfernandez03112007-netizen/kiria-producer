@@ -172,7 +172,7 @@ def mezcla(dst):
 
 
 FILTRO = ("[1:a]loudnorm=I=-15:TP=-1.5:LRA=11,aresample=48000,aformat=channel_layouts=stereo,apad[v];[2:a]volume=0.8[s];"
-          "[v][s]amix=inputs=2:duration=first:normalize=0,volume=0.9dB,alimiter=limit=0.89:level=false[a]")
+          "[v][s]amix=inputs=2:duration=first:normalize=0,volume=1.6dB,alimiter=limit=0.89:level=false[a]")
 
 
 def main(dst=os.path.join(ROOT, "out", "volante.mp4")):

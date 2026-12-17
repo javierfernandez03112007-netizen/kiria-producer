@@ -846,7 +846,19 @@ datos oficiales, respuesta al final y pregunta de bando al cierre («¿abogado o
   Guion de 10 frases y 123 palabras (≈ 52 s) con tres ideas: la barra de siempre → ya no existe; el volante es un mando, un ordenador y un
   motor en las ruedas; todo doble y, si fallara todo, gira con las ruedas de atrás y frenando cada rueda (Mercedes). Plan de imagen con
   «LO NUNCA VISTO» por frase en `guion.txt` (estudio negro del motor; la señal como pulsos de luz por un cable: el hilo del vídeo). Fuentes en
-  `FUENTES.md` (las webs de Mercedes no abren desde aquí). Falta: la voz de Javi.
+  `FUENTES.md` (las webs de Mercedes no abren desde aquí).
+  **Voz (17-12):** Danny v4 de ElevenLabs, 45,7 s (Javi quitó «Al final te lo digo», como en los otros guiones de coches) →
+  `ajustar_voz.py` + `tiempos.json`; FIN 46,55 s (2.793 fotogramas a 60 fps). Escena: `web/planos.js` (las claves de cámara, las marcas
+  de cada suceso y la cola fundida con el fotograma 0), `web/piezas.js`, `web/coche.js`; la luz HDRI se baja con `preparar.py`. Render
+  solo en esta máquina (`render_final.sh`, 3 procesos a PR 1): ≈ 1,1–1,2 s por fotograma, ≈ 55 min el vídeo entero; no hicieron falta
+  máquinas de ayuda. Montaje: `compose_volante.py` (Impact 96 en y = 1430 con `seguido=True`; sin subtítulo para «menos de media vuelta»
+  porque la escena ya escribe «MEDIA VUELTA» y «170°»; efectos solo de la biblioteca, uno por suceso). Portada: `portada.py --render`.
+  Lecciones: (1) **cámara con cúbica monótona** (Fritsch–Butland por coordenada, `claveMono` en `planos.js`): la Catmull-Rom se pasaba
+  de largo en los tramos quietos (entre dos claves casi iguales la cámara hacía una barriga de hasta 0,35 m). (2) Las ruedas «en penumbra» seguían
+  brillando por el reflejo especular del neumático: `MeshPhysicalMaterial` con `specularIntensity` escalado como el color. (3) En el
+  gancho, la rueda de enfrente se esconde (escala de `piv`) en vez de encuadrar alrededor de ella, y crece al pasar al coche. (4) Con
+  esta cadena de audio la mezcla salía a −15,7 LUFS: `volume=1.6dB` → −15,0 (pico −2,2). (5) Portada con otra cámara: `CAMS` por
+  `LABINIT` y las ruedas de atrás ocultas por `EVAL` (con la cámara más atrás asomaban cortadas por el borde).
   Ojo: la captura de métricas de las 08:33 del 16-12 no llegó a Notion (la tarea se lanzó, pero no escribió filas).
 - **«El ascensor de Otis» (`projects/ascensor/`, guion del 7-12-2026): Javi (6-12): «Vamos con el siguiente y por favor perfecto que sea
   de enganche que no puedas parar de verlo vamos a cambiar los inicios».** Tema: la idea recomendada que quedaba del 6-12 (quedan la primera
