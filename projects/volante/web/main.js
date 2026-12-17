@@ -177,8 +177,8 @@ function luces(r) {
   LUZ.clave.position.copy(_ob).addScaledVector(f, -4).addScaledVector(_up, 5).addScaledVector(_rt, -3.5 * L.lado); LUZ.clave.target.position.copy(_ob); LUZ.clave.intensity = L.clave;
   LUZ.suelo.position.copy(_ob).addScaledVector(f, -2).addScaledVector(_up, -1.2).addScaledVector(_rt, 1.0 * L.lado); LUZ.suelo.target.position.copy(_ob); LUZ.suelo.intensity = L.suelo;
 }
-function direccion(t) {
-  const r = { rotulos: [], mb: 8, exposicion: 1.0, negro: 1, dof: null };
+function direccion(t, tv = t) {   // t = segundo de la escena; tv = segundo del vídeo (la cámara va con él: planos.js)
+  const r = { rotulos: [], mb: 8, exposicion: 1.0, negro: 1, dof: null, tv };
   if (cam.near !== 0.004 || cam.far !== 60) { cam.near = 0.004; cam.far = 60; cam.updateProjectionMatrix(); }
   PL.dirige(t, r, K);
   luces(r);
@@ -316,7 +316,7 @@ async function build() {
 }
 
 window.renderAt = t => {          // t = segundo del vídeo (el obturador también: en las pausas la estela de movimiento sale más larga)
-  const pinta = (dt = 0) => { const r = direccion(escena(t + dt)); r.t = t; return r; };
+  const pinta = (dt = 0) => { const r = direccion(escena(t + dt), t + dt); r.t = t; return r; };
   const r = pinta(0);
   renderFrame(r, pinta);
   // rótulos (con la cámara del centro del obturador)

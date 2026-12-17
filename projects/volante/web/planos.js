@@ -5,10 +5,11 @@
 // EL COCHE NO SE MUEVE NUNCA DE SU SITIO: en la frase 9 «avanza» el mundo (la estela de luz del suelo corre hacia atrás y gira, las ruedas
 // ruedan y la luz del estudio gira con el rumbo). Todo va en coordenadas del coche y el bucle (último fotograma → fotograma 0) es exacto.
 //
-//   1 GANCHO       el volante flota encima del eje y gira solo; las ruedas giran con él; entre los dos, solo una línea de pulsos de luz
+//   1 GANCHO       el volante (de verdad: cuero, aluminio, botones táctiles) flota grande delante y gira solo; abajo, el eje entero con
+//                  las DOS ruedas, que giran con él; entre los dos, solo una línea de pulsos de luz (versión 2)
 //   2 ¿Y SI FALLA? la línea parpadea y se apaga; las ruedas tiemblan; un empujón de cámara
-//   3 TU COCHE     se dibuja el coche con líneas de luz → cristal; el volante baja a su sitio; aparece la barra de acero (de arriba abajo);
-//                  el volante gira: barra, piñón, cremallera y ruedas
+//   3 TU COCHE     se dibuja el coche con líneas de luz → cristal; el volante vuela a su sitio; aparece la barra de acero (de arriba abajo);
+//                  el volante gira: barra, piñón, cremallera y las dos ruedas (la cámara se aparta para verlas)
 //   4 ESTE         destello en el coche y en la barra; la barra se deshace en polvo de acero de abajo arriba
 //   5 MANDO        el volante se vuelve mando de consola y vuelve; el anillo sensor se enciende y da la lectura en grados
 //   6 ORDENADOR    la lectura se vuelve pulsos por el cable → la caja del ordenador (despiece) → el motor en la cremallera (cobre) → ruedas
@@ -45,7 +46,8 @@ export async function preparar(k) {
     // 1–2
     burst: M.desconectado + 0.05, falla: M.falla1 + 0.04,
     // 3
-    lineas: M.coche + 0.02, cristal: M.coche + 0.62, baja: [M.coche + 0.05, M.volante3 + 0.10], normal: M.coche + 0.18,
+    // versión 2: el volante vuela a su sitio en cuanto empieza la frase (desde el gancho hay 5,6 m) y llega justo antes de «volante»
+    lineas: M.coche + 0.02, cristal: M.coche + 0.62, baja: [F[3][0] + 0.04, M.volante3 - 0.12], normal: M.volante3 - 0.17,
     barra: [M.barra3 - 0.02, M.acero + 0.30],
     // 4
     este: M.este, polvo: [M.ya + 0.02, M.existe + 0.42], fuera: [M.existe + 0.10, F[5][0] - 0.62],
@@ -62,9 +64,11 @@ export async function preparar(k) {
     corta2: M.fallara + 0.10, vuelve9: M.puede - 0.30, atras: M.ruedas9,
     frenos: [M.frenando + 0.05, M.cada, M.rueda9 + 0.12, M.separado + 0.05],
     // 10
-    endereza: M.fiarias, para: M.mandaselo + 0.75, sube: [M.mandaselo + 0.25, M.mandaselo + 1.55],
+    // (versión 2) el volante sube cuando la cámara ya está delante y apartada (antes salía por el borde del cuadro); acaba antes de la cola
+    endereza: M.fiarias, para: M.mandaselo + 0.75, sube: [M.mandaselo + 0.57, M.mandaselo + 1.72],
   };
   T.arranca = T.vuelve9 + 0.40;
+  relojCamara();
   P.polvoTiempos(T.polvo[0], T.polvo[1]);
   RUTA = ruta();
   ESTELA = estela(P.G);
@@ -115,27 +119,32 @@ const giroRotor = dF => -K.PZ.desplaza(dF) / 0.004;
 // ================================================================== CÁMARA: UNA lista de claves para todo el vídeo (cúbica monótona:
 // pasa por cada clave sin saltos entre frases y sin pasarse de largo). Clave = [t, px, py, pz, mx, my, mz, fov, apertura]
 const CAM = [
-  // 1–2 · gancho: tres cuartos por delante y a la izquierda (la rueda entera, sin salirse por los lados); empuje lento; en «falla», el
-  //     acento (un empujón corto)
-  [-1.6, 3.29, 1.31, 3.03, 0.25, 0.80, 1.15, 40, 0.0012],
-  [0.0, 3.12, 1.29, 2.92, 0.25, 0.80, 1.15, 40, 0.0012],
-  [1.6, 2.97, 1.26, 2.83, 0.25, 0.80, 1.15, 40, 0.0012],
-  [3.25, 2.82, 1.24, 2.74, 0.25, 0.79, 1.15, 40, 0.0012],
-  [3.62, 2.54, 1.18, 2.56, 0.26, 0.74, 1.18, 40, 0.0014],
-  [4.50, 2.48, 1.17, 2.52, 0.26, 0.74, 1.18, 40, 0.0014],
-  // 3 · el coche se dibuja (lejos, arriba, por delante a la derecha) → la cadena: volante, barra, piñón, cremallera y la rueda de este lado
-  //     entera (la del otro lado queda del todo fuera del cuadro: nada cortado por los bordes)
-  [5.45, -2.20, 2.60, 4.60, 0.20, 0.55, 0.50, 40, 0.0004],
+  // 1–2 · gancho (versión 2): tres cuartos por delante y a la izquierda, lejos (34°): el eje entero con las DOS ruedas abajo, sin salirse
+  //     por los lados, y el volante flotando grande arriba (está a 2,7 m; el eje, a 7,5). La cámara avanza por su eje sin parar (el volante
+  //     crece de 410 a 470 px de ancho); en «falla», el acento (un empujón corto)
+  [-1.6, 4.544, 2.190, 7.715, 0.008, 0.780, 1.494, 34, 0.002],
+  [0.0, 4.449, 2.163, 7.601, 0.000, 0.780, 1.500, 34, 0.002],
+  [1.6, 4.373, 2.142, 7.511, -0.006, 0.780, 1.505, 34, 0.002],
+  [3.25, 4.297, 2.120, 7.420, -0.013, 0.780, 1.509, 34, 0.002],
+  [3.62, 4.168, 2.071, 7.249, -0.015, 0.770, 1.513, 34, 0.002],
+  [4.50, 4.143, 2.063, 7.218, -0.017, 0.770, 1.514, 34, 0.002],
+  // 3 · el volante vuela a su sitio y la cámara se aparta y sube (lo ve meterse en el coche, que se dibuja alrededor: nunca pasa cerca de él)
+  //     → da la vuelta por delante del coche hasta la cadena: volante, barra, piñón y cremallera; (versión 2) en «que mueve las ruedas» se
+  //     aparta y se ven las DOS ruedas delanteras girando con el volante (las de atrás quedan del todo fuera: nada cortado por los bordes)
+  [5.15, 3.40, 2.70, 7.70, 0.15, 0.68, 0.90, 37, 0.0010],
   [6.55, -2.25, 2.05, 3.90, -0.35, 0.42, 1.00, 40, 0.0006],
-  [8.40, -2.10, 1.95, 3.72, -0.33, 0.42, 1.00, 40, 0.0006],
-  // 4 · «esa barra»: empuje hacia ella; se deshace de abajo arriba y la cámara sube con el polvo hasta el volante
-  [9.70, -1.45, 1.68, 3.02, 0.18, 0.53, 0.86, 40, 0.0007],
+  [8.10, -4.25, 2.84, 4.72, 0.20, 0.42, 1.50, 40, 0.0005],
+  [9.40, -3.90, 2.68, 4.46, 0.17, 0.44, 1.40, 40, 0.0005],
+  // 4 · «esa barra»: empuje hacia ella; se deshace de abajo arriba y la cámara sube con el polvo hasta el volante. (versión 2) Las claves de
+  //     aquí a la 5 van repartidas por igual en el tiempo del VÍDEO (el silencio entre 4 y 5 se acortó: antes la vuelta por encima del
+  //     volante se hacía en 0,25 s, un latigazo de 350°/s; ahora ≈ 2 m/s y ≈ 100°/s)
+  [10.40, -1.45, 1.68, 3.02, 0.18, 0.53, 0.86, 40, 0.0007],
   [10.80, -1.00, 1.55, 2.60, 0.30, 0.60, 0.80, 40, 0.0008],
-  [11.60, -0.35, 1.75, 1.45, 0.35, 0.72, 0.50, 40, 0.0008],
-  [12.15, 0.30, 2.05, 0.25, 0.37, 0.84, 0.30, 40, 0.0006],
-  // 5 · lo que ve el conductor (un poco desde la izquierda: las dos ruedas quedan fuera) → vuelta por la derecha: anillo y lectura
-  [12.75, 0.63, 1.42, -0.86, 0.36, 0.84, 0.30, 40, 0.0006],
-  [13.40, 0.62, 1.40, -0.90, 0.36, 0.84, 0.30, 40, 0.0006],
+  [11.46, -0.35, 1.80, 1.40, 0.35, 0.74, 0.48, 40, 0.0008],
+  [12.90, 0.32, 2.08, 0.12, 0.37, 0.84, 0.30, 40, 0.0006],
+  // 5 · lo que ve el conductor (un poco desde la izquierda: las dos ruedas quedan fuera; se acerca despacio mientras el volante se vuelve
+  //     mando) → vuelta por la derecha: anillo y lectura
+  [13.60, 0.70, 1.45, -0.95, 0.36, 0.84, 0.30, 40, 0.0006],
   [15.25, 0.60, 1.37, -0.84, 0.36, 0.84, 0.30, 40, 0.0006],
   [15.90, -0.55, 1.15, -0.35, 0.37, 0.80, 0.34, 40, 0.0007],
   [16.50, -0.45, 1.25, 0.75, 0.37, 0.80, 0.36, 40, 0.0008],
@@ -147,15 +156,19 @@ const CAM = [
   [19.95, -0.55, 0.88, 0.80, 0.20, 0.38, 1.22, 40, 0.0012],
   [20.70, -0.50, 0.70, 0.90, 0.22, 0.30, 1.28, 40, 0.0012],
   [21.55, -2.50, 3.30, 1.45, 0.05, 0.28, 1.35, 40, 0.0006],
-  [22.45, -0.60, 2.40, -0.10, 0.37, 0.80, 0.30, 40, 0.0006],
-  // 7 · el volante de frente, como lo ve el conductor (casi quieta, un leve alejarse: lo que se mueve es el volante, el fantasma y el arco)
-  [23.20, 0.635, 1.455, -0.93, 0.38, 0.81, 0.30, 40, 0.0006],
-  [25.40, 0.64, 1.465, -0.965, 0.38, 0.81, 0.30, 40, 0.0006],
-  [27.60, 0.645, 1.475, -1.00, 0.38, 0.81, 0.30, 40, 0.0006],
+  [23.00, -0.60, 2.40, -0.10, 0.37, 0.80, 0.30, 40, 0.0006],
+  // 7 · el volante de frente, como lo ve el conductor (versión 2: se aleja despacio y sin parar, ≈ 4 cm/s, para que el plano no se quede
+  //     quieto; lo que más se mueve sigue siendo el volante, el fantasma y el arco). Un poco desde la izquierda, como antes: más al centro
+  //     asoma cortada la rueda izquierda por el borde. Llega en «aparcar ya no» (el silencio entre 6 y 7 se acortó: el viaje desde el eje
+  //     se reparte hasta aquí)
+  [23.85, 0.66, 1.44, -0.90, 0.38, 0.81, 0.30, 40, 0.0006],
+  [25.40, 0.65, 1.46, -0.97, 0.38, 0.81, 0.30, 40, 0.0006],
+  [27.60, 0.66, 1.50, -1.07, 0.38, 0.81, 0.30, 40, 0.0006],
   [28.30, 0.40, 1.65, -0.55, 0.25, 0.72, 0.50, 40, 0.0006],
   // 8 · por encima y por detrás: los dos cables, las dos cajas y la batería; el corte de cerca; de lejos: el otro cable sigue
-  [29.20, 0.10, 1.70, 0.20, 0.10, 0.50, 1.00, 40, 0.0008],
-  [30.90, 0.10, 1.66, 0.24, 0.10, 0.50, 1.00, 40, 0.0008],
+  //     (versión 2: arriba ya no se queda quieta 1,7 s: se acerca despacio girando ≈ 12° alrededor de las cajas)
+  [29.20, 0.18, 1.74, 0.14, 0.10, 0.50, 1.00, 40, 0.0008],
+  [30.90, 0.02, 1.62, 0.30, 0.10, 0.50, 1.00, 40, 0.0008],
   [31.80, 0.62, 0.78, 1.32, 0.15, 0.53, 1.00, 40, 0.0010],
   [32.55, 0.65, 0.75, 1.36, 0.15, 0.53, 1.00, 40, 0.0010],
   [33.35, 0.05, 1.70, 2.00, 0.06, 0.50, 1.00, 40, 0.0008],
@@ -168,14 +181,14 @@ const CAM = [
   [37.50, 2.00, 1.60, -3.60, 0.95, 0.15, -1.90, 40, 0.0005],
   [38.25, 2.10, 1.65, -3.75, 0.92, 0.15, -1.90, 40, 0.0005],
   [39.20, 0.60, 4.90, -7.10, -0.25, 0.45, 0.30, 40, 0.0003],
-  [40.80, 0.35, 4.95, -7.25, -0.28, 0.45, 0.35, 40, 0.0003],
-  // 10 · alrededor del coche por la izquierda (lejos: no atraviesa nada) hasta el encuadre del gancho
-  [42.20, 3.20, 3.60, -4.60, 0.00, 0.35, 0.10, 40, 0.0003],
-  [43.10, 4.70, 3.00, -2.20, 0.05, 0.45, 0.30, 40, 0.0003],
-  [43.90, 4.50, 2.30, 0.80, 0.15, 0.65, 0.80, 40, 0.0005],
-  [44.70, 3.61, 1.72, 2.80, 0.25, 0.80, 1.15, 40, 0.0010],
-  [45.60, 3.36, 1.39, 2.94, 0.25, 0.80, 1.15, 40, 0.0012],
-  [46.55, 3.29, 1.31, 3.03, 0.25, 0.80, 1.15, 40, 0.0012],
+  // 10 · (versión 2) sale de arriba en cuanto se encienden los frenos y da la vuelta al coche por la izquierda (lejos: no atraviesa nada)
+  //     hasta delante, apartada (desde ahí se ve al volante salir del coche y subir a flotar), y se acerca al encuadre del gancho: las dos
+  //     últimas claves son las del gancho (−1,6 y 0) + FIN, así la mezcla del bucle no cambia nada
+  [42.10, 4.40, 3.70, -3.00, 0.02, 0.45, 0.20, 39, 0.0004],
+  [43.10, 5.90, 3.15, 2.40, 0.06, 0.56, 0.62, 38, 0.0006],
+  [44.30, 5.35, 2.55, 8.15, 0.38, 0.89, 1.50, 36, 0.0011],
+  [44.95, 4.544, 2.190, 7.715, 0.008, 0.780, 1.494, 34, 0.002],
+  [46.55, 4.449, 2.163, 7.601, 0.000, 0.780, 1.500, 34, 0.002],
 ];
 // Interpolación de las claves: cúbica MONÓTONA por coordenada (Fritsch–Butland, tiempos no uniformes). Pasa por cada clave sin
 // pasarse nunca de largo (Catmull-Rom se salía en las esperas: dos claves casi iguales junto a un movimiento grande); donde una
@@ -208,8 +221,23 @@ function claveMono(Kk, t) {
   const h00 = 2 * u * u * u - 3 * u * u + 1, h10 = u * u * u - 2 * u * u + u, h01 = -2 * u * u * u + 3 * u * u, h11 = u * u * u - u * u;
   return a.slice(1).map((_, k) => h00 * a[k + 1] + h10 * h * tg[i][k + 1] + h01 * b[k + 1] + h11 * h * tg[i + 1][k + 1]);
 }
-function camEn(t) {
-  const k = claveMono(CAM, t);
+// La cámara va con el RELOJ DEL VÍDEO (versión 2): las claves siguen en segundos de la escena (las mismas marcas de la voz) pero se
+// interpolan en segundos del vídeo. En los silencios recortados el reloj de la escena corre más deprisa (en el 9→10, hasta 3 veces) y un
+// vuelo que cruzaba un silencio se aceleraba y frenaba a golpes; así cada vuelo va a su ritmo y pasa por las mismas claves en el mismo sitio.
+let CAMV = CAM, TV = null;
+function aVideo(o) {                       // segundo de la escena → del vídeo (escena(n) de main.js es creciente: bisección)
+  const S = window.escena;
+  if (!S) return o;
+  let a = o - 30, b = o + 30;
+  for (let i = 0; i < 64; i++) { const m = (a + b) / 2; if (S(m) < o) a = m; else b = m; }
+  return (a + b) / 2;
+}
+function relojCamara() {
+  CAMV = CAM.map(k => [aVideo(k[0]), ...k.slice(1)]);
+  TV = { cola: aVideo(T.cola), fin: aVideo(T.fin) };
+}
+function camEn(tv) {
+  const k = claveMono(CAMV, tv);
   return { p: V(k[0], k[1], k[2]), m: V(k[3], k[4], k[5]), fov: k[6], ap: k[7] ?? 0 };
 }
 function camDbg(r) {
@@ -220,12 +248,13 @@ function camDbg(r) {
   r.dof = null; r.camDbg = true;
   return true;
 }
-// en la cola se funde con la del principio (t − FIN): en t = FIN es exactamente la del fotograma 0
+// en la cola se funde con la del principio (tv − fin del vídeo): en el último instante es exactamente la del fotograma 0
 function camara(t, r) {
   if (camDbg(r)) return;
-  let c = camEn(t);
-  if (t > T.cola) {
-    const k = eio((t - T.cola) / (T.fin - T.cola)), b = camEn(t - T.fin);
+  const tv = r.tv ?? t;
+  let c = camEn(tv);
+  if (tv > TV.cola) {
+    const k = eio((tv - TV.cola) / (TV.fin - TV.cola)), b = camEn(tv - TV.fin);
     c = { p: c.p.lerp(b.p, k), m: c.m.lerp(b.m, k), fov: lerp(c.fov, b.fov, k), ap: lerp(c.ap, b.ap, k) };
   }
   K.camara(c.p, c.m, c.fov);
@@ -233,10 +262,11 @@ function camara(t, r) {
 }
 
 // ================================================================== ESTUDIO Y LUCES (como la cámara: claves en el tiempo, sin saltos)
-// [t, centro x, centro z, altura, sombra, charco, contra, clave, suelo, lado]
+// [t, centro x, centro z, altura, sombra, charco, contra, clave, suelo, lado]. Gancho (versión 2): más contraluz y más luz principal (las
+// ruedas y el cuero del volante se leían negro sobre negro) y un charco de luz en el suelo bajo el eje
 const AMB = [
-  [-1.6, 0.30, 1.30, 0.37, 0.50, 2.2, 3.4, 1.5, 0.5, 1],
-  [4.5, 0.30, 1.30, 0.37, 0.50, 2.2, 3.4, 1.5, 0.5, 1],
+  [-1.6, 0.00, 1.45, 0.37, 0.50, 5.0, 9.0, 4.8, 1.2, 1],
+  [4.5, 0.00, 1.45, 0.37, 0.50, 5.0, 9.0, 4.8, 1.2, 1],
   [5.5, 0.30, 0.90, 0.50, 0.35, 2.0, 3.0, 1.4, 0.5, 1],
   [11.8, 0.30, 0.90, 0.50, 0.35, 2.0, 3.0, 1.4, 0.5, 1],
   [12.7, 0.37, 0.30, 0.84, 0.20, 1.6, 3.0, 1.5, 0.5, -1],
@@ -249,8 +279,8 @@ const AMB = [
   [34.5, 0.10, 0.90, 0.55, 0.30, 1.8, 3.0, 1.4, 0.5, 1],
   [36.0, 0.00, 0.00, 0.50, 0.40, 2.6, 3.2, 1.3, 0.5, 1],
   [43.4, 0.00, 0.00, 0.50, 0.40, 2.6, 3.2, 1.3, 0.5, 1],
-  [44.7, 0.30, 1.30, 0.37, 0.50, 2.2, 3.4, 1.5, 0.5, 1],
-  [46.6, 0.30, 1.30, 0.37, 0.50, 2.2, 3.4, 1.5, 0.5, 1],
+  [44.7, 0.00, 1.45, 0.37, 0.50, 5.0, 9.0, 4.8, 1.2, 1],
+  [46.6, 0.00, 1.45, 0.37, 0.50, 5.0, 9.0, 4.8, 1.2, 1],
 ];
 function tramos(Kk, t) {
   if (t <= Kk[0][0]) return Kk[0].slice(1);
@@ -265,6 +295,9 @@ function ambiente(t, r, giroLuz) {
   K.E.set({ centro: V(a[0], 0, a[1]), altura: a[2], sombra: a[3], charco: a[4], giroLuz });
   r.luces = { contra: a[5], clave: a[6], suelo: a[7], lado: a[8] };
   r.umbral = 1.0; r.bloom = 1.25;
+  // el gancho (y la vuelta a él al final) con un punto más de luz: es el fotograma que decide si se quedan (sin saltos: entra y sale suave)
+  const kG = t < 20 ? 1 - sm(t, 3.9, 4.6) : sm(t, 44.0, 44.9);
+  r.exposicion = 1 + 0.2 * kG;
   r.mb = r.camDbg ? (window.MBDBG || 1) : 12;
 }
 
@@ -273,12 +306,12 @@ function frase1(t, r) {
   const { P, C } = K;
   const st = base(t);
   st.volPose = 0;
-  st.lejana = 0;                   // la rueda delantera del otro lado no está en el gancho (asomaría cortada por el borde)
+  st.traseras = 0;                 // en el gancho, solo el eje de delante: el volante y las DOS ruedas que manda
   st.vol = VOL1(t); st.dF = K.PZ.dDeVolCable(VOL1(t - 0.06));
   st.motor.gira = giroRotor(st.dF);
   st.sensor = 0.35 + 0.5 * cl(Math.abs(dVOL1(t)) / 2.2);
   // la señal: pulsos de luz en el aire, del volante a las ruedas; en «desconectado», una ráfaga más brillante
-  st.cableF = { vis: 1, nucleo: 0, pulsos: 1, base: 0.30, act: actGiro(dVOL1, te => 1.4 * pulso(te, T.burst, 0.10)) };
+  st.cableF = { vis: 1, nucleo: 0, pulsos: 1, base: 0.42, act: actGiro(dVOL1, te => 1.4 * pulso(te, T.burst, 0.10)) };
   // ¿Y si falla? → la línea parpadea y se apaga dos veces; las ruedas y el volante tiemblan
   const u = t - T.falla;
   if (u > -0.01 && u < 0.5) {
@@ -289,6 +322,12 @@ function frase1(t, r) {
   P.set(st);
   C.set({ lineas: -1, cristal: -1 });
   ambiente(t, r, st.giroLuz);
+  enfocaVolante(r);
+}
+// en el gancho el foco va al volante (lo que manda); el eje y las ruedas, 7,5 m detrás, quedan apenas suaves (≈ 1,5 px)
+function enfocaVolante(r, k = 1) {
+  if (!r.dof || r.camDbg) return;
+  r.dof.foco = lerp(r.dof.foco, K.cam.position.distanceTo(K.P.ancla.volante()), k);
 }
 
 // ================================================================== 3–4 · EN TU COCHE / EN ESTE
@@ -296,9 +335,10 @@ function frase34(t, r) {
   const { P, C, M } = K;
   const st = base(t);
   // el volante deja de girar solo, baja a su sitio mientras se dibuja el coche y luego gira de verdad (coche normal)
-  st.volPose = sm(t, T.baja[0], T.baja[1]);
-  st.lejana = sm(t, T.lineas, T.lineas + 0.5);     // la rueda del otro lado crece en su sitio mientras se dibuja el coche
-  const vF = x => VOL1(x) * (1 - sm(x, K.F[3][0], T.normal - 0.02));
+  st.volPose = cl((t - T.baja[0]) / (T.baja[1] - T.baja[0]));        // lineal: poseVolante lo suaviza
+  st.fijo = 1 - sm(t, T.baja[1] - 0.30, T.baja[1]);                   // la caja corta de detrás se recoge al llegar
+  st.traseras = sm(t, T.lineas + 0.15, T.lineas + 0.65);     // las ruedas de atrás crecen en su sitio mientras se dibuja el coche
+  const vF = x => VOL1(x) * (1 - sm(x, K.F[3][0], K.F[3][0] + 0.45));      // deja de girar solo al empezar a volar
   const pz = P._polvo;
   const normal = t >= T.normal && t < pz.t1;
   st.modo = normal ? 'normal' : 'cable';
@@ -309,7 +349,7 @@ function frase34(t, r) {
     st.vol = VOL3(t); st.dF = normal ? K.PZ.dDeVolNormal(st.vol) : 0;
   }
   // la línea de pulsos del gancho se apaga en cuanto el volante deja de girar solo; el motor se recoge (en el coche normal no está)
-  st.cableF = { vis: 1 - sm(t, K.F[3][0] + 0.05, T.baja[0] + 0.2), nucleo: 0, pulsos: 1, base: 0.3, act: actGiro(dVOL1) };
+  st.cableF = { vis: 1 - sm(t, K.F[3][0] + 0.05, T.baja[0] + 0.2), nucleo: 0, pulsos: 1, base: 0.42, act: actGiro(dVOL1) };
   st.motor = { vis: t < T.normal ? 1 - sm(t, K.F[3][0] + 0.05, T.normal - 0.02) : 0, abre: 0, cobre: 0, gira: giroRotor(st.dF) };
   // la barra: se dibuja del volante hacia abajo en «barra de acero»; en «ya no existe» se deshace (P.polvoTiempos)
   st.columna = { vis: sm(t, T.barra[0], T.barra[1]) };
@@ -320,6 +360,7 @@ function frase34(t, r) {
   const ap = 1 - sm(t, T.fuera[0], T.fuera[1]);
   C.set({ lineas: t - T.lineas, reposo: 0.40 + 0.9 * pulso(t, T.este + 0.12, 0.16), cristal: -1, apaga: ap, t, giroLuz: st.giroLuz });
   ambiente(t, r, st.giroLuz);
+  enfocaVolante(r, 1 - sm(t, T.baja[0], T.baja[1] + 0.3));      // el foco sigue al volante en su vuelo y luego pasa al encuadre (sin saltos)
   K.et(r, 'BARRA DE ACERO', P.ancla.barra(), K.fade(t, M.acero + 0.05, M.ruedas3 + 0.40), { dy: 0.12, dx: 0.14, fr: 0.46 });
 }
 
@@ -396,7 +437,7 @@ function frase7(t, r) {
   // el arco (se dibuja siguiendo la marca de las 12 mientras el volante barre de tope a tope) y las marcas de media vuelta
   const kA = t < T.barre[0] ? (t > T.izq[1] - 0.1 ? 0.001 : -1) : t > T.barre[1] ? 1 : cl((85 * GR - st.vol) / (170 * GR));
   st.ruedasLuz = 1 - 0.88 * sm(t, 22.5, 23.1) * (1 - sm(t, 28.0, 28.6));     // las ruedas, en penumbra (en los topes asoman por el borde)
-  st.cotas = { vis: sm(t, T.izq[1] - 0.15, T.izq[1] + 0.05) * (1 - sm(t, 27.85, 28.15)), arco: kA, marcas: t > T.media ? (t - T.media) * 2 : -1 };
+  st.cotas = { vis: sm(t, T.izq[1] - 0.15, T.izq[1] + 0.05) * (1 - sm(t, 27.70, 28.00)), arco: kA, marcas: t > T.media ? (t - T.media) * 2 : -1 };
   P.set(st);
   C.set({ lineas: -1, cristal: -1 });
   ambiente(t, r, st.giroLuz);
@@ -407,10 +448,10 @@ function cotas(t) {
   const { P, M } = K;
   const b = P.base, q = b.getWorldQuaternion(new THREE.Quaternion()), c = b.getWorldPosition(V(0, 0, 0));
   const R = K.D.rVol + 0.075, Y = V(0, 1, 0).applyQuaternion(q), X = V(1, 0, 0).applyQuaternion(q), Z = V(0, 0, 1).applyQuaternion(q);
-  const m = P.txt.cota, op = sm(t, M.tope2 + 0.25, M.tope2 + 0.45) * (1 - sm(t, 27.85, 28.15));
+  const m = P.txt.cota, op = sm(t, M.tope2 + 0.25, M.tope2 + 0.45) * (1 - sm(t, 27.70, 28.00));
   m.visible = op > 0.003;
   if (m.visible) { m.userData.pon('170°', { peso: 900 }); m.position.copy(c).addScaledVector(Y, R + 0.075).addScaledVector(Z, 0.02); m.quaternion.copy(q); m.material.color.setScalar(1.7 * op); }
-  const om = sm(t, T.media, T.media + 0.2) * (1 - sm(t, 27.85, 28.15)), mm = P.txt.media1;
+  const om = sm(t, T.media, T.media + 0.2) * (1 - sm(t, 27.70, 28.00)), mm = P.txt.media1;
   mm.visible = om > 0.003;
   if (mm.visible) {
     mm.userData.pon('MEDIA VUELTA', { peso: 800 });
@@ -530,14 +571,14 @@ function frase10(t, r) {
   const { P, C, M } = K;
   const st = base(t - T.fin);      // las piezas ya van con el reloj del bucle: los pulsos del gancho enlazan sin salto con el fotograma 0
   // el volante sube de su sitio al gancho y vuelve a girar solo
-  const ks = sm(t, T.sube[0], T.sube[1]), kv = sm(t, T.sube[0] + 0.2, T.sube[1] + 0.15);
-  st.volPose = 1 - ks;
-  st.lejana = 1 - sm(t, 43.9, 44.6);               // y se encoge antes de volver al encuadre del gancho
+  const ks = sm(t, T.sube[0], T.sube[1]), kv = sm(t, T.sube[0] + 0.2, Math.min(T.sube[1] + 0.15, T.cola - 0.03));
+  st.volPose = 1 - cl((t - T.sube[0]) / (T.sube[1] - T.sube[0]));    // lineal: poseVolante lo suaviza
+  st.traseras = 1 - sm(t, 43.9, 44.6);             // y se encogen antes de volver al encuadre del gancho
   st.vol = VOL1(t - T.fin) * kv;
   st.dF = K.PZ.dDeVolCable(VOL1(t - T.fin - 0.06)) * kv;
   st.motor.gira = giroRotor(st.dF);
   st.sensor = 0.10 + (0.35 + 0.5 * cl(Math.abs(dVOL1(t - T.fin)) / 2.2) - 0.10) * kv;
-  st.cableF = { vis: sm(t, T.sube[1] - 0.25, T.sube[1] + 0.1), nucleo: 0, pulsos: 1, base: 0.30, act: actGiro(dVOL1) };
+  st.cableF = { vis: sm(t, T.sube[1] - 0.25, T.sube[1] + 0.1), nucleo: 0, pulsos: 1, base: 0.42, act: actGiro(dVOL1) };
   // los cables muertos se recogen hacia el volante; las cajas y la batería se encogen al apagarse el coche
   const rec = 1 - sm(t, M.mandaselo, M.mandaselo + 0.6);
   st.cable = { vis: rec > 0.001 ? 1 : 0, revela: rec, pulsos: 0, base: 0, act: () => 0, esconde: P.ecuEsconde, corte: { u: K.D.corteU, t: T.corta }, hueco: 0.006 };
@@ -548,6 +589,7 @@ function frase10(t, r) {
   P.set(st);
   C.set({ lineas: 20, reposo: 0.45, cristal: 20, apaga: 1 - sm(t, M.mandaselo, M.mandaselo + 0.9), t, giroLuz: st.giroLuz });
   ambiente(t, r, st.giroLuz);
+  enfocaVolante(r, sm(t, T.sube[0], T.sube[1]));                // el foco pasa al volante mientras sube (en el gancho va en él)
 }
 
 // ------------------------------------------------------------------ ESTELA (frases 9–10): las huellas de las cuatro ruedas, de luz, en el

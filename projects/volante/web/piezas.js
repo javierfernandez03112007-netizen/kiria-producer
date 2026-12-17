@@ -45,16 +45,20 @@ export const D = (() => {
     MOT: [0.08, 0.36], rMot: 0.060,                     // motor de la dirección por cable (en la cremallera)
     ECU: V(0.15, 0.56, 0.86), ECU2: V(-0.06, 0.56, 0.86), BAT: V(0.045, 0.505, 0.70),
     corteU: 0.70,                                       // dónde corta la cuchilla (fracción del cable)
-    WF: V(0.10, 1.40, 1.16),                            // GANCHO: el volante flota encima del eje delantero…
-    ZF: V(0.50, 0.30, 0.81).normalize(),                // …mirando hacia delante, arriba y a la izquierda (a la cámara del fotograma 0)
+    // GANCHO (versión 2; Javi: «cuando muestres el volante, pon dos ruedas»): el volante flota delante del coche, a 2,7 m de la cámara del
+    // fotograma 0 (el eje, a 7,5 m): grande arriba y, detrás, el eje entero con las DOS ruedas; mira a la cámara girado 15° (se ve el canto)
+    WF: V(2.861, 2.003, 5.424),
+    ZF: V(0.771, 0.138, 0.622).normalize(),
   };
 })();
 // base (ejes x, y, z del volante) para una dirección de la cara z, con las 12 hacia arriba
 function baseVolante(Z) { const Y = V(0, 1, 0).addScaledVector(Z, -Z.y).normalize(), X = new THREE.Vector3().crossVectors(Y, Z); return new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(X, Y, Z)); }
 export const Q_REAL = baseVolante(D.Z), Q_FLOTA = baseVolante(D.ZF);
-// pose del volante: k = 0 flotando (gancho), 1 en su sitio (en el coche). Sube por un arco (no atraviesa nada)
+// pose del volante: k = 0 flotando (gancho), 1 en su sitio (en el coche). Sube por un arco (no atraviesa nada). k llega LINEAL en el tiempo
+// y se suaviza aquí una sola vez (smoothstep: como mucho 1,5 veces la velocidad media; antes, eio sobre sm daba 4,5 veces y el vuelo largo
+// del gancho de la versión 2 pasaba en un borrón)
 export function poseVolante(k) {
-  const e = eio(k), p = D.WF.clone().lerp(D.W0, e); p.y += 0.22 * Math.sin(Math.PI * e);
+  const e = sm(k, 0, 1), p = D.WF.clone().lerp(D.W0, e); p.y += 0.22 * Math.sin(Math.PI * e);
   return { p, q: Q_FLOTA.clone().slerp(Q_REAL, e) };
 }
 // ángulo de las ruedas (rad) → desplazamiento de la cremallera (m) con la geometría del brazo (Ackermann sin más)
@@ -91,7 +95,13 @@ function materiales() {
     luz: new THREE.MeshStandardMaterial({ color: 0x000000, metalness: 0, roughness: 1, emissive: new THREE.Color(0.85, 0.92, 1.0), emissiveIntensity: 0 }),
     cable: new THREE.MeshStandardMaterial({ color: 0x101012, metalness: 0.2, roughness: 0.38 }),
     hoja: new THREE.MeshStandardMaterial({ color: 0xe2e5e8, metalness: 1, roughness: 0.10 }),
+    // volante (versión 2): cromo pulido de los radios dobles, el campo táctil (negro brillante) y el cuero liso del cojín del airbag
+    cromo: new THREE.MeshStandardMaterial({ color: 0xe6e8ec, metalness: 1, roughness: 0.07 }),
+    tactil: new THREE.MeshPhysicalMaterial({ color: 0x010102, roughness: 0.04, metalness: 0, clearcoat: 1, clearcoatRoughness: 0.02 }),
   };
+  { const nL = U.normalMap(U.blur(U.ruido(256, 256, 3, 3, 9), 256, 256, 1), 256, 256, 1.6); nL.repeat.set(25, 25);
+    M.cueroLiso = new THREE.MeshPhysicalMaterial({ color: 0x232326, roughness: 0.5, metalness: 0, normalMap: nL, normalScale: new THREE.Vector2(0.35, 0.35),
+      sheen: 0.45, sheenRoughness: 0.5, sheenColor: new THREE.Color(0.28, 0.28, 0.30) }); }
   M.gomaR = new THREE.MeshPhysicalMaterial({ color: 0x29292d, metalness: 0, roughness: 0.56, specularIntensity: 1 });        // el neumático de las ruedas (aparte: las ruedas pueden quedar en penumbra)
   return M;
 }
@@ -146,32 +156,131 @@ function engranaje(rp, n, alto, mod = 0.0026) {
   return g;
 }
 
-// ------------------------------------------------------------------ VOLANTE (coordenadas propias: el aro en el plano xy, el eje en z, el
-// conductor hacia +z; las 12 en +y). Tres radios (3, 9 y 6), centro acolchado sin marca, una marca de aluminio arriba (se ve cuánto gira).
+// ------------------------------------------------------------------ VOLANTE (versión 2; Javi, 17-12: «más profesional, más real, que se vea
+// el volante perfecto»). Como el del EQS con dirección por cable (2026; FUENTES.md): más plano y compacto que uno redondo, el aro cerrado con
+// la parte de abajo plana y la de arriba achatada (tipo «yoke»), agarres más gruesos de cuero perforado, cuero liso arriba y abajo, costura
+// por dentro del aro; radios dobles cromados con el mando táctil de piano negro entre los dos y una tecla de aluminio; el centro del airbag
+// sin marca (las levas de detrás asomaban por encima de los radios como dos orejas: fuera). Coordenadas propias: el aro en el plano xy, el eje en z, el conductor hacia +z; las 12 en +y.
+//   la línea central del aro, cerrada, desde las 12 hacia la izquierda del conductor (contra las agujas visto por él), a paso constante
+function lineaAro(N) {
+  const R = [[0.060, 0.1185], [0.112, 0.1115], [0.147, 0.0945], [0.166, 0.061], [0.172, 0.012], [0.168, -0.036], [0.155, -0.074], [0.128, -0.1005],
+    [0.085, -0.1135], [0.040, -0.116]];
+  const pts = [[0, 0.120], ...R.map(([x, y]) => [-x, y]), [0, -0.1165], ...R.slice().reverse()];
+  const cur = new THREE.CatmullRomCurve3(pts.map(([x, y]) => V(x, y, 0)), true, 'centripetal'); cur.arcLengthDivisions = 4000;
+  return { pts: cur.getSpacedPoints(N).slice(0, N).map(p => [p.x, p.y]), L: cur.getLength() };
+}
+// punto de la línea central en u (0–1, da la vuelta) y su normal hacia fuera (en el plano)
+function enAro(C, u) {
+  const N = C.pts.length, q = (v) => { const f = (((v % 1) + 1) % 1) * N, i = Math.floor(f) % N, k = f - Math.floor(f), a = C.pts[i], b = C.pts[(i + 1) % N]; return [lerp(a[0], b[0], k), lerp(a[1], b[1], k)]; };
+  const p = q(u), p1 = q(u + 0.5 / N), p0 = q(u - 0.5 / N);
+  let tx = p1[0] - p0[0], ty = p1[1] - p0[1]; const l = Math.hypot(tx, ty) || 1; tx /= l; ty /= l;
+  return { x: p[0], y: p[1], nx: ty, ny: -tx };
+}
+// grosor del aro: más gordo en los agarres (los lados)
+const agarre = x => sm(Math.abs(x), 0.118, 0.162);
+const seccionAro = (C, u, k = 1) => { const g = agarre(enAro(C, u).x); return { a: (0.0148 + 0.0036 * g) * k, b: (0.0176 + 0.0040 * g) * k }; };
+// barrido de la sección elíptica (a en el plano, b en z) por la línea central, de u0 a u1; normales exactas de la elipse (sin costuras)
+function barridoAro(C, u0, u1, filas, Ms, sec) {
+  const P = [], Nn = [], UV = [], I = [];
+  for (let i = 0; i <= filas; i++) {
+    const u = lerp(u0, u1, i / filas), e = enAro(C, u), { a, b } = sec(u);
+    for (let j = 0; j <= Ms; j++) {
+      const f = j / Ms * TAU, c = Math.cos(f), s = Math.sin(f);
+      P.push(e.x + e.nx * a * c, e.y + e.ny * a * c, b * s);
+      const gx = c / a, gz = s / b, gl = Math.hypot(gx, gz);
+      Nn.push(e.nx * gx / gl, e.ny * gx / gl, gz / gl);
+      UV.push(u, j / Ms);
+    }
+  }
+  for (let i = 0; i < filas; i++) for (let j = 0; j < Ms; j++) { const a = i * (Ms + 1) + j, b = a + Ms + 1; I.push(a, b, a + 1, b, b + 1, a + 1); }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(Nn, 3));
+  g.setAttribute('uv', new THREE.Float32BufferAttribute(UV, 2)); g.setIndex(I);
+  return g;
+}
+// la piel del aro (una textura para toda la vuelta: u a lo largo, v alrededor de la sección; v = 0,5 es el lado de dentro): grano del cuero,
+// perforado en los agarres, costuras de través donde cambia la piel y la costura de dentro (doble pespunte en diagonal, hilo gris)
+function pielAro(C) {
+  const TW = 4096, TH = 512, h = new Float32Array(TW * TH), al = new Float32Array(TW * TH);
+  const grano = U.ruido(TW, TH, 3, 3, 21), lento = U.ruido(512, 64, 16, 2, 5);
+  const perf = new Uint8Array(TW);
+  for (let x = 0; x < TW; x++) { const e = enAro(C, x / TW); perf[x] = Math.abs(e.x) > 0.134 && e.y > -0.068 && e.y < 0.074 ? 1 : 0; }
+  const mm = TW / (C.L * 1000);                       // texeles por mm a lo largo (≈ 3,9); alrededor ≈ 4,5
+  const mmV = TH / (TAU * 0.0185 * 1000);
+  const pasoU = 2.5 * mm, pasoV = 2.5 * mmV, rH = 0.42;
+  for (let y = 0; y < TH; y++) for (let x = 0; x < TW; x++) {
+    const i = y * TW + x;
+    let hh = 0.18 * grano[i], a = 0.155 + 0.020 * (grano[i] - 0.5) + 0.012 * (lento[(Math.floor(y / 8) % 64) * 512 + Math.floor(x / 8) % 512] - 0.5);
+    const v = y / TH, dIn = Math.abs(v - 0.5) * TH / mmV;              // mm desde la línea de dentro
+    // perforado (agarres), en tresbolillo, sin llegar a la costura de dentro
+    if (perf[x] && dIn > 3.2) {
+      const fila = Math.floor(y / pasoV), cx = (x / pasoU + (fila % 2) * 0.5) % 1 - 0.5, cy = (y / pasoV) % 1 - 0.5;
+      const d = Math.hypot(cx * pasoU / mm, cy * pasoV / mmV);         // mm al centro del agujero
+      const k = 1 - sm(d, rH - 0.12, rH + 0.06);
+      hh -= 0.9 * k; a = lerp(a, 0.035, k);
+    }
+    // costuras de través donde empieza y acaba el perforado
+    const xb = perf[x] !== perf[(x + 1) % TW] || perf[x] !== perf[(x - 1 + TW) % TW];
+    if (xb) { hh -= 0.55; a *= 0.6; }
+    // la costura de dentro: un surco y un pespunte a cada lado (puntadas de 3 mm en diagonal, hilo gris claro)
+    if (dIn < 0.45) { hh -= 0.6 * (1 - dIn / 0.45); a *= 0.7; }
+    else if (dIn > 0.9 && dIn < 2.3) {
+      const lado = v > 0.5 ? 1 : -1, s = x / mm + lado * (dIn - 0.9) * 0.9, f = ((s / 3.6) % 1 + 1) % 1;
+      const k = sm(f, 0.0, 0.12) * (1 - sm(f, 0.68, 0.82)) * (1 - sm(dIn, 2.0, 2.3)) * sm(dIn, 0.9, 1.05);
+      hh += 0.45 * k; a = lerp(a, 0.42, 0.85 * k);
+    }
+    h[i] = hh; al[i] = a;
+  }
+  const nm = U.normalMap(h, TW, TH, 2.2);
+  nm.wrapT = THREE.ClampToEdgeWrapping;
+  const map = U.texDe(al, TW, TH, v => v, true); map.wrapT = THREE.ClampToEdgeWrapping;
+  return { nm, map };
+}
 function volante(M) {
   const G = new THREE.Group(), gira = new THREE.Group(); G.add(gira);
-  const R = D.rVol, PS = [];
-  for (let i = 0; i <= 28; i++) { const a = i / 28 * TAU; PS.push([R + 0.0165 * Math.cos(a), 0.0205 * Math.sin(a)]); }
-  const aro = new THREE.Mesh(U.torno(PS, 160), M.cuero); gira.add(aro);
-  // marca de las 12 (aluminio), un poco más gruesa que el aro
-  const PM = []; for (let i = 0; i <= 20; i++) { const a = i / 20 * TAU; PM.push([R + 0.0172 * Math.cos(a), 0.0212 * Math.sin(a)]); }
-  const marca = new THREE.Mesh(U.torno(PM, 10, { a0: Math.PI / 2 - 0.05, a1: Math.PI / 2 + 0.05 }), M.alu); gira.add(marca);
-  // radios: negros con una tira de aluminio delante
-  const rad = [], tira = [];
-  for (const [a, w0, w1] of [[0.10, 0.026, 0.017], [Math.PI - 0.10, 0.026, 0.017], [-Math.PI / 2, 0.030, 0.020]]) {
-    rad.push(U.barrido(s => { const r = lerp(0.055, R - 0.006, s); return { x: Math.cos(a) * r, y: Math.sin(a) * r, z: lerp(-0.022, -0.004, s), w: lerp(w0, w1, s), h: 0.0085, rc: 0.005, copa: 0.002 }; }, 16, 4));
-    tira.push(U.barrido(s => { const r = lerp(0.07, R - 0.022, s); return { x: Math.cos(a) * r, y: Math.sin(a) * r, z: lerp(-0.012, 0.0055, s), w: lerp(0.010, 0.006, s), h: 0.0016, rc: 0.0012 }; }, 12, 2));
+  const C = lineaAro(720);
+  // aro de cuero
+  const piel = pielAro(C);
+  const cueroAro = new THREE.MeshPhysicalMaterial({ color: 0xffffff, map: piel.map, normalMap: piel.nm, normalScale: new THREE.Vector2(0.8, 0.8), roughness: 0.42, metalness: 0,
+    sheen: 0.6, sheenRoughness: 0.4, sheenColor: new THREE.Color(0.30, 0.30, 0.32) });
+  const aro = new THREE.Mesh(barridoAro(C, 0, 1, 720, 40, u => seccionAro(C, u)), cueroAro); gira.add(aro);
+  // marca de las 12: una banda de aluminio satinado en el centro de arriba (se ve cuánto gira)
+  gira.add(new THREE.Mesh(barridoAro(C, -0.0075, 0.0075, 12, 40, u => seccionAro(C, u, 1.045)), M.alu));
+  // centro: el cojín del airbag (cuero liso, sin marca) con su marco de aluminio pulido; detrás, la carcasa
+  const cojin = U.ext(U.aShape(U.contorno([[[-0.064, -0.052], [0.064, -0.052]], [[0.064, -0.052], [0.071, 0.047]], [[0.071, 0.047], [-0.071, 0.047]], [[-0.071, 0.047], [-0.064, -0.052]]], 0.036, 10)), 0.020, 0.011, 5, 24);
+  cojin.translate(0, 0, -0.024);
+  gira.add(new THREE.Mesh(cojin, M.cueroLiso));
+  const marco = U.aShape(U.contorno([[[-0.072, -0.060], [0.072, -0.060]], [[0.072, -0.060], [0.080, 0.055]], [[0.080, 0.055], [-0.080, 0.055]], [[-0.080, 0.055], [-0.072, -0.060]]], 0.041, 10));
+  marco.holes.push(new THREE.Path(U.contorno([[[-0.065, -0.053], [0.065, -0.053]], [[0.065, -0.053], [0.072, 0.048]], [[0.072, 0.048], [-0.072, 0.048]], [[-0.072, 0.048], [-0.065, -0.053]]], 0.037, 10).reverse().map(([x, y]) => new THREE.Vector2(x, y))));
+  const gm = U.ext(marco, 0.005, 0.0016, 2, 24); gm.translate(0, 0, -0.022);
+  gira.add(new THREE.Mesh(gm, M.cromo));
+  const tapa = new THREE.Mesh(U.torno([[0.0, -0.075], [0.040, -0.074], [0.066, -0.062], [0.083, -0.044], [0.090, -0.030], [0.089, -0.024]], 64), M.plastico);
+  tapa.scale.set(1.0, 0.80, 1); gira.add(tapa);
+  // radios de los lados: dos barras cromadas (arriba y abajo) y entre ellas el mando táctil (piano negro, con su campo brillante y una
+  // tecla de aluminio); el radio de abajo: dos barras cromadas con un puente negro
+  const cromo = [], negro = [], tactil = [], teclas = [];
+  // rectángulo redondeado (x0, x1 del lado derecho; sx = −1: el del lado izquierdo, ya en su sitio: nada de escalas negativas, que dan
+  // la vuelta a las caras)
+  const placa = (sx, [x0, ya0, ya1], [x1, yb0, yb1], d) => U.aShape(U.contorno([[[x0, ya0], [x1, yb0]], [[x1, yb0], [x1, yb1]], [[x1, yb1], [x0, ya1]], [[x0, ya1], [x0, ya0]]].map(c => c.map(([x, y]) => [sx * x, y])), d, 8));
+  for (const sx of [-1, 1]) {
+    for (const [y0, y1, z0] of [[0.030, 0.023, -0.010], [-0.033, -0.020, -0.012]]) {
+      cromo.push(U.barrido(s => ({ x: sx * lerp(0.066, 0.158, s), y: lerp(y0, y1, s * s), z: lerp(z0, -0.004, s), w: lerp(0.0052, 0.0042, s), h: 0.0052, rc: 0.0034, copa: 0.0008 }), 24, 4));
+    }
+    const pan = U.ext(placa(sx, [0.074, -0.026, 0.024], [0.150, -0.017, 0.019], 0.009), 0.012, 0.0035, 3, 16); pan.translate(0, 0, -0.026);
+    negro.push(pan);
+    const tp = U.ext(placa(sx, [0.084, -0.015, 0.017], [0.124, -0.012, 0.014], 0.008), 0.0015, 0.0009, 2, 12); tp.translate(0, 0, -0.0112);
+    tactil.push(tp);
+    const tc = U.ext(placa(sx, [0.1335, -0.011, 0.012], [0.1415, -0.011, 0.012], 0.0038), 0.004, 0.0016, 2, 10); tc.translate(0, 0, -0.0125);
+    teclas.push(tc);
   }
-  gira.add(new THREE.Mesh(mergeGeometries(rad), M.piano));
-  gira.add(new THREE.Mesh(mergeGeometries(tira), M.alu));
-  // centro acolchado (cojín del airbag): rectángulo redondeado, sin marca
-  const cen = U.ext(U.aShape(U.contorno([[[-0.072, -0.058], [0.072, -0.058]], [[0.072, -0.058], [0.078, 0.052]], [[0.078, 0.052], [-0.078, 0.052]], [[-0.078, 0.052], [-0.072, -0.058]]], 0.034, 8)), 0.026, 0.010, 4, 20);
-  cen.translate(0, 0.0, -0.030);
-  gira.add(new THREE.Mesh(cen, M.cuero));
-  // aro de aluminio alrededor del centro
-  const anillo = U.ext(U.aShape(U.contorno([[[-0.082, -0.064], [0.082, -0.064]], [[0.082, -0.064], [0.088, 0.058]], [[0.088, 0.058], [-0.088, 0.058]], [[-0.088, 0.058], [-0.082, -0.064]]], 0.038, 8)), 0.004, 0.0015, 2, 20);
-  anillo.translate(0, 0, -0.032);
-  gira.add(new THREE.Mesh(anillo, M.alu));
+  for (const sx of [-1, 1]) cromo.push(U.barrido(s => ({ x: sx * lerp(0.020, 0.024, s), y: lerp(-0.058, -0.104, s), z: lerp(-0.016, -0.006, s), w: 0.0046, h: 0.0050, rc: 0.0032, copa: 0.0008 }), 16, 4));
+  const puente = U.ext(U.aShape(U.contorno([[[-0.020, -0.062], [0.020, -0.062]], [[0.020, -0.062], [0.020, -0.090]], [[0.020, -0.090], [-0.020, -0.090]], [[-0.020, -0.090], [-0.020, -0.062]]], 0.006, 6)), 0.008, 0.0025, 2, 12);
+  puente.translate(0, 0, -0.024); negro.push(puente);
+  const plano = g => { const n = g.index ? g.toNonIndexed() : g; for (const k of Object.keys(n.attributes)) if (k !== 'position' && k !== 'normal' && k !== 'uv') n.deleteAttribute(k); return n; };
+  gira.add(new THREE.Mesh(mergeGeometries(cromo.map(plano)), M.cromo));
+  gira.add(new THREE.Mesh(mergeGeometries(negro.map(plano)), M.piano));
+  gira.add(new THREE.Mesh(mergeGeometries(tactil.map(plano)), M.tactil));
+  gira.add(new THREE.Mesh(mergeGeometries(teclas.map(plano)), M.alu));
   // detrás: la caja de la columna corta de la dirección por cable (el motor que hace notar la carretera) y el ANILLO SENSOR
   const fijo = new THREE.Group(); G.add(fijo);
   const caja = new THREE.Mesh(U.torno([[0, -0.034], [0.034, -0.034], [0.040, -0.042], [0.041, -0.20], [0.036, -0.215], [0, -0.215]], 48), M.negro);
@@ -586,8 +695,11 @@ export function build(S, o = {}) {
   const cabB = cable(M, pB);
   const ZF = D.ZF, QF = Q_FLOTA, YF = V(0, 1, 0).applyQuaternion(QF);
   const SF = D.WF.clone().addScaledVector(ZF, -0.076).addScaledVector(YF, -0.047);
-  const pF = [SF, SF.clone().addScaledVector(ZF, -0.10).add(V(0, -0.08, 0)), V(0.20, 0.86, 1.22), V(0.22, 0.56, 1.27), V(0.22, D.yCr + D.rMot + 0.002, D.zCr - 0.004)];
-  const cabF = cable(M, pF, { vel: 2.0 });
+  // el cable de luz del gancho: sale de detrás del volante y baja en una curva larga hasta el motor de la cremallera (≈ 4,5 m: los pulsos
+  // van a 4,5 m/s para que lleguen a las ruedas casi a la vez que gira el volante)
+  const MT = V(0.22, D.yCr + D.rMot + 0.002, D.zCr - 0.004);
+  const pF = [SF, SF.clone().addScaledVector(ZF, -0.28).add(V(0, -0.14, 0)), V(1.55, 1.42, 3.45), V(0.52, 0.86, 1.80), V(0.25, 0.56, 1.36), MT];
+  const cabF = cable(M, pF, { vel: 4.5 });
   piezas.add(cabA.G, cabB.G, cabF.G);
   const ecuA = ordenador(M); ecuA.G.position.copy(D.ECU); piezas.add(ecuA.G);
   const ecuB = ordenador(M); ecuB.G.position.copy(D.ECU2); piezas.add(ecuB.G);
@@ -735,7 +847,9 @@ export function build(S, o = {}) {
       P.UMan.uBrillo.value = kM > 0.001 && kM < 0.999 ? 0.35 : 0;    // una raya fina de luz, no un fogonazo
       P.UMan.uSemilla.value = (t * 60) % 97;
     }
-    VOL.fijo.visible = !normal && volVis > 0.002;
+    // la caja corta de detrás (dirección por cable): en el coche normal no está; st.fijo 0–1 la recoge hacia el volante (sin desaparecer de golpe)
+    const kFijo = st.fijo ?? (normal ? 0 : 1);
+    VOL.fijo.visible = kFijo > 0.002 && volVis > 0.002; VOL.fijo.scale.z = Math.max(0.002, kFijo);
     const sen = st.sensor ?? 0;
     for (const s of VOL.sensor) s.material.emissiveIntensity = 0.04 + 9 * sen;
     // columna de siempre
@@ -777,9 +891,11 @@ export function build(S, o = {}) {
       P._kr = kr;
       for (const [m, c] of matsRueda) { m.color.copy(c).multiplyScalar(kr); m.envMapIntensity = kr; if (m.isMeshPhysicalMaterial) m.specularIntensity = kr; }
     }
-    // la rueda delantera del otro lado: en el gancho no está (asomaba cortada por el borde); crece y se encoge desde su pivote
-    const kl = st.lejana ?? 1;
+    // la rueda delantera del otro lado (st.lejana) y las de atrás (st.traseras): crecen y se encogen desde su pivote. Versión 2: en el
+    // gancho están las DOS de delante y ninguna de atrás (asomaba una detrás de la rueda cercana: parecían tres)
+    const kl = st.lejana ?? 1, kt = st.traseras ?? 1;
     ruedas[1].piv.visible = kl > 0.002; ruedas[1].piv.scale.setScalar(Math.max(0.002, kl));
+    for (const i of [2, 3]) { ruedas[i].piv.visible = kt > 0.002; ruedas[i].piv.scale.setScalar(Math.max(0.002, kt)); }
     // ruedas: giro y rodadura; las bieletas de la rótula interior al brazo
     ruedas.forEach((r, i) => {
       r.piv.rotation.y = r.del ? dF : dR;

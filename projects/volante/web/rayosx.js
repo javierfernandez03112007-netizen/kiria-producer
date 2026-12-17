@@ -214,7 +214,7 @@ export function corteMat(mat, U, lado = 1) {
           dCorte = mix(dP, dE, uEsf) * ${lado > 0 ? '1.0' : '-1.0'};
           float uC = clamp(0.5 + dCorte / max(uBanda, 1e-5), 0.0, 1.0);
           float hC = hashC(floor(gl_FragCoord.xy));
-          if (${lado > 0 ? 'hC >= uC * uKeep' : '1.0 - hC >= uC'}) discard; }`)
+          if (${lado > 0 ? 'hC >= uC * uKeep' : '1.0 - hC > uC'}) discard; }`)   // (lado −1: con «>=» se tiraba ≈ 1 de cada 256 píxeles del volante entero —hC = 0 justo— y por esos agujeros se veía el anillo sensor de detrás: puntitos de luz)
       .replace('#include <dithering_fragment>', `#include <dithering_fragment>
         if (uBrillo > 0.0) { float bC = (dCorte - uBanda) / (2.0 * max(uBanda, 1e-5)); gl_FragColor.rgb += uBrilloCol * uBrillo * exp(-bC * bC * 2.0); }`);
   };
