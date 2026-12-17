@@ -1,5 +1,5 @@
 Mercedes ha desconectado el volante de las ruedas.
-¿Y si falla? Al final te lo digo.
+¿Y si falla?
 En tu coche, el volante gira una barra de acero que mueve las ruedas.
 En este, esa barra ya no existe.
 El volante es como el mando de una consola: solo dice cuánto lo giras.

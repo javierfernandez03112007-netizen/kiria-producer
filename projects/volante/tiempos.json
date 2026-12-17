@@ -1,0 +1,662 @@
+[
+ {
+  "text": "Mercedes ha desconectado el volante de las ruedas.",
+  "start": 0.0,
+  "end": 2.48,
+  "words": [
+   {
+    "w": "Mercedes",
+    "start": 0.0,
+    "end": 0.64
+   },
+   {
+    "w": "ha",
+    "start": 0.64,
+    "end": 0.72
+   },
+   {
+    "w": "desconectado",
+    "start": 0.72,
+    "end": 1.36
+   },
+   {
+    "w": "el",
+    "start": 1.36,
+    "end": 1.44
+   },
+   {
+    "w": "volante",
+    "start": 1.44,
+    "end": 1.84
+   },
+   {
+    "w": "de",
+    "start": 1.84,
+    "end": 1.92
+   },
+   {
+    "w": "las",
+    "start": 1.92,
+    "end": 2.08
+   },
+   {
+    "w": "ruedas.",
+    "start": 2.08,
+    "end": 2.48
+   }
+  ]
+ },
+ {
+  "text": "¿Y si falla?",
+  "start": 2.98,
+  "end": 3.61,
+  "words": [
+   {
+    "w": "¿Y",
+    "start": 2.98,
+    "end": 3.06
+   },
+   {
+    "w": "si",
+    "start": 3.06,
+    "end": 3.3
+   },
+   {
+    "w": "falla?",
+    "start": 3.3,
+    "end": 3.61
+   }
+  ]
+ },
+ {
+  "text": "En tu coche, el volante gira una barra de acero que mueve las ruedas.",
+  "start": 4.51,
+  "end": 8.32,
+  "words": [
+   {
+    "w": "En",
+    "start": 4.51,
+    "end": 4.61
+   },
+   {
+    "w": "tu",
+    "start": 4.61,
+    "end": 4.77
+   },
+   {
+    "w": "coche,",
+    "start": 4.77,
+    "end": 5.4
+   },
+   {
+    "w": "el",
+    "start": 5.4,
+    "end": 5.47
+   },
+   {
+    "w": "volante",
+    "start": 5.47,
+    "end": 5.87
+   },
+   {
+    "w": "gira",
+    "start": 5.87,
+    "end": 6.27
+   },
+   {
+    "w": "una",
+    "start": 6.27,
+    "end": 6.43
+   },
+   {
+    "w": "barra",
+    "start": 6.43,
+    "end": 6.67
+   },
+   {
+    "w": "de",
+    "start": 6.67,
+    "end": 6.83
+   },
+   {
+    "w": "acero",
+    "start": 6.83,
+    "end": 7.23
+   },
+   {
+    "w": "que",
+    "start": 7.23,
+    "end": 7.39
+   },
+   {
+    "w": "mueve",
+    "start": 7.39,
+    "end": 7.79
+   },
+   {
+    "w": "las",
+    "start": 7.79,
+    "end": 7.95
+   },
+   {
+    "w": "ruedas.",
+    "start": 7.95,
+    "end": 8.32
+   }
+  ]
+ },
+ {
+  "text": "En este, esa barra ya no existe.",
+  "start": 9.32,
+  "end": 11.41,
+  "words": [
+   {
+    "w": "En",
+    "start": 9.32,
+    "end": 9.53
+   },
+   {
+    "w": "este,",
+    "start": 9.53,
+    "end": 10.0
+   },
+   {
+    "w": "esa",
+    "start": 10.0,
+    "end": 10.15
+   },
+   {
+    "w": "barra",
+    "start": 10.15,
+    "end": 10.63
+   },
+   {
+    "w": "ya",
+    "start": 10.63,
+    "end": 10.79
+   },
+   {
+    "w": "no",
+    "start": 10.79,
+    "end": 11.03
+   },
+   {
+    "w": "existe.",
+    "start": 11.03,
+    "end": 11.41
+   }
+  ]
+ },
+ {
+  "text": "El volante es como el mando de una consola: solo dice cuánto lo giras.",
+  "start": 12.91,
+  "end": 17.1,
+  "words": [
+   {
+    "w": "El",
+    "start": 12.91,
+    "end": 13.031
+   },
+   {
+    "w": "volante",
+    "start": 13.031,
+    "end": 13.45
+   },
+   {
+    "w": "es",
+    "start": 13.45,
+    "end": 13.61
+   },
+   {
+    "w": "como",
+    "start": 13.61,
+    "end": 13.77
+   },
+   {
+    "w": "el",
+    "start": 13.77,
+    "end": 14.01
+   },
+   {
+    "w": "mando",
+    "start": 14.01,
+    "end": 14.33
+   },
+   {
+    "w": "de",
+    "start": 14.33,
+    "end": 14.49
+   },
+   {
+    "w": "una",
+    "start": 14.49,
+    "end": 14.65
+   },
+   {
+    "w": "consola:",
+    "start": 14.65,
+    "end": 15.48
+   },
+   {
+    "w": "solo",
+    "start": 15.48,
+    "end": 15.77
+   },
+   {
+    "w": "dice",
+    "start": 15.77,
+    "end": 16.21
+   },
+   {
+    "w": "cuánto",
+    "start": 16.21,
+    "end": 16.57
+   },
+   {
+    "w": "lo",
+    "start": 16.57,
+    "end": 16.73
+   },
+   {
+    "w": "giras.",
+    "start": 16.73,
+    "end": 17.1
+   }
+  ]
+ },
+ {
+  "text": "Un ordenador lo lee… y un motor junto a las ruedas las gira.",
+  "start": 18.0,
+  "end": 21.46,
+  "words": [
+   {
+    "w": "Un",
+    "start": 18.0,
+    "end": 18.124
+   },
+   {
+    "w": "ordenador",
+    "start": 18.124,
+    "end": 18.69
+   },
+   {
+    "w": "lo",
+    "start": 18.69,
+    "end": 18.93
+   },
+   {
+    "w": "lee…",
+    "start": 18.93,
+    "end": 19.46
+   },
+   {
+    "w": "y",
+    "start": 19.46,
+    "end": 19.545
+   },
+   {
+    "w": "un",
+    "start": 19.545,
+    "end": 19.65
+   },
+   {
+    "w": "motor",
+    "start": 19.65,
+    "end": 20.05
+   },
+   {
+    "w": "junto",
+    "start": 20.05,
+    "end": 20.29
+   },
+   {
+    "w": "a",
+    "start": 20.29,
+    "end": 20.37
+   },
+   {
+    "w": "las",
+    "start": 20.37,
+    "end": 20.53
+   },
+   {
+    "w": "ruedas",
+    "start": 20.53,
+    "end": 20.93
+   },
+   {
+    "w": "las",
+    "start": 20.93,
+    "end": 21.17
+   },
+   {
+    "w": "gira.",
+    "start": 21.17,
+    "end": 21.46
+   }
+  ]
+ },
+ {
+  "text": "Para aparcar ya no cruzas las manos: de tope a tope, menos de media vuelta.",
+  "start": 22.96,
+  "end": 27.61,
+  "words": [
+   {
+    "w": "Para",
+    "start": 22.96,
+    "end": 23.08
+   },
+   {
+    "w": "aparcar",
+    "start": 23.08,
+    "end": 23.64
+   },
+   {
+    "w": "ya",
+    "start": 23.64,
+    "end": 23.8
+   },
+   {
+    "w": "no",
+    "start": 23.8,
+    "end": 23.96
+   },
+   {
+    "w": "cruzas",
+    "start": 23.96,
+    "end": 24.44
+   },
+   {
+    "w": "las",
+    "start": 24.44,
+    "end": 24.6
+   },
+   {
+    "w": "manos:",
+    "start": 24.6,
+    "end": 25.21
+   },
+   {
+    "w": "de",
+    "start": 25.21,
+    "end": 25.48
+   },
+   {
+    "w": "tope",
+    "start": 25.48,
+    "end": 25.8
+   },
+   {
+    "w": "a",
+    "start": 25.8,
+    "end": 25.96
+   },
+   {
+    "w": "tope,",
+    "start": 25.96,
+    "end": 26.51
+   },
+   {
+    "w": "menos",
+    "start": 26.51,
+    "end": 26.75
+   },
+   {
+    "w": "de",
+    "start": 26.75,
+    "end": 26.91
+   },
+   {
+    "w": "media",
+    "start": 26.91,
+    "end": 27.23
+   },
+   {
+    "w": "vuelta.",
+    "start": 27.23,
+    "end": 27.61
+   }
+  ]
+ },
+ {
+  "text": "¿Y si falla? Lo lleva todo doble: si una señal se corta, la otra sigue.",
+  "start": 28.71,
+  "end": 33.43,
+  "words": [
+   {
+    "w": "¿Y",
+    "start": 28.71,
+    "end": 28.813
+   },
+   {
+    "w": "si",
+    "start": 28.813,
+    "end": 28.94
+   },
+   {
+    "w": "falla?",
+    "start": 28.94,
+    "end": 29.66
+   },
+   {
+    "w": "Lo",
+    "start": 29.66,
+    "end": 29.76
+   },
+   {
+    "w": "lleva",
+    "start": 29.76,
+    "end": 30.24
+   },
+   {
+    "w": "todo",
+    "start": 30.24,
+    "end": 30.56
+   },
+   {
+    "w": "doble:",
+    "start": 30.56,
+    "end": 31.22
+   },
+   {
+    "w": "si",
+    "start": 31.22,
+    "end": 31.36
+   },
+   {
+    "w": "una",
+    "start": 31.36,
+    "end": 31.6
+   },
+   {
+    "w": "señal",
+    "start": 31.6,
+    "end": 31.92
+   },
+   {
+    "w": "se",
+    "start": 31.92,
+    "end": 32.16
+   },
+   {
+    "w": "corta,",
+    "start": 32.16,
+    "end": 32.65
+   },
+   {
+    "w": "la",
+    "start": 32.65,
+    "end": 32.8
+   },
+   {
+    "w": "otra",
+    "start": 32.8,
+    "end": 33.12
+   },
+   {
+    "w": "sigue.",
+    "start": 33.12,
+    "end": 33.43
+   }
+  ]
+ },
+ {
+  "text": "Y si fallara todo, aún puede girar: con las ruedas de atrás… y frenando cada rueda por separado.",
+  "start": 34.33,
+  "end": 40.29,
+  "words": [
+   {
+    "w": "Y",
+    "start": 34.33,
+    "end": 34.402
+   },
+   {
+    "w": "si",
+    "start": 34.402,
+    "end": 34.49
+   },
+   {
+    "w": "fallara",
+    "start": 34.49,
+    "end": 35.13
+   },
+   {
+    "w": "todo,",
+    "start": 35.13,
+    "end": 35.46
+   },
+   {
+    "w": "aún",
+    "start": 35.46,
+    "end": 35.91
+   },
+   {
+    "w": "puede",
+    "start": 35.91,
+    "end": 36.15
+   },
+   {
+    "w": "girar:",
+    "start": 36.15,
+    "end": 36.89
+   },
+   {
+    "w": "con",
+    "start": 36.89,
+    "end": 37.025
+   },
+   {
+    "w": "las",
+    "start": 37.025,
+    "end": 37.19
+   },
+   {
+    "w": "ruedas",
+    "start": 37.19,
+    "end": 37.59
+   },
+   {
+    "w": "de",
+    "start": 37.59,
+    "end": 37.67
+   },
+   {
+    "w": "atrás…",
+    "start": 37.67,
+    "end": 38.32
+   },
+   {
+    "w": "y",
+    "start": 38.32,
+    "end": 38.39
+   },
+   {
+    "w": "frenando",
+    "start": 38.39,
+    "end": 39.11
+   },
+   {
+    "w": "cada",
+    "start": 39.11,
+    "end": 39.27
+   },
+   {
+    "w": "rueda",
+    "start": 39.27,
+    "end": 39.67
+   },
+   {
+    "w": "por",
+    "start": 39.67,
+    "end": 39.83
+   },
+   {
+    "w": "separado.",
+    "start": 39.83,
+    "end": 40.29
+   }
+  ]
+ },
+ {
+  "text": "¿Tú te fiarías? Mándaselo a quien no se subiría ni loco.",
+  "start": 41.99,
+  "end": 45.451,
+  "words": [
+   {
+    "w": "¿Tú",
+    "start": 41.99,
+    "end": 42.093
+   },
+   {
+    "w": "te",
+    "start": 42.093,
+    "end": 42.22
+   },
+   {
+    "w": "fiarías?",
+    "start": 42.22,
+    "end": 43.129
+   },
+   {
+    "w": "Mándaselo",
+    "start": 43.129,
+    "end": 43.843
+   },
+   {
+    "w": "a",
+    "start": 43.843,
+    "end": 43.922
+   },
+   {
+    "w": "quien",
+    "start": 43.922,
+    "end": 44.161
+   },
+   {
+    "w": "no",
+    "start": 44.161,
+    "end": 44.24
+   },
+   {
+    "w": "se",
+    "start": 44.24,
+    "end": 44.399
+   },
+   {
+    "w": "subiría",
+    "start": 44.399,
+    "end": 44.955
+   },
+   {
+    "w": "ni",
+    "start": 44.955,
+    "end": 45.193
+   },
+   {
+    "w": "loco.",
+    "start": 45.193,
+    "end": 45.451
+   }
+  ]
+ }
+]
