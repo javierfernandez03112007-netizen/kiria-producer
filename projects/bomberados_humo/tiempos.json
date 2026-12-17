@@ -1,447 +1,447 @@
 [
  {
   "text": "En la mayoría de los incendios… ¿cuál es el mayor factor de riesgo?",
-  "start": 0.0,
-  "end": 3.995,
+  "start": 0.06,
+  "end": 3.529,
   "words": [
    {
     "w": "En",
-    "start": 0.0,
-    "end": 0.199
+    "start": 0.06,
+    "end": 0.219
    },
    {
     "w": "la",
-    "start": 0.199,
-    "end": 0.397
+    "start": 0.219,
+    "end": 0.299
    },
    {
     "w": "mayoría",
-    "start": 0.397,
-    "end": 0.914
+    "start": 0.299,
+    "end": 0.698
    },
    {
     "w": "de",
-    "start": 0.914,
-    "end": 1.112
+    "start": 0.698,
+    "end": 0.778
    },
    {
     "w": "los",
-    "start": 1.112,
-    "end": 1.311
+    "start": 0.778,
+    "end": 0.937
    },
    {
     "w": "incendios…",
-    "start": 1.311,
-    "end": 1.827
+    "start": 0.937,
+    "end": 1.894
    },
    {
     "w": "¿cuál",
-    "start": 2.127,
-    "end": 2.326
+    "start": 1.894,
+    "end": 2.134
    },
    {
     "w": "es",
-    "start": 2.326,
-    "end": 2.525
+    "start": 2.134,
+    "end": 2.293
    },
    {
     "w": "el",
-    "start": 2.525,
-    "end": 2.723
+    "start": 2.293,
+    "end": 2.373
    },
    {
     "w": "mayor",
-    "start": 2.723,
-    "end": 3.081
+    "start": 2.373,
+    "end": 2.692
    },
    {
     "w": "factor",
-    "start": 3.081,
-    "end": 3.438
+    "start": 2.692,
+    "end": 3.011
    },
    {
     "w": "de",
-    "start": 3.438,
-    "end": 3.637
+    "start": 3.011,
+    "end": 3.171
    },
    {
     "w": "riesgo?",
-    "start": 3.637,
-    "end": 3.995
+    "start": 3.171,
+    "end": 3.529
    }
   ]
  },
  {
   "text": "¿Las llamas, el calor, el humo… o los gases? Comenta tu letra: la respuesta, al final.",
-  "start": 4.445,
-  "end": 10.092,
+  "start": 3.958,
+  "end": 9.591,
   "words": [
    {
     "w": "¿Las",
-    "start": 4.445,
-    "end": 4.644
+    "start": 3.958,
+    "end": 4.048
    },
    {
     "w": "llamas,",
-    "start": 4.644,
-    "end": 5.001
+    "start": 4.048,
+    "end": 4.686
    },
    {
     "w": "el",
-    "start": 5.101,
-    "end": 5.3
+    "start": 4.686,
+    "end": 4.846
    },
    {
     "w": "calor,",
-    "start": 5.3,
-    "end": 5.657
+    "start": 4.846,
+    "end": 5.324
    },
    {
     "w": "el",
-    "start": 5.757,
-    "end": 5.956
+    "start": 5.324,
+    "end": 5.563
    },
    {
     "w": "humo…",
-    "start": 5.956,
-    "end": 6.314
+    "start": 5.563,
+    "end": 6.032
    },
    {
     "w": "o",
-    "start": 6.614,
-    "end": 6.812
+    "start": 6.032,
+    "end": 6.122
    },
    {
     "w": "los",
-    "start": 6.812,
-    "end": 7.011
+    "start": 6.122,
+    "end": 6.281
    },
    {
     "w": "gases?",
-    "start": 7.011,
-    "end": 7.368
+    "start": 6.281,
+    "end": 7.139
    },
    {
     "w": "Comenta",
-    "start": 7.468,
-    "end": 7.985
+    "start": 7.139,
+    "end": 7.478
    },
    {
     "w": "tu",
-    "start": 7.985,
-    "end": 8.183
+    "start": 7.478,
+    "end": 7.637
    },
    {
     "w": "letra:",
-    "start": 8.183,
-    "end": 8.541
+    "start": 7.637,
+    "end": 8.196
    },
    {
     "w": "la",
-    "start": 8.721,
-    "end": 8.92
+    "start": 8.196,
+    "end": 8.355
    },
    {
     "w": "respuesta,",
-    "start": 8.92,
-    "end": 9.436
+    "start": 8.355,
+    "end": 9.073
    },
    {
     "w": "al",
-    "start": 9.536,
-    "end": 9.735
+    "start": 9.073,
+    "end": 9.312
    },
    {
     "w": "final.",
-    "start": 9.735,
-    "end": 10.092
+    "start": 9.312,
+    "end": 9.591
    }
   ]
  },
  {
   "text": "¿Qué gas tiene mayor rango de inflamabilidad: metano, butano, hidrógeno o etanol?",
-  "start": 10.542,
-  "end": 16.005,
+  "start": 10.14,
+  "end": 15.115,
   "words": [
    {
     "w": "¿Qué",
-    "start": 10.542,
-    "end": 10.741
+    "start": 10.14,
+    "end": 10.306
    },
    {
     "w": "gas",
-    "start": 10.741,
-    "end": 10.939
+    "start": 10.306,
+    "end": 10.509
    },
    {
     "w": "tiene",
-    "start": 10.939,
-    "end": 11.297
+    "start": 10.509,
+    "end": 10.828
    },
    {
     "w": "mayor",
-    "start": 11.297,
-    "end": 11.654
+    "start": 10.828,
+    "end": 11.067
    },
    {
     "w": "rango",
-    "start": 11.654,
-    "end": 12.012
+    "start": 11.067,
+    "end": 11.386
    },
    {
     "w": "de",
-    "start": 12.012,
-    "end": 12.211
+    "start": 11.386,
+    "end": 11.466
    },
    {
     "w": "inflamabilidad:",
-    "start": 12.211,
-    "end": 13.203
+    "start": 11.466,
+    "end": 12.553
    },
    {
     "w": "metano,",
-    "start": 13.383,
-    "end": 13.899
+    "start": 12.553,
+    "end": 13.221
    },
    {
     "w": "butano,",
-    "start": 13.999,
-    "end": 14.515
+    "start": 13.221,
+    "end": 13.859
    },
    {
     "w": "hidrógeno",
-    "start": 14.615,
-    "end": 15.29
+    "start": 13.859,
+    "end": 14.497
    },
    {
     "w": "o",
-    "start": 15.29,
-    "end": 15.489
+    "start": 14.497,
+    "end": 14.656
    },
    {
     "w": "etanol?",
-    "start": 15.489,
-    "end": 16.005
+    "start": 14.656,
+    "end": 15.115
    }
   ]
  },
  {
   "text": "¡El hidrógeno!",
-  "start": 16.455,
-  "end": 17.329,
+  "start": 15.504,
+  "end": 16.371,
   "words": [
    {
     "w": "¡El",
-    "start": 16.455,
-    "end": 16.654
+    "start": 15.504,
+    "end": 15.693
    },
    {
     "w": "hidrógeno!",
-    "start": 16.654,
-    "end": 17.329
+    "start": 15.693,
+    "end": 16.371
    }
   ]
  },
  {
   "text": "Las formas de transmisión del calor son…",
-  "start": 17.779,
-  "end": 19.805,
+  "start": 16.85,
+  "end": 18.934,
   "words": [
    {
     "w": "Las",
-    "start": 17.779,
-    "end": 17.978
+    "start": 16.85,
+    "end": 16.969
    },
    {
     "w": "formas",
-    "start": 17.978,
-    "end": 18.335
+    "start": 16.969,
+    "end": 17.288
    },
    {
     "w": "de",
-    "start": 18.335,
-    "end": 18.534
+    "start": 17.288,
+    "end": 17.448
    },
    {
     "w": "transmisión",
-    "start": 18.534,
-    "end": 19.05
+    "start": 17.448,
+    "end": 18.006
    },
    {
     "w": "del",
-    "start": 19.05,
-    "end": 19.249
+    "start": 18.006,
+    "end": 18.166
    },
    {
     "w": "calor",
-    "start": 19.249,
-    "end": 19.606
+    "start": 18.166,
+    "end": 18.644
    },
    {
     "w": "son…",
-    "start": 19.606,
-    "end": 19.805
+    "start": 18.644,
+    "end": 18.934
    }
   ]
  },
  {
   "text": "¡Conducción, convección y radiación!",
-  "start": 20.255,
-  "end": 22.102,
+  "start": 19.233,
+  "end": 21.506,
   "words": [
    {
     "w": "¡Conducción,",
-    "start": 20.255,
-    "end": 20.771
+    "start": 19.233,
+    "end": 20.0
    },
    {
     "w": "convección",
-    "start": 20.871,
-    "end": 21.387
+    "start": 20.0,
+    "end": 20.718
    },
    {
     "w": "y",
-    "start": 21.387,
-    "end": 21.586
+    "start": 20.718,
+    "end": 20.878
    },
    {
     "w": "radiación!",
-    "start": 21.586,
-    "end": 22.102
+    "start": 20.878,
+    "end": 21.506
    }
   ]
  },
  {
   "text": "¿Y el mayor factor de riesgo? La C… ¡el humo!",
-  "start": 22.552,
-  "end": 25.574,
+  "start": 21.925,
+  "end": 25.125,
   "words": [
    {
     "w": "¿Y",
-    "start": 22.552,
-    "end": 22.751
+    "start": 21.925,
+    "end": 22.028
    },
    {
     "w": "el",
-    "start": 22.751,
-    "end": 22.949
+    "start": 22.028,
+    "end": 22.154
    },
    {
     "w": "mayor",
-    "start": 22.949,
-    "end": 23.307
+    "start": 22.154,
+    "end": 22.473
    },
    {
     "w": "factor",
-    "start": 23.307,
-    "end": 23.664
+    "start": 22.473,
+    "end": 22.792
    },
    {
     "w": "de",
-    "start": 23.664,
-    "end": 23.863
+    "start": 22.792,
+    "end": 22.952
    },
    {
     "w": "riesgo?",
-    "start": 23.863,
-    "end": 24.221
+    "start": 22.952,
+    "end": 23.669
    },
    {
     "w": "La",
-    "start": 24.321,
-    "end": 24.519
+    "start": 23.669,
+    "end": 23.909
    },
    {
     "w": "C…",
-    "start": 24.519,
-    "end": 24.718
+    "start": 23.909,
+    "end": 24.547
    },
    {
     "w": "¡el",
-    "start": 25.018,
-    "end": 25.217
+    "start": 24.547,
+    "end": 24.786
    },
    {
     "w": "humo!",
-    "start": 25.217,
-    "end": 25.574
+    "start": 24.786,
+    "end": 25.125
    }
   ]
  },
  {
   "text": "No queremos que estudies más horas. Queremos que aproveches cada minuto. ¡Bienvenido a Bomberados!",
-  "start": 26.024,
-  "end": 33.384,
+  "start": 25.554,
+  "end": 31.287,
   "words": [
    {
     "w": "No",
-    "start": 26.024,
-    "end": 26.264
+    "start": 25.554,
+    "end": 25.663
    },
    {
     "w": "queremos",
-    "start": 26.264,
-    "end": 26.904
+    "start": 25.663,
+    "end": 26.062
    },
    {
     "w": "que",
-    "start": 26.904,
-    "end": 27.144
+    "start": 26.062,
+    "end": 26.222
    },
    {
     "w": "estudies",
-    "start": 27.144,
-    "end": 27.784
+    "start": 26.222,
+    "end": 26.78
    },
    {
     "w": "más",
-    "start": 27.784,
-    "end": 28.024
+    "start": 26.78,
+    "end": 26.94
    },
    {
     "w": "horas.",
-    "start": 28.024,
-    "end": 28.464
+    "start": 26.94,
+    "end": 27.518
    },
    {
     "w": "Queremos",
-    "start": 28.564,
-    "end": 29.204
+    "start": 27.518,
+    "end": 27.897
    },
    {
     "w": "que",
-    "start": 29.204,
-    "end": 29.444
+    "start": 27.897,
+    "end": 28.056
    },
    {
     "w": "aproveches",
-    "start": 29.444,
-    "end": 30.284
+    "start": 28.056,
+    "end": 28.774
    },
    {
     "w": "cada",
-    "start": 30.284,
-    "end": 30.724
+    "start": 28.774,
+    "end": 29.013
    },
    {
     "w": "minuto.",
-    "start": 30.724,
-    "end": 31.364
+    "start": 29.013,
+    "end": 29.781
    },
    {
     "w": "¡Bienvenido",
-    "start": 31.464,
-    "end": 32.304
+    "start": 29.781,
+    "end": 30.29
    },
    {
     "w": "a",
-    "start": 32.304,
-    "end": 32.544
+    "start": 30.29,
+    "end": 30.449
    },
    {
     "w": "Bomberados!",
-    "start": 32.544,
-    "end": 33.384
+    "start": 30.449,
+    "end": 31.287
    }
   ]
  }

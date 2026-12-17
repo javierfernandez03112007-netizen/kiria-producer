@@ -1,0 +1,392 @@
+[
+ {
+  "w": "En",
+  "start": 0.08,
+  "end": 0.24
+ },
+ {
+  "w": "la",
+  "start": 0.24,
+  "end": 0.32
+ },
+ {
+  "w": "mayoría",
+  "start": 0.32,
+  "end": 0.72
+ },
+ {
+  "w": "de",
+  "start": 0.72,
+  "end": 0.8
+ },
+ {
+  "w": "los",
+  "start": 0.8,
+  "end": 0.96
+ },
+ {
+  "w": "incendios.",
+  "start": 0.96,
+  "end": 1.76
+ },
+ {
+  "w": "¿Cuál",
+  "start": 1.76,
+  "end": 2.16
+ },
+ {
+  "w": "es",
+  "start": 2.16,
+  "end": 2.32
+ },
+ {
+  "w": "el",
+  "start": 2.32,
+  "end": 2.4
+ },
+ {
+  "w": "mayor",
+  "start": 2.4,
+  "end": 2.72
+ },
+ {
+  "w": "factor",
+  "start": 2.72,
+  "end": 3.04
+ },
+ {
+  "w": "de",
+  "start": 3.04,
+  "end": 3.2
+ },
+ {
+  "w": "riesgo?",
+  "start": 3.2,
+  "end": 3.76
+ },
+ {
+  "w": "¿Las",
+  "start": 3.76,
+  "end": 4.08
+ },
+ {
+  "w": "llamas,",
+  "start": 4.08,
+  "end": 4.72
+ },
+ {
+  "w": "el",
+  "start": 4.72,
+  "end": 4.88
+ },
+ {
+  "w": "calor,",
+  "start": 4.88,
+  "end": 5.36
+ },
+ {
+  "w": "el",
+  "start": 5.36,
+  "end": 5.6
+ },
+ {
+  "w": "humo",
+  "start": 5.6,
+  "end": 6.0
+ },
+ {
+  "w": "o",
+  "start": 6.0,
+  "end": 6.16
+ },
+ {
+  "w": "los",
+  "start": 6.16,
+  "end": 6.32
+ },
+ {
+  "w": "gases?",
+  "start": 6.32,
+  "end": 7.04
+ },
+ {
+  "w": "Comenta",
+  "start": 7.04,
+  "end": 7.52
+ },
+ {
+  "w": "tu",
+  "start": 7.52,
+  "end": 7.68
+ },
+ {
+  "w": "letra.",
+  "start": 7.68,
+  "end": 8.24
+ },
+ {
+  "w": "La",
+  "start": 8.24,
+  "end": 8.4
+ },
+ {
+  "w": "respuesta",
+  "start": 8.4,
+  "end": 9.12
+ },
+ {
+  "w": "al",
+  "start": 9.12,
+  "end": 9.36
+ },
+ {
+  "w": "final.",
+  "start": 9.36,
+  "end": 9.92
+ },
+ {
+  "w": "¿Qué",
+  "start": 9.92,
+  "end": 10.24
+ },
+ {
+  "w": "gas",
+  "start": 10.24,
+  "end": 10.56
+ },
+ {
+  "w": "tiene",
+  "start": 10.56,
+  "end": 10.88
+ },
+ {
+  "w": "mayor",
+  "start": 10.88,
+  "end": 11.12
+ },
+ {
+  "w": "rango",
+  "start": 11.12,
+  "end": 11.44
+ },
+ {
+  "w": "de",
+  "start": 11.44,
+  "end": 11.52
+ },
+ {
+  "w": "inflamabilidad?",
+  "start": 11.52,
+  "end": 12.48
+ },
+ {
+  "w": "¿Metano,",
+  "start": 12.48,
+  "end": 13.28
+ },
+ {
+  "w": "butano,",
+  "start": 13.28,
+  "end": 13.92
+ },
+ {
+  "w": "hidrógeno",
+  "start": 13.92,
+  "end": 14.56
+ },
+ {
+  "w": "o",
+  "start": 14.56,
+  "end": 14.72
+ },
+ {
+  "w": "etanol?",
+  "start": 14.72,
+  "end": 15.44
+ },
+ {
+  "w": "¡El",
+  "start": 15.44,
+  "end": 15.76
+ },
+ {
+  "w": "hidrógeno!",
+  "start": 15.76,
+  "end": 16.8
+ },
+ {
+  "w": "Las",
+  "start": 16.8,
+  "end": 17.04
+ },
+ {
+  "w": "formas",
+  "start": 17.04,
+  "end": 17.36
+ },
+ {
+  "w": "de",
+  "start": 17.36,
+  "end": 17.52
+ },
+ {
+  "w": "transmisión",
+  "start": 17.52,
+  "end": 18.08
+ },
+ {
+  "w": "del",
+  "start": 18.08,
+  "end": 18.24
+ },
+ {
+  "w": "calor",
+  "start": 18.24,
+  "end": 18.72
+ },
+ {
+  "w": "son",
+  "start": 18.72,
+  "end": 19.2
+ },
+ {
+  "w": "conducción,",
+  "start": 19.2,
+  "end": 20.08
+ },
+ {
+  "w": "convección",
+  "start": 20.08,
+  "end": 20.8
+ },
+ {
+  "w": "y",
+  "start": 20.8,
+  "end": 20.96
+ },
+ {
+  "w": "radiación.",
+  "start": 20.96,
+  "end": 21.84
+ },
+ {
+  "w": "Y",
+  "start": 21.84,
+  "end": 22.08
+ },
+ {
+  "w": "el",
+  "start": 22.08,
+  "end": 22.24
+ },
+ {
+  "w": "mayor",
+  "start": 22.24,
+  "end": 22.56
+ },
+ {
+  "w": "factor",
+  "start": 22.56,
+  "end": 22.88
+ },
+ {
+  "w": "de",
+  "start": 22.88,
+  "end": 23.04
+ },
+ {
+  "w": "riesgo?",
+  "start": 23.04,
+  "end": 23.76
+ },
+ {
+  "w": "La",
+  "start": 23.76,
+  "end": 24.0
+ },
+ {
+  "w": "C.",
+  "start": 24.0,
+  "end": 24.64
+ },
+ {
+  "w": "El",
+  "start": 24.64,
+  "end": 24.88
+ },
+ {
+  "w": "humo.",
+  "start": 24.88,
+  "end": 25.52
+ },
+ {
+  "w": "No",
+  "start": 25.52,
+  "end": 25.76
+ },
+ {
+  "w": "queremos",
+  "start": 25.76,
+  "end": 26.16
+ },
+ {
+  "w": "que",
+  "start": 26.16,
+  "end": 26.32
+ },
+ {
+  "w": "estudies",
+  "start": 26.32,
+  "end": 26.88
+ },
+ {
+  "w": "más",
+  "start": 26.88,
+  "end": 27.04
+ },
+ {
+  "w": "horas.",
+  "start": 27.04,
+  "end": 27.6
+ },
+ {
+  "w": "Queremos",
+  "start": 27.6,
+  "end": 28.0
+ },
+ {
+  "w": "que",
+  "start": 28.0,
+  "end": 28.16
+ },
+ {
+  "w": "aproveches",
+  "start": 28.16,
+  "end": 28.88
+ },
+ {
+  "w": "cada",
+  "start": 28.88,
+  "end": 29.12
+ },
+ {
+  "w": "minuto.",
+  "start": 29.12,
+  "end": 29.76
+ },
+ {
+  "w": "¡Bienvenido",
+  "start": 29.76,
+  "end": 30.4
+ },
+ {
+  "w": "a",
+  "start": 30.4,
+  "end": 30.56
+ },
+ {
+  "w": "Bomberados!",
+  "start": 30.56,
+  "end": 31.556
+ }
+]
