@@ -479,7 +479,7 @@ function avance(t, st) {
   st.dR = -10 * GR * sm(t, T.atras, T.atras + 0.45) * (1 - sm(t, T.endereza, T.endereza + 0.8));
   st.frenos = window.FRENOS_DBG ? [1, 1, 1, 1] : frenos(t);
   st.giroLuz = 0.3 - R.psi;
-  const cota = ven(t, T.atras - 0.3, T.atras + 0.1, K.M.frenando + 0.2, K.M.frenando + 0.6);
+  const cota = ven(t, T.atras - 0.3, T.atras + 0.1, K.M.frenando - 0.15, K.M.frenando + 0.25);
   ESTELA.pon(t, R, sm(t, T.arranca + 0.2, T.arranca + 0.6) * (1 - sm(t, T.endereza + 0.4, T.para + 0.2)) * (1 - 0.7 * cota));
   return R;
 }
@@ -510,9 +510,10 @@ function frase9(t, r) {
   ambiente(t, r, st.giroLuz);
   r.exposicion = 1 - 0.62 * apagon;
   // la cota en el suelo junto a la rueda de atrás izquierda: recto, la rueda (10°), el arco entre los dos; «10°» de pie, de cara a la cámara
-  const opA = sm(t, T.atras - 0.1, T.atras + 0.15) * (1 - sm(t, M.frenando + 0.3, M.frenando + 0.7));
+  // la cota se va cuando la cámara empieza a subir (si no, el «10°» bajaría hasta los subtítulos)
+  const opA = sm(t, T.atras - 0.1, T.atras + 0.15) * (1 - sm(t, M.frenando - 0.15, M.frenando + 0.15));
   ANG.pon(t, st.dR, opA);
-  const m = P.txt.trasera, op = sm(t, T.atras + 0.30, T.atras + 0.55) * (1 - sm(t, M.frenando + 0.3, M.frenando + 0.7));
+  const m = P.txt.trasera, op = sm(t, T.atras + 0.30, T.atras + 0.55) * (1 - sm(t, M.frenando - 0.15, M.frenando + 0.15));
   m.visible = op > 0.003;
   if (m.visible) {
     m.userData.pon('10°', { peso: 900 });
@@ -588,7 +589,7 @@ function estela(padre) {
 // ------------------------------------------------------------------ COTA DE LAS RUEDAS DE ATRÁS (frase 9): en el suelo, junto a la rueda de
 // atrás izquierda, una línea recta hacia atrás, otra que gira con la rueda y el arco entre las dos (se dibuja al girar: 0 → 10°)
 function angulo(padre) {
-  const O = V(K.D.via + 0.16, 0.005, K.D.zR), L0 = 1.0, RA = 0.66;
+  const O = V(K.D.via + 0.16, 0.005, K.D.zR), L0 = 1.0, RA = 0.42;     // arco y «10°» cerca de la rueda: por encima de los subtítulos
   const G = new THREE.Group(); G.position.copy(O); G.visible = false; padre.add(G);
   const mk = n => lineasLuz({ px: 3.0, profundidad: true, orden: 7, nombre: n, anchoPunta: 0.08, decae: 0.4 });
   const A = mk('cotaRecta'); A.trazo([V(0, 0, 0), V(0, 0, -L0)], { t0: 0, t1: 0.3, k: 0.8 }); A.fin(); G.add(A.m);
@@ -608,7 +609,7 @@ function angulo(padre) {
       AR.set({ reloj: cl(dR / (-10 * GR)), int: 1.8 * op, punta: 4, reposo: 0.9, apaga: 1 });
     },
     ocultar() { G.visible = false; },
-    texto: () => O.clone().add(V(-(RA + 0.30) * Math.sin(-5 * GR), 0.10, -(RA + 0.30) * Math.cos(-5 * GR))),
+    texto: () => O.clone().add(V(-(RA + 0.28) * Math.sin(-5 * GR), 0.10, -(RA + 0.28) * Math.cos(-5 * GR))),
   };
 }
 
