@@ -1,0 +1,60 @@
+«¿LLAMAS, CALOR, HUMO O GASES?» — tres preguntas de TEORÍA DEL FUEGO, SOLO lo que escribe Adrián.
+Notion, fila «DOMINGO 20» (430d785b-2d75-80c8-abd7-e255930f4a30). La ficha dice:
+«OBJETIVO: VENDER BOMBERADOS. «No queremos que estudies más horas. Queremos que aproveches cada minuto. Bienvenido a
+BOMBERADOS.» Vendemos a través de preguntas que aparecen en la plataforma: preguntas teoría del fuego.
+¿Cuál de los siguientes gases posee un mayor rango de inflamabilidad? a) Metano. b) Butano. c) Hidrógeno. (es la correcta)
+d) Etanol.
+8. ¿Cuál es el mayor factor de riesgo en la mayoría de los incendios? a) Las llamas. b) El calor. c) El humo. (ES LA
+CORRECTA) d) Los gases.
+Las formas de transmisión del calor son: a) Conducción, sublimación y radiación. b) Conducción, convección y radiación.
+(ES LA CORRECTA) c) Convección, pirolisis y radiación. d) Conducción, convección y pirólisis.»
+Javi, 14 dic: «con lo que tiene Adri no hacemos ni más ni menos, podemos mejorarlo pero siempre basado en lo que él haya
+puesto». Mejoras de forma: la pregunta del humo va PRIMERO como gancho (la que puede contestar cualquiera, y casi todos dirían
+«las llamas») y su respuesta, AL FINAL; las otras dos, en medio. Las opciones largas de la tercera van solo en pantalla.
+Sin precio: esta ficha no lo pone. MÁXIMO 35 s: 78 palabras, unos 30 s.
+
+Voz: Danny (Relatable, Expressive and Warm, español peninsular) · Modelo: Eleven v3 · Estabilidad: Natural
+Pega el bloque ENTERO, DESDE LA PRIMERA LÍNEA, TAL CUAL. Lo que va entre corchetes no se lee; las MAYÚSCULAS son énfasis.
+Saca 2 o 3 tomas y mándamelas. Comprueba que la toma tiene la PRIMERA y la ÚLTIMA frase.
+
+----- COPIAR DESDE AQUÍ (Eleven v3) -----
+[urgent, intrigued] En la mayoría de los incendios… [challenging] ¿cuál es el mayor factor de riesgo?
+[quick, rhythmic] ¿Las llamas, el calor, el humo… o los gases? [playful] Comenta tu letra: [teasing] la respuesta, al final.
+[curious] ¿Qué gas tiene mayor rango de inflamabilidad: [quick] metano, butano, hidrógeno o etanol?
+[excited] ¡El HIDRÓGENO!
+[clear] Las formas de transmisión del calor son…
+[confident] ¡Conducción, convección y radiación!
+[suspenseful] ¿Y el mayor factor de riesgo? La C… [emphatic] ¡el HUMO!
+[warm, confident] No queremos que estudies más horas. Queremos que aproveches cada minuto. [proud, excited] ¡Bienvenido a BOMBERADOS!
+----- HASTA AQUÍ -----
+
+Si usas Multilingual v2, pega el mismo texto sin lo que va entre corchetes.
+
+GUION COMPLETO (voz y pantalla)
+SIN HISTORIA INVENTADA: ni víctimas ni rescates. Exterior y de día: un chalet ardiendo (fuego por una ventana y columna de
+humo), la autobomba aparcada y unos pocos curiosos lejos, detrás del cordón. Las opciones se señalan SOBRE lo real. Una sola
+cámara que no para, sin cortes, a ≥ 2,5 m de las personas.
+
+1. «En la mayoría de los incendios… ¿cuál es el mayor factor de riesgo?»
+   Primer fotograma (ALARMA): el chalet con las llamas saliendo por la ventana y el humo negro subiendo. Rótulo «¿EL MAYOR
+   FACTOR DE RIESGO?».
+2. «¿Las llamas, el calor, el humo… o los gases? Comenta tu letra: la respuesta, al final.»
+   Cuatro etiquetas sobre el propio incendio, cada una al oírla: «A · LAS LLAMAS» (en las llamas), «B · EL CALOR» (en el
+   resplandor de la ventana), «C · EL HUMO» (en la columna de humo), «D · LOS GASES» (junto al tejado). «💬 COMENTA TU LETRA
+   · RESPUESTA AL FINAL».
+3. «¿Qué gas tiene mayor rango de inflamabilidad: metano, butano, hidrógeno o etanol?»
+   La pregunta en una tarjeta y las cuatro opciones A/B/C/D, cada una al oírla.
+4. «¡El hidrógeno!»
+   «C · HIDRÓGENO ✓» en verde; las demás se apagan.
+5. «Las formas de transmisión del calor son…»
+   La pregunta y las cuatro opciones de Adrián, en pantalla (A conducción, sublimación y radiación · B conducción,
+   convección y radiación · C convección, pirolisis y radiación · D conducción, convección y pirólisis).
+6. «¡Conducción, convección y radiación!»
+   «B ✓» en verde, y las tres palabras señaladas sobre el incendio, cada una al oírla.
+7. «¿Y el mayor factor de riesgo? La C… ¡el humo!»
+   Vuelven las cuatro etiquetas del principio sobre el incendio; «C · EL HUMO ✓» se enciende en verde y las demás se apagan.
+8. «No queremos que estudies más horas. Queremos que aproveches cada minuto. ¡Bienvenido a Bomberados!»
+   El móvil entero con la app BOMBERADOS y estas preguntas dentro (los cambios, dentro de la pantalla), y la placa
+   BOMBERADOS con la frase de Adrián.
+
+Portada: el primer fotograma limpio, con «¿LLAMAS, CALOR, HUMO O GASES?» y «EL MAYOR RIESGO EN UN INCENDIO».

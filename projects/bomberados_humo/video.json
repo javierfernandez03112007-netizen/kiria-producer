@@ -1,0 +1,27 @@
+{
+ "formato": "humo",
+ "estilo": "app",
+ "voz": {
+  "tempo": 1.0,
+  "count": 0,
+  "count_line": 0,
+  "cortar": false,
+  "pause_def": 0.45
+ },
+ "realce": [
+  "marca"
+ ],
+ "portada": {
+  "titulo": "¿LLAMAS, CALOR, HUMO O GASES?",
+  "etiqueta": "EL MAYOR RIESGO EN UN INCENDIO",
+  "t": 1.0,
+  "oscurecer": true
+ },
+ "mezcla": {
+  "sfx": 0.85,
+  "ganancia": 0.0
+ },
+ "cues": {
+  "marca": ["Bienvenido", 1, 8]
+ }
+}
