@@ -113,7 +113,7 @@ def marcas():
              corta2=M("fallara", 9) + 0.10, vuelve9=M("puede", 9) - 0.30, atras=M("ruedas", 9),
              frenos=[M("frenando", 9) + 0.05, M("cada", 9), M("rueda", 9) + 0.12, M("separado", 9) + 0.05],
              endereza=M("fiarías", 10), mandaselo=M("Mándaselo", 10),
-             whoosh6=21.70, whoosh7=28.15)          # los vuelos de cámara de las claves 21,55 → 22,45 y 27,60 → 28,30 de web/planos.js
+             whoosh6=21.70, whoosh7=28.15)          # los vuelos de cámara de las claves 21,55 → 23,00 y 27,60 → 28,30 de web/planos.js
     return {k: ([video(x) for x in v] if isinstance(v, list) else video(v)) for k, v in T.items()}
 
 

@@ -869,6 +869,22 @@ datos oficiales, respuesta al final y pregunta de bando al cierre («¿abogado o
   TikTok y notas). Comprobaciones: 0 saltos en 2.792 pasos; una sola racha «oscura» (22,2 s, 14 fotogramas: el vuelo al asiento con el
   volante y el cable encendidos, no es negro); el bucle enlaza (último → primero 1,34, como un paso normal). Javi no llegó a contestar
   si abrir máquinas de ayuda: no hicieron falta.
+  👤 **Javi (17-12, tras la v1): «Hay varios parones en el video, y cuando muestres el volante, pon dos ruedas y hazlo mas profesional, mas
+  real, que se vea el volante perfecto».** **Versión 2:** (a) silencios entre frases de 0,45–0,8 s (`ajustar_voz.py`) y la escena con
+  su reloj de antes: `reloj.py` → `web/reloj.json` lleva cada segundo del vídeo a su segundo de la escena por tramos (cúbica con la misma
+  pendiente en los bordes: sin saltos; en los silencios la escena va hasta 3 veces más rápida); 42,05 s, 2.523 fotogramas. (b) **La cámara
+  va con el reloj del VÍDEO** (las claves siguen en segundos de la escena y `aVideo()` las pasa al vídeo): con el reloj de la escena los
+  vuelos dentro de un silencio acortado eran latigazos (la cola, 15,7 m/s). Aun así, las claves que caen en un silencio quedan pegadas en
+  el vídeo: **repartirlas por igual en tiempo de VÍDEO** (de la 4 a la 5, la vuelta por encima del volante pasó de 350°/s a 112°/s; de la 6
+  a la 7, de 161°/s a 105°/s). Antes de renderizar, medir la cámara fotograma a fotograma en tiempo de vídeo (m/s y °/s) y mirar los picos
+  que no estaban en la v1. (c) Volante nuevo tipo «yoke» del EQS (aro de cuero con pespunte, banda de aluminio, airbag, botones táctiles
+  en los radios); las levas parecían orejas: fuera. (d) Gancho con perspectiva forzada: el volante flota a 2,7 m de la cámara y el eje a
+  7,5 m → el volante grande arriba y el eje ENTERO con las dos ruedas abajo; la cámara avanza por su propio eje (sin paralaje). (e) **Nunca
+  cruzar la cámara con algo que vuela**: en el paso del gancho a la frase 3 la cámara atravesaba el volante; se arregló con una clave que
+  se aparta y un solo suavizado (`eio` sobre `sm` llegaba a 4,5 veces la velocidad media). (f) El corte de la frase 8 (`corteMat`) con
+  `>` y no `>=`: dejaba puntos de luz en la rueda. (g) En un plano abierto, las ruedas de atrás, o enteras o fuera (nunca a medias por el
+  borde); en la frase 7 la cámara sigue un poco a la izquierda: más al centro asoma cortada la rueda izquierda. (h) Los planos que se
+  quedaban quietos (frases 5, 7 y 8) se mueven despacio: empuje, alejarse o un giro de ≈ 12°.
   Ojo: la captura de métricas de las 08:33 del 16-12 no llegó a Notion (la tarea se lanzó, pero no escribió filas).
 - **«El ascensor de Otis» (`projects/ascensor/`, guion del 7-12-2026): Javi (6-12): «Vamos con el siguiente y por favor perfecto que sea
   de enganche que no puedas parar de verlo vamos a cambiar los inicios».** Tema: la idea recomendada que quedaba del 6-12 (quedan la primera

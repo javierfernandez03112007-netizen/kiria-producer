@@ -61,3 +61,9 @@ group.mercedes-benz.com) no se abren desde este entorno: sus frases se toman de 
 - Es una opción del EQS, no de todos los Mercedes. Sin unión mecánica de reserva: la seguridad depende de la redundancia eléctrica.
   La fiabilidad a largo plazo aún no se ha visto a gran escala (Motor Illustrated:
   https://motorillustrated.com/tech-in-a-flash-steer-by-wire-or-driving-without-a-mechanical-link/180909/).
+
+## El volante de la animación (versión 2, 17-12-2026)
+- Javi pidió un volante «más profesional, más real». La recreación sigue la forma del volante del EQS con «steer-by-wire»: un «yoke»
+  rectangular de esquinas redondeadas, de cuero con aluminio y botones táctiles en los radios (The Drive y WhichCar lo describen como
+  «steering yoke»; enlaces de arriba). Es una recreación nuestra en grises: sin escudo, sin letras y sin copiar los mandos reales uno a uno.
+- En el gancho, la frase 3 y el final se ven las dos ruedas delanteras a la vez que el volante (también lo pidió Javi).

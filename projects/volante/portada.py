@@ -1,8 +1,9 @@
-"""Portada (1080x1920) y miniatura 4:5 (1080x1350) de «El volante sin barra». Base: el gancho (el volante flotando encima de la rueda,
-unidos solo por el cable de luz, justo después de la ráfaga de «desconectado»), con la cámara más atrás para dejar sitio al texto arriba.
-Las ruedas de atrás se ocultan: en el gancho no salen y, con la cámara más atrás, asomaban cortadas por el borde. Texto: la frase del
+"""Portada (1080x1920) y miniatura 4:5 (1080x1350) de «El volante sin barra». Base: el gancho de la versión 2 (el volante nuevo flotando
+encima del eje con las DOS ruedas, unidos solo por el cable de luz, justo después de la ráfaga de «desconectado»), desde el sitio de la
+cámara del gancho pero mirando más arriba, para que las piezas queden abajo y el texto arriba. Las ruedas de atrás se ocultan (en el
+gancho no salen). Texto: la frase del
 gancho en Impact (la letra de los subtítulos; RECETA: «portada con la frase del gancho en grande»), en blanco, y «¿Y SI FALLA?» en amarillo
-(el color de las palabras clave). La miniatura sale de otra cámara, más lejos, para que quepan el texto y las dos piezas enteras.
+(el color de las palabras clave). La miniatura sale de la misma cámara con más ángulo, para que quepan el texto y las piezas enteras.
     python3 portada.py --render     (saca out/cover/f00000.jpg y f00001.jpg a tamaño real y compone)
     python3 portada.py              (solo compone)"""
 import os
@@ -15,8 +16,8 @@ ROOT = os.path.dirname(os.path.abspath(__file__))
 FONT = os.path.join(ROOT, "..", "..", "engine", "fonts", "impact.ttf")
 W, H, MINI_Y = 1080, 1920, 300
 T_ESTADO = 0.95                                   # la ráfaga de luz acaba de bajar por el cable
-CAM_916 = [4.25, 1.55, 3.62, 0.25, 1.32, 1.15, 40]  # las piezas en el 60 % de abajo (≈ 790–1870 px)
-CAM_45 = [5.57, 1.63, 4.44, 0.25, 1.32, 1.15, 40]   # más lejos: ≈ 820–1600 px → en el recorte, 520–1300
+CAM_916 = [4.449, 2.163, 7.601, 0.0, 1.86, 1.5, 34]  # la cámara del gancho mirando más arriba: piezas en ≈ 860–1780 px
+CAM_45 = [4.449, 2.163, 7.601, 0.0, 1.72, 1.5, 40]   # más abierta: ≈ 830–1600 px → en el recorte, 530–1300
 OCULTA = "K.P.ruedas[2].piv.visible = false; K.P.ruedas[3].piv.visible = false;"
 WH, GO = (245, 245, 245), (255, 213, 74)
 # (texto, color, centro en y, escala)
