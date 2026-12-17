@@ -29,7 +29,8 @@ Mercedes ha desconectado el volante de las ruedas 😳 ¿Y si falla?
 
 ———— NOTAS DE ENTREGA ————
 
-- Vídeo: out/volante.mp4 (DURACION s, 1080 × 1920, 60 fps, LUFS LUFS, MB MB). Voz: la de ElevenLabs que mandó Javi (Danny), sin cortar.
+- Vídeo: out/volante.mp4 (46,55 s, 1080 × 1920, 60 fps, −15,0 LUFS, 32 MB). Voz: la de ElevenLabs que mandó Javi (Danny), a su
+  velocidad; solo se han ajustado las pausas entre frases (41,2 s → 45,7 s).
 - Portada: out/portada.jpg (9:16): el volante flotando encima de la rueda, unidos solo por el cable de luz, con la frase del gancho y
   «¿Y SI FALLA?» en amarillo. Miniatura para la cuadrícula: out/miniatura.jpg (4:5); en TikTok la cuadrícula recorta a 3:4 y el texto
   queda dentro.

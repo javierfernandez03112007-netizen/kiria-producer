@@ -858,7 +858,17 @@ datos oficiales, respuesta al final y pregunta de bando al cierre («¿abogado o
   brillando por el reflejo especular del neumático: `MeshPhysicalMaterial` con `specularIntensity` escalado como el color. (3) En el
   gancho, la rueda de enfrente se esconde (escala de `piv`) en vez de encuadrar alrededor de ella, y crece al pasar al coche. (4) Con
   esta cadena de audio la mezcla salía a −15,7 LUFS: `volume=1.6dB` → −15,0 (pico −2,2). (5) Portada con otra cámara: `CAMS` por
-  `LABINIT` y las ruedas de atrás ocultas por `EVAL` (con la cámara más atrás asomaban cortadas por el borde).
+  `LABINIT` y las ruedas de atrás ocultas por `EVAL` (con la cámara más atrás asomaban cortadas por el borde). (6) `RACHAS=1 brillo.py`
+  sobre el vídeo ENTERO sacó el apagón de la frase 9 («si fallara todo»): exposición −62 % → 58 fotogramas con media 2,4–6 (≈ 1 s casi
+  negro). Con −20 % (media 6,4–9,1) el apagón se entiende igual porque se mueren las luces de los cables, los chips y la batería; se
+  rehicieron solo esos 80 fotogramas (≈ 1,5 min). Calibrar el brillo a PR 1: a PR 0,25 la media sale mucho más alta. (7) **Dos palabras
+  clave seguidas no se separan nunca** (`subs.py` no corta dentro de un grupo de claves, ni en un «?»): «fiarías?» + «Mándaselo» juntaba
+  dos frases en un subtítulo de dos renglones → «fiarías» en blanco. Al elegir las claves, que no queden pegadas a ambos lados de un punto.
+  **ENTREGADO el 17-12 a las 15:15 UTC** (`out/volante.mp4`: 46,55 s, 2.793 fotogramas, 1080 × 1920, 60 fps, −15,0 LUFS, pico −2,2 dBFS,
+  32 MB) + portada («MERCEDES HA DESCONECTADO EL VOLANTE DE LAS RUEDAS · ¿Y SI FALLA?») + miniatura 4:5 + `DESCRIPCION.txt` (larga,
+  TikTok y notas). Comprobaciones: 0 saltos en 2.792 pasos; una sola racha «oscura» (22,2 s, 14 fotogramas: el vuelo al asiento con el
+  volante y el cable encendidos, no es negro); el bucle enlaza (último → primero 1,34, como un paso normal). Javi no llegó a contestar
+  si abrir máquinas de ayuda: no hicieron falta.
   Ojo: la captura de métricas de las 08:33 del 16-12 no llegó a Notion (la tarea se lanzó, pero no escribió filas).
 - **«El ascensor de Otis» (`projects/ascensor/`, guion del 7-12-2026): Javi (6-12): «Vamos con el siguiente y por favor perfecto que sea
   de enganche que no puedas parar de verlo vamos a cambiar los inicios».** Tema: la idea recomendada que quedaba del 6-12 (quedan la primera

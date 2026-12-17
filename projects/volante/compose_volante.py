@@ -51,7 +51,7 @@ _K = {1: {"desconectado": GO, "volante": GO, "ruedas": GO},
       7: {"cruzas": GO, "manos": GO},
       8: {"doble": GO, "otra": GO, "sigue": GO},
       9: {"atrás": GO, "frenando": GO, "separado": GO},
-      10: {"fiarías": GO, "Mándaselo": GO, "loco": GO}}
+      10: {"Mándaselo": GO, "loco": GO}}         # «fiarías» en blanco: dos claves seguidas no se separan y juntaba las dos frases
 KEY = {li: {norm(w): c for w, c in d.items()} for li, d in _K.items()}
 SUBS = None
 SUB_Y0 = int(os.environ.get("SUB_Y0", 1430))     # en el tercio de abajo: los rótulos de la escena van arriba y la pieza en el centro
