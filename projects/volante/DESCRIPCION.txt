@@ -1,0 +1,37 @@
+Mercedes ha desconectado el volante de las ruedas. ¿Y si falla? 🚗⚡
+
+🔩 En un coche normal, el volante gira una barra de acero (la columna de dirección) que mueve un piñón sobre una cremallera, y la cremallera empuja las ruedas.
+🔌 En el nuevo Mercedes EQS con «steer-by-wire», esa barra ya no existe: unos sensores leen cuánto giras el volante, unos ordenadores lo calculan y un motor junto a las ruedas delanteras las gira. El sistema es de ZF.
+🅿️ Para aparcar: de tope a tope, unos 170 grados, menos de media vuelta. Por eso ya no hay que cruzar las manos (un volante normal necesita bastante más: Autocar habla de unas dos vueltas y media).
+🔁 ¿Y si falla? Lo lleva todo doble: dos caminos de señal independientes, con sensores y alimentación de reserva. Si uno se corta, el otro sigue.
+🛞 Y si fallara todo, aún puede girar, aunque de forma limitada: con las ruedas de atrás (giran hasta 10 grados) y frenando cada rueda por separado con el control de estabilidad, lo justo para llevarlo hasta pararlo con seguridad.
+⚠️ Ojo: ya no hay ninguna unión mecánica de reserva; la seguridad depende de que todo vaya doble.
+🌍 No es el primero: el Nio ET9, el Lexus RZ y la Tesla Cybertruck ya dirigen sin barra. En el EQS es una opción.
+
+👇 ¿Tú te fiarías? Mándaselo a quien no se subiría ni loco.
+
+📚 Fuentes: Mercedes-Benz (notas de prensa del «steer-by-wire» del nuevo EQS); ZF (nota de prensa de julio de 2025); auto motor und sport; Vehicle Dynamics International; Autocar; WhichCar; ADAC; The Drive; Car and Driver; Autohaus; Wikipedia («Rack and pinion», «Steering»).
+«Como el mando de una consola» es una comparación nuestra, no de Mercedes, y los grados que salen junto al volante son los que gira la animación (un ejemplo). El coche, el volante y las piezas son una recreación en 3D en grises, sin el escudo ni las letras de la marca.
+
+#mercedes #steerbywire #coches #tecnologia #eqs #cocheselectricos #ingenieria #motor #curiosidades #kiriaai
+
+
+———— VERSIÓN CORTA (TikTok) ————
+
+Mercedes ha desconectado el volante de las ruedas 😳 ¿Y si falla?
+
+🔌 Sin barra: sensores, un ordenador y un motor junto a las ruedas. 🅿️ De tope a tope, menos de media vuelta. 🔁 Todo doble: si una señal se corta, la otra sigue.
+
+👇 ¿Tú te fiarías?
+
+#mercedes #steerbywire #coches #tecnologia #eqs
+
+
+———— NOTAS DE ENTREGA ————
+
+- Vídeo: out/volante.mp4 (DURACION s, 1080 × 1920, 60 fps, LUFS LUFS, MB MB). Voz: la de ElevenLabs que mandó Javi (Danny), sin cortar.
+- Portada: out/portada.jpg (9:16): el volante flotando encima de la rueda, unidos solo por el cable de luz, con la frase del gancho y
+  «¿Y SI FALLA?» en amarillo. Miniatura para la cuadrícula: out/miniatura.jpg (4:5); en TikTok la cuadrícula recorta a 3:4 y el texto
+  queda dentro.
+- TikTok: marcar «Contenido generado por IA» (la voz es de IA). Sin música de TikTok.
+- Hora (RECETA): 10:00 de lunes a viernes.

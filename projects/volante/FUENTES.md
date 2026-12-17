@@ -33,7 +33,8 @@ group.mercedes-benz.com) no se abren desde este entorno: sus frases se toman de 
 - Sensores leen el giro del volante, unos ordenadores (unidades de control) calculan y un motor en el eje delantero mueve las ruedas; la
   relación de giro cambia con la velocidad y la situación (Vehicle Dynamics International, enlace de arriba; Mercedes: «high-precision
   sensors, powerful control units and independent signal paths»).
-- «Como el mando de una consola»: comparación nuestra (EJEMPLO), no de Mercedes. El ángulo «32°» de la frase 5 es un EJEMPLO.
+- «Como el mando de una consola»: comparación nuestra (EJEMPLO), no de Mercedes. Los grados que salen junto al anillo del volante en la
+  frase 5 son los que gira el volante de la animación en ese instante (EJEMPLO, no un dato).
 
 ## Para aparcar: 170 grados de tope a tope (frase 7)
 - Mercedes: ≈ 170° de tope a tope (a poca velocidad), «y por eso ya no hay que cambiar las manos de sitio» («we no longer have to regrip»).
