@@ -489,7 +489,7 @@ function frase9(t, r) {
   const st = base(t);
   st.vol = VOLG(t); st.dF = K.PZ.dDeVolCable(VOLG(t - 0.06));
   st.motor.gira = giroRotor(st.dF);
-  // el segundo corte: las chispas y luego todo se apaga (≈ 0,4 s casi oscuro, no negro); los cables quedan muertos
+  // el segundo corte: las chispas y luego todo se apaga (más oscuro, nunca negro); los cables quedan muertos
   const muerto = sm(t, T.corta2, T.corta2 + 0.06), vivo = te => 1 - sm(te, T.corta2, T.corta2 + 0.06);
   st.sensor = 0.96 * (1 - muerto) + 0.1 * sm(t, T.vuelve9, T.vuelve9 + 0.4);
   const ag = actGiro(dVOLG);
@@ -508,7 +508,9 @@ function frase9(t, r) {
   const vl = t - T.vuelve9;
   C.set({ lineas: vl > 0 ? vl * 1.4 : -1, reposo: 0.45, cristal: vl > 0.45 ? (vl - 0.45) * 1.3 : -1, vidrio: 1 - 0.65 * ven(t, 37.1, 37.45, 38.2, 38.7), apaga: 1, t, giroLuz: st.giroLuz });
   ambiente(t, r, st.giroLuz);
-  r.exposicion = 1 - 0.62 * apagon;
+  // el apagón es que se mueren las luces (cables, chips, batería) y la imagen baja un poco: con 0,62 la media del fotograma caía a 2,4
+  // durante 1 s (58 fotogramas «oscuros»; regla de Javi: como mucho 3–4); con 0,2 queda entre 6,4 y 9,1 y las cajas muertas se ven
+  r.exposicion = 1 - 0.2 * apagon;
   // la cota en el suelo junto a la rueda de atrás izquierda: recto, la rueda (10°), el arco entre los dos; «10°» de pie, de cara a la cámara
   // la cota se va cuando la cámara empieza a subir (si no, el «10°» bajaría hasta los subtítulos)
   const opA = sm(t, T.atras - 0.1, T.atras + 0.15) * (1 - sm(t, M.frenando - 0.15, M.frenando + 0.15));
