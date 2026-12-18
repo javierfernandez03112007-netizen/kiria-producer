@@ -263,6 +263,9 @@ def montar(cual, pct=50, spp=48):
         print('poses:', E['pose_alta'][2], E['pose_hund'][2])
     else:
         P.ojos(False)
+        # de mañana la almohada ya es la blanda aplastada de la noche (la tumbada de partida se apoya bien en ella)
+        M['forma'](1, 1, 0.0)
+        bpy.context.view_layer.update()
         E['apoyo'] = poses.Apoyo(M['almohada'], origen=tuple(M['almohada'].location))
         poses.posar('incorporarse_nuca', 0.0, P, apoyo=E['apoyo'])
     arm2, body2 = proxy_cuerpo(P)

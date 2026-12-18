@@ -41,7 +41,34 @@ D.render('salida.jpg', cams['CAM_A'])
 - La simulación se cachea por la forma de los colisionadores: con la persona definitiva se rehace sola la primera vez (≈ 1 min).
 - Las arrugas finas son desplazamiento de ruido suave (0,25 cm); más fuerte parecía agua, no tela.
 
+## Planos A, B y C animados (`planos_abc.py`)
+```python
+E = planos_abc.montar('AB')      # o 'C'. ≈ 35–75 s (persona + anatomía + dormitorio + edredón sobre la persona)
+planos_abc.plano('A', f, E)      # f = fotograma del vídeo a 30 fps (A 0–91, B 91–190, C 190–271)
+D.render('sal.jpg', E['cam'])
+```
+- Por línea de órdenes: `/opt/bpy/bin/python planos_abc.py AB 20,75,140 salida/plano [pct] [spp]`; las muestras, con `./planos_muestras.sh`.
+- Lee la persona y la anatomía de sus ramas en `/tmp/alm-persona` y `/tmp/alm-anatomia` (worktrees; o las variables PERSONA
+  y ANATOMIA). Nada de esas ramas está copiado en esta. La anatomía necesita su caché (`fetch_bp3d.py`) y `mh_hombre.json`
+  del kit (`bomberados/plantillas/realismo/bake_mh.py`, con `cache/mh` enlazado al de la persona).
+- **A** (0–3,04 s, noche): boca arriba en la almohada alta, cuello flexionado 39,5°. Cámara a 3/4 casi quieta; a «doblado»
+  (2,08) se abre la piel del cuello del lado de la cámara (`revelar(..., 'lado_i')` + `vista_lateral('i')`), los músculos se
+  tensan y la cámara se acerca al cuello (un acento, frenada suave).
+- **B** (3,04–6,32): la cámara sigue sin corte hasta el perfil; a «alta» (4,64), acento corto. Con «o» (5,20) **la almohada alta
+  se transforma en la blanda** (misma malla, shape keys) y a «se hunde» (5,44) se hunde: la pose pasa de flexión 39,5° a
+  extensión −11° (mezcla de las dos poses resueltas) y la cámara baja con la cabeza.
+- **C** (6,32–9,04, mañana): la almohada ya es la blanda aplastada; se incorpora (`incorporarse_nuca`) y se lleva la mano
+  derecha a la nuca; cámara por detrás a la izquierda, que se acerca a la nuca; a «nuca» (8,56) `marcar_nuca`. El edredón está
+  apartado hasta la cintura (simularlo en movimiento explotaba en picos; así es estable y barato).
+- Almohadas genéricas: la alta pasa a **17 cm** (con 19 cm la cabeza no llega aunque el cuello se doble al máximo que admite
+  el solucionador de la persona: 50°) y las dos van junto al cabecero (y = 0,775), donde las espera ese solucionador.
+- Muestras (`muestras/planos/`, 540×960, 48 muestras): A 20, 62, 75, 88 · B 120, 139, 163, 180 · C 195, 225, 250, 268.
+- **Tiempo a 1080×1920, 64 muestras + OIDN: A/B ≈ 7 min (418 s) por fotograma, C ≈ 6 min (350 s).** Limpio a tamaño real.
+  Los tres planos son 272 fotogramas: ≈ 30 h de una máquina de 4 núcleos → repartir (p. ej. 6 máquinas ≈ 5 h).
+- Aviso para `alm-persona`: con la ropa puesta antes de la primera pose, `poses.resolver` falla (error ≈ 273.000, flexión en el
+  límite) también con su almohada genérica. Aquí se esquiva preparando el solucionador antes de vestirla (`construir_persona()`
+  de `planos_abc.py`).
+
 ## Falta
-- Persona de verdad (rama `alm-persona`: de momento solo `mh_blender.py`, sin poses): cambiar el maniquí y volver a
-  simular el edredón sobre ella (`construir_dormitorio(..., edredon_sobre=[cuerpo])`).
-- Poses del plano C (incorporado): con la persona.
+- Render final de A, B y C (cuando lo diga la sesión principal).
+- En A el brazo de la persona, destapado, ocupa la esquina de abajo a la izquierda (la camiseta, no molesta).
