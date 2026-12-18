@@ -150,3 +150,34 @@ def render(ruta):
     os.makedirs(os.path.dirname(ruta), exist_ok=True)
     bpy.context.scene.render.filepath = ruta
     bpy.ops.render.render(write_still=True)
+
+
+def almohada_generica(g, nombre='almohada_generica'):
+    """Malla de una almohada genérica a partir de su función de alturas (poses.AlmohadaGenerica), para las muestras."""
+    import numpy as np
+    import bmesh
+    xs = np.linspace(-0.35, 0.35, 141) * 0.999
+    ys = np.linspace(-0.225, 0.225, 91) * 0.999
+    X, Y = np.meshgrid(xs + g.o[0], ys + g.o[1], indexing='ij')
+    H = g.altura(X.ravel(), Y.ravel()).reshape(X.shape)
+    H = np.where(np.isfinite(H), H, g.o[2])
+    H = np.maximum(H, g.o[2] + 0.004)
+    bm = bmesh.new()
+    top = [[bm.verts.new((X[i, j], Y[i, j], H[i, j])) for j in range(len(ys))] for i in range(len(xs))]
+    for i in range(len(xs) - 1):
+        for j in range(len(ys) - 1):
+            bm.faces.new((top[i][j], top[i + 1][j], top[i + 1][j + 1], top[i][j + 1]))
+    me = bpy.data.meshes.new(nombre)
+    bm.to_mesh(me)
+    ob = bpy.data.objects.new(nombre, me)
+    bpy.context.scene.collection.objects.link(ob)
+    for p in me.polygons:
+        p.use_smooth = True
+    m = bpy.data.materials.new('funda_generica')
+    m.use_nodes = True
+    b = m.node_tree.nodes['Principled BSDF']
+    b.inputs['Base Color'].default_value = (0.62, 0.64, 0.68, 1)
+    b.inputs['Roughness'].default_value = 0.85
+    b.inputs['Sheen Weight'].default_value = 0.6
+    me.materials.append(m)
+    return ob
