@@ -360,7 +360,7 @@ def mat_musculo(nombre):
     nt = _nt(m)
     ten = _n(nt, 'ShaderNodeValue', nombre='tension'); ten.outputs[0].default_value = 0.0
     res = _n(nt, 'ShaderNodeValue', nombre='resalte'); res.outputs[0].default_value = 0.0
-    rest = _n(nt, 'ShaderNodeAttribute', attribute_name='rest').outputs['Vector']
+    rest = _n(nt, 'ShaderNodeAttribute', attribute_name='rloc').outputs['Vector']     # reposo, desde el centro del músculo
     fib = _n(nt, 'ShaderNodeAttribute', attribute_name='fibra').outputs['Vector']
     fibn = _mat(nt, 'NORMALIZE', fib, vec=True)
     # q = rest − d·(rest·d)·(1 − k): comprime la coordenada a lo largo de la fibra → ruido estirado en esa dirección
@@ -371,10 +371,10 @@ def mat_musculo(nombre):
     fasc = _n(nt, 'ShaderNodeTexVoronoi', feature='DISTANCE_TO_EDGE')
     _in(nt, fasc, 'Vector', q); _in(nt, fasc, 'Scale', 260.0)
     fina = _n(nt, 'ShaderNodeTexNoise')
-    _in(nt, fina, 'Vector', q); _in(nt, fina, 'Scale', 1400.0); _in(nt, fina, 'Detail', 2.0)
+    _in(nt, fina, 'Vector', q); _in(nt, fina, 'Scale', 1100.0); _in(nt, fina, 'Detail', 1.0)
     surco = _n(nt, 'ShaderNodeMapRange')
     _in(nt, surco, 'Value', fasc.outputs['Distance']); _in(nt, surco, 1, 0.0); _in(nt, surco, 2, 0.12)
-    rel = _mat(nt, 'ADD', _mat(nt, 'MULTIPLY', surco.outputs[0], 0.75), _mat(nt, 'MULTIPLY', fina.outputs['Fac'], 0.25))
+    rel = _mat(nt, 'ADD', _mat(nt, 'MULTIPLY', surco.outputs[0], 0.82), _mat(nt, 'MULTIPLY', fina.outputs['Fac'], 0.18))
     # color: reposo granate apagado → tenso rojo vivo; los surcos entre fascículos, más oscuros
     reposo = (0.30, 0.040, 0.032, 1); tenso = (0.50, 0.030, 0.022, 1)
     viva = _mix(nt, _mat(nt, 'MAXIMUM', ten.outputs[0], res.outputs[0]), reposo, tenso)
@@ -383,10 +383,10 @@ def mat_musculo(nombre):
     f = _mat(nt, 'POWER', rel, _mat(nt, 'DIVIDE', 1.0, contraste))
     col = _mix(nt, f, surco_col, viva)
     bump = _n(nt, 'ShaderNodeBump')
-    _in(nt, bump, 'Strength', _mat(nt, 'ADD', 0.35, _mat(nt, 'MULTIPLY', ten.outputs[0], 0.4)))
+    _in(nt, bump, 'Strength', _mat(nt, 'ADD', 0.25, _mat(nt, 'MULTIPLY', ten.outputs[0], 0.25)))
     _in(nt, bump, 'Distance', 0.0006); _in(nt, bump, 'Height', rel)
-    p = _principled(nt, **{'Base Color': col, 'Roughness': 0.42, 'Subsurface Weight': 0.25, 'Subsurface Scale': 0.004,
-                          'Coat Weight': 0.18, 'Coat Roughness': 0.25, 'Normal': bump.outputs['Normal']})
+    p = _principled(nt, **{'Base Color': col, 'Roughness': 0.48, 'Subsurface Weight': 0.25, 'Subsurface Scale': 0.004,
+                          'Coat Weight': 0.10, 'Coat Roughness': 0.3, 'Normal': bump.outputs['Normal']})
     p.inputs['Subsurface Radius'].default_value = (1.0, 0.25, 0.15)
     out = _n(nt, 'ShaderNodeOutputMaterial')
     nt.links.new(p.outputs[0], out.inputs[0])
@@ -696,16 +696,16 @@ def _fibras(nombre, V):
         L = np.linalg.norm(d, axis=1)
         d = d / np.maximum(L, 1e-6)[:, None]
         s = 1 - L / L.max()
-        return d, s
+        return d, s, p
     U, Sv, Vt = np.linalg.svd(V - c, full_matrices=False)
     ax = Vt[0] * (1 if Vt[0][2] >= 0 else -1)
     pr = (V - c) @ ax
     s = (pr - pr.min()) / (np.ptp(pr) + 1e-9)
-    return np.repeat(ax[None], len(V), 0), s
+    return np.repeat(ax[None], len(V), 0), s, c
 
 
 def _forma_tensa(ob, d, s, V):
-    """Clave de forma «tenso»: el vientre se abomba ≈ 2 mm y el músculo se acorta un 3 % hacia su centro."""
+    """Clave de forma «tenso»: el vientre se abomba ≈ 1,4 mm y el músculo se acorta un 3 % hacia su centro."""
     me = ob.data
     me.update()
     Nn = np.zeros(len(V) * 3); me.vertices.foreach_get('normal', Nn); Nn = Nn.reshape(-1, 3)
@@ -714,7 +714,7 @@ def _forma_tensa(ob, d, s, V):
     vientre = np.sin(np.pi * np.clip(s, 0, 1)) ** 0.8
     c = V.mean(0)
     along = ((c - V) * d).sum(1)[:, None] * d
-    nv = V + Nn * (0.002 * vientre)[:, None] + along * 0.03
+    nv = V + Nn * (0.0014 * vientre)[:, None] + along * 0.03
     k.data.foreach_set('co', nv.astype(np.float32).ravel())
     k.slider_min = -1.0
     k.value = 0.0
@@ -788,18 +788,22 @@ def construir(arm, cuerpo=None, col=None, cuerpo_piel=True, contexto=True):
         ob = malla(n, v, f, col)
         ob.data.materials.append(cart)
         atributo(ob.data, 'rest', v)
-        _aplicar_pesos(ob, arm, pesos_blandos(v))
+        _aplicar_pesos(ob, arm, pesos_blandos(v, hondo=0.02))
         A['obj'][n] = ob
     for n in MUSCULOS + PROFUNDOS + ['esofago']:
         v, f = pieza(n, blando=True)
         ob = malla(n, v, f, col)
         mm = mat_musculo(n)
         ob.data.materials.append(mm)
-        d, s = _fibras(n, v)
-        atributo(ob.data, 'rest', v); atributo(ob.data, 'fibra', d)
+        d, s, c0 = _fibras(n, v)
+        atributo(ob.data, 'rest', v); atributo(ob.data, 'fibra', d); atributo(ob.data, 'rloc', v - c0)
         _forma_tensa(ob, d, s, v)
-        _aplicar_pesos(ob, arm, pesos_blandos(v))
+        # los de delante (esternocleidomastoideo, esófago) siguen más a la piel: al doblar, la garganta se comprime
+        _aplicar_pesos(ob, arm, pesos_blandos(v, hondo=0.02 if n.startswith(('esternocleido', 'esofago')) else 0.012))
         A['obj'][n] = ob; A['mat_musc'][n] = mm
+    if cuerpo is not None and 'rest' not in cuerpo.data.attributes:
+        V = np.zeros(len(cuerpo.data.vertices) * 3); cuerpo.data.vertices.foreach_get('co', V)
+        atributo(cuerpo.data, 'rest', V.reshape(-1, 3))       # reposo en el espacio del esqueleto (para la ventana)
     if cuerpo is not None and cuerpo_piel:
         if not cuerpo.data.materials:
             cuerpo.data.materials.append(mat_piel_provisional())

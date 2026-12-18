@@ -1,0 +1,67 @@
+# Anatomía del cuello (máquina «Almohada · anatomía», rama `alm-anatomia`)
+
+## Qué hay
+- `anatomia.py`: base del cráneo y bóveda (occipital, parietales, temporales, frontal, esfenoides), C1–C7 (atlas, axis…, con
+  cuerpo, apófisis espinosa y transversas: son las mallas reales de BodyParts3D), T1–T3, discos C2/C3 … T3/T4, hioides,
+  clavículas y escápulas; músculos con fibras: trapecio (descendente y transverso), esplenio de la cabeza, semiespinoso de la
+  cabeza, elevador de la escápula, esternocleidomastoideo; y, para que el lateral sea completo, escalenos, largo de la cabeza,
+  largo del cuello, tráquea, tiroides y esófago. Lordosis cervical natural: la de BodyParts3D, sin tocar.
+- Todo dentro del cuerpo MakeHuman «hombre» (el de `persona/mh_blender.py`): nada asoma por la piel (`encaje.py` lo mide:
+  huesos ≥ 0 mm bajo la piel, músculos a ≥ 3 mm).
+- `fetch_bp3d.py`: baja las 78 mallas (≈ 70 MB) a `cache/bp3d/` (fuera de git). `FUENTES.md`: licencia y crédito
+  (BodyParts3D, CC BY-SA 2.1 JP: uso comercial con atribución → **poner el crédito en la descripción del anuncio**).
+- `muestras.py` (escenas de prueba) y `prueba_persona.py` (con el cuerpo y las poses de la persona).
+
+## Cómo se usa
+```python
+import sys; sys.path += ['projects/almohada/blender/anatomia', 'projects/almohada/blender/persona']
+import anatomia as AN, mh_blender, poses
+arm, cuerpo = mh_blender.importar('hombre')        # o AN.cuerpo_mh() (el mismo cuerpo, sin la piel de la persona)
+A = AN.construir(arm, cuerpo)                       # ANTES de posar (lee el reposo); ≈ 6 s
+poses.posar('cuello_doblado_alta', 1.0, (arm, cuerpo))
+AN.revelar(A, t, 'lado_d')                          # t 0→1: la piel del cuello se abre limpia (lado_d = lado derecho de
+                                                    # la persona, −X; lado_i; nuca)
+AN.vista_lateral(A, 'd')                            # en los planos de lado: quita del lado de la cámara lo que tapa la columna
+AN.tension(A, t)                                    # 1 = tensos (rojo vivo, abombados, fibra marcada); 0 = en reposo
+AN.marcar_nuca(A, t)                                # plano C: ventana en la nuca + músculos de la nuca tensos y rojos
+AN.angulo_cuello(A)                                 # comprobación: flexión de cada vértebra y hueco C1–cráneo (mm)
+```
+- Las funciones de efecto aceptan `frame=` para poner claves (animación por fotogramas) o se llaman antes de cada render.
+- `revelar` usa el atributo `rest` del cuerpo (reposo; `construir` lo añade si falta) y envuelve **todos** los materiales del
+  cuerpo con el grupo de nodos `revelar_piel`. **Si la ropa (cuello de la camiseta) o el pelo llegan a la ventana**, hay que
+  envolver también su material: `AN.envolver_piel(mat)`, darle a ese objeto el atributo `rest` (sus vértices en reposo, en el
+  espacio del esqueleto) y añadirlo a `A['pieles_extra']` si se quiere que `revelar` lo encuentre.
+- La ventana: esfera alrededor de un punto del cuello en reposo (`CENTROS` en `anatomia.py`); su radio crece con t (suavizado).
+  Borde: franja de 3,5 mm de dermis amarillenta, sin brillo; por dentro (caras traseras de la piel) carne roja oscura.
+
+## Cómo sigue el esqueleto (importante para la persona)
+- Cráneo → hueso `head`. T1–T3 → `spine01`. Clavículas → `clavicle.L/R`; escápulas → `shoulder01.L/R`.
+- C7…C1: huesos nuevos `anat_C7…anat_C1` (+ `anat_Cx_r`, rígidos) que `construir` añade al MISMO esqueleto. La cadena sigue con
+  Spline IK una curva Bézier (`columna_curva`, oculta) enganchada a `spine01` (disco C7/T1), `neck01` (disco C4/C5) y `head`
+  (cóndilos): el final de la columna queda siempre pegado al cráneo (0 mm en todas las poses probadas). El giro de cada
+  vértebra es la mezcla tórax→cabeza con el reparto anatómico (`ACUMULADO`: C7/T1 10 %, C6/C7 12 %, C5/C6 15 %, C4/C5 14 %,
+  C3/C4 12 %, C2/C3 10 %, C1/C2 10 %, C0/C1 17 %).
+- Músculos y tejidos blandos: junto a la piel siguen los pesos de la piel de MakeHuman; a ≥ 12 mm (20 mm los de delante), la
+  columna. Así no se salen al posar.
+- Con `poses.posar` de la persona (copia de su rama del 18-12): `cuello_doblado_alta` → 38° (C7 3,7° … C1 31,6°, cabeza 38°),
+  hueco C1–cráneo 0 mm.
+
+## Tiempos (CPU de 4 núcleos, Cycles + OIDN)
+- 540×960, 32 muestras: 12–27 s por fotograma (según lo que ocupe el cuello en pantalla). `construir`: ≈ 6 s.
+- 1080×1920: ver abajo (medido con `muestras.py posturas --pose cuello_doblado_alta --cerca --res 1080 --spp 128`).
+
+## Muestras (`muestras/`)
+`columna.jpg` (columna sola, con la cara), `postura_*_cerca.jpg` (doblado / hundido / en línea sobre la almohada provisional),
+`revelar_0/1/2.jpg` (la piel se abre), `tension_0/1.jpg`, `nuca_0/1.jpg` (plano C), `plano_f.jpg` (plano F, lateral exacto),
+`persona_*.jpg` (con el esqueleto y las poses de la persona).
+
+## Lo que falta / avisos
+- La cara de MakeHuman no coincide con la de BodyParts3D: con piel no se ponen mandíbula ni huesos de la cara (no se ven: la
+  ventana es del cuello). Sin piel (`columna.jpg`) sí.
+- El tórax de BodyParts3D es más grueso que el de MakeHuman: el esternón y las costillas no se ponen (no se ven) y la base del
+  cuello por delante va un poco comprimida (`WARP`). Las vértebras C1–C7 no se deforman.
+- Giro de la cabeza a un lado (no hay en los planos): la columna no se tuerce (Spline IK sin giro axial).
+- El trapecio va hasta T3–T4 (no entero): en una ventana mayor que la de ahora, ampliar con la porción ascendente (FMA33581/3).
+- La almohada en las muestras es la provisional y genérica (sin espuma de verdad): las pisa `muestras.apoyar()` (contacto
+  por rayos), no la máquina de la espuma.
+- Honestidad: solo postura (doblado / en línea); nada de diagnósticos ni de que la almohada cure nada.
