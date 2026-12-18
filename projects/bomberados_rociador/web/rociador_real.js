@@ -515,7 +515,7 @@ function animaLupa2(t) {
   if (L2.rm.userData.garraM && L2.rm.userData.garraM.emissive) L2.rm.userData.garraM.emissiveIntensity = 0.55 * gl;
 }
 function lupaActiva(t) {
-  if (window.SIN_TEXTOS) return null;
+  if (window.SIN_TEXTOS && !window.COVER_LUPA) return null;     // la portada sí lleva la lupa de la ampolla (sin rótulos)
   const a1 = Math.max(win(t, T.rociador - 0.1, T.columna - 0.3), win(t, T.y6 - 0.05, TL.ph0 + 0.25)), a2 = win(t, T.racores - 0.15, T.y6 - 0.1);
   if (a1 > 0.01) { const s0 = t < T.columna ? bk(pr(t, T.rociador - 0.1, 0.45)) * (1 - e2(pr(t, T.columna - 0.6, 0.3))) : bk(pr(t, T.y6 - 0.05, 0.45)) * (1 - e2(pr(t, TL.ph0 - 0.05, 0.3))); return { n: 1, a: a1, s0, L: LUPA1 }; }
   if (a2 > 0.01) { const s0 = bk(pr(t, T.racores - 0.15, 0.45)) * (1 - e2(pr(t, T.y6 - 0.4, 0.3))); return { n: 2, a: a2, s0, L: LUPA2 }; }
@@ -929,7 +929,7 @@ async function overlay(t) {
     punchText(['¿Y', 'LA', 'AMPOLLA', 'AMARILLA?'], ['AMARILLA?'], win(t, T.y6 - 0.1, T.setenta6 - 0.1), TY, GOLD2, 104);
     punchText(['LA', 'C:', '79', '°C', '✓'], ['C:', '79', '°C', '✓'], win(t, T.setenta6 - 0.1, TL.ph0 + 0.1), TY, GREEN2, 110);
     placa(t);
-  }
+  } else if (window.COVER_LUPA) { const L = lupaActiva(t); if (L && L.n === 1) anillo(LUPA1, L.a, L.s0, HEAD); }
   if (window.DBG_MARK) {
     for (const [P, c] of [[HEAD, '#ff0'], [TOMA_P, '#f0f'], [COCHE, '#f80']]) { const p = proj(P); g.beginPath(); g.arc(p.x, p.y, 9, 0, 7); g.fillStyle = c; g.fill(); g.lineWidth = 2; g.strokeStyle = '#000'; g.stroke(); }
   }
@@ -939,7 +939,7 @@ async function overlay(t) {
 
 window.renderAt = async t => { render3D(t); await overlay(t); };
 window.__T = () => T;
-window.renderCover = () => { window.SIN_TEXTOS = true; return window.renderAt(window.COVER_T ?? 1.0); };
+window.renderCover = () => { window.SIN_TEXTOS = true; window.COVER_LUPA = true; return window.renderAt(window.COVER_T ?? 4.8); };
 window.DBG = { scene, cam, THREE, update, camVec, lookAt, apunta, V, get F() { return F; }, get T() { return T; }, get TL() { return TL; }, KEYS: () => KEYS, get AB() { return AB; }, LS1, LS2, LC1, LC2, proj };
 
 (async () => {
