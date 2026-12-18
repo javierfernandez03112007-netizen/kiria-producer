@@ -119,6 +119,27 @@ def cargar_hundir():
         return None
 
 
+def almohada_cliente():
+    """La almohada del cliente con la forma de su JSON (la definitiva, forma_ajustada.json; si falta, la provisional),
+    puesta en el ANCLA del dormitorio."""
+    import escena
+    if BL not in sys.path:
+        sys.path.insert(0, BL)
+    cwd = os.getcwd()
+    os.chdir(BL)
+    try:
+        import almohada2
+        A = almohada2.construir(json.load(open(escena.forma_almohada())))
+    finally:
+        os.chdir(cwd)
+    for k in ('almohada', 'ribete'):
+        o = A.get(k)
+        if o is not None and o.parent is None:
+            o.location = Vector(D.ANCLA)
+    print('almohada:', os.path.basename(escena.forma_almohada()))
+    return A
+
+
 def montar(cual, pct=50, spp=48):
     t0 = time.time()
     D.escena_base(pct=pct, muestras=spp)
@@ -126,7 +147,7 @@ def montar(cual, pct=50, spp=48):
     E = {'cual': cual, 'hundir_bajo': cargar_hundir()}
     P = persona.construir_persona(n_pelo=N_PELO)
     E['P'] = P
-    A = D.almohada_provisional()
+    A = almohada_cliente()
     E['almohada'] = A
     bpy.context.view_layer.update()
     E['apoyo'] = poses.Apoyo(A['almohada'], origen=tuple(D.ANCLA))
@@ -166,13 +187,14 @@ def plano(nombre, f, E):
     if nombre == 'E':
         P.ojos(t >= T['hueco'] + 0.3)                           # cierra los ojos ya apoyado
         mezclar(P, E['ini'], E['fin'], rampa(t, T['E0'], T['hueco'] + 0.05))
+        dy = 0.06                     # con la almohada definitiva la cabeza apoya ≈ 6 cm más hacia el cabecero
         tr = [
-            (T['E0'], (0.95, -0.20, 1.38), (0.0, 0.50, 0.78), 30),
-            (T['hueco'] - 0.35, (0.80, 0.05, 1.20), (0.0, 0.62, 0.70), 32),
-            (T['hueco'] + 0.45, (0.55, 0.30, 1.00), (0.0, 0.67, 0.665), 36),          # acento: la cabeza entra en el hueco
-            (T['contorno'] - 0.45, (0.55, 0.32, 0.98), (0.0, 0.67, 0.665), 36),
-            (T['contorno'] + 0.10, (0.78, 0.60, 0.66), (0.0, 0.60, 0.645), 42),        # vista lateral baja: contorno bajo la nuca
-            (T['F0'], (0.76, 0.58, 0.66), (0.0, 0.60, 0.645), 43),
+            (T['E0'], (0.95, -0.20 + dy, 1.38), (0.0, 0.50 + dy, 0.78), 30),
+            (T['hueco'] - 0.35, (0.80, 0.05 + dy, 1.20), (0.0, 0.62 + dy, 0.70), 32),
+            (T['hueco'] + 0.45, (0.58, 0.30 + dy, 1.02), (0.0, 0.67 + dy, 0.665), 35),         # acento: la cabeza entra en el hueco
+            (T['contorno'] - 0.45, (0.58, 0.32 + dy, 1.00), (0.0, 0.67 + dy, 0.665), 35),
+            (T['contorno'] + 0.10, (0.95, 0.66 + dy, 0.67), (0.0, 0.66 + dy, 0.645), 40),        # vista lateral baja: contorno bajo la nuca
+            (T['F0'], (0.93, 0.65 + dy, 0.67), (0.0, 0.66 + dy, 0.645), 41),
         ]
     else:
         tg = rampa(t, T['de'] - 0.15, T['alas'])

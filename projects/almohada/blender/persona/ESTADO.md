@@ -87,3 +87,11 @@ D.render('sal.jpg', E['cam'])
   si existe, `alm-espuma` a /tmp/alm-espuma. La primera vez baja los assets de Poly Haven y de MakeHuman (≈ 2 min más).
 - `hundir_bajo(E, f, apoyo)` se carga de `alm-espuma/.../espuma/hundir.py` si existe; si no, la almohada no se hunde y no falla.
 - Probado en un clon limpio de la rama: `PCT=25 SPP=16 ./render_rango.sh G 656 656` → vídeo de 1080×1920 a 30 fps; relanzado, «faltan 0».
+
+## Almohada definitiva (forma_ajustada.json, de claude/stoic-newton-ja94mt cf57684) — LISTO
+- `../forma_ajustada.json` subido a esta rama. `escena.forma_almohada()` y `planos_eg.almohada_cliente()` la usan si está
+  (si no, la provisional). Apoyo rehecho con ella: `apoyo.npz` (`poses.Apoyo()` lo prefiere a `apoyo_provisional.npz`).
+- Con la forma definitiva (contorno ≈ 11,5 cm, hueco ≈ 6,5 cm hacia y local +0,06): boca arriba la cabeza va ≈ 6 cm más hacia
+  el cabecero, cuello en 15° de flexión, cabeza hundida 0,9 cm y contorno comprimido ≈ 3,3 cm bajo el cuello (lo hunde la
+  espuma). De lado: inclinación 13,5°, cabeza 1,3 cm en el ala. Cámaras de E desplazadas 6 cm.
+- Revisado: `muestras/planos/plano_E_406/446.jpg`, `plano_G_595/656.jpg`.

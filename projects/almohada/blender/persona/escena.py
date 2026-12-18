@@ -125,6 +125,12 @@ def colchon():
     return ob
 
 
+def forma_almohada():
+    """El JSON de la forma: la definitiva (forma_ajustada.json) si está; si no, la provisional."""
+    f = os.path.join(BL, 'forma_ajustada.json')
+    return f if os.path.exists(f) else os.path.join(BL, 'forma_provisional.json')
+
+
 def almohada_provisional():
     """La almohada del cliente (forma provisional), colocada como dice CONTRATO.md."""
     if BL not in sys.path:
@@ -133,7 +139,7 @@ def almohada_provisional():
     os.chdir(BL)
     try:
         import almohada2
-        A = almohada2.construir(json.load(open(os.path.join(BL, 'forma_provisional.json'))))
+        A = almohada2.construir(json.load(open(forma_almohada())))
     finally:
         os.chdir(cwd)
     obs = [o for o in (A.values() if isinstance(A, dict) else [A]) if isinstance(o, bpy.types.Object)]

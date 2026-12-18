@@ -187,7 +187,9 @@ class Muestra:
 # ------------------------------------------------------------------ apoyos: colchón y mapa de alturas de la almohada
 class Apoyo:
     def __init__(self, ob=None, origen=ORIGEN_ALMOHADA, paso=0.004):
-        f = os.path.join(HERE, 'apoyo_provisional.npz')
+        f = os.path.join(HERE, 'apoyo.npz')                     # la almohada definitiva
+        if not os.path.exists(f):
+            f = os.path.join(HERE, 'apoyo_provisional.npz')
         if ob is None and os.path.exists(f):
             d = np.load(f)
             self.xs, self.ys, self.Hm = d['xs'], d['ys'], d['H']
@@ -227,7 +229,7 @@ class Apoyo:
         self.Hm = H
 
     def guardar(self):
-        np.savez_compressed(os.path.join(HERE, 'apoyo_provisional.npz'), xs=self.xs, ys=self.ys, H=self.Hm)
+        np.savez_compressed(os.path.join(HERE, 'apoyo.npz'), xs=self.xs, ys=self.ys, H=self.Hm)
 
     def altura(self, X, Y):
         """Altura del mundo (z) de la superficie de la almohada en (X, Y); −inf fuera de ella."""
@@ -447,8 +449,10 @@ def resolver(nombre, t, P, apoyo=None, lado=1):
     arm, body, K, S = _ctx(P)
     ap = apoyo if apoyo is not None else Apoyo()
     if nombre == 'boca_arriba':
-        ang, M, E = resolver_tumbado(K, S, ap, _rx(-90), np.arange(-6, 24.1, 1.5), pose_boca_arriba, ORIGEN_ALMOHADA[1] + 0.005,
-                                    hund_cuello=0.02)
+        # con la forma definitiva (contorno ≈ 11,5 cm, hueco ≈ 6,5 cm hacia y local +0,06) la cabeza va algo más atrás y el
+        # contorno se comprime ≈ 3 cm bajo el cuello: cuello en ≈ 15° de flexión (cabeza y espalda en línea)
+        ang, M, E = resolver_tumbado(K, S, ap, _rx(-90), np.arange(-6, 24.1, 1.5), pose_boca_arriba, ORIGEN_ALMOHADA[1] + 0.06,
+                                    hund_cuello=0.03)
         return K, M, {'flexion_cuello': ang, 'error': E}
     if nombre == 'de_lado':
         rotac = _ry(90 * lado) @ _rx(-90)
