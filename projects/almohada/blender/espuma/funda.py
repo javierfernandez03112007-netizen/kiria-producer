@@ -164,7 +164,7 @@ def cursor_cremallera(nombre='cursor'):
 
 class EscenaFunda:
     FPS = 30
-    N_SIM = int(os.environ.get('N_SIM', 48))        # fotogramas simulados de la tapa (t 0,3–1)
+    N_SIM = int(os.environ.get('N_SIM', 54))        # fotogramas simulados de la tapa (t 0,3–1)
 
     def __init__(self, forma=None):
         forma = forma or C.cargar_forma()
@@ -186,7 +186,15 @@ class EscenaFunda:
         self.D0 = _coords(self.dientes.data)
         self.sim = self._simular()
         # la funda de verdad (y los dientes) sigue a la malla gruesa
-        for o in (self.alta, self.dientes):
+        # los dientes van atados al vértice más cercano de su lado de la cremallera (arriba o abajo)
+        from scipy.spatial import cKDTree
+        lado = np.zeros(len(self.D0)); self.dientes.data.attributes['lado'].data.foreach_get('value', lado)
+        self.ancla = np.zeros(len(self.D0), int)
+        for sg in (1, -1):
+            cand = np.nonzero((np.abs(self.V0[:, 2] - Z_CREM) < 0.02) & (sg * (self.V0[:, 2] - Z_CREM) > 0.003))[0]
+            _, j = cKDTree(self.V0[cand]).query(self.D0[lado == sg])
+            self.ancla[lado == sg] = cand[j]
+        for o in (self.alta,):
             sd = o.modifiers.new('sigue', 'SURFACE_DEFORM'); sd.target = self.proxy
             bpy.context.view_layer.objects.active = o
             with bpy.context.temp_override(object=o, active_object=o):
@@ -207,6 +215,9 @@ class EscenaFunda:
         bpy.context.view_layer.objects.active = o
         with bpy.context.temp_override(object=o, active_object=o, selected_objects=[o]):
             bpy.ops.object.voxel_remesh()
+        bm = bmesh.new(); bm.from_mesh(o.data)          # triángulos: Surface Deform no admite polígonos cóncavos
+        bmesh.ops.triangulate(bm, faces=bm.faces[:]); bm.to_mesh(o.data); bm.free()
+        o.hide_render = True
         return o
 
     def _clave(self):
@@ -226,35 +237,43 @@ class EscenaFunda:
         detras = P[:, 1] > Y_CREM
         abajo = (P[:, 2] < Z_CREM) & (~((P[:, 1] <= Y_CREM) & (P[:, 2] > 0.012)))   # lo de debajo de la cremallera y la base
         borde_sup = en_pared & cerca & detras & (P[:, 2] > Z_CREM)
-        _grupo(self.proxy, 'tirar', np.nonzero(borde_sup)[0])
-        _grupo(self.proxy, 'fijo', np.nonzero(abajo | borde_sup)[0])
-        # bisagra: delante, a media altura; el borde de arriba de la cremallera gira alrededor y pasa por encima
-        piv = bpy.data.objects.new('bisagra', None); sc.collection.objects.link(piv)
-        piv.location = (0, Y_CREM - 0.05, 0.06)
+        # se agarra la funda por el centro de atrás (≈ 12 cm del borde de arriba de la cremallera) y se tira hacia
+        # arriba y hacia delante, por encima de la almohada: el resto de la tapa va detrás, como tela
+        agarre = borde_sup & (np.abs(P[:, 0]) < float(os.environ.get('AGARRE', 0.20))) & (P[:, 1] > 0.10)
+        _grupo(self.proxy, 'tirar', np.nonzero(agarre)[0])
+        _grupo(self.proxy, 'fijo', np.nonzero(abajo | agarre)[0])
+        piv = bpy.data.objects.new('agarre', None); sc.collection.objects.link(piv)
+        c0 = P[agarre].mean(0)
+        piv.location = tuple(c0)
         hk = self.proxy.modifiers.new('tirar', 'HOOK'); hk.object = piv; hk.vertex_group = 'tirar'
         hk.center = piv.location
         hk.matrix_inverse = piv.matrix_world.inverted()
         cl = self.proxy.modifiers.new('tela', 'CLOTH')
         s = cl.settings
-        s.quality = 8; s.mass = 0.25; s.tension_stiffness = 20; s.compression_stiffness = 20
-        s.shear_stiffness = 8; s.bending_stiffness = 1.5; s.air_damping = 1.5
+        s.quality = 10; s.mass = 0.3; s.tension_stiffness = 15; s.compression_stiffness = 15
+        s.shear_stiffness = 5; s.bending_stiffness = float(os.environ.get('RIGIDEZ', 0.12)); s.air_damping = 1.0
         s.vertex_group_mass = 'fijo'; s.pin_stiffness = 1.0
         cs = cl.collision_settings
-        cs.collision_quality = 4; cs.distance_min = 0.0025; cs.use_self_collision = True; cs.self_distance_min = 0.002
+        cs.collision_quality = 5; cs.distance_min = 0.003; cs.use_self_collision = True; cs.self_distance_min = 0.0025
+        cs.friction = 2.0
         cl.point_cache.frame_start = 1; cl.point_cache.frame_end = self.N_SIM + 1
         for o in (self.nuc,):
-            c = o.modifiers.new('choque', 'COLLISION'); o.collision.thickness_outer = 0.002; o.collision.cloth_friction = 3
+            o.modifiers.new('choque', 'COLLISION'); o.collision.thickness_outer = 0.003; o.collision.cloth_friction = 0.5
         est = bpy.data.objects.get('estudio')
         if est:
-            est.modifiers.new('choque', 'COLLISION'); est.collision.thickness_outer = 0.002
+            est.modifiers.new('choque', 'COLLISION'); est.collision.thickness_outer = 0.003; est.collision.cloth_friction = 5
         sc.frame_start = 1; sc.frame_end = self.N_SIM + 1
         sc.render.fps = self.FPS
-        piv.rotation_mode = 'XYZ'
+        # recorrido del agarre: arriba, hacia delante por encima, y abajo delante de la almohada
+        ruta_ = [(0.0, c0), (0.25, (0, 0.14, 0.26)), (0.55, (0, -0.10, 0.34)), (0.85, (0, -0.42, 0.16)), (1.0, (0, -0.52, 0.03))]
         for f in range(1, self.N_SIM + 2):
             u = (f - 1) / self.N_SIM
-            ang = math.radians(172) * C.suave(min(u / 0.85, 1.0))
-            piv.rotation_euler = (ang, 0, 0)
-            piv.keyframe_insert('rotation_euler', frame=f)
+            for (ua, pa), (ub, pb) in zip(ruta_[:-1], ruta_[1:]):
+                if ua <= u <= ub:
+                    k = C.suave((u - ua) / (ub - ua)) * 0.5 + 0.5 * (u - ua) / (ub - ua)
+                    piv.location = tuple(np.array(pa) * (1 - k) + np.array(pb) * k)
+                    break
+            piv.keyframe_insert('location', frame=f)
         out = []
         dg = bpy.context.evaluated_depsgraph_get()
         for f in range(1, self.N_SIM + 2):
@@ -276,6 +295,8 @@ class EscenaFunda:
     def _poner_proxy(self, V):
         me = self.proxy.data
         me.vertices.foreach_set('co', V.ravel()); me.update()
+        D = self.D0 + (V[self.ancla] - self.V0[self.ancla])
+        md = self.dientes.data; md.vertices.foreach_set('co', D.ravel()); md.update()
 
     def quitar(self, t):
         """0–0,3: el cursor recorre la cremallera y la abre (los dientes se separan detrás); 0,3–1: la tapa se va."""
@@ -309,11 +330,18 @@ class EscenaFunda:
             V = self.sim[min(i, len(self.sim) - 1)] * (1 - fr) + self.sim[min(i + 1, len(self.sim) - 1)] * fr
             self._poner_proxy(V)
         # cámara: detrás a la izquierda y arriba (se ve la cremallera y luego la espuma)
-        d = np.array(C.mezcla((-0.45, 0.80, 0.42), (-0.40, 0.70, 0.62), C.suave(t)))
+        d = np.array(C.mezcla((-0.62, 0.70, 0.40), (-0.95, -0.05, 0.75), C.suave(max(t - 0.2, 0) / 0.8)))
         d /= np.linalg.norm(d)
-        o = np.array(C.mezcla((0.0, 0.10, 0.04), (0.0, 0.0, 0.05), C.suave(t)))
+        o = np.array(C.mezcla((-0.05, 0.12, 0.04), (0.0, -0.10, 0.06), C.suave(max(t - 0.2, 0) / 0.8)))
         P = self.V0[::40]
-        C.encuadrar(self.cam, o, d, np.r_[P, P * np.array([1, 1, 0]) + np.array([0, -0.05, 0.0])], 0.06)
+        if t < 0.3:      # cerca de la cremallera (la mitad de atrás)
+            Q = P[P[:, 1] > 0.0]
+        else:            # toda la almohada y la tapa que cae delante
+            Q = np.r_[P, P * np.array([1, 1, 0]) + np.array([0, -0.30, 0.0])]
+        D1 = C.encuadrar(self.cam, o, d, P[P[:, 1] > 0.0], 0.04)
+        D2 = C.encuadrar(self.cam, o, d, np.r_[P, P * np.array([1, 1, 0]) + np.array([0, -0.30, 0.0])], 0.05)
+        k = C.suave((t - 0.25) / 0.45)
+        C.mirar(self.cam, o + d * (D1 * (1 - k) + D2 * k), o)
 
 
 # ---------------------------------------------------------------------- lavadora
