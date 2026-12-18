@@ -1,0 +1,21 @@
+LISTO — render repartido de los planos A, B y C (rama alm-dormitorio)
+
+Uso en cada máquina (desde la raíz del repo, rama alm-dormitorio):
+    projects/almohada/blender/dormitorio/render_rango.sh A B        → fotogramas A..B-1 (B no entra) → chunks/abc_A_B.mp4
+Planos: A 0–91 · B 91–190 · C 190–272 (30 fps; 272 fotogramas en total, 0..271). Salida: frames/abc/NNNN.png y chunks/ dentro de dormitorio/.
+Reparto sugerido para 16 máquinas (17 fotogramas cada una): 0 17 · 17 34 · 34 51 · 51 68 · 68 85 · 85 102 · 102 119 · 119 136 ·
+136 153 · 153 170 · 170 187 · 187 204 · 204 221 · 221 238 · 238 255 · 255 272.
+
+Commits fijos (de solo lectura, en worktrees de /tmp; se cambian con PERSONA_COMMIT / ANATOMIA_COMMIT):
+    alm-persona  ac0489b
+    alm-anatomia 76cdcf4
+Almohada del cliente: projects/almohada/blender/forma_ajustada.json (cf57684). En A–C no sale; las genéricas son de dormitorio.py.
+Simulaciones (edredón, almohadas, camiseta de C) en dormitorio/sim/: todas las máquinas usan la misma tela (sin saltos entre trozos).
+
+Render: 1080×1920, 32 muestras (adaptativo 0,02), OIDN con albedo y normales, datos persistentes, clamp indirecto 10, sin cáusticas.
+A tamaño real, 32 muestras se ven casi igual que 64 (algo más de grano solo en la sombra de barba; sin manchas).
+Tiempo por fotograma (4 núcleos): A/B ≈ 4–4,5 min, C ≈ 3,5 min. Montaje de la escena: ≈ 1,5 min (máquina limpia: + bajar
+assets y cachés ≈ 3–5 min). 17 fotogramas ≈ 75 min por máquina.
+
+Probado en un clon limpio (/tmp/clon, worktrees nuevos): PCT=25 SPP=8 ./render_rango.sh 88 89 y 268 269 → chunks bien (7 min 24 s en total).
+Muestras de revisión: muestras/planos/ (540×960) y los fotogramas del clon.

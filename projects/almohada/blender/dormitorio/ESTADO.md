@@ -1,5 +1,10 @@
 # Dormitorio (máquina «Almohada · dormitorio», rama `alm-dormitorio`)
 
+**LISTO (18-12, 23:50): render repartido de A–C preparado → `LISTO_RENDER.txt` y `render_rango.sh A B`.** Cambios de la última
+pasada: anatomía translúcida (alm-anatomia 76cdcf4) dentro de la persona; A en 3/4 lateral; C empieza incorporándose en 3/4 con
+el sol y gira a la espalda; camiseta de C simulada (limitada a 1,5 cm de lo que deja el esqueleto); zona de la nuca corrida
+a la izquierda para que la mano no la tape; 32 muestras (prueba de velocidad en LISTO_RENDER.txt).
+
 Planos A, B, C y J; también el fondo de D, E y G. Ejes y medidas de `../CONTRATO.md`.
 
 ## Cómo se usa
