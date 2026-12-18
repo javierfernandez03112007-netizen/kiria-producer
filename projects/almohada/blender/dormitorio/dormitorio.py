@@ -584,20 +584,38 @@ def _simular(ob, colisionadores, frames, ajustes, cache_key):
     return ob
 
 
-def edredon(c, colisionadores=(), y_borde=0.28, vuelta=0.26, clave_extra=''):
+def edredon(c, colisionadores=(), y_borde=None, vuelta=0.26, clave_extra=''):
     """Edredón nórdico (240 × 220 cm) con la funda de lino lavado, doblado hacia atrás arriba, que cae por los lados
     y por los pies. colisionadores: objetos extra (la persona) sobre los que cae. Devuelve el objeto."""
     M = mats()
+    if y_borde is None:
+        y_borde = 0.36 if colisionadores else 0.28   # con alguien debajo, hasta el pecho
     W = 2.40
     y_pie = -CAMA_L / 2 - 0.36
     largo = (y_borde - y_pie) + vuelta
     paso = 0.035
     nx, ny = int(W / paso) + 1, int(largo / paso) + 1
-    V, F = _rejilla(nx, ny, -W / 2, W / 2, y_pie, y_pie + largo, TOP + (0.32 if colisionadores else 0.07))
+    V, F = _rejilla(nx, ny, -W / 2, W / 2, y_pie, y_pie + largo, TOP + 0.07)
     # doblez: la parte que pasa de y_borde se dobla hacia los pies, encima
     m = V[:, 1] > y_borde
     V[m, 1] = 2 * y_borde - V[m, 1]
-    V[m, 2] += 0.07
+    # con alguien debajo, el edredón empieza ya pegado a su silueta (si cae desde arriba, resbala hacia los pies)
+    if colisionadores:
+        dg = bpy.context.evaluated_depsgraph_get()
+        alto = np.full(len(V), TOP)
+        for o in colisionadores:
+            e = o.evaluated_get(dg); Mi = o.matrix_world.inverted()
+            for i, (x, y, _) in enumerate(V):
+                p = Mi @ Vector((x, y, 3.0)); d = (Mi.to_3x3() @ Vector((0, 0, -1))).normalized()
+                ok, loc, *_ = e.ray_cast(p, d)
+                if ok:
+                    alto[i] = max(alto[i], (o.matrix_world @ loc).z)
+        # suavizado de la silueta (la tela no se mete en los huecos)
+        A = alto.reshape(ny, nx)
+        for _ in range(6):
+            A = np.maximum(A, 0.25 * (np.roll(A, 1, 0) + np.roll(A, -1, 0) + np.roll(A, 1, 1) + np.roll(A, -1, 1)) - 0.004)
+        V[:, 2] = A.ravel() + 0.03
+    V[m, 2] += 0.06
     # lo que sobresale por los lados y los pies, ya algo caído (la simulación termina el trabajo)
     rng = np.random.default_rng(3)
     V[:, 2] += rng.normal(0, 0.002, len(V))
@@ -618,7 +636,7 @@ def edredon(c, colisionadores=(), y_borde=0.28, vuelta=0.26, clave_extra=''):
     ajustes = dict(quality=6, mass=0.6, tension_stiffness=12, compression_stiffness=12, shear_stiffness=6,
                    bending_stiffness=2.5, air_damping=2.0, tension_damping=8, bending_damping=1.0,
                    col_use_self_collision=True, col_self_distance_min=0.012, col_distance_min=0.010, col_collision_quality=4)
-    _simular(ob, cols, 100 if colisionadores else 70, ajustes, 'edredon_' + h.hexdigest()[:12])
+    _simular(ob, cols, 60 if colisionadores else 70, ajustes, 'edredon_' + h.hexdigest()[:12])
     for o in (cc, cs, cr):
         bpy.data.objects.remove(o)
     # grosor del relleno, bordes redondeados, bultos del relleno y arrugas finas de la funda
@@ -729,7 +747,7 @@ def almohada_alta(c=None, alto=0.19):
     _vivo(ob, ring, 'almohada_alta_vivo', c)
     _finos(ob)
     # una leve marca de la cabeza (2 cm), animable
-    hundir = _hundimiento(ob, 0.02, 0.11, radio=0.12)
+    hundir = _hundimiento(ob, 0.02, -0.04, radio=0.12)
     return {'almohada': ob, 'hundir': hundir, 'alto': alto}
 
 
@@ -742,7 +760,7 @@ def almohada_blanda(c=None, alto=0.14, hundido=0.08):
     ob.location = (ANCLA[0], ANCLA[1] + 0.03, ANCLA[2])
     vivo = _vivo(ob, ring, 'almohada_blanda_vivo', c)
     _finos(ob, 0.0016)
-    hundir = _hundimiento(ob, hundido, 0.10, radio=0.15, plumas=True)
+    hundir = _hundimiento(ob, hundido, -0.04, radio=0.15, plumas=True)
     return {'almohada': ob, 'hundir': hundir, 'alto': alto}
 
 
@@ -962,6 +980,7 @@ CAMS = {
 }
 VISTA = ((1.55, -3.1, 1.65), (-0.1, 0.2, 0.55), 20)   # general, solo para revisar
 MUESTRA = ((-1.25, -1.55, 1.35), (0.45, 0.55, 0.72), 22)   # muestras: cama, mesilla y ventana
+ALMOHADA = ((0.80, -0.22, 1.02), (0.0, 0.70, 0.64), 34)    # muestras de las almohadas
 J_FIN = ((1.55, -1.75, 1.75), (0.0, 0.35, 0.65), 30)
 
 
@@ -974,6 +993,7 @@ def camaras(c=None, plano_J=(1, 79)):
         out[k] = _camara(k, p, m, f, c)
     out['CAM_VISTA'] = _camara('CAM_VISTA', *VISTA, c)
     out['CAM_MUESTRA'] = _camara('CAM_MUESTRA', *MUESTRA, c)
+    out['CAM_ALMOHADA'] = _camara('CAM_ALMOHADA', *ALMOHADA, c)
     cj = out['CAM_J']
     f0, f1 = plano_J
     n = f1 - f0
