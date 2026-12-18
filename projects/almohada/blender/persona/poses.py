@@ -356,7 +356,7 @@ def pose_sentado_nuca(K, t):
         obj = n0 + Dm @ Vector((-0.055, 0.075, -0.01))
         w_ini = K.H('wrist.R')
         K.ik_brazo('R', w_ini.lerp(obj, s2), Dm @ Vector((-0.8, -0.5, 0.35)))
-        K.apuntar('wrist.R', 'finger3-1.R', (Dm @ Vector((0.85, 0.35, 0.25))).lerp(K.T('wrist.R') - K.H('wrist.R'), 1 - s2))
+        K.apuntar('wrist.R', 'finger3-1.R', (Dm @ Vector((0.92, 0.25, 0.05))).lerp(K.T('wrist.R') - K.H('wrist.R'), 1 - s2))
     dedos(K, 'L', 1.0)
     dedos(K, 'R', 1.0 - 0.6 * s2)
     cuello(K, 10 * s1 + 12 * s2, 0, -6 * s2)
@@ -458,7 +458,7 @@ def resolver(nombre, t, P, apoyo=None, lado=1):
                                      extra=extra)
         return K, M, {'inclinacion_cuello': ang, 'error': E}
     if nombre == 'cuello_doblado_alta':
-        g = AlmohadaGenerica(alto=0.16)
+        g = AlmohadaGenerica(alto=0.14)
         ang, M, E = resolver_tumbado(K, S, g, _rx(-90), np.arange(-10, 50.1, 1.5), pose_boca_arriba, 0.76, hund_cab=0.025,
                                      hund_cuello=0.03, contra_tronco=True)
         return K, M, {'flexion_cuello': ang, 'error': E, 'almohada': 'genérica alta 16 cm'}
@@ -504,10 +504,18 @@ def girar(t, P, apoyo=None, lado=1):
     s_rueda = _ss((t - 0.15) / 0.75)
     s_piernas = _ss(t / 0.55)
     K.reset()
+    hi = 'R' if lado > 0 else 'L'
+    Lm = _brazo_cruzado(P, La, hi)
     for b in K.orden:
         qa, qb = La.get(b, Quaternion()), Lb.get(b, Quaternion())
         s = s_piernas if ('leg' in b or 'foot' in b) else s_rueda
-        K.Lc[b] = qa.slerp(qb, s)
+        if b in Lm:
+            # el brazo de arriba pasa por delante del pecho (no por el aire)
+            sa = _ss(s_rueda / 0.5)
+            sb = _ss((s_rueda - 0.5) / 0.5)
+            K.Lc[b] = qa.slerp(Lm[b], sa) if s_rueda < 0.5 else Lm[b].slerp(qb, sb)
+        else:
+            K.Lc[b] = qa.slerp(qb, s)
     # rodar alrededor del eje largo del cuerpo y llevar la cabeza al ala
     la, ra, _ = Ma.decompose()
     lb, rb, _ = Mb.decompose()
@@ -524,6 +532,17 @@ def girar(t, P, apoyo=None, lado=1):
     return {'rueda': s_rueda}
 
 
+def _brazo_cruzado(P, La, s):
+    """Giros del brazo `s` cruzado sobre la tripa (pose intermedia al girar)."""
+    arm, body, K, S = _ctx(P)
+    K2 = Cuerpo(arm)
+    K2.Lc = dict(La)
+    sx = 1 if s == 'L' else -1
+    K2.apuntar(f'upperarm01.{s}', f'lowerarm01.{s}', (-sx * 0.15, -0.45, -0.88))
+    K2.apuntar(f'lowerarm01.{s}', f'wrist.{s}', (-sx * 0.95, -0.25, 0.2))
+    return {b: K2.Lc.get(b, Quaternion()) for b in K2.orden if b.endswith('.' + s) and ('arm' in b)}
+
+
 def incorporarse(t, P, apoyo=None):
     arm, body, K, S = _ctx(P)
     La, Ma, _, _ = _extremos(P, apoyo, 1)
@@ -535,7 +554,9 @@ def incorporarse(t, P, apoyo=None):
     rod = Ma @ K.H('lowerleg01.L').to_4d()
     M = Matrix.Translation((rod0 - rod).to_3d()) @ Ma
     Q = S.posar(K, M)
-    tz = (COLCHON - 0.022) - Q[S.piernas | S.tronco, 2].min()
+    # sentado, el peso va a las nalgas (se hunden ≈ 4 cm); las piernas, ≈ 1,5 cm
+    s1 = _ss(t / 0.75)
+    tz = _colchon_tz(Q, [(S.tronco, 0.022 + 0.018 * s1), (S.piernas, 0.022 - 0.007 * s1)])
     M = Matrix.Translation((0, 0, tz)) @ M
     _aplicar(arm, K, M)
     return {}

@@ -20,13 +20,13 @@ OUT = os.path.join(HERE, 'muestras')
 # nombre → (pose, t, cámara (pos, mira, lente), almohada: 'cliente' | 'alta' | 'blanda', ojos cerrados)
 PLANOS = {
     'boca_arriba': ('boca_arriba', 1, ((0.95, 0.12, 1.22), (0, 0.46, 0.66), 32), 'cliente', True),
-    'cara': ('boca_arriba', 1, ((0.42, 0.50, 1.04), (0, 0.69, 0.68), 55), 'cliente', True),
+    'cara': ('boca_arriba', 1, ((0.44, 0.47, 1.06), (0, 0.665, 0.685), 50), 'cliente', True),
     'de_lado': ('de_lado', 1, ((1.00, 0.18, 1.10), (0.12, 0.52, 0.68), 33), 'cliente', True),
-    'girar': ('girar', 0.5, ((0.95, 0.12, 1.22), (0.05, 0.48, 0.66), 32), 'cliente', True),
+    'girar': ('girar', 0.5, ((1.15, -0.05, 1.30), (0.05, 0.45, 0.66), 32), 'cliente', True),
     'cuello_doblado_alta': ('cuello_doblado_alta', 1, ((1.00, 0.30, 0.86), (0, 0.55, 0.72), 35), 'alta', True),
     'cuello_hundido': ('cuello_hundido', 1, ((1.00, 0.30, 0.86), (0, 0.55, 0.68), 35), 'blanda', True),
-    'incorporarse_nuca': ('incorporarse_nuca', 1, ((1.25, -0.30, 1.15), (0, 0.15, 0.95), 32), 'cliente', False),
-    'incorporarse_mitad': ('incorporarse_nuca', 0.5, ((1.25, -0.30, 1.15), (0, 0.20, 0.85), 32), 'cliente', False),
+    'incorporarse_nuca': ('incorporarse_nuca', 1, ((0.95, -0.85, 1.30), (0, 0.0, 0.98), 34), 'cliente', False),
+    'incorporarse_mitad': ('incorporarse_nuca', 0.5, ((1.05, -0.75, 1.30), (0, 0.15, 0.85), 34), 'cliente', False),
 }
 
 
@@ -35,7 +35,7 @@ def escena_cama(tipo):
     if tipo == 'cliente':
         raiz, _ = escena.almohada_provisional()
         return None
-    g = poses.AlmohadaGenerica(alto=0.16) if tipo == 'alta' else poses.AlmohadaGenerica(alto=0.13, hundido=0.085)
+    g = poses.AlmohadaGenerica(alto=0.14) if tipo == 'alta' else poses.AlmohadaGenerica(alto=0.13, hundido=0.085)
     escena.almohada_generica(g)
     return None
 
@@ -49,7 +49,7 @@ def main():
         escena.luz_dormitorio(fuerza=0.32)
         persona.mano_derecha(k=0.3)
         bpy.ops.mesh.primitive_plane_add(size=1.5, location=(0, 0, -0.15))
-        escena.camara((0.34, 0.20, 0.20), (0, 0.0, -0.02), 42)
+        escena.camara((0.36, 0.12, 0.24), (0, 0.03, -0.03), 38)
         t = time.time()
         escena.render(os.path.join(OUT, 'mano.jpg'))
         tiempos['mano'] = time.time() - t

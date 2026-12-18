@@ -265,7 +265,7 @@ def mat_piel():
     bs.subsurface_method = 'RANDOM_WALK_SKIN'
     bs.inputs['Subsurface Weight'].default_value = 1.0
     bs.inputs['Subsurface Radius'].default_value = (1.0, 0.36, 0.16)
-    bs.inputs['Subsurface Scale'].default_value = 0.0028
+    bs.inputs['Subsurface Scale'].default_value = 0.0022
     bs.inputs['Subsurface IOR'].default_value = 1.4
     bs.inputs['Specular IOR Level'].default_value = 0.42
     bs.inputs['IOR'].default_value = 1.4
@@ -280,7 +280,13 @@ def mat_piel():
     n2.inputs['Scale'].default_value = 420
     n2.inputs['Detail'].default_value = 2
     L(nt, rest, n2.inputs['Vector'])
-    base = MIX(nt, M(nt, 'MULTIPLY', n1.outputs['Fac'], 1.0), srgb('#c48a70'), srgb('#b07a62'))
+    base = MIX(nt, M(nt, 'MULTIPLY', n1.outputs['Fac'], 1.0), srgb('#bf8468'), srgb('#a8705a'))
+    # manchas rojizas suaves (capilares) y tono más amarillo en la frente
+    n3 = N(nt, 'ShaderNodeTexNoise', noise_dimensions='3D')
+    n3.inputs['Scale'].default_value = 70
+    n3.inputs['Detail'].default_value = 3
+    L(nt, rest, n3.inputs['Vector'])
+    base = MIX(nt, M(nt, 'MULTIPLY', M(nt, 'POWER', n3.outputs['Fac'], 3.0), 0.9, clamp=True), base, srgb('#b0604c'))
     base = MIX(nt, M(nt, 'MULTIPLY', M(nt, 'SMOOTHERSTEP' if False else 'POWER', n2.outputs['Fac'], 6.0), 1.4, clamp=True),
                base, srgb('#94603f'))
     roj = ATTR(nt, 'rojez').outputs['Fac']
@@ -439,7 +445,56 @@ def _muestrear(P, F, peso, n, rng):
     # aceptar según el peso del punto (bordes difusos)
     wp = (1 - u - v) * peso[F[t, 0]] + u * peso[F[t, 1]] + v * peso[F[t, 2]]
     ok = rng.random(n) < wp / max(peso.max(), 1e-6)
+    _MUESTREO['t'], _MUESTREO['u'], _MUESTREO['v'] = t[ok], u[ok], v[ok]
     return pts[ok], nr[ok]
+
+
+_MUESTREO = {}
+
+
+def sujetar_a_piel(ob, body):
+    """Pega las curvas a la piel (nodo «Deform Curves on Surface»): siguen al esqueleto y a los shape keys en cualquier
+    pose, también en la nuca y bajo la barbilla. Usa las raíces del último _muestrear(). Si falla, las cuelga de la cabeza."""
+    try:
+        me = body.data
+        t, u, v = _MUESTREO['t'], _MUESTREO['u'], _MUESTREO['v']
+        me.calc_loop_triangles()
+        LT = np.zeros(len(me.loop_triangles) * 3, np.int32)
+        me.loop_triangles.foreach_get('loops', LT)
+        LT = LT.reshape(-1, 3)
+        UV = np.zeros(len(me.loops) * 2, np.float32)
+        me.uv_layers['UVMap'].data.foreach_get('uv', UV)
+        UV = UV.reshape(-1, 2)
+        l = LT[t]
+        uv = (1 - u - v)[:, None] * UV[l[:, 0]] + u[:, None] * UV[l[:, 1]] + v[:, None] * UV[l[:, 2]]
+        cv = ob.data
+        if len(uv) != len(cv.curves):
+            raise ValueError('raíces y curvas no coinciden')
+        a = cv.attributes.get('surface_uv_coordinate') or cv.attributes.new('surface_uv_coordinate', 'FLOAT2', 'CURVE')
+        a.data.foreach_set('vector', uv.astype(np.float32).ravel())
+        cv.surface = body
+        cv.surface_uv_map = 'UVMap'
+        body.add_rest_position_attribute = True
+        ng = bpy.data.node_groups.get('pegar_a_piel')
+        if ng is None:
+            ng = bpy.data.node_groups.new('pegar_a_piel', 'GeometryNodeTree')
+            ng.interface.new_socket('Geometry', in_out='INPUT', socket_type='NodeSocketGeometry')
+            ng.interface.new_socket('Geometry', in_out='OUTPUT', socket_type='NodeSocketGeometry')
+            gi = ng.nodes.new('NodeGroupInput')
+            go = ng.nodes.new('NodeGroupOutput')
+            dc = ng.nodes.new('GeometryNodeDeformCurvesOnSurface')
+            ng.links.new(gi.outputs[0], dc.inputs[0])
+            ng.links.new(dc.outputs[0], go.inputs[0])
+        md = ob.modifiers.new('pegar', 'NODES')
+        md.node_group = ng
+        ob.parent = body
+        ob.matrix_parent_inverse = Matrix()
+        return True
+    except Exception as e:                       # noqa: BLE001
+        print('sujetar_a_piel: no se pudo (', e, '); cuelgo del hueso de la cabeza')
+        for m in list(ob.modifiers):
+            ob.modifiers.remove(m)
+        return False
 
 
 def triangulos(body):
@@ -537,7 +592,8 @@ def pelo_cabeza(body, arm, Z, P, F, n=70000, seed=3):
     pts = _proyectar_fuera(bvh, pts.reshape(-1, 3), minimo.ravel()).reshape(pts.shape)
     rad = np.outer(0.000045 + 0.00001 * rng.random(len(roots)), 1 - 0.75 * s ** 2)
     ob = curvas('pelo', pts, rad, mat_pelo('pelo', 1.0, 0.22, 0.48))
-    colgar_de_hueso(ob, arm)
+    if not sujetar_a_piel(ob, body):
+        colgar_de_hueso(ob, arm)
     return ob
 
 
@@ -558,7 +614,8 @@ def pelos_cortos(nombre, body, arm, P, F, mascara, n, largo, tumbado, direccion,
         pts[:, j] = roots if j == 0 else pts[:, j - 1] + v * (ln / (puntos - 1))[:, None]
     rad = np.outer(radio * (0.8 + 0.4 * rng.random(len(roots))), 1 - 0.7 * s ** 2)
     ob = curvas(nombre, pts, rad, mat)
-    colgar_de_hueso(ob, arm)
+    if not sujetar_a_piel(ob, body):
+        colgar_de_hueso(ob, arm)
     return ob
 
 
@@ -888,7 +945,7 @@ def ropa(Pe):
             pl = S + a * 0.42 * np.linalg.norm(Ec - S) + a * 0.004
             X[man] -= np.outer((X[man] - pl) @ a, a)
         return X
-    Pe.objs['camiseta'], kc, _ = prenda(Pe, 'camiseta', Zr['camiseta'], hc, bordes_cam, mat_tela('punto_gris', srgb('#8d8f92'), 0.93, 950, 0.7))
+    Pe.objs['camiseta'], kc, _ = prenda(Pe, 'camiseta', Zr['camiseta'], hc, bordes_cam, mat_tela('punto_gris', srgb('#707376'), 0.93, 950, 0.7))
     # pantalón: holgado (1,2 cm en la cadera a 2,4 cm en el tobillo)
     hp = 0.012 + 0.012 * _ss(0.98, 0.80, z) + 0.012 * _ss(0.70, 0.20, z)
 
@@ -1063,7 +1120,7 @@ def asentar_ropa(Pe, colisiones=(), frames=36, prendas=('camiseta', 'pantalon'))
         e2.to_mesh_clear()
         if len(A0) == len(C):
             d = np.linalg.norm(C - A0, axis=1)
-            mal = d > 0.035
+            mal = d > 0.03
             Ed = aristas(me)
             Ad, dg_ = _vecinos(len(C), Ed)
             for _ in range(3):                          # también sus vecinos
@@ -1153,8 +1210,8 @@ def construir_persona(nombre='persona', pelo=True, ropa=True, n_pelo=70000, subd
             u = np.clip((np.abs(r[:, 0]) - 0.011) / 0.052, 0, 1)
             return np.stack([np.sign(r[:, 0]) * (0.3 + u), np.zeros(len(r)), 1.1 * (1 - u) ** 2 - 0.25 * u], 1)
         P_.objs['cejas'] = pelos_cortos(
-            'cejas', body, arm, P, F, Z['ceja'], 1700, lambda r: np.full(len(r), 0.0058), 0.16, dir_ceja, 0.000042,
-            mat_pelo('cejas', 0.84, 0.3, 0.38), seed=13, puntos=5, rizo=0.30)
+            'cejas', body, arm, P, F, Z['ceja'], 3200, lambda r: np.full(len(r), 0.0062), 0.16, dir_ceja, 0.000048,
+            mat_pelo('cejas', 0.95, 0.25, 0.40), seed=13, puntos=5, rizo=0.30)
     return P_
 
 

@@ -27,7 +27,7 @@ M = persona.mano_derecha(k=0.3)          # mano y antebrazo sueltos; persona.pos
   - `de_lado` (`lado=+1`: sobre el costado izquierdo, mira a +X, oreja sobre el ala x = +0,20; `lado=-1` al revés): el hombro
     de abajo por delante de la almohada, hundido ≈ 4,5 cm en el colchón; rodillas dobladas.
   - `girar` (t 0→1): las piernas se doblan primero, el cuerpo rueda y la cabeza pasa del hueco al ala.
-  - `cuello_doblado_alta`: almohada genérica de 16 cm (`poses.AlmohadaGenerica(alto=0.16)`, origen (0, 0,79, 0,54)): cuello flexionado.
+  - `cuello_doblado_alta`: almohada genérica de 14 cm (`poses.AlmohadaGenerica(alto=0.14)`, origen (0, 0,79, 0,54)): cuello flexionado.
   - `cuello_hundido`: genérica blanda (`AlmohadaGenerica(alto=0.13, hundido=0.085)`): la cabeza se hunde, cuello en extensión.
   - `incorporarse_nuca` (t 0→1): se sienta (el tronco sube ≈ 98°, las piernas quietas en la cama) y desde t ≈ 0,45 se lleva la
     mano derecha a la nuca (IK con el codo hacia fuera).
