@@ -95,3 +95,16 @@ D.render('sal.jpg', E['cam'])
   el cabecero, cuello en 15° de flexión, cabeza hundida 0,9 cm y contorno comprimido ≈ 3,3 cm bajo el cuello (lo hunde la
   espuma). De lado: inclinación 13,5°, cabeza 1,3 cm en el ala. Cámaras de E desplazadas 6 cm.
 - Revisado: `muestras/planos/plano_E_406/446.jpg`, `plano_G_595/656.jpg`.
+
+## Marcas 2D, planos D y J y render rápido — LISTO
+- `marcas_E.json`, `marcas_G.json` (`marcas.py`, sin render): {"puntos": {nombre: {fotograma: [x, y]}}} en píxeles de 1080×1920
+  (origen arriba a la izquierda), solo fotogramas con el punto dentro del encuadre (no se comprueba si algo lo tapa: el hueco
+  queda bajo la cabeza), y "mundo" con el punto 3D. E: «hueco» (13,40–14,80 s; visible 402–444), «contorno» (14,70–16,50;
+  visible desde 441, cuando la cámara llega a la vista lateral). G: «ala» (21,50–22,70; 645–681). Puntos de la forma definitiva:
+  hueco (0, 0,732, 0,586), contorno (0, 0,616, 0,661), ala (0,224, 0,644, 0,654).
+- `planos_dj.py`: D (272–373), mañana con sol de la ventana (luz del plano C), la almohada sola; órbita lenta y a «mariposa»
+  (11,52) sube a cenital (la mariposa entera, centrada, franja y 380–560 libre). J (985–1094), noche, duerme boca arriba con
+  la cabeza en el hueco, ojos cerrados y respiración; la cámara se aleja y sube. En el final de J el tercio de arriba es
+  cabecero en penumbra, pero la lámpara de la mesilla asoma en y ≈ 160–530 px (si molesta, oscurecer en el montaje o apagarla).
+- `render_rango.sh E|G|D|J A B` → `chunks/eg_A_B.mp4` o `chunks/dj_A_B.mp4`. Por defecto 32 muestras + OIDN (limpio a 540×960)
+  y `use_persistent_data`. Muestras: `muestras/planos/plano_D_280/346/365.jpg`, `plano_J_990/1040/1090.jpg` (≈ 45–65 s cada una a 540×960).

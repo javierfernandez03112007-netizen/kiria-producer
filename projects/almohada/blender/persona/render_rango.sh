@@ -1,14 +1,16 @@
 #!/bin/bash
-# Render repartido de los planos E y G (planos_eg.py): fotogramas A..B del vídeo a 30 fps → chunks/eg_A_B.mp4
+# Render repartido de los planos E y G (planos_eg.py) → chunks/eg_A_B.mp4, y D y J (planos_dj.py) → chunks/dj_A_B.mp4;
+# fotogramas A..B del vídeo a 30 fps, A y B incluidos
 # (1080×1920, 30 fps, crf 14). Salta los fotogramas ya hechos (frames/eg_<plano>/NNNN.png): se puede relanzar tras un
 # reinicio. Funciona en una máquina limpia: instala bpy, baja las ramas alm-dormitorio (y alm-espuma si existe) en /tmp.
-#   ./render_rango.sh E 374 496          (E: 374–496, G: 581–681)
+#   ./render_rango.sh E 374 496          (E: 374–496, G: 581–681, D: 272–373, J: 985–1094)
 #   PCT=25 SPP=16 ./render_rango.sh G 656 656     (prueba rápida)
 set -e
 cd "$(dirname "$0")"
 P=$1; A=$2; B=$3
-[ -n "$B" ] || { echo "uso: $0 E|G A B"; exit 1; }
-PCT=${PCT:-100}; SPP=${SPP:-64}
+[ -n "$B" ] || { echo "uso: $0 E|G|D|J A B"; exit 1; }
+case "$P" in E|G) GR=eg;; D|J) GR=dj;; *) echo "plano: E, G, D o J"; exit 1;; esac
+PCT=${PCT:-100}; SPP=${SPP:-32}
 RAIZ=$(git rev-parse --show-toplevel)
 # Blender como módulo (CONTRATO.md)
 if [ ! -x /opt/bpy/bin/python ]; then
@@ -29,6 +31,6 @@ export ESPUMA=/tmp/alm-espuma/projects/almohada/blender/espuma
 /opt/bpy/bin/python render_rango.py "$P" "$A" "$B" "$PCT" "$SPP"
 mkdir -p chunks
 N=$((B - A + 1))
-ffmpeg -y -loglevel error -framerate 30 -start_number "$A" -i "frames/eg_${P}/%04d.png" -frames:v "$N" -r 30 \
-  -c:v libx264 -crf 14 -preset slow -pix_fmt yuv420p -vf "scale=1080:1920:flags=lanczos" "chunks/eg_${A}_${B}.mp4"
-echo "LISTO chunks/eg_${A}_${B}.mp4"
+ffmpeg -y -loglevel error -framerate 30 -start_number "$A" -i "frames/${GR}_${P}/%04d.png" -frames:v "$N" -r 30 \
+  -c:v libx264 -crf 14 -preset slow -pix_fmt yuv420p -vf "scale=1080:1920:flags=lanczos" "chunks/${GR}_${A}_${B}.mp4"
+echo "LISTO chunks/${GR}_${A}_${B}.mp4"

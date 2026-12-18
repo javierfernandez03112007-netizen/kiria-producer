@@ -180,15 +180,11 @@ def montar(cual, pct=50, spp=48):
     return E
 
 
-def plano(nombre, f, E):
-    t = f / FPS
-    P, cam = E['P'], E['cam']
-    P.respirar(0.5 + 0.5 * math.sin(2 * math.pi * t / 4.2))
+def camara_tr(nombre):
+    """Claves de cámara del plano (t, posición, mira, lente)."""
     if nombre == 'E':
-        P.ojos(t >= T['hueco'] + 0.3)                           # cierra los ojos ya apoyado
-        mezclar(P, E['ini'], E['fin'], rampa(t, T['E0'], T['hueco'] + 0.05))
         dy = 0.06                     # con la almohada definitiva la cabeza apoya ≈ 6 cm más hacia el cabecero
-        tr = [
+        return [
             (T['E0'], (0.95, -0.20 + dy, 1.38), (0.0, 0.50 + dy, 0.78), 30),
             (T['hueco'] - 0.35, (0.80, 0.05 + dy, 1.20), (0.0, 0.62 + dy, 0.70), 32),
             (T['hueco'] + 0.45, (0.58, 0.30 + dy, 1.02), (0.0, 0.67 + dy, 0.665), 35),         # acento: la cabeza entra en el hueco
@@ -196,22 +192,34 @@ def plano(nombre, f, E):
             (T['contorno'] + 0.10, (0.95, 0.66 + dy, 0.67), (0.0, 0.66 + dy, 0.645), 40),        # vista lateral baja: contorno bajo la nuca
             (T['F0'], (0.93, 0.65 + dy, 0.67), (0.0, 0.66 + dy, 0.645), 41),
         ]
+    return [
+        (T['G0'], (0.95, 0.05, 1.28), (0.03, 0.60, 0.67), 32),
+        (T['de'] - 0.20, (0.93, 0.10, 1.24), (0.04, 0.60, 0.67), 32),
+        (T['alas'], (1.10, 0.30, 1.12), (0.14, 0.60, 0.68), 31),                   # de frente a la cara sobre el ala
+        (T['H0'], (1.08, 0.32, 1.10), (0.14, 0.60, 0.68), 32),
+    ]
+
+
+def poner_camara(cam, nombre, t):
+    pos, mira, lente = recorrido(camara_tr(nombre), t)
+    D.apuntar(cam, pos, mira)
+    cam.data.lens = lente
+
+
+def plano(nombre, f, E):
+    t = f / FPS
+    P, cam = E['P'], E['cam']
+    P.respirar(0.5 + 0.5 * math.sin(2 * math.pi * t / 4.2))
+    if nombre == 'E':
+        P.ojos(t >= T['hueco'] + 0.3)                           # cierra los ojos ya apoyado
+        mezclar(P, E['ini'], E['fin'], rampa(t, T['E0'], T['hueco'] + 0.05))
     else:
-        tg = rampa(t, T['de'] - 0.15, T['alas'])
-        poses.posar('girar', tg, P, apoyo=E['apoyo'])
-        tr = [
-            (T['G0'], (0.95, 0.05, 1.28), (0.03, 0.60, 0.67), 32),
-            (T['de'] - 0.20, (0.93, 0.10, 1.24), (0.04, 0.60, 0.67), 32),
-            (T['alas'], (1.10, 0.30, 1.12), (0.14, 0.60, 0.68), 31),                   # de frente a la cara sobre el ala
-            (T['H0'], (1.08, 0.32, 1.10), (0.14, 0.60, 0.68), 32),
-        ]
+        poses.posar('girar', rampa(t, T['de'] - 0.15, T['alas']), P, apoyo=E['apoyo'])
     if E.get('hundir_bajo'):
         info = apoyo_actual(E)
         info['t'] = t
         E['hundir_bajo'](E, f, info)
-    pos, mira, lente = recorrido(tr, t)
-    D.apuntar(cam, pos, mira)
-    cam.data.lens = lente
+    poner_camara(cam, nombre, t)
     bpy.context.view_layer.update()
 
 
