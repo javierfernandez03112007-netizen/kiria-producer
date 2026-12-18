@@ -28,8 +28,18 @@ D.render('salida.jpg', cams['CAM_A'])
 - `almohada_alta.jpg`, `almohada_blanda_suelta.jpg`, `almohada_blanda_hundida.jpg`.
 - `plano_A/B/C/J_maniqui.jpg`: encuadres con el maniquí provisional (se cambia por la persona de `alm-persona`).
 
-## Tiempo de render
-(pendiente de medir a 1080×1920)
+## Tiempo de render (máquina de 4 núcleos, CPU, sin GPU)
+- **1080×1920, 128 muestras (adaptativo 0,02) + OIDN: ≈ 12 min por fotograma** (medido: luz de noche, cámara general,
+  711 s). Sin ruido visible a tamaño real (`prueba/` local). Montar la escena con los assets y simulaciones ya en caché: < 1 min.
+- 540×960, 128 muestras: ≈ 2,5–3 min. 540×960, 64 muestras: ≈ 1,5 min.
+- Para animar: un plano de 3 s a 30 fps son 90 fotogramas ≈ 18 h en una sola máquina → repartir entre varias, o probar
+  64 muestras (≈ 6–7 min) si el ruido sigue limpio con la persona en cuadro.
+
+## Notas
+- El edredón con alguien debajo arranca ya pegado a su silueta (por raycast) y se simula 60 fotogramas: si cae desde
+  arriba resbala hacia los pies. Con alguien debajo cubre hasta el pecho (borde en y = 0,36); sin nadie, hasta y = 0,28.
+- La simulación se cachea por la forma de los colisionadores: con la persona definitiva se rehace sola la primera vez (≈ 1 min).
+- Las arrugas finas son desplazamiento de ruido suave (0,25 cm); más fuerte parecía agua, no tela.
 
 ## Falta
 - Persona de verdad (rama `alm-persona`: de momento solo `mh_blender.py`, sin poses): cambiar el maniquí y volver a

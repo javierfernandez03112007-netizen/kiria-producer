@@ -274,8 +274,8 @@ def mats():
     _MATS['marco'] = mat_simple('marco_ventana', (0.80, 0.80, 0.78), rugo=0.3, spec=0.5)
     _MATS['sabana'] = pbr('sabana_algodon', 'stretch_poplin', tam=0.25, tinte=(0.80, 0.79, 0.76), contraste=0.08,
                           rugo=(0.75, 0.9), bump=0.35, sheen=0.35, spec=0.3)
-    _MATS['funda'] = pbr('funda_nordica', 'rough_linen', tam=0.35, tinte=(0.74, 0.69, 0.60), contraste=0.12,
-                         rugo=(0.78, 0.92), bump=0.55, sheen=0.4, spec=0.3)
+    _MATS['funda'] = pbr('funda_nordica', 'rough_linen', tam=0.30, tinte=(0.75, 0.71, 0.64), contraste=0.14,
+                         rugo=(0.78, 0.92), bump=0.9, sheen=0.4, spec=0.3)
     _MATS['funda_alm'] = pbr('funda_almohada', 'stretch_poplin', tam=0.22, tinte=(0.81, 0.80, 0.78), contraste=0.06,
                              rugo=(0.72, 0.88), bump=0.35, sheen=0.35, spec=0.3)
     _MATS['cabecero'] = pbr('cabecero_lino', 'rough_linen', tam=0.30, tinte=(0.46, 0.43, 0.39), contraste=0.18,
@@ -593,7 +593,7 @@ def edredon(c, colisionadores=(), y_borde=None, vuelta=0.26, clave_extra=''):
     W = 2.40
     y_pie = -CAMA_L / 2 - 0.36
     largo = (y_borde - y_pie) + vuelta
-    paso = 0.035
+    paso = 0.026
     nx, ny = int(W / paso) + 1, int(largo / paso) + 1
     V, F = _rejilla(nx, ny, -W / 2, W / 2, y_pie, y_pie + largo, TOP + 0.07)
     # doblez: la parte que pasa de y_borde se dobla hacia los pies, encima
@@ -644,8 +644,8 @@ def edredon(c, colisionadores=(), y_borde=None, vuelta=0.26, clave_extra=''):
     sub = ob.modifiers.new('sub', 'SUBSURF'); sub.levels = 1; sub.render_levels = 2
     t1 = bpy.data.textures.new('bultos_relleno', 'CLOUDS'); t1.noise_scale = 0.22; t1.noise_depth = 1
     d1 = ob.modifiers.new('bultos', 'DISPLACE'); d1.texture = t1; d1.strength = 0.010; d1.texture_coords = 'GLOBAL'
-    t2 = bpy.data.textures.new('arrugas_funda', 'CLOUDS'); t2.noise_scale = 0.045; t2.noise_depth = 2
-    d2 = ob.modifiers.new('arrugas', 'DISPLACE'); d2.texture = t2; d2.strength = 0.0035; d2.texture_coords = 'GLOBAL'
+    t2 = bpy.data.textures.new('arrugas_funda', 'CLOUDS'); t2.noise_scale = 0.08; t2.noise_depth = 2
+    d2 = ob.modifiers.new('arrugas', 'DISPLACE'); d2.texture = t2; d2.strength = 0.0025; d2.texture_coords = 'GLOBAL'
     ob.data.shade_smooth()
     return ob
 
@@ -755,11 +755,11 @@ def almohada_blanda(c=None, alto=0.14, hundido=0.08):
     """Almohada genérica de plumas: 70 × 45 cm, ≈ 14 cm suelta; con la cabeza se hunde ≈ 8 cm (shape key 'hundida').
     Devuelve {'almohada', 'hundir'}: hundir(t) pone el hundimiento (0..1) y hundir(t, frame) lo anima."""
     c = c or col()
-    ob = _almohada('almohada_blanda', 0.70, 0.45, alto, presion=2.2, rigidez=15, semilla=23, c=c)
+    ob = _almohada('almohada_blanda', 0.70, 0.45, alto, presion=1.6, rigidez=6, semilla=23, c=c)
     ring = list(ob['costura'])
     ob.location = (ANCLA[0], ANCLA[1] + 0.03, ANCLA[2])
     vivo = _vivo(ob, ring, 'almohada_blanda_vivo', c)
-    _finos(ob, 0.0016)
+    _finos(ob, 0.0025)
     hundir = _hundimiento(ob, hundido, -0.04, radio=0.15, plumas=True)
     return {'almohada': ob, 'hundir': hundir, 'alto': alto}
 
