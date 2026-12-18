@@ -913,7 +913,9 @@ def prenda(Pe, nombre, zona, holgura, bordes, material, grosor=0.0016):
     so.thickness = grosor
     so.offset = 0.0
     so.use_rim = True
-    so.use_even_offset = True
+    so.use_even_offset = False           # «even» dispara picos en los pliegues cerrados (ingle al sentarse)
+    so.use_quality_normals = True
+    so.thickness_clamp = 0.5
     m = ob.modifiers.new('Armature', 'ARMATURE')
     m.object = Pe.arm
     m.use_deform_preserve_volume = True
@@ -928,7 +930,7 @@ def ropa(Pe):
     Pe.Zr = Zr
     t, HEM, zc = Zr['t_brazo'], Zr['HEM'], Zr['zc']
     # camiseta: 7 mm, más holgada en la tripa y la espalda baja, mangas que se abren hacia el borde
-    hc = 0.007 + 0.016 * _ss(1.28, 1.00, z) + 0.005 * _ss(-0.05, -0.12, y) * _ss(1.15, 1.30, z)
+    hc = 0.007 + 0.016 * _ss(1.28, 1.00, z) + 0.010 * _ss(-0.05, -0.12, y) * _ss(1.15, 1.30, z) * (1 - _ss(1.40, 1.46, z))
     hc = np.where(Zr['en_brazo'], 0.007 + 0.014 * np.clip(t, 0, 0.42) / 0.42, hc)
     arm = Pe.arm
 
@@ -1138,7 +1140,9 @@ def asentar_ropa(Pe, colisiones=(), frames=36, prendas=('camiseta', 'pantalon'))
                 s2.levels = s2.render_levels = 1
             if m.type == 'SOLIDIFY':
                 s3 = nuevo.modifiers.new('grosor', 'SOLIDIFY')
-                s3.thickness, s3.offset, s3.use_rim, s3.use_even_offset = m.thickness, m.offset, True, True
+                s3.thickness, s3.offset, s3.use_rim, s3.use_even_offset = m.thickness, m.offset, True, False
+                s3.use_quality_normals = True
+                s3.thickness_clamp = 0.5
         nombre = ob.name
         bpy.data.objects.remove(ob)
         nuevo.name = nombre

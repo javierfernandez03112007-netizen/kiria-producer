@@ -37,13 +37,25 @@ M = persona.mano_derecha(k=0.3)          # mano y antebrazo sueltos; persona.pos
 - Muestras: `/opt/bpy/bin/python muestras.py boca_arriba,cara,de_lado,mano,girar,cuello_doblado_alta,cuello_hundido,incorporarse_nuca --tela`
   (colchón simple de `escena.py` y la almohada provisional; luz suave de dormitorio).
 
+## Muestras (`muestras/`, 540×960, 40 muestras; `cara.jpg` a 1080×1920)
+`boca_arriba`, `cara` (plano medio de la cara dormida en la almohada), `de_lado`, `girar` (t = 0,5), `cuello_doblado_alta`,
+`cuello_hundido`, `incorporarse_mitad` (t = 0,5), `incorporarse_nuca` (t = 1, ojos abiertos), `mano`.
+
 ## Tiempos (CPU, 4 hilos)
 - Construir la persona: ≈ 15 s. Resolver una pose: < 1 s. Asentar la ropa (tela): ≈ 35 s por pose.
-- Render 540×960, 40 muestras + OIDN: ≈ 15–25 s plano medio del cuerpo; ≈ 50 s el primer plano de la cara (pelo).
-- 1080×1920: ver abajo (medido).
+- Render 540×960, 40 muestras + OIDN: ≈ 18–30 s el plano medio del cuerpo; ≈ 45 s el plano medio de la cara (pelo).
+- 1080×1920, 128 muestras (umbral adaptativo 0,03) + OIDN, plano medio de la cara: **≈ 7 min (425 s) por fotograma** (medido; en este contenedor de 4 hilos). Para el vídeo: 48–64 muestras (OIDN limpia
+  bien) y, en planos abiertos, `construir_persona(n_pelo=40000)`; sin probar, calculo ≈ 2–3 min por fotograma.
 
 ## Lo que falta / límites
-- La almohada no se deforma con la cabeza (la cabeza entra ≈ 1,2 cm en la malla, el cuello ≈ 2 cm): lo hace la sesión
-  principal / «espuma» (las penetraciones salen en lo que devuelve `posar`).
-- La tela simulada solo en poses quietas; en `girar` e `incorporarse_nuca` la ropa sigue al esqueleto (sin simulación).
-- Cara de MakeHuman: a media distancia aguanta; en primerísimo plano sigue algo lisa (sin arrugas finas de expresión).
+- La almohada no se deforma con la cabeza: la cabeza entra ≈ 1,2 cm en la malla y el cuello ≈ 2 cm (boca arriba), lo
+  hace la sesión principal / «espuma». `posar()` devuelve `hundido_cabeza`, `hundido_cuello` y el punto de cada uno.
+- La tela simulada (`asentar_ropa`) es para poses quietas; en `girar` e `incorporarse_nuca` animados la ropa sigue al
+  esqueleto (sin simular). Si hace falta tela en esas animaciones: simular por fotogramas en la máquina de render.
+- Cara de MakeHuman: a media distancia aguanta; en primerísimo plano sigue algo lisa (sin arrugas finas de expresión). Las
+  manos, sin venas ni arrugas en los nudillos.
+- En `girar` a mitad del giro el brazo de abajo pasa por el aire hacia delante (se ve bien de lejos; de cerca, mejor un
+  encuadre que no lo tenga delante de la cámara).
+- Colchón y dormitorio de las muestras: provisionales (`escena.py`); el bueno es el de `alm-dormitorio`.
+- Pelo, cejas, barba y pestañas se pegan a la piel con «Deform Curves on Surface» (siguen a cualquier pose y a los
+  párpados); si ese nodo fallara, se cuelgan del hueso de la cabeza (aviso en la consola).

@@ -344,21 +344,22 @@ def pose_sentado_nuca(K, t):
         K.girar(f'upperleg02.{s}', (1, 0, 0), -6 * s1)
         K.girar(f'foot.{s}', (1, 0, 0), 25)
     # brazo izquierdo: empuja en la cama al incorporarse y luego descansa en el muslo
-    K.apuntar('upperarm01.L', 'lowerarm01.L', Vector((0.30, 0.10, -1)).lerp(Vector((0.25, -0.35, -1)), s1))
-    K.apuntar('lowerarm01.L', 'wrist.L', Vector((0.12, -0.10, -1)).lerp(Vector((0.0, -0.9, -0.45)), s1))
+    # (direcciones en los ejes del tronco, que ya se ha incorporado)
+    K.apuntar('upperarm01.L', 'lowerarm01.L', Vector((0.30, 0.10, -1)).lerp(Vector((0.22, -0.30, -1)), s1), marco='spine02')
+    K.apuntar('lowerarm01.L', 'wrist.L', Vector((0.12, -0.10, -1)).lerp(Vector((0.05, -0.95, -0.35)), s1), marco='spine02')
     # brazo derecho: junto al cuerpo → la mano en la nuca (IK con el codo hacia fuera y delante)
-    K.apuntar('upperarm01.R', 'lowerarm01.R', Vector((-0.30, 0.10, -1)).lerp(Vector((-0.30, -0.25, -1)), s1))
-    K.apuntar('lowerarm01.R', 'wrist.R', Vector((-0.12, -0.10, -1)).lerp(Vector((0.0, -0.6, -0.8)), s1))
+    K.apuntar('upperarm01.R', 'lowerarm01.R', Vector((-0.30, 0.10, -1)).lerp(Vector((-0.28, -0.20, -1)), s1), marco='spine02')
+    K.apuntar('lowerarm01.R', 'wrist.R', Vector((-0.12, -0.10, -1)).lerp(Vector((-0.05, -0.9, -0.5)), s1), marco='spine02')
     if s2 > 0:
         # objetivo en los ejes del tronco (spine01): detrás del cuello, a la derecha
         n0 = K.H('neck02')
         Dm = K.D('spine01')
-        obj = n0 + Dm @ Vector((-0.055, 0.075, -0.01))
+        obj = n0 + Dm @ Vector((-0.075, 0.070, -0.03))
         w_ini = K.H('wrist.R')
         K.ik_brazo('R', w_ini.lerp(obj, s2), Dm @ Vector((-0.8, -0.5, 0.35)))
-        K.apuntar('wrist.R', 'finger3-1.R', (Dm @ Vector((0.92, 0.25, 0.05))).lerp(K.T('wrist.R') - K.H('wrist.R'), 1 - s2))
+        K.apuntar('wrist.R', 'finger3-1.R', (Dm @ Vector((0.90, 0.38, -0.12))).lerp(K.T('wrist.R') - K.H('wrist.R'), 1 - s2))
     dedos(K, 'L', 1.0)
-    dedos(K, 'R', 1.0 - 0.6 * s2)
+    dedos(K, 'R', 1.0 + 0.3 * s2)                  # los dedos rodean la nuca
     cuello(K, 10 * s1 + 12 * s2, 0, -6 * s2)
 
 
@@ -452,9 +453,10 @@ def resolver(nombre, t, P, apoyo=None, lado=1):
         def extra(Q):
             p, _ = penetracion(Q, hombro, ap)
             return (max(p, 0) / 0.002) ** 2
-        ang, M, E = resolver_tumbado(K, S, ap, rotac, np.arange(-30, 30.1, 1.5), lambda K_, a: pose_de_lado(K_, a, lado),
+        # de lado el hombro se hunde de verdad en el colchón (≈ 7 cm) y la cadera ≈ 5 cm: así la cabeza queda en línea
+        ang, M, E = resolver_tumbado(K, S, ap, rotac, np.arange(-15, 15.1, 1.5), lambda K_, a: pose_de_lado(K_, a, lado),
                                      ORIGEN_ALMOHADA[1] + 0.02, x_cabeza=0.20 * lado, hund_cab=0.012, hund_cuello=0.02,
-                                     grupos=[(S.tronco, 0.035), (S.piernas, 0.025), (hombro, 0.045), (S.brazos, 0.04)],
+                                     grupos=[(S.tronco, 0.05), (S.piernas, 0.035), (hombro, 0.07), (S.brazos, 0.09)],
                                      extra=extra)
         return K, M, {'inclinacion_cuello': ang, 'error': E}
     if nombre == 'cuello_doblado_alta':
@@ -476,6 +478,17 @@ def posar(nombre, t=1.0, P=None, apoyo=None, lado=1):
     if nombre in ('boca_arriba', 'de_lado', 'cuello_doblado_alta', 'cuello_hundido'):
         K, M, info = resolver(nombre, t, P, apoyo, lado)
         _aplicar(arm, K, M)
+        # cuánto entran cabeza y cuello en la almohada (para deformar la espuma en la escena)
+        ap = apoyo if apoyo is not None else Apoyo()
+        if nombre == 'cuello_doblado_alta':
+            ap = AlmohadaGenerica(alto=0.14)
+        elif nombre == 'cuello_hundido':
+            ap = AlmohadaGenerica(alto=0.13, hundido=0.085)
+        Q = S.posar(K, M)
+        for k_, m_ in (('cabeza', S.cabeza), ('cuello', S.cuello)):
+            pen, punto = penetracion(Q, m_, ap)
+            info['hundido_' + k_] = round(pen, 4)
+            info['punto_' + k_] = None if punto is None else [round(float(c), 4) for c in punto]
         return info
     if nombre == 'girar':
         return girar(t, P, apoyo, lado)
