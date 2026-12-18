@@ -1,6 +1,6 @@
 # Anatomía del cuello (máquina «Almohada · anatomía», rama `alm-anatomia`)
 
-## LISTO (6.ª ronda): **el plano F ya se puede renderizar entero** — `./render_rango.sh F 497 580` (commit: ver abajo)
+## LISTO (6.ª ronda): **el plano F ya se puede renderizar entero** — `./render_rango.sh F 497 580` (commit 755cf1c, con la persona ac0489b)
 - Con la persona alm-persona **ac0489b** (apoyo rehecho con la almohada definitiva): boca arriba con 15° de flexión respecto
   al reposo de MakeHuman, error 28; la cabeza descansa en el hueco y el cuello no se ve doblado (`muestras/planos_F_554_definitiva.jpg`).
 - `marcas_F.json` regenerado (497–580). Cabeza, C4 y T4 quedan exactamente en línea: espalda = T4, cuello = centro de C4 y
