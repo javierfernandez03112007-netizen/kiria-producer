@@ -1,0 +1,4 @@
+*.npy
+*.png
+*.jpg
+__pycache__/
