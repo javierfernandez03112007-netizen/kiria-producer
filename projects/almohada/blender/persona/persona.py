@@ -290,7 +290,7 @@ def mat_piel():
     base = MIX(nt, M(nt, 'MULTIPLY', M(nt, 'SMOOTHERSTEP' if False else 'POWER', n2.outputs['Fac'], 6.0), 1.4, clamp=True),
                base, srgb('#94603f'))
     roj = ATTR(nt, 'rojez').outputs['Fac']
-    base = MIX(nt, M(nt, 'MULTIPLY', roj, 0.50), base, srgb('#c06a58'))
+    base = MIX(nt, M(nt, 'MULTIPLY', roj, 0.65), base, srgb('#b85a4a'))
     lab = ATTR(nt, 'labios').outputs['Fac']
     base = MIX(nt, M(nt, 'MULTIPLY', lab, 0.45), base, srgb('#a8665c'))
     # barba de un día: la sombra gris azulada de los pelos bajo la piel + puntitos
@@ -310,14 +310,16 @@ def mat_piel():
     base = MIX(nt, M(nt, 'MULTIPLY', una, 0.85), base, srgb('#d8aaa0'))
     L(nt, base, bs.inputs['Base Color'])
     # rugosidad: 0,52 en general, más brillo en la zona T y los labios
-    rough = M(nt, 'ADD', 0.50, M(nt, 'MULTIPLY', M(nt, 'SUBTRACT', n2.outputs['Fac'], 0.5), 0.16))
+    rough = M(nt, 'ADD', 0.52, M(nt, 'MULTIPLY', M(nt, 'SUBTRACT', n1.outputs['Fac'], 0.5), 0.30))
+    rough = M(nt, 'ADD', rough, M(nt, 'MULTIPLY', M(nt, 'SUBTRACT', n2.outputs['Fac'], 0.5), 0.20))
+    rough = M(nt, 'SUBTRACT', rough, M(nt, 'MULTIPLY', roj, 0.10))
     rough = M(nt, 'SUBTRACT', rough, M(nt, 'MULTIPLY', lab, 0.14))
     rough = M(nt, 'ADD', rough, M(nt, 'MULTIPLY', cue, 0.3))
     rough = M(nt, 'SUBTRACT', rough, M(nt, 'MULTIPLY', una, 0.30))
     L(nt, rough, bs.inputs['Roughness'])
     # relieve: poros (Voronoi ≈ 0,9 mm), microtextura y arrugas finas
     po = N(nt, 'ShaderNodeTexVoronoi', voronoi_dimensions='3D', feature='F1')
-    po.inputs['Scale'].default_value = 1100
+    po.inputs['Scale'].default_value = 1500
     po.inputs['Randomness'].default_value = 1.0
     L(nt, rest, po.inputs['Vector'])
     poro = M(nt, 'SMOOTH_MIN' if False else 'MINIMUM', M(nt, 'MULTIPLY', po.outputs['Distance'], 3.0), 1.0)
@@ -335,8 +337,8 @@ def mat_piel():
     h = M(nt, 'ADD', h, M(nt, 'MULTIPLY', arr.outputs['Fac'], 0.10))
     h = M(nt, 'ADD', M(nt, 'MULTIPLY', h, M(nt, 'SUBTRACT', 1.0, una)), M(nt, 'MULTIPLY', una, 1.6))   # uña lisa y un poco alzada
     bump = N(nt, 'ShaderNodeBump')
-    bump.inputs['Strength'].default_value = 0.32
-    bump.inputs['Distance'].default_value = 0.00035
+    bump.inputs['Strength'].default_value = 0.55
+    bump.inputs['Distance'].default_value = 0.0005
     L(nt, h, bump.inputs['Height'])
     L(nt, bump.outputs['Normal'], bs.inputs['Normal'])
     return m
@@ -931,7 +933,8 @@ def ropa(Pe):
     t, HEM, zc = Zr['t_brazo'], Zr['HEM'], Zr['zc']
     # camiseta: 7 mm, más holgada en la tripa y la espalda baja, mangas que se abren hacia el borde
     hc = 0.007 + 0.016 * _ss(1.28, 1.00, z) + 0.010 * _ss(-0.05, -0.12, y) * _ss(1.15, 1.30, z) * (1 - _ss(1.40, 1.46, z))
-    hc = np.where(Zr['en_brazo'], 0.007 + 0.014 * np.clip(t, 0, 0.42) / 0.42, hc)
+    hc = np.where(Zr['en_brazo'], 0.005 + 0.010 * np.clip(t, 0, 0.42) / 0.42, hc)
+    hc = hc - 0.002 * _ss(1.38, 1.46, z)                  # pegada en los hombros
     arm = Pe.arm
 
     def bordes_cam(X, nb, keep):
