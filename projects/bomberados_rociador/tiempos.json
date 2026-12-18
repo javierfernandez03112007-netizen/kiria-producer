@@ -1,0 +1,446 @@
+[
+ {
+  "text": "¡Fuego en el garaje! El rociador del techo tiene la ampolla amarilla… ¿a cuántos grados salta?",
+  "start": 0.0,
+  "end": 5.961,
+  "words": [
+   {
+    "w": "¡Fuego",
+    "start": 0.0,
+    "end": 0.357
+   },
+   {
+    "w": "en",
+    "start": 0.357,
+    "end": 0.556
+   },
+   {
+    "w": "el",
+    "start": 0.556,
+    "end": 0.755
+   },
+   {
+    "w": "garaje!",
+    "start": 0.755,
+    "end": 1.271
+   },
+   {
+    "w": "El",
+    "start": 1.371,
+    "end": 1.57
+   },
+   {
+    "w": "rociador",
+    "start": 1.57,
+    "end": 2.086
+   },
+   {
+    "w": "del",
+    "start": 2.086,
+    "end": 2.285
+   },
+   {
+    "w": "techo",
+    "start": 2.285,
+    "end": 2.642
+   },
+   {
+    "w": "tiene",
+    "start": 2.642,
+    "end": 3.0
+   },
+   {
+    "w": "la",
+    "start": 3.0,
+    "end": 3.198
+   },
+   {
+    "w": "ampolla",
+    "start": 3.198,
+    "end": 3.715
+   },
+   {
+    "w": "amarilla…",
+    "start": 3.715,
+    "end": 4.39
+   },
+   {
+    "w": "¿a",
+    "start": 4.69,
+    "end": 4.888
+   },
+   {
+    "w": "cuántos",
+    "start": 4.888,
+    "end": 5.246
+   },
+   {
+    "w": "grados",
+    "start": 5.246,
+    "end": 5.603
+   },
+   {
+    "w": "salta?",
+    "start": 5.603,
+    "end": 5.961
+   }
+  ]
+ },
+ {
+  "text": "¿Noventa y tres, sesenta y siete, setenta y nueve… o noventa y ocho? Comenta tu letra: la respuesta, al final.",
+  "start": 6.411,
+  "end": 13.964,
+  "words": [
+   {
+    "w": "¿Noventa",
+    "start": 6.411,
+    "end": 6.927
+   },
+   {
+    "w": "y",
+    "start": 6.927,
+    "end": 7.126
+   },
+   {
+    "w": "tres,",
+    "start": 7.126,
+    "end": 7.325
+   },
+   {
+    "w": "sesenta",
+    "start": 7.425,
+    "end": 7.941
+   },
+   {
+    "w": "y",
+    "start": 7.941,
+    "end": 8.14
+   },
+   {
+    "w": "siete,",
+    "start": 8.14,
+    "end": 8.497
+   },
+   {
+    "w": "setenta",
+    "start": 8.597,
+    "end": 9.113
+   },
+   {
+    "w": "y",
+    "start": 9.113,
+    "end": 9.312
+   },
+   {
+    "w": "nueve…",
+    "start": 9.312,
+    "end": 9.669
+   },
+   {
+    "w": "o",
+    "start": 9.969,
+    "end": 10.168
+   },
+   {
+    "w": "noventa",
+    "start": 10.168,
+    "end": 10.684
+   },
+   {
+    "w": "y",
+    "start": 10.684,
+    "end": 10.883
+   },
+   {
+    "w": "ocho?",
+    "start": 10.883,
+    "end": 11.241
+   },
+   {
+    "w": "Comenta",
+    "start": 11.341,
+    "end": 11.857
+   },
+   {
+    "w": "tu",
+    "start": 11.857,
+    "end": 12.055
+   },
+   {
+    "w": "letra:",
+    "start": 12.055,
+    "end": 12.413
+   },
+   {
+    "w": "la",
+    "start": 12.593,
+    "end": 12.792
+   },
+   {
+    "w": "respuesta,",
+    "start": 12.792,
+    "end": 13.308
+   },
+   {
+    "w": "al",
+    "start": 13.408,
+    "end": 13.607
+   },
+   {
+    "w": "final.",
+    "start": 13.607,
+    "end": 13.964
+   }
+  ]
+ },
+ {
+  "text": "La columna seca: ¿cada cuántas plantas lleva llave de seccionamiento?",
+  "start": 14.414,
+  "end": 18.486,
+  "words": [
+   {
+    "w": "La",
+    "start": 14.414,
+    "end": 14.613
+   },
+   {
+    "w": "columna",
+    "start": 14.613,
+    "end": 15.129
+   },
+   {
+    "w": "seca:",
+    "start": 15.129,
+    "end": 15.486
+   },
+   {
+    "w": "¿cada",
+    "start": 15.666,
+    "end": 16.024
+   },
+   {
+    "w": "cuántas",
+    "start": 16.024,
+    "end": 16.381
+   },
+   {
+    "w": "plantas",
+    "start": 16.381,
+    "end": 16.739
+   },
+   {
+    "w": "lleva",
+    "start": 16.739,
+    "end": 17.096
+   },
+   {
+    "w": "llave",
+    "start": 17.096,
+    "end": 17.454
+   },
+   {
+    "w": "de",
+    "start": 17.454,
+    "end": 17.652
+   },
+   {
+    "w": "seccionamiento?",
+    "start": 17.652,
+    "end": 18.486
+   }
+  ]
+ },
+ {
+  "text": "¡Cada cuatro plantas!",
+  "start": 18.936,
+  "end": 20.008,
+  "words": [
+   {
+    "w": "¡Cada",
+    "start": 18.936,
+    "end": 19.293
+   },
+   {
+    "w": "cuatro",
+    "start": 19.293,
+    "end": 19.651
+   },
+   {
+    "w": "plantas!",
+    "start": 19.651,
+    "end": 20.008
+   }
+  ]
+ },
+ {
+  "text": "¿Y sus racores? ¡La UNE veintitrés mil cuatrocientos!",
+  "start": 20.458,
+  "end": 23.418,
+  "words": [
+   {
+    "w": "¿Y",
+    "start": 20.458,
+    "end": 20.657
+   },
+   {
+    "w": "sus",
+    "start": 20.657,
+    "end": 20.855
+   },
+   {
+    "w": "racores?",
+    "start": 20.855,
+    "end": 21.372
+   },
+   {
+    "w": "¡La",
+    "start": 21.472,
+    "end": 21.67
+   },
+   {
+    "w": "UNE",
+    "start": 21.67,
+    "end": 22.028
+   },
+   {
+    "w": "veintitrés",
+    "start": 22.028,
+    "end": 22.544
+   },
+   {
+    "w": "mil",
+    "start": 22.544,
+    "end": 22.743
+   },
+   {
+    "w": "cuatrocientos!",
+    "start": 22.743,
+    "end": 23.418
+   }
+  ]
+ },
+ {
+  "text": "¿Y la ampolla amarilla? La C… ¡setenta y nueve grados!",
+  "start": 23.868,
+  "end": 27.684,
+  "words": [
+   {
+    "w": "¿Y",
+    "start": 23.868,
+    "end": 24.067
+   },
+   {
+    "w": "la",
+    "start": 24.067,
+    "end": 24.265
+   },
+   {
+    "w": "ampolla",
+    "start": 24.265,
+    "end": 24.782
+   },
+   {
+    "w": "amarilla?",
+    "start": 24.782,
+    "end": 25.457
+   },
+   {
+    "w": "La",
+    "start": 25.557,
+    "end": 25.755
+   },
+   {
+    "w": "C…",
+    "start": 25.755,
+    "end": 25.954
+   },
+   {
+    "w": "¡setenta",
+    "start": 26.254,
+    "end": 26.77
+   },
+   {
+    "w": "y",
+    "start": 26.77,
+    "end": 26.969
+   },
+   {
+    "w": "nueve",
+    "start": 26.969,
+    "end": 27.326
+   },
+   {
+    "w": "grados!",
+    "start": 27.326,
+    "end": 27.684
+   }
+  ]
+ },
+ {
+  "text": "Compite contra opositores de toda España y demuestra de qué estás hecho.",
+  "start": 28.134,
+  "end": 33.814,
+  "words": [
+   {
+    "w": "Compite",
+    "start": 28.134,
+    "end": 28.774
+   },
+   {
+    "w": "contra",
+    "start": 28.774,
+    "end": 29.214
+   },
+   {
+    "w": "opositores",
+    "start": 29.214,
+    "end": 30.254
+   },
+   {
+    "w": "de",
+    "start": 30.254,
+    "end": 30.494
+   },
+   {
+    "w": "toda",
+    "start": 30.494,
+    "end": 30.934
+   },
+   {
+    "w": "España",
+    "start": 30.934,
+    "end": 31.574
+   },
+   {
+    "w": "y",
+    "start": 31.574,
+    "end": 31.814
+   },
+   {
+    "w": "demuestra",
+    "start": 31.814,
+    "end": 32.454
+   },
+   {
+    "w": "de",
+    "start": 32.454,
+    "end": 32.694
+   },
+   {
+    "w": "qué",
+    "start": 32.694,
+    "end": 32.934
+   },
+   {
+    "w": "estás",
+    "start": 32.934,
+    "end": 33.374
+   },
+   {
+    "w": "hecho.",
+    "start": 33.374,
+    "end": 33.814
+   }
+  ]
+ }
+]

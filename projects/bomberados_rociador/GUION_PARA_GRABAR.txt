@@ -1,0 +1,64 @@
+«¿A CUÁNTOS GRADOS SALTA?» — tres preguntas de INSTALACIONES DE PROTECCIÓN CONTRA INCENDIOS, SOLO lo que escribe Adrián.
+Notion, fila «VIERNES 18» (430d785b-2d75-80a1-95d3-fee7931cd378). La ficha dice:
+«OBJETIVO: VENDER BOMBERADOS. «Compite contra opositores de toda España y demuestra de qué estás hecho.» Vendemos a través
+de preguntas que aparecen en la plataforma: preguntas Instalaciones de protección contra incendios.
+La columna seca estará provista de llaves de seccionamiento: a) Cada cuatro plantas. (ESTA ES LA CORRECTA) b) Cada ocho
+plantas. c) En plantas pares hasta la octava, y en todas a partir de esta. d) Todas son correctas.
+Según la UNE EN 12259-1 un rociador de ampolla de color amarillo está tarado a: a) 93 °C. b) 67 °C. c) 79 °C. (esta es la
+correcta) d) 98 °C.
+Los racores de la columna seca se ajustarán a las características establecidas: a) UNE 23091. b) UNE 23500. c) UNE 23400.
+(ESTA ES LA CORRECTA) d) UNE 23541 a 23544, según el diámetro.»
+Javi, 14 dic: «con lo que tiene Adri no hacemos ni más ni menos, podemos mejorarlo pero siempre basado en lo que él haya
+puesto». Mejoras de forma: la pregunta del rociador va PRIMERO como gancho (todo el mundo ha visto esas ampollas de colores
+en el techo de un garaje, un centro comercial o un hotel) y su respuesta, AL FINAL; las otras dos, en medio. Las opciones
+largas de la columna seca y de los racores van solo en pantalla. Sin precio: esta ficha no lo pone. MÁXIMO 35 s: 79
+palabras, unos 30 s.
+
+Voz: Danny (Relatable, Expressive and Warm, español peninsular) · Modelo: Eleven v3 · Estabilidad: Natural
+Pega el bloque ENTERO, DESDE LA PRIMERA LÍNEA, TAL CUAL. Lo que va entre corchetes no se lee; las MAYÚSCULAS son énfasis.
+Saca 2 o 3 tomas y mándamelas. Comprueba que la toma tiene la PRIMERA y la ÚLTIMA frase, y que dice «la UNE» como una
+palabra («la une»), no deletreada.
+
+----- COPIAR DESDE AQUÍ (Eleven v3) -----
+[urgent, alarmed] ¡Fuego en el garaje! [tense] El rociador del techo tiene la ampolla AMARILLA… [challenging] ¿a cuántos grados salta?
+[quick, rhythmic] ¿Noventa y tres, sesenta y siete, setenta y nueve… o noventa y ocho? [playful] Comenta tu letra: [teasing] la respuesta, al final.
+[curious] La columna seca: ¿cada cuántas plantas lleva llave de seccionamiento?
+[excited] ¡Cada CUATRO plantas!
+[quick] ¿Y sus racores? [confident] ¡La UNE veintitrés mil cuatrocientos!
+[suspenseful] ¿Y la ampolla amarilla? La C… [emphatic] ¡SETENTA Y NUEVE grados!
+[warm, confident, challenging] Compite contra opositores de toda España y demuestra de qué estás hecho.
+----- HASTA AQUÍ -----
+
+Si usas Multilingual v2, pega el mismo texto sin lo que va entre corchetes.
+
+GUION COMPLETO (voz y pantalla)
+SIN HISTORIA INVENTADA: ni víctimas ni rescates. Exterior y de día: un edificio de viviendas con la puerta del garaje
+abierta y humo saliendo por arriba; dentro, junto a la entrada, el techo con los rociadores (uno con la ampolla amarilla)
+sobre un coche que arde. La autobomba aparcada, dos bomberos conectando la manguera a la toma de la columna seca en la
+fachada, y unos pocos curiosos lejos, detrás del cordón. Las opciones se señalan SOBRE lo real. Una sola cámara que no
+para, sin cortes, a ≥ 2,5 m de las personas.
+
+1. «¡Fuego en el garaje! El rociador del techo tiene la ampolla amarilla… ¿a cuántos grados salta?»
+   Primer fotograma (ALARMA): el humo saliendo por la puerta del garaje y el resplandor del fuego dentro. Rótulo «¿A
+   CUÁNTOS GRADOS SALTA?». Una lupa sobre el rociador del techo: la ampolla de cristal AMARILLA, señalada al oírla.
+2. «¿Noventa y tres, sesenta y siete, setenta y nueve… o noventa y ocho? Comenta tu letra: la respuesta, al final.»
+   Cuatro etiquetas junto a la lupa, cada una al oírla: «A · 93 °C», «B · 67 °C», «C · 79 °C», «D · 98 °C», y un termómetro
+   al lado. «💬 COMENTA TU LETRA · RESPUESTA AL FINAL». Pequeño: «UNE-EN 12259-1».
+3. «La columna seca: ¿cada cuántas plantas lleva llave de seccionamiento?»
+   La cámara pasa a la fachada: la toma de la columna seca («COLUMNA SECA · USO EXCLUSIVO BOMBEROS») con los bomberos, y la
+   tubería dibujada subiendo por el edificio con las plantas numeradas. Las cuatro opciones de Adrián en una tarjeta (A cada
+   cuatro plantas · B cada ocho plantas · C en plantas pares hasta la octava, y en todas a partir de esta · D todas son
+   correctas).
+4. «¡Cada cuatro plantas!»
+   «A ✓» en verde, y en la tubería se encienden las llaves de la planta 4 y de la planta 8.
+5. «¿Y sus racores? ¡La UNE veintitrés mil cuatrocientos!»
+   El racor donde la manguera entra en la toma, señalado; las cuatro opciones (A UNE 23091 · B UNE 23500 · C UNE 23400 ·
+   D UNE 23541 a 23544, según el diámetro) y «C · UNE 23400 ✓» en verde.
+6. «¿Y la ampolla amarilla? La C… ¡setenta y nueve grados!»
+   Vuelta al garaje: el termómetro sube, pasa los 67 °C y no pasa nada, llega a 79 °C y la ampolla amarilla revienta y sale el
+   agua. «C · 79 °C ✓» en verde; las demás se apagan.
+7. «Compite contra opositores de toda España y demuestra de qué estás hecho.»
+   El móvil entero con la app BOMBERADOS y estas preguntas dentro (los cambios, dentro de la pantalla), y la placa
+   BOMBERADOS con la frase de Adrián.
+
+Portada: el primer fotograma limpio, con «¿A CUÁNTOS GRADOS SALTA?» y «EL ROCIADOR DE AMPOLLA AMARILLA».
