@@ -494,7 +494,7 @@ def lavadora_generica():
     vi.data.materials.append(cristal); vi.parent = piv
     for p in vi.data.polygons:
         p.use_smooth = True
-    piv.rotation_euler = (0, 0, math.radians(-52))
+    piv.rotation_euler = (0, 0, math.radians(-82))
     obs += [aro, vi, piv]
     # panel de mandos liso: un mando giratorio sin marcas
     bpy.ops.mesh.primitive_cylinder_add(radius=0.028, depth=0.02, location=(0.18, -0.005, 0.77), rotation=(math.pi / 2, 0, 0), vertices=64)
@@ -569,8 +569,8 @@ class EscenaLavadora:
         return ob
 
     def estado(self, t):
-        o = np.array((-0.03, 0.22, 0.38))
-        p = np.array(C.mezcla((0.17, -0.62, 0.74), (0.14, -0.52, 0.68), C.suave(t)))
+        o = np.array((-0.10, 0.20, 0.40))
+        p = np.array(C.mezcla((0.12, -0.85, 0.80), (0.10, -0.75, 0.74), C.suave(t)))
         C.mirar(self.cam, p, o)
 
 

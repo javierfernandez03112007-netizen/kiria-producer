@@ -65,9 +65,16 @@ W=1080 H=1920 SPP=64 /opt/bpy/bin/python …                                    
 ## Tiempos (4 núcleos, sin GPU)
 - 540×960, 32 muestras: corte/apretar/recuperar 12–23 s; macro de poros ≈ 80 s; acariciar ≈ 25 s; malla ≈ 20 s;
   funda 10–20 s; lavadora ≈ 17 s; doblada ≈ 17 s. Construir cada escena: 30–60 s (más la simulación la primera vez).
-- 1080×1920: ver abajo (medido).
+- **1080×1920 (medido)**: apretar 186 s (64 muestras) · macro de poros 368 s (32 muestras) · acariciar 188 s (64) ·
+  malla 172 s (64) · funda quitada 139 s (64). Hoja con los cinco: `muestras/hoja_1080x1920.jpg`; a tamaño completo
+  `muestras/H_macro_1080.jpg` e `I_acariciar_1080.jpg`. Por máquina de 4 núcleos ≈ 2–3 min por fotograma (≈ 6 la macro).
 
 ## Lo que falta / avisos
 - La mano es provisional (piel provisional, pose hecha aquí); en cuanto alm-persona suba `mano_derecha()`, `mano.py` la usa.
-- En la lavadora, el aro de la puerta abierta toca el borde izquierdo del cuadro (decidir si se quiere ver la puerta).
+- En la lavadora, la puerta abierta asoma por el borde izquierdo (para que se lea «lavadora»); si molesta, girarla más
+  (`lav_bisagra`, −82°) o mover la cámara en `EscenaLavadora.estado`.
+- En quitar_funda nadie tira de la funda (se mueve sola, como en un anuncio de producto). Si se quiere una mano que la
+  agarre, hace falta una pose de pinza (la de persona cuando esté).
+- Duraciones: la tapa de la funda está simulada a velocidad real en ≈ 1,8 s (t 0,3–1); para meterla en ≈ 1 s se toman
+  los t más deprisa (se interpola entre fotogramas simulados).
 - Los rótulos van en el montaje (aquí no hay texto en 3D).
