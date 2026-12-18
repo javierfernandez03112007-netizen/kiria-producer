@@ -738,12 +738,12 @@ def _finos(ob, fuerza=0.0012):
     ob.data.shade_smooth()
 
 
-def almohada_alta(c=None, alto=0.19):
+def almohada_alta(c=None, alto=0.17):
     """Almohada genérica «mala» alta: ≈ 19 cm, 70 × 45 cm, funda de algodón blanca. Centrada en el sitio de la del cliente."""
     c = c or col()
     ob = _almohada('almohada_alta', 0.70, 0.45, alto, presion=6.0, rigidez=40, semilla=11, c=c)
     ring = list(ob['costura'])
-    ob.location = (ANCLA[0], ANCLA[1] + 0.03, ANCLA[2])
+    ob.location = (ANCLA[0], ANCLA[1] + 0.075, ANCLA[2])
     _vivo(ob, ring, 'almohada_alta_vivo', c)
     _finos(ob)
     # una leve marca de la cabeza (2 cm), animable
@@ -757,7 +757,7 @@ def almohada_blanda(c=None, alto=0.14, hundido=0.08):
     c = c or col()
     ob = _almohada('almohada_blanda', 0.70, 0.45, alto, presion=1.6, rigidez=6, semilla=23, c=c)
     ring = list(ob['costura'])
-    ob.location = (ANCLA[0], ANCLA[1] + 0.03, ANCLA[2])
+    ob.location = (ANCLA[0], ANCLA[1] + 0.075, ANCLA[2])
     vivo = _vivo(ob, ring, 'almohada_blanda_vivo', c)
     _finos(ob, 0.0025)
     hundir = _hundimiento(ob, hundido, -0.04, radio=0.15, plumas=True)
@@ -912,10 +912,11 @@ def luces(luz, c, cerrado):
 
 
 # ---------------------------------------------------------------- todo junto
-def construir_dormitorio(luz='noche', persona=None, almohada=True, edredon_sobre=None, cortina=None):
+def construir_dormitorio(luz='noche', persona=None, almohada=True, edredon_sobre=None, cortina=None, edredon_borde=None):
     """Crea el dormitorio completo en la escena actual.
     luz: 'noche' (luna fría por la ventana + lámpara cálida) o 'manana' (sol cálido rasante, sombra nítida de la ventana).
     edredon_sobre: objetos (la persona) sobre los que se simula el edredón; None = sin nadie.
+    edredon_borde: y del borde doblado del edredón (por defecto 0,36 con alguien debajo, 0,28 sin nadie).
     cortina: 'cerrada' | 'abierta' (por defecto: cerrada de noche, abierta por la mañana).
     Devuelve un dict con los objetos principales."""
     sc = bpy.context.scene
@@ -930,7 +931,7 @@ def construir_dormitorio(luz='noche', persona=None, almohada=True, edredon_sobre
     # de noche se enciende la de la derecha (el lado de las cámaras: da en la cara y el cuello)
     l2 = lampara(c, p_izq, encendida=False, nombre='lampara_izq')
     l1 = lampara(c, p_der, encendida=noche, potencia=7.0, nombre='lampara_der')
-    ed = edredon(c, colisionadores=list(edredon_sobre or []))
+    ed = edredon(c, colisionadores=list(edredon_sobre or []), y_borde=edredon_borde)
     an = bpy.data.objects.new('ANCLA_ALMOHADA', None); an.empty_display_type = 'ARROWS'; an.empty_display_size = 0.2
     an.location = ANCLA
     enlazar(an, c)
