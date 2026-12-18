@@ -8,7 +8,7 @@ AQUI = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, AQUI)
 cual, a, b = sys.argv[1], int(sys.argv[2]), int(sys.argv[3])
 pct = int(sys.argv[4]) if len(sys.argv) > 4 else 100
-spp = int(sys.argv[5]) if len(sys.argv) > 5 else 64
+spp = int(sys.argv[5]) if len(sys.argv) > 5 else 32
 assert cual == 'F', 'solo el plano F (el corte del plano E lo renderiza la máquina de la persona con corte_lateral)'
 out = os.path.join(AQUI, 'frames', 'f')
 os.makedirs(out, exist_ok=True)
@@ -20,6 +20,8 @@ if falta:
     import planos_f as PF
     E = PF.montar_F(pct, spp)
     sc = bpy.context.scene
+    sc.render.use_persistent_data = True        # no recompila la escena en cada fotograma
+    sc.cycles.use_denoising = True; sc.cycles.denoiser = 'OPENIMAGEDENOISE'
     sc.render.image_settings.file_format = 'PNG'
     sc.render.image_settings.color_depth = '8'
     for f in falta:

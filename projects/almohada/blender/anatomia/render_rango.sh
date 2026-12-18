@@ -9,7 +9,7 @@ set -e
 cd "$(dirname "$0")"
 P=$1; A=$2; B=$3
 [ -n "$B" ] || { echo "uso: $0 F A B"; exit 1; }
-PCT=${PCT:-100}; SPP=${SPP:-64}
+PCT=${PCT:-100}; SPP=${SPP:-32}
 RAIZ=$(git rev-parse --show-toplevel)
 if [ ! -x /opt/bpy/bin/python ]; then
   command -v uv >/dev/null || pip install -q uv

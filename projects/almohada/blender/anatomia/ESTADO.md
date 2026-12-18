@@ -1,5 +1,13 @@
 # Anatomía del cuello (máquina «Almohada · anatomía», rama `alm-anatomia`)
 
+## LISTO (5.ª ronda: marcas de la raya «en línea»)
+- `marcas_F.json`: {"puntos": {"cabeza"|"cuello"|"espalda": {"497": [x, y], … "580": …}}} en píxeles de 1080×1920
+  (x = u·1080, y = (1 − v)·1920). cabeza = centro del cráneo (occipital + parietales + frontal), cuello = centro de C4,
+  espalda = T4 (un nivel bajo T3 siguiendo la columna; T4 no está en la escena). Lo genera `marcas_F.py` sin renderizar
+  (≈ 2 min; F_A/F_B para otro rango). Con la pose actual (forma definitiva, 24°, ver aviso abajo) los tres casi en línea: a
+  «en» (554) pendientes 0,51 (cabeza→C4) y 0,56 (C4→T4). **Si la persona cambia la pose de boca arriba, volver a generarlo.**
+- `render_rango`: 32 muestras + OIDN por defecto y `use_persistent_data = True`.
+
 ## LISTO (4.ª ronda: forma definitiva y render repartido)
 - `planos_f.py` usa ya la forma definitiva `../forma_ajustada.json` (copiada de claude/stoic-newton-ja94mt cf57684 y subida a esta
   rama; variable `FORMA` para otra).
