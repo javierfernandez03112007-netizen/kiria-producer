@@ -356,11 +356,11 @@ def pose_sentado_nuca(K, t):
         Dm = K.D('spine01')
         obj = n0 + Dm @ Vector((-0.075, 0.070, -0.03))
         w_ini = K.H('wrist.R')
-        K.ik_brazo('R', w_ini.lerp(obj, s2), Dm @ Vector((-0.8, -0.5, 0.35)))
+        K.ik_brazo('R', w_ini.lerp(obj, s2), Dm @ Vector((-1.0, -0.10, -0.45)))     # codo hacia fuera y abajo: el brazo no pasa por la cara
         K.apuntar('wrist.R', 'finger3-1.R', (Dm @ Vector((0.90, 0.38, -0.12))).lerp(K.T('wrist.R') - K.H('wrist.R'), 1 - s2))
     dedos(K, 'L', 1.0)
     dedos(K, 'R', 1.0 + 0.3 * s2)                  # los dedos rodean la nuca
-    cuello(K, 10 * s1 + 12 * s2, 0, -6 * s2)
+    cuello(K, 8 * s1 + 4 * s2, -3 * s2, 0)                 # cabeza casi neutra, leve molestia
 
 
 # ------------------------------------------------------------------ colocación en la cama
@@ -535,6 +535,20 @@ def girar(t, P, apoyo=None, lado=1):
     R = ra.slerp(rb, s_rueda).to_matrix().to_4x4()
     loc = la.lerp(lb, s_rueda)
     M = Matrix.Translation(loc) @ R
+    # el brazo de abajo se desliza por la sábana: su dirección en el mundo gira en horizontal del principio al final
+    lo = 'L' if lado > 0 else 'R'
+    Ka, Kb = Cuerpo(arm), Cuerpo(arm)
+    Ka.Lc, Kb.Lc = dict(La), dict(Lb)
+    Rinv = R.to_3x3().inverted()
+    for b_, h_ in ((f'upperarm01.{lo}', f'lowerarm01.{lo}'), (f'lowerarm01.{lo}', f'wrist.{lo}')):
+        da = Ma.to_3x3() @ (Ka.H(h_) - Ka.H(b_))
+        db = Mb.to_3x3() @ (Kb.H(h_) - Kb.H(b_))
+        ha, hb = Vector((da.x, da.y, 0)).normalized(), Vector((db.x, db.y, 0)).normalized()
+        hz = Vector((ha.x, ha.y)).angle_signed(Vector((hb.x, hb.y)))
+        h = (Matrix.Rotation(-hz * s_rueda, 3, 'Z') @ ha)
+        z = da.normalized().z * (1 - s_rueda) + db.normalized().z * s_rueda - 0.05 * math.sin(math.pi * s_rueda)
+        dw = (h * math.sqrt(max(0.0, 1 - z * z)) + Vector((0, 0, z))).normalized()
+        K.apuntar(b_, h_, Rinv @ dw)
     Q = S.posar(K, M)
     # que nada se meta de más en el colchón ni en la almohada: subir lo justo
     tz = max(0.0, (COLCHON - 0.035) - Q[S.tronco | S.piernas | S.brazos, 2].min())

@@ -1125,12 +1125,15 @@ def asentar_ropa(Pe, colisiones=(), frames=36, prendas=('camiseta', 'pantalon'))
         e2.to_mesh_clear()
         if len(A0) == len(C):
             d = np.linalg.norm(C - A0, axis=1)
-            mal = d > 0.03
             Ed = aristas(me)
             Ad, dg_ = _vecinos(len(C), Ed)
-            for _ in range(3):                          # también sus vecinos
-                mal = mal | (np.asarray(Ad @ mal.astype(float)).ravel() > 0)
-            C[mal] = A0[mal]
+            # mezcla suave hacia la versión del esqueleto donde la tela se escapó (sin costuras ni «bolsillos»)
+            w = _ss(0.02, 0.045, d)
+            Dinv = 1.0 / np.maximum(dg_, 1)
+            for _ in range(8):
+                w = np.maximum(w, 0.85 * (Ad @ w) * Dinv)
+            C = C * (1 - w[:, None]) + A0 * w[:, None]
+            mal = w > 0.05
             C = taubin(C, Ad, dg_, ~mal, it=6)
             me.vertices.foreach_set('co', C.astype(np.float32).ravel())
             print('tela', ob.name, 'puntos repuestos', int(mal.sum()), 'de', len(C))
