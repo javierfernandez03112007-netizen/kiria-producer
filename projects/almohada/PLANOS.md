@@ -34,3 +34,13 @@ neutro; nada cortado por los lados; sin logos ni marcas reales; sin la marca kir
 un acento por idea; un plano cada ≈ 1 s en lo poco importante y lo importante claro. Los textos, rótulos y la línea del
 plano F van en el montaje, no en 3D. Las caras de MakeHuman, a media distancia (de cerca parecen de maniquí); en los planos
 de dormir, los ojos cerrados.
+
+## Render repartido y montaje (18-12)
+Fotogramas del vídeo a 30 fps (36,5 s = 1095; la voz acaba a 35,40 y la tarjeta final se queda 1 s más):
+A 0–90 · B 91–189 · C 190–271 · D 272–373 · E 374–496 · F 497–580 · G 581–681 · H 682–831 · I 832–984 · J 985–1094.
+Cada máquina tiene su `render_rango.sh` (1080×1920, 32 muestras + OIDN) y deja `chunks/<plano>_<A>_<B>.mp4` en una rama
+`render-alm-NN`; `juntar.py` los baja y saca `out/frames/fNNNNN.jpg` (el trozo empieza en el fotograma A).
+`compose_almohada.py` pone encima los subtítulos, los rótulos (FORMA DE MARIPOSA, HUECO CENTRAL, CONTORNO CERVICAL,
+ALAS LATERALES, ESPUMA VISCOELÁSTICA, TEJIDO TRANSPIRABLE, FUNDA EXTRAÍBLE Y LAVABLE), la raya de «en línea» del plano F
+y la tarjeta final, más la voz y los efectos. Los rótulos se pegan a la pieza con las marcas 2D de cada máquina
+(`marcas_<plano>.json`). La marca y la llamada a la acción del cliente van en `final.json` cuando lleguen.
