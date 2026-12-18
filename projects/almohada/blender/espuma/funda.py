@@ -32,7 +32,7 @@ from almohada import nodos, N, mate  # noqa: E402
 CACHE = os.path.join(HERE, '_cache')
 Z_CREM = float(os.environ.get('Z_CREM', 0.035))     # altura de la cremallera en la banda de malla
 Y_CREM = float(os.environ.get('Y_CREM', -0.06))     # la cremallera va por detrás de esta y (la parte de delante hace de bisagra)
-COL_CREM = (0.28, 0.29, 0.31)                       # gris de la malla
+COL_CREM = (0.13, 0.135, 0.145)                     # gris de la malla tal como se ve (hilo + agujeros)
 
 
 def _coords(me):
@@ -94,7 +94,68 @@ def _grupo(ob, nombre, idx, peso=1.0):
     return g
 
 
-def dientes_cremallera(poly, nombre='cremallera'):
+def _punto_triangulo(P, A, B, Cc):
+    """Punto más cercano de cada P a su triángulo ABC (vectorizado, Ericson). Devuelve (u, v, w) baricéntricas."""
+    ab, ac, ap = B - A, Cc - A, P - A
+    d1 = np.sum(ab * ap, 1); d2 = np.sum(ac * ap, 1)
+    bp = P - B; d3 = np.sum(ab * bp, 1); d4 = np.sum(ac * bp, 1)
+    cp = P - Cc; d5 = np.sum(ab * cp, 1); d6 = np.sum(ac * cp, 1)
+    va = d3 * d6 - d5 * d4; vb = d5 * d2 - d1 * d6; vc = d1 * d4 - d3 * d2
+    den = np.where(np.abs(va + vb + vc) < 1e-30, 1e-30, va + vb + vc)
+    v = vb / den; w = vc / den
+    u = 1 - v - w
+    # regiones fuera del triángulo: recortar y renormalizar (aproximación suficiente para puntos casi encima)
+    uvw = np.clip(np.stack([u, v, w], 1), 0, 1)
+    uvw /= np.maximum(uvw.sum(1, keepdims=True), 1e-12)
+    return uvw
+
+
+class Atado:
+    """Una malla fina que sigue a una malla gruesa de triángulos: cada vértice, atado al triángulo más cercano en reposo
+    (baricéntricas + distancia por la normal). `lado` opcional (+1/−1) limita el atado a los triángulos de ese lado de la
+    cremallera, para que nada cruce la abertura."""
+
+    def __init__(self, Pf, V0, T, lado=None, lado_t=None, k=12):
+        from scipy.spatial import cKDTree
+        cen = V0[T].mean(1)
+        idx = np.zeros(len(Pf), int); uvw = np.zeros((len(Pf), 3)); hh = np.zeros(len(Pf))
+        grupos = [(np.ones(len(Pf), bool), np.arange(len(T)))] if lado is None else \
+            [(lado == sg, np.nonzero(lado_t == sg)[0]) for sg in (1, -1, 0)]
+        for sel, tri in grupos:
+            if not sel.any() or not len(tri):
+                continue
+            tr = cKDTree(cen[tri])
+            _, cand = tr.query(Pf[sel], k=min(k, len(tri)))
+            cand = tri[np.atleast_2d(cand)]
+            mejor = np.full(sel.sum(), np.inf); bi = np.zeros(sel.sum(), int); bu = np.zeros((sel.sum(), 3))
+            Q = Pf[sel]
+            for j in range(cand.shape[1]):
+                t_ = T[cand[:, j]]
+                A, B, Cc = V0[t_[:, 0]], V0[t_[:, 1]], V0[t_[:, 2]]
+                w = _punto_triangulo(Q, A, B, Cc)
+                X = w[:, :1] * A + w[:, 1:2] * B + w[:, 2:] * Cc
+                d = np.linalg.norm(Q - X, axis=1)
+                m = d < mejor
+                mejor[m] = d[m]; bi[m] = cand[m, j]; bu[m] = w[m]
+            idx[sel] = bi; uvw[sel] = bu
+        self.T, self.idx, self.uvw = T, idx, uvw
+        X, n = self._base(V0)
+        self.h = np.sum((Pf - X) * n, 1)
+        self.t = Pf - X - n * self.h[:, None]          # resto tangente (pequeño)
+
+    def _base(self, V):
+        t_ = self.T[self.idx]
+        A, B, Cc = V[t_[:, 0]], V[t_[:, 1]], V[t_[:, 2]]
+        X = self.uvw[:, :1] * A + self.uvw[:, 1:2] * B + self.uvw[:, 2:] * Cc
+        n = np.cross(B - A, Cc - A); n /= np.maximum(np.linalg.norm(n, axis=1, keepdims=True), 1e-12)
+        return X, n
+
+    def __call__(self, V):
+        X, n = self._base(V)
+        return X + n * self.h[:, None] + self.t
+
+
+def dientes_cremallera(poly, nombre='cremallera', pared=None):
     """Dos filas de dientes pequeños y la cinta, del mismo gris que la malla, siguiendo la pared a la altura Z_CREM.
     Cada diente lleva el atributo 'lado' (+1 arriba, −1 abajo) para separarse al abrir."""
     sel = poly[:, 1] > Y_CREM + 0.004
@@ -112,6 +173,15 @@ def dientes_cremallera(poly, nombre='cremallera'):
     tx, ty = np.gradient(x), np.gradient(y); tn = np.hypot(tx, ty); tx /= tn; ty /= tn
     # normal hacia fuera (el contorno va en sentido antihorario: fuera = (ty, −tx))
     nx, ny = ty, -tx
+    if pared is not None:
+        # llevar la cremallera a la superficie real de la pared (la funda está algo más fuera que el contorno)
+        from scipy.spatial import cKDTree
+        tr = cKDTree(pared[:, :2])
+        _, j = tr.query(np.c_[x, y])
+        off = (pared[j, 0] - x) * nx + (pared[j, 1] - y) * ny
+        from scipy.ndimage import uniform_filter1d
+        off = uniform_filter1d(off, 9)
+        x = x + nx * off; y = y + ny * off
     bm = bmesh.new()
     lado_l = []
     for k in range(len(s)):
@@ -179,26 +249,24 @@ class EscenaFunda:
         # malla gruesa para la simulación
         self.proxy = self._proxy()
         _cortar(self.proxy, 0.007)
-        _cortar(self.alta, 0.0042)
-        self.dientes, self.camino = dientes_cremallera(A['contorno'])
+        _cortar(self.alta, 0.0026)
+        A0 = _coords(self.alta.data)
+        banda = A0[np.abs(A0[:, 2] - Z_CREM) < 0.004]
+        self.dientes, self.camino = dientes_cremallera(A['contorno'], pared=banda)
         self.cursor = cursor_cremallera()
         self.V0 = _coords(self.proxy.data)
         self.D0 = _coords(self.dientes.data)
         self.sim = self._simular()
         # la funda de verdad (y los dientes) sigue a la malla gruesa
-        # los dientes van atados al vértice más cercano de su lado de la cremallera (arriba o abajo)
-        from scipy.spatial import cKDTree
+        # la funda de verdad y los dientes siguen a la malla gruesa (atado propio a sus triángulos, sin cruzar la abertura)
+        T = np.zeros(len(self.proxy.data.polygons) * 3, int); self.proxy.data.polygons.foreach_get('vertices', T); T = T.reshape(-1, 3)
+        cen = self.V0[T].mean(1)
+        lt = np.where(cen[:, 2] > Z_CREM, 1, -1)
+        self.A0 = _coords(self.alta.data)
+        la = np.where(self.A0[:, 2] > Z_CREM, 1, -1)
+        self.atado = Atado(self.A0, self.V0, T, la, lt)
         lado = np.zeros(len(self.D0)); self.dientes.data.attributes['lado'].data.foreach_get('value', lado)
-        self.ancla = np.zeros(len(self.D0), int)
-        for sg in (1, -1):
-            cand = np.nonzero((np.abs(self.V0[:, 2] - Z_CREM) < 0.02) & (sg * (self.V0[:, 2] - Z_CREM) > 0.003))[0]
-            _, j = cKDTree(self.V0[cand]).query(self.D0[lado == sg])
-            self.ancla[lado == sg] = cand[j]
-        for o in (self.alta,):
-            sd = o.modifiers.new('sigue', 'SURFACE_DEFORM'); sd.target = self.proxy
-            bpy.context.view_layer.objects.active = o
-            with bpy.context.temp_override(object=o, active_object=o):
-                bpy.ops.object.surfacedeform_bind(modifier='sigue')
+        self.atado_d = Atado(self.D0, self.V0, T, lado.astype(int), lt)
         self.proxy.hide_render = True
         self.cam = C.camara(lens=40)
         C.area('clave', (0.7, 0.9, 1.0), (0, 0, 0.05), 55, 1.2, (1.0, 0.985, 0.965))
@@ -245,6 +313,7 @@ class EscenaFunda:
         piv = bpy.data.objects.new('agarre', None); sc.collection.objects.link(piv)
         c0 = P[agarre].mean(0)
         piv.location = tuple(c0)
+        bpy.context.view_layer.update()            # matrix_world al día antes de la inversa del gancho
         hk = self.proxy.modifiers.new('tirar', 'HOOK'); hk.object = piv; hk.vertex_group = 'tirar'
         hk.center = piv.location
         hk.matrix_inverse = piv.matrix_world.inverted()
@@ -254,11 +323,13 @@ class EscenaFunda:
         s.shear_stiffness = 5; s.bending_stiffness = float(os.environ.get('RIGIDEZ', 0.12)); s.air_damping = 1.0
         s.vertex_group_mass = 'fijo'; s.pin_stiffness = 1.0
         cs = cl.collision_settings
-        cs.collision_quality = 5; cs.distance_min = 0.003; cs.use_self_collision = True; cs.self_distance_min = 0.0025
+        cs.collision_quality = 4; cs.distance_min = 0.002; cs.use_self_collision = True; cs.self_distance_min = 0.002
         cs.friction = 2.0
         cl.point_cache.frame_start = 1; cl.point_cache.frame_end = self.N_SIM + 1
-        for o in (self.nuc,):
-            o.modifiers.new('choque', 'COLLISION'); o.collision.thickness_outer = 0.003; o.collision.cloth_friction = 0.5
+        # para chocar, un núcleo algo más pequeño (6 mm por dentro): la tela no empieza pegada a la espuma
+        choque = nucleo(self.m, hueco=0.006, paso=0.004, nombre='nucleo_choque')
+        choque.hide_render = True
+        choque.modifiers.new('choque', 'COLLISION'); choque.collision.thickness_outer = 0.002; choque.collision.cloth_friction = 0.3
         est = bpy.data.objects.get('estudio')
         if est:
             est.modifiers.new('choque', 'COLLISION'); est.collision.thickness_outer = 0.003; est.collision.cloth_friction = 5
@@ -285,7 +356,8 @@ class EscenaFunda:
         os.makedirs(CACHE, exist_ok=True); np.save(ruta, arr)
         self.proxy.modifiers.clear()
         bpy.data.objects.remove(piv, do_unlink=True)
-        for o in (self.nuc, est):
+        bpy.data.objects.remove(choque, do_unlink=True)
+        for o in (est,):
             if o:
                 for k in list(o.modifiers):
                     if k.type == 'COLLISION':
@@ -295,8 +367,8 @@ class EscenaFunda:
     def _poner_proxy(self, V):
         me = self.proxy.data
         me.vertices.foreach_set('co', V.ravel()); me.update()
-        D = self.D0 + (V[self.ancla] - self.V0[self.ancla])
-        md = self.dientes.data; md.vertices.foreach_set('co', D.ravel()); md.update()
+        md = self.dientes.data; md.vertices.foreach_set('co', self.atado_d(V).ravel()); md.update()
+        ma = self.alta.data; ma.vertices.foreach_set('co', self.atado(V).ravel()); ma.update()
 
     def quitar(self, t):
         """0–0,3: el cursor recorre la cremallera y la abre (los dientes se separan detrás); 0,3–1: la tapa se va."""
@@ -330,16 +402,16 @@ class EscenaFunda:
             V = self.sim[min(i, len(self.sim) - 1)] * (1 - fr) + self.sim[min(i + 1, len(self.sim) - 1)] * fr
             self._poner_proxy(V)
         # cámara: detrás a la izquierda y arriba (se ve la cremallera y luego la espuma)
-        d = np.array(C.mezcla((-0.62, 0.70, 0.40), (-0.95, -0.05, 0.75), C.suave(max(t - 0.2, 0) / 0.8)))
+        d = np.array(C.mezcla((-0.30, 0.90, 0.45), (-0.95, -0.05, 0.75), C.suave(max(t - 0.25, 0) / 0.75)))
         d /= np.linalg.norm(d)
-        o = np.array(C.mezcla((-0.05, 0.12, 0.04), (0.0, -0.10, 0.06), C.suave(max(t - 0.2, 0) / 0.8)))
+        o = np.array(C.mezcla((0.0, 0.16, 0.055), (0.0, -0.10, 0.06), C.suave(max(t - 0.25, 0) / 0.75)))
         P = self.V0[::40]
         if t < 0.3:      # cerca de la cremallera (la mitad de atrás)
             Q = P[P[:, 1] > 0.0]
         else:            # toda la almohada y la tapa que cae delante
             Q = np.r_[P, P * np.array([1, 1, 0]) + np.array([0, -0.30, 0.0])]
-        D1 = C.encuadrar(self.cam, o, d, P[P[:, 1] > 0.0], 0.04)
-        D2 = C.encuadrar(self.cam, o, d, np.r_[P, P * np.array([1, 1, 0]) + np.array([0, -0.30, 0.0])], 0.05)
+        D1 = float(os.environ.get('DIST_CREM', 0.30))
+        D2 = C.encuadrar(self.cam, o, d, np.r_[P, P * np.array([1, 1, 0]) + np.array([0, -0.30, 0.0])], 0.02)
         k = C.suave((t - 0.25) / 0.45)
         C.mirar(self.cam, o + d * (D1 * (1 - k) + D2 * k), o)
 

@@ -540,7 +540,7 @@ if __name__ == '__main__':
         mu = os.path.join(HERE, 'muestras')
         tabla = {'acariciar0': ('acariciar', 0.05), 'acariciar05': ('acariciar', 0.5), 'acariciar08': ('acariciar', 0.8),
                  'malla0': ('malla', 0.0), 'malla1': ('malla', 1.0),
-                 'funda0': ('quitar_funda', 0.0), 'funda03': ('quitar_funda', 0.3), 'funda06': ('quitar_funda', 0.6),
+                 'funda0': ('quitar_funda', 0.0), 'funda015': ('quitar_funda', 0.15), 'funda03': ('quitar_funda', 0.3), 'funda06': ('quitar_funda', 0.6),
                  'funda1': ('quitar_funda', 1.0), 'lavadora': ('lavadora', 0.5), 'doblada': ('doblada', 0.5)}
         sel = a[1:] or list(tabla)
         for s in sel:
