@@ -236,13 +236,13 @@ class Huella:
     def muestra(self, G, x, y):
         return ndi.map_coordinates(G, [(x - self.x0) / self.paso, (y - self.y0) / self.paso], order=1, mode='nearest')
 
-    def penetracion(self, P):
+    def penetracion(self, P, crudo=False):
         """Cuánto se mete la mano (puntos P) por debajo de la superficie sin hundir, en la rejilla."""
         B = np.full(self.H.shape, 9.0)
         i, j = self.ij(P[:, 0], P[:, 1])
         np.minimum.at(B, (i, j), P[:, 2])
         B = ndi.grey_erosion(B, size=3)            # cerrar huecos entre vértices
-        return np.maximum(self.H - B, 0.0)
+        return (self.H - B) if crudo else np.maximum(self.H - B, 0.0)
 
     def campo(self, pen):
         """La espuma rodea la mano: el hundimiento justo bajo la mano y una cubeta suave alrededor."""
@@ -320,9 +320,14 @@ class Escena:
 
     def _mano_en(self, bajada):
         """Mano con la palma sobre el hueco, junto al corte; bajada = cuánto se mete por debajo de la superficie (m)."""
-        px, py = CORTE_X + float(os.environ.get('MANO_X', 0.072)), float(os.environ.get('MANO_Y', 0.0))
+        px, py = CORTE_X + float(os.environ.get('MANO_X', 0.105)), float(os.environ.get('MANO_Y', -0.01))
         z0 = float(self.hue.muestra(self.hue.H, np.array([px]), np.array([py]))[0])
-        MANO.colocar(self.mano, (px, py, z0 - bajada), yaw=math.radians(-8), cabeceo=math.radians(4))
+        pose = dict(yaw=math.radians(float(os.environ.get('MANO_YAW', 108))), cabeceo=math.radians(3))
+        if not hasattr(self, '_toque'):
+            # altura a la que la mano toca la superficie por primera vez (lo más hondo de la mano = 0)
+            MANO.colocar(self.mano, (px, py, z0), **pose); bpy.context.view_layer.update()
+            self._toque = float(self.hue.penetracion(MANO.puntos_mundo(self.mano), crudo=True).max())
+        MANO.colocar(self.mano, (px, py, z0 + self._toque - bajada), **pose)
         bpy.context.view_layer.update()
 
     def _pts(self, entera):
@@ -332,8 +337,8 @@ class Escena:
         return V
 
     # dirección de la cámara: desde la izquierda-delante y arriba, mirando la cara del corte
-    DIR_A = (-0.55, -0.62, 0.62)      # al principio (almohada entera, más de frente)
-    DIR_B = (-0.80, -0.40, 0.58)      # al final (el corte de cara)
+    DIR_A = (-0.55, -0.62, 0.80)      # al principio (almohada entera, más de frente)
+    DIR_B = (-0.80, -0.42, 0.75)      # al final (el corte de cara)
 
     def _cam(self, s, entera_peso):
         d = np.array(C.mezcla(self.DIR_A, self.DIR_B, s))
@@ -364,12 +369,18 @@ class Escena:
         C.mirar(self.cam, p, (CORTE_X, y0, z0))
         self.cam.data.lens = 50
 
-    def _camara_mano(self, t):
-        # deriva lenta hacia dentro (≈ 2 %/s) desde donde acaba el corte
+    def _camara_mano(self, s):
+        """s∈[0,2]: 0 = donde acaba el corte; empujón (s 0–0,45) hasta el plano corto de la mano y el corte, luego deriva lenta."""
         self._cam(1.0, 0.0)
-        o = np.array((CORTE_X + 0.10, -0.015, 0.045))
-        p = np.array(self.cam.location)
-        C.mirar(self.cam, o + (p - o) * (1 - 0.06 * t), o)
+        pA, oA = np.array(self.cam.location), np.array((CORTE_X + 0.10, -0.015, 0.045))
+        oB = np.array((CORTE_X + 0.035, -0.02, 0.05))
+        dB = np.array((-0.85, -0.42, 0.52)); dB /= np.linalg.norm(dB)
+        DB = float(os.environ.get('DIST_MANO', 0.56))
+        k = C.eo(min(s / 0.45, 1.0))
+        deriva = 1 - 0.05 * max(s - 0.45, 0) / 1.55
+        o = oA * (1 - k) + oB * k
+        p = pA * (1 - k) + (oB + dB * DB * deriva) * k
+        C.mirar(self.cam, p, o)
 
     def apretar(self, t):
         """La mano baja (0–0,3), aprieta despacio hasta ≈ 3,5 cm (0,3–0,85) y se queda (0,85–1)."""
@@ -385,7 +396,7 @@ class Escena:
         I = self.hue.campo(self.hue.penetracion(P))
         self.I_pico = I
         self._hundir(I)
-        self._camara_mano(0.5 * t)
+        self._camara_mano(t)
 
     def recuperar(self, t):
         """La mano se retira deprisa (0–0,25) y la huella se queda y vuelve despacio a su forma (≈ 1–2 s)."""
@@ -401,7 +412,7 @@ class Escena:
         P = MANO.puntos_mundo(self.mano)
         I = np.maximum(self.hue.campo(self.hue.penetracion(P)), self.I_pico * r)
         self._hundir(I)
-        self._camara_mano(0.5 + 0.5 * t)
+        self._camara_mano(1 + t)
 
 
 def _args():
