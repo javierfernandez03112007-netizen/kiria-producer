@@ -1,5 +1,18 @@
 # Anatomía del cuello (máquina «Almohada · anatomía», rama `alm-anatomia`)
 
+## LISTO (4.ª ronda: forma definitiva y render repartido)
+- `planos_f.py` usa ya la forma definitiva `../forma_ajustada.json` (copiada de claude/stoic-newton-ja94mt cf57684 y subida a esta
+  rama; variable `FORMA` para otra).
+- `render_rango.sh F A B` (+ `render_rango.py`): fotogramas A..B a 30 fps en `frames/f/NNNN.png` (salta los hechos; escribe a
+  `.tmp.png` y renombra) → `chunks/f_A_B.mp4` (1080×1920, 30 fps, crf 14). En una máquina limpia instala bpy y ffmpeg, baja
+  BodyParts3D y MakeHuman y monta alm-persona y alm-dormitorio en /tmp. Plano F entero: `./render_rango.sh F 497 580`.
+  Probado de punta a punta con `PCT=50 SPP=24 ./render_rango.sh F 554 554` (montar ≈ 1,5 min, 40 s el fotograma a 540×960).
+- ⚠ **Con la almohada definitiva, `poses.posar('boca_arriba')` de la persona deja el cuello flexionado 24°** (error 75,
+  `punto_cabeza` y = 0,652) en vez de en línea (≈ 9° y error 0,14 con la provisional): la cabeza queda alta sobre el hueco
+  (muestra `muestras/planos_F_554_definitiva.jpg`). Es el solucionador de la persona con la nueva forma (o la colocación de la
+  almohada en el ANCLA); la anatomía sigue la pose que le den (columna repartida, 0 mm de hueco en C1). Hasta que la persona lo
+  ajuste, F no enseña «en línea»: no renderizar el plano F entero todavía.
+
 ## LISTO (3.ª ronda: plano F y corte del plano E, `planos_f.py`)
 - `planos_f.py`, mismo modelo que `planos_abc.py` (alm-dormitorio; lo importa: tiempos, persona vestida, edredón, cámara):
   `E = montar_F(pct, spp)` → dormitorio de noche con la lámpara de la mesilla encendida al fondo, persona boca arriba en la

@@ -2,3 +2,5 @@ cache/
 __pycache__/
 *.blend
 *.blend1
+frames/
+chunks/

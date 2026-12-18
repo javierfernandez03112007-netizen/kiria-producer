@@ -10,8 +10,7 @@ Por línea de órdenes (muestras):
     PERSONA=… DORMITORIO=… /opt/bpy/bin/python planos_f.py F 497,540,566 muestras/planos [pct=50] [spp=48]
     … planos_f.py corte 1 muestras/planos          (corte_lateral con t = 1)
 
-La almohada sale de un JSON de forma (por defecto ../forma_provisional.json; variable FORMA para la definitiva): al llegar
-la definitiva solo cambia el archivo.
+La almohada sale de un JSON de forma (por defecto ../forma_ajustada.json, la definitiva; variable FORMA para otra).
 
 Qué pasa en F (PLANOS.md): vista lateral pura desde el lado derecho de la persona (−X), con la lámpara encendida de la
 mesilla al fondo. Al empezar (16,56, «Cabeza») la piel del cuello del lado de la cámara se vuelve translúcida (≈ 0,4 s) y
@@ -30,7 +29,7 @@ AQUI = os.path.dirname(os.path.abspath(__file__))
 BL = os.path.dirname(AQUI)
 PERSONA = os.environ.get('PERSONA', '/tmp/alm-persona/projects/almohada/blender/persona')
 DORMITORIO = os.environ.get('DORMITORIO', '/tmp/alm-dormitorio/projects/almohada/blender/dormitorio')
-FORMA = os.environ.get('FORMA', os.path.join(BL, 'forma_provisional.json'))
+FORMA = os.environ.get('FORMA', os.path.join(BL, 'forma_ajustada.json'))    # la definitiva (elegida por Javi el 18-12)
 os.environ.setdefault('ANATOMIA', AQUI)
 for p in (BL, DORMITORIO, PERSONA, AQUI):
     if p not in sys.path:
