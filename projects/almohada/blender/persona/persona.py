@@ -300,11 +300,14 @@ def mat_piel():
     base = MIX(nt, M(nt, 'MULTIPLY', cue, 0.80), base, srgb('#4a3a32'))
     cej = ATTR(nt, 'ceja').outputs['Fac']
     base = MIX(nt, M(nt, 'MULTIPLY', cej, 0.45), base, srgb('#6a4a3c'))
+    una = ATTR(nt, 'una').outputs['Fac']
+    base = MIX(nt, M(nt, 'MULTIPLY', una, 0.85), base, srgb('#d8aaa0'))
     L(nt, base, bs.inputs['Base Color'])
     # rugosidad: 0,52 en general, más brillo en la zona T y los labios
     rough = M(nt, 'ADD', 0.50, M(nt, 'MULTIPLY', M(nt, 'SUBTRACT', n2.outputs['Fac'], 0.5), 0.16))
     rough = M(nt, 'SUBTRACT', rough, M(nt, 'MULTIPLY', lab, 0.14))
     rough = M(nt, 'ADD', rough, M(nt, 'MULTIPLY', cue, 0.3))
+    rough = M(nt, 'SUBTRACT', rough, M(nt, 'MULTIPLY', una, 0.30))
     L(nt, rough, bs.inputs['Roughness'])
     # relieve: poros (Voronoi ≈ 0,9 mm), microtextura y arrugas finas
     po = N(nt, 'ShaderNodeTexVoronoi', voronoi_dimensions='3D', feature='F1')
@@ -324,6 +327,7 @@ def mat_piel():
     L(nt, rest, arr.inputs['Vector'])
     h = M(nt, 'ADD', M(nt, 'MULTIPLY', poro, 0.6), M(nt, 'MULTIPLY', mic.outputs['Fac'], 0.35))
     h = M(nt, 'ADD', h, M(nt, 'MULTIPLY', arr.outputs['Fac'], 0.10))
+    h = M(nt, 'ADD', M(nt, 'MULTIPLY', h, M(nt, 'SUBTRACT', 1.0, una)), M(nt, 'MULTIPLY', una, 1.6))   # uña lisa y un poco alzada
     bump = N(nt, 'ShaderNodeBump')
     bump.inputs['Strength'].default_value = 0.32
     bump.inputs['Distance'].default_value = 0.00035
@@ -666,6 +670,427 @@ def pestanas(Pe, cerradas):
     return ob
 
 
+# ------------------------------------------------------------------ ropa: camiseta gris lisa y pantalón de pijama oscuro
+def pesos_densos(body):
+    """{grupo: array por vértice} leyendo los grupos de vértices una vez."""
+    me = body.data
+    n = len(me.vertices)
+    names = [g.name for g in body.vertex_groups]
+    W = np.zeros((n, len(names)), np.float32)
+    for v in me.vertices:
+        for ge in v.groups:
+            W[v.index, ge.group] = ge.weight
+    return {nm: W[:, i] for i, nm in enumerate(names)}
+
+
+def aristas(me):
+    E = np.zeros(len(me.edges) * 2, np.int32)
+    me.edges.foreach_get('vertices', E)
+    return E.reshape(-1, 2)
+
+
+def _vecinos(n, E):
+    from scipy.sparse import coo_matrix
+    A = coo_matrix((np.ones(len(E) * 2), (np.r_[E[:, 0], E[:, 1]], np.r_[E[:, 1], E[:, 0]])), shape=(n, n)).tocsr()
+    deg = np.asarray(A.sum(1)).ravel()
+    return A, deg
+
+
+def taubin(X, A, deg, fijo, it=20, lam=0.5, mu=-0.53):
+    Dinv = 1.0 / np.maximum(deg, 1)
+    for _ in range(it):
+        for k in (lam, mu):
+            L = (A @ X) * Dinv[:, None] - X
+            L[fijo] = 0
+            X = X + k * L
+    return X
+
+
+def distancia_borde(P, E, dentro):
+    """Distancia geodésica (por las aristas) de cada vértice de `dentro` al borde de la zona."""
+    from scipy.sparse import coo_matrix
+    from scipy.sparse.csgraph import dijkstra
+    n = len(P)
+    m = dentro[E[:, 0]] & dentro[E[:, 1]]
+    Ei = E[m]
+    w = np.linalg.norm(P[Ei[:, 0]] - P[Ei[:, 1]], axis=1)
+    G = coo_matrix((np.r_[w, w], (np.r_[Ei[:, 0], Ei[:, 1]], np.r_[Ei[:, 1], Ei[:, 0]])), shape=(n, n)).tocsr()
+    borde = np.zeros(n, bool)
+    cruz = dentro[E[:, 0]] != dentro[E[:, 1]]
+    borde[E[cruz].ravel()] = True
+    borde &= dentro
+    src = np.nonzero(borde)[0]
+    if len(src) == 0:
+        return np.full(n, np.inf), borde
+    G = G.tolil()
+    # supernodo: un vértice extra unido a todos los del borde con peso 0
+    from scipy.sparse import vstack, hstack, csr_matrix
+    G = G.tocsr()
+    col = csr_matrix((np.full(len(src), 1e-9), (src, np.zeros(len(src), int))), shape=(n, 1))
+    G2 = vstack([hstack([G, col]), hstack([col.T, csr_matrix((1, 1))])]).tocsr()
+    d = dijkstra(G2, directed=False, indices=n, limit=0.2)[:n]
+    return np.where(dentro, d, np.inf), borde
+
+
+def zonas_ropa(Pe):
+    body, arm = Pe.cuerpo, Pe.arm
+    P = Pe.P
+    x, y, z = P.T
+    W = Pe.Wd
+    g = lambda *bs: sum(W.get(b, 0) for b in bs)
+    brazo = {s: g(*[f'{b}.{s}' for b in ('upperarm01', 'upperarm02', 'lowerarm01', 'lowerarm02', 'wrist')],
+                  *[f'metacarpal{i}.{s}' for i in range(1, 5)], *[f'finger{i}-{j}.{s}' for i in range(1, 6) for j in (1, 2, 3)])
+             for s in 'LR'}
+    pierna = g(*[f'{b}.{s}' for b in ('upperleg01', 'upperleg02', 'lowerleg01', 'lowerleg02', 'foot') for s in 'LR'])
+    pie = g('foot.L', 'foot.R')
+    cuello_w = g('neck01', 'neck02', 'neck03', 'head')
+    # manga: hasta el 42 % del brazo (del hombro al codo)
+    t_brazo = {}
+    for s in 'LR':
+        S = np.array(arm.data.bones[f'upperarm01.{s}'].head_local)
+        Ec = np.array(arm.data.bones[f'lowerarm01.{s}'].head_local)
+        a = Ec - S
+        t_brazo[s] = (P - S) @ a / (a @ a)
+    en_brazo = np.where(x > 0, brazo['L'], brazo['R']) > 0.5
+    t = np.where(x > 0, t_brazo['L'], t_brazo['R'])
+    # cuello redondo: delante 1,462, a los lados 1,490, detrás 1,505
+    # cuello redondo: un anillo de ≈ 7,6 cm de radio alrededor del cuello (algo más bajo delante)
+    ang = np.arctan2(-(y + 0.015), np.abs(x) + 1e-6)                        # +90° delante
+    rcu = np.hypot(x, y + 0.015)
+    zc = 1.500 - 0.028 * np.clip(np.sin(ang), 0, 1) ** 1.5 + 0.006 * np.clip(-np.sin(ang), 0, 1)
+    HEM = 0.962
+    cuello_abierto = (z > zc) | ((rcu < 0.066 + 0.010 * np.clip(np.sin(ang), 0, 1)) & (z > 1.452))
+    cam = (z > HEM) & ~cuello_abierto & (~en_brazo | (t < 0.42)) & (cuello_w < 0.6)
+    pan = (z < 1.005) & (z > 0.098) & (pie < 0.5) & (np.maximum(brazo['L'], brazo['R']) < 0.3)
+    return {'camiseta': cam, 'pantalon': pan, 't_brazo': t, 'en_brazo': en_brazo, 'zc': zc, 'HEM': HEM}
+
+
+def prenda(Pe, nombre, zona, holgura, bordes, material, grosor=0.0016):
+    """Duplica la zona de la piel, la separa `holgura` (array) por la normal, la alisa (puentes sobre el cuerpo), deja
+    los bordes rectos con `bordes(P_prenda, borde)` y la viste con el mismo esqueleto."""
+    body = Pe.cuerpo
+    me0 = body.data
+    P = Pe.P
+    n0 = len(P)
+    dentro = zona
+    # nueva malla: copia y borrado
+    me = me0.copy()
+    me.name = nombre
+    ob = bpy.data.objects.new(nombre, me)
+    for c in body.users_collection:
+        c.objects.link(ob)
+    if me.shape_keys:
+        ob.shape_key_clear()
+    for vg in body.vertex_groups:
+        ob.vertex_groups.new(name=vg.name)
+    bm = bmesh.new()
+    bm.from_mesh(me)
+    bm.verts.ensure_lookup_table()
+    for v in bm.verts:
+        v.index = v.index
+    lay = bm.verts.layers.int.get('orig') or bm.verts.layers.int.new('orig')
+    for v in bm.verts:
+        v[lay] = v.index
+    bmesh.ops.delete(bm, geom=[v for v in bm.verts if not dentro[v.index]], context='VERTS')
+    bmesh.ops.unsubdivide(bm, verts=bm.verts[:], iterations=2)          # la tela, a la mitad de densidad (más ligera)
+    bmesh.ops.delete(bm, geom=[v for v in bm.verts if not v.link_faces], context='VERTS')   # sin puntos sueltos
+    bm.verts.ensure_lookup_table()
+    keep = np.array([v[lay] for v in bm.verts])
+    bm.verts.layers.int.remove(lay)
+    bm.to_mesh(me)
+    bm.free()
+    # normales y vecinos de la prenda
+    Pp = np.array([v.co[:] for v in me.vertices])
+    Nn = np.array([v.normal[:] for v in me.vertices])
+    E = aristas(me)
+    A, deg = _vecinos(len(Pp), E)
+    nb = np.zeros(len(Pp), bool)
+    from collections import Counter
+    me.calc_loop_triangles()
+    # borde: aristas con una sola cara
+    cnt = Counter()
+    for p in me.polygons:
+        vs = p.vertices
+        for i in range(len(vs)):
+            cnt[tuple(sorted((vs[i], vs[(i + 1) % len(vs)])))] += 1
+    for (a, b), c in cnt.items():
+        if c == 1:
+            nb[a] = nb[b] = True
+    h = holgura[keep]
+    X = Pp + Nn * h[:, None]
+    X = taubin(X, A, deg, np.zeros(len(X), bool), it=70)
+    # que no se meta en la piel: al menos 3 mm por fuera
+    bvh = BVHTree.FromPolygons(P.tolist(), Pe.F.tolist())
+    X = _proyectar_fuera(bvh, X, np.maximum(h * 0.5, 0.003))
+    X = bordes(X, nb, keep)
+    X = taubin(X, A, deg, nb, it=12)
+    me.vertices.foreach_set('co', X.astype(np.float32).ravel())
+    me.update()
+    # atributos para el material: posición de reposo de la tela y distancia al borde (dobladillo)
+    if 'rest' in me.attributes:
+        me.attributes.remove(me.attributes['rest'])
+    a = me.attributes.new('rest', 'FLOAT_VECTOR', 'POINT')
+    a.data.foreach_set('vector', X.astype(np.float32).ravel())
+    db, _ = distancia_borde(X, E, np.ones(len(X), bool))
+    poner_atributo(me, 'borde', np.clip(np.nan_to_num(db, posinf=1), 0, 1))
+    poner_atributo(me, 'arruga', np.zeros(len(X)))
+    me.materials.clear()
+    me.materials.append(material)
+    ob.parent = Pe.arm
+    vg = ob.vertex_groups.get('flojo') or ob.vertex_groups.new(name='flojo')
+    for i, w in enumerate(np.clip(h / max(h.max(), 1e-6), 0, 1)):
+        vg.add([i], float(w), 'REPLACE')
+    tx = bpy.data.textures.new(nombre + '_pliegues', 'CLOUDS')
+    tx.noise_scale = 0.06
+    tx.noise_depth = 2
+    dp = ob.modifiers.new('pliegues', 'DISPLACE')
+    dp.texture = tx
+    dp.texture_coords = 'LOCAL'
+    dp.strength = 0.007
+    dp.mid_level = 0.5
+    dp.vertex_group = 'flojo'
+    sb = ob.modifiers.new('suave', 'SUBSURF')
+    sb.levels = 1
+    sb.render_levels = 1
+    so = ob.modifiers.new('grosor', 'SOLIDIFY')
+    so.thickness = grosor
+    so.offset = 0.0
+    so.use_rim = True
+    so.use_even_offset = True
+    m = ob.modifiers.new('Armature', 'ARMATURE')
+    m.object = Pe.arm
+    m.use_deform_preserve_volume = True
+    ob.modifiers.move(3, 1)                                   # pliegues (en reposo), Armature, suave, grosor
+    return ob, keep, X
+
+
+def ropa(Pe):
+    P = Pe.P
+    x, y, z = P.T
+    Zr = zonas_ropa(Pe)
+    Pe.Zr = Zr
+    t, HEM, zc = Zr['t_brazo'], Zr['HEM'], Zr['zc']
+    # camiseta: 7 mm, más holgada en la tripa y la espalda baja, mangas que se abren hacia el borde
+    hc = 0.007 + 0.016 * _ss(1.28, 1.00, z) + 0.005 * _ss(-0.05, -0.12, y) * _ss(1.15, 1.30, z)
+    hc = np.where(Zr['en_brazo'], 0.007 + 0.014 * np.clip(t, 0, 0.42) / 0.42, hc)
+    arm = Pe.arm
+
+    def bordes_cam(X, nb, keep):
+        Pk = P[keep]
+        X = X.copy()
+        bajo = nb & (Pk[:, 2] < HEM + 0.03)
+        X[bajo, 2] = HEM - 0.006
+        for s, sx in (('L', 1), ('R', -1)):
+            S = np.array(arm.data.bones[f'upperarm01.{s}'].head_local)
+            Ec = np.array(arm.data.bones[f'lowerarm01.{s}'].head_local)
+            a = (Ec - S) / np.linalg.norm(Ec - S)
+            man = nb & Zr['en_brazo'][keep] & (sx * Pk[:, 0] > 0) & (t[keep] > 0.3)
+            pl = S + a * 0.42 * np.linalg.norm(Ec - S) + a * 0.004
+            X[man] -= np.outer((X[man] - pl) @ a, a)
+        return X
+    Pe.objs['camiseta'], kc, _ = prenda(Pe, 'camiseta', Zr['camiseta'], hc, bordes_cam, mat_tela('punto_gris', srgb('#8d8f92'), 0.93, 950, 0.7))
+    # pantalón: holgado (1,2 cm en la cadera a 2,4 cm en el tobillo)
+    hp = 0.012 + 0.012 * _ss(0.98, 0.80, z) + 0.012 * _ss(0.70, 0.20, z)
+
+    def bordes_pan(X, nb, keep):
+        Pk = P[keep]
+        X = X.copy()
+        X[nb & (Pk[:, 2] > 0.95), 2] = 1.005 + 0.004
+        X[nb & (Pk[:, 2] < 0.2), 2] = 0.096
+        return X
+    Pe.objs['pantalon'], kp, _ = prenda(Pe, 'pantalon', Zr['pantalon'], hp, bordes_pan, mat_tela('pijama', srgb('#2a2e38'), 0.90, 700, 0.5), 0.0018)
+    # la piel tapada del todo no se renderiza (ahorra tiempo y evita que asome)
+    E = aristas(Pe.cuerpo.data)
+    tapa = np.zeros(len(P), bool)
+    for zona in (Zr['camiseta'], Zr['pantalon']):
+        d, _ = distancia_borde(P, E, zona)
+        tapa |= zona & (d > 0.03)
+    vg = Pe.cuerpo.vertex_groups.new(name='piel_visible')
+    vis = np.nonzero(~tapa)[0]
+    vg.add(vis.tolist(), 1.0, 'REPLACE')
+    mk = Pe.cuerpo.modifiers.new('tapada', 'MASK')
+    mk.vertex_group = 'piel_visible'
+    Pe.cuerpo.modifiers.move(len(Pe.cuerpo.modifiers) - 1, 0)
+
+
+# ------------------------------------------------------------------ uñas
+def unas(Pe):
+    """Máscara 'una' (0–1): la placa de la uña en la falange distal de cada dedo (manos y pies no: los pies, lisos)."""
+    body, arm = Pe.cuerpo, Pe.arm
+    P = Pe.P
+    me = body.data
+    Nn = np.array([v.normal[:] for v in me.vertices])
+    W = Pe.Wd
+    out = np.zeros(len(P))
+    for s in 'LR':
+        b = arm.data.bones
+        wr = np.array(b[f'wrist.{s}'].head_local)
+        k2 = np.array(b[f'finger2-1.{s}'].head_local)
+        k5 = np.array(b[f'finger5-1.{s}'].head_local)
+        n = np.cross(k2 - wr, k5 - wr)
+        n /= np.linalg.norm(n)
+        th = np.array(b[f'finger1-3.{s}'].tail_local)
+        if np.dot(th - wr, n) < 0:              # la normal n apunta a la palma (donde está el pulgar)
+            n = -n
+        dors = -n
+        for i in range(1, 6):
+            bn = b[f'finger{i}-3.{s}']
+            h, t = np.array(bn.head_local), np.array(bn.tail_local)
+            d = (t - h) / np.linalg.norm(t - h)
+            L = np.linalg.norm(t - h)
+            w = W.get(f'finger{i}-3.{s}', 0)
+            if i == 1:
+                # el pulgar está girado ≈ 90°: su dorso mira hacia fuera de la palma y hacia el índice
+                lado = np.cross(d, dors)
+                lado *= np.sign(np.dot(k2 - th, lado)) or 1
+                dd = dors * 0.45 - lado * 0.89
+            else:
+                dd = dors
+            dd = dd - d * np.dot(dd, d)
+            dd /= np.linalg.norm(dd)
+            u = (P - h) @ d / L
+            c = Nn @ dd
+            m = _ss(0.25, 0.42, u) * _ss(0.45, 0.7, c) * _ss(0.3, 0.6, w) * (1 - _ss(1.25, 1.45, u))
+            out = np.maximum(out, m)
+    return out
+
+
+# ------------------------------------------------------------------ respiración (shape key en el pecho y la tripa)
+def _resp_campo(X, Nn):
+    """Desplazamiento de la respiración en reposo: el pecho sube y se abre, la tripa sale un poco (máx. ≈ 6 mm)."""
+    x, y, z = X.T
+    pecho = np.exp(-((z - 1.30) / 0.10) ** 2 - (x / 0.16) ** 2) * _ss(0.02, -0.06, y)
+    tripa = np.exp(-((z - 1.08) / 0.09) ** 2 - (x / 0.14) ** 2) * _ss(0.02, -0.06, y)
+    lados = np.exp(-((z - 1.22) / 0.12) ** 2) * _ss(0.10, 0.16, np.abs(x)) * (1 - _ss(0.20, 0.24, np.abs(x)))
+    k = 0.006 * pecho + 0.004 * tripa + 0.002 * lados
+    return Nn * k[:, None]
+
+
+def shape_respiracion(ob, X=None):
+    me = ob.data
+    if me.shape_keys is None:
+        ob.shape_key_add(name='Basis')
+    k = ob.shape_key_add(name='respiracion', from_mix=False)
+    P = np.array([v.co[:] for v in me.vertices]) if X is None else X
+    Nn = np.array([v.normal[:] for v in me.vertices])
+    Q = np.array([v.co[:] for v in me.vertices]) + _resp_campo(P, Nn)
+    k.data.foreach_set('co', Q.astype(np.float32).ravel())
+    k.value = 0.0
+    return k
+
+
+# ------------------------------------------------------------------ asentar la ropa con simulación de tela (poses quietas)
+def asentar_ropa(Pe, colisiones=(), frames=36, prendas=('camiseta', 'pantalon')):
+    """Simula la camiseta y el pantalón ya posados (gravedad, choque con el cuerpo, el colchón y la almohada) y los deja
+    quietos en el resultado (malla fija, sin esqueleto): arrugas de verdad donde la tela toca el cuerpo y la cama.
+    Llamar DESPUÉS de posar(); para otra pose, construir otra vez la persona. `colisiones`: objetos (colchón, almohada…)."""
+    sc = bpy.context.scene
+    body = Pe.cuerpo
+    # cuerpo de choque: la piel entera (sin la máscara) a media densidad, con el mismo esqueleto
+    prox_me = body.data.copy()
+    prox = bpy.data.objects.new(body.name + '_choque', prox_me)
+    sc.collection.objects.link(prox)
+    if prox_me.shape_keys:
+        prox.shape_key_clear()
+    bm = bmesh.new()
+    bm.from_mesh(prox_me)
+    bmesh.ops.unsubdivide(bm, verts=bm.verts[:], iterations=2)
+    bm.to_mesh(prox_me)
+    bm.free()
+    for vg in body.vertex_groups:
+        prox.vertex_groups.new(name=vg.name)
+    prox.parent = Pe.arm
+    am = prox.modifiers.new('Armature', 'ARMATURE')
+    am.object = Pe.arm
+    am.use_deform_preserve_volume = True
+    prox.hide_render = True
+    col = prox.modifiers.new('choque', 'COLLISION')
+    prox.collision.thickness_outer = 0.004
+    prox.collision.cloth_friction = 8
+    for o in colisiones:
+        for c in [o] + list(o.children_recursive):
+            if c.type == 'MESH' and not any(m.type == 'COLLISION' for m in c.modifiers):
+                c.modifiers.new('choque', 'COLLISION')
+                c.collision.thickness_outer = 0.003
+                c.collision.cloth_friction = 10
+    sims = []
+    for n in prendas:
+        ob = Pe.objs.get(n)
+        if ob is None:
+            continue
+        cl = ob.modifiers.new('tela', 'CLOTH')
+        i_arm = [m.name for m in ob.modifiers].index('Armature')
+        while [m.name for m in ob.modifiers].index('tela') > i_arm + 1:
+            with bpy.context.temp_override(object=ob):
+                bpy.ops.object.modifier_move_up(modifier='tela')
+        st = cl.settings
+        st.quality = 6
+        st.mass = 0.15
+        st.tension_stiffness = 12
+        st.compression_stiffness = 12
+        st.shear_stiffness = 4
+        st.bending_stiffness = 0.08
+        st.air_damping = 1.5
+        st.tension_damping = 5
+        st.use_pressure = False
+        cs = cl.collision_settings
+        cs.use_collision = True
+        cs.distance_min = 0.0025
+        cs.collision_quality = 3
+        cs.use_self_collision = False
+        cl.point_cache.frame_start = 1
+        cl.point_cache.frame_end = frames
+        sims.append(ob)
+    sc.frame_start, sc.frame_end = 1, frames
+    for f in range(1, frames + 1):
+        sc.frame_set(f)
+    dg = bpy.context.evaluated_depsgraph_get()
+    for ob in sims:
+        # congelar: el resultado de la tela (antes de suavizar y dar grosor) como malla fija en el mundo
+        for m in ob.modifiers:
+            if m.type in ('SUBSURF', 'SOLIDIFY'):
+                m.show_viewport = False
+        dg.update()
+        e = ob.evaluated_get(dg)
+        me = bpy.data.meshes.new_from_object(e, preserve_all_data_layers=True, depsgraph=dg)
+        C = np.array([v.co[:] for v in me.vertices])
+        # sin la tela (solo el esqueleto), para descartar los puntos que se escapan
+        ob.modifiers['tela'].show_viewport = False
+        dg.update()
+        e2 = ob.evaluated_get(dg)
+        m2 = e2.to_mesh()
+        A0 = np.array([v.co[:] for v in m2.vertices])
+        e2.to_mesh_clear()
+        if len(A0) == len(C):
+            d = np.linalg.norm(C - A0, axis=1)
+            mal = d > 0.035
+            Ed = aristas(me)
+            Ad, dg_ = _vecinos(len(C), Ed)
+            for _ in range(3):                          # también sus vecinos
+                mal = mal | (np.asarray(Ad @ mal.astype(float)).ravel() > 0)
+            C[mal] = A0[mal]
+            C = taubin(C, Ad, dg_, ~mal, it=6)
+            me.vertices.foreach_set('co', C.astype(np.float32).ravel())
+            print('tela', ob.name, 'puntos repuestos', int(mal.sum()), 'de', len(C))
+        me.transform(ob.matrix_world)
+        nuevo = bpy.data.objects.new(ob.name, me)
+        sc.collection.objects.link(nuevo)
+        for m in ob.modifiers:
+            if m.type == 'SUBSURF':
+                s2 = nuevo.modifiers.new('suave', 'SUBSURF')
+                s2.levels = s2.render_levels = 1
+            if m.type == 'SOLIDIFY':
+                s3 = nuevo.modifiers.new('grosor', 'SOLIDIFY')
+                s3.thickness, s3.offset, s3.use_rim, s3.use_even_offset = m.thickness, m.offset, True, True
+        nombre = ob.name
+        bpy.data.objects.remove(ob)
+        nuevo.name = nombre
+        Pe.objs[nombre] = nuevo
+    bpy.data.objects.remove(prox)
+    sc.frame_set(frames)
+    return sims
+
+
 # ------------------------------------------------------------------ la persona
 class Persona:
     def __init__(self):
@@ -679,6 +1104,12 @@ class Persona:
         for n, o in self.objs.items():
             if n.startswith('pestanas'):
                 o.hide_render = o.hide_viewport = (n.endswith('abiertas') == cerrados)
+
+    def respirar(self, v):
+        """0 = espirado, 1 = inspirado (animar con un seno de ≈ 4 s en los planos de dormir)."""
+        for o in [self.cuerpo, self.objs.get('camiseta')]:
+            if o is not None and o.data.shape_keys and 'respiracion' in o.data.shape_keys.key_blocks:
+                o.data.shape_keys.key_blocks['respiracion'].value = v
 
     def todos(self):
         return [self.arm, self.cuerpo] + list(self.objs.values())
@@ -702,6 +1133,15 @@ def construir_persona(nombre='persona', pelo=True, ropa=True, n_pelo=70000, subd
     P_.objs['pestanas_cerradas'] = pestanas(P_, True)
     P_.objs['pestanas_abiertas'] = pestanas(P_, False)
     P_.ojos(True)
+    P_.Wd = pesos_densos(body)
+    poner_atributo(body.data, 'una', unas(P_))
+    shape_respiracion(body)
+    if ropa:
+        globals()['ropa'](P_)
+        cam = P_.objs['camiseta']
+        Xc = np.zeros(len(cam.data.vertices) * 3, np.float32)
+        cam.data.attributes['rest'].data.foreach_get('vector', Xc)
+        shape_respiracion(cam, Xc.reshape(-1, 3))
     if pelo:
         P_.objs['pelo'] = pelo_cabeza(body, arm, Z, P, F, n_pelo)
         nz = np.array([v.normal[2] for v in body.data.vertices])
@@ -716,3 +1156,105 @@ def construir_persona(nombre='persona', pelo=True, ropa=True, n_pelo=70000, subd
             'cejas', body, arm, P, F, Z['ceja'], 1700, lambda r: np.full(len(r), 0.0058), 0.16, dir_ceja, 0.000042,
             mat_pelo('cejas', 0.84, 0.3, 0.38), seed=13, puntos=5, rizo=0.30)
     return P_
+
+
+
+# ------------------------------------------------------------------ la mano derecha suelta (plano H)
+def mano_derecha(nombre='mano', pose='apretar', k=1.0):
+    """Mano y antebrazo derechos sueltos, con su esqueleto (para doblar dedos) y la misma piel y uñas.
+    → objeto Persona con .arm (mover/girar ESTE objeto para colocar la mano) y .cuerpo (solo antebrazo y mano).
+    La pose: la palma hacia abajo (−Z del mundo con el armature sin girar), dedos hacia +Y; `k` de 0 a 1 = de apoyada a
+    apretando (los dedos se doblan y la palma empuja). El centro de la palma queda en el origen del armature."""
+    import poses
+    Pe = construir_persona(nombre, pelo=False, ropa=False)
+    body, arm = Pe.cuerpo, Pe.arm
+    W = Pe.Wd
+    g = lambda *bs: sum(W.get(b, 0) for b in bs)
+    mano = g('lowerarm01.R', 'lowerarm02.R', 'wrist.R', *[f'metacarpal{i}.R' for i in range(1, 5)],
+             *[f'finger{i}-{j}.R' for i in range(1, 6) for j in (1, 2, 3)])
+    # cortar a media altura del antebrazo
+    e = np.array(arm.data.bones['lowerarm01.R'].head_local)
+    w_ = np.array(arm.data.bones['wrist.R'].head_local)
+    a = (w_ - e) / np.linalg.norm(w_ - e)
+    u = (Pe.P - e) @ a / np.linalg.norm(w_ - e)
+    vis = (mano > 0.5) & (u > 0.25)
+    for m in list(body.modifiers):
+        if m.type == 'MASK':
+            body.modifiers.remove(m)
+    vg = body.vertex_groups.new(name='mano_visible')
+    vg.add(np.nonzero(vis)[0].tolist(), 1.0, 'REPLACE')
+    mk = body.modifiers.new('mano', 'MASK')
+    mk.vertex_group = 'mano_visible'
+    body.modifiers.move(len(body.modifiers) - 1, 0)
+    for n_, o in list(Pe.objs.items()):
+        bpy.data.objects.remove(o)
+    Pe.objs = {}
+    Pe.k = k
+    posar_mano(Pe, k)
+    return Pe
+
+
+def posar_mano(Pe, k=1.0):
+    """Palma abajo y dedos hacia +Y; k = 0 apoyada (dedos casi rectos), 1 apretando (dedos doblados, muñeca extendida)."""
+    import poses
+    arm = Pe.arm
+    K = poses.Cuerpo(arm)
+    K.reset()
+    # antebrazo horizontal hacia delante (−Y del cuerpo de pie), la palma hacia abajo
+    K.apuntar('upperarm01.R', 'lowerarm01.R', (-0.25, 0.0, -1.0))
+    K.apuntar('lowerarm01.R', 'wrist.R', (0.0, -1.0, -0.12))
+    # girar el antebrazo hasta que la palma mire hacia abajo
+    b = arm.data.bones
+    for _ in range(2):
+        wr, k2, k5 = K.H('wrist.R'), K.H('finger2-1.R'), K.H('finger5-1.R')
+        n = (k2 - wr).cross(k5 - wr).normalized()
+        th = K.T('finger1-3.R')
+        if n.dot(th - wr) < 0:
+            n = -n
+        ax = (K.H('wrist.R') - K.H('lowerarm01.R')).normalized()
+        nn = (n - ax * n.dot(ax)).normalized()
+        tgt = Vector((0, 0, -1))
+        tgt = (tgt - ax * tgt.dot(ax)).normalized()
+        ang = math.degrees(math.atan2(ax.dot(nn.cross(tgt)), nn.dot(tgt)))
+        K.girar('lowerarm01.R', ax, ang)
+    K.girar('wrist.R', (1, 0, 0), -12 * k)                # muñeca un poco extendida al apretar
+    dedos_mano(K, 'R', 0.12 + 0.45 * k, abrir=1.0 - 0.4 * k)
+    K.aplicar()
+    # colocar: el centro de la palma en el origen del armature, los dedos hacia +Y del mundo
+    bpy.context.view_layer.update()
+    c = (K.H('wrist.R') + K.H('finger3-1.R')) * 0.5
+    f = (K.H('finger3-1.R') - K.H('wrist.R'))
+    yaw = math.atan2(f.x, -f.y)
+    M = Matrix.Rotation(math.pi + yaw, 4, 'Z') @ Matrix.Translation(-c)
+    # el armature lleva dentro el giro: con su objeto en el origen, palma en (0, 0, 0)
+    arm.matrix_world = M
+    Pe.palma = M
+    bpy.context.view_layer.update()
+
+
+def dedos_mano(K, s, k, abrir=0.0):
+    """Flexión de los dedos hacia la palma (eje: el de la mano, perpendicular al dedo y a la normal de la palma);
+    `abrir` separa los dedos (0 juntos, 1 abiertos ≈ 6–10°)."""
+    wr, k2, k5 = K.H(f'wrist.{s}'), K.H(f'finger2-1.{s}'), K.H(f'finger5-1.{s}')
+    n = (k2 - wr).cross(k5 - wr).normalized()
+    th = K.T(f'finger1-3.{s}')
+    if n.dot(th - wr) < 0:
+        n = -n                                  # n → palma
+    if abrir:
+        lado = (k2 - k5).normalized()           # hacia el índice
+        for i, ang in ((2, 7), (4, -4), (5, -10)):
+            bn = f'finger{i}-1.{s}'
+            d = (K.T(bn) - K.H(bn)).normalized()
+            ax = d.cross(lado).normalized()
+            K.girar(bn, ax, ang * abrir)
+    for i in range(2, 6):
+        for j, ang in ((1, 22), (2, 30), (3, 18)):
+            bn = f'finger{i}-{j}.{s}'
+            d = (K.T(bn) - K.H(bn)).normalized()
+            ax = d.cross(n).normalized()       # girar d hacia n
+            K.girar(bn, ax, ang * k)
+    for j, ang in ((2, 12), (3, 15)):
+        bn = f'finger1-{j}.{s}'
+        d = (K.T(bn) - K.H(bn)).normalized()
+        ax = d.cross(n).normalized()
+        K.girar(bn, ax, ang * k)

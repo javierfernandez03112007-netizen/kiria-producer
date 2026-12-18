@@ -266,17 +266,9 @@ def guardar_apoyo(ob):
 # Signos: +X flexiona cuello/tronco hacia delante y dobla la rodilla; −X flexiona la cadera; +Y inclina la cabeza hacia
 # el hombro izquierdo; +Z gira la cara a la izquierda (y la pierna izquierda hacia fuera).
 def dedos(K, s, k=1.0):
-    """Dedos relajados (semiflexionados) — k = 0 rectos, 1 relajados, 2 puño."""
-    eje = Vector((1, 0, 0))
-    for i in range(1, 6):
-        for j in (1, 2, 3):
-            b = f'finger{i}-{j}.{s}'
-            if b not in K.bones:
-                continue
-            ang = (12 + 8 * j) * k if i > 1 else 8 * k
-            # eje de flexión: perpendicular al dedo y a la normal de la palma (≈ el eje lateral del hueso)
-            bx = (K.D(b) @ (K.bones[b].matrix_local.to_3x3() @ Vector((1, 0, 0)))).normalized()
-            K.girar(b, bx, ang if s == 'L' else ang)
+    """Dedos relajados (semiflexionados hacia la palma) — k = 0 rectos, 1 relajados, 2 puño."""
+    import persona
+    persona.dedos_mano(K, s, 0.55 * k)
 
 
 def tumbado(K, brazos='lado'):
@@ -326,8 +318,9 @@ def pose_de_lado(K, lat=0.0, lado=1):
     # brazo de abajo: hacia delante, el codo doblado, la mano cerca de la cara; el de arriba, apoyado delante del pecho
     K.apuntar(f'upperarm01.{lo}', f'lowerarm01.{lo}', (sx * 0.15, -1.0, 0.05))
     K.apuntar(f'lowerarm01.{lo}', f'wrist.{lo}', (-sx * 0.25, -0.35, 1.0))
-    K.apuntar(f'upperarm01.{hi}', f'lowerarm01.{hi}', (-sx * 0.15, -0.55, -0.75))
-    K.apuntar(f'lowerarm01.{hi}', f'wrist.{hi}', (sx * 0.30, -0.85, 0.05))
+    # (en estos ejes, +X·sx es «hacia la cama»): el brazo de arriba cae delante del pecho y la mano descansa en la sábana
+    K.apuntar(f'upperarm01.{hi}', f'lowerarm01.{hi}', (sx * 0.50, -0.62, -0.60))
+    K.apuntar(f'lowerarm01.{hi}', f'wrist.{hi}', (sx * 0.75, -0.62, 0.15))
     dedos(K, 'L', 1.1)
     dedos(K, 'R', 1.1)
     cuello(K, 8, lat * sx, 0)
@@ -338,7 +331,7 @@ def pose_sentado_nuca(K, t):
     K.reset()
     s1 = _ss(t / 0.75)                               # sube el tronco
     s2 = _ss((t - 0.45) / 0.55)                      # la mano va a la nuca
-    a = 82 * s1
+    a = 98 * s1
     K.girar('root', (1, 0, 0), a * 0.55)
     K.girar('spine05', (1, 0, 0), a * 0.15)
     K.girar('spine04', (1, 0, 0), a * 0.10)
@@ -410,7 +403,7 @@ def resolver_tumbado(K, S, apoyo, rotacion, flexiones, poner, y_cabeza, x_cabeza
             Q = Q0 + tr
             pc, _ = penetracion(Q, S.cabeza, apoyo)
             pn, _ = penetracion(Q, S.cuello, apoyo)
-            E = ((pc - hund_cab) / 0.003) ** 2 + (max(pn - hund_cuello, 0) / 0.002) ** 2 + (dy / 0.04) ** 2
+            E = ((pc - hund_cab) / 0.002) ** 2 + (max(pn - hund_cuello, 0) / 0.002) ** 2 + (dy / 0.04) ** 2
             if pn < hund_cuello - 0.01:
                 E += ((hund_cuello - 0.01 - pn) / 0.01) ** 2          # el cuello sin apoyo, peor
             if extra:
@@ -431,10 +424,12 @@ _CACHE = {}
 def _ctx(P):
     arm = P.arm if hasattr(P, 'arm') else P[0]
     body = P.cuerpo if hasattr(P, 'cuerpo') else P[1]
-    key = arm.name
-    if key not in _CACHE:
-        _CACHE[key] = (Cuerpo(arm), Muestra(body))
-    return arm, body, _CACHE[key][0], _CACHE[key][1]
+    key = (arm.as_pointer(), body.as_pointer(), arm.name, body.name)
+    if _CACHE.get('clave') != key:                 # otra persona (o escena nueva): no reutilizar nada
+        _CACHE.clear()
+        _CACHE['clave'] = key
+        _CACHE['ctx'] = (Cuerpo(arm), Muestra(body))
+    return arm, body, _CACHE['ctx'][0], _CACHE['ctx'][1]
 
 
 def _aplicar(arm, K, Mobj):
@@ -448,8 +443,8 @@ def resolver(nombre, t, P, apoyo=None, lado=1):
     arm, body, K, S = _ctx(P)
     ap = apoyo if apoyo is not None else Apoyo()
     if nombre == 'boca_arriba':
-        ang, M, E = resolver_tumbado(K, S, ap, _rx(-90), np.arange(-24, 24.1, 1.5), pose_boca_arriba, ORIGEN_ALMOHADA[1] + 0.005,
-                                    hund_cuello=0.012)
+        ang, M, E = resolver_tumbado(K, S, ap, _rx(-90), np.arange(-6, 24.1, 1.5), pose_boca_arriba, ORIGEN_ALMOHADA[1] + 0.005,
+                                    hund_cuello=0.02)
         return K, M, {'flexion_cuello': ang, 'error': E}
     if nombre == 'de_lado':
         rotac = _ry(90 * lado) @ _rx(-90)
