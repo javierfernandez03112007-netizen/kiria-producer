@@ -149,6 +149,15 @@ def _conformar(v, f, margen, iters=4):
             D = 0.5 * D + 0.5 * (Aj @ D) / deg[:, None]
             D = np.where((empuje > 0)[:, None] & (np.linalg.norm(D, axis=1) < empuje)[:, None], -nn * empuje[:, None], D)
         v = v + D
+        movido = np.linalg.norm(D, axis=1) > 1e-5
+        if movido.any():     # alisa la zona movida (sin arrugas) y la de alrededor
+            zona = (Aj @ movido.astype(float)) > 0
+            zona |= movido
+            for _ in range(6):
+                L = (Aj @ v) / deg[:, None]
+                v = np.where(zona[:, None], 0.5 * v + 0.5 * L, v)
+    d, nn = dist_piel(v)
+    v = v - nn * np.maximum(d + margen, 0)[:, None]
     return v
 
 
@@ -368,6 +377,7 @@ def mat_musculo(nombre):
     sc = _n(nt, 'ShaderNodeVectorMath', op='SCALE')
     _in(nt, sc, 0, fibn); _in(nt, sc, 'Scale', _mat(nt, 'MULTIPLY', a, 0.96))
     q = _mat(nt, 'SUBTRACT', rest, sc.outputs['Vector'], vec=True)
+    tendon = _n(nt, 'ShaderNodeAttribute', attribute_name='tendon').outputs['Fac']
     fasc = _n(nt, 'ShaderNodeTexVoronoi', feature='DISTANCE_TO_EDGE')
     _in(nt, fasc, 'Vector', q); _in(nt, fasc, 'Scale', 260.0)
     fina = _n(nt, 'ShaderNodeTexNoise')
@@ -382,6 +392,8 @@ def mat_musculo(nombre):
     contraste = _mat(nt, 'ADD', 0.55, _mat(nt, 'MULTIPLY', ten.outputs[0], 0.35))
     f = _mat(nt, 'POWER', rel, _mat(nt, 'DIVIDE', 1.0, contraste))
     col = _mix(nt, f, surco_col, viva)
+    # tendones y aponeurosis: blanco nacarado con la fibra apenas marcada
+    col = _mix(nt, tendon, col, _mix(nt, _mat(nt, 'MULTIPLY', fina.outputs['Fac'], 0.5), (0.80, 0.74, 0.68, 1), (0.66, 0.58, 0.54, 1)))
     bump = _n(nt, 'ShaderNodeBump')
     _in(nt, bump, 'Strength', _mat(nt, 'ADD', 0.25, _mat(nt, 'MULTIPLY', ten.outputs[0], 0.25)))
     _in(nt, bump, 'Distance', 0.0006); _in(nt, bump, 'Height', rel)
@@ -704,6 +716,23 @@ def _fibras(nombre, V):
     return np.repeat(ax[None], len(V), 0), s, c
 
 
+def _tendones(nombre, V, s):
+    """0 = carne, 1 = tendón: los extremos de cada músculo y, en el trapecio, la aponeurosis en rombo de C6–T3."""
+    def ss(x):
+        x = np.clip(x, 0, 1)
+        return x * x * (3 - 2 * x)
+    if nombre.startswith('trapecio'):
+        ax = np.abs(V[:, 0])
+        zc = 1.505
+        rombo = ax + 0.55 * np.abs(V[:, 2] - zc)
+        t = 1 - ss((rombo - 0.020) / 0.008)
+        t = np.maximum(t, (1 - ss((ax - 0.0012) / 0.0018)) * 0.8)      # línea media fina (rafe)
+        return t
+    if nombre.startswith(('esplenio', 'semiespinoso')):
+        return 1 - ss((s - 0.0) / 0.08)
+    return np.maximum(1 - ss(s / 0.07), 1 - ss((1 - s) / 0.07))
+
+
 def _forma_tensa(ob, d, s, V):
     """Clave de forma «tenso»: el vientre se abomba ≈ 1,4 mm y el músculo se acorta un 3 % hacia su centro."""
     me = ob.data
@@ -797,6 +826,7 @@ def construir(arm, cuerpo=None, col=None, cuerpo_piel=True, contexto=True):
         ob.data.materials.append(mm)
         d, s, c0 = _fibras(n, v)
         atributo(ob.data, 'rest', v); atributo(ob.data, 'fibra', d); atributo(ob.data, 'rloc', v - c0)
+        atributo(ob.data, 'tendon', _tendones(n, v, s), 'FLOAT')
         _forma_tensa(ob, d, s, v)
         # los de delante (esternocleidomastoideo, esófago) siguen más a la piel: al doblar, la garganta se comprime
         _aplicar_pesos(ob, arm, pesos_blandos(v, hondo=0.02 if n.startswith(('esternocleido', 'esofago')) else 0.012))

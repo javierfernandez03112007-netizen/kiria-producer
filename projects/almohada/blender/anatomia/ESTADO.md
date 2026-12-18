@@ -48,7 +48,10 @@ AN.angulo_cuello(A)                                 # comprobación: flexión de
 
 ## Tiempos (CPU de 4 núcleos, Cycles + OIDN)
 - 540×960, 32 muestras: 12–27 s por fotograma (según lo que ocupe el cuello en pantalla). `construir`: ≈ 6 s.
-- 1080×1920: ver abajo (medido con `muestras.py posturas --pose cuello_doblado_alta --cerca --res 1080 --spp 128`).
+- **1080×1920, 128 muestras: 342 s por fotograma** (plano lateral de cerca con la piel abierta, `muestras.py posturas --pose
+  cuello_doblado_alta --cerca --res 1080 --spp 128`; la muestra `postura_cuello_doblado_alta_cerca.jpg` es ese render). Con 64
+  muestras y OIDN, ≈ 170 s (el ruido lo limpia bien: las fibras son textura, no geometría).
+- Las piezas de anatomía solo cuestan cuando se ven: en los planos sin ventana, `AN.mostrar(A, list(A['obj']), False)`.
 
 ## Muestras (`muestras/`)
 `columna.jpg` (columna sola, con la cara), `postura_*_cerca.jpg` (doblado / hundido / en línea sobre la almohada provisional),
@@ -56,6 +59,9 @@ AN.angulo_cuello(A)                                 # comprobación: flexión de
 `persona_*.jpg` (con el esqueleto y las poses de la persona).
 
 ## Lo que falta / avisos
+- Tendones y aponeurosis en blanco nacarado (rombo del trapecio en C7–T1, extremos de cada músculo). En la línea media de la
+  nuca, abajo (T1–T2), se ven dos manchitas rojas entre los dos trapecios (la punta de una apófisis espinosa): en un plano de
+  la nuca muy cerca, tapar con el rombo un poco más grande (`_tendones`).
 - La cara de MakeHuman no coincide con la de BodyParts3D: con piel no se ponen mandíbula ni huesos de la cara (no se ven: la
   ventana es del cuello). Sin piel (`columna.jpg`) sí.
 - El tórax de BodyParts3D es más grueso que el de MakeHuman: el esternón y las costillas no se ponen (no se ven) y la base del
