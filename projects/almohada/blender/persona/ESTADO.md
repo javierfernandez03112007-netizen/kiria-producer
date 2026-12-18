@@ -59,3 +59,22 @@ M = persona.mano_derecha(k=0.3)          # mano y antebrazo sueltos; persona.pos
 - Colchón y dormitorio de las muestras: provisionales (`escena.py`); el bueno es el de `alm-dormitorio`.
 - Pelo, cejas, barba y pestañas se pegan a la piel con «Deform Curves on Surface» (siguen a cualquier pose y a los
   párpados); si ese nodo fallara, se cuelgan del hueso de la cabeza (aviso en la consola).
+
+## Planos E y G animados (`planos_eg.py`) — LISTO
+```python
+E = planos_eg.montar('E')        # o 'G'. ≈ 1,5 min (persona + dormitorio de noche con la lámpara + edredón + almohada del JSON)
+planos_eg.plano('E', f, E)       # f = fotograma del vídeo a 30 fps: E 374–496 (12,48–16,56 s), G 581–681 (19,36–22,72 s)
+D.render('sal.jpg', E['cam'])
+```
+- Línea de órdenes: `DORMITORIO=<worktree de alm-dormitorio>/projects/almohada/blender/dormitorio /opt/bpy/bin/python planos_eg.py E 380,406,446 muestras/planos/plano [pct] [spp]`
+  (por defecto lee el dormitorio de `/tmp/alm-dormitorio`). La almohada es `dormitorio.almohada_provisional()` (el JSON de
+  la forma): al llegar la definitiva solo cambia ese archivo, y el apoyo de las poses se mide sobre esa misma malla.
+- **E**: se tumba desde medio incorporado (`incorporarse_nuca` t = 0,32, mezclado con `boca_arriba`); la cabeza entra en el
+  hueco a «hueco» (13,52) con un acercamiento de cámara; cierra los ojos 0,3 s después. A «contorno» (14,72) la cámara baja a
+  una vista lateral a la altura de la almohada con el contorno bajo la nuca (el corte de anatomía, de la máquina de anatomía).
+- **G**: boca arriba; `girar` de «de» (20,56 − 0,15) a «alas» (21,60): la cabeza acaba en el ala x = +0,20; la cámara pasa
+  a estar de frente a la cara. El brazo de abajo se desliza por la sábana.
+- **Gancho de la espuma**: `E['hundir_bajo'] = f(E, f, apoyo)`; se llama en cada fotograma con `apoyo` = dónde y cuánto entra
+  la cabeza (y el cuello) en la almohada (`planos_eg.apoyo_actual(E)`).
+- Muestras: `muestras/planos/plano_E_380/406/446.jpg`, `plano_G_595/625/656.jpg` (540×960, 48 muestras): ≈ 95 s cada una.
+- Arreglado: la muestra del solucionador ya no lee grupos que no son huesos (`piel_visible`): se puede posar con la ropa puesta.

@@ -149,9 +149,12 @@ class Muestra:
         names = [g.name for g in cuerpo.vertex_groups]
         W = np.zeros((len(idx), len(names)))
         pos = {v: i for i, v in enumerate(idx)}
+        huesos = set(cuerpo.parent.data.bones.keys()) if cuerpo.parent and cuerpo.parent.type == 'ARMATURE' else None
+        valido = [huesos is None or nm in huesos for nm in names]     # fuera 'piel_visible' y demás grupos que no son huesos
         for v in idx:
             for ge in me.vertices[int(v)].groups:
-                W[pos[v], ge.group] = ge.weight
+                if valido[ge.group]:
+                    W[pos[v], ge.group] = ge.weight
         W /= np.maximum(W.sum(1, keepdims=True), 1e-9)
         self.W, self.names = W, names
         self.idx = idx
