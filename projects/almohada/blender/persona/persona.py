@@ -1319,3 +1319,10 @@ def dedos_mano(K, s, k, abrir=0.0):
         d = (K.T(bn) - K.H(bn)).normalized()
         ax = d.cross(n).normalized()
         K.girar(bn, ax, ang * k)
+
+
+def posar(nombre, t=1.0, P=None, **kw):
+    """Las poses de CONTRATO.md (las hace poses.py): boca_arriba, de_lado, girar, cuello_doblado_alta, cuello_hundido,
+    incorporarse_nuca. t de 0 a 1 en las animadas. Devuelve lo resuelto (ángulo del cuello, hundimientos…)."""
+    import poses
+    return poses.posar(nombre, t, P, **kw)
