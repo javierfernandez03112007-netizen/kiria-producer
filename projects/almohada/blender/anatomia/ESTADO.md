@@ -1,5 +1,21 @@
 # Anatomía del cuello (máquina «Almohada · anatomía», rama `alm-anatomia`)
 
+## LISTO (2.ª ronda, arreglos de la sesión principal del 18-12)
+1. **Dentro de la persona de verdad** (alm-persona 83c93c6): `P = persona.construir_persona()`, `A = AN.construir(P.arm,
+   P.cuerpo, extras=[P.objs.get('camiseta')])`, `persona.posar(...)`. Muestras `persona_plano_a.jpg` (almohada alta, 38°),
+   `persona_en_linea.jpg` (boca arriba en la provisional), `persona_nuca.jpg` (plano C) — `prueba_persona.py`.
+2. **Piel translúcida con fundido suave de 2,5 cm** (sin borde duro, sin grosor ni pared beige; queda un velo del 10 %). Mismas
+   funciones y llamadas: `revelar`, `tension`, `marcar_nuca`, `vista_lateral` (no han cambiado de nombre ni de argumentos).
+3. **Discos**: fibrocartílago blanco azulado, translúcido (mucha dispersión + algo de transmisión), láminas finas; su forma
+   de riñón es la de la malla. La tráquea y el tiroides (los «cilindros blancos con anillos») tienen ahora su material rosado.
+4. **Fuera la hebra que colgaba bajo T3** (esófago) y los bordes deshilachados: los tejidos blandos se cortan en T2/T3
+   (`Z_CORTE`), por debajo de la zona translúcida.
+5. Caras a media distancia en las muestras.
+- **Aviso para la persona**: con ropa (`construir_persona()` por defecto), `poses.posar('cuello_doblado_alta'|'boca_arriba')`
+  no encuentra el apoyo (`punto_cabeza: None`, error ≈ 273.000, flexión −10°). Pasa también SIN la anatomía: es de su rama.
+  Con `ropa=False` sale bien (38°). Mis muestras tumbadas van sin ropa por eso.
+- La mancha gris en la mejilla de las muestras es la sombra de barba de la persona, no la ventana.
+
 ## Qué hay
 - `anatomia.py`: base del cráneo y bóveda (occipital, parietales, temporales, frontal, esfenoides), C1–C7 (atlas, axis…, con
   cuerpo, apófisis espinosa y transversas: son las mallas reales de BodyParts3D), T1–T3, discos C2/C3 … T3/T4, hioides,
@@ -31,8 +47,8 @@ AN.angulo_cuello(A)                                 # comprobación: flexión de
   cuerpo con el grupo de nodos `revelar_piel`. **Si la ropa (cuello de la camiseta) o el pelo llegan a la ventana**, hay que
   envolver también su material: `AN.envolver_piel(mat)`, darle a ese objeto el atributo `rest` (sus vértices en reposo, en el
   espacio del esqueleto) y añadirlo a `A['pieles_extra']` si se quiere que `revelar` lo encuentre.
-- La ventana: esfera alrededor de un punto del cuello en reposo (`CENTROS` en `anatomia.py`); su radio crece con t (suavizado).
-  Borde: franja de 3,5 mm de dermis amarillenta, sin brillo; por dentro (caras traseras de la piel) carne roja oscura.
+- La zona translúcida: elipsoide alrededor de un punto del cuello en reposo (`CENTROS` en `anatomia.py`), crece y se aclara con t;
+  fundido `FUNDIDO` = 2,5 cm, velo `VELO` = 10 %. Por dentro (caras traseras fuera de la zona) carne roja oscura.
 
 ## Cómo sigue el esqueleto (importante para la persona)
 - Cráneo → hueso `head`. T1–T3 → `spine01`. Clavículas → `clavicle.L/R`; escápulas → `shoulder01.L/R`.

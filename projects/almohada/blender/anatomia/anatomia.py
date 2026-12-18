@@ -82,6 +82,7 @@ WARP = dict(a=math.radians(3.0), piv_z=1.62, piv_y=-0.046, alto=0.14, za=1.56, z
 BLANDOS_MARGEN = 0.003      # grasa + piel mínima sobre los músculos
 _CACHE = {}
 CRANEO_C = np.array([0.0, -0.062, 1.70])
+Z_CORTE = 1.455     # reposo: altura de T2/T3; por debajo no se ve nada (la ventana acaba antes)
 
 
 def _warp(p):
@@ -172,6 +173,11 @@ def pieza(nombre, blando=False):
         v = CRANEO_C + (v - CRANEO_C) * np.array([0.93, 0.955, 0.955])
         if nombre.startswith('temporal'):
             v[:, 0] = CRANEO_C[0] + (v[:, 0] - CRANEO_C[0]) * 0.96
+    if blando:   # nada que cuelgue por debajo de T3 (el esófago y los músculos siguen hacia el tórax): se cortan
+        zc = Z_CORTE - (0.035 if nombre.startswith('trapecio') else 0.0)
+        f = f[v[f].mean(1)[:, 2] > zc]
+        usados = np.unique(f); mapa = -np.ones(len(v), int); mapa[usados] = np.arange(len(usados))
+        v, f = v[usados], mapa[f]
     if blando or nombre.startswith('clavicula') or nombre in ('parietal_d', 'parietal_i', 'frontal', 'temporal_d', 'temporal_i'):
         v = _conformar(v, f, BLANDOS_MARGEN if blando else (0.004 if nombre.startswith('clavicula') else 0.0025))
     _CACHE[key] = (v, f)
@@ -345,7 +351,8 @@ def mat_hueso(nombre='hueso', color=(0.70, 0.60, 0.45)):
 
 
 def mat_disco():
-    """Disco intervertebral: anillo fibroso blanco perlado con algo de azul (cartílago), láminas concéntricas muy suaves."""
+    """Disco intervertebral: fibrocartílago blanco azulado, algo translúcido (mucha dispersión), con las láminas
+    concéntricas del anillo fibroso muy finas (la forma de riñón es la de la malla de BodyParts3D)."""
     m = bpy.data.materials.get('disco')
     if m:
         return m
@@ -353,9 +360,30 @@ def mat_disco():
     nt = _nt(m)
     rest = _n(nt, 'ShaderNodeAttribute', attribute_name='rest').outputs['Vector']
     lam = _n(nt, 'ShaderNodeTexWave', wave_type='RINGS', rings_direction='Z')
-    _in(nt, lam, 'Vector', rest); _in(nt, lam, 'Scale', 70.0); _in(nt, lam, 'Distortion', 2.0)
-    col = _mix(nt, _mat(nt, 'MULTIPLY', lam.outputs['Fac'], 0.25), (0.78, 0.82, 0.86, 1), (0.62, 0.68, 0.76, 1))
-    p = _principled(nt, **{'Base Color': col, 'Roughness': 0.32, 'Subsurface Weight': 0.35, 'Subsurface Scale': 0.003})
+    _in(nt, lam, 'Vector', rest); _in(nt, lam, 'Scale', 260.0); _in(nt, lam, 'Distortion', 1.2)
+    _in(nt, lam, 'Detail', 1.0)
+    col = _mix(nt, _mat(nt, 'MULTIPLY', lam.outputs['Fac'], 0.18), (0.66, 0.74, 0.84, 1), (0.52, 0.60, 0.74, 1))
+    bump = _n(nt, 'ShaderNodeBump'); _in(nt, bump, 'Strength', 0.08); _in(nt, bump, 'Distance', 0.0002)
+    _in(nt, bump, 'Height', lam.outputs['Fac'])
+    p = _principled(nt, **{'Base Color': col, 'Roughness': 0.30, 'Subsurface Weight': 0.85, 'Subsurface Scale': 0.004,
+                          'Transmission Weight': 0.12, 'Coat Weight': 0.15, 'Coat Roughness': 0.2,
+                          'Normal': bump.outputs['Normal']})
+    p.inputs['Subsurface Radius'].default_value = (0.7, 0.85, 1.0)
+    out = _n(nt, 'ShaderNodeOutputMaterial')
+    nt.links.new(p.outputs[0], out.inputs[0])
+    return m
+
+
+def mat_traquea():
+    """Tráquea y tiroides: cartílago blanco rosado bajo una mucosa fina, sin brillo de plástico."""
+    m = bpy.data.materials.get('traquea')
+    if m:
+        return m
+    m = bpy.data.materials.new('traquea')
+    nt = _nt(m)
+    p = _principled(nt, **{'Base Color': (0.62, 0.44, 0.40, 1), 'Roughness': 0.45, 'Subsurface Weight': 0.5,
+                          'Subsurface Scale': 0.004})
+    p.inputs['Subsurface Radius'].default_value = (1.0, 0.45, 0.35)
     out = _n(nt, 'ShaderNodeOutputMaterial')
     nt.links.new(p.outputs[0], out.inputs[0])
     return m
@@ -405,11 +433,15 @@ def mat_musculo(nombre):
     return m
 
 
+FUNDIDO = 0.025      # ancho del fundido suave del borde (m)
+VELO = 0.10          # lo que queda de piel en el centro (un velo translúcido, no un agujero)
+
+
 def grupo_revelar():
-    """Grupo de nodos «revelar_piel» (entrada Shader = la piel; salida Shader): dentro de una esfera alrededor de
-    «centro» (coordenadas de reposo del cuerpo, atributo «rest») de radio t·radio la piel desaparece con un borde
-    limpio (una franja fina de dermis y grasa amarillenta, sin brillo). Por dentro (caras traseras) la carne es roja
-    oscura, para que el hueco se lea como cuerpo y no como una cáscara."""
+    """Grupo de nodos «revelar_piel» (entrada Shader = la piel; salida Shader): alrededor de «centro» (coordenadas de
+    reposo del cuerpo, atributo «rest») la piel se vuelve translúcida — queda un velo del VELO % — con un fundido suave de
+    FUNDIDO (2,5 cm) hacia la piel normal: sin borde duro, sin grosor ni pared. La zona crece y se aclara con t.
+    Por dentro (caras traseras fuera de la zona) la carne es roja oscura."""
     g = bpy.data.node_groups.get('revelar_piel')
     if g:
         return g
@@ -427,21 +459,19 @@ def grupo_revelar():
     rest = _n(nt, 'ShaderNodeAttribute', attribute_name='rest').outputs['Vector']
     dv = _mat(nt, 'DIVIDE', _mat(nt, 'SUBTRACT', rest, c.outputs[0], vec=True), esc.outputs[0], vec=True)
     d = _mat(nt, 'LENGTH', dv, vec=True)
-    R = _mat(nt, 'MULTIPLY', t.outputs[0], r.outputs[0])
-    dentro = _mat(nt, 'LESS_THAN', d, R)
-    borde = _mat(nt, 'MULTIPLY', _mat(nt, 'LESS_THAN', d, _mat(nt, 'ADD', R, 0.0035)),
-                 _mat(nt, 'GREATER_THAN', t.outputs[0], 0.001))
+    # radio exterior: crece de 0,4·radio a radio (+ fundido); dentro, transparencia = t·(1 − VELO)
+    R = _mat(nt, 'ADD', _mat(nt, 'MULTIPLY', r.outputs[0], _mat(nt, 'ADD', 0.4, _mat(nt, 'MULTIPLY', t.outputs[0], 0.6))), FUNDIDO)
+    mr = _n(nt, 'ShaderNodeMapRange', interpolation_type='SMOOTHERSTEP')
+    _in(nt, mr, 'Value', d); _in(nt, mr, 1, _mat(nt, 'SUBTRACT', R, FUNDIDO)); _in(nt, mr, 2, R)
+    _in(nt, mr, 3, 1.0); _in(nt, mr, 4, 0.0)
+    trans = _mat(nt, 'MULTIPLY', mr.outputs[0], _mat(nt, 'MULTIPLY', t.outputs[0], 1.0 - VELO))
     geo = _n(nt, 'ShaderNodeNewGeometry')
     carne = _principled(nt, **{'Base Color': (0.10, 0.018, 0.015, 1), 'Roughness': 0.7})
-    dermis = _principled(nt, **{'Base Color': (0.78, 0.62, 0.38, 1), 'Roughness': 0.55, 'Subsurface Weight': 0.3,
-                               'Subsurface Scale': 0.002})
-    mx1 = _n(nt, 'ShaderNodeMixShader')
-    _in(nt, mx1, 0, borde); nt.links.new(gi.outputs[0], mx1.inputs[1]); nt.links.new(dermis.outputs[0], mx1.inputs[2])
     mx2 = _n(nt, 'ShaderNodeMixShader')
-    _in(nt, mx2, 0, geo.outputs['Backfacing']); nt.links.new(mx1.outputs[0], mx2.inputs[1]); nt.links.new(carne.outputs[0], mx2.inputs[2])
+    _in(nt, mx2, 0, geo.outputs['Backfacing']); nt.links.new(gi.outputs[0], mx2.inputs[1]); nt.links.new(carne.outputs[0], mx2.inputs[2])
     tr = _n(nt, 'ShaderNodeBsdfTransparent')
     mx3 = _n(nt, 'ShaderNodeMixShader')
-    _in(nt, mx3, 0, dentro); nt.links.new(mx2.outputs[0], mx3.inputs[1]); nt.links.new(tr.outputs[0], mx3.inputs[2])
+    _in(nt, mx3, 0, trans); nt.links.new(mx2.outputs[0], mx3.inputs[1]); nt.links.new(tr.outputs[0], mx3.inputs[2])
     nt.links.new(mx3.outputs[0], go.inputs[0])
     return g
 
@@ -750,7 +780,7 @@ def _forma_tensa(ob, d, s, V):
 
 
 # ------------------------------------------------------------------------------------------------------ construir
-def construir(arm, cuerpo=None, col=None, cuerpo_piel=True, contexto=True):
+def construir(arm, cuerpo=None, col=None, cuerpo_piel=True, contexto=True, extras=()):
     """Crea huesos, discos y músculos dentro del cuerpo, pegados al esqueleto «arm» de MakeHuman (los mismos nombres de
     huesos: head, neck01–03, spine01, clavicle.L/R, shoulder01.L/R…). Cada pieza lleva los pesos de la piel de alrededor
     (pesos_mh): el cráneo va con «head», cada vértebra entera con los pesos de su altura, los discos entre la vértebra de
@@ -811,7 +841,7 @@ def construir(arm, cuerpo=None, col=None, cuerpo_piel=True, contexto=True):
             W[b_] = W.get(b_, 0) + w * s
         _aplicar_pesos(ob, arm, W)
         A['obj'][n] = ob
-    cart = mat_disco()
+    cart = mat_traquea()
     for n in DELANTE[:2]:
         v, f = pieza(n, blando=True)
         ob = malla(n, v, f, col)
@@ -839,6 +869,16 @@ def construir(arm, cuerpo=None, col=None, cuerpo_piel=True, contexto=True):
             cuerpo.data.materials.append(mat_piel_provisional())
         for mt in cuerpo.data.materials:
             envolver_piel(mt)
+    # ropa que llega al cuello (la camiseta de la persona): también translúcida en la zona
+    A['pieles_extra'] = []
+    for ob in extras:
+        if ob is None:
+            continue
+        if 'rest' not in ob.data.attributes:
+            V = np.zeros(len(ob.data.vertices) * 3); ob.data.vertices.foreach_get('co', V)
+            atributo(ob.data, 'rest', V.reshape(-1, 3))
+        for mt in ob.data.materials:
+            envolver_piel(mt); A['pieles_extra'].append(mt)
     return A
 
 
@@ -904,9 +944,10 @@ def angulo_cuello(A):
 # ------------------------------------------------------------------------------------------------------- efectos
 CENTROS = {
     # centro de la ventana en la piel (reposo del cuerpo) y radio final: a un lado del cuello o en la nuca
-    'lado_d': ((-0.055, -0.020, 1.555), 0.075, (1.0, 1.15, 1.15)),
-    'lado_i': ((0.055, -0.020, 1.555), 0.075, (1.0, 1.15, 1.15)),
-    'nuca': ((0.0, 0.035, 1.560), 0.075, (1.35, 1.0, 1.15)),
+    # (sin llegar a la mandíbula ni a la oreja: con piel no hay huesos de la cara detrás)
+    'lado_d': ((-0.055, -0.008, 1.555), 0.062, (1.0, 1.15, 1.15)),
+    'lado_i': ((0.055, -0.008, 1.555), 0.062, (1.0, 1.15, 1.15)),
+    'nuca': ((0.0, 0.035, 1.540), 0.068, (1.6, 1.0, 1.05)),
 }
 
 
@@ -922,7 +963,7 @@ def _ventanas(A):
 
 
 def revelar(A, t, centro='lado_d', frame=None):
-    """La piel del cuello se abre desde el centro hacia fuera (t 0 → 1) con un borde limpio, sin estelas ni brillos.
+    """La piel del cuello se vuelve translúcida desde el centro (t 0 → 1), con un fundido suave de 2,5 cm, sin estelas ni brillos.
     centro: 'lado_d' (lado derecho de la persona), 'lado_i', 'nuca' o (x, y, z) en el reposo del cuerpo."""
     g = grupo_revelar()
     c, r, forma = CENTROS[centro] if isinstance(centro, str) else (centro, 0.085, (1, 1, 1.25))

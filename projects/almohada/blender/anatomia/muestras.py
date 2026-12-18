@@ -104,9 +104,9 @@ def cama_simple():
     return ob
 
 
-def almohada_generica(alto, fondo=0.40, ancho=0.62, blanda=False):
-    """Almohada genérica (no la del cliente): un cojín rectangular redondeado de «alto» m, centrado en y = 0,70."""
-    bpy.ops.mesh.primitive_cube_add(size=1, location=(0, 0.72, 0.55 + alto / 2 - 0.01))
+def almohada_generica(alto, fondo=0.40, ancho=0.62, blanda=False, yc=0.72):
+    """Almohada genérica (no la del cliente): un cojín rectangular redondeado de «alto» m, centrado en y = yc."""
+    bpy.ops.mesh.primitive_cube_add(size=1, location=(0, yc, 0.55 + alto / 2 - 0.01))
     ob = bpy.context.active_object; ob.scale = (ancho, fondo, alto)
     bpy.ops.object.transform_apply(scale=True)
     bev = ob.modifiers.new('b', 'BEVEL'); bev.width = min(alto, fondo) * 0.45; bev.segments = 8
