@@ -8,7 +8,10 @@ from scipy import ndimage as ndi
 import camara
 
 ESC = 0.25
-seg = np.load('seg4.npy'); prof = ndi.gaussian_filter(np.load('profl_770.npy'), 2.0)
+import os as _os0
+_PF = _os0.environ.get('PROF_NPY')          # otra profundidad (p. ej. Depth Pro, en metros → disparidad 1/z)
+FIJA_F = float(_os0.environ.get('FIJA_F', 0))
+seg = np.load('seg4.npy'); prof = ndi.gaussian_filter((1.0 / np.load(_PF)) if _PF else np.load('profl_770.npy'), 2.0)
 h, w = int(round(camara.H0 * ESC)), int(round(camara.W0 * ESC))
 yy = np.minimum(((np.arange(h) + 0.5) / ESC).astype(int), camara.H0 - 1)
 xx = np.minimum(((np.arange(w) + 0.5) / ESC).astype(int), camara.W0 - 1)
@@ -46,6 +49,8 @@ def nube(p, zn, zf):
 
 def coste(x, detalle=False):
     p = dict(zip(CAM, x[:10])); zn, zf = x[10], x[11]
+    if FIJA_F:
+        p['f'] = FIJA_F
     if p['f'] < 500 or p['d'] < 0.5 or not (0.3 < zn < zf - 0.05):
         return 9.0
     r = nube(p, zn, zf)

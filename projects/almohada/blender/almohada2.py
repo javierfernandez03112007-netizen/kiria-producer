@@ -23,7 +23,7 @@ P_MALLA = float(os.environ.get('MALLA', 0.0036))    # paso de los agujeros de la
 
 def modelo(estado, g=0.001):
     return forma2.Modelo(planta=estado['planta'], alturas=estado['alturas'], radios=estado['radios'], ks=estado['ks'], g=g,
-                         inc=estado.get('inc'), kss=estado.get('kss'), fino=estado.get('fino'))
+                         inc=estado.get('inc'), kss=estado.get('kss'), fino=estado.get('fino'), hoyo=estado.get('hoyo'))
 
 
 def malla_sdf(m, paso=0.0018):
@@ -72,7 +72,7 @@ def mat_tela():
         mr.inputs['From Min'].default_value = ancho; mr.inputs['From Max'].default_value = 0.0
         lk.new(d, mr.inputs['Value'])
         return mr.outputs[0]
-    su, sv = surco(u, 0.07), surco(v, 0.07)
+    su, sv = surco(u, float(os.environ.get('SURCO', 0.09))), surco(v, float(os.environ.get('SURCO', 0.09)))
     costura = mate(nt, 'MAXIMUM', su, sv)
     def puntada(a, b):
         w = mate(nt, 'MULTIPLY', b, P_ROMBO / 0.003)
@@ -90,10 +90,10 @@ def mat_tela():
     alt = mate(nt, 'ADD', alt, mate(nt, 'MULTIPLY', hilo, 0.3))
     alt = mate(nt, 'ADD', alt, mate(nt, 'MULTIPLY', ruido.outputs['Fac'], 0.05))
     alt = mate(nt, 'ADD', alt, mate(nt, 'MULTIPLY', ondas.outputs['Fac'], 0.04))
-    bump = N(nt, 'ShaderNodeBump'); bump.inputs['Strength'].default_value = 0.6; bump.inputs['Distance'].default_value = 0.0012
+    bump = N(nt, 'ShaderNodeBump'); bump.inputs['Strength'].default_value = float(os.environ.get('BUMP_TELA', 0.9)); bump.inputs['Distance'].default_value = 0.0015
     lk.new(alt, bump.inputs['Height']); lk.new(bump.outputs[0], bs.inputs['Normal'])
     col = N(nt, 'ShaderNodeMix', data_type='RGBA')
-    col.inputs['A'].default_value = (0.80, 0.815, 0.855, 1); col.inputs['B'].default_value = (0.42, 0.44, 0.48, 1)
+    col.inputs['A'].default_value = (0.84, 0.855, 0.895, 1); col.inputs['B'].default_value = (0.36, 0.38, 0.43, 1)
     lk.new(mate(nt, 'MULTIPLY', costura, 0.85), col.inputs['Factor'])
     lk.new(col.outputs['Result'], bs.inputs['Base Color'])
     return m
@@ -113,10 +113,11 @@ def mat_malla():
     lk.new(uv.outputs[0], mp.inputs['Vector'])
     vo = N(nt, 'ShaderNodeTexVoronoi', feature='F1', voronoi_dimensions='2D')
     vo.inputs['Randomness'].default_value = 0.0
+    vo.inputs['Scale'].default_value = 1.0        # la escala ya va en el Mapping (por defecto el nodo multiplica por 5)
     lk.new(mp.outputs[0], vo.inputs['Vector'])
     # agujero: cerca del centro de la celda (F1 pequeño)
     mr = N(nt, 'ShaderNodeMapRange', interpolation_type='SMOOTHSTEP')
-    mr.inputs['From Min'].default_value = 0.24; mr.inputs['From Max'].default_value = 0.36
+    mr.inputs['From Min'].default_value = 0.27; mr.inputs['From Max'].default_value = 0.38
     lk.new(vo.outputs['Distance'], mr.inputs['Value'])
     hilo = mr.outputs[0]                      # 0 en el agujero, 1 en el hilo
     # fibras finas del hilo
@@ -125,7 +126,7 @@ def mat_malla():
     lk.new(mp.outputs[0], w.inputs['Vector'])
     col = N(nt, 'ShaderNodeMix', data_type='RGBA')
     col.inputs['A'].default_value = (0.006, 0.006, 0.008, 1)
-    col.inputs['B'].default_value = (0.40, 0.405, 0.42, 1)
+    col.inputs['B'].default_value = (0.30, 0.31, 0.335, 1)
     lk.new(hilo, col.inputs['Factor'])
     col2 = N(nt, 'ShaderNodeMix', data_type='RGBA', blend_type='MULTIPLY')
     col2.inputs['Factor'].default_value = 0.25
@@ -136,7 +137,7 @@ def mat_malla():
     mr2 = N(nt, 'ShaderNodeMapRange'); mr2.inputs['From Min'].default_value = 0.55; mr2.inputs['From Max'].default_value = 0.95
     lk.new(lw.outputs['Facing'], mr2.inputs['Value'])
     col3 = N(nt, 'ShaderNodeMix', data_type='RGBA')
-    col3.inputs['B'].default_value = (0.58, 0.59, 0.61, 1)
+    col3.inputs['B'].default_value = (0.50, 0.52, 0.56, 1)
     lk.new(mate(nt, 'MULTIPLY', mr2.outputs[0], 0.8), col3.inputs['Factor'])
     lk.new(col2.outputs['Result'], col3.inputs['A'])
     lk.new(col3.outputs['Result'], bs.inputs['Base Color'])
@@ -158,6 +159,54 @@ def contorno_ordenado(m, n=2400):
     if area < 0:
         p = np.r_[p[:1], p[1:][::-1]]
     return p, L
+
+
+def etiquetas_foto(m, p, seg, P, Nr, esc=0.5, tol=0.007, q_dir=0.30):
+    """Tela (1) o malla (0) de cada punto P (con normal Nr) sacada de la foto: la etiqueta del píxel donde cae si se ve
+    desde la cámara de la foto (y no de canto); si no, la de su reflejo (x → −x), que es la misma almohada. Devuelve
+    (prob_tela, valido): prob suave en [0, 1] y si hubo dato. seg: etiquetas de la foto (0 fondo, 1 tela, 2 malla)."""
+    import camara_foto as K
+    from scipy import ndimage as ndi
+    C, D = K.rayos(p, esc)
+    t = K.trazar(m.sdf, C, D, m.CAJA)
+    _, F, R, U = K.base_camara(p)
+    zmap = np.where(np.isfinite(t), t * (D @ F), np.inf)
+    obj = (seg > 0).astype(float)
+    pt = ndi.gaussian_filter((seg == 1).astype(float), 2.0) / np.maximum(ndi.gaussian_filter(obj, 2.0), 1e-6)
+    dentro = ndi.binary_erosion(seg > 0, iterations=3)
+    cx, cy = K.W0 / 2 + p.get('px', 0.0), K.H0 / 2 + p.get('py', 0.0)
+
+    def mira(Q, NQ):
+        d = Q - C
+        zc = d @ F
+        u = cx + p['f'] * (d @ R) / zc
+        v = cy - p['f'] * (d @ U) / zc
+        iu = np.clip((u * esc).astype(int), 0, zmap.shape[1] - 1); iv = np.clip((v * esc).astype(int), 0, zmap.shape[0] - 1)
+        ju = np.clip(u.astype(int), 0, K.W0 - 1); jv = np.clip(v.astype(int), 0, K.H0 - 1)
+        q = -np.sum(NQ * d, 1) / np.linalg.norm(d, axis=1)                  # de frente = 1, de canto = 0
+        vis = (u >= 0) & (u < K.W0) & (v >= 0) & (v < K.H0) & (zc < zmap[iv, iu] + tol) & dentro[jv, ju]
+        return vis, q, pt[jv, ju]
+    v1, q1, l1 = mira(P, Nr)
+    Pm = P * np.array([-1, 1, 1]); Nm = Nr * np.array([-1, 1, 1])
+    v2, q2, l2 = mira(Pm, Nm)
+    usa1 = v1 & (q1 > q_dir)
+    usa2 = v2 & (q2 > 0.12) & (~usa1)
+    prob = np.where(usa1, l1, np.where(usa2, l2, 0.5))
+    return prob, usa1 | usa2
+
+
+def suavizar_en_malla(me, val, peso, iters=6):
+    """Media de los vecinos (por aristas) repetida: limpia el ruido de la etiqueta sin mover la costura."""
+    import scipy.sparse as sp
+    nv = len(me.vertices)
+    E = np.zeros(len(me.edges) * 2, int); me.edges.foreach_get('vertices', E); E = E.reshape(-1, 2)
+    A = sp.coo_matrix((np.ones(len(E) * 2), (np.r_[E[:, 0], E[:, 1]], np.r_[E[:, 1], E[:, 0]])), shape=(nv, nv)).tocsr()
+    A = A + sp.identity(nv, format='csr')
+    w = peso.astype(float) + 1e-3
+    x = val * w
+    for _ in range(iters):
+        x = A @ x; w = A @ w
+    return x / w
 
 
 def construir(estado, nombre='almohada', paso=0.0018, coleccion=None):
@@ -183,6 +232,17 @@ def construir(estado, nombre='almohada', paso=0.0018, coleccion=None):
     bm.faces.ensure_lookup_table(); bm.verts.ensure_lookup_table()
     cen = np.array([fc.calc_center_median()[:] for fc in bm.faces])
     blanco = m.es_blanco(cen[:, 0], cen[:, 1], cen[:, 2]) & (cen[:, 2] > 0.02)
+    segp = os.environ.get('SEG_FOTO')          # etiquetas de la foto del cliente (fuera del repositorio)
+    if segp and 'cam' in estado:
+        bm.normal_update()
+        Vt = np.array([vv.co[:] for vv in bm.verts]); Nt = np.array([vv.normal[:] for vv in bm.verts])
+        prob, ok = etiquetas_foto(m, estado['cam'], np.load(segp), Vt, Nt)
+        regla = m.es_blanco(Vt[:, 0], Vt[:, 1], Vt[:, 2]).astype(float)
+        prob = np.where(ok, prob, regla)
+        prob = suavizar_en_malla(me, prob, ok * 1.0 + 0.15, iters=int(os.environ.get('SUAVE_COS', 6)))
+        pf = np.array([np.mean([prob[vv.index] for vv in fc.verts]) for fc in bm.faces])
+        blanco = (pf > 0.5) & (cen[:, 2] > 0.02)
+        print('etiquetas de la foto: vértices con dato', round(float(ok.mean()), 3), 'caras de tela', round(float(blanco.mean()), 3))
     for fc, b in zip(bm.faces, blanco):
         fc.material_index = 0 if b else 1
         fc.smooth = True
@@ -190,6 +250,8 @@ def construir(estado, nombre='almohada', paso=0.0018, coleccion=None):
     poly, L = contorno_ordenado(m)
     tree = cKDTree(poly)
     s_of = np.linspace(0, L, len(poly), endpoint=False)
+    Vall = np.array([vv.co[:] for vv in bm.verts])
+    dent_v = np.maximum(-m._muestra(m.D, Vall[:, 0], Vall[:, 1]), 0.0)
     um = bm.loops.layers.uv.new('uv_malla')
     ut = bm.loops.layers.uv.new('uv_tela')
     for fc in bm.faces:
@@ -200,8 +262,10 @@ def construir(estado, nombre='almohada', paso=0.0018, coleccion=None):
         if max(ss) - min(ss) > L / 2:
             ss = [s + L if s < L / 2 else s for s in ss]
         for lp, s in zip(fc.loops, ss):
-            lp[um].uv = (s, lp.vert.co.z)
-            lp[ut].uv = (lp.vert.co.x, lp.vert.co.y)
+            co = lp.vert.co
+            # altura «desenrollada»: en las paredes es z; donde la malla sube por encima (alas), suma lo que se mete hacia dentro
+            lp[um].uv = (s, co.z + dent_v[lp.vert.index])
+            lp[ut].uv = (co.x, co.y)
     bm.to_mesh(me); bm.free()
     me.update()
     tela_superficie(ob, m)

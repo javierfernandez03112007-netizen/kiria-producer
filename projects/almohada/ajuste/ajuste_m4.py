@@ -14,7 +14,7 @@ CAM_SC = np.array([0.02, 0.02, 0.02, 4, 4, 0.2, 3, 200, 20, 20])
 NC = len(CAM)
 NP = len(modelo2.PLANTA_INI)
 import os as _os
-PESOS = dict(cos=0.6, som=0.25, prof=float(_os.environ.get('PROF', 0.35)), grad=float(_os.environ.get('GRAD', 0.25)))
+PESOS = dict(cos=float(_os.environ.get('COS', 0.6)), som=float(_os.environ.get('SOM', 0.25)), prof=float(_os.environ.get('PROF', 0.35)), grad=float(_os.environ.get('GRAD', 0.25)))
 
 
 def empaquetar(e):
@@ -78,7 +78,7 @@ def cargar_ref():
 
 
 def modelo_de(e, g=0.003):
-    return modelo2.Modelo(planta=e['planta'], alturas=e['alturas'], radios=e['radios'], ks=e['ks'], g=g, inc=e.get('inc'), kss=e.get('kss'), fino=e.get('fino'))
+    return modelo2.Modelo(planta=e['planta'], alturas=e['alturas'], radios=e['radios'], ks=e['ks'], g=g, inc=e.get('inc'), kss=e.get('kss'), fino=e.get('fino'), hoyo=e.get('hoyo'))
 
 
 def coste_estado(e, detalle=False, devolver=False):
@@ -172,6 +172,7 @@ if __name__ == '__main__':
     etapa = int(sys.argv[1]); ent = sys.argv[2]; sal = sys.argv[3]
     iters = int(sys.argv[4]) if len(sys.argv) > 4 else 300
     e = json.load(open(ent))
+    FINO = e.get('fino')          # la corrección fina del relieve se conserva tal cual
     v0 = empaquetar(e); sc = escalas()
     n = len(v0)
     libres = np.ones(n, bool)

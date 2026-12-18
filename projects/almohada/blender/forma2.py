@@ -48,7 +48,7 @@ def reflejar(xy, v=None):
 
 
 class Modelo:
-    def __init__(self, planta=PLANTA_INI, alturas=ALT_INI, radios=RAD_INI, ks=1.0, g=0.002, alt_xy=ALT_XY, rad_xy=None, inc=None, kss=None, fino=None):
+    def __init__(self, planta=PLANTA_INI, alturas=ALT_INI, radios=RAD_INI, ks=1.0, g=0.002, alt_xy=ALT_XY, rad_xy=None, inc=None, kss=None, fino=None, hoyo=None):
         self.g = g
         nx, ny = int(round((X1 - X0) / g)) + 1, int(round((Y1 - Y0) / g)) + 1
         self.nx, self.ny = nx, ny
@@ -77,6 +77,11 @@ class Modelo:
             Fg = np.asarray(fino, float)
             fy, fx = (YY - Y0) / 0.01, (XX - X0) / 0.01
             self.H = self.H + ndi.map_coordinates(Fg, [fy.ravel(), fx.ravel()], order=1, mode='nearest').reshape(ny, nx)
+        if hoyo is not None:
+            # hueco central más marcado: campana ancha + «ombligo» estrecho en (0, y0): [y0, A, s, A2, s2]
+            y0, Ah, sh, A2, s2 = (list(hoyo) + [0.0, 0.01])[:5]
+            r2 = XX ** 2 + (YY - y0) ** 2
+            self.H = self.H - Ah * np.exp(-r2 / (2 * sh * sh)) - A2 * np.exp(-r2 / (2 * s2 * s2))
         r_xy = PLANTA_INI if rad_xy is None else rad_xy
         r_xy, r_v = reflejar(np.asarray(r_xy, float), np.asarray(radios, float))
         R = RBFInterpolator(r_xy, r_v, kernel='thin_plate_spline', smoothing=1e-5)(Q).reshape(ny, nx)

@@ -31,7 +31,7 @@ sc.render.film_transparent = False
 
 w = bpy.data.worlds.new('mundo'); sc.world = w
 w.use_nodes = True
-bg = w.node_tree.nodes['Background']; bg.inputs['Color'].default_value = (0.012, 0.018, 0.050, 1)
+bg = w.node_tree.nodes['Background']; bg.inputs['Color'].default_value = (0.010, 0.020, 0.075, 1)
 bg.inputs['Strength'].default_value = 1.0 * E['CIELO']
 
 A = almohada2.construir(est)
@@ -42,7 +42,7 @@ sc.camera = cam
 bpy.ops.mesh.primitive_plane_add(size=8, location=(0, 0, 0))
 suelo = bpy.context.active_object
 ms = bpy.data.materials.new('marino'); ms.use_nodes = True
-b = ms.node_tree.nodes['Principled BSDF']; b.inputs['Base Color'].default_value = (0.005, 0.008, 0.024, 1); b.inputs['Roughness'].default_value = 0.85
+b = ms.node_tree.nodes['Principled BSDF']; b.inputs['Base Color'].default_value = (0.004, 0.010, 0.045, 1); b.inputs['Roughness'].default_value = 0.85
 suelo.data.materials.append(ms)
 
 # dirección de la cámara (para colocar la luz clave cerca de ella, arriba)
@@ -59,12 +59,12 @@ def area(nombre, pos, mira, W, tam, col=(1, 1, 1)):
 
 # clave: grande y suave, por encima y algo a la izquierda de la cámara
 dcam = C / np.linalg.norm(C)
-clave = np.array([dcam[0] * 1.2 - 0.5, dcam[1] * 1.2, 1.9])
-area('clave', clave, (0, 0, 0.06), 52 * E['CLAVE'], 2.2, (1.0, 0.99, 0.98))
+clave = np.array([float(v) for v in os.environ.get('POS_CLAVE', '-1.3,0.25,1.5').split(',')])
+area('clave', clave, (0, 0, 0.06), 52 * E['CLAVE'], float(os.environ.get('TAM_CLAVE', 1.4)), (0.95, 0.97, 1.0))
 # relleno desde la derecha, bajo
-area('relleno', (1.3, -0.9, 0.55), (0, 0, 0.06), 11 * E['RELLENO'], 1.6, (0.90, 0.94, 1.0))
+area('relleno', (1.3, -0.9, 0.55), (0, 0, 0.06), 6 * E['RELLENO'], 1.6, (0.90, 0.94, 1.0))
 # contraluz cálido rasante por detrás a la izquierda (la línea dorada del borde de atrás)
-area('contra', (-0.55, 1.05, 0.20), (0.0, 0.16, 0.12), 30 * E['CONTRA'], 0.5, (1.0, 0.70, 0.38))
+area('contra', (-0.75, 0.95, 0.16), (0.0, 0.20, 0.10), 18 * E['CONTRA'], 0.35, (1.0, 0.70, 0.38))
 # contraluz frío por detrás a la derecha (el resplandor del extremo derecho)
 area('contra2', (0.85, 0.75, 0.45), (0.25, 0.05, 0.10), 15 * E['CONTRA2'], 0.9, (0.92, 0.95, 1.0))
 

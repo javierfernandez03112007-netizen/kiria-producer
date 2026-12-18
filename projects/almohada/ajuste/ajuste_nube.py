@@ -49,7 +49,7 @@ def preparar(cs):
 
 
 def modelo_de(e, g=0.003):
-    return M.Modelo(planta=e['planta'], alturas=e['alturas'], radios=e['radios'], ks=e['ks'], g=g, inc=e.get('inc'), kss=e.get('kss'), fino=e.get('fino'))
+    return M.Modelo(planta=e['planta'], alturas=e['alturas'], radios=e['radios'], ks=e['ks'], g=g, inc=e.get('inc'), kss=e.get('kss'), fino=e.get('fino'), hoyo=e.get('hoyo'))
 
 
 def coste_estado(e, detalle=False):
