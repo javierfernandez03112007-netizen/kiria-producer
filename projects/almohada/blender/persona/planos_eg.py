@@ -99,11 +99,31 @@ def apoyo_actual(E):
     return out
 
 
+ESPUMA = os.environ.get('ESPUMA', '/tmp/alm-espuma/projects/almohada/blender/espuma')
+
+
+def cargar_hundir():
+    """hundir_bajo(E, f, apoyo) de la máquina de la espuma (alm-espuma, espuma/hundir.py) si ya existe; si no, nada."""
+    f = os.path.join(ESPUMA, 'hundir.py')
+    if not os.path.exists(f):
+        print('hundir_bajo: no hay', f, '(la almohada no se hunde todavía)')
+        return None
+    try:
+        if ESPUMA not in sys.path:
+            sys.path.insert(0, ESPUMA)
+        import hundir
+        print('hundir_bajo: cargado de', f)
+        return hundir.hundir_bajo
+    except Exception as e:                 # noqa: BLE001
+        print('hundir_bajo: no se pudo cargar (', e, ')')
+        return None
+
+
 def montar(cual, pct=50, spp=48):
     t0 = time.time()
     D.escena_base(pct=pct, muestras=spp)
     bpy.context.scene.render.fps = FPS
-    E = {'cual': cual, 'hundir_bajo': None}
+    E = {'cual': cual, 'hundir_bajo': cargar_hundir()}
     P = persona.construir_persona(n_pelo=N_PELO)
     E['P'] = P
     A = D.almohada_provisional()
