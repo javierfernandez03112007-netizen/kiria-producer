@@ -62,8 +62,12 @@ def tp(palabra, n=0, despues=0.0):
 
 T = {
     'A0': 0.0, 'doblado': tp('doblado'), 'B0': 3.04, 'alta': tp('alta'), 'o': tp('o', 0, 4.0), 'se_hunde': tp('se', 0, 5.0),
-    'hunde': tp('hunde'), 'C0': 6.32, 'manana': tp('mañana'), 'nuca': tp('nuca'), 'C1': 9.04,
+    'hunde': tp('hunde'), 'C0': 6.32, 'manana': tp('mañana'), 'notas': tp('notas'), 'nuca': tp('nuca'), 'C1': 9.04,
 }
+# zona translúcida de C: la de 'nuca' de la anatomía, corrida 2,8 cm a la izquierda de la persona (+X), lejos de la mano
+c_, r_, f_ = AN.CENTROS['nuca']
+AN.CENTROS['nuca_visible'] = ((c_[0] + 0.028, c_[1], c_[2]), r_, f_)
+NUCA_VISIBLE = 'nuca_visible'
 
 
 def ss(x):
@@ -250,7 +254,7 @@ def montar(cual, pct=50, spp=48):
     sc.render.fps = FPS
     E = {'cual': cual}
     P = construir_persona()
-    A = AN.construir(P.arm, P.cuerpo)
+    A = AN.construir(P.arm, P.cuerpo, extras=[P.objs.get('camiseta')])
     E['P'], E['A'] = P, A
     M = almohada_mutante()
     E['M'] = M
@@ -275,6 +279,8 @@ def montar(cual, pct=50, spp=48):
     R = D.construir_dormitorio('noche' if cual == 'AB' else 'manana', edredon_sobre=[body2],
                                edredon_borde=None if cual == 'AB' else -0.12)
     E['R'] = R
+    if cual == 'C':
+        E['camiseta'] = camiseta_animada(E)
     cd = bpy.data.cameras.new('CAM_' + cual); cd.sensor_fit = 'VERTICAL'; cd.sensor_height = 36.0; cd.dof.use_dof = False
     cd.clip_start = 0.02
     cam = bpy.data.objects.new('CAM_' + cual, cd); D.col().objects.link(cam)
@@ -292,7 +298,131 @@ def frames_C():
 
 def pose_C(E, t):
     """t en segundos del vídeo → t de la pose incorporarse_nuca."""
-    return rampa(t, T['C0'] + 0.15, T['nuca'] - 0.20)
+    return 0.18 + 0.82 * rampa(t, T['C0'], T['nuca'] - 0.20)
+
+
+def camiseta_animada(E):
+    """Simula la camiseta (tela con el cuerpo como colisión) mientras se incorpora: pliegues de verdad. Guarda la malla de
+    cada fotograma del plano C en cache/sim/ (coordenadas del objeto, antes de subdividir y dar grosor)."""
+    P = E['P']
+    cam = P.objs['camiseta']
+    f0, f1 = frames_C()
+    ruta = os.path.join(D.ph.CACHE, 'sim', f'camiseta_C_{f0}_{f1}_{len(cam.data.vertices)}_v2.npy')
+    if os.path.exists(ruta):
+        return np.load(ruta)
+    sc = bpy.context.scene
+    body = P.cuerpo
+    # cuerpo de choque: la piel sin subdividir, con el mismo esqueleto
+    prox_me = body.data.copy()
+    prox = bpy.data.objects.new('choque_camiseta', prox_me); sc.collection.objects.link(prox)
+    if prox_me.shape_keys:
+        prox.shape_key_clear()
+    bm = bmesh.new(); bm.from_mesh(prox_me)
+    bmesh.ops.unsubdivide(bm, verts=bm.verts[:], iterations=2)
+    bm.to_mesh(prox_me); bm.free()
+    for vg in body.vertex_groups:
+        prox.vertex_groups.new(name=vg.name)
+    prox.parent = P.arm
+    am = prox.modifiers.new('Armature', 'ARMATURE'); am.object = P.arm; am.use_deform_preserve_volume = True
+    prox.hide_render = True
+    prox.modifiers.new('choque', 'COLLISION')
+    prox.collision.thickness_outer = 0.008; prox.collision.cloth_friction = 6
+    # sujeción: cuello y hombros siguen al cuerpo; el resto, libre (pliegues en la tripa y la espalda al sentarse)
+    X = np.zeros(len(cam.data.vertices) * 3, np.float32)
+    cam.data.attributes['rest'].data.foreach_get('vector', X)
+    X = X.reshape(-1, 3)
+    w = 0.25 + 0.75 * np.clip((X[:, 2] - (X[:, 2].max() - 0.20)) / 0.12, 0, 1)   # todo algo sujeto; cuello y hombros, del todo
+    vg = cam.vertex_groups.new(name='sujeta_tela')
+    for i, wi in enumerate(w):
+        if wi > 0:
+            vg.add([i], float(wi), 'REPLACE')
+    cl = cam.modifiers.new('tela', 'CLOTH')
+    i_arm = [m.name for m in cam.modifiers].index('Armature')
+    while [m.name for m in cam.modifiers].index('tela') > i_arm + 1:
+        with bpy.context.temp_override(object=cam):
+            bpy.ops.object.modifier_move_up(modifier='tela')
+    st = cl.settings
+    for k, v in dict(mass=0.15, tension_stiffness=12, compression_stiffness=12, shear_stiffness=4,
+                     bending_stiffness=0.08, air_damping=3.0, tension_damping=5, pin_stiffness=1.0, quality=8).items():
+        setattr(st, k, v)
+    st.vertex_group_mass = 'sujeta_tela'
+    cs = cl.collision_settings
+    cs.use_collision = True; cs.distance_min = 0.005; cs.collision_quality = 3; cs.use_self_collision = False
+    apagar = [m for m in cam.modifiers if m.type in ('SUBSURF', 'SOLIDIFY')]
+    for m in apagar:
+        m.show_viewport = False
+    pre = 10
+    n = f1 - f0 + 1
+    cl.point_cache.frame_start = 1; cl.point_cache.frame_end = pre + n + 1
+    sc.frame_start, sc.frame_end = 1, pre + n + 1
+    out = []
+    t1 = time.time()
+    for k in range(1, pre + n + 1):
+        f = f0 + max(0, k - pre - 1)
+        P.respirar(0.5 + 0.5 * math.sin(2 * math.pi * (f / FPS) / 4.2))
+        poses.posar('incorporarse_nuca', pose_C(E, f / FPS), P, apoyo=E['apoyo'])
+        sc.frame_set(k)
+        if k > pre:
+            e = cam.evaluated_get(bpy.context.evaluated_depsgraph_get())
+            out.append(np.array([v.co[:] for v in e.data.vertices], np.float32))
+    print('camiseta simulada', n, 'fotogramas', round(time.time() - t1, 1), 's')
+    cam.modifiers.remove(cl)
+    for m in apagar:
+        m.show_viewport = True
+    bpy.data.objects.remove(prox)
+    sc.frame_set(1)
+    out = np.array(out)
+    np.save(ruta, out)
+    return out
+
+
+def poner_camiseta(E, f):
+    """Pone la camiseta simulada del fotograma f: la malla resultante en la forma base y sin lo que la deformaba."""
+    cam = E['P'].objs['camiseta']
+    f0, _ = frames_C()
+    C = E['camiseta'][int(np.clip(f - f0, 0, len(E['camiseta']) - 1))]
+    if not E.get('camiseta_lista'):
+        src = cam.data.shape_keys.key_blocks[0].data if cam.data.shape_keys else cam.data.vertices
+        B = np.zeros(len(src) * 3, np.float32); src.foreach_get('co', B)
+        E['camiseta_base'] = B.reshape(-1, 3)
+        for i, m in enumerate(cam.modifiers):
+            if m.type not in ('SUBSURF', 'SOLIDIFY'):
+                m.show_viewport = m.show_render = False
+        if cam.data.shape_keys:
+            for kb in cam.data.shape_keys.key_blocks[1:]:
+                kb.mute = True
+        E['camiseta_lista'] = True
+    # lo que deja el esqueleto en este fotograma (con los modificadores de siempre) → la tela simulada no se aparta de ahí
+    # más de LIMITE: se quedan los pliegues y nada se escapa
+    mods = [m for m in cam.modifiers if m.type not in ('SUBSURF', 'SOLIDIFY')]
+    finos = [m for m in cam.modifiers if m.type in ('SUBSURF', 'SOLIDIFY')]
+    for m in mods:
+        m.show_viewport = True
+    for m in finos:
+        m.show_viewport = False
+    if cam.data.shape_keys:
+        for kb in cam.data.shape_keys.key_blocks[1:]:
+            kb.mute = False
+        cam.data.shape_keys.key_blocks[0].data.foreach_set('co', E['camiseta_base'].ravel())
+    bpy.context.view_layer.update()
+    e = cam.evaluated_get(bpy.context.evaluated_depsgraph_get())
+    Ar = np.array([v.co[:] for v in e.data.vertices], np.float32)
+    for m in mods:
+        m.show_viewport = False
+    for m in finos:
+        m.show_viewport = True
+    if cam.data.shape_keys:
+        for kb in cam.data.shape_keys.key_blocks[1:]:
+            kb.mute = True
+    d = C - Ar
+    n = np.linalg.norm(d, axis=1, keepdims=True)
+    LIMITE = 0.015
+    d = d * (LIMITE * np.tanh(n / LIMITE) / np.maximum(n, 1e-9))
+    X = Ar + d
+    if cam.data.shape_keys:
+        cam.data.shape_keys.key_blocks[0].data.foreach_set('co', X.ravel())
+    cam.data.vertices.foreach_set('co', X.ravel())
+    cam.data.update()
 
 
 # ---------------------------------------------------------------- cada fotograma
@@ -317,10 +447,11 @@ def plano(nombre, f, E):
             AN.mostrar(A, list(A['obj']), False)
         # cámara: A tranquila (deriva) + un acento a «doblado»; B pasa al perfil, acento a «alta», sigue a la cabeza al hundirse
         tr = [
-            (0.00, (cx + 0.92, cy - 0.78, cz + 0.62), (cx - 0.02, cy + 0.05, cz + 0.02), 30),
-            (T['doblado'] - 0.10, (cx + 0.88, cy - 0.72, cz + 0.59), (cx - 0.02, cy + 0.05, cz + 0.02), 30.5),
-            (T['doblado'] + 0.85, (cx + 0.60, cy - 0.30, cz + 0.30), (cx, cy + 0.05, cz + 0.01), 35),
-            (T['B0'] + 0.05, (cx + 0.59, cy - 0.29, cz + 0.29), (cx, cy + 0.05, cz + 0.01), 35),
+            # A: 3/4 lateral y baja, para que se lea la cabeza levantada por la almohada alta; a «doblado», acercamiento suave
+            (0.00, (cx + 1.02, cy - 0.16, cz + 0.40), (cx - 0.01, cy + 0.06, cz + 0.04), 32),
+            (T['doblado'] - 0.10, (cx + 0.98, cy - 0.15, cz + 0.38), (cx - 0.01, cy + 0.06, cz + 0.04), 32.5),
+            (T['doblado'] + 0.90, (cx + 0.64, cy - 0.04, cz + 0.24), (cx, cy + 0.04, cz + 0.02), 42),
+            (T['B0'] + 0.05, (cx + 0.63, cy - 0.04, cz + 0.23), (cx, cy + 0.04, cz + 0.02), 42),
             (T['alta'] - 0.25, (cx + 0.95, cy + 0.04, cz + 0.11), (cx, cy + 0.06, cz + 0.03), 36),
             (T['alta'] + 0.55, (cx + 0.84, cy + 0.05, cz + 0.10), (cx, cy + 0.06, cz + 0.03), 37),
             (T['se_hunde'] - 0.05, (cx + 0.84, cy + 0.05, cz + 0.10), (cx, cy + 0.06, cz + 0.02), 37),
@@ -330,15 +461,21 @@ def plano(nombre, f, E):
     else:
         tpose = pose_C(E, t)
         poses.posar('incorporarse_nuca', tpose, P, apoyo=E['apoyo'])
-        AN.marcar_nuca(A, rampa(t, T['nuca'] - 0.05, T['nuca'] + 0.40))
+        poner_camiseta(E, f)
+        tn = rampa(t, T['nuca'] - 0.05, T['nuca'] + 0.40)
+        AN.marcar_nuca(A, tn)
+        # la zona translúcida, algo hacia el lado izquierdo de la nuca (+X): la mano derecha no la tapa desde esta cámara
+        AN.revelar(A, tn, NUCA_VISIBLE)
         AN.mostrar(A, list(A['obj']), t >= T['nuca'] - 0.06)
         nk = punto(P, 'neck02')
         tr = [
-            (T['C0'], (0.95, 0.95, 1.30), (0.0, 0.45, 0.72), 30),
-            (T['manana'] + 0.3, (0.95, 0.92, 1.32), (0.0, 0.25, 0.90), 30),
-            (T['nuca'] - 0.30, (0.80, 0.85, 1.38), (nk.x, nk.y, nk.z - 0.02), 34),
-            (T['nuca'] + 0.45, (nk.x + 0.52, nk.y + 0.47, nk.z + 0.13), (nk.x, nk.y, nk.z - 0.01), 42),
-            (T['C1'], (nk.x + 0.51, nk.y + 0.46, nk.z + 0.13), (nk.x, nk.y, nk.z - 0.01), 42),
+            # empieza incorporándose, en 3/4 por delante con el sol de la ventana; gira por su izquierda hasta la espalda
+            (T['C0'], (1.22, -0.58, 1.08), (0.0, 0.22, 0.82), 30),
+            (T['manana'] + 0.30, (1.28, -0.30, 1.18), (0.0, 0.10, 0.98), 30),
+            (T['notas'], (1.18, 0.30, 1.30), (nk.x, nk.y, nk.z - 0.05), 32),
+            (T['nuca'] - 0.30, (nk.x + 0.78, nk.y + 0.55, nk.z + 0.12), (nk.x, nk.y, nk.z - 0.02), 36),
+            (T['nuca'] + 0.45, (nk.x + 0.52, nk.y + 0.46, nk.z + 0.12), (nk.x, nk.y, nk.z - 0.01), 42),
+            (T['C1'], (nk.x + 0.51, nk.y + 0.45, nk.z + 0.12), (nk.x, nk.y, nk.z - 0.01), 42),
         ]
     pos, mira, lente = recorrido(tr, t)
     D.apuntar(cam, pos, mira)
@@ -352,12 +489,16 @@ if __name__ == '__main__':
     fs = [int(x) for x in a[1].split(',')]
     pref = a[2]
     pct = int(a[3]) if len(a) > 3 else 50
-    spp = int(a[4]) if len(a) > 4 else 48
-    E = montar(cual, pct, spp)
+    spps = [int(x) for x in (a[4] if len(a) > 4 else '48').split(',')]   # varias: mismo fotograma con cada una
+    E = montar(cual, pct, spps[0])
     os.makedirs(os.path.dirname(os.path.abspath(pref)) or '.', exist_ok=True)
+    sc = bpy.context.scene
     for f in fs:
         nombre = 'C' if cual == 'C' else ('A' if f / FPS < T['B0'] else 'B')
         plano(nombre, f, E)
-        t1 = time.time()
-        D.render(os.path.abspath(f'{pref}_{nombre}_{f:03d}.jpg'), E['cam'])
-        print('FOTOGRAMA', nombre, f, round(f / FPS, 2), 's', round(time.time() - t1, 1), 's', flush=True)
+        for spp in spps:
+            sc.cycles.samples = spp
+            t1 = time.time()
+            suf = f'_{spp}spp' if len(spps) > 1 else ''
+            D.render(os.path.abspath(f'{pref}_{nombre}_{f:03d}{suf}.jpg'), E['cam'])
+            print('FOTOGRAMA', nombre, f, round(f / FPS, 2), 's', spp, 'muestras', round(time.time() - t1, 1), 's', flush=True)

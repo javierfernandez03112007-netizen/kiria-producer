@@ -306,7 +306,12 @@ def escena_base(res=(1080, 1920), pct=100, muestras=128):
     sc.cycles.glossy_bounces = 3
     sc.cycles.transmission_bounces = 6
     sc.cycles.transparent_max_bounces = 12
-    sc.cycles.sample_clamp_indirect = 8.0
+    sc.cycles.sample_clamp_indirect = 10.0
+    sc.cycles.caustics_reflective = False
+    sc.cycles.caustics_refractive = False
+    sc.cycles.denoising_input_passes = 'RGB_ALBEDO_NORMAL'
+    sc.cycles.denoising_prefilter = 'ACCURATE'
+    sc.render.use_persistent_data = True
     sc.cycles.blur_glossy = 0.5
     sc.view_settings.view_transform = 'AgX'
     sc.view_settings.look = 'None'
