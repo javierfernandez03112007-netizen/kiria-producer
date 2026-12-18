@@ -5,13 +5,13 @@ Todo fotorrealista en Blender Cycles («que sea literalmente real»). La almohad
 cliente: la hace la sesión principal (`blender/almohada2.py` + el estado de la forma). La foto del cliente NO está en el
 repositorio y no hace falta para nada de lo demás.
 
-**Forma de la almohada: en espera (18-12).** La foto del cliente es una «imagen ilustrativa» (lo pone abajo), seguramente
-hecha con IA. Medida con la profundidad (Depth Pro) y con la perspectiva del contorno, da bien el tamaño (≈ 62 cm de ancho y
-12 cm de alto), pero el «contorno cervical» queda unos 10 cm a un lado del centro y el hueco unos 3,5 cm al otro. Ninguna
-almohada real simétrica es idéntica a esa imagen. Javi quiere que sea idéntica o nada, así que se le pidieron al cliente
-fotos de la almohada real (de frente, de lado, desde arriba y por detrás) o el enlace o archivo 3D del proveedor. De paso,
-también la marca, el logo, la frase final y si la funda va a la lavadora. Hasta entonces, las máquinas solo hacen lo que no
-depende de la almohada.
+**Forma de la almohada: versión fiel (Javi, 18-12).** La foto del cliente es una «imagen ilustrativa» (lo pone abajo),
+seguramente hecha con IA. Medida con la profundidad (Depth Pro) y con la perspectiva del contorno, da bien el tamaño (≈ 62 cm
+de ancho y 12 cm de alto), pero el «contorno cervical» queda unos 10 cm a un lado del centro y el hueco al otro: ninguna
+almohada real simétrica es idéntica a esa imagen. Sin fotos de la almohada real, Javi eligió la versión fiel: las mismas
+partes, inclinaciones y relieves, simétrica y de 62 × 37 × 12 cm. Es `blender/forma_ajustada.json` (sale de
+`blender/diseno_fiel.py`): contorno 12 cm, hueco 4,5 cm, alas 11,5 cm y detrás 9,4 cm. Todas las escenas la cargan de ese JSON.
+Pendiente del cliente: marca, logo, frase final y si la funda va a la lavadora.
 
 Anuncio: solo las afirmaciones del cliente sobre el producto (forma, hueco central, contorno, alas, espuma viscoelástica,
 tejido suave y transpirable, funda que se quita y se lava). Nada de que cure dolores o vértigos (ni en imagen ni en rótulos).
