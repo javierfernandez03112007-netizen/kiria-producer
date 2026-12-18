@@ -307,7 +307,10 @@ def camiseta_animada(E):
     P = E['P']
     cam = P.objs['camiseta']
     f0, f1 = frames_C()
-    ruta = os.path.join(D.ph.CACHE, 'sim', f'camiseta_C_{f0}_{f1}_{len(cam.data.vertices)}_v2.npy')
+    nombre = f'camiseta_C_{f0}_{f1}_{len(cam.data.vertices)}_v2.npy'
+    ruta = os.path.join(D.ph.CACHE, 'sim', nombre)
+    if os.path.exists(os.path.join(AQUI, 'sim', nombre)):          # la de git (la misma en todas las máquinas)
+        ruta = os.path.join(AQUI, 'sim', nombre)
     if os.path.exists(ruta):
         return np.load(ruta)
     sc = bpy.context.scene

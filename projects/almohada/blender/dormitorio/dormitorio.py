@@ -554,6 +554,9 @@ def _rejilla(nx, ny, x0, x1, y0, y1, z):
 def _simular(ob, colisionadores, frames, ajustes, cache_key):
     """Simula la tela de ob con los colisionadores y aplica el resultado. Cachea las posiciones en cache/sim/."""
     ruta = os.path.join(ph.CACHE, 'sim', cache_key + '.npy')
+    compartida = os.path.join(AQUI, 'sim', cache_key + '.npy')     # en git: todas las máquinas de render, la misma tela
+    if os.path.exists(compartida):
+        ruta = compartida
     me = ob.data
     if os.path.exists(ruta):
         P = np.load(ruta)
@@ -945,10 +948,14 @@ def construir_dormitorio(luz='noche', persona=None, almohada=True, edredon_sobre
 
 
 def almohada_provisional(c=None):
-    """La almohada del cliente con la forma provisional de CONTRATO.md, puesta en el ANCLA."""
+    """La almohada del cliente (forma_ajustada.json, la definitiva; si falta, la provisional), puesta en el ANCLA."""
     sys.path.insert(0, os.path.dirname(AQUI))
     import almohada2
-    est = json.load(open(os.path.join(os.path.dirname(AQUI), 'forma_provisional.json')))
+    base = os.path.dirname(AQUI)
+    ruta = os.path.join(base, 'forma_ajustada.json')          # la definitiva (Javi, 18-12); si no está, la provisional
+    if not os.path.exists(ruta):
+        ruta = os.path.join(base, 'forma_provisional.json')
+    est = json.load(open(ruta))
     A = almohada2.construir(est)
     for k in ('almohada', 'ribete'):
         o = A[k]
