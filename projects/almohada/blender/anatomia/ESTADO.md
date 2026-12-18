@@ -1,5 +1,20 @@
 # Anatomía del cuello (máquina «Almohada · anatomía», rama `alm-anatomia`)
 
+## LISTO (3.ª ronda: plano F y corte del plano E, `planos_f.py`)
+- `planos_f.py`, mismo modelo que `planos_abc.py` (alm-dormitorio; lo importa: tiempos, persona vestida, edredón, cámara):
+  `E = montar_F(pct, spp)` → dormitorio de noche con la lámpara de la mesilla encendida al fondo, persona boca arriba en la
+  almohada del cliente cargada del JSON (`FORMA`, por defecto `../forma_provisional.json`: al llegar la definitiva solo cambia
+  el archivo), relleno frío suave del lado de la cámara (`RELLENO_F` = 3 W; sin él el cuello quedaba en sombra).
+  `plano('F', f, E)` con f a 30 fps: piel del lado derecho (−X, el de la cámara) translúcida en 0,4 s desde «Cabeza» (16,56),
+  columna recta (≈ 9° de flexión total, repartida), acercamiento lento y perfil exacto a la altura del cuello a «en» (18,48).
+  La línea recta va en el montaje.
+- `corte_lateral(E, t)` para el plano E (a «contorno», 14,72): piel translúcida + la almohada se corta por su plano medio
+  (caja booleana que entra de −X a x = 0; la cara del corte es espuma), enseñando el contorno bajo la nuca. E necesita
+  'A' (anatomía) y 'almohada' (y 'ribete'); el corte se anima con la posición de 'cortador' (frame= pone claves).
+- Rutas: variables `PERSONA` y `DORMITORIO` (copias de trabajo de alm-persona y alm-dormitorio).
+  Muestras a 540×960 y 48 muestras: `muestras/planos_F_499/533/566.jpg` y `planos_E_corte.jpg`; ≈ 80 s por fotograma
+  (90 s el corte); montar ≈ 2 min.
+
 ## LISTO (2.ª ronda, arreglos de la sesión principal del 18-12)
 1. **Dentro de la persona de verdad** (alm-persona 83c93c6): `P = persona.construir_persona()`, `A = AN.construir(P.arm,
    P.cuerpo, extras=[P.objs.get('camiseta')])`, `persona.posar(...)`. Muestras `persona_plano_a.jpg` (almohada alta, 38°),
