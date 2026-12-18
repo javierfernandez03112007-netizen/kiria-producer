@@ -1,5 +1,17 @@
 # Anatomía del cuello (máquina «Almohada · anatomía», rama `alm-anatomia`)
 
+## LISTO (6.ª ronda): **el plano F ya se puede renderizar entero** — `./render_rango.sh F 497 580` (commit: ver abajo)
+- Con la persona alm-persona **ac0489b** (apoyo rehecho con la almohada definitiva): boca arriba con 15° de flexión respecto
+  al reposo de MakeHuman, error 28; la cabeza descansa en el hueco y el cuello no se ve doblado (`muestras/planos_F_554_definitiva.jpg`).
+- `marcas_F.json` regenerado (497–580). Cabeza, C4 y T4 quedan exactamente en línea: espalda = T4, cuello = centro de C4 y
+  **cabeza = la recta T4→C4 prolongada dentro del cráneo** (a la distancia de un punto del eje de la cabeza 6 cm sobre los
+  cóndilos). A «en» (554): pendientes 0,541 y 0,541; el punto cae sobre la cabeza, detrás de la oreja.
+- Por qué así y no el centro geométrico del cráneo: la columna sana tiene lordosis (≈ 13,6° entre T4→C4 y C4→eje de la
+  cabeza, guardado en `angulo_eje_cabeza_grados`) y el centro del cráneo queda por delante de la columna. Forzar la postura
+  para alinearlo (probado: `ALINEAR_F=1` en planos_f.py, +11,7° de flexión) despega la cabeza de la almohada y dobla el
+  cuello: peor y anatómicamente falso. Por defecto no se toca la pose de la persona.
+- Si la persona vuelve a cambiar la pose: `marcas_F.py` otra vez (≈ 2 min, sin renderizar).
+
 ## LISTO (5.ª ronda: marcas de la raya «en línea»)
 - `marcas_F.json`: {"puntos": {"cabeza"|"cuello"|"espalda": {"497": [x, y], … "580": …}}} en píxeles de 1080×1920
   (x = u·1080, y = (1 − v)·1920). cabeza = centro del cráneo (occipital + parietales + frontal), cuello = centro de C4,

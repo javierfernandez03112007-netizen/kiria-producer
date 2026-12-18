@@ -130,6 +130,78 @@ def corte_lateral(E, t, frame=None):
     bpy.context.view_layer.update()
 
 
+# ---------------------------------------------------------------- cuello en línea
+REPARTO_PERSONA = (('neck01', 0.30), ('neck02', 0.30), ('neck03', 0.22), ('head', 0.18))   # como poses.cuello()
+
+
+def punto_cabeza():
+    """Punto de la cabeza para la raya: dentro del cráneo, sobre el eje de la columna (6 cm por encima de los cóndilos del
+    occipital, en la dirección C4 → cóndilos). El centro geométrico del cráneo queda por delante de la columna: alinearlo
+    con C4 y T4 obligaría a doblar el cuello."""
+    P = AN.pivotes()
+    v, _ = AN.pieza('C4')
+    c4 = (v.min(0) + v.max(0)) / 2
+    d = P[-1] - c4
+    return P[-1] + d / np.linalg.norm(d) * 0.06
+
+
+def _puntos_linea(E):
+    """Centro del cráneo, de C4 y T4 en el mundo (los mismos de marcas_F.py)."""
+    import numpy as np_
+    arm = E['P'].arm
+    bpy.context.view_layer.update()
+    def c(n):
+        v, _ = AN.pieza(n)
+        return (v.min(0) + v.max(0)) / 2
+    cr = punto_cabeza()
+    t3, t2 = c('T3'), c('T2')
+    out = []
+    for hb, p in (('head', cr), ('anat_C4_r', c('C4')), ('spine01', t3 + (t3 - t2))):
+        pb = arm.pose.bones[hb]; rb = arm.data.bones[hb]
+        out.append(arm.matrix_world @ pb.matrix @ rb.matrix_local.inverted() @ Vector(p))
+    return out
+
+
+def desvio_linea(E):
+    """Ángulo (grados, plano sagital del mundo) entre T4→C4 y C4→cráneo: 0 = los tres en línea; > 0 = cabeza hacia la cara."""
+    cab, c4, t4 = _puntos_linea(E)
+    a1 = math.atan2((c4 - t4).z, (c4 - t4).y)
+    a2 = math.atan2((cab - c4).z, (cab - c4).y)
+    return math.degrees(a2 - a1)
+
+
+def alinear_cuello(E, tol=0.3):
+    """Corrige la pose boca arriba de la persona SOLO en este plano: gira el cuello (flexión/extensión repartida como en
+    poses.cuello) hasta que cráneo, C4 y T4 queden en línea en el plano sagital. Devuelve el giro aplicado (grados)."""
+    from mathutils import Matrix
+    arm = E['P'].arm
+    base = {b: arm.pose.bones[b].rotation_quaternion.copy() for b, _ in REPARTO_PERSONA}
+    for b, _ in REPARTO_PERSONA:
+        arm.pose.bones[b].rotation_mode = 'QUATERNION'
+
+    def poner(g):
+        for b, k in REPARTO_PERSONA:
+            ml = arm.data.bones[b].matrix_local.to_3x3()
+            R = Matrix.Rotation(math.radians(g * k), 3, 'X')
+            arm.pose.bones[b].rotation_quaternion = base[b] @ (ml.inverted() @ R @ ml).to_quaternion()
+        return desvio_linea(E)
+    d0 = poner(0.0)
+    lo, hi = -25.0, 25.0
+    dlo, dhi = poner(lo), poner(hi)
+    if dlo * dhi > 0:
+        poner(0.0)
+        return {'giro': 0.0, 'desvio_antes': round(d0, 1), 'desvio': round(d0, 1)}
+    for _ in range(30):
+        m = 0.5 * (lo + hi); dm = poner(m)
+        if abs(dm) < tol:
+            break
+        if dm * dlo > 0:
+            lo, dlo = m, dm
+        else:
+            hi = m
+    return {'giro': round(m, 1), 'desvio_antes': round(d0, 1), 'desvio': round(poner(m), 2)}
+
+
 # ---------------------------------------------------------------- montaje
 def montar_F(pct=50, spp=48):
     t0 = time.time()
@@ -145,6 +217,8 @@ def montar_F(pct=50, spp=48):
     E['apoyo'] = poses.Apoyo(E['almohada'], origen=tuple(E['almohada'].location))
     E['pose'] = poses.posar('boca_arriba', 1.0, P, apoyo=E['apoyo'])
     print('pose boca arriba:', E['pose'])
+    E['alinear'] = alinear_cuello(E) if os.environ.get('ALINEAR_F') == '1' else {'giro': 0.0, 'desvio': round(desvio_linea(E), 1)}
+    print('ajuste del cuello para «en línea»:', E['alinear'])
     print('columna:', AN.angulo_cuello(A))
     arm2, body2 = PA.proxy_cuerpo(P)
     PA.copiar_pose(P, arm2)
