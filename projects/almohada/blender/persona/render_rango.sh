@@ -18,8 +18,9 @@ fi
 command -v ffmpeg >/dev/null || (apt-get update -qq && apt-get install -y -qq ffmpeg >/dev/null)
 # ramas de las otras máquinas, de solo lectura, en worktrees
 rama() {   # rama carpeta
-  for i in 1 2 3 4; do git -C "$RAIZ" fetch -q origin "$1" && break || sleep $((2 ** i)); done
-  if [ -d "$2" ]; then git -C "$2" checkout -q --detach "origin/$1"; else git -C "$RAIZ" worktree add -q --detach "$2" "origin/$1"; fi
+  for i in 1 2 3 4; do git -C "$RAIZ" fetch -q origin "+refs/heads/$1:refs/remotes/origin/$1" && break || sleep $((2 ** i)); done
+  git -C "$RAIZ" rev-parse -q --verify "origin/$1" >/dev/null || return 1
+  if [ -d "$2" ]; then git -C "$2" fetch -q origin "+refs/heads/$1:refs/remotes/origin/$1"; git -C "$2" checkout -q --detach "origin/$1"; else git -C "$RAIZ" worktree add -q --detach "$2" "origin/$1"; fi
 }
 rama alm-dormitorio /tmp/alm-dormitorio
 rama alm-espuma /tmp/alm-espuma 2>/dev/null || echo "alm-espuma no disponible: sin hundir la espuma"

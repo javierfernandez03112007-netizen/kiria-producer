@@ -78,3 +78,12 @@ D.render('sal.jpg', E['cam'])
   la cabeza (y el cuello) en la almohada (`planos_eg.apoyo_actual(E)`).
 - Muestras: `muestras/planos/plano_E_380/406/446.jpg`, `plano_G_595/625/656.jpg` (540×960, 48 muestras): ≈ 95 s cada una.
 - Arreglado: la muestra del solucionador ya no lee grupos que no son huesos (`piel_visible`): se puede posar con la ropa puesta.
+
+## Render repartido de E y G (`render_rango.sh`) — LISTO
+- `./render_rango.sh E|G A B` → `chunks/eg_A_B.mp4` (1080×1920, 30 fps, crf 14). Fotogramas en `frames/eg_<plano>/NNNN.png`
+  (fuera de git); salta los ya hechos y escribe cada uno con un nombre temporal hasta acabarlo, así se puede relanzar tras un reinicio.
+  E: 374–496, G: 581–681. Ajustes por defecto: 100 % y 64 muestras + OIDN (como alm-dormitorio); `PCT=25 SPP=16` para probar.
+- En una máquina limpia: instala bpy 5.3.1 en /opt/bpy y ffmpeg si faltan; baja `alm-dormitorio` a /tmp/alm-dormitorio y,
+  si existe, `alm-espuma` a /tmp/alm-espuma. La primera vez baja los assets de Poly Haven y de MakeHuman (≈ 2 min más).
+- `hundir_bajo(E, f, apoyo)` se carga de `alm-espuma/.../espuma/hundir.py` si existe; si no, la almohada no se hunde y no falla.
+- Probado en un clon limpio de la rama: `PCT=25 SPP=16 ./render_rango.sh G 656 656` → vídeo de 1080×1920 a 30 fps; relanzado, «faltan 0».
