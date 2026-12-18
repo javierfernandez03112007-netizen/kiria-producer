@@ -151,7 +151,7 @@ def pelusa(ob, mat, densidad=4.0e6, largo=0.0005, radio=0.000006, semilla=0):
     l.new(dist.outputs['Points'], inst.inputs['Points'])
     l.new(res.outputs[0], inst.inputs['Instance'])
     l.new(rot.outputs[0], inst.inputs['Rotation'])
-    l.new(esc.outputs[1], inst.inputs['Scale'])
+    l.new(esc.outputs[0], inst.inputs['Scale'])
     real = n.new('GeometryNodeRealizeInstances'); l.new(inst.outputs[0], real.inputs[0])
     rad = n.new('GeometryNodeSetCurveRadius'); rad.inputs['Radius'].default_value = radio
     l.new(real.outputs[0], rad.inputs['Curve'])
@@ -224,7 +224,7 @@ def puntadas(ancho, largo, R, nombre='puntadas', paso_p=0.003, hueco=0.0006, r=0
                         abs(a[1]) < largo / 2 - 0.001 and abs(b[1]) < largo / 2 - 0.001):
                     continue
                 sp = cu.splines.new('BEZIER'); sp.bezier_points.add(2)
-                for i, (q, dz) in enumerate(((a, -0.00012), ((a + b) / 2, r * 0.55), (b, -0.00012))):
+                for i, (q, dz) in enumerate(((a, -0.00004), ((a + b) / 2, r * 1.7), (b, -0.00004))):
                     z = float(altura_acolchado(np.array(q[0]), np.array(q[1]))) - (q @ q) / (2 * R) + dz
                     bp = sp.bezier_points[i]; bp.co = (q[0], q[1], z)
                     bp.handle_left_type = bp.handle_right_type = 'AUTO'
@@ -235,7 +235,7 @@ def puntadas(ancho, largo, R, nombre='puntadas', paso_p=0.003, hueco=0.0006, r=0
 
 
 # ------------------------------------------------------------------ malla 3D (spacer)
-def malla_spacer(nombre='malla_spacer', ancho=0.05, largo=0.075, grosor=0.0032, paso=0.00008):
+def malla_spacer(nombre='malla_spacer', ancho=0.06, largo=0.09, grosor=0.0032, paso=0.00008):
     """Malla 3D de dos capas: arriba hilo gris con agujeros redondos en rejilla de 3,6 mm (como almohada2.mat_malla),
     abajo una capa de punto fino más cerrada, y entre las dos los monofilamentos que las separan.
     Capas: SDF en rejilla y marching cubes (grosor y bordes redondos de verdad)."""
@@ -248,9 +248,8 @@ def malla_spacer(nombre='malla_spacer', ancho=0.05, largo=0.075, grosor=0.0032, 
     dx = (np.mod(XX / P, 1) - 0.5) * P; dy = (np.mod(YY / P, 1) - 0.5) * P
     dh = np.hypot(dx, dy)
     # hilos que forman el borde del agujero: la capa es más gruesa en los nudos (entre agujeros) que en el centro
-    t_sup = 0.00055 + 0.00025 * np.clip((dh - r_ag) / (0.7 * P - r_ag), 0, 1)
     # capa de abajo: punto fino (paso 1,2 mm, agujeros de 0,45 mm)
-    p2 = P / 3
+    p2 = P / 4
     dx2 = (np.mod(XX / p2, 1) - 0.5) * p2; dy2 = (np.mod(YY / p2, 1) - 0.5) * p2
     dh2 = np.hypot(dx2, dy2)
     out = []
@@ -259,13 +258,13 @@ def malla_spacer(nombre='malla_spacer', ancho=0.05, largo=0.075, grosor=0.0032, 
         F = np.empty((len(xs), len(ys), len(zs)), np.float32)
         for k, z in enumerate(zs):
             if cual == 'sup':
-                lam = np.abs(z) - t_sup / 2
+                lam = np.abs(z) - 0.00035
                 ag = r_ag - dh
             else:
                 lam = np.abs(z) - 0.00025
-                ag = 0.00024 - dh2
+                ag = 0.00017 - dh2
             # unión redondeada (borde del agujero redondeado)
-            rr = 0.00018 if cual == 'sup' else 0.0001
+            rr = 0.00025 if cual == 'sup' else 0.0001
             a, b = lam + rr, ag + rr
             F[:, :, k] = np.hypot(np.maximum(a, 0), np.maximum(b, 0)) + np.minimum(np.maximum(a, b), 0) - rr
         v, f, _, _ = marching_cubes(F, 0.0, spacing=(paso, paso, paso))
@@ -285,21 +284,49 @@ def malla_spacer(nombre='malla_spacer', ancho=0.05, largo=0.075, grosor=0.0032, 
     nxk, nyk = int(ancho / P) + 1, int(largo / P) + 1
     for i in range(-nxk // 2, nxk // 2 + 1):
         for j in range(-nyk // 2, nyk // 2 + 1):
-            cx, cy = i * P, j * P                    # nudo (esquina entre cuatro agujeros)
-            for (ox, oy) in ((0.5, 0.0), (0.0, 0.5), (-0.5, 0.0), (0.0, -0.5)):
-                if rng.random() < 0.15:
+            cx, cy = (i + 0.5) * P, (j + 0.5) * P              # centro del agujero
+            for q in range(6):
+                if rng.random() < 0.2:
                     continue
-                a = np.array([cx + 0.15 * P * ox * 2 + rng.normal(0, 0.00012), cy + 0.15 * P * oy * 2 + rng.normal(0, 0.00012), -0.0003])
-                b = np.array([cx + P * ox * 0.9 + rng.normal(0, 0.0002), cy + P * oy * 0.9 + rng.normal(0, 0.0002), -grosor + 0.0002])
+                ang = q * math.pi / 3 + rng.normal(0, 0.15)
+                u = np.array([math.cos(ang), math.sin(ang)])
+                a2 = np.array([cx, cy]) + u * (r_ag + 0.0003)
+                b2 = a2 + u * P * 0.55 + rng.normal(0, 0.0002, 2)
+                a = np.r_[a2, -0.0002]; b = np.r_[b2, -grosor + 0.0002]
                 if not (abs(a[0]) < ancho / 2 - 0.0005 and abs(a[1]) < largo / 2 - 0.0005 and abs(b[0]) < ancho / 2 - 0.0005 and abs(b[1]) < largo / 2 - 0.0005):
                     continue
-                m = (a + b) / 2 + np.r_[rng.normal(0, 0.00025, 2), 0]
+                m = (a + b) / 2 + np.r_[rng.normal(0, 0.0001, 2), 0]
                 sp = cu.splines.new('BEZIER'); sp.bezier_points.add(2)
-                for k, q in enumerate((a, m, b)):
-                    bp = sp.bezier_points[k]; bp.co = tuple(q); bp.handle_left_type = bp.handle_right_type = 'AUTO'
+                for k, qq in enumerate((a, m, b)):
+                    bp = sp.bezier_points[k]; bp.co = tuple(qq); bp.handle_left_type = bp.handle_right_type = 'AUTO'
     hob = bpy.data.objects.new(nombre + '_hilos', cu)
     bpy.context.scene.collection.objects.link(hob)
     out.append(hob)
+    # filamentos del hilo multifilamento que rodean cada agujero (encima de la capa): el aspecto textil de cerca
+    cf = bpy.data.curves.new(nombre + '_fibras', 'CURVE'); cf.dimensions = '3D'
+    cf.bevel_depth = 0.000022; cf.bevel_resolution = 1; cf.resolution_u = 2
+    nf = int(os.environ.get('FIBRAS', 34))
+    for i in range(-nxk // 2, nxk // 2 + 1):
+        for j in range(-nyk // 2, nyk // 2 + 1):
+            cx, cy = (i + 0.5) * P, (j + 0.5) * P
+            if abs(cx) > ancho / 2 - P or abs(cy) > largo / 2 - P:
+                continue
+            for q in range(nf):
+                rho = r_ag + 0.00012 + (0.62 * P - r_ag) * rng.random() ** 1.3
+                a0 = rng.uniform(0, 2 * math.pi); arco = rng.uniform(1.2, 2 * math.pi)
+                n = max(int(arco / 0.35), 4)
+                sp = cf.splines.new('POLY'); sp.points.add(n - 1)
+                wob = rng.normal(0, 0.00004, 3); fase = rng.uniform(0, 6.28)
+                for k in range(n):
+                    a = a0 + arco * k / (n - 1)
+                    rr_ = rho + wob[0] * math.sin(3 * a + fase)
+                    # sobre la capa (lejos del agujero) o bajando por el borde redondeado (cerca)
+                    borde = np.clip((rr_ - r_ag) / 0.00025, 0, 1)
+                    z = 0.00035 * math.sin(borde * math.pi / 2) + 0.000025 + wob[1] * math.sin(2 * a + fase)
+                    sp.points[k].co = (cx + rr_ * math.cos(a), cy + rr_ * math.sin(a), z, 1)
+    fob = bpy.data.objects.new(nombre + '_fibras', cf)
+    bpy.context.scene.collection.objects.link(fob)
+    out.append(fob)
     return out
 
 
@@ -311,22 +338,26 @@ def mat_hilo_malla(nombre, col, fibra=True, transl=0.0):
     bs = N(nt, 'ShaderNodeBsdfPrincipled')
     bs.inputs['Base Color'].default_value = (*col, 1)
     bs.inputs['Roughness'].default_value = 0.55
-    bs.inputs['Sheen Weight'].default_value = 0.6
+    bs.inputs['Sheen Weight'].default_value = 0.25
     bs.inputs['Sheen Roughness'].default_value = 0.35
     bs.inputs['Transmission Weight'].default_value = transl
     lk.new(bs.outputs[0], out.inputs['Surface'])
     if fibra:
+        # filamentos del hilo: a lo largo del anillo (ángulo alrededor del agujero) y torcidos
         tc = N(nt, 'ShaderNodeTexCoord')
-        # fibras que rodean cada agujero: anillos en la distancia al centro + ruido
         sep = N(nt, 'ShaderNodeSeparateXYZ'); lk.new(tc.outputs['Object'], sep.inputs[0])
-        fx = mate(nt, 'MULTIPLY', mate(nt, 'SUBTRACT', mate(nt, 'FRACT', mate(nt, 'DIVIDE', sep.outputs[0], P_MALLA)), 0.5), P_MALLA)
-        fy = mate(nt, 'MULTIPLY', mate(nt, 'SUBTRACT', mate(nt, 'FRACT', mate(nt, 'DIVIDE', sep.outputs[1], P_MALLA)), 0.5), P_MALLA)
+        fx = mate(nt, 'SUBTRACT', mate(nt, 'FRACT', mate(nt, 'DIVIDE', sep.outputs[0], P_MALLA)), 0.5)
+        fy = mate(nt, 'SUBTRACT', mate(nt, 'FRACT', mate(nt, 'DIVIDE', sep.outputs[1], P_MALLA)), 0.5)
+        ang = mate(nt, 'ARCTAN2', fy, fx)
         r = mate(nt, 'SQRT', mate(nt, 'ADD', mate(nt, 'MULTIPLY', fx, fx), mate(nt, 'MULTIPLY', fy, fy)))
-        nz = N(nt, 'ShaderNodeTexNoise'); nz.inputs['Scale'].default_value = 3000; nz.inputs['Detail'].default_value = 2
-        lk.new(tc.outputs['Object'], nz.inputs['Vector'])
-        an = mate(nt, 'SINE', mate(nt, 'MULTIPLY', mate(nt, 'ADD', r, mate(nt, 'MULTIPLY', nz.outputs['Fac'], 0.0002)), 2 * math.pi / 0.00009))
-        bu = N(nt, 'ShaderNodeBump'); bu.inputs['Strength'].default_value = 0.45; bu.inputs['Distance'].default_value = 0.00003
-        lk.new(an, bu.inputs['Height']); lk.new(bu.outputs[0], bs.inputs['Normal'])
+        cc = N(nt, 'ShaderNodeCombineXYZ')
+        lk.new(mate(nt, 'MULTIPLY', ang, 6.0), cc.inputs[0])
+        lk.new(mate(nt, 'ADD', mate(nt, 'MULTIPLY', r, 260.0), mate(nt, 'MULTIPLY', ang, 3.0)), cc.inputs[1])
+        lk.new(mate(nt, 'MULTIPLY', sep.outputs[2], 1.0 / 0.00008), cc.inputs[2])
+        nz = N(nt, 'ShaderNodeTexNoise', noise_dimensions='3D'); nz.inputs['Scale'].default_value = 1.0; nz.inputs['Detail'].default_value = 2
+        lk.new(cc.outputs[0], nz.inputs['Vector'])
+        bu = N(nt, 'ShaderNodeBump'); bu.inputs['Strength'].default_value = 0.6; bu.inputs['Distance'].default_value = 0.00003
+        lk.new(nz.outputs['Fac'], bu.inputs['Height']); lk.new(bu.outputs[0], bs.inputs['Normal'])
     return m
 
 
@@ -354,8 +385,8 @@ class Tejido:
         self.mano = MANO.obtener_mano('mano')
         self.cam = C.camara(lens=50)
         # luz rasante desde la izquierda (casi a ras de la tela), relleno suave enfrente, cielo gris oscuro
-        C.area('rasante', (-0.30, 0.10, 0.045), (0.0, 0.0, 0.0), 22, 0.25, (1.0, 0.98, 0.95), tam_y=0.06)
-        C.area('relleno', (0.15, -0.35, 0.35), (0, 0, 0), 3.0, 0.6)
+        C.area('rasante', (-0.30, 0.10, 0.045), (0.0, 0.0, 0.0), 11, 0.25, (1.0, 0.98, 0.95), tam_y=0.06)
+        C.area('relleno', (0.15, -0.35, 0.35), (0, 0, 0), 1.5, 0.6)
         self.Pv = np.array([v.co[:] for v in self.parche.data.vertices])
 
     def _hundir_tela(self, I):
@@ -402,7 +433,7 @@ class Tejido:
         # cámara: baja, a 35°, mirando el recorrido, deriva lenta
         o = np.array((0.0, 0.0, 0.0))
         d = np.array((0.10, -0.55, 0.40)); d /= np.linalg.norm(d)
-        C.mirar(self.cam, o + d * (0.11 - 0.006 * t), o)
+        C.mirar(self.cam, o + d * (0.13 - 0.007 * t), o)
 
     def _hundir_puntadas(self, I, paso):
         cu = self.puntadas.data
@@ -418,11 +449,12 @@ class Tejido:
     # ---------------------------------------------------------- 2. malla
     def _montar_malla(self):
         C.mundo((0.40, 0.40, 0.41), 0.08)
-        sup, inf, hil = malla_spacer()
+        sup, inf, hil, fib = malla_spacer()
         sup.data.materials.append(mat_hilo_malla('malla_sup', COL_MALLA))
+        fib.data.materials.append(mat_hilo_malla('malla_fibra', COL_MALLA, fibra=False))
         inf.data.materials.append(mat_hilo_malla('malla_inf', (0.16, 0.165, 0.18), fibra=False))
         hil.data.materials.append(mat_hilo_malla('monofilamento', (0.42, 0.43, 0.45), fibra=False, transl=0.4))
-        self.capas = (sup, inf, hil)
+        self.capas = (sup, inf, hil, fib)
         # debajo, la espuma (lo que hay detrás de la malla en la almohada): se ve por los agujeros
         import espuma
         bpy.ops.mesh.primitive_plane_add(size=0.2, location=(0, 0, -0.0042))
@@ -432,9 +464,9 @@ class Tejido:
         at = me.attributes.new('rest', 'FLOAT_VECTOR', 'POINT')
         at.data.foreach_set('vector', np.array([v.co[:] for v in me.vertices]).ravel() + np.tile([0, 0, -0.0042], len(me.vertices)))
         self.cam = C.camara(lens=50)
-        C.area('rasante', (-0.20, 0.12, 0.07), (0, 0, -0.001), 9, 0.25, (1.0, 0.98, 0.95))
-        C.area('relleno', (0.15, -0.30, 0.30), (0, 0, 0), 2.0, 0.6)
-        C.area('contra', (0.05, 0.30, 0.05), (0, 0, -0.002), 4.0, 0.3)
+        C.area('rasante', (-0.20, 0.12, 0.07), (0, 0, -0.001), 2.2, 0.25, (1.0, 0.98, 0.95))
+        C.area('relleno', (0.15, -0.30, 0.30), (0, 0, 0), 0.5, 0.6)
+        C.area('contra', (0.05, 0.30, 0.05), (0, 0, -0.002), 1.0, 0.3)
         self.motas = None
         if os.environ.get('AIRE', '1') == '1':
             self.motas = self._motas()
@@ -457,7 +489,7 @@ class Tejido:
         if self._nueva('malla'):
             self._montar_malla()
         o = np.array((0.0, 0.0, -0.0015))
-        a = np.array((0.0, -0.62, 0.30)); b = np.array((0.08, -0.45, 0.55))
+        a = np.array((0.0, -0.62, 0.55)); b = np.array((0.08, -0.40, 0.80))
         d = C.mezcla(a, b, C.suave(t)); d = np.array(d) / np.linalg.norm(d)
         C.mirar(self.cam, o + d * (0.045 - 0.004 * t), o)
         if self.motas:

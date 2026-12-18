@@ -30,9 +30,9 @@ def mat_piel():
     m.use_nodes = True
     nt = m.node_tree
     b = nt.nodes['Principled BSDF']
-    b.inputs['Base Color'].default_value = (0.50, 0.33, 0.25, 1)
+    b.inputs['Base Color'].default_value = (0.47, 0.31, 0.22, 1)
     b.inputs['Roughness'].default_value = 0.5
-    b.inputs['Subsurface Weight'].default_value = 0.35
+    b.inputs['Subsurface Weight'].default_value = 0.2
     b.inputs['Subsurface Radius'].default_value = (0.012, 0.005, 0.003)
     b.inputs['Subsurface Scale'].default_value = 0.4
     b.inputs['Specular IOR Level'].default_value = 0.45
