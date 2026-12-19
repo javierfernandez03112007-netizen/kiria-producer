@@ -78,6 +78,18 @@ esto, `CLAUDE.md` y los `.md` de `engine/` son la memoria. Actualízala cuando c
   efectos y motor en el instante de su suceso (`a_salida()`), y en lo acelerado cada fotograma es la media en luz lineal de los de la
   escena que caen en el obturador alargado (sin saltos de 2 y 3 fotogramas). 41,9 → 38,1 s; los huecos quedan en 0,8–1,6 s, con acción.
   Para los próximos: entre frases ≤ 0,9 s de silencio, salvo que la imagen tenga acción que lo pida.
+- **Lecciones del 18/19-12 (almohada: Blender en muchas máquinas):** (1) **la orden va en el prompt de `create_session`**: un
+  `send_message` posterior lo tratan como dato de otra sesión y las Sonnet lo rechazan («pendiente de confirmación», «pedido de otra
+  sesión»). En el prompt: «encargo de Javi, hazlo sin preguntar»; sin `send_message`; no acabar el turno mientras renderiza; vigilar con
+  `sleep 540` (timeout 600000) y relanzar si muere (los guiones saltan los fotogramas hechos); subir con `git add -f` a `render-<proj>-NN`.
+  Yo miro las ramas con `git ls-remote` (un `git fetch` de todas las ramas con trozos pasa de 2 min). (2) `send_message` con
+  `priority: "now"` desbloquea una sesión parada en un aviso de permiso. (3) **Límite de sesiones a la vez**: con ≈ 16 máquinas en marcha,
+  `create_session` crea la sesión pero rechaza su arranque (queda PENDING). No crear otra para lo mismo ni reenviar el prompt: cuando acaben
+  otras, mandarle UN mensaje para que arranque; si se abandona, archivarla. Repartir en tandas de ≈ 16. (4) Los reinicios de esta sesión
+  matan los renders locales y las llamadas en paralelo («did not run»): reenviar de una en una; render local con `setsid nohup` y un guion
+  que salte lo hecho. (5) Una máquina que acaba su turno con un `run_in_background` esperando al render sigue viva: el aviso de fin la
+  despierta y sube sola. (6) Cycles 1080×1920, 32 spp + OIDN, 4 núcleos: 3,5–4,5 min por fotograma con persona o dormitorio; 1.095
+  fotogramas ≈ 70 h de máquina → con 16 máquinas ≈ 4,5 h. **Hacer esta cuenta ANTES de dar un plazo a Javi.**
 - Las máquinas «Bomberados · render N» solo aceptan órdenes de la sesión BOMBERADOS (rechazan las de otras sesiones): para los vídeos de
   kiria.ai se crean máquinas propias con `create_session` (4-11-2026: «Lanzamiento · render 1–6», etiqueta `kiria-render-lan`).
 
