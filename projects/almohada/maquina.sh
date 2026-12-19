@@ -17,7 +17,7 @@ for R in "$@"; do
     D|J) REF=alm-persona;  C=f3e6c76; SUB=persona;  ARG="$P $A $B"; CH=dj_${A}_${B}.mp4 ;;
     E|G) REF=alm-persona;  C=f3e6c76; SUB=persona;  ARG="$P $A $B"; CH=eg_${A}_${B}.mp4 ;;
     F)   REF=alm-anatomia; C=755cf1c; SUB=anatomia; ARG="F $A $B";  CH=f_${A}_${B}.mp4 ;;
-    H)   REF=alm-h;        C=;        SUB=espuma;   ARG="$A $B";    CH=hi_${A}_${B}.mp4 ;;
+    H)   REF=alm-h;        C=49d01f4; SUB=espuma;   ARG="$A $B";    CH=hi_${A}_${B}.mp4 ;;
     I)   REF=alm-i;        C=f4e3aa9; SUB=espuma;   ARG="$A $B";    CH=hi_${A}_${B}.mp4 ;;
     *)   log "FALLO plano $P"; exit 1 ;;
   esac
