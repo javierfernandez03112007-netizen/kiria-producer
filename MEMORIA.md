@@ -90,6 +90,15 @@ esto, `CLAUDE.md` y los `.md` de `engine/` son la memoria. Actualízala cuando c
   que salte lo hecho. (5) Una máquina que acaba su turno con un `run_in_background` esperando al render sigue viva: el aviso de fin la
   despierta y sube sola. (6) Cycles 1080×1920, 32 spp + OIDN, 4 núcleos: 3,5–4,5 min por fotograma con persona o dormitorio; 1.095
   fotogramas ≈ 70 h de máquina → con 16 máquinas ≈ 4,5 h. **Hacer esta cuenta ANTES de dar un plazo a Javi.**
+  (7) **Lo que mejor funcionó (19-12): máquinas Haiku con `projects/almohada/maquina.sh`** (la sesión solo lanza
+  `bash projects/almohada/maquina.sh render-alm-NN "PLANO A B" …` en segundo plano y termina el turno; el guion renderiza, sube cada
+  trozo y acaba en «TERMINADO»): arrancan en 20 s y gastan ≈ 0,01 $ cada una. Trozos de 6–8 fotogramas por máquina; partir lo que quede
+  al final para que nada espere en cola. (8) **Archivar cada máquina en cuanto sube su trozo** (después de comprobarlo con ffprobe o
+  `juntar.py`): las terminadas siguen ocupando sitio; al archivar, la siguiente `create_session` arranca enseguida. Una PENDING no arranca
+  aunque se le escriba: archivarla y crear otra. (9) No fiarse del resumen de una sesión («9 de 14»): mirar el trozo. (10) Las máquinas
+  de la nube van ≈ 2 veces más rápidas que esta sesión (persona 2–2,5 min/fotograma; F ≈ 3; macro de espuma ≈ 6). (11) Una Haiku
+  creó un recordatorio propio (`send_later`): repasar `list_triggers` al terminar y borrar los que dejen. (12) Un reinicio de esta sesión
+  la paró 1 h 47 min: con todo repartido, el montaje (`juntar.py` + `compose_almohada.py`) tarda solo ≈ 5 min.
 - Las máquinas «Bomberados · render N» solo aceptan órdenes de la sesión BOMBERADOS (rechazan las de otras sesiones): para los vídeos de
   kiria.ai se crean máquinas propias con `create_session` (4-11-2026: «Lanzamiento · render 1–6», etiqueta `kiria-render-lan`).
 
