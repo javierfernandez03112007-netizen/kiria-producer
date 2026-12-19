@@ -108,3 +108,13 @@ D.render('sal.jpg', E['cam'])
   cabecero en penumbra, pero la lámpara de la mesilla asoma en y ≈ 160–530 px (si molesta, oscurecer en el montaje o apagarla).
 - `render_rango.sh E|G|D|J A B` → `chunks/eg_A_B.mp4` o `chunks/dj_A_B.mp4`. Por defecto 32 muestras + OIDN (limpio a 540×960)
   y `use_persistent_data`. Muestras: `muestras/planos/plano_D_280/346/365.jpg`, `plano_J_990/1040/1090.jpg` (≈ 45–65 s cada una a 540×960).
+
+## Hundimiento de la espuma propio (sin alm-espuma) — LISTO
+- `planos_eg.hundir_propio(E, f)` (se usa si no hay `alm-espuma/.../hundir.py`; también en J): en cada fotograma baja los
+  vértices de la almohada bajo la cabeza y el cuello lo que entran (+2 mm para no tocar la piel), con caída gaussiana
+  (σ = 2,2 cm, ≈ 5 cm de ancho, sin bordes) y la base quieta. En E la espuma cede en 0,4 s desde que la cabeza la toca
+  (`E['t_contacto']`, buscado en los fotogramas del plano al montar: sin estado, el render por rangos da lo mismo).
+- Medido: E boca arriba hunde hasta ≈ 4,6 cm bajo el cuello en el contorno; G de lado ≈ 1,7 cm en el ala.
+- Arreglado: en `girar` la persona quedaba 2,7 cm por encima del ala al final (el brazo de abajo la levantaba).
+- Muestras: `muestras/planos/plano_E_410.jpg` (cabeza en el hueco), `plano_E_446.jpg` (contorno hundido bajo la nuca),
+  `plano_G_656.jpg` (cabeza en el ala).

@@ -558,7 +558,11 @@ def girar(t, P, apoyo=None, lado=1):
         K.apuntar(b_, h_, Rinv @ dw)
     Q = S.posar(K, M)
     # que nada se meta de más en el colchón ni en la almohada: subir lo justo
-    tz = max(0.0, (COLCHON - 0.035) - Q[S.tronco | S.piernas | S.brazos, 2].min())
+    # los mismos hundimientos que las dos poses resueltas (boca arriba → de lado), mezclados con el giro
+    s = s_rueda
+    hombro = S.hombro['L' if lado > 0 else 'R']
+    tz = max(0.0, _colchon_tz(Q, [(S.tronco, 0.022 + 0.028 * s), (S.piernas, 0.018 + 0.017 * s),
+                                  (hombro, 0.03 + 0.04 * s), (S.brazos, 0.05 + 0.04 * s)]))
     pc, _ = penetracion(Q, S.cabeza, ap)
     tz = max(tz, pc - 0.014)
     M = Matrix.Translation((0, 0, tz)) @ M

@@ -140,6 +140,67 @@ def almohada_cliente():
     return A
 
 
+# ---------------------------------------------------------------- hundimiento propio de la espuma (si no hay alm-espuma)
+def preparar_hundir(E):
+    """Guarda la malla de la almohada en reposo y busca (sin estado) cuándo la toca la cabeza en el plano."""
+    from scipy.spatial import cKDTree
+    ob = E['almohada']['almohada']
+    me = ob.data
+    V = np.zeros(len(me.vertices) * 3, np.float32)
+    me.vertices.foreach_get('co', V)
+    V = V.reshape(-1, 3).astype(np.float64)
+    E['_hb'] = {'ob': ob, 'V0': V, 'kd': cKDTree(V[:, :2]), 'alto': max(V[:, 2].max(), 1e-3)}
+
+
+def hundir_propio(E, f, info=None):
+    """Baja la espuma bajo la cabeza y el cuello lo que entran, con caída gaussiana (σ ≈ 2,2 cm: ≈ 4–5 cm de ancho), sin
+    atravesarlos. Cede en ≈ 0,4 s desde que la cabeza llega (`E['t_contacto']`, calculado del plano: sin estado)."""
+    hb = E['_hb']
+    ob, V0 = hb['ob'], hb['V0']
+    arm, body, K, S = poses._ctx(E['P'])
+    Q = S.posar(K, E['P'].arm.matrix_world)
+    Q = Q[S.cabeza | S.cuello]
+    Mi = np.array(ob.matrix_world.inverted())
+    Ql = (np.c_[Q, np.ones(len(Q))] @ Mi.T)[:, :3]                  # cabeza y cuello en ejes de la almohada
+    V = V0.copy()
+    cerca = hb['kd'].query_ball_point(Ql[:, :2], r=0.012)
+    dz = np.zeros(len(V0))
+    for qi, idx in enumerate(cerca):
+        if idx:
+            idx = np.asarray(idx)
+            d = V0[idx, 2] - (Ql[qi, 2] - 0.002)                     # lo que la espuma se mete en la piel
+            dz[idx] = np.maximum(dz[idx], d)
+    dz = np.clip(dz, 0, None)
+    if dz.max() > 0:
+        # caída suave alrededor: gaussiana en planta de los puntos hundidos
+        src = np.nonzero(dz > 1e-4)[0]
+        vec = hb['kd'].query_ball_point(V0[src, :2], r=0.065)
+        blur = np.zeros(len(V0))
+        sig = 0.022
+        for k, idx in zip(src, vec):
+            idx = np.asarray(idx)
+            r2 = np.sum((V0[idx, :2] - V0[k, :2]) ** 2, axis=1)
+            blur[idx] = np.maximum(blur[idx], dz[k] * np.exp(-r2 / (2 * sig * sig)))
+        dz = np.maximum(dz, blur)
+    t = f / FPS
+    tc = E.get('t_contacto')
+    k = 1.0 if tc is None else rampa(t, tc, tc + 0.4) * 0.85 + 0.15 * (t >= tc)
+    # la base no baja: cede la parte de arriba (proporcional a la altura del punto)
+    peso = np.clip(V0[:, 2] / (0.6 * hb['alto']), 0, 1) ** 1.5
+    V[:, 2] = V0[:, 2] - dz * k * peso
+    ob.data.vertices.foreach_set('co', V.astype(np.float32).ravel())
+    ob.data.update()
+
+
+def contacto(E, frames, poner):
+    """Primer instante en que la cabeza toca la almohada recorriendo los fotogramas del plano (determinista)."""
+    for f in frames:
+        poner(f)
+        if apoyo_actual(E)['hundido'] > 0.0:
+            return f / FPS
+    return None
+
+
 def montar(cual, pct=50, spp=48):
     t0 = time.time()
     D.escena_base(pct=pct, muestras=spp)
@@ -176,6 +237,14 @@ def montar(cual, pct=50, spp=48):
     cam = bpy.data.objects.new('CAM_' + cual, cd)
     D.col().objects.link(cam)
     E['cam'] = cam
+    if E['hundir_bajo'] is None:
+        preparar_hundir(E)
+        E['hundir_bajo'] = hundir_propio
+        if cual == 'E':
+            a_, b_ = FRAMES['E']
+            E['t_contacto'] = contacto(E, range(a_, b_ + 1, 2), lambda f: mezclar(P, E['ini'], E['fin'],
+                                                                                    rampa(f / FPS, T['E0'], T['hueco'] + 0.05)))
+            print('la cabeza toca la almohada en', E['t_contacto'], 's')
     print('montaje', cual, round(time.time() - t0, 1), 's')
     return E
 

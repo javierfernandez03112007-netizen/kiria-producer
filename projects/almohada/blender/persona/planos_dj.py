@@ -60,6 +60,9 @@ def montar(cual, pct=50, spp=32):
         bpy.context.view_layer.update()
         E['R'] = D.construir_dormitorio('noche', almohada=False, edredon_sobre=[body2])      # edredón hasta el pecho
     E['cam'] = _camara(cual)
+    if cual == 'J' and E['hundir_bajo'] is None:
+        G.preparar_hundir(E)
+        E['hundir_bajo'] = G.hundir_propio
     print('montaje', cual, round(time.time() - t0, 1), 's')
     return E
 
