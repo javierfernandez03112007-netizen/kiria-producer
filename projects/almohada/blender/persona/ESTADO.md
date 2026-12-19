@@ -131,3 +131,6 @@ D.render('sal.jpg', E['cam'])
   sigue valiendo. Muestras `plano_E_446/470/496.jpg`. Render: `./render_rango.sh E 441 496` (baja alm-anatomia 755cf1c a
   /tmp/alm-anatomia con sus mallas).
 - El render de E lanzado el 19-12 a las 00:16 se cortó (la máquina se reinició) sin ningún fotograma: no hay trozo que subir.
+- **Render hecho aquí:** E 441–468 con el código nuevo (corte lateral), ≈ 3,6 min por fotograma a 1080×1920 y 32 muestras →
+  `chunks/eg_441_468.mp4` (28 fotogramas, 1080×1920, 30 fps, crf 14) en la rama **render-alm-persona** (ba83819).
+  Falta E 469–496: `./render_rango.sh E 469 496`.
