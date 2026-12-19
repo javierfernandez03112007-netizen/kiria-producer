@@ -29,7 +29,7 @@ from skimage.measure import marching_cubes  # noqa: E402
 import almohada2  # noqa: E402
 from almohada import nodos, N, mate  # noqa: E402
 
-CACHE = os.path.join(HERE, '_cache')
+CACHE = os.environ.get('SIM') or os.path.join(HERE, 'sim')     # simulaciones de tela, en git (todas las máquinas usan la misma)
 Z_CREM = float(os.environ.get('Z_CREM', 0.035))     # altura de la cremallera en la banda de malla
 Y_CREM = float(os.environ.get('Y_CREM', -0.06))     # la cremallera va por detrás de esta y (la parte de delante hace de bisagra)
 COL_CREM = (0.13, 0.135, 0.145)                     # gris de la malla tal como se ve (hilo + agujeros)

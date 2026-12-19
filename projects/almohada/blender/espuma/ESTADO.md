@@ -1,3 +1,22 @@
+LISTO_RENDER __COMMIT__ — ./render_rango.sh A B  (A, B en 832–984) · 1080×1920, 32 muestras + OIDN, 4 núcleos sin GPU: fuera 44 s · macro acariciar 93 s · malla 86 s · funda 86 s · lavadora 42 s por fotograma (+ 20 s de montar cada escena)
+
+## Plano I listo para render repartido (máquina «Almohada · plano I», rama alm-i)
+- `planos_i.py`: `plano(f)` (clase `Plano`, `P(f)`) para f = 832–984, sin estado: lo que sale depende solo de f.
+  Subescenas con corte seco en la palabra (tiempos.json): **832–859** «Por fuera» (la almohada entera de forma_ajustada,
+  funda cerrada, empuje lento hacia el tejido) · **860–891** «tejido» (acariciar) · **892–926** «transpirable» (malla, con
+  el aire) · **927–955** «funda» (cremallera 9 fotogramas, luego la tapa sale; simulación a ≈ 1,9×) · **956–984** «lava»
+  (la funda termina de caer en el tambor de una lavadora genérica sin marcas; la lavadora entera en el cuadro y empuje suave).
+- `render_rango.sh A B` → `frames/i/NNNN.png` y `chunks/hi_A_B.mp4` (crf 14, slow, yuv420p). Instala bpy 5.3.1 en /opt/bpy
+  con uv y ffmpeg si faltan; salta los fotogramas hechos; no simula nada.
+- `sim/`: las telas simuladas UNA vez con `../forma_ajustada.json` (funda 55 fotogramas, lavadora 80) y la mano provisional
+  horneada (`mano.npz`, así no hay que bajar MakeHuman). `funda.CACHE` apunta ahora a `sim/` (variable `SIM`).
+- Look: fondo y luz beige cálidos (luz de mañana), sin DOF, sin compositor (sin bloom), AgX sin look, semilla fija.
+- `marcas_I.json`: `tejido` 860–926 (el centro del trozo de tela/malla) y `funda` 927–984 (el centro de la tapa que se
+  quita / de la funda en el tambor), en píxeles de 1080×1920, origen arriba a la izquierda.
+- Muestras 540×960: `muestras/planos/I_0840 … I_0975.png` y `hoja_I.jpg`. Revisadas: almohada de forma_ajustada con rombos
+  y banda gris, tela creíble, lavadora sin marcas ni letras.
+- Avisos: la mano es la provisional (MakeHuman) horneada; la tapa de la funda tiene el borde algo irregular al caer.
+
 # Espuma y tejido (máquina «Almohada · espuma», rama alm-espuma) — planos H e I
 
 Todo en esta carpeta. Blender 5.3.1 (`/opt/bpy/bin/python`, ver `../CONTRATO.md`). La forma de la almohada se lee SIEMPRE
