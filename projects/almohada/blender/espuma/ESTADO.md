@@ -1,4 +1,4 @@
-LISTO_RENDER __COMMIT__ — ./render_rango.sh A B  (A, B en 832–984) · 1080×1920, 32 muestras + OIDN, 4 núcleos sin GPU: fuera 44 s · macro acariciar 93 s · malla 86 s · funda 86 s · lavadora 42 s por fotograma (+ 20 s de montar cada escena)
+LISTO_RENDER f4e3aa9 — ./render_rango.sh A B  (A, B en 832–984) · 1080×1920, 32 muestras + OIDN, 4 núcleos sin GPU: fuera 44 s · macro acariciar 93 s · malla 86 s · funda 86 s · lavadora 42 s por fotograma (+ 20 s de montar cada escena)
 
 ## Plano I listo para render repartido (máquina «Almohada · plano I», rama alm-i)
 - `planos_i.py`: `plano(f)` (clase `Plano`, `P(f)`) para f = 832–984, sin estado: lo que sale depende solo de f.
