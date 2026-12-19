@@ -73,8 +73,8 @@ def camara_D(t):
     s_up = G.rampa(t, T['mariposa'] - 0.25, T['mariposa'] + 0.55)
     az = math.radians(-58 + 38 * G.ss(min(1, s_orb / 0.75)))          # desde delante a la izquierda hacia delante
     el = math.radians(26 + 63.5 * s_up)                               # 26° → 89,5° (cenital)
-    dist = 0.78 + 0.32 * s_up
-    lente = 34 - 7 * s_up
+    dist = 0.78 + 0.32 * s_up + 0.20 * math.sin(math.pi * s_up)      # al subir se aparta: nada cortado por los lados
+    lente = 34 - 3 * s_up                                             # en cenital la almohada ≈ 75 % del ancho
     az = az * (1 - s_up) + math.radians(-90) * s_up                   # en cenital: la mariposa recta (−Y abajo en el encuadre)
     d = Vector((math.cos(el) * math.sin(az), -math.cos(el) * math.cos(-az), math.sin(el)))
     pos = C + d * dist
