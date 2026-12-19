@@ -201,6 +201,67 @@ def contacto(E, frames, poner):
     return None
 
 
+# ---------------------------------------------------------------- corte lateral de E (con la anatomía de alm-anatomia)
+ANATOMIA = os.environ.get('ANATOMIA', '/tmp/alm-anatomia/projects/almohada/blender/anatomia')
+
+
+def preparar_corte(E):
+    """Anatomía del cuello (anatomia.py de alm-anatomia, como corte_lateral() de su planos_f.py 755cf1c) y una caja que corta
+    la almohada por su plano medio desde el lado de la cámara (+X, el izquierdo de la persona). Todo oculto/apagado hasta
+    «contorno»: los fotogramas de antes salen idénticos."""
+    if ANATOMIA not in sys.path:
+        sys.path.insert(0, ANATOMIA)
+    import anatomia as AN
+    P = E['P']
+    A = AN.construir(P.arm, P.cuerpo, extras=[P.objs.get('camiseta')])
+    AN.revelar(A, 0.0, 'lado_i')
+    AN.tension(A, 0.0)
+    AN.mostrar(A, list(A['obj']), False)
+    m = bpy.data.materials.new('espuma_corte')            # la cara del corte: espuma viscoelástica, mate, poros finos
+    m.use_nodes = True
+    nt = m.node_tree
+    pb = nt.nodes['Principled BSDF']
+    pb.inputs['Base Color'].default_value = (0.80, 0.76, 0.62, 1)
+    pb.inputs['Roughness'].default_value = 0.9
+    tx = nt.nodes.new('ShaderNodeTexVoronoi'); tx.inputs['Scale'].default_value = 900.0
+    bu = nt.nodes.new('ShaderNodeBump'); bu.inputs['Strength'].default_value = 0.35; bu.inputs['Distance'].default_value = 0.0004
+    nt.links.new(tx.outputs['Distance'], bu.inputs['Height']); nt.links.new(bu.outputs['Normal'], pb.inputs['Normal'])
+    bpy.ops.mesh.primitive_cube_add(size=1.0)
+    cu = bpy.context.active_object
+    cu.name = 'cortador_almohada'
+    cu.scale = (0.5, 0.8, 0.6)
+    cu.data.materials.append(m)
+    cu.hide_render = True
+    cu.display_type = 'WIRE'
+    mods = []
+    for k in ('almohada', 'ribete'):
+        o = E['almohada'].get(k)
+        if o is None or o.type != 'MESH':
+            continue
+        bo = o.modifiers.new('corte', 'BOOLEAN')
+        bo.object, bo.operation, bo.solver, bo.material_mode = cu, 'DIFFERENCE', 'EXACT', 'TRANSFER'
+        bo.show_render = bo.show_viewport = False
+        mods.append(bo)
+    E['AN'], E['A'], E['cortador'], E['corte_mods'] = AN, A, cu, mods
+
+
+def corte_lateral_i(E, t):
+    """t 0 → 1 (desde «contorno»): la piel del cuello del lado de la cámara se vuelve translúcida (columna y músculos en
+    reposo, sin lo que tapa la columna) y la almohada se corta por su plano medio, de fuera (+X) hacia dentro."""
+    AN, A = E['AN'], E['A']
+    AN.revelar(A, rampa(t, 0.0, 0.6), 'lado_i')
+    AN.tension(A, 0.0)
+    if t > 0.0:
+        AN.vista_lateral(A, 'i')
+    else:
+        AN.mostrar(A, list(A['obj']), False)
+    s = rampa(t, 0.25, 1.0)
+    x_cara = 0.40 - 0.40 * s                                # x de la cara de la caja que mira a −X (0 = plano medio)
+    E['cortador'].location = (x_cara + 0.25, D.ANCLA[1], D.ANCLA[2] + 0.2)
+    for bo in E['corte_mods']:
+        bo.show_render = bo.show_viewport = s > 0.0
+
+
 def montar(cual, pct=50, spp=48):
     t0 = time.time()
     D.escena_base(pct=pct, muestras=spp)
@@ -237,6 +298,8 @@ def montar(cual, pct=50, spp=48):
     cam = bpy.data.objects.new('CAM_' + cual, cd)
     D.col().objects.link(cam)
     E['cam'] = cam
+    if cual == 'E' and os.path.exists(os.path.join(ANATOMIA, 'anatomia.py')):
+        preparar_corte(E)
     if E['hundir_bajo'] is None:
         preparar_hundir(E)
         E['hundir_bajo'] = hundir_propio
@@ -288,6 +351,9 @@ def plano(nombre, f, E):
         info = apoyo_actual(E)
         info['t'] = t
         E['hundir_bajo'](E, f, info)
+    if nombre == 'E' and 'A' in E:
+        # corte de anatomía a «contorno» (14,72 s; el fotograma 441 = 14,70 s aún sin corte: sigue de 440 sin salto)
+        corte_lateral_i(E, rampa(t, T['contorno'], T['contorno'] + 0.9))
     poner_camara(cam, nombre, t)
     bpy.context.view_layer.update()
 

@@ -25,7 +25,16 @@ rama() {   # rama carpeta
   if [ -d "$2" ]; then git -C "$2" fetch -q origin "+refs/heads/$1:refs/remotes/origin/$1"; git -C "$2" checkout -q --detach "origin/$1"; else git -C "$RAIZ" worktree add -q --detach "$2" "origin/$1"; fi
 }
 rama alm-dormitorio /tmp/alm-dormitorio
-rama alm-espuma /tmp/alm-espuma 2>/dev/null || echo "alm-espuma no disponible: sin hundir la espuma"
+rama alm-espuma /tmp/alm-espuma 2>/dev/null || echo "alm-espuma no disponible: hundimiento propio"
+# anatomía del corte lateral de E (desde «contorno»): alm-anatomia 755cf1c, con sus mallas y el cuerpo del kit
+if [ "$P" = E ] && [ "$B" -ge 441 ]; then
+  for i in 1 2 3 4; do git -C "$RAIZ" fetch -q origin "+refs/heads/alm-anatomia:refs/remotes/origin/alm-anatomia" && break || sleep $((2 ** i)); done
+  [ -d /tmp/alm-anatomia ] || git -C "$RAIZ" worktree add -q --detach /tmp/alm-anatomia 755cf1c
+  (cd /tmp/alm-anatomia/projects/almohada/blender/anatomia && python3 fetch_bp3d.py)
+  K=/tmp/alm-anatomia/bomberados/plantillas/realismo
+  ls "$K"/cache/mh_hombre.json >/dev/null 2>&1 || (cd "$K" && python3 fetch_assets.py && python3 bake_mh.py)
+  export ANATOMIA=/tmp/alm-anatomia/projects/almohada/blender/anatomia
+fi
 export DORMITORIO=/tmp/alm-dormitorio/projects/almohada/blender/dormitorio
 export ESPUMA=/tmp/alm-espuma/projects/almohada/blender/espuma
 /opt/bpy/bin/python render_rango.py "$P" "$A" "$B" "$PCT" "$SPP"

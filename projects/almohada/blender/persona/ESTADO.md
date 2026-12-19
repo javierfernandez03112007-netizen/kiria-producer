@@ -118,3 +118,16 @@ D.render('sal.jpg', E['cam'])
 - Arreglado: en `girar` la persona quedaba 2,7 cm por encima del ala al final (el brazo de abajo la levantaba).
 - Muestras: `muestras/planos/plano_E_410.jpg` (cabeza en el hueco), `plano_E_446.jpg` (contorno hundido bajo la nuca),
   `plano_G_656.jpg` (cabeza en el ala).
+
+## Ronda del 19-12 — LISTO
+- **D en cenital** (solo fotogramas ≥ 338; lo que depende de `s_up`, que empieza a 11,27 s): la almohada ocupa ≈ 75–79 % del
+  ancho, cenital de verdad y centrada; al subir la cámara se aparta un poco para que no se corte por los lados. Muestras
+  `muestras/planos/plano_D_345/365/373.jpg`. Render: `./render_rango.sh D 338 373`.
+- **E con el corte lateral** desde «contorno» (14,72 s; el 441 = 14,70 s aún sin corte, sigue a 440 sin salto de cámara ni de
+  pose): la anatomía de alm-anatomia (`anatomia.py` de 755cf1c, como su `corte_lateral()` de planos_f.py) pero del lado de
+  nuestra cámara (+X, el izquierdo de la persona: `revelar('lado_i')` + `vista_lateral('i')`); la piel del cuello translúcida
+  en 0,6 s y la almohada cortada por su plano medio (caja booleana de +X a x = 0, la cara del corte de espuma), con el
+  contorno bajo la nuca. Antes de «contorno» todo eso está oculto y el booleano apagado. La cámara no cambia: `marcas_E.json`
+  sigue valiendo. Muestras `plano_E_446/470/496.jpg`. Render: `./render_rango.sh E 441 496` (baja alm-anatomia 755cf1c a
+  /tmp/alm-anatomia con sus mallas).
+- El render de E lanzado el 19-12 a las 00:16 se cortó (la máquina se reinició) sin ningún fotograma: no hay trozo que subir.
