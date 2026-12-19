@@ -5,6 +5,25 @@ del JSON que se pase (`--forma F.json` o `FORMA=F.json`; por defecto `../forma_p
 con `--forma ../forma_ajustada.json`. Las simulaciones de tela se guardan en `_cache/` (fuera de git) con la huella de la
 forma: si cambia la forma, se repiten solas (≈ 12 min la funda, ≈ 1 min la lavadora).
 
+## Plano H del vídeo (rama alm-h): `planos_h.py` + `render_rango.sh`
+- `planos_h.py`: `plano(E, f)` para f = 682…831 (30 fps; 22,72–27,64 s). **Sin estado**: cada fotograma depende solo de f
+  (la huella del final de apretar se calcula aparte con `Escena.pico()`; semilla fija) → se puede repartir en máquinas.
+  Siempre con la forma definitiva `../forma_ajustada.json` (de cf57684; `FORMA=` para otra).
+- Tramos (tiempos.json): 682–703 **corte** («Por dentro», la almohada entera se abre) · 704–750 **macro** (corte seco en
+  «espuma» 23,44: empuje suave sobre los poros) · 751–792 **apretar** (corte seco en «se adapta» 25,04: la mano baja y
+  aprieta) · 793–831 **recuperar** (corte seco en «recupera» 26,44: la mano se va y la huella se borra despacio hasta 27,64).
+  Siempre se mueve algo: empuje de la macro, la mano, la deriva lenta de la cámara en apretar/recuperar.
+- Look: fondo beige claro y cálido con luz de mañana (ventana cálida arriba a la izquierda, recorte dorado), AgX sin look,
+  sin profundidad de campo, sin bloom (sin compositor), sin desenfoque de movimiento. En el plano de la mano la media
+  almohada cabe entera a lo ancho (encuadre automático); la mano y el antebrazo entran por arriba.
+- La mano: `persona.mano_derecha(k=0.35)` de alm-persona (commit fijo en `render_rango.sh`), horneada a malla fija con el
+  antebrazo entero y la muñeca extendida 48° (`mano.mano_persona`), para que el corte del brazo quede fuera del cuadro.
+- `render_rango.sh A B` → `frames/h/NNNN.png` y `chunks/hi_A_B.mp4` (1080×1920, 30 fps, crf 14, slow, yuv420p); 32 muestras +
+  OIDN, persistent data, salta lo hecho. Instala bpy/ffmpeg si faltan y baja alm-persona en /tmp/alm-persona.
+- `marcas_H.json`: punto de la espuma del corte (0, −0,06, 0,035 sin deformar, sigue al hundimiento) en píxeles 1080×1920
+  (origen arriba a la izquierda), fotogramas 704–831. `planos_h.py marcas` lo rehace.
+- Muestras: `muestras/planos/H_NNNN.jpg` (540×960).
+
 ## Archivos
 - `espuma.py` — plano H. `Escena(forma)` con `corte(t)`, `macro(t)`, `apretar(t)`, `recuperar(t)` (t de 0 a 1).
 - `tejido.py` — plano I. `Tejido(forma)` con `acariciar(t)`, `malla(t)`, `quitar_funda(t)`, `lavadora(t)`, `doblada(t)`.
@@ -42,7 +61,7 @@ W=1080 H=1920 SPP=64 /opt/bpy/bin/python …                                    
   antebrazo sale por arriba del cuadro.
 - **recuperar(t)**: la mano se retira deprisa (t 0–0,25) y la huella se queda y se borra despacio hasta t=1 (para 1–2 s,
   repartir t en ese tiempo).
-- Fondo: estudio gris neutro. Si se prefiere el dormitorio, se cambia el fondo (`Escena(fondo=False)` y meter el dormitorio).
+- Fondo: beige claro y cálido con luz de mañana (desde alm-h; antes gris de estudio).
 
 ## Plano I (tejido.py / funda.py)
 - **acariciar(t)**: macro de un trozo del acolchado (10 × 16 cm, algo curvado como la almohada): rombos de 1,1 cm

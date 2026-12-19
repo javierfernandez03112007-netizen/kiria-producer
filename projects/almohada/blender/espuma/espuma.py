@@ -32,6 +32,8 @@ import mano as MANO  # noqa: E402
 GROSOR_FUNDA = 0.0025          # funda acolchada fina (m)
 CORTE_X = float(os.environ.get('CORTE_X', 0.0))
 COL_ESPUMA = (0.80, 0.775, 0.715)    # blanco roto / crema muy suave (lineal)
+COL_FONDO = (0.62, 0.50, 0.37)      # beige claro y cálido (lineal)
+COL_MUNDO = (0.95, 0.82, 0.66)
 CELDA = float(os.environ.get('CELDA', 0.00055))   # tamaño medio de la celda de la espuma (m)
 
 
@@ -276,9 +278,10 @@ class Escena:
         forma = forma or C.cargar_forma()
         self.sc = C.escena(int(w or os.environ.get('W', 540)), int(h or os.environ.get('H', 960)),
                            int(spp or os.environ.get('SPP', 32)))
-        C.mundo((0.40, 0.40, 0.41), 0.10)
+        # luz de mañana: fondo beige claro y cálido (como el resto del vídeo), nada de gris de estudio
+        C.mundo(COL_MUNDO, 0.55)
         if fondo:
-            C.estudio((0.16, 0.16, 0.165))
+            C.estudio(COL_FONDO)
         A = almohada2.construir(forma)
         self.m = A['modelo']
         base, rib = A['almohada'], A['ribete']
@@ -309,12 +312,14 @@ class Escena:
 
     def luces(self):
         # caja grande arriba a la izquierda (lado de la cámara), relleno suave a la derecha, recorte por detrás
-        C.area('clave', (-0.9, -0.55, 1.0), (0.05, 0, 0.05), 55, 1.2, (1.0, 0.985, 0.965))
-        C.area('relleno', (0.4, -1.1, 0.45), (0.05, 0, 0.06), 8, 1.5, (0.96, 0.98, 1.0))
-        C.area('recorte', (0.5, 0.9, 0.6), (0.05, 0, 0.06), 40, 0.8)
+        # ventana grande de mañana arriba a la izquierda (cálida), relleno suave y un recorte dorado por detrás
+        C.area('clave', (-0.9, -0.55, 1.0), (0.05, 0, 0.05), 60, 1.4, (1.0, 0.90, 0.76))
+        C.area('relleno', (0.4, -1.1, 0.45), (0.05, 0, 0.06), 10, 1.5, (1.0, 0.95, 0.88))
+        C.area('recorte', (0.5, 0.9, 0.6), (0.05, 0, 0.06), 45, 0.8, (1.0, 0.86, 0.68))
 
     # ---------------------------------------------------------- estado
     def _hundir(self, I):
+        self.I_actual = I
         for o in (self.funda, self.rib, self.tapa):
             _poner(o, self.hue.desplazar(self.V0[o.name], I))
 
@@ -371,13 +376,20 @@ class Escena:
 
     def _camara_mano(self, s):
         """s∈[0,2]: 0 = donde acaba el corte; empujón (s 0–0,45) hasta el plano corto de la mano y el corte, luego deriva lenta."""
-        self._cam(1.0, 0.0)
-        pA, oA = np.array(self.cam.location), np.array((CORTE_X + 0.10, -0.015, 0.045))
+        oA = np.array((CORTE_X + 0.10, -0.015, 0.045))
         oB = np.array((CORTE_X + 0.035, -0.02, 0.05))
         dB = np.array((-0.85, -0.42, 0.52)); dB /= np.linalg.norm(dB)
-        DB = float(os.environ.get('DIST_MANO', 0.56))
+        if os.environ.get('DIST_MANO'):
+            DB = float(os.environ['DIST_MANO'])
+        else:
+            # la media almohada entera en el cuadro (nada cortado por los lados); la mano entra por arriba
+            if not hasattr(self, '_DB'):
+                self._DB = C.encuadrar(self.cam, oB, dB, self._pts(False), 0.035)
+            DB = self._DB
+        self._cam(1.0, 0.0)
+        pA = np.array(self.cam.location)
         k = C.eo(min(s / 0.45, 1.0))
-        deriva = 1 - 0.05 * max(s - 0.45, 0) / 1.55
+        deriva = 1 - 0.035 * max(s - 0.45, 0) / 1.55
         o = oA * (1 - k) + oB * k
         p = pA * (1 - k) + (oB + dB * DB * deriva) * k
         C.mirar(self.cam, p, o)
@@ -394,15 +406,26 @@ class Escena:
         self._mano_en(baj)
         P = MANO.puntos_mundo(self.mano)
         I = self.hue.campo(self.hue.penetracion(P))
-        self.I_pico = I
         self._hundir(I)
         self._camara_mano(t)
+
+    def pico(self):
+        """Huella al final de apretar (t=1): se calcula una vez y no depende de lo renderizado antes."""
+        if self.I_pico is None:
+            self._mano_en(float(os.environ.get('PROF', 0.028)))
+            self.I_pico = self.hue.campo(self.hue.penetracion(MANO.puntos_mundo(self.mano)))
+        return self.I_pico
+
+    def punto(self, mundo):
+        """Un punto de la espuma sin deformar → dónde está ahora (con el hundimiento actual)."""
+        P = np.asarray(mundo, float).reshape(1, 3)
+        I = getattr(self, 'I_actual', None)
+        return self.hue.desplazar(P, I)[0] if I is not None else P[0]
 
     def recuperar(self, t):
         """La mano se retira deprisa (0–0,25) y la huella se queda y vuelve despacio a su forma (≈ 1–2 s)."""
         self.izq.location = (-5, 0, 0)
-        if self.I_pico is None:
-            self.apretar(1.0)
+        pico = self.pico()
         prof = float(os.environ.get('PROF', 0.028))
         sube = C.suave(t / 0.25)
         self._mano_en(prof - 0.16 * sube)
@@ -410,7 +433,7 @@ class Escena:
         # la espuma viscoelástica va por detrás de la mano: memoria que se borra despacio
         r = max(0.0, 1 - C.suave(max(t - 0.06, 0) / 0.94)) ** 1.6
         P = MANO.puntos_mundo(self.mano)
-        I = np.maximum(self.hue.campo(self.hue.penetracion(P)), self.I_pico * r)
+        I = np.maximum(self.hue.campo(self.hue.penetracion(P)), pico * r)
         self._hundir(I)
         self._camara_mano(1 + t)
 
@@ -444,6 +467,4 @@ if __name__ == '__main__':
                  'recuperar05': ('recuperar', 0.5), 'recuperar1': ('recuperar', 1.0)}
         for s in sel:
             f, t = tabla[s]
-            if f == 'recuperar' and E.I_pico is None:
-                E.apretar(1.0)
             getattr(E, f)(t); C.render(os.path.join(mu, f'H_{s}.jpg'))

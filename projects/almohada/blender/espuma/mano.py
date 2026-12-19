@@ -166,17 +166,70 @@ def mano_provisional(nombre='mano', flex=10.0, extension=None):
     return ob
 
 
+def mano_persona(persona, nombre='mano', k=None):
+    """La mano de verdad de alm-persona (mano_derecha(), con su piel y uñas), horneada a una malla fija en el marco de
+    este módulo: origen en el centro de la palma, palma hacia −Z, dedos hacia +Y."""
+    k = float(os.environ.get('MANO_K', 0.35)) if k is None else k
+    Pe = persona.mano_derecha(nombre + '_pe', k=k)
+    # el antebrazo entero (desde el codo), para que su corte quede siempre fuera del cuadro, por arriba
+    try:
+        W = Pe.Wd; arm = Pe.arm
+        g = lambda *bs: sum(W.get(b, 0) for b in bs)
+        mano = g('lowerarm01.R', 'lowerarm02.R', 'wrist.R', *[f'metacarpal{i}.R' for i in range(1, 5)],
+                 *[f'finger{i}-{j}.R' for i in range(1, 6) for j in (1, 2, 3)])
+        e = np.array(arm.data.bones['lowerarm01.R'].head_local)
+        w_ = np.array(arm.data.bones['wrist.R'].head_local)
+        a = (w_ - e) / np.linalg.norm(w_ - e)
+        u = (Pe.P - e) @ a / np.linalg.norm(w_ - e)
+        vis = (mano > 0.5) & (u > float(os.environ.get('MANO_DESDE', 0.04)))
+        vg = Pe.cuerpo.vertex_groups['mano_visible']
+        vg.remove(list(range(len(Pe.P))))
+        vg.add(np.nonzero(vis)[0].tolist(), 1.0, 'REPLACE')
+    except Exception as e_:      # noqa
+        print('antebrazo largo: no se pudo, queda el corto:', e_)
+    bpy.context.view_layer.update()
+    dg = bpy.context.evaluated_depsgraph_get()
+    cu = Pe.cuerpo
+    me = bpy.data.meshes.new_from_object(cu.evaluated_get(dg), preserve_all_data_layers=True, depsgraph=dg)
+    Mw = np.array(cu.matrix_world)
+    V = np.zeros(len(me.vertices) * 3); me.vertices.foreach_get('co', V); V = V.reshape(-1, 3)
+    V = V @ Mw[:3, :3].T + Mw[:3, 3]
+    # la palma: el punto más bajo cerca del centro (persona deja el centro de la palma en el origen)
+    cerca = np.hypot(V[:, 0], V[:, 1]) < 0.02
+    if cerca.any():
+        V[:, 2] -= V[cerca, 2].min()
+    # muñeca extendida: el antebrazo sube (sale por arriba del cuadro, como quien aprieta con la palma)
+    yw = float(os.environ.get('MANO_MUNECA_Y', -0.045))
+    ang = math.radians(float(os.environ.get('MANO_EXT', 48)))
+    zw = 0.0
+    w = np.clip((yw - V[:, 1]) / 0.09, 0, 1); w = w * w * (3 - 2 * w)
+    a = -ang * w
+    y, z = V[:, 1] - yw, V[:, 2] - zw
+    V[:, 1] = yw + y * np.cos(a) - z * np.sin(a)
+    V[:, 2] = zw + y * np.sin(a) + z * np.cos(a)
+    me.vertices.foreach_set('co', V.ravel()); me.update()
+    ob = bpy.data.objects.new(nombre, me)
+    bpy.context.scene.collection.objects.link(ob)
+    for o in [cu, Pe.arm] + list(getattr(Pe, 'objs', {}).values()):
+        try:
+            bpy.data.objects.remove(o, do_unlink=True)
+        except Exception:      # noqa
+            pass
+    return ob
+
+
 def obtener_mano(nombre='mano'):
-    pp = os.path.join(HERE, '..', 'persona', 'persona.py')
+    """La mano de alm-persona (PERSONA=<carpeta persona> o ../persona); si no está, la provisional."""
+    d = os.environ.get('PERSONA') or os.path.join(HERE, '..', 'persona')
+    pp = os.path.join(d, 'persona.py')
     if os.path.exists(pp) and os.environ.get('MANO_PROVISIONAL') != '1':
-        sys.path.insert(0, os.path.dirname(pp))
+        sys.path.insert(0, os.path.abspath(d))
         try:
             import persona
             if hasattr(persona, 'mano_derecha'):
-                ob = persona.mano_derecha()
-                ob.name = nombre
-                return ob
+                return mano_persona(persona, nombre)
         except Exception as e:      # noqa
+            import traceback; traceback.print_exc()
             print('mano_derecha() de persona falló, uso la provisional:', e)
     return mano_provisional(nombre)
 
