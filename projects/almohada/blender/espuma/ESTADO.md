@@ -1,4 +1,4 @@
-LISTO_RENDER 49d01f4 — ./render_rango.sh A B (682–831) · 1080×1920 a 32 muestras, 4 núcleos sin GPU: macro 358 s/fotograma (704–750), apretar 74 s (751–792); corte y recuperar ≈ 40–60 s
+LISTO_RENDER 49d01f4 — ./render_rango.sh A B (682–831) · 1080×1920 a 32 muestras, 4 núcleos sin GPU: macro 358 s/fotograma (704–750), apretar 74 s (751–792); corte 42–55 s (medido en 682–703); recuperar como apretar o menos. Hecho: 682–705 en la rama render-alm-h
 
 # Espuma y tejido (máquina «Almohada · espuma», rama alm-espuma) — planos H e I
 
