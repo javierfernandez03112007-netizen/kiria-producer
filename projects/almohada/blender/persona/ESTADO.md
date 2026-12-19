@@ -119,7 +119,7 @@ D.render('sal.jpg', E['cam'])
 - Muestras: `muestras/planos/plano_E_410.jpg` (cabeza en el hueco), `plano_E_446.jpg` (contorno hundido bajo la nuca),
   `plano_G_656.jpg` (cabeza en el ala).
 
-## Ronda del 19-12 — LISTO
+## Ronda del 19-12 — LISTO (commit final f3e6c76)
 - **D en cenital** (solo fotogramas ≥ 338; lo que depende de `s_up`, que empieza a 11,27 s): la almohada ocupa ≈ 75–79 % del
   ancho, cenital de verdad y centrada; al subir la cámara se aparta un poco para que no se corte por los lados. Muestras
   `muestras/planos/plano_D_345/365/373.jpg`. Render: `./render_rango.sh D 338 373`.
