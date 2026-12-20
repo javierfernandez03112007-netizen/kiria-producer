@@ -874,7 +874,11 @@ datos oficiales, respuesta al final y pregunta de bando al cierre («¿abogado o
   planos (22 en este vídeo) y el fotograma 0 mezclaba el último plano (subfotogramas en t < 0). (3) Que nada se atraviese: montón de chatarra
   colocado a mano con los contactos calculados (tangencias), lejos de las patas de la torre; los troncos, tumbados en el suelo antes de
   levantarse; la bobina en dos medias coronas (la de la cámara se desvanece para ver el imán); planos muy cerca de piezas pequeñas (biela,
-  poste) se leen mal: mejor un movimiento de cerca a lejos.
+  poste) se leen mal: mejor un movimiento de cerca a lejos. (4) Las comprobaciones de antes de entregar sirvieron: `saltos.py` encontró las
+  aspas pasando por delante de la cámara en el plano de la rueda cada ≈ 0,3 s (arreglo: la cámara al otro lado, el de la dinamo, con las aspas
+  por detrás) y `brillo.py` (de `projects/nvidia_espacio/`) 11 fotogramas negros al entrar en «2007» (el título y la etiqueta entran antes).
+  Tras cambiar un plano, borrar solo sus fotogramas y lanzar `A=… B=… bash render_final.sh` por tramos (SKIP=1 salta los demás).
+  Entregado el 20-12-2026: `out/molino.mp4` (53,1 s, 1080 × 1920, 60 fps, −15,2 LUFS), `out/portada.jpg`, `out/miniatura.jpg` y `DESCRIPCION.txt`.
 - **«El volante sin barra» (`projects/volante/`, guion del 16-12-2026; «steer-by-wire» del nuevo Mercedes EQS).** Datos (Notion, captura
   del 15-12 a las 20:33): **el motor de 13 kilos es el mejor de diciembre con mucha diferencia: 231.988 visualizaciones en 83 h** (3.109 a las
   11 h → 211.261 a las 35 h; sigue sumando ≈ 4.900 cada 12 h; 79 % pasa de 3 s; 1.617 compartidos), frente al ABS 77.011, el Tourbillon
