@@ -1,0 +1,749 @@
+[
+ {
+  "text": "Un niño de catorce años saca luz del viento con una bici rota.",
+  "start": 0.0,
+  "end": 3.68,
+  "words": [
+   {
+    "w": "Un",
+    "start": 0.0,
+    "end": 0.24
+   },
+   {
+    "w": "niño",
+    "start": 0.24,
+    "end": 0.48
+   },
+   {
+    "w": "de",
+    "start": 0.48,
+    "end": 0.64
+   },
+   {
+    "w": "catorce",
+    "start": 0.64,
+    "end": 1.04
+   },
+   {
+    "w": "años",
+    "start": 1.04,
+    "end": 1.44
+   },
+   {
+    "w": "saca",
+    "start": 1.44,
+    "end": 1.84
+   },
+   {
+    "w": "luz",
+    "start": 1.84,
+    "end": 2.08
+   },
+   {
+    "w": "del",
+    "start": 2.08,
+    "end": 2.32
+   },
+   {
+    "w": "viento",
+    "start": 2.32,
+    "end": 2.64
+   },
+   {
+    "w": "con",
+    "start": 2.64,
+    "end": 2.72
+   },
+   {
+    "w": "una",
+    "start": 2.72,
+    "end": 2.96
+   },
+   {
+    "w": "bici",
+    "start": 2.96,
+    "end": 3.44
+   },
+   {
+    "w": "rota.",
+    "start": 3.44,
+    "end": 3.68
+   }
+  ]
+ },
+ {
+  "text": "Sin colegio, sin dinero… y en plena hambruna.",
+  "start": 4.16,
+  "end": 7.47,
+  "words": [
+   {
+    "w": "Sin",
+    "start": 4.16,
+    "end": 4.4
+   },
+   {
+    "w": "colegio,",
+    "start": 4.4,
+    "end": 5.28
+   },
+   {
+    "w": "sin",
+    "start": 5.28,
+    "end": 5.52
+   },
+   {
+    "w": "dinero…",
+    "start": 5.52,
+    "end": 6.35
+   },
+   {
+    "w": "y",
+    "start": 6.35,
+    "end": 6.462
+   },
+   {
+    "w": "en",
+    "start": 6.462,
+    "end": 6.6
+   },
+   {
+    "w": "plena",
+    "start": 6.6,
+    "end": 6.92
+   },
+   {
+    "w": "hambruna.",
+    "start": 6.92,
+    "end": 7.47
+   }
+  ]
+ },
+ {
+  "text": "Malawi, 2002. William sigue estudiando solo, en la biblioteca del pueblo.",
+  "start": 8.07,
+  "end": 13.03,
+  "words": [
+   {
+    "w": "Malawi,",
+    "start": 8.07,
+    "end": 8.81
+   },
+   {
+    "w": "2002.",
+    "start": 8.81,
+    "end": 9.92
+   },
+   {
+    "w": "William",
+    "start": 9.92,
+    "end": 10.31
+   },
+   {
+    "w": "sigue",
+    "start": 10.31,
+    "end": 10.71
+   },
+   {
+    "w": "estudiando",
+    "start": 10.71,
+    "end": 11.27
+   },
+   {
+    "w": "solo,",
+    "start": 11.27,
+    "end": 11.72
+   },
+   {
+    "w": "en",
+    "start": 11.72,
+    "end": 11.79
+   },
+   {
+    "w": "la",
+    "start": 11.79,
+    "end": 11.87
+   },
+   {
+    "w": "biblioteca",
+    "start": 11.87,
+    "end": 12.51
+   },
+   {
+    "w": "del",
+    "start": 12.51,
+    "end": 12.75
+   },
+   {
+    "w": "pueblo.",
+    "start": 12.75,
+    "end": 13.03
+   }
+  ]
+ },
+ {
+  "text": "Y allí encuentra un libro: un molino puede hacer electricidad.",
+  "start": 13.53,
+  "end": 17.12,
+  "words": [
+   {
+    "w": "Y",
+    "start": 13.53,
+    "end": 13.641
+   },
+   {
+    "w": "allí",
+    "start": 13.641,
+    "end": 13.9
+   },
+   {
+    "w": "encuentra",
+    "start": 13.9,
+    "end": 14.38
+   },
+   {
+    "w": "un",
+    "start": 14.38,
+    "end": 14.54
+   },
+   {
+    "w": "libro:",
+    "start": 14.54,
+    "end": 15.24
+   },
+   {
+    "w": "un",
+    "start": 15.24,
+    "end": 15.393
+   },
+   {
+    "w": "molino",
+    "start": 15.393,
+    "end": 15.92
+   },
+   {
+    "w": "puede",
+    "start": 15.92,
+    "end": 16.24
+   },
+   {
+    "w": "hacer",
+    "start": 16.24,
+    "end": 16.56
+   },
+   {
+    "w": "electricidad.",
+    "start": 16.56,
+    "end": 17.12
+   }
+  ]
+ },
+ {
+  "text": "Lo construye con chatarra: tubos de plástico, un ventilador de tractor, troncos… y la bici.",
+  "start": 17.72,
+  "end": 23.72,
+  "words": [
+   {
+    "w": "Lo",
+    "start": 17.72,
+    "end": 17.79
+   },
+   {
+    "w": "construye",
+    "start": 17.79,
+    "end": 18.35
+   },
+   {
+    "w": "con",
+    "start": 18.35,
+    "end": 18.51
+   },
+   {
+    "w": "chatarra:",
+    "start": 18.51,
+    "end": 19.43
+   },
+   {
+    "w": "tubos",
+    "start": 19.43,
+    "end": 19.75
+   },
+   {
+    "w": "de",
+    "start": 19.75,
+    "end": 19.91
+   },
+   {
+    "w": "plástico,",
+    "start": 19.91,
+    "end": 20.55
+   },
+   {
+    "w": "un",
+    "start": 20.55,
+    "end": 20.71
+   },
+   {
+    "w": "ventilador",
+    "start": 20.71,
+    "end": 21.27
+   },
+   {
+    "w": "de",
+    "start": 21.27,
+    "end": 21.43
+   },
+   {
+    "w": "tractor,",
+    "start": 21.43,
+    "end": 22.14
+   },
+   {
+    "w": "troncos…",
+    "start": 22.14,
+    "end": 23.17
+   },
+   {
+    "w": "y",
+    "start": 23.17,
+    "end": 23.26
+   },
+   {
+    "w": "la",
+    "start": 23.26,
+    "end": 23.37
+   },
+   {
+    "w": "bici.",
+    "start": 23.37,
+    "end": 23.72
+   }
+  ]
+ },
+ {
+  "text": "El viento empuja las aspas, y las aspas giran los pedales: la bici pedalea sola.",
+  "start": 24.32,
+  "end": 29.48,
+  "words": [
+   {
+    "w": "El",
+    "start": 24.32,
+    "end": 24.437
+   },
+   {
+    "w": "viento",
+    "start": 24.437,
+    "end": 24.71
+   },
+   {
+    "w": "empuja",
+    "start": 24.71,
+    "end": 25.27
+   },
+   {
+    "w": "las",
+    "start": 25.27,
+    "end": 25.43
+   },
+   {
+    "w": "aspas,",
+    "start": 25.43,
+    "end": 26.01
+   },
+   {
+    "w": "y",
+    "start": 26.01,
+    "end": 26.122
+   },
+   {
+    "w": "las",
+    "start": 26.122,
+    "end": 26.26
+   },
+   {
+    "w": "aspas",
+    "start": 26.26,
+    "end": 26.66
+   },
+   {
+    "w": "giran",
+    "start": 26.66,
+    "end": 27.06
+   },
+   {
+    "w": "los",
+    "start": 27.06,
+    "end": 27.22
+   },
+   {
+    "w": "pedales:",
+    "start": 27.22,
+    "end": 28.03
+   },
+   {
+    "w": "la",
+    "start": 28.03,
+    "end": 28.16
+   },
+   {
+    "w": "bici",
+    "start": 28.16,
+    "end": 28.64
+   },
+   {
+    "w": "pedalea",
+    "start": 28.64,
+    "end": 29.28
+   },
+   {
+    "w": "sola.",
+    "start": 29.28,
+    "end": 29.48
+   }
+  ]
+ },
+ {
+  "text": "La cadena mueve la rueda, y la rueda, una dinamo: dentro, un imán gira rodeado de cobre.",
+  "start": 30.08,
+  "end": 35.73,
+  "words": [
+   {
+    "w": "La",
+    "start": 30.08,
+    "end": 30.183
+   },
+   {
+    "w": "cadena",
+    "start": 30.183,
+    "end": 30.54
+   },
+   {
+    "w": "mueve",
+    "start": 30.54,
+    "end": 30.94
+   },
+   {
+    "w": "la",
+    "start": 30.94,
+    "end": 31.02
+   },
+   {
+    "w": "rueda,",
+    "start": 31.02,
+    "end": 31.56
+   },
+   {
+    "w": "y",
+    "start": 31.56,
+    "end": 31.65
+   },
+   {
+    "w": "la",
+    "start": 31.65,
+    "end": 31.73
+   },
+   {
+    "w": "rueda,",
+    "start": 31.73,
+    "end": 32.3
+   },
+   {
+    "w": "una",
+    "start": 32.3,
+    "end": 32.53
+   },
+   {
+    "w": "dinamo:",
+    "start": 32.53,
+    "end": 33.35
+   },
+   {
+    "w": "dentro,",
+    "start": 33.35,
+    "end": 34.03
+   },
+   {
+    "w": "un",
+    "start": 34.03,
+    "end": 34.13
+   },
+   {
+    "w": "imán",
+    "start": 34.13,
+    "end": 34.45
+   },
+   {
+    "w": "gira",
+    "start": 34.45,
+    "end": 34.85
+   },
+   {
+    "w": "rodeado",
+    "start": 34.85,
+    "end": 35.33
+   },
+   {
+    "w": "de",
+    "start": 35.33,
+    "end": 35.49
+   },
+   {
+    "w": "cobre.",
+    "start": 35.49,
+    "end": 35.73
+   }
+  ]
+ },
+ {
+  "text": "Y en su casa se enciende una bombilla.",
+  "start": 36.33,
+  "end": 38.64,
+  "words": [
+   {
+    "w": "Y",
+    "start": 36.33,
+    "end": 36.424
+   },
+   {
+    "w": "en",
+    "start": 36.424,
+    "end": 36.54
+   },
+   {
+    "w": "su",
+    "start": 36.54,
+    "end": 36.86
+   },
+   {
+    "w": "casa",
+    "start": 36.86,
+    "end": 37.18
+   },
+   {
+    "w": "se",
+    "start": 37.18,
+    "end": 37.34
+   },
+   {
+    "w": "enciende",
+    "start": 37.34,
+    "end": 37.98
+   },
+   {
+    "w": "una",
+    "start": 37.98,
+    "end": 38.14
+   },
+   {
+    "w": "bombilla.",
+    "start": 38.14,
+    "end": 38.64
+   }
+  ]
+ },
+ {
+  "text": "Cinco años después lo cuenta en un escenario, con su poco inglés: «Lo intenté… y lo conseguí».",
+  "start": 39.44,
+  "end": 45.28,
+  "words": [
+   {
+    "w": "Cinco",
+    "start": 39.44,
+    "end": 39.73
+   },
+   {
+    "w": "años",
+    "start": 39.73,
+    "end": 39.97
+   },
+   {
+    "w": "después",
+    "start": 39.97,
+    "end": 40.37
+   },
+   {
+    "w": "lo",
+    "start": 40.37,
+    "end": 40.53
+   },
+   {
+    "w": "cuenta",
+    "start": 40.53,
+    "end": 40.93
+   },
+   {
+    "w": "en",
+    "start": 40.93,
+    "end": 41.09
+   },
+   {
+    "w": "un",
+    "start": 41.09,
+    "end": 41.25
+   },
+   {
+    "w": "escenario,",
+    "start": 41.25,
+    "end": 41.88
+   },
+   {
+    "w": "con",
+    "start": 41.88,
+    "end": 42.05
+   },
+   {
+    "w": "su",
+    "start": 42.05,
+    "end": 42.29
+   },
+   {
+    "w": "poco",
+    "start": 42.29,
+    "end": 42.53
+   },
+   {
+    "w": "inglés:",
+    "start": 42.53,
+    "end": 43.26
+   },
+   {
+    "w": "«Lo",
+    "start": 43.26,
+    "end": 43.52
+   },
+   {
+    "w": "intenté…",
+    "start": 43.52,
+    "end": 44.51
+   },
+   {
+    "w": "y",
+    "start": 44.51,
+    "end": 44.636
+   },
+   {
+    "w": "lo",
+    "start": 44.636,
+    "end": 44.79
+   },
+   {
+    "w": "conseguí».",
+    "start": 44.79,
+    "end": 45.28
+   }
+  ]
+ },
+ {
+  "text": "Hoy llevas en el bolsillo más que toda esa biblioteca.",
+  "start": 46.08,
+  "end": 49.07,
+  "words": [
+   {
+    "w": "Hoy",
+    "start": 46.08,
+    "end": 46.236
+   },
+   {
+    "w": "llevas",
+    "start": 46.236,
+    "end": 46.6
+   },
+   {
+    "w": "en",
+    "start": 46.6,
+    "end": 46.68
+   },
+   {
+    "w": "el",
+    "start": 46.68,
+    "end": 46.84
+   },
+   {
+    "w": "bolsillo",
+    "start": 46.84,
+    "end": 47.48
+   },
+   {
+    "w": "más",
+    "start": 47.48,
+    "end": 47.72
+   },
+   {
+    "w": "que",
+    "start": 47.72,
+    "end": 47.88
+   },
+   {
+    "w": "toda",
+    "start": 47.88,
+    "end": 48.2
+   },
+   {
+    "w": "esa",
+    "start": 48.2,
+    "end": 48.44
+   },
+   {
+    "w": "biblioteca.",
+    "start": 48.44,
+    "end": 49.07
+   }
+  ]
+ },
+ {
+  "text": "Mándaselo a quien dice que no tiene con qué empezar.",
+  "start": 49.666,
+  "end": 52.085,
+  "words": [
+   {
+    "w": "Mándaselo",
+    "start": 49.666,
+    "end": 50.234
+   },
+   {
+    "w": "a",
+    "start": 50.234,
+    "end": 50.313
+   },
+   {
+    "w": "quien",
+    "start": 50.313,
+    "end": 50.548
+   },
+   {
+    "w": "dice",
+    "start": 50.548,
+    "end": 50.783
+   },
+   {
+    "w": "que",
+    "start": 50.783,
+    "end": 50.939
+   },
+   {
+    "w": "no",
+    "start": 50.939,
+    "end": 51.096
+   },
+   {
+    "w": "tiene",
+    "start": 51.096,
+    "end": 51.331
+   },
+   {
+    "w": "con",
+    "start": 51.331,
+    "end": 51.488
+   },
+   {
+    "w": "qué",
+    "start": 51.488,
+    "end": 51.644
+   },
+   {
+    "w": "empezar.",
+    "start": 51.644,
+    "end": 52.085
+   }
+  ]
+ }
+]
