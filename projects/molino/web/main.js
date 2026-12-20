@@ -278,6 +278,7 @@ async function build() {
 }
 
 window.renderAt = t => {          // t = segundo del vídeo (el obturador también: en las pausas la estela de movimiento sale más larga)
+  window.T_CENTRO = t;              // el plano se elige con el centro del obturador (planos.js, dirige)
   const pinta = (dt = 0) => { const r = direccion(escena(t + dt), t + dt); r.t = t; return r; };
   const r = pinta(0);
   renderFrame(r, pinta);

@@ -415,8 +415,11 @@ function p11(t, r, K) {
 // ------------------------------------------------------------------ director
 export function dirige(t, r, K) {
   if (window.DBG_CAM) { const c = window.DBG_CAM; base(K, r, { fuera: 1, luz: 1, sombraCasa: 1 }); maquina(K, t); K.camara(V(c[0], c[1], c[2]), V(c[3], c[4], c[5]), c[6]); return; }
-  let p = PL[PL.length - 1];
-  for (const q of PL) if (t >= q[0] && t < q[1]) { p = q; break; }
+  // el plano sale del CENTRO del obturador (no del subfotograma): si no, el fotograma de cada corte mezclaba los dos planos y el 0
+  // (con subfotogramas antes de 0 s) mezclaba el último plano
+  const tc = window.T_CENTRO ?? t;
+  let p = tc < 0 ? PL[0] : PL[PL.length - 1];
+  for (const q of PL) if (tc >= q[0] && tc < q[1]) { p = q; break; }
   r.negro = 1;
   p[2](t, r, K);
   if (window.DBG_MB) r.mb = window.DBG_MB;
