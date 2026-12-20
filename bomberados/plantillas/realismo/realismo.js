@@ -432,16 +432,17 @@ class Persona {
 
 // ------------------------------------------------------------------ BOMBERO
 // Equipo completo: casco con visera dorada bajada, verdugo, chaquetón y cubrepantalón con bandas reflectantes (amarillo y
-// plata), guantes, botas y ERA opcional (espaldera, botella, regulador). traje: 'marino' | 'arena' | 'negro'.
+// plata), guantes, botas y ERA opcional (espaldera, botella, regulador). traje: 'marino' | 'arena' | 'negro' | color.
+// Opcionales: bandas: false (sin bandas reflectantes, p. ej. un traje de protección química), verdugo (color de la capucha), rugoso.
 const TRAJES = { marino: 0x1f2b3d, arena: 0x9c8a63, negro: 0x23252a, rojo: 0x6e1c1a };
 export function bombero(o = {}) {
   const cuerpo = o.cuerpo || 'hombre', colT = TRAJES[o.traje || 'marino'] ?? o.traje;
   const mats = {
-    chaq: tela({ color: colT, rough: 0.92, bandas: true, arrugas: 0.7, rep: 26 }),
-    pant: tela({ color: new THREE.Color(colT).multiplyScalar(0.92), rough: 0.92, bandas: true, arrugas: 0.75, rep: 26 }),
+    chaq: tela({ color: colT, rough: o.rugoso ?? 0.92, bandas: o.bandas !== false, arrugas: 0.7, rep: 26 }),
+    pant: tela({ color: new THREE.Color(colT).multiplyScalar(0.92), rough: o.rugoso ?? 0.92, bandas: o.bandas !== false, arrugas: 0.75, rep: 26 }),
     botas: tela({ color: 0x141414, rough: 0.55, trama: 'cuero', rep: 14, arrugas: 0.3 }),
     guantes: tela({ color: o.guantes ?? 0x2a2622, rough: 0.7, trama: 'cuero', rep: 18, arrugas: 0.5 }),
-    verdugo: tela({ color: 0x2b2c30, rough: 1, arrugas: 0.35, rep: 40 }),
+    verdugo: tela({ color: o.verdugo ?? 0x2b2c30, rough: 1, arrugas: 0.35, rep: 40 }),
     piel: new THREE.MeshStandardMaterial({ color: 0xb98068, roughness: 0.6 }),
     ojos: new THREE.MeshStandardMaterial({ color: 0x111111, roughness: 0.2 }),
   };
