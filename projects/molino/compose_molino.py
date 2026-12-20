@@ -97,7 +97,7 @@ def marcas():
         chatarra=18.0, tubo=19.8, ventilador=20.85, troncos=22.15, nudos=22.95, labici=at("bici", 5) + 0.2,
         viento=24.45, empuja=at("empuja", 6),
         cadena=30.15, rueda=31.08, dinamo=32.6, abre=33.45, iman=34.15, corriente=35.95, enciende=at("enciende", 8),
-        ano=39.55, foco=40.0, intente=at("intenté", 9), consegui=at("conseguí", 9),
+        ano=39.47, foco=40.0, intente=at("intenté", 9), consegui=at("conseguí", 9),
         movil=46.32, pantalla=46.8, baja=47.55, mandaselo=at("Mándaselo", 11), F=F)
 
 

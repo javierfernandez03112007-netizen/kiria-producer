@@ -99,7 +99,8 @@ export async function preparar(K) {
     p6b: tr([[26.2, 0.62, 5.78, -1.05, 0.0, 5.12, 0.4, 40], [27.6, 0.8, 5.92, -1.45, 0.0, 5.13, 0.42, 40], [28.6, 1.35, 6.12, -2.2, -0.03, 5.12, 0.44, 42],
       [30.1, 1.2, 6.0, -2.65, -0.05, 5.12, 0.45, 44]], id),
     p7a: tr([[30.05, -0.25, 4.98, 0.53, -0.1, 5.12, 0.466, 38], [31.05, -0.31, 5.0, 0.53, -0.2, 5.14, 0.466, 38]], id),
-    p7b: tr([[31.0, -0.42, 4.98, 0.78, -0.4, 5.18, 0.45, 40], [32.55, -0.55, 5.25, 1.25, -0.42, 5.235, 0.42, 46]], id),
+    // la rueda de atrás desde el lado −Z (el de la dinamo): las aspas giran DETRÁS de la bici (desde +Z pasaban por delante de la cámara)
+    p7b: tr([[31.0, -0.72, 5.32, -0.3, -0.42, 5.235, 0.42, 40], [32.55, -0.9, 5.42, -0.5, -0.45, 5.3, 0.42, 44]], id),
     p7c: tr([[32.5, -0.78, 5.62, 0.04, -0.58, 5.53, 0.386, 34], [33.35, -0.72, 5.59, 0.1, -0.585, 5.54, 0.386, 34]], id),
   };
   // la dinamo de cerca: cámara a −Z (la media carcasa de ese lado se aparta)
@@ -372,12 +373,12 @@ function p9(t, r, K) {
   camR(K, X.rutas.p9, t);
   const ES = K.IT.ES, M = K.H.M, { sm } = K;
   const foco = sm(t, 40.0, 40.25); ES.foco.intensity = 2600 * foco; ES.relleno.intensity = 60 * foco; ES.cono.material.uniforms.uOp.value = 0.11 * foco;
-  const fa = K.fade(t, 39.55, 41.15, 0.3); ES.ano.material.opacity = fa; ES.ano.material.emissiveIntensity = 1.2 * fa; ES.ano.visible = fa > 0.003;
+  const fa = K.fade(t, 39.47, 41.15, 0.25); ES.ano.material.opacity = fa; ES.ano.material.emissiveIntensity = 1.2 * fa; ES.ano.visible = fa > 0.003;
   const f1 = sm(t, M.intente - 0.12, M.intente + 0.2), f2 = sm(t, M.consegui - 0.12, M.consegui + 0.2);
   ES.f1.material.opacity = f1; ES.f1.material.emissiveIntensity = 0.9 * f1; ES.f1.visible = f1 > 0.003;
   ES.f2.material.opacity = f2; ES.f2.material.emissiveIntensity = 0.9 * f2; ES.f2.visible = f2 > 0.003;
   ES.f1.position.y = 3.55 + 0.06 * (1 - f1); ES.f2.position.y = 3.2 + 0.06 * (1 - f2);
-  K.cartel(r, { txt: '5 AÑOS DESPUÉS', x: 0, y: 0.8, fr: 0.5, op: fade(K, t, 39.6, 41.1, 0.2) });
+  K.cartel(r, { txt: '5 AÑOS DESPUÉS', x: 0, y: 0.8, fr: 0.5, op: fade(K, t, 39.5, 41.1, 0.18) });
   if (ES.el) K.et(r, 'EN INGLÉS', X.EL(0, 2.65, 0), fade(K, t, 42.55, 43.3, 0.1), { dy: 0.1 });
   oscuro(r, t, K.H.F[10][0], 0.05);
 }
