@@ -1,0 +1,40 @@
+Un niño de 14 años sacó luz del viento con una bici rota. Esta es su historia 🌬️💡
+
+🌽 Malawi, 2001–2002: hambruna. La familia de William Kamkwamba, agricultores, no puede pagar el colegio y él tiene que dejarlo.
+📚 No se rinde: sigue estudiando solo en la pequeña biblioteca de la escuela de su pueblo. Allí encuentra un libro de texto («Using Energy») con un molino que hace electricidad.
+🔧 Lo construye con chatarra: aspas de tubos de plástico cortados por la mitad, un ventilador de tractor, troncos de eucalipto… y una bici rota.
+⚙️ Cómo funciona: el viento empuja las aspas, que van unidas al plato de la bici, así que la bici «pedalea» sola. La cadena hace girar la rueda de atrás y, apoyada en la rueda, una dinamo de bicicleta da la corriente: dentro, un imán gira rodeado de cobre.
+💡 Y en su casa se enciende una bombilla.
+🎤 En 2007 lo cuenta en una conferencia TED en Arusha (Tanzania). Él mismo lo recordó después: con su poco inglés, dijo algo como «I tried. And I made it» («Lo intenté… y lo conseguí»).
+🎓 Después: libro «The Boy Who Harnessed the Wind» (2009, con Bryan Mealer), graduado en Dartmouth en 2014 y una película con su historia (2019).
+
+📱 Hoy llevas en el bolsillo más que toda esa biblioteca.
+👇 Mándaselo a quien dice que no tiene con qué empezar.
+
+📚 Fuentes: Wikipedia («William Kamkwamba»); TED (ficha del ponente y su charla de TEDGlobal 2009, «How I harnessed the wind»); Yale Global; Scientific American; Design Observer (texto de Kamkwamba y Mealer); Scholastic; PRI; Dartmouth.
+La casa, la biblioteca, el libro y el escenario son recreaciones en 3D (no son los reales); el molino sigue lo que cuentan las fuentes y su diagrama.
+
+#williamkamkwamba #malawi #historiasreales #molino #energia #inventos #ciencia #superacion #curiosidades #kiriaai
+
+
+———— VERSIÓN CORTA (TikTok) ————
+
+Un niño de 14 años sacó luz del viento con una bici rota 💡
+
+🌽 Sin colegio y en plena hambruna, aprendió solo en la biblioteca de su pueblo y construyó un molino con chatarra. 🎤 Cinco años después lo contó en TED: «Lo intenté… y lo conseguí».
+
+👇 Mándaselo a quien dice que no tiene con qué empezar.
+
+#williamkamkwamba #historiasreales #molino #inventos #ciencia
+
+
+———— NOTAS DE ENTREGA ————
+
+- Vídeo: out/molino.mp4 (53,08 s, 1080 × 1920, 60 fps). Voz: la de ElevenLabs que mandó Javi (Danny), a su velocidad. Formato
+  «historia real» (engine/FORMATO_HISTORIA_REAL.md): contada en orden, con la máquina por dentro (aspas → pedales → cadena → rueda →
+  dinamo, que se abre para ver el imán y el cobre → la corriente por el cable → la bombilla). El último fotograma enlaza con el primero (bucle).
+- «14 años»: así lo cuentan TED y casi todas las fuentes (nació el 5-8-1987; si terminó el molino después de agosto de 2002 tendría 15).
+- Portada: out/portada.jpg (9:16): el chico de espaldas mirando el molino con la bici arriba y la casa encendida, con la frase del gancho
+  y «CON UNA BICI ROTA» en amarillo. Miniatura para la cuadrícula: out/miniatura.jpg (4:5).
+- TikTok: marcar «Contenido generado por IA» (la voz es de IA). Sin música de TikTok.
+- Hora (RECETA): 10:00 de lunes a viernes.
