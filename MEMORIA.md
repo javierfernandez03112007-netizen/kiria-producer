@@ -858,6 +858,23 @@ datos oficiales, respuesta al final y pregunta de bando al cierre («¿abogado o
   pequeño moviéndose (el satélite que llega desde lejos a los 13,9 s, el final), no negros.
   Publicado el 15-12 a las 10:09: 532 visualizaciones a las 10 h (el motor de 13 kilos tenía 3.109 a esa hora); 88 % pasa de 3 s, pero
   12 s de media (el motor, 22 s). El arreglo del satélite de los 13,9 s ya no se puede aplicar.
+- **«El niño del molino» (`projects/molino/`, 20-12-2026; William Kamkwamba, Malawi 2002), formato historia real (`FORMATO_HISTORIA_REAL`).**
+  Javi eligió «el del niño» (historia que despierte sentimientos), aprobó el guion de 11 frases y mandó su MP3 (Danny v4): «Que sea guapo y
+  súper realista pero tarde poco poco»; después: «que sea realista, y las figuras no se atraviesen entre sí». Escena three.js con el kit de
+  realismo (HDRI `qwantani_dusk_2`, PBR y modelos de Poly Haven): torre de troncos, bici sin rueda delantera con las aspas de PVC en el plato,
+  cadena, rueda, dinamo que se abre (imán dentro del cobre), electrones por el cable hasta la casa, la familia de espaldas bajo la bombilla,
+  biblioteca con el libro que se despliega en un molino de papel, escenario de 2007 («I TRY... AND I MADE IT.» en 3D) y el libro que se
+  encoge hasta un móvil. Planos y tiempos en `web/planos.js` (la escena va con el reloj de la voz); montaje `compose_molino.py`; portada
+  `portada.py --render`; render `render_final.sh` (4 procesos aquí, ≈ 1,7 s por fotograma, ≈ 1,5 h para 3.185; sin máquinas de ayuda).
+  Lecciones: (1) **nada de `scene.background` con la foto del cielo** (three r170 + SwiftShader): con la sombra de la luz puntual (bombilla)
+  en el mismo fotograma, el fondo salía como una «caja» marrón o de madera (sin esa sombra, o sin fondo, desaparecía). Arreglo: **cielo propio**
+  = esfera con `ShaderMaterial` que lee la foto por dirección (`gl_Position = p.xyww`, `BackSide`, `renderOrder −1000`), girada con Ry(−rot) como
+  three (`backgroundRotation.y`); el horizonte del suelo, con el mismo giro. (2) **Con estela de movimiento, el plano se elige con el CENTRO
+  del obturador** (`window.T_CENTRO` en `renderAt`, `dirige` en `planos.js`): si no, cada corte que cae justo en un fotograma mezcla los dos
+  planos (22 en este vídeo) y el fotograma 0 mezclaba el último plano (subfotogramas en t < 0). (3) Que nada se atraviese: montón de chatarra
+  colocado a mano con los contactos calculados (tangencias), lejos de las patas de la torre; los troncos, tumbados en el suelo antes de
+  levantarse; la bobina en dos medias coronas (la de la cámara se desvanece para ver el imán); planos muy cerca de piezas pequeñas (biela,
+  poste) se leen mal: mejor un movimiento de cerca a lejos.
 - **«El volante sin barra» (`projects/volante/`, guion del 16-12-2026; «steer-by-wire» del nuevo Mercedes EQS).** Datos (Notion, captura
   del 15-12 a las 20:33): **el motor de 13 kilos es el mejor de diciembre con mucha diferencia: 231.988 visualizaciones en 83 h** (3.109 a las
   11 h → 211.261 a las 35 h; sigue sumando ≈ 4.900 cada 12 h; 79 % pasa de 3 s; 1.617 compartidos), frente al ABS 77.011, el Tourbillon
