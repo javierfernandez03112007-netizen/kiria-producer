@@ -1,0 +1,421 @@
+[
+ {
+  "text": "¡Fuga de líquido inflamable! ¿Qué nivel de traje se pone el bombero?",
+  "start": 0.0,
+  "end": 4.231,
+  "words": [
+   {
+    "w": "¡Fuga",
+    "start": 0.0,
+    "end": 0.357
+   },
+   {
+    "w": "de",
+    "start": 0.357,
+    "end": 0.556
+   },
+   {
+    "w": "líquido",
+    "start": 0.556,
+    "end": 1.072
+   },
+   {
+    "w": "inflamable!",
+    "start": 1.072,
+    "end": 1.747
+   },
+   {
+    "w": "¿Qué",
+    "start": 1.847,
+    "end": 2.046
+   },
+   {
+    "w": "nivel",
+    "start": 2.046,
+    "end": 2.403
+   },
+   {
+    "w": "de",
+    "start": 2.403,
+    "end": 2.602
+   },
+   {
+    "w": "traje",
+    "start": 2.602,
+    "end": 2.96
+   },
+   {
+    "w": "se",
+    "start": 2.96,
+    "end": 3.158
+   },
+   {
+    "w": "pone",
+    "start": 3.158,
+    "end": 3.516
+   },
+   {
+    "w": "el",
+    "start": 3.516,
+    "end": 3.715
+   },
+   {
+    "w": "bombero?",
+    "start": 3.715,
+    "end": 4.231
+   }
+  ]
+ },
+ {
+  "text": "¿Uno, dos, tres… o cuatro? Comenta tu letra: la respuesta, al final.",
+  "start": 4.681,
+  "end": 9.216,
+  "words": [
+   {
+    "w": "¿Uno,",
+    "start": 4.681,
+    "end": 5.038
+   },
+   {
+    "w": "dos,",
+    "start": 5.138,
+    "end": 5.337
+   },
+   {
+    "w": "tres…",
+    "start": 5.437,
+    "end": 5.636
+   },
+   {
+    "w": "o",
+    "start": 5.936,
+    "end": 6.135
+   },
+   {
+    "w": "cuatro?",
+    "start": 6.135,
+    "end": 6.492
+   },
+   {
+    "w": "Comenta",
+    "start": 6.592,
+    "end": 7.108
+   },
+   {
+    "w": "tu",
+    "start": 7.108,
+    "end": 7.307
+   },
+   {
+    "w": "letra:",
+    "start": 7.307,
+    "end": 7.664
+   },
+   {
+    "w": "la",
+    "start": 7.844,
+    "end": 8.043
+   },
+   {
+    "w": "respuesta,",
+    "start": 8.043,
+    "end": 8.559
+   },
+   {
+    "w": "al",
+    "start": 8.659,
+    "end": 8.858
+   },
+   {
+    "w": "final.",
+    "start": 8.858,
+    "end": 9.216
+   }
+  ]
+ },
+ {
+  "text": "El guante con la H: ¿ácido, aceite, ozono… o los tres?",
+  "start": 9.666,
+  "end": 13.643,
+  "words": [
+   {
+    "w": "El",
+    "start": 9.666,
+    "end": 9.865
+   },
+   {
+    "w": "guante",
+    "start": 9.865,
+    "end": 10.222
+   },
+   {
+    "w": "con",
+    "start": 10.222,
+    "end": 10.421
+   },
+   {
+    "w": "la",
+    "start": 10.421,
+    "end": 10.62
+   },
+   {
+    "w": "H:",
+    "start": 10.62,
+    "end": 10.818
+   },
+   {
+    "w": "¿ácido,",
+    "start": 10.998,
+    "end": 11.515
+   },
+   {
+    "w": "aceite,",
+    "start": 11.615,
+    "end": 12.131
+   },
+   {
+    "w": "ozono…",
+    "start": 12.231,
+    "end": 12.747
+   },
+   {
+    "w": "o",
+    "start": 13.047,
+    "end": 13.246
+   },
+   {
+    "w": "los",
+    "start": 13.246,
+    "end": 13.444
+   },
+   {
+    "w": "tres?",
+    "start": 13.444,
+    "end": 13.643
+   }
+  ]
+ },
+ {
+  "text": "¡Aceite!",
+  "start": 14.093,
+  "end": 14.609,
+  "words": [
+   {
+    "w": "¡Aceite!",
+    "start": 14.093,
+    "end": 14.609
+   }
+  ]
+ },
+ {
+  "text": "¿Y la UNE EN 388? ¡Riesgos mecánicos!",
+  "start": 15.059,
+  "end": 17.661,
+  "words": [
+   {
+    "w": "¿Y",
+    "start": 15.059,
+    "end": 15.258
+   },
+   {
+    "w": "la",
+    "start": 15.258,
+    "end": 15.456
+   },
+   {
+    "w": "UNE",
+    "start": 15.456,
+    "end": 15.814
+   },
+   {
+    "w": "EN",
+    "start": 15.814,
+    "end": 16.013
+   },
+   {
+    "w": "388?",
+    "start": 16.013,
+    "end": 16.529
+   },
+   {
+    "w": "¡Riesgos",
+    "start": 16.629,
+    "end": 16.986
+   },
+   {
+    "w": "mecánicos!",
+    "start": 16.986,
+    "end": 17.661
+   }
+  ]
+ },
+ {
+  "text": "¿Y el traje? La B… ¡nivel dos!",
+  "start": 18.111,
+  "end": 20.22,
+  "words": [
+   {
+    "w": "¿Y",
+    "start": 18.111,
+    "end": 18.31
+   },
+   {
+    "w": "el",
+    "start": 18.31,
+    "end": 18.508
+   },
+   {
+    "w": "traje?",
+    "start": 18.508,
+    "end": 18.866
+   },
+   {
+    "w": "La",
+    "start": 18.966,
+    "end": 19.165
+   },
+   {
+    "w": "B…",
+    "start": 19.165,
+    "end": 19.363
+   },
+   {
+    "w": "¡nivel",
+    "start": 19.663,
+    "end": 20.021
+   },
+   {
+    "w": "dos!",
+    "start": 20.021,
+    "end": 20.22
+   }
+  ]
+ },
+ {
+  "text": "Que estudiar para bombero deje de ser una obligación y se convierta en tu mayor adicción. BOMBERADOS, por once con noventa euros al mes.",
+  "start": 20.67,
+  "end": 31.03,
+  "words": [
+   {
+    "w": "Que",
+    "start": 20.67,
+    "end": 20.91
+   },
+   {
+    "w": "estudiar",
+    "start": 20.91,
+    "end": 21.55
+   },
+   {
+    "w": "para",
+    "start": 21.55,
+    "end": 21.99
+   },
+   {
+    "w": "bombero",
+    "start": 21.99,
+    "end": 22.63
+   },
+   {
+    "w": "deje",
+    "start": 22.63,
+    "end": 23.07
+   },
+   {
+    "w": "de",
+    "start": 23.07,
+    "end": 23.31
+   },
+   {
+    "w": "ser",
+    "start": 23.31,
+    "end": 23.55
+   },
+   {
+    "w": "una",
+    "start": 23.55,
+    "end": 23.99
+   },
+   {
+    "w": "obligación",
+    "start": 23.99,
+    "end": 24.83
+   },
+   {
+    "w": "y",
+    "start": 24.83,
+    "end": 25.07
+   },
+   {
+    "w": "se",
+    "start": 25.07,
+    "end": 25.31
+   },
+   {
+    "w": "convierta",
+    "start": 25.31,
+    "end": 25.95
+   },
+   {
+    "w": "en",
+    "start": 25.95,
+    "end": 26.19
+   },
+   {
+    "w": "tu",
+    "start": 26.19,
+    "end": 26.43
+   },
+   {
+    "w": "mayor",
+    "start": 26.43,
+    "end": 26.87
+   },
+   {
+    "w": "adicción.",
+    "start": 26.87,
+    "end": 27.51
+   },
+   {
+    "w": "BOMBERADOS,",
+    "start": 27.61,
+    "end": 28.45
+   },
+   {
+    "w": "por",
+    "start": 28.55,
+    "end": 28.79
+   },
+   {
+    "w": "once",
+    "start": 28.79,
+    "end": 29.23
+   },
+   {
+    "w": "con",
+    "start": 29.23,
+    "end": 29.47
+   },
+   {
+    "w": "noventa",
+    "start": 29.47,
+    "end": 30.11
+   },
+   {
+    "w": "euros",
+    "start": 30.11,
+    "end": 30.55
+   },
+   {
+    "w": "al",
+    "start": 30.55,
+    "end": 30.79
+   },
+   {
+    "w": "mes.",
+    "start": 30.79,
+    "end": 31.03
+   }
+  ]
+ }
+]

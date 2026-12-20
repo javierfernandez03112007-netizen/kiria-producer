@@ -1,0 +1,60 @@
+«¿QUÉ NIVEL DE TRAJE?» — tres preguntas de EPI (equipos de protección individual), SOLO lo que escribe Adrián.
+Notion, fila «MIERCOLES 16» (430d785b-2d75-80e8-ace4-c9c9363ec687). La ficha dice:
+«OBJETIVO: VENDER BOMBERADOS. «Que estudiar para bombero deje de ser una obligación y se convierta en tu mayor adicción.
+BOMBERADOS, por 11,90 €/mes.» Vendemos a través de preguntas que aparecen en la plataforma: TEMA EPIS.
+Según norma UNE-EN 60903:2005 un guante para trabajos bajo tensión eléctrica que lleve el marcado H, significa que es
+resistente al: a) Ácido. b) Aceite. (ESTA ES LA CORRECTA) c) Ozono. d) Ácido aceite y ozono.
+Para trabajar con líquidos inflamables se utilizará el traje de nivel: a) II. (esta es la correcta) b) I. c) III. d) IV.
+UNE-EN 388: Guantes de protección contra riesgos térmico. / Guantes de protección para Bomberos. / c) Guantes contra
+riesgos mecánicos. (esta es la correcta) / Guantes de protección contra riesgo químico.»
+Javi, 14 dic: «con lo que tiene Adri no hacemos ni más ni menos, podemos mejorarlo pero siempre basado en lo que él haya
+puesto». Mejoras de forma: la pregunta del traje va PRIMERO como gancho (la trampa: casi todos dirían el nivel IV, «el que
+más protege») y su respuesta, AL FINAL; las otras dos, en medio. Las opciones del traje, ordenadas (I, II, III, IV: la
+buena pasa a ser la B). Las opciones largas de los guantes van solo en pantalla. Precio: el de la ficha. MÁXIMO 35 s: 74
+palabras, unos 28 s.
+
+Voz: Danny (Relatable, Expressive and Warm, español peninsular) · Modelo: Eleven v3 · Estabilidad: Natural
+Pega el bloque ENTERO, DESDE LA PRIMERA LÍNEA, TAL CUAL. Lo que va entre corchetes no se lee; las MAYÚSCULAS son énfasis.
+Saca 2 o 3 tomas y mándamelas. Comprueba que la toma tiene la PRIMERA y la ÚLTIMA frase, que dice «la hache» y «la une
+en» (no deletreado).
+
+----- COPIAR DESDE AQUÍ (Eleven v3) -----
+[urgent, alarmed] ¡Fuga de líquido INFLAMABLE! [challenging] ¿Qué nivel de traje se pone el bombero?
+[quick, rhythmic] ¿Uno, dos, tres… o CUATRO? [playful] Comenta tu letra: [teasing] la respuesta, al final.
+[curious] El guante con la H: [quick] ¿ácido, aceite, ozono… o los tres?
+[excited] ¡ACEITE!
+[quick] ¿Y la UNE EN trescientos ochenta y ocho? [confident] ¡Riesgos MECÁNICOS!
+[suspenseful] ¿Y el traje? La B… [emphatic] ¡nivel DOS!
+[warm, confident] Que estudiar para bombero deje de ser una obligación y se convierta en tu mayor adicción. [proud, excited] ¡BOMBERADOS, por once con noventa euros al mes!
+----- HASTA AQUÍ -----
+
+Si usas Multilingual v2, pega el mismo texto sin lo que va entre corchetes.
+
+GUION COMPLETO (voz y pantalla)
+SIN HISTORIA INVENTADA: ni víctimas ni rescates. Exterior y de día: una cisterna parada en una calle industrial pierde
+líquido por una válvula (chorro y charco que crece), con el rombo de «INFLAMABLE»; la autobomba aparcada a distancia, un
+bombero poniéndose el traje de protección y otro con guantes de trabajo, y unos pocos curiosos lejos, detrás del cordón.
+Las opciones se señalan SOBRE lo real. Una sola cámara que no para, sin cortes, a ≥ 2,5 m de las personas.
+
+1. «¡Fuga de líquido inflamable! ¿Qué nivel de traje se pone el bombero?»
+   Primer fotograma (ALARMA): el chorro saliendo de la cisterna y el charco que se extiende, con el rombo de inflamable.
+   Rótulo «¿QUÉ NIVEL DE TRAJE?».
+2. «¿Uno, dos, tres… o cuatro? Comenta tu letra: la respuesta, al final.»
+   Junto al bombero del traje, cuatro etiquetas, cada una al oírla: «A · NIVEL I», «B · NIVEL II», «C · NIVEL III»,
+   «D · NIVEL IV». «💬 COMENTA TU LETRA · RESPUESTA AL FINAL».
+3. «El guante con la H: ¿ácido, aceite, ozono… o los tres?»
+   Lupa sobre el guante para trabajos bajo tensión, con su marcado (el doble triángulo y la «H»), «UNE-EN 60903 ·
+   TRABAJOS BAJO TENSIÓN», y las cuatro opciones de Adrián (A ácido · B aceite · C ozono · D ácido, aceite y ozono).
+4. «¡Aceite!»
+   «B · ACEITE ✓» en verde; las demás se apagan.
+5. «¿Y la UNE EN 388? ¡Riesgos mecánicos!»
+   Lupa sobre los guantes de trabajo del otro bombero, con el pictograma «EN 388» (el escudo con el martillo); las cuatro
+   opciones (A riesgos térmicos · B para bomberos · C riesgos mecánicos · D riesgo químico) y «C · RIESGOS MECÁNICOS ✓».
+6. «¿Y el traje? La B… ¡nivel dos!»
+   Vuelta al bombero del traje: vuelven las cuatro etiquetas; «B · NIVEL II ✓» en verde y las demás apagadas.
+7. «Que estudiar para bombero deje de ser una obligación y se convierta en tu mayor adicción. BOMBERADOS, por once con
+   noventa euros al mes.»
+   El móvil entero con la app BOMBERADOS y estas preguntas dentro (los cambios, dentro de la pantalla), y la placa
+   BOMBERADOS con «11,90 €/MES» y la frase de Adrián.
+
+Portada: el primer fotograma limpio, con «¿QUÉ NIVEL DE TRAJE?» y «FUGA DE LÍQUIDO INFLAMABLE».
