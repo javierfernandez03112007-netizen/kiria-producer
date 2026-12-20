@@ -1,0 +1,56 @@
+«El niño del molino de viento» — guion del 20-12-2026 (historia real en orden, con el molino por dentro)
+
+Formato: engine/FORMATO_HISTORIA_REAL.md (plantilla projects/niagara/). Elegido por Javi el 20-12 («El del niño»).
+Historia: William Kamkwamba, Malawi, 2002. La intriga: ¿cómo saca luz del viento un niño sin colegio, sin dinero y con hambre,
+con una bici rota? Inicio directo «quién lo ha hecho» (HOOKS, 10-12) con la pieza YA funcionando en el fotograma 0 y el dato
+dentro de la imagen; nada de «Este…», ni fecha ni lugar en los primeros 5 s («Malawi, 2002» va en la frase 3).
+La mitad del vídeo es el molino por dentro: viento → aspas → pedales → cadena → rueda → dinamo → imán y cobre → bombilla.
+Pago emocional: el escenario de 2007 y su frase. «Hoy» con un «tú» distinto del Niágara (aquí no se repite «imanes de tu casa»).
+132 palabras dichas (≈ 46–50 s con Danny). Fuentes de cada frase en FUENTES.md.
+Regla 4: RELLENO ≈ 1 s por plano, con cortes escondidos en el movimiento; CLAVE claro, bien explicado y visualmente correcto.
+Nada de planos de dron. Personas: siempre de espaldas, en silueta o a contraluz (sin caras de cerca).
+
+FRASE → LO QUE SE VE (cada cosa aparece en la palabra que la nombra)
+
+1. CLAVE (gancho) «Un niño de catorce años saca luz del viento con una bici rota.»
+   PRIMER FOTOGRAMA (lo nunca visto, ya en marcha): de noche, en un campo seco, una torre de cuatro troncos atados; arriba, a cinco
+   metros del suelo, una bicicleta oxidada con cuatro aspas de tubo de plástico girando en los pedales; la cadena corre sola; un
+   cable baja hasta una casa de adobe con una bombilla encendida en la ventana. Dato dentro de la imagen: rótulo 3D «14 AÑOS» junto
+   a la silueta del niño al pie de la torre, de espaldas, mirando arriba. «viento» → hilos de viento visibles que empujan las aspas;
+   «bici rota» → un solo acento de cámara: se acerca a la bici (óxido, rueda torcida) con la etiqueta «BICI ROTA».
+2. CLAVE (lo que se juega, tensión a los 3 s) «Sin colegio, sin dinero… y en plena hambruna.»
+   Tres planos de ≈ 0,7 s con cortes escondidos: «colegio» → un pupitre vacío con una mochila; «dinero» → una lata de monedas
+   vacía; «hambruna» → un campo de maíz seco con la tierra rajada. Luz cálida y polvo en el aire.
+3. RELLENO «Malawi, 2002. William sigue estudiando solo, en la biblioteca del pueblo.»
+   «Malawi» → África en relieve y Malawi que se levanta, con «MALAWI · 2002» en 3D sobre el suelo; «biblioteca» → la cámara entra
+   por la ventana de una biblioteca pequeña de pueblo (estantes de madera, pocos libros); el niño de espaldas, leyendo.
+4. CLAVE «Y allí encuentra un libro: un molino puede hacer electricidad.»
+   Un libro sale del estante y se abre solo (portada genérica, sin el título real); «molino» → el dibujo del molino se levanta de
+   la página en 3D y empieza a girar; «electricidad» → una bombillita dibujada en la página se enciende de verdad.
+   LO NUNCA VISTO: el dibujo sale del libro y funciona.
+5. RELLENO rápido (≈ 1 s por pieza) «Lo construye con chatarra: tubos de plástico, un ventilador de tractor, troncos… y la bici.»
+   Montaje de piezas (REFERENCIAS): de un montón de chatarra, cada pieza sale volando en la palabra que la nombra y encaja en su
+   sitio: «tubos» → un tubo se corta a lo largo y se vuelve aspas; «ventilador de tractor» → el buje donde se atornillan;
+   «troncos» → la torre se levanta; «la bici» → la bici sube a lo alto de la torre. Etiquetas 3D cortas en cada pieza.
+6. CLAVE (el molino por dentro, 1) «El viento empuja las aspas, y las aspas giran los pedales: la bici pedalea sola.»
+   Hilos de viento blancos chocan con las aspas curvas → giran; la cámara baja por el eje hasta el plato: las bielas giran sin
+   nadie; «pedalea sola» → plano de frente de los pedales girando solos en el aire (la respuesta al gancho).
+7. CLAVE (el molino por dentro, 2) «La cadena mueve la rueda, y la rueda, una dinamo: dentro, un imán gira rodeado de cobre.»
+   La cámara viaja sobre la cadena hasta la rueda de atrás; «dinamo» → la dinamo de botella apoyada en el neumático gira;
+   «dentro» → la dinamo se vuelve transparente: un imán de dos colores girando dentro de la bobina de cobre; dentro del hilo,
+   puntitos mates que se empujan (como en el Niágara, sin brillos ni halos).
+8. CLAVE «Y en su casa se enciende una bombilla.»
+   Los puntitos bajan en fila por el cable de la torre hasta la casa; la bombilla se enciende y la habitación de adobe se llena de
+   luz cálida; la familia en silueta, de espaldas.
+9. CLAVE (el pago) «Cinco años después lo cuenta en un escenario, con su poco inglés: «Lo intenté… y lo conseguí».»
+   «2007» en 3D; un escenario a oscuras con un foco (recreación genérica: sin el logo ni el rojo de TED); su silueta con un
+   micrófono; la frase entre comillas en 3D, dentro del haz de luz.
+10. CLAVE («Hoy» con un «tú») «Hoy llevas en el bolsillo más que toda esa biblioteca.»
+   La biblioteca del pueblo se encoge y entra en la pantalla de un móvil en la mano del que mira (sin marcas); dentro de la
+   pantalla, estantes sin fin.
+11. CLAVE (cierre) «Mándaselo a quien dice que no tiene con qué empezar.»
+   La cámara sale de la pantalla a la noche de Malawi: la casa con la bombilla encendida; sube por el cable hasta la bici que
+   pedalea sola → el último fotograma es el primero (bucle).
+
+Sonido: viento desde el fotograma 0, el traqueteo de la cadena y el zumbido de la dinamo, un clic al encenderse la bombilla
+(efectos de la biblioteca del canal, −15 LUFS).
