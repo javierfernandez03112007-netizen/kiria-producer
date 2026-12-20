@@ -41,6 +41,26 @@ export async function preparar(K) {
     bg: K.scene.background, sol0: MU.ENV.sol.intensity, solCol: MU.ENV.sol.color.clone(),
     niebla: new THREE.FogExp2(0x2a2019, 0.045), fondoNiebla: new THREE.Color(0x2a2019),
   };
+  // el cielo: una esfera propia con la foto (HDRI), girada igual que el horizonte del suelo (mundo.js). El fondo de three
+  // (scene.background) salía mal en el fotograma en que también se pinta la sombra de la bombilla: una «caja» marrón o de madera
+  // en lugar del cielo (en el primer fotograma de cada proceso y al final, 53.06 s)
+  {
+    const mat = new THREE.ShaderMaterial({
+      uniforms: { tEnv: { value: MU.ENV.hdr }, uRot: { value: K.scene.backgroundRotation.y }, uK: { value: K.scene.backgroundIntensity ?? 1 } },
+      vertexShader: `varying vec3 vDir;
+        void main(){ vDir = position; vec4 p = projectionMatrix * vec4(mat3(viewMatrix) * position, 1.0); gl_Position = p.xyww; }`,
+      fragmentShader: `uniform sampler2D tEnv; uniform float uRot, uK; varying vec3 vDir;
+        void main(){
+          vec3 d = normalize(vDir); float c = cos(uRot), s = sin(uRot); d = vec3(c * d.x - s * d.z, d.y, s * d.x + c * d.z);
+          vec2 u = vec2(atan(d.z, d.x) * 0.1591549431 + 0.5, asin(clamp(d.y, -1.0, 1.0)) * 0.3183098862 + 0.5);
+          gl_FragColor = vec4(texture2D(tEnv, u).rgb * uK, 1.0);
+        }`,
+      side: THREE.BackSide, depthWrite: false, fog: false,
+    });
+    const cielo = new THREE.Mesh(new THREE.SphereGeometry(1, 128, 64), mat);
+    cielo.frustumCulled = false; cielo.renderOrder = -1000; cielo.name = 'cielo';
+    K.scene.add(cielo); X.cielo = cielo; X.bg = null; K.scene.background = null;
+  }
   // piezas de la torre: transformaciones de partida (para el montaje)
   X.piezas = MU.T.userData.piezas.map(p => {
     const bb = new THREE.Box3().setFromObject(p.m), c = bb.getCenter(V());
@@ -56,23 +76,28 @@ export async function preparar(K) {
   const camP = (t, o, dd, h, l, mh, fov) => { const p = cp(o, dd, h, l); return [t, p.x, p.y, p.z, o.x, mh, o.z, fov]; };
   X.rutas = {
     p1: tr([[0, 3.5, 1.0, 7.5, -1.2, 3.0, 0.8, 50], [1.5, 3.2, 1.08, 7.0, -1.1, 3.1, 0.8, 50], [2.3, 2.0, 3.0, 4.6, -0.2, 4.4, 0.7, 45], [2.9, 1.25, 4.75, 3.0, 0.05, 5.2, 0.6, 40]], id),
-    p1c: tr([[2.9, 1.85, 5.32, 0.95, 0.3, 5.22, 0.42, 36], [4.2, 1.6, 5.36, 0.72, 0.28, 5.22, 0.4, 36]], id),
-    p2a: [camP(4.1, pup, 2.1, 1.15, -0.35, 0.62, 40), camP(5.35, pup, 1.75, 1.05, 0.25, 0.62, 40)],
-    p2b: [camP(5.25, lata, 1.0, 1.05, -0.2, 0.45, 38), camP(6.5, lata, 0.8, 0.98, 0.15, 0.45, 38)],
+    // la bici de perfil, por detrás (−Z): se ve entera, la horquilla vacía y la dinamo; las aspas giran detrás, sin taparla
+    p1c: tr([[2.9, 0.0, 5.33, -2.6, -0.1, 5.2, 0.42, 46], [4.2, -0.12, 5.36, -2.4, -0.1, 5.2, 0.42, 46]], id),
+    p2a: [camP(4.1, pup, 2.6, 0.62, -0.35, 0.5, 46), camP(5.35, pup, 2.25, 0.6, 0.0, 0.5, 46)],     // bajo y entero: el pupitre contra el cielo
+    p2b: [camP(5.25, lata, 0.62, 1.28, -0.12, 0.47, 36), camP(6.5, lata, 0.5, 1.2, 0.1, 0.47, 36)],     // desde arriba: la lata, vacía
     p2c: [camP(6.4, maiz, 7.5, 0.55, -1.2, 1.0, 46), camP(8.1, maiz, 6.6, 0.7, 0.8, 1.05, 46)],
-    p3: tr([[8.0, 1.6, 1.6, -0.35, 2.87, 1.52, -0.5, 40], [9.3, 1.15, 1.68, -0.25, 2.5, 1.42, 0.25, 42], [10.6, 0.95, 1.55, -0.95, 0.75, 1.0, 1.25, 44],
+    p3: tr([[8.0, 1.6, 1.6, -0.35, 2.87, 1.52, -0.5, 40], [9.3, 1.15, 1.68, -0.25, 2.5, 1.42, 0.25, 42], [10.6, 1.15, 1.5, -1.25, 0.6, 1.15, 1.0, 44],
       [12.0, 0.25, 1.6, -0.55, -1.0, 1.25, -1.6, 44], [13.6, -0.35, 1.48, -0.95, -0.6, 1.38, -2.1, 40]], X.BL),
     p4a: tr([[13.5, -0.42, 1.52, -1.2, -0.58, 1.4, -1.95, 34], [14.55, -0.45, 1.47, -1.32, -0.58, 1.4, -1.9, 34]], X.BL),
     p4b: tr([[14.5, 0.95, 1.3, 1.5, 0.95, 0.79, 0.95, 36], [15.4, 0.95, 1.2, 1.4, 0.94, 0.8, 0.94, 36], [16.6, 0.94, 1.08, 1.3, 0.93, 0.83, 0.94, 36],
       [17.25, 0.93, 1.0, 1.2, 0.93, 0.85, 0.95, 36], [17.75, 0.92, 0.9, 1.02, 0.92, 0.88, 0.95, 36]], X.BL),
-    p5a: tr([[17.7, 5.1, 0.95, 4.7, 3.3, 0.35, 2.5, 40], [19.45, 4.6, 0.75, 4.15, 3.3, 0.3, 2.5, 40]], id),
-    p5b: tr([[19.35, 2.65, 0.72, 5.05, 1.7, 0.1, 4.05, 36], [20.7, 2.4, 0.6, 4.8, 1.68, 0.1, 4.05, 36]], id),
-    p5c: tr([[20.6, 3.65, 1.3, 5.1, 2.85, 0.05, 4.15, 40], [22.15, 3.4, 1.05, 4.8, 2.85, 0.08, 4.15, 40]], id),
-    p5d: tr([[22.05, 3.9, 0.55, 5.6, 0.0, 2.5, 0.3, 54], [23.3, 3.1, 1.6, 5.0, 0.0, 3.9, 0.35, 50], [24.35, 1.6, 4.3, 3.4, 0.0, 5.05, 0.5, 44]], id),
+    // el montón de chatarra, de cara (ejes del montón: Ch.rotation.y = 2.46) y las piezas, cada una en su sitio
+    p5a: tr([[17.7, 0.15, 0.95, 2.9, 0, 0.32, -0.05, 46], [19.45, 0.05, 0.8, 2.4, 0, 0.3, -0.05, 46]], (x, y, z) => V(x, y, z).applyAxisAngle(V(0, 1, 0), 2.46).add(W.chatarra)),
+    // el tubo, desde una punta (en vertical en el encuadre): las dos mitades se separan a izquierda y derecha
+    p5b: tr([[19.35, 1.22, 0.95, -0.445, -0.235, 0.05, 0.085, 40], [20.7, 1.03, 0.85, -0.376, -0.235, 0.05, 0.085, 40]], (x, y, z) => V(x, y, z).add(W.tubo)),
+    p5c: tr([[20.6, 0.8, 1.3, 0.95, 0, 0.05, 0, 40], [22.15, 0.55, 1.05, 0.65, 0, 0.08, 0, 40]], (x, y, z) => V(x, y, z).add(W.taller)),
+    // los troncos se levantan del suelo (se ven tumbados al empezar) y la cámara sube con la torre hasta la bici
+    p5d: tr([[22.05, 4.6, 1.3, 6.2, 0.3, 1.0, 0.3, 56], [23.3, 3.6, 1.9, 5.4, 0.0, 3.2, 0.35, 52], [24.35, 1.6, 4.3, 3.4, 0.0, 5.05, 0.5, 44]], id),
     p6a: tr([[24.3, 0.95, 5.05, 2.65, 0.0, 5.2, 0.6, 42], [26.25, 0.72, 5.12, 2.25, 0.0, 5.2, 0.6, 42]], id),
-    p6b: tr([[26.2, 0.9, 5.38, 1.08, 0.0, 5.22, 0.62, 38], [27.25, 0.76, 5.12, 0.88, 0.0, 5.16, 0.45, 38]], id),
-    p6c: tr([[27.2, 0.58, 5.02, -0.28, 0.0, 5.12, 0.28, 36], [28.15, 0.46, 5.07, -0.16, 0.0, 5.14, 0.3, 36]], id),
-    p6d: tr([[28.1, 1.95, 5.65, 1.95, -0.1, 5.2, 0.45, 44], [30.1, 1.4, 5.45, 2.25, -0.12, 5.2, 0.45, 44]], id),
+    // «y las aspas giran los pedales: la bici pedalea sola»: UN solo movimiento por detrás (−Z) y desde arriba: primero cerca de la
+    // biela (los dos pedales y las aspas detrás, girando juntos) y luego se aleja y sube hasta la bici entera pedaleando sola en la torre
+    p6b: tr([[26.2, 0.62, 5.78, -1.05, 0.0, 5.12, 0.4, 40], [27.6, 0.8, 5.92, -1.45, 0.0, 5.13, 0.42, 40], [28.6, 1.35, 6.12, -2.2, -0.03, 5.12, 0.44, 42],
+      [30.1, 1.2, 6.0, -2.65, -0.05, 5.12, 0.45, 44]], id),
     p7a: tr([[30.05, -0.25, 4.98, 0.53, -0.1, 5.12, 0.466, 38], [31.05, -0.31, 5.0, 0.53, -0.2, 5.14, 0.466, 38]], id),
     p7b: tr([[31.0, -0.42, 4.98, 0.78, -0.4, 5.18, 0.45, 40], [32.55, -0.55, 5.25, 1.25, -0.42, 5.235, 0.42, 46]], id),
     p7c: tr([[32.5, -0.78, 5.62, 0.04, -0.58, 5.53, 0.386, 34], [33.35, -0.72, 5.59, 0.1, -0.585, 5.54, 0.386, 34]], id),
@@ -81,13 +106,18 @@ export async function preparar(K) {
   { const m = X.iman, d = X.din;
     X.rutas.p7d = [[33.3, m.x - 0.07, m.y + 0.05, m.z - 0.22, m.x, m.y, m.z, 34], [34.7, m.x - 0.04, m.y + 0.035, m.z - 0.165, m.x, m.y, m.z, 34], [36.1, m.x - 0.02, m.y + 0.06, m.z - 0.2, m.x, m.y + 0.01, m.z, 36]];
     X.dinMira = d; }
-  X.rutas.p8b = tr([[37.2, 0.5, 1.12, -1.32, 0.55, 1.6, 0.45, 52], [38.35, 0.55, 1.05, -1.22, 0.55, 1.75, 0.45, 54]], X.CL);
-  X.rutas.p8c = tr([[38.25, 1.6, 0.6, 5.4, -2.5, 1.6, 2.0, 52], [39.5, 1.3, 0.7, 5.8, -2.4, 1.7, 2.0, 52]], id);
-  X.rutas.p9 = tr([[39.4, 0.6, 2.2, -6.6, 0, 2.3, 1.0, 40], [41.2, 0.3, 2.05, -5.0, 0, 2.2, 1.0, 40], [42.4, -3.4, 3.0, -4.2, 0, 1.8, 2.0, 48],
-    [43.3, -1.0, 2.35, -3.0, 0, 2.9, 2.0, 46], [46.1, -0.6, 2.55, -2.4, 0, 3.15, 2.0, 46]], X.EL);
+  // dentro de la casa, desde el fondo (la pared de atrás está en z −1.44): la familia, de espaldas, alrededor de la bombilla
+  X.rutas.p8b = tr([[37.2, 0.55, 1.32, -1.28, 0.55, 1.5, 0.45, 56], [38.35, 0.55, 1.3, -1.18, 0.55, 1.58, 0.45, 56]], X.CL);
+  // la corriente baja por el cable, por la pata de la torre, hasta la casa (todo el recorrido en vertical en el encuadre)
+  X.rutas.p7e = tr([[36.0, 1.2, 2.4, 5.5, -0.9, 3.6, 0.7, 50], [37.3, 1.0, 2.5, 5.0, -1.1, 2.9, 0.9, 50]], id);
+  // fuera: la casa con la ventana encendida, el chico y el molino girando (todo en el encuadre)
+  X.rutas.p8c = tr([[38.25, 2.9, 0.75, 7.9, -1.45, 2.75, 0.95, 54], [39.5, 2.7, 0.8, 7.6, -1.45, 2.8, 0.95, 54]], id);
+  X.rutas.p9 = tr([[39.4, 0.15, 2.2, -6.6, 0, 2.3, 1.0, 40], [41.2, 0.08, 2.05, -5.0, 0, 2.2, 1.0, 40], [42.4, -3.4, 3.0, -4.2, 0, 1.8, 2.0, 48],
+    [43.3, -0.7, 2.35, -3.0, 0.1, 2.9, 2.0, 46], [46.1, -0.45, 2.55, -2.4, 0.1, 3.15, 2.0, 46]], X.EL);
   X.rutas.p10a = tr([[46.0, 0.95, 1.22, 1.47, 0.95, 0.79, 0.98, 36], [47.5, 0.95, 1.06, 1.27, 0.95, 0.79, 0.98, 36]], X.BL);
   X.rutas.p10b = tr([[47.45, 0.95, 1.06, 1.27, 0.95, 0.79, 0.98, 36], [48.2, 1.2, 2.6, 2.6, 0.8, 0.7, 0.6, 44], [49.7, 2.4, 7.2, 7.6, 0.2, 0.0, -2.0, 52]], X.BL);
-  X.rutas.p11 = tr([[49.6, 4.75, 0.6, 4.35, 3.3, 0.35, 2.5, 40], [50.9, 4.6, 1.25, 5.6, 1.6, 1.6, 2.0, 46], [52.3, 3.55, 1.0, 7.45, -1.15, 2.95, 0.8, 50], [FIN, 3.5, 1.0, 7.5, -1.2, 3.0, 0.8, 50]], id);
+  // de la chatarra (con lo que empezó) al molino encendido = el fotograma 0
+  X.rutas.p11 = tr([[49.6, 5.6, 1.1, 3.2, 4.2, 0.35, 0.2, 44], [50.9, 4.4, 1.15, 5.1, 1.5, 1.8, 1.4, 46], [52.3, 3.55, 1.0, 7.45, -1.15, 2.95, 0.8, 50], [FIN, 3.5, 1.0, 7.5, -1.2, 3.0, 0.8, 50]], id);
   // electrones por el cable
   X.uCable = [];
   // planos
@@ -96,7 +126,7 @@ export async function preparar(K) {
     [F(2)[0], 5.3, p2a], [5.3, 6.45, p2b], [6.45, F(3)[0], p2c],
     [F(3)[0], F(4)[0], p3], [F(4)[0], 14.5, p4a], [14.5, F(5)[0], p4b],
     [F(5)[0], 19.4, p5a], [19.4, 20.68, p5b], [20.68, 22.1, p5c], [22.1, F(6)[0], p5d],
-    [F(6)[0], 26.2, p6a], [26.2, 27.2, p6b], [27.2, 28.1, p6c], [28.1, F(7)[0], p6d],
+    [F(6)[0], 26.2, p6a], [26.2, F(7)[0], p6b],
     [F(7)[0], 31.0, p7a], [31.0, 32.5, p7b], [32.5, 33.3, p7c], [33.3, 36.05, p7d], [36.05, 37.25, p7e],
     [37.25, 38.3, p8b], [38.3, F(9)[0], p8c],
     [F(9)[0], F(10)[0], p9], [F(10)[0], 47.45, p10a], [47.45, M.mandaselo, p10b], [M.mandaselo, FIN + 1, p11],
@@ -115,7 +145,7 @@ function sol(K, centro, elev, k) {          // el «sol» (luz direccional del H
 function base(K, r, o) {
   const { MU, IT, scene } = K, { BI, ES, CA, FA } = IT;
   MU.G.visible = !!o.fuera; BI.G.visible = !!o.bib; ES.G.visible = !!o.esc;
-  scene.background = o.fondo === 'negro' ? null : o.fondo === 'niebla' ? X.fondoNiebla : X.bg;
+  scene.background = o.fondo === 'niebla' ? X.fondoNiebla : null; X.cielo.visible = !o.fondo;
   scene.fog = o.niebla ? X.niebla : null;
   scene.environmentIntensity = o.env ?? 1;
   r.exposicion = o.expo ?? 0.5; r.bloom = o.bloom ?? 0.6; r.umbral = o.umbral ?? 3.0; r.mb = o.mb ?? 4;
@@ -156,9 +186,11 @@ function montaje(K, t) {
     if (t >= 90) { m.position.copy(p.p0); m.quaternion.copy(p.q0); m.scale.copy(p.s0); m.visible = true; continue; }
     if (p.tipo === 'poste') {
       const k = eo(sm(t, 22.15 + ip * 0.07, 22.75 + ip * 0.07)); ip++;
+      // antes de levantarse, cada tronco está TUMBADO en el suelo hacia fuera (90° + los 10,7° que se inclina hacia dentro), apoyado
+      // en su radio (0,075): ni flota ni se mete en la tierra
       const ax = new THREE.Vector3().crossVectors(up, p.fuera).normalize();
-      q.setFromAxisAngle(ax, (1 - k) * 1.47);
-      const a = p.a; m.quaternion.copy(q); m.position.copy(a).sub(a.clone().applyQuaternion(q)); m.scale.set(1, 1, 1); m.visible = true;
+      q.setFromAxisAngle(ax, (1 - k) * 1.758);
+      const a = p.a; m.quaternion.copy(q); m.position.copy(a).sub(a.clone().applyQuaternion(q)); m.position.y += 0.075 * (1 - k); m.scale.set(1, 1, 1); m.visible = true;
     } else {
       const t0 = p.tipo === 'trav' ? 22.42 + (p.y / W.HT) * 0.5 : p.tipo === 'diag' ? 22.62 + (p.y / W.HT) * 0.4 : 23.0;
       const k = eo(sm(t, t0, t0 + 0.38)), s = Math.max(0.0001, k);
@@ -231,7 +263,7 @@ function p4b(t, r, K) {
   LB.pivB.rotation.x = Math.PI / 2 * (1 - eo(sm(t, 15.62, 16.05)));
   LB.aspasC.rotation.z = t > 15.55 ? -(t - 15.55) * (4 + 8 * sm(t, 15.55, 16.3)) : 0;
   LB.matCable.uniforms.uK.value = -0.1 + 1.2 * sm(t, 16.2, 16.6);
-  const on = sm(t, 16.5, 16.66); LB.bombM.emissiveIntensity = 3.2 * on; LB.luzB.intensity = 0.6 * on;
+  const on = sm(t, 16.5, 16.66); LB.bombM.emissiveIntensity = 1.5 * on; LB.luzB.intensity = 0.08 * on;     // luz suave: no quema el papel
   K.et(r, 'MOLINO', LB.torreC.localToWorld(V(0, 0.08, 0)), fade(K, t, 15.5, 16.4, 0.12), { dy: 0.1 });
   K.et(r, 'ELECTRICIDAD', LB.bombC.localToWorld(V(0, 0.04, 0)), fade(K, t, 16.62, 17.5, 0.12), { dy: 0.1 });
   r.dof = { ap: 0.004, foco: K.cam.position.distanceTo(LB.G.localToWorld(V(0, 0.05, 0))) };
@@ -279,16 +311,8 @@ function p6a(t, r, K) {
 }
 function p6b(t, r, K) {
   base(K, r, { fuera: 1, chico: false, mb: 6 }); camR(K, X.rutas.p6b, t); maquina(K, t);
-  const u = K.MU.VI.userData.mat.uniforms; u.uT.value = t; u.uOp.value = 0.6 * (1 - K.sm(t, 26.3, 26.9));
-  K.et(r, 'EJE', X.hub.clone().lerp(X.B, 0.5), fade(K, t, 26.45, 27.15, 0.1), { dy: 0.12, sub: 'las aspas, unidas a los pedales' });
-}
-function p6c(t, r, K) {
-  base(K, r, { fuera: 1, chico: false, mb: 6 }); camR(K, X.rutas.p6c, t); maquina(K, t);
-  K.et(r, 'PEDALES', X.B.clone().add(V(0, 0.0, -0.14)), fade(K, t, 27.3, 28.05, 0.1), { dy: 0.2 });
-  r.dof = { ap: 0.012, foco: K.cam.position.distanceTo(X.B) };
-}
-function p6d(t, r, K) {
-  base(K, r, { fuera: 1, chico: false, mb: 6 }); camR(K, X.rutas.p6d, t); maquina(K, t);
+  K.et(r, 'PEDALES', X.B.clone().add(V(0, 0.0, -0.14)), fade(K, t, 27.1, 28.05, 0.1), { dy: 0.2, sub: 'unidos a las aspas' });
+  r.dof = { ap: 0.006, foco: K.cam.position.distanceTo(X.B) };
 }
 // 7 · «La cadena mueve la rueda, y la rueda, una dinamo: dentro, un imán gira rodeado de cobre.»
 function p7a(t, r, K) {
@@ -313,22 +337,21 @@ function p7d(t, r, K) {
   electrones(K, t);
   r.dof = { ap: 0.003, foco: K.cam.position.distanceTo(X.iman) };
 }
-function electrones(K, t) {
-  const MU = K.MU, f = K.sm(t, 35.3, 37.25), m4 = new THREE.Matrix4(), s = V(1, 1, 1), q = new THREE.Quaternion();
+function electrones(K, t, esc = 1) {
+  const MU = K.MU, f = K.sm(t, 35.95, 37.25), m4 = new THREE.Matrix4(), s = V(1, 1, 1), q = new THREE.Quaternion();
   if (f <= 0) return;
   MU.elec.visible = true;
   for (let i = 0; i < MU.NE; i++) {
     const u = ((i / MU.NE + t * 0.22) % 1 + 1) % 1;
-    s.setScalar(u < f ? 1 : 0.0001); m4.compose(MU.curvaCable.getPointAt(u), q, s); MU.elec.setMatrixAt(i, m4);
+    s.setScalar(u < f ? esc : 0.0001); m4.compose(MU.curvaCable.getPointAt(u), q, s); MU.elec.setMatrixAt(i, m4);
   }
   MU.elec.instanceMatrix.needsUpdate = true;
 }
-// 7→8 · por el cable, de la dinamo a la casa
+// 7→8 · la corriente baja por el cable, de la dinamo a la casa (puntos de luz: se ven desde lejos)
 function p7e(t, r, K) {
-  base(K, r, { fuera: 1, chico: false, mb: 5 }); maquina(K, t); electrones(K, t);
-  const MU = K.MU, u = 0.03 + 0.9 * K.eio(K.sm(t, 36.05, 37.25)), p = MU.curvaCable.getPointAt(u), m = MU.curvaCable.getPointAt(Math.min(1, u + 0.07));
-  const off = V(0.55, 0.3, 0.7).multiplyScalar(1 + 0.6 * Math.sin(Math.PI * K.sm(t, 36.05, 37.25)));
-  K.camara(p.clone().add(off), m, 46);
+  base(K, r, { fuera: 1, chico: false, mb: 5 }); maquina(K, t); electrones(K, t, 3.5);
+  camR(K, X.rutas.p7e, t);
+  casaLuz(K, 0);
 }
 // 8 · «Y en su casa se enciende una bombilla.»
 function p8b(t, r, K) {
@@ -353,8 +376,8 @@ function p9(t, r, K) {
   const f1 = sm(t, M.intente - 0.12, M.intente + 0.2), f2 = sm(t, M.consegui - 0.12, M.consegui + 0.2);
   ES.f1.material.opacity = f1; ES.f1.material.emissiveIntensity = 0.9 * f1; ES.f1.visible = f1 > 0.003;
   ES.f2.material.opacity = f2; ES.f2.material.emissiveIntensity = 0.9 * f2; ES.f2.visible = f2 > 0.003;
-  ES.f1.position.y = 3.85 + 0.08 * (1 - f1); ES.f2.position.y = 3.3 + 0.08 * (1 - f2);
-  K.et(r, '5 AÑOS DESPUÉS', X.EL(0, 3.0, -1.6), fade(K, t, 39.6, 41.1, 0.2), { dy: -0.2, punto: false });
+  ES.f1.position.y = 3.55 + 0.06 * (1 - f1); ES.f2.position.y = 3.2 + 0.06 * (1 - f2);
+  K.cartel(r, { txt: '5 AÑOS DESPUÉS', x: 0, y: 0.8, fr: 0.5, op: fade(K, t, 39.6, 41.1, 0.2) });
   if (ES.el) K.et(r, 'EN INGLÉS', X.EL(0, 2.65, 0), fade(K, t, 42.55, 43.3, 0.1), { dy: 0.1 });
   oscuro(r, t, K.H.F[10][0], 0.05);
 }

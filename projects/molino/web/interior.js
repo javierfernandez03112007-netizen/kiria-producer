@@ -150,11 +150,47 @@ function librosEn(Ms, sem, lleno = 0.82) {
   });
   return L;
 }
+// lomos de tela con sus bandas y su título (3 dibujos, en claro: los tiñe el color de cada libro; el lomo es redondo → bordes más
+// oscuros) y cantos de papel color crema con las tapas de color en los bordes
+function texLomo(v) {
+  return lienzo(64, 512, (g, w, h) => {
+    const gr = g.createLinearGradient(0, 0, w, 0);
+    gr.addColorStop(0, '#8e8e8e'); gr.addColorStop(0.2, '#e2e2e2'); gr.addColorStop(0.5, '#f4f4f4'); gr.addColorStop(0.8, '#dedede'); gr.addColorStop(1, '#8a8a8a');
+    g.fillStyle = gr; g.fillRect(0, 0, w, h);
+    for (let i = 0; i < 2600; i++) { const k = rnd(i * 3.3 + v * 7); g.fillStyle = k > 0.5 ? 'rgba(255,255,255,0.08)' : 'rgba(0,0,0,0.08)'; g.fillRect(rnd(i * 1.37 + v) * w, rnd(i * 2.71 + v) * h, 1.5, 1.5); }
+    const banda = (y, hh, c) => { g.fillStyle = c; g.fillRect(0, y * h, w, hh * h); }, oro = 'rgba(255,238,196,0.95)';
+    if (v === 0) { banda(0.07, 0.035, 'rgba(0,0,0,0.38)'); banda(0.885, 0.035, 'rgba(0,0,0,0.38)'); banda(0.125, 0.006, oro); banda(0.866, 0.006, oro); }
+    if (v === 1) { banda(0.17, 0.17, 'rgba(0,0,0,0.42)'); banda(0.19, 0.005, oro); banda(0.32, 0.005, oro); banda(0.9, 0.02, 'rgba(0,0,0,0.3)'); }
+    if (v === 2) { g.fillStyle = 'rgba(255,248,230,0.85)'; g.fillRect(w * 0.16, h * 0.13, w * 0.68, h * 0.12); banda(0.05, 0.012, 'rgba(0,0,0,0.3)'); banda(0.935, 0.012, 'rgba(0,0,0,0.3)'); }
+    g.fillStyle = v === 2 ? 'rgba(40,30,20,0.55)' : 'rgba(255,240,205,0.78)';          // el título (letras a lo largo del lomo)
+    const y0 = v === 2 ? 0.15 : 0.4; for (let k = 0; k < (v === 2 ? 2 : 4); k++) g.fillRect(w * 0.32, h * (y0 + k * 0.045), w * 0.36, h * 0.028);
+  });
+}
+function matPaginas() {
+  const m = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.92, map: lienzo(128, 32, (g, w, h) => {
+    g.fillStyle = '#e8dcc0'; g.fillRect(0, 0, w, h);
+    for (let x = 0; x < w; x++) { g.fillStyle = `rgba(120,100,70,${0.05 + rnd(x * 1.9) * 0.12})`; g.fillRect(x, 0, 1, h); }
+  }) });
+  m.onBeforeCompile = sh => { sh.fragmentShader = sh.fragmentShader.replace('#include <color_fragment>', `
+    #ifdef USE_COLOR
+      { float bc = 1.0 - step(0.1, vMapUv.x) * step(vMapUv.x, 0.9); diffuseColor.rgb *= mix(vec3(1.0), vColor * 1.6, bc); }
+    #endif`); };
+  return m;
+}
+let MATS_LIBRO = null;
 function instLibros(lista) {
-  const im = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshStandardMaterial({ roughness: 0.8 }), lista.length);
-  const c = new THREE.Color();
-  lista.forEach(([m, col], i) => { im.setMatrixAt(i, m); c.set(col).multiplyScalar(0.8 + rnd(i * 9.1) * 0.35); im.setColorAt(i, c); });
-  im.castShadow = im.receiveShadow = true; im.computeBoundingSphere(); return im;
+  const G = new THREE.Group(), c = new THREE.Color(), geo = new THREE.BoxGeometry(1, 1, 1);
+  if (!MATS_LIBRO) {
+    const tapa = new THREE.MeshStandardMaterial({ roughness: 0.82 }), pag = matPaginas();
+    MATS_LIBRO = [0, 1, 2].map(v => [tapa, tapa, pag, pag, new THREE.MeshStandardMaterial({ map: texLomo(v), roughness: 0.76 }), pag]);   // +Z = lomo
+  }
+  [0, 1, 2].forEach(v => {
+    const L = lista.filter((x, i) => Math.floor(rnd(i * 12.7 + 0.3) * 3) === v); if (!L.length) return;
+    const im = new THREE.InstancedMesh(geo, MATS_LIBRO[v], L.length);
+    L.forEach(([m, col], i) => { im.setMatrixAt(i, m); c.set(col).multiplyScalar(0.8 + rnd(i * 9.1 + v) * 0.35); im.setColorAt(i, c); });
+    im.castShadow = im.receiveShadow = true; im.computeBoundingSphere(); G.add(im);
+  });
+  return G;
 }
 // estantería sencilla (para el mar de estanterías) y su hilera de lomos
 function geoEstanteria() {
@@ -380,9 +416,11 @@ async function escenario(S, chicoDe) {
   const font = await new FontLoader().loadAsync(new URL('./node_modules/three/examples/fonts/helvetiker_bold.typeface.json', import.meta.url).href);
   const texto = (s, tam, prof) => { const g = new TextGeometry(s, { font, size: tam, depth: prof, curveSegments: 8, bevelEnabled: true, bevelThickness: prof * 0.25, bevelSize: tam * 0.02, bevelSegments: 3 }); g.computeBoundingBox(); const b = g.boundingBox; g.translate(-(b.max.x + b.min.x) / 2, -(b.max.y + b.min.y) / 2, -(b.max.z + b.min.z) / 2); return g; };
   const matT = () => new THREE.MeshStandardMaterial({ color: 0xf5f1ea, roughness: 0.35, metalness: 0.0, emissive: 0xfff4e6, emissiveIntensity: 0.0, transparent: true, opacity: 0 });
-  const ano = new THREE.Mesh(texto('2007', 0.8, 0.16), matT()); ano.position.set(0, 3.0, -1.6); ano.rotation.y = Math.PI; G.add(ano);
-  const f1 = new THREE.Mesh(texto('I TRY...', 0.42, 0.1), matT()); f1.position.set(0, 3.85, 0.8); f1.rotation.y = Math.PI; G.add(f1);
-  const f2 = new THREE.Mesh(texto('AND I MADE IT.', 0.42, 0.1), matT()); f2.position.set(0, 3.3, 0.8); f2.rotation.y = Math.PI; G.add(f2);
+  // (cada texto, a un ancho fijo en metros: cabe entero en el encuadre de su plano)
+  const aAncho = (m, w) => { const b = m.geometry.boundingBox; m.scale.setScalar(w / (b.max.x - b.min.x)); return m; };
+  const ano = aAncho(new THREE.Mesh(texto('2007', 0.8, 0.2), matT()), 1.05); ano.position.set(0, 3.0, -1.6); ano.rotation.y = Math.PI; G.add(ano);
+  const f1 = aAncho(new THREE.Mesh(texto('I TRY...', 0.42, 0.16), matT()), 1.2); f1.position.set(0, 3.55, 0.8); f1.rotation.y = Math.PI; G.add(f1);
+  const f2 = aAncho(new THREE.Mesh(texto('AND I MADE IT.', 0.42, 0.2), matT()), 1.5); f2.position.set(0, 3.2, 0.8); f2.rotation.y = Math.PI; G.add(f2);
   for (const m of [ano, f1, f2]) { m.castShadow = false; m.renderOrder = 2; }
   S.scene.add(G);
   return { G, foco, relleno, cono, el, ano, f1, f2, imP };
@@ -426,11 +464,11 @@ async function campo(S, MU) {
   const maiz = new THREE.InstancedMesh(tallo[0], new THREE.MeshStandardMaterial({ color: 0x9c7d52, roughness: 0.95, side: THREE.DoubleSide }), mt.length);
   mt.forEach((m, i) => maiz.setMatrixAt(i, m)); maiz.castShadow = true; maiz.receiveShadow = true; maiz.computeBoundingSphere(); G.add(maiz);
   // FRASE 5: el tubo de plástico (dos mitades que se separan) y el ventilador de tractor en el suelo con sus aspas que vuelan
-  const ch = W.chatarra;
-  const tubo = new THREE.Group(); tubo.position.set(ch.x - 1.7, 0.058, ch.z + 1.45); tubo.rotation.y = 0.35; MU.G.add(tubo);
+  // (cada pieza en su sitio libre: lejos del montón de chatarra y de donde caen los troncos de la torre)
+  const tubo = new THREE.Group(); tubo.position.set(W.tubo.x, 0.058, W.tubo.z); tubo.rotation.y = 0.35; MU.G.add(tubo);
   const mitades = [0, 1].map(k => { const m = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.055, 1.3, 40, 1, true, k * Math.PI, Math.PI).rotateZ(Math.PI / 2), MM.pvc); m.castShadow = m.receiveShadow = true; tubo.add(m); return m; });
   const M2 = buildMolino(S), rotor2 = M2.rotor; rotor2.parent.remove(rotor2);
-  const taller = new THREE.Group(); taller.position.set(ch.x - 0.55, 0.0, ch.z + 1.55); MU.G.add(taller);
+  const taller = new THREE.Group(); taller.position.copy(W.taller); MU.G.add(taller);
   rotor2.position.set(0, 0.16, 0); rotor2.rotation.set(-Math.PI / 2, 0, 0.3); taller.add(rotor2);
   { const calzo = new THREE.Mesh(R.uvMundo(new THREE.BoxGeometry(0.3, 0.148, 0.3), 1.0), madera); calzo.position.y = 0.074; calzo.castShadow = calzo.receiveShadow = true; taller.add(calzo); }   // un taco de madera: las aspas no tocan el suelo
   const aspas2 = []; rotor2.traverse(o => { if (o.isMesh && o.material === MM.pvc) aspas2.push({ m: o, p0: o.position.clone(), r0: o.rotation.clone() }); });
@@ -441,9 +479,10 @@ async function campo(S, MU) {
 function familia(MU, persona) {
   const C = MU.C, L = [];
   const pon = (o, x, z, ry, s, cab) => { try { const p = persona(o); p.posar('depie'); p.G.scale.setScalar(s); p.G.position.set(x, 0, z); p.G.rotation.y = ry; p.girar('head', cab, 0, 0); p.girar('neck01', cab * 0.4, 0, 0); C.add(p.G); L.push(p); } catch (e) { console.error('ERROR familia', e); } };
-  pon({ cuerpo: 'mujer', seed: 11, arriba: 0x7a3b2e, abajo: 0x2f3f5f }, 0.05, -0.3, 0.35, 0.95, -0.55);
-  pon({ cuerpo: 'hombre', seed: 13, arriba: 0x5b6a3a, abajo: 0x3a3a3a }, 1.05, -0.4, -0.35, 0.72, -0.65);
-  pon({ cuerpo: 'mujer', seed: 17, arriba: 0x9a7a2a, abajo: 0x4a2f3a }, 0.6, -0.72, 0.0, 0.62, -0.7);
+  // (alrededor de la bombilla, que cuelga en x 0.55, z 0.45, y dentro del encuadre de la cámara del fondo de la casa)
+  pon({ cuerpo: 'mujer', seed: 11, arriba: 0x7a3b2e, abajo: 0x2f3f5f }, 0.22, 0.5, 0.4, 0.95, -0.55);
+  pon({ cuerpo: 'hombre', seed: 13, arriba: 0x5b6a3a, abajo: 0x3a3a3a }, 0.92, 0.6, -0.6, 0.72, -0.65);
+  pon({ cuerpo: 'mujer', seed: 17, arriba: 0x9a7a2a, abajo: 0x4a2f3a }, 0.58, 0.2, 0.0, 0.62, -0.7);
   L.forEach(p => { p.G.visible = false; });
   return L;
 }

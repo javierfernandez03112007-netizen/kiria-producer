@@ -239,9 +239,16 @@ export function buildMolino(S) {
   add(new THREE.Mesh(new THREE.CylinderGeometry(0.0105, 0.0105, 0.034, 32, 1, false, Math.PI, Math.PI), M.imanS), iman);
   const bobina = new THREE.Group(); bobina.position.y = 0.062; dinamo.add(bobina);
   { // bobina: muchas vueltas de hilo de cobre (anillos finos apilados) sobre un carrete
-    const anillos = new THREE.InstancedMesh(new THREE.TorusGeometry(0.0145, 0.0011, 6, 40).rotateX(Math.PI / 2), M.cobre, 3 * 15), m4 = new THREE.Matrix4();
-    let k = 0; for (let c = 0; c < 3; c++) for (let i = 0; i < 15; i++) { const sc = 1 + c * 0.16; m4.makeScale(sc, 1, sc).setPosition(0, -0.016 + i * 0.00225, 0); anillos.setMatrixAt(k++, m4); }
-    bobina.add(anillos); bobina.userData.anillos = anillos; }
+    // en dos mitades: la de atrás (+Z local, lejos de la cámara de «dentro») siempre; la de delante se desvanece al abrir la carcasa
+    // y deja ver el imán girando dentro, rodeado del cobre
+    const mitad = (sg, mat) => {
+      const im = new THREE.InstancedMesh(new THREE.TorusGeometry(0.0145, 0.0011, 6, 22, Math.PI).rotateX(sg * Math.PI / 2), mat, 3 * 15), m4 = new THREE.Matrix4();
+      let k = 0; for (let c = 0; c < 3; c++) for (let i = 0; i < 15; i++) { const sc = 1 + c * 0.16; m4.makeScale(sc, 1, sc).setPosition(0, -0.016 + i * 0.00225, 0); im.setMatrixAt(k++, m4); }
+      bobina.add(im); return im;
+    };
+    M.cobreN = M.cobreN || Object.assign(M.cobre.clone(), { transparent: true });
+    const anillos = mitad(1, M.cobre), anillosN = mitad(-1, M.cobreN);
+    bobina.userData.anillos = anillos; bobina.userData.anillosN = anillosN; }
   const carcasa = new THREE.Group(); dinamo.add(carcasa);
   const perfilC = [[0.012, 0.018], [0.016, 0.022], [0.021, 0.03], [0.021, 0.096], [0.0185, 0.104], [0.006, 0.107], [0.0, 0.107]];
   // dos medias carcasas: la que mira a la cámara se abre en el plano de «dentro»
@@ -273,6 +280,7 @@ export function buildMolino(S) {
     mediaB.material.opacity = opCarcasa * (1 - apertura * 0.55);
     mediaA.material.depthWrite = mediaA.material.opacity > 0.99; mediaB.material.depthWrite = mediaB.material.opacity > 0.99;
     mediaA.visible = mediaA.material.opacity > 0.01;
+    const aN = bobina.userData.anillosN; aN.material.opacity = 1 - apertura; aN.material.depthWrite = apertura < 0.01; aN.visible = apertura < 0.99;
   };
   P.pon(0);
   return P;

@@ -16,7 +16,7 @@ export const W = {
   base: 0.95, cima: 0.30,                 // medio ancho de la torre abajo y arriba
   bici: V(0, 5.2, 0.42),                  // eje de los pedales (la bici, en el plano z = 0,42; alta: los pedales no tocan el travesaño)
   casa: V(-4.4, 0, 1.6), casaRot: 0.83,  // la casa (su frente mira a +Z girado; lejos de las patas de la torre)
-  chatarra: V(3.4, 0, 2.6),
+  chatarra: V(4.2, 0, 0.2), taller: V(4.6, 0, -2.4), tubo: V(5.9, 0, -1.0),
   campo: V(16, 0, 14),                    // lo que le falta (frase 2)
 };
 
@@ -43,7 +43,7 @@ function suelo(S, ENV, rot) {
           diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.20, 0.12, 0.07) * (0.8 + 0.4 * n), lejos * 0.75); }`)
       .replace('#include <dithering_fragment>', `#include <dithering_fragment>
         { vec3 d = normalize(vWp - cameraPosition); d.y = 0.015; d = normalize(d);
-          float c = cos(uRot), s = sin(uRot); d = vec3(c * d.x + s * d.z, d.y, -s * d.x + c * d.z);
+          float c = cos(uRot), s = sin(uRot); d = vec3(c * d.x - s * d.z, d.y, s * d.x + c * d.z);   // = el giro del fondo de three (Ry(−rot))
           vec2 u = vec2(atan(d.z, d.x) * RECIPROCAL_PI2 + 0.5, asin(clamp(d.y, -1.0, 1.0)) * RECIPROCAL_PI + 0.5);
           vec3 hz = texture2D(tEnv, u).rgb * uEnvK;
           float f = 1.0 - exp(-max(0.0, length(vWp - cameraPosition) - 18.0) * 0.016);
@@ -227,27 +227,64 @@ export async function buildMundo(S) {
   const cable = new THREE.Mesh(new THREE.TubeGeometry(curvaCable, 240, 0.0042, 6, false), new THREE.MeshStandardMaterial({ color: 0x161616, roughness: 0.55 }));
   cable.castShadow = true; G.add(cable);
   // electrones (puntos mates) que corren por el cable
-  const NE = 140, elec = new THREE.InstancedMesh(new THREE.SphereGeometry(0.0062, 8, 6), new THREE.MeshBasicMaterial({ color: 0xffd27a, toneMapped: false }), NE);
+  const NE = 140, elec = new THREE.InstancedMesh(new THREE.SphereGeometry(0.0035, 8, 6), new THREE.MeshBasicMaterial({ color: new THREE.Color(6.0, 4.3, 1.9), toneMapped: false }), NE);   // muy brillantes: brillan (florecido)
   elec.frustumCulled = false; elec.visible = false; G.add(elec);
-  // la chatarra (modelos escaneados de Poly Haven) junto a la torre
-  const Ch = new THREE.Group(); Ch.position.copy(W.chatarra); G.add(Ch);
-  const pon = async (n, x, y, z, ry = 0, s = 1, rx = 0, rz = 0) => { const o = await R.objeto(n); o.position.set(x, y, z); o.rotation.set(rx, ry, rz); o.scale.setScalar(s); Ch.add(o); return o; };
+  // la chatarra: un montón apretado (modelos escaneados de Poly Haven + chapa, tablas y tubos). Todo apoyado en el suelo o en otra pieza
+  // y nada se atraviesa (medidas de cada modelo: bidón r 0.27 × 0.79 a escala 0.85, neumático r 0.30 × 0.165, llantas r 0.20 / 0.17).
+  // Ejes del montón: +z mira a la cámara del plano de «chatarra», +x a su derecha. Está fuera de donde caen los troncos de la torre.
+  const Ch = new THREE.Group(); Ch.position.copy(W.chatarra); Ch.rotation.y = 2.46; G.add(Ch);
+  const sombras = o => { o.traverse(m => { if (m.isMesh) m.castShadow = m.receiveShadow = true; }); return o; };
+  const pon = async (n, x, y, z, ry = 0, s = 1, rx = 0, rz = 0) => { const o = await R.objeto(n); o.rotation.order = 'YXZ'; o.position.set(x, y, z); o.rotation.set(rx, ry, rz); o.scale.setScalar(s); Ch.add(sombras(o)); return o; };
   await Promise.all([
-    pon('rusted_wheel_rim_01', 0.1, 0.18, 0.2, 0.3, 1, 1.25, 0.1), pon('rusted_wheel_rim_02', -0.6, 0.12, -0.3, 1.2, 1, 1.45, 0.0),
-    pon('old_tyre', 0.7, 0.05, -0.5, 0.4, 1, 0.1, 0), pon('barrel_03', -1.2, 0, 0.6, 0.6, 0.9, 0, 0), pon('can_rusted', 0.9, 0, 0.6, 2.0, 1, 1.5708, 0),
-    pon('metal_jerrycan', -0.3, 0, 0.9, 0.9, 1, 0, 0), pon('oil_tin', 1.2, 0, 0.1, 0.2, 1, 0, 0),
+    pon('barrel_03', -0.38, 0, -0.42, 0.6, 0.85),                          // bidón de pie
+    pon('barrel_03', 0.1, 0.27, -0.52, 0, 0.85, 0, -Math.PI / 2),           // bidón tumbado (su eje, a lo largo de +x)
+    pon('old_tyre', 0.22, 0.083, 0.16, 0, 1, Math.PI / 2),                  // dos neumáticos apilados y una llanta encima
+    pon('old_tyre', 0.26, 0.2495, 0.13, 0.3, 1, Math.PI / 2),
+    pon('rusted_wheel_rim_01', 0.24, 0.408, 0.15, 0.5, 1, Math.PI / 2),
+    pon('rusted_wheel_rim_02', -0.40, 0.17, -0.07, 0.15, 1, -0.1),          // otra llanta de canto, apoyada en el bidón
+    pon('metal_jerrycan', 0.75, 0, 0.42, -0.4),
+    pon('can_rusted', -0.05, 0.062, 0.52, 0.2, 1, 0, Math.PI / 2),          // lata tumbada
+    pon('can_rusted', -0.62, 0, 0.3, 1.1),
+    pon('oil_tin', 0.45, 0, 0.62, 0.7),
+    pon('wooden_bucket_01', -0.88, 0, -0.02, 0.4),
+    pon('pot_enamel_01', -0.3, 0, 0.75, 2.2),
   ]);
-  // hierba seca y matorrales alrededor (instanciados), sin tapar la torre ni la casa
-  const libre = (x, z) => Math.hypot(x, z) > 2.2 && Math.hypot(x - W.casa.x, z - W.casa.z) > 3.4 && Math.hypot(x - W.chatarra.x, z - W.chatarra.z) > 1.8;
+  { // chapa ondulada apoyada por detrás en el bidón tumbado: tangente a él (r 0.27 + 0.02) y con el borde de abajo en el suelo
+    const g = new THREE.PlaneGeometry(0.72, 0.8, 54, 2), p = g.attributes.position;
+    for (let i = 0; i < p.count; i++) p.setZ(i, Math.sin(p.getX(i) / 0.076 * Math.PI * 2) * 0.011);
+    g.computeVertexNormals();
+    const mc = R.pbr('rusty_metal_02', { rep: [0.8, 0.9] }).clone(); mc.side = THREE.DoubleSide;
+    const a = 54.4 * Math.PI / 180, m = new THREE.Mesh(g, mc);
+    m.rotation.x = Math.PI / 2 - a; m.position.set(0.47, 0.4 * Math.sin(a) + 0.012, -1.07 + 0.4 * Math.cos(a)); Ch.add(sombras(m));
+    // tablas: una apoyada en el borde de arriba del bidón de pie, otra tirada en el suelo
+    const mt = R.pbr('worn_planks', { rep: [0.6, 0.15] }), tabla = l => new THREE.Mesh(R.uvMundo(new THREE.BoxGeometry(l, 0.03, 0.12), 1.0), mt);
+    const t1 = tabla(1.05), b = 1.124; t1.rotation.z = b; t1.position.set(-1.05 + 0.525 * Math.cos(b), 0.525 * Math.sin(b) + 0.012, -0.42); Ch.add(sombras(t1));
+    const t2 = tabla(0.9); t2.rotation.y = -0.5; t2.position.set(-0.55, 0.015, 0.95); Ch.add(sombras(t2));
+    // tres tubos de hierro en el suelo (dos abajo y uno encima, en el hueco)
+    const mh = R.pbr('rusty_metal_02', { rep: [0.12, 1.2] }), ry = 0.2, lat = V(Math.sin(ry), 0, Math.cos(ry));
+    for (const [d, y] of [[-0.023, 0.022], [0.023, 0.022], [0, 0.0595]]) {
+      const m2 = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.022, 0.95, 18).rotateZ(Math.PI / 2), mh);
+      m2.rotation.y = ry; m2.position.set(0.55, y, 0.92).addScaledVector(lat, d); Ch.add(sombras(m2));
+    }
+  }
+  // hierba seca y matorrales alrededor (instanciados), sin tapar la torre ni la casa, ni crecer a través de la chatarra, de las piezas
+  // del montaje o de los troncos de la torre tumbados (antes del montaje caen a lo largo de las diagonales)
+  const libre = (x, z) => Math.hypot(x, z) > 2.2 && Math.hypot(x - W.casa.x, z - W.casa.z) > 3.4 && Math.hypot(x - W.chatarra.x, z - W.chatarra.z) > 1.8
+    && Math.hypot(x - W.taller.x, z - W.taller.z) > 1.45 && Math.hypot(x - W.tubo.x, z - W.tubo.z) > 1.0
+    && !(Math.abs(Math.abs(x) - Math.abs(z)) < 0.9 && Math.hypot(x, z) < 7.3) && Math.hypot(x - W.campo.x, z - W.campo.z) > 10;
+  // ni hierba ni matas donde pasa la cámara a ras de suelo (planos.js): una hoja pegada al objetivo sale como una pared marrón
+  const CAMS = [[3.5, 7.5], [3.2, 7.0], [2.6, 5.8], [2.8, 7.8], [5.6, 3.2], [5.0, 4.2], [4.4, 5.1], [3.95, 6.3], [4.6, 6.2], [4.1, 5.8], [3.6, 5.4],
+    [5.9, -2.15], [5.85, -1.7], [7.12, -1.45], [6.9, -1.4], [5.4, -1.45], [5.15, -1.75]];
+  const lejosCam = (x, z, d) => CAMS.every(([a, b]) => Math.hypot(x - a, z - b) > d);
   // (la hierba de Poly Haven pesa mucho: 7.800 triángulos por mata) → pocas matas, sin sombras, en 6 sectores para que la cámara solo
   // pinte las que ve
   const sect = [[], [], [], [], [], []];
   for (let i = 0, n = 0; n < 84 && i < 3000; i++) {
     const a = rnd(i * 1.7) * Math.PI * 2, r = 2 + Math.pow(rnd(i * 2.9), 0.8) * 20, x = Math.cos(a) * r, z = Math.sin(a) * r;
-    if (!libre(x, z)) continue; n++;
+    if (!libre(x, z) || !lejosCam(x, z, 1.7)) continue; n++;
     sect[Math.floor(((a + Math.PI * 2) % (Math.PI * 2)) / (Math.PI / 3)) % 6].push(matTRS(x, 0, z, rnd(i * 4.1) * 6.28, 0.8 + rnd(i * 5.3) * 0.8));
   }
-  const mB = []; for (let i = 0; mB.length < 8 && i < 400; i++) { const a = rnd(i * 7.7) * Math.PI * 2, r = 6 + rnd(i * 8.9) * 18, x = Math.cos(a) * r, z = Math.sin(a) * r; if (libre(x, z)) mB.push(matTRS(x, 0, z, rnd(i) * 6.28, 0.7 + rnd(i * 3) * 0.5)); }
+  const mB = []; for (let i = 0; mB.length < 8 && i < 400; i++) { const a = rnd(i * 7.7) * Math.PI * 2, r = 6 + rnd(i * 8.9) * 18, x = Math.cos(a) * r, z = Math.sin(a) * r; if (libre(x, z) && lejosCam(x, z, 3.3)) mB.push(matTRS(x, 0, z, rnd(i) * 6.28, 0.7 + rnd(i * 3) * 0.5)); }
   const grupos = await Promise.all([...sect.map(L => instancias('grass_medium_02', L)), instancias('wild_rooibos_bush', mB)]);
   const mato = grupos.pop(), hierba = new THREE.Group(), hierba2 = new THREE.Group();
   grupos.forEach(g => hierba.add(g));
