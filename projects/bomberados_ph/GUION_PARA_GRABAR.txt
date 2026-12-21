@@ -1,0 +1,57 @@
+«¿CUÁNDO ES ÁCIDO?» — tres preguntas de QUÍMICA, SOLO lo que escribe Adrián.
+Notion, fila «SABADO 19» (430d785b-2d75-8001-a224-c15d30481e57). La ficha dice:
+«OBJETIVO: VENDER BOMBERADOS. «Que estudiar para bombero deje de ser una obligación y se convierta en tu mayor adicción.
+BOMBERADOS, por 11,90 €/mes.» Vendemos a través de preguntas que aparecen en la plataforma: PREGUNTAS QUÍMICA.
+¿Cuándo podemos considerar que una sustancia es ácida? Cuando tiene un PH mayor de 10. / Cuando tiene un PH igual a 7. /
+Cuando tiene un PH mayor a 7. / Cuando tiene un PH inferior a 7. (LA CORRECTA)
+¿A cuántos julios (J) equivale una caloría (Cal)? a) 2,345 Julios. b) 1,23 Julios. c) 5.9007 Julios. d) 4,1868 Julios.
+(LA CORRECTA)
+¿Qué nombre recibe el cambio de estado de un material de sólido a gas? a) Vaporización. b) Sublimación. (es la correcta)
+c) Fusión. d) Condensación.»
+Javi, 14 dic: «con lo que tiene Adri no hacemos ni más ni menos, podemos mejorarlo pero siempre basado en lo que él haya
+puesto». Mejoras de forma: la pregunta del pH va PRIMERO como gancho (de colegio: la puede contestar cualquiera, y mucha
+gente se lía con mayor o menor de 7) y su respuesta, AL FINAL; las otras dos, en medio, con sus opciones solo en pantalla.
+Precio: el de la ficha. MÁXIMO 35 s: 84 palabras, unos 30 s.
+
+Voz: Danny (Relatable, Expressive and Warm, español peninsular) · Modelo: Eleven v3 · Estabilidad: Natural
+Pega el bloque ENTERO, DESDE LA PRIMERA LÍNEA, TAL CUAL. Lo que va entre corchetes no se lee; las MAYÚSCULAS son énfasis.
+Saca 2 o 3 tomas y mándamelas. Comprueba que la toma tiene la PRIMERA y la ÚLTIMA frase, y que dice «pe hache».
+
+----- COPIAR DESDE AQUÍ (Eleven v3) -----
+[urgent, alarmed] ¡Un bidón pierde un líquido DESCONOCIDO! [challenging] ¿Cuándo podemos decir que es ácido?
+[quick, rhythmic] ¿pH mayor de diez, igual a siete, mayor de siete… o MENOR de siete? [playful] Comenta tu letra: [teasing] la respuesta, al final.
+[curious] ¿Y una caloría? [confident] ¡Cuatro coma uno ocho seis ocho julios!
+[quick] ¿Y de sólido a gas? [excited] ¡SUBLIMACIÓN!
+[suspenseful] ¿Y cuándo es ácido? La D… [emphatic] ¡con pH MENOR de siete!
+[warm, confident] Que estudiar para bombero deje de ser una obligación y se convierta en tu mayor adicción. [proud, excited] ¡BOMBERADOS, por once con noventa euros al mes!
+----- HASTA AQUÍ -----
+
+Si usas Multilingual v2, pega el mismo texto sin lo que va entre corchetes.
+
+GUION COMPLETO (voz y pantalla)
+SIN HISTORIA INVENTADA: ni víctimas ni rescates. Exterior y de día: el muelle de carga de una nave, con un bidón de
+plástico volcado junto a un palé que pierde un líquido (charco que crece) y una etiqueta «¿?» de producto desconocido; la
+autobomba aparcada, un bombero con traje de protección que va a medir el pH con una tira, y unos pocos curiosos
+(trabajadores con chaleco) detrás del cordón. Las opciones se señalan SOBRE lo real. Una sola cámara que no para, sin
+cortes, a ≥ 2,5 m de las personas.
+
+1. «¡Un bidón pierde un líquido desconocido! ¿Cuándo podemos decir que es ácido?»
+   Primer fotograma (ALARMA): el bidón volcado y el líquido saliendo, con el charco extendiéndose. Rótulo «¿CUÁNDO ES
+   ÁCIDO?».
+2. «¿pH mayor de diez, igual a siete, mayor de siete… o menor de siete? Comenta tu letra: la respuesta, al final.»
+   Una escala de pH de 0 a 14 junto al charco, con las cuatro opciones marcadas en ella, cada una al oírla:
+   «A · pH > 10», «B · pH = 7», «C · pH > 7», «D · pH < 7». «💬 COMENTA TU LETRA · RESPUESTA AL FINAL».
+3. «¿Y una caloría? ¡Cuatro coma uno ocho seis ocho julios!»
+   Tarjeta con las cuatro opciones de Adrián (A 2,345 J · B 1,23 J · C 5,9007 J · D 4,1868 J) y «1 cal = 4,1868 J ✓».
+4. «¿Y de sólido a gas? ¡Sublimación!»
+   Tarjeta con las cuatro opciones (A vaporización · B sublimación · C fusión · D condensación), la flecha SÓLIDO → GAS y
+   «B · SUBLIMACIÓN ✓».
+5. «¿Y cuándo es ácido? La D… ¡con pH menor de siete!»
+   El bombero moja la tira en el charco (en una lupa) y cambia de color; en la escala se enciende la zona por debajo de 7:
+   «D · pH < 7 ✓ · ÁCIDO» en verde; las demás opciones se apagan.
+6. «Que estudiar para bombero deje de ser una obligación y se convierta en tu mayor adicción. BOMBERADOS, por once con
+   noventa euros al mes.»
+   El móvil entero con la app BOMBERADOS y estas preguntas dentro (los cambios, dentro de la pantalla), y la placa
+   BOMBERADOS con «11,90 €/MES» y la frase de Adrián.
+
+Portada: el primer fotograma limpio, con «¿CUÁNDO ES ÁCIDO?» y «FUGA DE UN LÍQUIDO DESCONOCIDO».
