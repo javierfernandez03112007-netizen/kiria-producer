@@ -1,0 +1,60 @@
+«¿HAY QUE DETENERLA?» — las hemorragias que ENTRAN EN EXAMEN, SOLO lo que escribe Adrián.
+Notion, fila «LUNES 14 DICIEMBRE» (430d785b-2d75-805b-b250-cab9f3ee461a). La ficha dice:
+«OBJETIVO: venta de temario elite bomberos. ¿Estás preparando bomberos y todavía estudias con apuntes que no terminan
+nunca? Tenemos el mejor temario de bomberos: único, resumido, organizado y actualizado. Pagas 75 euros y lo tienes todo
+desde el minuto 1 para descargar en pdf. RECUERDA ESTO QUE ENTRA EN EXAMEN
+- Epistaxis. Nasal (comprimir con pulgar e índice tabique nasal).
+- Otorragia. Oído (NO detener). Colocaremos a la víctima tumbada hacia el lado sangrante.
+- Hematemesis. Aparato digestivo (vómito con sangre) / PLS
+- Hemoptisis. Pulmón o bronquios (con burbujas de aire) / Semisentado
+- Hematuria. Sangre en la orina (vejiga).
+- Metrorragia. Fuera del periodo menstrual.
+- Melenas. Ano, parte alta digestiva (mal olor). Pondremos al paciente en posición semisentado.
+- Rectorragia. Ano, parte baja digestiva.»
+Javi, 14 dic: «con lo que tiene Adri no hacemos ni más ni menos, podemos mejorarlo pero siempre basado en lo que él haya puesto».
+Las 8, todas (ninguna más). Mejoras de forma: la que rompe lo que cree la gente (la otorragia: NO se detiene) va
+PRIMERO como gancho, con «comenta sí o no», y su respuesta AL FINAL; las otras, en medio (las de la nariz, el vómito y la
+tos, con lo que se hace; las otras cuatro, nombradas y explicadas en pantalla). Venta: sus frases, sin «el mejor» ni
+«único», y su precio. MÁXIMO 35 s: 82 palabras.
+
+Voz: Danny (Relatable, Expressive and Warm, español peninsular) · Modelo: Eleven v3 · Estabilidad: Natural
+Pega el bloque ENTERO, DESDE LA PRIMERA LÍNEA, TAL CUAL. Lo que va entre corchetes no se lee; las MAYÚSCULAS son énfasis.
+Saca 2 o 3 tomas y mándamelas. Comprueba que la toma tiene la PRIMERA y la ÚLTIMA frase.
+
+----- COPIAR DESDE AQUÍ (Eleven v3) -----
+[urgent, alarmed] ¡Le sale sangre del OÍDO! [challenging] ¿Hay que detenerla? [playful] Comenta sí o no: [teasing] la respuesta, al final.
+[quick, clear] ¿Por la nariz? Epistaxis: comprime el tabique con pulgar e índice.
+[quick] ¿Vomita sangre? Hematemesis: posición lateral de seguridad. [quick] ¿La tose con burbujas? Hemoptisis: semisentado.
+[rhythmic] Y también caen melenas, rectorragia, hematuria y metrorragia.
+[suspenseful] ¿Y el oído? Otorragia: [emphatic] ¡NO se detiene! [confident] Túmbalo hacia el lado que sangra.
+[warm, confident] ¿Todavía con apuntes que no terminan nunca? [proud] Temario Élite: resumido, organizado y actualizado. [excited] ¡Setenta y cinco euros, y todo desde el minuto uno!
+----- HASTA AQUÍ -----
+
+Si usas Multilingual v2, pega el mismo texto sin lo que va entre corchetes.
+
+GUION COMPLETO (voz y pantalla)
+SIN HISTORIA INVENTADA (no se ve cómo se ha hecho daño): exterior y de día, un herido tumbado boca arriba sobre una manta
+en la acera, con un hilo de sangre que le sale del oído (poca, sin nada que impresione), un bombero arrodillado a su lado,
+la autobomba aparcada y unos pocos curiosos detrás del cordón. El resto de hemorragias, en una silueta del cuerpo (un
+pictograma limpio), cada una al oírla. Una sola cámara que no para, sin cortes, a ≥ 2,5 m de las personas.
+
+1. «¡Le sale sangre del oído! ¿Hay que detenerla? Comenta sí o no: la respuesta, al final.»
+   Primer fotograma (ALARMA): el herido en la manta y el hilo de sangre del oído. Rótulo «¿HAY QUE DETENERLA?»;
+   «💬 COMENTA SÍ O NO · RESPUESTA AL FINAL».
+2. «¿Por la nariz? Epistaxis: comprime el tabique con pulgar e índice.»
+   La silueta: se enciende la nariz, «EPISTAXIS · NARIZ» y «COMPRIMIR EL TABIQUE CON PULGAR E ÍNDICE».
+3. «¿Vomita sangre? Hematemesis: posición lateral de seguridad. ¿La tose con burbujas? Hemoptisis: semisentado.»
+   Se enciende el aparato digestivo: «HEMATEMESIS · VÓMITO CON SANGRE · PLS»; luego el pulmón: «HEMOPTISIS · PULMÓN O
+   BRONQUIOS, CON BURBUJAS · SEMISENTADO».
+4. «Y también caen melenas, rectorragia, hematuria y metrorragia.»
+   Cada una al oírla: «MELENAS · ANO, PARTE ALTA DIGESTIVA (MAL OLOR) · SEMISENTADO», «RECTORRAGIA · ANO, PARTE BAJA
+   DIGESTIVA», «HEMATURIA · SANGRE EN LA ORINA (VEJIGA)», «METRORRAGIA · FUERA DEL PERIODO MENSTRUAL».
+5. «¿Y el oído? Otorragia: ¡NO se detiene! Túmbalo hacia el lado que sangra.»
+   Vuelta al herido: «OTORRAGIA · OÍDO»; al oír «NO», «NO SE DETIENE ✓»; al oír «Túmbalo», el bombero lo gira de lado,
+   con el oído que sangra hacia abajo: «TUMBADO HACIA EL LADO QUE SANGRA».
+6. «¿Todavía con apuntes que no terminan nunca? Temario Élite: resumido, organizado y actualizado. 75 euros, y todo desde
+   el minuto uno.»
+   El móvil entero: un montón de apuntes que no acaba → el temario Élite en PDF (la tabla de hemorragias dentro), que se
+   descarga en la pantalla; la placa ÉLITE BOMBEROS con «75 €» y «PDF · TODO DESDE EL MINUTO 1».
+
+Portada: el primer fotograma limpio, con «¿HAY QUE DETENERLA?» y «LE SALE SANGRE DEL OÍDO».

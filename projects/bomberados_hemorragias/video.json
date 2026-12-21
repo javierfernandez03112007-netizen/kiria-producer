@@ -1,0 +1,232 @@
+{
+  "formato": "hemorragias",
+  "estilo": "app",
+  "voz": {
+    "tempo": 1.0,
+    "count": 0,
+    "count_line": 0,
+    "cortar": false,
+    "pause_def": 0.45
+  },
+  "realce": [
+    "elite",
+    "precio"
+  ],
+  "portada": {
+    "titulo": "¿HAY QUE DETENERLA?",
+    "etiqueta": "LE SALE SANGRE DEL OÍDO",
+    "t": 1.0,
+    "oscurecer": true
+  },
+  "mezcla": {
+    "sfx": 0.85,
+    "ganancia": 0.0
+  },
+  "cues": {
+    "sangre1": [
+      "sangre",
+      1,
+      1
+    ],
+    "oido1": [
+      "oído",
+      1,
+      1
+    ],
+    "detenerla": [
+      "detenerla",
+      1,
+      1
+    ],
+    "comenta": [
+      "Comenta",
+      1,
+      1
+    ],
+    "si": [
+      "sí",
+      1,
+      1
+    ],
+    "no": [
+      "no",
+      1,
+      1
+    ],
+    "respuesta": [
+      "respuesta",
+      1,
+      1
+    ],
+    "nariz": [
+      "nariz",
+      1,
+      2
+    ],
+    "epistaxis": [
+      "Epistaxis",
+      1,
+      2
+    ],
+    "comprime": [
+      "comprime",
+      1,
+      2
+    ],
+    "tabique": [
+      "tabique",
+      1,
+      2
+    ],
+    "pulgar": [
+      "pulgar",
+      1,
+      2
+    ],
+    "indice": [
+      "índice",
+      1,
+      2
+    ],
+    "vomita": [
+      "Vomita",
+      1,
+      3
+    ],
+    "hematemesis": [
+      "Hematemesis",
+      1,
+      3
+    ],
+    "pls": [
+      "posición",
+      1,
+      3
+    ],
+    "tose": [
+      "tose",
+      1,
+      3
+    ],
+    "burbujas": [
+      "burbujas",
+      1,
+      3
+    ],
+    "hemoptisis": [
+      "Hemoptisis",
+      1,
+      3
+    ],
+    "semisentado": [
+      "semisentado",
+      1,
+      3
+    ],
+    "tambien": [
+      "también",
+      1,
+      4
+    ],
+    "melenas": [
+      "melenas",
+      1,
+      4
+    ],
+    "rectorragia": [
+      "rectorragia",
+      1,
+      4
+    ],
+    "hematuria": [
+      "hematuria",
+      1,
+      4
+    ],
+    "metrorragia": [
+      "metrorragia",
+      1,
+      4
+    ],
+    "oido5": [
+      "oído",
+      1,
+      5
+    ],
+    "otorragia": [
+      "Otorragia",
+      1,
+      5
+    ],
+    "no5": [
+      "NO",
+      1,
+      5
+    ],
+    "detiene": [
+      "detiene",
+      1,
+      5
+    ],
+    "tumbalo": [
+      "Túmbalo",
+      1,
+      5
+    ],
+    "lado": [
+      "lado",
+      1,
+      5
+    ],
+    "sangra5": [
+      "sangra",
+      1,
+      5
+    ],
+    "apuntes": [
+      "apuntes",
+      1,
+      6
+    ],
+    "nunca": [
+      "nunca",
+      1,
+      6
+    ],
+    "temario": [
+      "Temario",
+      1,
+      6
+    ],
+    "elite": [
+      "Élite",
+      1,
+      6
+    ],
+    "resumido": [
+      "resumido",
+      1,
+      6
+    ],
+    "organizado": [
+      "organizado",
+      1,
+      6
+    ],
+    "actualizado": [
+      "actualizado",
+      1,
+      6
+    ],
+    "precio": [
+      "75",
+      1,
+      6
+    ],
+    "minuto": [
+      "minuto",
+      1,
+      6
+    ]
+  }
+}
