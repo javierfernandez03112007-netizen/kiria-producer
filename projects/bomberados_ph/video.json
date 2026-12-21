@@ -1,182 +1,182 @@
 {
- "formato": "ph",
- "estilo": "app",
- "voz": {
-  "tempo": 1.0,
-  "count": 0,
-  "count_line": 0,
-  "cortar": false,
-  "pause_def": 0.45
- },
- "realce": [
-  "marca",
-  "precio"
- ],
- "portada": {
-  "titulo": "¿CUÁNDO ES ÁCIDO?",
-  "etiqueta": "FUGA DE UN LÍQUIDO DESCONOCIDO",
-  "t": 1.0,
-  "oscurecer": true
- },
- "mezcla": {
-  "sfx": 0.85,
-  "ganancia": 0.0
- },
- "cues": {
-  "bidon": [
-   "bidón",
-   1,
-   1
+  "formato": "ph",
+  "estilo": "app",
+  "voz": {
+    "tempo": 1.0,
+    "count": 0,
+    "count_line": 0,
+    "cortar": false,
+    "pause_def": 0.45
+  },
+  "realce": [
+    "marca",
+    "precio"
   ],
-  "pierde": [
-   "pierde",
-   1,
-   1
-  ],
-  "liquido": [
-   "líquido",
-   1,
-   1
-  ],
-  "desconocido": [
-   "desconocido",
-   1,
-   1
-  ],
-  "acido1": [
-   "ácido",
-   1,
-   1
-  ],
-  "ph2": [
-   "pH",
-   1,
-   2
-  ],
-  "opA": [
-   "mayor",
-   1,
-   2
-  ],
-  "diez": [
-   "diez",
-   1,
-   2
-  ],
-  "opB": [
-   "igual",
-   1,
-   2
-  ],
-  "opC": [
-   "mayor",
-   2,
-   2
-  ],
-  "opD": [
-   "menor",
-   1,
-   2
-  ],
-  "comenta": [
-   "Comenta",
-   1,
-   2
-  ],
-  "respuesta": [
-   "respuesta",
-   1,
-   2
-  ],
-  "caloria": [
-   "caloría",
-   1,
-   3
-  ],
-  "cuatro": [
-   "Cuatro",
-   1,
-   3
-  ],
-  "julios": [
-   "julios",
-   1,
-   3
-  ],
-  "solido": [
-   "sólido",
-   1,
-   4
-  ],
-  "gas": [
-   "gas",
-   1,
-   4
-  ],
-  "sublimacion": [
-   "Sublimación",
-   1,
-   4
-  ],
-  "y5": [
-   "Y",
-   1,
-   5
-  ],
-  "acido5": [
-   "ácido",
-   1,
-   5
-  ],
-  "d5": [
-   "D",
-   1,
-   5
-  ],
-  "ph5": [
-   "pH",
-   1,
-   5
-  ],
-  "menor5": [
-   "menor",
-   1,
-   5
-  ],
-  "siete5": [
-   "siete",
-   1,
-   5
-  ],
-  "estudiar": [
-   "estudiar",
-   1,
-   6
-  ],
-  "obligacion": [
-   "obligación",
-   1,
-   6
-  ],
-  "adiccion": [
-   "adicción",
-   1,
-   6
-  ],
-  "marca": [
-   "BOMBERADOS",
-   1,
-   6
-  ],
-  "precio": [
-   "once",
-   1,
-   6
-  ],
-  "mes": [
-   "mes",
-   1,
-   6
-  ]
- }
+  "portada": {
+    "titulo": "¿CUÁNDO ES ÁCIDO?",
+    "etiqueta": "FUGA DE UN LÍQUIDO DESCONOCIDO",
+    "t": 1.0,
+    "oscurecer": true
+  },
+  "mezcla": {
+    "sfx": 0.85,
+    "ganancia": 0.0
+  },
+  "cues": {
+    "bidon": [
+      "bidón",
+      1,
+      1
+    ],
+    "pierde": [
+      "pierde",
+      1,
+      1
+    ],
+    "liquido": [
+      "líquido",
+      1,
+      1
+    ],
+    "desconocido": [
+      "desconocido",
+      1,
+      1
+    ],
+    "acido1": [
+      "ácido",
+      1,
+      1
+    ],
+    "ph2": [
+      "pH",
+      1,
+      2
+    ],
+    "opA": [
+      "mayor",
+      1,
+      2
+    ],
+    "diez": [
+      "diez",
+      1,
+      2
+    ],
+    "opB": [
+      "igual",
+      1,
+      2
+    ],
+    "opC": [
+      "mayor",
+      2,
+      2
+    ],
+    "opD": [
+      "menor",
+      1,
+      2
+    ],
+    "comenta": [
+      "Comenta",
+      1,
+      2
+    ],
+    "respuesta": [
+      "respuesta",
+      1,
+      2
+    ],
+    "caloria": [
+      "caloría",
+      1,
+      3
+    ],
+    "cuatro": [
+      "4,1868",
+      1,
+      3
+    ],
+    "julios": [
+      "julios",
+      1,
+      3
+    ],
+    "solido": [
+      "sólido",
+      1,
+      4
+    ],
+    "gas": [
+      "gas",
+      1,
+      4
+    ],
+    "sublimacion": [
+      "Sublimación",
+      1,
+      4
+    ],
+    "y5": [
+      "Y",
+      1,
+      5
+    ],
+    "acido5": [
+      "ácido",
+      1,
+      5
+    ],
+    "d5": [
+      "D",
+      1,
+      5
+    ],
+    "ph5": [
+      "pH",
+      1,
+      5
+    ],
+    "menor5": [
+      "menor",
+      1,
+      5
+    ],
+    "siete5": [
+      "siete",
+      1,
+      5
+    ],
+    "estudiar": [
+      "estudiar",
+      1,
+      6
+    ],
+    "obligacion": [
+      "obligación",
+      1,
+      6
+    ],
+    "adiccion": [
+      "adicción",
+      1,
+      6
+    ],
+    "marca": [
+      "BOMBERADOS",
+      1,
+      6
+    ],
+    "precio": [
+      "11,90",
+      1,
+      6
+    ],
+    "mes": [
+      "mes",
+      1,
+      6
+    ]
+  }
 }
