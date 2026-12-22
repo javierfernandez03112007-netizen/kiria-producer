@@ -2,452 +2,452 @@
  {
   "text": "¡Le sale sangre del oído! ¿Hay que detenerla? Comenta sí o no: la respuesta, al final.",
   "start": 0.0,
-  "end": 5.406,
+  "end": 5.208,
   "words": [
    {
     "w": "¡Le",
     "start": 0.0,
-    "end": 0.199
+    "end": 0.22
    },
    {
     "w": "sale",
-    "start": 0.199,
-    "end": 0.556
+    "start": 0.22,
+    "end": 0.513
    },
    {
     "w": "sangre",
-    "start": 0.556,
-    "end": 0.914
+    "start": 0.513,
+    "end": 0.806
    },
    {
     "w": "del",
-    "start": 0.914,
-    "end": 1.112
+    "start": 0.806,
+    "end": 0.952
    },
    {
     "w": "oído!",
-    "start": 1.112,
-    "end": 1.47
+    "start": 0.952,
+    "end": 1.593
    },
    {
     "w": "¿Hay",
-    "start": 1.57,
-    "end": 1.769
+    "start": 1.593,
+    "end": 1.684
    },
    {
     "w": "que",
-    "start": 1.769,
-    "end": 1.967
+    "start": 1.684,
+    "end": 1.831
    },
    {
     "w": "detenerla?",
-    "start": 1.967,
-    "end": 2.642
+    "start": 1.831,
+    "end": 2.7
    },
    {
     "w": "Comenta",
-    "start": 2.742,
-    "end": 3.258
+    "start": 2.7,
+    "end": 3.149
    },
    {
     "w": "sí",
-    "start": 3.258,
-    "end": 3.457
+    "start": 3.149,
+    "end": 3.369
    },
    {
     "w": "o",
-    "start": 3.457,
-    "end": 3.656
+    "start": 3.369,
+    "end": 3.515
    },
    {
     "w": "no:",
-    "start": 3.656,
-    "end": 3.855
+    "start": 3.515,
+    "end": 3.954
    },
    {
     "w": "la",
-    "start": 4.035,
-    "end": 4.233
+    "start": 3.954,
+    "end": 4.101
    },
    {
     "w": "respuesta,",
-    "start": 4.233,
-    "end": 4.75
+    "start": 4.101,
+    "end": 4.687
    },
    {
     "w": "al",
-    "start": 4.85,
-    "end": 5.048
+    "start": 4.687,
+    "end": 4.906
    },
    {
     "w": "final.",
-    "start": 5.048,
-    "end": 5.406
+    "start": 4.906,
+    "end": 5.208
    }
   ]
  },
  {
   "text": "¿Por la nariz? Epistaxis: comprime el tabique con pulgar e índice.",
-  "start": 5.856,
-  "end": 10.068,
+  "start": 5.575,
+  "end": 9.318,
   "words": [
    {
     "w": "¿Por",
-    "start": 5.856,
-    "end": 6.055
+    "start": 5.575,
+    "end": 5.639
    },
    {
     "w": "la",
-    "start": 6.055,
-    "end": 6.253
+    "start": 5.639,
+    "end": 5.785
    },
    {
     "w": "nariz?",
-    "start": 6.253,
-    "end": 6.611
+    "start": 5.785,
+    "end": 6.545
    },
    {
     "w": "Epistaxis:",
-    "start": 6.711,
-    "end": 7.386
+    "start": 6.545,
+    "end": 7.561
    },
    {
     "w": "comprime",
-    "start": 7.566,
-    "end": 8.082
+    "start": 7.561,
+    "end": 7.909
    },
    {
     "w": "el",
-    "start": 8.082,
-    "end": 8.281
+    "start": 7.909,
+    "end": 7.982
    },
    {
     "w": "tabique",
-    "start": 8.281,
-    "end": 8.797
+    "start": 7.982,
+    "end": 8.421
    },
    {
     "w": "con",
-    "start": 8.797,
-    "end": 8.996
+    "start": 8.421,
+    "end": 8.495
    },
    {
     "w": "pulgar",
-    "start": 8.996,
-    "end": 9.353
+    "start": 8.495,
+    "end": 8.751
    },
    {
     "w": "e",
-    "start": 9.353,
-    "end": 9.552
+    "start": 8.751,
+    "end": 9.007
    },
    {
     "w": "índice.",
-    "start": 9.552,
-    "end": 10.068
+    "start": 9.007,
+    "end": 9.318
    }
   ]
  },
  {
   "text": "¿Vomita sangre? Hematemesis: posición lateral de seguridad. ¿La tose con burbujas? Hemoptisis: semisentado.",
-  "start": 10.518,
-  "end": 17.571,
+  "start": 9.694,
+  "end": 16.422,
   "words": [
    {
     "w": "¿Vomita",
-    "start": 10.518,
-    "end": 11.034
+    "start": 9.694,
+    "end": 10.106
    },
    {
     "w": "sangre?",
-    "start": 11.034,
-    "end": 11.392
+    "start": 10.106,
+    "end": 10.756
    },
    {
     "w": "Hematemesis:",
-    "start": 11.492,
-    "end": 12.325
+    "start": 10.756,
+    "end": 11.753
    },
    {
     "w": "posición",
-    "start": 12.505,
-    "end": 13.021
+    "start": 11.753,
+    "end": 12.156
    },
    {
     "w": "lateral",
-    "start": 13.021,
-    "end": 13.538
+    "start": 12.156,
+    "end": 12.522
    },
    {
     "w": "de",
-    "start": 13.538,
-    "end": 13.736
+    "start": 12.522,
+    "end": 12.669
    },
    {
     "w": "seguridad.",
-    "start": 13.736,
-    "end": 14.411
+    "start": 12.669,
+    "end": 13.438
    },
    {
     "w": "¿La",
-    "start": 14.511,
-    "end": 14.71
+    "start": 13.438,
+    "end": 13.58
    },
    {
     "w": "tose",
-    "start": 14.71,
-    "end": 15.068
+    "start": 13.58,
+    "end": 13.914
    },
    {
     "w": "con",
-    "start": 15.068,
-    "end": 15.266
+    "start": 13.914,
+    "end": 13.987
    },
    {
     "w": "burbujas?",
-    "start": 15.266,
-    "end": 15.782
+    "start": 13.987,
+    "end": 14.792
    },
    {
     "w": "Hemoptisis:",
-    "start": 15.882,
-    "end": 16.557
+    "start": 14.792,
+    "end": 15.754
    },
    {
     "w": "semisentado.",
-    "start": 16.737,
-    "end": 17.571
+    "start": 15.754,
+    "end": 16.422
    }
   ]
  },
  {
   "text": "Y también caen melenas, rectorragia, hematuria y metrorragia.",
-  "start": 18.021,
-  "end": 21.716,
+  "start": 16.779,
+  "end": 20.367,
   "words": [
    {
     "w": "Y",
-    "start": 18.021,
-    "end": 18.22
+    "start": 16.779,
+    "end": 16.864
    },
    {
     "w": "también",
-    "start": 18.22,
-    "end": 18.577
+    "start": 16.864,
+    "end": 17.062
    },
    {
     "w": "caen",
-    "start": 18.577,
-    "end": 18.776
+    "start": 17.062,
+    "end": 17.429
    },
    {
     "w": "melenas,",
-    "start": 18.776,
-    "end": 19.292
+    "start": 17.429,
+    "end": 18.014
    },
    {
     "w": "rectorragia,",
-    "start": 19.392,
-    "end": 20.067
+    "start": 18.014,
+    "end": 18.893
    },
    {
     "w": "hematuria",
-    "start": 20.167,
-    "end": 20.842
+    "start": 18.893,
+    "end": 19.552
    },
    {
     "w": "y",
-    "start": 20.842,
-    "end": 21.041
+    "start": 19.552,
+    "end": 19.699
    },
    {
     "w": "metrorragia.",
-    "start": 21.041,
-    "end": 21.716
+    "start": 19.699,
+    "end": 20.367
    }
   ]
  },
  {
   "text": "¿Y el oído? Otorragia: ¡NO se detiene! Túmbalo hacia el lado que sangra.",
-  "start": 22.166,
-  "end": 26.876,
+  "start": 20.761,
+  "end": 25.044,
   "words": [
    {
     "w": "¿Y",
-    "start": 22.166,
-    "end": 22.365
+    "start": 20.761,
+    "end": 20.876
    },
    {
     "w": "el",
-    "start": 22.365,
-    "end": 22.563
+    "start": 20.876,
+    "end": 21.017
    },
    {
     "w": "oído?",
-    "start": 22.563,
-    "end": 22.921
+    "start": 21.017,
+    "end": 21.703
    },
    {
     "w": "Otorragia:",
-    "start": 23.021,
-    "end": 23.696
+    "start": 21.703,
+    "end": 22.5
    },
    {
     "w": "¡NO",
-    "start": 23.876,
-    "end": 24.075
+    "start": 22.5,
+    "end": 22.774
    },
    {
     "w": "se",
-    "start": 24.075,
-    "end": 24.273
+    "start": 22.774,
+    "end": 22.921
    },
    {
     "w": "detiene!",
-    "start": 24.273,
-    "end": 24.789
+    "start": 22.921,
+    "end": 23.836
    },
    {
     "w": "Túmbalo",
-    "start": 24.889,
-    "end": 25.406
+    "start": 23.836,
+    "end": 24.166
    },
    {
     "w": "hacia",
-    "start": 25.406,
-    "end": 25.763
+    "start": 24.166,
+    "end": 24.312
    },
    {
     "w": "el",
-    "start": 25.763,
-    "end": 25.962
+    "start": 24.312,
+    "end": 24.385
    },
    {
     "w": "lado",
-    "start": 25.962,
-    "end": 26.319
+    "start": 24.385,
+    "end": 24.605
    },
    {
     "w": "que",
-    "start": 26.319,
-    "end": 26.518
+    "start": 24.605,
+    "end": 24.752
    },
    {
     "w": "sangra.",
-    "start": 26.518,
-    "end": 26.876
+    "start": 24.752,
+    "end": 25.044
    }
   ]
  },
  {
   "text": "¿Todavía con apuntes que no terminan nunca? Temario Élite: resumido, organizado y actualizado. 75 euros, y todo desde el minuto uno.",
-  "start": 27.326,
-  "end": 38.746,
+  "start": 25.475,
+  "end": 33.347,
   "words": [
    {
     "w": "¿Todavía",
-    "start": 27.326,
-    "end": 27.966
+    "start": 25.475,
+    "end": 25.777
    },
    {
     "w": "con",
-    "start": 27.966,
-    "end": 28.206
+    "start": 25.777,
+    "end": 25.996
    },
    {
     "w": "apuntes",
-    "start": 28.206,
-    "end": 28.846
+    "start": 25.996,
+    "end": 26.436
    },
    {
     "w": "que",
-    "start": 28.846,
-    "end": 29.086
+    "start": 26.436,
+    "end": 26.509
    },
    {
     "w": "no",
-    "start": 29.086,
-    "end": 29.326
+    "start": 26.509,
+    "end": 26.582
    },
    {
     "w": "terminan",
-    "start": 29.326,
-    "end": 29.966
+    "start": 26.582,
+    "end": 27.022
    },
    {
     "w": "nunca?",
-    "start": 29.966,
-    "end": 30.406
+    "start": 27.022,
+    "end": 27.635
    },
    {
     "w": "Temario",
-    "start": 30.506,
-    "end": 31.146
+    "start": 27.635,
+    "end": 28.047
    },
    {
     "w": "Élite:",
-    "start": 31.146,
-    "end": 31.786
+    "start": 28.047,
+    "end": 28.633
    },
    {
     "w": "resumido,",
-    "start": 31.966,
-    "end": 32.806
+    "start": 28.633,
+    "end": 29.292
    },
    {
     "w": "organizado",
-    "start": 32.906,
-    "end": 33.946
+    "start": 29.292,
+    "end": 29.804
    },
    {
     "w": "y",
-    "start": 33.946,
-    "end": 34.186
+    "start": 29.804,
+    "end": 29.951
    },
    {
     "w": "actualizado.",
-    "start": 34.186,
-    "end": 35.226
+    "start": 29.951,
+    "end": 30.83
    },
    {
     "w": "75",
-    "start": 35.326,
-    "end": 35.766
+    "start": 30.83,
+    "end": 31.562
    },
    {
     "w": "euros,",
-    "start": 35.766,
-    "end": 36.206
+    "start": 31.562,
+    "end": 32.001
    },
    {
     "w": "y",
-    "start": 36.306,
-    "end": 36.546
+    "start": 32.001,
+    "end": 32.148
    },
    {
     "w": "todo",
-    "start": 36.546,
-    "end": 36.986
+    "start": 32.148,
+    "end": 32.367
    },
    {
     "w": "desde",
-    "start": 36.986,
-    "end": 37.426
+    "start": 32.367,
+    "end": 32.587
    },
    {
     "w": "el",
-    "start": 37.426,
-    "end": 37.666
+    "start": 32.587,
+    "end": 32.734
    },
    {
     "w": "minuto",
-    "start": 37.666,
-    "end": 38.306
+    "start": 32.734,
+    "end": 33.027
    },
    {
     "w": "uno.",
-    "start": 38.306,
-    "end": 38.746
+    "start": 33.027,
+    "end": 33.347
    }
   ]
  }
