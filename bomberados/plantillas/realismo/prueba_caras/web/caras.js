@@ -57,6 +57,7 @@ const PLANOS = [
 ];
 function camAt(t) { const p = PLANOS[Math.min(PLANOS.length - 1, Math.max(0, Math.floor(t + 1e-6)))](); cam.position.copy(p[0]); cam.lookAt(p[1]); cam.fov = p[2]; cam.updateProjectionMatrix(); }
 window.renderAt = t => {
+  if (window.MOVT?.grupo) window.MOVT.grupo.visible = t >= 20;     // lo del movimiento, solo en su parte
   if (window.MOV_UPDATE && t >= 20) window.MOV_UPDATE(t - 20, cam); else camAt(t);
   renderer.render(scene, cam);
 };

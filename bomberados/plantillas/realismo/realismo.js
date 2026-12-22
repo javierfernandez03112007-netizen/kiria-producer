@@ -18,6 +18,10 @@ const CACHE = new URL('./cache/', import.meta.url).href;
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
 const rnd = i => { const s = Math.sin(i * 127.1 + 311.7) * 43758.5453; return s - Math.floor(s); };
 const cl = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const frac = x => x - Math.floor(x);
+const ss = (a, b, x) => { const t = cl((x - a) / (b - a)); return t * t * (3 - 2 * t); };
+const lerp = (a, b, t) => a + (b - a) * t;
+const angDif = (a, b) => { let d = (a - b) % (2 * Math.PI); if (d > Math.PI) d -= 2 * Math.PI; if (d < -Math.PI) d += 2 * Math.PI; return d; };
 
 // ------------------------------------------------------------------ renderer recomendado
 // Tono neutro (Khronos PBR Neutral, el mismo neutral() de flashcards.js), sin desenfoque, sin bloom, sombras suaves.
@@ -320,10 +324,16 @@ class Persona {
   }
   reset() { Object.values(this.bone).forEach(b => b.quaternion.identity()); this.bone.root.position.fromArray(this.C.huesos[0].h); }
   // poses: 'depie', 'andando' (fase 0..1), 'rodilla' (una rodilla en el suelo), 'agachado' (manos delante, a ras de suelo),
-  // 'brazos_cruzados', 'señalando', 'movil' (grabando), 'manos_boca', 'manos_bolsillos', 'sujetar' (manos a la altura h, delante)
+  // 'brazos_cruzados', 'señalando', 'movil' (grabando), 'manos_boca', 'manos_bolsillos', 'sujetar' (manos a la altura h, delante),
+  // 'correr' (fase), 'tirar' (manos), 'lanza' (hacia), 'hombro' (rollo al hombro derecho; con fase, andando), 'arrastrar' (fase).
+  // Las de marcha (andando, correr, arrastrar, hombro con fase) llevan las piernas por IK: fase 0 = apoya el talón derecho y los
+  // pies van hacia atrás «zancada» metros por ciclo (si mueves tú el G, avanza eso por ciclo y no patinan). R.recorrido() les
+  // pasa los pies ya plantados en el suelo del mundo.
   posar(nombre, o = {}) {
-    this.reset(); this.pose = nombre;
+    this.reset(); this.pose = nombre; this._suelo = o.suelo ?? 0;
+    this._ikManos = null; this._quieto = false; this._libres = []; this._rod = null; this.agarre = null; this.rollo = null; this.arrastre = null;
     const L = LIMB('L'), Rr = LIMB('R'), A = (lim, d, tw) => this.apuntar(lim, d, tw);
+    const k = this.info.H / 1.79, suelo = o.suelo ?? 0;
     const brazosAbajo = (abL = 0.1, abR = 0.1, fw = 0.05) => {
       A(L.ua, n3(abL, -1, fw)); A(Rr.ua, n3(-abR, -1, fw));
       A(L.la, n3(abL * 0.5, -1, fw + 0.22)); A(Rr.la, n3(-abR * 0.5, -1, fw + 0.22));
@@ -337,16 +347,78 @@ class Persona {
       A(['foot.L'], n3(0.06, -Math.sin(aL - kL) * 0.3 - 0.2, 1)); A(['foot.R'], n3(-0.06, -Math.sin(aR - kR) * 0.3 - 0.2, 1));
     };
     const cabeza = (yaw = 0, pitch = 0) => { this.girar('neck01', pitch * 0.4, yaw * 0.4, 0); this.girar('head', pitch * 0.6, yaw * 0.6, 0); };
-    const p = o.fase ?? 0; let manos = null, mano = null;
+    const plantados = (pL, pR, op = {}) => {      // pies quietos: [x, z, giro, punta arriba] de cada pie (× altura)
+      const { ha } = this._pierna(), f = q => ({ A: V(q[0] * k, suelo + ha, q[1] * k), yaw: q[2] ?? 0, th: q[3] ?? 0 });
+      this._plantar({ L: f(pL), R: f(pR) }, { suelo, ...op });
+    };
+    const marcha = (tipo, op = {}) => this._plantar(o.pies || this._pasos(o.fase ?? 0, this._marcha(tipo, o.zancada), suelo), { suelo, ...op });
+    const brazoAndar = (s, sw) => {     // brazo suelto al andar: sw > 0 hacia delante
+      const g = s === 'L' ? 1 : -1;
+      A(LIMB(s).ua, n3(0.12 * g, -1, sw)); A(LIMB(s).la, n3(0.06 * g, -1, sw + 0.34)); A([`wrist.${s}`], n3(0.03 * g, -1, sw * 0.83 + 0.34)); this.puño(s, 0.4);
+    };
+    const p = o.fase ?? 0, c = Math.cos(2 * Math.PI * p); let manos = null, mano = null, ik = null, apoya = true;
+    const agarra = (s, P, md, pn, h, eje, cierra) => (ik = ik || []).push([s, P, h, md, pn, eje, cierra]);     // la mano s agarra en P (puño; cierra 0 abierta … 1)
     switch (nombre) {
       case 'andando': {
-        const s = Math.sin(p * 2 * Math.PI), c = Math.cos(p * 2 * Math.PI);
-        piernas(0.38 * s, -0.38 * s, Math.max(0, -c) * 0.7 + 0.08, Math.max(0, c) * 0.7 + 0.08);
-        A(L.ua, n3(0.12, -1, -0.45 * s)); A(Rr.ua, n3(-0.12, -1, 0.45 * s));
-        A(L.la, n3(0.06, -1, -0.45 * s + 0.35)); A(Rr.la, n3(-0.06, -1, 0.45 * s + 0.35));
-        A(['wrist.L'], n3(0.03, -1, -0.4 * s + 0.35)); A(['wrist.R'], n3(-0.03, -1, 0.4 * s + 0.35));
-        this.puño('L', 0.4); this.puño('R', 0.4);
-        this.girar('spine05', 0.04, 0.08 * s, 0); this.bone.root.position.y += Math.abs(c) * 0.025 - 0.015;
+        const am = o.amp ?? 1;
+        marcha('andar', { estira: 0.99, techo: this._techo(p, 0.62, 1, 0) + suelo }); apoya = false;
+        brazoAndar('L', 0.36 * c * am); brazoAndar('R', -0.36 * c * am);
+        this.girar('spine05', 0.045, -0.07 * c * am, 0); this.girar('neck01', -0.02, 0.05 * c * am, 0);
+        break;
+      }
+      case 'correr': {
+        marcha('correr', { estira: 0.97, techo: this._techo(p, 0.36, 1, 1) + suelo }); apoya = false;
+        for (const [s, g, sw] of [['L', 1, c], ['R', -1, -c]]) {     // codos a 90°, cada brazo con la pierna contraria
+          const al = 0.62 * sw;
+          A(LIMB(s).ua, n3(0.16 * g, -Math.cos(al), Math.sin(al))); A(LIMB(s).la, n3(-0.12 * g, -Math.cos(al + 1.55), Math.sin(al + 1.55)));
+          A([`wrist.${s}`], n3(-0.1 * g, -Math.cos(al + 1.4), Math.sin(al + 1.4))); this.puño(s, 0.8);
+        }
+        this.girar('spine05', 0.16, -0.12 * c, 0); this.girar('neck01', -0.12, 0.09 * c, 0);
+        break;
+      }
+      case 'arrastrar': {   // andando inclinado hacia delante, tirando de una manguera que pasa por encima del hombro derecho
+        marcha('arrastrar', { estira: 0.975, techo: this._techo(p, 0.62, o.amp ?? 1, 0) - 0.03 * k + suelo }); apoya = false;
+        this.girar('spine05', 0.3, 0.06 * c * (o.amp ?? 1), 0); this.girar('spine03', 0.12, -0.12, 0); cabeza(0.1, -0.38);
+        const S = this._local('shoulder01.R'), bR = S.clone().add(V(0.02 * k, -0.07 * k, 0.15 * k)), bL = S.clone().add(V(0.12 * k, -0.24 * k, 0.17 * k));
+        const dm = bR.clone().sub(bL).normalize();
+        agarra('R', bR, V(1, 0, 0), V(0, -0.85, -0.5), V(-1, -0.8, -0.2), dm); agarra('L', bL, V(-1, 0.2, 0), V(0, -0.85, -0.5), V(0.5, -1, -0.3), dm);
+        break;
+      }
+      case 'tirar': {       // tirando hacia atrás de algo pesado: un pie delante, rodillas dobladas, el cuerpo atrás, manos a la cadera
+        this.bone.root.position.z -= 0.06 * k;
+        plantados([0.11, 0.3, 0.12, 0.12], [-0.12, -0.28, -0.3, 0], { baja: 0.13 * k, estira: 0.97 });
+        this.girar('spine05', -0.22, 0.06, 0); this.girar('spine03', -0.05, 0, 0); cabeza(0, 0.26);
+        const d = V(0, -0.2, 1).normalize(), m = o.manos ? o.manos.clone() : V(0.01 * k, this.bone.root.position.y + 0.01 * k, 0.36 * k);
+        const [a, b] = this._alcance(m.clone().addScaledVector(d, 0.11 * k), m.clone().addScaledVector(d, -0.11 * k));
+        agarra('R', b, V(1, -0.2, 0), V(0, -1, 0), V(-1, -1, -0.3), d); agarra('L', a, V(-1, -0.2, 0), V(0, -1, 0), V(1, -1, -0.3), d);
+        apoya = false; break;
+      }
+      case 'lanza': {       // la lanza con las dos manos a la cadera, apuntando a «hacia» (dirección en el espacio del cuerpo)
+        plantados([0.1, 0.2, 0.12], [-0.13, -0.2, -0.45], { baja: 0.06 * k });
+        const d = (o.hacia || V(0, -0.12, 1)).clone().normalize(), yaw = Math.atan2(d.x, d.z);
+        this.girar('spine05', 0.24, -0.22 + yaw * 0.35, 0); cabeza(yaw * 0.5 + 0.12, cl(-Math.asin(d.y), -0.4, 0.5) * 0.5 - 0.12);
+        const b0 = V(-0.1 * k, this.bone.root.position.y + 0.08 * k, 0.24 * k), [a, b] = this._alcance(b0.clone().addScaledVector(d, 0.25 * k), b0);
+        this.agarre = { a, b, dir: d };     // a: mano izquierda (delante), b: mano derecha (atrás); el eje de la lanza pasa por las dos
+        agarra('R', b, V(1, -0.45, 0), V(0.4, -1, 0), V(-1, -0.7, -0.5), d); agarra('L', a, V(-1, -0.35, 0), V(-0.3, -1, 0), V(1, -0.9, -0.1), d);
+        apoya = false; this._quieto = true; break;
+      }
+      case 'hombro': {      // rollo de manguera de pie sobre el hombro derecho (eje hacia los lados), la mano derecha lo sujeta
+        if (o.fase !== undefined || o.pies) { marcha('andar', { estira: 0.99, techo: this._techo(p, 0.62, o.amp ?? 1, 0) + suelo }); brazoAndar('L', 0.36 * c * (o.amp ?? 1)); }
+        else {
+          plantados([0.1, 0.03, 0.08], [-0.1, -0.01, -0.08], { estira: 0.996 }); this._quieto = true; this._libres = ['L'];
+          A(L.ua, n3(0.12, -1, 0.05)); A(L.la, n3(0.06, -1, 0.3)); A(['wrist.L'], n3(0.02, -1, 0.25)); this.puño('L', 0.4);
+        }
+        apoya = false;
+        const r = o.radio ?? 0.26, an = o.ancho ?? 0.075, fi = -0.9;
+        if (!this._rollo0) {     // sitio del rollo sobre el hombro, en el espacio del hueso del hombro (se mueve con él)
+          const cr = V(-0.205 * k, this._hombroY() + r + 0.004, 0.03 * k); this._rollo0 = { r, off: cr.sub(this.rest['shoulder01.R'].h) };
+        }
+        this.rollo = { r, ancho: an }; this._sitioRollo();
+        const Qs = this._qCuerpo('shoulder01.R'), ra = V(0, Math.sin(fi), Math.cos(fi)).applyQuaternion(Qs), tg = V(0, Math.cos(fi), -Math.sin(fi)).applyQuaternion(Qs);
+        // la mano por debajo del canto, delante: la palma contra el canto y los dedos abrazando el borde de dentro (sin meterse en el rollo)
+        const pm = this.rollo.c.clone().addScaledVector(ra, r + 0.02 * k).addScaledVector(this.rollo.eje, an / 2 + 0.02 * k);
+        agarra('R', pm, this.rollo.eje.clone(), ra.clone().negate(), V(-1, -0.6, -0.4), tg, 0.7);
+        this.girar('neck01', 0, 0, -0.05); this.girar('head', 0, 0.04, -0.07);     // la cabeza se aparta del rollo
         break;
       }
       case 'rodilla': {     // rodilla derecha en el suelo, la izquierda arriba; el torso algo inclinado
@@ -364,35 +436,45 @@ class Persona {
         A(L.ua, n3(0.25, -1, 0.35)); A(Rr.ua, n3(-0.25, -1, 0.42));
         A(L.la, n3(-1, 0.18, 0.4)); A(Rr.la, n3(1, 0.26, 0.32));
         A(['wrist.L'], n3(-1, 0.1, 0.2)); A(['wrist.R'], n3(1, 0.1, 0.2));
-        this.puño('L', 0.6); this.puño('R', 0.6); break;
+        this.puño('L', 0.6); this.puño('R', 0.6); this._quieto = true; break;
       }
       case 'señalando': {
         piernas(0, 0, 0, 0, 0.05); brazosAbajo();
         const d = (o.hacia || V(-0.3, 0.25, 1)).clone().normalize();
-        A(Rr.ua, d); A(Rr.la, d); A(['wrist.R'], d); this.puño('R', 0.9, true); break;
+        A(Rr.ua, d); A(Rr.la, d); A(['wrist.R'], d); this.puño('R', 0.9, true); this._quieto = true; this._libres = ['L']; break;
       }
       case 'movil': {       // grabando con el móvil delante de la cara (mano derecha)
         piernas(0, 0, 0, 0, 0.05); brazosAbajo(0.12, 0.1); cabeza(0, -0.1);
-        mano = ['R', V(-0.07, this.info.H * 0.855, this.info.cz + 0.27)]; break;
+        mano = ['R', V(-0.07, this.info.H * 0.855, this.info.cz + 0.27)]; this._quieto = true; this._libres = ['L']; break;
       }
       case 'manos_boca': {
         piernas(0, 0, 0, 0, 0.05); brazosAbajo();
         A(Rr.ua, n3(-0.1, -0.6, 0.8)); A(Rr.la, n3(0.55, 0.85, 0.2)); A(['wrist.R'], n3(0.45, 1, 0.1)); this.puño('R', 0.2);
-        break;
+        this._quieto = true; this._libres = ['L']; break;
       }
       case 'manos_bolsillos': {
         piernas(0, 0, 0, 0, 0.06);
         A(L.ua, n3(0.12, -1, -0.12)); A(Rr.ua, n3(-0.12, -1, -0.12)); A(L.la, n3(-0.05, -1, 0.55)); A(Rr.la, n3(0.05, -1, 0.55));
-        A(['wrist.L'], n3(-0.2, -1, 0.1)); A(['wrist.R'], n3(0.2, -1, 0.1)); this.puño('L', 0.7); this.puño('R', 0.7); break;
+        A(['wrist.L'], n3(-0.2, -1, 0.1)); A(['wrist.R'], n3(0.2, -1, 0.1)); this.puño('L', 0.7); this.puño('R', 0.7); this._quieto = true; break;
       }
-      case 'sujetar': { piernas(0, 0, 0, 0, 0.06); manos = o.manos || V(0, 1.05, 0.45); break; }
-      default: piernas(0, 0, 0, 0, 0.06); brazosAbajo();
+      case 'sujetar': { piernas(0, 0, 0, 0, 0.06); manos = o.manos || V(0, 1.05, 0.45); this._quieto = true; break; }
+      default: piernas(0, 0, 0, 0, 0.06); brazosAbajo(); this._quieto = true; this._libres = ['L', 'R'];
     }
     if (o.cabeza) cabeza(o.cabeza[0] || 0, o.cabeza[1] || 0);
     if (o.peso) this.girar('spine05', 0, 0, o.peso);
-    this.apoyar(o.suelo ?? 0);
-    if (manos) { this.sujetar(manos, o.ancho ?? 0.22); this.apoyar(o.suelo ?? 0); }
-    if (mano) { this.ik(mano[0], mano[1]); this.puño(mano[0], 0.75); }
+    if (apoya) this.apoyar(suelo);
+    if (manos) {
+      const an = o.ancho ?? (nombre === 'tirar' ? 0.16 : 0.22);
+      this.sujetar(manos, an); if (apoya) this.apoyar(suelo);
+      this._ikManos = ['L', 'R'].map(s => [s, manos.clone().add(V((s === 'L' ? 1 : -1) * an / 2, 0, 0))]);
+    }
+    if (mano) { this.ik(mano[0], mano[1]); this.puño(mano[0], 0.75); this._ikManos = [[mano[0], mano[1]]]; }
+    if (ik) this._ikManos = ik.map(([s, P, h, md, pn, eje, cierra]) => md ? this._agarrar(s, P, md, pn, h, eje, cierra) : (this.ik(s, P, h), this.puño(s, 0.85), [s, P, h]));
+    if (nombre === 'tirar' || nombre === 'arrastrar') {
+      const a = this._puñoC('L'), b = this._puñoC('R'); this.agarre = { a, b, dir: a.clone().sub(b).normalize() };
+      if (nombre === 'arrastrar') this.arrastre = { manos: [b, a], hombro: this._local('shoulder01.R').add(V(-0.03 * k, 0.1 * k, -0.01 * k)) };
+    }
+    this._tras();
     return this;
   }
   // las dos manos en un punto (espacio del cuerpo, separadas «ancho») con codos hacia fuera: IK de dos tramos
@@ -428,6 +510,310 @@ class Persona {
   }
   // punto del cuerpo (espacio del mundo), p. ej. la mano: p.mundo('wrist.R')
   mundo(hueso) { this.G.updateMatrixWorld(true); return this.bone[hueso].getWorldPosition(V()); }
+  // un punto del espacio del cuerpo (p. ej. p.agarre.a, p.rollo.c) en el mundo
+  aMundo(v) { this.G.updateMatrixWorld(true); return this.mesh.localToWorld(v.clone()); }
+  // dónde va la lanza (o lo que agarren las dos manos) en el mundo: { a: mano izquierda, b: mano derecha, dir }
+  agarreMundo() {
+    if (!this.agarre) return null;
+    const a = this.aMundo(this.agarre.a), b = this.aMundo(this.agarre.b);
+    return { a, b, dir: this.agarre.dir.clone().transformDirection(this.mesh.matrixWorld) };
+  }
+  _tras() { if (this.alPosar) this.alPosar(); }
+  _qCuerpo(name) { return this._q(name).multiply(this.bone[name].quaternion); }
+  _fijarQ(name, Q) { this.bone[name].quaternion.copy(this._q(name).invert().multiply(Q)); }
+  _local(hueso) { this.mesh.updateMatrixWorld(true); return this.mesh.worldToLocal(this.bone[hueso].getWorldPosition(V())); }
+  _puñoC(s) {       // centro del puño de la mano s (espacio del cuerpo)
+    this.mesh.updateMatrixWorld(true); const c = V(), t = V();
+    for (const f of ['2-1', '3-1', '4-1', '2-3', '3-3', '4-3']) c.add(this.bone[`finger${f}.${s}`].getWorldPosition(t));
+    return this.mesh.worldToLocal(c.multiplyScalar(1 / 6));
+  }
+  // medidas de la pierna (muslo, pierna, tobillo sobre la suela, talón y punta del zapato) en la malla vestida
+  _pierna() {
+    if (this._pk) return this._pk;
+    const r = this.rest, sg = (a, b) => r[a].h.distanceTo(r[b].h), pa = this.mesh.geometry.attributes.position, reg = this.C.reg;
+    let mn = 1e9; for (let i = 0; i < this.C.nv; i++) if (reg[i] === RG.foot && pa.getX(i) > 0) mn = Math.min(mn, pa.getY(i));
+    let z0 = 1e9, z1 = -1e9; for (let i = 0; i < this.C.nv; i++) if (reg[i] === RG.foot && pa.getX(i) > 0) { z0 = Math.min(z0, pa.getZ(i)); z1 = Math.max(z1, pa.getZ(i)); }
+    const T = r['foot.L'].h, l1 = sg('upperleg01.L', 'upperleg02.L') + sg('upperleg02.L', 'lowerleg01.L'), l2 = sg('lowerleg01.L', 'lowerleg02.L') + sg('lowerleg02.L', 'foot.L');
+    return (this._pk = { l1, l2, ha: T.y - mn, talon: T.z - z0, punta: z1 - T.z, k: this.info.H / 1.79 });
+  }
+  _brazo() { const r = this.rest; return { l: r['lowerarm01.L'].h.distanceTo(r['upperarm01.L'].h) + r['wrist.L'].h.distanceTo(r['lowerarm01.L'].h) }; }
+  // altura de la cadera (root) de pie con las piernas rectas y el pie plano
+  _alto() { const { l1, l2, ha } = this._pierna(), r = this.rest; return ha + l1 + l2 - (r['upperleg01.L'].h.y - r.root.h.y); }
+  // altura de la cadera al andar (arriba a mitad de apoyo, abajo justo después de cada pisada) y al correr (abajo con el pie en el suelo)
+  _techo(F, ap, km = 1, kr = 0) {
+    const k = this.info.H / 1.79, H = this._alto() - 0.004 * k, c = Math.cos(4 * Math.PI * (F - ap / 2));
+    return lerp(H - km * (0.012 + 0.024 * (1 - c) / 2) * k, H - 0.07 * k + 0.05 * k * (1 - c) / 2, kr);
+  }
+  _hombroY() {     // lo más alto del hombro derecho (malla vestida, en reposo)
+    if (this._hy !== undefined) return this._hy;
+    const k = this.info.H / 1.79, pa = this.mesh.geometry.attributes.position; let m = 0;
+    for (let i = 0; i < this.C.nv; i++) { const x = pa.getX(i), y = pa.getY(i), z = pa.getZ(i); if (x < -0.165 * k && x > -0.25 * k && Math.abs(z - 0.02) < 0.08 && y < 1.6 * k) m = Math.max(m, y); }
+    return (this._hy = m);
+  }
+  // dos puntos de agarre (a delante, b detrás) que las manos alcanzan: si no llegan, la línea se acerca a los hombros
+  _alcance(a, b) {
+    const SL = this._local('upperarm01.L'), SR = this._local('upperarm01.R'), lb = this._brazo().l * 0.96 + 0.05 * this.info.H / 1.79;     // el puño, ≈ 5 cm más allá de la muñeca
+    for (let i = 0; i < 10; i++) {
+      const ea = a.distanceTo(SL) - lb, eb = b.distanceTo(SR) - lb; if (ea <= 0 && eb <= 0) break;
+      const m = ea > eb ? SL.clone().sub(a) : SR.clone().sub(b); m.normalize().multiplyScalar(Math.max(ea, eb) * 0.8 + 0.002); a.add(m); b.add(m);
+    }
+    return [a, b];
+  }
+  // orienta la mano s: los dedos (estirados) hacia «dir» y la palma hacia «palma»
+  _mano(s, dir, palma) {
+    const r = this.rest[`wrist.${s}`], d0 = r.t.clone().sub(r.h).normalize(), sg = s === 'L' ? 1 : -1;
+    const ax = V().crossVectors(d0, V(0, 1, 0)).normalize().multiplyScalar(-sg), n0 = V().crossVectors(ax, d0).normalize();     // palma en reposo (ver puño)
+    const d = dir.clone().normalize(), n1 = n0.applyQuaternion(new THREE.Quaternion().setFromUnitVectors(d0, d));
+    const pn = palma.clone().addScaledVector(d, -palma.dot(d)).normalize();
+    this.apuntar([`wrist.${s}`], d, Math.atan2(V().crossVectors(n1, pn).dot(d), n1.dot(pn)));
+  }
+  // la mano s agarra con el puño en P una barra de eje «eje» (dedos «md», palma «pn», codo hacia «h»)
+  _agarrar(s, P, md, pn, h, eje, cierra = 0.85) {
+    const e = eje.clone().normalize(), m = md.clone().addScaledVector(e, -md.dot(e)).normalize(), q = pn.clone().addScaledVector(e, -pn.dot(e)).addScaledVector(m, -pn.dot(m)).normalize();
+    let W = P.clone();
+    for (let i = 0; i < 3; i++) {
+      this.ik(s, W, h); this._mano(s, m, q); this.puño(s, cierra);
+      W = P.clone().sub(this._puñoC(s).sub(this._local(`wrist.${s}`)));
+    }
+    this.ik(s, W, h); this._mano(s, m, q);
+    return [s, W, h, m, q];
+  }
+  _reIK() { if (this._ikManos) for (const [s, W, h, m, q] of this._ikManos) { this.ik(s, W, h); if (m) this._mano(s, m, q); } }
+  _sitioRollo() {     // el rollo sobre el hombro derecho sigue al hueso del hombro; devuelve cuánto se ha movido
+    const R = this.rollo, c = R.c ? R.c.clone() : null;
+    this.mesh.updateMatrixWorld(true);
+    R.c = this.mesh.worldToLocal(this.bone['shoulder01.R'].localToWorld(this._rollo0.off.clone().add(V(0, R.r - this._rollo0.r, 0))));
+    R.eje = V(1, 0, 0).applyQuaternion(this._qCuerpo('shoulder01.R'));
+    return c ? R.c.clone().sub(c) : V();
+  }
+  // IK de la pierna s: el tobillo (cabeza del hueso foot) al punto A (espacio del cuerpo), la rodilla hacia «rod»
+  _ikPierna(s, A, rod = V(0, 0, 1)) {
+    const { l1, l2 } = this._pierna(), H = this._local(`upperleg01.${s}`);
+    const D = A.clone().sub(H), d = Math.min(D.length(), (l1 + l2) * 0.9995);
+    const a = Math.acos(cl((l1 * l1 + d * d - l2 * l2) / (2 * l1 * d), -1, 1));
+    const dir = D.normalize(), hh = rod.clone().normalize(), perp = hh.sub(dir.clone().multiplyScalar(hh.dot(dir))).normalize();
+    const E = H.clone().addScaledVector(dir, Math.cos(a) * l1).addScaledVector(perp, Math.sin(a) * l1), Lb = LIMB(s);
+    this.apuntar(Lb.ul, E.clone().sub(H)); this.apuntar(Lb.ll, H.clone().addScaledVector(dir, d).sub(E));
+  }
+  // el pie s como en reposo (plano), girado «yaw» y con la punta arriba «th» (rad; < 0, el talón arriba)
+  _pieQ(s, yaw = 0, th = 0) {
+    this._fijarQ(`foot.${s}`, new THREE.Quaternion().setFromAxisAngle(V(0, 1, 0), yaw).multiply(new THREE.Quaternion().setFromAxisAngle(V(1, 0, 0), -th)));
+  }
+  _tobillo(f) {     // tobillo de un pie {A: tobillo con el pie plano, yaw, th, alza}: gira sobre el talón (th > 0) o la punta (th < 0)
+    const { ha, talon, punta } = this._pierna(), y = f.yaw ?? 0, th = f.th ?? 0; let A = f.A.clone();
+    if (th) {
+      const piv = A.clone().add(V(0, -ha, th > 0 ? -talon : punta).applyAxisAngle(V(0, 1, 0), y));
+      A = piv.clone().add(A.sub(piv).applyAxisAngle(V(1, 0, 0).applyAxisAngle(V(0, 1, 0), y), -th));
+    }
+    A.y += f.alza ?? 0; return A;
+  }
+  // pone los pies {L, R} donde dicen y la cadera a la altura a la que llegan las dos piernas (sin estirarlas del todo)
+  _plantar(pies, o = {}) {
+    const { l1, l2 } = this._pierna(), r = this.rest, R0 = r.root.h, root = this.bone.root.position, Lm = (l1 + l2) * (o.estira ?? 0.99);
+    let yr = o.techo ?? 1e9; if (o.baja !== undefined) yr = Math.min(yr, this._alto() + (o.suelo ?? 0) - o.baja);
+    const T = {};
+    for (const s of ['L', 'R']) {
+      const f = pies[s], A = (T[s] = this._tobillo(f)), hp = r[`upperleg01.${s}`].h;
+      const h2 = (A.x - (root.x + hp.x - R0.x)) ** 2 + (A.z - (root.z + hp.z - R0.z)) ** 2;
+      yr = Math.min(yr, A.y + Math.sqrt(Math.max(Lm * Lm - h2, 0.04)) - (hp.y - R0.y) + (f.holgura ?? 0));
+    }
+    root.y = yr; this._rod = {};
+    for (const s of ['L', 'R']) {
+      const f = pies[s], y = f.yaw ?? 0; this._rod[s] = V(s === 'L' ? 0.12 : -0.12, 0, 1).applyAxisAngle(V(0, 1, 0), y);
+      this._ikPierna(s, T[s], this._rod[s]); this._pieQ(s, y, f.th ?? 0);
+    }
+    return T;
+  }
+  _marcha(tipo, zancada) {     // parámetros de cada forma de andar (zancada: metros por ciclo de dos pasos)
+    const k = this.info.H / 1.79;
+    if (tipo === 'correr') return { zancada: zancada ?? 2.4 * k, apoyo: 0.36, delante: 0.3, talon: 0.12, punta: 0.85, alza: 0.2 * k };
+    if (tipo === 'arrastrar') return { zancada: zancada ?? 1.0 * k, apoyo: 0.66, delante: 0.4, talon: 0.15, punta: 0.7, alza: 0.04 * k };
+    return { zancada: zancada ?? 1.35 * k, apoyo: 0.62, delante: 0.42, talon: 0.22, punta: 0.85, alza: 0.05 * k };
+  }
+  // un ciclo de marcha en el espacio del cuerpo (la cadera quieta y el suelo que pasa por debajo)
+  _pasos(fase, g, suelo = 0) {
+    const { ha, k } = this._pierna(), z00 = this.rest['upperleg01.L'].h.z + 0.02, pies = {};
+    for (const [s, off] of [['R', 0], ['L', 0.5]]) {
+      const ps = frac(fase + off), bL = g.apoyo * g.zancada, z0 = g.delante * bL, z1 = z0 - bL;
+      const f = { A: V((s === 'L' ? 1 : -1) * 0.095 * k, suelo + ha, 0), yaw: 0 };
+      if (ps < g.apoyo) { const u = ps / g.apoyo; f.A.z = z00 + z0 - bL * u; pieApoyo(f, u, g, 1); }
+      else { const w = (ps - g.apoyo) / (1 - g.apoyo); f.A.z = z00 + z1 + (z0 - z1) * ss(0, 1, w); pieAire(f, w, g, 1); }
+      pies[s] = f;
+    }
+    return pies;
+  }
+  // VIVO: después de posar(), en cada fotograma. Respira, pasa el peso de un pie a otro (de pie), mira alrededor (o hacia «mirar»,
+  // un punto del mundo) y mueve un poco los brazos y manos que están sueltos. Función pura de t: no guarda nada entre fotogramas.
+  vivo(t, o = {}) {
+    const k = o.k ?? 1; if (k <= 0) return this;
+    const s = o.seed ?? this.seed ?? 0, ph = i => rnd(s * 13.7 + i * 7.31) * 6.2832, sn = (f, i) => Math.sin(6.2832 * f * t + ph(i));
+    // 1) respiración (≈ 4 s)
+    const br = sn(1 / (3.4 + rnd(s * 3.3) * 1.4), 1);
+    this.girar('spine03', -0.014 * k * br, 0, 0); this.girar('spine01', -0.01 * k * br, 0, 0); this.girar('neck01', 0.012 * k * br, 0, 0);
+    // 2) el peso, de un pie al otro (los pies no se mueven: las piernas se recolocan por IK)
+    if (this._quieto) {
+      const w = Math.tanh(2.2 * sn(1 / (6.5 + rnd(s * 5.1) * 4), 2)) / Math.tanh(2.2) * k, kk = this.info.H / 1.79;
+      const T = { L: this._local('foot.L'), R: this._local('foot.R') }, Q = { L: this._qCuerpo('foot.L'), R: this._qCuerpo('foot.R') };
+      const root = this.bone.root.position; root.x += 0.022 * w * kk; root.y -= (0.002 + 0.003 * Math.abs(w)) * kk * k;
+      this.girar('root', 0, 0.02 * w, 0.026 * w); this.girar('spine05', 0, -0.02 * w, -0.032 * w);
+      for (const sd of ['L', 'R']) { this._ikPierna(sd, T[sd], (this._rod && this._rod[sd]) || V(sd === 'L' ? 0.12 : -0.12, 0, 1)); this._fijarQ(`foot.${sd}`, Q[sd]); }
+    }
+    // 3) la cabeza: fija la vista un rato y gira en ≈ 0,45 s; con «mirar», hacia ese punto
+    const seg = 2.4 + rnd(s * 2.9) * 1.8, tt = t / seg + rnd(s * 4.7) * 7, i = Math.floor(tt), kv = ss(0, 0.45 / seg, tt - i);
+    const vista = j => [(rnd(s * 31.1 + j * 17.3) - 0.5) * 0.9, (rnd(s * 11.7 + j * 5.9) - 0.5) * 0.2 + 0.03];
+    const va = vista(i - 1), vb = vista(i);
+    let yaw = lerp(va[0], vb[0], kv), pitch = lerp(va[1], vb[1], kv);
+    if (o.mirar) {     // kMirar (0..1) para entrar y salir suave
+      const c = this._local('head'), d = this.mesh.worldToLocal(o.mirar.clone()).sub(c), km = o.kMirar ?? 1;
+      yaw = lerp(yaw, Math.atan2(d.x, d.z) + yaw * 0.12, km); pitch = lerp(pitch, Math.atan2(-d.y, Math.hypot(d.x, d.z)) + pitch * 0.25, km);
+    } else if (!['depie', 'brazos_cruzados', 'manos_bolsillos'].includes(this.pose)) { yaw *= 0.4; pitch *= 0.4; }
+    yaw = cl(yaw, -1.25, 1.25) * k; pitch = cl(pitch, -0.45, 0.6) * k;
+    const tw = Math.sign(yaw) * Math.max(0, Math.abs(yaw) - 0.75);     // más de ≈ 45°: gira también el tronco
+    if (tw) { this.girar('spine03', 0, tw * 0.3, 0); this.girar('spine01', 0, tw * 0.3, 0); yaw -= tw * 0.6; }
+    this.girar('neck01', pitch * 0.4, yaw * 0.4, 0); this.girar('head', pitch * 0.6, yaw * 0.6, 0);
+    // 4) brazos y manos sueltos
+    for (const sd of this._libres || []) {
+      const g = sd === 'L' ? 1 : -1, j = sd === 'L' ? 10 : 20;
+      this.girar(`upperarm01.${sd}`, 0.05 * k * sn(0.11, j), 0, 0.025 * k * g * (0.5 + 0.5 * sn(0.07, j + 1)));
+      this.girar(`lowerarm01.${sd}`, -0.08 * k * (0.5 + 0.5 * sn(0.09, j + 2)), 0, 0);
+      this.puño(sd, 0.35 + 0.18 * k * sn(0.13, j + 3));
+    }
+    // 5) lo que sujetan las manos se queda donde estaba (el rollo del hombro va con el hombro, y la mano con él)
+    if (this.rollo && this._rollo0) { const dv = this._sitioRollo(); if (this._ikManos) this._ikManos = this._ikManos.map(e => e[0] === 'R' ? [e[0], e[1].clone().add(dv), ...e.slice(2)] : e); }
+    this._reIK(); this._tras();
+    return this;
+  }
+  // MEZCLAR dos poses: fa y fb posan (p. ej. () => p.posar('depie')); k = 0 → fa … 1 → fb (slerp de cada hueso y de la altura)
+  mezclar(k, fa, fb, o = {}) {
+    k = cl(k);
+    if (k <= 0) { fa(); return this; }
+    if (k >= 1) { fb(); return this; }
+    const B = this.mesh.skeleton.bones, X = ['pose', 'agarre', 'rollo', 'arrastre', '_quieto', '_libres', '_rod', '_ikManos'];
+    const cap = () => ({ q: B.map(b => b.quaternion.clone()), p: this.bone.root.position.clone(), x: X.map(n => this[n]) });
+    fa(); const a = cap(); fb(); const b = cap();
+    B.forEach((bn, i) => bn.quaternion.copy(a.q[i]).slerp(b.q[i], k));
+    this.bone.root.position.copy(a.p).lerp(b.p, k);
+    X.forEach((n, i) => { this[n] = (k < 0.5 ? a : b).x[i]; }); this._ikManos = null;
+    if (o.apoyar !== false) this.apoyar(this._suelo ?? 0);
+    this._tras();
+    return this;
+  }
+}
+
+// el pie en el suelo (u 0..1 del apoyo) y en el aire (w 0..1 del vuelo): giro del pie, altura y holgura de la cadera (continuas)
+function pieApoyo(f, u, g, km) { f.th = (g.talon * (1 - ss(0, 0.22, u)) - g.punta * ss(0.5, 1, u)) * km; f.alza = 0; f.holgura = 0.2 * ss(0.8, 1, u) + 0.035 * (1 - ss(0, 0.2, u)); }
+function pieAire(f, w, g, km) {
+  const m = Math.max(km, 0.5); f.alza = g.alza * Math.sin(Math.PI * w ** 0.8) * m;
+  f.th = lerp(-g.punta * km, g.talon * km, ss(0.15, 0.9, w)); f.holgura = (0.2 + 3 * f.alza) * (1 - ss(0.55, 1, w)) + 0.035 * ss(0.55, 1, w);
+}
+
+// ------------------------------------------------------------------ RECORRIDO: andar y correr por unas claves sin patinar
+// R.recorrido(p, [{t, x, z}, …], t, o) coloca a la persona en el instante t. Es función pura de t (cada máquina de render puede
+// empezar en cualquier fotograma). Curva suave por las claves; rumbo hacia donde va (parado, el último, o hacia o.mirar);
+// parado → 'depie' + vivo; andando → 'andando'; a más de ≈ 2,2 m/s → 'correr'. Cada pisada se planta en el MUNDO, donde tocaba
+// cuando la cadera pasó por allí (fase = ∫ v / zancada), así que los pies no patinan ni en las curvas ni al frenar.
+// o: { suelo, mirar (Vector3), seed, vivo (0..1), paso (× zancada), pose: (estado) => [nombre, opciones] | null }.
+const TABLAS = new Map(), MARCHA = ['andando', 'correr', 'arrastrar', 'hombro'], ABAJO = ['rodilla', 'agachado'];
+function tablaRecorrido(claves, H, paso = 1) {
+  const key = `${H.toFixed(3)}|${paso}|` + claves.map(c => `${c.t},${c.x},${c.z}`).join(';');
+  if (TABLAS.has(key)) return TABLAS.get(key);
+  const K = claves.slice().sort((a, b) => a.t - b.t), n = K.length, k = H / 1.79;
+  const m = K.map((c, i) => {     // tangentes (Catmull-Rom en el tiempo); 0 en los extremos y en las paradas
+    if (i === 0 || i === n - 1) return [0, 0];
+    const a = K[i - 1], b = K[i + 1];
+    if (Math.hypot(c.x - a.x, c.z - a.z) < 0.02 || Math.hypot(b.x - c.x, b.z - c.z) < 0.02) return [0, 0];
+    return [(b.x - a.x) / (b.t - a.t), (b.z - a.z) / (b.t - a.t)];
+  });
+  const pos = t => {
+    if (n === 1 || t <= K[0].t) return [K[0].x, K[0].z, 0, 0];
+    if (t >= K[n - 1].t) return [K[n - 1].x, K[n - 1].z, 0, 0];
+    let i = 0; while (K[i + 1].t < t) i++;
+    const a = K[i], b = K[i + 1], h = b.t - a.t, u = (t - a.t) / h, u2 = u * u, u3 = u2 * u;
+    const H0 = [2 * u3 - 3 * u2 + 1, u3 - 2 * u2 + u, -2 * u3 + 3 * u2, u3 - u2], D0 = [6 * u2 - 6 * u, 3 * u2 - 4 * u + 1, -6 * u2 + 6 * u, 3 * u2 - 2 * u];
+    const f = (W, j, ca) => W[0] * a[ca] + W[1] * h * m[i][j] + W[2] * b[ca] + W[3] * h * m[i + 1][j];
+    return [f(H0, 0, 'x'), f(H0, 1, 'z'), f(D0, 0, 'x') / h, f(D0, 1, 'z') / h];
+  };
+  const dt = 1 / 120, t0 = K[0].t, N = Math.max(2, Math.ceil((K[n - 1].t - t0) / dt) + 2), A = () => new Float64Array(N);
+  const T = { t0, dt, N, x: A(), z: A(), v: A(), d: A(), F: A(), rumbo: A(), ap: A(), L: A(), quieto: A(), km: A(), kr: A() };
+  let rumbo = null;
+  for (let i = 0; i < N; i++) {     // 1) sitio, velocidad y rumbo
+    const [x, z, vx, vz] = pos(t0 + i * dt), v = Math.hypot(vx, vz);
+    if (v > 0.06) { const r = Math.atan2(vx, vz); rumbo = rumbo === null ? r : rumbo + angDif(r, rumbo); }
+    T.x[i] = x; T.z[i] = z; T.v[i] = v; T.rumbo[i] = rumbo ?? 0; T.km[i] = ss(0.08, 0.5, v); T.kr[i] = ss(2.0, 2.4, v);
+    T.quieto[i] = v < 0.1 ? 1 : 0;
+  }
+  let r0 = 0; for (let i = 0; i < N; i++) if (T.v[i] > 0.06) { r0 = T.rumbo[i]; break; }
+  for (let i = 0; i < N && T.v[i] <= 0.06; i++) T.rumbo[i] = r0;
+  const suave = (a, tau) => {     // suavizado exponencial ida y vuelta (sin desfase): nada cambia de golpe
+    const c = 1 - Math.exp(-dt / tau);
+    for (let i = 1; i < N; i++) a[i] = a[i - 1] + (a[i] - a[i - 1]) * c;
+    for (let i = N - 2; i >= 0; i--) a[i] = a[i + 1] + (a[i] - a[i + 1]) * c;
+  };
+  suave(T.km, 0.06); suave(T.kr, 0.18); suave(T.quieto, 0.3);
+  let F = 0, d = 0;
+  for (let i = 0; i < N; i++) {     // 2) zancada, apoyo y fase (∫ v / zancada): en las paradas acaba el paso y se queda quieta
+    const v = T.v[i], kr = T.kr[i];
+    const L = paso * lerp(1.35 * k * cl(0.5 + 0.5 * v / 1.3, 0.5, 1.12), 2.4 * k * cl(v / 3.4, 0.62, 1.4) ** 0.75, kr), ap = lerp(0.62, 0.36, kr);
+    if (i > 0) {
+      let dF = v / L * dt;
+      if (v < 0.15) { const aire = frac(F) >= T.ap[i - 1] || frac(F + 0.5) >= T.ap[i - 1]; dF = aire ? Math.max(dF, 1.1 * dt) : (v < 0.1 ? 0 : dF); }
+      F += dF; d += v * dt;
+    }
+    T.F[i] = F; T.d[i] = d; T.ap[i] = ap; T.L[i] = L;
+  }
+  TABLAS.set(key, T);
+  return T;
+}
+function enTabla(T, t) {      // muestra interpolada en el instante t
+  const u = cl((t - T.t0) / T.dt, 0, T.N - 1), i = Math.min(T.N - 2, Math.floor(u)), f = u - i, g = a => a[i] + (a[i + 1] - a[i]) * f;
+  return { x: g(T.x), z: g(T.z), v: g(T.v), d: g(T.d), F: g(T.F), rumbo: g(T.rumbo), ap: g(T.ap), L: g(T.L), quieto: g(T.quieto), km: g(T.km), kr: g(T.kr), t: T.t0 + u * T.dt };
+}
+function tDeFase(T, Fv) {     // primer instante en que la fase llega a Fv (null si no llega)
+  const A = T.F; if (Fv <= A[0]) return T.t0; if (Fv > A[T.N - 1]) return null;
+  let lo = 0, hi = T.N - 1; while (hi - lo > 1) { const mi = (lo + hi) >> 1; if (A[mi] >= Fv) hi = mi; else lo = mi; }
+  return T.t0 + (lo + (A[hi] > A[lo] ? (Fv - A[lo]) / (A[hi] - A[lo]) : 0)) * T.dt;
+}
+export function recorrido(p, claves, t, o = {}) {
+  const T = tablaRecorrido(claves, p.info.H, o.paso ?? 1), S = enTabla(T, t), k = p.info.H / 1.79, { ha } = p._pierna(), suelo = o.suelo ?? 0;
+  const km = S.km, kr = S.kr;
+  // rumbo: hacia donde va; parado y con «mirar», se vuelve hacia ese punto (los pies pivotan)
+  let rumbo = S.rumbo;
+  if (o.mirar) rumbo += cl(angDif(Math.atan2(o.mirar.x - S.x, o.mirar.z - S.z), S.rumbo), -0.7, 0.7) * ss(0.1, 0.9, S.quieto) * (1 - km) * (o.kMirar ?? 1);
+  p.G.position.x = S.x; p.G.position.z = S.z; p.G.rotation.y = rumbo;
+  // pisadas: el pie apoya donde tocaba cuando la cadera pasó por ahí
+  const z00 = p.rest['upperleg01.L'].h.z + 0.02, cR = Math.cos(rumbo), sR = Math.sin(rumbo);
+  const pisada = (s, nF) => {
+    const tt = tDeFase(T, nF), q = enTabla(T, tt ?? T.t0 + (T.N - 1) * T.dt), kq = q.km, krq = q.kr;
+    const fw = z00 + lerp(0.42, 0.3, krq) * q.ap * q.L * kq * (tt === null ? 0 : 1), sd = (s === 'L' ? 1 : -1) * 0.095 * k, c = Math.cos(q.rumbo), sn = Math.sin(q.rumbo);
+    return { x: q.x + c * sd + sn * fw, z: q.z - sn * sd + c * fw, yaw: q.rumbo };
+  };
+  const g = { talon: lerp(0.22, 0.12, kr), punta: 0.85, alza: lerp(0.05, 0.2, kr) * k }, pies = {};
+  for (const [s, off] of [['R', 0], ['L', 0.5]]) {
+    const Fl = S.F + off, n0 = Math.floor(Fl), ps = Fl - n0, P0 = pisada(s, n0 - off), f = { A: V(0, suelo + ha, 0) };
+    let wx = P0.x, wz = P0.z, yaw = P0.yaw;
+    if (ps < S.ap) pieApoyo(f, ps / S.ap, g, km);
+    else {
+      const P1 = pisada(s, n0 + 1 - off), w = (ps - S.ap) / (1 - S.ap), e = ss(0, 1, w);
+      wx = lerp(P0.x, P1.x, e); wz = lerp(P0.z, P1.z, e); yaw = lerp(P0.yaw, P1.yaw, e); pieAire(f, w, g, km);
+    }
+    const dx = wx - S.x, dz = wz - S.z;     // del mundo al espacio del cuerpo (el G girado «rumbo»); al girar parado, los pies pivotan
+    f.A.x = cR * dx - sR * dz; f.A.z = sR * dx + cR * dz; f.yaw = yaw - S.rumbo;
+    pies[s] = f;
+  }
+  const est = { x: S.x, z: S.z, dir: rumbo, vel: S.v, d: S.d, t, fase: S.F, km, kr, parado: km < 0.02 };
+  const pose = o.pose ? o.pose(est) : null, op = { suelo, fase: S.F, pies, amp: km };
+  if (pose) {
+    p.posar(pose[0], { ...(pose[1] || {}), ...op });
+    if (ABAJO.includes(pose[0])) p.apoyar(suelo);
+    else if (!MARCHA.includes(pose[0])) { p._plantar(pies, { suelo, estira: lerp(0.996, 0.99, km) }); p._reIK(); }
+  } else {
+    if (kr > 0) p.mezclar(kr, () => p.posar('andando', op), () => p.posar('correr', op), { apoyar: false });
+    else p.mezclar(km, () => p.posar('depie', { suelo }), () => p.posar('andando', op), { apoyar: false });
+    p._plantar(pies, { suelo, estira: lerp(lerp(0.996, 0.99, km), 0.97, kr), techo: p._techo(S.F, S.ap, km, kr) + suelo });
+  }
+  p._quieto = km < 0.02; p._rec = { F: S.F, v: S.v, km, kr, ap: S.ap, L: S.L, pies };
+  p.vivo(t, { k: (o.vivo ?? 1) * (1 - 0.7 * km), seed: o.seed, mirar: o.mirar, kMirar: o.kMirar });
+  return { x: S.x, z: S.z, dir: rumbo, vel: S.v, d: S.d };
 }
 
 // ------------------------------------------------------------------ CARAS: nacimiento del pelo, ojos, cejas, labios y piel
