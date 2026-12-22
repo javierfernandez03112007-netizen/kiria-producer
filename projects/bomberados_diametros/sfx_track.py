@@ -123,7 +123,7 @@ def sfx_track(path):
     put(carraca(2.3), b1run + 0.05, -37, 2.3, 0.01, 0.3)
     put(arrastre(2.5, 2.4, 2), b1run + 0.1, -38, 2.5, 0.1, 0.3)
     put(_pitch(llave, 1.4), b1put + 0.15, -38, 0.3, 0.005, 0.15)     # la lanza en el suelo
-    correr(b1walk, b1walk + 2.1, -37, 1.0)
+    correr(b1walk, b1walk + 2.5, -37, 1.0)
     tk(c["menos"] - 0.06, -34)
     # 4 · la de 45: al hombro y arrastrándola, despacio
     pop(c["d45"] - 0.1, 0.95, -28)

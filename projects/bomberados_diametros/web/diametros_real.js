@@ -66,22 +66,23 @@ async function personas() {
   B2 = R.bombero({ cuerpo: 'hombre_ancho', visera: false });                         // la de 45
   B3 = R.bombero({ cuerpo: 'hombre', visera: false, casco: 0xd9d6cf });              // la de 70 y el hidrante
   for (const P of [B1, B2, B3, B4]) { scene.add(P.G); P.posar('depie'); }
-  // curiosos detrás de los dos cordones (los de la acera del portal y los de enfrente), mirando la ventana
-  cordon(scene, [V(7.5, SY, 0.35), V(7.5, SY, 1.8), V(7.5, SY, 3.35)]);
-  cordon(scene, [V(9.0, SY, 13.65), V(9.0, SY, 15.2), V(9.0, SY, 16.75)]);
+  // curiosos: cuatro vecinos junto a la panadería, a la izquierda del portal, detrás de un cordón y de cara a la calle (se les
+  // ven las caras): miran a los que llegan corriendo, al humo, al de la de 25 cuando pasa por delante… (animCur, mirarCur)
+  cordon(scene, [V(-4.45, SY, 1.85), V(-3.3, SY, 1.85), V(-2.15, SY, 1.85)]);
   const C = [
-    [8.6, 1.0, 'movil', 31, {}], [9.5, 2.55, 'señalando', 42, { arriba: 0x8a2f2a }], [10.25, 1.35, 'brazos_cruzados', 53, {}], [11.9, 2.2, 'manos_boca', 64, { cuerpo: 'mujer' }],
-    [10.0, 14.5, 'movil', 75, { cuerpo: 'mujer' }], [10.9, 16.0, 'manos_bolsillos', 86, {}], [11.8, 14.9, 'depie', 97, { abrigo: true }],
+    // x, z, pose, semilla, opciones del kit, hacia dónde mira el cuerpo (punto de la calle)
+    [-2.3, 1.05, 'movil', 31, { cuerpo: 'mujer', pelo_largo: true }, [-3.6, 7.0]],
+    [-2.85, 1.5, 'señalando', 42, { arriba: 0x8a2f2a }, [1.0, 6.0]],
+    [-3.3, 0.95, 'manos_boca', 64, { cuerpo: 'mujer' }, [-0.6, 7.0]],
+    [-3.8, 1.4, 'brazos_cruzados', 53, { abrigo: true }, [-3.0, 8.0]],
   ];
-  C.forEach(([x, z, pose, seed, o], i) => {
+  C.forEach(([x, z, pose, seed, o, f], i) => {
     const P = R.curioso({ seed, ...o }); P.G.position.set(x, gP(x, z), z); scene.add(P.G);
-    P.G.rotation.y = Math.atan2(VENT.x - x, VENT.z - z);
+    P.G.rotation.y = Math.atan2(f[0] - x, f[1] - z);
     P.G.updateMatrixWorld(true);
     const opc = {};
     if (pose === 'señalando') { const d = local(P, VENT).sub(V(0, 1.45, 0)).normalize(); opc.hacia = d; }
-    // la cabeza hacia la ventana (yaw ya va con el cuerpo; pitch hacia arriba)
-    const dh = Math.hypot(VENT.x - x, VENT.z - z), pitch = -cl(Math.atan2(VENT.y - 1.6, dh) * 0.75, 0, 0.5);
-    P.vida = { pose, opc, sem: 1.3 + i * 0.77, cab: [0, pitch], x, z, yaw: P.G.rotation.y, seed };
+    P.vida = { pose, opc, sem: 1.3 + i * 0.77, x, z, yaw: P.G.rotation.y, seed, i };
     CUR.push(P);
   });
 }
@@ -199,8 +200,8 @@ function setupTimes() {
     { t0: 3.0, t1: 5.6, pts: [[-0.9, 2.6], [-2.3, 3.4], [-3.9, 4.25], [-5.1, 5.0], [-5.55, 5.45]], acel: [0.25, 0.3], mira: [-6.3, 5.3], zancada: 1.9 },
     { t0: 6.5, t1: TL.b1run - 0.15, pts: [[-5.55, 5.45], [-5.25, 5.33], [-4.95, 5.2]], acel: [0.35, 0.35], atras: true, zancada: 0.95 },
     { t0: TL.b1run, t1: TL.b1run + 2.6, pts: [[-4.95, 5.2], [-3.6, 4.6], [-2.2, 3.75], [-0.8, 2.9], [0.4, 2.1], [1.3, 1.25]], acel: [0.2, 0.25], mira: [0.3, 0.0], zancada: 2.1 },
-    { t0: TL.b1walk, t1: TL.b1walk + 2.1, pts: [[1.3, 1.25], [0.83, 1.62], [0.2, 1.5], [-0.4, 1.9], [-0.75, 2.35]], acel: [0.3, 0.3], mira: [0.0, -0.3], zancada: 1.3 },
-    { t0: TL.b1av, t1: TL.b1av + 5.6, pts: [[-0.75, 2.35], [-0.8, 1.55], [-0.45, 0.85], [-0.1, 0.05], [0.0, -1.0], [0.0, -1.9]], acel: [0.2, 0.3], zancada: 1.15 },
+    { t0: TL.b1walk, t1: TL.b1walk + 2.5, pts: [[1.3, 1.25], [0.85, 1.75], [0.1, 2.35], [-0.9, 2.75], [-1.9, 2.95]], acel: [0.3, 0.3], mira: [-0.4, -0.3], zancada: 1.3 },
+    { t0: TL.b1av, t1: TL.b1av + 5.6, pts: [[-1.9, 2.95], [-1.45, 2.15], [-0.9, 1.4], [-0.4, 0.65], [-0.05, -0.15], [0.0, -1.0], [0.0, -1.9]], acel: [0.2, 0.3], zancada: 1.15 },
   ]);
   RT.B2 = new Ruta([
     { t0: -0.6, t1: 2.6, pts: [[-11.5, 7.3], [-9.0, 7.28], [-7.2, 7.3], [-5.6, 7.36], [-4.25, 7.3]], acel: [0.15, 0.3], mira: [0.0, 7.1], zancada: 1.9 },
@@ -321,9 +322,9 @@ function animB1(t) {
     return;
   }
   colocaLanza(lz, ...lanzaSuelo25());
-  if (t < TL.b1walk + 2.1) { piernas(P, e, { andar: true, cabeza: [0, 0.05] }); return; }
+  if (t < TL.b1walk + 2.5) { piernas(P, e, { andar: true, cabeza: [0, 0.05] }); return; }
   if (t < TL.b1av) {                                                   // de rodillas junto a B4, esperando
-    const kk = sm(TL.b1walk + 2.0, TL.b1walk + 2.6, t);
+    const kk = sm(TL.b1walk + 2.4, TL.b1walk + 3.0, t);
     mezcla(P, () => P.posar('depie', { cabeza: [0, 0.05] }), () => P.posar('rodilla', { inclina: 0.2 + 0.015 * resp(t, 2), cabeza: [mira(t, 3, 0.3), 0.1] }), kk);
     return;
   }
@@ -485,13 +486,31 @@ function tapaPos(t) {          // la tapa de la salida: puesta, en la mano y en 
   const k = e2(pr(t, 3.0, 0.5)); return puesta.clone().lerp(suelo, k).add(V(0, 0.18 * Math.sin(k * Math.PI), 0));
 }
 // los curiosos: respiran, cambian el peso, graban, señalan
+// a quién miran los curiosos: los que llegan corriendo, el humo, el de la de 25 cuando pasa por delante, el de la de 45 en la
+// calzada, los de la de 38 entrando… (cambian de uno a otro en medio segundo, cada uno a su ritmo)
+const cabezaDe = P => P.G.position.clone().add(V(0, P.info.H * 0.93, 0));
+function mirarCur(i, t) {
+  const S = [
+    [-9, () => cabezaDe(B4)],
+    [2.3 + 0.3 * i, () => (i === 0 ? cabezaDe(B2) : VENT.clone())],
+    [TL.b1run + 0.12 * i, () => cabezaDe(B1)],
+    [TL.b1put + 0.5 + 0.35 * i, () => (i % 2 ? VENT.clone() : cabezaDe(B2))],
+    [T.d38 - 1.2 + 0.25 * i, () => cabezaDe(B4)],
+    [T.depende + 0.4 * i, () => (i % 2 ? cabezaDe(B2) : VENT.clone())],
+  ];
+  let k = 0; while (k + 1 < S.length && S[k + 1][0] <= t) k++;
+  const b = S[k][1](), u = k > 0 ? sm(S[k][0], S[k][0] + 0.55, t) : 1;
+  return u >= 1 ? b : S[k - 1][1]().lerp(b, u);
+}
 function animCur(t) {
   CUR.forEach(P => {
-    const v = P.vida;
-    P.G.position.set(v.x, gP(v.x, v.z), v.z); P.G.rotation.y = v.yaw;
-    // el «vivo» del kit: respira, pasa el peso de un pie a otro (los pies no se mueven) y mira al humo, a ratos alrededor
+    const v = P.vida, m = mirarCur(v.i, t);
+    P.G.position.set(v.x, gP(v.x, v.z), v.z);
+    // la que graba con el móvil gira el cuerpo hacia lo que graba (el móvil apunta allí); los demás giran la cabeza
+    P.G.rotation.y = v.pose === 'movil' ? angMix(v.yaw, Math.atan2(m.x - v.x, m.z - v.z), 0.75) : v.yaw;
+    // el «vivo» del kit: respira, pasa el peso de un pie a otro (los pies no se mueven) y mira (mirarCur)
     P.posar(v.pose, { ...v.opc });
-    P.vivo(t, { seed: v.seed, mirar: VENT, kMirar: 0.72 + 0.28 * Math.sin(t * 0.37 + v.sem * 2.3) });
+    P.vivo(t, { seed: v.seed, mirar: m, kMirar: 0.9 });
   });
 }
 
