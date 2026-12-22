@@ -1,0 +1,508 @@
+[
+ {
+  "text": "¡Fuego en un piso! ¿Qué manguera subes? Comenta tu letra: la respuesta, al final.",
+  "start": 0.0,
+  "end": 5.008,
+  "words": [
+   {
+    "w": "¡Fuego",
+    "start": 0.0,
+    "end": 0.357
+   },
+   {
+    "w": "en",
+    "start": 0.357,
+    "end": 0.556
+   },
+   {
+    "w": "un",
+    "start": 0.556,
+    "end": 0.755
+   },
+   {
+    "w": "piso!",
+    "start": 0.755,
+    "end": 1.112
+   },
+   {
+    "w": "¿Qué",
+    "start": 1.212,
+    "end": 1.411
+   },
+   {
+    "w": "manguera",
+    "start": 1.411,
+    "end": 1.927
+   },
+   {
+    "w": "subes?",
+    "start": 1.927,
+    "end": 2.285
+   },
+   {
+    "w": "Comenta",
+    "start": 2.385,
+    "end": 2.901
+   },
+   {
+    "w": "tu",
+    "start": 2.901,
+    "end": 3.1
+   },
+   {
+    "w": "letra:",
+    "start": 3.1,
+    "end": 3.457
+   },
+   {
+    "w": "la",
+    "start": 3.637,
+    "end": 3.836
+   },
+   {
+    "w": "respuesta,",
+    "start": 3.836,
+    "end": 4.352
+   },
+   {
+    "w": "al",
+    "start": 4.452,
+    "end": 4.651
+   },
+   {
+    "w": "final.",
+    "start": 4.651,
+    "end": 5.008
+   }
+  ]
+ },
+ {
+  "text": "Ojo: la más grande no siempre es la mejor.",
+  "start": 5.458,
+  "end": 8.061,
+  "words": [
+   {
+    "w": "Ojo:",
+    "start": 5.458,
+    "end": 5.815
+   },
+   {
+    "w": "la",
+    "start": 5.995,
+    "end": 6.194
+   },
+   {
+    "w": "más",
+    "start": 6.194,
+    "end": 6.393
+   },
+   {
+    "w": "grande",
+    "start": 6.393,
+    "end": 6.75
+   },
+   {
+    "w": "no",
+    "start": 6.75,
+    "end": 6.949
+   },
+   {
+    "w": "siempre",
+    "start": 6.949,
+    "end": 7.307
+   },
+   {
+    "w": "es",
+    "start": 7.307,
+    "end": 7.505
+   },
+   {
+    "w": "la",
+    "start": 7.505,
+    "end": 7.704
+   },
+   {
+    "w": "mejor.",
+    "start": 7.704,
+    "end": 8.061
+   }
+  ]
+ },
+ {
+  "text": "La de 25: muy ligera y manejable, pero lleva menos agua.",
+  "start": 8.511,
+  "end": 12.564,
+  "words": [
+   {
+    "w": "La",
+    "start": 8.511,
+    "end": 8.71
+   },
+   {
+    "w": "de",
+    "start": 8.71,
+    "end": 8.908
+   },
+   {
+    "w": "25:",
+    "start": 8.908,
+    "end": 9.266
+   },
+   {
+    "w": "muy",
+    "start": 9.446,
+    "end": 9.645
+   },
+   {
+    "w": "ligera",
+    "start": 9.645,
+    "end": 10.161
+   },
+   {
+    "w": "y",
+    "start": 10.161,
+    "end": 10.36
+   },
+   {
+    "w": "manejable,",
+    "start": 10.36,
+    "end": 11.034
+   },
+   {
+    "w": "pero",
+    "start": 11.134,
+    "end": 11.492
+   },
+   {
+    "w": "lleva",
+    "start": 11.492,
+    "end": 11.849
+   },
+   {
+    "w": "menos",
+    "start": 11.849,
+    "end": 12.207
+   },
+   {
+    "w": "agua.",
+    "start": 12.207,
+    "end": 12.564
+   }
+  ]
+ },
+ {
+  "text": "La de 45: más caudal, pero cuesta más manejarla.",
+  "start": 13.014,
+  "end": 16.194,
+  "words": [
+   {
+    "w": "La",
+    "start": 13.014,
+    "end": 13.213
+   },
+   {
+    "w": "de",
+    "start": 13.213,
+    "end": 13.411
+   },
+   {
+    "w": "45:",
+    "start": 13.411,
+    "end": 13.769
+   },
+   {
+    "w": "más",
+    "start": 13.949,
+    "end": 14.148
+   },
+   {
+    "w": "caudal,",
+    "start": 14.148,
+    "end": 14.505
+   },
+   {
+    "w": "pero",
+    "start": 14.605,
+    "end": 14.963
+   },
+   {
+    "w": "cuesta",
+    "start": 14.963,
+    "end": 15.32
+   },
+   {
+    "w": "más",
+    "start": 15.32,
+    "end": 15.519
+   },
+   {
+    "w": "manejarla.",
+    "start": 15.519,
+    "end": 16.194
+   }
+  ]
+ },
+ {
+  "text": "La de 70: grandes caudales, sobre todo en alimentación.",
+  "start": 16.644,
+  "end": 20.3,
+  "words": [
+   {
+    "w": "La",
+    "start": 16.644,
+    "end": 16.843
+   },
+   {
+    "w": "de",
+    "start": 16.843,
+    "end": 17.041
+   },
+   {
+    "w": "70:",
+    "start": 17.041,
+    "end": 17.399
+   },
+   {
+    "w": "grandes",
+    "start": 17.579,
+    "end": 17.936
+   },
+   {
+    "w": "caudales,",
+    "start": 17.936,
+    "end": 18.453
+   },
+   {
+    "w": "sobre",
+    "start": 18.553,
+    "end": 18.91
+   },
+   {
+    "w": "todo",
+    "start": 18.91,
+    "end": 19.267
+   },
+   {
+    "w": "en",
+    "start": 19.267,
+    "end": 19.466
+   },
+   {
+    "w": "alimentación.",
+    "start": 19.466,
+    "end": 20.3
+   }
+  ]
+ },
+ {
+  "text": "¿Y la de 38? Equilibrio entre manejo, peso y caudal: muy interesante para líneas de ataque.",
+  "start": 20.75,
+  "end": 27.008,
+  "words": [
+   {
+    "w": "¿Y",
+    "start": 20.75,
+    "end": 20.949
+   },
+   {
+    "w": "la",
+    "start": 20.949,
+    "end": 21.147
+   },
+   {
+    "w": "de",
+    "start": 21.147,
+    "end": 21.346
+   },
+   {
+    "w": "38?",
+    "start": 21.346,
+    "end": 21.704
+   },
+   {
+    "w": "Equilibrio",
+    "start": 21.804,
+    "end": 22.479
+   },
+   {
+    "w": "entre",
+    "start": 22.479,
+    "end": 22.836
+   },
+   {
+    "w": "manejo,",
+    "start": 22.836,
+    "end": 23.352
+   },
+   {
+    "w": "peso",
+    "start": 23.452,
+    "end": 23.81
+   },
+   {
+    "w": "y",
+    "start": 23.81,
+    "end": 24.008
+   },
+   {
+    "w": "caudal:",
+    "start": 24.008,
+    "end": 24.366
+   },
+   {
+    "w": "muy",
+    "start": 24.546,
+    "end": 24.745
+   },
+   {
+    "w": "interesante",
+    "start": 24.745,
+    "end": 25.578
+   },
+   {
+    "w": "para",
+    "start": 25.578,
+    "end": 25.936
+   },
+   {
+    "w": "líneas",
+    "start": 25.936,
+    "end": 26.293
+   },
+   {
+    "w": "de",
+    "start": 26.293,
+    "end": 26.492
+   },
+   {
+    "w": "ataque.",
+    "start": 26.492,
+    "end": 27.008
+   }
+  ]
+ },
+ {
+  "text": "Depende de la intervención, pero destaca por su versatilidad.",
+  "start": 27.458,
+  "end": 31.251,
+  "words": [
+   {
+    "w": "Depende",
+    "start": 27.458,
+    "end": 27.974
+   },
+   {
+    "w": "de",
+    "start": 27.974,
+    "end": 28.173
+   },
+   {
+    "w": "la",
+    "start": 28.173,
+    "end": 28.372
+   },
+   {
+    "w": "intervención,",
+    "start": 28.372,
+    "end": 29.047
+   },
+   {
+    "w": "pero",
+    "start": 29.147,
+    "end": 29.504
+   },
+   {
+    "w": "destaca",
+    "start": 29.504,
+    "end": 30.02
+   },
+   {
+    "w": "por",
+    "start": 30.02,
+    "end": 30.219
+   },
+   {
+    "w": "su",
+    "start": 30.219,
+    "end": 30.418
+   },
+   {
+    "w": "versatilidad.",
+    "start": 30.418,
+    "end": 31.251
+   }
+  ]
+ },
+ {
+  "text": "¿Quieres dominarlo? Temario completo de Élite Bomberos, elaborado por bomberos: solo 75 euros.",
+  "start": 31.701,
+  "end": 39.401,
+  "words": [
+   {
+    "w": "¿Quieres",
+    "start": 31.701,
+    "end": 32.141
+   },
+   {
+    "w": "dominarlo?",
+    "start": 32.141,
+    "end": 32.981
+   },
+   {
+    "w": "Temario",
+    "start": 33.081,
+    "end": 33.721
+   },
+   {
+    "w": "completo",
+    "start": 33.721,
+    "end": 34.361
+   },
+   {
+    "w": "de",
+    "start": 34.361,
+    "end": 34.601
+   },
+   {
+    "w": "Élite",
+    "start": 34.601,
+    "end": 35.241
+   },
+   {
+    "w": "Bomberos,",
+    "start": 35.241,
+    "end": 35.881
+   },
+   {
+    "w": "elaborado",
+    "start": 35.981,
+    "end": 37.021
+   },
+   {
+    "w": "por",
+    "start": 37.021,
+    "end": 37.261
+   },
+   {
+    "w": "bomberos:",
+    "start": 37.261,
+    "end": 37.901
+   },
+   {
+    "w": "solo",
+    "start": 38.081,
+    "end": 38.521
+   },
+   {
+    "w": "75",
+    "start": 38.521,
+    "end": 38.961
+   },
+   {
+    "w": "euros.",
+    "start": 38.961,
+    "end": 39.401
+   }
+  ]
+ }
+]

@@ -1,0 +1,242 @@
+{
+  "formato": "diametros",
+  "estilo": "app",
+  "voz": {
+    "tempo": 1.0,
+    "count": 0,
+    "count_line": 0,
+    "cortar": false,
+    "pause_def": 0.45
+  },
+  "realce": [
+    "elite",
+    "precio"
+  ],
+  "portada": {
+    "titulo": "¿QUÉ MANGUERA SUBES?",
+    "etiqueta": "¡FUEGO EN UN PISO!",
+    "t": 1.0,
+    "oscurecer": true
+  },
+  "mezcla": {
+    "sfx": 0.85,
+    "ganancia": 0.0
+  },
+  "cues": {
+    "fuego": [
+      "Fuego",
+      1,
+      1
+    ],
+    "piso": [
+      "piso",
+      1,
+      1
+    ],
+    "manguera": [
+      "manguera",
+      1,
+      1
+    ],
+    "subes": [
+      "subes",
+      1,
+      1
+    ],
+    "comenta": [
+      "Comenta",
+      1,
+      1
+    ],
+    "letra": [
+      "letra",
+      1,
+      1
+    ],
+    "respuesta": [
+      "respuesta",
+      1,
+      1
+    ],
+    "final": [
+      "final",
+      1,
+      1
+    ],
+    "ojo": [
+      "Ojo",
+      1,
+      2
+    ],
+    "grande": [
+      "grande",
+      1,
+      2
+    ],
+    "mejor": [
+      "mejor",
+      1,
+      2
+    ],
+    "d25": [
+      "25",
+      1,
+      3
+    ],
+    "ligera": [
+      "ligera",
+      1,
+      3
+    ],
+    "manejable": [
+      "manejable",
+      1,
+      3
+    ],
+    "menos": [
+      "menos",
+      1,
+      3
+    ],
+    "agua": [
+      "agua",
+      1,
+      3
+    ],
+    "d45": [
+      "45",
+      1,
+      4
+    ],
+    "caudal4": [
+      "caudal",
+      1,
+      4
+    ],
+    "cuesta": [
+      "cuesta",
+      1,
+      4
+    ],
+    "manejarla": [
+      "manejarla",
+      1,
+      4
+    ],
+    "d70": [
+      "70",
+      1,
+      5
+    ],
+    "grandes5": [
+      "grandes",
+      1,
+      5
+    ],
+    "caudales5": [
+      "caudales",
+      1,
+      5
+    ],
+    "alimentacion": [
+      "alimentación",
+      1,
+      5
+    ],
+    "d38": [
+      "38",
+      1,
+      6
+    ],
+    "equilibrio": [
+      "Equilibrio",
+      1,
+      6
+    ],
+    "manejo": [
+      "manejo",
+      1,
+      6
+    ],
+    "peso": [
+      "peso",
+      1,
+      6
+    ],
+    "caudal6": [
+      "caudal",
+      1,
+      6
+    ],
+    "lineas": [
+      "líneas",
+      1,
+      6
+    ],
+    "ataque": [
+      "ataque",
+      1,
+      6
+    ],
+    "depende": [
+      "Depende",
+      1,
+      7
+    ],
+    "intervencion": [
+      "intervención",
+      1,
+      7
+    ],
+    "destaca": [
+      "destaca",
+      1,
+      7
+    ],
+    "versatilidad": [
+      "versatilidad",
+      1,
+      7
+    ],
+    "temario": [
+      "Temario",
+      1,
+      8
+    ],
+    "completo": [
+      "completo",
+      1,
+      8
+    ],
+    "elite": [
+      "Élite",
+      1,
+      8
+    ],
+    "elaborado": [
+      "elaborado",
+      1,
+      8
+    ],
+    "precio": [
+      "75",
+      1,
+      8
+    ],
+    "euros": [
+      "euros",
+      1,
+      8
+    ],
+    "porbomberos": [
+      "bomberos",
+      2,
+      8
+    ],
+    "dominarlo": [
+      "dominarlo",
+      1,
+      8
+    ]
+  }
+}
