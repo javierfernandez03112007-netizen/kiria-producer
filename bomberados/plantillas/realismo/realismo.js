@@ -430,6 +430,198 @@ class Persona {
   mundo(hueso) { this.G.updateMatrixWorld(true); return this.bone[hueso].getWorldPosition(V()); }
 }
 
+// ------------------------------------------------------------------ CARAS: nacimiento del pelo, ojos, cejas, labios y piel
+// Marcas de cada cuerpo en reposo: centro y radio de los ojos (ajuste de esfera a los vértices RG.eye), punta de la nariz,
+// línea de la boca y la oreja. Con ellas el pelo nace donde nace de verdad y la cara y las orejas quedan de piel.
+const MARCAS = {}, BOCA = { hombre: -0.0733, hombre_ancho: -0.0712, hombre_alto: -0.0722, mujer: -0.0618 };     // línea de los labios (bajo los ojos)
+function marcas(C) {
+  if (MARCAS[C.nombre]) return MARCAS[C.nombre];
+  const P = C.pos, R = C.reg, nv = C.nv, pt = i => V(P[i * 3], P[i * 3 + 1], P[i * 3 + 2]);
+  const ojo = sg => {
+    const L = []; for (let i = 0; i < nv; i++) if (R[i] === RG.eye && (P[i * 3] >= 0 ? 1 : -1) === sg) L.push(pt(i));
+    const c = L.reduce((a, p) => a.add(p), V(0, 0, 0)).multiplyScalar(1 / L.length); let r = 0;
+    for (let it = 0; it < 30; it++) {
+      r = L.reduce((a, p) => a + p.distanceTo(c), 0) / L.length;
+      const n = V(0, 0, 0); for (const p of L) { const d = p.clone().sub(c); n.add(p.clone().addScaledVector(d, -r / (d.length() || 1))); }
+      c.copy(n.multiplyScalar(1 / L.length));
+    }
+    return { c, r };
+  };
+  const oL = ojo(1), oR = ojo(-1), ey = (oL.c.y + oR.c.y) / 2, ez = (oL.c.z + oR.c.z) / 2, ex = (oL.c.x - oR.c.x) / 2;
+  let nar = V(0, ey - 0.04, ez + 0.045), z0 = 1e9, z1 = -1e9, ox = 0, oy = ey, oz = 0;
+  for (let i = 0; i < nv; i++) {
+    if (R[i] !== RG.head) continue;
+    const x = P[i * 3], y = P[i * 3 + 1], z = P[i * 3 + 2];
+    if (Math.abs(x) < 0.006 && y < ey - 0.015 && y > ey - 0.07 && z > nar.z) nar = V(0, y, z);
+    if (Math.abs(y - (ey + 0.03)) < 0.005) { z0 = Math.min(z0, z); z1 = Math.max(z1, z); }
+    if (y > ey - 0.07 && y < ey + 0.03 && Math.abs(x) > ox) { ox = Math.abs(x); oy = y; oz = z; }
+  }
+  const O = { x: ox, y0: 1e9, y1: -1e9, z0: 1e9, z1: -1e9 };     // la oreja: lo que sobresale del cráneo (más de 7,8 cm del eje)
+  for (let i = 0; i < nv; i++) {
+    if (R[i] !== RG.head) continue;
+    const x = Math.abs(P[i * 3]), y = P[i * 3 + 1], z = P[i * 3 + 2];
+    if (x > ox - 0.012 && Math.abs(y - oy) < 0.05 && Math.abs(z - oz) < 0.05) { O.y0 = Math.min(O.y0, y); O.y1 = Math.max(O.y1, y); O.z0 = Math.min(O.z0, z); O.z1 = Math.max(O.z1, z); }
+  }
+  O.y = (O.y0 + O.y1) / 2; O.z = (O.z0 + O.z1) / 2;
+  const zc = (z0 + z1) / 2, az = z => Math.atan2(ox - 0.006, z - zc) * 180 / Math.PI;
+  O.fF = az(O.z1); O.fB = az(O.z0);     // azimut del borde delantero y trasero de la oreja
+  return (MARCAS[C.nombre] = { oL: oL.c, oR: oR.c, r: (oL.r + oR.r) / 2, ey, ez, ex, nariz: nar, boca: ey + (BOCA[C.nombre] ?? nar.y - ey - 0.02), zc, oreja: O });
+}
+const curva = (pts, x) => {     // interpolación suave entre puntos [x, y] ordenados por x
+  if (x <= pts[0][0]) return pts[0][1];
+  for (let i = 1; i < pts.length; i++) if (x <= pts[i][0]) { const t = (x - pts[i - 1][0]) / Math.max(1e-6, pts[i][0] - pts[i - 1][0]); return pts[i - 1][1] + (pts[i][1] - pts[i - 1][1]) * (0.5 - 0.5 * Math.cos(Math.PI * t)); }
+  return pts[pts.length - 1][1];
+};
+// Estilo de pelo por semilla. Alturas sobre la línea de los ojos (m): F frente, e entradas, S fin de la patilla, N nuca;
+// gT/gL volumen arriba y en los lados; fleq flequillo (pelo largo)
+function estiloPelo(s, mujer, largo, o = {}) {
+  const r = k => rnd(s * 3.7 + k * 1.91);
+  if (largo) return { largo: true, F: 0.056, e: 0, S: -0.004, N: -1, gT: o.grosorPelo ?? 0.014, gL: 0.010, fleq: o.flequillo ?? r(1) < 0.35 };
+  if (mujer) return { largo: false, F: 0.056, e: 0, S: -0.004, N: -0.072, gT: o.grosorPelo ?? 0.012, gL: 0.006, fleq: o.flequillo ?? r(1) < 0.35 };
+  return { largo: false, F: 0.057 + r(3) * 0.006, e: [0, 0.006, 0.012][Math.floor(r(4) * 3)], S: -0.008 - r(5) * 0.014, N: -0.084,
+    gT: o.grosorPelo ?? [0.008, 0.012, 0.016][Math.floor(r(2) * 3)], gL: 0.004, fleq: false };
+}
+// > 0 dentro del pelo: distancia (aprox., m) al nacimiento. φ = azimut alrededor del eje vertical de la cabeza (0 delante, 90 el lado)
+function distPelo(x, y, z, M, E) {
+  const yy = y - M.ey, ax = Math.abs(x), phi = Math.atan2(ax, z - M.zc) * 180 / Math.PI, O = M.oreja;
+  const eTop = O.y1 - M.ey + 0.007, F = E.fleq ? 0.040 : E.F, fF = O.fF, fB = O.fB;
+  const pts = [[0, F], [E.fleq ? 26 : 22, F], [E.fleq ? 40 : 38, E.F + E.e], [48, E.F + E.e * 0.6], [fF - 34, 0.044], [fF - 22, 0.026], [fF - 15, 0.010], [fF - 12, E.S], [fF - 3, E.S], [fF + 1, eTop], [fB + 3, eTop]];
+  if (E.largo) pts.push([fB + 12, -1], [180, -1]); else pts.push([fB + 6, eTop], [fB + 26, E.N], [180, E.N]);
+  for (let i = 1; i < pts.length; i++) pts[i][0] = Math.max(pts[i][0], pts[i - 1][0] + 0.5);
+  let f = yy - curva(pts, phi) - 0.0016 * Math.sin(phi * 0.31 + 1.3) - 0.0009 * Math.sin(phi * 0.87);
+  const q = ((y - O.y) / ((O.y1 - O.y0) / 2 + 0.006)) ** 2 + ((z - O.z) / ((O.z1 - O.z0) / 2 + 0.008)) ** 2;   // la oreja, siempre de piel
+  if (ax > O.x - 0.03 && q < 1) f = Math.min(f, -(1 - q) * 0.02 - 0.0005);
+  return f;
+}
+// pelo y piel de la cabeza de una persona sin casco: [material, grosor, aBand, distancia al borde] o null (no es la cabeza)
+function vestirCabeza(x, y, z, r, M, E) {
+  if (r !== RG.head && r !== RG.neck) return null;
+  const fp = distPelo(x, y, z, M, E);
+  if (fp <= 0) return r === RG.head ? ['piel', 0, fp, fp] : null;
+  const yy = y - M.ey;
+  let g = E.gL + (E.gT - E.gL) * cl((yy - 0.02) / 0.07);
+  if (E.largo) g = Math.max(g, 0.012 + cl((0.03 - yy) / 0.12) * 0.016 + (z < M.zc ? 0.004 : 0));
+  return ['pelo', 0.0012 + (g - 0.0012) * cl(fp / 0.012), Math.min(fp, 0.05), fp];
+}
+// pelo: mechones finos procedurales (en el espacio de reposo de la cabeza: no resbalan al moverse), relieve, brillo suave
+// (sheen) y más claro en las puntas; en el nacimiento se ve la piel (ralo). Sin trama de tela.
+const GLSL_RUIDO = `
+  float hP(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+  float vnW(vec2 p, float N) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); float a = mod(i.x, N), b = mod(i.x + 1.0, N);
+    return mix(mix(hP(vec2(a, i.y)), hP(vec2(b, i.y)), f.x), mix(hP(vec2(a, i.y + 1.0)), hP(vec2(b, i.y + 1.0)), f.x), f.y); }`;
+function matPelo(col, M, piel) {
+  const c = new THREE.Color(col);
+  const m = new THREE.MeshPhysicalMaterial({ color: c, roughness: 0.6, metalness: 0, sheen: 0.3, sheenRoughness: 0.4, sheenColor: c.clone().multiplyScalar(1.8),
+    specularIntensity: 0.5, specularColor: c.clone().lerp(new THREE.Color(0xffffff), 0.45) });
+  const u = { uCen: { value: V(0, M.ey + 0.03, M.zc) }, uPiel: { value: new THREE.Color(piel) } };
+  m.onBeforeCompile = s => {
+    Object.assign(s.uniforms, u);
+    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute float aBand; varying float vBand; varying vec3 vHp; uniform vec3 uCen;')
+      .replace('#include <begin_vertex>', '#include <begin_vertex>\nvBand = aBand; vHp = position - uCen;');
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
+      varying float vBand; varying vec3 vHp; uniform vec3 uPiel;${GLSL_RUIDO}
+      float mechones(vec3 q) {
+        float u = atan(q.x, q.z) / 6.2831853 + 0.5, du = min(fwidth(u), fwidth(fract(u + 0.5)));
+        float th = acos(clamp(q.y / max(length(q), 1e-4), -1.0, 1.0));
+        float w = (vnW(vec2(u * 9.0, th * 2.5), 9.0) - 0.5) * 2.2;
+        float s = 0.5 + (vnW(vec2(u * 60.0 + w, th * 2.5), 60.0) - 0.5) * 0.5;
+        s += (vnW(vec2(u * 270.0 + w * 3.0, th * 5.0), 270.0) - 0.5) * 0.45 * (1.0 - smoothstep(0.25, 0.7, du * 270.0));
+        s += (vnW(vec2(u * 700.0 + w * 7.0, th * 9.0), 700.0) - 0.5) * 0.35 * (1.0 - smoothstep(0.25, 0.7, du * 700.0));
+        return s; }`)
+      .replace('#include <color_fragment>', `#include <color_fragment>
+        float hm = mechones(vHp);
+        diffuseColor.rgb *= mix(0.42, 1.2, smoothstep(0.18, 0.82, hm));
+        diffuseColor.rgb = mix(uPiel * 0.82, diffuseColor.rgb, 0.25 + 0.75 * smoothstep(0.0, 0.009, vBand));`)
+      .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
+        { vec2 dH = vec2(dFdx(hm), dFdy(hm)) * 0.5;
+          vec3 sx = normalize(dFdx(-vViewPosition)), sy = normalize(dFdy(-vViewPosition)), r1 = cross(sy, normal), r2 = cross(normal, sx);
+          float det = dot(sx, r1) * faceDirection; normal = normalize(abs(det) * normal - sign(det) * (dH.x * r1 + dH.y * r2)); }`);
+  };
+  m.customProgramCacheKey = () => 'pelo2';
+  return m;
+}
+// piel de la cara: cejas (del color del pelo), labios algo rojizos y más brillantes, un poco de color en mejillas y nariz,
+// párpados algo más oscuros y, si toca, barba de pocos días. Todo en el espacio de reposo (no resbala) y solo en la cara.
+function matPiel(col, M, o = {}) {
+  const m = new THREE.MeshStandardMaterial({ color: new THREE.Color(col), roughness: o.rough ?? 0.56 });
+  const u = { uOL: { value: M.oL.clone() }, uOR: { value: M.oR.clone() }, uNar: { value: M.nariz.clone() }, uBoca: { value: M.boca }, uRo: { value: M.r },
+    uCeja: { value: new THREE.Color(o.cejas ?? 0x2b1d12) }, uLab: { value: o.labios ?? 1 }, uBarba: { value: o.barba ?? 0 } };
+  m.onBeforeCompile = s => {
+    Object.assign(s.uniforms, u);
+    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vBp;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvBp = position;');
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
+      varying vec3 vBp; uniform vec3 uOL, uOR, uNar, uCeja; uniform float uBoca, uLab, uBarba, uRo;${GLSL_RUIDO}
+      float gauP(vec3 d, float r) { return exp(-dot(d, d) / (r * r)); }
+      float kLab = 0.0;`)
+      .replace('#include <color_fragment>', `#include <color_fragment>
+        if (vBp.y > uBoca - 0.09 && vBp.z > uNar.z - 0.11) {
+          vec3 q = vBp, o = q.x > 0.0 ? uOL : uOR; float ey = 0.5 * (uOL.y + uOR.y);
+          // mejillas y nariz algo más rosadas; párpados y ojeras algo más oscuros
+          float rub = gauP(q - o - vec3(sign(q.x) * 0.012, -0.036, -0.004), 0.02) + 0.7 * gauP(q - uNar - vec3(0.0, 0.004, -0.006), 0.013);
+          diffuseColor.rgb *= mix(vec3(1.0), vec3(1.06, 0.88, 0.86), clamp(rub, 0.0, 1.0) * 0.7);
+          diffuseColor.rgb *= 1.0 - 0.16 * clamp(gauP((q - o - vec3(0.0, 0.002, 0.006)) * vec3(0.8, 1.2, 1.0), 0.019), 0.0, 1.0);
+          // pestañas: el borde del párpado que toca el ojo, más oscuro (sobre todo arriba)
+          float dO = length(q - o) - uRo;
+          diffuseColor.rgb *= 1.0 - (1.0 - smoothstep(0.0012, 0.0042, dO)) * (q.y > o.y - 0.002 ? 0.72 : 0.35) * step(o.z - 0.004, q.z);
+          // labios: superior más fino; la comisura y la línea de la boca, más oscuras
+          float ly = q.y - uBoca, lx = q.x / 0.0235, lu = ly > 0.0 ? ly / 0.0082 : ly / 0.0105;
+          kLab = (1.0 - smoothstep(0.55, 1.0, lx * lx + lu * lu)) * smoothstep(uNar.z - 0.05, uNar.z - 0.032, q.z) * uLab;
+          diffuseColor.rgb *= mix(vec3(1.0), vec3(0.98, 0.70, 0.70), kLab * 0.85);
+          diffuseColor.rgb *= 1.0 - 0.5 * exp(-ly * ly / 1.6e-6) * (1.0 - smoothstep(0.8, 1.05, abs(lx))) * smoothstep(uNar.z - 0.05, uNar.z - 0.032, q.z);
+          // cejas: arco sobre cada ojo, más gruesas por dentro, con pelos (ruido alargado)
+          float uu = abs(q.x) - abs(o.x), ua = (uu - 0.004) / 0.026, yb = 0.0205 + 0.0045 * (1.0 - ua * ua), hb = 0.0043 - 0.0025 * clamp((uu + 0.02) / 0.046, 0.0, 1.0);
+          float kc = (1.0 - smoothstep(hb * 0.45, hb, abs(q.y - ey - yb))) * smoothstep(-0.0215, -0.016, uu) * (1.0 - smoothstep(0.022, 0.029, uu)) * smoothstep(o.z - 0.008, o.z, q.z);
+          kc *= 0.72 + 0.4 * vnW(vec2(uu * 1100.0 + (q.y - ey) * 500.0, (q.y - ey) * 260.0), 1e4);
+          diffuseColor.rgb = mix(diffuseColor.rgb, uCeja, clamp(kc, 0.0, 1.0) * 0.88);
+          // barba de pocos días (opcional)
+          float kb = (1.0 - smoothstep(ey - 0.062, ey - 0.045, q.y)) * smoothstep(ey - 0.17, ey - 0.13, q.y) * smoothstep(uNar.z - 0.11, uNar.z - 0.07, q.z) * (1.0 - kLab);
+          diffuseColor.rgb *= mix(vec3(1.0), vec3(0.62, 0.6, 0.62), kb * uBarba);
+        }`)
+      .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor = mix(roughnessFactor, 0.36, kLab);');
+  };
+  m.customProgramCacheKey = () => 'piel2';
+  return m;
+}
+// ojos: esfera con esclerótica blanca rota, iris del color de la semilla (fibras radiales, collarete y anillo oscuro), pupila
+// y brillo húmedo (clearcoat). Van pegadas al hueso de la cabeza, en el centro de los ojos de la malla, algo más pequeñas
+// que ellos (los párpados las tapan sin parpadeos de profundidad); la malla RG.eye se vuelve invisible.
+const IRIS = [0x4e3220, 0x3a2416, 0x6a5030, 0x55703f, 0x5d7c9c, 0x4a2e1a];
+const TEX_OJO = {};
+function texOjo(col) {
+  if (TEX_OJO[col]) return TEX_OJO[col];
+  const W = 256, H = 128, cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+  const g = cv.getContext('2d'), im = g.createImageData(W, H), c = new THREE.Color(col);
+  const fib = x => { let s = 0, a = 0.6; for (const f of [11, 29, 67]) { const u = x / W * f, i = Math.floor(u), t = u - i, k = t * t * (3 - 2 * t); s += a * (rnd((i % f) + f * 3.1) * (1 - k) + rnd(((i + 1) % f) + f * 3.1) * k); a *= 0.55; } return s / 0.99; };
+  const FIB = Array.from({ length: W }, (_, x) => fib(x));
+  for (let y = 0; y < H; y++) {
+    const th = (y + 0.5) / H * 180;
+    for (let x = 0; x < W; x++) {
+      let r, gg, b;
+      // la columna 0,75 de la textura queda hacia arriba: sombra del párpado superior (y algo del inferior)
+      const up = Math.cos(2 * Math.PI * (x / W - 0.75)), som = 1 - 0.42 * Math.max(0, up) ** 1.5 * cl((th - 14) / 30) - 0.12 * Math.max(0, -up) ** 2 * cl((th - 22) / 30);
+      if (th < 24.5) {
+        const pup = 1 - cl((th - 6.2) / 1.2), lim = cl((th - 19.5) / 4.5), col2 = Math.exp(-(((th - 10.5) / 2.4) ** 2));
+        const k = (0.6 + 0.75 * FIB[x]) * (1 + 0.3 * col2) * (1 - 0.62 * lim) * som;
+        r = c.r * k * (1 - pup) + 0.015 * pup; gg = c.g * k * (1 - pup) + 0.013 * pup; b = c.b * k * (1 - pup) + 0.013 * pup;
+      } else {
+        const t = cl((th - 24.5) / 2.5), s = (1 - 0.14 * cl((th - 37) / 45)) * som, v = 0.03 * cl((th - 47) / 40);
+        r = (0.80 * s) * t + c.r * 0.3 * (1 - t); gg = (0.77 * s - v) * t + c.g * 0.3 * (1 - t); b = (0.74 * s - v * 1.3) * t + c.b * 0.3 * (1 - t);
+      }
+      const i = (y * W + x) * 4; im.data[i] = cl(r) * 255; im.data[i + 1] = cl(gg) * 255; im.data[i + 2] = cl(b) * 255; im.data[i + 3] = 255;
+    }
+  }
+  g.putImageData(im, 0, 0);
+  const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4;
+  return (TEX_OJO[col] = t);
+}
+const INVISIBLE = new THREE.MeshBasicMaterial({ visible: false });
+function ponerOjos(P, M, iris) {
+  const mat = new THREE.MeshPhysicalMaterial({ map: texOjo(iris), roughness: 0.35, clearcoat: 1, clearcoatRoughness: 0.04 });
+  const geo = new THREE.SphereGeometry(M.r * 0.97, 24, 16).rotateX(Math.PI / 2);
+  P.ojos = [M.oL, M.oR].map(c => { const e = new THREE.Mesh(geo, mat); e.name = 'ojo'; e.receiveShadow = true; return P.pegar(e, 'head', c.clone().sub(P.rest.head.h)); });
+  return P.ojos;
+}
+
 // ------------------------------------------------------------------ BOMBERO
 // Equipo completo: casco con visera dorada bajada, verdugo, chaquetón y cubrepantalón con bandas reflectantes (amarillo y
 // plata), guantes, botas y ERA opcional (espaldera, botella, regulador). traje: 'marino' | 'arena' | 'negro' | color.
@@ -437,14 +629,15 @@ class Persona {
 const TRAJES = { marino: 0x1f2b3d, arena: 0x9c8a63, negro: 0x23252a, rojo: 0x6e1c1a };
 export function bombero(o = {}) {
   const cuerpo = o.cuerpo || 'hombre', colT = TRAJES[o.traje || 'marino'] ?? o.traje;
+  const cara = o.visera === false, Mc = cara ? marcas(CUERPOS[cuerpo] || (() => { throw new Error(`cuerpo ${cuerpo} sin cargar: await cargarCuerpos()`); })()) : null;
   const mats = {
     chaq: tela({ color: colT, rough: o.rugoso ?? 0.92, bandas: o.bandas !== false, arrugas: 0.7, rep: 26 }),
     pant: tela({ color: new THREE.Color(colT).multiplyScalar(0.92), rough: o.rugoso ?? 0.92, bandas: o.bandas !== false, arrugas: 0.75, rep: 26 }),
     botas: tela({ color: 0x141414, rough: 0.55, trama: 'cuero', rep: 14, arrugas: 0.3 }),
     guantes: tela({ color: o.guantes ?? 0x2a2622, rough: 0.7, trama: 'cuero', rep: 18, arrugas: 0.5 }),
     verdugo: tela({ color: o.verdugo ?? 0x2b2c30, rough: 1, arrugas: 0.35, rep: 40 }),
-    piel: new THREE.MeshStandardMaterial({ color: 0xb98068, roughness: 0.6 }),
-    ojos: new THREE.MeshStandardMaterial({ color: 0x111111, roughness: 0.2 }),
+    piel: cara ? matPiel(o.piel ?? 0xb98068, Mc, { cejas: o.cejas ?? 0x2a1d14, barba: o.barba ?? 0, rough: 0.55 }) : new THREE.MeshStandardMaterial({ color: o.piel ?? 0xb98068, roughness: 0.6 }),
+    ojos: cara ? INVISIBLE : new THREE.MeshStandardMaterial({ color: 0x111111, roughness: 0.2 }),
   };
   const P = persona(cuerpo, mats, (i, x, y, z, r, I) => {
     const H = I.H, k = H / 1.79, hem = 0.80 * k, bota = 0.30 * k, cuello = 1.555 * k;
@@ -452,8 +645,12 @@ export function bombero(o = {}) {
     switch (r) {
       case RG.eye: return ['ojos', 0];
       case RG.head: {
-        const cara = z > I.cz + 0.05 && y < I.top - 0.075 && y > I.top - 0.205 && Math.abs(x) < 0.062;
-        return cara ? ['piel', 0] : ['verdugo', 0.004];
+        if (cara) {     // visera subida: el verdugo deja al aire un óvalo con la frente, los ojos, la nariz y la boca
+          const e = (x / 0.066) ** 2 + ((y - Mc.ey + 0.03) / 0.078) ** 2, d = (1 - e) * 0.03;
+          return e < 1 && z > Mc.zc + 0.03 ? ['piel', 0, 1, d] : ['verdugo', 0.004, 1, d];
+        }
+        const fr = z > I.cz + 0.05 && y < I.top - 0.075 && y > I.top - 0.205 && Math.abs(x) < 0.062;
+        return fr ? ['piel', 0] : ['verdugo', 0.004];
       }
       case RG.neck: return y < cuello ? ['chaq', 0.045, 1, y - cuello] : ['verdugo', 0.006, 1, y - cuello];
       case RG.torso: case RG.thigh: {     // el chaquetón no se cierra entre las piernas: por dentro, el cubrepantalón
@@ -491,6 +688,7 @@ export function bombero(o = {}) {
   if (o.visera !== false) casco.add(vis);
   casco.traverse(m => { if (m.isMesh) { m.castShadow = true; m.receiveShadow = true; } });
   P.pegar(casco, 'head', V(0, 0, 0));
+  if (cara) ponerOjos(P, Mc, o.ojos ?? IRIS[0]);
   // ERA: espaldera, botella de composite, manorreductor
   if (o.era) {
     const era = new THREE.Group(), s1 = P.rest.spine01.h, s3 = P.rest.spine03.h;
@@ -528,43 +726,52 @@ export function curioso(o = {}) {
   const cuerpo = o.cuerpo || ['hombre', 'mujer', 'hombre_ancho', 'hombre_alto', 'mujer'][Math.floor(rnd(s * 3.1) * 5)];
   const mujer = cuerpo === 'mujer', manga = o.manga ?? (rnd(s * 5.7) < 0.55 ? 'larga' : 'corta');
   const abrigo = o.abrigo ?? rnd(s * 9.1) < 0.45;
+  if (!CUERPOS[cuerpo]) throw new Error(`cuerpo ${cuerpo} sin cargar: await cargarCuerpos()`);
+  const M = marcas(CUERPOS[cuerpo]), largo = mujer ? (o.pelo_largo ?? true) : false, E = estiloPelo(s, mujer, largo, o);
+  const colPelo = o.pelo ?? pick(PELO, 4), colPiel = o.piel ?? pick(PIEL, 3);
   const mats = {
     arriba: tela({ color: o.arriba ?? pick(ROPA_ARRIBA, 1), rough: 0.95, trama: abrigo ? 'tela_traje' : 'tela_traje', rep: abrigo ? 30 : 46, arrugas: 0.6, trNormal: 0.5 }),
     abajo: tela({ color: o.abajo ?? pick(ROPA_ABAJO, 2), rough: 0.9, trama: 'vaquero', rep: 24, arrugas: 0.7, mapa: false }),
     zapatos: tela({ color: o.zapatos ?? (rnd(s * 2.2) < 0.5 ? 0xe9e9e6 : 0x1c1c1c), rough: 0.6, trama: 'cuero', rep: 12, arrugas: 0.2 }),
-    piel: new THREE.MeshStandardMaterial({ color: o.piel ?? pick(PIEL, 3), roughness: 0.62 }),
-    pelo: tela({ color: o.pelo ?? pick(PELO, 4), rough: 0.75, trama: 'tela_traje', rep: 60, arrugas: 1.0, trNormal: 1.2, repArrugas: 20 }),
-    ojos: new THREE.MeshStandardMaterial({ color: 0x8a7a6c, roughness: 0.12 }),
+    piel: matPiel(colPiel, M, { cejas: new THREE.Color(colPelo).multiplyScalar(0.85), barba: o.barba ?? (!mujer && rnd(s * 4.3) < 0.35 ? 0.5 : 0) }),
+    pelo: matPelo(colPelo, M, colPiel),
+    ojos: INVISIBLE,
   };
-  const largo = mujer ? (o.pelo_largo ?? true) : false;
   const P = persona(cuerpo, mats, (i, x, y, z, r, I) => {
-    const k = I.H / 1.79, cintura = 0.97 * k + (abrigo ? -0.07 * k : 0), cuello = (mujer ? 1.49 : 1.50) * k - (z > 0.04 ? 0.035 : 0), tobillo = 0.1 * k;
+    const k = I.H / 1.79, cintura = 0.97 * k + (abrigo ? -0.07 * k : 0), tobillo = 0.1 * k;
+    // escote: por encima del cuello y, hacia los lados, solo hasta ±xc (los hombros, tapados); dEsc > 0 → piel
+    const zz = cl(z / 0.08), cuello = (mujer ? 1.49 : 1.50) * k - 0.035 * zz * zz * (3 - 2 * zz), xc = (mujer ? 0.105 : 0.095) * k;
+    const ea = y - cuello, eb = (xc - Math.abs(x)) * 0.6, eh = Math.max(0.012 - Math.abs(ea - eb), 0) / 0.012, dEsc = Math.min(ea, eb) - eh * eh * 0.003;
     const gA = abrigo ? 0.022 : 0.008, gB = mujer ? 0.012 : 0.02;
     switch (r) {
       case RG.eye: return ['ojos', 0];
-      case RG.head: {
-        const fr = z > I.cz + 0.035;
-        const pelo = (!fr && y > I.top - (largo ? 0.26 : 0.16)) || y > I.top - 0.062 || (fr && y > I.top - 0.075 && Math.abs(x) > 0.035 && largo);
-        return pelo ? ['pelo', 0.006 + (y > I.top - 0.05 ? 0.008 : 0.004)] : ['piel', 0];
-      }
+      case RG.head: return vestirCabeza(x, y, z, r, M, E);
       case RG.neck: case RG.torso: case RG.thigh: {
-        if (largo && r === RG.neck && z < I.cz - 0.01) return ['pelo', 0.02];
-        if (y > cuello && r !== RG.thigh) return ['piel', 0, 1, y - cuello];
-        if (y > cintura) return ['arriba', r === RG.thigh ? 0.022 : gA, 1, Math.min(y - cintura, cuello - y)];
+        // borde del pelo (cuello y, con melena, la espalda hasta los hombros): la distancia con signo sirve para cortar bien
+        let dp = -1;
+        if (r === RG.neck) dp = distPelo(x, y, z, M, E);
+        if (largo && r === RG.torso) dp = Math.min(y - (M.ey - 0.2 * k), (M.zc - 0.045 - z) * 0.5, (0.1 - Math.abs(x)) * 0.5);
+        if (dp > 0) return r === RG.neck ? vestirCabeza(x, y, z, r, M, E) : ['pelo', 0.02, 0.05, dp];
+        const db = (d0) => (-dp < Math.abs(d0) ? dp : d0);
+        if (dEsc > 0 && r !== RG.thigh) return ['piel', 0, 1, db(dEsc)];
+        if (y > cintura) return ['arriba', r === RG.thigh ? 0.022 : gA, 1, db(Math.min(y - cintura, -dEsc))];
         return ['abajo', gB, 1, cintura - y];
       }
       case RG.uarm: case RG.farm: case RG.hand: {
+        const bc = d0 => (Math.abs(dEsc) < Math.abs(d0) ? dEsc : d0);     // cerca del escote manda su borde
+        if (dEsc > 0) return ['piel', 0, 1, dEsc];
         if (manga === 'larga' || abrigo) {
           const s = limbS(I.hb, 'lowerarm01', 'wrist', x, y, z), d = (s - 0.93) * 0.21;
-          return r !== RG.uarm && s > 0.93 ? ['piel', 0, 1, d] : ['arriba', r === RG.uarm ? gA : gA * 0.85, 1, d];
+          return r !== RG.uarm && s > 0.93 ? ['piel', 0, 1, d] : ['arriba', r === RG.uarm ? gA : gA * 0.85, 1, bc(d)];
         }
         const s = limbS(I.hb, 'upperarm01', 'lowerarm01', x, y, z), d = (s - 0.62) * 0.26;
-        return s < 0.62 ? ['arriba', gA, 1, d] : ['piel', 0, 1, d];
+        return s < 0.62 ? ['arriba', gA, 1, bc(d)] : ['piel', 0, 1, d];
       }
       case RG.shin: case RG.foot: return y < tobillo || r === RG.foot ? ['zapatos', 0.012, 1, y - tobillo] : ['abajo', gB * 0.9, 1, y - tobillo];
     }
     return ['arriba', 0.01];
   }, { radioPie: 0.03, extraPie: 0.006 });
+  ponerOjos(P, M, o.ojos ?? pick(IRIS, 6));
   if (o.movil !== false) {   // móvil en la mano derecha (visible en la pose 'movil')
     const m = new THREE.Mesh(new RoundedBoxGeometry(0.072, 0.15, 0.009, 2, 0.006), new THREE.MeshPhysicalMaterial({ color: 0x111215, roughness: 0.2, metalness: 0.4, clearcoat: 1 }));
     m.castShadow = true; m.visible = false; m.name = 'movil';
