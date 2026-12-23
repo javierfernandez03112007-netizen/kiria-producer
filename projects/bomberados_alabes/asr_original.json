@@ -1,0 +1,457 @@
+[
+ {
+  "w": "¡Estás",
+  "start": 0.0,
+  "end": 0.48
+ },
+ {
+  "w": "dentro",
+  "start": 0.48,
+  "end": 0.8
+ },
+ {
+  "w": "de",
+  "start": 0.8,
+  "end": 0.88
+ },
+ {
+  "w": "la",
+  "start": 0.88,
+  "end": 0.96
+ },
+ {
+  "w": "bomba",
+  "start": 0.96,
+  "end": 1.28
+ },
+ {
+  "w": "de",
+  "start": 1.28,
+  "end": 1.36
+ },
+ {
+  "w": "un",
+  "start": 1.36,
+  "end": 1.52
+ },
+ {
+  "w": "camión",
+  "start": 1.52,
+  "end": 1.84
+ },
+ {
+  "w": "de",
+  "start": 1.84,
+  "end": 2.0
+ },
+ {
+  "w": "bomberos!",
+  "start": 2.0,
+  "end": 2.8
+ },
+ {
+  "w": "Este",
+  "start": 2.8,
+  "end": 3.12
+ },
+ {
+  "w": "álabe",
+  "start": 3.12,
+  "end": 3.6
+ },
+ {
+  "w": "te",
+  "start": 3.6,
+  "end": 3.68
+ },
+ {
+  "w": "va",
+  "start": 3.68,
+  "end": 3.84
+ },
+ {
+  "w": "a",
+  "start": 3.84,
+  "end": 3.92
+ },
+ {
+  "w": "impulsar.",
+  "start": 3.92,
+  "end": 4.48
+ },
+ {
+  "w": "¿Con",
+  "start": 4.48,
+  "end": 4.8
+ },
+ {
+  "w": "el",
+  "start": 4.8,
+  "end": 4.88
+ },
+ {
+  "w": "lado",
+  "start": 4.88,
+  "end": 5.2
+ },
+ {
+  "w": "cóncavo",
+  "start": 5.2,
+  "end": 5.76
+ },
+ {
+  "w": "o",
+  "start": 5.76,
+  "end": 6.0
+ },
+ {
+  "w": "con",
+  "start": 6.0,
+  "end": 6.08
+ },
+ {
+  "w": "el",
+  "start": 6.08,
+  "end": 6.24
+ },
+ {
+  "w": "convexo?",
+  "start": 6.24,
+  "end": 7.04
+ },
+ {
+  "w": "Comenta",
+  "start": 7.04,
+  "end": 7.68
+ },
+ {
+  "w": "A",
+  "start": 7.68,
+  "end": 8.0
+ },
+ {
+  "w": "o",
+  "start": 8.0,
+  "end": 8.16
+ },
+ {
+  "w": "B.",
+  "start": 8.16,
+  "end": 8.72
+ },
+ {
+  "w": "La",
+  "start": 8.72,
+  "end": 8.88
+ },
+ {
+  "w": "respuesta",
+  "start": 8.88,
+  "end": 9.52
+ },
+ {
+  "w": "al",
+  "start": 9.52,
+  "end": 9.76
+ },
+ {
+  "w": "final.",
+  "start": 9.76,
+  "end": 10.32
+ },
+ {
+  "w": "Regla",
+  "start": 10.32,
+  "end": 10.8
+ },
+ {
+  "w": "mnemotécnica.",
+  "start": 10.8,
+  "end": 11.92
+ },
+ {
+  "w": "Piensa",
+  "start": 11.92,
+  "end": 12.4
+ },
+ {
+  "w": "en",
+  "start": 12.4,
+  "end": 12.48
+ },
+ {
+  "w": "un",
+  "start": 12.48,
+  "end": 12.64
+ },
+ {
+  "w": "beso",
+  "start": 12.64,
+  "end": 13.04
+ },
+ {
+  "w": "en",
+  "start": 13.04,
+  "end": 13.12
+ },
+ {
+  "w": "la",
+  "start": 13.12,
+  "end": 13.28
+ },
+ {
+  "w": "mano.",
+  "start": 13.28,
+  "end": 13.68
+ },
+ {
+  "w": "¿En",
+  "start": 13.68,
+  "end": 14.0
+ },
+ {
+  "w": "la",
+  "start": 14.0,
+  "end": 14.16
+ },
+ {
+  "w": "palma?",
+  "start": 14.16,
+  "end": 14.8
+ },
+ {
+  "w": "No",
+  "start": 14.8,
+  "end": 15.04
+ },
+ {
+  "w": "tiene",
+  "start": 15.04,
+  "end": 15.36
+ },
+ {
+  "w": "sentido.",
+  "start": 15.36,
+  "end": 16.08
+ },
+ {
+  "w": "Con",
+  "start": 16.08,
+  "end": 16.32
+ },
+ {
+  "w": "beso,",
+  "start": 16.32,
+  "end": 16.96
+ },
+ {
+  "w": "convexo.",
+  "start": 16.96,
+  "end": 17.84
+ },
+ {
+  "w": "Los",
+  "start": 17.84,
+  "end": 18.0
+ },
+ {
+  "w": "álabes",
+  "start": 18.0,
+  "end": 18.56
+ },
+ {
+  "w": "impulsan",
+  "start": 18.56,
+  "end": 19.04
+ },
+ {
+  "w": "el",
+  "start": 19.04,
+  "end": 19.2
+ },
+ {
+  "w": "agua",
+  "start": 19.2,
+  "end": 19.44
+ },
+ {
+  "w": "con",
+  "start": 19.44,
+  "end": 19.52
+ },
+ {
+  "w": "el",
+  "start": 19.52,
+  "end": 19.68
+ },
+ {
+  "w": "lado",
+  "start": 19.68,
+  "end": 20.0
+ },
+ {
+  "w": "convexo.",
+  "start": 20.0,
+  "end": 20.8
+ },
+ {
+  "w": "Detrás",
+  "start": 20.8,
+  "end": 21.28
+ },
+ {
+  "w": "de",
+  "start": 21.28,
+  "end": 21.44
+ },
+ {
+  "w": "cada",
+  "start": 21.44,
+  "end": 21.68
+ },
+ {
+  "w": "pregunta",
+  "start": 21.68,
+  "end": 22.0
+ },
+ {
+  "w": "de",
+  "start": 22.0,
+  "end": 22.16
+ },
+ {
+  "w": "un",
+  "start": 22.16,
+  "end": 22.4
+ },
+ {
+  "w": "examen",
+  "start": 22.4,
+  "end": 22.8
+ },
+ {
+  "w": "oficial",
+  "start": 22.8,
+  "end": 23.36
+ },
+ {
+  "w": "hay",
+  "start": 23.36,
+  "end": 23.52
+ },
+ {
+  "w": "algo",
+  "start": 23.52,
+  "end": 23.76
+ },
+ {
+  "w": "que",
+  "start": 23.76,
+  "end": 23.92
+ },
+ {
+  "w": "deberías",
+  "start": 23.92,
+  "end": 24.48
+ },
+ {
+  "w": "haber",
+  "start": 24.48,
+  "end": 24.72
+ },
+ {
+  "w": "estudiado",
+  "start": 24.72,
+  "end": 25.28
+ },
+ {
+  "w": "antes.",
+  "start": 25.28,
+  "end": 25.76
+ },
+ {
+  "w": "En",
+  "start": 25.76,
+  "end": 26.0
+ },
+ {
+  "w": "Élite",
+  "start": 26.0,
+  "end": 26.56
+ },
+ {
+  "w": "Bomberos",
+  "start": 26.56,
+  "end": 27.12
+ },
+ {
+  "w": "tienes",
+  "start": 27.12,
+  "end": 27.36
+ },
+ {
+  "w": "el",
+  "start": 27.36,
+  "end": 27.44
+ },
+ {
+  "w": "temario",
+  "start": 27.44,
+  "end": 27.92
+ },
+ {
+  "w": "preparado",
+  "start": 27.92,
+  "end": 28.4
+ },
+ {
+  "w": "para",
+  "start": 28.4,
+  "end": 28.56
+ },
+ {
+  "w": "que",
+  "start": 28.56,
+  "end": 28.72
+ },
+ {
+  "w": "no",
+  "start": 28.72,
+  "end": 28.88
+ },
+ {
+  "w": "se",
+  "start": 28.88,
+  "end": 29.04
+ },
+ {
+  "w": "te",
+  "start": 29.04,
+  "end": 29.2
+ },
+ {
+  "w": "escape",
+  "start": 29.2,
+  "end": 29.68
+ },
+ {
+  "w": "nada.",
+  "start": 29.68,
+  "end": 30.0
+ },
+ {
+  "w": "¡Por",
+  "start": 30.0,
+  "end": 30.4
+ },
+ {
+  "w": "75",
+  "start": 30.4,
+  "end": 31.12
+ },
+ {
+  "w": "euros!",
+  "start": 31.12,
+  "end": 31.76
+ }
+]

@@ -57,7 +57,7 @@ const BPOS = V(-4.39, 1.25, 0.62);                // la bomba en el marco de la 
 const VENT = V(BALC.x, yPiso(BALC.f) + 1.2, 0.2); // la balconera del 2.º que echa humo
 const BLANCO = V(0.0, yPiso(BALC.f) + 1.0, 0.55); // adonde apunta el chorro (la balconera)
 const gP = (x, z) => hP(x, z);
-let E, AB, CALLE, HUMO, BOM, MANO, PH, VELO, LZ, MA, RCA, CHP, CHL, SPL, LAB2, FUERA = [];
+let E, AB, CALLE, HUMO, BOM, MANO, PH, VELO, LZ, MA, RCA, CHP, CHL, SPL, LAB2, FUERA = [], FRENTE = null;
 let BP, BL;
 const CUR = [];
 let AZUL = [], LUZAZUL = null;
@@ -214,6 +214,7 @@ async function build() {
   AB = R.autobomba({ luces: true }); AB.position.copy(ABP); AB.rotation.y = AROT; scene.add(AB);
   AB.traverse(o => { if (o.isMesh && o.material && o.material.emissive && o.material.emissive.getHex() === 0x2a5cff) { o.material = o.material.clone(); AZUL.push(o.material); } });
   BOM = makeBomba(); BOM.G.position.copy(BPOS); BOM.G.rotation.y = -Math.PI / 2; AB.add(BOM.G);
+  FRENTE = new THREE.PointLight(0xffe6c2, 0, 0.9, 2); FRENTE.castShadow = false; scene.add(FRENTE);   // la luz que va con la cámara dentro
   AB.updateMatrixWorld(true); M_B.copy(BOM.G.matrixWorld);
   LUZAZUL = new THREE.PointLight(0x3a66ff, 0, 16, 2); LUZAZUL.position.copy(A2W(3.75, 3.2, 0)); scene.add(LUZAZUL);
   // las bocas: la de purga (por donde sale la cámara) y la de la manguera de ataque (45), en el costado derecho del módulo
@@ -578,8 +579,8 @@ function barraEstado(x) {
   x.fillStyle = '#fff'; for (let i = 0; i < 4; i++) x.fillRect(SCR_W - 120 + i * 10, 33 - i * 4, 7, 7 + i * 4);
   rrx(x, SCR_W - 72, 18, 40, 20, 5); x.lineWidth = 2; x.strokeStyle = '#fff'; x.stroke(); x.fillRect(SCR_W - 69, 21, 29, 14);
 }
-// 1 · una pregunta tipo examen sobre los álabes (las opciones: las dos caras de la ficha y dos que no)
-const OPC = [['A', 'CON EL LADO CÓNCAVO'], ['B', 'CON EL LADO CONVEXO'], ['C', 'CON LOS DOS LADOS POR IGUAL'], ['D', 'DEPENDE DEL CAUDAL']];
+// 1 · una pregunta tipo examen sobre los álabes (las opciones: las dos caras de la ficha)
+const OPC = [['A', 'CON EL LADO CÓNCAVO'], ['B', 'CON EL LADO CONVEXO']];   // solo las dos caras de la ficha: nada inventado
 function pantallaExamen(x, t) {
   x.fillStyle = '#16181c'; x.fillRect(0, 0, SCR_W, SCR_H);
   const t0 = TL.ph0;
@@ -685,6 +686,7 @@ function update(t) {
   _m.lookAt(cam.position, V(v[3], v[4], v[5]), upv); cam.quaternion.setFromRotationMatrix(_m);
   // dentro de la bomba: plano cercano muy cerca, niebla de agua (azul), fondo oscuro
   const kd = window.CAM_OVR ? (window.KD ?? kDentro(t)) : kDentro(t);
+  if (FRENTE) { FRENTE.position.copy(cam.position).addScaledVector(V(0, 0, 1).applyQuaternion(cam.quaternion), 0.02); FRENTE.intensity = (window.FRENTE_I ?? 0.8) * Math.pow(kd, 2); }
   cam.fov = v[6]; cam.near = mx(0.03, 0.0022, sm(0.05, 0.6, kd)); cam.far = kd > 0.5 ? 60 : 4000; cam.updateProjectionMatrix(); cam.updateMatrixWorld();
   scene.fog.density = mx(0.0042, 2.4, Math.pow(kd, 0.5)); scene.fog.color.copy(NIEBLA_FUERA).lerp(NIEBLA_DENTRO, sm(0.0, 0.7, kd));
   scene.background = kd > 0.5 ? FONDO_DENTRO : CIELO;
@@ -828,6 +830,7 @@ async function overlay(t) {
     flechaGiro(t, win(t, T.alabe + 0.25, TL.b1 + 0.3));
     bloque(t, win(t, T.comenta - 0.1, TL.c1 + 0.2), [
       { px: 100, col: '#FFFFFF', key: ['A', 'B'], kcol: GOLD2, w: [['💬', T.comenta - 0.1], ['COMENTA', T.comenta - 0.08], ['A', T.letraA - 0.06], ['O', wt(2, 'o', 2, T.letraB - 0.2) - 0.06], ['B', T.letraB - 0.06]] },
+      { px: 66, col: '#FFFFFF', key: ['A', 'B'], kcol: GOLD2, w: [['A', T.letraA], ['·', T.letraA], ['CÓNCAVO', T.letraA], ['   ', T.letraA], ['B', T.letraB], ['·', T.letraB], ['CONVEXO', T.letraB]] },
       { px: 54, col: '#C9CED6', w: [['LA', wt(2, 'la', 1, T.respuesta - 0.15) - 0.06], ['RESPUESTA,', T.respuesta - 0.06], ['AL', wt(2, 'al', 1, T.final - 0.15) - 0.06], ['FINAL', T.final - 0.06]] }], { top: 472 });
     // 3 · la regla
     bloque(t, win(t, T.regla - 0.1, T.palma - 0.2), [
