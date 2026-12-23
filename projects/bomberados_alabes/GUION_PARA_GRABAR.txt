@@ -1,0 +1,54 @@
+«¿CÓNCAVO O CONVEXO?» — los álabes de la bomba, SOLO lo que escribe Adrián.
+Notion, fila «MIERCOLES 23» (43ed785b-2d75-80b9-81cc-d82cd11819bf), VIDEO 1. La ficha dice:
+«Detrás de cada pregunta de un examen oficial hay algo que deberías haber estudiado antes. En Élite Bomberos tienes el
+temario preparado para que no se te escape nada. Por 75 €
+regla mnemotécnica: como impulsan los alabes el agua.
+Lado convexo (CON BESO). Nota: no tiene sentido darte un beso en la palma.»
++ imagen: rodete con «Sentido de giro» y la flecha en la cara convexa del álabe; foto de un beso en el dorso de la mano.
+Javi, 23 dic: «Cambia un poco el enfoque, no me gusta cómo se ve así el comienzo del vídeo, no capta ya, hay que innovar
+algo que capte y enganche». ARRANQUE NUEVO: la cámara empieza DENTRO de la bomba, como si fueras el agua, con un álabe
+gigante que se te viene encima. Respuesta al final; venta con sus frases y su precio. 91 palabras (≈ 31–33 s).
+
+Voz: Danny (Relatable, Expressive and Warm, español peninsular) · Modelo: Eleven v3 · Estabilidad: Natural
+Pega el bloque ENTERO, DESDE LA PRIMERA LÍNEA, TAL CUAL. Lo que va entre corchetes no se lee; las MAYÚSCULAS son énfasis.
+Saca 2 o 3 tomas y mándamelas. Comprueba que la toma tiene la PRIMERA y la ÚLTIMA frase.
+
+----- COPIAR DESDE AQUÍ (Eleven v3) -----
+[excited, urgent] ¡Estás DENTRO de la bomba de un camión de bomberos!
+[challenging] Este álabe te va a impulsar: ¿con el lado cóncavo o con el convexo? [playful] Comenta A o B: [teasing] la respuesta, al final.
+[conspiratorial] Regla mnemotécnica: piensa en un beso en la mano.
+[amused] ¿En la palma? No tiene sentido.
+[confident] Con beso… ¡CONVEXO! Los álabes impulsan el agua con el lado convexo.
+[serious] Detrás de cada pregunta de un examen oficial hay algo que deberías haber estudiado antes.
+[warm, confident] En Élite Bomberos tienes el temario preparado para que no se te escape nada. [excited] ¡Por setenta y cinco euros!
+----- HASTA AQUÍ -----
+
+Si usas Multilingual v2, pega el mismo texto sin lo que va entre corchetes.
+
+GUION COMPLETO (voz y pantalla)
+Una sola cámara que no para, sin cortes. Empieza DENTRO de la bomba (lo nunca visto en la cuenta) y sale a la VIDA REAL:
+autobomba en la calle, de día, con humo, el bombero en el panel y curiosos detrás del cordón (vivos: respiran, graban, señalan).
+
+1. «¡Estás DENTRO de la bomba de un camión de bomberos!»
+   PRIMER FOTOGRAMA, RARÍSIMO: punto de vista del agua dentro de la carcasa de la bomba, oscura y metálica, con gotas en el
+   aire; un álabe gigante, curvo y brillante, barre hacia la cámara con su silbido. «💧 DENTRO DE LA BOMBA».
+2. «Este álabe te va a impulsar: ¿con el lado cóncavo o con el convexo? Comenta A o B: la respuesta, al final.»
+   El álabe, de cerca y entero, con sus dos caras marcadas al oírlas: A · CÓNCAVO (la cara hueca) y B · CONVEXO (la que
+   abomba); la flecha «SENTIDO DE GIRO» (la de la imagen de Adrián); «💬 COMENTA A o B · RESPUESTA AL FINAL».
+3. «Regla mnemotécnica: piensa en un beso en la mano.»
+   La cámara sale con el agua por la boca de la bomba y se aleja hasta ver la autobomba en la calle, con un panel
+   transparente que deja ver el rodete girando. Aparece una mano grande: «REGLA MNEMOTÉCNICA: UN BESO EN LA MANO».
+4. «¿En la palma? No tiene sentido.»
+   La mano enseña la palma, hueca: «PALMA = CÓNCAVA ✗ NO TIENE SENTIDO».
+5. «Con beso… ¡convexo! Los álabes impulsan el agua con el lado convexo.»
+   La mano gira, el beso 💋 cae en el dorso («CON BESO = CONVEXO ✓») y la mano se transforma en el álabe; dentro del panel,
+   las caras convexas se iluminan empujando el agua hacia fuera; el agua llega a la lanza y el bombero echa agua al humo.
+   «B · CONVEXO ✓».
+6. «Detrás de cada pregunta de un examen oficial hay algo que deberías haber estudiado antes.»
+   El móvil ENTERO (sin acercarse demasiado): la pregunta de examen en pantalla, y dentro del mismo móvil se abre el
+   temario Élite en PDF por la página de la bomba.
+7. «En Élite Bomberos tienes el temario preparado para que no se te escape nada. Por 75 euros.»
+   Placa ÉLITE BOMBEROS con «75 €» y «TEMARIO PREPARADO PARA QUE NO SE TE ESCAPE NADA».
+
+Portada: el primer fotograma limpio (el álabe gigante viniendo hacia ti), con «¿CÓNCAVO O CONVEXO?» y
+«ESTÁS DENTRO DE LA BOMBA».

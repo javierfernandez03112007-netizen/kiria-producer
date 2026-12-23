@@ -1,0 +1,208 @@
+{
+  "formato": "alabes",
+  "estilo": "app",
+  "voz": {
+    "tempo": 1.0,
+    "count": 0,
+    "count_line": 0,
+    "cortar": false,
+    "pause_def": 0.45
+  },
+  "realce": [
+    "detras",
+    "elite",
+    "precio"
+  ],
+  "portada": {
+    "titulo": "¿CÓNCAVO O CONVEXO?",
+    "etiqueta": "ESTÁS DENTRO DE LA BOMBA",
+    "t": 1.0,
+    "oscurecer": true
+  },
+  "mezcla": {
+    "sfx": 0.85,
+    "ganancia": 0.0
+  },
+  "cues": {
+    "estas": [
+      "Estás",
+      1,
+      1
+    ],
+    "dentro": [
+      "DENTRO",
+      1,
+      1
+    ],
+    "bomba": [
+      "bomba",
+      1,
+      1
+    ],
+    "camion": [
+      "camión",
+      1,
+      1
+    ],
+    "bomberos1": [
+      "bomberos",
+      1,
+      1
+    ],
+    "alabe": [
+      "álabe",
+      1,
+      2
+    ],
+    "impulsar": [
+      "impulsar",
+      1,
+      2
+    ],
+    "concavo": [
+      "cóncavo",
+      1,
+      2
+    ],
+    "convexo2": [
+      "convexo",
+      1,
+      2
+    ],
+    "comenta": [
+      "Comenta",
+      1,
+      2
+    ],
+    "letraA": [
+      "A",
+      1,
+      2
+    ],
+    "letraB": [
+      "B",
+      1,
+      2
+    ],
+    "respuesta": [
+      "respuesta",
+      1,
+      2
+    ],
+    "final": [
+      "final",
+      1,
+      2
+    ],
+    "regla": [
+      "Regla",
+      1,
+      3
+    ],
+    "mnemotecnica": [
+      "mnemotécnica",
+      1,
+      3
+    ],
+    "beso3": [
+      "beso",
+      1,
+      3
+    ],
+    "mano": [
+      "mano",
+      1,
+      3
+    ],
+    "palma": [
+      "palma",
+      1,
+      4
+    ],
+    "sentido": [
+      "sentido",
+      1,
+      4
+    ],
+    "conbeso": [
+      "beso",
+      1,
+      5
+    ],
+    "convexo5": [
+      "convexo",
+      1,
+      5
+    ],
+    "alabes5": [
+      "álabes",
+      1,
+      5
+    ],
+    "impulsan": [
+      "impulsan",
+      1,
+      5
+    ],
+    "agua5": [
+      "agua",
+      1,
+      5
+    ],
+    "convexo5b": [
+      "convexo",
+      2,
+      5
+    ],
+    "detras": [
+      "Detrás",
+      1,
+      6
+    ],
+    "pregunta6": [
+      "pregunta",
+      1,
+      6
+    ],
+    "examen": [
+      "examen",
+      1,
+      6
+    ],
+    "oficial": [
+      "oficial",
+      1,
+      6
+    ],
+    "estudiado": [
+      "estudiado",
+      1,
+      6
+    ],
+    "elite": [
+      "Élite",
+      1,
+      7
+    ],
+    "temario": [
+      "temario",
+      1,
+      7
+    ],
+    "escape": [
+      "escape",
+      1,
+      7
+    ],
+    "precio": [
+      "75",
+      1,
+      7
+    ],
+    "euros": [
+      "euros",
+      1,
+      7
+    ]
+  }
+}
