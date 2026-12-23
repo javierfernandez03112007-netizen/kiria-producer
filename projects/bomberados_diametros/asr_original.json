@@ -1,0 +1,452 @@
+[
+ {
+  "w": "¡Fuego",
+  "start": 0.0,
+  "end": 0.48
+ },
+ {
+  "w": "en",
+  "start": 0.48,
+  "end": 0.56
+ },
+ {
+  "w": "un",
+  "start": 0.56,
+  "end": 0.72
+ },
+ {
+  "w": "piso!",
+  "start": 0.72,
+  "end": 1.12
+ },
+ {
+  "w": "¡Qué",
+  "start": 1.12,
+  "end": 1.44
+ },
+ {
+  "w": "manguera",
+  "start": 1.44,
+  "end": 2.0
+ },
+ {
+  "w": "subes?",
+  "start": 2.0,
+  "end": 2.64
+ },
+ {
+  "w": "Comenta",
+  "start": 2.64,
+  "end": 3.12
+ },
+ {
+  "w": "tu",
+  "start": 3.12,
+  "end": 3.28
+ },
+ {
+  "w": "letra.",
+  "start": 3.28,
+  "end": 3.84
+ },
+ {
+  "w": "La",
+  "start": 3.84,
+  "end": 4.0
+ },
+ {
+  "w": "respuesta",
+  "start": 4.0,
+  "end": 4.72
+ },
+ {
+  "w": "al",
+  "start": 4.72,
+  "end": 4.96
+ },
+ {
+  "w": "final.",
+  "start": 4.96,
+  "end": 5.6
+ },
+ {
+  "w": "Ojo,",
+  "start": 5.6,
+  "end": 6.32
+ },
+ {
+  "w": "la",
+  "start": 6.32,
+  "end": 6.48
+ },
+ {
+  "w": "más",
+  "start": 6.48,
+  "end": 6.8
+ },
+ {
+  "w": "grande",
+  "start": 6.8,
+  "end": 7.2
+ },
+ {
+  "w": "no",
+  "start": 7.2,
+  "end": 7.44
+ },
+ {
+  "w": "siempre",
+  "start": 7.44,
+  "end": 7.84
+ },
+ {
+  "w": "es",
+  "start": 7.84,
+  "end": 8.08
+ },
+ {
+  "w": "la",
+  "start": 8.08,
+  "end": 8.24
+ },
+ {
+  "w": "mejor.",
+  "start": 8.24,
+  "end": 8.8
+ },
+ {
+  "w": "La",
+  "start": 8.8,
+  "end": 9.04
+ },
+ {
+  "w": "de",
+  "start": 9.04,
+  "end": 9.2
+ },
+ {
+  "w": "25,",
+  "start": 9.2,
+  "end": 9.92
+ },
+ {
+  "w": "muy",
+  "start": 9.92,
+  "end": 10.16
+ },
+ {
+  "w": "ligera",
+  "start": 10.16,
+  "end": 10.56
+ },
+ {
+  "w": "y",
+  "start": 10.56,
+  "end": 10.72
+ },
+ {
+  "w": "manejable,",
+  "start": 10.72,
+  "end": 11.28
+ },
+ {
+  "w": "pero",
+  "start": 11.28,
+  "end": 11.52
+ },
+ {
+  "w": "lleva",
+  "start": 11.52,
+  "end": 11.84
+ },
+ {
+  "w": "menos",
+  "start": 11.84,
+  "end": 12.16
+ },
+ {
+  "w": "agua.",
+  "start": 12.16,
+  "end": 12.72
+ },
+ {
+  "w": "La",
+  "start": 12.72,
+  "end": 12.88
+ },
+ {
+  "w": "de",
+  "start": 12.88,
+  "end": 13.04
+ },
+ {
+  "w": "45,",
+  "start": 13.04,
+  "end": 13.92
+ },
+ {
+  "w": "más",
+  "start": 13.92,
+  "end": 14.16
+ },
+ {
+  "w": "caudal,",
+  "start": 14.16,
+  "end": 14.72
+ },
+ {
+  "w": "pero",
+  "start": 14.72,
+  "end": 14.96
+ },
+ {
+  "w": "cuesta",
+  "start": 14.96,
+  "end": 15.36
+ },
+ {
+  "w": "más",
+  "start": 15.36,
+  "end": 15.52
+ },
+ {
+  "w": "manejarla.",
+  "start": 15.52,
+  "end": 16.32
+ },
+ {
+  "w": "La",
+  "start": 16.32,
+  "end": 16.48
+ },
+ {
+  "w": "de",
+  "start": 16.48,
+  "end": 16.64
+ },
+ {
+  "w": "70,",
+  "start": 16.64,
+  "end": 17.36
+ },
+ {
+  "w": "grandes",
+  "start": 17.36,
+  "end": 17.76
+ },
+ {
+  "w": "caudales,",
+  "start": 17.76,
+  "end": 18.48
+ },
+ {
+  "w": "sobre",
+  "start": 18.48,
+  "end": 18.72
+ },
+ {
+  "w": "todo",
+  "start": 18.72,
+  "end": 18.96
+ },
+ {
+  "w": "en",
+  "start": 18.96,
+  "end": 19.12
+ },
+ {
+  "w": "alimentación.",
+  "start": 19.12,
+  "end": 19.92
+ },
+ {
+  "w": "¿Y",
+  "start": 19.92,
+  "end": 20.24
+ },
+ {
+  "w": "la",
+  "start": 20.24,
+  "end": 20.4
+ },
+ {
+  "w": "de",
+  "start": 20.4,
+  "end": 20.56
+ },
+ {
+  "w": "38?",
+  "start": 20.56,
+  "end": 21.52
+ },
+ {
+  "w": "Equilibrio",
+  "start": 21.52,
+  "end": 22.24
+ },
+ {
+  "w": "entre",
+  "start": 22.24,
+  "end": 22.48
+ },
+ {
+  "w": "manejo,",
+  "start": 22.48,
+  "end": 22.96
+ },
+ {
+  "w": "peso",
+  "start": 22.96,
+  "end": 23.28
+ },
+ {
+  "w": "y",
+  "start": 23.28,
+  "end": 23.44
+ },
+ {
+  "w": "caudal.",
+  "start": 23.44,
+  "end": 24.16
+ },
+ {
+  "w": "Muy",
+  "start": 24.16,
+  "end": 24.4
+ },
+ {
+  "w": "interesante",
+  "start": 24.4,
+  "end": 24.88
+ },
+ {
+  "w": "para",
+  "start": 24.88,
+  "end": 25.12
+ },
+ {
+  "w": "líneas",
+  "start": 25.12,
+  "end": 25.44
+ },
+ {
+  "w": "de",
+  "start": 25.44,
+  "end": 25.6
+ },
+ {
+  "w": "ataque.",
+  "start": 25.6,
+  "end": 26.24
+ },
+ {
+  "w": "Depende",
+  "start": 26.24,
+  "end": 26.72
+ },
+ {
+  "w": "de",
+  "start": 26.72,
+  "end": 26.88
+ },
+ {
+  "w": "la",
+  "start": 26.88,
+  "end": 26.96
+ },
+ {
+  "w": "intervención,",
+  "start": 26.96,
+  "end": 27.68
+ },
+ {
+  "w": "pero",
+  "start": 27.68,
+  "end": 27.92
+ },
+ {
+  "w": "destaca",
+  "start": 27.92,
+  "end": 28.48
+ },
+ {
+  "w": "por",
+  "start": 28.48,
+  "end": 28.56
+ },
+ {
+  "w": "su",
+  "start": 28.56,
+  "end": 28.72
+ },
+ {
+  "w": "versatilidad.",
+  "start": 28.72,
+  "end": 29.6
+ },
+ {
+  "w": "¿Quieres",
+  "start": 29.6,
+  "end": 30.08
+ },
+ {
+  "w": "dominarlo?",
+  "start": 30.08,
+  "end": 30.88
+ },
+ {
+  "w": "Temario",
+  "start": 30.88,
+  "end": 31.44
+ },
+ {
+  "w": "completo",
+  "start": 31.44,
+  "end": 31.76
+ },
+ {
+  "w": "de",
+  "start": 31.76,
+  "end": 31.92
+ },
+ {
+  "w": "Élite",
+  "start": 31.92,
+  "end": 32.4
+ },
+ {
+  "w": "Bomberos,",
+  "start": 32.4,
+  "end": 32.96
+ },
+ {
+  "w": "elaborado",
+  "start": 32.96,
+  "end": 33.52
+ },
+ {
+  "w": "por",
+  "start": 33.52,
+  "end": 33.68
+ },
+ {
+  "w": "Bomberos.",
+  "start": 33.68,
+  "end": 34.4
+ },
+ {
+  "w": "Solo",
+  "start": 34.4,
+  "end": 34.88
+ },
+ {
+  "w": "75",
+  "start": 34.88,
+  "end": 35.6
+ },
+ {
+  "w": "euros.",
+  "start": 35.6,
+  "end": 36.24
+ }
+]
