@@ -26,6 +26,7 @@ POR_SEGUNDO = {
     '/kling-video/v4.0/reference-to-video': {'720p': 0.1257, '1080p': 0.1879},
     '/kling-video/v3.0/pro/image-to-video': 0.0962,
     '/kling-video/v3.0/std/image-to-video': 0.0714,
+    '/kling-video/v4.5-preview/image-to-video': {'480p': 0.049, '1080p': 0.197},
 }
 _cerrojo = threading.Lock()
 os.makedirs(OUT, exist_ok=True)
@@ -93,13 +94,13 @@ def baja(url, destino):
     return r.stdout.strip() == '200'
 
 
-def generar(nombre, ruta, cuerpo, espera=900):
+def generar(nombre, ruta, cuerpo, usd=None, espera=900):
     """Pide la generación (una sola vez por nombre y cuerpo), espera y baja el resultado. Devuelve la ruta local o None."""
     huella = hashlib.sha256(json.dumps([nombre, ruta, cuerpo], sort_keys=True).encode()).hexdigest()[:40]
     ficha = os.path.join(OUT, nombre + '.json')
     f = json.load(open(ficha)) if os.path.exists(ficha) else {}
     if f.get('huella') != huella:
-        usd = precio(ruta, cuerpo)
+        usd = precio(ruta, cuerpo) if usd is None else usd
         with _cerrojo:
             if gastado() + usd > TOPE + 1e-9:
                 raise SystemExit('TOPE: %s costaría %.3f $ y ya van %.3f $ de %.2f $' % (nombre, usd, gastado(), TOPE))
