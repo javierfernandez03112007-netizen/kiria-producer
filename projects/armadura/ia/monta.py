@@ -1,8 +1,8 @@
 """Une planos y sonidos. Un montaje es una lista de planos y otra de efectos (biblioteca del canal), cada efecto en su instante exacto.
 
     from monta import montar
-    montar('prueba', [('v1_f.mp4', 0.0, 5.0, 1.0)], [(0.40, 'avion/servo', -8, 0.8), …])      →  out/prueba.mp4 (1080×1920, 60 fps, −15 LUFS)
-plano  = (archivo en out/ia, desde, hasta, velocidad)
+    montar('prueba', [('v1_f.mp4', 0.0, 5.0, 1.0)], [(0.40, 'avion/servo', -8, 0.8), …])      →  out/prueba.mp4 (1080×1920, 24 fps, −15 LUFS)
+plano  = (archivo en out/ia, desde, hasta, velocidad)  o  (…, velocidad, dB del sonido propio del plano; None = mudo)
 efecto = (segundo, 'proyecto/efecto', dB, tono)  o  (segundo, 'proyecto/efecto', dB, tono, duración máxima)
 """
 import json
@@ -15,7 +15,7 @@ import numpy as np
 from hf import OUT
 
 PROY = os.path.join(OUT, '..', '..', '..')
-SR, FPS = 48000, 60
+SR, FPS = 48000, 24            # 24 como el cine: es lo que da el modelo; interpolar a 60 quita el aspecto de película
 
 
 def corre(*a):
@@ -32,8 +32,23 @@ def lee(ruta, tono=1.0):
     return x[max(0, act[0] - 48):] if len(act) else x
 
 
-def sonido(efectos, dur):
+def sonido(efectos, dur, planos=()):
     m = np.zeros((int(dur * SR) + SR, 2), np.float32)
+    t = 0.0
+    for p in planos:                                        # sonido que trae el plano: va clavado con la imagen; fundidos de 30 ms en los cortes
+        f, a, b, v = p[:4]
+        db = p[4] if len(p) > 4 else None
+        if db is not None:
+            r = subprocess.run(['ffmpeg', '-v', 'error', '-ss', '%.4f' % a, '-t', '%.4f' % (b - a), '-i', os.path.join(OUT, f), '-vn', '-af', 'atempo=%.4f' % v, '-f', 'f32le', '-ac', '2', '-ar', str(SR), '-'], capture_output=True)
+            x = np.frombuffer(r.stdout, np.float32).reshape(-1, 2).copy()
+            k = int(0.03 * SR)
+            if len(x) > 2 * k:
+                x[:k] *= np.linspace(0, 1, k)[:, None]
+                x[-k:] *= np.linspace(1, 0, k)[:, None]
+                i = int(t * SR)
+                x = x[:max(0, len(m) - i)]
+                m[i:i + len(x)] += x * 10 ** (db / 20)
+        t += (b - a) / v
     for e in efectos:
         t, n, db, tono = e[:4]
         a, b = n.split('/')
@@ -53,13 +68,13 @@ def sonido(efectos, dur):
 def montar(nombre, planos, efectos, lufs=-15, crf=15):
     tmp = os.path.join(OUT, nombre + '_tmp')
     ent, fil, dur = [], [], 0.0
-    for k, (f, a, b, v) in enumerate(planos):
+    for k, (f, a, b, v) in enumerate(p[:4] for p in planos):
         ent += ['-i', os.path.join(OUT, f)]
         fil.append('[%d:v]trim=%.4f:%.4f,setpts=(PTS-STARTPTS)/%.4f,fps=%d,scale=1080:1920:flags=lanczos:force_original_aspect_ratio=increase,crop=1080:1920,setsar=1[v%d]' % (k, a, b, v, FPS, k))
         dur += (b - a) / v
     fil.append(''.join('[v%d]' % k for k in range(len(planos))) + 'concat=n=%d:v=1:a=0[v]' % len(planos))
     corre(*ent, '-filter_complex', ';'.join(fil), '-map', '[v]', '-c:v', 'libx264', '-preset', 'medium', '-crf', str(crf), '-pix_fmt', 'yuv420p', tmp + '.mp4')
-    sonido(efectos, dur).astype(np.float32).tofile(tmp + '.f32')
+    sonido(efectos, dur, planos).astype(np.float32).tofile(tmp + '.f32')
     au = ['-f', 'f32le', '-ac', '2', '-ar', str(SR), '-i', tmp + '.f32']
     r = subprocess.run(['ffmpeg', '-hide_banner', *au, '-af', 'loudnorm=I=%d:TP=-1.5:LRA=11:print_format=json' % lufs, '-f', 'null', '-'], capture_output=True, text=True)
     d = json.loads(re.search(r'\{[^{}]+\}', r.stderr[r.stderr.rfind('{'):]).group(0))

@@ -76,6 +76,25 @@ CLAVES['c4_fin2'] = (M, 'Edit image 1. Keep exactly the same photograph: same ca
 CLAVES['c3_fin'] = (M, 'Edit image 1. Keep exactly the same photograph: same man, same face, same clothes, same pose, same camera, framing, black background, overhead light, haze and grain. Only change the stretched arm: all the '
                        'floating parts have locked onto it, so it now wears the complete armour sleeve of image 2, from the glove with armoured fingers, the closed forearm and the elbow joint to the upper-arm plates and the layered '
                        'shoulder plate with its thin white light line. The hand is now closed in a firm fist. His other arm stays the same. The air around him is empty.', ['c3_m', 'traje_m0'])
+# espalda: primero la terminada y de ella, por edición, la abierta (así el encuadre es idéntico)
+CLAVES['c9_z'] = (M, t('Medium shot from behind, from the top of the head to the hips, perfectly centred. The man of images 1 and 2 is seen from the back, standing straight, head up, only his thick wavy dark hair and his neck are '
+                       'visible above the armour. He wears the complete %s (images 3 and 4) without the helmet: two large red shoulder-blade plates, a column of interlocking brushed steel vertebrae running down the centre of the back '
+                       'from the neck to the waist with one thin white light line along it, red lower-back plates, layered shoulder plates and armoured arms hanging relaxed at his sides' % TRAJE),
+                  ['@cara_perfil', '@cara_34_izq', 'traje_m0', 'traje_m1'])
+CLAVES['c9_a'] = (M, 'Edit image 1. Keep exactly the same photograph: same man from behind, same hair, same armoured arms and shoulder plates, same camera, framing, black background, overhead light, haze and grain. Only change the '
+                     'back: it is open. The two red shoulder-blade plates float in the air to the left and to the right, clearly apart from his body, and the steel vertebrae float in a loose vertical line behind his spine, separated '
+                     'from each other with small gaps, showing pins, springs and tiny pistons. Between them his back only wears a plain matte black tight top. The light line is off.', ['c9_z', 'traje_m1'])
+# despegue: el mismo plató sin él · vuelo: desde arriba, sube hacia la cámara hasta llenar el cuadro con la visera
+CLAVES['c8_fin'] = (M, 'Edit image 1. Keep exactly the same photograph: same camera, same floor, same framing, same black background, same overhead beam of light. Only change this: the armoured figure is gone, the stage is empty. The ring '
+                       'of white dust and mist keeps rolling outwards on the floor, a few dust grains float down through the beam and a soft vertical trail of thin vapour goes up out of the picture.', ['c8_ini'])
+CLAVES['c10_ini'] = (M, t('Extreme high-angle shot looking straight down from high above. A man wearing the complete %s (images 1 and 2) with the helmet on flies straight up towards the camera, body stretched, left fist forward, the '
+                          'other arm along his body, thin white-blue jets of light behind his boots. Far below him, very small, a round pool of white light on the black floor with a ring of dust. %s. Only the hard white light from '
+                          'above on the metal, everything else black, fine dust streaks' % (TRAJE, CASCO)), ['traje_m0', 'c6_fin4'])
+CLAVES['c10_fin'] = (M, 'Extreme macro photograph, front view, perfectly centred: the visor of the helmet of image 1 so close to the lens that the wide band of glowing white light fills almost the whole picture from side to side, with only a '
+                        'curved edge of deep red metallic plate at the top and at the bottom, tiny scratches and a fine panel gap, white glow spilling over the metal. Vertical picture. %s.' % CAMARA, ['c6_fin4'])
+CLAVES['c7_fin'] = (M, 'Edit image 1. Keep the same photograph: same armour, same body, same framing, same black background, same overhead light, haze and grain. Only change this: he has raised his head and now looks straight into the '
+                       'lens, the wide white visor band glows brighter and spills white light on the chest and shoulders, all the thin white light lines are brighter, both fists are clenched tighter and more thin steam leaves the '
+                       'shoulder joints. Same helmet, one single wide visor band.', ['c7_ini', 'c6_fin4'])
 CARA_EXACTA = ('Edit image 1. Keep the same photograph: identical composition, camera, pose, body proportions, armour parts, clothes, black background, hard overhead cinema light, shadows, haze and grain. Only refine the face so that it is '
                'exactly the man of images 2 to 4: %s. Same head size, same head angle, same light on the face as in image 1. %s.' % (QUIEN, CAMARA))
 for _n in ('c3', 'c5', 'c1'):
