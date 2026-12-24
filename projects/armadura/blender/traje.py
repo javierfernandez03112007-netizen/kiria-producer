@@ -448,7 +448,19 @@ def luz(ob, c, n, a, f, w=0.0022, l=0.06):
     ob['luz_l'] = float(l)
 
 
-def envolvente(nombre, pts, C, margen, cono=16, alisa=40, u=72, v=48):
+def _con_planos(D, r, Hd, planos, k=0.0025):
+    """Recorta el radio r(D) con planos tangentes a los puntos Hd más su margen (mínimo suave de anchura k: las aristas
+    quedan redondeadas y sin dientes). Da las caras planas de una pieza mecanizada."""
+    for n, m in planos:
+        n = _u(np.array(n, float))
+        o = float(np.max(Hd @ n)) + m
+        dn = D @ n
+        rp = np.where(dn > 0.02, o / np.maximum(dn, 0.02), 10.0)
+        r = -k * np.logaddexp(-r / k, -rp / k)
+    return r
+
+
+def envolvente(nombre, pts, C, margen, cono=16, alisa=40, u=72, v=48, planos=None, k=0.002):
     """Superficie lisa alrededor de los puntos: para cada dirección desde C, el alcance de los puntos en un cono más el
     margen, alisado sobre la esfera sin bajar del mínimo (no entra en ningún punto)."""
     bm = bmesh.new()
@@ -472,6 +484,8 @@ def envolvente(nombre, pts, C, margen, cono=16, alisa=40, u=72, v=48):
     for _ in range(alisa // 3):
         r = (A @ r) / np.maximum(deg, 1) * 0.5 + r * 0.5
     r = np.maximum(r, rmin - margen * 0.25)
+    if planos:
+        r = _con_planos(D, r, Hd, planos, k)
     for vv, x in zip(bm.verts, C + D * r[:, None]):
         vv.co = Vector(x)
     me = bpy.data.meshes.new(nombre)
@@ -480,6 +494,16 @@ def envolvente(nombre, pts, C, margen, cono=16, alisa=40, u=72, v=48):
     ob = bpy.data.objects.new(nombre, me)
     bpy.context.scene.collection.objects.link(ob)
     return ob
+
+
+def _abocinar(ob, c, z0, z1, extra):
+    """Abre hacia fuera (en horizontal, desde el eje vertical que pasa por c) lo que está por encima de z0: caña de bota."""
+    for vv in ob.data.vertices:
+        z = vv.co.z
+        if z > z0:
+            d = Vector((vv.co.x - c[0], vv.co.y - c[1], 0.0))
+            if d.length > 1e-5:
+                vv.co += d.normalized() * extra * float(PS._ss(z0, z1, np.array([z]))[0])
 
 
 def _aplanar_suela(ob, z0):
@@ -497,7 +521,7 @@ def casco(Mo, mats, margen=0.017):
     H = Mo.X[hw > 0.5]
     C = np.array([0.0, (H[:, 1].min() + H[:, 1].max()) / 2, (H[:, 2].min() + H[:, 2].max()) / 2 + 0.01])
     bm = bmesh.new()
-    bmesh.ops.create_uvsphere(bm, u_segments=96, v_segments=64, radius=1.0)
+    bmesh.ops.create_uvsphere(bm, u_segments=192, v_segments=128, radius=1.0)
     D = np.array([v.co[:] for v in bm.verts])
     D /= np.linalg.norm(D, axis=1, keepdims=True)
     Hd = H - C
@@ -515,17 +539,21 @@ def casco(Mo, mats, margen=0.017):
     E = np.array([[e.verts[0].index, e.verts[1].index] for e in bm.edges])
     A, deg = PS._vecinos(len(D), E)
     rmin = r.copy()
-    for _ in range(60):
+    for _ in range(240):
         r = np.maximum((A @ r) / np.maximum(deg, 1) * 0.6 + r * 0.4, rmin)
-    for _ in range(25):
+    for _ in range(100):
         r = (A @ r) / np.maximum(deg, 1) * 0.5 + r * 0.5
     r = np.maximum(r, rmin - 0.004)
+    # caras planas: frente, mentón, boca, cresta central arriba, nuca, sienes, pómulos y mandíbula (diseño propio)
+    PL = [((0, -0.80, 0.60), 0.015), ((0, -0.60, -0.80), 0.015), ((0, -1, -0.12), 0.016),
+          ((0.34, 0.02, 0.94), 0.019), ((-0.34, 0.02, 0.94), 0.019),
+          ((0, 0.86, 0.50), 0.016), ((0, 0.93, -0.36), 0.015)]
+    for sx in (1, -1):
+        PL += [((sx * 0.96, -0.16, 0.22), 0.014), ((sx * 0.72, -0.60, -0.34), 0.014),
+               ((sx * 0.86, 0.12, -0.50), 0.014), ((sx * 0.70, 0.62, 0.36), 0.015),
+               ((sx * 0.62, -0.62, 0.48), 0.015)]
+    r = _con_planos(D, r, Hd, PL, k=0.0028)
     X = C + D * r[:, None]
-    # lados planos (de la sien a la mandíbula) y la nuca algo más recta: menos huevo, más casco
-    ax_ = np.abs(X[:, 0])
-    k_ = 0.012
-    lim = 0.093
-    X[:, 0] = np.sign(X[:, 0]) * (ax_ - np.log1p(np.exp((ax_ - lim) / k_)) * k_ + np.log1p(np.exp(-lim / k_)) * k_)
     for v, x in zip(bm.verts, X):
         v.co = Vector(x)
     me = bpy.data.meshes.new('casco')
@@ -560,29 +588,109 @@ def casco(Mo, mats, margen=0.017):
 
 
 # ------------------------------------------------------------------ guantes
+def _tubo(nombre, Mo, b, dorso, margen=0.0009, n=28, m=7, ini=0.0, fin=1.0, punta=False, arco=None):
+    """Anillo limpio alrededor de una falange: para cada ángulo y altura, el alcance de la piel de ese hueso más el margen,
+    alisado. arco: solo la parte de arriba (±arco desde el dorso). punta: tapa redondeada al final (yema)."""
+    h, t = Mo.J(b), Mo.J(b, 'tail')
+    v = t - h
+    L = float(np.linalg.norm(v))
+    ax = v / L
+    P = Mo.X[Mo.w(b) > 0.35]
+    rel = P - h
+    sl = rel @ ax / L
+    rad = rel - np.outer(rel @ ax, ax)
+    e1 = _u(dorso - ax * (dorso @ ax))
+    e2 = np.cross(ax, e1)
+    ang = np.arctan2(rad @ e2, rad @ e1)
+    rr = np.linalg.norm(rad, axis=1)
+    S = np.linspace(ini, fin, m)
+    cerrado = arco is None
+    A = np.linspace(-np.pi, np.pi, n, endpoint=False) if cerrado else np.linspace(-arco, arco, n)
+    R = np.full((m, n), np.nan)
+    for i, sk in enumerate(S):
+        near = np.abs(sl - np.clip(sk, 0.08, 0.92)) < 0.22
+        if not near.any():
+            continue
+        an, rn = ang[near], rr[near]
+        for j, ak in enumerate(A):
+            sel = np.abs((an - ak + np.pi) % (2 * np.pi) - np.pi) < math.radians(28)
+            if sel.any():
+                R[i, j] = rn[sel].max()
+    media = np.nanmean(R) if not np.isnan(R).all() else 0.008
+    for i in range(m):
+        R[i] = media if np.isnan(R[i]).all() else np.where(np.isnan(R[i]), np.nanmean(R[i]), R[i])
+    for _ in range(3):
+        if cerrado:
+            R = 0.25 * np.roll(R, 1, 1) + 0.5 * R + 0.25 * np.roll(R, -1, 1)
+        else:
+            R[:, 1:-1] = 0.25 * R[:, :-2] + 0.5 * R[:, 1:-1] + 0.25 * R[:, 2:]
+    for _ in range(2):
+        R[1:-1] = 0.25 * R[:-2] + 0.5 * R[1:-1] + 0.25 * R[2:]
+    R += margen
+    U = [math.cos(a) * e1 + math.sin(a) * e2 for a in A]
+    verts = [h + ax * sk * L + U[j] * R[i, j] for i, sk in enumerate(S) for j in range(n)]
+    faces = []
+    nj = n if cerrado else n - 1
+    for i in range(m - 1):
+        for j in range(nj):
+            j2 = (j + 1) % n
+            faces.append((i * n + j, i * n + j2, (i + 1) * n + j2, (i + 1) * n + j))
+    if punta and cerrado:
+        Rl = R[-1]
+        capL = float(np.mean(Rl)) * 0.85
+        prev = (m - 1) * n
+        for kk in range(1, 4):
+            th = kk / 4 * math.pi / 2
+            i0 = len(verts)
+            verts += [h + ax * (fin * L + capL * math.sin(th)) + U[j] * Rl[j] * math.cos(th) for j in range(n)]
+            faces += [(prev + j, prev + (j + 1) % n, i0 + (j + 1) % n, i0 + j) for j in range(n)]
+            prev = i0
+        tip = len(verts)
+        verts.append(h + ax * (fin * L + capL))
+        faces += [(prev + j, prev + (j + 1) % n, tip) for j in range(n)]
+    me = bpy.data.meshes.new(nombre)
+    me.from_pydata([tuple(float(c) for c in x) for x in verts], [], faces)
+    me.validate()
+    me.update()
+    ob = bpy.data.objects.new(nombre, me)
+    bpy.context.scene.collection.objects.link(ob)
+    return ob
+
+
 def guante(Mo, s):
-    """Placa del dorso y la palma y un anillo por falange (cada uno con su hueso)."""
+    """Placas lisas del dorso y la palma (dos mitades) y un anillo limpio por falange (con yema en la punta). En la falange
+    de la base de los cuatro dedos, solo la placa de arriba: entre dedo y dedo no cabe un anillo entero."""
     piezas = {}
     mun = Mo.J(f'wrist.{s}')
+    k2, k5 = Mo.J(f'finger2-1.{s}'), Mo.J(f'finger5-1.{s}')
+    kn = np.mean([Mo.J(f'finger{i}-1.{s}') for i in (2, 3, 4, 5)], 0)
+    axm = _u(kn - mun)
+    dorso = _u(np.cross(axm, k2 - k5))
+    h1, tip = Mo.J(f'finger3-1.{s}'), Mo.J(f'finger3-3.{s}', 'tail')
+    a1 = _u(Mo.J(f'finger3-1.{s}', 'tail') - h1)
+    dev = (tip - h1) - a1 * ((tip - h1) @ a1)
+    if dev @ dorso > 0:                                   # los dedos se doblan hacia la palma: el dorso es el otro lado
+        dorso = -dorso
+    lat = _u(np.cross(dorso, axm))
     w = Mo.w(*[f'metacarpal{i}.{s}' for i in range(1, 5)]) + 0.6 * Mo.w(f'finger1-1.{s}')
-    ax = _u(Mo.J(f'metacarpal2.{s}', 'tail') - mun)
-    ob = cascaron(Mo, w, 0.5, 0.0045, [(mun + ax * 0.012, -ax)], suaviza=8, nombre=f'mano.{s}', minimo=0.0035)
-    piezas[f'mano.{s}'] = (ob, f'wrist.{s}', 0.0025)
+    pts = Mo.X[w >= 0.45]
+    C = (mun + kn) / 2 - dorso * 0.002
+    PLm = [(dorso, 0.0030), (-dorso, 0.0034), (lat, 0.0032), (-lat, 0.0032)]
+    ob = envolvente(f'mano.{s}', pts, C, 0.0036, cono=16, alisa=30, u=96, v=64, planos=PLm, k=0.0015)
+    _cortar(ob, [(mun + axm * 0.004, -axm), (kn + axm * 0.006, axm)])
+    piezas[f'mano.{s}'] = (ob, f'wrist.{s}', 0.0024, dorso, C)
     for i in range(1, 6):
         for j in range(1, 4):
             b = f'finger{i}-{j}.{s}'
             if b not in Mo.arm.data.bones:
                 continue
-            h, t = Mo.J(b), Mo.J(b, 'tail')
-            ax = _u(t - h)
-            pl = [(h + ax * 0.0015, -ax)]
-            if j < 3:
-                pl.append((t - ax * 0.0015, ax))
-            ob = cascaron(Mo, Mo.w(b), 0.45, 0.0032, pl, suaviza=4, nombre=f'dedo{i}{j}.{s}', minimo=0.0026)
-            if len(ob.data.polygons) < 4:
-                bpy.data.objects.remove(ob, do_unlink=True)
-                continue
-            piezas[f'dedo{i}{j}.{s}'] = (ob, b, 0.0018)
+            if i > 1 and j == 1:
+                ob = _tubo(f'dedo{i}{j}.{s}', Mo, b, dorso, margen=0.0007, n=22, m=7, ini=0.04, fin=1.0,
+                           arco=math.radians(80))
+            else:
+                ob = _tubo(f'dedo{i}{j}.{s}', Mo, b, dorso, margen=0.0009, n=28, m=7, ini=0.0 if j == 1 else -0.01,
+                           fin=1.0 if j < 3 else 0.97, punta=(j == 3))
+            piezas[f'dedo{i}{j}.{s}'] = (ob, b, 0.0011)
     return piezas
 
 
@@ -621,16 +729,22 @@ def construir(P, guantes=True):
         w = np.maximum(w, ((Mo.X[:, 2] < 0.10) & (sx * Mo.X[:, 0] > 0.02)).astype(float))
         pts = Mo.X[(w >= 0.45) & (Mo.X[:, 2] < tob[2] + 0.10)]
         cen = np.array([tob[0], (pts[:, 1].min() + pts[:, 1].max()) / 2 + 0.01, 0.055])
-        ob = envolvente(f'bota.{s}', pts, cen, 0.015, cono=18, alisa=50)
+        sx = 1 if s == 'L' else -1
+        PB = [((0, -0.45, 0.89), 0.011), ((0, -0.97, 0.22), 0.010), ((0, 0.95, 0.28), 0.011),
+              ((1, 0.04, 0.10), 0.009), ((-1, 0.04, 0.10), 0.009),
+              ((0.72, -0.58, 0.38), 0.010), ((-0.72, -0.58, 0.38), 0.010),
+              ((sx * 0.80, 0.0, 0.60), 0.010), ((-sx * 0.80, 0.0, 0.60), 0.010)]
+        ob = envolvente(f'bota.{s}', pts, cen, 0.016, cono=18, alisa=60, u=128, v=88, planos=PB, k=0.0022)
         _aplanar_suela(ob, 0.0)
         _cortar(ob, [(tob + np.array([0, 0, 0.085]), [0, 0, 1])])
+        _abocinar(ob, tob, tob[2] - 0.005, tob[2] + 0.085, 0.017)
         fr, bk = partir(ob, tob + np.array([0, -0.01, 0]), (0, 1, 0))
         pieza(f'bota.{s}', f'foot.{s}', [fr, bk], grosor=0.006, modo='cierre')
         # --- espinillera: delante (con su línea de luz) / detrás
         rod = Mo.J(f'lowerleg01.{s}')
         ax = _u(tob - rod)
         w = Mo.w(f'lowerleg01.{s}', f'lowerleg02.{s}') + 0.5 * Mo.w(f'foot.{s}')
-        ob = cascaron(Mo, w, 0.45, 0.019, [(rod + ax * 0.045, -ax), (tob - ax * 0.07, ax)], nombre=f'espinilla.{s}',
+        ob = cascaron(Mo, w, 0.45, 0.019, [(rod + ax * 0.045, -ax), (tob - ax * 0.035, ax)], nombre=f'espinilla.{s}',
                       minimo=0.015, facetas=(rod, tob, 8, 0.0))
         a_, b_ = partir(ob, (rod + tob) / 2, [0, 1, 0])
         luz(a_, (rod + tob) / 2 + np.array([0, -0.05, 0.03]), [1, 0, 0], ax, [0, -1, 0], l=0.09)
@@ -691,9 +805,9 @@ def construir(P, guantes=True):
     pieza('pecho', 'spine02', [pL, pR], grosor=0.006, modo='bisagra',
           bisagras=[(np.array([0.165, -0.03, 1.30]), np.array([0, 0, 1.0])), (np.array([-0.165, -0.03, 1.30]), np.array([0, 0, 1.0]))])
     # --- cuello
-    w = Mo.w('neck01', 'neck02', 'neck03')
-    ob = cascaron(Mo, w, 0.4, 0.019, [(cue + np.array([0, 0, -0.005]), [0, 0, -1]), (Mo.J('head') + np.array([0, 0, -0.012]), [0, 0, 1])],
-                  suaviza=20, nombre='cuello', minimo=0.016)
+    w = Mo.w('neck01', 'neck02', 'neck03') + 0.7 * Mo.w('spine01') + 0.5 * Mo.w('clavicle.L', 'clavicle.R')
+    ob = cascaron(Mo, w, 0.4, 0.019, [(cue + np.array([0, 0, -0.05]), [0, 0, -1]), (Mo.J('head') + np.array([0, 0, -0.012]), [0, 0, 1])],
+                  suaviza=24, nombre='cuello', minimo=0.016)
     cf, cb_ = partir(ob, cue + np.array([0, -0.005, 0]), (0, 1, 0))
     pieza('cuello', 'neck02', [cf, cb_], mats=(COM, COM), grosor=0.004, modo='cierre')
 
@@ -717,8 +831,8 @@ def construir(P, guantes=True):
         # --- antebrazo: dos mitades con la bisagra por detrás; la de fuera lleva la línea de luz
         mun = Mo.J(f'wrist.{s}')
         ax = _u(mun - codo)
-        w = Mo.w(f'lowerarm01.{s}', f'lowerarm02.{s}') + 0.6 * Mo.w(f'wrist.{s}') + 0.4 * Mo.w(f'upperarm02.{s}')
-        ob = cascaron(Mo, w, 0.45, 0.012, [(codo + ax * 0.03, -ax), (mun - ax * 0.010, ax)], nombre=f'antebrazo.{s}',
+        w = Mo.w(f'lowerarm01.{s}', f'lowerarm02.{s}') + 0.9 * Mo.w(f'wrist.{s}') + 0.4 * Mo.w(f'upperarm02.{s}')
+        ob = cascaron(Mo, w, 0.45, 0.012, [(codo + ax * 0.03, -ax), (mun + ax * 0.012, ax)], nombre=f'antebrazo.{s}',
                       minimo=0.010, facetas=(codo, mun, 8, 0.0))
         corte = _u(np.cross(ax, [0, -1, 0]))
         a_, b_ = partir(ob, (codo + mun) / 2, corte)
@@ -728,17 +842,22 @@ def construir(P, guantes=True):
         up = _u(np.array([0, 0, 1.0]) - ax * ax[2])
         luz(fuera, (codo + mun) / 2 + up * 0.03, [0, 1, 0], ax, up, l=0.08)
         pieza(f'antebrazo.{s}', f'lowerarm01.{s}', [a_, b_], bisagra=((codo + mun) / 2 + np.array([0, -0.042, 0]), ax))
+        # --- codera: anillo de dos mitades sobre la articulación (tapa el hueco entre brazo y antebrazo)
+        axu = _u(codo - hom)
+        d = np.linalg.norm(Mo.X - codo, axis=1)
+        ob = cascaron(Mo, (d < 0.075).astype(float), 0.5, 0.029, [(codo + ax * 0.034, ax), (codo - axu * 0.036, -axu)],
+                      suaviza=30, nombre=f'codera.{s}', minimo=0.025)
+        c1, c2 = partir(ob, codo, _u(np.cross(ax, [0, -1, 0])))
+        pieza(f'codera.{s}', f'lowerarm01.{s}', [c1, c2], mats=(MET2, COM), grosor=0.005, modo='cierre')
         if guantes:
-            for n_, (o, b, gr) in guante(Mo, s).items():
+            for n_, v_ in guante(Mo, s).items():
                 if n_.startswith('mano'):
-                    k2, k5 = Mo.J(f'finger2-1.{s}'), Mo.J(f'finger5-1.{s}')
-                    axm = _u((k2 + k5) / 2 - Mo.J(f'wrist.{s}'))
-                    nrm = _u(np.cross(axm, k2 - k5))
-                    ma, mb = partir(o, (k2 + k5) / 2 * 0.5 + Mo.J(f'wrist.{s}') * 0.5, nrm)
+                    o, b, gr, dorso, C_ = v_
+                    ma, mb = partir(o, C_, dorso)
                     pieza(n_, b, [ma, mb], grosor=gr, mats=(MET2, COM), modo='cierre')
                 else:
-                    pieza(n_, b, o, grosor=gr, mats=(MET, COM), modo='desliza',
-                          entra=Mo.J(b, 'tail') - Mo.J(b))
+                    o, b, gr = v_
+                    pieza(n_, b, o, grosor=gr, mats=(MET, COM), modo='desliza', entra=Mo.J(b, 'tail') - Mo.J(b))
     # --- casco
     K = casco(Mo, (MET, MET2, COM, VIS))
     luz(K['visera'], (0, -0.15, 1.687), [0, 0, 1], [1, 0, 0], [0, -1, 0], w=0.0016, l=0.065)
@@ -775,9 +894,10 @@ if __name__ == '__main__':
     E.limpiar()
     E.mundo_negro()
     E.suelo()
-    E.foco()
+    E.foco(y=-0.45, z=4.1)
     E.relleno()
-    E.reflejos()
+    R_ = E.reflejos()
+    E.rebote()
     import javi
     P = javi.construir(n_pelo=30000)
     javi.cenir_todo(P, 1.0)
@@ -786,11 +906,16 @@ if __name__ == '__main__':
     for p_ in piezas(T).values():
         for o in p_['obs']:
             o['luz_on'] = 1.0
+    E.solo_metal(R_, [o for p_ in piezas(T).values() for o in p_['obs']])
+    if getattr(P, 'aplastar', None) and 'pelo' in P.objs:
+        P.objs['pelo'].hide_render = True
     print('traje en %.1f s (%d piezas)' % (time.time() - t0, len(piezas(T))))
     camaras = {'frente': ((0.0, -4.2, 1.05), (0.0, 0.0, 0.92), 50), 'tres_cuartos': ((2.6, -3.2, 1.25), (0.0, 0.0, 1.0), 50),
                'detalle': ((0.75, -1.05, 1.45), (0.12, -0.05, 1.32), 50), 'casco': ((0.35, -0.75, 1.72), (0.0, -0.05, 1.66), 60),
-               'mano': ((0.9, -0.75, 0.95), (0.42, -0.02, 0.86), 55)}
-    E.ajustes(pct, spp)
+               'mano': ((0.9, -0.75, 0.95), (0.42, -0.02, 0.86), 55),
+               'casco_frente': ((0.0, -0.78, 1.69), (0.0, -0.05, 1.665), 55), 'casco_lado': ((-0.62, -0.42, 1.74), (0, -0.03, 1.67), 55),
+               'botas': ((0.55, -1.05, 0.32), (0.05, -0.04, 0.10), 40)}
+    E.ajustes(pct, spp, int(os.environ.get('HILOS', '0')))
     cam = None
     for v in vistas:
         pos, mira, lente = camaras[v]

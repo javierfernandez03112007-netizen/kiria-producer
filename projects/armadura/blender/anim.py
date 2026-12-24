@@ -85,6 +85,7 @@ CAL = {
     'antebrazo.R': (20.4, 22.3, 23.35, 23.6, {'desde': (-0.7, -1, 0.3), 'abre': 48}),
     'antebrazo.L': (21.0, 23.0, 23.15, 23.4, {'abre': 48}),
     'brazo.R': (23.6, 25.4, 25.55, 25.8, {}), 'brazo.L': (23.9, 25.7, 25.85, 26.1, {}),
+    'codera.R': (24.9, 26.1, 26.15, 26.35, {}), 'codera.L': (25.2, 26.4, 26.45, 26.65, {}),
     'mano.R': (25.6, 27.2, 27.3, 27.5, {}), 'mano.L': (26.0, 27.6, 27.7, 27.9, {}),
     'cuello': (29.8, 31.4, 31.5, 31.7, {}),
     'casco': (30.4, 32.4, 32.5, 32.75, {'sep': 0.11, 'atras': 0.05}),
@@ -101,7 +102,8 @@ for s_, t_ in (('R', 27.6), ('L', 28.0)):
 
 T_BRAZO = (22.4, 23.3, 23.9, 24.8)       # el brazo derecho sube (se dobla el codo) hacia el antebrazo abierto y baja
 T_PUNO = (29.3, 29.7, 30.3, 30.7)
-T_PELO = 32.62                           # el pelo queda dentro del casco
+T_PELO = 32.80                           # el pelo queda dentro del casco (se aplasta al cerrarse y se oculta)
+T_APLASTA = (32.40, 32.72)
 T_VISERA = 35.2
 T_LINEAS = (37.5, 38.9)
 T_AGACHA = (41.4, 41.9)
@@ -575,6 +577,9 @@ def hornear(S, frames, previa=False):
                 H.poner(o.data.shape_keys, 'key_blocks["respiracion"].value', 0, f, resp * (1 - tramo(t, 17.8, 18.2)) * 0.8)
         for o in pelo:
             H.poner(o, 'hide_render', 0, f, 1.0 if t >= T_PELO else 0.0)
+        if getattr(S.P, 'aplastar', None):
+            ob_, ruta_ = S.P.aplastar
+            H.poner(ob_, ruta_, 0, f, tramo(t, *T_APLASTA))
         # propulsores
         fz = tramo(t, T_DESPEGA - 0.2, T_DESPEGA) * (1 + 0.12 * ruido(t, 13, 21))
         if t > T_DESPEGA + 1.6:

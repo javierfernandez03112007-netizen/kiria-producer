@@ -9,6 +9,7 @@ blancos. Sacado de su vídeo dando la vuelta (el vídeo no sale de esta sesión 
 import os
 import sys
 
+import bpy
 import numpy as np
 from mathutils import Vector
 from mathutils.bvhtree import BVHTree
@@ -95,9 +96,69 @@ def posar(arm, extra=None):
     return K
 
 
+def aplastar_pelo(P, alto=0.005, frac=0.10):
+    """El pelo pegado a la cabeza (como bajo un casco): atributo «aplastado» y un modificador, antes de pegarlo a la piel,
+    que lo mezcla hacia él con el factor de su entrada (se anima al cerrarse el casco). Devuelve (objeto, ruta del factor)."""
+    ob = P.objs.get('pelo')
+    if ob is None:
+        return None
+    cv = ob.data
+    X = np.zeros(len(cv.points) * 3, np.float32)
+    cv.attributes['position'].data.foreach_get('vector', X)
+    X = X.reshape(-1, 3)
+    bvh = BVHTree.FromPolygons(np.asarray(P.P).tolist(), np.asarray(P.F).tolist())
+    Y = X.copy()
+    for i, p in enumerate(X):
+        loc, nor, _, _ = bvh.find_nearest(Vector(p))
+        if loc is None:
+            continue
+        h = (Vector(p) - loc).dot(nor)
+        if h > 0:
+            Y[i] = loc + nor * min(h, alto + frac * h)
+    a = cv.attributes.get('aplastado') or cv.attributes.new('aplastado', 'FLOAT_VECTOR', 'POINT')
+    a.data.foreach_set('vector', Y.astype(np.float32).ravel())
+    ng = bpy.data.node_groups.new('aplastar', 'GeometryNodeTree')
+    ng.interface.new_socket('Geometry', in_out='INPUT', socket_type='NodeSocketGeometry')
+    ng.interface.new_socket('Geometry', in_out='OUTPUT', socket_type='NodeSocketGeometry')
+    sk = ng.interface.new_socket('Factor', in_out='INPUT', socket_type='NodeSocketFloat')
+    gi = ng.nodes.new('NodeGroupInput')
+    go = ng.nodes.new('NodeGroupOutput')
+    na = ng.nodes.new('GeometryNodeInputNamedAttribute')
+    na.data_type = 'FLOAT_VECTOR'
+    na.inputs['Name'].default_value = 'aplastado'
+    po = ng.nodes.new('GeometryNodeInputPosition')
+    su = ng.nodes.new('ShaderNodeVectorMath')
+    su.operation = 'SUBTRACT'
+    sc = ng.nodes.new('ShaderNodeVectorMath')
+    sc.operation = 'SCALE'
+    sp = ng.nodes.new('GeometryNodeSetPosition')
+    L = ng.links.new
+    L(na.outputs['Attribute'], su.inputs[0])
+    L(po.outputs['Position'], su.inputs[1])
+    L(su.outputs['Vector'], sc.inputs[0])
+    L(gi.outputs['Factor'], sc.inputs['Scale'])
+    L(gi.outputs['Geometry'], sp.inputs['Geometry'])
+    L(sc.outputs['Vector'], sp.inputs['Offset'])
+    L(sp.outputs['Geometry'], go.inputs['Geometry'])
+    mod = ob.modifiers.new('aplastar', 'NODES')
+    mod.node_group = ng
+    entrada = getattr(mod.properties.inputs, sk.identifier, None)     # Blender 5.3: entradas del modificador
+    if entrada is not None:
+        entrada.value = 0.0
+        ruta = entrada.path_from_id() + '.value'
+    else:
+        mod[sk.identifier] = 0.0
+        ruta = f'modifiers["aplastar"]["{sk.identifier}"]'
+    i = list(ob.modifiers).index(mod)
+    if i:
+        ob.modifiers.move(i, 0)
+    return ob, ruta
+
+
 def construir(n_pelo=70000, subdiv=2):
     P = PS.construir_persona(n_pelo=n_pelo, subdiv=subdiv)
     P.ojos(False)
     llaves_ceñida(P)
+    P.aplastar = aplastar_pelo(P)
     posar(P.arm)
     return P

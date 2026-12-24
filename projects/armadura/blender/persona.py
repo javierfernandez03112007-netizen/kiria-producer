@@ -573,7 +573,7 @@ def pelo_cabeza(body, arm, Z, P, F, n=70000, seed=3):
     comb -= nrm * np.sum(comb * nrm, 1, keepdims=True)
     comb /= np.linalg.norm(comb, axis=1, keepdims=True)
     # guías (mechones de ≈ 1 cm)
-    ng = 1600
+    ng = min(1600, len(roots) // 4)
     gi = rng.choice(len(roots), ng, replace=False)
     from scipy.spatial import cKDTree
     kd = cKDTree(roots[gi])
