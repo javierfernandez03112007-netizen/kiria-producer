@@ -3,6 +3,40 @@
 Cada formato dice duración, estructura, coste de render y plantilla. Rotar formatos: no repetir el mismo dos
 vídeos seguidos. Los que tienen ⚡ son los baratos para publicar a diario.
 
+## ★ EL MOLDE DE LOS VIRALES (Javi, 24 dic: el de TODOS desde el siguiente a los manómetros)
+Javi, 24 dic: «a partir del siguiente vamos a hacer los videos como el de la doble manguera de camiones que se hizo viral y el
+del fuego en el campo que son los más potentes, mismo estilo de texto contarlo etc pero con las actualizaciones que tenemos».
+Son `projects/bomberados_acoplamiento/` (106.000 vistas; 55 me gusta y 12,8 compartidos por 1.000) y
+`projects/bomberados_forestal/` (150.000 vistas). Antes de escribir, lee sus `script.txt` y `GUION_PARA_GRABAR.txt`.
+
+**Cómo se cuenta**
+1. Gancho: UNA frase, una contradicción o una rareza sobre algo que se ve ENTERO en el primer fotograma. No pregunta ni pide
+   comentar: «Si juntas dos camiones de bomberos, no consigues el doble de todo…», «Este incendio tiene cabeza, cola… ¡y dedos!».
+2. Segunda frase: la idea entera («el doble de presión… o el doble de agua. Depende de cómo los conectes») o lo que hay en
+   juego («Y cae siempre en el examen»).
+3. Explicación señalando: frases muy cortas, primero PASA y luego se nombra («Nace aquí: el origen», «A los lados, los
+   flancos»). Causa → consecuencia, con números redondos que se suman a la vista si la ficha los da («ocho más ocho: dieciséis»).
+4. La trampa del examen, si la ficha da para una.
+5. La pregunta, AL FINAL, aplicada y ABIERTA: «para subir agua a un piso veinte… ¿serie o paralelo? Comenta». La respuesta va
+   en el comentario fijado, no en el vídeo. (Se acaba el «comenta sí o no: la respuesta, al final» del principio.)
+6. Cierre: la venta de la ficha en una o dos frases y «¡Mándaselo a quien…!».
+
+**El texto en pantalla**: pocas palabras y pegadas a la cosa.
+- Etiqueta: cápsula negra con borde de color y un punto o icono, 1–3 palabras en Bebas, encima del objeto justo al decirlo
+  (CABEZA, FLANCO, BOMBA 1, 8 BAR).
+- Una placa grande de color por concepto (EN SERIE naranja, EN PARALELO azul) con un subtítulo de ≤ 6 palabras.
+- Una tarjeta para la cuenta (1.000 + 1.000 = 2.000 L/MIN) y una roja «⚠ TRAMPA DEL EXAMEN» con ✓ y ✗.
+- La pregunta: dos bocadillos grandes (SERIE / PARALELO) o las letras sobre la escena, y «💬 COMENTA».
+- Nada de paneles que van escribiendo la frase entera que ya dice la voz.
+
+**La imagen**: planos de dron ABIERTOS con el fenómeno entero (los dos camiones y el edificio; el incendio completo), fuego y
+agua grandes, una sola escena que se transforma y un dron que no para. No primeros planos de piezas sobre un panel oscuro.
+
+**Las actualizaciones que se mantienen**: kit de realismo (cielo y materiales reales, personas con pelo y ojos que se mueven),
+la cámara Hermite de los álabes sin cortes, imagen nítida, nada atraviesa nada, subtítulos en y = 330 y rótulos fuera de
+y 250–420, 40 s como mucho (mejor menos) y voz al ≈ 1,09.
+
+## Los demás formatos
 | # | Formato | Duración | Estructura | Render | Plantilla |
 |---|---|---|---|---|---|
 | 1 | **V o F con trampa** | 35–50 s | Afirmación-test → «piénsalo» → situación del opositor → demo de la app → respuesta → «¿qué habías puesto?» | 3D, caro | `projects/bomberados_ia/` |
