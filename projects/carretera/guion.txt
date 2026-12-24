@@ -1,0 +1,36 @@
+«La carretera que carga los eléctricos» — guion del 24-12-2026 (a falta de la voz de Javi)
+Formato «Así funciona» con la regla 5 de engine/REGLAS.md (pocas ideas, despacio, todo espectacular) y arranque «quién lo ha hecho»
+(engine/HOOKS.md). Javi, 23-12: «buenos planos… vehículos reales y movimientos igual reales… de un minuto, que todo sea explicado y de
+forma gráfica, que no pase todo rápido… incluso 1,15 min si es necesario». 191 palabras ≈ 67 s con Danny a su velocidad natural.
+Datos y fuentes: FUENTES.md.
+
+Vehículos: los cuatro que prueban el tramo de verdad (camión pesado, autobús, furgoneta y coche), sin marcas ni logos, con suspensión,
+ruedas que giran según la velocidad, polvo/agua de rodadura y estela de movimiento; cámara de anuncio de coches (coche cámara al lado,
+grúa baja a ras de asfalto, dron que acompaña), un acento por idea (engine/REFERENCIAS.md).
+
+Frase → imagen (CLAVE / RELLENO · LO NUNCA VISTO)
+1  «Francia tiene un trozo de autopista…»            CLAVE. Fotograma 0: el coche en la A10 a pleno sol, cámara baja a su lado; bajo el
+   asfalto, las bobinas se encienden una a una justo debajo de él; encima del coche, «BATERÍA 62 %» subiendo. Cartel «A10» y «1,5 KM».
+   LO NUNCA VISTO: la carretera encendiéndose solo donde pisa el coche.
+2  «Sin parar, sin enchufes y sin un solo cable.»     CLAVE. La tapa de carga cerrada, la rueda girando, el porcentaje 62 → 63 %.
+3  «Pero lo mejor no es eso…»                        Bucle abierto. La cámara sube sobre la autopista con los cuatro vehículos (camión,
+   autobús, furgoneta, coche) y cae hacia el asfalto (entrada a la carretera por dentro).
+4  «Justo debajo del asfalto… bobinas de cobre»       CLAVE. El asfalto se abre en capas (corte de ingeniería) y aparece la fila de bobinas
+   de cobre hasta el horizonte. LO NUNCA VISTO: dentro de la autopista, a escala de una bobina.
+5  «Una caja junto a la carretera…»                   CLAVE corta. Del cable de las bobinas a la caja de control del arcén y a la red;
+   etiqueta «CAJA DE CONTROL».
+6  «…crea un campo magnético que atraviesa el asfalto» CLAVE. La corriente entra en la bobina (pulsos de luz) y el campo, que no se ve,
+   sale como líneas azules que atraviesan las capas. LO NUNCA VISTO: el campo magnético dibujado.
+7  «Debajo del coche, otra bobina…»                   CLAVE. Llega el coche en rayos X: el receptor bajo el suelo atrapa las líneas, la
+   corriente sube por los cables a la batería y las celdas se encienden; etiquetas «BOBINA», «RECEPTOR», «BATERÍA».
+8  «Es el cargador sin cable de tu móvil…»            CLAVE (comparación). Un móvil sobre su cargador sin cable, con el mismo campo;
+   la cámara se aleja y el cargador es la bobina de la carretera con el coche encima.
+9  «Y solo se enciende la bobina que tiene un coche encima…» CLAVE. Vista desde arriba del carril: la ola de luz va debajo de cada
+   vehículo y detrás se apaga; entre dos coches, el asfalto a oscuras.
+10 «…más de trescientos kilovatios…»                 Re-hook. Pasa el camión pesado; contador 3D «300 kW» junto a un cargador rápido
+   genérico (sin marca) con su barra más baja.
+11 «¿Y lo mejor? …tu coche no necesitaría una batería tan grande.» RESPUESTA. El coche en rayos X con su batería entera bajo el suelo.
+12 «…hasta un setenta por ciento más pequeña…»        RESPUESTA, el mejor plano: la batería se encoge hasta un 30 % de su tamaño
+   (contador «−70 %»), el coche se aligera (la suspensión sube) y sigue cargando en marcha.
+13 «Honda ya prepara la suya en Japón…»               RELLENO ≈ 1,5 s: autopista japonesa con el cartel «2027».
+14 «Mándaselo a quien…»                               Vuelta al plano del principio (bucle con el fotograma 0).

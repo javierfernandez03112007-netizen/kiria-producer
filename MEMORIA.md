@@ -858,6 +858,14 @@ datos oficiales, respuesta al final y pregunta de bando al cierre («¿abogado o
   pequeño moviéndose (el satélite que llega desde lejos a los 13,9 s, el final), no negros.
   Publicado el 15-12 a las 10:09: 532 visualizaciones a las 10 h (el motor de 13 kilos tenía 3.109 a esa hora); 88 % pasa de 3 s, pero
   12 s de media (el motor, 22 s). El arreglo del satélite de los 13,9 s ya no se puede aplicar.
+- **«La carretera que carga los eléctricos» (`projects/carretera/`, guion del 24-12-2026, a falta de la voz).** Javi (23-12): «uno mejorado:
+  buenos planos, vehículos reales y movimientos igual reales, sobre la nueva carretera para vehículos eléctricos, cómo funciona; de un
+  minuto, que todo sea explicado y de forma gráfica, que no pase todo rápido… incluso 1,15 min si es necesario» (👤 en este vídeo manda
+  sobre el tope de 60 s). Caso real: el tramo de 1,5 km de la A10 (Francia, «Charge as you drive», más de 300 kW de pico); respuesta:
+  baterías hasta un 70 % más pequeñas (Chalmers); Honda en Japón para 2027. 14 frases, 191 palabras ≈ 67 s. Plan de imagen en `guion.txt`
+  (los cuatro vehículos del ensayo, sin marcas, con suspensión y estela; el asfalto en corte con las bobinas y el campo dibujado).
+  Desde aquí no abren VINCI, Electreon, Honda ni la universidad (DNS): datos de los fragmentos del buscador, lo dudoso con «CONFIRMAR».
+  Coche realista: probar `Models/CarConcept` de Khronos glTF-Sample-Assets (repositorio público: se lee con git por el proxy) y mirar su licencia.
 - **«El niño del molino» (`projects/molino/`, 20-12-2026; William Kamkwamba, Malawi 2002), formato historia real (`FORMATO_HISTORIA_REAL`).**
   Javi eligió «el del niño» (historia que despierte sentimientos), aprobó el guion de 11 frases y mandó su MP3 (Danny v4): «Que sea guapo y
   súper realista pero tarde poco poco»; después: «que sea realista, y las figuras no se atraviesen entre sí». Escena three.js con el kit de
