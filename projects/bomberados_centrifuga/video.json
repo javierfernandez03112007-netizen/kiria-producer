@@ -1,0 +1,237 @@
+{
+ "formato": "centrifuga",
+ "estilo": "app",
+ "voz": {
+  "tempo": 1.09,
+  "count": 0,
+  "count_line": 0,
+  "cortar": false,
+  "pause_def": 0.45
+ },
+ "realce": [
+  "trampa",
+  "precio"
+ ],
+ "portada": {
+  "titulo": "¡NI UNA GOTA!",
+  "etiqueta": "CON EL RÍO AL LADO",
+  "t": 1.0,
+  "oscurecer": true
+ },
+ "mezcla": {
+  "sfx": 0.85,
+  "ganancia": 0.0
+ },
+ "cues": {
+  "camion": [
+   "camión",
+   1,
+   1
+  ],
+  "rio": [
+   "río",
+   1,
+   1
+  ],
+  "gota": [
+   "gota",
+   1,
+   1
+  ],
+  "auto": [
+   "autoaspirante",
+   1,
+   2
+  ],
+  "siempre": [
+   "siempre",
+   1,
+   2
+  ],
+  "examen": [
+   "examen",
+   1,
+   2
+  ],
+  "otra": [
+   "Otra",
+   1,
+   3
+  ],
+  "cebarla": [
+   "cebarla",
+   1,
+   3
+  ],
+  "general": [
+   "Generalmente",
+   1,
+   3
+  ],
+  "volumetrica": [
+   "volumétrica",
+   1,
+   3
+  ],
+  "ahora": [
+   "Ahora",
+   1,
+   4
+  ],
+  "centro": [
+   "centro",
+   1,
+   4
+  ],
+  "axial": [
+   "axial",
+   1,
+   4
+  ],
+  "giro": [
+   "giro",
+   1,
+   5
+  ],
+  "fuera": [
+   "fuera",
+   1,
+   5
+  ],
+  "centrifuga": [
+   "centrífuga",
+   1,
+   5
+  ],
+  "mayoria": [
+   "mayoría",
+   1,
+   6
+  ],
+  "tangencial": [
+   "tangencial",
+   1,
+   6
+  ],
+  "sale": [
+   "Sale",
+   1,
+   6
+  ],
+  "trampa": [
+   "trampa",
+   1,
+   7
+  ],
+  "radial": [
+   "radial",
+   1,
+   7
+  ],
+  "difusor": [
+   "difusor",
+   1,
+   7
+  ],
+  "salir": [
+   "salir",
+   1,
+   7
+  ],
+  "caudal": [
+   "Caudal",
+   1,
+   8
+  ],
+  "presion": [
+   "presión",
+   1,
+   8
+  ],
+  "adecuada": [
+   "adecuada",
+   1,
+   8
+  ],
+  "fuego": [
+   "fuego",
+   1,
+   8
+  ],
+  "tu": [
+   "tú",
+   1,
+   9
+  ],
+  "rio2": [
+   "río",
+   1,
+   9
+  ],
+  "seca": [
+   "seca",
+   1,
+   9
+  ],
+  "aceleras": [
+   "aceleras",
+   1,
+   9
+  ],
+  "cebas": [
+   "cebas",
+   1,
+   9
+  ],
+  "comenta": [
+   "Comenta",
+   1,
+   9
+  ],
+  "cuantas": [
+   "Cuántas",
+   1,
+   10
+  ],
+  "organizando": [
+   "organizando",
+   1,
+   10
+  ],
+  "temario": [
+   "temario",
+   1,
+   10
+  ],
+  "hecho": [
+   "hecho",
+   1,
+   10
+  ],
+  "precio": [
+   "75",
+   1,
+   10
+  ],
+  "euros": [
+   "euros",
+   1,
+   10
+  ],
+  "ya": [
+   "Ya",
+   1,
+   10
+  ],
+  "mandaselo": [
+   "Mándaselo",
+   1,
+   11
+  ],
+  "contigo": [
+   "contigo",
+   1,
+   11
+  ]
+ }
+}

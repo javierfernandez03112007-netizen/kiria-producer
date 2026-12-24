@@ -1,0 +1,56 @@
+«¡NI UNA GOTA!» — la bomba centrífuga de Adrián (Notion «DOMINGO 27», 43ed785b-2d75-8013-9624-cda53748cf00, VIDEO 1).
+Es el PRIMERO con el molde de los virales («¿Serie o paralelo?» y «Este incendio tiene cabeza, cola… ¡y dedos!»; Javi, 24 dic):
+gancho de una frase con una contradicción que se ve entera, frases cortas señalando, trampa del examen, pregunta ABIERTA al
+final (la respuesta va en el comentario fijado) y cierre con la venta. Contenido: SOLO la ficha (FUENTES.md).
+104 palabras (≈ 36–37 s con la voz al 1,09).
+
+Voz: Danny (Relatable, Expressive and Warm, español peninsular) · Modelo: Eleven v3 · Estabilidad: Natural
+Pega el bloque ENTERO, DESDE LA PRIMERA LÍNEA, TAL CUAL. Lo que va entre corchetes no se lee; las MAYÚSCULAS son énfasis.
+Saca 2 o 3 tomas y mándamelas. Comprueba que la toma tiene la PRIMERA y la ÚLTIMA frase.
+
+----- COPIAR DESDE AQUÍ (Eleven v3) -----
+[urgent, alarmed] Este camión tiene un río al lado… ¡y no saca NI UNA GOTA!
+[confident] Su bomba no es autoaspirante. [conspiratorial] Y entra SIEMPRE en el examen.
+[brisk] OTRA bomba tiene que cebarla: generalmente, una volumétrica.
+[excited] ¡Ahora sí! El agua entra por el centro: entrada AXIAL.
+El giro la lanza hacia fuera: por eso es CENTRÍFUGA.
+[confident] Sale tangencial, dice la mayoría de temarios.
+[conspiratorial] La trampa: con difusor, también puede salir RADIAL.
+[excited] Caudal y presión: la más adecuada contra el fuego.
+[urgent, challenging] Y tú, con la manguera seca… ¿ACELERAS o CEBAS? [playful] ¡Comenta!
+[warm, confident] ¿Cuántas horas perderías organizando el temario? Ya lo hemos hecho por ti. Todo por setenta y cinco euros.
+[excited] ¡Mándaselo a quien oposite contigo!
+----- HASTA AQUÍ -----
+
+Si usas Multilingual v2, pega el mismo texto sin lo que va entre corchetes.
+
+GUION COMPLETO (voz y pantalla)
+Una sola escena que se transforma y un dron que no para (sin cortes): al atardecer, un río, un camión de bomberos en la orilla
+con su mangote metido en el agua y, detrás, una nave ardiendo con llamas grandes. Pocas palabras en pantalla, pegadas a la cosa.
+
+1. «Este camión tiene un río al lado… ¡y no saca ni una gota!»
+   PRIMER FOTOGRAMA: todo entero desde el dron: abajo el río, en medio el camión con el mangote dentro del agua, arriba la nave
+   en llamas; dos bomberos apuntan con la lanza y no sale NADA. Etiquetas «RÍO» y, en la lanza, «0 GOTAS».
+2. «Su bomba no es autoaspirante. Y entra siempre en el examen.»
+   El dron baja hacia el camión y su costado se vuelve transparente: dentro se ve la bomba, parada de agua. De ahí sale en
+   grande, encima del camión. Placa «NO ES AUTOASPIRANTE» y sello «SIEMPRE EN EL EXAMEN».
+3. «Otra bomba tiene que cebarla: generalmente, una volumétrica.»
+   A su lado arranca una bomba pequeña de pistón: saca el aire (burbujas) y el agua SUBE por el mangote, del río a la bomba
+   grande, hasta llenarla. Etiquetas «BOMBA DE CEBADO», «VOLUMÉTRICA» y «AIRE FUERA».
+4. «¡Ahora sí! El agua entra por el centro: entrada axial.»
+   El agua entra de frente por el ojo del rodete: flecha azul grande. Placa azul «ENTRADA AXIAL · por el centro».
+5. «El giro la lanza hacia fuera: por eso es centrífuga.»
+   El rodete gira y el agua sale disparada del centro hacia fuera. Placa naranja «CENTRÍFUGA · del centro hacia fuera».
+6. «Sale tangencial, dice la mayoría de temarios.»
+   El agua sale por la boca de la carcasa en voluta, rozando el borde. Etiqueta «TANGENCIAL» con su flecha.
+7. «La trampa: con difusor, también puede salir radial.»
+   Tarjeta roja «⚠ TRAMPA DEL EXAMEN»: la carcasa se transforma en una con difusor y el agua sale recta hacia fuera.
+   «VOLUTA → TANGENCIAL ✓» · «DIFUSOR → TANGENCIAL O RADIAL ✓».
+8. «Caudal y presión: la más adecuada contra el fuego.»
+   El agua corre por la manguera y la lanza SUELTA un chorro enorme sobre la nave: vapor, las llamas bajan. «CAUDAL» y «PRESIÓN».
+9. «Y tú, con la manguera seca… ¿aceleras o cebas? Comenta.»
+   El chorro se corta, la lanza gotea y el fuego vuelve a crecer. Dos bocadillos grandes: «ACELERO» / «CEBO» y «💬 COMENTA».
+10. «¿Cuántas horas perderías organizando el temario? Ya lo hemos hecho por ti. Todo por 75 euros.»
+   Cientos de folios caen revueltos sobre la escena… y se ordenan solos en un temario. Placa «ÉLITE BOMBEROS · 75 €».
+11. «¡Mándaselo a quien oposite contigo!»
+   El dron se aleja: el temario, el camión, el río y el fuego. «📲 MÁNDASELO».
