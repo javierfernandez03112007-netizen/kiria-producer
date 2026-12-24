@@ -2,7 +2,7 @@
 
     /opt/vis/bin/python montaje.py [SALIDA] [v1 v2 …]        sin planos = todos los que ya existan
 Los tiempos de sonidos y golpes van en el reloj de cada clip: si cambia un corte, se recolocan solos.
-De cada plano se usa la mejor versión que haya: _f (final 4.5), _p (3.0 Pro) o _b (borrador a 480p).
+De cada plano se usa la mejor versión que haya: _f (final 4.5), _p (3.0 Pro), _d (borrador con el detalle de las fotos en 2K, detalle.py) o _b (borrador a 480p).
 """
 import hashlib
 import json
@@ -14,6 +14,7 @@ from multiprocessing import Pool
 import cv2
 import numpy as np
 
+import dentro
 from hf import OUT
 from monta import mezcla_final, sonido
 
@@ -38,25 +39,35 @@ PLANOS = {
                     (3.08, AV + 'clic', -8, 1.05), (3.18, GA + 'clic', -8, 1.10), (3.42, CE + 'clunk', -4, 0.75), (3.44, AV + 'impacto', -6, 0.66)],
                golpes=[(0.36, 4), (2.18, 5), (2.44, 7), (3.44, 8)]),
     # bota: el primer segundo va parado
-    'v4': dict(tramos=[(0.85, 4.92, 1.0)], propio=None,
+    'v4': dict(tramos=[(0.85, 4.88, 1.0)], empuje=(1.0, 1.05, .5, .70), propio=None,
                son=[(0.90, AV + 'aire', -9, 0.70), (1.45, RO + 'servo', -11, 0.75), (2.30, 'medicina/golpe', -7, 0.80), (2.45, RO + 'despiece', -7, 0.95), (2.98, CE + 'clunk', -2, 0.66),
                     (3.00, AV + 'impacto', -4, 0.60), (3.10, AV + 'servo', -8, 0.80), (3.36, GA + 'cierre', -4, 0.78), (3.38, RO + 'monta', -7, 0.90), (3.72, RO + 'servo', -9, 0.90),
                     (4.02, AV + 'clic', -8, 0.95), (4.14, GA + 'clic', -8, 0.90), (4.28, 'quimica/encendido', -9, 0.90), (4.55, CE + 'clunk', -6, 0.85)],
                golpes=[(2.99, 9), (3.37, 6), (4.55, 3)]),
-    'v9': dict(tramos=[(0.0, 4.0, 1.0)], propio=None, son=[], golpes=[]),
+    # espalda: las vértebras se cierran en cascada (1,0–1,95), encajan las placas (2,62 y 2,95) y se enciende la línea (3,77)
+    'v9': dict(tramos=[(0.50, 3.05, 1.0), (3.05, 3.66, 2.6), (3.66, 3.98, 1.0)], cola=0.5, empuje=(1.0, 1.08, .5, .42), propio=None,
+               son=[(0.52, RO + 'servo', -11, 0.72), (0.95, AV + 'servo', -11, 0.80)]
+               + [(1.02 + .098 * i, (AV if i % 2 else GA) + 'clic', -9 + .25 * i, .78 + .055 * i) for i in range(10)]
+               + [(1.55, RO + 'despiece', -8, 0.80), (2.02, CE + 'clunk', -7, 0.95), (2.30, AV + 'whoosh', -13, 0.75), (2.62, CE + 'clunk', -2, 0.64), (2.63, AV + 'impacto', -4, 0.58), (2.66, RO + 'monta', -8, 0.85),
+                  (2.95, GA + 'cierre', -4, 0.80), (3.77, 'quimica/encendido', -5, 0.80), (3.78, 'promo_web/focos', -8, 0.72)],
+               golpes=[(2.02, 4), (2.62, 9), (2.95, 5)]),
     # pecho: los 1,5 s del principio van parados y el último 0,3 s se emborrona
     'v5': dict(tramos=[(1.50, 4.75, 1.0)], propio=-6,
                son=[(1.62, 'robo_banco/puerta', -9, 0.80, 1.0), (1.78, RO + 'servo', -8, 0.70), (2.36, CE + 'clunk', -5, 0.78), (2.40, AV + 'servo', -11, 0.85), (2.86, CE + 'clunk', -2, 0.62),
                     (2.87, AV + 'impacto', -3, 0.55), (2.90, RO + 'monta', -8, 0.85), (3.30, GA + 'cierre', -8, 0.95), (3.46, AV + 'clic', -9, 0.90), (3.66, 'quimica/encendido', -9, 0.85),
                     (3.90, 'promo_web/focos', -11, 0.80), (4.15, AV + 'aire', -12, 0.75)],
                golpes=[(2.36, 4), (2.87, 10), (3.30, 4)]),
-    'v6': dict(tramos=[(0.30, 5.87, 1.0)], propio=-6,
+    # casco: al cerrarse (3,87) se corta a dentro (v11) y se vuelve fuera con el fogonazo de la visera (v6b)
+    'v6': dict(tramos=[(0.30, 4.03, 1.0)], propio=-6,
                son=[(0.34, RO + 'despiece', -12, 0.80), (0.70, RO + 'servo', -8, 0.80), (1.10, AV + 'servo', -11, 0.75), (1.92, CE + 'clunk', -4, 0.85), (1.95, RO + 'monta', -7, 0.95),
                     (2.35, AV + 'servo', -10, 0.90), (2.72, GA + 'cierre', -5, 0.80), (2.74, AV + 'impacto', -9, 0.80), (3.00, RO + 'despiece', -8, 0.75), (3.05, AV + 'sube', -13, 0.80),
                     (3.86, CE + 'clunk', -1, 0.60), (3.87, AV + 'impacto', -2, 0.50), (3.90, CE + 'metal', -8, 0.70), (4.08, 'quimica/encendido', -6, 0.75), (4.12, 'promo_web/focos', -8, 0.70),
                     (5.02, RO + 'servo', -13, 0.65), (5.50, AV + 'clic', -12, 0.70)],
                golpes=[(1.93, 4), (2.73, 5), (3.87, 11)]),
-    'v7': dict(tramos=[(0.0, 4.0, 1.0)], propio=None, son=[], golpes=[]),
+    'v7': dict(tramos=[(0.10, 2.94, 1.0)], empuje=(1.0, 1.06, .5, .25), propio=None,
+               son=[(0.12, 'promo_web/focos', -11, 0.75), (0.70, RO + 'servo', -9, 0.80), (0.98, RO + 'despiece', -5, 0.80), (1.14, 'quimica/vapor', -5, 0.80), (1.52, AV + 'servo', -9, 0.80),
+                    (1.72, CE + 'clunk', -3, 0.66), (1.73, AV + 'impacto', -5, 0.60), (1.75, RO + 'monta', -8, 0.85), (2.02, RO + 'servo', -10, 0.65), (2.42, 'quimica/encendido', -7, 0.72)],
+               golpes=[(1.02, 4), (1.73, 8)]),
     'v8': dict(tramos=[(0.40, 3.40, 1.0)], propio=None,
                son=[(0.42, AV + 'jet', -10, 0.85, 1.5), (1.02, RO + 'servo', -8, 0.65), (1.10, AV + 'subida', -8, 1.55, 0.95), (1.60, RO + 'despiece', -10, 0.70), (1.97, AV + 'impacto', 0, 0.42),
                     (1.98, AV + 'jet', -1, 0.72, 2.2), (2.02, AV + 'whoosh_largo', -4, 0.70), (2.55, 'quimica/vapor', -9, 0.60)],
@@ -67,11 +78,18 @@ PLANOS = {
                      (2.85, AV + 'whoosh_largo', -3, 0.62), (3.60, AV + 'impacto', -3, 0.42)],
                 golpes=[(2.16, 9), (3.05, 6)]),
 }
-ORDEN = ['v1', 'v2', 'v3', 'v4', 'v9', 'v5', 'v6', 'v7', 'v8', 'v10']
+PLANOS['v6b'] = dict(PLANOS['v6'], clip='v6', tramos=[(4.03, 5.70, 1.0)])
+PLANOS['v11'] = dict(fotos=1.9, tramos=[], propio=None, golpes=[],
+                     son=[(0.02, 'medicina/golpe', -5, 0.55), (0.13, AV + 'clic', -9, 0.80), (0.20, 'medicina/golpe', -9, 0.50), (0.33, GA + 'clic', -8, 0.75), (0.34, 'quimica/encendido', -9, 0.75), (0.50, RO + 'zumbido', -7, 0.80),
+                          (0.55, AV + 'subida', -10, 1.50, 1.3), (0.72, 'promo_web/focos', -6, 0.68), (1.10, AV + 'brillo', -14, 0.70)])
+ORDEN = ['v1', 'v2', 'v3', 'v4', 'v9', 'v5', 'v6', 'v11', 'v6b', 'v7', 'v8', 'v10']
 
 
 def archivo(n):
-    for s in ('_f', '_p', '_b'):
+    if 'fotos' in PLANOS[n]:
+        return 'c11_fin.png'
+    n = PLANOS[n].get('clip', n)
+    for s in ('_f', '_p', '_d', '_b'):
         if os.path.exists(os.path.join(OUT, n + s + '.mp4')):
             return n + s + '.mp4'
 
@@ -93,14 +111,19 @@ def cuadros(f, a, b, v):
 def plano(n):
     """Monta un plano (cortes y sacudidas) en su propio archivo; si nada ha cambiado, usa el que ya está."""
     p, f = PLANOS[n], archivo(n)
-    firma = hashlib.sha1(json.dumps([f, os.path.getmtime(os.path.join(OUT, f)), p['tramos'], p['golpes'], p.get('blanco'), 4]).encode()).hexdigest()[:12]
+    firma = hashlib.sha1(json.dumps([f, os.path.getmtime(os.path.join(OUT, f)), p['tramos'], p['golpes'], p.get('blanco'), p.get('cola'), p.get('empuje'), 'fotos' in p and [p['fotos'], open(dentro.__file__).read()], 5]).encode()).hexdigest()[:12]
     sal = os.path.join(OUT, 'plano_%s_%s.mp4' % (n, firma))
     if os.path.exists(sal):
         return sal
     cv2.setNumThreads(1)
     enc = subprocess.Popen(['ffmpeg', '-v', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'bgr24', '-s', '%dx%d' % (W, H), '-r', str(FPS), '-i', '-', '-c:v', 'libx264', '-preset', 'medium', '-crf', '14',
                             '-g', str(FPS), '-pix_fmt', 'yuv420p', '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', sal + '.tmp.mp4'], stdin=subprocess.PIPE)
-    rng, t0 = np.random.default_rng(7), 0.0
+    rng, k = np.random.default_rng(7), 0
+    total = max(1, sum(largo(*x) for x in p['tramos']) + int(round(p.get('cola', 0) * FPS)) - 1)
+    emp = p.get('empuje', (1.0, 1.0, .5, .5))
+    if 'fotos' in p:
+        for im in dentro.cuadros_dentro(p['fotos']):
+            enc.stdin.write(im.tobytes())
     for a, b, v in p['tramos']:
         gol = [((g - a) / v, px) for g, px in p['golpes'] if a - 1e-6 <= g < b]
         i, ult = 0, None
@@ -108,18 +131,21 @@ def plano(n):
             if i >= largo(a, b, v):
                 break
             ult = im
-            enc.stdin.write(trata(im, i / FPS, gol, rng).tobytes())
-            i += 1
+            enc.stdin.write(trata(im, i / FPS, gol, rng, emp, k / total).tobytes())
+            i, k = i + 1, k + 1
         while i < largo(a, b, v):                           # por si el tramo se queda un fotograma corto
-            enc.stdin.write(trata(ult, i / FPS, gol, rng).tobytes())
-            i += 1
+            enc.stdin.write(trata(ult, i / FPS, gol, rng, emp, k / total).tobytes())
+            i, k = i + 1, k + 1
+    for i in range(int(round(p.get('cola', 0) * FPS))):     # el último fotograma aguanta mientras la cámara sigue avanzando
+        enc.stdin.write(trata(ult, 9, [], rng, emp, k / total).tobytes())
+        k += 1
     if 'blanco' in p:
         for im in entra_en_la_luz(*p['blanco']):
             enc.stdin.write(im.tobytes())
     enc.stdin.close()
     enc.wait()
     for v in os.listdir(OUT):
-        if v.startswith('plano_%s_' % n) and not v.endswith('.tmp.mp4'):
+        if v.startswith('plano_%s_' % n) and not v.endswith('.tmp.mp4') and len(v) == len(os.path.basename(sal)):
             os.remove(os.path.join(OUT, v))
     os.rename(sal + '.tmp.mp4', sal)
     return sal
@@ -152,6 +178,12 @@ def haz(sal, cuales):
             son += [(t0 + (e[0] - a) / v, *e[1:]) for e in p['son'] if a - 1e-6 <= e[0] < b]
             segs.append((f, a, a + largo(a, b, v) * v / FPS, v, p['propio'] if v == 1.0 else None))
             t0 += largo(a, b, v) / FPS
+        for d in (p.get('cola'), p.get('fotos')):
+            if d:
+                if 'fotos' in p:
+                    son += [(t0 + e[0], *e[1:]) for e in p['son']]
+                segs.append((f, 0, int(round(d * FPS)) / FPS, 1.0, None))
+                t0 += int(round(d * FPS)) / FPS
         if 'blanco' in p:
             t0 += int(round(p['blanco'][1] * FPS)) / FPS
         print('%-4s %-10s hasta %.2f s' % (n, f, t0))
@@ -162,13 +194,16 @@ def haz(sal, cuales):
     return mezcla_final(tmp, sal, t0)
 
 
-def trata(im, t, gol, rng):
+def trata(im, t, gol, rng, emp=(1, 1, .5, .5), u=0.0):
+    """Avance lento de cámara (emp: zoom inicial, final y punto al que va) y sacudida en cada golpe (amplía un poco para no enseñar el borde)."""
+    z, dx, dy = emp[0] + (emp[1] - emp[0]) * u, 0.0, 0.0
     a = sum(px * np.exp(-(t - g) / 0.07) for g, px in gol if 0 <= t - g < 0.4)
-    if a > 0.25:                                            # sacudida: amplía un poco para no enseñar el borde y tiembla lo que dura el golpe
-        z = 1.004 + a * 0.0016
+    if a > 0.25:
+        z *= 1.004 + a * 0.0016
         dx, dy = rng.uniform(-1, 1) * a, rng.uniform(-0.4, 1) * a
-        im = cv2.warpAffine(im, np.float32([[z, 0, W / 2 * (1 - z) + dx], [0, z, H / 2 * (1 - z) + dy]]), (W, H), flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE)
-    return im
+    if z == 1.0:
+        return im
+    return cv2.warpAffine(im, np.float32([[z, 0, W * emp[2] * (1 - z) + dx], [0, z, H * emp[3] * (1 - z) + dy]]), (W, H), flags=cv2.INTER_CUBIC, borderMode=cv2.BORDER_REPLICATE)
 
 
 if __name__ == '__main__':

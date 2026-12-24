@@ -100,7 +100,7 @@ def mezcla_final(tmp, nombre, dur, lufs=-15):
     au = ['-f', 'f32le', '-ac', '2', '-ar', str(SR), '-i', tmp + '.f32']
     r = subprocess.run(['ffmpeg', '-hide_banner', *au, '-af', 'loudnorm=I=%d:TP=-1.5:LRA=11:print_format=json' % lufs, '-f', 'null', '-'], capture_output=True, text=True)
     d = json.loads(re.search(r'\{[^{}]+\}', r.stderr[r.stderr.rfind('{'):]).group(0))
-    af = 'loudnorm=I=%d:TP=-1.5:LRA=11:measured_I=%s:measured_TP=%s:measured_LRA=%s:measured_thresh=%s:offset=%s:linear=true' % (
+    af = 'loudnorm=I=%d:TP=-1.5:LRA=11:measured_I=%s:measured_TP=%s:measured_LRA=%s:measured_thresh=%s:offset=%s:linear=true,alimiter=limit=0.72:attack=1.5:release=70:level=false' % (
         lufs, d['input_i'], d['input_tp'], d['input_lra'], d['input_thresh'], d['target_offset'])
     sal = os.path.join(OUT, '..', nombre + '.mp4')
     corre('-i', tmp + '.mp4', *au, '-map', '0:v', '-map', '1:a', '-c:v', 'copy', '-af', af, '-ar', str(SR), '-c:a', 'aac', '-b:a', '256k', '-movflags', '+faststart', '-shortest', sal)

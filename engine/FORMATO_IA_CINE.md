@@ -16,6 +16,9 @@ da: personas de verdad, piel, metal, humo, telas. Se paga por uso, así que **an
 5. **Montaje** (`montaje.py`): 24 fps (cine; no interpolar a 60), corte en el golpe, sacudida de cámara en cada encaje, un sonido de la biblioteca por suceso en su
    instante exacto y el mismo ambiente bajo en todos los planos. −15 LUFS. Los tiempos van en el reloj de cada clip: cambiar un corte no descoloca nada.
 
+6. **Trucos que no gastan:** `detalle.py` lleva el detalle fino de las fotos en 2K a un borrador de 480p (se ve casi como el final de pago); `dentro.py` hace un plano con dos fotos (luz apagada y
+   encendida, parpadeo y avance de cámara con profundidad) por 0,02 $.
+
 ## Qué modelo para qué (precios del 24-12-2026, cuenta de Javi)
 | Para | Modelo | Precio |
 |---|---|---|

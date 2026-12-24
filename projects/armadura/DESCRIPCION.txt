@@ -6,7 +6,7 @@ La llamo con la mano y llega pieza a pieza: el antebrazo se abre y se cierra, la
 
 👇 Mándaselo a quien se la pondría ahora mismo.
 
-🎬 Vídeo hecho con inteligencia artificial a partir de fotos mías. La armadura es un diseño propio y no existe (todavía).
+🎬 Vídeo hecho con inteligencia artificial a partir de fotos mías. La armadura se llama VÉRTEBRA (por la espalda, que se cierra hueso a hueso), es un diseño propio y no existe… todavía.
 
 #armadura #inteligenciaartificial #ia #efectosespeciales #cienciaficcion #tecnologia #robot #vfx #cine #kiriaai
 
@@ -24,5 +24,8 @@ La llamo y se pone sola 🔴🤖 ¿Qué pieza te pondrías primero?
 
 - En las dos redes hay que activar la etiqueta de contenido hecho con IA (Instagram: «Información de IA»; TikTok: «Contenido generado por IA»):
   sale una persona real en una escena que no ha ocurrido.
+- Vídeo: out/armadura.mp4 (40,5 s, 1080 × 1920, 24 fps como el cine, −14,9 LUFS). 12 planos: las piezas flotando → antebrazo → brazo derecho → bota → espalda → pecho →
+  casco → dentro del casco → visera encendida → traje completo → despegue → vuelo; al final entra en la luz de la visera y vuelve a empezar.
+- «VÉRTEBRA» es un nombre propuesto: se puede cambiar.
 - Sin voz ni texto en pantalla: solo sonidos. Si se añade una canción, bajar el sonido del vídeo a la mitad, no quitarlo (los golpes marcan el ritmo).
 - Diseño propio de la armadura (rojo y acero, líneas blancas, visera en banda). No usar nombres ni música de películas de superhéroes.

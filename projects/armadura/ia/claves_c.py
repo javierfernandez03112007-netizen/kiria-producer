@@ -95,6 +95,13 @@ CLAVES['c10_fin'] = (M, 'Extreme macro photograph, front view, perfectly centred
 CLAVES['c7_fin'] = (M, 'Edit image 1. Keep the same photograph: same armour, same body, same framing, same black background, same overhead light, haze and grain. Only change this: he has raised his head and now looks straight into the '
                        'lens, the wide white visor band glows brighter and spills white light on the chest and shoulders, all the thin white light lines are brighter, both fists are clenched tighter and more thin steam leaves the '
                        'shoulder joints. Same helmet, one single wide visor band.', ['c7_ini', 'c6_fin4'])
+# dentro del casco: la cara iluminada solo por la visera
+CLAVES['c11_ini'] = (M, 'Cinematic photograph, extreme close-up from inside a closed helmet, front view, vertical picture. The face of %s (face from images 1 to 3) fills the picture from the eyebrows to the chin, framed by the dark inside of the '
+                        'helmet: black padding, brushed steel ribs, tiny screws and thin cables, out of focus at the edges. The only light is a soft white glow coming from the visor in front of him, low and even, with a clean '
+                        'horizontal white reflection in both eyes; everything else falls into deep black. Calm, determined look straight into the lens, mouth closed. True skin texture with pores. %s.' % (QUIEN, CAMARA),
+                     ['@cara_frente', '@cara_34_izq', '@cara_34_der', 'c6_k'])
+CLAVES['c11_fin'] = (M, 'Edit image 1. Keep exactly the same photograph: same man, same face, same framing, same helmet interior, same grain. Only change the light and the look: the white glow of the visor is now much stronger, it lights the '
+                        'whole face, the reflections in the eyes are brighter, thin white light lines along the steel ribs of the helmet are on, and he narrows his eyes slightly with the hint of a smile.', ['c11_ini'])
 CARA_EXACTA = ('Edit image 1. Keep the same photograph: identical composition, camera, pose, body proportions, armour parts, clothes, black background, hard overhead cinema light, shadows, haze and grain. Only refine the face so that it is '
                'exactly the man of images 2 to 4: %s. Same head size, same head angle, same light on the face as in image 1. %s.' % (QUIEN, CAMARA))
 for _n in ('c3', 'c5', 'c1'):

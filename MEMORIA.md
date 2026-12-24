@@ -883,7 +883,7 @@ datos oficiales, respuesta al final y pregunta de bando al cierre («¿abogado o
   fotograma oscuro de `oscuro()`) y `brillo.py` un único fotograma negro (7,35 s, el corte de «SIN ENCHUFE» a «SIN CABLE»); la franja de
   subtítulos, limpia en el vídeo montado.
   Entregado el 24-12-2026: `out/carretera.mp4` (68,3 s, 1080 × 1920, 60 fps, −15,1 LUFS), `out/portada.jpg`, `out/miniatura.jpg` y `DESCRIPCION.txt`.
-- **La armadura que llega volando (`projects/armadura/`, encargo del 24-12-2026, EN CURSO).** Javi: 45 s, sin voz (solo sonidos), fondo negro, luz blanca
+- **«VÉRTEBRA», la armadura que llega volando (`projects/armadura/`, entregada el 24-12-2026, pendiente del visto bueno de Javi: `out/armadura.mp4`, 40,5 s, 24 fps, −14,9 LUFS, portada, miniatura y `DESCRIPCION.txt`).** Javi: 45 s, sin voz (solo sonidos), fondo negro, luz blanca
   desde arriba, él de pie; el traje llega volando pieza a pieza, se abre, le encaja y se cierra; el casco se cierra sobre su cara y sale volando.
   - **Rechazado: el muñeco 3D** («Eso no es real… que no sea un maniquí»). El modelo de Blender (`blender/`) queda solo como referencia del diseño del traje.
   - **Decidido por Javi: «IA con mis fotos, sin grabarme»**, con Higgsfield. Sus fotos y su vídeo de 360° se suben SOLO ahí y solo para este vídeo; nunca al repo ni a otras máquinas.
@@ -904,6 +904,13 @@ datos oficiales, respuesta al final y pregunta de bando al cierre («¿abogado o
     `out/ia/` (no están en el repo; los textos sí, `ia/claves_*.py`): `g0_m` gancho, `c2_a → c2_finm` antebrazo, `c3_m` brazo derecho, `c4_ini` bota, `c5_a → c5_z` pecho, `c6_k → c6_fin4` casco.
   - **Textos:** lo que sale `nsfw` o `failed` no se cobra (a veces el filtro se equivoca: se redacta de otra forma, «se pone una manga protectora»); decir «una sola visera», «una sola pieza de cada»; nada de
     suelo «satinado» (sale tela). Error 500 al pedir: repetir la misma petición con su `Idempotency-Key` (lo hace `hf.py`).
+  - **Vídeo a mitad de precio: Kling 3.0 Pro directo a 1080p, sin sonido (0,096 $/s)**, con foto inicial y final (`video.py pro vN`): misma calidad a la vista que borrador + final de Kling 4.5 (0,246 $/s). Es lo que se usa por
+    defecto; los de 4.5 traen su propio sonido sincronizado (zumbido y clics, sin música). Suelen ir parados el primer segundo: se corta o se acelera en `montaje.py`.
+  - **Todos los planos hechos con los 5 $** (gastado: 4,983 $): gancho `v1_b`, antebrazo `v2_f`, brazo `v3_p`, bota `v4_p`, espalda `v9_p`, pecho `v5_b`, casco `v6_b`, dentro del casco (dos fotos, `dentro.py`), traje completo `v7_p`, despegue
+    `v8_p` y vuelo `v10_p`. Fotos clave que faltaban en la lista: `c3_m → c3_fin`, `c4_ini → c4_fin2`, `c9_a → c9_z`, `c7_ini → c7_fin`, `c8_ini → c8_fin`, `c10_ini → c10_fin`, `c11_ini`/`c11_fin`.
+  - **Nitidez gratis para los borradores a 480p (`detalle.py`):** el detalle fino (pelo, poros, tornillos) se saca de las fotos clave en 2K y se coloca en cada fotograma con flujo óptico, solo donde coinciden. Evita pagar el final (≈ 3 $).
+  - **Plano casi gratis con dos fotos (`dentro.py`, 0,02 $):** misma foto con la luz apagada y encendida + parpadeo de luz + avance de cámara con profundidad. Sirve para caras quietas, objetos y encendidos.
+  - **Montaje (`montaje.py`):** 24 fps (cine), sin texto (la frase tapaba el casco), un sonido de la biblioteca por encaje, sacudida de cámara en cada golpe, −15 LUFS; al final entra en la luz de la visera y vuelve a empezar.
 - **«El niño del molino» (`projects/molino/`, 20-12-2026; William Kamkwamba, Malawi 2002), formato historia real (`FORMATO_HISTORIA_REAL`).**
   Javi eligió «el del niño» (historia que despierte sentimientos), aprobó el guion de 11 frases y mandó su MP3 (Danny v4): «Que sea guapo y
   súper realista pero tarde poco poco»; después: «que sea realista, y las figuras no se atraviesen entre sí». Escena three.js con el kit de
