@@ -2,583 +2,583 @@
  {
   "text": "Dos mangueras llegan a la bomba… y una está suelta.",
   "start": 0.0,
-  "end": 3.398,
+  "end": 2.793,
   "words": [
    {
     "w": "Dos",
     "start": 0.0,
-    "end": 0.199
+    "end": 0.278
    },
    {
     "w": "mangueras",
-    "start": 0.199,
-    "end": 0.715
+    "start": 0.278,
+    "end": 0.763
    },
    {
     "w": "llegan",
-    "start": 0.715,
-    "end": 1.072
+    "start": 0.763,
+    "end": 1.041
    },
    {
     "w": "a",
-    "start": 1.072,
-    "end": 1.271
+    "start": 1.041,
+    "end": 1.11
    },
    {
     "w": "la",
-    "start": 1.271,
-    "end": 1.47
+    "start": 1.11,
+    "end": 1.249
    },
    {
     "w": "bomba…",
-    "start": 1.47,
-    "end": 1.827
+    "start": 1.249,
+    "end": 1.691
    },
    {
     "w": "y",
-    "start": 2.127,
-    "end": 2.326
+    "start": 1.691,
+    "end": 1.874
    },
    {
     "w": "una",
-    "start": 2.326,
-    "end": 2.683
+    "start": 1.874,
+    "end": 2.151
    },
    {
     "w": "está",
-    "start": 2.683,
-    "end": 3.041
+    "start": 2.151,
+    "end": 2.359
    },
    {
     "w": "suelta.",
-    "start": 3.041,
-    "end": 3.398
+    "start": 2.359,
+    "end": 2.793
    }
   ]
  },
  {
   "text": "¿Se escapa el agua? Comenta sí o no: la respuesta, al final.",
-  "start": 3.848,
-  "end": 7.883,
+  "start": 3.157,
+  "end": 6.887,
   "words": [
    {
     "w": "¿Se",
-    "start": 3.848,
-    "end": 4.047
+    "start": 3.157,
+    "end": 3.261
    },
    {
     "w": "escapa",
-    "start": 4.047,
-    "end": 4.563
+    "start": 3.261,
+    "end": 3.608
    },
    {
     "w": "el",
-    "start": 4.563,
-    "end": 4.762
+    "start": 3.608,
+    "end": 3.817
    },
    {
     "w": "agua?",
-    "start": 4.762,
-    "end": 5.119
+    "start": 3.817,
+    "end": 4.32
    },
    {
     "w": "Comenta",
-    "start": 5.219,
-    "end": 5.735
+    "start": 4.32,
+    "end": 4.788
    },
    {
     "w": "sí",
-    "start": 5.735,
-    "end": 5.934
+    "start": 4.788,
+    "end": 4.996
    },
    {
     "w": "o",
-    "start": 5.934,
-    "end": 6.133
+    "start": 4.996,
+    "end": 5.135
    },
    {
     "w": "no:",
-    "start": 6.133,
-    "end": 6.331
+    "start": 5.135,
+    "end": 5.578
    },
    {
     "w": "la",
-    "start": 6.511,
-    "end": 6.71
+    "start": 5.578,
+    "end": 5.76
    },
    {
     "w": "respuesta,",
-    "start": 6.71,
-    "end": 7.226
+    "start": 5.76,
+    "end": 6.384
    },
    {
     "w": "al",
-    "start": 7.326,
-    "end": 7.525
+    "start": 6.384,
+    "end": 6.592
    },
    {
     "w": "final.",
-    "start": 7.525,
-    "end": 7.883
+    "start": 6.592,
+    "end": 6.887
    }
   ]
  },
  {
   "text": "La clave es la válvula. Hay cuatro:",
-  "start": 8.333,
-  "end": 10.459,
+  "start": 7.286,
+  "end": 9.255,
   "words": [
    {
     "w": "La",
-    "start": 8.333,
-    "end": 8.532
+    "start": 7.286,
+    "end": 7.425
    },
    {
     "w": "clave",
-    "start": 8.532,
-    "end": 8.889
+    "start": 7.425,
+    "end": 7.772
    },
    {
     "w": "es",
-    "start": 8.889,
-    "end": 9.088
+    "start": 7.772,
+    "end": 7.911
    },
    {
     "w": "la",
-    "start": 9.088,
-    "end": 9.287
+    "start": 7.911,
+    "end": 8.05
    },
    {
     "w": "válvula.",
-    "start": 9.287,
-    "end": 9.803
+    "start": 8.05,
+    "end": 8.778
    },
    {
     "w": "Hay",
-    "start": 9.903,
-    "end": 10.102
+    "start": 8.778,
+    "end": 8.952
    },
    {
     "w": "cuatro:",
-    "start": 10.102,
-    "end": 10.459
+    "start": 8.952,
+    "end": 9.255
    }
   ]
  },
  {
   "text": "Mariposa: aspiración cisterna y exterior; cuarto de vuelta, rápida, generalmente.",
-  "start": 10.909,
-  "end": 16.313,
+  "start": 9.628,
+  "end": 14.165,
   "words": [
    {
     "w": "Mariposa:",
-    "start": 10.909,
-    "end": 11.584
+    "start": 9.628,
+    "end": 10.461
    },
    {
     "w": "aspiración",
-    "start": 11.764,
-    "end": 12.439
+    "start": 10.461,
+    "end": 10.895
    },
    {
     "w": "cisterna",
-    "start": 12.439,
-    "end": 12.955
+    "start": 10.895,
+    "end": 11.45
    },
    {
     "w": "y",
-    "start": 12.955,
-    "end": 13.154
+    "start": 11.45,
+    "end": 11.589
    },
    {
     "w": "exterior;",
-    "start": 13.154,
-    "end": 13.67
+    "start": 11.589,
+    "end": 12.283
    },
    {
     "w": "cuarto",
-    "start": 13.85,
-    "end": 14.207
+    "start": 12.283,
+    "end": 12.56
    },
    {
     "w": "de",
-    "start": 14.207,
-    "end": 14.406
+    "start": 12.56,
+    "end": 12.63
    },
    {
     "w": "vuelta,",
-    "start": 14.406,
-    "end": 14.764
+    "start": 12.63,
+    "end": 13.115
    },
    {
     "w": "rápida,",
-    "start": 14.864,
-    "end": 15.38
+    "start": 13.115,
+    "end": 13.601
    },
    {
     "w": "generalmente.",
-    "start": 15.48,
-    "end": 16.313
+    "start": 13.601,
+    "end": 14.165
    }
   ]
  },
  {
   "text": "Bola: maneral de cuarto de vuelta. En línea con la conducción, abierta; perpendicular, cerrada.",
-  "start": 16.763,
-  "end": 22.745,
+  "start": 14.642,
+  "end": 19.942,
   "words": [
    {
     "w": "Bola:",
-    "start": 16.763,
-    "end": 17.12
+    "start": 14.642,
+    "end": 15.267
    },
    {
     "w": "maneral",
-    "start": 17.3,
-    "end": 17.817
+    "start": 15.267,
+    "end": 15.683
    },
    {
     "w": "de",
-    "start": 17.817,
-    "end": 18.015
+    "start": 15.683,
+    "end": 15.822
    },
    {
     "w": "cuarto",
-    "start": 18.015,
-    "end": 18.373
+    "start": 15.822,
+    "end": 16.099
    },
    {
     "w": "de",
-    "start": 18.373,
-    "end": 18.572
+    "start": 16.099,
+    "end": 16.169
    },
    {
     "w": "vuelta.",
-    "start": 18.572,
-    "end": 18.929
+    "start": 16.169,
+    "end": 16.759
    },
    {
     "w": "En",
-    "start": 19.029,
-    "end": 19.228
+    "start": 16.759,
+    "end": 16.863
    },
    {
     "w": "línea",
-    "start": 19.228,
-    "end": 19.585
+    "start": 16.863,
+    "end": 17.14
    },
    {
     "w": "con",
-    "start": 19.585,
-    "end": 19.784
+    "start": 17.14,
+    "end": 17.279
    },
    {
     "w": "la",
-    "start": 19.784,
-    "end": 19.983
+    "start": 17.279,
+    "end": 17.348
    },
    {
     "w": "conducción,",
-    "start": 19.983,
-    "end": 20.499
+    "start": 17.348,
+    "end": 17.999
    },
    {
     "w": "abierta;",
-    "start": 20.599,
-    "end": 21.115
+    "start": 17.999,
+    "end": 18.693
    },
    {
     "w": "perpendicular,",
-    "start": 21.295,
-    "end": 22.129
+    "start": 18.693,
+    "end": 19.5
    },
    {
     "w": "cerrada.",
-    "start": 22.229,
-    "end": 22.745
+    "start": 19.5,
+    "end": 19.942
    }
   ]
  },
  {
   "text": "Asiento o globo: husillo y volante, apertura y cierre lento.",
-  "start": 23.195,
-  "end": 27.367,
+  "start": 20.41,
+  "end": 23.975,
   "words": [
    {
     "w": "Asiento",
-    "start": 23.195,
-    "end": 23.711
+    "start": 20.41,
+    "end": 20.887
    },
    {
     "w": "o",
-    "start": 23.711,
-    "end": 23.91
+    "start": 20.887,
+    "end": 21.026
    },
    {
     "w": "globo:",
-    "start": 23.91,
-    "end": 24.267
+    "start": 21.026,
+    "end": 21.642
    },
    {
     "w": "husillo",
-    "start": 24.447,
-    "end": 24.964
+    "start": 21.642,
+    "end": 21.824
    },
    {
     "w": "y",
-    "start": 24.964,
-    "end": 25.162
+    "start": 21.824,
+    "end": 22.137
    },
    {
     "w": "volante,",
-    "start": 25.162,
-    "end": 25.678
+    "start": 22.137,
+    "end": 22.683
    },
    {
     "w": "apertura",
-    "start": 25.778,
-    "end": 26.453
+    "start": 22.683,
+    "end": 23.108
    },
    {
     "w": "y",
-    "start": 26.453,
-    "end": 26.652
+    "start": 23.108,
+    "end": 23.247
    },
    {
     "w": "cierre",
-    "start": 26.652,
-    "end": 27.01
+    "start": 23.247,
+    "end": 23.663
    },
    {
     "w": "lento.",
-    "start": 27.01,
-    "end": 27.367
+    "start": 23.663,
+    "end": 23.975
    }
   ]
  },
  {
   "text": "Clapeta o antirretorno: abre en un solo sentido.",
-  "start": 27.817,
-  "end": 31.174,
+  "start": 24.383,
+  "end": 27.011,
   "words": [
    {
     "w": "Clapeta",
-    "start": 27.817,
-    "end": 28.333
+    "start": 24.383,
+    "end": 24.843
    },
    {
     "w": "o",
-    "start": 28.333,
-    "end": 28.532
+    "start": 24.843,
+    "end": 24.982
    },
    {
     "w": "antirretorno:",
-    "start": 28.532,
-    "end": 29.366
+    "start": 24.982,
+    "end": 25.892
    },
    {
     "w": "abre",
-    "start": 29.546,
-    "end": 29.903
+    "start": 25.892,
+    "end": 26.161
    },
    {
     "w": "en",
-    "start": 29.903,
-    "end": 30.102
+    "start": 26.161,
+    "end": 26.3
    },
    {
     "w": "un",
-    "start": 30.102,
-    "end": 30.3
+    "start": 26.3,
+    "end": 26.439
    },
    {
     "w": "solo",
-    "start": 30.3,
-    "end": 30.658
+    "start": 26.439,
+    "end": 26.716
    },
    {
     "w": "sentido.",
-    "start": 30.658,
-    "end": 31.174
+    "start": 26.716,
+    "end": 27.011
    }
   ]
  },
  {
   "text": "Y la bifurcación colectora de la bomba es de este tipo: entra, pero no vuelve. ¡No se escapa!",
-  "start": 31.624,
-  "end": 37.803,
+  "start": 27.436,
+  "end": 32.389,
   "words": [
    {
     "w": "Y",
-    "start": 31.624,
-    "end": 31.823
+    "start": 27.436,
+    "end": 27.537
    },
    {
     "w": "la",
-    "start": 31.823,
-    "end": 32.021
+    "start": 27.537,
+    "end": 27.637
    },
    {
     "w": "bifurcación",
-    "start": 32.021,
-    "end": 32.696
+    "start": 27.637,
+    "end": 28.104
    },
    {
     "w": "colectora",
-    "start": 32.696,
-    "end": 33.371
+    "start": 28.104,
+    "end": 28.521
    },
    {
     "w": "de",
-    "start": 33.371,
-    "end": 33.57
+    "start": 28.521,
+    "end": 28.59
    },
    {
     "w": "la",
-    "start": 33.57,
-    "end": 33.769
+    "start": 28.59,
+    "end": 28.66
    },
    {
     "w": "bomba",
-    "start": 33.769,
-    "end": 34.126
+    "start": 28.66,
+    "end": 29.006
    },
    {
     "w": "es",
-    "start": 34.126,
-    "end": 34.325
+    "start": 29.006,
+    "end": 29.145
    },
    {
     "w": "de",
-    "start": 34.325,
-    "end": 34.524
+    "start": 29.145,
+    "end": 29.284
    },
    {
     "w": "este",
-    "start": 34.524,
-    "end": 34.881
+    "start": 29.284,
+    "end": 29.492
    },
    {
     "w": "tipo:",
-    "start": 34.881,
-    "end": 35.239
+    "start": 29.492,
+    "end": 30.073
    },
    {
     "w": "entra,",
-    "start": 35.419,
-    "end": 35.776
+    "start": 30.073,
+    "end": 30.611
    },
    {
     "w": "pero",
-    "start": 35.876,
-    "end": 36.234
+    "start": 30.611,
+    "end": 30.811
    },
    {
     "w": "no",
-    "start": 36.234,
-    "end": 36.432
+    "start": 30.811,
+    "end": 30.949
    },
    {
     "w": "vuelve.",
-    "start": 36.432,
-    "end": 36.79
+    "start": 30.949,
+    "end": 31.574
    },
    {
     "w": "¡No",
-    "start": 36.89,
-    "end": 37.088
+    "start": 31.574,
+    "end": 31.852
    },
    {
     "w": "se",
-    "start": 37.088,
-    "end": 37.287
+    "start": 31.852,
+    "end": 31.99
    },
    {
     "w": "escapa!",
-    "start": 37.287,
-    "end": 37.803
+    "start": 31.99,
+    "end": 32.389
    }
   ]
  },
  {
   "text": "No necesitas veinte libros ni cinco academias. Élite Bomberos: todo el temario por 75 euros.",
-  "start": 38.253,
-  "end": 45.733,
+  "start": 32.745,
+  "end": 38.149,
   "words": [
    {
     "w": "No",
-    "start": 38.253,
-    "end": 38.493
+    "start": 32.745,
+    "end": 32.823
    },
    {
     "w": "necesitas",
-    "start": 38.493,
-    "end": 39.333
+    "start": 32.823,
+    "end": 33.309
    },
    {
     "w": "veinte",
-    "start": 39.333,
-    "end": 39.773
+    "start": 33.309,
+    "end": 33.656
    },
    {
     "w": "libros",
-    "start": 39.773,
-    "end": 40.213
+    "start": 33.656,
+    "end": 34.003
    },
    {
     "w": "ni",
-    "start": 40.213,
-    "end": 40.453
+    "start": 34.003,
+    "end": 34.142
    },
    {
     "w": "cinco",
-    "start": 40.453,
-    "end": 40.893
+    "start": 34.142,
+    "end": 34.35
    },
    {
     "w": "academias.",
-    "start": 40.893,
-    "end": 41.733
+    "start": 34.35,
+    "end": 35.2
    },
    {
     "w": "Élite",
-    "start": 41.833,
-    "end": 42.473
+    "start": 35.2,
+    "end": 35.599
    },
    {
     "w": "Bomberos:",
-    "start": 42.473,
-    "end": 43.113
+    "start": 35.599,
+    "end": 36.163
    },
    {
     "w": "todo",
-    "start": 43.293,
-    "end": 43.733
+    "start": 36.163,
+    "end": 36.362
    },
    {
     "w": "el",
-    "start": 43.733,
-    "end": 43.973
+    "start": 36.362,
+    "end": 36.501
    },
    {
     "w": "temario",
-    "start": 43.973,
-    "end": 44.613
+    "start": 36.501,
+    "end": 36.987
    },
    {
     "w": "por",
-    "start": 44.613,
-    "end": 44.853
+    "start": 36.987,
+    "end": 37.126
    },
    {
     "w": "75",
-    "start": 44.853,
-    "end": 45.293
+    "start": 37.126,
+    "end": 37.75
    },
    {
     "w": "euros.",
-    "start": 45.293,
-    "end": 45.733
+    "start": 37.75,
+    "end": 38.149
    }
   ]
  }
