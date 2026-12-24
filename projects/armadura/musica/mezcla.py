@@ -109,32 +109,37 @@ def familia(a):
 
 
 def mezcla(m, cola=2.8):
-    corte, luz, fogo, desp, fin = (m[k] for k in ('corte', 'luz', 'fogonazo', 'despegue', 'final'))
-    n = int((fin + 3.2) * SR)
+    corte, luz, fogo, desp, fin, ace, letras = (m.get(k) for k in ('corte', 'luz', 'fogonazo', 'despegue', 'final', 'acento', 'letras'))
+    ult = letras or fin
+    n = int((ult + 3.2) * SR)
     with Pool(4) as p:
         r = [v for v in p.map(familia, [(k, f, n, desp, fin) for k, f in enumerate(M)], chunksize=1) if v is not None]
     seco, moj, h = sum(v[0] for v in r), sum(v[1] for v in r), sala()
     x = seco + .95 * filtro(np.stack([fftconvolve(moj[:, c], h[:, c])[:n] for c in (0, 1)], 1), 'high', 70)
-    x += sum(bum(t, n, g=g, dur=d) for t, g, d in ((corte, .30, 1.1), (fogo, .22, 1.2), (desp, .46, 2.0), (fin, .46, 2.0)))[:, None]
+    x += sum(bum(t, n, g=g, dur=d) for t, g, d in ((corte, .30, 1.1), (fogo, .22, 1.2), (desp, .46, 2.0), (fin, .50, 2.2), *([(ace, .44, 1.8)] if ace else []), *([(letras, .20, 1.4)] if letras else [])))[:, None]
     x = x + filtro(x, 'high', 5000, 1) * (10 ** (-3 / 20) - 1)
     # el arco de menos a más: el principio no queda enterrado, la subida se contiene y el despegue es lo más fuerte
     t = np.arange(n) / SR
     e = np.sqrt(np.convolve((x ** 2).mean(1)[::64], np.ones(150) / 150, 'same'))
     x = x * np.interp(np.arange(n), np.arange(len(e)) * 64, np.minimum(1, (.20 / np.maximum(e, 1e-6)) ** .30))[:, None]
-    x = x * 10 ** (np.interp(t, [0, 6, 13, 20, corte - .3, corte, luz, fogo, desp - .15, desp, fin + 3], [4.0, 2.5, .5, -2.2, -2.2, 0, -1.5, -1.0, -.8, 1.4, 1.4]) / 20)[:, None]
+    x = x * 10 ** (np.interp(t, [0, 6, 13, 20, corte - .3, corte, luz, fogo, desp - .15, desp, ult + 3], [4.0, 2.5, .5, -2.2, -2.2, 0, -1.5, -1.0, -.8, 1.4, 1.4]) / 20)[:, None]
     # aire antes de los dos golpes grandes y silencio de verdad dentro del casco (solo se oye el latido de los efectos)
     q = [(0, 0), (corte - .11, 0), (corte - .08, -12), (corte - .006, -12), (corte, 1.5), (corte + .12, 0), (corte + .42, -26), (luz - .02, -26), (luz + .02, 0), (desp - .20, 0), (desp - .16, -20), (desp - .006, -20), (desp, 2.5),
          (desp + .35, 0), (n / SR, 0)]
+    q += [p for g, h in ((ace, 1.5), (fin if letras else None, 2.0)) if g for p in ((g - .13, 0), (g - .10, -14), (g - .006, -14), (g, h), (g + .3, 0))]
+    q.sort()
     x = x * 10 ** (np.interp(t, *zip(*q)) / 20)[:, None]
-    x = limita((np.tanh(x * .8) / .8).astype(np.float32))[:int((fin + cola) * SR)]
+    x = limita((np.tanh(x * .8) / .8).astype(np.float32))[:int((ult + cola) * SR)]
     k = int(1.2 * SR)
     x[-k:] *= np.linspace(1, 0, k)[:, None] ** 1.5
     return x
 
 
 if __name__ == '__main__':
-    o = partitura.compone()
-    print({k: round(v, 2) for k, v in o.marcas.items()})
+    v = 1 if '--v1' in sys.argv else 2
+    o = partitura.compone(**partitura.VERSIONES[v])
+    print({k: round(x, 3) for k, x in o.marcas.items() if x})
+    CARPETA, SALIDA = (CARPETA + '_1', SALIDA) if v == 1 else (CARPETA + '_2', SALIDA.replace('.mp3', '_2.mp3'))
     if '--solo-mezcla' not in sys.argv:
         partitura.toca(o, CARPETA)
     x = mezcla(o.marcas)

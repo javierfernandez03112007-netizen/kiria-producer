@@ -1,9 +1,10 @@
 """Banda sonora original de VÉRTEBRA: partitura propia (melodía, armonía y ritmo escritos aquí), de menos a más, encajada en el montaje.
 
-Sol menor, 100 pulsos por minuto (pulso = 0,6 s, compás = 2,4 s). Dos partes con un corte en medio:
-  A · 11 compases (0 → 26,4 s): nota tenida y latido → cuerdas en ostinato → tambores → metales → redoble; corta en seco cuando se cierra el casco.
+Sol menor. Dos partes con un corte en medio, y un montaje por versión del vídeo (VERSIONES):
+  A · 11 compases: nota tenida y latido → cuerdas en ostinato → (golpe grave del guante) → tambores → metales → redoble; corta en seco cuando se cierra el casco.
   (silencio: dentro del casco, solo el latido)
-  B · empieza cuando se enciende la visera (T_B): coro y cuerda → tema completo → 4.º compás = despegue, en mayor → acorde final al entrar en la luz.
+  B · empieza cuando se enciende la visera (tb): coro y cuerda → tema → despegue, en mayor → acorde final (y brillo al encenderse el rótulo).
+Versión 2: 96 pulsos por minuto = 15 fotogramas por pulso a 24 fps; el primer compás empieza un pulso antes del vídeo para que el choque del guante, el casco, el despegue y el aterrizaje caigan en el uno.
 Se toca con un banco de sonidos libre (MuseScore General, licencia MIT) por familias, y mezcla.py las junta con sala, graves y compresión.
 """
 import os
@@ -11,8 +12,7 @@ import struct
 import subprocess
 import sys
 
-BPM, PPQ = 100, 480
-P = 60 / BPM                                               # un pulso, en segundos
+P = 60 / 96                                                # un pulso, en segundos (lo fija compone)
 BANCO = '/usr/share/sounds/sf3/MuseScore_General_Full.sf3'
 
 # familia: (banco, programa, volumen, paneo 0-127)
@@ -92,8 +92,15 @@ def redoble(o, fam, t0, t1, a, f0, f1, div=.075):
         o.nota(fam, t0 + i * div + var(-.006, .006), div * 1.4, a, f0 + (f1 - f0) * (i / k) ** 1.6 + var(-4, 4))
 
 
-def compone(tb=27.42, t0=0.05, lanza=3, final=5):
-    """tb = cuándo se enciende la visera (compás 1 de la parte B) · lanza = compases hasta el despegue · final = compases hasta el acorde final."""
+VERSIONES = {1: dict(ppm=100, t0=0.05, tb=27.42, lanza=3, final=5),
+             2: dict(ppm=96, t0=-0.625, tb=27.5, lanza=2, final=4, acento=4, letras=38.75)}
+
+
+def compone(ppm=96, t0=-0.625, tb=27.5, lanza=2, final=4, acento=None, letras=None):
+    """t0 = inicio del compás 1 · tb = se enciende la visera (compás 1 de la parte B) · lanza = compases hasta el despegue · final = compases hasta el acorde final · acento = compás de la parte A con el primer golpe
+    grande (el guante) · letras = segundo en que se enciende el rótulo."""
+    global P
+    P = 60 / ppm
     o, C = Obra(), 4 * P
     A = lambda c, pulso=0: t0 + (c - 1) * C + pulso * P     # compás c de la parte A
     B = lambda c, pulso=0: tb + (c - 1) * C + pulso * P
@@ -105,44 +112,69 @@ def compone(tb=27.42, t0=0.05, lanza=3, final=5):
     for fam, notas in (('chelos', ['G2', 'D3']), ('violas', ['G3', 'D4'])):
         o.nota(fam, 0, A(3) - .02, notas, 58)
     for fam in ('contrabajos', 'chelos', 'violas'):
-        o.ola(fam, 0, 2.4, 34, 78); o.ola(fam, 2.45, A(3), 78, 66)
+        o.ola(fam, 0, A(2), 34, 78); o.ola(fam, A(2) + .05, A(3), 78, 66)
     o.nota('tremolo', A(1, 2), 2.5 * P * 2, ['D5'], 34); o.ola('tremolo', A(1, 2), A(3), 20, 60)
     for c in (1, 2):
         o.nota('bombo', A(c), 1, 'G1', 52 + 6 * c); o.nota('bombo', A(c) + .24, 1, 'G1', 40 + 6 * c)
     melodia(o, 'trompas', A(1, 2), TEMA[:3], 40); melodia(o, 'trompas', A(2, 1.5), [('Bb3', 1), ('G3', 1.5)], 38)       # la llamada, lejos
 
+    if acento:                                              # la persecución: pulso rápido que crece, y golpe grave cuando el guante lo alcanza
+        for c in range(2, acento):
+            k = (c - 2) / max(1, acento - 2)
+            ostinato(o, 'violas_c', A(c), 1, 'Gm', 3, 34 + 26 * k, 50 + 34 * k, (0, 3, 2, 3, 1, 3, 2, 3), 4, .6)
+            ostinato(o, 'violines2_c', A(c), 1, 'Gm', 4, 26 + 26 * k, 40 + 36 * k, (3, 2, 1, 2, 3, 2, 0, 2), 4, .6)
+        ostinato(o, 'chelos_c', A(2), 1, 'Gm', 2, 38, 46)
+        ta = A(acento)
+        o.nota('tremolo', A(acento - 1), C * .98, ['G4', 'D5', 'G5'], 70); o.ola('tremolo', A(acento - 1), ta - .02, 20, 120, 1.6)
+        o.nota('trombones', A(acento - 1), C * .96, ['G2', 'D3'], 60); o.ola('trombones', A(acento - 1), ta - .05, 20, 100, 1.8)
+        redoble(o, 'platos', A(acento - 1, 1), ta - .04, 49, 4, 78, .11); redoble(o, 'timbales', A(acento - 1, 2), ta - .03, 'G2', 24, 96, .08)
+        golpe(o, ta, 122, plato=True, timbal='G1'); golpe(o, ta + .02, 112, plato=False, timbal='G1')
+        o.nota('trombones', ta, 1.9 * P, ['G1', 'D2', 'G2'], 124); o.nota('tuba', ta, 1.9 * P, 'G1', 126); o.nota('metal', ta, 1.7 * P, ['G2', 'D3', 'G3'], 112); o.nota('trompas', ta, 1.7 * P, ['D3', 'G3', 'D4'], 104)
+        o.ola('trombones', ta, ta + 1.9 * P, 127, 70)
+
     # A3-11 · armonía de cada compás
     arm = {3: 'Gm', 4: 'Eb', 5: 'Cm', 6: 'Gm', 7: 'Gm', 8: 'Eb', 9: 'Bb', 10: 'F', 11: 'D'}
+    if acento:                                              # tras el golpe del guante ya no se para: todo entra dos compases antes y más lleno
+        arm.update({4: 'Gm', 5: 'Eb', 6: 'Cm'})
+    paso = lambda c: c + (2 if acento and c >= acento else 0)
+    lleno = lambda c: .34 + .66 * (c - acento) / (11 - acento) if acento and c >= acento else (c - 3) / 8         # 0 → 1 a lo largo de la subida
     for c, ac in arm.items():
-        u = (c - 3) / 8                                     # 0 → 1 a lo largo de la subida
+        u, c0 = lleno(c), c
+        c = paso(c)
         r = ACORDES[ac][0]
-        o.nota('contrabajos', A(c), C * .99, [r + '1' if N[r] >= 4 else r + '2'], 56 + 52 * u)
+        o.nota('contrabajos', A(c0), C * .99, [r + '1' if N[r] >= 4 else r + '2'], 56 + 52 * u)
         if c >= 3:
-            ostinato(o, 'chelos_c', A(c), 1, ac, 2, 44 + 54 * u, 50 + 54 * u)
+            ostinato(o, 'chelos_c', A(c0), 1, ac, 2, 44 + 54 * u, 50 + 54 * u)
         if c >= 5:
-            ostinato(o, 'violas_c', A(c), 1, ac, 3, 36 + 60 * u, 44 + 60 * u, (0, 2, 3, 2, 1, 2, 3, 2), 4, .6)
+            ostinato(o, 'violas_c', A(c0), 1, ac, 3, 36 + 60 * u, 44 + 60 * u, (0, 2, 3, 2, 1, 2, 3, 2), 4, .6)
         if c >= 7:
-            ostinato(o, 'contrabajos_c', A(c), 1, ac, 1, 60 + 40 * u, 66 + 40 * u)
-            ostinato(o, 'violines2_c', A(c), 1, ac, 4, 34 + 58 * u, 42 + 58 * u, (3, 2, 1, 2, 3, 2, 0, 2), 4, .6)
+            ostinato(o, 'contrabajos_c', A(c0), 1, ac, 1, 60 + 40 * u, 66 + 40 * u)
+            ostinato(o, 'violines2_c', A(c0), 1, ac, 4, 34 + 58 * u, 42 + 58 * u, (3, 2, 1, 2, 3, 2, 0, 2), 4, .6)
         if c >= 9:
-            ostinato(o, 'violines_c', A(c), 1, ac, 5 if N[r] < 7 else 4, 60 + 40 * u, 70 + 44 * u, (3, 2, 3, 1, 3, 2, 3, 2), 4, .6)
-        if c >= 5:                                          # cuerda y metal tenidos, que respiran
-            o.nota('chelos', A(c), C * .98, voces(ac, 'D3', 'Bb3')[:2], 40 + 60 * u)
-            o.nota('trombones', A(c), C * .97, voces(ac, 'D2', 'D3')[:2], 30 + 74 * u)
-            o.nota('tuba', A(c), C * .97, r + '1' if N[r] >= 4 else r + '2', 34 + 70 * u)
+            ostinato(o, 'violines_c', A(c0), 1, ac, 5 if N[r] < 7 else 4, 60 + 40 * u, 70 + 44 * u, (3, 2, 3, 1, 3, 2, 3, 2), 4, .6)
+        if c >= 5 and c0 != acento:                         # cuerda y metal tenidos, que respiran (en el compás del golpe suena su propio metal)
+            o.nota('chelos', A(c0), C * .98, voces(ac, 'D3', 'Bb3')[:2], 40 + 60 * u)
+            o.nota('trombones', A(c0), C * .97, voces(ac, 'D2', 'D3')[:2], 30 + 74 * u)
+            o.nota('tuba', A(c0), C * .97, r + '1' if N[r] >= 4 else r + '2', 34 + 70 * u)
     for fam in ('trombones', 'tuba', 'chelos', 'contrabajos'):
-        for c in range(3, 12):
-            o.ola(fam, A(c), A(c, 3.9), 58 + 4 * (c - 3), 84 + 5 * (c - 3), 1.4)
+        for c in range(acento + 1 if acento else 3, 12):
+            v = 8 * lleno(c)
+            o.ola(fam, A(c), A(c, 3.9), 58 + 4 * v, 84 + 5 * v, 1.4)
     # tambores que van entrando
     for c in range(3, 12):
-        u = (c - 3) / 8
-        golpe(o, A(c), 50 + 62 * u, grave=c >= 4, plato=c in (7, 9))
+        u, e = lleno(c), paso(c)
+        if c != acento:
+            golpe(o, A(c), 50 + 62 * u, grave=c >= 4, plato=c in (7, 9) or (acento and c == 10))
         for p, k in ((1.5, .55), (2, .8), (3, .62), (3.5, .7)):
-            if c >= 5:
+            if e >= 5:
                 o.nota('taiko', A(c, p), .8, 'D2' if p % 1 else 'C2', (44 + 66 * u) * k)
-        if c >= 8:
+        if e >= 8:
             for i in range(16):
                 o.nota('taiko', A(c, i / 4) + var(-.005, .005), .3, 'G2', (36 + 52 * u) * (.9 if i % 4 == 0 else .55 if i % 2 else .7))
+    if acento:                                              # llamada de las trompas entre los golpes, antes del tema
+        melodia(o, 'trompas', A(5, 2), [('G3', .5), ('Bb3', .5), ('D4', 1)], 84); melodia(o, 'trompas', A(6, 2), [('G3', .5), ('C4', .5), ('Eb4', 1)], 92)
+        melodia(o, 'metal', A(6, 2), [('G3', .5), ('C4', .5), ('Eb4', 1)], 78, -12)
+        redoble(o, 'timbales', A(6, 2.5), A(7) - .03, 'G2', 40, 100, .08); redoble(o, 'platos', A(6, 2.5), A(7) - .04, 49, 6, 76, .11)
     # el tema: primero trompas solas, luego con todo el metal
     melodia(o, 'trompas', A(7), TEMA, 78); melodia(o, 'trompas2', A(7), TEMA, 70, -12)
     melodia(o, 'trompas', A(9), TEMA2, 98); melodia(o, 'trompas2', A(9), TEMA2, 92, -12); melodia(o, 'metal', A(9), TEMA2, 80, -12)
@@ -199,8 +231,9 @@ def compone(tb=27.42, t0=0.05, lanza=3, final=5):
         o.nota('bombo', B(c, 2), 1.0, 'C2', f * .82)
         for p in (1, 3, 3.5):
             o.nota('caja', B(c, p) + var(-.004, .004), .2, 38, f * .55)
-    melodia(o, 'trompas', B(2), TEMA[:4], 122); melodia(o, 'trompas2', B(2), TEMA[:4], 118, -12); melodia(o, 'trompetas', B(2), TEMA[:4], 104)
-    sube = [('G4', 1), ('A4', 1), ('Bb4', 1), ('C5', 1)] if lanza >= 3 else []
+    if lanza >= 3:
+        melodia(o, 'trompas', B(2), TEMA[:4], 122); melodia(o, 'trompas2', B(2), TEMA[:4], 118, -12); melodia(o, 'trompetas', B(2), TEMA[:4], 104)
+    sube = [('G4', 1), ('A4', 1), ('Bb4', 1), ('C5', 1)]
     if sube:
         melodia(o, 'trompas', B(lanza), sube, 122); melodia(o, 'trompetas', B(lanza), sube, 116); melodia(o, 'metal', B(lanza), sube, 116, -12)
         redoble(o, 'caja', B(lanza, 1), B(lanza + 1) - .02, 38, 40, 124); redoble(o, 'timbales', B(lanza, 2), B(lanza + 1) - .02, 'F2', 60, 124, .08); redoble(o, 'platos', B(lanza, 2), B(lanza + 1) - .04, 49, 10, 110, .1)
@@ -218,9 +251,17 @@ def compone(tb=27.42, t0=0.05, lanza=3, final=5):
             o.ev[fam].append((t - .03, 'cc', 123, 0))
     for fam, notas in (('contrabajos', ['G1', 'D2']), ('chelos', ['G2', 'D3', 'G3']), ('violas', ['B3', 'D4']), ('violines2', ['G4', 'B4']), ('violines', ['D5', 'G5']), ('trombones', ['G2', 'D3', 'G3']), ('tuba', ['G1']),
                        ('trompas', ['B3', 'D4', 'G4']), ('trompas2', ['G3', 'D4']), ('trompetas', ['D5', 'G5']), ('trompetas2', ['B4', 'D5']), ('metal', ['G3', 'B3', 'D4']), ('coro', ['G3', 'B3', 'D4', 'G4', 'B4', 'D5'])):
-        o.nota(fam, t, 1.0, notas, 127); o.ola(fam, t, t + .9, 127, 96)
+        largo = 1.0 if letras is None else letras - t + 2.2
+        o.nota(fam, t, largo, notas, 127); o.ola(fam, t, t + .9, 127, 96)
+        if letras:                                          # el acorde baja, y vuelve a crecer cuando se enciende el rótulo
+            o.ola(fam, t + .92, letras - .1, 96, 58); o.ola(fam, letras - .08, letras + .5, 62, 100); o.ola(fam, letras + .55, t + largo, 100, 40)
     golpe(o, t, 127, plato=True, timbal='G1'); golpe(o, t + .018, 124, plato=False, timbal='G2'); o.nota('campanas', t, 3, ['G4', 'D5', 'G5'], 112)
-    o.dur, o.marcas = t + 3.2, dict(corte=fin_a, luz=tb, fogonazo=B(1, 2), despegue=B(lanza + 1), final=t)
+    if letras:                                              # rótulo: arpa que sube, campanas y un golpe suave
+        for i, a in enumerate(('G4', 'B4', 'D5', 'G5', 'B5', 'D6', 'G6')):
+            o.nota('arpa', letras - .30 + .05 * i, 2.5, a, 84 + 5 * i)
+        o.nota('campanas', letras, 3, ['G5', 'B5', 'D6'], 108); golpe(o, letras, 88, plato=True, timbal='G1')
+    o.dur = t + (3.2 if letras is None else letras - t + 3.4)
+    o.marcas = dict(corte=fin_a, luz=tb, fogonazo=B(1, 2), despegue=B(lanza + 1), final=t, acento=A(acento) if acento else None, letras=letras)
     return o
 
 
@@ -268,6 +309,6 @@ def toca(o, carpeta):
 
 
 if __name__ == '__main__':
-    o = compone()
-    print({k: round(v, 2) for k, v in o.marcas.items()}, 'dura %.1f s' % o.dur)
+    o = compone(**VERSIONES[2])
+    print({k: round(v, 3) for k, v in o.marcas.items() if v}, 'dura %.1f s' % o.dur)
     toca(o, sys.argv[1])
