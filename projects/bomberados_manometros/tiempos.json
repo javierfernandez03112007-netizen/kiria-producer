@@ -1,519 +1,519 @@
 [
  {
   "text": "Tu bomba está aspirando agua… y esta aguja baja de cero.",
-  "start": 0.0,
-  "end": 3.423,
+  "start": 0.055,
+  "end": 3.501,
   "words": [
    {
     "w": "Tu",
-    "start": 0.0,
-    "end": 0.162
+    "start": 0.055,
+    "end": 0.201
    },
    {
     "w": "bomba",
-    "start": 0.162,
-    "end": 0.446
+    "start": 0.201,
+    "end": 0.567
    },
    {
     "w": "está",
-    "start": 0.446,
-    "end": 0.73
+    "start": 0.567,
+    "end": 0.713
    },
    {
     "w": "aspirando",
-    "start": 0.73,
-    "end": 1.258
+    "start": 0.713,
+    "end": 1.298
    },
    {
     "w": "agua…",
-    "start": 1.258,
-    "end": 1.541
+    "start": 1.298,
+    "end": 2.038
    },
    {
     "w": "y",
-    "start": 1.841,
-    "end": 2.003
+    "start": 2.038,
+    "end": 2.124
    },
    {
     "w": "esta",
-    "start": 2.003,
-    "end": 2.287
+    "start": 2.124,
+    "end": 2.322
    },
    {
     "w": "aguja",
-    "start": 2.287,
-    "end": 2.693
+    "start": 2.322,
+    "end": 2.834
    },
    {
     "w": "baja",
-    "start": 2.693,
-    "end": 2.977
+    "start": 2.834,
+    "end": 3.126
    },
    {
     "w": "de",
-    "start": 2.977,
-    "end": 3.139
+    "start": 3.126,
+    "end": 3.273
    },
    {
     "w": "cero.",
-    "start": 3.139,
-    "end": 3.423
+    "start": 3.273,
+    "end": 3.501
    }
   ]
  },
  {
   "text": "¿Se ha roto? Comenta sí o no: la respuesta, al final.",
-  "start": 3.873,
-  "end": 6.766,
+  "start": 3.903,
+  "end": 7.423,
   "words": [
    {
     "w": "¿Se",
-    "start": 3.873,
-    "end": 4.035
+    "start": 3.903,
+    "end": 4.077
    },
    {
     "w": "ha",
-    "start": 4.035,
-    "end": 4.197
+    "start": 4.077,
+    "end": 4.15
    },
    {
     "w": "roto?",
-    "start": 4.197,
-    "end": 4.481
+    "start": 4.15,
+    "end": 4.863
    },
    {
     "w": "Comenta",
-    "start": 4.581,
-    "end": 4.987
+    "start": 4.863,
+    "end": 5.32
    },
    {
     "w": "sí",
-    "start": 4.987,
-    "end": 5.149
+    "start": 5.32,
+    "end": 5.54
    },
    {
     "w": "o",
-    "start": 5.149,
-    "end": 5.311
+    "start": 5.54,
+    "end": 5.686
    },
    {
     "w": "no:",
-    "start": 5.311,
-    "end": 5.473
+    "start": 5.686,
+    "end": 6.125
    },
    {
     "w": "la",
-    "start": 5.653,
-    "end": 5.814
+    "start": 6.125,
+    "end": 6.271
    },
    {
     "w": "respuesta,",
-    "start": 5.814,
-    "end": 6.22
+    "start": 6.271,
+    "end": 6.911
    },
    {
     "w": "al",
-    "start": 6.32,
-    "end": 6.482
+    "start": 6.911,
+    "end": 7.075
    },
    {
     "w": "final.",
-    "start": 6.482,
-    "end": 6.766
+    "start": 7.075,
+    "end": 7.423
    }
   ]
  },
  {
   "text": "Hay tres relojes y hay que saber diferenciarlos.",
-  "start": 7.216,
-  "end": 9.365,
+  "start": 7.925,
+  "end": 10.092,
   "words": [
    {
     "w": "Hay",
-    "start": 7.216,
-    "end": 7.378
+    "start": 7.925,
+    "end": 8.069
    },
    {
     "w": "tres",
-    "start": 7.378,
-    "end": 7.54
+    "start": 8.069,
+    "end": 8.245
    },
    {
     "w": "relojes",
-    "start": 7.54,
-    "end": 7.946
+    "start": 8.245,
+    "end": 8.757
    },
    {
     "w": "y",
-    "start": 7.946,
-    "end": 8.108
+    "start": 8.757,
+    "end": 8.904
    },
    {
     "w": "hay",
-    "start": 8.108,
-    "end": 8.27
+    "start": 8.904,
+    "end": 9.05
    },
    {
     "w": "que",
-    "start": 8.27,
-    "end": 8.432
+    "start": 9.05,
+    "end": 9.123
    },
    {
     "w": "saber",
-    "start": 8.432,
-    "end": 8.716
+    "start": 9.123,
+    "end": 9.415
    },
    {
     "w": "diferenciarlos.",
-    "start": 8.716,
-    "end": 9.365
+    "start": 9.415,
+    "end": 10.092
    }
   ]
  },
  {
   "text": "Según modelos, el verde es el manómetro de baja presión.",
-  "start": 9.815,
-  "end": 12.632,
+  "start": 10.32,
+  "end": 13.063,
   "words": [
    {
     "w": "Según",
-    "start": 9.815,
-    "end": 10.099
+    "start": 10.32,
+    "end": 10.586
    },
    {
     "w": "modelos,",
-    "start": 10.099,
-    "end": 10.505
+    "start": 10.586,
+    "end": 11.097
    },
    {
     "w": "el",
-    "start": 10.605,
-    "end": 10.767
+    "start": 11.097,
+    "end": 11.244
    },
    {
     "w": "verde",
-    "start": 10.767,
-    "end": 11.051
+    "start": 11.244,
+    "end": 11.536
    },
    {
     "w": "es",
-    "start": 11.051,
-    "end": 11.213
+    "start": 11.536,
+    "end": 11.683
    },
    {
     "w": "el",
-    "start": 11.213,
-    "end": 11.375
+    "start": 11.683,
+    "end": 11.829
    },
    {
     "w": "manómetro",
-    "start": 11.375,
-    "end": 11.902
+    "start": 11.829,
+    "end": 12.341
    },
    {
     "w": "de",
-    "start": 11.902,
-    "end": 12.064
+    "start": 12.341,
+    "end": 12.414
    },
    {
     "w": "baja",
-    "start": 12.064,
-    "end": 12.348
+    "start": 12.414,
+    "end": 12.706
    },
    {
     "w": "presión.",
-    "start": 12.348,
-    "end": 12.632
+    "start": 12.706,
+    "end": 13.063
    }
   ]
  },
  {
   "text": "Y el morado, el de alta presión.",
-  "start": 13.082,
-  "end": 14.803,
+  "start": 13.301,
+  "end": 14.845,
   "words": [
    {
     "w": "Y",
-    "start": 13.082,
-    "end": 13.244
+    "start": 13.301,
+    "end": 13.362
    },
    {
     "w": "el",
-    "start": 13.244,
-    "end": 13.406
+    "start": 13.362,
+    "end": 13.438
    },
    {
     "w": "morado,",
-    "start": 13.406,
-    "end": 13.812
+    "start": 13.438,
+    "end": 13.95
    },
    {
     "w": "el",
-    "start": 13.912,
-    "end": 14.074
+    "start": 13.95,
+    "end": 14.096
    },
    {
     "w": "de",
-    "start": 14.074,
-    "end": 14.236
+    "start": 14.096,
+    "end": 14.242
    },
    {
     "w": "alta",
-    "start": 14.236,
-    "end": 14.52
+    "start": 14.242,
+    "end": 14.535
    },
    {
     "w": "presión.",
-    "start": 14.52,
-    "end": 14.803
+    "start": 14.535,
+    "end": 14.845
    }
   ]
  },
  {
   "text": "¿Y el azul? El manovacuómetro: el de la aspiración.",
-  "start": 15.253,
-  "end": 18.088,
+  "start": 15.211,
+  "end": 18.292,
   "words": [
    {
     "w": "¿Y",
-    "start": 15.253,
-    "end": 15.415
+    "start": 15.211,
+    "end": 15.302
    },
    {
     "w": "el",
-    "start": 15.415,
-    "end": 15.577
+    "start": 15.302,
+    "end": 15.412
    },
    {
     "w": "azul?",
-    "start": 15.577,
-    "end": 15.861
+    "start": 15.412,
+    "end": 16.061
    },
    {
     "w": "El",
-    "start": 15.961,
-    "end": 16.123
+    "start": 16.061,
+    "end": 16.237
    },
    {
     "w": "manovacuómetro:",
-    "start": 16.123,
-    "end": 16.894
+    "start": 16.237,
+    "end": 17.432
    },
    {
     "w": "el",
-    "start": 17.074,
-    "end": 17.236
+    "start": 17.432,
+    "end": 17.533
    },
    {
     "w": "de",
-    "start": 17.236,
-    "end": 17.398
+    "start": 17.533,
+    "end": 17.606
    },
    {
     "w": "la",
-    "start": 17.398,
-    "end": 17.56
+    "start": 17.606,
+    "end": 17.752
    },
    {
     "w": "aspiración.",
-    "start": 17.56,
-    "end": 18.088
+    "start": 17.752,
+    "end": 18.292
    }
   ]
  },
  {
   "text": "Por eso baja de cero. ¡No está roto!",
-  "start": 18.538,
-  "end": 20.543,
+  "start": 18.612,
+  "end": 20.641,
   "words": [
    {
     "w": "Por",
-    "start": 18.538,
-    "end": 18.7
+    "start": 18.612,
+    "end": 18.703
    },
    {
     "w": "eso",
-    "start": 18.7,
-    "end": 18.984
+    "start": 18.703,
+    "end": 18.922
    },
    {
     "w": "baja",
-    "start": 18.984,
-    "end": 19.268
+    "start": 18.922,
+    "end": 19.288
    },
    {
     "w": "de",
-    "start": 19.268,
-    "end": 19.43
+    "start": 19.288,
+    "end": 19.361
    },
    {
     "w": "cero.",
-    "start": 19.43,
-    "end": 19.714
+    "start": 19.361,
+    "end": 19.8
    },
    {
     "w": "¡No",
-    "start": 19.814,
-    "end": 19.976
+    "start": 19.8,
+    "end": 20.019
    },
    {
     "w": "está",
-    "start": 19.976,
-    "end": 20.259
+    "start": 20.019,
+    "end": 20.312
    },
    {
     "w": "roto!",
-    "start": 20.259,
-    "end": 20.543
+    "start": 20.312,
+    "end": 20.641
    }
   ]
  },
  {
   "text": "Detrás de cada pregunta de examen hay algo que deberías haber estudiado.",
-  "start": 20.993,
-  "end": 26.473,
+  "start": 21.025,
+  "end": 24.38,
   "words": [
    {
     "w": "Detrás",
-    "start": 20.993,
-    "end": 21.433
+    "start": 21.025,
+    "end": 21.336
    },
    {
     "w": "de",
-    "start": 21.433,
-    "end": 21.673
+    "start": 21.336,
+    "end": 21.482
    },
    {
     "w": "cada",
-    "start": 21.673,
-    "end": 22.113
+    "start": 21.482,
+    "end": 21.701
    },
    {
     "w": "pregunta",
-    "start": 22.113,
-    "end": 22.753
+    "start": 21.701,
+    "end": 22.067
    },
    {
     "w": "de",
-    "start": 22.753,
-    "end": 22.993
+    "start": 22.067,
+    "end": 22.213
    },
    {
     "w": "examen",
-    "start": 22.993,
-    "end": 23.633
+    "start": 22.213,
+    "end": 22.652
    },
    {
     "w": "hay",
-    "start": 23.633,
-    "end": 23.873
+    "start": 22.652,
+    "end": 22.871
    },
    {
     "w": "algo",
-    "start": 23.873,
-    "end": 24.313
+    "start": 22.871,
+    "end": 23.018
    },
    {
     "w": "que",
-    "start": 24.313,
-    "end": 24.553
+    "start": 23.018,
+    "end": 23.164
    },
    {
     "w": "deberías",
-    "start": 24.553,
-    "end": 25.193
+    "start": 23.164,
+    "end": 23.676
    },
    {
     "w": "haber",
-    "start": 25.193,
-    "end": 25.633
+    "start": 23.676,
+    "end": 23.895
    },
    {
     "w": "estudiado.",
-    "start": 25.633,
-    "end": 26.473
+    "start": 23.895,
+    "end": 24.38
    }
   ]
  },
  {
   "text": "Élite Bomberos: el temario preparado para que no se te escape nada. Por 75 euros.",
-  "start": 26.923,
-  "end": 33.803,
+  "start": 24.809,
+  "end": 29.59,
   "words": [
    {
     "w": "Élite",
-    "start": 26.923,
-    "end": 27.563
+    "start": 24.809,
+    "end": 25.212
    },
    {
     "w": "Bomberos:",
-    "start": 27.563,
-    "end": 28.203
+    "start": 25.212,
+    "end": 25.888
    },
    {
     "w": "el",
-    "start": 28.383,
-    "end": 28.623
+    "start": 25.888,
+    "end": 26.016
    },
    {
     "w": "temario",
-    "start": 28.623,
-    "end": 29.263
+    "start": 26.016,
+    "end": 26.455
    },
    {
     "w": "preparado",
-    "start": 29.263,
-    "end": 30.103
+    "start": 26.455,
+    "end": 26.894
    },
    {
     "w": "para",
-    "start": 30.103,
-    "end": 30.543
+    "start": 26.894,
+    "end": 27.04
    },
    {
     "w": "que",
-    "start": 30.543,
-    "end": 30.783
+    "start": 27.04,
+    "end": 27.186
    },
    {
     "w": "no",
-    "start": 30.783,
-    "end": 31.023
+    "start": 27.186,
+    "end": 27.332
    },
    {
     "w": "se",
-    "start": 31.023,
-    "end": 31.263
+    "start": 27.332,
+    "end": 27.405
    },
    {
     "w": "te",
-    "start": 31.263,
-    "end": 31.503
+    "start": 27.405,
+    "end": 27.552
    },
    {
     "w": "escape",
-    "start": 31.503,
-    "end": 32.143
+    "start": 27.552,
+    "end": 27.991
    },
    {
     "w": "nada.",
-    "start": 32.143,
-    "end": 32.583
+    "start": 27.991,
+    "end": 28.402
    },
    {
     "w": "Por",
-    "start": 32.683,
-    "end": 32.923
+    "start": 28.402,
+    "end": 28.576
    },
    {
     "w": "75",
-    "start": 32.923,
-    "end": 33.363
+    "start": 28.576,
+    "end": 29.161
    },
    {
     "w": "euros.",
-    "start": 33.363,
-    "end": 33.803
+    "start": 29.161,
+    "end": 29.59
    }
   ]
  }
