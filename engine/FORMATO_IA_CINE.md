@@ -37,6 +37,21 @@ fotogramas), `montaje2.py` y `capas.py`.
 - **Repasar luces sueltas:** en un cielo liso se borran con `Borra` (relleno desde los bordes). Si es una llama que se queda colgada en el aire, borrarla deja mancha: mejor unirla a la mano mientras se apaga (`Chorro`).
 - **Coste:** 13 planos nuevos a 1080p (3–5 s) y unas 30 fotos ≈ 4,8 $.
 
+## Una sola toma, sin cortes (VÉRTEBRA 3, 24-12-2026)
+Javi: «algo igual pero sin cortes y sin caras exageradas mías» y «que no haya tantos cortes». Sin gastar: con los clips que ya había. Plantilla: `seguido.py` (motor) y `planos3.py` (tomas y uniones).
+- **Todos los planos caben en el mismo espacio negro.** Una cámara virtual los recorre sin parar. Cada unión tiene un punto común y una escala, y el desenfoque es el de una cámara de verdad (hasta 72 posiciones por fotograma,
+  promediadas en luz lineal).
+- **Tipos de unión, de más a menos invisible:** el final de un clip es el principio del otro (no se nota) · zoom anidado (el plano cercano está DENTRO del lejano: la cara dentro de la visera, él diminuto al fondo) · barrido por
+  lo negro (alrededor de él, o de los pies al torso por el pantalón) · subir con los chorros hasta las nubes · una pieza que pasa rozando el objetivo y tapa el cambio (`telon`) · pasar a oscuras por algo que llena el cuadro.
+- **Lo que delata una unión:** el rectángulo del plano (bordes difuminados solo en la que entra o en la que sale; el haz de luz se alarga por arriba con `techo`), la figura negra sobre un fondo claro (`silueta`: recortarla con la red de
+  personas) y dos caras fundidas a la vez (nunca: ahí va la pieza que tapa).
+- **Que no se pare la cámara:** en los tramos tranquilos, avance lento, un grado de giro y mano muy suave, la misma en todo el vídeo. Medir los px por fotograma antes de montar.
+- **Caras tranquilas.** A Javi no le gustan sus muecas. No escribir nunca «grits his teeth», «strains» ni «screams» en los textos: pedir «calm, focused, mouth closed». Si ya salió la mueca, no se retoca la cara: la cámara va pegada al metal
+  y la deja fuera de cuadro hasta que se relaja.
+- **Muy de cerca** (más de 1,4 aumentos): rehacer esos fotogramas al doble con `nitido.py` (Real-ESRGAN, gratis, ≈ 6 s por fotograma). Solo metal y ropa, nunca la cara.
+- **La espera antes de lo importante:** Javi pidió 2 s con la máscara cerrada antes de enseñar el interior. Casi quieta, pero viva: la cámara se acerca, un reflejo recorre la visera, latido y una nota que crece.
+- **Para el próximo vídeo, pedirlo así desde el principio:** encadenar los clips (la foto final de uno es la inicial del siguiente) y que la cámara siga moviéndose en la misma dirección al pasar de uno a otro.
+
 ## Qué modelo para qué (precios del 24-12-2026, cuenta de Javi)
 | Para | Modelo | Precio |
 |---|---|---|

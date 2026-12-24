@@ -94,12 +94,13 @@ def redoble(o, fam, t0, t1, a, f0, f1, div=.075):
 
 LETRAS = [round(k / 24, 4) for k in (0, 5, 8, 12, 17, 24, 29, 35)]          # kiria.ai: cuándo se enciende cada letra después de la primera (fotogramas a 24)
 VERSIONES = {1: dict(ppm=100, t0=0.05, tb=27.42, lanza=3, final=5),
-             2: dict(ppm=96, t0=-0.625, tb=27.5, lanza=2, final=4, acento=4, letras=38.75)}
+             2: dict(ppm=96, t0=-0.625, tb=27.5, lanza=2, final=4, acento=4, letras=38.75),
+             3: dict(ppm=96, t0=-0.625, tb=29.375, lanza=2, final=4, acento=4, letras=40.625, latidos=(27.5, 28.125, 28.75))}       # la máscara se queda cerrada 2 s: un compás entero de espera
 
 
-def compone(ppm=96, t0=-0.625, tb=27.5, lanza=2, final=4, acento=None, letras=None):
+def compone(ppm=96, t0=-0.625, tb=27.5, lanza=2, final=4, acento=None, letras=None, latidos=None):
     """t0 = inicio del compás 1 · tb = se enciende la visera (compás 1 de la parte B) · lanza = compases hasta el despegue · final = compases hasta el acorde final · acento = compás de la parte A con el primer golpe
-    grande (el guante) · letras = segundo en que se enciende el rótulo."""
+    grande (el guante) · letras = segundo en que se enciende el rótulo · latidos = segundos de la espera con la máscara cerrada: latido, una nota grave y un hilo agudo que crecen hasta la luz."""
     global P
     P = 60 / ppm
     o, C = Obra(), 4 * P
@@ -190,8 +191,13 @@ def compone(ppm=96, t0=-0.625, tb=27.5, lanza=2, final=4, acento=None, letras=No
     golpe(o, fin_a, 127, plato=False, timbal='G1'); o.nota('trombones', fin_a, .16, ['G1', 'D2'], 127); o.nota('tuba', fin_a, .16, 'G1', 127)
 
     # dentro del casco: latido
-    for t, f in ((fin_a + .19, 74), (fin_a + .37, 62)):       # los mismos instantes que el latido de los efectos (montaje.py, v11)
+    for t, f in ((fin_a + .19, 74), (fin_a + .37, 62)) if not latidos else [p for i, t in enumerate(latidos) for p in ((t, 78 + 8 * i), (t + .17, 62 + 8 * i))]:       # los mismos instantes que el latido de los efectos
         o.nota('bombo', t, .5, 'G1', f)
+    if latidos:
+        for fam, notas, f in (('contrabajos', ['G1', 'D2'], 74), ('chelos', ['G2'], 60), ('tremolo', ['D5'], 58)):
+            t = fin_a + .5 if fam != 'tremolo' else latidos[0]
+            o.ev[fam].append((t - .03, 'cc', 11, 8)); o.nota(fam, t, tb - .10 - t, notas, f); o.ola(fam, t, tb - .12, 10, 92 if fam != 'tremolo' else 80, 1.5)
+        redoble(o, 'timbales', latidos[-1] + .05, tb - .10, 'G1', 14, 66, .08); redoble(o, 'platos', latidos[-1], tb - .10, 49, 3, 46, .11)
 
     # B1 · se enciende la visera: coro y cuerda en Mib, y a mitad de compás Fa (fogonazo visto desde fuera)
     for fam in FAM:
@@ -265,7 +271,7 @@ def compone(ppm=96, t0=-0.625, tb=27.5, lanza=2, final=4, acento=None, letras=No
             o.nota('arpa', fin + .045 * (i + 1), 2.5, a, 104)
         o.nota('campanas', fin, 3, ['G5', 'B5', 'D6'], 110); golpe(o, letras, 74, plato=False, timbal='G1'); golpe(o, fin, 96, plato=True, timbal='G1')
     o.dur = t + (3.2 if letras is None else letras - t + 3.4)
-    o.marcas = dict(corte=fin_a, luz=tb, fogonazo=B(1, 2), despegue=B(lanza + 1), final=t, acento=A(acento) if acento else None, letras=letras)
+    o.marcas = dict(corte=fin_a, luz=tb, fogonazo=B(1, 2), despegue=B(lanza + 1), final=t, acento=A(acento) if acento else None, letras=letras, latidos=latidos)
     return o
 
 

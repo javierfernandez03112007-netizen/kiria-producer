@@ -892,6 +892,10 @@ datos oficiales, respuesta al final y pregunta de bando al cierre («¿abogado o
     (rótulo de acero que se enciende letra a letra; es la única excepción a «sin marca en los vídeos»). Su referencia fue el cartel de una película: de él solo salen la postura de aterrizaje, el humo, la luz y el suelo agrietado.
     13 planos nuevos (`ia/claves_e.py`, `ia/video.py`), montaje a 96 pulsos por minuto en `ia/montaje2.py` + `ia/planos2.py`, chispas y luces en `ia/capas.py`, música versión 2 (`musica/partitura.py`, `assets/musica/vertebra_2.mp3`).
     Lo aprendido: `engine/FORMATO_IA_CINE.md`, «Acción y choques». **Gastado en total 9,76 $ de los 10 $** (quedan ≈ 0,22 $). Pendiente del visto bueno de Javi.
+  - **Versión 3, sin cortes (24-12, gratis, con los clips ya pagados):** Javi: «algo igual pero sin cortes y sin caras exageradas mías» y «que no haya tantos cortes de vídeo, y cuando se cierre la máscara esperamos 2 segundos y muestras ya
+    en interior». `out/armadura3.mp4`, 43,5 s: una cámara virtual que no para recorre todos los planos (`ia/seguido.py` + `ia/planos3.py`), sus muecas quedan fuera de cuadro, la máscara se queda cerrada 2 s (música alargada un compás:
+    `assets/musica/vertebra_3.mp3`) y los planos muy de cerca se rehacen al doble (`ia/nitido.py`). Lo aprendido: `engine/FORMATO_IA_CINE.md`, «Una sola toma, sin cortes». **A Javi no le gustan los cortes ni sus muecas: tenerlo en cuenta
+    en el próximo vídeo desde los textos de los planos.** Una toma única de verdad, grabada de nuevo con la IA, costaría ≈ 5 $ (otra recarga); quedan ≈ 0,22 $.
   - **Rechazado: el muñeco 3D** («Eso no es real… que no sea un maniquí»). El modelo de Blender (`blender/`) queda solo como referencia del diseño del traje.
   - **Decidido por Javi: «IA con mis fotos, sin grabarme»**, con Higgsfield. Sus fotos y su vídeo de 360° se suben SOLO ahí y solo para este vídeo; nunca al repo ni a otras máquinas.
   - **Diseño propio** (rojo metalizado + grafito/acero, mecánica plateada debajo, líneas de luz blanca, visera en banda). Nada del traje de Marvel: ni rojo y

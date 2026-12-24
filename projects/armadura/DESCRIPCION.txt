@@ -24,9 +24,10 @@ Extiendo la mano y la armadura viene a por mí 🔴🤖 ¿Qué pieza te pondría
 
 - En las dos redes hay que activar la etiqueta de contenido hecho con IA (Instagram: «Información de IA»; TikTok: «Contenido generado por IA»):
   sale una persona real en una escena que no ha ocurrido.
-- Vídeo: out/armadura2.mp4 (versión 2: 41,7 s, 1080 × 1920, 24 fps como el cine, con música, −15 LUFS). Portada: out/portada2.jpg. Miniatura 4:5: out/miniatura2.jpg.
-  Orden: levita → el dron persigue al guante → choca en el brazo y se monta → brazo derecho → botas → tormenta de piezas → espalda → pecho → casco con la cara a la vista → se cierra → dentro del casco → se enciende la visera →
-  despega con chorros de luz en manos y pies → vuela y gira → aterriza y se enciende «kiria.ai» letra a letra.
+- Vídeo: out/armadura3.mp4 (versión 3, sin cortes: 43,5 s, 1080 × 1920, 24 fps como el cine, con música, −15 LUFS). Portada: out/portada2.jpg. Miniatura 4:5: out/miniatura2.jpg.
+  Una sola cámara que no para: levita → se aleja y aparece el guante, y el dron lo persigue → choca en el brazo y se monta → brazo derecho → botas → sube con las piezas que llegan de todas partes → piernas → le da la vuelta: espalda → pecho →
+  casco con la cara a la vista → se cierra y se queda cerrado 2 segundos → dentro del casco → se enciende la visera → despega con chorros de luz en manos y pies → sube con él por las nubes, gira → aterriza y se enciende «kiria.ai» letra a letra.
+- Versión 2 (24-12, con cortes): out/armadura2.mp4.
 - Versión 1 (24-12, por si se quiere usar otro día): out/armadura_musica.mp4, out/portada.jpg y out/miniatura.jpg.
 - «VÉRTEBRA» es un nombre propuesto: se puede cambiar.
 - Sin voz ni frases en pantalla: música, sonidos y el rótulo del final. La música es original, compuesta para este vídeo (musica/): no tiene derechos de nadie. No poner otra canción encima.

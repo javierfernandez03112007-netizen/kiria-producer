@@ -1,6 +1,6 @@
 """Toca la partitura (partitura.py) y la mezcla como una banda sonora: cada familia con su nivel, varios músicos por parte, sala de grabación, graves de cine en los cuatro golpes grandes y un arco de menos a más.
 
-    /opt/vis/bin/python mezcla.py                      compone, toca (fluidsynth) y mezcla  →  ../assets/musica/vertebra.mp3
+    /opt/vis/bin/python mezcla.py                      compone, toca (fluidsynth) y mezcla  →  ../assets/musica/vertebra_3.mp3 (--v2 y --v1: las de las versiones anteriores del vídeo)
     /opt/vis/bin/python mezcla.py --solo-mezcla        aprovecha lo ya tocado (solo cambian niveles)
 Necesita: apt-get install fluidsynth musescore-general-soundfont.
 """
@@ -127,6 +127,8 @@ def mezcla(m, cola=2.8):
     q = [(0, 0), (corte - .11, 0), (corte - .08, -12), (corte - .006, -12), (corte, 1.5), (corte + .12, 0), (corte + .42, -26), (luz - .02, -26), (luz + .02, 0), (desp - .20, 0), (desp - .16, -20), (desp - .006, -20), (desp, 2.5),
          (desp + .35, 0), (n / SR, 0)]
     q += [p for g, h in ((ace, 1.5), (fin if letras else None, 2.0)) if g for p in ((g - .13, 0), (g - .10, -14), (g - .006, -14), (g, h), (g + .3, 0))]
+    if m.get('latidos'):                                    # máscara cerrada: casi nada, un latido y una nota que crece; un respiro y la luz
+        q = [p for p in q if not corte + .3 < p[0] < luz + .01] + [(corte + .42, -20), (m['latidos'][0] - .1, -15), (luz - .14, -3), (luz - .09, -26), (luz - .02, -26)]
     q.sort()
     x = x * 10 ** (np.interp(t, *zip(*q)) / 20)[:, None]
     x = limita((np.tanh(x * .8) / .8).astype(np.float32))[:int((ult + cola) * SR)]
@@ -136,10 +138,10 @@ def mezcla(m, cola=2.8):
 
 
 if __name__ == '__main__':
-    v = 1 if '--v1' in sys.argv else 2
+    v = 1 if '--v1' in sys.argv else 2 if '--v2' in sys.argv else 3
     o = partitura.compone(**partitura.VERSIONES[v])
-    print({k: round(x, 3) for k, x in o.marcas.items() if x})
-    CARPETA, SALIDA = (CARPETA + '_1', SALIDA) if v == 1 else (CARPETA + '_2', SALIDA.replace('.mp3', '_2.mp3'))
+    print({k: np.round(x, 3).tolist() for k, x in o.marcas.items() if x})
+    CARPETA, SALIDA = CARPETA + '_%d' % v, SALIDA if v == 1 else SALIDA.replace('.mp3', '_%d.mp3' % v)
     if '--solo-mezcla' not in sys.argv:
         partitura.toca(o, CARPETA)
     x = mezcla(o.marcas)
