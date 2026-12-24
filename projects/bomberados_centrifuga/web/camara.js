@@ -30,27 +30,27 @@ export function keysCamara(T, H) {
   k(T.centrifuga, V(-0.05, 2.45, 3.65), ad(CB, 0.05, 0.04, 0), 44);
   // 6 · la boca de la voluta
   k(lerp(T.sale, T.mayoria, 0.4), V(0.35, 2.75, 3.6), ad(CB, 0.2, 0.22, 0), 45);
-  // 7 · la trampa: la bomba, en la mitad de arriba (y 480–1050); las tarjetas, abajo
-  k(T.trampa - 0.05, V(0.32, 2.65, 5.1), ad(CB, 0.12, 0.08, 0), 47, -0.2);
-  k(T.difusor, V(-0.05, 2.55, 5.75), ad(CB, 0.1, 0.1, 0), 47, -0.24);
-  k(T.radial, V(0.3, 2.7, 5.85), ad(CB, 0.08, 0.1, 0), 47, -0.24);
-  k(T.caudal - 0.22, V(0.75, 3.05, 5.9), ad(CB, 0.1, 0.2, -0.2), 48, -0.22);
+  // 7 · la trampa: la bomba, en la mitad de arriba (y 480–1050), y las llamas del tejado por encima del camión; las tarjetas, abajo
+  k(T.trampa - 0.05, V(-0.1, 2.3, 4.45), ad(CB, 0.12, 0.05, 0), 55, -0.19);
+  k(T.difusor, V(-0.5, 1.98, 4.85), ad(CB, 0.08, 0.04, 0), 58, -0.21);
+  k(T.radial, V(0.3, 2.03, 5.05), ad(CB, 0.08, 0.04, 0), 58, -0.21);
+  k(T.caudal - 0.15, V(1.05, 2.75, 5.5), ad(CB, 0.16, 0.2, -0.4), 57, -0.17);
   // 8 · por encima del techo: la lanza suelta el chorro sobre la casa
-  k(lerp(T.caudal, T.presion, 0.95), V(2.9, 4.5, 6.4), V(1.2, 2.3, -8), 53);
-  k(lerp(T.adecuada, T.fuego, 0.6), V(5.0, 4.6, 5.4), V(1.6, 2.2, -10), 54);
-  // 9 · con la manguera seca: el equipo en medio, la casa que arde detrás, y sitio abajo para los bocadillos
-  k(T.tu + 0.35, V(6.2, 3.4, 4.0), V(2.35, 0.95, -8.4), 54);
-  k(T.aceleras, V(6.55, 2.85, 3.3), V(2.5, 0.75, -8.4), 53);
-  k(T.comenta + 0.15, V(6.3, 3.0, 4.6), V(2.2, 0.85, -8), 54);
-  // 10 · vuelve sobre el río: los folios caen delante y se ordenan
-  k(T.cuantas + 0.85, V(4.6, 3.6, 10.2), ad(TEM, -0.35, -0.1, -0.8), 52);
-  k(T.organizando + 0.35, V(2.75, 3.35, 13.0), TEM.clone(), 50);
-  k(T.ya, V(1.8, 3.3, 13.5), TEM.clone(), 48, 0.05);
-  k(T.hecho + 0.2, V(1.4, 3.15, 12.7), TEM.clone(), 46, 0.1);
-  k(T.precio + 0.1, V(1.15, 3.05, 12.25), TEM.clone(), 46, 0.12);
-  // 11 · el dron se aleja: temario, camión, río y fuego
-  k(T.mandaselo + 0.1, V(2.0, 3.8, 14.0), ad(TEM, -0.15, -0.1, -1.5), 50);
-  k(T.end + 0.2, V(4.6, 6.0, 18.4), V(0.4, 1.4, -5), 55);
+  k(T.presion + 0.3, V(3.3, 4.35, 6.1), V(1.25, 2.3, -8), 54);
+  k(T.fuego + 0.05, V(4.75, 4.5, 5.5), V(1.9, 2.2, -10), 54);
+  // 9 · con la manguera seca: los dos de la lanza a la derecha, la casa que arde detrás, y sitio abajo para los bocadillos
+  k(T.tu + 0.35, V(4.45, 3.35, 4.3), V(3.05, 0.95, -8), 54);
+  k(T.aceleras, V(4.05, 2.85, 3.5), V(2.85, 0.75, -8), 54);
+  k(T.comenta + 0.15, V(4.35, 3.05, 5.0), V(2.75, 0.85, -7.5), 54);
+  // 10 · vuelve sobre el río: los folios caen delante y se ordenan; el temario, centrado en y ≈ 1100
+  k(T.cuantas + 0.85, V(4.5, 3.45, 10.5), ad(TEM, -0.3, -0.1, -0.8), 53, 0.04);
+  k(T.organizando + 0.35, V(4.25, 3.4, 13.0), TEM.clone(), 50, 0.06);
+  k(T.ya, V(3.85, 3.35, 13.4), TEM.clone(), 48, 0.1);
+  k(T.hecho + 0.2, V(3.45, 3.25, 12.6), TEM.clone(), 46, 0.14);
+  k(T.precio + 0.1, V(3.15, 3.15, 12.1), TEM.clone(), 46, 0.15);
+  // 11 · el dron se aleja: temario (a la derecha del camión), camión, río y fuego
+  k(T.mandaselo + 0.1, V(3.45, 3.9, 13.8), ad(TEM, -0.5, -0.1, -1.5), 50, 0.1);
+  k(T.end + 0.2, V(4.7, 5.7, 18.2), V(0.9, 1.5, -5), 55);
   K.sort((a, b) => a[0] - b[0]);
   return K;
 }

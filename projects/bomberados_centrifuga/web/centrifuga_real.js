@@ -28,7 +28,7 @@ R.prepararRenderer(renderer, { exposicion: 1.0 });
 const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(50, W2 / H2, 0.05, 420); scene.add(cam);
 
 // ------------------------------------------------------------------ sitios
-const CB = V(-0.22, 1.86, -0.45), CEB = V(0.86, 1.25, -0.4), TEM = V(0.85, 2.75, 7.4);
+const CB = V(-0.22, 1.86, -0.45), CEB = V(0.86, 1.25, -0.4), TEM = V(3.0, 2.85, 7.2);
 const LANZ = V(4.15, 0, -3.6), AYU = V(4.85, 0, -2.35), OPE = V(-1.92, 0, 0.42);
 const DES = V(CASA.O.x + 1.0, CASA.O.y + 4.55 * CASA.S, CASA.O.z);             // donde cae el chorro: las ventanas de arriba
 let M, B, CH, FO, ROT, OP, B1, B2, LZ, MAN, T = {}, KEYS = [], LIN = null; const TB = {}, W = {};
@@ -66,7 +66,7 @@ function setupTimes() {
   KEYS = keysCamara(T, { V, CB, CEB, TEM, LAN: V(3.9, 1.25, -4.5), CAS: CASA.O });
   ROT = makeRotulos({ g, txt, rr, proj, W2, H2, T, wt, P });
 }
-const kFuego = t => cl(1 - 0.66 * e3(pr(t, T.presion + 0.15, 1.5)) + 0.66 * e3(pr(t, TB.corta + 0.5, 1.7)));
+const kFuego = t => cl(1 - 0.66 * e3(pr(t, T.presion + 0.15, 1.5)) + 0.66 * e3(pr(t, TB.corta + 0.08, 0.95)));
 const kChorro = t => e3(pr(t, T.caudal + 0.05, 0.42)) * (1 - e3(pr(t, TB.corta, 0.6)));
 function estado(t) {
   const seca = sm(TB.corta, TB.corta + 1.1, t), S = {};
@@ -145,7 +145,7 @@ function update(t) {
   animB1(t); CH.mover && CH.mover(punta(), DES); animB2(t); animOP(t); animManguera(t);
   M.set(t, cam, { k: kFuego });
   const kc = kChorro(t);
-  CH.update(t, cam, { k: kc, gotas: (1 - sm(T.caudal - 0.3, T.caudal, t)) + sm(TB.corta + 0.5, TB.corta + 0.9, t), vapor: sm(T.caudal + 0.45, T.caudal + 1.1, t) * (1 - sm(TB.corta + 0.3, TB.corta + 1.5, t)) });
+  CH.update(t, cam, { k: kc, gotas: (1 - sm(T.caudal - 0.3, T.caudal, t)) + sm(TB.corta + 0.5, TB.corta + 0.9, t), vapor: sm(T.caudal + 0.45, T.caudal + 1.1, t) * (1 - sm(TB.corta + 0.05, TB.corta + 0.85, t)) });
   const caos = sm(T.cuantas - 0.55, T.cuantas + 0.55, t); FO.G.visible = caos > 0.001;
   if (FO.G.visible) FO.update(t, { caos, orden: pr(t, T.ya - 0.05, Math.max(0.8, T.hecho - T.ya + 0.35)), cierre: e3(pr(t, T.hecho + 0.25, 0.45)) });
 }

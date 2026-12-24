@@ -76,13 +76,12 @@ function terreno(R, scene) {
       const x = xs[i], z = zs[j], y = hT(x, z); p.push(x, y + dy, z); uv.push(x / m, z / m);
       const [r, g, b, a] = alfa(x, z, y); c.push(r, g, b, a);
     }
-    for (let j = 0; j < nz - 1; j++) for (let i = 0; i < nx - 1; i++) { const a = j * nx + i, b = a + 1, d = a + nx, e = d + 1; if (alfa.solo && Math.max(c[a * 4 + 3], c[b * 4 + 3], c[d * 4 + 3], c[e * 4 + 3]) < 0.01) continue; idx.push(a, d, b, b, d, e); }
+    for (let j = 0; j < nz - 1; j++) for (let i = 0; i < nx - 1; i++) { const a = j * nx + i, b = a + 1, d = a + nx, e = d + 1; if (alfa.solo && Math.max(c[a * 4 + 3], c[b * 4 + 3], c[d * 4 + 3], c[e * 4 + 3]) < 0.01) continue; if (alfa.tapa && [a, b, d, e].every(q => alfa.tapa(p[q * 3], p[q * 3 + 2], p[q * 3 + 1])[3] > 0.999)) continue; idx.push(a, d, b, b, d, e); }
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setAttribute('color', new THREE.Float32BufferAttribute(c, 4)); g.setIndex(idx); g.computeVertexNormals();
     const o = new THREE.Mesh(g, mat); o.receiveShadow = true; scene.add(o); return o;
   };
   const mH = R.pbr('hierba_seca', { color: new THREE.Color(0.92, 0.98, 0.7) }); mH.vertexColors = true;
   const h = (x, z) => { const k = 0.62 + 0.75 * fb(x * 0.09 + 3, z * 0.09), v = fb(x * 0.35 + 9, z * 0.35); return [k * mx(0.8, 1.05, v), k, k * mx(0.75, 0.95, v), 1]; };
-  mk(h, mH, 2.6, 0);
   const mT = R.pbr('tierra', { color: new THREE.Color(1.0, 0.92, 0.82) }); mT.vertexColors = true; mT.transparent = true; mT.depthWrite = false; mT.polygonOffset = true; mT.polygonOffsetFactor = -2; mT.polygonOffsetUnits = -2;
   const t = (x, z, y) => {                                      // la explanada de tierra, la rodera y el barro de la orilla
     const n = fb(x * 0.8, z * 0.8), w = 3.5 + 1.6 * fb(z * 0.2, 1.1);
@@ -90,9 +89,10 @@ function terreno(R, scene) {
     const d = z - borde(x), orilla = sm(0.1, 1.1, d + 0.8 * (n - 0.5));
     const moj = sm(0.42, 0.02, y - YRIO), k = mx(1.0, 0.42, moj) * mx(0.8, 1.15, n);
     const rod = Math.max(...[-0.98, 0.98].map(c => sm(0.24, 0.12, Math.abs(x - c - 0.5 * sm(1.2, -14, z) * 0)))) * sm(2.2, 1.6, z), q = k * mx(1, 0.66, rod * (0.6 + 0.5 * n));
-    return [q, q * 0.97, q * 0.92, cl(Math.max(pista, orilla) * (0.75 + 0.6 * n))];
+    return [q, q * 0.97, q * 0.92, cl(Math.max(pista, orilla) * (0.95 + 0.6 * n))];
   };
-  t.solo = true; const T2 = mk(t, mT, 1.9, 0.004); T2.renderOrder = -8;
+  for (const m of [mH, mT]) { m.roughnessMap = m.aoMap = null; m.roughness = 0.95; for (const q of [m.map, m.normalMap]) if (q) q.anisotropy = 3; }
+  h.tapa = t; mk(h, mH, 2.6, 0); t.solo = true; const T2 = mk(t, mT, 1.9, 0.004); T2.renderOrder = -8;
 }
 
 // ------------------------------------------------------------------ el río: corre hacia +X, refleja la escena y se ve el fondo en la orilla
@@ -114,11 +114,11 @@ void main(){
   vec2 s=a.xy*.5+b.xy*.42*smoothstep(46.,8.,d)+c.xy*.5;
   vec3 N=normalize(vec3(s.x*.2,1.,s.y*.2)), W=normalize(uCam-vW); float co=max(dot(N,W),.02);
   float F=.12+.88*pow(1.-co,2.6);
-  vec2 uv=vR.xy/vR.w+vec2(s.x*.020,s.y*.055)*clamp(9./d,.35,1.4);
-  vec3 re=vec3(0.); float pe=0.; float ab=mix(.030,.012,smoothstep(8.,40.,d));
-  for(int i=0;i<9;i++){ float q=float(i)/8.; vec2 o=vec2((fract(q*3.7)-.5)*ab*.7,-(q*q*3.4-.35)*ab*(1.+.8*s.y)); float w=1.-.55*q; vec3 r=min(texture2D(tR,clamp(uv+o,vec2(.002),vec2(.998))).rgb,vec3(5.)); re+=r*w; pe+=w; }
+  vec2 uv=vR.xy/vR.w+vec2(s.x*.014,s.y*.034)*clamp(9./d,.35,1.3);
+  vec3 re=vec3(0.); float pe=0.; float ab=mix(.034,.016,smoothstep(8.,40.,d));
+  for(int i=0;i<14;i++){ float q=(float(i)+.5)/14., an=float(i)*2.39996+a.z*1.5; vec2 o=vec2(cos(an)*.62,sin(an)*1.7+.35)*ab*sqrt(q); vec3 r=min(texture2D(tR,clamp(uv+o,vec2(.002),vec2(.998))).rgb,vec3(1.05)); float l=dot(r,vec3(.3,.59,.11)); r=mix(vec3(l),r,r.b>r.r*1.35?.25:.8); re+=r; pe+=1.; }
   re/=pe;
-  vec3 fu=vec3(0.); for(int i=0;i<8;i++){ float q=float(i); vec3 r=min(texture2D(tR,clamp(uv+vec2(s.x*.05*(1.+.25*q),.018+.03*q+s.y*.05),vec2(.002),vec2(.998))).rgb,vec3(2.4)); fu+=max(r-vec3(.62,.42,.34),0.)*exp(-.2*q); }
+  vec3 fu=vec3(0.); for(int i=0;i<8;i++){ float q=float(i); vec3 r=min(texture2D(tR,clamp(uv+vec2(s.x*.05*(1.+.25*q),.018+.03*q+s.y*.05),vec2(.002),vec2(.998))).rgb,vec3(2.4)); fu+=max(r-vec3(.62,.42,.34),0.)*step(r.b*1.3,r.r)*exp(-.2*q); }
   float br=smoothstep(-.05,.75,a.z*.55+b.z*.75+c.z*.2);
   float cresta=smoothstep(.35,1.,a.z*.6+b.z*.5);
   vec3 hondo=mix(uClaro,uHondo,smoothstep(0.,1.2,vP))*(1.+.5*cresta);
@@ -236,16 +236,24 @@ async function casa(R, scene, renderer) {
   // el fuego: todas las ventanas de la fachada y la puerta en llamas; el tejado, abierto y ardiendo (otra instancia, más grande)
   const hu = CH.huecos.map(h => ({ ...h, tipo: h.nombre === 'puerta' ? 'puerta' : 'llamas' }));
   const F1 = makeFuegoCasa(R, { scene, renderer, huecos: hu, viento: V(1.0, 0, -0.5), seed: 3, humo: 0.75, lucesDentro: false, luzFuego: 3 });
-  const O2 = V(O.x - 0.2, O.y + 6.55 * S, O.z - 2.3 * S), S2 = 2.35;
-  const F2 = makeFuegoCasa(R, { scene, huecos: [[-1.15, 0.05, 0.1, 1.5], [0.35, 0.3, -0.35, 1.4], [1.35, 0.0, 0.15, 1.1]].map(([x, y, z, w], i) => ({ nombre: 'tejado' + i, centro: V(x, y, z), normal: V(0, 0, 1), w, h: 0.9, tipo: 'llamas', cuarto: null })),
-    viento: V(0.6, 0, -0.25), seed: 8, humo: 1.15, hollin: false, lucesDentro: false, luzFuego: 3, tejado: { alero: 0.7, cumbrera: 0.8, vuelo: 0.0 }, planta: { x0: 900, x1: 901, z0: 900, z1: 901 } });
+  const O2 = V(O.x - 0.15, O.y + 6.75 * S, O.z - 3.1 * S), S2 = 3.5;
+  const F2 = makeFuegoCasa(R, { scene, huecos: [[-0.98, -0.12, 0.12, 1.15], [0.0, 0.1, -0.2, 1.2], [0.98, -0.12, 0.12, 1.05]].map(([x, y, z, w], i) => ({ nombre: 'tejado' + i, centro: V(x, y, z), normal: V(0, 0, 1), w, h: 0.9, tipo: 'llamas', cuarto: null })),
+    viento: V(0.5, 0, -0.2), seed: 8, humo: 1.25, hollin: false, lucesDentro: false, luzFuego: 3, tejado: { alero: 0.7, cumbrera: 0.8, vuelo: 0.0 }, planta: { x0: 900, x1: 901, z0: 900, z1: 901 } });
   F1.G.position.copy(O); F1.G.scale.setScalar(S); F2.G.position.copy(O2); F2.G.scale.setScalar(S2);
+  // el humo, más blando (sin bordes de disco) y teñido por el fuego en su parte baja
+  F2.lenguas.forEach(l => { if (l.tipo === 'dentro') l.h = 0; else { l.h *= 1.5; l.w *= 1.25; } });        // el tejado: lenguas más altas (las de dentro no se ven)
+  const NA = [[F1, 3.0, 8.0, 0.32], [F2, 0.0, 3.4, 0.6]];
+  for (const [f, y0, y1, k] of NA) { f.HUM = []; f.G.traverse(o => { if (/^humo_(detras|delante)$/.test(o.name)) f.HUM.push(o); }); const m = f.HUM[0].material; f.nar = { value: k };
+    m.uniforms.uNar = f.nar; m.vertexShader = m.vertexShader.replace('varying vec2 vQ, vC;', 'varying float vY; varying vec2 vQ, vC;').replace('vQ = position.xy;', 'vY = iPos.y; vQ = position.xy;');
+    m.fragmentShader = m.fragmentShader.replace('varying vec2 vQ, vC;', 'uniform float uNar; varying float vY; varying vec2 vQ, vC;').replace('if (a < 0.004) discard;', 'a *= smoothstep(0.5, 0.06, length(vQ + (nz.rg - 0.5) * 0.16)); if (a < 0.004) discard;')
+      .replace('  #include <tonemapping_fragment>', `  { float na = uNar * (1.0 - smoothstep(${y0.toFixed(2)}, ${y1.toFixed(2)}, vY)) * mix(0.45, 1.25, nz.b); gl_FragColor.rgb += vec3(1.0, 0.36, 0.09) * na * (0.35 + 0.65 * clamp(0.55 - nw.y * 0.75, 0.0, 1.0)); }\n  #include <tonemapping_fragment>`); m.needsUpdate = true; }
   for (const f of [F1, F2]) for (const l of f.luces) f.G.remove(l);                    // las luces de cada hueco solo iluminan el humo: la escena, dos grandes
   const falsa = new THREE.PerspectiveCamera(); const camDe = (cam, o, s) => { falsa.position.copy(cam.position).sub(o).divideScalar(s); falsa.quaternion.copy(cam.quaternion); falsa.scale.set(1, 1, 1); falsa.fov = cam.fov; falsa.aspect = cam.aspect; falsa.near = cam.near / s; falsa.far = cam.far / s; falsa.updateProjectionMatrix(); falsa.updateMatrixWorld(true); return falsa; };
   const L1 = new THREE.PointLight(0xff8a3c, 0, 90, 1.6), L2 = new THREE.PointLight(0xff7426, 0, 90, 1.6); L1.position.set(O.x + 1.8 * S, 5.0, O.z + 4.6); L2.position.set(O.x - 0.6, 10.5, O.z + 1.0); scene.add(L1, L2);
   function set(t, cam, k) {
     F1.set(t, camDe(cam, O, S), { k }); F2.set(t, camDe(cam, O2, S2), { k: x => cl(k(x) * 1.0) });
-    for (const [F, kr, ka] of [[F1, 1.35, 0.8], [F2, 1.75, 0.62]]) F.G.traverse(o => { if (!/^humo_(detras|delante)$/.test(o.name)) return; const A = o.geometry.attributes, p = A.iPos.array, l = A.iLuz.array, n = o.geometry.instanceCount; for (let i = 0; i < n; i++) { p[i * 4 + 3] *= kr; l[i * 4 + 3] *= ka; } });
+    for (const [F, kr, ka, y0, y1] of [[F1, 1.75, 0.5, -9, -8], [F2, 1.65, 0.56, 0.3, 2.2]]) for (const o of F.HUM) { const A = o.geometry.attributes, p = A.iPos.array, l = A.iLuz.array, n = o.geometry.instanceCount; for (let i = 0; i < n; i++) { p[i * 4 + 3] *= kr; l[i * 4 + 3] *= ka * sm(y0, y1, p[i * 4 + 1]); } }
+    F1.nar.value = 0.32 * k(t); F2.nar.value = 0.6 * k(t);
     const kk = k(t), fl = 1 + 0.09 * Math.sin(TAU * 1.9 * t) + 0.07 * Math.sin(TAU * 4.3 * t + 1) + 0.05 * Math.sin(TAU * 7.7 * t + 2), f2 = 1 + 0.1 * Math.sin(TAU * 1.4 * t + 2.2) + 0.08 * Math.sin(TAU * 5.1 * t + 0.4);
     L1.intensity = 62 * kk * fl; L2.intensity = 165 * kk * f2;
   }
