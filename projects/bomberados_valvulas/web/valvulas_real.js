@@ -282,7 +282,15 @@ async function personas() {
   BA = R.bombero({ cuerpo: 'hombre_ancho', era: false, visera: false });     // por la calzada, al otro lado de la autobomba
   BP = R.bombero({ cuerpo: 'hombre', era: false, visera: false, casco: 0xd9d6cf });   // el del móvil
   for (const P of [BH, BC, BA, BP]) { scene.add(P.G); P.posar('depie'); }
-  ROLLO = new THREE.Mesh(new THREE.CylinderGeometry(1, 1, 1, 40, 1).rotateZ(Math.PI / 2), new THREE.MeshStandardMaterial({ color: 0xc9c2b0, roughness: 0.8 }));
+  // el rollo de manguera: en las caras, la espiral de la manguera enrollada y el hueco del centro (antes era un disco liso)
+  const rolloTex = (() => { const c = document.createElement('canvas'); c.width = c.height = 256; const g = c.getContext('2d');
+    g.fillStyle = '#cfc8b6'; g.fillRect(0, 0, 256, 256);
+    g.fillStyle = '#2a2622'; g.beginPath(); g.arc(128, 128, 30, 0, 7); g.fill();
+    g.strokeStyle = 'rgba(58,50,42,0.6)'; g.lineWidth = 2.4; g.beginPath();
+    for (let a = 0; a < Math.PI * 18; a += 0.04) { const r = 32 + a * 1.68; g.lineTo(128 + r * Math.cos(a), 128 + r * Math.sin(a)); }
+    g.stroke(); const tx = new THREE.CanvasTexture(c); tx.colorSpace = THREE.SRGBColorSpace; tx.anisotropy = 8; return tx; })();
+  const rolloCara = new THREE.MeshStandardMaterial({ map: rolloTex, roughness: 0.85 });
+  ROLLO = new THREE.Mesh(new THREE.CylinderGeometry(1, 1, 1, 40, 1).rotateZ(Math.PI / 2), [new THREE.MeshStandardMaterial({ color: 0xc9c2b0, roughness: 0.8 }), rolloCara, rolloCara]);
   ROLLO.castShadow = true; scene.add(ROLLO);
   // vecinos en la acera, detrás del cordón: miran la autobomba, las mangueras, al bombero
   const C = [
