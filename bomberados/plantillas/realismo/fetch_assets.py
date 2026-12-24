@@ -32,7 +32,8 @@ MH_BASE = "https://raw.githubusercontent.com/makehumancommunity/makehuman/master
 MH_FILES = ["3dobjs/base.obj", "rigs/default.mhskel", "rigs/default_weights.mhw"] + [
     "targets/macrodetails/" + t + ".target" for t in (
         "caucasian-male-young", "caucasian-female-young", "universal-male-young-maxmuscle-averageweight",
-        "universal-male-young-averagemuscle-maxweight", "height/male-young-averagemuscle-averageweight-maxheight")]
+        "universal-male-young-averagemuscle-maxweight", "height/male-young-averagemuscle-averageweight-maxheight",
+        "universal-male-young-averagemuscle-minweight", "universal-male-young-minmuscle-averageweight")]
 
 
 def fetch(url, dst, size=None):
