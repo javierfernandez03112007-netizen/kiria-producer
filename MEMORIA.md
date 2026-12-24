@@ -891,9 +891,10 @@ datos oficiales, respuesta al final y pregunta de bando al cierre («¿abogado o
     dorado, ni su máscara, ni el círculo del pecho, ni el nombre en pantalla. En la descripción y con la etiqueta de la red: hecho con IA.
   - **Pago de Higgsfield (consultado el 24-12-2026):** Javi no tiene cuenta y quiere gastar poco. La membresía de la web NO da acceso a la API; hace falta saldo
     aparte en la API (open.higgsfield.ai), por uso, recarga mínima 5 $. Kling 4.0 imagen → vídeo a 1080p ≈ 0,16–0,24 $/s; Kling Image 4.0 (editar) desde 0,063 $/imagen.
-    Cálculo propio: prueba ≤ 4 $, vídeo entero ≈ 15–25 $. `POST /estimate/<modelo>` da el precio exacto sin cobrar: **decirle el precio a Javi antes de cada gasto.**
+    **Precios reales de su cuenta (24-12, `/estimate`):** Kling Image 4.0 editar 2K 0,045 $; Kling 4.0 1080p 0,188 $/s; Kling 3.0 Pro 1080p sin sonido 0,096 $/s.
+    Cálculo propio: prueba ≈ 3–4 $, vídeo entero ≈ 9–20 $ en total. `POST /estimate/<modelo>` da el precio exacto sin cobrar: **decirle el precio a Javi antes de cada gasto.**
   - **Usar Kling, no Seedance:** Seedance rechaza fotos con caras reales; Kling 4.0 suele aceptarlas (pruebas de terceros, sin confirmar por Kling).
-  - API: `https://api.higgsfield.ai`, cabecera `Authorization: Key …` (clave por `request_credential`, nunca en el chat). La clave guardada como `api.higgfield.ai` está mal escrita y no se usa.
+  - API: `https://api.higgsfield.ai`, cabecera `Authorization: Key …` (clave ya guardada como secreto del entorno el 24-12; cliente en `projects/armadura/ia/hf.py`, con tope de gasto `TOPE`). Comprobada: funciona, falta que Javi meta saldo. La clave guardada como `api.higgfield.ai` está mal escrita y no se usa.
 - **«El niño del molino» (`projects/molino/`, 20-12-2026; William Kamkwamba, Malawi 2002), formato historia real (`FORMATO_HISTORIA_REAL`).**
   Javi eligió «el del niño» (historia que despierte sentimientos), aprobó el guion de 11 frases y mandó su MP3 (Danny v4): «Que sea guapo y
   súper realista pero tarde poco poco»; después: «que sea realista, y las figuras no se atraviesen entre sí». Escena three.js con el kit de
