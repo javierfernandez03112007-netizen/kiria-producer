@@ -32,12 +32,30 @@ def lee(ruta, tono=1.0):
     return x[max(0, act[0] - 48):] if len(act) else x
 
 
-def sonido(efectos, dur, planos=()):
+def ambiente(f, a, b, n):
+    """Tono de sala: un trozo tranquilo del sonido propio de un plano, repetido con fundido cruzado hasta n muestras."""
+    r = subprocess.run(['ffmpeg', '-v', 'error', '-ss', '%.4f' % a, '-t', '%.4f' % (b - a), '-i', os.path.join(OUT, f), '-vn', '-f', 'f32le', '-ac', '2', '-ar', str(SR), '-'], capture_output=True)
+    x = np.frombuffer(r.stdout, np.float32).reshape(-1, 2).copy()
+    k = len(x) // 3
+    u = np.linspace(0, np.pi / 2, k)[:, None]
+    paso = len(x) - k
+    y = np.zeros((n + len(x), 2), np.float32)
+    x[:k] *= np.sin(u)
+    x[-k:] *= np.cos(u)
+    for i in range(0, n, paso):
+        y[i:i + len(x)] += x
+    return y[k:k + n] if len(y) >= k + n else y[:n]
+
+
+def sonido(efectos, dur, planos=(), sala=None):
     m = np.zeros((int(dur * SR) + SR, 2), np.float32)
     t = 0.0
     for p in planos:                                        # sonido que trae el plano: va clavado con la imagen; fundidos de 30 ms en los cortes
         f, a, b, v = p[:4]
         db = p[4] if len(p) > 4 else None
+        if db is None and sala:                             # planos mudos: el mismo ambiente que los otros, para que no se note el corte
+            i, n = int(t * SR), int((b - a) / v * SR)
+            m[i:i + n] += ambiente(*sala[:3], n) * 10 ** (sala[3] / 20)
         if db is not None:
             r = subprocess.run(['ffmpeg', '-v', 'error', '-ss', '%.4f' % a, '-t', '%.4f' % (b - a), '-i', os.path.join(OUT, f), '-vn', '-af', 'atempo=%.4f' % v, '-f', 'f32le', '-ac', '2', '-ar', str(SR), '-'], capture_output=True)
             x = np.frombuffer(r.stdout, np.float32).reshape(-1, 2).copy()
@@ -75,6 +93,10 @@ def montar(nombre, planos, efectos, lufs=-15, crf=15):
     fil.append(''.join('[v%d]' % k for k in range(len(planos))) + 'concat=n=%d:v=1:a=0[v]' % len(planos))
     corre(*ent, '-filter_complex', ';'.join(fil), '-map', '[v]', '-c:v', 'libx264', '-preset', 'medium', '-crf', str(crf), '-pix_fmt', 'yuv420p', tmp + '.mp4')
     sonido(efectos, dur, planos).astype(np.float32).tofile(tmp + '.f32')
+    return mezcla_final(tmp, nombre, dur, lufs)
+
+
+def mezcla_final(tmp, nombre, dur, lufs=-15):
     au = ['-f', 'f32le', '-ac', '2', '-ar', str(SR), '-i', tmp + '.f32']
     r = subprocess.run(['ffmpeg', '-hide_banner', *au, '-af', 'loudnorm=I=%d:TP=-1.5:LRA=11:print_format=json' % lufs, '-f', 'null', '-'], capture_output=True, text=True)
     d = json.loads(re.search(r'\{[^{}]+\}', r.stderr[r.stderr.rfind('{'):]).group(0))

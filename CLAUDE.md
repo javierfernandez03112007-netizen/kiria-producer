@@ -24,6 +24,9 @@ entiende sola, frase corta arriba, efectos de sonido; 8–12 s; plantilla `proje
 contada en orden con la máquina por dentro (plantilla `projects/niagara/`) y la regla 4 de `engine/REGLAS.md`: lo poco importante ≈ 1 s por plano, lo
 importante claro, bien explicado y visualmente correcto; nada de planos monótonos de dron.
 
+**Formato IA de cine (24-12): `engine/FORMATO_IA_CINE.md`** — personas reales con calidad de película (Higgsfield, de pago por uso: decirle el precio a Javi antes de cada
+tanda); plantilla `projects/armadura/ia/`.
+
 Sección **Bomberados** (vídeos para la marca, estructuras propias): antes de cualquier vídeo de Bomberados lee
 `bomberados/MARCA.md` (qué cambia respecto a kiria.ai), `bomberados/FORMATOS.md` e `bomberados/IDEAS.md`.
 
