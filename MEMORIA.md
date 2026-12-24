@@ -858,7 +858,7 @@ datos oficiales, respuesta al final y pregunta de bando al cierre («¿abogado o
   pequeño moviéndose (el satélite que llega desde lejos a los 13,9 s, el final), no negros.
   Publicado el 15-12 a las 10:09: 532 visualizaciones a las 10 h (el motor de 13 kilos tenía 3.109 a esa hora); 88 % pasa de 3 s, pero
   12 s de media (el motor, 22 s). El arreglo del satélite de los 13,9 s ya no se puede aplicar.
-- **«La carretera que carga los eléctricos» (`projects/carretera/`, guion del 24-12-2026, a falta de la voz).** Javi (23-12): «uno mejorado:
+- **«La carretera que carga los eléctricos» (`projects/carretera/`, guion y voz del 24-12-2026; render final en marcha).** Javi (23-12): «uno mejorado:
   buenos planos, vehículos reales y movimientos igual reales, sobre la nueva carretera para vehículos eléctricos, cómo funciona; de un
   minuto, que todo sea explicado y de forma gráfica, que no pase todo rápido… incluso 1,15 min si es necesario» (👤 en este vídeo manda
   sobre el tope de 60 s). Caso real: el tramo de 1,5 km de la A10 (Francia, «Charge as you drive», más de 300 kW de pico); respuesta:
@@ -866,6 +866,18 @@ datos oficiales, respuesta al final y pregunta de bando al cierre («¿abogado o
   (los cuatro vehículos del ensayo, sin marcas, con suspensión y estela; el asfalto en corte con las bobinas y el campo dibujado).
   Desde aquí no abren VINCI, Electreon, Honda ni la universidad (DNS): datos de los fragmentos del buscador, lo dudoso con «CONFIRMAR».
   Coche realista: probar `Models/CarConcept` de Khronos glTF-Sample-Assets (repositorio público: se lee con git por el proxy) y mirar su licencia.
+  **Voz (24-12):** Danny v4, 67,3 s; vídeo de 68,3 s. Escena three.js (kit de realismo: HDRI, PBR de Poly Haven, `utility_box_01` como caja
+  de control) con el coche `CarConcept` (CC BY 4.0, va en el crédito de la descripción), furgoneta, autobús y camión eléctricos; el asfalto
+  se vuelve de cristal para ver las bobinas; el coche, de cristal («gemelas» fantasma, `modoRayos`) para ver el receptor y la batería;
+  Japón con el mundo en espejo (`MU.G.scale.z = −1`: conducen por la izquierda; la matrícula con la UV al revés). Montaje
+  `compose_carretera.py`; portada `portada.py` (sobre el fotograma 0, sin render aparte); render `render_final.sh` (4 procesos aquí).
+  Lecciones: (1) **letra 3D con `TTFLoader` y una OTF (CFF): `L.reversed = true`**, si no los huecos del 0, %, A, D salen rellenos o rotos.
+  (2) **Render lento = coste por píxel**: a 38 s por fotograma (≈ 11 h) lo peor era la hierba (un plano enorme con `discard` y 7 muestras de
+  estela); hierba en dos franjas sin `discard`, 5 muestras y la textura de detalle leída una vez, y subfotogramas por plano (3–5 según el
+  movimiento, no 8) → ≈ 7 s por fotograma y proceso (≈ 3 h para 4.097 a 60 fps con 4 procesos). Las bobinas (1,3 M de triángulos) casi no
+  pesan. (3) El acople bobina–receptor (19 cm) no se lee de lado (cuatro cámaras probadas): se lee **desde arriba en 3/4 a través del coche
+  de cristal atenuado**, con la batería transparente y unos anillos de luz que suben de la bobina al receptor (`ondas` en `bobinas.js`).
+  (4) Rótulos sobre un cielo rosa (Japón) no se leen: píldora oscura (`caja: true` en `cartel`).
 - **«El niño del molino» (`projects/molino/`, 20-12-2026; William Kamkwamba, Malawi 2002), formato historia real (`FORMATO_HISTORIA_REAL`).**
   Javi eligió «el del niño» (historia que despierte sentimientos), aprobó el guion de 11 frases y mandó su MP3 (Danny v4): «Que sea guapo y
   súper realista pero tarde poco poco»; después: «que sea realista, y las figuras no se atraviesen entre sí». Escena three.js con el kit de
