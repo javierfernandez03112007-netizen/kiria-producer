@@ -1,0 +1,42 @@
+Francia ya tiene una autopista que carga los coches eléctricos mientras circulan ⚡🚗
+
+🇫🇷 Dónde: 1,5 km de la autopista A10, cerca de París (sentido París → provincias, justo antes del peaje de Saint-Arnoult-en-Yvelines). Lo prueban VINCI Autoroutes, Electreon, la Universidad Gustave Eiffel y Hutchinson.
+🧲 Cómo funciona: justo debajo del asfalto hay una fila de bobinas de cobre. Una caja de control junto a la carretera les manda la corriente y, al pasar por la bobina, esa corriente crea un campo magnético que atraviesa el asfalto. Debajo del coche, otra bobina (el receptor) atrapa ese campo y lo convierte otra vez en corriente para la batería.
+📱 Es el mismo principio que el cargador sin cable del móvil… pero en plena autopista.
+🔌 Solo se enciende la bobina que tiene un vehículo encima; las de detrás se apagan.
+⚡ En las pruebas (camión, autobús, furgoneta y coche, todos prototipos con receptor) ha llegado a dar más de 300 kW de pico, unos 200 kW de media: más que la mayoría de cargadores rápidos.
+🔋 Lo mejor: según un estudio de la Universidad Chalmers (Suecia, 2022), con carreteras así en las vías más transitadas, la batería de los coches podría ser hasta un 70 % más pequeña: coches más ligeros y más baratos.
+🇯🇵 Y Honda ya prepara la suya en Japón: pruebas en vía pública desde 2027.
+
+👇 Mándaselo a quien dice que los eléctricos no sirven para viajar.
+
+📚 Fuentes: VINCI Autoroutes y Electreon (notas de prensa del proyecto «Charge as you drive»); Universidad Gustave Eiffel; InsideEVs; Electrek; Chalmers University of Technology (Shoman, Karlsson y Yeh, World Electric Vehicle Journal, 2022); Honda (D-WPT); electrive.
+La carretera, los vehículos y las piezas son recreaciones en 3D (no son los reales). Coche: «Car Concept», de Khronos Group (CC BY 4.0), basado en el modelo de dominio público de Unity Fan.
+
+#carreteraelectrica #cocheselectricos #cargainalambrica #francia #tecnologia #movilidad #energia #innovacion #curiosidades #kiriaai
+
+
+———— VERSIÓN CORTA (TikTok) ————
+
+Francia ya tiene una autopista que carga los eléctricos mientras circulan ⚡
+
+🧲 Bobinas de cobre bajo el asfalto crean un campo magnético y otra bobina debajo del coche lo convierte en corriente para la batería: como el cargador sin cable del móvil, pero a 90 km/h. 🔋 Con carreteras así, la batería podría ser hasta un 70 % más pequeña (Chalmers, Suecia).
+
+👇 Mándaselo a quien dice que los eléctricos no sirven para viajar.
+
+#cocheselectricos #carreteraelectrica #tecnologia #francia #innovacion
+
+
+———— NOTAS DE ENTREGA ————
+
+- Vídeo: out/carretera.mp4 (68,3 s, 1080 × 1920, 60 fps). Voz: la de ElevenLabs que mandó Javi (Danny), a su velocidad. Formato
+  «historia real» (engine/FORMATO_HISTORIA_REAL.md) con la máquina por dentro: el asfalto se vuelve de cristal y se ven las bobinas → la
+  caja de control y su cable → el campo de UNA bobina → el coche de cristal: el receptor atrapa el campo, corriente, batería → el cargador
+  del móvil → solo se enciende la de debajo (vista cenital) → el camión y el contador de 300 kW → la batería que encoge → Japón → bucle.
+  Dura 68 s (Javi pidió que se entendiera bien «incluso 1,15 min»).
+- La caja de control, las bobinas, el receptor y la batería están dibujados para que se entienda (no son las piezas reales de Electreon).
+  La profundidad de las bobinas no sale en ninguna fuente: no hay cifra en el vídeo.
+- «Solo se enciende la de debajo»: lo cuenta la patente de Electreon (US 11318845); la web de la empresa no abría desde aquí.
+- La barra del «cargador rápido» no lleva número: solo compara (más bajo que 300 kW); los cargadores rápidos más comunes dan menos.
+- TikTok: marcar «Contenido generado por IA» (la voz es de IA). Sin música de TikTok.
+- Hora (RECETA): 10:00 de lunes a viernes.
