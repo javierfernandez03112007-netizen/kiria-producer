@@ -1,0 +1,1055 @@
+[
+ {
+  "text": "Francia tiene un trozo de autopista que carga los coches eléctricos… mientras circulan.",
+  "start": 0.0,
+  "end": 4.93,
+  "words": [
+   {
+    "w": "Francia",
+    "start": 0.0,
+    "end": 0.48
+   },
+   {
+    "w": "tiene",
+    "start": 0.48,
+    "end": 0.72
+   },
+   {
+    "w": "un",
+    "start": 0.72,
+    "end": 0.88
+   },
+   {
+    "w": "trozo",
+    "start": 0.88,
+    "end": 1.2
+   },
+   {
+    "w": "de",
+    "start": 1.2,
+    "end": 1.28
+   },
+   {
+    "w": "autopista",
+    "start": 1.28,
+    "end": 1.92
+   },
+   {
+    "w": "que",
+    "start": 1.92,
+    "end": 2.08
+   },
+   {
+    "w": "carga",
+    "start": 2.08,
+    "end": 2.48
+   },
+   {
+    "w": "los",
+    "start": 2.48,
+    "end": 2.64
+   },
+   {
+    "w": "coches",
+    "start": 2.64,
+    "end": 2.96
+   },
+   {
+    "w": "eléctricos…",
+    "start": 2.96,
+    "end": 3.84
+   },
+   {
+    "w": "mientras",
+    "start": 3.84,
+    "end": 4.4
+   },
+   {
+    "w": "circulan.",
+    "start": 4.4,
+    "end": 4.93
+   }
+  ]
+ },
+ {
+  "text": "Sin parar, sin enchufes y sin un solo cable.",
+  "start": 5.39,
+  "end": 8.31,
+  "words": [
+   {
+    "w": "Sin",
+    "start": 5.39,
+    "end": 5.71
+   },
+   {
+    "w": "parar,",
+    "start": 5.71,
+    "end": 6.19
+   },
+   {
+    "w": "sin",
+    "start": 6.19,
+    "end": 6.39
+   },
+   {
+    "w": "enchufes",
+    "start": 6.39,
+    "end": 7.11
+   },
+   {
+    "w": "y",
+    "start": 7.11,
+    "end": 7.35
+   },
+   {
+    "w": "sin",
+    "start": 7.35,
+    "end": 7.51
+   },
+   {
+    "w": "un",
+    "start": 7.51,
+    "end": 7.75
+   },
+   {
+    "w": "solo",
+    "start": 7.75,
+    "end": 7.99
+   },
+   {
+    "w": "cable.",
+    "start": 7.99,
+    "end": 8.31
+   }
+  ]
+ },
+ {
+  "text": "Pero lo mejor no es eso. Al final te digo qué es.",
+  "start": 8.86,
+  "end": 11.935,
+  "words": [
+   {
+    "w": "Pero",
+    "start": 8.86,
+    "end": 8.97
+   },
+   {
+    "w": "lo",
+    "start": 8.97,
+    "end": 9.21
+   },
+   {
+    "w": "mejor",
+    "start": 9.21,
+    "end": 9.53
+   },
+   {
+    "w": "no",
+    "start": 9.53,
+    "end": 9.69
+   },
+   {
+    "w": "es",
+    "start": 9.69,
+    "end": 9.93
+   },
+   {
+    "w": "eso.",
+    "start": 9.93,
+    "end": 10.45
+   },
+   {
+    "w": "Al",
+    "start": 10.45,
+    "end": 10.6
+   },
+   {
+    "w": "final",
+    "start": 10.6,
+    "end": 10.84
+   },
+   {
+    "w": "te",
+    "start": 10.84,
+    "end": 11.08
+   },
+   {
+    "w": "digo",
+    "start": 11.08,
+    "end": 11.32
+   },
+   {
+    "w": "qué",
+    "start": 11.32,
+    "end": 11.64
+   },
+   {
+    "w": "es.",
+    "start": 11.64,
+    "end": 11.935
+   }
+  ]
+ },
+ {
+  "text": "Justo debajo del asfalto hay una fila de bobinas de cobre, una detrás de otra.",
+  "start": 11.935,
+  "end": 16.315,
+  "words": [
+   {
+    "w": "Justo",
+    "start": 11.935,
+    "end": 12.195
+   },
+   {
+    "w": "debajo",
+    "start": 12.195,
+    "end": 12.515
+   },
+   {
+    "w": "del",
+    "start": 12.515,
+    "end": 12.835
+   },
+   {
+    "w": "asfalto",
+    "start": 12.835,
+    "end": 13.395
+   },
+   {
+    "w": "hay",
+    "start": 13.395,
+    "end": 13.555
+   },
+   {
+    "w": "una",
+    "start": 13.555,
+    "end": 13.795
+   },
+   {
+    "w": "fila",
+    "start": 13.795,
+    "end": 14.035
+   },
+   {
+    "w": "de",
+    "start": 14.035,
+    "end": 14.115
+   },
+   {
+    "w": "bobinas",
+    "start": 14.115,
+    "end": 14.595
+   },
+   {
+    "w": "de",
+    "start": 14.595,
+    "end": 14.675
+   },
+   {
+    "w": "cobre,",
+    "start": 14.675,
+    "end": 15.245
+   },
+   {
+    "w": "una",
+    "start": 15.245,
+    "end": 15.485
+   },
+   {
+    "w": "detrás",
+    "start": 15.485,
+    "end": 15.885
+   },
+   {
+    "w": "de",
+    "start": 15.885,
+    "end": 16.045
+   },
+   {
+    "w": "otra.",
+    "start": 16.045,
+    "end": 16.315
+   }
+  ]
+ },
+ {
+  "text": "Una caja junto a la carretera les manda la corriente.",
+  "start": 17.015,
+  "end": 19.685,
+  "words": [
+   {
+    "w": "Una",
+    "start": 17.015,
+    "end": 17.155
+   },
+   {
+    "w": "caja",
+    "start": 17.155,
+    "end": 17.555
+   },
+   {
+    "w": "junto",
+    "start": 17.555,
+    "end": 17.795
+   },
+   {
+    "w": "a",
+    "start": 17.795,
+    "end": 17.875
+   },
+   {
+    "w": "la",
+    "start": 17.875,
+    "end": 17.955
+   },
+   {
+    "w": "carretera",
+    "start": 17.955,
+    "end": 18.595
+   },
+   {
+    "w": "les",
+    "start": 18.595,
+    "end": 18.835
+   },
+   {
+    "w": "manda",
+    "start": 18.835,
+    "end": 19.155
+   },
+   {
+    "w": "la",
+    "start": 19.155,
+    "end": 19.235
+   },
+   {
+    "w": "corriente.",
+    "start": 19.235,
+    "end": 19.685
+   }
+  ]
+ },
+ {
+  "text": "Al pasar por una bobina, esa corriente crea un campo magnético que atraviesa el asfalto.",
+  "start": 20.235,
+  "end": 25.145,
+  "words": [
+   {
+    "w": "Al",
+    "start": 20.235,
+    "end": 20.375
+   },
+   {
+    "w": "pasar",
+    "start": 20.375,
+    "end": 20.615
+   },
+   {
+    "w": "por",
+    "start": 20.615,
+    "end": 20.855
+   },
+   {
+    "w": "una",
+    "start": 20.855,
+    "end": 21.015
+   },
+   {
+    "w": "bobina,",
+    "start": 21.015,
+    "end": 21.675
+   },
+   {
+    "w": "esa",
+    "start": 21.675,
+    "end": 21.845
+   },
+   {
+    "w": "corriente",
+    "start": 21.845,
+    "end": 22.405
+   },
+   {
+    "w": "crea",
+    "start": 22.405,
+    "end": 22.725
+   },
+   {
+    "w": "un",
+    "start": 22.725,
+    "end": 22.885
+   },
+   {
+    "w": "campo",
+    "start": 22.885,
+    "end": 23.205
+   },
+   {
+    "w": "magnético",
+    "start": 23.205,
+    "end": 23.765
+   },
+   {
+    "w": "que",
+    "start": 23.765,
+    "end": 23.925
+   },
+   {
+    "w": "atraviesa",
+    "start": 23.925,
+    "end": 24.485
+   },
+   {
+    "w": "el",
+    "start": 24.485,
+    "end": 24.645
+   },
+   {
+    "w": "asfalto.",
+    "start": 24.645,
+    "end": 25.145
+   }
+  ]
+ },
+ {
+  "text": "Debajo del coche, otra bobina atrapa ese campo… y lo convierte otra vez en corriente para la batería.",
+  "start": 25.845,
+  "end": 31.685,
+  "words": [
+   {
+    "w": "Debajo",
+    "start": 25.845,
+    "end": 26.175
+   },
+   {
+    "w": "del",
+    "start": 26.175,
+    "end": 26.415
+   },
+   {
+    "w": "coche,",
+    "start": 26.415,
+    "end": 26.995
+   },
+   {
+    "w": "otra",
+    "start": 26.995,
+    "end": 27.215
+   },
+   {
+    "w": "bobina",
+    "start": 27.215,
+    "end": 27.695
+   },
+   {
+    "w": "atrapa",
+    "start": 27.695,
+    "end": 28.335
+   },
+   {
+    "w": "ese",
+    "start": 28.335,
+    "end": 28.495
+   },
+   {
+    "w": "campo…",
+    "start": 28.495,
+    "end": 29.145
+   },
+   {
+    "w": "y",
+    "start": 29.145,
+    "end": 29.212
+   },
+   {
+    "w": "lo",
+    "start": 29.212,
+    "end": 29.295
+   },
+   {
+    "w": "convierte",
+    "start": 29.295,
+    "end": 29.855
+   },
+   {
+    "w": "otra",
+    "start": 29.855,
+    "end": 30.095
+   },
+   {
+    "w": "vez",
+    "start": 30.095,
+    "end": 30.255
+   },
+   {
+    "w": "en",
+    "start": 30.255,
+    "end": 30.495
+   },
+   {
+    "w": "corriente",
+    "start": 30.495,
+    "end": 30.975
+   },
+   {
+    "w": "para",
+    "start": 30.975,
+    "end": 31.135
+   },
+   {
+    "w": "la",
+    "start": 31.135,
+    "end": 31.295
+   },
+   {
+    "w": "batería.",
+    "start": 31.295,
+    "end": 31.685
+   }
+  ]
+ },
+ {
+  "text": "Es el cargador sin cable de tu móvil… pero en plena autopista.",
+  "start": 32.435,
+  "end": 35.885,
+  "words": [
+   {
+    "w": "Es",
+    "start": 32.435,
+    "end": 32.505
+   },
+   {
+    "w": "el",
+    "start": 32.505,
+    "end": 32.665
+   },
+   {
+    "w": "cargador",
+    "start": 32.665,
+    "end": 33.225
+   },
+   {
+    "w": "sin",
+    "start": 33.225,
+    "end": 33.385
+   },
+   {
+    "w": "cable",
+    "start": 33.385,
+    "end": 33.785
+   },
+   {
+    "w": "de",
+    "start": 33.785,
+    "end": 33.865
+   },
+   {
+    "w": "tu",
+    "start": 33.865,
+    "end": 34.025
+   },
+   {
+    "w": "móvil…",
+    "start": 34.025,
+    "end": 34.625
+   },
+   {
+    "w": "pero",
+    "start": 34.625,
+    "end": 34.745
+   },
+   {
+    "w": "en",
+    "start": 34.745,
+    "end": 34.905
+   },
+   {
+    "w": "plena",
+    "start": 34.905,
+    "end": 35.305
+   },
+   {
+    "w": "autopista.",
+    "start": 35.305,
+    "end": 35.885
+   }
+  ]
+ },
+ {
+  "text": "Y solo se enciende la bobina que tiene un coche encima: detrás, se apaga.",
+  "start": 36.485,
+  "end": 40.835,
+  "words": [
+   {
+    "w": "Y",
+    "start": 36.485,
+    "end": 36.575
+   },
+   {
+    "w": "solo",
+    "start": 36.575,
+    "end": 36.785
+   },
+   {
+    "w": "se",
+    "start": 36.785,
+    "end": 36.945
+   },
+   {
+    "w": "enciende",
+    "start": 36.945,
+    "end": 37.425
+   },
+   {
+    "w": "la",
+    "start": 37.425,
+    "end": 37.505
+   },
+   {
+    "w": "bobina",
+    "start": 37.505,
+    "end": 37.985
+   },
+   {
+    "w": "que",
+    "start": 37.985,
+    "end": 38.145
+   },
+   {
+    "w": "tiene",
+    "start": 38.145,
+    "end": 38.385
+   },
+   {
+    "w": "un",
+    "start": 38.385,
+    "end": 38.545
+   },
+   {
+    "w": "coche",
+    "start": 38.545,
+    "end": 38.865
+   },
+   {
+    "w": "encima:",
+    "start": 38.865,
+    "end": 39.605
+   },
+   {
+    "w": "detrás,",
+    "start": 39.605,
+    "end": 40.265
+   },
+   {
+    "w": "se",
+    "start": 40.265,
+    "end": 40.465
+   },
+   {
+    "w": "apaga.",
+    "start": 40.465,
+    "end": 40.835
+   }
+  ]
+ },
+ {
+  "text": "En las pruebas ha llegado a dar más de trescientos kilovatios: más que la mayoría de cargadores rápidos.",
+  "start": 41.585,
+  "end": 47.335,
+  "words": [
+   {
+    "w": "En",
+    "start": 41.585,
+    "end": 41.684
+   },
+   {
+    "w": "las",
+    "start": 41.684,
+    "end": 41.805
+   },
+   {
+    "w": "pruebas",
+    "start": 41.805,
+    "end": 42.285
+   },
+   {
+    "w": "ha",
+    "start": 42.285,
+    "end": 42.445
+   },
+   {
+    "w": "llegado",
+    "start": 42.445,
+    "end": 42.765
+   },
+   {
+    "w": "a",
+    "start": 42.765,
+    "end": 43.005
+   },
+   {
+    "w": "dar",
+    "start": 43.005,
+    "end": 43.165
+   },
+   {
+    "w": "más",
+    "start": 43.165,
+    "end": 43.325
+   },
+   {
+    "w": "de",
+    "start": 43.325,
+    "end": 43.485
+   },
+   {
+    "w": "trescientos",
+    "start": 43.485,
+    "end": 44.125
+   },
+   {
+    "w": "kilovatios:",
+    "start": 44.125,
+    "end": 45.255
+   },
+   {
+    "w": "más",
+    "start": 45.255,
+    "end": 45.485
+   },
+   {
+    "w": "que",
+    "start": 45.485,
+    "end": 45.645
+   },
+   {
+    "w": "la",
+    "start": 45.645,
+    "end": 45.725
+   },
+   {
+    "w": "mayoría",
+    "start": 45.725,
+    "end": 46.125
+   },
+   {
+    "w": "de",
+    "start": 46.125,
+    "end": 46.285
+   },
+   {
+    "w": "cargadores",
+    "start": 46.285,
+    "end": 46.925
+   },
+   {
+    "w": "rápidos.",
+    "start": 46.925,
+    "end": 47.335
+   }
+  ]
+ },
+ {
+  "text": "¿Y lo mejor? Que con carreteras así, tu coche no necesitaría una batería tan grande.",
+  "start": 48.035,
+  "end": 52.795,
+  "words": [
+   {
+    "w": "¿Y",
+    "start": 48.035,
+    "end": 48.17
+   },
+   {
+    "w": "lo",
+    "start": 48.17,
+    "end": 48.335
+   },
+   {
+    "w": "mejor?",
+    "start": 48.335,
+    "end": 48.965
+   },
+   {
+    "w": "Que",
+    "start": 48.965,
+    "end": 49.064
+   },
+   {
+    "w": "con",
+    "start": 49.064,
+    "end": 49.185
+   },
+   {
+    "w": "carreteras",
+    "start": 49.185,
+    "end": 49.825
+   },
+   {
+    "w": "así,",
+    "start": 49.825,
+    "end": 50.295
+   },
+   {
+    "w": "tu",
+    "start": 50.295,
+    "end": 50.365
+   },
+   {
+    "w": "coche",
+    "start": 50.365,
+    "end": 50.765
+   },
+   {
+    "w": "no",
+    "start": 50.765,
+    "end": 50.925
+   },
+   {
+    "w": "necesitaría",
+    "start": 50.925,
+    "end": 51.645
+   },
+   {
+    "w": "una",
+    "start": 51.645,
+    "end": 51.805
+   },
+   {
+    "w": "batería",
+    "start": 51.805,
+    "end": 52.285
+   },
+   {
+    "w": "tan",
+    "start": 52.285,
+    "end": 52.445
+   },
+   {
+    "w": "grande.",
+    "start": 52.445,
+    "end": 52.795
+   }
+  ]
+ },
+ {
+  "text": "Según un estudio sueco, hasta un setenta por ciento más pequeña: un coche más ligero… y más barato.",
+  "start": 53.395,
+  "end": 59.845,
+  "words": [
+   {
+    "w": "Según",
+    "start": 53.395,
+    "end": 53.665
+   },
+   {
+    "w": "un",
+    "start": 53.665,
+    "end": 53.825
+   },
+   {
+    "w": "estudio",
+    "start": 53.825,
+    "end": 54.225
+   },
+   {
+    "w": "sueco,",
+    "start": 54.225,
+    "end": 54.865
+   },
+   {
+    "w": "hasta",
+    "start": 54.865,
+    "end": 55.185
+   },
+   {
+    "w": "un",
+    "start": 55.185,
+    "end": 55.425
+   },
+   {
+    "w": "setenta",
+    "start": 55.425,
+    "end": 55.893
+   },
+   {
+    "w": "por",
+    "start": 55.893,
+    "end": 56.049
+   },
+   {
+    "w": "ciento",
+    "start": 56.049,
+    "end": 56.465
+   },
+   {
+    "w": "más",
+    "start": 56.465,
+    "end": 56.705
+   },
+   {
+    "w": "pequeña:",
+    "start": 56.705,
+    "end": 57.555
+   },
+   {
+    "w": "un",
+    "start": 57.555,
+    "end": 57.705
+   },
+   {
+    "w": "coche",
+    "start": 57.705,
+    "end": 58.105
+   },
+   {
+    "w": "más",
+    "start": 58.105,
+    "end": 58.265
+   },
+   {
+    "w": "ligero…",
+    "start": 58.265,
+    "end": 59.075
+   },
+   {
+    "w": "y",
+    "start": 59.075,
+    "end": 59.225
+   },
+   {
+    "w": "más",
+    "start": 59.225,
+    "end": 59.385
+   },
+   {
+    "w": "barato.",
+    "start": 59.385,
+    "end": 59.845
+   }
+  ]
+ },
+ {
+  "text": "Honda ya prepara la suya en Japón para dos mil veintisiete.",
+  "start": 60.545,
+  "end": 63.565,
+  "words": [
+   {
+    "w": "Honda",
+    "start": 60.545,
+    "end": 60.835
+   },
+   {
+    "w": "ya",
+    "start": 60.835,
+    "end": 60.995
+   },
+   {
+    "w": "prepara",
+    "start": 60.995,
+    "end": 61.395
+   },
+   {
+    "w": "la",
+    "start": 61.395,
+    "end": 61.555
+   },
+   {
+    "w": "suya",
+    "start": 61.555,
+    "end": 61.875
+   },
+   {
+    "w": "en",
+    "start": 61.875,
+    "end": 62.035
+   },
+   {
+    "w": "Japón",
+    "start": 62.035,
+    "end": 62.355
+   },
+   {
+    "w": "para",
+    "start": 62.355,
+    "end": 62.595
+   },
+   {
+    "w": "dos",
+    "start": 62.595,
+    "end": 62.787
+   },
+   {
+    "w": "mil",
+    "start": 62.787,
+    "end": 62.979
+   },
+   {
+    "w": "veintisiete.",
+    "start": 62.979,
+    "end": 63.565
+   }
+  ]
+ },
+ {
+  "text": "Mándaselo a quien dice que los eléctricos no sirven para viajar.",
+  "start": 64.113,
+  "end": 67.276,
+  "words": [
+   {
+    "w": "Mándaselo",
+    "start": 64.113,
+    "end": 64.701
+   },
+   {
+    "w": "a",
+    "start": 64.701,
+    "end": 64.779
+   },
+   {
+    "w": "quien",
+    "start": 64.779,
+    "end": 65.014
+   },
+   {
+    "w": "dice",
+    "start": 65.014,
+    "end": 65.249
+   },
+   {
+    "w": "que",
+    "start": 65.249,
+    "end": 65.406
+   },
+   {
+    "w": "los",
+    "start": 65.406,
+    "end": 65.484
+   },
+   {
+    "w": "eléctricos",
+    "start": 65.484,
+    "end": 66.111
+   },
+   {
+    "w": "no",
+    "start": 66.111,
+    "end": 66.268
+   },
+   {
+    "w": "sirven",
+    "start": 66.268,
+    "end": 66.659
+   },
+   {
+    "w": "para",
+    "start": 66.659,
+    "end": 66.816
+   },
+   {
+    "w": "viajar.",
+    "start": 66.816,
+    "end": 67.276
+   }
+  ]
+ }
+]
