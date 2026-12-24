@@ -96,7 +96,7 @@ def sfx_track(path):
     cho0 = c["caudal"] + 0.12                                      # la lanza suelta el chorro
     vap0 = c["caudal"] + 0.5                                       # llega a la casa: vapor
     cor0 = c["tu"] - 0.12                                          # el chorro se corta (0,6 s)
-    fol0, ord0, ord1 = c["cuantas"] - 0.55, c["ya"] - 0.05, c["hecho"] + 0.3   # los folios: caen, se ordenan
+    fol0, ord0, ord1 = c["cuantas"] - 0.35, c["ya"] - 0.05, c["hecho"] + 0.3   # los folios: caen, se ordenan
     tapa = c["hecho"] + 0.55                                       # la tapa cierra
     fin = c["mandaselo"]
 

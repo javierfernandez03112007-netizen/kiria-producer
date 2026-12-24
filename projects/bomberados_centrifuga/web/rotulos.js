@@ -110,7 +110,7 @@ export function makeRotulos(h) {
   }
   // ---------------------------------------------------------------- la trampa: placa roja y dos tarjetas, debajo de la bomba
   function trampa(t) {
-    const T = h.T, t0 = T.trampa - 0.2, t1 = T.caudal - 0.28, tr = win(t, t0, t1, 0.16, 0.14); if (tr <= 0.005) return;
+    const T = h.T, t0 = T.trampa - 0.2, t1 = T.caudal - 0.1, tr = win(t, t0, t1, 0.16, 0.26); if (tr <= 0.005) return;
     const gr = g.createLinearGradient(0, 960, 0, 1920); gr.addColorStop(0, 'rgba(0,0,0,0)'); gr.addColorStop(0.2, 'rgba(0,0,0,0.5)'); gr.addColorStop(1, 'rgba(0,0,0,0.6)');
     g.save(); g.globalAlpha = tr; g.fillStyle = gr; g.fillRect(0, 960, W2, 960); g.restore();
     placa(t, t0, t1, '⚠ TRAMPA DEL EXAMEN', null, ROJO, Y.trampa);

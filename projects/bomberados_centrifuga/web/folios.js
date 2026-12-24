@@ -92,7 +92,7 @@ export function makeFolios(THREE, o = {}) {
       const y0 = l.f * ALT + l.v * t, vu = y0 / ALT, fr = vu - Math.floor(vu), y = Yt - fr * ALT;                       // cae y vuelve a entrar por arriba
       const bal = Math.sin(t * l.w + l.fi), x = l.x + l.a * bal + 0.22 * Math.sin(t * 0.8 + y * 1.3), z = l.z + l.a * 0.7 * Math.cos(t * l.w * 0.8 + l.fi);
       const borde = sm(0, 0.07, fr) * (1 - sm(0.93, 1, fr));
-      _p.set(x, y + (1 - e3(caos * 0.9 + 0.1 * caos)) * (3.4 + 2.2 * l.f), z);
+      _p.set(x, y + (1 - caos) * (4.4 + 2.2 * l.f), z);                                                              // entran cayendo desde fuera del cuadro (caos ya viene suavizado)
       _q.setFromAxisAngle(l.ex, l.g0 + l.g * t * 0.55 + 0.6 * bal); let esc = l.s * borde;
       const o1 = cl((orden - 0.04 - 0.62 * l.tu) / 0.30);
       if (o1 > 0) {                                                                                                  // a su sitio en el tomo, de atrás adelante

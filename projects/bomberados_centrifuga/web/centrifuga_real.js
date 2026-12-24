@@ -146,7 +146,9 @@ function update(t) {
   M.set(t, cam, { k: kFuego });
   const kc = kChorro(t);
   CH.update(t, cam, { k: kc, gotas: (1 - sm(T.caudal - 0.3, T.caudal, t)) + sm(TB.corta + 0.5, TB.corta + 0.9, t), vapor: sm(T.caudal + 0.45, T.caudal + 1.1, t) * (1 - sm(TB.corta + 0.05, TB.corta + 0.85, t)) });
-  const caos = sm(T.cuantas - 0.55, T.cuantas + 0.55, t); FO.G.visible = caos > 0.001;
+  const caos = sm(T.cuantas - 0.35, T.cuantas + 0.75, t); FO.G.visible = caos > 0.001;
+  // la cámara retrocede cruzando el sitio del temario: mientras, los folios van 3,8 m por delante de ella (nunca pegados al objetivo) y luego se posan en su sitio
+  if (FO.G.visible) { const u = sm(T.cuantas + 0.75, T.organizando + 0.5, t); cam.getWorldDirection(FO.G.position).multiplyScalar(3.8).add(cam.position).lerp(TEM, u); }
   if (FO.G.visible) FO.update(t, { caos, orden: pr(t, T.ya - 0.05, Math.max(0.8, T.hecho - T.ya + 0.35)), cierre: e3(pr(t, T.hecho + 0.25, 0.45)) });
 }
 function render3D(t) {
