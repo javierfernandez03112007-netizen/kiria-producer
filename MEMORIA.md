@@ -883,6 +883,17 @@ datos oficiales, respuesta al final y pregunta de bando al cierre («¿abogado o
   fotograma oscuro de `oscuro()`) y `brillo.py` un único fotograma negro (7,35 s, el corte de «SIN ENCHUFE» a «SIN CABLE»); la franja de
   subtítulos, limpia en el vídeo montado.
   Entregado el 24-12-2026: `out/carretera.mp4` (68,3 s, 1080 × 1920, 60 fps, −15,1 LUFS), `out/portada.jpg`, `out/miniatura.jpg` y `DESCRIPCION.txt`.
+- **La armadura que llega volando (`projects/armadura/`, encargo del 24-12-2026, EN CURSO).** Javi: 45 s, sin voz (solo sonidos), fondo negro, luz blanca
+  desde arriba, él de pie; el traje llega volando pieza a pieza, se abre, le encaja y se cierra; el casco se cierra sobre su cara y sale volando.
+  - **Rechazado: el muñeco 3D** («Eso no es real… que no sea un maniquí»). El modelo de Blender (`blender/`) queda solo como referencia del diseño del traje.
+  - **Decidido por Javi: «IA con mis fotos, sin grabarme»**, con Higgsfield. Sus fotos y su vídeo de 360° se suben SOLO ahí y solo para este vídeo; nunca al repo ni a otras máquinas.
+  - **Diseño propio** (rojo metalizado + grafito/acero, mecánica plateada debajo, líneas de luz blanca, visera en banda). Nada del traje de Marvel: ni rojo y
+    dorado, ni su máscara, ni el círculo del pecho, ni el nombre en pantalla. En la descripción y con la etiqueta de la red: hecho con IA.
+  - **Pago de Higgsfield (consultado el 24-12-2026):** Javi no tiene cuenta y quiere gastar poco. La membresía de la web NO da acceso a la API; hace falta saldo
+    aparte en la API (open.higgsfield.ai), por uso, recarga mínima 5 $. Kling 4.0 imagen → vídeo a 1080p ≈ 0,16–0,24 $/s; Kling Image 4.0 (editar) desde 0,063 $/imagen.
+    Cálculo propio: prueba ≤ 4 $, vídeo entero ≈ 15–25 $. `POST /estimate/<modelo>` da el precio exacto sin cobrar: **decirle el precio a Javi antes de cada gasto.**
+  - **Usar Kling, no Seedance:** Seedance rechaza fotos con caras reales; Kling 4.0 suele aceptarlas (pruebas de terceros, sin confirmar por Kling).
+  - API: `https://api.higgsfield.ai`, cabecera `Authorization: Key …` (clave por `request_credential`, nunca en el chat). La clave guardada como `api.higgfield.ai` está mal escrita y no se usa.
 - **«El niño del molino» (`projects/molino/`, 20-12-2026; William Kamkwamba, Malawi 2002), formato historia real (`FORMATO_HISTORIA_REAL`).**
   Javi eligió «el del niño» (historia que despierte sentimientos), aprobó el guion de 11 frases y mandó su MP3 (Danny v4): «Que sea guapo y
   súper realista pero tarde poco poco»; después: «que sea realista, y las figuras no se atraviesen entre sí». Escena three.js con el kit de
