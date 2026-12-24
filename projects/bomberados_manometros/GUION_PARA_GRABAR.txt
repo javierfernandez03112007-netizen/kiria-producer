@@ -1,0 +1,48 @@
+«¿SE HA ROTO?» — los tres relojes de la bomba de Adrián (Notion «SABADO 26», 43ed785b-2d75-80e3-9733-cd58137cebfe, VIDEO 1),
+contados para que capte (regla de Javi del 24 dic por la tarde). Contenido: SOLO lo de la ficha y su foto (FUENTES.md).
+Forma: gancho con una situación y una pregunta que se contesta al final (sale de su foto: la escala del azul baja de cero,
+en rojo), un reloj por frase y la venta al final en dos frases. La ficha no trae venta: va la de su ficha del miércoles 23.
+88 palabras (≈ 31–33 s con la voz al 1,1).
+
+Voz: Danny (Relatable, Expressive and Warm, español peninsular) · Modelo: Eleven v3 · Estabilidad: Natural
+Pega el bloque ENTERO, DESDE LA PRIMERA LÍNEA, TAL CUAL. Lo que va entre corchetes no se lee; las MAYÚSCULAS son énfasis.
+Saca 2 o 3 tomas y mándamelas. Comprueba que la toma tiene la PRIMERA y la ÚLTIMA frase.
+
+----- COPIAR DESDE AQUÍ (Eleven v3) -----
+[tense, intrigued] Tu bomba está aspirando agua… y esta aguja baja de CERO.
+[challenging] ¿Se ha roto? [playful] Comenta sí o no: [teasing] la respuesta, al final.
+[confident, brisk] Hay tres relojes y hay que saber diferenciarlos.
+Según modelos, el VERDE es el manómetro de baja presión.
+Y el MORADO, el de alta presión.
+[conspiratorial] ¿Y el AZUL? El manovacuómetro: el de la aspiración.
+[excited] Por eso baja de cero. ¡NO está roto!
+[warm, confident] Detrás de cada pregunta de examen hay algo que deberías haber estudiado.
+Élite Bomberos: el temario preparado para que no se te escape nada. Por setenta y cinco euros.
+----- HASTA AQUÍ -----
+
+Si usas Multilingual v2, pega el mismo texto sin lo que va entre corchetes.
+
+GUION COMPLETO (voz y pantalla)
+Una sola cámara que no para, sin cortes (como en «¿Cóncavo o convexo?», «¿Se para sola?» y «¿Se escapa el agua?»). Vida
+real, de día: la calle de las válvulas con la autobomba aspirando de un depósito portátil, bomberos que se mueven y pocos
+curiosos lejos. Los relojes, copiados de la foto de Adrián (aros y franjas de color, escalas), sin marcas de fabricante.
+
+1. «Tu bomba está aspirando agua… y esta aguja baja de cero.»
+   PRIMER FOTOGRAMA: a ras del agua del depósito portátil, el mangote negro de aspiración metido en el agua con su
+   remolino. La cámara sube por el mangote hasta la bomba y llega al reloj AZUL justo cuando su aguja entra en la zona roja,
+   por debajo de 0 (en «cero»).
+2. «¿Se ha roto? Comenta sí o no: la respuesta, al final.»
+   El reloj azul entero, la aguja temblando en rojo; fichas «SÍ · SE HA ROTO» / «NO · NO SE HA ROTO» y una «?».
+3. «Hay tres relojes y hay que saber diferenciarlos.»
+   La cámara se abre: los tres relojes en su panel oscuro, con sus franjas azul, verde y morada; «3 RELOJES».
+4. «Según modelos, el verde es el manómetro de baja presión.»
+   Se ilumina el VERDE (los otros se apagan un poco); su aguja sube. Rótulo «MANÓMETRO DE BAJA PRESIÓN · VERDE (según modelos)».
+5. «Y el morado, el de alta presión.»
+   Se ilumina el MORADO; su aguja sube. Rótulo «MANÓMETRO DE ALTA PRESIÓN · MORADO (según modelos)».
+6. «¿Y el azul? El manovacuómetro: el de la aspiración.»
+   Vuelta al AZUL y la cámara baja por el mangote, en rayos X: el agua sube del depósito a la bomba. Rótulo
+   «MANOVACUÓMETRO · AZUL · ASPIRACIÓN».
+7. «Por eso baja de cero. ¡No está roto!»
+   Otra vez el azul: la zona roja bajo cero señalada; sello «NO ESTÁ ROTO ✓».
+8–9. La venta: un bombero con el móvil (como en las válvulas), la pantalla cambia dentro del móvil; placa «ÉLITE
+   BOMBEROS · TEMARIO PREPARADO · 75 €».
