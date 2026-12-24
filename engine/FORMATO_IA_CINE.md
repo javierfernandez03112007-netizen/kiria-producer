@@ -34,7 +34,7 @@ fotogramas), `montaje2.py` y `capas.py`.
 - **Dos planos que comparten foto** (el final de uno es el principio del otro) se unen con un salto a primer plano en el mismo eje: no se nota el corte.
 - **Rejilla de música primero:** 96 pulsos por minuto a 24 fps = 15 fotogramas por pulso. Cada plano entra un poco antes del golpe y el golpe cae en el pulso.
 - **Rótulo:** las letras salen bien si la foto final las tiene enteras y despejadas; pedir que se enciendan una a una y darle a cada letra su nota de arpa (`LETRAS` en `partitura.py`).
-- **Repasar el fondo:** la IA deja a veces una luz suelta en el cielo; se borra con `Borra` (relleno desde los bordes).
+- **Repasar luces sueltas:** en un cielo liso se borran con `Borra` (relleno desde los bordes). Si es una llama que se queda colgada en el aire, borrarla deja mancha: mejor unirla a la mano mientras se apaga (`Chorro`).
 - **Coste:** 13 planos nuevos a 1080p (3–5 s) y unas 30 fotos ≈ 4,8 $.
 
 ## Qué modelo para qué (precios del 24-12-2026, cuenta de Javi)

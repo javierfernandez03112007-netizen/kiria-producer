@@ -22,3 +22,5 @@ puede usar (silencian el vídeo): se compone **una propia con el mismo espíritu
 - **Varias versiones con la misma partitura:** `VERSIONES` en `partitura.py` guarda el tempo, dónde se corta, dónde despega y dónde acaba. `acento` = compás del golpe grande del principio: antes, solo ostinato de persecución; después entra
   todo dos compases antes. `letras` = segundo en que se enciende un rótulo: cada letra con su nota de arpa y campana, el acorde crece y el golpe suave cae con la última.
 - **Rejilla en fotogramas:** a 96 pulsos por minuto y 24 fps, un pulso son 15 fotogramas y un compás 60; así cortes y golpes se escriben en fotogramas exactos (`ia/planos2.py`).
+- **La mezcla también va de menos a más.** Los efectos largos (chorros, silbidos) tapan la orquesta del principio sin que se note en el nivel total: se miden música y efectos POR SEPARADO, segundo a segundo. En `ia/montaje2.py`: `SUBE` (dB extra
+  de la música por tramos, +8 al empezar), `ARCO` (dB del conjunto) y `HUECOS` (un instante de aire antes de los dos golpes mayores). Objetivo que funcionó: golpes de 4 a 12 dB por encima de la música y 4–5 dB más de volumen al final que al principio.
