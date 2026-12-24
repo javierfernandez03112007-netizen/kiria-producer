@@ -1,8 +1,6 @@
 # Fuentes — «4 tipos de válvulas»
 
 Todo sale de la ficha de Adrián en Notion, fila «VIERNES 25» (43ed785b-2d75-80f0-858c-e464e1f41c85), VIDEO 1. Ni más ni menos.
-Es el primer vídeo con la regla de Javi del 24 dic: el guion es el texto de la ficha, en su orden (primero su frase de venta,
-luego los tipos de válvulas), acortado solo para que quepa en el tiempo.
 
 La ficha dice, tal cual:
 
@@ -20,6 +18,9 @@ cierre lento.
 • (4) Clapeta/Antirretorno: válvula que abre en un solo sentido de flujo. La bifurcación colectora usada para alimentar una
 bomba contra incendios es de este tipo.
 
-Lo que pone el vídeo: su frase de venta con el precio, al principio, como en la ficha, y los cuatro tipos con sus palabras,
-acortadas para la voz (se quitan «válvula de», «misma», «de flujo» y «contra incendios»). La tormenta de papeles, el móvil y
-la autobomba son solo la forma de enseñarlo. Sin cifras ni datos que no estén en la ficha.
+Lo que pone el vídeo (Javi, 24 dic por la tarde: «basado en eso pero eso no capta atención, quiero comentar eso pero de
+forma que capte gente»): los cuatro tipos con sus palabras, acortadas para la voz, y su frase de venta con el precio AL FINAL,
+en dos frases. El gancho sale de su último punto: la bifurcación colectora que alimenta la bomba es de clapeta
+(antirretorno, abre en un solo sentido), así que si una de sus dos mangueras está suelta el agua entra pero no vuelve por
+ella: no se escapa. Es la consecuencia directa de «abre en un solo sentido de flujo», no un dato nuevo. La calle, la
+autobomba y la manguera suelta son solo la forma de enseñarlo. Sin cifras ni datos que no estén en la ficha.

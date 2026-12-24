@@ -9,12 +9,13 @@
   "pause_def": 0.45
  },
  "realce": [
+  "necesitas",
   "elite",
   "precio"
  ],
  "portada": {
-  "titulo": "4 TIPOS DE VÁLVULAS",
-  "etiqueta": "NO NECESITAS 20 LIBROS",
+  "titulo": "¿SE ESCAPA EL AGUA?",
+  "etiqueta": "UNA MANGUERA ESTÁ SUELTA",
   "t": 1.0,
   "oscurecer": true
  },
@@ -23,80 +24,75 @@
   "ganancia": 0.0
  },
  "cues": {
-  "necesitas": [
-   "necesitas",
+  "dos": [
+   "Dos",
    1,
    1
   ],
-  "libros": [
-   "libros",
+  "mangueras": [
+   "mangueras",
    1,
    1
   ],
-  "academias": [
-   "academias",
+  "bomba": [
+   "bomba",
    1,
    1
   ],
-  "documentos": [
-   "documentos",
+  "suelta": [
+   "suelta",
    1,
    1
   ],
-  "desordenados": [
-   "desordenados",
-   1,
-   1
-  ],
-  "necesitas2": [
-   "Necesitas",
+  "escapa": [
+   "escapa",
    1,
    2
   ],
-  "material": [
-   "material",
+  "agua": [
+   "agua",
    1,
    2
   ],
-  "saber": [
-   "saber",
+  "comenta": [
+   "Comenta",
    1,
    2
   ],
-  "utilizarlo": [
-   "utilizarlo",
+  "si": [
+   "sí",
    1,
    2
   ],
-  "elite": [
-   "Élite",
+  "no": [
+   "no",
+   1,
+   2
+  ],
+  "respuesta": [
+   "respuesta",
+   1,
+   2
+  ],
+  "final": [
+   "final",
+   1,
+   2
+  ],
+  "clave": [
+   "clave",
    1,
    3
   ],
-  "temario": [
-   "temario",
+  "valvula": [
+   "válvula",
    1,
    3
   ],
-  "precio": [
-   "75",
+  "hay": [
+   "Hay",
    1,
    3
-  ],
-  "euros": [
-   "euros",
-   1,
-   3
-  ],
-  "tipos": [
-   "Tipos",
-   1,
-   4
-  ],
-  "valvulas": [
-   "válvulas",
-   1,
-   4
   ],
   "mariposa": [
    "Mariposa",
@@ -113,170 +109,190 @@
    1,
    4
   ],
-  "aspiracion2": [
-   "aspiración",
-   2,
-   4
-  ],
   "exterior": [
    "exterior",
    1,
    4
   ],
-  "apertura": [
-   "Apertura",
-   1,
-   5
-  ],
-  "rapida": [
-   "rápida",
-   1,
-   5
-  ],
   "cuarto": [
    "cuarto",
    1,
-   5
+   4
   ],
   "vuelta": [
    "vuelta",
    1,
-   5
+   4
+  ],
+  "rapida": [
+   "rápida",
+   1,
+   4
   ],
   "generalmente": [
    "generalmente",
    1,
-   5
+   4
   ],
   "bola": [
    "Bola",
    1,
-   6
-  ],
-  "esfera": [
-   "esfera",
-   1,
-   6
+   5
   ],
   "maneral": [
    "maneral",
    1,
-   6
+   5
   ],
   "cuarto2": [
    "cuarto",
    1,
-   6
+   5
   ],
-  "accion": [
-   "acción",
+  "linea": [
+   "línea",
    1,
-   6
-  ],
-  "rapida2": [
-   "rápida",
-   1,
-   6
-  ],
-  "direccion": [
-   "dirección",
-   1,
-   7
+   5
   ],
   "conduccion": [
    "conducción",
    1,
-   7
+   5
   ],
   "abierta": [
    "abierta",
    1,
-   7
+   5
   ],
   "perpendicular": [
    "perpendicular",
    1,
-   7
+   5
   ],
   "cerrada": [
    "cerrada",
    1,
-   7
+   5
   ],
   "asiento": [
    "Asiento",
    1,
-   8
+   6
   ],
   "globo": [
    "globo",
    1,
-   8
+   6
   ],
   "husillo": [
    "husillo",
    1,
-   8
+   6
   ],
   "volante": [
    "volante",
    1,
-   8
+   6
   ],
-  "cierre": [
-   "cierre",
+  "apertura": [
+   "apertura",
    1,
-   8
+   6
   ],
   "lento": [
    "lento",
    1,
-   8
+   6
   ],
   "clapeta": [
    "Clapeta",
    1,
-   9
+   7
   ],
   "antirretorno": [
    "antirretorno",
    1,
-   9
+   7
   ],
   "abre": [
    "abre",
    1,
-   9
+   7
+  ],
+  "solo": [
+   "solo",
+   1,
+   7
   ],
   "sentido": [
    "sentido",
    1,
-   9
+   7
   ],
   "bifurcacion": [
    "bifurcación",
    1,
-   10
+   8
   ],
   "colectora": [
    "colectora",
    1,
-   10
-  ],
-  "alimenta": [
-   "alimenta",
-   1,
-   10
-  ],
-  "bomba": [
-   "bomba",
-   1,
-   10
+   8
   ],
   "tipo": [
    "tipo",
    1,
-   10
+   8
+  ],
+  "entra": [
+   "entra",
+   1,
+   8
+  ],
+  "vuelve": [
+   "vuelve",
+   1,
+   8
+  ],
+  "noescapa": [
+   "escapa",
+   1,
+   8
+  ],
+  "necesitas": [
+   "necesitas",
+   1,
+   9
+  ],
+  "libros": [
+   "libros",
+   1,
+   9
+  ],
+  "academias": [
+   "academias",
+   1,
+   9
+  ],
+  "elite": [
+   "Élite",
+   1,
+   9
+  ],
+  "temario": [
+   "temario",
+   1,
+   9
+  ],
+  "precio": [
+   "75",
+   1,
+   9
+  ],
+  "euros": [
+   "euros",
+   1,
+   9
   ]
  }
 }
