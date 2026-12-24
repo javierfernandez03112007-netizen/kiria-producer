@@ -1,0 +1,28 @@
+<!doctype html><html><head><meta charset="utf-8">
+<style>html,body{margin:0;background:#000;overflow:hidden}canvas{position:absolute;left:0;top:0}</style>
+<script type="importmap">{"imports":{"three":"./node_modules/three/build/three.module.js","three/addons/":"./node_modules/three/examples/jsm/"}}</script>
+<script>
+// listo = la capa 2D (scene.js: fuentes, tiempos, venta) Y la escena 3D realista (centrifuga_real.js)
+let _r2d = false; window.READY3D = false;
+Object.defineProperty(window, 'ready', { get: () => _r2d && window.READY3D, set: v => { _r2d = v; }, configurable: true });
+// la configuración de este vídeo está en video.json: si queda un pregunta.json (solo con la voz), scene.js no debe leerlo
+const _fetch = window.fetch.bind(window);
+// las cues de video.json se buscan en tiempos.json sin distinguir tildes («si» → «sí», «detras» → «Detrás»): scene.js compara
+// con tildes y, si una palabra de la cue va sin ella, no la encuentra (si ya coinciden, esto no cambia nada)
+const _sinTilde = w => w.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^0-9a-zñ]/g, '');
+async function _video(u, a) {
+  const r = await _fetch(u, ...a); if (!r.ok) return r;
+  const Q = await r.json(), L = await (await _fetch(String(u).replace(/video\.json$/, 'tiempos.json'))).json();
+  for (const v of Object.values(Q.cues || {})) for (const s of (Array.isArray(v[0]) ? v : [v])) {
+    const ws = (L[s[2] - 1] || { words: [] }).words.filter(x => _sinTilde(x.w) === _sinTilde(s[0]));
+    if (ws.length >= s[1]) s[0] = ws[s[1] - 1].w;
+  }
+  return new Response(JSON.stringify(Q), { status: 200, headers: { 'Content-Type': 'application/json' } });
+}
+window.fetch = (u, ...a) => (String(u).endsWith('pregunta.json') ? Promise.resolve(new Response('', { status: 404 }))
+  : String(u).endsWith('video.json') ? _video(u, a) : _fetch(u, ...a));
+</script>
+</head><body>
+<script src="../../../bomberados/plantillas/pregunta/scene.js"></script>
+<script type="module" src="./centrifuga_real.js"></script>
+</body></html>
