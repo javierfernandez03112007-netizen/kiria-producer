@@ -1,7 +1,9 @@
-"""Portada (1080x1920) y miniatura 4:5 (1080x1350) de la armadura. Base: el retrato con las piezas del casco alrededor de la cara (out/ia/c6_k.png), el momento
-justo antes de cerrarse. Texto en Impact (RECETA: frase del gancho en grande) sobre el pecho rojo, sin tapar la cara.
-    python3 portada.py"""
+"""Portada (1080x1920) y miniatura 4:5 (1080x1350) de la armadura: las piezas del casco alrededor de la cara, justo antes de cerrarse. Texto en Impact (RECETA: frase del gancho en grande)
+sobre el pecho rojo, sin tapar la cara.
+    python3 portada.py          versión 2 (out/ia/d9_v.png, con chispas)  →  out/portada2.jpg y out/miniatura2.jpg
+    python3 portada.py 1        versión 1 (out/ia/c6_k.png)               →  out/portada.jpg y out/miniatura.jpg"""
 import os
+import sys
 
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
@@ -9,8 +11,9 @@ ROOT = os.path.dirname(os.path.abspath(__file__))
 FONT = os.path.join(ROOT, '..', '..', 'engine', 'fonts', 'impact.ttf')
 W, H, MINI_Y = 1080, 1920, 285
 WH, GO = (245, 245, 245), (255, 213, 74)
-LINES = [('LA ARMADURA', WH, 1330, 1.0), ('SE PONE SOLA', GO, 1490, 1.12)]
 ANCHO = 900
+# foto, aumento, centro (x, y de la foto, 0–1), línea 1 (y), línea 2 (y), en la 4:5: desde qué altura se recorta y cuánto sube la frase, sufijo
+VERSION = {'1': ('c6_k.png', 1.0, .5, .5, 1330, 1490, 120, -285, ''), '2': ('d9_v.png', 1.10, .513, .452, 1400, 1560, 205, -315, '2')}
 
 
 def text(img, lines, dy=0):
@@ -28,20 +31,22 @@ def text(img, lines, dy=0):
     return s
 
 
-def main():
-    im = Image.open(os.path.join(ROOT, 'out', 'ia', 'c6_k.png')).convert('RGB')
-    e = max(W / im.width, H / im.height)
+def main(v='2'):
+    foto, z, cx, cy, y1, y2, corte, dy, suf = VERSION[v]
+    lineas = [('LA ARMADURA', WH, y1, 1.0), ('SE PONE SOLA', GO, y2, 1.12)]
+    im = Image.open(os.path.join(ROOT, 'out', 'ia', foto)).convert('RGB')
+    e = max(W / im.width, H / im.height) * z
     im = im.resize((round(im.width * e), round(im.height * e)), Image.LANCZOS)
-    x, y = (im.width - W) // 2, (im.height - H) // 2
+    x, y = min(im.width - W, max(0, round(im.width * cx - W / 2))), min(im.height - H, max(0, round(im.height * cy - H / 2)))
     base = im.crop((x, y, x + W, y + H))
     a = base.copy()
-    s = text(a, LINES)
-    a.save(os.path.join(ROOT, 'out', 'portada.jpg'), quality=95)
-    b = base.crop((0, 120, W, 1470))
-    text(b, LINES, -285)
-    b.save(os.path.join(ROOT, 'out', 'miniatura.jpg'), quality=95)
+    s = text(a, lineas)
+    a.save(os.path.join(ROOT, 'out', 'portada%s.jpg' % suf), quality=95)
+    b = base.crop((0, corte, W, corte + 1350))
+    text(b, lineas, dy)
+    b.save(os.path.join(ROOT, 'out', 'miniatura%s.jpg' % suf), quality=95)
     print('letra', s)
 
 
 if __name__ == '__main__':
-    main()
+    main(*sys.argv[1:2])

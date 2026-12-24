@@ -25,7 +25,7 @@ from monta import SR, mezcla_final, sonido
 
 W, H, FPS = 1080, 1920, 24
 AV, CE, RO, GA = 'avion/', 'cerradura/', 'robot_neuronas/', 'gafas/'
-CH, CE_ = 'magisterio/chispa', 'cerradura/'
+CH, GO, LU, FO = 'magisterio/chispa', 'medicina/golpe', 'quimica/encendido', 'promo_web/focos'
 
 
 def T(a, b, n, zona=None, flujo=False):
@@ -46,11 +46,15 @@ def metal(f, db=-3, tono=.70, cola=True):
 
 PLANOS = {}
 ORDEN = []
+HUECOS = []                                                 # (desde, hasta, dB) en segundos del vídeo
+SUBE = [0, 6.5, 6.85, 8.5, 10, 14, 20, 26, 30], [8.5, 7.5, 2.5, 3.5, 5, 4.5, 3, 1, .5]           # (segundos, dB) que se le suman a la música: al principio es solo un hilo
+ARCO = [0, 6.8, 8.5, 18, 26], [.5, .5, -1, -1, 0]           # (segundos, dB) del conjunto: de menos a más
 SUYO = os.path.join(OUT, '..', '..', 'assets', 'musica', 'vertebra_2.mp3')
 
 
-def plan(n, clip, tramos, son=(), golpes=(), capas=(), cola=0, extra=None):
-    PLANOS[n] = dict(clip=clip, tramos=tramos, son=list(son), golpes=list(golpes), capas=list(capas), cola=cola, extra=extra)
+def plan(n, clip, tramos, son=(), golpes=(), capas=(), cola=0, extra=None, vibra=None):
+    """vibra = (px al empezar, px al acabar): temblor continuo y suave, de cámara montada en un dron."""
+    PLANOS[n] = dict(clip=clip, tramos=tramos, son=list(son), golpes=list(golpes), capas=list(capas), cola=cola, extra=extra, vibra=vibra)
     ORDEN.append(n)
 
 
@@ -130,7 +134,7 @@ def plano(n):
     p = PLANOS[n]
     f = os.path.join(OUT, p['clip'] if p['clip'] != 'dentro' else 'c11_fin.png')
     codigo = [open(x.__file__).read() for x in ([capas] if p['capas'] or p['extra'] else []) + ([dentro] if p['clip'] == 'dentro' else [])]
-    firma = hashlib.sha1(json.dumps([p['clip'], os.path.getmtime(f), p['tramos'], p['golpes'], p['capas'], p['cola'], p['extra'], codigo, 2]).encode()).hexdigest()[:12]
+    firma = hashlib.sha1(json.dumps([p['clip'], os.path.getmtime(f), p['tramos'], p['golpes'], p['capas'], p['cola'], p['extra'], p['vibra'], codigo, 3]).encode()).hexdigest()[:12]
     sal = os.path.join(OUT, 'plano2_%s_%s.mp4' % (n, firma))
     if os.path.exists(sal):
         return sal
@@ -138,13 +142,17 @@ def plano(n):
     enc = subprocess.Popen(['ffmpeg', '-v', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'bgr24', '-s', '%dx%d' % (W, H), '-r', str(FPS), '-i', '-', '-c:v', 'libx264', '-preset', 'medium', '-crf', '14',
                             '-g', str(FPS), '-pix_fmt', 'yuv420p', '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', sal + '.tmp.mp4'], stdin=subprocess.PIPE)
     rng, pinta = np.random.default_rng(7), capas.Capas(p['capas'])
-    extra = getattr(capas, p['extra'][0])(*p['extra'][1:]) if p['extra'] else None
+    extra = [getattr(capas, e[0])(*e[1:]) for e in (p['extra'] if isinstance(p['extra'], list) else [p['extra']] if p['extra'] else [])]
     for k, (im, zona) in enumerate(fuente(p)):
-        if extra:
-            im = extra(im, k)
+        for e in extra:
+            im = e(im, k)
         im = pinta(im, k / FPS)
         a = sum(px * np.exp(-(k - g) / FPS / .07) for g, px in p['golpes'] if 0 <= k - g < 10)
-        enc.stdin.write(encuadra(im, zona, rng.uniform(-1, 1) * a, rng.uniform(-.4, 1) * a, a).tobytes())
+        dx, dy, t = rng.uniform(-1, 1) * a, rng.uniform(-.4, 1) * a, k / FPS
+        if p['vibra']:
+            b = np.interp(k / max(1, largo(n) - 1), [0, 1], p['vibra'])
+            dx, dy, a = dx + b * (.62 * np.sin(39 * t) + .38 * np.sin(61 * t + 1)), dy + b * (.62 * np.sin(33 * t + 2) + .38 * np.sin(55 * t)), a + b
+        enc.stdin.write(encuadra(im, zona, dx, dy, a).tobytes())
     enc.stdin.close()
     enc.wait()
     for v in os.listdir(OUT):
@@ -167,14 +175,19 @@ def con_musica(fx, dur, desde=0.0):
         c = obj if obj < c else c + (obj - c) * .055        # baja al instante y vuelve en unos 0,2 s
         g[i] = c
     g = np.interp(np.arange(n), np.arange(len(g)) * k, g)
+    t, fx = np.arange(n) / SR + desde, fx[:n]
+    g *= 10 ** (np.interp(t, *SUBE) / 20)
+    for a, b, q in HUECOS:                                  # un instante de aire antes del golpe grande: suena el doble
+        u = np.interp(t, [a - .05, a, b - .004, b], [0, 1, 1, 0], left=0, right=0)
+        u = 10 ** (-q * u / 20)
+        g, fx = g * u, fx * u[:, None]
+    todo = 10 ** (np.interp(t, *ARCO) / 20)[:, None]
+    fx, m = fx * todo, m * g[:, None] * todo
     if os.environ.get('MIDE'):
-        np.savez(os.path.join(OUT, 'mide_mezcla.npz'), fx=fx[:n], m=m * g[:, None])
-    t = np.arange(n) / SR + desde
-    x = fx[:n] + m * (g * 10 ** (np.interp(t, [0, 6, 7, 14, 20], [4.0, 3.0, 1.5, 1.0, 0]) / 20))[:, None]
-    x = x * 10 ** (np.interp(t, [0, 3, 6.8, 6.9, 18, 26], [5.0, 4.5, 3.5, 2.0, 1.0, 0]) / 20)[:, None]     # el principio, más bajo pero que se oiga en un móvil
-    z = int(.25 * SR)
+        np.savez(os.path.join(OUT, 'mide_mezcla.npz'), fx=fx, m=m)
+    x, z = fx + m, int(.25 * SR)
     x[-z:] *= (np.linspace(1, 0, z) ** 1.5)[:, None]
-    return np.tanh(x * .9) / .9
+    return np.tanh(x * .55) / .55
 
 
 def haz(sal, cuales, musica=True):

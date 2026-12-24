@@ -19,3 +19,6 @@ puede usar (silencian el vídeo): se compone **una propia con el mismo espíritu
 - **Clímax claro**: metal grave en quinta y octava (la tercera, arriba), 4 golpes de tambor por compás y no 7, poca saturación. Llenarlo todo baja la calidad.
 - **La máquina no oye**: comparar versiones con `engine/oidos.py` (dos modelos libres que puntúan) y medir nivel por segundo, golpes y tempo. Quien decide es Javi, con auriculares.
 - Probado y descartado: ACE-Step 1.5 (genera música desde un texto, libre, ≈ 70 s por toma en procesador): no sigue el arco ni los instantes, y puntúa peor que la partitura.
+- **Varias versiones con la misma partitura:** `VERSIONES` en `partitura.py` guarda el tempo, dónde se corta, dónde despega y dónde acaba. `acento` = compás del golpe grande del principio: antes, solo ostinato de persecución; después entra
+  todo dos compases antes. `letras` = segundo en que se enciende un rótulo: cada letra con su nota de arpa y campana, el acorde crece y el golpe suave cae con la última.
+- **Rejilla en fotogramas:** a 96 pulsos por minuto y 24 fps, un pulso son 15 fotogramas y un compás 60; así cortes y golpes se escriben en fotogramas exactos (`ia/planos2.py`).

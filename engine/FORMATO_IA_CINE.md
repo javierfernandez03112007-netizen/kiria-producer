@@ -19,8 +19,23 @@ da: personas de verdad, piel, metal, humo, telas. Se paga por uso, así que **an
 6. **Trucos que no gastan:** `detalle.py` lleva el detalle fino de las fotos en 2K a un borrador de 480p (se ve casi como el final de pago); `dentro.py` hace un plano con dos fotos (luz apagada y
    encendida, parpadeo y avance de cámara con profundidad) por 0,02 $.
 
-7. **Acción desde el primer fotograma:** si la foto inicial es el instante del choque (piezas en el aire, con desenfoque y chispas), el clip arranca en movimiento y no parado (`claves_d.py`; en prueba).
+7. **Acción desde el primer fotograma:** si la foto inicial es el instante del choque (piezas en el aire, con desenfoque y chispas), el clip arranca en movimiento y no parado. Probado en VÉRTEBRA 2 (`claves_d.py`, `claves_e.py`): lo mejor del vídeo.
 8. **Música:** original y encajada en los golpes (`engine/MUSICA.md`). Quitar el sonido propio de los clips que traigan acordes, o componer en su misma tonalidad.
+
+## Acción y choques (VÉRTEBRA 2, 24-12-2026)
+Javi: «que las piezas vengan volando, choquen en el cuerpo y empiecen a montarse rápido». Plantilla: `claves_e.py` (fotos), `video.py` (planos `n…`), `planos2.py` (cortes, sonidos, golpes y chispas en
+fotogramas), `montaje2.py` y `capas.py`.
+- **Dos poses distintas.** Si la foto inicial y la final tienen la misma pose, el plano sale quieto. Para que levite, la primera es otra postura (arqueado, alzado por el pecho) y se endereza.
+- **Texto rápido:** empieza por «Very fast.», cuenta cada golpe en orden con su chispa y su sacudida, y termina con las normas físicas (`RAPIDA` en `video.py`: metal con peso, inercia, desenfoque natural).
+- **Al revés.** Después de una foto de choque, la IA suele mandar las piezas HACIA FUERA. Ese tramo se monta al revés: las piezas vienen, convergen y chocan. Nadie lo nota y es lo más espectacular (botas, tormenta).
+- **Aguantar el golpe:** el fotograma del choque dura 2–3 fotogramas con sacudida, destello y chispas añadidas, y luego sigue a su velocidad.
+- **Chispas y destellos por código** (`capas.py`, gratis): chispas con freno, caída y desenfoque; destello que ilumina la escena. Varios destellos a la vez se suman con tope, o queman la cara.
+- **Persecución de dron:** cámara detrás del objeto con el destino al fondo; se acelera por tramos y los últimos 7 fotogramas se echan encima con estela radial (`Rafaga`). Corte en el golpe.
+- **Dos planos que comparten foto** (el final de uno es el principio del otro) se unen con un salto a primer plano en el mismo eje: no se nota el corte.
+- **Rejilla de música primero:** 96 pulsos por minuto a 24 fps = 15 fotogramas por pulso. Cada plano entra un poco antes del golpe y el golpe cae en el pulso.
+- **Rótulo:** las letras salen bien si la foto final las tiene enteras y despejadas; pedir que se enciendan una a una y darle a cada letra su nota de arpa (`LETRAS` en `partitura.py`).
+- **Repasar el fondo:** la IA deja a veces una luz suelta en el cielo; se borra con `Borra` (relleno desde los bordes).
+- **Coste:** 13 planos nuevos a 1080p (3–5 s) y unas 30 fotos ≈ 4,8 $.
 
 ## Qué modelo para qué (precios del 24-12-2026, cuenta de Javi)
 | Para | Modelo | Precio |

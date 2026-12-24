@@ -887,8 +887,11 @@ datos oficiales, respuesta al final y pregunta de bando al cierre («¿abogado o
   desde arriba, él de pie; el traje llega volando pieza a pieza, se abre, le encaja y se cierra; el casco se cierra sobre su cara y sale volando.
   - **Música (24-12, pedida al ver el vídeo: «que vaya de menos a más esa épica como de avengers»):** original, compuesta para el vídeo (`musica/partitura.py` + `mezcla.py` → `assets/musica/vertebra.mp3`), nace del acorde de los
     primeros clips, calla dentro del casco y estalla en el despegue: `out/armadura_musica.mp4` (−15,3 LUFS). Método para otros vídeos: `engine/MUSICA.md`. Pendiente de que Javi la oiga.
-  - **Pedido por Javi (24-12): que las piezas lleguen volando, choquen con el cuerpo y se monten rápido.** Ya no queda saldo (4,99 de 5 $): hacen falta otros 5 $ (mínimo); 6 planos nuevos ≈ 2,50 $.
-    Método: la foto inicial es el instante del choque (`ia/claves_d.py`; hecha la del pecho, `c5_v`) y la final, la de siempre. **No gastar hasta que él confirme.**
+  - **Versión 2, la buena (24-12; Javi puso otros 5 $: «quiero que quede espectacular… que hay mucho dinero invertido»):** `out/armadura2.mp4`, 41,7 s, 24 fps, con música, portada `out/portada2.jpg` y miniatura `out/miniatura2.jpg`.
+    Pedido: él levitando, dron que persigue al guante hasta que choca y se monta, piezas que chocan con chispas, la música de antes, cara abierta en el casco que se cierra, vuelo con impulso en las manos y «algo de kiria.ai»
+    (rótulo de acero que se enciende letra a letra; es la única excepción a «sin marca en los vídeos»). Su referencia fue el cartel de una película: de él solo salen la postura de aterrizaje, el humo, la luz y el suelo agrietado.
+    13 planos nuevos (`ia/claves_e.py`, `ia/video.py`), montaje a 96 pulsos por minuto en `ia/montaje2.py` + `ia/planos2.py`, chispas y luces en `ia/capas.py`, música versión 2 (`musica/partitura.py`, `assets/musica/vertebra_2.mp3`).
+    Lo aprendido: `engine/FORMATO_IA_CINE.md`, «Acción y choques». **Gastado en total 9,76 $ de los 10 $** (quedan ≈ 0,22 $). Pendiente del visto bueno de Javi.
   - **Rechazado: el muñeco 3D** («Eso no es real… que no sea un maniquí»). El modelo de Blender (`blender/`) queda solo como referencia del diseño del traje.
   - **Decidido por Javi: «IA con mis fotos, sin grabarme»**, con Higgsfield. Sus fotos y su vídeo de 360° se suben SOLO ahí y solo para este vídeo; nunca al repo ni a otras máquinas.
   - **Diseño propio** (rojo metalizado + grafito/acero, mecánica plateada debajo, líneas de luz blanca, visera en banda). Nada del traje de Marvel: ni rojo y

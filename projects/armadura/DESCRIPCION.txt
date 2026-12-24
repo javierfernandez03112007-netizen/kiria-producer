@@ -1,6 +1,6 @@
-Una armadura que viene volando y se pone sola 🔴🤖
+Extiendo la mano… y la armadura viene a por mí 🔴🤖
 
-La llamo con la mano y llega pieza a pieza: el antebrazo se abre y se cierra, la bota atrapa el pie, la espalda sube como una cremallera, el casco se cierra sobre la cara… y a volar.
+Primero me alcanza el guante. Detrás llega todo lo demás: brazos, botas, espalda, pecho y casco. Cada pieza choca, suelta chispas y se cierra sola… hasta que se cierra la cara y salgo disparado.
 
 💬 ¿Qué pieza te pondrías primero?
 
@@ -13,7 +13,7 @@ La llamo con la mano y llega pieza a pieza: el antebrazo se abre y se cierra, la
 
 ———— VERSIÓN CORTA (TikTok) ————
 
-La llamo y se pone sola 🔴🤖 ¿Qué pieza te pondrías primero?
+Extiendo la mano y la armadura viene a por mí 🔴🤖 ¿Qué pieza te pondrías primero?
 
 👇 Mándaselo a quien se la pondría ahora mismo. (Hecho con IA a partir de fotos mías.)
 
@@ -24,8 +24,10 @@ La llamo y se pone sola 🔴🤖 ¿Qué pieza te pondrías primero?
 
 - En las dos redes hay que activar la etiqueta de contenido hecho con IA (Instagram: «Información de IA»; TikTok: «Contenido generado por IA»):
   sale una persona real en una escena que no ha ocurrido.
-- Vídeo: out/armadura_musica.mp4 (con música; 40,5 s, 1080 × 1920, 24 fps como el cine, −15,3 LUFS). Sin música: out/armadura.mp4. 12 planos: las piezas flotando → antebrazo → brazo derecho → bota → espalda → pecho →
-  casco → dentro del casco → visera encendida → traje completo → despegue → vuelo; al final entra en la luz de la visera y vuelve a empezar.
+- Vídeo: out/armadura2.mp4 (versión 2: 41,7 s, 1080 × 1920, 24 fps como el cine, con música, −15 LUFS). Portada: out/portada2.jpg. Miniatura 4:5: out/miniatura2.jpg.
+  Orden: levita → el dron persigue al guante → choca en el brazo y se monta → brazo derecho → botas → tormenta de piezas → espalda → pecho → casco con la cara a la vista → se cierra → dentro del casco → se enciende la visera →
+  despega con chorros de luz en manos y pies → vuela y gira → aterriza y se enciende «kiria.ai» letra a letra.
+- Versión 1 (24-12, por si se quiere usar otro día): out/armadura_musica.mp4, out/portada.jpg y out/miniatura.jpg.
 - «VÉRTEBRA» es un nombre propuesto: se puede cambiar.
-- Sin voz ni texto en pantalla: música y sonidos. La música es original, compuesta para este vídeo (musica/): no tiene derechos de nadie. No poner otra canción encima.
-- Diseño propio de la armadura (rojo y acero, líneas blancas, visera en banda). No usar nombres ni música de películas de superhéroes.
+- Sin voz ni frases en pantalla: música, sonidos y el rótulo del final. La música es original, compuesta para este vídeo (musica/): no tiene derechos de nadie. No poner otra canción encima.
+- Diseño propio de la armadura (rojo y acero, líneas blancas, visera en banda). No usar nombres ni música de películas de superhéroes, tampoco en los comentarios fijados ni en las etiquetas.

@@ -9,6 +9,8 @@ import json
 import os
 import re
 import subprocess
+from concurrent.futures import ThreadPoolExecutor
+from functools import lru_cache
 
 import numpy as np
 
@@ -24,6 +26,7 @@ def corre(*a):
         raise SystemExit('ffmpeg: ' + r.stderr[-600:])
 
 
+@lru_cache(None)
 def lee(ruta, tono=1.0):
     f = '-f f32le -ac 2 -ar %d -' % SR
     r = subprocess.run(['ffmpeg', '-v', 'error', '-i', ruta, '-af', 'asetrate=%d,aresample=%d' % (int(SR * tono), SR) if tono != 1 else 'anull', *f.split()], capture_output=True)
@@ -67,10 +70,13 @@ def sonido(efectos, dur, planos=(), sala=None):
                 x = x[:max(0, len(m) - i)]
                 m[i:i + len(x)] += x * 10 ** (db / 20)
         t += (b - a) / v
+    def ruta(n):
+        return os.path.join(PROY, n.split('/')[0], 'assets', 'sfx', n.split('/')[1] + '.mp3')
+    with ThreadPoolExecutor(4) as ex:                       # los descodifica a la vez; luego salen de la memoria
+        list(ex.map(lambda k: lee(*k), {(ruta(e[1]), e[3]) for e in efectos}))
     for e in efectos:
         t, n, db, tono = e[:4]
-        a, b = n.split('/')
-        x = lee(os.path.join(PROY, a, 'assets', 'sfx', b + '.mp3'), tono)
+        x = lee(ruta(n), tono)
         x = x / (np.abs(x).max() + 1e-6)
         if len(e) > 4:
             x = x[:int(e[4] * SR)]

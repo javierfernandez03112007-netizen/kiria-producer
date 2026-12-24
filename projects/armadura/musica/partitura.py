@@ -92,6 +92,7 @@ def redoble(o, fam, t0, t1, a, f0, f1, div=.075):
         o.nota(fam, t0 + i * div + var(-.006, .006), div * 1.4, a, f0 + (f1 - f0) * (i / k) ** 1.6 + var(-4, 4))
 
 
+LETRAS = [round(k / 24, 4) for k in (0, 5, 8, 12, 17, 24, 29, 35)]          # kiria.ai: cuándo se enciende cada letra después de la primera (fotogramas a 24)
 VERSIONES = {1: dict(ppm=100, t0=0.05, tb=27.42, lanza=3, final=5),
              2: dict(ppm=96, t0=-0.625, tb=27.5, lanza=2, final=4, acento=4, letras=38.75)}
 
@@ -251,15 +252,18 @@ def compone(ppm=96, t0=-0.625, tb=27.5, lanza=2, final=4, acento=None, letras=No
             o.ev[fam].append((t - .03, 'cc', 123, 0))
     for fam, notas in (('contrabajos', ['G1', 'D2']), ('chelos', ['G2', 'D3', 'G3']), ('violas', ['B3', 'D4']), ('violines2', ['G4', 'B4']), ('violines', ['D5', 'G5']), ('trombones', ['G2', 'D3', 'G3']), ('tuba', ['G1']),
                        ('trompas', ['B3', 'D4', 'G4']), ('trompas2', ['G3', 'D4']), ('trompetas', ['D5', 'G5']), ('trompetas2', ['B4', 'D5']), ('metal', ['G3', 'B3', 'D4']), ('coro', ['G3', 'B3', 'D4', 'G4', 'B4', 'D5'])):
-        largo = 1.0 if letras is None else letras - t + 2.2
+        largo = 1.0 if letras is None else letras - t + 2.75
         o.nota(fam, t, largo, notas, 127); o.ola(fam, t, t + .9, 127, 96)
-        if letras:                                          # el acorde baja, y vuelve a crecer cuando se enciende el rótulo
-            o.ola(fam, t + .92, letras - .1, 96, 58); o.ola(fam, letras - .08, letras + .5, 62, 100); o.ola(fam, letras + .55, t + largo, 100, 40)
+        if letras:                                          # el acorde baja, y vuelve a crecer mientras se enciende el rótulo
+            o.ola(fam, t + .92, letras - .1, 96, 58); o.ola(fam, letras - .08, letras + LETRAS[-1], 60, 108); o.ola(fam, letras + LETRAS[-1] + .05, t + largo, 108, 46)
     golpe(o, t, 127, plato=True, timbal='G1'); golpe(o, t + .018, 124, plato=False, timbal='G2'); o.nota('campanas', t, 3, ['G4', 'D5', 'G5'], 112)
     if letras:                                              # rótulo: arpa que sube, campanas y un golpe suave
-        for i, a in enumerate(('G4', 'B4', 'D5', 'G5', 'B5', 'D6', 'G6')):
-            o.nota('arpa', letras - .30 + .05 * i, 2.5, a, 84 + 5 * i)
-        o.nota('campanas', letras, 3, ['G5', 'B5', 'D6'], 108); golpe(o, letras, 88, plato=True, timbal='G1')
+        for d, a in zip(LETRAS, ('G4', 'B4', 'D5', 'G5', 'A5', 'B5', 'D6', 'G6')):
+            o.nota('arpa', letras + d, 2.5, a, 92 + 24 * d); o.nota('campanas', letras + d, 2.2, a, 70 + 14 * d)
+        fin = letras + LETRAS[-1]
+        for i, a in enumerate(('G5', 'B5', 'D6', 'G6')):
+            o.nota('arpa', fin + .045 * (i + 1), 2.5, a, 104)
+        o.nota('campanas', fin, 3, ['G5', 'B5', 'D6'], 110); golpe(o, letras, 74, plato=False, timbal='G1'); golpe(o, fin, 96, plato=True, timbal='G1')
     o.dur = t + (3.2 if letras is None else letras - t + 3.4)
     o.marcas = dict(corte=fin_a, luz=tb, fogonazo=B(1, 2), despegue=B(lanza + 1), final=t, acento=A(acento) if acento else None, letras=letras)
     return o

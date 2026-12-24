@@ -99,7 +99,7 @@ class Capas:
 
     def __call__(self, im, t):
         """im uint8 → uint8 con las capas del instante t (segundos del plano montado)."""
-        z = None
+        z, sm, sr = None, 0.0, 0.0
         for d in self.dest:
             t0, x, y, r, f = d[:5]
             col = np.float32(d[5] if len(d) > 5 else (.86, .95, 1.0))
@@ -107,9 +107,11 @@ class Capas:
             if -.5 / FPS <= s < .42:                        # sube en un fotograma y cae como una exponencial
                 a = f * float(np.exp(-max(0, s) / .075))
                 if a > .01:
-                    z = im.astype(np.float32) if z is None else z
                     b = _bola(x, y, r)[..., None]
-                    z = z * (1 + 1.9 * a * b * col) + 74 * a * b ** 2.2 * col
+                    sm, sr = sm + a * b * col, sr + a * b ** 2.2 * col
+        if not np.isscalar(sm):                             # varios destellos a la vez se suman con tope: la cara no se quema
+            z = im.astype(np.float32)
+            z = z * (1 + 1.5 * sm / (1 + .75 * sm)) + 60 * sr / (1 + .5 * sr)
         lz = None
         for p in self.pint:
             if lz is None:
@@ -126,3 +128,94 @@ class Capas:
         alto = z.max(2, keepdims=True)                      # las luces altas se van a blanco sin cortarse de golpe
         z = np.where(alto > 235, z + (alto - 235) * .35, z)
         return np.clip(z, 0, 255).astype(np.uint8)
+
+
+class Rafaga:
+    """Estela de velocidad: desenfoque radial hacia el punto de fuga (x, y), que crece entre los fotogramas f0 y f1."""
+    def __init__(self, x, y, f0, f1, fuerza=.10, base=0.0):
+        self.a = (x, y, f0, f1, fuerza, base)
+
+    def __call__(self, im, k):
+        x, y, f0, f1, fu, ba = self.a
+        s = ba + (fu - ba) * float(np.clip((k - f0) / max(1, f1 - f0), 0, 1)) ** 2
+        if s < .004:
+            return im
+        r = im
+        for d in (s / 2, s / 4, s / 8, s / 16):             # cuatro pasadas = 16 copias
+            q = cv2.warpAffine(r, np.float32([[1 + d, 0, -x * d], [0, 1 + d, -y * d]]), (W, H), flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE)
+            r = cv2.addWeighted(r, .5, q, .5, 0)
+        return r
+
+
+class Rotulo:
+    """El rótulo ya encendido late una vez al completarse (fotograma f) y se queda con un poco más de luz alrededor. (x0, y0, x1, y1) = caja de las letras."""
+    def __init__(self, f, x0, y0, x1, y1, fuerza=1.0):
+        self.f, self.c, self.fu = f, (x0, y0, x1, y1), fuerza
+
+    def __call__(self, im, k):
+        s = (k - self.f) / FPS
+        if s < -.12:
+            return im
+        a = self.fu * (float(np.interp(s, [-.12, 0], [0, 1])) if s < 0 else .34 + .66 * float(np.exp(-s / .28)))
+        x0, y0, x1, y1 = self.c
+        z = np.zeros((H // 4, W // 4, 3), np.float32)
+        q = cv2.resize(im, (W // 4, H // 4), interpolation=cv2.INTER_AREA).astype(np.float32)
+        z[y0 // 4:y1 // 4, x0 // 4:x1 // 4] = np.maximum(0, q[y0 // 4:y1 // 4, x0 // 4:x1 // 4] - 120)
+        halo = cv2.GaussianBlur(z, (0, 0), 3) * .55 + cv2.GaussianBlur(z, (0, 0), 13) * 1.0 + cv2.GaussianBlur(z, (0, 0), 42) * 1.3
+        return np.clip(im + cv2.resize(halo, (W, H), interpolation=cv2.INTER_LINEAR) * a * np.float32((1.06, 1.0, .96)), 0, 255).astype(np.uint8)
+
+
+class Borra:
+    """Quita una luz suelta que se inventó la IA sobre un fondo liso: rellena la elipse con lo que la rodea. puntos = (fotograma, x, y, radio x, radio y, cuánto 0–1 si no es del todo), y entre ellos
+    se interpola; se pueden dar varias listas, una por luz."""
+    def __init__(self, *listas):
+        self.l = [np.float32([tuple(p) + (1,) * (6 - len(p)) for p in puntos]) for puntos in listas]
+
+    def __call__(self, im, k):
+        for p in self.l:
+            if p[0, 0] <= k <= p[-1, 0]:
+                im = self.una(im, k, *(float(np.interp(k, p[:, 0], p[:, i])) for i in range(1, 6)))
+        return im
+
+    @staticmethod
+    def una(im, k, x, y, rx, ry, q0):
+        x0, x1, y0, y1 = (int(v) for v in (max(0, x - 2.2 * rx), min(im.shape[1], x + 2.2 * rx), max(0, y - 2.6 * ry), min(im.shape[0], y + 1.7 * ry)))
+        z = im[y0:y1, x0:x1]
+        h, w = z.shape[:2]
+        gx, gy = np.meshgrid(np.arange(w, dtype=np.float32) + x0, np.arange(h, dtype=np.float32) + y0)
+        d = np.sqrt(((gx - x) / rx) ** 2 + ((gy - y) / np.where(gy < y, 1.55 * ry, ry)) ** 2)        # por arriba hay cielo de sobra; por abajo, la mano
+        q = cv2.resize(z, None, fx=.25, fy=.25, interpolation=cv2.INTER_AREA)
+        m = (cv2.resize(d, (q.shape[1], q.shape[0])) < 1.12).astype(np.uint8) * 255
+        r = cv2.resize(cv2.GaussianBlur(cv2.inpaint(q, m, 5, cv2.INPAINT_TELEA), (0, 0), 1.2), (w, h), interpolation=cv2.INTER_CUBIC).astype(np.float32)
+        r += np.random.default_rng(int(k)).normal(0, 1.1, (h, w, 1)).astype(np.float32)
+        a = q0 * np.clip((1.12 - d) / .45, 0, 1)[..., None]
+        s = im.copy()
+        s[y0:y1, x0:x1] = np.clip(z * (1 - a) + r * a, 0, 255).astype(np.uint8)
+        return s
+
+
+class Chorro:
+    """Une una llama que se quedó suelta con la mano de la que sale, mientras se apaga. puntos = (fotograma, x e y de la mano, x e y de la punta de la llama, grosor, fuerza)."""
+    def __init__(self, puntos):
+        self.p = np.float32(puntos)
+
+    def __call__(self, im, k):
+        if not self.p[0, 0] <= k <= self.p[-1, 0]:
+            return im
+        x0, y0, x1, y1, g, f = (float(np.interp(k, self.p[:, 0], self.p[:, i])) for i in range(1, 7))
+        m = int(6 * g)
+        xa, xb, ya, yb = max(0, int(min(x0, x1)) - m), min(im.shape[1], int(max(x0, x1)) + m), max(0, int(y0) - m), min(im.shape[0], int(y1) + m)
+        gx, gy = np.meshgrid(np.arange(xa, xb, dtype=np.float32), np.arange(ya, yb, dtype=np.float32))
+        l = max(1.0, float(np.hypot(x1 - x0, y1 - y0)))
+        s = ((gx - x0) * (x1 - x0) + (gy - y0) * (y1 - y0)) / l ** 2                                     # 0 en la mano, 1 en la llama
+        d = np.abs((gx - x0) * (y1 - y0) - (gy - y0) * (x1 - x0)) / l
+        q = np.clip(s, 0, 1.25)
+        h = np.hypot(gx - x0 - q * (x1 - x0), gy - y0 - q * (y1 - y0))                                   # el halo, redondo en las puntas
+        fin = np.clip(s / .06 + .5, 0, 1) * np.clip((1.45 - s) / .45, 0, 1)
+        a = g * (.62 + .38 * np.clip(s, 0, 1))                                                            # nace fina en la palma y se ensancha
+        luz = f * (1.15 * fin * np.exp(-(d / a) ** 2) + .30 * np.exp(-(h / (2.2 * a)) ** 2) + .06 * np.exp(-(h / (2.6 * g)) ** 2))
+        c = 1 - np.exp(-luz[..., None] * np.float32([2.6, 1.9, 1.35]))                                   # azul en el borde, blanco en el centro
+        r = im.copy()
+        z = r[ya:yb, xa:xb].astype(np.float32)
+        r[ya:yb, xa:xb] = np.clip(255 - (255 - z) * (1 - c), 0, 255).astype(np.uint8)
+        return r
