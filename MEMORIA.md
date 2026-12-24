@@ -885,6 +885,10 @@ datos oficiales, respuesta al final y pregunta de bando al cierre («¿abogado o
   Entregado el 24-12-2026: `out/carretera.mp4` (68,3 s, 1080 × 1920, 60 fps, −15,1 LUFS), `out/portada.jpg`, `out/miniatura.jpg` y `DESCRIPCION.txt`.
 - **«VÉRTEBRA», la armadura que llega volando (`projects/armadura/`, entregada el 24-12-2026, pendiente del visto bueno de Javi: `out/armadura.mp4`, 40,5 s, 24 fps, −14,9 LUFS, portada, miniatura y `DESCRIPCION.txt`).** Javi: 45 s, sin voz (solo sonidos), fondo negro, luz blanca
   desde arriba, él de pie; el traje llega volando pieza a pieza, se abre, le encaja y se cierra; el casco se cierra sobre su cara y sale volando.
+  - **Música (24-12, pedida al ver el vídeo: «que vaya de menos a más esa épica como de avengers»):** original, compuesta para el vídeo (`musica/partitura.py` + `mezcla.py` → `assets/musica/vertebra.mp3`), nace del acorde de los
+    primeros clips, calla dentro del casco y estalla en el despegue: `out/armadura_musica.mp4` (−15,3 LUFS). Método para otros vídeos: `engine/MUSICA.md`. Pendiente de que Javi la oiga.
+  - **Pedido por Javi (24-12): que las piezas lleguen volando, choquen con el cuerpo y se monten rápido.** Ya no queda saldo (4,99 de 5 $): hacen falta otros 5 $ (mínimo); 6 planos nuevos ≈ 2,50 $.
+    Método: la foto inicial es el instante del choque (`ia/claves_d.py`; hecha la del pecho, `c5_v`) y la final, la de siempre. **No gastar hasta que él confirme.**
   - **Rechazado: el muñeco 3D** («Eso no es real… que no sea un maniquí»). El modelo de Blender (`blender/`) queda solo como referencia del diseño del traje.
   - **Decidido por Javi: «IA con mis fotos, sin grabarme»**, con Higgsfield. Sus fotos y su vídeo de 360° se suben SOLO ahí y solo para este vídeo; nunca al repo ni a otras máquinas.
   - **Diseño propio** (rojo metalizado + grafito/acero, mecánica plateada debajo, líneas de luz blanca, visera en banda). Nada del traje de Marvel: ni rojo y

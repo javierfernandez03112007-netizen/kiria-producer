@@ -19,6 +19,9 @@ da: personas de verdad, piel, metal, humo, telas. Se paga por uso, así que **an
 6. **Trucos que no gastan:** `detalle.py` lleva el detalle fino de las fotos en 2K a un borrador de 480p (se ve casi como el final de pago); `dentro.py` hace un plano con dos fotos (luz apagada y
    encendida, parpadeo y avance de cámara con profundidad) por 0,02 $.
 
+7. **Acción desde el primer fotograma:** si la foto inicial es el instante del choque (piezas en el aire, con desenfoque y chispas), el clip arranca en movimiento y no parado (`claves_d.py`; en prueba).
+8. **Música:** original y encajada en los golpes (`engine/MUSICA.md`). Quitar el sonido propio de los clips que traigan acordes, o componer en su misma tonalidad.
+
 ## Qué modelo para qué (precios del 24-12-2026, cuenta de Javi)
 | Para | Modelo | Precio |
 |---|---|---|

@@ -2,6 +2,7 @@
 
     /opt/vis/bin/python montaje.py [SALIDA] [v1 v2 …]        sin planos = todos los que ya existan
 Los tiempos de sonidos y golpes van en el reloj de cada clip: si cambia un corte, se recolocan solos.
+Con música (../assets/musica/vertebra.mp3, hecha en ../musica/): los efectos ceden y el sonido propio de los planos con acordes se calla, para que no choque con ella. --sin-musica la quita.
 De cada plano se usa la mejor versión que haya: _f (final 4.5), _p (3.0 Pro), _d (borrador con el detalle de las fotos en 2K, detalle.py) o _b (borrador a 480p).
 """
 import hashlib
@@ -16,7 +17,7 @@ import numpy as np
 
 import dentro
 from hf import OUT
-from monta import mezcla_final, sonido
+from monta import SR, mezcla_final, sonido
 
 W, H, FPS = 1080, 1920, 24
 AV, CE, RO, GA = 'avion/', 'cerradura/', 'robot_neuronas/', 'gafas/'
@@ -75,13 +76,16 @@ PLANOS = {
     # vuelo: al final se entra en la luz de la visera (foto c10_fin ampliada) y el vídeo vuelve a empezar en el foco de luz
     'v10': dict(tramos=[(0.0, 3.92, 1.0)], propio=None, blanco=('c10_fin.png', 0.55, 0.470),
                 son=[(0.0, AV + 'jet', -5, 1.10), (0.6, AV + 'subida', -9, 1.05), (1.62, AV + 'whoosh_largo', -4, 0.75), (2.10, AV + 'whoosh', -3, 0.62), (2.62, AV + 'jet', -6, 0.80, 1.7),
-                     (2.85, AV + 'whoosh_largo', -3, 0.62), (3.60, AV + 'impacto', -3, 0.42)],
-                golpes=[(2.16, 9), (3.05, 6)]),
+                     (2.85, AV + 'whoosh_largo', -3, 0.62), (3.38, AV + 'impacto', -3, 0.42)],
+                golpes=[(2.16, 9), (3.05, 6), (3.38, 7)]),
 }
 PLANOS['v6b'] = dict(PLANOS['v6'], clip='v6', tramos=[(4.03, 5.70, 1.0)])
 PLANOS['v11'] = dict(fotos=1.9, tramos=[], propio=None, golpes=[],
                      son=[(0.02, 'medicina/golpe', -5, 0.55), (0.13, AV + 'clic', -9, 0.80), (0.20, 'medicina/golpe', -9, 0.50), (0.33, GA + 'clic', -8, 0.75), (0.34, 'quimica/encendido', -9, 0.75), (0.50, RO + 'zumbido', -7, 0.80),
                           (0.55, AV + 'subida', -10, 1.50, 1.3), (0.72, 'promo_web/focos', -6, 0.68), (1.10, AV + 'brillo', -14, 0.70)])
+MUSICA = os.path.join(OUT, '..', '..', 'assets', 'musica', 'vertebra.mp3')
+CEDE = {'jet': -7, 'whoosh_largo': -5, 'subida': -4, 'zumbido': -6, 'aire': -4, 'sube': -4}         # con música: cuánto bajan los sonidos largos (el resto, CEDE_TODO)
+CEDE_TODO, PROPIO_M = -2.5, {'v1': -8, 'v2': -11, 'v5': None, 'v6': None, 'v6b': None}
 ORDEN = ['v1', 'v2', 'v3', 'v4', 'v9', 'v5', 'v6', 'v11', 'v6b', 'v7', 'v8', 'v10']
 
 
@@ -168,12 +172,36 @@ def largo(a, b, v):
     return int(round((b - a) / v * FPS))
 
 
-def haz(sal, cuales):
+def con_musica(fx, dur):
+    """Suma la música: cede un momento en cada golpe fuerte (se oye el metal) y se apaga con el último fotograma."""
+    r = subprocess.run(['ffmpeg', '-v', 'error', '-i', MUSICA, '-f', 'f32le', '-ac', '2', '-ar', str(SR), '-'], capture_output=True)
+    m, n = np.frombuffer(r.stdout, np.float32).reshape(-1, 2).copy(), int(dur * SR)
+    m = np.pad(m[:n], ((0, max(0, n - len(m))), (0, 0)))
+    k = 480                                                 # 10 ms
+    e = np.sqrt(np.add.reduceat((fx[:n] ** 2).mean(1), np.arange(0, n, k)) / k)
+    g, c = np.ones(len(e)), 1.0
+    for i, v in enumerate(e):
+        obj = 1 - .42 * min(1, max(0, v - .10) / .22)
+        c = obj if obj < c else c + (obj - c) * .055        # baja al instante y vuelve en unos 0,2 s
+        g[i] = c
+    g = np.interp(np.arange(n), np.arange(len(g)) * k, g)
+    if os.environ.get('MIDE'):                              # comprobación: cuánto sobresale cada golpe de la música
+        np.savez(os.path.join(OUT, 'mide_mezcla.npz'), fx=fx[:n], m=m * g[:, None])
+    x = fx[:n] + m * (g * 10 ** (np.interp(np.arange(n) / SR, [0, 10, 19], [4.0, 3.5, 0]) / 20))[:, None]            # al principio la orquesta es solo un hilo: un poco más arriba
+    x = x * 10 ** (np.interp(np.arange(n) / SR, [0, 3, 9, 18, 26], [5.0, 4.5, 3.0, 1.2, 0]) / 20)[:, None]     # el principio, más bajo pero que se oiga en un móvil
+    z = int(.12 * SR)
+    x[-z:] *= np.linspace(1, 0, z)[:, None]
+    return np.tanh(x * .9) / .9
+
+
+def haz(sal, cuales, musica=True):
     with Pool(4) as pool:
         trozos = pool.map(plano, cuales, chunksize=1)
     t0, son, segs = 0.0, [], []
     for n in cuales:
         p, f = PLANOS[n], archivo(n)
+        if musica and n in PROPIO_M:
+            p = dict(p, propio=PROPIO_M[n])
         for a, b, v in p['tramos']:
             son += [(t0 + (e[0] - a) / v, *e[1:]) for e in p['son'] if a - 1e-6 <= e[0] < b]
             segs.append((f, a, a + largo(a, b, v) * v / FPS, v, p['propio'] if v == 1.0 else None))
@@ -190,7 +218,12 @@ def haz(sal, cuales):
     tmp = os.path.join(OUT, 'montaje_tmp')
     open(tmp + '.txt', 'w').write(''.join("file '%s'\n" % os.path.abspath(x) for x in trozos))
     subprocess.run(['ffmpeg', '-v', 'error', '-y', '-f', 'concat', '-safe', '0', '-i', tmp + '.txt', '-c', 'copy', tmp + '.mp4'], check=True)
-    sonido(son, t0, segs, sala=('v1_b.mp4', 0.0, 0.42, -6)).astype(np.float32).tofile(tmp + '.f32')
+    if musica:
+        son = [(e[0], e[1], e[2] + CEDE.get(e[1].split('/')[1], CEDE_TODO), *e[3:]) for e in son]
+    x = sonido(son, t0, segs, sala=('v1_b.mp4', 0.0, 0.42, -12 if musica else -6))
+    if musica:
+        x = con_musica(x, t0)
+    x.astype(np.float32).tofile(tmp + '.f32')
     return mezcla_final(tmp, sal, t0)
 
 
@@ -208,5 +241,5 @@ def trata(im, t, gol, rng, emp=(1, 1, .5, .5), u=0.0):
 
 if __name__ == '__main__':
     pide = [a for a in sys.argv[1:] if a in PLANOS]
-    sal = next((a for a in sys.argv[1:] if a not in PLANOS), 'armadura')
-    haz(sal, [n for n in ORDEN if (not pide or n in pide) and archivo(n)])
+    sal = next((a for a in sys.argv[1:] if a not in PLANOS and not a.startswith('--')), 'armadura')
+    haz(sal, [n for n in ORDEN if (not pide or n in pide) and archivo(n)], os.path.exists(MUSICA) and '--sin-musica' not in sys.argv)

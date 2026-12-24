@@ -27,6 +27,8 @@ importante claro, bien explicado y visualmente correcto; nada de planos monóton
 **Formato IA de cine (24-12): `engine/FORMATO_IA_CINE.md`** — personas reales con calidad de película (Higgsfield, de pago por uso: decirle el precio a Javi antes de cada
 tanda); plantilla `projects/armadura/ia/`.
 
+**Música original** (sin derechos, compuesta en código y encajada en los golpes): `engine/MUSICA.md`; `engine/oidos.py` puntúa versiones, porque la máquina no oye.
+
 Sección **Bomberados** (vídeos para la marca, estructuras propias): antes de cualquier vídeo de Bomberados lee
 `bomberados/MARCA.md` (qué cambia respecto a kiria.ai), `bomberados/FORMATOS.md` e `bomberados/IDEAS.md`.
 

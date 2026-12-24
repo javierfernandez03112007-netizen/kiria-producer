@@ -1,0 +1,21 @@
+# Música original para los vídeos (sin derechos de nadie)
+
+Nació el 24-12-2026 con VÉRTEBRA: Javi pidió «la música que tenía al principio, que vaya de menos a más, esa épica como de Avengers». La de una película no se
+puede usar (silencian el vídeo): se compone **una propia con el mismo espíritu**, sin copiar su melodía ni nombrar la película. Plantilla: `projects/armadura/musica/`.
+
+## Cómo se hace (≈ 20 min de máquina, gratis)
+1. **Marcas del vídeo primero**: cortes y golpes grandes en segundos. Se elige un tempo que haga caer los compases en ellos (VÉRTEBRA: 100 pulsos por minuto, compás = 2,4 s;
+   a 24 fps también va bien 96 = 15 fotogramas por pulso). Un silencio en medio (el casco a oscuras) permite volver a clavar la segunda parte donde haga falta.
+2. **La nota de partida sale del vídeo**: si el plano ya trae sonido con acorde (los clips de IA suelen), se mide y la música nace de él.
+3. **`partitura.py`**: melodía, armonía y ritmo escritos a mano en código. Arco que funciona: nota tenida y latido → cuerda corta en ostinato → tambores → trompas con el tema →
+   todo el metal → redoble y corte en seco → silencio → coro → tema completo → despegue en mayor → acorde final.
+4. **`mezcla.py`**: toca cada familia con fluidsynth y el banco MuseScore General (licencia MIT; `apt-get install fluidsynth musescore-general-soundfont`), varios músicos por
+   parte, sala de grabación, grave de cine en los golpes y arco de volumen. Exporta el mp3.
+5. **Montaje** (`con_musica()` en `ia/montaje.py`): los efectos bajan 2,5 dB (reactores y silbidos largos, 4–7), la música cede un instante en cada golpe fuerte y se quita el sonido propio
+   de los planos con acordes que choquen. El principio se sube unos 5 dB para que se oiga en un móvil. −15 LUFS.
+
+## Lo que se ha aprendido
+- **Microsilencio antes del golpe grande** (0,16 s a −20 dB): el golpe pasa de no notarse a saltar 18 dB. Un redoble que llega igual de fuerte hasta el golpe se lo come.
+- **Clímax claro**: metal grave en quinta y octava (la tercera, arriba), 4 golpes de tambor por compás y no 7, poca saturación. Llenarlo todo baja la calidad.
+- **La máquina no oye**: comparar versiones con `engine/oidos.py` (dos modelos libres que puntúan) y medir nivel por segundo, golpes y tempo. Quien decide es Javi, con auriculares.
+- Probado y descartado: ACE-Step 1.5 (genera música desde un texto, libre, ≈ 70 s por toma en procesador): no sigue el arco ni los instantes, y puntúa peor que la partitura.
