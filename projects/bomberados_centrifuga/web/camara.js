@@ -36,7 +36,7 @@ export function keysCamara(T, H) {
   k(T.radial, V(0.3, 2.03, 5.05), ad(CB, 0.08, 0.04, 0), 58, -0.21);
   k(T.caudal - 0.15, V(1.05, 2.75, 5.5), ad(CB, 0.16, 0.2, -0.4), 57, -0.17);
   // 8 · por encima del techo: la lanza suelta el chorro sobre la casa
-  k(T.presion + 0.3, V(3.3, 4.35, 6.1), V(1.25, 2.3, -8), 54);
+  k(T.presion + 0.3, V(3.2, 4.35, 6.2), V(2.15, 2.15, -8), 55);
   k(T.fuego + 0.05, V(4.75, 4.5, 5.5), V(1.9, 2.2, -10), 54);
   // 9 · con la manguera seca: los dos de la lanza a la derecha, la casa que arde detrás, y sitio abajo para los bocadillos
   k(T.tu + 0.35, V(4.45, 3.35, 4.3), V(3.05, 0.95, -8), 54);
