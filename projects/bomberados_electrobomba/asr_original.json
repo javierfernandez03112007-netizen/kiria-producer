@@ -1,0 +1,512 @@
+[
+ {
+  "w": "Estás",
+  "start": 0.16,
+  "end": 0.48
+ },
+ {
+  "w": "dentro",
+  "start": 0.48,
+  "end": 0.72
+ },
+ {
+  "w": "de",
+  "start": 0.72,
+  "end": 0.8
+ },
+ {
+  "w": "una",
+  "start": 0.8,
+  "end": 1.04
+ },
+ {
+  "w": "electrobomba,",
+  "start": 1.04,
+  "end": 1.92
+ },
+ {
+  "w": "en",
+  "start": 1.92,
+  "end": 2.08
+ },
+ {
+  "w": "un",
+  "start": 2.08,
+  "end": 2.16
+ },
+ {
+  "w": "garaje",
+  "start": 2.16,
+  "end": 2.56
+ },
+ {
+  "w": "inundado.",
+  "start": 2.56,
+  "end": 3.44
+ },
+ {
+  "w": "Sin",
+  "start": 3.44,
+  "end": 3.68
+ },
+ {
+  "w": "agua.",
+  "start": 3.68,
+  "end": 4.0
+ },
+ {
+  "w": "¿Seguirá",
+  "start": 4.0,
+  "end": 4.64
+ },
+ {
+  "w": "girando",
+  "start": 4.64,
+  "end": 5.12
+ },
+ {
+  "w": "o",
+  "start": 5.12,
+  "end": 5.28
+ },
+ {
+  "w": "se",
+  "start": 5.28,
+  "end": 5.44
+ },
+ {
+  "w": "parará",
+  "start": 5.44,
+  "end": 5.92
+ },
+ {
+  "w": "sola?",
+  "start": 5.92,
+  "end": 6.4
+ },
+ {
+  "w": "Comenta",
+  "start": 6.4,
+  "end": 6.96
+ },
+ {
+  "w": "A",
+  "start": 6.96,
+  "end": 7.36
+ },
+ {
+  "w": "o",
+  "start": 7.36,
+  "end": 7.52
+ },
+ {
+  "w": "B.",
+  "start": 7.52,
+  "end": 8.0
+ },
+ {
+  "w": "La",
+  "start": 8.0,
+  "end": 8.16
+ },
+ {
+  "w": "respuesta",
+  "start": 8.16,
+  "end": 8.8
+ },
+ {
+  "w": "al",
+  "start": 8.8,
+  "end": 9.04
+ },
+ {
+  "w": "final.",
+  "start": 9.04,
+  "end": 9.68
+ },
+ {
+  "w": "Lo",
+  "start": 9.68,
+  "end": 9.84
+ },
+ {
+  "w": "que",
+  "start": 9.84,
+  "end": 10.0
+ },
+ {
+  "w": "sale",
+  "start": 10.0,
+  "end": 10.32
+ },
+ {
+  "w": "en",
+  "start": 10.32,
+  "end": 10.48
+ },
+ {
+  "w": "examen.",
+  "start": 10.48,
+  "end": 11.12
+ },
+ {
+  "w": "Motor",
+  "start": 11.12,
+  "end": 11.52
+ },
+ {
+  "w": "de",
+  "start": 11.52,
+  "end": 11.6
+ },
+ {
+  "w": "arrastre",
+  "start": 11.6,
+  "end": 12.16
+ },
+ {
+  "w": "eléctrico.",
+  "start": 12.16,
+  "end": 12.8
+ },
+ {
+  "w": "Permite",
+  "start": 12.8,
+  "end": 13.28
+ },
+ {
+  "w": "instalarla",
+  "start": 13.28,
+  "end": 13.84
+ },
+ {
+  "w": "lejos",
+  "start": 13.84,
+  "end": 14.16
+ },
+ {
+  "w": "o",
+  "start": 14.16,
+  "end": 14.32
+ },
+ {
+  "w": "sin",
+  "start": 14.32,
+  "end": 14.48
+ },
+ {
+  "w": "ventilación.",
+  "start": 14.48,
+  "end": 15.28
+ },
+ {
+  "w": "Generalmente",
+  "start": 15.28,
+  "end": 15.92
+ },
+ {
+  "w": "sumergible,",
+  "start": 15.92,
+  "end": 16.72
+ },
+ {
+  "w": "aunque",
+  "start": 16.72,
+  "end": 17.04
+ },
+ {
+  "w": "puede",
+  "start": 17.04,
+  "end": 17.28
+ },
+ {
+  "w": "ser",
+  "start": 17.28,
+  "end": 17.44
+ },
+ {
+  "w": "de",
+  "start": 17.44,
+  "end": 17.6
+ },
+ {
+  "w": "superficie.",
+  "start": 17.6,
+  "end": 18.48
+ },
+ {
+  "w": "Principalmente",
+  "start": 18.48,
+  "end": 19.12
+ },
+ {
+  "w": "para",
+  "start": 19.12,
+  "end": 19.44
+ },
+ {
+  "w": "achique.",
+  "start": 19.44,
+  "end": 20.24
+ },
+ {
+  "w": "Velocidad",
+  "start": 20.24,
+  "end": 20.96
+ },
+ {
+  "w": "siempre",
+  "start": 20.96,
+  "end": 21.36
+ },
+ {
+  "w": "igual,",
+  "start": 21.36,
+  "end": 21.92
+ },
+ {
+  "w": "no",
+  "start": 21.92,
+  "end": 22.08
+ },
+ {
+  "w": "se",
+  "start": 22.08,
+  "end": 22.24
+ },
+ {
+  "w": "regula.",
+  "start": 22.24,
+  "end": 22.96
+ },
+ {
+  "w": "Entrada",
+  "start": 22.96,
+  "end": 23.36
+ },
+ {
+  "w": "y",
+  "start": 23.36,
+  "end": 23.52
+ },
+ {
+  "w": "salida",
+  "start": 23.52,
+  "end": 23.92
+ },
+ {
+  "w": "axial.",
+  "start": 23.92,
+  "end": 24.48
+ },
+ {
+  "w": "Por",
+  "start": 24.48,
+  "end": 24.72
+ },
+ {
+  "w": "eso",
+  "start": 24.72,
+  "end": 24.96
+ },
+ {
+  "w": "bajas",
+  "start": 24.96,
+  "end": 25.52
+ },
+ {
+  "w": "presiones.",
+  "start": 25.52,
+  "end": 26.16
+ },
+ {
+  "w": "¿Y",
+  "start": 26.16,
+  "end": 26.48
+ },
+ {
+  "w": "cuando",
+  "start": 26.48,
+  "end": 26.72
+ },
+ {
+  "w": "falta",
+  "start": 26.72,
+  "end": 27.12
+ },
+ {
+  "w": "líquido?",
+  "start": 27.12,
+  "end": 27.68
+ },
+ {
+  "w": "Su",
+  "start": 27.68,
+  "end": 27.84
+ },
+ {
+  "w": "interruptor",
+  "start": 27.84,
+  "end": 28.48
+ },
+ {
+  "w": "flotador,",
+  "start": 28.48,
+  "end": 29.12
+ },
+ {
+  "w": "una",
+  "start": 29.12,
+  "end": 29.28
+ },
+ {
+  "w": "boya,",
+  "start": 29.28,
+  "end": 29.76
+ },
+ {
+  "w": "la",
+  "start": 29.76,
+  "end": 30.0
+ },
+ {
+  "w": "corta.",
+  "start": 30.0,
+  "end": 30.56
+ },
+ {
+  "w": "No",
+  "start": 30.56,
+  "end": 30.72
+ },
+ {
+  "w": "trabaja",
+  "start": 30.72,
+  "end": 31.12
+ },
+ {
+  "w": "en",
+  "start": 31.12,
+  "end": 31.28
+ },
+ {
+  "w": "vacío.",
+  "start": 31.28,
+  "end": 31.84
+ },
+ {
+  "w": "¡La",
+  "start": 31.84,
+  "end": 32.24
+ },
+ {
+  "w": "B!",
+  "start": 32.24,
+  "end": 32.8
+ },
+ {
+  "w": "Prepara",
+  "start": 32.8,
+  "end": 33.28
+ },
+ {
+  "w": "tu",
+  "start": 33.28,
+  "end": 33.44
+ },
+ {
+  "w": "oposición",
+  "start": 33.44,
+  "end": 34.0
+ },
+ {
+  "w": "con",
+  "start": 34.0,
+  "end": 34.16
+ },
+ {
+  "w": "todo",
+  "start": 34.16,
+  "end": 34.4
+ },
+ {
+  "w": "el",
+  "start": 34.4,
+  "end": 34.48
+ },
+ {
+  "w": "material",
+  "start": 34.48,
+  "end": 34.96
+ },
+ {
+  "w": "organizado",
+  "start": 34.96,
+  "end": 35.52
+ },
+ {
+  "w": "sin",
+  "start": 35.52,
+  "end": 35.68
+ },
+ {
+  "w": "gastarte",
+  "start": 35.68,
+  "end": 36.24
+ },
+ {
+  "w": "cientos",
+  "start": 36.24,
+  "end": 36.64
+ },
+ {
+  "w": "de",
+  "start": 36.64,
+  "end": 36.72
+ },
+ {
+  "w": "euros.",
+  "start": 36.72,
+  "end": 37.28
+ },
+ {
+  "w": "En",
+  "start": 37.28,
+  "end": 37.44
+ },
+ {
+  "w": "Élite",
+  "start": 37.44,
+  "end": 38.0
+ },
+ {
+  "w": "Bomberos",
+  "start": 38.0,
+  "end": 38.48
+ },
+ {
+  "w": "tienes",
+  "start": 38.48,
+  "end": 38.88
+ },
+ {
+  "w": "todo",
+  "start": 38.88,
+  "end": 39.12
+ },
+ {
+  "w": "por",
+  "start": 39.12,
+  "end": 39.28
+ },
+ {
+  "w": "75",
+  "start": 39.28,
+  "end": 40.0
+ },
+ {
+  "w": "euros.",
+  "start": 40.0,
+  "end": 40.594
+ }
+]
