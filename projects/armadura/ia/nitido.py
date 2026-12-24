@@ -5,6 +5,7 @@
 Red: Real-ESRGAN «general x4v3» (BSD), mezclada con su versión que respeta la textura. Pesos: github.com/xinntao/Real-ESRGAN/releases/download/v0.2.5.0/realesr-general{,-wdn}-x4v3.pth en /root/models/sr."""
 import os
 import time
+from concurrent.futures import ThreadPoolExecutor
 
 import cv2
 import numpy as np
@@ -38,23 +39,26 @@ def red(limpia=.3):
             o = op.add(op.convolution(o, op.constant(m.weight.detach().numpy()), [1, 1], [1, 1], [1, 1], [1, 1]), op.constant(m.bias.detach().numpy().reshape(1, -1, 1, 1)))
         else:
             o = op.prelu(o, op.constant(m.weight.detach().numpy()))
-    return ov.Core().compile_model(ov.Model([op.depth_to_space(o, 'depth_first', 4)], [p]), 'CPU', {'INFERENCE_PRECISION_HINT': 'f32', 'PERFORMANCE_HINT': 'LATENCY', 'INFERENCE_NUM_THREADS': 4})
+    return ov.Core().compile_model(ov.Model([op.avg_pool(op.depth_to_space(o, 'depth_first', 4), [2, 2], [0, 0], [0, 0], [2, 2], True)], [p]), 'CPU', {'INFERENCE_PRECISION_HINT': 'f32', 'PERFORMANCE_HINT': 'LATENCY', 'INFERENCE_NUM_THREADS': 4})
+
+
+def acaba(im, x, o, d):
+    o = (o + x.repeat(2, 2).repeat(2, 3))[0]
+    o = (np.clip(o, 0, 1).transpose(1, 2, 0)[..., ::-1] * 255 + .5).astype(np.uint8)
+    o = cv2.addWeighted(o, .75, cv2.resize(im, None, fx=2, fy=2, interpolation=cv2.INTER_CUBIC), .25, 0)
+    cv2.imwrite(d + '.tmp.png', o, [cv2.IMWRITE_PNG_COMPRESSION, 1])
+    os.rename(d + '.tmp.png', d)
 
 
 if __name__ == '__main__':
-    r, t0 = red(), time.time()
+    r, t0, guarda = red(), time.time(), ThreadPoolExecutor(1)
     ORDEN = ('d6', 'd8', '@n9', 'd4a', 'd4b')                      # lo más ampliado, primero
     base = sorted(os.listdir(os.path.join(SR, 'base')), key=lambda v: (ORDEN.index(v.split('_')[0]) if v.split('_')[0] in ORDEN else 9, int(v.split('_')[1])))
     falta = [v for v in base if not os.path.exists(os.path.join(SR, v[:-4] + 'x2.png'))]
     for i, v in enumerate(falta):
         im = cv2.imread(os.path.join(SR, 'base', v))
         x = im[..., ::-1].transpose(2, 0, 1)[None].astype(np.float32) / 255
-        o = (r(x)[0] + x.repeat(4, 2).repeat(4, 3))[0]
-        o = (np.clip(o, 0, 1).transpose(1, 2, 0)[..., ::-1] * 255 + .5).astype(np.uint8)
-        o = cv2.resize(o, None, fx=.5, fy=.5, interpolation=cv2.INTER_AREA)
-        o = cv2.addWeighted(o, .75, cv2.resize(im, None, fx=2, fy=2, interpolation=cv2.INTER_CUBIC), .25, 0)
-        d = os.path.join(SR, v[:-4] + 'x2.png')
-        cv2.imwrite(d + '.tmp.png', o)
-        os.rename(d + '.tmp.png', d)
+        guarda.submit(acaba, im, x, r(x)[0].copy(), os.path.join(SR, v[:-4] + 'x2.png'))
         if i % 10 == 9 or i + 1 == len(falta):
             print('%d/%d · %.0f s' % (i + 1, len(falta), time.time() - t0), flush=True)
+    guarda.shutdown()

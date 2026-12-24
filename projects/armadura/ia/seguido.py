@@ -88,11 +88,19 @@ class Imagen:
         if k not in self.memo:
             if len(self.memo) > 2:
                 self.memo.pop(next(iter(self.memo)))
-            im = self.fuente(k)
-            for e in self.extra:
-                im = e(im, k)
-            self.memo[k] = self.pinta(im, k / FPS) if k >= 0 else im
+            im = self.arreglada(k)
+            self.memo[k] = self.pinta.luces(im, k / FPS) if k >= 0 else im
         return self.memo[k]
+
+    def arreglada(self, k):
+        im = self.fuente(k)
+        for e in self.extra:
+            im = e(im, k)
+        return im
+
+    def brasas(self, k, a, b, peso):
+        """Lo que necesita capas.brasas para pintar las chispas de esta toma en la pantalla."""
+        return self.pinta, k / FPS, a, b, peso
 
     def fina(self, k):
         """El doble de grande, si nitido.py ya la ha hecho para este fotograma (planos en los que la cámara se acerca mucho); si no, None."""
@@ -108,10 +116,11 @@ class Imagen:
         m = cv2.GaussianBlur(m, (0, 0), 9)[..., None]
         z = r[y0 * 2:y0 * 2 + g.shape[0], x0 * 2:x0 * 2 + g.shape[1]]
         z[:] = (z * (1 - m) + g * m + .5).astype(np.uint8)
-        d = self(k).astype(np.int16) - base                 # chispas y destellos, encima
+        e = self.arreglada(k)
+        d = e.astype(np.int16) - base
         if d.any():
             r = np.clip(r + cv2.resize(d, None, fx=2, fy=2, interpolation=cv2.INTER_LINEAR), 0, 255).astype(np.uint8)
-        return r
+        return self.pinta.luces(r, k / FPS) if k >= 0 else r
 
     def fuente(self, k):
         p = self.p
@@ -362,6 +371,24 @@ def con_techo(im, px):
     return np.vstack([f * g, im])
 
 
+def fogonazo(b, t, w, h):
+    """Luz de golpe: una lista (fotograma, cuánta) blanquea todo el cuadro; dict(x, y, r, t=lista) es un estallido en un punto, que deja negras las esquinas."""
+    if not isinstance(b, dict):
+        return float(np.interp(t, *zip(*b)))
+    a = float(np.interp(t, *zip(*b['t'])))
+    if a < .002:
+        return 0.0
+    k = (w, h, b['x'], b['y'], b['r'])
+    if k not in _FOGO:
+        gx, gy = np.meshgrid((np.arange(w, dtype=np.float32) + .5) * W / w - b['x'], (np.arange(h, dtype=np.float32) + .5) * H / h - b['y'])
+        d = np.sqrt(gx ** 2 + gy ** 2) / b['r']
+        _FOGO[k] = ((np.exp(-d ** 2) + .09 * np.exp(-d * .8))[..., None] * np.float32([.80, .92, 1.0])).astype(np.float32)
+    return _FOGO[k] * a
+
+
+_FOGO = {}
+
+
 def cuadro(f, imagenes, E=1.0):
     """El fotograma f del vídeo."""
     ab, un, _ = disposicion(f, f, E)
@@ -377,13 +404,16 @@ def cuadro(f, imagenes, E=1.0):
     fino = {n: imagenes(n).fina(f - TOMAS[n]['ini']) for n, _, peso in ab if peso > .02} if E > .5 and mov < 60 else {}
     zoom = max(np.hypot(m[0, 0], m[1, 0]) / E for _, m, peso in ab if peso > .3) if any(p[2] > .3 for p in ab) else 1.0
     fu = 0 if any(v is not None for v in fino.values()) or E <= .5 else .35 * np.clip((zoom - 1.08) / .10, 0, 1) * np.clip(1 - mov / 14, 0, 1)
+    tapa = un and un['telon'] and un['telon'][0] - 1 < f < un['telon'][1] + 1          # con la placa delante no se ven
+    chis = [] if tapa else [imagenes(n).brasas(f - TOMAS[n]['ini'], m, m2, peso) for n, m, peso in p0 for n2, m2, _ in p1 if n == n2 and peso > .02 and f >= TOMAS[n]['ini']]
     if mov < 5 and un is None:
         n, m, _ = ab[0]
         im, k = (imagenes(n)(f - TOMAS[n]['ini']), 1) if fino.get(n) is None else (fino[n], 2)
-        return nitidez(cv2.warpAffine(im, adapta(m, k, 0), (w, h), flags=cv2.INTER_CUBIC if E > .5 else cv2.INTER_AREA, borderMode=cv2.BORDER_REPLICATE), fu)
+        r = nitidez(cv2.warpAffine(im, adapta(m, k, 0), (w, h), flags=cv2.INTER_CUBIC if E > .5 else cv2.INTER_AREA, borderMode=cv2.BORDER_REPLICATE), fu)
+        return capas.cierra(capas.brasas(r.astype(np.float32), chis))
     R = .5 if E > .5 and mov > 60 else 1.0                  # muy movido: a media resolución y con el doble de posiciones; no se nota y no deja rayas
     w, h = int(round(w * R)), int(round(h * R))
-    S = int(np.clip(np.ceil(mov * R / (3.5 if E > .5 else 14)), 1, 72))
+    S = int(np.clip(np.ceil(mov * R / (5 if E > .5 else 14)), 1, 52))
     suma, lin, fig = np.zeros((h, w, 3), np.float32), {}, None
     for i in range(S):
         t = f + OBT * ((i + .5) / S - .5)
@@ -421,15 +451,22 @@ def cuadro(f, imagenes, E=1.0):
         if un['luz']:
             r = r * float(np.interp(t, *zip(*un['luz'])))
         if un['blanco']:
-            r = r + float(np.interp(t, *zip(*un['blanco'])))
+            r = r + fogonazo(un['blanco'], t, w, h)
         suma += np.minimum(r, 1)                            # lo quemado se queda en blanco también al promediar
     suma /= S
+    if S > 1:                                               # y entre cada dos posiciones, siete más: el mismo movimiento aplicado a lo ya sumado (sin esto, las chispas finas salen a rayas)
+        a, b = (max(disposicion(f + d, f, E * R)[0], key=lambda v: v[2]) for d in (0, OBT / S / 2))
+        if a[0] == b[0]:
+            for q in (1, .5, .25):
+                T = np.vstack([a[1] + (b[1] - a[1]) * q, [0, 0, 1]]) @ np.vstack([cv2.invertAffineTransform(a[1]), [0, 0, 1]])
+                suma = .5 * suma + .5 * cv2.warpAffine(suma, T[:2], (w, h), flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE)
     if R < 1:
         suma = cv2.resize(suma, (int(round(W * E)), int(round(H * E))), interpolation=cv2.INTER_CUBIC)
     r = cv2.pow(np.clip(suma, 0, 1), 1 / 2.2) * 255
     if E > .5:
         r += np.random.default_rng(f).normal(0, .7, (*r.shape[:2], 1)).astype(np.float32)
-    return nitidez(np.clip(r + .5, 0, 255).astype(np.uint8), fu)
+    r = nitidez(np.clip(r + .5, 0, 255).astype(np.uint8), fu)
+    return capas.cierra(capas.brasas(r.astype(np.float32), chis)) if chis else r
 
 
 def mezcla(c, un, t, w, h, E):

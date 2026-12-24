@@ -128,7 +128,7 @@ def mezcla(m, cola=2.8):
          (desp + .35, 0), (n / SR, 0)]
     q += [p for g, h in ((ace, 1.5), (fin if letras else None, 2.0)) if g for p in ((g - .13, 0), (g - .10, -14), (g - .006, -14), (g, h), (g + .3, 0))]
     if m.get('latidos'):                                    # máscara cerrada: casi nada, un latido y una nota que crece; un respiro y la luz
-        q = [p for p in q if not corte + .3 < p[0] < luz + .01] + [(corte + .42, -20), (m['latidos'][0] - .1, -15), (luz - .14, -3), (luz - .09, -26), (luz - .02, -26)]
+        q = [p for p in q if not corte + .3 < p[0] < luz + .01] + [(corte + .42, -14), (m['latidos'][0] - .1, -5), (luz - .14, 9), (luz - .09, -26), (luz - .02, -26)]
     q.sort()
     x = x * 10 ** (np.interp(t, *zip(*q)) / 20)[:, None]
     x = limita((np.tanh(x * .8) / .8).astype(np.float32))[:int((ult + cola) * SR)]

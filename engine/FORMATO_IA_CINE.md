@@ -49,6 +49,9 @@ Javi: «algo igual pero sin cortes y sin caras exageradas mías» y «que no hay
 - **Caras tranquilas.** A Javi no le gustan sus muecas. No escribir nunca «grits his teeth», «strains» ni «screams» en los textos: pedir «calm, focused, mouth closed». Si ya salió la mueca, no se retoca la cara: la cámara va pegada al metal
   y la deja fuera de cuadro hasta que se relaja.
 - **Muy de cerca** (más de 1,4 aumentos): rehacer esos fotogramas al doble con `nitido.py` (Real-ESRGAN, gratis, ≈ 6 s por fotograma). Solo metal y ropa, nunca la cara.
+- **Chispas con la cámara en movimiento:** se dibujan en la pantalla, de donde las ve la cámara al abrir el obturador a donde las ve al cerrarlo (`capas.brasas`). Dibujadas en la toma y movidas después salen ladrillos.
+- **Un choque se tapa con luz en su punto, no blanqueando el cuadro:** `blanco=dict(x, y, r, t)` quema el sitio del golpe y deja negras las esquinas; el blanco parejo sale gris y barato.
+- **El desenfoque de cámara, sin rayas:** hasta 52 posiciones por fotograma y, encima, tres pasadas del mismo movimiento a medio, a un cuarto y a un octavo de paso.
 - **La espera antes de lo importante:** Javi pidió 2 s con la máscara cerrada antes de enseñar el interior. Casi quieta, pero viva: la cámara se acerca, un reflejo recorre la visera, latido y una nota que crece.
 - **Para el próximo vídeo, pedirlo así desde el principio:** encadenar los clips (la foto final de uno es la inicial del siguiente) y que la cámara siga moviéndose en la misma dirección al pasar de uno a otro.
 

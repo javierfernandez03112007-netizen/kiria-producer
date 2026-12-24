@@ -12,6 +12,16 @@ W, H, FPS = 1080, 1920, 24
 OBT = .5 / FPS                                              # obturador de 180°
 
 
+def raya(lienzo, x0, y0, x1, y1, color, grueso):
+    """Una chispa en un lienzo del doble de tamaño: la cabeza viva y la cola a menos."""
+    g, q = max(1, int(round(grueso))), 32
+    a, m, b = (int(x0 * q), int(y0 * q)), (int((x0 + x1) / 2 * q), int((y0 + y1) / 2 * q)), (int(x1 * q), int(y1 * q))
+    if abs(b[0] - a[0]) + abs(b[1] - a[1]) > 10 * q:
+        cv2.line(lienzo, a, m, tuple(.42 * v for v in color), max(1, g - 1), cv2.LINE_AA, 5)
+        a = m
+    cv2.line(lienzo, a, b, color, g, cv2.LINE_AA, 5)
+
+
 class Chispas:
     def __init__(self, t, x, y, n, fuerza=1.0, hacia=(0, -.3), abanico=.8, semilla=0):
         g = np.random.default_rng(int(t * 1000) + int(x) * 7 + semilla)
@@ -36,7 +46,8 @@ class Chispas:
         y = self.p[:, 1] + self.v[:, 1] * e / k + self.g / k * (s - e / k)
         return x, y
 
-    def pinta(self, lienzo, t):
+    def tramos(self, t):
+        """Lo que recorre cada chispa con el obturador abierto: (x0, y0, x1, y1, color, grueso) en píxeles de la toma."""
         s = t - self.t - self.te
         viva = (s + OBT > 0) & (s < self.vida)
         if not viva.any():
@@ -47,7 +58,7 @@ class Chispas:
             u = max(0.0, s[i]) / self.vida[i]               # 0 recién nacida (blanca) → 1 apagándose (naranja oscuro)
             b = self.br[i] * (1 - u) ** .7
             c = (255 * b * max(.10, .92 - 1.15 * u), 255 * b * max(.32, 1 - .72 * u), 255 * b)
-            cv2.line(lienzo, (int(x0[i] * 16), int(y0[i] * 16)), (int(x1[i] * 16), int(y1[i] * 16)), c, int(self.gr[i]), cv2.LINE_AA, 4)
+            yield x0[i], y0[i], x1[i], y1[i], c, self.gr[i]
 
 
 class Ascuas:
@@ -60,7 +71,7 @@ class Ascuas:
         self.r, self.b = g.choice([1, 1, 2, 2, 3], n), g.uniform(.25, .95, n)
         self.nace, self.vida = g.uniform(t0 - 1.2, t1, n), g.uniform(.9, 2.4, n)
 
-    def pinta(self, lienzo, t):
+    def tramos(self, t):
         if not self.t0 <= t <= self.t1 + 1:
             return
         s = t - self.nace
@@ -70,7 +81,7 @@ class Ascuas:
             x = self.x[i] + self.vx[i] * s[i] + self.am[i] * np.sin(self.w[i] * s[i] + self.fa[i])
             y = self.y[i] + self.vy[i] * s[i]
             dx, dy = (self.vx[i] + self.am[i] * self.w[i] * np.cos(self.w[i] * s[i] + self.fa[i])) * OBT, self.vy[i] * OBT
-            cv2.line(lienzo, (int((x - dx) * 16), int((y - dy) * 16)), (int((x + dx) * 16), int((y + dy) * 16)), (70 * b, 160 * b, 255 * b), int(self.r[i]), cv2.LINE_AA, 4)
+            yield x - dx, y - dy, x + dx, y + dy, (70 * b, 160 * b, 255 * b), self.r[i]
 
 
 _G = {}
@@ -98,8 +109,14 @@ class Capas:
                 self.dest.append(c[1:])
 
     def __call__(self, im, t):
-        """im uint8 → uint8 con las capas del instante t (segundos del plano montado)."""
-        z, sm, sr = None, 0.0, 0.0
+        """im uint8 → uint8 con las capas del instante t (segundos del plano montado) y la cámara quieta (versión 2)."""
+        z = self.luces(im, t)
+        l = np.eye(2, 3)
+        return cierra(brasas(z.astype(np.float32), [(self, t, l, l, 1.0)]))
+
+    def luces(self, im, t):
+        """Solo los destellos. im puede venir al doble de tamaño."""
+        sm, sr = 0.0, 0.0
         for d in self.dest:
             t0, x, y, r, f = d[:5]
             col = np.float32(d[5] if len(d) > 5 else (.86, .95, 1.0))
@@ -109,25 +126,42 @@ class Capas:
                 if a > .01:
                     b = _bola(x, y, r)[..., None]
                     sm, sr = sm + a * b * col, sr + a * b ** 2.2 * col
-        if not np.isscalar(sm):                             # varios destellos a la vez se suman con tope: la cara no se quema
-            z = im.astype(np.float32)
-            z = z * (1 + 1.5 * sm / (1 + .75 * sm)) + 60 * sr / (1 + .5 * sr)
-        lz = None
-        for p in self.pint:
-            if lz is None:
-                lz = np.zeros((H, W, 3), np.uint8)
-            p.pinta(lz, t)
-        if lz is not None and lz.any():
-            z = im.astype(np.float32) if z is None else z
-            l = lz.astype(np.float32)
-            q = cv2.resize(l, (W // 4, H // 4), interpolation=cv2.INTER_AREA)
-            halo = cv2.GaussianBlur(q, (0, 0), 1.6) * 1.1 + cv2.GaussianBlur(q, (0, 0), 7) * 1.5
-            z = z + l * 1.15 + cv2.resize(halo, (W, H), interpolation=cv2.INTER_LINEAR)
-        if z is None:
+        if np.isscalar(sm):
             return im
-        alto = z.max(2, keepdims=True)                      # las luces altas se van a blanco sin cortarse de golpe
-        z = np.where(alto > 235, z + (alto - 235) * .35, z)
-        return np.clip(z, 0, 255).astype(np.uint8)
+        a, b = (1 + 1.5 * sm / (1 + .75 * sm)).astype(np.float32), (60 * sr / (1 + .5 * sr)).astype(np.float32)          # varios destellos a la vez se suman con tope: la cara no se quema
+        if im.shape[0] != H:
+            a, b = (cv2.resize(v, (im.shape[1], im.shape[0]), interpolation=cv2.INTER_LINEAR) for v in (a, b))
+        return cierra(im * a + b)
+
+
+def cierra(z):
+    alto = z.max(2, keepdims=True)                          # las luces altas se van a blanco sin cortarse de golpe
+    return np.clip(np.where(alto > 235, z + (alto - 235) * .35, z), 0, 255).astype(np.uint8)
+
+
+def brasas(z, lista):
+    """Chispas y ascuas, dibujadas ya en la pantalla: cada una va de donde la ve la cámara al abrir el obturador a donde la ve al cerrarlo (si se dibujan en la toma y luego se mueve la cámara, salen ladrillos).
+    z = fotograma en float32 (0–255) · lista = (capas de la toma, segundo, afín toma → pantalla al abrir, al cerrar, cuánto pesa la toma)."""
+    h, w = z.shape[:2]
+    lz = None
+    for capa, t, a, b, peso in lista:
+        esc = float(np.hypot(a[0, 0], a[1, 0]))
+        g = 2 * (w / W) * max(1.0, esc * W / w) ** .35      # más cerca, un poco más gruesas
+        for p in capa.pint:
+            for x0, y0, x1, y1, color, gr in p.tramos(t):
+                if lz is None:
+                    lz = np.zeros((h * 2, w * 2, 3), np.uint8)
+                q = 2 * (a[:, 0] * x0 + a[:, 1] * y0 + a[:, 2]), 2 * (b[:, 0] * x1 + b[:, 1] * y1 + b[:, 2])
+                if max(np.abs(q[0]).max(), np.abs(q[1]).max()) < 9000:
+                    largo = float(np.hypot(*(q[1] - q[0])))
+                    luz = peso * min(1.0, (70 / max(1.0, largo)) ** .35)          # si la cámara la arrastra mucho, su luz se reparte
+                    raya(lz, *q[0], *q[1], tuple(luz * v for v in color), gr * g)
+    if lz is None:
+        return z
+    l = cv2.resize(lz, (w, h), interpolation=cv2.INTER_AREA)
+    q = cv2.resize(l, (max(1, w // 4), max(1, h // 4)), interpolation=cv2.INTER_AREA).astype(np.float32)
+    halo = cv2.GaussianBlur(q, (0, 0), 1.6 * w / W + .3) * 1.1 + cv2.GaussianBlur(q, (0, 0), 7 * w / W + .3) * 1.5
+    return z + l.astype(np.float32) * 1.15 + cv2.resize(halo, (w, h), interpolation=cv2.INTER_LINEAR)
 
 
 class Rafaga:
