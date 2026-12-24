@@ -1,0 +1,64 @@
+«4 TIPOS DE VÁLVULAS» — el texto de Adrián TAL CUAL y en su orden (regla de Javi del 24 dic: «los siguientes adáptate a lo
+de Adrián, mejorando gráficos movimientos como vamos vaya, pero siguiendo lo de adri»).
+Notion, fila «VIERNES 25» (43ed785b-2d75-80f0-858c-e464e1f41c85), VIDEO 1: su frase «No necesitas veinte libros…» con los
+75 € y «Tipos de válvulas» (los 4). Sin «Estás DENTRO» y sin pregunta A/B: la ficha no los trae. Acortado solo para que
+quepa (≈ 36 s de voz al 1,09; 93 palabras). Fuentes, tal cual, en FUENTES.md.
+
+Voz: Danny (Relatable, Expressive and Warm, español peninsular) · Modelo: Eleven v3 · Estabilidad: Natural
+Pega el bloque ENTERO, DESDE LA PRIMERA LÍNEA, TAL CUAL. Lo que va entre corchetes no se lee; las MAYÚSCULAS son énfasis.
+Saca 2 o 3 tomas y mándamelas. Comprueba que la toma tiene la PRIMERA y la ÚLTIMA frase.
+
+----- COPIAR DESDE AQUÍ (Eleven v3) -----
+[confident, brisk] No necesitas VEINTE libros, cinco academias y MIL documentos desordenados.
+[warm, confident] Necesitas un buen material y saber cómo utilizarlo.
+[excited] Élite Bomberos: TODO el temario por setenta y cinco euros.
+[brisk, confident] Tipos de válvulas. Mariposa: aspiración cisterna y aspiración exterior.
+Apertura RÁPIDA, de cuarto de vuelta, generalmente.
+Bola o esfera: maneral de cuarto de vuelta, acción rápida.
+En la dirección de la conducción, ABIERTA; perpendicular, CERRADA.
+Asiento o globo: husillo accionado por volante: apertura y cierre LENTO.
+Clapeta o antirretorno: abre en un SOLO sentido.
+[confident] La bifurcación colectora que alimenta la bomba es de ESTE tipo.
+----- HASTA AQUÍ -----
+
+Si usas Multilingual v2, pega el mismo texto sin lo que va entre corchetes.
+
+GUION COMPLETO (voz y pantalla)
+Una sola cámara que no para, sin cortes (como en «¿Cóncavo o convexo?» y «¿Se para sola?»). Empieza DENTRO del caos del
+opositor (una tormenta de folios entre torres de libros), pasa por el móvil con el temario y sale por la ventana a la VIDA
+REAL: la autobomba en la calle, con el cuerpo de bomba abierto, donde están las 4 válvulas.
+
+1. «No necesitas veinte libros, cinco academias y mil documentos desordenados.»
+   PRIMER FOTOGRAMA (y portada): la cámara vuela DENTRO de una tormenta de mil folios sueltos (apuntes, fotocopias, pósits)
+   que giran a su alrededor, entre torres de libros apilados como rascacielos sobre una mesa. Al oírlo: «📚 20 LIBROS» (las
+   torres), «🏫 5 ACADEMIAS» (cinco escaparates en miniatura con un rótulo genérico ACADEMIA, sin marcas) y
+   «📄 1.000 DOCUMENTOS DESORDENADOS» (la tormenta).
+2. «Necesitas un buen material y saber cómo utilizarlo.»
+   La tormenta se mete entera en UN móvil que está sobre la mesa (los folios entran en la pantalla como un remolino y las
+   torres se desploman dentro). En la pantalla, el temario ordenado (índice con sus temas); «saber cómo utilizarlo»: el
+   índice baja solo y se marca un tema. El móvil SIEMPRE entero, sin acercarse demasiado.
+3. «Élite Bomberos: todo el temario por 75 €.»
+   En el MISMO móvil (cambia dentro, como una ventana nueva): la placa ÉLITE BOMBEROS · TODO EL TEMARIO · 75 €.
+4. «Tipos de válvulas. Mariposa: aspiración cisterna y aspiración exterior.»
+   En el móvil se abre el tema «TIPOS DE VÁLVULAS» (contador 1/4). La cámara sigue, sale por la ventana y baja a la calle, a
+   la autobomba con el cuerpo de bomba abierto y los bomberos trabajando. Primera: la de MARIPOSA, en el tubo de la cisterna
+   a la bomba («ASPIRACIÓN CISTERNA») y en la entrada grande de aspiración («ASPIRACIÓN EXTERIOR»). Rayos X: el cuerpo se
+   vuelve transparente y se ve el disco dentro del tubo.
+5. «Apertura rápida, de cuarto de vuelta, generalmente.»
+   La palanca gira 90° de golpe: el disco da un cuarto de vuelta y el agua pasa (flechas). «¼ DE VUELTA · APERTURA RÁPIDA».
+6. «Bola o esfera: maneral de cuarto de vuelta, acción rápida.»
+   La cámara se desliza a la de BOLA (2/4): rayos X, la bola con su agujero. «MANERAL». El maneral da un cuarto de vuelta
+   rápido: «¼ DE VUELTA · ACCIÓN RÁPIDA».
+7. «En la dirección de la conducción, abierta; perpendicular, cerrada.»
+   Maneral en línea con el tubo: el agujero de la bola alineado y el agua pasa: «ABIERTA ✓». Maneral cruzado: la bola gira y
+   el agua se corta: «PERPENDICULAR · CERRADA ✕».
+8. «Asiento o globo: husillo accionado por volante: apertura y cierre lento.»
+   La de ASIENTO (3/4): rayos X, el husillo roscado y el obturador sobre su asiento. El volante da varias vueltas y el husillo
+   sube despacio: «HUSILLO», «VOLANTE», «APERTURA Y CIERRE LENTO» (una barra que se llena despacio).
+9. «Clapeta o antirretorno: abre en un solo sentido.»
+   La de CLAPETA (4/4): rayos X, la clapeta con su bisagra. El agua llega por un lado y la abre (✓); intenta volver y la
+   clapeta se cierra (✕): «UN SOLO SENTIDO».
+10. «La bifurcación colectora que alimenta la bomba es de este tipo.»
+   La cámara sube a la entrada de la bomba: la BIFURCACIÓN COLECTORA (dos entradas y una salida) con sus mangueras. Rayos X:
+   una clapeta en cada entrada; la de la manguera que trae agua se abre y la otra se queda cerrada.
+   «BIFURCACIÓN COLECTORA · ES DE ESTE TIPO ✓». Último segundo, sin voz: ÉLITE BOMBEROS · TODO EL TEMARIO · 75 €.

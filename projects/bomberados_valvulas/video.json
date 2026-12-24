@@ -1,0 +1,282 @@
+{
+ "formato": "valvulas",
+ "estilo": "app",
+ "voz": {
+  "tempo": 1.09,
+  "count": 0,
+  "count_line": 0,
+  "cortar": false,
+  "pause_def": 0.45
+ },
+ "realce": [
+  "elite",
+  "precio"
+ ],
+ "portada": {
+  "titulo": "4 TIPOS DE VÁLVULAS",
+  "etiqueta": "NO NECESITAS 20 LIBROS",
+  "t": 1.0,
+  "oscurecer": true
+ },
+ "mezcla": {
+  "sfx": 0.85,
+  "ganancia": 0.0
+ },
+ "cues": {
+  "necesitas": [
+   "necesitas",
+   1,
+   1
+  ],
+  "libros": [
+   "libros",
+   1,
+   1
+  ],
+  "academias": [
+   "academias",
+   1,
+   1
+  ],
+  "documentos": [
+   "documentos",
+   1,
+   1
+  ],
+  "desordenados": [
+   "desordenados",
+   1,
+   1
+  ],
+  "necesitas2": [
+   "Necesitas",
+   1,
+   2
+  ],
+  "material": [
+   "material",
+   1,
+   2
+  ],
+  "saber": [
+   "saber",
+   1,
+   2
+  ],
+  "utilizarlo": [
+   "utilizarlo",
+   1,
+   2
+  ],
+  "elite": [
+   "Élite",
+   1,
+   3
+  ],
+  "temario": [
+   "temario",
+   1,
+   3
+  ],
+  "precio": [
+   "75",
+   1,
+   3
+  ],
+  "euros": [
+   "euros",
+   1,
+   3
+  ],
+  "tipos": [
+   "Tipos",
+   1,
+   4
+  ],
+  "valvulas": [
+   "válvulas",
+   1,
+   4
+  ],
+  "mariposa": [
+   "Mariposa",
+   1,
+   4
+  ],
+  "aspiracion": [
+   "aspiración",
+   1,
+   4
+  ],
+  "cisterna": [
+   "cisterna",
+   1,
+   4
+  ],
+  "aspiracion2": [
+   "aspiración",
+   2,
+   4
+  ],
+  "exterior": [
+   "exterior",
+   1,
+   4
+  ],
+  "apertura": [
+   "Apertura",
+   1,
+   5
+  ],
+  "rapida": [
+   "rápida",
+   1,
+   5
+  ],
+  "cuarto": [
+   "cuarto",
+   1,
+   5
+  ],
+  "vuelta": [
+   "vuelta",
+   1,
+   5
+  ],
+  "generalmente": [
+   "generalmente",
+   1,
+   5
+  ],
+  "bola": [
+   "Bola",
+   1,
+   6
+  ],
+  "esfera": [
+   "esfera",
+   1,
+   6
+  ],
+  "maneral": [
+   "maneral",
+   1,
+   6
+  ],
+  "cuarto2": [
+   "cuarto",
+   1,
+   6
+  ],
+  "accion": [
+   "acción",
+   1,
+   6
+  ],
+  "rapida2": [
+   "rápida",
+   1,
+   6
+  ],
+  "direccion": [
+   "dirección",
+   1,
+   7
+  ],
+  "conduccion": [
+   "conducción",
+   1,
+   7
+  ],
+  "abierta": [
+   "abierta",
+   1,
+   7
+  ],
+  "perpendicular": [
+   "perpendicular",
+   1,
+   7
+  ],
+  "cerrada": [
+   "cerrada",
+   1,
+   7
+  ],
+  "asiento": [
+   "Asiento",
+   1,
+   8
+  ],
+  "globo": [
+   "globo",
+   1,
+   8
+  ],
+  "husillo": [
+   "husillo",
+   1,
+   8
+  ],
+  "volante": [
+   "volante",
+   1,
+   8
+  ],
+  "cierre": [
+   "cierre",
+   1,
+   8
+  ],
+  "lento": [
+   "lento",
+   1,
+   8
+  ],
+  "clapeta": [
+   "Clapeta",
+   1,
+   9
+  ],
+  "antirretorno": [
+   "antirretorno",
+   1,
+   9
+  ],
+  "abre": [
+   "abre",
+   1,
+   9
+  ],
+  "sentido": [
+   "sentido",
+   1,
+   9
+  ],
+  "bifurcacion": [
+   "bifurcación",
+   1,
+   10
+  ],
+  "colectora": [
+   "colectora",
+   1,
+   10
+  ],
+  "alimenta": [
+   "alimenta",
+   1,
+   10
+  ],
+  "bomba": [
+   "bomba",
+   1,
+   10
+  ],
+  "tipo": [
+   "tipo",
+   1,
+   10
+  ]
+ }
+}

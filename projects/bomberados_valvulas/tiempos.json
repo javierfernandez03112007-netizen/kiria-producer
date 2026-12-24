@@ -1,0 +1,527 @@
+[
+ {
+  "text": "No necesitas veinte libros, cinco academias y mil documentos desordenados.",
+  "start": 0.0,
+  "end": 4.627,
+  "words": [
+   {
+    "w": "No",
+    "start": 0.0,
+    "end": 0.199
+   },
+   {
+    "w": "necesitas",
+    "start": 0.199,
+    "end": 0.874
+   },
+   {
+    "w": "veinte",
+    "start": 0.874,
+    "end": 1.231
+   },
+   {
+    "w": "libros,",
+    "start": 1.231,
+    "end": 1.589
+   },
+   {
+    "w": "cinco",
+    "start": 1.689,
+    "end": 2.046
+   },
+   {
+    "w": "academias",
+    "start": 2.046,
+    "end": 2.721
+   },
+   {
+    "w": "y",
+    "start": 2.721,
+    "end": 2.92
+   },
+   {
+    "w": "mil",
+    "start": 2.92,
+    "end": 3.118
+   },
+   {
+    "w": "documentos",
+    "start": 3.118,
+    "end": 3.793
+   },
+   {
+    "w": "desordenados.",
+    "start": 3.793,
+    "end": 4.627
+   }
+  ]
+ },
+ {
+  "text": "Necesitas un buen material y saber cómo utilizarlo.",
+  "start": 5.077,
+  "end": 8.413,
+  "words": [
+   {
+    "w": "Necesitas",
+    "start": 5.077,
+    "end": 5.752
+   },
+   {
+    "w": "un",
+    "start": 5.752,
+    "end": 5.951
+   },
+   {
+    "w": "buen",
+    "start": 5.951,
+    "end": 6.149
+   },
+   {
+    "w": "material",
+    "start": 6.149,
+    "end": 6.666
+   },
+   {
+    "w": "y",
+    "start": 6.666,
+    "end": 6.864
+   },
+   {
+    "w": "saber",
+    "start": 6.864,
+    "end": 7.222
+   },
+   {
+    "w": "cómo",
+    "start": 7.222,
+    "end": 7.579
+   },
+   {
+    "w": "utilizarlo.",
+    "start": 7.579,
+    "end": 8.413
+   }
+  ]
+ },
+ {
+  "text": "Élite Bomberos: todo el temario por 75 euros.",
+  "start": 8.863,
+  "end": 12.763,
+  "words": [
+   {
+    "w": "Élite",
+    "start": 8.863,
+    "end": 9.503
+   },
+   {
+    "w": "Bomberos:",
+    "start": 9.503,
+    "end": 10.143
+   },
+   {
+    "w": "todo",
+    "start": 10.323,
+    "end": 10.763
+   },
+   {
+    "w": "el",
+    "start": 10.763,
+    "end": 11.003
+   },
+   {
+    "w": "temario",
+    "start": 11.003,
+    "end": 11.643
+   },
+   {
+    "w": "por",
+    "start": 11.643,
+    "end": 11.883
+   },
+   {
+    "w": "75",
+    "start": 11.883,
+    "end": 12.323
+   },
+   {
+    "w": "euros.",
+    "start": 12.323,
+    "end": 12.763
+   }
+  ]
+ },
+ {
+  "text": "Tipos de válvulas. Mariposa: aspiración cisterna y aspiración exterior.",
+  "start": 13.213,
+  "end": 17.821,
+  "words": [
+   {
+    "w": "Tipos",
+    "start": 13.213,
+    "end": 13.57
+   },
+   {
+    "w": "de",
+    "start": 13.57,
+    "end": 13.769
+   },
+   {
+    "w": "válvulas.",
+    "start": 13.769,
+    "end": 14.285
+   },
+   {
+    "w": "Mariposa:",
+    "start": 14.385,
+    "end": 15.06
+   },
+   {
+    "w": "aspiración",
+    "start": 15.24,
+    "end": 15.915
+   },
+   {
+    "w": "cisterna",
+    "start": 15.915,
+    "end": 16.431
+   },
+   {
+    "w": "y",
+    "start": 16.431,
+    "end": 16.63
+   },
+   {
+    "w": "aspiración",
+    "start": 16.63,
+    "end": 17.305
+   },
+   {
+    "w": "exterior.",
+    "start": 17.305,
+    "end": 17.821
+   }
+  ]
+ },
+ {
+  "text": "Apertura rápida, de cuarto de vuelta, generalmente.",
+  "start": 18.271,
+  "end": 21.608,
+  "words": [
+   {
+    "w": "Apertura",
+    "start": 18.271,
+    "end": 18.946
+   },
+   {
+    "w": "rápida,",
+    "start": 18.946,
+    "end": 19.462
+   },
+   {
+    "w": "de",
+    "start": 19.562,
+    "end": 19.761
+   },
+   {
+    "w": "cuarto",
+    "start": 19.761,
+    "end": 20.118
+   },
+   {
+    "w": "de",
+    "start": 20.118,
+    "end": 20.317
+   },
+   {
+    "w": "vuelta,",
+    "start": 20.317,
+    "end": 20.674
+   },
+   {
+    "w": "generalmente.",
+    "start": 20.774,
+    "end": 21.608
+   }
+  ]
+ },
+ {
+  "text": "Bola o esfera: maneral de cuarto de vuelta, acción rápida.",
+  "start": 22.058,
+  "end": 25.913,
+  "words": [
+   {
+    "w": "Bola",
+    "start": 22.058,
+    "end": 22.415
+   },
+   {
+    "w": "o",
+    "start": 22.415,
+    "end": 22.614
+   },
+   {
+    "w": "esfera:",
+    "start": 22.614,
+    "end": 23.13
+   },
+   {
+    "w": "maneral",
+    "start": 23.31,
+    "end": 23.827
+   },
+   {
+    "w": "de",
+    "start": 23.827,
+    "end": 24.025
+   },
+   {
+    "w": "cuarto",
+    "start": 24.025,
+    "end": 24.383
+   },
+   {
+    "w": "de",
+    "start": 24.383,
+    "end": 24.581
+   },
+   {
+    "w": "vuelta,",
+    "start": 24.581,
+    "end": 24.939
+   },
+   {
+    "w": "acción",
+    "start": 25.039,
+    "end": 25.396
+   },
+   {
+    "w": "rápida.",
+    "start": 25.396,
+    "end": 25.913
+   }
+  ]
+ },
+ {
+  "text": "En la dirección de la conducción, abierta; perpendicular, cerrada.",
+  "start": 26.363,
+  "end": 30.436,
+  "words": [
+   {
+    "w": "En",
+    "start": 26.363,
+    "end": 26.562
+   },
+   {
+    "w": "la",
+    "start": 26.562,
+    "end": 26.76
+   },
+   {
+    "w": "dirección",
+    "start": 26.76,
+    "end": 27.277
+   },
+   {
+    "w": "de",
+    "start": 27.277,
+    "end": 27.475
+   },
+   {
+    "w": "la",
+    "start": 27.475,
+    "end": 27.674
+   },
+   {
+    "w": "conducción,",
+    "start": 27.674,
+    "end": 28.19
+   },
+   {
+    "w": "abierta;",
+    "start": 28.29,
+    "end": 28.806
+   },
+   {
+    "w": "perpendicular,",
+    "start": 28.986,
+    "end": 29.82
+   },
+   {
+    "w": "cerrada.",
+    "start": 29.92,
+    "end": 30.436
+   }
+  ]
+ },
+ {
+  "text": "Asiento o globo: husillo accionado por volante: apertura y cierre lento.",
+  "start": 30.886,
+  "end": 35.813,
+  "words": [
+   {
+    "w": "Asiento",
+    "start": 30.886,
+    "end": 31.402
+   },
+   {
+    "w": "o",
+    "start": 31.402,
+    "end": 31.601
+   },
+   {
+    "w": "globo:",
+    "start": 31.601,
+    "end": 31.958
+   },
+   {
+    "w": "husillo",
+    "start": 32.138,
+    "end": 32.655
+   },
+   {
+    "w": "accionado",
+    "start": 32.655,
+    "end": 33.329
+   },
+   {
+    "w": "por",
+    "start": 33.329,
+    "end": 33.528
+   },
+   {
+    "w": "volante:",
+    "start": 33.528,
+    "end": 34.044
+   },
+   {
+    "w": "apertura",
+    "start": 34.224,
+    "end": 34.899
+   },
+   {
+    "w": "y",
+    "start": 34.899,
+    "end": 35.098
+   },
+   {
+    "w": "cierre",
+    "start": 35.098,
+    "end": 35.456
+   },
+   {
+    "w": "lento.",
+    "start": 35.456,
+    "end": 35.813
+   }
+  ]
+ },
+ {
+  "text": "Clapeta o antirretorno: abre en un solo sentido.",
+  "start": 36.263,
+  "end": 39.62,
+  "words": [
+   {
+    "w": "Clapeta",
+    "start": 36.263,
+    "end": 36.779
+   },
+   {
+    "w": "o",
+    "start": 36.779,
+    "end": 36.978
+   },
+   {
+    "w": "antirretorno:",
+    "start": 36.978,
+    "end": 37.812
+   },
+   {
+    "w": "abre",
+    "start": 37.992,
+    "end": 38.349
+   },
+   {
+    "w": "en",
+    "start": 38.349,
+    "end": 38.548
+   },
+   {
+    "w": "un",
+    "start": 38.548,
+    "end": 38.746
+   },
+   {
+    "w": "solo",
+    "start": 38.746,
+    "end": 39.104
+   },
+   {
+    "w": "sentido.",
+    "start": 39.104,
+    "end": 39.62
+   }
+  ]
+ },
+ {
+  "text": "La bifurcación colectora que alimenta la bomba es de este tipo.",
+  "start": 40.07,
+  "end": 44.161,
+  "words": [
+   {
+    "w": "La",
+    "start": 40.07,
+    "end": 40.269
+   },
+   {
+    "w": "bifurcación",
+    "start": 40.269,
+    "end": 40.944
+   },
+   {
+    "w": "colectora",
+    "start": 40.944,
+    "end": 41.619
+   },
+   {
+    "w": "que",
+    "start": 41.619,
+    "end": 41.817
+   },
+   {
+    "w": "alimenta",
+    "start": 41.817,
+    "end": 42.492
+   },
+   {
+    "w": "la",
+    "start": 42.492,
+    "end": 42.691
+   },
+   {
+    "w": "bomba",
+    "start": 42.691,
+    "end": 43.048
+   },
+   {
+    "w": "es",
+    "start": 43.048,
+    "end": 43.247
+   },
+   {
+    "w": "de",
+    "start": 43.247,
+    "end": 43.446
+   },
+   {
+    "w": "este",
+    "start": 43.446,
+    "end": 43.803
+   },
+   {
+    "w": "tipo.",
+    "start": 43.803,
+    "end": 44.161
+   }
+  ]
+ }
+]
