@@ -894,7 +894,16 @@ datos oficiales, respuesta al final y pregunta de bando al cierre («¿abogado o
     **Precios reales de su cuenta (24-12, `/estimate`):** Kling Image 4.0 editar 2K 0,045 $; Kling 4.0 1080p 0,188 $/s; Kling 3.0 Pro 1080p sin sonido 0,096 $/s.
     Cálculo propio: prueba ≈ 3–4 $, vídeo entero ≈ 9–20 $ en total. `POST /estimate/<modelo>` da el precio exacto sin cobrar: **decirle el precio a Javi antes de cada gasto.**
   - **Usar Kling, no Seedance:** Seedance rechaza fotos con caras reales; Kling 4.0 suele aceptarlas (pruebas de terceros, sin confirmar por Kling).
-  - API: `https://api.higgsfield.ai`, cabecera `Authorization: Key …` (clave ya guardada como secreto del entorno el 24-12; cliente en `projects/armadura/ia/hf.py`, con tope de gasto `TOPE`). Comprobada: funciona, falta que Javi meta saldo. La clave guardada como `api.higgfield.ai` está mal escrita y no se usa.
+  - API: `https://api.higgsfield.ai`, cabecera `Authorization: Key …` (clave ya guardada como secreto del entorno el 24-12; cliente en `projects/armadura/ia/hf.py`, con tope de gasto `TOPE`). La clave guardada como `api.higgfield.ai` está mal escrita y no se usa.
+  - **Saldo cargado por Javi el 24-12 (5 $).** Al terminar el vídeo: que borre esa clave en el panel de Higgsfield (la pegó una vez en el chat) y deje la recarga automática apagada.
+    Hosts añadidos al entorno con su permiso: `d3u0tzju9qaucj.cloudfront.net` (resultados), el S3 de subidas `fnf-api-input-prod-…` y `docs.higgsfield.ai`.
+  - **Método que funciona (24-12):** (1) dos fotos clave por plano, la segunda pedida como EDICIÓN de la primera («Edit image 1. Keep exactly the same photograph… Only change…»): el encuadre coincide exacto
+    y el plano entre las dos sale limpio, sin deformarse; (2) borrador con **Kling 4.5 Preview** a 480p (0,049 $/s; 1–3 min, en cola); (3) revisarlo por fotogramas (`tira`) y solo el bueno pasa a final con
+    `finalize-draft` a 1080p (0,197 $/s, mismo movimiento). **Los planos sin foto final cambian las piezas de forma a partir de ≈ 3,4 s** (el gancho se corta ahí). `ia/video.py` guarda los textos.
+  - **Imágenes:** Muse Image 2.0 (0,010 $) para componer: luz de cine y proporciones reales; Kling Image 4.0 (0,045 $) para la cara exacta (cabeza grande y luz plana si compone él). Fotos clave en
+    `out/ia/` (no están en el repo; los textos sí, `ia/claves_*.py`): `g0_m` gancho, `c2_a → c2_finm` antebrazo, `c3_m` brazo derecho, `c4_ini` bota, `c5_a → c5_z` pecho, `c6_k → c6_fin4` casco.
+  - **Textos:** lo que sale `nsfw` o `failed` no se cobra (a veces el filtro se equivoca: se redacta de otra forma, «se pone una manga protectora»); decir «una sola visera», «una sola pieza de cada»; nada de
+    suelo «satinado» (sale tela). Error 500 al pedir: repetir la misma petición con su `Idempotency-Key` (lo hace `hf.py`).
 - **«El niño del molino» (`projects/molino/`, 20-12-2026; William Kamkwamba, Malawi 2002), formato historia real (`FORMATO_HISTORIA_REAL`).**
   Javi eligió «el del niño» (historia que despierte sentimientos), aprobó el guion de 11 frases y mandó su MP3 (Danny v4): «Que sea guapo y
   súper realista pero tarde poco poco»; después: «que sea realista, y las figuras no se atraviesen entre sí». Escena three.js con el kit de

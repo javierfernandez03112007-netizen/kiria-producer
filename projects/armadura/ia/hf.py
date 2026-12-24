@@ -107,7 +107,7 @@ def generar(nombre, ruta, cuerpo, usd=None, espera=900):
             _apunta(nombre=nombre, ruta=ruta, usd=usd, t=int(time.time()))
         for _ in range(20):
             c, d = _curl('-X', 'POST', API + ruta, '-H', 'Idempotency-Key: arm-' + huella, datos=cuerpo)
-            if c == 429 or (c == 400 and 'concurrent' in str(d)):
+            if c == 429 or c >= 500 or (c == 400 and 'concurrent' in str(d)):
                 time.sleep(12)
                 continue
             break

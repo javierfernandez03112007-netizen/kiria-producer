@@ -47,6 +47,40 @@ CLAVES['c6_fin'] = (M, 'Edit image 1. Keep the same photograph: identical camera
                     'plate with the visor has moved up from under the chin and covers the face. The metal covers the whole head and neck, and the air around the head is empty. Same head size and same position.',
                     ['c6_m1', 'traje_m1'])
 
+CLAVES['c6_fin3'] = (M, CLAVES['c6_fin'][1], ['c6_k', 'traje_m1'])
+
+CLAVES['c6_fin4'] = (M, 'Edit image 1. Keep the same photograph: identical camera, framing, chest, shoulders, black background, overhead light, haze and grain. Change only the head and neck. The man now wears the complete closed '
+                     'helmet of image 2, deep red metallic and steel, all parts locked with fine panel gaps, one single wide horizontal white visor band. IMPORTANT: there is only ONE glowing visor in the whole picture, the one at '
+                     'eye level on the helmet. The red plate with the glowing band that was under his chin is gone, because it is now the front of the helmet; in its place there is only a low plain dark steel neck ring. The '
+                     'loose side plates and crown plate are gone too, because they are now part of the closed helmet. Empty black air around the helmet. Same head size, same head position as in image 1.', ['c6_k', 'traje_m1'])
+
+# 3 y 5 · primero la composición con Muse (…_m) y luego la cara exacta con Kling (…_k), que es lo que mejor ha salido
+CLAVES['c3_m'] = (M, 'Cinematic photograph, medium three-quarter shot from the hips up. %s (face from images 1 to 3), wearing %s. His left arm already wears the closed forearm gauntlet and glove of the armour. He pushes his right arm '
+                     'out towards the side of the picture with an open hand. In the air around that arm, in a line from the hand to the shoulder and not touching it, float the right gauntlet opened lengthwise, the elbow plate, the upper-arm '
+                     'plates and the layered shoulder plate of %s (images 4 and 5), their insides showing silver mechanics. He watches them arrive, focused. Head uncovered, no helmet anywhere. Natural proportions. %s. %s. %s.'
+                     % (QUIEN, ROPA, TRAJE, LUZ, PLATO, CAMARA), ['@cara_frente', '@cara_34_izq', '@cara_34_der', 'traje_m0', 'traje_m1'])
+CLAVES['c5_m'] = (M, 'Cinematic photograph, symmetrical medium shot from the hips up. %s (face from images 1 to 3). Both his arms are already fully armoured from the gloves to the layered shoulder plates (armour from images 4 and 5), '
+                     'but his torso still only wears the plain matte black tight top. He opens his arms wide to both sides, chest out, chin up. In front of his chest, split down the middle and clearly separated from his body, float the two '
+                     'halves of the chest plate; behind him the back plate; below them, in a vertical line, the abdomen segments; their insides show silver mechanics, pistons and dark padding. Parts of %s. Head uncovered, no helmet '
+                     'anywhere. Natural proportions, small head, broad shoulders. %s. %s. %s.' % (QUIEN, TRAJE, LUZ, PLATO, CAMARA), ['@cara_frente', '@cara_34_izq', '@cara_34_der', 'traje_m0', 'traje_m1'])
+CLAVES['c5_fin'] = (M, 'Edit image 1. Keep the same photograph: identical man, face, pose, camera, framing, black background, overhead light, haze and grain. Only change this: the chest plate, the back plate and the abdomen segments have '
+                       'closed around his torso, which is now fully armoured exactly like image 2, with crisp panel gaps, screws, graphite side plates and the wide V-shaped white light line across the chest glowing. No loose parts are '
+                       'left in the air. His head stays uncovered.', ['c5_k', 'puesto_m'])
+CLAVES['c5_m2'] = (M, 'Edit image 1. Keep exactly the same photograph: same man, same face, same armoured arms and shoulder plates, same camera angle, same framing, same shoulders, same black background, same overhead light, haze and '
+                      'grain. Only change the torso: the chest armour is opened wide like two big doors. The left and right halves of the red chest plate float in the air, one at each side of his chest, clearly separated from his body, '
+                      'showing on the inside silver mechanics, small pistons and dark padding; the abdomen plates float in front of his waist, slightly apart from each other. Between the open halves he wears a plain matte black tight '
+                      'top. Head uncovered, no helmet.', ['puesto_m', 'traje_m1'])
+CLAVES['c4_fin2'] = (M, 'Edit image 1. Keep exactly the same photograph: same camera, same floor, same framing, same light, same left leg standing behind with its black trousers and its foot on the floor. Only change the front leg: it '
+                        'has stepped down into the boot, which is now completely closed around the foot and the ankle, sole flat on the floor; the red and steel shin armour has slid down and locks with the boot, so the front leg is one '
+                        'continuous armoured leg from the knee to the sole, like the leg of image 2, with crisp panel gaps, small screws and a thin white light line glowing. A little dust rises around the sole.', ['c4_ini', 'traje_m0'])
+CLAVES['c3_fin'] = (M, 'Edit image 1. Keep exactly the same photograph: same man, same face, same clothes, same pose, same camera, framing, black background, overhead light, haze and grain. Only change the stretched arm: all the '
+                       'floating parts have locked onto it, so it now wears the complete armour sleeve of image 2, from the glove with armoured fingers, the closed forearm and the elbow joint to the upper-arm plates and the layered '
+                       'shoulder plate with its thin white light line. The hand is now closed in a firm fist. His other arm stays the same. The air around him is empty.', ['c3_m', 'traje_m0'])
+CARA_EXACTA = ('Edit image 1. Keep the same photograph: identical composition, camera, pose, body proportions, armour parts, clothes, black background, hard overhead cinema light, shadows, haze and grain. Only refine the face so that it is '
+               'exactly the man of images 2 to 4: %s. Same head size, same head angle, same light on the face as in image 1. %s.' % (QUIEN, CAMARA))
+for _n in ('c3', 'c5', 'c1'):
+    CLAVES[_n + '_k'] = (K, CARA_EXACTA, [{'c1': 'g0_m'}.get(_n, _n + '_m'), '@cara_frente', '@cara_34_izq', '@cara_34_der'])
+
 
 def pide(n):
     ruta, p, refs = CLAVES[n]
