@@ -83,7 +83,7 @@ export function makeRotulos(h) {
   // ---------------------------------------------------------------- placa grande de color con su subtítulo (el «banner» del viral)
   function placa(t, t0, t1, text, sub, col, y = 560, o = {}) {
     const x = o.x ?? 540, ts = o.ts ?? t0 + 0.1, a = win(t, t0, t1), as = sub ? win(t, ts, t1) : 0; if (a <= 0.005 && as <= 0.005) return;
-    let px = 112; const w0 = ancho(text, px); if (w0 + 90 > W2 - 2 * M - 50) px = Math.floor(px * (W2 - 2 * M - 140) / w0);
+    let px = o.px ?? 112; const w0 = ancho(text, px); if (w0 + 90 > W2 - 2 * M - 50) px = Math.floor(px * (W2 - 2 * M - 140) / w0);
     const w = ancho(text, px) + 90, alto = px * 1.15;
     if (as > 0.005) { const ys = y + alto / 2 + 36; reg(sub, x, ys, ancho(sub, 44, 'Inter', 800) + 52, 66); g.save(); g.globalAlpha = as; g.translate(x, ys); const s = golpe(t, ts, 0.26, 0.8); g.scale(s, s); pastilla(sub, 0, 44); g.restore(); }
     if (a <= 0.005) return;
@@ -184,7 +184,7 @@ export function makeRotulos(h) {
       const q = punto('lanza'), a = win(t, tg, f1);
       if (q && a > 0.005 && q.x > 70 && q.x < W2 - 70 && q.y > 500 && q.y < Y.gota - 230) { const s = golpe(t, tg, 0.34, 0.4), x = cl(q.x, M + 52, W2 - M - 52), y = q.y + 96; reg('sin gota', x, y, 100, 100); g.save(); g.globalAlpha = a; g.translate(x, y); g.scale(s, s); g.beginPath(); g.arc(0, 0, 47, 0, 7); g.fillStyle = FONDO; g.fill(); g.strokeStyle = ROJO; g.lineWidth = 6; g.stroke(); icono('nogota', 0, AZUL, 1.15); g.restore(); } }
     // 2 · no es autoaspirante; siempre en el examen
-    placa(t, T.auto - 0.12, T.otra - 0.14, 'NO ES AUTOASPIRANTE', null, ROJO);
+    placa(t, T.auto - 0.12, T.otra - 0.14, 'NO ES AUTOASPIRANTE', null, ROJO, 500);          // por encima del letrero BOMBEROS del camión
     sello(t, T.siempre - 0.1, T.otra - 0.14, 'SIEMPRE EN EL EXAMEN', Y.sello);
     // 3 · la bomba de cebado: generalmente, volumétrica (pegado a SU etiqueta: encima de la centrífuga se entendería al revés)
     { const f3 = T.ahora - 0.14, e = etiqueta(t, wt(3, 'bomba', 1, T.otra + 0.2) - 0.06, f3, 'cebado', 'BOMBA DE CEBADO', ORO, { px: 72, dx: -40, dy: 330, ymin: 760, ymax: 1435, sola: t > T.general - 0.1, def: { x: 760, y: 1080 } });
@@ -200,16 +200,16 @@ export function makeRotulos(h) {
     etiqueta(t, T.giro - 0.08, T.sale - 0.14, 'rodete', 'RODETE', NARANJA, { px: 64, dx: -210, dy: 430, ymin: 760, def: { x: 540, y: 1000 } });
     placa(t, T.centrifuga - 0.1, T.sale - 0.14, 'CENTRÍFUGA', 'del centro hacia fuera', NARANJA, 560, { ts: T.fuera - 0.14 });
     // 6 · tangencial (un poco a la izquierda: a la derecha está la punta de la flecha)
-    placa(t, T.tangencial - 0.12, T.trampa - 0.22, 'TANGENCIAL', 'la mayoría de temarios', CIAN, 560, { x: 455, ts: T.mayoria - 0.12 });
+    placa(t, T.tangencial - 0.12, T.trampa - 0.22, 'TANGENCIAL', 'la mayoría de temarios', CIAN, 634, { x: 455, ts: T.mayoria - 0.12 });
     // 7 · la trampa
     trampa(t);
     // 8 · caudal y presión: la más adecuada
     { const f8 = wt(9, 'y', 1, T.tu - 0.12) - 0.04, t8 = T.adecuada - 0.1, l = punto('lanza'), enCuadro = l && l.x > 40 && l.x < W2 - 40 && l.y > 760 && l.y < 1800;
       const ec = etiqueta(t, T.caudal - 0.1, t8 - 0.02, 'chorro', 'CAUDAL', AZUL, { px: 80, icon: 'gota', x: 270, dy: 190, ymin: 760, ymax: 1300, def: { x: 540, y: 900 } });
       etiqueta(t, T.presion - 0.1, t8 - 0.02, enCuadro ? 'lanza' : 'chorro', 'PRESIÓN', NARANJA, { px: 80, icon: 'reloj', ...(enCuadro ? { lado: true } : { x: 800, dy: 190 }), ymin: 760, ymax: 1600, evita: ec, def: { x: 540, y: 900 } });
-      placa(t, t8, f8, 'LA MÁS ADECUADA ✔', 'contra el fuego', VERDE, Y.adecuada, { ts: wt(8, 'contra', 1, t8 + 0.3) - 0.08 }); }   // abajo: que se vea el agua romper en la casa
+      placa(t, t8, f8, 'LA MÁS ADECUADA ✔', 'contra el fuego', VERDE, Y.adecuada, { px: 84, x: 372, ts: wt(8, 'contra', 1, t8 + 0.3) - 0.08 }); }   // abajo: que se vea el agua romper en la casa
     // 9 · la pregunta
-    etiqueta(t, wt(9, 'manguera', 1, T.seca - 0.35) - 0.08, T.cuantas - 0.14, 'lanza', 'MANGUERA SECA', ROJO, { px: 76, icon: 'nogota', dx: 0, dy: -190, sobre: 0.72, ymax: 1300, sola: true, def: { x: 700, y: 900 } });
+    etiqueta(t, wt(9, 'manguera', 1, T.seca - 0.35) - 0.08, T.cuantas - 0.14, 'lanza', 'MANGUERA SECA', ROJO, { px: 76, icon: 'nogota', dx: 0, dy: -190, sobre: 0.98, ymax: 1300, sola: true, def: { x: 700, y: 900 } });
     pregunta(t);
     // 10–11 · la venta y «mándaselo»
     venta(t);

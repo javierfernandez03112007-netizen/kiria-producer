@@ -301,6 +301,20 @@ async function plantas(R, scene, CH) {
   return { m1, m2, PIN };
 }
 
+// ------------------------------------------------------------------ montes y arboleda lejanos: tapan el horizonte liso a los lados de la casa
+function montes(scene) {
+  for (const [ra, h0, h1, c0, c1, se, copas] of [[330, 14, 40, 0x4a4a60, 0x3c3e52, 5.1, 0], [135, 4.2, 8.5, 0x2c3029, 0x171c18, 17.3, 1]]) {
+    const p = [], c = [], ix = [], n = copas ? 900 : 300, a0 = new THREE.Color(c0), a1 = new THREE.Color(c1);
+    for (let i = 0; i <= n; i++) {
+      const u = i / n, a = (u - 0.5) * Math.PI * 1.3, k = cl(fb(u * 9 + se, 1.3)), b = copas ? 1.6 * fb(u * 120 + se, 4.7) + 0.9 * Math.abs(Math.sin(u * 330 + 3 * fb(u * 60, 8.1))) : 0;
+      const x = Math.sin(a) * ra, z = -12 - Math.cos(a) * ra; p.push(x, -4, z, x, h0 + (h1 - h0) * k + b, z);
+      c.push(a0.r, a0.g, a0.b, a1.r, a1.g, a1.b); if (i < n) { const j = i * 2; ix.push(j, j + 2, j + 1, j + 1, j + 2, j + 3); }
+    }
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(c, 3)); g.setIndex(ix);
+    const m = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide, fog: false })); m.frustumCulled = false; scene.add(m);
+  }
+}
+
 // ------------------------------------------------------------------ todo junto
 export async function makeMundo(R, { scene, renderer }) {
   // el sol se pone a la espalda de la cámara (a la derecha): ilumina la trasera del camión; detrás de la casa, el cielo violeta
@@ -308,7 +322,7 @@ export async function makeMundo(R, { scene, renderer }) {
   const az = Math.atan2(E.dir.z, E.dir.x), quiero = Math.atan2(0.86, 0.5), rot = az - quiero; scene.environmentRotation.y = rot; scene.backgroundRotation.y = rot;
   const el = 0.3; E.dir.set(Math.cos(quiero) * Math.cos(el), Math.sin(el), Math.sin(quiero) * Math.cos(el));
   E.sol.color.setRGB(1.0, 0.72, 0.5); E.sol.intensity = 1.7; E.sol.shadow.bias = -0.0004; E.sol.shadow.normalBias = 0.03; E.seguir(V(1.2, 0, -4));
-  terreno(R, scene);
+  terreno(R, scene); montes(scene);
   const RIO = rio(renderer, scene), CAM = camion(R, scene), CA = await casa(R, scene, renderer), PL = await plantas(R, scene, CA.CH);
   const ocultos = [PL.m1, PL.m2];
   function set(t, cam, o) {
