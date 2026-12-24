@@ -16,7 +16,7 @@
  "portada": {
   "titulo": "¿SE HA ROTO?",
   "etiqueta": "LA AGUJA BAJA DE CERO",
-  "t": 1.0,
+  "t": 3.9,
   "oscurecer": true
  },
  "mezcla": {
@@ -60,7 +60,7 @@
    2
   ],
   "si": [
-   "si",
+   "sí",
    1,
    2
   ],
@@ -105,7 +105,7 @@
    4
   ],
   "manometro": [
-   "manometro",
+   "manómetro",
    1,
    4
   ],
@@ -115,7 +115,7 @@
    4
   ],
   "presion": [
-   "presion",
+   "presión",
    1,
    4
   ],
@@ -130,7 +130,7 @@
    5
   ],
   "presion2": [
-   "presion",
+   "presión",
    1,
    5
   ],
@@ -140,12 +140,12 @@
    6
   ],
   "manovacuometro": [
-   "manovacuometro",
+   "manovacuómetro",
    1,
    6
   ],
   "aspiracion": [
-   "aspiracion",
+   "aspiración",
    1,
    6
   ],
@@ -165,7 +165,7 @@
    7
   ],
   "detras": [
-   "detras",
+   "Detrás",
    1,
    8
   ],
@@ -185,7 +185,7 @@
    8
   ],
   "elite": [
-   "elite",
+   "Élite",
    1,
    9
   ],

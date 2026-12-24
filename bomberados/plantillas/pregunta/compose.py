@@ -9,6 +9,7 @@ import json
 import os
 import subprocess
 import sys
+import unicodedata
 from multiprocessing import Pool
 
 import cv2
@@ -33,14 +34,19 @@ WORDS = [dict(w, n=norm(w["w"]), line=i + 1) for i, l in enumerate(LINES) for w 
 SUBS = None
 
 
+def _llano(s):
+    return "".join(c for c in unicodedata.normalize("NFD", s) if unicodedata.category(c) != "Mn")
+
+
 def at(spec):
     word, k, line = spec
-    c = 0
-    for w in WORDS:
-        if w["line"] == line and w["n"] == norm(word):
-            c += 1
-            if c == k:
-                return w["start"] - 0.03
+    for f in (str, _llano):      # primero tal cual; si no aparece, sin mirar las tildes («detras» = «Detrás»)
+        c = 0
+        for w in WORDS:
+            if w["line"] == line and f(w["n"]) == f(norm(word)):
+                c += 1
+                if c == k:
+                    return w["start"] - 0.03
     raise KeyError(spec)
 
 
