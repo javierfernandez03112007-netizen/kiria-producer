@@ -1,0 +1,288 @@
+{
+  "formato": "electrobomba",
+  "estilo": "app",
+  "voz": {
+    "tempo": 1.08,
+    "count": 0,
+    "count_line": 0,
+    "cortar": false,
+    "pause_def": 0.45
+  },
+  "realce": [
+    "prepara",
+    "elite",
+    "precio"
+  ],
+  "portada": {
+    "titulo": "¿SE PARA SOLA?",
+    "etiqueta": "ESTÁS DENTRO DE LA ELECTROBOMBA",
+    "t": 1.0,
+    "oscurecer": true
+  },
+  "mezcla": {
+    "sfx": 0.85,
+    "ganancia": 0.0
+  },
+  "cues": {
+    "estas": [
+      "Estás",
+      1,
+      1
+    ],
+    "dentro": [
+      "DENTRO",
+      1,
+      1
+    ],
+    "electrobomba": [
+      "electrobomba",
+      1,
+      1
+    ],
+    "garaje": [
+      "garaje",
+      1,
+      1
+    ],
+    "inundado": [
+      "inundado",
+      1,
+      1
+    ],
+    "girando": [
+      "girando",
+      1,
+      2
+    ],
+    "parara": [
+      "parará",
+      1,
+      2
+    ],
+    "sola": [
+      "sola",
+      1,
+      2
+    ],
+    "comenta": [
+      "Comenta",
+      1,
+      2
+    ],
+    "letraA": [
+      "A",
+      1,
+      2
+    ],
+    "letraB": [
+      "B",
+      1,
+      2
+    ],
+    "respuesta": [
+      "respuesta",
+      1,
+      2
+    ],
+    "final": [
+      "final",
+      1,
+      2
+    ],
+    "sale": [
+      "sale",
+      1,
+      3
+    ],
+    "examen": [
+      "examen",
+      1,
+      3
+    ],
+    "motor": [
+      "motor",
+      1,
+      3
+    ],
+    "arrastre": [
+      "arrastre",
+      1,
+      3
+    ],
+    "electrico": [
+      "eléctrico",
+      1,
+      3
+    ],
+    "permite": [
+      "Permite",
+      1,
+      4
+    ],
+    "lejos": [
+      "lejos",
+      1,
+      4
+    ],
+    "ventilacion": [
+      "ventilación",
+      1,
+      4
+    ],
+    "generalmente": [
+      "Generalmente",
+      1,
+      5
+    ],
+    "sumergible": [
+      "sumergible",
+      1,
+      5
+    ],
+    "superficie": [
+      "superficie",
+      1,
+      5
+    ],
+    "principalmente": [
+      "Principalmente",
+      1,
+      6
+    ],
+    "achique": [
+      "achique",
+      1,
+      6
+    ],
+    "velocidad": [
+      "Velocidad",
+      1,
+      7
+    ],
+    "igual": [
+      "igual",
+      1,
+      7
+    ],
+    "regula": [
+      "regula",
+      1,
+      7
+    ],
+    "entrada": [
+      "Entrada",
+      1,
+      8
+    ],
+    "salida": [
+      "salida",
+      1,
+      8
+    ],
+    "axial": [
+      "axial",
+      1,
+      8
+    ],
+    "bajas": [
+      "bajas",
+      1,
+      8
+    ],
+    "presiones": [
+      "presiones",
+      1,
+      8
+    ],
+    "falta": [
+      "falta",
+      1,
+      9
+    ],
+    "liquido": [
+      "líquido",
+      1,
+      9
+    ],
+    "interruptor": [
+      "interruptor",
+      1,
+      9
+    ],
+    "flotador": [
+      "flotador",
+      1,
+      9
+    ],
+    "boya": [
+      "boya",
+      1,
+      9
+    ],
+    "corta": [
+      "corta",
+      1,
+      9
+    ],
+    "vacio": [
+      "vacío",
+      1,
+      9
+    ],
+    "laB": [
+      "B",
+      1,
+      9
+    ],
+    "oposicion": [
+      "oposición",
+      1,
+      10
+    ],
+    "material": [
+      "material",
+      1,
+      10
+    ],
+    "organizado": [
+      "organizado",
+      1,
+      10
+    ],
+    "cientos": [
+      "cientos",
+      1,
+      10
+    ],
+    "elite": [
+      "Élite",
+      1,
+      10
+    ],
+    "todo10": [
+      "todo",
+      2,
+      10
+    ],
+    "precio": [
+      "75",
+      1,
+      10
+    ],
+    "euros": [
+      "euros",
+      2,
+      10
+    ],
+    "sinagua": [
+      "agua",
+      1,
+      2
+    ],
+    "prepara": [
+      "Prepara",
+      1,
+      10
+    ]
+  }
+}

@@ -1,0 +1,582 @@
+[
+ {
+  "text": "¡Estás DENTRO de una electrobomba, en un garaje inundado!",
+  "start": 0.0,
+  "end": 3.793,
+  "words": [
+   {
+    "w": "¡Estás",
+    "start": 0.0,
+    "end": 0.357
+   },
+   {
+    "w": "DENTRO",
+    "start": 0.357,
+    "end": 0.715
+   },
+   {
+    "w": "de",
+    "start": 0.715,
+    "end": 0.914
+   },
+   {
+    "w": "una",
+    "start": 0.914,
+    "end": 1.271
+   },
+   {
+    "w": "electrobomba,",
+    "start": 1.271,
+    "end": 2.105
+   },
+   {
+    "w": "en",
+    "start": 2.205,
+    "end": 2.403
+   },
+   {
+    "w": "un",
+    "start": 2.403,
+    "end": 2.602
+   },
+   {
+    "w": "garaje",
+    "start": 2.602,
+    "end": 3.118
+   },
+   {
+    "w": "inundado!",
+    "start": 3.118,
+    "end": 3.793
+   }
+  ]
+ },
+ {
+  "text": "Sin agua, ¿seguirá girando o se parará sola? Comenta A o B: la respuesta, al final.",
+  "start": 4.243,
+  "end": 9.966,
+  "words": [
+   {
+    "w": "Sin",
+    "start": 4.243,
+    "end": 4.442
+   },
+   {
+    "w": "agua,",
+    "start": 4.442,
+    "end": 4.799
+   },
+   {
+    "w": "¿seguirá",
+    "start": 4.899,
+    "end": 5.415
+   },
+   {
+    "w": "girando",
+    "start": 5.415,
+    "end": 5.932
+   },
+   {
+    "w": "o",
+    "start": 5.932,
+    "end": 6.13
+   },
+   {
+    "w": "se",
+    "start": 6.13,
+    "end": 6.329
+   },
+   {
+    "w": "parará",
+    "start": 6.329,
+    "end": 6.845
+   },
+   {
+    "w": "sola?",
+    "start": 6.845,
+    "end": 7.203
+   },
+   {
+    "w": "Comenta",
+    "start": 7.303,
+    "end": 7.819
+   },
+   {
+    "w": "A",
+    "start": 7.819,
+    "end": 8.018
+   },
+   {
+    "w": "o",
+    "start": 8.018,
+    "end": 8.216
+   },
+   {
+    "w": "B:",
+    "start": 8.216,
+    "end": 8.415
+   },
+   {
+    "w": "la",
+    "start": 8.595,
+    "end": 8.794
+   },
+   {
+    "w": "respuesta,",
+    "start": 8.794,
+    "end": 9.31
+   },
+   {
+    "w": "al",
+    "start": 9.41,
+    "end": 9.609
+   },
+   {
+    "w": "final.",
+    "start": 9.609,
+    "end": 9.966
+   }
+  ]
+ },
+ {
+  "text": "Lo que sale en examen: motor de arrastre eléctrico.",
+  "start": 10.416,
+  "end": 13.813,
+  "words": [
+   {
+    "w": "Lo",
+    "start": 10.416,
+    "end": 10.615
+   },
+   {
+    "w": "que",
+    "start": 10.615,
+    "end": 10.813
+   },
+   {
+    "w": "sale",
+    "start": 10.813,
+    "end": 11.171
+   },
+   {
+    "w": "en",
+    "start": 11.171,
+    "end": 11.37
+   },
+   {
+    "w": "examen:",
+    "start": 11.37,
+    "end": 11.886
+   },
+   {
+    "w": "motor",
+    "start": 12.066,
+    "end": 12.423
+   },
+   {
+    "w": "de",
+    "start": 12.423,
+    "end": 12.622
+   },
+   {
+    "w": "arrastre",
+    "start": 12.622,
+    "end": 13.138
+   },
+   {
+    "w": "eléctrico.",
+    "start": 13.138,
+    "end": 13.813
+   }
+  ]
+ },
+ {
+  "text": "Permite instalarla lejos o sin ventilación.",
+  "start": 14.263,
+  "end": 16.884,
+  "words": [
+   {
+    "w": "Permite",
+    "start": 14.263,
+    "end": 14.779
+   },
+   {
+    "w": "instalarla",
+    "start": 14.779,
+    "end": 15.454
+   },
+   {
+    "w": "lejos",
+    "start": 15.454,
+    "end": 15.812
+   },
+   {
+    "w": "o",
+    "start": 15.812,
+    "end": 16.01
+   },
+   {
+    "w": "sin",
+    "start": 16.01,
+    "end": 16.209
+   },
+   {
+    "w": "ventilación.",
+    "start": 16.209,
+    "end": 16.884
+   }
+  ]
+ },
+ {
+  "text": "Generalmente sumergible, aunque puede ser de superficie.",
+  "start": 17.334,
+  "end": 20.73,
+  "words": [
+   {
+    "w": "Generalmente",
+    "start": 17.334,
+    "end": 18.168
+   },
+   {
+    "w": "sumergible,",
+    "start": 18.168,
+    "end": 18.843
+   },
+   {
+    "w": "aunque",
+    "start": 18.943,
+    "end": 19.3
+   },
+   {
+    "w": "puede",
+    "start": 19.3,
+    "end": 19.657
+   },
+   {
+    "w": "ser",
+    "start": 19.657,
+    "end": 19.856
+   },
+   {
+    "w": "de",
+    "start": 19.856,
+    "end": 20.055
+   },
+   {
+    "w": "superficie.",
+    "start": 20.055,
+    "end": 20.73
+   }
+  ]
+ },
+ {
+  "text": "Principalmente, para achique.",
+  "start": 21.18,
+  "end": 22.987,
+  "words": [
+   {
+    "w": "Principalmente,",
+    "start": 21.18,
+    "end": 22.014
+   },
+   {
+    "w": "para",
+    "start": 22.114,
+    "end": 22.471
+   },
+   {
+    "w": "achique.",
+    "start": 22.471,
+    "end": 22.987
+   }
+  ]
+ },
+ {
+  "text": "Velocidad siempre igual: no se regula.",
+  "start": 23.437,
+  "end": 25.92,
+  "words": [
+   {
+    "w": "Velocidad",
+    "start": 23.437,
+    "end": 24.112
+   },
+   {
+    "w": "siempre",
+    "start": 24.112,
+    "end": 24.469
+   },
+   {
+    "w": "igual:",
+    "start": 24.469,
+    "end": 24.827
+   },
+   {
+    "w": "no",
+    "start": 25.007,
+    "end": 25.206
+   },
+   {
+    "w": "se",
+    "start": 25.206,
+    "end": 25.404
+   },
+   {
+    "w": "regula.",
+    "start": 25.404,
+    "end": 25.92
+   }
+  ]
+ },
+ {
+  "text": "Entrada y salida axial: por eso, bajas presiones.",
+  "start": 26.37,
+  "end": 29.668,
+  "words": [
+   {
+    "w": "Entrada",
+    "start": 26.37,
+    "end": 26.886
+   },
+   {
+    "w": "y",
+    "start": 26.886,
+    "end": 27.085
+   },
+   {
+    "w": "salida",
+    "start": 27.085,
+    "end": 27.601
+   },
+   {
+    "w": "axial:",
+    "start": 27.601,
+    "end": 27.959
+   },
+   {
+    "w": "por",
+    "start": 28.139,
+    "end": 28.337
+   },
+   {
+    "w": "eso,",
+    "start": 28.337,
+    "end": 28.695
+   },
+   {
+    "w": "bajas",
+    "start": 28.795,
+    "end": 29.152
+   },
+   {
+    "w": "presiones.",
+    "start": 29.152,
+    "end": 29.668
+   }
+  ]
+ },
+ {
+  "text": "¿Y cuando falta líquido? Su interruptor flotador, una boya, la corta: no trabaja en vacío. ¡La B!",
+  "start": 30.118,
+  "end": 36.457,
+  "words": [
+   {
+    "w": "¿Y",
+    "start": 30.118,
+    "end": 30.317
+   },
+   {
+    "w": "cuando",
+    "start": 30.317,
+    "end": 30.674
+   },
+   {
+    "w": "falta",
+    "start": 30.674,
+    "end": 31.032
+   },
+   {
+    "w": "líquido?",
+    "start": 31.032,
+    "end": 31.548
+   },
+   {
+    "w": "Su",
+    "start": 31.648,
+    "end": 31.847
+   },
+   {
+    "w": "interruptor",
+    "start": 31.847,
+    "end": 32.521
+   },
+   {
+    "w": "flotador,",
+    "start": 32.521,
+    "end": 33.038
+   },
+   {
+    "w": "una",
+    "start": 33.138,
+    "end": 33.495
+   },
+   {
+    "w": "boya,",
+    "start": 33.495,
+    "end": 33.853
+   },
+   {
+    "w": "la",
+    "start": 33.953,
+    "end": 34.151
+   },
+   {
+    "w": "corta:",
+    "start": 34.151,
+    "end": 34.509
+   },
+   {
+    "w": "no",
+    "start": 34.689,
+    "end": 34.888
+   },
+   {
+    "w": "trabaja",
+    "start": 34.888,
+    "end": 35.404
+   },
+   {
+    "w": "en",
+    "start": 35.404,
+    "end": 35.602
+   },
+   {
+    "w": "vacío.",
+    "start": 35.602,
+    "end": 35.96
+   },
+   {
+    "w": "¡La",
+    "start": 36.06,
+    "end": 36.259
+   },
+   {
+    "w": "B!",
+    "start": 36.259,
+    "end": 36.457
+   }
+  ]
+ },
+ {
+  "text": "Prepara tu oposición con todo el material organizado sin gastarte cientos de euros: en Élite Bomberos tienes todo por 75 euros.",
+  "start": 36.907,
+  "end": 46.927,
+  "words": [
+   {
+    "w": "Prepara",
+    "start": 36.907,
+    "end": 37.547
+   },
+   {
+    "w": "tu",
+    "start": 37.547,
+    "end": 37.787
+   },
+   {
+    "w": "oposición",
+    "start": 37.787,
+    "end": 38.627
+   },
+   {
+    "w": "con",
+    "start": 38.627,
+    "end": 38.867
+   },
+   {
+    "w": "todo",
+    "start": 38.867,
+    "end": 39.307
+   },
+   {
+    "w": "el",
+    "start": 39.307,
+    "end": 39.547
+   },
+   {
+    "w": "material",
+    "start": 39.547,
+    "end": 40.187
+   },
+   {
+    "w": "organizado",
+    "start": 40.187,
+    "end": 41.227
+   },
+   {
+    "w": "sin",
+    "start": 41.227,
+    "end": 41.467
+   },
+   {
+    "w": "gastarte",
+    "start": 41.467,
+    "end": 42.107
+   },
+   {
+    "w": "cientos",
+    "start": 42.107,
+    "end": 42.547
+   },
+   {
+    "w": "de",
+    "start": 42.547,
+    "end": 42.787
+   },
+   {
+    "w": "euros:",
+    "start": 42.787,
+    "end": 43.227
+   },
+   {
+    "w": "en",
+    "start": 43.407,
+    "end": 43.647
+   },
+   {
+    "w": "Élite",
+    "start": 43.647,
+    "end": 44.287
+   },
+   {
+    "w": "Bomberos",
+    "start": 44.287,
+    "end": 44.927
+   },
+   {
+    "w": "tienes",
+    "start": 44.927,
+    "end": 45.367
+   },
+   {
+    "w": "todo",
+    "start": 45.367,
+    "end": 45.807
+   },
+   {
+    "w": "por",
+    "start": 45.807,
+    "end": 46.047
+   },
+   {
+    "w": "75",
+    "start": 46.047,
+    "end": 46.487
+   },
+   {
+    "w": "euros.",
+    "start": 46.487,
+    "end": 46.927
+   }
+  ]
+ }
+]

@@ -1,0 +1,59 @@
+«¿SE PARA SOLA?» — la electrobomba, SOLO lo que escribe Adrián (los 7 puntos de su lista, ni más ni menos).
+Notion, fila «JUEVES 24» (43ed785b-2d75-80fc-8ce8-efed9fa5fc79), VIDEO 1: «¿Qué es lo que tienes que saber de una
+electrobomba? (lo que sale en examen)» + su frase de venta con los 75 €. Fuentes, tal cual, en FUENTES.md.
+Javi, 24 dic, sobre «¿Cóncavo o convexo?»: «así el movimiento de cámara me encanta es el perfecto la forma de transmitirlo
+igual, seguimos mejorando». MISMA FÓRMULA: la cámara empieza DENTRO de la máquina, una sola toma que no para, pregunta A/B,
+la respuesta al final, la venta con sus frases. 102 palabras (≈ 36–37 s con la voz al 1,08).
+
+Voz: Danny (Relatable, Expressive and Warm, español peninsular) · Modelo: Eleven v3 · Estabilidad: Natural
+Pega el bloque ENTERO, DESDE LA PRIMERA LÍNEA, TAL CUAL. Lo que va entre corchetes no se lee; las MAYÚSCULAS son énfasis.
+Saca 2 o 3 tomas y mándamelas. Comprueba que la toma tiene la PRIMERA y la ÚLTIMA frase.
+
+----- COPIAR DESDE AQUÍ (Eleven v3) -----
+[excited, urgent] ¡Estás DENTRO de una electrobomba, en un garaje inundado!
+[challenging] Sin agua, ¿seguirá girando o se parará SOLA? [playful] Comenta A o B: [teasing] la respuesta, al final.
+[confident, brisk] Lo que sale en examen: motor de arrastre eléctrico.
+Permite instalarla lejos o sin ventilación.
+Generalmente sumergible, aunque puede ser de superficie.
+Principalmente, para achique.
+Velocidad siempre igual: no se regula.
+Entrada y salida axial: por eso, bajas presiones.
+[conspiratorial] ¿Y cuando falta líquido? [confident] Su interruptor flotador, una boya, la corta: no trabaja en vacío. [excited] ¡La B!
+[warm, confident] Prepara tu oposición con todo el material organizado sin gastarte cientos de euros: en Élite Bomberos tienes todo por setenta y cinco euros.
+----- HASTA AQUÍ -----
+
+Si usas Multilingual v2, pega el mismo texto sin lo que va entre corchetes.
+
+GUION COMPLETO (voz y pantalla)
+Una sola cámara que no para, sin cortes (como en «¿Cóncavo o convexo?»). Empieza DENTRO de la electrobomba, sale al garaje
+inundado y termina en la VIDA REAL: la rampa a la calle, de día, con la autobomba, los bomberos y los curiosos.
+
+1. «¡Estás DENTRO de una electrobomba, en un garaje inundado!»
+   PRIMER FOTOGRAMA (y portada): dentro de la electrobomba, como si fueras el agua: el rodete girando delante, burbujas y
+   partículas que entran por abajo, la luz que va con la cámara. «💧 DENTRO DE LA ELECTROBOMBA». Al oír «garaje inundado» la
+   cámara sale por la rejilla de entrada al agua turbia: la bomba de pie en el suelo del garaje, la boya colgando de su
+   cable, la manguera y el cable subiendo; una rueda de coche y las líneas de las plazas bajo el agua.
+2. «Sin agua, ¿seguirá girando o se parará sola? Comenta A o B: la respuesta, al final.»
+   La cámara sube y sale del agua: el garaje inundado (techo bajo, tubos de luz reflejados, columnas, un coche medio
+   hundido, la rampa a la calle con luz de día). A · SIGUE GIRANDO EN VACÍO · B · SE PARA SOLA. «💬 COMENTA A O B ·
+   LA RESPUESTA, AL FINAL», con las dos opciones en pantalla mientras se dice.
+3. «Lo que sale en examen: motor de arrastre eléctrico.»  «📋 LO QUE SALE EN EXAMEN» 1/6. El agua se aclara alrededor de la
+   bomba (rayos X): el motor eléctrico (bobinado de cobre) encima del rodete; un rayo ⚡ recorre el cable.
+4. «Permite instalarla lejos o sin ventilación.»  2/6. El cable, largo, hasta la rampa; el garaje cerrado, sin ventanas:
+   «LEJOS» · «SIN VENTILACIÓN».
+5. «Generalmente sumergible, aunque puede ser de superficie.»  3/6. «SUMERGIBLE» en la bomba bajo el agua; en la rampa seca,
+   una bomba de superficie con su manguera metida en el agua: «O DE SUPERFICIE».
+6. «Principalmente, para achique.»  4/6. La manguera sube la rampa y echa el agua a la alcantarilla de la calle; bomberos
+   (se mueven) y curiosos mirando; la marca del nivel del agua en la columna baja. «ACHIQUE».
+7. «Velocidad siempre igual: no se regula.»  5/6. El rodete gira siempre igual; un reloj de vueltas con la aguja quieta y un
+   mando tachado: «NO SE REGULA».
+8. «Entrada y salida axial: por eso, bajas presiones.»  6/6. Rayos X de la bomba: flechas por el eje, entra por abajo y
+   sale por arriba («AXIAL»); un manómetro en la salida, marcando poco: «BAJAS PRESIONES».
+9. «¿Y cuando falta líquido? Su interruptor flotador, una boya, la corta: no trabaja en vacío. ¡La B!»
+   El nivel baja hasta la bomba; la boya cae y se inclina; clic: el rodete se para y la manguera deja de echar agua.
+   «INTERRUPTOR FLOTADOR = BOYA» · «NO TRABAJA EN VACÍO» · «B · SE PARA SOLA ✓».
+10. «Prepara tu oposición con todo el material organizado sin gastarte cientos de euros: en Élite Bomberos tienes todo por
+   setenta y cinco euros.»  El móvil ENTERO (sin acercarse demasiado): el temario organizado por temas se abre DENTRO del
+   mismo móvil (como una ventana nueva, no un plano nuevo) → placa ÉLITE BOMBEROS «TODO EL MATERIAL ORGANIZADO» «75 €».
+
+Portada: el primer fotograma, limpio, con «¿SE PARA SOLA?» y «ESTÁS DENTRO DE LA ELECTROBOMBA».
