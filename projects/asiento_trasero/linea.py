@@ -94,9 +94,9 @@ aviso = np.interp(T, [S[13] - 0.35, S[13] + 0.35, S[14], E[14] + 0.25], [8, 14, 
 barras = np.clip((T - S[12] - 0.05) / 0.25, 0, 1) * np.clip((S[15] + 0.5 - T) / 0.3, 0, 1)
 hund = suave((T - (S[17] - 1.12)) / 1.15)
 cinta = np.interp(T, [S[26] - 0.9, S[26] + 0.2, S[27], S[28], CLIC], [0, 0.10, 0.42, 0.72, 1.0]); cinta = np.convolve(np.pad(cinta, 7, 'edge'), np.ones(15) / 15, 'valid'); cinta[T >= CLIC] = 1
-parp = np.interp(T, [0, 0.10, 0.16, 0.30, 0.44, 0.60, 0.70, 0.78, 0.90], [0.10, 0.26, 0.30, 0.12, 0.30, 0.95, 0.80, 1.0, 1.0])  # párpados: 0 cerrados, 1 abiertos
+parp = np.interp(T, [0, 0.06, 0.13, 0.17, 0.30, 0.40], [0.36, 0.40, 0.09, 0.09, 0.86, 1.0])                                        # párpados: 0 cerrados, 1 abiertos (se cierran un instante y se abren de golpe)
 parp = np.where((T > S[15] - 0.40) & (T < S[15] - 0.22), 0.05 + 0.95 * np.abs((T - (S[15] - 0.31)) / 0.09), parp)               # un parpadeo antes de volver a mirar
-borroso = np.interp(T, [0, 0.45, 0.95], [1.0, 0.75, 0.0])
+borroso = np.interp(T, [0, 0.20, 0.62], [0.70, 0.60, 0.0])
 foco = np.interp(T, [S[9] - 0.3, S[9] - 0.1, S[10] - 0.05, S[10] + 0.5, S[25] - 0.2, S[25] + 0.3, S[26] - 0.6, S[26] - 0.3], [0, 1, 1, 0, 0, 1, 1, 0])       # 0: carretera · 1: el cristal
 fuera = (portal < 0.985) & ~((np.abs(guin - 29.3) < 3) & (fov < 27)) & (T < CORTE)     # ¿se ve la carretera?
 

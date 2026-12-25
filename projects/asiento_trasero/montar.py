@@ -34,6 +34,7 @@ def ampliar(m):                                            # rejilla → mapa en
     return cv2.warpAffine(m.astype(np.float32), np.array([[1 / PX, 0, 0], [0, 1 / PX, 0]], np.float64), (W, H), flags=cv2.INTER_LINEAR | cv2.WARP_INVERSE_MAP, borderMode=cv2.BORDER_REPLICATE)
 
 
+REF = .22                                                  # cuánto queda del reflejo de las pantallas en el parabrisas (un cristal de verdad lleva tratamiento), y sin pasar nunca de un velo tenue
 class Vista:
     def __init__(s, nombre, dir_=None):
         d = os.path.join(dir_ or DV, nombre); s.c = json.load(open(os.path.join(d, 'cam.json'))); s.W, s.H = s.c['W'], s.c['H']; s.G = {g: np.load(os.path.join(d, g + '.npy'), mmap_mode='r') for g in GR}
@@ -49,10 +50,13 @@ class Vista:
         if ok.sum() < 6: return None
         x0, x1 = int(max(0, mx[ok].min() - m)), int(min(s.W, mx[ok].max() + m + 2)); y0, y1 = int(max(0, my[ok].min() - m)), int(min(s.H, my[ok].max() + m + 2)); return (x0, y0, x1, y1) if x1 - x0 > 4 and y1 - y0 > 4 else None
     def mezcla(s, w, r):                                   # suma de luces en el recorte
-        x0, y0, x1, y1 = r; o = np.zeros((y1 - y0, x1 - x0, 3), np.float32)
+        x0, y0, x1, y1 = r; o = np.zeros((y1 - y0, x1 - x0, 3), np.float32); al = ((s.M['alfa'][y0:y1, x0:x1, None] - .35) / .5).clip(0, 1)      # el cristal da ≈ 0,23
         for g in GR:
             c = np.asarray(w[g], np.float32)
-            if c.max() > 1e-6: o += s.G[g][y0:y1, x0:x1].astype(np.float32) * c
+            if c.max() > 1e-6:
+                q = s.G[g][y0:y1, x0:x1].astype(np.float32) * c
+                if g in ('cuadro', 'pantalla'): q *= al + (1 - al) * REF / (1 + q.max(2, keepdims=True) * REF / .022)
+                o += q
         return o
 
 
@@ -278,6 +282,25 @@ def foto(f):
     im, info = componer(f); return (acabado(im, f, info)[..., ::-1] * 255 + .5).astype(np.uint8)
 
 
+def caja(f):
+    """Recuadro (0…1, desde arriba a la izquierda) donde se ve la carretera por los cristales en este fotograma: fuera de él no hace falta calcularla."""
+    ce = CEN_ESP / np.linalg.norm(CEN_ESP); ge, cc = math.degrees(math.atan2(-ce[0], -ce[1])), math.degrees(math.asin(ce[2])); r_ = None
+    for u in (f, f + .25, f + .5):
+        g, c, r, fov, p = (en(k, u) for k in ('guin', 'cab', 'alab', 'fov', 'portal'))
+        if p > 0: q = suave(p); g, c, r, fov = g + (ge - g) * q, c + (cc - c) * q, r * (1 - q), math.exp(math.log(fov) + (math.log(FOV_P) - math.log(fov)) * p)
+        d = rayos(base(g, c, r), fov)[::2, ::2]; a = np.zeros(d.shape[:2], np.float32)
+        def mira(v, dd, m='alfa'):
+            mx, my = v.mapa(dd); ok = np.isfinite(mx) & (mx >= 0) & (mx < v.W) & (my >= 0) & (my < v.H); o = np.full(mx.shape, -1., np.float32); o[ok] = v.M[m][my[ok].astype(int), mx[ok].astype(int)]; return o
+        for n in ('general', 'lado'):
+            if (n == 'general' and g < 104) or (n == 'lado' and g > 52): q = mira(vista(n), d); a = np.where(q >= 0, q, a)
+        if p < .5:
+            de = rad(-en('volante', u)); n_ = VOL_N; Kx = np.array([[0, -n_[2], n_[1]], [n_[2], 0, -n_[0]], [-n_[1], n_[0], 0]]); R = np.eye(3) + math.sin(-de) * Kx + (1 - math.cos(de)) * Kx @ Kx; Mh = R + np.outer(VOL_C - R @ VOL_C, n_) / (n_ @ VOL_C); q = mira(vista('volante'), d @ Mh.T); a = np.maximum(a, q)
+        y, x = np.nonzero(a < .97)
+        if len(x) > 3: h, w = a.shape; b = [x.min() / (w - 1), y.min() / (h - 1), x.max() / (w - 1), y.max() / (h - 1)]; r_ = b if r_ is None else [min(r_[0], b[0]), min(r_[1], b[1]), max(r_[2], b[2]), max(r_[3], b[3])]
+    if r_ is None: return None
+    m = .022 + .03 * en('foco', f); return [round(max(0., r_[0] - m * 1.6), 4), round(max(0., r_[1] - m), 4), round(min(1., r_[2] + m * 1.6), 4), round(min(1., r_[3] + m), 4)]
+
+
 def tramo(dest, i0, i1):
     """Del fotograma i0 al i1−1 → un trozo de vídeo casi sin pérdida (los subtítulos y el sonido se ponen al final, en entrega.py)."""
     ff = subprocess.Popen(['ffmpeg', '-y', '-v', 'error', '-f', 'rawvideo', '-pix_fmt', 'bgr24', '-s', f'{W}x{H}', '-r', str(FPS), '-i', '-', '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '9', '-pix_fmt', 'yuv420p', '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-vf', 'scale=out_color_matrix=bt709:out_range=tv', '-threads', '1', dest + '.tmp.mp4'], stdin=subprocess.PIPE)
@@ -288,6 +311,8 @@ def tramo(dest, i0, i1):
 
 if __name__ == '__main__':
     a = sys.argv[1:]
+    if a[0] == '--cajas':                                   # out/cajas.json para web/ (dónde se ve la carretera)
+        q = [caja(f) if D['fuera'][f] else None for f in range(N)]; json.dump(q, open(os.path.join(RAIZ, 'out', 'cajas.json'), 'w')); v = [x for x in q if x]; print(len(v), 'con carretera de', sum(D['fuera']), '· parte media de la imagen:', round(sum((x[2] - x[0]) * (x[3] - x[1]) for x in v) / len(v), 3))
     if a[0] == '--trozos':                                  # --trozos [ini fin]: coge el siguiente trozo libre de 30 fotogramas hasta acabar (se lanzan varios a la vez)
         d = os.path.join(RAIZ, 'out', 'trozos'); os.makedirs(d, exist_ok=True); FC = int(round(D['corte'] * FPS)); i0, i1 = (int(a[1]), int(a[2])) if len(a) > 2 else (0, FC)
         for i in range(i0 - i0 % 30, i1, 30):

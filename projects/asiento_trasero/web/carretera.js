@@ -167,7 +167,7 @@ void main(){ vec2 uv = gl_FragCoord.xy / uRes; float z = texture(tZ, uv).r; vec4
 
 const matCristal = mat(VS, COMUN + RAYO + `uniform sampler2D tC; uniform float uT, uFoco, uPulso, uLimpia; uniform vec4 uLimp[6]; out vec4 o;
 const float PERL = 1.62;
-vec3 esc(vec2 uv, float lod){ return textureLod(tC, clamp(uv, .002, .998), lod).rgb; }
+uniform vec4 uCaja; vec3 esc(vec2 uv, float lod){ return textureLod(tC, clamp(uv, uCaja.xy, uCaja.zw), lod).rgb; }
 // escobilla: ángulo del brazo en cada instante (0 = tumbada a la derecha) y segundos desde que pasó por un punto
 float brazo(float t, float amp){ return amp * (.5 - .5 * cos(6.28318 * t / PERL)); }
 float desde(float ang, float t, float amp){ float x = clamp(ang / amp, 0., 1.), c = acos(1. - 2. * x) / 6.28318 * PERL, m = mod(t, PERL); float a = m - c, b = m - (PERL - c); if (a < 0.) a += PERL; if (b < 0.) b += PERL; return min(a, b); }
@@ -201,7 +201,7 @@ void main(){
     dentro += (col + vec3(.05)) * luz * uFoco + vec3(1., .05, .03) * uPulso * mix(.12, 1., uFoco) * (.10 * smoothstep(.45, .95, rr) + .15 * smoothstep(.22, .0, length(n - vec2(.32, -.40)))); col = mix(col, dentro, mask * mix(.20, .95, uFoco)); }
   col = mix(col, vec3(.0035, .0036, .004), tapa);
   float h = (hash1(px + 17.) + hash1(px + 53.) - 1.) / 255.; vec3 l = log(max(col, 1e-5) / 2e-3) / log(2.5e5); o = vec4(clamp(l + h, 0., 1.), 1.);
-}`, { ...CU, tC: { value: null }, uFoco: { value: 0 }, uLimpia: { value: 0 } }, { depthTest: false, depthWrite: false });
+}`, { ...CU, tC: { value: null }, uFoco: { value: 0 }, uLimpia: { value: 0 }, uCaja: { value: new THREE.Vector4(.002, .002, .998, .998) } }, { depthTest: false, depthWrite: false });
 const matSuma = mat(VS, 'precision highp float; uniform sampler2D tA; uniform vec2 uRes; out vec4 o; uniform float uP; void main(){ o = vec4(min(texture(tA, gl_FragCoord.xy / uRes).rgb, 400.) * uP, 1.); }', { tA: { value: null }, uP: { value: 1 } }, { depthTest: false, depthWrite: false, transparent: true, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneFactor, blendEquation: THREE.AddEquation });
 const RT = (w, h, o = {}) => new THREE.WebGLRenderTarget(w, h, { type: THREE.HalfFloatType, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter, depthBuffer: false, ...o });
 const rtA = RT(W, H, { depthBuffer: true, depthTexture: new THREE.DepthTexture(W, H, THREE.UnsignedIntType) }), rtR = RT(W >> 1, H >> 1, { depthBuffer: true, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter }), rtH = RT(W, H), rtS = RT(W, H, { generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter });
@@ -220,7 +220,7 @@ function pintar(t, dst, esp) {
   pase(matCielo, dst); renderer.clearDepth(); renderer.setRenderTarget(dst); renderer.render(mundo, cam);
 }
 let TS = {};
-window.renderAt = function (t, K = window.SUB || 8) {
+window.renderAt = function (t, K = val('guin', t) > 20 ? 14 : window.SUB || 8) {   // mirando de lado todo pasa más deprisa: más pasos de estela
   const sh = 0.5 / D.fps; if (gl.isContextLost()) return;
   const poner = q => { U.uT.value = q; ponerRuta(val('s', q), val('desvio', q), val('rumbo', q)); mirar(q); };
   poner(t + sh / 2); pintar(t, rtR, -1);
@@ -231,11 +231,19 @@ window.renderAt = function (t, K = window.SUB || 8) {
 };
 const rtSuma = RT(W, H); let sumaT = -1; function rtH2() { return rtSuma; }
 const _ra = window.renderAt; window.renderAt = (t, K) => { renderer.setRenderTarget(rtSuma); renderer.setClearColor(0, 1); renderer.clear(); _ra(t, K); };
+// solo se calcula el recuadro por donde se ve la carretera (out/cajas.json, de montar.py --cajas)
+let CAJAS = null; const DEST = [[rtA], [rtSuma], [rtS]].flat();
+function recortar(t) {
+  const f = Math.round(t * D.fps), b = CAJAS && CAJAS[f] && !window.SIN_CAJA ? CAJAS[f] : [0, 0, 1, 1], x0 = Math.floor(b[0] * W), x1 = Math.ceil(b[2] * W), y0 = Math.floor((1 - b[3]) * H), y1 = Math.ceil((1 - b[1]) * H);
+  for (const r of DEST) { r.scissorTest = false; renderer.setRenderTarget(r); renderer.setClearColor(0, 1); renderer.clear(); r.scissor.set(x0, y0, x1 - x0, y1 - y0); r.scissorTest = true; } renderer.setRenderTarget(null); renderer.setScissorTest(false); renderer.clear(); renderer.setScissor(x0, y0, x1 - x0, y1 - y0); renderer.setScissorTest(true);
+  matCristal.uniforms.uCaja.value.set((x0 + 2) / W, (y0 + 2) / H, (x1 - 2) / W, (y1 - 2) / H);
+}
+const _rb = window.renderAt; window.renderAt = (t, K) => { recortar(t); _rb(t, K); };
 window.png = () => renderer.domElement.toDataURL('image/png');
 
 (async () => {
   try {
-    const B = '/projects/asiento_trasero/out/'; D = await (await fetch(B + 'linea.json')).json(); trazar();
+    const B = '/projects/asiento_trasero/out/'; D = await (await fetch(B + 'linea.json')).json(); trazar(); try { CAJAS = await (await fetch(B + 'cajas.json')).json(); } catch (e) { CAJAS = null; }
     const [a, an, g, gn, m, mn, h, hn] = await Promise.all([cargar(PH + 'asphalt_02/diff.jpg', true), cargar(PH + 'asphalt_02/nor.jpg'), cargar(PH + 'gravel_road/diff.jpg', true), cargar(PH + 'gravel_road/nor.jpg'), cargar(PH + 'aerial_grass_rock/diff.jpg', true), cargar(PH + 'aerial_grass_rock/nor.jpg'), cargar(PH + 'hierba/diff.jpg', true), cargar(PH + 'hierba/nor.jpg')]);
     TS = { tAsf: { value: a }, tAsfN: { value: an }, tGra: { value: g }, tGraN: { value: gn }, tMon: { value: m }, tMonN: { value: mn }, tHoj: { value: h }, tHojN: { value: hn }, tRef: { value: rtR.texture } }; suelo(TS);
     const med = (await Promise.all([0, 1, 2].map(async i => (await fetch(B + `arboles/medidas_${i}.json`)).json()))).flat(), matas = await (await fetch(B + 'arboles/matas.json')).json();

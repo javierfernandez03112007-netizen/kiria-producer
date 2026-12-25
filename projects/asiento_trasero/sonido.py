@@ -158,7 +158,7 @@ def main():
     amb = lluvia() * 1.60 + rodar() * 1.1; lim = limpia(); av = aviso(); ra = radio(); mu, lat = musica(); fx, clic = sucesos()
     sil = env(T, [(0, 1), (CLIC - .62, 1), (CLIC - .42, .33), (CLIC + .25, .33), (CLIC + 1.2, .8), (CORTE - .05, 1.), (CORTE, .22), (DUR, .16)])[:, None]          # medio segundo de casi nada antes del clic
     tras = env(T, [(0, 1), (CALLA - .02, 1), (CALLA + .02, .62), (S[25] - .1, .62), (S[25] + .5, 1.75), (S[26] - .2, 1.6), (S[26] + .6, .85), (DUR, 1.)])[:, None]                 # al callarse el aviso todo se encoge; «solo la lluvia…» y sube
-    d = lambda q: db(-q * hab)[:, None]; pistas = dict(ambiente=amb * sil * tras * d(5), limpia=lim * sil * tras * d(4), aviso=av * d(13.), radio=ra * d(9.), musica=mu * 1.2 * d(4), corazon=lat * d(2), sucesos=fx * d(8.) * env(T, [(0, 1), (CLIC - .30, 1), (CLIC - .2, .15), (CLIC + .2, 1.), (DUR, 1)])[:, None], clic=clic, voz=v2)
+    d = lambda q: db(-q * hab)[:, None]; pistas = dict(ambiente=amb * sil * tras * d(5), limpia=lim * sil * tras * d(4), aviso=av * d(13.), radio=ra * d(9.), musica=mu * 1.2 * d(4), corazon=lat * d(6), sucesos=fx * d(8.) * env(T, [(0, 1), (CLIC - .30, 1), (CLIC - .2, .15), (CLIC + .2, 1.), (DUR, 1)])[:, None] * env(T, [(0, 1), (S[27] - .15, 1), (S[27], .62), (E[27], .62), (E[27] + .12, 1), (DUR, 1)])[:, None], clic=clic, voz=v2)
     fin = env(T, [(0, 0), (.03, 1), (DUR - .25, 1), (DUR, 0)])[:, None]; os.makedirs(os.path.join(RAIZ, 'out', 'pistas'), exist_ok=True); import wave
     def guarda(n, x):
         with wave.open(n, 'wb') as w: w.setnchannels(2); w.setsampwidth(2); w.setframerate(SR); w.writeframes((np.clip(x, -1, 1) * 32767).astype(np.int16).tobytes())
