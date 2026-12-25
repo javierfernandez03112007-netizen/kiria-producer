@@ -1,0 +1,850 @@
+[
+ {
+  "text": "Vas solo en el coche.",
+  "start": 0.0,
+  "end": 1.27,
+  "words": [
+   {
+    "w": "Vas",
+    "start": 0.0,
+    "end": 0.48
+   },
+   {
+    "w": "solo",
+    "start": 0.48,
+    "end": 0.72
+   },
+   {
+    "w": "en",
+    "start": 0.72,
+    "end": 0.88
+   },
+   {
+    "w": "el",
+    "start": 0.88,
+    "end": 1.04
+   },
+   {
+    "w": "coche.",
+    "start": 1.04,
+    "end": 1.27
+   }
+  ]
+ },
+ {
+  "text": "Tu coche dice que no.",
+  "start": 1.62,
+  "end": 3.1,
+  "words": [
+   {
+    "w": "Tu",
+    "start": 1.62,
+    "end": 1.73
+   },
+   {
+    "w": "coche",
+    "start": 1.73,
+    "end": 2.21
+   },
+   {
+    "w": "dice",
+    "start": 2.21,
+    "end": 2.53
+   },
+   {
+    "w": "que",
+    "start": 2.53,
+    "end": 2.77
+   },
+   {
+    "w": "no.",
+    "start": 2.77,
+    "end": 3.1
+   }
+  ]
+ },
+ {
+  "text": "Cinturón sin abrochar…",
+  "start": 3.1,
+  "end": 4.4,
+  "words": [
+   {
+    "w": "Cinturón",
+    "start": 3.1,
+    "end": 3.61
+   },
+   {
+    "w": "sin",
+    "start": 3.61,
+    "end": 3.85
+   },
+   {
+    "w": "abrochar…",
+    "start": 3.85,
+    "end": 4.4
+   }
+  ]
+ },
+ {
+  "text": "en el asiento de atrás.",
+  "start": 4.68,
+  "end": 5.8,
+  "words": [
+   {
+    "w": "en",
+    "start": 4.68,
+    "end": 4.783
+   },
+   {
+    "w": "el",
+    "start": 4.783,
+    "end": 4.91
+   },
+   {
+    "w": "asiento",
+    "start": 4.91,
+    "end": 5.39
+   },
+   {
+    "w": "de",
+    "start": 5.39,
+    "end": 5.55
+   },
+   {
+    "w": "atrás.",
+    "start": 5.55,
+    "end": 5.8
+   }
+  ]
+ },
+ {
+  "text": "Miras por el espejo.",
+  "start": 6.3,
+  "end": 7.35,
+  "words": [
+   {
+    "w": "Miras",
+    "start": 6.3,
+    "end": 6.69
+   },
+   {
+    "w": "por",
+    "start": 6.69,
+    "end": 6.85
+   },
+   {
+    "w": "el",
+    "start": 6.85,
+    "end": 7.01
+   },
+   {
+    "w": "espejo.",
+    "start": 7.01,
+    "end": 7.35
+   }
+  ]
+ },
+ {
+  "text": "Todos miran por el espejo.",
+  "start": 7.73,
+  "end": 9.14,
+  "words": [
+   {
+    "w": "Todos",
+    "start": 7.73,
+    "end": 8.07
+   },
+   {
+    "w": "miran",
+    "start": 8.07,
+    "end": 8.47
+   },
+   {
+    "w": "por",
+    "start": 8.47,
+    "end": 8.63
+   },
+   {
+    "w": "el",
+    "start": 8.63,
+    "end": 8.79
+   },
+   {
+    "w": "espejo.",
+    "start": 8.79,
+    "end": 9.14
+   }
+  ]
+ },
+ {
+  "text": "Y no hay nadie.",
+  "start": 9.64,
+  "end": 10.57,
+  "words": [
+   {
+    "w": "Y",
+    "start": 9.64,
+    "end": 9.76
+   },
+   {
+    "w": "no",
+    "start": 9.76,
+    "end": 10.08
+   },
+   {
+    "w": "hay",
+    "start": 10.08,
+    "end": 10.32
+   },
+   {
+    "w": "nadie.",
+    "start": 10.32,
+    "end": 10.57
+   }
+  ]
+ },
+ {
+  "text": "Son las tres y nueve de la madrugada.",
+  "start": 11.22,
+  "end": 13.05,
+  "words": [
+   {
+    "w": "Son",
+    "start": 11.22,
+    "end": 11.33
+   },
+   {
+    "w": "las",
+    "start": 11.33,
+    "end": 11.57
+   },
+   {
+    "w": "tres",
+    "start": 11.57,
+    "end": 11.81
+   },
+   {
+    "w": "y",
+    "start": 11.81,
+    "end": 11.97
+   },
+   {
+    "w": "nueve",
+    "start": 11.97,
+    "end": 12.29
+   },
+   {
+    "w": "de",
+    "start": 12.29,
+    "end": 12.37
+   },
+   {
+    "w": "la",
+    "start": 12.37,
+    "end": 12.53
+   },
+   {
+    "w": "madrugada.",
+    "start": 12.53,
+    "end": 13.05
+   }
+  ]
+ },
+ {
+  "text": "Llueve.",
+  "start": 13.37,
+  "end": 13.77,
+  "words": [
+   {
+    "w": "Llueve.",
+    "start": 13.37,
+    "end": 13.77
+   }
+  ]
+ },
+ {
+  "text": "Y hace veinte minutos que no te cruzas con otro coche.",
+  "start": 14.12,
+  "end": 16.73,
+  "words": [
+   {
+    "w": "Y",
+    "start": 14.12,
+    "end": 14.24
+   },
+   {
+    "w": "hace",
+    "start": 14.24,
+    "end": 14.48
+   },
+   {
+    "w": "veinte",
+    "start": 14.48,
+    "end": 14.8
+   },
+   {
+    "w": "minutos",
+    "start": 14.8,
+    "end": 15.2
+   },
+   {
+    "w": "que",
+    "start": 15.2,
+    "end": 15.36
+   },
+   {
+    "w": "no",
+    "start": 15.36,
+    "end": 15.44
+   },
+   {
+    "w": "te",
+    "start": 15.44,
+    "end": 15.6
+   },
+   {
+    "w": "cruzas",
+    "start": 15.6,
+    "end": 16.08
+   },
+   {
+    "w": "con",
+    "start": 16.08,
+    "end": 16.24
+   },
+   {
+    "w": "otro",
+    "start": 16.24,
+    "end": 16.48
+   },
+   {
+    "w": "coche.",
+    "start": 16.48,
+    "end": 16.73
+   }
+  ]
+ },
+ {
+  "text": "Será un fallo del sensor, piensas.",
+  "start": 17.18,
+  "end": 19.17,
+  "words": [
+   {
+    "w": "Será",
+    "start": 17.18,
+    "end": 17.44
+   },
+   {
+    "w": "un",
+    "start": 17.44,
+    "end": 17.52
+   },
+   {
+    "w": "fallo",
+    "start": 17.52,
+    "end": 17.84
+   },
+   {
+    "w": "del",
+    "start": 17.84,
+    "end": 18.08
+   },
+   {
+    "w": "sensor,",
+    "start": 18.08,
+    "end": 18.72
+   },
+   {
+    "w": "piensas.",
+    "start": 18.72,
+    "end": 19.17
+   }
+  ]
+ },
+ {
+  "text": "Y subes la radio para no oírlo.",
+  "start": 19.45,
+  "end": 21.24,
+  "words": [
+   {
+    "w": "Y",
+    "start": 19.45,
+    "end": 19.591
+   },
+   {
+    "w": "subes",
+    "start": 19.591,
+    "end": 19.92
+   },
+   {
+    "w": "la",
+    "start": 19.92,
+    "end": 20.08
+   },
+   {
+    "w": "radio",
+    "start": 20.08,
+    "end": 20.48
+   },
+   {
+    "w": "para",
+    "start": 20.48,
+    "end": 20.64
+   },
+   {
+    "w": "no",
+    "start": 20.64,
+    "end": 20.8
+   },
+   {
+    "w": "oírlo.",
+    "start": 20.8,
+    "end": 21.24
+   }
+  ]
+ },
+ {
+  "text": "El pitido…",
+  "start": 21.94,
+  "end": 22.6,
+  "words": [
+   {
+    "w": "El",
+    "start": 21.94,
+    "end": 22.09
+   },
+   {
+    "w": "pitido…",
+    "start": 22.09,
+    "end": 22.6
+   }
+  ]
+ },
+ {
+  "text": "también sube.",
+  "start": 23.02,
+  "end": 23.82,
+  "words": [
+   {
+    "w": "también",
+    "start": 23.02,
+    "end": 23.31
+   },
+   {
+    "w": "sube.",
+    "start": 23.31,
+    "end": 23.82
+   }
+  ]
+ },
+ {
+  "text": "Vuelves a mirar.",
+  "start": 24.77,
+  "end": 25.56,
+  "words": [
+   {
+    "w": "Vuelves",
+    "start": 24.77,
+    "end": 25.24
+   },
+   {
+    "w": "a",
+    "start": 25.24,
+    "end": 25.32
+   },
+   {
+    "w": "mirar.",
+    "start": 25.32,
+    "end": 25.56
+   }
+  ]
+ },
+ {
+  "text": "El asiento sigue vacío.",
+  "start": 26.16,
+  "end": 27.58,
+  "words": [
+   {
+    "w": "El",
+    "start": 26.16,
+    "end": 26.26
+   },
+   {
+    "w": "asiento",
+    "start": 26.26,
+    "end": 26.74
+   },
+   {
+    "w": "sigue",
+    "start": 26.74,
+    "end": 27.14
+   },
+   {
+    "w": "vacío.",
+    "start": 27.14,
+    "end": 27.58
+   }
+  ]
+ },
+ {
+  "text": "Pero ahora está hundido.",
+  "start": 28.74,
+  "end": 30.06,
+  "words": [
+   {
+    "w": "Pero",
+    "start": 28.74,
+    "end": 28.98
+   },
+   {
+    "w": "ahora",
+    "start": 28.98,
+    "end": 29.3
+   },
+   {
+    "w": "está",
+    "start": 29.3,
+    "end": 29.62
+   },
+   {
+    "w": "hundido.",
+    "start": 29.62,
+    "end": 30.06
+   }
+  ]
+ },
+ {
+  "text": "Como si alguien se hubiera sentado.",
+  "start": 30.57,
+  "end": 32.28,
+  "words": [
+   {
+    "w": "Como",
+    "start": 30.57,
+    "end": 30.81
+   },
+   {
+    "w": "si",
+    "start": 30.81,
+    "end": 30.97
+   },
+   {
+    "w": "alguien",
+    "start": 30.97,
+    "end": 31.21
+   },
+   {
+    "w": "se",
+    "start": 31.21,
+    "end": 31.37
+   },
+   {
+    "w": "hubiera",
+    "start": 31.37,
+    "end": 31.93
+   },
+   {
+    "w": "sentado.",
+    "start": 31.93,
+    "end": 32.28
+   }
+  ]
+ },
+ {
+  "text": "No te gires.",
+  "start": 32.93,
+  "end": 33.6,
+  "words": [
+   {
+    "w": "No",
+    "start": 32.93,
+    "end": 33.06
+   },
+   {
+    "w": "te",
+    "start": 33.06,
+    "end": 33.22
+   },
+   {
+    "w": "gires.",
+    "start": 33.22,
+    "end": 33.6
+   }
+  ]
+ },
+ {
+  "text": "Manos al volante.",
+  "start": 34.25,
+  "end": 35.13,
+  "words": [
+   {
+    "w": "Manos",
+    "start": 34.25,
+    "end": 34.57
+   },
+   {
+    "w": "al",
+    "start": 34.57,
+    "end": 34.81
+   },
+   {
+    "w": "volante.",
+    "start": 34.81,
+    "end": 35.13
+   }
+  ]
+ },
+ {
+  "text": "Ojos en la carretera.",
+  "start": 35.43,
+  "end": 36.51,
+  "words": [
+   {
+    "w": "Ojos",
+    "start": 35.43,
+    "end": 35.78
+   },
+   {
+    "w": "en",
+    "start": 35.78,
+    "end": 35.94
+   },
+   {
+    "w": "la",
+    "start": 35.94,
+    "end": 36.02
+   },
+   {
+    "w": "carretera.",
+    "start": 36.02,
+    "end": 36.51
+   }
+  ]
+ },
+ {
+  "text": "Y de repente, el aviso se calla.",
+  "start": 37.11,
+  "end": 39.05,
+  "words": [
+   {
+    "w": "Y",
+    "start": 37.11,
+    "end": 37.18
+   },
+   {
+    "w": "de",
+    "start": 37.18,
+    "end": 37.34
+   },
+   {
+    "w": "repente,",
+    "start": 37.34,
+    "end": 38.1
+   },
+   {
+    "w": "el",
+    "start": 38.1,
+    "end": 38.212
+   },
+   {
+    "w": "aviso",
+    "start": 38.212,
+    "end": 38.6
+   },
+   {
+    "w": "se",
+    "start": 38.6,
+    "end": 38.76
+   },
+   {
+    "w": "calla.",
+    "start": 38.76,
+    "end": 39.05
+   }
+  ]
+ },
+ {
+  "text": "Solo.",
+  "start": 39.82,
+  "end": 40.19,
+  "words": [
+   {
+    "w": "Solo.",
+    "start": 39.82,
+    "end": 40.19
+   }
+  ]
+ },
+ {
+  "text": "Ya no se oye nada.",
+  "start": 40.69,
+  "end": 41.7,
+  "words": [
+   {
+    "w": "Ya",
+    "start": 40.69,
+    "end": 40.78
+   },
+   {
+    "w": "no",
+    "start": 40.78,
+    "end": 40.94
+   },
+   {
+    "w": "se",
+    "start": 40.94,
+    "end": 41.18
+   },
+   {
+    "w": "oye",
+    "start": 41.18,
+    "end": 41.58
+   },
+   {
+    "w": "nada.",
+    "start": 41.58,
+    "end": 41.7
+   }
+  ]
+ },
+ {
+  "text": "Solo la lluvia…",
+  "start": 42.12,
+  "end": 43.0,
+  "words": [
+   {
+    "w": "Solo",
+    "start": 42.12,
+    "end": 42.38
+   },
+   {
+    "w": "la",
+    "start": 42.38,
+    "end": 42.54
+   },
+   {
+    "w": "lluvia…",
+    "start": 42.54,
+    "end": 43.0
+   }
+  ]
+ },
+ {
+  "text": "y algo que se desliza,",
+  "start": 43.65,
+  "end": 45.01,
+  "words": [
+   {
+    "w": "y",
+    "start": 43.65,
+    "end": 43.8
+   },
+   {
+    "w": "algo",
+    "start": 43.8,
+    "end": 44.04
+   },
+   {
+    "w": "que",
+    "start": 44.04,
+    "end": 44.2
+   },
+   {
+    "w": "se",
+    "start": 44.2,
+    "end": 44.44
+   },
+   {
+    "w": "desliza,",
+    "start": 44.44,
+    "end": 45.01
+   }
+  ]
+ },
+ {
+  "text": "muy despacio,",
+  "start": 45.59,
+  "end": 46.48,
+  "words": [
+   {
+    "w": "muy",
+    "start": 45.59,
+    "end": 45.83
+   },
+   {
+    "w": "despacio,",
+    "start": 45.83,
+    "end": 46.48
+   }
+  ]
+ },
+ {
+  "text": "justo detrás de ti.",
+  "start": 47.04,
+  "end": 48.18,
+  "words": [
+   {
+    "w": "justo",
+    "start": 47.04,
+    "end": 47.44
+   },
+   {
+    "w": "detrás",
+    "start": 47.44,
+    "end": 47.84
+   },
+   {
+    "w": "de",
+    "start": 47.84,
+    "end": 48.08
+   },
+   {
+    "w": "ti.",
+    "start": 48.08,
+    "end": 48.18
+   }
+  ]
+ },
+ {
+  "text": "Alguien se acaba de poner el cinturón.",
+  "start": 49.68,
+  "end": 51.638,
+  "words": [
+   {
+    "w": "Alguien",
+    "start": 49.68,
+    "end": 50.049
+   },
+   {
+    "w": "se",
+    "start": 50.049,
+    "end": 50.209
+   },
+   {
+    "w": "acaba",
+    "start": 50.209,
+    "end": 50.609
+   },
+   {
+    "w": "de",
+    "start": 50.609,
+    "end": 50.689
+   },
+   {
+    "w": "poner",
+    "start": 50.689,
+    "end": 50.928
+   },
+   {
+    "w": "el",
+    "start": 50.928,
+    "end": 51.168
+   },
+   {
+    "w": "cinturón.",
+    "start": 51.168,
+    "end": 51.638
+   }
+  ]
+ }
+]

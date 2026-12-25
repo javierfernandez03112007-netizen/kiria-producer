@@ -1,7 +1,5 @@
-"""«La carretera que carga los eléctricos» (copia de projects/molino/ajustar_voz.py). Ajusta la voz con los tiempos REALES de cada palabra (reconocimiento de voz, asr_original.json):
-acorta pausas entre frases y silencios internos, acelera un poco (atempo) y escribe tiempos.json.
-Uso: python3 ajustar_voz.py   (assets/voz_original.mp3 + asr_original.json + script.txt → assets/voz.mp3 + tiempos.json)
-asr_original.json: [{w, start, end}] de Parakeet TDT v3 (sherpa-onnx), ver FUENTES.md."""
+"""«Asiento trasero»: ajusta la voz de un capítulo con los tiempos REALES de cada palabra (asr_capN.json, Parakeet) y escribe tiempos_capN.json.
+Uso: CAP=1 python3 ajustar_voz.py   (assets/voz_original_capN.mp3 + asr_capN.json + voz/capN_lineas.txt → assets/voz_capN.mp3)"""
 import difflib
 import json
 import os
@@ -17,26 +15,23 @@ sys.path.insert(0, os.path.join(ROOT, "..", ".."))
 from engine.audio import silences  # noqa: E402
 
 SR = 44100
+CAP = int(os.environ.get("CAP", 1))
 TEMPO = 1.0           # Javi (11-11-2026): la voz a su velocidad natural, sin acelerarla; solo se recortan o se alargan los silencios
-# Javi (10-12-2026, regla 5): «explicarlo lentamente» → la voz grabada va a ≈ 3 palabras/s; lo lento lo ponen las pausas detrás de cada
-# idea, con la imagen enseñándola sin voz (volante, 17-12): tras el gancho, la barra que se borra; tras «¿Y si falla?», la señal que
-# parpadea y las ruedas que tiemblan; tras «mueve las ruedas», los engranajes; tras «ya no existe», el polvo de acero que se va; tras
-# «lo giras», el número del sensor; tras «las gira», el motor y las ruedas; tras «media vuelta», la cota de 170°; tras «sigue», el cable
-# cortado y el otro que sigue; tras «por separado», el coche que gira sin dirección (el clímax)
-# Javi (17-12, tras ver el vídeo): «hay varios parones» → los huecos de 1,0–1,7 s se notaban como paradas (la lección 9 de MEMORIA:
-# entre frases ≤ 0,9 s). Ahora 0,45–0,8 s; la escena va en su reloj de antes (web/tiempos_escena.json) y main.js la pasa al de la voz
-# con web/reloj.json (reloj.py): en cada hueco la imagen va más deprisa, en lo que se dice a su velocidad
-# carretera (24-12): Javi pidió «que no pase todo rápido, que vaya contándose bien» → algo más de pausa tras cada idea clave (bobinas,
-# campo, batería, «se apaga», 300 kW, más barato), sin pasar de 0,8 s (los «parones» del volante)
-PAUSE = {1: 0.45, 2: 0.55, 3: 0.6, 4: 0.7, 5: 0.55, 6: 0.7, 7: 0.75, 8: 0.6, 9: 0.75, 10: 0.7, 11: 0.6, 12: 0.7, 13: 0.55}
-PAUSE_DEF = 0.6
-INNER_MAX = 0.2      # silencios internos (comas) como máximo
-INNER_LONG = 0.45     # silencio tras «…» dentro de la frase: pausa dramática (el «12,7 KG», el V16 que cae, la luz que corre)
-INNER_COLON = 0.4     # silencio tras «:» («cerca del eje:», «desde el pomo:», «en un coche:»): la imagen cambia ahí (lata → puerta,
-# la puerta se abre, el coche se dibuja)
-INNER_DOT = 0.35      # silencio tras un punto dentro de la frase
+# Segundos de silencio DETRÁS de cada línea de voz/capN_lineas.txt. La voz viene casi sin pausas (≈ 0,15 s): en una serie de miedo el silencio
+# es el que asusta, pero cada hueco largo lleva algo que pasa en la imagen (regla de los «parones»: nada de huecos vacíos de más de 0,8 s)
+PAUSAS = {1: {1: 0.35, 2: 0.45, 3: 0.28, 4: 0.50, 5: 0.38, 6: 0.50, 7: 0.65, 8: 0.32, 9: 0.35, 10: 0.45, 11: 0.28,
+              12: 0.70,       # la barra de la radio sube
+              13: 0.42, 14: 0.95,   # la barra del aviso crece sola por encima
+              15: 0.60, 16: 1.15,   # el asiento se hunde (cruje) ANTES de que lo diga
+              17: 0.50, 18: 0.65, 19: 0.65,   # la cabeza empieza a girar y vuelve
+              20: 0.30, 21: 0.60, 22: 0.75,   # silencio: solo limpias y lluvia
+              23: 0.50, 24: 0.42, 25: 0.65, 26: 0.50, 27: 0.50,   # la cinta cruza
+              28: 1.50}}      # …CLIC… y nada
+PAUSE = PAUSAS[CAP]
+PAUSE_DEF = 0.35
+INNER_MAX = 0.25; INNER_LONG = 0.45; INNER_COLON = 0.4; INNER_DOT = 0.35      # silencios dentro de una línea, como máximo
 MIN_PAUSE = dict(PAUSE)   # si el silencio natural es más corto, se mete el que falta en el punto más callado
-SIN_VOZ = int(os.environ.get("SIN_VOZ", 0))   # 0: la voz trae todas las frases (17-12: 118 palabras; Javi grabó sin «Al final te lo digo»)
+SIN_VOZ = 0
 
 
 def nrm(w):
@@ -49,10 +44,10 @@ def syl(w):
 
 
 def main():
-    lines = [l.strip() for l in open(os.path.join(ROOT, os.environ.get("GUION", "script.txt")), encoding="utf-8") if l.strip()]   # GUION=otro.txt: otro guion
+    lines = [l.strip() for l in open(os.path.join(ROOT, "voz", f"cap{CAP}_lineas.txt"), encoding="utf-8") if l.strip()]
     lines = lines[:len(lines) - SIN_VOZ]
-    asr = json.load(open(os.path.join(ROOT, "asr_original.json")))
-    raw = subprocess.run(["ffmpeg", "-v", "quiet", "-i", os.path.join(ROOT, "assets", "voz_original.mp3"), "-ac", "1",
+    asr = json.load(open(os.path.join(ROOT, f"asr_cap{CAP}.json")))
+    raw = subprocess.run(["ffmpeg", "-v", "quiet", "-i", os.path.join(ROOT, "assets", f"voz_original_cap{CAP}.mp3"), "-ac", "1",
                           "-ar", str(SR), "-f", "f32le", "-"], capture_output=True, check=True).stdout
     x = np.frombuffer(raw, np.float32)
     gaps, sp0, sp1 = silences(x, SR)
@@ -175,11 +170,11 @@ def main():
             e = st[idx[n + 1]] if n + 1 < len(idx) else lend[L]
             ws.append(dict(w=sw[i][1], start=round(remap(st[i]), 3), end=round(remap(e), 3)))
         out.append(dict(text=l, start=round(remap(lstart[L]), 3), end=round(remap(lend[L]), 3), words=ws))
-    json.dump(out, open(os.path.join(ROOT, "tiempos.json"), "w"), ensure_ascii=False, indent=1)
+    json.dump(out, open(os.path.join(ROOT, f"tiempos_cap{CAP}.json"), "w"), ensure_ascii=False, indent=1)
     print(f"voz original {sp1 - lstart[0]:.2f}s → sin pausas largas {len(y) / SR:.2f}s → atempo {TEMPO} → {len(y) / SR / TEMPO:.2f}s")
     subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "f32le", "-ar", str(SR), "-ac", "1", "-i", "-",
                     "-af", f"rubberband=tempo={TEMPO:.4f}:formant=preserved", "-c:a", "libmp3lame", "-b:a", "192k",
-                    os.path.join(ROOT, "assets", "voz.mp3")], input=y.tobytes(), check=True)
+                    os.path.join(ROOT, "assets", f"voz_cap{CAP}.mp3")], input=y.tobytes(), check=True)
 
 
 if __name__ == "__main__":
