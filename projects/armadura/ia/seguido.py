@@ -55,7 +55,9 @@ def union(a, b, f0, f1, pa, pb, s, giro=0, p=2.4, curva='s', bomba=0, orden='map
     UNIONES.append(dict(a=a, b=b, f0=f0, f1=f1, pa=pa, pb=pb, s=s, giro=giro, p=p, curva=curva, bomba=bomba, orden=orden, wa=wa, wb=wb, borde=borde, luz=luz, blanco=blanco, silueta=silueta, techo=techo, telon=telon))
 
 
-CODIGO_PLANOS = open(os.path.join(AQUI, 'planos3.py')).read()
+ENLACES = []                                                # versión 4: tramos con capas propias (enlaces.py), que mandan sobre tomas y uniones
+V = 3 if 'armadura3' in sys.argv else 4                     # qué versión del vídeo se monta
+CODIGO_PLANOS = open(os.path.join(AQUI, 'planos%d.py' % V)).read()
 exec(CODIGO_PLANOS)
 FIN = TOMAS[ORDEN[-1]]['fin']
 
@@ -391,6 +393,9 @@ _FOGO = {}
 
 def cuadro(f, imagenes, E=1.0):
     """El fotograma f del vídeo."""
+    for l in ENLACES:
+        if l.f0 <= f < l.f1:
+            return l.cuadro(f, imagenes, E)
     ab, un, _ = disposicion(f, f, E)
     p0, p1 = disposicion(f - OBT / 2, f, E)[0], disposicion(f + OBT / 2, f, E)[0]
     w, h, mov = int(round(W * E)), int(round(H * E)), 0.0
