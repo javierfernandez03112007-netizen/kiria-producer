@@ -127,6 +127,8 @@ def mezcla(m, cola=2.8):
     q = [(0, 0), (corte - .11, 0), (corte - .08, -12), (corte - .006, -12), (corte, 1.5), (corte + .12, 0), (corte + .42, -26), (luz - .02, -26), (luz + .02, 0), (desp - .20, 0), (desp - .16, -20), (desp - .006, -20), (desp, 2.5),
          (desp + .35, 0), (n / SR, 0)]
     q += [p for g, h in ((ace, 1.5), (fin if letras else None, 2.0), (esp and esp[0], 1.0), (esp and esp[1], 1.0)) if g for p in ((g - .13, 0), (g - .10, -14), (g - .006, -14), (g, h), (g + .3, 0))]
+    if esp:                                                 # sobre el planeta: baja, y crece hasta que se lanza
+        q += [(esp[0] + .9, -3.5), (esp[0] + 1.4, -3.0), (esp[1] - .4, 0)]
     if m.get('latidos'):                                    # máscara cerrada: casi nada, un latido y una nota que crece; un respiro y la luz
         q = [p for p in q if not corte + .3 < p[0] < luz + .01] + [(corte + .42, -14), (m['latidos'][0] - .1, -5), (luz - .14, 9), (luz - .09, -26), (luz - .02, -26)]
     q.sort()

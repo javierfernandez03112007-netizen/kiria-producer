@@ -1,6 +1,6 @@
 """El mar de nubes del vuelo (n12) sin él, y los muros de nubes para subir a través. Todo sale de las nubes del propio clip.
 
-    /opt/vis/bin/python fondo_vuelo.py            deja out/ia/vuelo/{plano.npy, telon_lejos.npy, telon_cerca.npy}   (BGR en luz lineal, float16; los muros, a la mitad y con su transparencia)
+    /opt/vis/bin/python fondo_vuelo.py            deja out/ia/vuelo/{plano.npy (para restar), vista.npy (para verlo), telon_lejos.npy, telon_cerca.npy}   (BGR en luz lineal, float16; los muros, a la mitad y con su transparencia)
 Antes hace falta out/ia/vuelo/T.npy (movimiento del fondo entre fotogramas: alinea.py)
 
 Los fotogramas se alinean por las nubes y en cada píxel se queda de lo más oscuro (él, los chorros y su resplandor solo suman luz). Donde él tapa siempre, el cielo es un degradado liso y las nubes se siembran con trozos de las limpias,
@@ -66,6 +66,47 @@ def telon(b, alto, semilla, n, emin, emax, oscuro, k=.5):
     return siembra(np.zeros((int(alto * k), int(W * k), 4), np.float32), sitios, b, r, k)
 
 
+def repasa(p, semilla=5):
+    """El mismo mar de nubes, para verlo sin él: los huecos oscuros y la costura de la derecha (x ≈ 890) se tapan con más nubes."""
+    r = np.random.default_rng(semilla)
+    o = p
+    for x0, x1, d in ((195, 312, 355), (380, 430, 175), (715, 915, -195)):                                   # la raya del horizonte, con escalones: se copia de donde está limpia
+        c = np.zeros((H, W), np.float32)
+        c[868:938, x0:x1] = 1
+        c = cv2.GaussianBlur(c, (0, 0), 9)[..., None]
+        p = p * (1 - c) + np.roll(o, -d, 1) * c
+    m = np.zeros((H, W), np.uint8)
+    for q in ([(850, 880), (925, 880), (930, 1075), (915, 1210), (770, 1215), (680, 1165), (680, 1075), (840, 1060)], [(-40, 1375), (105, 1385), (112, 1475), (-40, 1485)],
+              [(90, 985), (215, 985), (205, 1045), (100, 1045)]):
+        cv2.fillPoly(m, [np.int32(q)], 255)
+    a = cv2.GaussianBlur(m.astype(np.float32) / 255, (0, 0), 13)[..., None]
+    base = np.zeros((H, W, 4), np.float32)
+    sitios = []
+
+    def pon(x, y, k=1.0):                                   # más pequeñas y aplastadas cuanto más cerca del horizonte
+        u = (y - YH) / 600
+        e = (.16 + 1.15 * u) * k
+        sitios.append((x, y, e * r.uniform(1.0, 1.5) * (1 + 1.3 * max(0, 1 - u / .3)), e * (.24 + .60 * min(1, u * 1.2)), 1.0))
+
+    for y in np.sort(np.concatenate([np.geomspace(4, 175, 95) + YH, r.uniform(1075, 1210, 26)])):          # costura y hueco grande
+        c = 890 if y < 1070 else 800
+        pon(r.uniform(c - 90, c + 75) if y < 1070 else r.uniform(690, 915), y, r.uniform(.9, 1.35))
+    for x, y in ((10, 1420), (70, 1440), (30, 1465), (95, 1415), (150, 1010), (120, 1025), (185, 1020)):
+        pon(x, y, 1.1)
+    for y in np.concatenate([r.uniform(915, 1045, 46), r.uniform(903, 935, 20)]):                             # huecos sueltos de la izquierda y la raya
+        pon(r.uniform(-20, 700), y, r.uniform(.8, 1.15))
+    siembra(base, sorted(sitios, key=lambda s: s[1]), p, r)
+    y = np.arange(H, dtype=np.float32)[:, None, None]
+    lejos = suave((y - YH) / 130)
+    niebla = np.float32([.050, .022, .010]) * (1 - lejos) * .8
+    hondo = np.float32([.0125, .0040, .0016]) * (.35 + .65 * lejos) + niebla
+    z = p * (1 - a) + hondo * a
+    nub = base[..., :3] * (.35 + .65 * lejos) + niebla * base[..., 3:]
+    z = z * (1 - base[..., 3:]) + nub
+    s = suave((y - (YH - 22)) / 44)
+    return p * (1 - s) + z * s
+
+
 if __name__ == '__main__':
     v, T = video('n12_p.mp4'), np.load(os.path.join(SAL, 'T.npy'))
     p, t = [], []
@@ -100,5 +141,6 @@ if __name__ == '__main__':
     s = suave((y - (YH - 22)) / 44)[..., None]
     r_ = cielo * (1 - s) + r_ * s
     np.save(os.path.join(SAL, 'plano.npy'), r_.astype(np.float16))
+    np.save(os.path.join(SAL, 'vista.npy'), repasa(r_.astype(np.float16).astype(np.float32)).astype(np.float16))
     np.save(os.path.join(SAL, 'telon_lejos.npy'), telon(b, 5600, 3, 190, 1.2, 2.4, .35).astype(np.float16))
     np.save(os.path.join(SAL, 'telon_cerca.npy'), telon(b, 4400, 9, 60, 3.0, 5.0, .28).astype(np.float16))
