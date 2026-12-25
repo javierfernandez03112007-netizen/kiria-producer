@@ -339,7 +339,7 @@ export function makeBombas(THREE, R) {
   let dPrev = -1; const EST = { d: 0 };
   function geoDe(d) {
     if (Math.abs(d - dPrev) < 1e-5) return; dPrev = d; { const [a0, a1] = angDe(d); UF.uD.value = d; UF.uC.value.set(xdDe(d), mx(RT0, RD, d), mx(RT1, RD, d)); UF.uAn.value.set(a0, a1 - a0); }
-    ponMuro(gCar, caminoCarcasa(d), EP, 0, ZB - 0.03, ZF);
+    ponMuro(gCar, caminoCarcasa(d), EP, 0, ZB - 0.03, i => (i < ND ? ZF - 0.004 : ZF));   // en la lengüeta se cruzan dos muros: uno, 4 mm más atrás (en el mismo plano parpadeaban)
     haceCarriles(d);
     TOMA.position.copy(pB(0.735 + 0.09 * d)); cF = cFde(d); TF.geometry.dispose(); TF.geometry = tubo(cF, 120, 14, () => 0.03);
     CS = cSal(d); LS = CS.getLength();

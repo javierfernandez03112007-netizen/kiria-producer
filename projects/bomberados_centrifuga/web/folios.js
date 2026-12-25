@@ -6,7 +6,7 @@
 //   FO.update(t, { caos, orden, cierre });
 //     caos   0–1  0: no hay nada (están por encima del cuadro) … 1: todos cayendo. Súbelo en ≈ 1 s.
 //     orden  0–1  los folios dejan de volar y entran uno detrás de otro en el tomo (el contratapa sale al empezar). ≈ 0,9–1,2 s.
-//     cierre 0–1  la tapa gira sobre el lomo y cierra. ≈ 0,4 s, cuando orden ≈ 0,9.
+//     cierre 0–1  la tapa gira sobre el lomo y cierra (ya suavizado por quien llama). ≈ 0,9 s, desde orden ≈ 0,8: que no parezca un corte.
 // Función pura de t (sin Math.random ni estado). Opciones: n (340), luz (0,34: luz propia del papel, para que se lea al anochecer),
 // giro (−0,42 rad: el tomo de 3/4, para que se vea el lomo), alto (1,6).
 export function makeFolios(THREE, o = {}) {
@@ -84,7 +84,7 @@ export function makeFolios(THREE, o = {}) {
     LIBRO.position.set(0, 0.03 * Math.sin(t * 1.4), 0); LIBRO.scale.setScalar(1 + 0.055 * Math.sin(Math.PI * cierre));
     const kc = bk(cl(orden / 0.22)); LIBRO.visible = orden > 0.001; contra.scale.setScalar(Math.max(0.001, kc)); lomo.scale.set(1, Math.max(0.001, kc), Math.max(0.001, kc));
     const hechas = cl((orden - 0.24) / 0.66), gr = Math.max(0.002, GRU * 0.985 * hechas); bloque.visible = hechas > 0.01; bloque.scale.set(WB, HB, gr); bloque.position.z = -GRU / 2 + gr / 2;
-    const ka = sm(0.3, 0.62, orden); EJE.visible = ka > 0.002; EJE.scale.set(Math.max(0.001, ka), 1, 1); EJE.rotation.y = mx(-2.55, 0, e3(cierre));
+    const ka = sm(0.3, 0.62, orden); EJE.visible = ka > 0.002; EJE.scale.set(Math.max(0.001, ka), 1, 1); EJE.rotation.y = mx(-2.55, 0, cierre);
     LIBRO.updateMatrix();
     const todas = orden >= 0.999; for (const im of H) im.visible = caos > 0.001 && !todas; if (caos <= 0.001 || todas) return;
     for (let i = 0; i < L.length; i++) {

@@ -114,7 +114,7 @@ export function makeRotulos(h) {
     const gr = g.createLinearGradient(0, 960, 0, 1920); gr.addColorStop(0, 'rgba(0,0,0,0)'); gr.addColorStop(0.2, 'rgba(0,0,0,0.5)'); gr.addColorStop(1, 'rgba(0,0,0,0.6)');
     g.save(); g.globalAlpha = tr; g.fillStyle = gr; g.fillRect(0, 960, W2, 960); g.restore();
     placa(t, t0, t1, '⚠ TRAMPA DEL EXAMEN', null, ROJO, Y.trampa);
-    const alto = 268, w = 466;
+    const alto = 286, w = 466;
     const tarjeta = (x, titulo, col, ts, filas) => {
       const a = eO(pr(t, ts, 0.28)); if (a <= 0) return;
       const y = Y.tarjetas + 34 * (1 - a), s = mx(0.9, 1, bk(pr(t, ts, 0.3))); reg(titulo, x, y, w, alto);
@@ -124,7 +124,7 @@ export function makeRotulos(h) {
       txt(titulo, -w / 2 + 38, -alto / 2 + 124, 84, col, 400, 'left', 'Bebas');
       filas.forEach(([s2, tf], i) => {
         const k = pr(t, tf, 0.16); if (k <= 0) return;
-        g.save(); g.globalAlpha *= k; g.translate(-w / 2 + 38, -alto / 2 + (filas.length > 1 ? 176 : 192) + i * 60); const e = mx(1.45, 1, eO(pr(t, tf, 0.22))); g.scale(e, e);
+        g.save(); g.globalAlpha *= k; g.translate(-w / 2 + 38, -alto / 2 + 190 + i * 61); const e = mx(1.45, 1, eO(pr(t, tf, 0.22))); g.scale(e, e);
         txt('✔ ' + s2, 0, 0, 48, '#3EF08A', 800, 'left', 'Inter'); g.restore();
       });
       g.restore();
@@ -197,10 +197,11 @@ export function makeRotulos(h) {
     // 4 · por el centro: entrada axial
     placa(t, wt(4, 'entrada', 1, T.axial - 0.35) - 0.06, T.giro - 0.2, 'ENTRADA AXIAL', 'por el centro', AZUL, 560, { ts: T.centro - 0.12 });
     // 5 · del centro hacia fuera: centrífuga
+    const bajoDintel = y => { const q = punto('dintel'), d = q ? (q.y + 86 - y) / 14 : -99; return y + 14 * (d > 30 ? d : Math.log1p(Math.exp(d))); };   // la placa baja con el camión: nunca pisa el cajón rojo
     etiqueta(t, T.giro - 0.08, T.sale - 0.14, 'rodete', 'RODETE', NARANJA, { px: 64, dx: -210, dy: 430, ymin: 760, def: { x: 540, y: 1000 } });
-    placa(t, T.centrifuga - 0.1, T.sale - 0.14, 'CENTRÍFUGA', 'del centro hacia fuera', NARANJA, 500, { ts: T.fuera - 0.14 });
+    placa(t, T.centrifuga - 0.1, T.sale - 0.14, 'CENTRÍFUGA', 'del centro hacia fuera', NARANJA, bajoDintel(500), { ts: T.fuera - 0.14 });
     // 6 · tangencial (un poco a la izquierda: a la derecha está la punta de la flecha)
-    placa(t, T.tangencial - 0.12, T.trampa - 0.22, 'TANGENCIAL', 'la mayoría de temarios', CIAN, 634, { x: 455, ts: T.mayoria - 0.12 });
+    placa(t, T.tangencial - 0.12, T.trampa - 0.22, 'TANGENCIAL', 'la mayoría de temarios', CIAN, bajoDintel(634), { x: 455, ts: T.mayoria - 0.12 });
     // 7 · la trampa
     trampa(t);
     // 8 · caudal y presión: la más adecuada
@@ -211,6 +212,8 @@ export function makeRotulos(h) {
     // 9 · la pregunta
     etiqueta(t, wt(9, 'manguera', 1, T.seca - 0.35) - 0.08, T.cuantas - 0.14, 'lanza', 'MANGUERA SECA', ROJO, { px: 76, icon: 'nogota', dx: 0, dy: -190, sobre: 0.98, ymax: 1300, sola: true, def: { x: 700, y: 900 } });
     pregunta(t);
+    // los folios blancos se apagan un poco detrás del subtítulo (y ≈ 330): que se lea sin esfuerzo
+    { const a = win(t, T.cuantas, T.hecho + 0.15, 0.3, 0.3); if (a > 0.005) { const gr = g.createLinearGradient(0, 70, 0, 590); for (const [k, v] of [[0, 0], [0.15, 0.07], [0.28, 0.26], [0.4, 0.52], [0.5, 0.6], [0.6, 0.52], [0.72, 0.26], [0.85, 0.07], [1, 0]]) gr.addColorStop(k, `rgba(9,9,14,${v})`); g.save(); g.globalAlpha = a; g.fillStyle = gr; g.fillRect(0, 70, W2, 520); g.restore(); } }
     // 10–11 · la venta y «mándaselo»
     venta(t);
     g.restore();

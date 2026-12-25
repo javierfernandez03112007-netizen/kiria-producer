@@ -103,10 +103,8 @@ export function camion(R, scene) {
   // el techo, con la ranura por la que sale el tubo (se desliza con la carcasa)
   caja(2.5, 0.1, 0.32, rojoC, 0, 3.04, -0.16, 0.02); caja(2.5, 0.1, 0.62, rojo, 0, 3.04, -1.0, 0.02);
   caja(0.72, 0.1, 0.4, rojo, -0.89, 3.04, -0.5, 0.02); caja(0.5, 0.1, 0.4, rojo, 1.0, 3.04, -0.5, 0.02);
-  // el cajón del rollo de la persiana, con BOMBEROS
+  // el cajón del rollo de la persiana (liso: ahí caen los subtítulos; BOMBEROS va pintado en las lamas)
   caja(2.3, 0.24, 0.16, rojoC, 0, 2.9, 0.02, 0.03);
-  { const c = lienzo(1024, 128), x = c.getContext('2d'); x.fillStyle = '#ffffff'; x.font = '400 118px Bebas'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('BOMBEROS', 512, 70); const m = tx(c);
-    const l = new THREE.Mesh(new THREE.PlaneGeometry(1.7, 0.2125), new THREE.MeshStandardMaterial({ map: m, color: 0xf4f2ea, roughness: 0.35, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 })); l.position.set(0, 2.9, 0.1012); l.receiveShadow = true; G.add(l); }
   // piezas fijas: se funden por material al final (pocas llamadas de dibujo)
   const LOTE = new Map(), _e = new THREE.Euler(), _q = new THREE.Quaternion(), _u = V(1, 1, 1);
   const pz = (g, m, x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0) => { g.applyMatrix4(new THREE.Matrix4().compose(V(x, y, z), _q.setFromEuler(_e.set(rx, ry, rz)), _u)); if (!LOTE.has(m)) LOTE.set(m, []); LOTE.get(m).push(g.index ? g.toNonIndexed() : g); };
@@ -179,18 +177,25 @@ export function camion(R, scene) {
   }
   caja(2.5, 0.14, 0.3, oscuro, 0, 0.5, 0.12, 0.03);
   { const o = new THREE.Mesh(new THREE.PlaneGeometry(2.42, 0.25).rotateX(-H2), damero(2.42, 0.25)); o.position.set(0, 0.5715, 0.115); o.receiveShadow = true; G.add(o); }
-  { const mR = MS({ map: (() => { const q = raya(64, 512, '#d9d9d2', '#b3140e', 64, 0.8); q.wrapS = q.wrapT = THREE.RepeatWrapping; return q; })(), roughness: 0.5 }); for (const [a, b] of [[-1.2, 0.33], [0.91, 1.2]]) { const g = new THREE.PlaneGeometry(0.062, b - a).rotateZ(H2), u = g.attributes.uv; for (let i = 0; i < 4; i++) u.setY(i, u.getY(i) * (b - a) / 0.5); pz(g, mR, (a + b) / 2, 0.5, 0.2712); } }
+  { const mR = MS({ map: (() => { const q = raya(64, 512, '#d9d9d2', '#b3140e', 64, 0.8); q.wrapS = q.wrapT = THREE.RepeatWrapping; return q; })(), roughness: 0.5 }); for (const [a, b] of [[-1.2, -0.91], [-0.33, 1.2]]) { const g = new THREE.PlaneGeometry(0.062, b - a).rotateZ(H2), u = g.attributes.uv; for (let i = 0; i < 4; i++) u.setY(i, u.getY(i) * (b - a) / 0.5); pz(g, mR, (a + b) / 2, 0.5, 0.2712); } }
   { const c = lienzo(520, 110), x = c.getContext('2d'); x.fillStyle = '#e9e9e4'; x.fillRect(0, 0, 520, 110); x.strokeStyle = '#17181a'; x.lineWidth = 5; x.strokeRect(5, 5, 510, 100); x.fillStyle = '#17181a'; x.font = '400 98px Bebas'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('0000  AAA', 260, 60); for (let i = 0; i < 90; i++) { x.fillStyle = `rgba(70,48,32,${0.10 + 0.25 * rnd(i)})`; x.beginPath(); x.arc(rnd(i + 0.4) * 520, 110 * Math.sqrt(rnd(i + 0.8)), 1 + 4 * rnd(i + 0.1), 0, TAU); x.fill(); }
-    pz(RB(0.5, 0.118, 0.012, 0.005), goma, 0.62, 0.5, 0.272); const o = new THREE.Mesh(new THREE.PlaneGeometry(0.48, 0.1015), MS({ map: tx(c), roughness: 0.45 })); o.position.set(0.62, 0.5, 0.2792); G.add(o); }
+    pz(RB(0.5, 0.118, 0.012, 0.005), goma, -0.62, 0.5, 0.272); const o = new THREE.Mesh(new THREE.PlaneGeometry(0.48, 0.1015), MS({ map: tx(c), roughness: 0.45 })); o.position.set(-0.62, 0.5, 0.2792); G.add(o); }
   // persiana: lamas que se recogen en el cajón; una ranura deja pasar el mangote (nada lo atraviesa)
   const lam = (() => { const c = lienzo(64, 512), x = c.getContext('2d'); for (let i = 0; i < 8; i++) { const g = x.createLinearGradient(0, i * 64, 0, i * 64 + 64); g.addColorStop(0, '#6f747a'); g.addColorStop(0.1, '#d6d9dc'); g.addColorStop(0.55, '#b7bbc0'); g.addColorStop(0.9, '#8d9298'); g.addColorStop(1, '#3f4348'); x.fillStyle = g; x.fillRect(0, i * 64, 64, 64); } const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8; return t; })();
   const mP = new THREE.MeshStandardMaterial({ map: lam, metalness: 0.7, roughness: 0.36, side: THREE.DoubleSide, envMap: ENVH, envMapIntensity: 0.3 }), YT = 2.8, YB = 0.62, YS = 2.03, HP = YT - YB;
   const hoja = (x0, x1) => { const g = new THREE.PlaneGeometry(x1 - x0, 1), m = new THREE.Mesh(g, mP); m.position.set((x0 + x1) / 2, 0, -0.012); m.castShadow = m.receiveShadow = true; G.add(m); return m; };
   const HJ = [[hoja(-1.15, 1.15), YS, YT], [hoja(-1.15, -0.36), YB, YS], [hoja(-0.08, 1.15), YB, YS]];
+  // la ranura, por debajo del mangote, lleva su faldilla de goma: cerrada no se ve el hueco
+  { const f = new THREE.Mesh(new THREE.PlaneGeometry(0.31, 1), MS({ color: 0x0a0a0b, roughness: 0.95 })); f.position.set(-0.22, 0, -0.018); f.receiveShadow = true; G.add(f); HJ.push([f, YB, YS]); }
+  // BOMBEROS, pintado sobre las lamas (5 de 9 cm: de 2,15 a 2,60 m): las juntas se le notan y se recoge con la persiana
+  const letras = (() => { const c = lienzo(1200, 300), x = c.getContext('2d'); x.fillStyle = '#ffffff'; x.font = '400 306px Bebas'; x.textAlign = 'center'; x.textBaseline = 'alphabetic'; x.fillText('BOMBEROS', 600, 257); x.globalCompositeOperation = 'source-atop';
+    for (let i = 0; i < 5; i++) { const g = x.createLinearGradient(0, i * 60, 0, i * 60 + 60); for (const [k, a] of [[0, 0.42], [0.1, 0], [0.55, 0.08], [0.9, 0.24], [1, 0.66]]) g.addColorStop(k, `rgba(10,11,14,${a})`); x.fillStyle = g; x.fillRect(0, i * 60, 1200, 60); }
+    const l = new THREE.Mesh(new THREE.PlaneGeometry(1.8, 1), new THREE.MeshStandardMaterial({ map: tx(c), color: 0xf6f4ec, roughness: 0.42, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 })); l.position.set(0, 0, -0.009); l.receiveShadow = true; G.add(l); return l; })();
   const canto = caja(0.79, 0.05, 0.04, oscuro, -0.755, YB, -0.012, 0.01), canto2 = caja(1.23, 0.05, 0.04, oscuro, 0.535, YB, -0.012, 0.01);
   function persiana(u) {
     const d = u * (HP + 0.06);
     for (const [m, y0, y1] of HJ) { const a = Math.min(YT, y0 + d), b = Math.min(YT, y1 + d); m.visible = b - a > 0.004; if (!m.visible) continue; m.scale.y = b - a; m.position.y = (a + b) / 2; const uv = m.geometry.attributes.uv; uv.setY(0, (b - d - YB) / 0.72); uv.setY(1, (b - d - YB) / 0.72); uv.setY(2, (a - d - YB) / 0.72); uv.setY(3, (a - d - YB) / 0.72); uv.needsUpdate = true; }
+    { const y0 = 2.15 + d, b = Math.min(YT, 2.6 + d), h = b - y0, uv = letras.geometry.attributes.uv; letras.visible = h > 0.004; if (letras.visible) { letras.scale.y = h; letras.position.y = y0 + h / 2; uv.setY(0, h / 0.45); uv.setY(1, h / 0.45); uv.needsUpdate = true; } }
     for (const c of [canto, canto2]) { c.position.y = YB + d; c.visible = c.position.y < YT; }
     const l = sm(0.04, 0.42, u); FOCO.value = 5.2 * l; led.emissiveIntensity = 4.5 * l;                   // la luz del hueco se enciende al subirla
   }

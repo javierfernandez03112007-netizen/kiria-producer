@@ -144,7 +144,7 @@ function animManguera(t) {                                        // del tubo de
 // ------------------------------------------------------------------ anclas para los rótulos
 function P(n) {
   if (n === 'lanza') return punta(); if (n === 'chorro') return CH.punto(0.55); if (n === 'fuego') return CASA.O.clone().add(V(0.5, 7.5, 0)); if (n === 'camion') return V(0, 3.1, -3);
-  if (n === 'letrero') return V(0, 2.9, 0.12); if (n === 'temario') return TEM.clone(); if (n === 'rio') return V(1.15, YRIO, 5.6);
+  if (n === 'letrero') return V(0, 2.9, 0.12); if (n === 'dintel') return V(0, 2.78, 0.1); if (n === 'temario') return TEM.clone(); if (n === 'rio') return V(1.15, YRIO, 5.6);
   return B.ancla(n);
 }
 
@@ -172,7 +172,7 @@ function update(t) {
   const caos = sm(T.cuantas - 0.35, T.cuantas + 0.75, t); FO.G.visible = caos > 0.001;
   // la cámara retrocede cruzando el sitio del temario: mientras, los folios van 3,8 m por delante de ella (nunca pegados al objetivo) y luego se posan en su sitio
   if (FO.G.visible) { const u = sm(T.cuantas + 0.75, T.organizando + 0.5, t); cam.getWorldDirection(FO.G.position).multiplyScalar(3.8).add(cam.position).lerp(TEM, u); }
-  if (FO.G.visible) FO.update(t, { caos, orden: pr(t, T.ya - 0.05, Math.max(0.8, T.hecho - T.ya + 0.35)), cierre: e3(pr(t, T.hecho + 0.25, 0.45)) });
+  if (FO.G.visible) FO.update(t, { caos, orden: pr(t, T.ya - 0.05, Math.max(0.8, T.hecho - T.ya + 0.35)), cierre: sm(T.hecho + 0.1, T.hecho + 0.98, t) });
 }
 function render3D(t) {
   update(t); renderer.shadowMap.autoUpdate = true;

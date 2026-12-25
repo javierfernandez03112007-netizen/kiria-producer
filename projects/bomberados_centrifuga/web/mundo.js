@@ -284,7 +284,7 @@ async function casa(R, scene, renderer) {
   const L1 = new THREE.PointLight(0xffa25c, 0, 90, 1.6), L2 = new THREE.PointLight(0xff9a4c, 0, 90, 1.6); L1.position.set(O.x + 1.8 * S, 5.0, O.z + 4.6); L2.position.set(O.x - 0.6, 10.5, O.z + 1.0); scene.add(L1, L2);
   function set(t, cam, k) {
     F1.set(t, camDe(cam, O, S), { k }); F2.set(t, camDe(cam, O2, S2), { k: x => cl(k(x) * 1.0) });
-    for (const [F, kr, ka, y0, y1] of [[F1, 1.75, 0.5, -9, -8], [F2, 1.65, 0.56, 0.3, 2.2]]) for (const o of F.HUM) { const A = o.geometry.attributes, p = A.iPos.array, l = A.iLuz.array, n = o.geometry.instanceCount; for (let i = 0; i < n; i++) { p[i * 4 + 3] *= kr; l[i * 4 + 3] *= ka * sm(y0, y1, p[i * 4 + 1]); } }
+    for (const [F, kr, ka, y0, y1] of [[F1, 1.75, 0.5, -9, -8], [F2, 1.65, 0.56, 0.3, 2.2]]) for (const o of F.HUM) { const A = o.geometry.attributes, p = A.iPos.array, l = A.iLuz.array, n = o.geometry.instanceCount; for (let i = 0; i < n; i++) { p[i * 4 + 3] *= kr; l[i * 4 + 3] *= ka * sm(y0, y1, p[i * 4 + 1]) * (F === F2 ? mx(sm(0.95, 1.8, p[i * 4 + 3]), 1, sm(0.45, 0.92, k(t))) : 1); } }   // al apagarse, las bocanadas pequeñas se van con las llamas (sueltas parecían copos)
     F1.nar.value = 0.32 * k(t); F2.nar.value = 0.6 * k(t);
     const kk = k(t), fl = 1 + 0.09 * Math.sin(TAU * 1.9 * t) + 0.07 * Math.sin(TAU * 4.3 * t + 1) + 0.05 * Math.sin(TAU * 7.7 * t + 2), f2 = 1 + 0.1 * Math.sin(TAU * 1.4 * t + 2.2) + 0.08 * Math.sin(TAU * 5.1 * t + 0.4);
     L1.intensity = 50 * kk * fl; L2.intensity = 128 * kk * f2;
