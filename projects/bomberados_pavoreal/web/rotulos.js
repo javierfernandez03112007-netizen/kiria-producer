@@ -45,17 +45,18 @@ export function makeRotulos(h) {
   }
   // ---------------------------------------------------------------- la cápsula. modo: 'negra' (borde de color) · 'color' (rellena) · 'oro' (rellena, en degradado)
   const HUECO = { gota: 0.84, aviso: 1.12, movil: 1.16, bocadillo: 1.14 };                                        // lo que ocupa cada icono, en alturas de letra
-  const talla = (s, px, ic) => ({ w: ancho(s, px) + (1.1 + (ic ? HUECO[ic] : 0)) * px, h: px * 1.4 });
+  const talla = (s, px, ic) => { const L = s.split('\n'); return { w: Math.max(...L.map(l => ancho(l, px))) + (1.1 + (ic ? HUECO[ic] : 0)) * px, h: px * (1.4 + 0.94 * (L.length - 1)) }; };   // «\n»: dos renglones
   function capsula(x, y, s, o = {}) {
     const a = cl(o.a ?? 1), px = o.px || 60, col = o.col || ORO, modo = o.modo || 'negra'; if (a <= 0.005) return;
-    const { w, h: alto } = talla(s, px, o.ic), e = o.e ?? 1, r = o.r ?? alto / 2, lleno = modo !== 'negra'; if (o.n !== null) reg(o.n || s, x, y, w, alto);
+    const { w, h: alto } = talla(s, px, o.ic), e = o.e ?? 1, r = o.r ?? Math.min(alto / 2, px * 0.7), lleno = modo !== 'negra', L = s.split('\n'); if (o.n !== null) reg(o.n || s, x, y, w, alto);
     g.save(); g.globalAlpha = a; g.translate(x, y); if (o.gira) g.rotate(o.gira); g.scale(e, e);
     rr(-w / 2, -alto / 2, w, alto, r); g.shadowColor = 'rgba(0,0,0,0.5)'; g.shadowBlur = 22; g.shadowOffsetY = 7;
     g.fillStyle = !lleno ? FONDO : modo === 'oro' ? oro(-alto / 2, alto / 2) : col === ROJO ? rojo(-alto / 2, alto / 2) : col; g.fill(); g.shadowColor = 'transparent'; g.shadowBlur = 0; g.shadowOffsetY = 0;
     if (lleno) { rr(-w / 2 - 3, -alto / 2 - 3, w + 6, alto + 6, r + 3); g.strokeStyle = 'rgba(8,10,14,0.88)'; g.lineWidth = 6; g.stroke(); canto(w, alto, r); }
     else { g.strokeStyle = col; g.lineWidth = Math.max(4, px * 0.075); g.stroke(); }
     if (o.ic) icono(o.ic, -w / 2 + (0.42 + HUECO[o.ic] / 2) * px, lleno ? NEGRO : col, px / 54);
-    txt(s, o.ic ? HUECO[o.ic] / 2 * px : 0, px * 0.36, px, lleno ? NEGRO : BLANCO, 400, 'center', 'Bebas');
+    L.forEach((l, i) => txt(l, o.ic ? HUECO[o.ic] / 2 * px : 0, px * (0.36 + 0.94 * (i - (L.length - 1) / 2)), px, lleno ? NEGRO : BLANCO, 400, 'center', 'Bebas'));
+    if (o.num) { const R = px * 0.44, X = -w / 2 + R * 0.45, Y = -alto / 2 + R * 0.2; g.beginPath(); g.arc(X, Y, R, 0, 7); g.fillStyle = col; g.fill(); g.strokeStyle = NEGRO; g.lineWidth = px * 0.085; g.stroke(); txt(String(o.num), X, Y + px * 0.245, px * 0.68, NEGRO, 400, 'center', 'Bebas'); }   // qué nombre va: 1, 2, 3 y 4
     g.restore();
   }
   const pastilla = (x, y, s, px, a, e = 1) => { if (a <= 0.005) return; const w = ancho(s, px, 'Inter', 800) + 1.2 * px, alto = px * 1.52; reg(s, x, y, w, alto); g.save(); g.globalAlpha = cl(a); g.translate(x, y); g.scale(e, e); rr(-w / 2, -alto / 2, w, alto, alto / 2); g.fillStyle = FONDO; g.fill(); txt(s, 0, px * 0.36, px, '#FFFFFF', 800, 'center', 'Inter'); g.restore(); };
@@ -71,20 +72,20 @@ export function makeRotulos(h) {
   const enMargen = (x, w) => cl(x, M + w / 2 + 4, W2 - M - w / 2 - 4), enAlto = (y, alto) => cl(y, Y0 + alto / 2, Y1 - alto / 2 - 3);
 
   // ---------------------------------------------------------------- 2 y 6 · PAVO REAL: rodea el tubo rojo con un aro (la PIEZA, no el agua) y lleva su raya hasta la etiqueta
-  function pavo(t, t0, t1, tg) {
-    const a = win(t, t0, t1), v = h.P('tubo'), q = en(v); if (a <= 0.005 || !q) return;
-    const px = 88, { w, h: alto } = talla('PAVO REAL', px), k = eO(pr(t, t0, 0.24)), r = cl(pxm(v) * 0.36, 34, 80), x = enMargen(q.x - 222, w), y = enAlto(q.y + r + 112, alto);
+  function pavo(t, t0, t1, tg, o = {}) {
+    const a = o.releva ? (t < t0 ? 0 : 1 - sm(t1 - 0.12, t1, t)) : o.deja ? (t < t1 ? sm(t0, t0 + 0.09, t) : 0) : win(t, t0, t1), v = h.P('tubo'), q = en(v); if (a <= 0.005 || !q) return;   // deja / releva: una cápsula se convierte en la otra en un fotograma
+    const px = o.px || 88, { w, h: alto } = talla('PAVO REAL', px), k = o.releva ? 1 : eO(pr(t, t0, 0.24)), r = cl(pxm(v) * 0.36, 34, 80), x = enMargen(q.x - (o.dx || 250), w), y = enAlto(q.y + r + 112, alto);
     const d = { x: cl(q.x - 40, x - w / 2 + 70, x + w / 2 - 70), y: y - alto / 2 }, n = Math.hypot(d.x - q.x, d.y - q.y) || 1, s = { x: q.x + (d.x - q.x) / n * r, y: q.y + (d.y - q.y) / n * r };
-    g.save(); g.globalAlpha = a; raya(s, d, k, ORO, 7); aro(q.x, q.y, r * mx(2.6, 1, eO(pr(t, t0, 0.3))), ORO, 7);
+    g.save(); g.globalAlpha = a; raya(s, d, k, ORO, 7); aro(q.x, q.y, r * (o.releva ? 1 + toque(t, t0, 0.3) : mx(2.6, 1, eO(pr(t, t0, 0.3)))), ORO, 7);
     for (const o of [t0, tg]) { const u = pr(t, o + 0.02, 0.55); if (u > 0 && u < 1) aro(q.x, q.y, r * (1 + 1.7 * eO(u)), ORO, 6 * (1 - u) + 1, (1 - u) * 0.8); }
     g.restore();
-    capsula(x, y, 'PAVO REAL', { a, px, modo: 'oro', e: golpe(t, t0 + 0.02) * (1 + toque(t, tg, 0.2)) });
+    capsula(x, y, 'PAVO REAL', { a, px, modo: o.modo || 'oro', num: o.num, e: (o.releva ? golpe(t, t0, 0.34, o.releva) : golpe(t, t0 + 0.02)) * (1 + toque(t, tg, 0.2)) });
   }
-  // ---------------------------------------------------------------- 3 y 7 · TÚ: placa blanca encima del bombero con una flecha a su casco; si se sale del cuadro, se queda en el borde señalándolo
+  // ---------------------------------------------------------------- 3 y 7 · TÚ: placa blanca con una flecha a su casco, encima de él o (lado) a su izquierda; si se sale del cuadro, se queda en el borde señalándolo
   function tu(t, t0, t1, o = {}) {
     const q = ancla('tu'), a = q ? win(t, t0, t1) * sm(1850, 1760, q.y) : 0; if (a <= 0.005) return;
     const px = o.px || 84, { w, h: alto } = talla('TÚ', px), sep = o.sep || 78, fuera = sm(W2 - 110, W2 + 60, q.x) + sm(110, -60, q.x) * -1;
-    const x = cl(q.x, M + w / 2 + 4 + 74 * Math.max(0, -fuera), W2 - M - w / 2 - 4 - 74 * Math.max(0, fuera)), y = cl(q.y - sep - alto / 2 - 12, (o.ymin || Y0) + alto / 2, Y1 - alto / 2 - 3);
+    const x = cl(q.x - (o.lado || 0), M + w / 2 + 4 + 74 * Math.max(0, -fuera), Math.min(936, W2 - M - 4 - 74 * Math.max(0, fuera)) - w / 2), y = cl(o.lado ? q.y + 16 : q.y - sep - alto / 2 - 12, (o.ymin || Y0) + alto / 2, Y1 - alto / 2 - 3);
     const lat = o.lat !== undefined ? toque(t, o.lat - 0.02, 0.26) + latido(t, o.lat + 0.3, 0.6, 0.05) : latido(t, t0 + 0.6, 0.75, 0.035);
     const dx = q.x - x, dy = q.y + 16 - y, n = Math.hypot(dx, dy) || 1, ux = dx / n, uy = dy / n, sale = Math.min(Math.abs(ux) > 0.01 ? (w / 2) / Math.abs(ux) : 1e9, Math.abs(uy) > 0.01 ? (alto / 2) / Math.abs(uy) : 1e9);
     let L = n - 8; if (x + ux * L > W2 - 34) L = (W2 - 34 - x) / ux; if (x + ux * L < 34) L = (34 - x) / ux;
@@ -94,7 +95,7 @@ export function makeRotulos(h) {
   }
   // ---------------------------------------------------------------- 4 · EN EL SUELO: la raya del suelo a los dos lados del aparato, con su rayado, y la palabra debajo
   function suelo(t) {
-    const t0 = T.suelo - 0.08, t1 = T.das, a = win(t, t0, t1); if (a <= 0.005) return;
+    const t0 = T.suelo - 0.08, t1 = T.agua - 0.1, a = win(t, t0, t1); if (a <= 0.005) return;
     const k = eO(pr(t, t0 + 0.02, 0.3)), G = (u, v = 0) => en(V(u * 0.731 - v * 0.682, 0.004, 0.3 + u * 0.682 + v * 0.731));   // u: a lo largo de la raya (de lado a lado para la cámara); v: hacia ella
     g.save(); g.globalAlpha = a;
     for (const [sg, L] of [[-1, 0.6], [1, 0.5]]) {                              // a la derecha acaba antes de la rodilla del bombero
@@ -116,28 +117,30 @@ export function makeRotulos(h) {
     const p = C(0.7), px = 88, { w, h: alto } = talla('AGUA', px, 'gota'); if (p) capsula(enMargen(p.x - 190, w), enAlto(p.y + 156, alto), 'AGUA', { a, px, col: AZUL, ic: 'gota', e: golpe(t, t0) });
   }
 
-  // ---------------------------------------------------------------- 5 · 180º: el borde de la cola se mide de suelo a suelo como con un transportador
+  // ---------------------------------------------------------------- 5 · 180º: el ángulo se abre como la cola, desde lo alto hacia los dos lados, y se clava de suelo a suelo con la palabra «180»
   const N = 96;
   function grados(t) {
-    const t0 = T.abanico - 0.05, t1 = T.ojo - 0.1, a = win(t, t0, t1, 0.3); if (a <= 0.005) return;
+    const t0 = T.abanico - 0.05, t1 = T.ojo + 0.42, a = win(t, t0, t1, 0.3, 0.26); if (a <= 0.005) return;
     const c = ancla('tubo'); if (!c) return; const L = []; for (let i = 0; i <= N; i++) { const p = en(h.borde(i / N)); if (p) { const d = Math.hypot(p.x - c.x, p.y - c.y) || 1; L.push({ x: p.x + (p.x - c.x) / d * 12, y: p.y + (p.y - c.y) / d * 12, nx: (p.x - c.x) / d, ny: (p.y - c.y) / d }); } } if (L.length < N + 1) return;
-    const g0 = T.g180 - 0.55, g1 = T.grados + 0.1, x = pr(t, g0, g1 - g0), k = mx(x, sm(0, 1, x), 0.7), fin = t - g1, m = k * N, i0 = Math.floor(m), f = m - i0, P1 = L[Math.min(N, i0 + 1)], C = { x: mx(L[i0].x, P1.x, f), y: mx(L[i0].y, P1.y, f), nx: L[i0].nx, ny: L[i0].ny };
-    const hecho = L.slice(0, i0 + 1).concat(C), an = win(t, g0 - 0.05, t1), flash = fin > 0 ? Math.exp(-fin * 5) : 0;
+    const g0 = T.proteccion - 0.02, g1 = T.g180 + 0.07, x = pr(t, g0, g1 - g0), k = mx(x, sm(0, 1, x), 0.7), fin = t - g1;
+    const punto = f => { const i = Math.min(N - 1, Math.floor(f)), u = f - i, A = L[i], B = L[i + 1]; return { x: mx(A.x, B.x, u), y: mx(A.y, B.y, u), nx: mx(A.nx, B.nx, u), ny: mx(A.ny, B.ny, u) }; };
+    const f0 = N / 2 * (1 - k), f1 = N / 2 * (1 + k), I = punto(f0), D = punto(f1), hecho = [I, ...L.slice(Math.floor(f0) + 1, Math.ceil(f1)), D], an = win(t, g0 - 0.05, t1, 0.09, 0.26), flash = fin > 0 ? Math.exp(-fin * 5) : 0;
     const R = Math.max(...L.map(p => Math.hypot(p.x - c.x, p.y - c.y))), H = techo(); g.save(); g.lineCap = g.lineJoin = 'round';
     tras(H, v => {
-      // el contorno entero, tenue: por aquí va a pasar
-      g.globalAlpha = a * 0.55 * v; camino(L); g.strokeStyle = 'rgba(8,10,14,0.4)'; g.lineWidth = 9; g.stroke(); g.setLineDash([4, 15]); g.strokeStyle = '#FFFFFF'; g.lineWidth = 4; g.stroke(); g.setLineDash([]); if (an <= 0.005) return;
-      // el sector barrido, muy suave, y los dos brazos del ángulo: el fijo, en el suelo, y el que barre; al llegar, una sola recta de suelo a suelo
+      // el contorno entero, tenue: por aquí va a pasar. Los trazos están fijos en su ángulo (no resbalan cuando se aleja la cámara)
+      g.globalAlpha = a * 0.55 * v; camino(L); g.strokeStyle = 'rgba(8,10,14,0.4)'; g.lineWidth = 9; g.stroke();
+      g.beginPath(); for (let i = 0; i < 84; i++) { const A = punto((i + 0.37) / 84 * N), B = punto((i + 0.63) / 84 * N); g.moveTo(A.x, A.y); g.lineTo(B.x, B.y); } g.strokeStyle = '#FFFFFF'; g.lineWidth = 4; g.stroke(); if (an <= 0.005) return;
+      // el sector abierto, muy suave, y los dos brazos del ángulo; al llegar, una sola recta de suelo a suelo
       const gr = g.createRadialGradient(c.x, c.y, R * 0.12, c.x, c.y, R); gr.addColorStop(0, 'rgba(255,200,61,0)'); gr.addColorStop(0.75, 'rgba(255,200,61,0.10)'); gr.addColorStop(1, 'rgba(255,200,61,0.34)');
       if (v === 1) { g.globalAlpha = an * (0.8 + 0.6 * flash) * (1 - 0.45 * sm(0.3, 0.7, fin)); camino([c, ...hecho]); g.closePath(); g.fillStyle = gr; g.fill(); }
-      g.globalAlpha = an * v; raya(c, L[0], eO(pr(t, g0 - 0.05, 0.2)), '#FFE9A8', 5 + 4 * flash); raya(c, C, 1, '#FFE9A8', 5 + 4 * flash);
+      g.globalAlpha = an * v; const kr = eO(pr(t, g0 - 0.05, 0.16)); raya(c, I, kr, '#FFE9A8', 5 + 4 * flash); raya(c, D, kr, '#FFE9A8', 5 + 4 * flash);
       // las marcas, cada 30º: saltan al pasar
-      for (let i = 0; i <= 6; i++) { const u = i / 6; if (k < u - 0.004) continue; const p = L[Math.round(u * N)], tm = 1 + 1.1 * Math.exp(-Math.max(0, (k - u) * 9)) * (fin > 0 ? 0 : 1) + 0.8 * flash, l = (i % 3 ? 26 : 44) * tm; raya({ x: p.x + p.nx * 9, y: p.y + p.ny * 9 }, { x: p.x + p.nx * (9 + l), y: p.y + p.ny * (9 + l) }, 1, ORO, i % 3 ? 7 : 10); }
+      for (let i = 0; i <= 6; i++) { const u = Math.abs(i / 3 - 1); if (k < u - 0.004) continue; const p = L[Math.round(i / 6 * N)], tm = 1 + 1.1 * Math.exp(-Math.max(0, (k - u) * 6)) * (fin > 0 ? 0 : 1) + 0.8 * flash, l = (i % 3 ? 26 : 44) * tm; raya({ x: p.x + p.nx * 9, y: p.y + p.ny * 9 }, { x: p.x + p.nx * (9 + l), y: p.y + p.ny * (9 + l) }, 1, ORO, i % 3 ? 7 : 10); }
       // la línea luminosa
       camino(hecho); g.strokeStyle = 'rgba(8,10,14,0.5)'; g.lineWidth = 19 + 6 * flash; g.stroke(); g.shadowColor = 'rgba(255,176,32,0.95)'; g.shadowBlur = 20 + 22 * flash; g.strokeStyle = ORO; g.lineWidth = 11 + 7 * flash; g.stroke(); g.shadowBlur = 0; g.strokeStyle = '#FFF6D8'; g.lineWidth = 4.5 + 4 * flash; g.stroke();
     });
     if (an > 0.005) {
-      g.globalAlpha = an * (1 - sm(0, 0.25, fin)); g.beginPath(); g.arc(C.x, C.y, 17, 0, 7); g.fillStyle = '#FFFFFF'; g.strokeStyle = ORO; g.lineWidth = 8; g.fill(); g.stroke();
+      for (const p of [I, D]) { g.globalAlpha = an * (1 - sm(0, 0.25, fin)); g.beginPath(); g.arc(p.x, p.y, 17, 0, 7); g.fillStyle = '#FFFFFF'; g.strokeStyle = ORO; g.lineWidth = 8; g.fill(); g.stroke(); }
       { const u = pr(t, g1 - 0.02, 0.5); if (u > 0 && u < 1) { g.globalAlpha = an * (1 - u) * 0.85; camino(L.map(p => ({ x: p.x + p.nx * 92 * eO(u), y: p.y + p.ny * 92 * eO(u) }))); g.strokeStyle = ORO; g.lineWidth = 13 * (1 - u) + 2; g.stroke(); } }
       // el número, enorme, sobre el tubo: unidades siempre en su sitio (no tiembla al contar)
       const v = Math.round(180 * k), s = v + '°', px = cl(R * 0.445, 176, 240), W = ancho('180°', px), w = ancho(s, px), cd = ancho('0', px), hueco = (W - w) / 2, e = golpe(t, g0 - 0.05, 0.3, 0.4) * (1 + toque(t, g1 - 0.02, 0.2, 0.17)), y = c.y - R * 0.33;
@@ -162,53 +165,57 @@ export function makeRotulos(h) {
     g.restore();
   }
 
-  // ---------------------------------------------------------------- 6 · la trampa y los alias: cada nombre junto a su ojo de pluma; en «es el mismo pavo» caen al tubo
-  function trampa(t) {
+  // ---------------------------------------------------------------- 6 · «ojo, que tiene alias»: 1 APARATO, 4 NOMBRES. PAVO REAL es el 1 (junto al tubo) y cada nombre nuevo sale, numerado, encima de su ojo de pluma; en «es el mismo pavo» caen todos al tubo
+  function ojo(t) {
     const t0 = T.ojo - 0.06, t1 = T.formador - 0.04, a = win(t, t0, t1); if (a <= 0.005) return;
-    capsula(540, 496, 'TRAMPA', { a, px: 96, modo: 'color', col: ROJO, ic: 'aviso', r: 30, e: golpe(t, t0) });
-    const ta = T.alias - 0.08; pastilla(540, 614, '4 nombres, 1 aparato', 48, win(t, ta, t1), golpe(t, ta, 0.26, 0.75));
+    capsula(540, 496, '1 APARATO, 4 NOMBRES', { a, px: 92, modo: 'color', col: ROJO, ic: 'aviso', r: 30, e: golpe(t, t0) * (1 + toque(t, T.alias - 0.04, 0.1)) });
   }
+  const DOS = { 'FORMADOR DE CORTINA': 'FORMADOR\nDE CORTINA' };                                   // en dos renglones cabe encima de su ojo, sin tapar el arranque de las plumas
   function alias(t) {
     const c = ancla('tubo'); if (!c) return;
     S.ojos(t).forEach((o, i) => {
       if (o.k <= 0.005 || o.cae >= 0.97) return;
       const v = h.enCola(o.ang, o.r * (1 - o.cae)), q = en(v); if (!q) return;
-      const px = 66, { w, h: alto } = talla(o.nombre, px), arriba = i > 0, r = cl(pxm(v) * 0.86, 52, 96), f = 1 - o.cae, a = sm(0, 0.35, o.k) * (1 - sm(0.3, 0.85, o.cae)), e = mx(0.62, 1, bk(o.k)) * mx(0.3, 1, f);
-      const x = mx(q.x, enMargen(q.x, w), f), y = q.y + (arriba ? -1 : 1) * (r + alto / 2 + 8) * f;
-      capsula(x, y, o.nombre, { a, px, col: TURQUESA, e, n: o.cae < 0.12 ? o.nombre : null });                 // al caer ya no se lee: es una chispa que va al tubo
+      const s = DOS[o.nombre] || o.nombre, px = 66, { w, h: alto } = talla(s, px), r = cl(pxm(v) * 0.86, 52, 96), f = 1 - o.cae, a = sm(0.3, 0.8, o.k) * (1 - sm(0.3, 0.85, o.cae)), e = mx(0.62, 1, bk(cl((o.k - 0.2) / 0.8))) * mx(0.2, 1, f * f);   // el nombre se enciende a la vez que su ojo
+      const x = mx(q.x, enMargen(q.x + [-60, 0, 10][i], w), f), y = q.y - (r + alto / 2 + [8, 24, 8][i]) * f;
+      capsula(x, y, s, { a, px, col: TURQUESA, e, num: i + 2, n: o.cae < 0.12 ? o.nombre : null });     // al caer ya no se lee: es una chispa que va al tubo
     });
   }
 
-  // ---------------------------------------------------------------- 7 · ¡FUEGO DETRÁS!: abajo, por donde van a entrar las llamas nuevas, con puntas hacia ellas.
-  // Entre los curiosos que huyen (izquierda), TÚ y sus compañeros (arriba) y las primeras llamas (abajo a la derecha): sin tapar a ninguno
+  // ---------------------------------------------------------------- 7 · ¡DETRÁS!: abajo, encima de las llamas nuevas, con puntas hacia ellas (el subtítulo ya dice «¡Fuego a tu espalda!»). Fuera de la columna de botones (x < 930)
   function detras(t) {
     const t0 = T.fuego2 - 0.06, t1 = T.donde - 0.06, a = win(t, t0, t1); if (a <= 0.005) return;
-    const px = 96, { w } = talla('¡FUEGO DETRÁS!', px), x = W2 - M - w / 2 - 4, y = 1448, tiembla = Math.exp(-Math.max(0, t - t0 - 0.1) * 5) * 7 * Math.sin((t - t0) * 60);
-    capsula(x + tiembla, y, '¡FUEGO DETRÁS!', { a, px, modo: 'color', col: ROJO, r: 28, e: golpe(t, t0, 0.3, 0.5) * (1 + latido(t, t0 + 0.42, 0.42, 0.04)) });
-    for (let i = 0; i < 2; i++) for (const sg of [-1, 0, 1]) { const u = ((t - t0) * 2 + i / 2) % 1, yy = y + px * 0.7 + 20 + u * 38; g.save(); g.globalAlpha = a * Math.min(1, 2.2 * Math.sin(Math.PI * u)) * eO(pr(t, t0 + 0.15, 0.2)); g.translate(x + sg * 175, yy); g.lineCap = g.lineJoin = 'round'; camino([{ x: -31, y: -11 }, { x: 0, y: 13 }, { x: 31, y: -11 }]); g.strokeStyle = 'rgba(8,10,14,0.88)'; g.lineWidth = 23; g.stroke(); g.strokeStyle = ROJO; g.lineWidth = 13; g.stroke(); g.restore(); }
+    const px = 100, { w } = talla('¡DETRÁS!', px), x = 925 - w / 2, y = 1440, tiembla = Math.exp(-Math.max(0, t - t0 - 0.1) * 5) * 7 * Math.sin((t - t0) * 60);
+    capsula(x + tiembla, y, '¡DETRÁS!', { a, px, modo: 'color', col: ROJO, r: 28, e: golpe(t, t0, 0.3, 0.5) * (1 + latido(t, t0 + 0.42, 0.42, 0.04)) });
+    for (let i = 0; i < 2; i++) for (const sg of [-1, 0, 1]) { const u = ((t - t0) * 2 + i / 2) % 1, yy = y + px * 0.7 + 22 + u * 44; g.save(); g.globalAlpha = a * Math.min(1, 2.2 * Math.sin(Math.PI * u)) * eO(pr(t, t0 + 0.15, 0.2)); g.translate(x + sg * 120, yy); g.lineCap = g.lineJoin = 'round'; camino([{ x: -34, y: -12 }, { x: 0, y: 15 }, { x: 34, y: -12 }]); g.strokeStyle = 'rgba(8,10,14,0.88)'; g.lineWidth = 25; g.stroke(); g.strokeStyle = ROJO; g.lineWidth = 14; g.stroke(); g.restore(); }
   }
 
-  // ---------------------------------------------------------------- 8 · la pregunta: los tres sitios IGUALES (el abanico fantasma se abre donde se pondría, con su letra)
-  function sitio(t, l, a) {
-    const k = S.letra(t, l) * a, v = h.P(l.toUpperCase()); if (k <= 0.005 || !v) return;
-    const ab = eO(pr(t, T[l] - 0.05, 0.45)), n = 40, A = []; for (let i = 0; i <= n; i++) { const an = Math.PI / 2 + (i / n - 0.5) * Math.PI * ab, p = en(v.clone().set(v.x - 3.6 * Math.sin(an - Math.PI / 2) * -1, v.y + 3.4 * Math.cos(an - Math.PI / 2), v.z)); if (!p) return; A.push(p); }
-    const c = en(v); if (!c) return; const R = Math.max(...A.map(p => Math.hypot(p.x - c.x, p.y - c.y))), gr = g.createRadialGradient(c.x, c.y, 0, c.x, c.y, R); gr.addColorStop(0, 'rgba(120,214,255,0.06)'); gr.addColorStop(0.7, 'rgba(140,222,255,0.20)'); gr.addColorStop(1, 'rgba(190,238,255,0.42)');
-    g.save(); g.globalAlpha = k; g.lineJoin = g.lineCap = 'round'; camino([c, ...A]); g.closePath(); g.fillStyle = gr; g.fill();
-    g.strokeStyle = 'rgba(225,247,255,0.5)'; g.lineWidth = 2.5; for (let i = 4; i < n; i += 4) { g.beginPath(); g.moveTo(mx(c.x, A[i].x, 0.5), mx(c.y, A[i].y, 0.5)); g.lineTo(mx(c.x, A[i].x, 0.96), mx(c.y, A[i].y, 0.96)); g.stroke(); }
-    camino(A); g.strokeStyle = 'rgba(8,10,14,0.55)'; g.lineWidth = 14; g.stroke(); g.shadowColor = 'rgba(80,200,255,0.9)'; g.shadowBlur = 16; g.strokeStyle = '#D9F5FF'; g.lineWidth = 6; g.stroke(); g.restore();
+  // ---------------------------------------------------------------- 8 · la pregunta: los tres sitios IGUALES. Se ven los tres, apagados, desde «¿Dónde…?» (hay tiempo de pensarlo) y cada uno se enciende con su letra
+  const RF = 3.0, HF = 2.85;                                                   // radio y alto (m) de los tres abanicos: caben sin pisarse
+  const SITIO = l => { const v = h.P(l.toUpperCase()); if (l === 'a') v.x = Math.min(v.x, -0.5); else if (l === 'b') v.x = Math.max(v.x, 1.1); else v.x = Math.min(v.x, -2); return v; };   // un poco corridos para verlos: A y B se separan y la C queda justo entre el fuego nuevo y TÚ
+  const luzDe = (t, l) => sm(T[l] - 0.07, T[l] + 0.05, t);                       // 0 apagado · 1 encendido
+  function sitio(t, l, i, a) {
+    if (a <= 0.005) return; const v = SITIO(l), c = en(v); if (!c) return; const b = luzDe(t, l), t0 = T.donde + 0.1 + 0.09 * i;
+    const ab = eO(pr(t, t0, 0.42)), n = 40, A = []; if (ab <= 0) return; for (let j = 0; j <= n; j++) { const an = (j / n - 0.5) * Math.PI * ab, p = en(v.clone().set(v.x + RF * Math.sin(an), v.y + HF * Math.cos(an), v.z)); if (!p) return; A.push(p); }
+    const R = Math.max(...A.map(p => Math.hypot(p.x - c.x, p.y - c.y))), gr = g.createRadialGradient(c.x, c.y, 0, c.x, c.y, R); gr.addColorStop(0, 'rgba(120,214,255,0.10)'); gr.addColorStop(0.7, 'rgba(140,222,255,0.24)'); gr.addColorStop(1, 'rgba(190,238,255,0.46)');
+    g.save(); g.lineJoin = g.lineCap = 'round'; camino([c, ...A]); g.closePath(); if (l !== 'a') { g.globalCompositeOperation = 'destination-out'; g.globalAlpha = 0.85 * a; g.fill(); g.globalCompositeOperation = 'source-over'; }   // el de delante tapa al de detrás
+    g.globalAlpha = a * mx(0.5, 1, b); g.fillStyle = gr; g.fill();
+    g.strokeStyle = 'rgba(225,247,255,0.5)'; g.lineWidth = 2.5; for (let j = 4; j < n; j += 4) { g.beginPath(); g.moveTo(mx(c.x, A[j].x, 0.5), mx(c.y, A[j].y, 0.5)); g.lineTo(mx(c.x, A[j].x, 0.96), mx(c.y, A[j].y, 0.96)); g.stroke(); }
+    g.globalAlpha = a * mx(0.75, 1, b); camino([...A, A[0]]); g.strokeStyle = 'rgba(8,10,14,0.55)'; g.lineWidth = mx(9, 14, b); g.stroke(); g.shadowColor = `rgba(80,200,255,${0.9 * b})`; g.shadowBlur = 16 * b; g.strokeStyle = '#D9F5FF'; g.lineWidth = mx(4, 6, b); g.stroke(); g.restore();
   }
-  function letra(t, l, a) {
-    const k = S.letra(t, l) * a, c = ancla(l.toUpperCase()); if (k <= 0.005 || !c) return; const e = golpe(t, T[l] - 0.05, 0.36, 0.3) * (1 + latido(t, T.comenta, 0.62, 0.05)), y = c.y - 26, R = 63;
-    reg('letra ' + l, c.x, y, 2 * R, 2 * R); g.save(); g.globalAlpha = k; g.translate(c.x, y); g.scale(e, e);
-    g.beginPath(); g.arc(0, 0, R, 0, 7); g.shadowColor = 'rgba(0,0,0,0.6)'; g.shadowBlur = 20; g.shadowOffsetY = 6; g.fillStyle = 'rgba(8,10,14,0.95)'; g.fill(); g.shadowColor = 'transparent';
-    g.beginPath(); g.arc(0, 0, R - 6, 0, 7); g.fillStyle = oro(-R, R); g.fill(); txt(l.toUpperCase(), 0, 37, 104, NEGRO, 400, 'center', 'Bebas'); g.restore();
+  function letra(t, l, i, a) {
+    const c = a > 0.005 && en(SITIO(l)); if (!c) return; const b = luzDe(t, l), t0 = T.donde + 0.16 + 0.09 * i, R = 56, x = c.x, y = c.y - 20; if (t < t0) return;
+    const e = golpe(t, t0, 0.32, 0.3) * mx(0.9, 1, b) * (1 + toque(t, T[l] - 0.05, 0.42, 0.13)) * (1 + latido(t, T.comenta + 0.1, 0.62, 0.05));
+    reg('letra ' + l, x, y, 2 * R, 2 * R); g.save(); g.globalAlpha = a * mx(0.86, 1, b); g.translate(x, y); g.scale(e, e);
+    g.beginPath(); g.arc(0, 0, R, 0, 7); g.shadowColor = 'rgba(0,0,0,0.6)'; g.shadowBlur = 20; g.shadowOffsetY = 6; g.fillStyle = 'rgba(8,10,14,0.95)'; g.fill(); g.shadowColor = 'transparent'; g.shadowBlur = 0; g.shadowOffsetY = 0;
+    if (b < 1) { g.beginPath(); g.arc(0, 0, R - 6, 0, 7); g.strokeStyle = 'rgba(217,245,255,0.75)'; g.lineWidth = 4; g.stroke(); txt(l.toUpperCase(), 0, 33, 92, '#D9F5FF', 400, 'center', 'Bebas'); }
+    if (b > 0) { g.globalAlpha = a * b; g.beginPath(); g.arc(0, 0, R - 6, 0, 7); g.fillStyle = oro(-R, R); g.fill(); txt(l.toUpperCase(), 0, 33, 92, NEGRO, 400, 'center', 'Bebas'); } g.restore();
   }
   function pregunta(t) {
-    const t0 = T.donde - 0.06, t1 = T.elite - 0.02, a = win(t, t0, t1); if (a <= 0.005) return;
-    for (const l of ['a', 'b', 'c']) sitio(t, l, win(t, T[l] - 0.05, t1)); for (const l of ['a', 'b', 'c']) letra(t, l, win(t, T[l] - 0.05, t1));
-    const u = e3(pr(t, T.a - 0.42, 0.4)), px = Math.round(mx(122, 82, u)), y = mx(520, 487, u);                 // entra grande y se encoge para dejar sitio a la A
-    capsula(540, y, '¿DÓNDE LO PONES?', { a, px, e: golpe(t, t0) });
-    const tc = T.comenta - 0.08; capsula(540, 1592, 'COMENTA', { a: win(t, tc, t1), px: 84, ic: 'bocadillo', e: golpe(t, tc) * (1 + latido(t, tc + 0.3, 0.5, 0.06)) });
+    const t1 = T.elite - 0.04, a = win(t, T.donde - 0.06, t1); if (a <= 0.005) return;
+    ['a', 'b', 'c'].forEach((l, i) => sitio(t, l, i, a)); ['a', 'b', 'c'].forEach((l, i) => letra(t, l, i, a));
+    const tq = T.a - 0.34; capsula(540, 482, '¿DÓNDE LO PONES?', { a: win(t, tq, t1), px: 74, e: golpe(t, tq, 0.3, 0.75) });   // cuando el subtítulo ya ha pasado a «A, B o C», la pregunta se queda escrita
+    const tc = T.comenta - 0.08; capsula(540, 1592, 'COMENTA TU LETRA', { a: win(t, tc, t1), px: 84, ic: 'bocadillo', e: golpe(t, tc) * (1 + latido(t, tc + 0.3, 0.5, 0.05)) });
   }
 
   // ---------------------------------------------------------------- 9 y 10 · la venta: la placa dorada de los cierres, los rayos del precio y «mándaselo»
@@ -217,26 +224,22 @@ export function makeRotulos(h) {
     g.save(); g.globalAlpha = a; g.translate(q.x, q.y); g.rotate(q.gi || 0); g.scale(q.e ?? 1, (q.e ?? 1) * (q.sy ?? 1)); rr(-w / 2, -alto / 2, w, alto, r); g.fillStyle = oro(-alto / 2, alto / 2); g.shadowColor = 'rgba(255,122,47,0.75)'; g.shadowBlur = 38 * (1 - (q.u || 0)); g.fill(); g.shadowBlur = 0;
     canto(w, alto, r, 5); const l = q.l || 1; g.scale(l, l); txt(s, 0, px * 0.36, px, '#160F05', 400, 'center', 'Bebas'); g.restore();
   }
-  // la cara de delante de una lama del poste (0: la que será ÉLITE BOMBEROS; 1: la que será TEMARIO) en pantalla, con su vuelco: mismas medidas y tiempos que gasolinera_poste.js
-  const LAMAS = [[4.4, 5.2, 0, 0.42], [3.45, 4.35, 0.1, 0.45]];
-  function lama(t, i) {
-    const O = h.SIT && h.SIT.POSTE; if (!O) return null; const [y0, y1, d, dur] = LAMAS[i], A = (O.a - 0.24) / 2, H = (y1 - y0) / 2 - 0.01, an = Math.PI * Math.pow(pr(t, TB.gira + d, dur), 1.8);
+  // la cara de delante de la lama del poste que será ÉLITE BOMBEROS, en pantalla y con su vuelco: mismas medidas y tiempos que gasolinera_poste.js
+  const LAMA = [4.4, 5.2, 0, 0.42];                                             // y0, y1, retraso sobre TB.gira y lo que tarda
+  function lama(t) {
+    const O = h.SIT && h.SIT.POSTE; if (!O) return null; const [y0, y1, d, dur] = LAMA, A = (O.a - 0.24) / 2, H = (y1 - y0) / 2 - 0.01, an = Math.PI * Math.pow(pr(t, TB.gira + d, dur), 1.8);
     const p = (x, y, a) => en(V(O.x + x * A, (y0 + y1) / 2 + y * H * Math.cos(a) - 0.051 * Math.sin(a), O.z + O.g / 2 - 0.085 + y * H * Math.sin(a) + 0.051 * Math.cos(a)));
     const I = p(-1, 0, 0), D = p(1, 0, 0), B = p(0, -1, 0), U = p(0, 1, 0), b = p(0, -1, an), u = p(0, 1, an); if (!I || !D || !B || !U || !b || !u) return null;
     return { x: (b.x + u.x) / 2, y: (b.y + u.y) / 2, w: Math.hypot(D.x - I.x, D.y - I.y), alto: B.y - U.y, gi: Math.atan2(D.y - I.y, D.x - I.x), sy: an > 1.75 ? 0 : (b.y - u.y) / (B.y - U.y) };
   }
-  // vuela de su sitio en la pantalla a la lama i (las dos a la vez, para no pisarse), llega cuando el poste empieza a girar y se vuelca con ella (al ponerse de canto ya se ve la de verdad)
-  function aLama(t, i, x, y, w, alto) {
-    const L = lama(t, i), u = e3(pr(t, TB.gira - 0.42, 0.42)); if (!L || u <= 0) return { x, y, w, alto, u: 0 }; const W = mx(w, L.w, u);
+  // vuela de su sitio en la pantalla a su lama, llega cuando el poste empieza a girar y se vuelca con ella (al ponerse de canto ya se ve la de verdad)
+  function aLama(t, x, y, w, alto) {
+    const L = lama(t), u = e3(pr(t, TB.gira - 0.42, 0.42)); if (!L || u <= 0) return { x, y, w, alto, u: 0 }; const W = mx(w, L.w, u);
     return { x: mx(x, L.x, u), y: mx(y, L.y, u), w: W, alto: mx(alto, L.alto, u), l: W / w * mx(1, 1.06, u), gi: L.gi * u, sy: L.sy, u };
   }
   function venta(t) {
-    const t0 = T.elite - 0.04, tt = T.todo - 0.06;
-    if (t > tt && t < T.precio) {
-      const s = 'El temario completo', px = 50, q = aLama(t, 1, 540, 690, ancho(s, px, 'Inter', 800) + 1.2 * px, px * 1.52), a = q.sy === undefined || q.sy > 0.03 ? sm(tt, tt + 0.09, t) : 0, e = golpe(t, tt, 0.26, 0.75);
-      if (a > 0.005) { reg(s, q.x, q.y, q.w, q.alto * (q.sy ?? 1)); g.save(); g.globalAlpha = a; g.translate(q.x, q.y); g.rotate(q.gi || 0); g.scale(e, e * (q.sy ?? 1)); rr(-q.w / 2, -q.alto / 2, q.w, q.alto, mx(px * 0.76, 10, q.u)); const c = sm(0.15, 0.75, q.u); g.fillStyle = `rgba(${mx(8, 196, c)},${mx(10, 22, c)},${mx(14, 28, c)},${mx(0.84, 1, sm(0, 0.5, q.u))})`; g.fill(); if (c > 0) { g.globalAlpha = a * c; canto(q.w, q.alto, mx(px * 0.76, 10, q.u), 5); g.globalAlpha = a; } const l = q.l || 1; g.scale(l, l); txt(s, 0, px * 0.36, px, '#FFFFFF', 800, 'center', 'Inter'); g.restore(); }
-    }
-    if (t > t0 && t < T.precio) { const s = 'ÉLITE BOMBEROS', px = 126, q = aLama(t, 0, 540, 556, ancho(s, px) + 0.84 * px, px * 1.36); q.e = golpe(t, t0, 0.4, 0.5); placaOro(q, s, px, q.sy === undefined || q.sy > 0.03 ? sm(t0, t0 + 0.09, t) : 0); }
+    const t0 = T.elite - 0.04;
+    if (t > t0 && t < T.precio) { const s = 'ÉLITE BOMBEROS', px = 126, q = aLama(t, 540, 556, ancho(s, px) + 0.84 * px, px * 1.36); q.e = golpe(t, t0, 0.4, 0.5); placaOro(q, s, px, q.sy === undefined || q.sy > 0.03 ? sm(t0, t0 + 0.09, t) : 0); }
     // el precio: el marco de los dígitos se enciende y, al clavarse el 75, sale una onda con rayos cortos a los dos lados del poste (nada por encima de sus letras)
     const tp = T.precio - 0.1, tc = TB.clava - 0.02, O = h.SIT && h.SIT.POSTE;
     if (O && t > tp && t < tc + 0.7) {
@@ -246,7 +249,7 @@ export function makeRotulos(h) {
       const u = pr(t, tc, 0.5); if (u > 0 && u < 1) for (const sg of [-1, 1]) for (let j = -2; j <= 2; j++) { const an = j * 0.3, d = 0.12 + 0.34 * eO(u), l = (j % 2 ? 0.2 : 0.3) * (1 - u) + 0.02, P = d => X(sg * (1.17 + d * Math.cos(an)), j * 0.26 + d * Math.sin(an)), A = P(d), B = P(d + l); if (A && B) { g.save(); g.globalAlpha = 1 - u * u; raya(A, B, 1, ORO, 13 * (1 - u) + 4); g.restore(); } }
     }
     const tm = T.mandaselo - 0.06, f = T.end + 1, am = win(t, tm, f); if (am <= 0.005) return;
-    placaOro({ x: 540, y: 500, e: golpe(t, tm + 0.1, 0.34) }, 'ÉLITE BOMBEROS · 75 €', 76, win(t, tm + 0.1, f));
+    const tp2 = T.mandaselo + 1.1; placaOro({ x: 540, y: 500, e: golpe(t, tp2, 0.34) }, 'ÉLITE BOMBEROS · 75 €', 96, win(t, tp2, f)); pastilla(540, 616, 'Temario completo · Enlace en la bio', 44, win(t, tp2 + 0.12, f), golpe(t, tp2 + 0.12, 0.26, 0.75));   // sale cuando el poste, que ya lo dice en grande, se va del cuadro
     capsula(540, 1500, 'MÁNDASELO', { a: am, px: 126, modo: 'oro', ic: 'movil', e: golpe(t, tm, 0.36, 0.5) * (1 + latido(t, tm + 0.5, 0.7, 0.035)) });
   }
 
@@ -254,9 +257,9 @@ export function makeRotulos(h) {
     g.save(); g.globalAlpha = 1;
     pavo(t, T.pavo - 0.08, TB.reb0, T.llama + 0.1);
     tu(t, T.esta - 0.06, TB.reb0, { lat: T.protegerte });
-    suelo(t); agua(t); grados(t); trampa(t); alias(t);
-    pavo(t, T.pavo2 - 0.04, T.fuego2 - 0.05, T.pavo2 + 0.12);
-    detras(t); pregunta(t); tu(t, T.fuego2 + 0.1, T.elite - 0.02, { px: 60, sep: 46 });
+    suelo(t); agua(t); grados(t); ojo(t); pavo(t, T.alias - 0.05, T.pavo2 - 0.04, -9, { px: 66, dx: 232, modo: 'negra', num: 1, deja: 1 }); alias(t);
+    pavo(t, T.pavo2 - 0.04, T.fuego2 - 0.05, T.pavo2 + 0.16, { dx: 232, releva: 0.75 });
+    detras(t); pregunta(t); tu(t, T.fuego2 + 0.1, T.elite - 0.04, { px: 60, lado: 132 });
     venta(t); g.restore();
   }
   return { dibujar };

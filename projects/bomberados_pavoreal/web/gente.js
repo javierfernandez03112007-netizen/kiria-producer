@@ -60,7 +60,8 @@ export async function makeGente(THREE, R, { scene, S, T, M }) {
     P.G.updateMatrixWorld(true); return P;
   }
   // mezcla de dos posturas (las pisadas y las rodillas en el suelo se dan aparte: no se mezclan)
-  const mez = (a, b, k, lado = 0) => k <= 0 ? a : k >= 1 ? b : { ...b, x: mx(a.x, b.x, k), z: mx(a.z, b.z, k), y: mx(a.y, b.y, k), yaw: lado ? mx(a.yaw, a.yaw + ((((b.yaw - a.yaw) * lado % TAU) + TAU) % TAU) * lado, k) : gir(a.yaw, b.yaw, k), pel: lerpA(a.pel, b.pel, k), tro: lerpA(a.tro, b.tro, k),
+  const giro = (a, b, k, lado) => (lado ? mx(a, a + ((((b - a) * lado % TAU) + TAU) % TAU) * lado, k) : gir(a, b, k));
+  const mez = (a, b, k, lado = 0) => k <= 0 ? a : k >= 1 ? b : { ...b, x: mx(a.x, b.x, k), z: mx(a.z, b.z, k), y: mx(a.y, b.y, k), yaw: giro(a.yaw, b.yaw, k, lado), pel: lerpA(a.pel, b.pel, k), tro: lerpA(a.tro, b.tro, k),
     cab: lerpA(a.cab || [0, 0, 0], b.cab || [0, 0, 0], k), pies: k < 0.5 ? a.pies : b.pies, rods: [...(a.rods || []).map(r => ({ ...r, w: r.w * (1 - k) })), ...(b.rods || []).map(r => ({ ...r, w: r.w * k }))], mx: [a, b, k],
     L: [[1, (P, s) => brazo(P, s, a.L)], [k, (P, s) => brazo(P, s, b.L)]], R: [[1, (P, s) => brazo(P, s, a.R)], [k, (P, s) => brazo(P, s, b.R)]] };
   // pies: plano en un sitio, de rodilla (la punta de la bota apoyada detrás) y el paso de uno a otro (k 0–1)
@@ -84,6 +85,11 @@ export async function makeGente(THREE, R, { scene, S, T, M }) {
     const k = alt(P), g = sg(s), Q = P._qCuerpo('spine01'); P.girar(`clavicle.${s}`, 0, -0.12 * g, 0.24 * g);
     const h = P._local('head').add(V(0, 0.1 * k, 0.05 * k)), W = h.clone().add(V((-0.085 + fuera) * g * k, (0.075 + alto) * k, 0.235 * k).applyQuaternion(Q.slerp(ID, 0.35)));
     P.ik(s, W, V(1.1 * g, -0.12, 0.35)); P._mano(s, V(-0.75 * g, 0.55, 0.12), V(0.1 * g, 0.1, 1)); P.puño(s, 0.4);
+  };
+  // se cubre la cara con el ANTEBRAZO, cruzado delante de los ojos: el codo fuera y alto, la mano hacia la sien contraria (de lejos, un brazo delante de la máscara; nunca «manos arriba»)
+  const cubre = (alto = 0, mas = 0) => (P, s) => {
+    const k = alt(P), g = sg(s), Q = P._qCuerpo('spine01').slerp(ID, 0.3), h = P._local('head').add(V(0, 0.075 * k, 0.03 * k).applyQuaternion(P._qCuerpo('head')));
+    P.girar(`clavicle.${s}`, 0, -0.22 * g, 0.2 * g); P.ik(s, h.add(V((-0.055 + mas) * g * k, (0.03 + alto) * k, 0.225 * k).applyQuaternion(Q)), V(1.0 * g, 0.12, 0.25).applyQuaternion(Q)); P._mano(s, V(-1 * g, 0.16, -0.1).applyQuaternion(Q), V(0.05 * g, -0.35, 1).applyQuaternion(Q)); P.puño(s, 0.62);
   };
   // agarrado a una barra: el puño en p, eje e (mundo)
   const agarra = (p, e, cierra = 0.86, suelto = 0, estira = 0) => (P, s) => {
@@ -159,8 +165,8 @@ export async function makeGente(THREE, R, { scene, S, T, M }) {
   }
   const bom = (cuerpo, casco, semilla, suciedad) => { const P = R.bombero({ era: false, traje: 'arena', cuerpo, casco, visera: false, guantes: 0x4a4034 }); vestir(P, { era: true, casco, semilla, suciedad }); P.sem = semilla; verdugo(P); rotula(P); G.add(P.G); return P; };
   const B1 = bom('hombre_alto', 0xf2c21a, 2, 0.7), B2 = bom('hombre', 0xa81d16, 3, 0.8), B3 = bom('hombre_ancho', 0xf2c21a, 5, 0.6);
-  const CUR = [{ seed: 11, cuerpo: 'hombre', manga: 'corta', abrigo: false, arriba: 0x2f6d9a, abajo: 0x6b6151, zapatos: 0xe9e9e6 }, { seed: 4, cuerpo: 'mujer', manga: 'corta', abrigo: false, arriba: 0xd8d2c6, abajo: 0x2b3954, zapatos: 0xe9e9e6 },
-    { seed: 7, cuerpo: 'hombre_ancho', manga: 'corta', abrigo: false, arriba: 0x9b3a30, abajo: 0x3a3a3c, zapatos: 0x1c1c1c }, { seed: 19, cuerpo: 'mujer', manga: 'corta', abrigo: false, arriba: 0xc9a13c, abajo: 0x4a5568, zapatos: 0xd8d4cc }].map(o => { const P = R.curioso(o); P.sem = o.seed; G.add(P.G); return P; });
+  const CUR = [{ seed: 11, cuerpo: 'hombre', manga: 'larga', abrigo: true, arriba: 0x2c5878, abajo: 0x6b6151, zapatos: 0xe9e9e6 }, { seed: 4, cuerpo: 'mujer', manga: 'larga', abrigo: false, arriba: 0xc9c2b4, abajo: 0x2b3954, zapatos: 0xe9e9e6 },
+    { seed: 7, cuerpo: 'hombre_ancho', manga: 'larga', abrigo: false, arriba: 0x8a352c, abajo: 0x3a3a3c, zapatos: 0x1c1c1c }, { seed: 19, cuerpo: 'mujer', manga: 'larga', abrigo: true, arriba: 0x9c7f35, abajo: 0x4a5568, zapatos: 0xd8d4cc }].map(o => { const P = R.curioso(o); P.sem = o.seed; if (P.movil) P.movil.visible = false; G.add(P.G); return P; });
 
   // ================================================================ TÚ
   const at = (p, q) => Math.atan2(q[0] - p[0], q[1] - p[1]), k1 = alt(B1), v2 = a => ({ x: a[0], z: a[1] });
@@ -171,18 +177,19 @@ export async function makeGente(THREE, R, { scene, S, T, M }) {
 
   // --- 1 · agachado en P1, detrás de la cola de agua
   const r1 = arrodilla(B1, 'R', P1, -0.13, 0.05, -0.08), l1 = { ...pie(P1, 0.17, 0.5, 0.14), ab: 0.12 };
-  const VISTA1 = [[-9, F.cen], [0.15, F.izq], [TB.copa + 0.05, F.copa, 0.22], [T.gasolina, F.agua, 0.6], [T.solo, F.tubo, 0.5], [T.pavo + 0.2, F.agua, 0.6], [T.llama - 0.1, F.izq, 0.5], [T.verdad - 0.1, F.der, 0.6], [T.esta - 0.15, F.agua, 0.5], [T.protegerte - 0.42, F.copa, 0.3]];
+  const VISTA1 = [[-9, F.cen], [0.15, F.izq], [TB.copa + 0.05, F.copa, 0.22], [T.gasolina, F.agua, 0.6], [T.solo, F.tubo, 0.5], [T.pavo + 0.2, F.agua, 0.6], [T.llama - 0.1, F.izq, 0.5], [T.verdad - 0.1, F.der, 0.6], [T.esta - 0.05, F.agua, 0.5], [T.protegerte - 0.35, V(3.4, 5.6, 0), 0.8]];
   function enP1(t, r) {
-    const calor = Math.max(sube(t, TB.copa, T.gasolina + 0.25, 0.16, 0.6), 0.9 * sube(t, T.verdad + 0.32, T.esta + 0.15, 0.3, 0.5)), enc = Math.max(0.75 * sube(t, TB.copa, TB.copa + 0.7, 0.14, 0.8), sm(T.protegerte - 0.3, T.protegerte - 0.06, t)), esc = Math.max(calor, enc);
+    const calor = Math.max(sube(t, TB.copa, T.gasolina + 0.25, 0.16, 0.6), 0.9 * sube(t, T.verdad + 0.32, T.esta + 0.15, 0.3, 0.5)), enc = 0.75 * sube(t, TB.copa, TB.copa + 0.7, 0.14, 0.8), esc = Math.max(calor, enc), sereno = sm(T.esta + 0.05, T.protegerte - 0.1, t);
     const [x, z] = del(P1, 0.03 + 0.018 * on(r, 1, 0.13) + 0.03 * sube(t, T.llama, T.verdad, 0.6, 0.6), -0.06 - 0.16 * enc + 0.012 * on(r, 2, 0.21)), re = Math.sin(r * TAU / 2.6), gira = 0.2 * (sube(t, T.llama, T.verdad, 0.5, 0.6) - sube(t, T.verdad, T.esta, 0.5, 0.5));
-    return { x, z, yaw: P1.yaw, y: 0.5, pel: [0.2 + 0.16 * enc, 0.04 * on(r, 4, 0.09) + 0.3 * gira, 0.02 * on(r, 5, 0.12)], tro: [0.34 + 0.34 * enc + 0.014 * re, 0.05 * on(r, 6, 0.1) + 0.7 * gira, 0.03 * on(r, 7, 0.15)], cab: [0.16 * enc, 0, 0.04 * on(r, 8, 0.17)],
-      pies: { L: l1, R: r1.pie }, rods: [r1.rod], mira: VISTA1, L: [[1, enRodilla('L')], [esc, escudo(0.02 * on(r, 9, 0.5))]], R: [[1, enRodilla('L', 0.62, 0.125, -0.05)], [enc, escudo(0.07, 0.03)]] };
+    return { x, z, yaw: P1.yaw, y: 0.5, pel: [0.2 + 0.16 * enc - 0.05 * sereno, 0.04 * on(r, 4, 0.09) + 0.3 * gira, 0.02 * on(r, 5, 0.12)], tro: [0.34 + 0.34 * enc - 0.17 * sereno + 0.014 * re, 0.05 * on(r, 6, 0.1) + 0.7 * gira, 0.03 * on(r, 7, 0.15)], cab: [0.16 * enc, 0, 0.04 * on(r, 8, 0.17)],
+      pies: { L: l1, R: r1.pie }, rods: [r1.rod], mira: VISTA1, L: [[1, enRodilla('L')], [esc, cubre(0.015 * on(r, 9, 0.5))]], R: [[1, enRodilla('L', 0.62, 0.125, -0.05)]] };
   }
 
   // --- 2 · la cinta: de PD a P1 a la carrera; en el rebobinado se pasa al revés
-  const c0 = [PD.x + 0.06, PD.z + 0.1], C1 = camino(ritmo([c0, [mx(c0[0], P1.x, 0.18), mx(c0[1], P1.z, 0.22)], [mx(c0[0], P1.x, 0.62), mx(c0[1], P1.z, 0.66)], [P1.x, P1.z]], 0, 1.75, 1.6, 1.7), B1.info.H);
-  const dRe = 0.57, CIN = [[-1, 2.35], [0, 2.35], [0.09, 1.72], [0.36, 0.14], [0.55, -0.55], [2, -0.55]],     // [s desde que empieza el rebobinado, s de la cinta]: se levanta, corre y se arrodilla
-    tau = t => { let s = 0; for (let j = -3; j <= 3; j++) { const u = t - TB.reb0 + j * 0.009; let i = 0; while (CIN[i + 1][0] < u && i < CIN.length - 2) i++; s += mx(CIN[i][1], CIN[i + 1][1], (u - CIN[i][0]) / (CIN[i + 1][0] - CIN[i][0])); } return s / 7; };
+  const c0 = [PD.x + 0.06, PD.z + 0.1], f1 = [P1.x - 0.42, P1.z - 0.62], C1 = camino(ritmo([c0, [mx(c0[0], f1[0], 0.18), mx(c0[1], f1[1], 0.22)], [mx(c0[0], f1[0], 0.64), mx(c0[1], f1[1], 0.66)], f1], 0, 1.75, 1.6, 1.7), B1.info.H);     // se para un paso antes de P1, a la izquierda: al pasarla al revés, se levanta y se vuelve sin salirse del cuadro
+  const dRe = (() => { for (let u = 0.5; u < TB.reb1 - TB.reb0; u += 1 / 480) if (S.alza(TB.reb0 + u) > 0.012) return u; return TB.reb1 - TB.reb0 - 0.05; })();     // tiene que estar de rodillas, con la mano en el asa, cuando el aparato empieza a subir
+  const CIN = [[-3, 2.35], [0, 2.35], [0.05, 2.33], [0.4, 1.6], [0.79, 0.16], [1, -0.55], [4, -0.55]],     // [parte del rebobinado, s de la cinta]: se levanta y se vuelve, corre de espaldas y se arrodilla
+    tau = t => { let s = 0; for (let j = -3; j <= 3; j++) { const u = (t - TB.reb0 + j * 0.011) / dRe; let i = 0; while (CIN[i + 1][0] < u && i < CIN.length - 2) i++; s += mx(CIN[i][1], CIN[i + 1][1], cl((u - CIN[i][0]) / (CIN[i + 1][0] - CIN[i][0]))); } return s / 7; };
   const r2 = arrodilla(B1, 'L', PD, 0.15, 0.03, 0.12), d2 = { ...pie(PD, -0.25, 0.36, -0.42), ab: 0.1 };
   function enPD(t) {                                               // de rodillas junto al aparato: la izquierda en el asa, la derecha en la rodilla
     const u = S.alza(t), [p, e] = asa(t), r = t, sol = sm(TB.suelta, TB.suelta + 0.14, t), [x, z] = del(PD, 0.02 + 0.03 * (1 - u), mx(0.1, -0.04, u)), g = sm(TB.pon - 0.02, TB.pon + 0.1, t) * (1 - sm(TB.pon + 0.1, TB.pon + 0.35, t));
@@ -192,23 +199,28 @@ export async function makeGente(THREE, R, { scene, S, T, M }) {
   function cinta(t) {
     const w = tau(t), q = marcha(B1, C1, w); q.mira = [[-9, V(-3, 1.2, 12)]];
     if (w < 0.42) { const k = 1 - sm(-0.5, 0.42, w), a = enPD(t), m = mez(q, a, k); m.pies = { L: paso(r2.pie, q.pies.L, pr(w, -0.42, 0.3)), R: paso(d2, q.pies.R, pr(w, -0.2, 0.25)) }; m.rods = [{ ...r2.rod, w: 1 - sm(-0.5, -0.3, w) }]; m.y = mx(q.y, 0.6, k); m.tro = [m.tro[0] + 0.3 * k * (1 - k) * 4 * 0.6, m.tro[1], m.tro[2]]; return m; }     // sale de la rodilla ya corriendo, sin ponerse firme
-    if (w > 1.6) { const k = e3(pr(w, 1.6, 0.72)), a = enP1(TB.reb0, TB.reb0), m = mez(q, a, k, -1); m.pies = { L: paso(q.pies.L, l1, pr(w, 1.75, 0.28)), R: paso(q.pies.R, r1.pie, pr(w, 1.98, 0.32)) }; m.rods = [{ ...r1.rod, w: sm(2.05, 2.32, w) }]; m.y = mx(q.y, 0.52, k); return m; }
+    if (w > 1.42) { const k = sm(1.56, 2.34, w), a = enP1(TB.reb0, TB.reb0), m = mez(q, a, k, -1); m.yaw = giro(q.yaw, a.yaw, sm(1.42, 2.12, w), -1); m.pies = { L: paso(q.pies.L, l1, pr(w, 1.62, 0.36)), R: paso(q.pies.R, r1.pie, pr(w, 1.86, 0.36)) }; m.rods = [{ ...r1.rod, w: sm(2.08, 2.33, w) }]; m.y = mx(q.y, 0.52, k); return m; }     // al revés: primero se incorpora, de espaldas, y luego se vuelve
     return q;
   }
 
-  // --- 3 · suelta el asa, se levanta y retrocede hasta PR (la marcha hacia delante, pasada al revés); pide agua al camión
-  const D3 = TB.abre - TB.suelta, S3 = [PD.x + 0.1, PD.z + 0.16], C2 = camino([[0, ...SITIOS.PR], [0.62 * D3 + Math.min(0.1, 0.06 * D3), ...S3]], B1.info.H, { paso: 0.8 }), t3a = TB.suelta + 0.3 * D3, t3 = t => C2.t1 - (t - t3a), f20 = marcha(B1, C2, -1).pies, t3b = t3a + C2.t1;
-  const PR = { ...v2(SITIOS.PR), yaw: C2.en(0).ru };
+  // --- 3 · suelta el asa y se levanta con peso: la mano en la rodilla, primero sube la cadera y luego se endereza; retrocede hasta PR (la marcha hacia delante, pasada al revés) y pide agua al de la bomba
+  const D3 = TB.abre - TB.suelta, dA = cl(0.45 * D3, 0.5, 0.72), PR0 = [0.95, 1.9], S3 = [PD.x + 0.1, PD.z + 0.16], t3a = TB.suelta + dA, C2 = camino([[0, ...PR0], [TB.abre + 0.12 - t3a, ...S3]], B1.info.H, { paso: 0.8 }), t3 = t => C2.t1 - (t - t3a), f20 = marcha(B1, C2, -1).pies;
+  const PR = { ...v2(PR0), yaw: C2.en(0).ru };
   function aPR(t) {
-    const w = t3(t), q = marcha(B1, C2, w), pide = sm(TB.suelta + 0.5 * D3, TB.suelta + 0.74 * D3, t), lat = sm(TB.suelta + 0.45 * D3, TB.suelta + 0.75 * D3, t), al = Math.sin((t - TB.suelta) * TAU * 1.5);
-    q.mira = [[-9, V(0, 0.2, 0.1)], [TB.suelta + 0.4 * D3, F.camion, 0.35], [TB.abre + 0.02, F.tubo, 0.2]]; q.tro = [q.tro[0], q.tro[1] - 0.45 * lat, q.tro[2]]; q.R = [...q.R, [pide, alzado(0.24 + 0.1 * al, 0.1, 0.14 + 0.05 * al)]];
-    if (t < t3a + 0.12) { const k = 1 - e3(pr(t, TB.suelta + 0.04, t3a + 0.08 - TB.suelta)), a = enPD(t), m = mez(q, a, k); m.pies = { L: paso(r2.pie, q.pies.L, pr(t, TB.suelta + 0.35 * (t3a - TB.suelta), 0.62 * (t3a - TB.suelta))), R: paso(d2, q.pies.R, pr(t, TB.suelta + 0.75 * (t3a - TB.suelta), 0.4 * (t3a - TB.suelta))) };
-      m.rods = [{ ...r2.rod, w: 1 - sm(TB.suelta + 0.1, TB.suelta + 0.1 + 0.4 * (t3a - TB.suelta), t) }]; m.y = mx(q.y, 0.58, k); return m; }
+    const w = t3(t), q = marcha(B1, C2, w), u = (t - TB.suelta) / dA, pide = sm(t3a + 0.08, t3a + 0.4, t), lat = sm(t3a + 0.02, t3a + 0.45, t), al = Math.sin((t - TB.suelta) * TAU * 1.5);
+    q.mira = [[-9, V(0, 0.2, 0.1)], [t3a - 0.06, F.camion, 0.35], [TB.abre + 0.02, F.tubo, 0.2]]; q.tro = [q.tro[0], q.tro[1] - 0.45 * lat, q.tro[2]]; q.R = [...q.R, [pide, alzado(0.24 + 0.1 * al, 0.1, 0.14 + 0.05 * al)]];
+    if (u < 1.25) {
+      const a = enPD(t), k = sm(0.34, 1.2, u), m = { ...mez(a, q, k) }, kx = sm(0.12, 1.0, u), at0 = TB.suelta;
+      m.x = mx(a.x, q.x, kx); m.z = mx(a.z, q.z, kx); m.yaw = gir(a.yaw, q.yaw, sm(0.4, 1.15, u)); m.y = mx(0.54, q.y, sm(0.14, 1.02, u)); m.rods = [{ ...r2.rod, w: 1 - sm(0.12, 0.36, u) }];
+      m.pies = { L: paso(r2.pie, q.pies.L, pr(t, at0 + 0.2 * dA, 0.44 * dA), 0.05), R: paso(d2, q.pies.R, pr(t, at0 + 0.8 * dA, 0.45 * dA), 0.07) };
+      m.L = [[1, (P, s) => brazo(P, s, a.L)], [sm(0.16, 0.46, u), enRodilla('L', 0.52, 0.118, 0.02)], [sm(0.68, 1.1, u), (P, s) => brazo(P, s, q.L)]]; m.R = [[1, (P, s) => brazo(P, s, a.R)], [sm(0.66, 1.0, u), (P, s) => brazo(P, s, q.R)]];     // cada mano empuja en su pierna hasta que está casi de pie
+      return m;
+    }
     return q;
   }
 
   // --- 4 · sale el agua: se echa atrás, se tapa y mira cómo se abre la cola
-  const RT = [[0, 0, 0], [0.2, 0.42, 0.08], [0.27, 0.84, 0.13], [0.33, 1.24, 0.16]].map(([a, b, y]) => ({ x: PR.x + a, z: PR.z + b, yaw: PR.yaw + y })), PR2 = RT[3], t4 = [TB.abre + 0.02, TB.abre + 0.58, Math.max(TB.abre + 1.2, T.abanico - 0.2)], gR = RT.map((b, i) => (i ? { L: pie(b, 0.15, 0.1, 0.16), R: pie(b, -0.15, -0.12, -0.32) } : f20)), g0 = gR[3];     // recula en tres veces, sin dejar de mirar el agua
+  const RT = [[0, 0, 0], [0.5, 0.33, 0.06], [1.0, 0.66, 0.12], [1.44, 0.96, 0.16]].map(([a, b, y]) => ({ x: PR.x + a, z: PR.z + b, yaw: PR.yaw + y })), PR2 = RT[3], t4 = [TB.abre + 0.02, TB.abre + 0.58, Math.max(TB.abre + 1.2, T.abanico - 0.2)], gR = RT.map((b, i) => (i ? { L: pie(b, 0.15, 0.1, 0.16), R: pie(b, -0.15, -0.12, -0.32) } : f20)), g0 = gR[3];     // recula en tres veces, sin dejar de mirar el agua
   const VISTA4 = [[-9, F.tubo], [TB.abre + 0.25, F.agua, 0.5], [T.cola + 0.25, F.aguaI, 0.55], [T.abanico + 0.1, F.agua, 0.5], [T.abanico + 0.65, F.aguaD, 0.55], [T.proteccion + 0.1, V(-3, 2.6, 12), 0.4]];
   const recula = t => { const K = t4.map((a, i) => sm(a, a + [0.46, 0.62, 0.62][i], t)); return { mov: K.reduce((m, k) => Math.max(m, 4 * k * (1 - k)), 0), en: c => K.reduce((v, k, i) => v + (RT[i + 1][c] - RT[i][c]) * k, RT[0][c]) }; };
   function enPR(t) {
@@ -216,7 +228,7 @@ export async function makeGente(THREE, R, { scene, S, T, M }) {
     const { mov, en } = recula(t), pasos = (s, d) => t4.reduce((p, a, i) => paso(p, gR[i + 1][s], pr(t, a + (i ? d * 1.35 : d), i ? 0.3 : 0.25), 0.07), gR[0][s]);
     const q = { x: en('x') + 0.02 * on(t, 1, 0.16), z: en('z') + 0.04 * g, yaw: en('yaw'), y: 0.985 * k1 - 0.1 * g - 0.03 * mov, pel: [0.05 + 0.1 * g, 0.03 * on(t, 2, 0.12), 0.02 * on(t, 3, 0.14)], tro: [0.06 + 0.2 * g - 0.12 * ab + 0.05 * mov + 0.012 * re, 0.05 * on(t, 4, 0.11) + 0.3 * pu, 0.02 * on(t, 5, 0.13)], cab: [0.12 * g, 0, 0.03 * on(t, 6, 0.19)],
       pies: { L: pasos('L', 0.22), R: pasos('R', 0.01) }, rods: [], mira: VISTA4,
-      L: [[1, cuelga(0.12 + 0.05 * on(t, 7, 0.2), 0.36, 0.62)], [esc, escudo(0.03 + 0.02 * on(t, 8, 0.9))]], R: [[1, alzado(0.24, 0.1, 0.14)], [sm(TB.abre, TB.abre + 0.18, t), cuelga(0.05 * on(t, 9, 0.2), 0.24, 0.42)], [es2, escudo(0.02 + 0.015 * on(t, 10, 0.7), 0.05)], [pu, alzado(0.3, 0.05, 0.2)]] };
+      L: [[1, cuelga(0.12 + 0.05 * on(t, 7, 0.2), 0.36, 0.62)], [esc, cubre(0.015 * on(t, 8, 0.9))]], R: [[1, alzado(0.24, 0.1, 0.14)], [sm(TB.abre, TB.abre + 0.18, t), cuelga(0.05 * on(t, 9, 0.2), 0.24, 0.42)], [es2, cuelga(0.34, 0.55 + 0.04 * on(t, 10, 0.7), 0.8)], [pu, alzado(0.3, 0.05, 0.2)]] };
     const k0 = sm(TB.abre, TB.abre + 0.22, t); if (k0 >= 1) return q; const m = mez(aPR(t), q, k0); m.pies = q.pies; m.rods = []; return m;
   }
 
@@ -226,20 +238,20 @@ export async function makeGente(THREE, R, { scene, S, T, M }) {
   const C3 = camino(ritmo(pts5, t5a, t5b), B1.info.H, { salto: { t: cruce + 0.02, d: 0.3 } });
   // --- 6 · agachado en P2; 7 · el fuego nuevo, a su espalda: gira, medio se incorpora y busca dónde poner el pavo real
   const r6 = arrodilla(B1, 'R', P2, -0.13, 0.04, -0.06), l6 = { ...pie(P2, 0.17, 0.5, 0.12), ab: 0.1 };
-  const Y7 = [0, -2.45, -1.35, -1.9, -1.5].map(a => P2.yaw + a), tg = T.fuego2 + 0.15, P7 = { ...P2, x: P2.x + 0.05, z: P2.z - 0.2 }, b7 = (y, e = 1) => { const b = { x: P7.x, z: P7.z, yaw: y }; return { L: { ...pie(b, 0.19, 0.17 * e, 0.18), ab: 0.12 }, R: { ...pie(b, -0.19, -0.17 * e, -0.3), ab: 0.12 } }; }, Q7 = [b7(Y7[1]), b7(Y7[2], 0.8), b7(Y7[3], 0.9), b7(Y7[4], 0.8)];
-  const c2 = V(SITIOS.B2[0], 1.3, SITIOS.B2[1]), tY = [[tg + 0.03, 0.62], [T.a - 0.42, 0.46], [T.c - 0.3, 0.42], [T.contigo - 0.4, 0.5]];
-  const VISTA7 = [[-9, F.pinar], [T.es + 0.4, F.agua, 0.5], [T.pavo2 + 0.1, V(-2.4, 13, 8), 0.4], [tg - 0.02, F.nuevo, 0.24], [tg + 0.75, F.nuevoD, 0.35], [T.donde - 0.1, F.nuevoI, 0.45], [T.a - 0.4, F.A, 0.34], [T.b - 0.18, F.B, 0.26], [T.c - 0.2, F.C, 0.28], [T.comenta + 0.35, F.nuevo, 0.4], [T.elite + 0.3, F.nuevoD, 0.6], [T.todo + 0.4, F.nuevo, 0.6], [T.mandaselo - 0.2, F.nuevoI, 0.6], [T.contigo - 0.3, c2, 0.4]];
+  const Y7 = [0, -2.45, -3.0, -1.35, -1.9, -1.5].map(a => P2.yaw + a), tg = T.fuego2 + 0.15, P7 = { ...P2, x: P2.x + 0.05, z: P2.z - 0.2 }, b7 = (y, e = 1) => { const b = { x: P7.x, z: P7.z, yaw: y }; return { L: { ...pie(b, 0.19, 0.17 * e, 0.18), ab: 0.12 }, R: { ...pie(b, -0.19, -0.17 * e, -0.3), ab: 0.12 } }; }, Q7 = [b7(Y7[1]), b7(Y7[2], 0.85), b7(Y7[3], 0.8), b7(Y7[4], 0.9), b7(Y7[5], 0.8)];
+  const c2 = V(SITIOS.B2[0], 1.3, SITIOS.B2[1]), tY = [[tg + 0.03, 0.62], [T.donde + 0.12, 0.52], [T.a - 0.68, 0.62], [T.c - 0.3, 0.42], [T.contigo - 0.4, 0.5]];
+  const VISTA7 = [[-9, F.pinar], [T.es + 0.4, F.agua, 0.5], [T.pavo2 + 0.1, V(-2.4, 13, 8), 0.4], [tg - 0.02, F.nuevo, 0.24], [tg + 0.75, F.nuevoD, 0.35], [T.donde - 0.1, F.nuevoI, 0.45], [T.donde + 0.42, V(-4.5, 0, 24), 0.35], [T.donde + 0.85, V(3, 0, 23.5), 0.4], [T.a - 0.42, F.A, 0.34], [T.b - 0.18, F.B, 0.26], [T.c - 0.2, F.C, 0.28], [T.comenta + 0.35, F.nuevo, 0.4], [T.elite + 0.3, F.nuevoD, 0.6], [T.todo + 0.4, F.nuevo, 0.6], [T.mandaselo - 0.2, F.nuevoI, 0.6], [T.contigo - 0.3, c2, 0.4]];
   function enP2(t) {
     const re = Math.sin(t * TAU / 2.6), [x, z] = del(P2, 0.02 + 0.015 * on(t, 1, 0.14), -0.08);
     const a = { x, z, yaw: P2.yaw, y: 0.5, pel: [0.22, 0.03 * on(t, 2, 0.1), 0], tro: [0.36 + 0.012 * re, 0.05 * on(t, 3, 0.1), 0.02 * on(t, 4, 0.13)], cab: [0, 0, 0.03 * on(t, 5, 0.17)], pies: { L: l6, R: r6.pie }, rods: [r6.rod], mira: VISTA7, L: [[1, enRodilla('L')]], R: [[1, enRodilla('L', 0.62, 0.125, -0.05)]] };
     if (t < tg - 0.02) return a;
     // la cabeza va delante, luego los hombros, la cadera y al final los pies
     let yaw = Y7[0], tu = 0; tY.forEach(([t0, d], i) => { const D = Y7[i + 1] - Y7[i]; yaw += D * sm(t0, t0 + d, t); tu += 0.15 * D * (sm(t0 - 0.05, t0 + 0.25 * d, t) - sm(t0 + 0.4 * d, t0 + 1.1 * d, t)); });
-    const pasos = (s, l) => tY.reduce((p, [t0, d], i) => paso(p, Q7[i][s], pr(t, t0 + d * (s === 'L' ? 0.08 : 0.5), 0.27)), l), su = sm(tg + 0.05, tg + 0.55, t), sus = sube(t, tg, tg + 0.45, 0.14, 0.7), du = sube(t, T.donde - 0.12, T.a - 0.8, 0.32, 0.35);
-    const kAB = sm(T.b - 0.2, T.b + 0.02, t), sAB = sube(t, T.a - 0.3, T.c - 0.3, 0.26, 0.3), sC = sube(t, T.c - 0.22, T.comenta + 0.15, 0.26, 0.45), sN = sube(t, T.comenta + 0.7, T.elite + 0.3, 0.35, 0.5), sT = sube(t, T.contigo - 0.15, T.contigo + 1.3, 0.35, 0.5);
-    return { x: mx(x, P7.x, su) + 0.02 * on(t, 6, 0.17), z: mx(z, P7.z, su), yaw, y: mx(0.5, 0.8 * k1, su) - 0.05 * sus + 0.05 * Math.max(du, sT), pel: [mx(0.22, 0.2, su), 0.05 * on(t, 2, 0.1), 0], tro: [mx(0.36, 0.3, su) + 0.1 * sus - 0.1 * Math.max(du, sT) + 0.012 * re, 0.08 * on(t, 3, 0.12) + tu + 0.16 * sAB - 0.16 * sC, 0.02 * on(t, 4, 0.13)], cab: [0, 0, 0.03 * on(t, 5, 0.17) + 0.09 * du * Math.sin((t - T.donde) * 4.2)],
+    const pasos = (s, l) => tY.reduce((p, [t0, d], i) => paso(p, Q7[i][s], pr(t, t0 + d * (s === 'L' ? 0.08 : 0.5), 0.27)), l), su = sm(tg + 0.05, tg + 0.55, t), sus = sube(t, tg, tg + 0.45, 0.14, 0.7), du = sube(t, T.donde - 0.12, T.a - 0.62, 0.32, 0.34);
+    const kAB = sm(T.b - 0.2, T.b + 0.02, t), sAB = sube(t, T.a - 0.4, T.c - 0.3, 0.32, 0.3), sC = sube(t, T.c - 0.22, T.comenta + 0.15, 0.26, 0.45), sN = sube(t, T.comenta + 0.7, T.elite + 0.3, 0.35, 0.5), sT = sube(t, T.contigo - 0.15, T.contigo + 1.3, 0.35, 0.5);
+    return { x: mx(x, P7.x, su) + 0.02 * on(t, 6, 0.17) + 0.05 * du * Math.sin((t - T.donde) * 3.1), z: mx(z, P7.z, su), yaw, y: mx(0.5, 0.8 * k1, su) - 0.05 * sus + 0.05 * Math.max(du, sT), pel: [mx(0.22, 0.2, su), 0.05 * on(t, 2, 0.1), 0], tro: [mx(0.36, 0.3, su) + 0.1 * sus - 0.1 * Math.max(du, sT) + 0.012 * re, 0.08 * on(t, 3, 0.12) + tu + 0.16 * sAB - 0.16 * sC, 0.02 * on(t, 4, 0.13)], cab: [0, 0, 0.03 * on(t, 5, 0.17) + 0.09 * du * Math.sin((t - T.donde) * 4.2)],
       pies: { L: pasos('L', l6), R: pasos('R', r6.pie) }, rods: [{ ...r6.rod, w: 1 - sm(tg, tg + 0.22, t) }], mira: VISTA7,
-      L: [[1, enRodilla('L')], [sm(tg, tg + 0.18, t), escudo(0.02, 0.03)], [sm(tg + 0.65, tg + 1.15, t), enRodilla('L', 0.7)], [du, duda], [sAB, senala(F.A.clone().lerp(F.B, kAB))]],
+      L: [[1, enRodilla('L')], [sm(tg, tg + 0.18, t), cubre()], [sm(tg + 0.65, tg + 1.15, t), enRodilla('L', 0.7)], [du, duda], [sAB, senala(F.A.clone().lerp(F.B, kAB))]],
       R: [[1, enRodilla('L', 0.62, 0.125, -0.05)], [su, cuelga(0.2, 0.32, 0.55)], [du, duda], [sC, senala(F.C)], [sN, senala(F.nuevo)], [sT, tiende(c2)]] };
   }
   function corriendo(t) {
@@ -253,53 +265,64 @@ export async function makeGente(THREE, R, { scene, S, T, M }) {
     pon(B1, q, t);
   }
 
-  // ================================================================ B2 y B3, junto a los surtidores
-  const comp = (P, sitio, o) => {
-    const b = { ...v2(sitio), yaw: at(sitio, o.hacia) }, m = o.rod === 'R' ? -1 : 1, otro = o.rod === 'R' ? 'L' : 'R', r = arrodilla(P, o.rod, b, 0.13 * m, 0.04, 0.07 * m), l = { ...pie(b, -0.17 * m, 0.49, -0.12 * m), ab: 0.1 }, k = alt(P), t0 = T.fuego2 + o.tarda, yN = b.yaw + o.vuelta, b2 = { x: b.x + 0.04, z: b.z - 0.15, yaw: yN }, n = { L: { ...pie(b2, 0.19, 0.16, 0.18), ab: 0.12 }, R: { ...pie(b2, -0.19, -0.16, -0.25), ab: 0.12 } };
-    return t => {
-      const rr = S.reloj(t), enc = Math.max(sube(t, TB.copa + o.tarda * 0.4, TB.copa + 0.62, 0.13, 0.7), 0.5 * sube(t, T.mismo + 0.2, T.pavo2, 0.3, 0.6)), re = Math.sin(rr * TAU / 2.7 + o.s), hab = o.habla(t), [x, z] = del(b, 0.02 + 0.02 * on(rr, o.s, 0.13), -0.07 - 0.14 * enc), dg = Math.abs(o.vuelta) / 4.3, g1 = sm(t0, t0 + dg, t), tu = 0.36 * Math.sign(o.vuelta) * (sm(t0 - 0.04, t0 + 0.16, t) - sm(t0 + 0.24, t0 + dg + 0.08, t)), su = sm(t0 + 0.04, t0 + 0.55, t), sus = sube(t, t0, t0 + 0.4, 0.14, 0.7), ge = o.gesto(t);
-      const pasoN = (s, a) => paso(a, n[s], pr(t, t0 + (s === otro ? 0.06 : 0.33), 0.27));
-      pon(P, { x: mx(x, b2.x, su), z: mx(z, b2.z, su), yaw: b.yaw + o.vuelta * g1, y: mx(0.5, 0.82 * k, su) - 0.05 * sus, pel: [0.2 + 0.16 * enc, 0.04 * on(rr, o.s + 2, 0.1), 0], tro: [0.32 + 0.36 * enc - 0.08 * su + 0.1 * sus + 0.013 * re + 0.03 * hab * on(rr, o.s, 1.1), 0.06 * on(rr, o.s + 3, 0.12) + o.tuerce(t) + tu, 0.025 * on(rr, o.s + 4, 0.14)], cab: [0.16 * enc + 0.05 * hab * on(rr, o.s + 5, 1.3), 0.05 * hab * on(rr, o.s + 6, 0.9), 0.04 * on(rr, o.s + 7, 0.2)],
-        pies: { [o.rod]: pasoN(o.rod, r.pie), [otro]: pasoN(otro, l) }, rods: [{ ...r.rod, w: 1 - sm(t0, t0 + 0.2, t) }], mira: o.mira,
-        [otro]: [[1, enRodilla(otro)], ...(ge[otro] || []), [enc, escudo(0.05, 0.03)], [sm(t0, t0 + 0.18, t), escudo(0.02, 0.03)], [sm(t0 + 0.7, t0 + 1.3, t), cuelga(0.16, 0.3, 0.5)], ...(ge.d || [])],
-        [o.rod]: [[1, enRodilla(otro, 0.6, 0.128, -0.05 * -m)], ...(ge[o.rod] || []), [enc, escudo(0.08, 0.02)], [su, cuelga(0.18, 0.32, 0.5)], ...(ge.e || [])] }, t);
-    };
-  };
+  // ================================================================ B2, el mando (casco rojo): agachado junto a los surtidores; cuando salta el fuego nuevo se pone de pie, lo señala y busca a TÚ
   const cara = P => V(P[0], 1.05, P[1]);
-  const animB2 = comp(B2, SITIOS.B2, { rod: 'R', s: 3, hacia: [0.2, -2], tarda: 0.24, vuelta: 2.55, habla: t => sube(t, -1, TB.copa, 0.1, 0.1) + sube(t, T.solo - 0.4, T.pavo, 0.3, 0.3), tuerce: t => -0.16 * sube(t, T.gasolina - 0.1, T.solo - 0.1, 0.4, 0.5),
-    gesto: t => ({ L: [[1 - sm(TB.copa - 0.02, TB.copa + 0.16, t) + sube(t, T.solo - 0.3, T.pavo, 0.4, 0.5), senala(F.copa)]], d: [[sube(t, T.fuego2 + 1.2, T.a, 0.4, 0.5), senala(F.nuevo)]], e: [[sube(t, T.contigo + 0.25, T.end + 1, 0.3, 0.5), (P, s) => { alzado(0.3, 0.32, 0.3)(P, s); P.puño(s, 0.95); }]] }),
-    mira: [[-9, cara(SITIOS.B3)], [0.22, F.copa, 0.3], [T.gasolina - 0.1, cara(SITIOS.B3), 0.4], [T.solo - 0.2, F.agua, 0.5], [T.pavo2, V(-2, 13, 8), 0.4], [T.fuego2 + 0.2, F.nuevo, 0.26], [T.donde, F.nuevoD, 0.4], [T.a - 0.2, F.B, 0.35], [T.c - 0.1, F.nuevo, 0.3], [T.contigo - 0.1, cara(SITIOS.P2), 0.35]] });
-  const animB3 = comp(B3, SITIOS.B3, { rod: 'L', s: 5, hacia: [2.2, -2], tarda: 0.36, vuelta: -2.7, habla: t => sube(t, T.gasolina - 0.1, T.solo - 0.4, 0.2, 0.3), tuerce: () => 0, gesto: t => ({ R: [[0.85 * sube(t, T.gasolina, T.solo - 0.4, 0.3, 0.4), (P, s) => { cuelga(0.75 + 0.12 * Math.sin(t * 7), 0.3, 1.1)(P, s); P.puño(s, 0.15); }]] }),
-    mira: [[-9, cara(SITIOS.B2)], [0.5, F.copa, 0.2], [T.gasolina - 0.05, cara(SITIOS.B2), 0.4], [T.solo - 0.1, F.cen, 0.5], [T.fuego2 + 0.32, F.nuevo, 0.26], [T.donde + 0.2, F.nuevoI, 0.4], [T.a, F.nuevo, 0.4]] });
+  const animB2 = (() => {
+    const P = B2, k = alt(P), b = { ...v2(SITIOS.B2), yaw: at(SITIOS.B2, [0.2, -2]) }, r = arrodilla(P, 'R', b, -0.13, 0.04, -0.07), l = { ...pie(b, 0.17, 0.49, 0.12), ab: 0.1 }, t0 = T.fuego2 + 0.24, tu = cara(SITIOS.P2);
+    const GI = [[t0, 0.6, 2.55], [T.donde + 0.28, 0.5, -0.55], [T.donde + 1.12, 0.46, 0.4], [T.contigo - 0.25, 0.5, -0.75]], ys = GI.reduce((a, g) => [...a, a[a.length - 1] + g[2]], [b.yaw]), dx = [0.04, -0.05, 0.03, 0];     // [cuándo, cuánto tarda, cuánto gira]: con cada giro, dos pasos cortos
+    const E = GI.map((g, i) => { const c = { x: b.x + dx[i], z: b.z - 0.15, yaw: ys[i + 1] }, a = i ? 0.09 : 0.15; return { c, L: { ...pie(c, 0.15, a, 0.18), ab: 0.06 }, R: { ...pie(c, -0.15, -a, -0.25), ab: 0.06 } }; });
+    const mira = [[-9, F.camion], [0.22, F.copa, 0.3], [T.gasolina - 0.1, cara(SITIOS.P1), 0.4], [T.solo - 0.2, F.agua, 0.5], [T.pavo2, V(-2, 13, 8), 0.4], [T.fuego2 + 0.2, F.nuevo, 0.26], [T.espalda + 0.25, tu, 0.35], [T.donde - 0.05, F.nuevoI, 0.45], [T.donde + 0.55, F.nuevoD, 0.5], [T.donde + 1.1, tu, 0.4], [T.a + 0.05, F.A, 0.35], [T.b + 0.05, F.B, 0.3], [T.c - 0.05, F.C, 0.3], [T.comenta + 0.3, tu, 0.4], [T.elite + 0.6, F.nuevo, 0.5], [T.contigo - 0.1, tu, 0.35]];
+    return t => {
+      const rr = S.reloj(t), enc = Math.max(sube(t, TB.copa + 0.06, TB.copa + 0.62, 0.13, 0.7), 0.45 * sube(t, T.mismo + 0.2, T.pavo2, 0.3, 0.6)), re = Math.sin(rr * TAU / 2.7 + 3), hab = sube(t, -1, TB.copa, 0.1, 0.1) + sube(t, T.solo - 0.4, T.pavo, 0.3, 0.3) + sube(t, T.espalda + 0.3, T.donde + 0.2, 0.2, 0.3), [x, z] = del(b, 0.02 + 0.02 * on(rr, 3, 0.13), -0.07 - 0.14 * enc);
+      let yaw = b.yaw, tw = 0, px = 0; GI.forEach(([a, d, g], i) => { const kk = sm(a, a + d, t); yaw += g * kk; px += (dx[i] - (i ? dx[i - 1] : 0)) * kk; tw += 0.14 * g * (sm(a - 0.05, a + 0.25 * d, t) - sm(a + 0.4 * d, a + 1.1 * d, t)); });
+      const pasos = (s, f) => GI.reduce((p, [a, d], i) => paso(p, E[i][s], pr(t, a + d * (s === 'L' ? 0.1 : 0.52), 0.27), i ? 0.05 : 0.09), f);
+      const su = sm(t0 + 0.04, t0 + 0.55, t), pie0 = sm(t0 + 0.6, t0 + 1.25, t), sus = sube(t, t0, t0 + 0.4, 0.14, 0.7), sen = sube(t, t0 + 0.66, T.donde + 0.15, 0.32, 0.45), se2 = sube(t, T.comenta + 0.5, T.elite + 0.4, 0.35, 0.5), da = sube(t, T.espalda + 0.35, T.donde + 0.55, 0.35, 0.5), peso = 0.035 * pie0 * on(t, 13, 0.24), ani = sube(t, T.contigo + 0.25, T.end + 1, 0.3, 0.5), seN = 1 - sm(TB.copa - 0.02, TB.copa + 0.16, t) + sube(t, T.solo - 0.3, T.pavo, 0.4, 0.5);
+      pon(P, { x: mx(x, b.x + px + peso, su), z: mx(z, b.z - 0.15, su), yaw, y: mx(mx(0.5, 0.82 * k, su), 0.978 * k, pie0) - 0.05 * sus, pel: [mx(0.2, 0.04, pie0) + 0.16 * enc, 0.04 * on(rr, 5, 0.1), -0.7 * peso], tro: [mx(0.32, 0.07, pie0) + 0.36 * enc - 0.08 * su * (1 - pie0) + 0.1 * sus + 0.013 * re + 0.03 * hab * on(rr, 3, 1.1), 0.06 * on(rr, 6, 0.12) - 0.16 * sube(t, T.gasolina - 0.1, T.solo - 0.1, 0.4, 0.5) - 0.3 * enc + tw, 0.025 * on(rr, 7, 0.14) + 0.7 * peso], cab: [0.16 * enc + 0.05 * hab * on(rr, 8, 1.3), 0.05 * hab * on(rr, 9, 0.9), 0.04 * on(rr, 10, 0.2)],
+        pies: { L: pasos('L', l), R: pasos('R', r.pie) }, rods: [{ ...r.rod, w: 1 - sm(t0, t0 + 0.2, t) }], mira,
+        L: [[1, enRodilla('L')], [seN, senala(F.copa)], [enc, cubre(0.01 * on(rr, 4, 0.8))], [sm(t0, t0 + 0.18, t), cubre()], [sm(t0 + 0.6, t0 + 1.0, t), cuelga(0.1 + 0.04 * on(t, 11, 0.3), 0.18, 0.4)], [Math.max(sen, se2), senala(F.nuevo)]],
+        R: [[1, enRodilla('L', 0.6, 0.128, -0.05)], [su, cuelga(0.14, 0.24, 0.45 + 0.05 * on(t, 12, 0.3))], [da, tiende(tu)], [ani, (Q, s) => { alzado(0.3, 0.32, 0.3)(Q, s); Q.puño(s, 0.95); }]] }, t);
+    };
+  })();
 
-  // ================================================================ los curiosos: miran, y cuando prende el matorral salen corriendo (cada uno por la punta de la cinta que tiene más cerca)
-  const cin = SITIOS.cinta, iz = cin[0], de = cin[cin.length - 1], tc = T.fuego2 + 0.2;
-  const CALLE = [[[iz[0] - 1.25, iz[1] + 0.1], [iz[0] - 1.5, iz[1] - 2.6]], [[iz[0] - 0.65, iz[1] + 0.35], [iz[0] - 0.75, iz[1] - 2.5]], [[de[0] - 0.6, de[1] + 1.15], [de[0] + 0.55, de[1] + 0.75, 1.5], [de[0] + 0.72, de[1] - 0.35, 1.7], [de[0] - 0.35, de[1] - 1.75, 1.35], [de[0] - 4.4, de[1] - 3.9]], [[de[0] - 0.1, de[1] + 0.95], [de[0] + 0.8, de[1] + 0.4, 1.5], [de[0] + 0.75, de[1] - 0.75, 1.7], [de[0] - 0.3, de[1] - 2.6, 1.3], [de[0] - 4.0, de[1] - 6.3]]];     // el tercer número: cuánto se frena en ese tramo (al doblar la punta de la cinta)
-  const RUTA = SITIOS.curiosos.map((q, i) => { const t0 = tc + [0.28, 0.52, 0.86, 0.46][i], pts = [q, ...CALLE[i], SITIOS.huida[i]], L = pts.slice(1).reduce((s, p, j) => s + Math.hypot(p[0] - pts[j][0], p[1] - pts[j][1]), 0); return { claves: ritmo(pts, t0, t0 + L / [4.2, 3.9, 4.0, 4.1][i], 1.3, 1.4), t0 }; });
+  // ================================================================ B3, en la bomba del camión, con la mano en el volante de la salida: da el agua, la corta y se vuelve hacia el fuego nuevo
+  const BOMBA = [CAMION.x - 1.93, CAMION.z - 2.86], donB3 = () => BOMBA;
+  const animB3 = (() => {
+    const P = B3, k = alt(P), vol = V(CAMION.x - 1.35, 1.48, CAMION.z - 2.62), b = { ...v2(BOMBA), yaw: Math.PI / 2 - 0.1 }, t0 = T.fuego2 + 0.42, tu = cara(SITIOS.P2), man = V(CAMION.x - 1.25, 1.8, CAMION.z - 2.4);
+    const GI = [[t0, 0.75, -1.35], [T.donde + 0.55, 0.5, -0.22], [T.a + 0.5, 0.5, 0.25]], ys = GI.reduce((a, g) => [...a, a[a.length - 1] + g[2]], [b.yaw]), dx = [-0.04, -0.09, -0.02];
+    const f0 = { L: { ...pie(b, 0.13, 0.1, 0.14), ab: 0.04 }, R: { ...pie(b, -0.13, -0.08, -0.2), ab: 0.04 } }, E = GI.map((g, i) => { const c = { x: b.x + dx[i], z: b.z + 0.03, yaw: ys[i + 1] }; return { L: pie(c, 0.13, 0.05, 0.14), R: pie(c, -0.13, -0.05, -0.2) }; });
+    const mira = [[-9, man], [TB.copa + 0.25, F.copa, 0.35], [T.gasolina + 0.3, man, 0.5], [T.pavo, F.agua, 0.5], [T.verdad, man, 0.5], [T.abanico, F.agua, 0.6], [T.ojo, man, 0.5], [T.formador, F.agua, 0.5], [TB.corta - 0.4, man, 0.4], [t0 - 0.06, F.nuevo, 0.32], [T.donde + 0.5, tu, 0.45], [T.a + 0.35, F.nuevoD, 0.4], [T.c + 0.1, tu, 0.4], [T.elite, F.nuevo, 0.5]];
+    return t => {
+      const rr = S.reloj(t), re = Math.sin(rr * TAU / 2.9 + 5), gira = Math.max(sube(t, TB.llena - 0.3, TB.llena + 0.5, 0.15, 0.2), sube(t, TB.corta - 0.35, TB.corta + 0.3, 0.12, 0.2)), a = 0.8 * Math.sin(t * 8) * gira, asaV = vol.clone().add(V(0, 0.075 * Math.cos(a), 0.075 * Math.sin(a))), su = sm(t0, t0 + 0.7, t), peso = 0.03 * on(rr, 13, 0.21) * (0.5 + 0.5 * su);
+      let yaw = b.yaw, tw = 0, px = 0; GI.forEach(([a0, d, g], i) => { const kk = sm(a0, a0 + d, t); yaw += g * kk; px += (dx[i] - (i ? dx[i - 1] : 0)) * kk; tw += 0.16 * g * (sm(a0 - 0.05, a0 + 0.25 * d, t) - sm(a0 + 0.4 * d, a0 + 1.1 * d, t)); });
+      const pasos = (s, f) => GI.reduce((p, [a0, d], i) => paso(p, E[i][s], pr(t, a0 + d * (s === 'R' ? 0.1 : 0.52), 0.28), 0.06), f);
+      pon(P, { x: b.x + px, z: b.z + 0.03 * su + peso, yaw, y: 0.978 * k, pel: [0.04, 0.03 * on(rr, 5, 0.1), 0.6 * peso], tro: [0.1 + 0.05 * gira + 0.012 * re - 0.04 * su, 0.05 * on(rr, 6, 0.12) + tw, -0.6 * peso], cab: [0, 0, 0.03 * on(rr, 7, 0.2)], pies: { L: pasos('L', f0.L), R: pasos('R', f0.R) }, rods: [], mira,
+        R: [[1, agarra(asaV, V(0, Math.sin(a), Math.cos(a)))], [sm(t0 - 0.05, t0 + 0.4, t), cuelga(0.1, 0.18, 0.4)]], L: [[1, cuelga(0.12, 0.16, 0.5)], [sm(t0 + 0.4, t0 + 0.85, t), agarra(vol.clone().add(V(0, 0.075, 0)), V(0, 0, 1))]] }, t);
+    };
+  })();
+
+  // ================================================================ los curiosos: miran detrás de la cinta; en cuanto prende el matorral se van corriendo, todos por la punta izquierda (evacuación: nadie se queda a grabar)
+  const iz = SITIOS.cinta[0], tc = TB.f2 - 0.2;
+  const CALLE = [[[iz[0] + 0.5, iz[1] + 1.05], [iz[0] - 1.1, iz[1] + 0.1], [iz[0] - 1.9, iz[1] - 3.2]], [[iz[0] + 0.7, iz[1] + 0.95], [iz[0] - 0.95, iz[1] + 0.2], [iz[0] - 1.35, iz[1] - 3.0]], [[iz[0] + 1.6, iz[1] + 1.35], [iz[0] - 0.6, iz[1] + 1.0], [iz[0] - 1.75, iz[1] - 0.6], [iz[0] - 2.3, iz[1] - 3.4]], [[iz[0] + 2.9, iz[1] + 1.25], [iz[0] - 0.2, iz[1] + 1.25], [iz[0] - 1.55, iz[1] - 0.2], [iz[0] - 1.75, iz[1] - 3.4]]];
+  const RUTA = SITIOS.curiosos.map((q, i) => { const t0 = tc + [0, 0.1, 0.26, 0.16][i], pts = [q, ...CALLE[i], SITIOS.huida[i]], L = pts.slice(1).reduce((s, p, j) => s + Math.hypot(p[0] - pts[j][0], p[1] - pts[j][1]), 0); return { claves: ritmo(pts, t0, t0 + L / [4.5, 4.1, 4.2, 4.3][i], 1.25, 1.4), t0 }; });
   const CAM = RUTA.map((r, i) => camino(r.claves, CUR[i].info.H, { paso: 0.94 + 0.05 * i }));
   const animC = CUR.map((P, i) => { const q0 = SITIOS.curiosos[i], C = CAM[i], b = { ...v2(q0), yaw: at(q0, [0.5 + i, 0]) }, k = alt(P), t0 = C.t0, nat = { L: pie(b, 0.12, 0.05, 0.12), R: pie(b, -0.12, -0.03, -0.14) }, he = SITIOS.huida[i], yF = at(he, [-2, 33]);
     const bf = { x: he[0], z: he[1], yaw: yF }, nf = { L: pie(bf, 0.13, 0.08, 0.15), R: pie(bf, -0.13, -0.08, -0.2) }, M0 = [F.cen, F.copa, F.agua, F.der][i];
-    const boca = lleva(Q => Q._local('head').add(V(-0.02 * k, 0.012 * k, 0.145 * k).applyQuaternion(Q._qCuerpo('head'))).add(V(-0.05 * k, -0.06 * k, 0)), V(0.55, 0.8, 0.1), V(0.2, 0, -1), V(-0.5, -1, 0.1), 0.18), movil = lleva(Q => V(-0.07 * k, Q.info.H * 0.83, Q.info.cz + 0.3 * k), V(0.1, 1, 0.12), V(0.15, 0.05, -1), V(-0.7, -1, -0.1), 0.62);
+    const boca = lleva(Q => Q._local('head').add(V(-0.02 * k, 0.012 * k, 0.145 * k).applyQuaternion(Q._qCuerpo('head'))).add(V(-0.05 * k, -0.06 * k, 0)), V(0.55, 0.8, 0.1), V(0.2, 0, -1), V(-0.5, -1, 0.1), 0.18);
     return t => {
       const r = S.reloj(t), su = sube(t, t0 - 0.32, t0 + 0.1, 0.2, 0.3), re = Math.sin(r * TAU / 3.1 + i * 2), pe = on(r, i + 3, 0.11);
       const quieto = { x: b.x + 0.025 * pe, z: b.z + 0.01 * on(r, i + 6, 0.2), yaw: b.yaw, y: 0.995 * k - 0.05 * su, pel: [0.02 + 0.06 * su, 0.05 * on(r, i, 0.09), 0.03 * pe], tro: [0.03 + 0.012 * re - 0.06 * (i === 0) + 0.14 * su, 0.08 * on(r, i + 1, 0.1), -0.03 * pe], cab: [0.03 * on(r, i + 2, 0.3), 0, 0.04 * on(r, i + 4, 0.15)], pies: nat, rods: [], mira: [[-9, M0], [TB.copa, F.copa, 0.25], [T.solo, F.agua, 0.6], [T.verdad, M0, 0.6], [T.g180, F.agua, 0.5], [T.formador, F.der, 0.6], [T.es, F.pinar, 0.5], [t0 - 0.36, F.nuevoI, 0.24]],
-        L: [[1, cuelga(0.05 * on(r, i + 5, 0.16), 0.1, 0.3)], [su, susto(0.1 * i - 0.1)]], R: [[1, i === 1 ? boca : i === 3 ? movil : cuelga(0.04 * on(r, i + 7, 0.14), 0.1, i === 2 ? 0.5 : 0.28)], [i === 1 || i === 3 ? 0 : su, susto(0.08)]] };
-      if (P.movil) P.movil.visible = false;
-      if (t < t0 - 0.22) { pon(P, quieto, t); if (i === 3) ponMovil(P); return; }
+        L: [[1, cuelga(0.05 * on(r, i + 5, 0.16), 0.1, 0.3)], [su, susto(0.1 * i - 0.1)]], R: [[1, i === 1 ? boca : cuelga(0.04 * on(r, i + 7, 0.14), 0.1, i === 2 ? 0.5 : 0.28)], [i === 1 ? 0 : su, susto(0.08)]] };
+      if (t < t0 - 0.22) { pon(P, quieto, t); return; }
       const q = marcha(P, C, t); q.mira = [[-9, F.nuevoI], [t0 + 0.12, V(he[0], 1.4, he[1]), 0.3], [C.t1 - 0.35, F.nuevo, 0.4], [T.a, F.nuevoI, 0.5], [T.comenta, F.nuevo, 0.5]];
       if (t < t0 + 0.3) { const kk = sm(t0 - 0.24, t0 + 0.3, t), m = mez(quieto, q, kk); m.pies = { L: paso(nat.L, q.pies.L, pr(t, t0 - 0.2, 0.2), 0.07), R: paso(nat.R, q.pies.R, pr(t, t0 - 0.06, 0.2), 0.07) }; pon(P, m, t); return; }
       if (t > C.t1 - 0.05) { const kk = e3(pr(t, C.t1 - 0.05, 0.6)), a = { ...quieto, x: he[0] + 0.02 * pe, z: he[1], yaw: yF, mira: q.mira, y: 0.985 * k, tro: [0.16 + 0.03 * Math.sin(t * TAU / 0.9) * (1 - sm(C.t1 + 2, C.t1 + 6, t)), 0.08 * on(t, i + 1, 0.13), 0], L: [[1, cuelga(0.1, 0.12, 0.45)]], R: [[1, i === 1 ? boca : cuelga(0.1, 0.12, 0.45)]] }, m = mez(q, a, kk); m.pies = { L: paso(q.pies.L, nf.L, pr(t, C.t1, 0.26), 0.05), R: paso(q.pies.R, nf.R, pr(t, C.t1 + 0.2, 0.26), 0.05) }; pon(P, m, t); return; }
       pon(P, q, t);
     }; });
-  function ponMovil(P) {                                           // el móvil en la mano, en vertical, con la pantalla hacia la cara
-    P.movil.visible = true; const w = P._local('wrist.R'), f = P._local('finger3-1.R'), h = P._local('head'); if (P.movil.parent !== P.mesh) { P.movil.removeFromParent(); P.mesh.add(P.movil); }
-    P.movil.position.copy(f).addScaledVector(f.clone().sub(w).normalize(), 0.02); P.movil.lookAt(P.mesh.localToWorld(h.clone().setY(P.movil.position.y)));
-  }
 
   // ================================================================ dónde está cada uno (sin tocar el esqueleto) y qué se ve
   const enC = (C, t) => { const [x, z] = C.pos(t); return [x, z]; };
   const dB1 = t => t < TB.reb0 ? SITIOS.P1 : t < TB.reb0 + dRe ? enC(C1, tau(t)) : t < t3a ? [PD.x, PD.z] : t < TB.abre ? enC(C2, t3(t)) : t < t5a ? ['x', 'z'].map(recula(t).en) : enC(C3, t);
-  const donde = t => [['TU', ...dB1(t)], ['B2', ...SITIOS.B2], ['B3', ...SITIOS.B3], ...CAM.map((C, i) => ['C' + (i + 1), ...(t < C.t0 ? SITIOS.curiosos[i] : enC(C, t))])];
+  const donde = t => [['TU', ...dB1(t)], ['B2', ...SITIOS.B2], ['B3', ...donB3()], ...CAM.map((C, i) => ['C' + (i + 1), ...(t < C.t0 ? SITIOS.curiosos[i] : enC(C, t))])];
   const fr = new THREE.Frustum(), mm = new THREE.Matrix4(), es = new THREE.Sphere(V(0, 0, 0), 1), TODOS = [B1, B2, B3, ...CUR], ANIM = [animB1, animB2, animB3, ...animC];
   const seVe = (x, z) => { es.center.set(x, 1, z); es.radius = 1.35; if (fr.intersectsSphere(es)) return true; es.center.set(x + 0.7, 0.2, z - 0.9); es.radius = 1.3; return fr.intersectsSphere(es); };     // la persona o su sombra
   function set(t, cm) {

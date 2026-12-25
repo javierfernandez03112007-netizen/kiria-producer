@@ -1,8 +1,10 @@
 // EL POSTE DE PRECIOS (donde se vende): tótem de aluminio con dos lamas que giran sobre su eje, marcador de LED y pie con pictogramas. De cara a +Z.
 //   const P = makePoste(R, { S, T, FB });  P.G (ya colocado en POSTE)  ·  P.set(t)
 // ANTES: surtidor y «24 H» · «GASOLINA» · «1,49 €».  DESPUÉS: «ÉLITE BOMBEROS» (placa dorada) · «TEMARIO» · «75 €».
-// Tiempos: cada lama acelera, da en el tope y rebota (la de arriba llega en TB.gira + 0,42; la de abajo en + 0,55, cuando S.poste = 1); el marcador gira con
-// S.cifra, cada vez más despacio, y se clava en 75 en S.cifra = 1 con golpe y destello. El remate de arriba va oscuro y sin letras (franja de los subtítulos).
+// Tiempos: cada lama acelera, da en el tope y rebota (la de arriba llega en TB.gira + 0,42; la de abajo en + 0,55, cuando S.poste = 1). El marcador se APAGA
+// («1,49 €» no puede quedarse encendido debajo de ÉLITE BOMBEROS) en cuanto se nombra el temario, antes de que vuelen las placas; con las lamas ya girando se
+// enciende con los rodillos corriendo, tan borrosos que no se lee ningún número, y se clavan de uno en uno: el 7 al 70 % y el 5 en S.cifra = 1, con golpe y
+// destello: el único precio que se lee es 75 €. El remate de arriba va oscuro y sin letras (franja de los subtítulos).
 import * as THREE from 'three';
 import { POSTE as PO } from './sitios.js';
 import { V, TAU, cl, mx, sm, rnd, lienzo, texC, fbm, caja, cil, pieza, fundir, matLiso, letras, trazo } from './gasolinera_kit.js';
@@ -42,21 +44,33 @@ function caras(FB) {
 }
 
 // ------------------------------------------------------------------ el marcador: matriz de LED ámbar (2 cm de paso). Los números son tiras que corren hacia arriba
-function cifras() {                                                  // columna 0: 0–9 de arriba abajo; columna 1: «€» y «,»
-  const cw = 112, ch = 204, c = lienzo(cw * 2, ch * 10), x = c.getContext('2d'); x.fillStyle = '#000'; x.fillRect(0, 0, cw * 2, ch * 10); x.font = '400 262px Bebas'; x.textAlign = 'center'; x.textBaseline = 'alphabetic'; x.fillStyle = x.strokeStyle = '#fff'; x.lineWidth = 5; x.lineJoin = 'round';
+const CW = 112, CH = 204, LLENO = 0.963;                              // píxeles de cada cifra · qué parte del paso ocupa la cifra cuando el marcador pone «75 €» (1,165 / 1,21)
+function cifras() {                                                  // columna 0: 0–9 de arriba abajo · 1: «€» y «,» · 2 y 3: la misma tira de cifras corrida 0,24 y 0,95 cifras hacia arriba
+  const cw = CW, ch = CH, H = ch * 10, c = lienzo(cw * 2, H), x = c.getContext('2d', { willReadFrequently: true }); x.fillStyle = '#000'; x.fillRect(0, 0, cw * 2, H); x.font = '400 262px Bebas'; x.textAlign = 'center'; x.textBaseline = 'alphabetic'; x.fillStyle = x.strokeStyle = '#fff'; x.lineWidth = 5; x.lineJoin = 'round';
   const pon = (s, col, fila, w = 100, e = 1.15) => { const m = x.measureText(s), l = m.actualBoundingBoxLeft + m.actualBoundingBoxRight; x.save(); x.beginPath(); x.rect(col * cw, fila * ch, cw, ch); x.clip(); x.translate((col + 0.5) * cw, fila * ch + 102 + (e > 1.2 ? 72 : 92)); x.scale(Math.min(e, w / l), e > 1.2 ? 1.25 : 1); const dx = (m.actualBoundingBoxLeft - m.actualBoundingBoxRight) / 2; x.fillText(s, dx, 0); x.strokeText(s, dx, 0); x.restore(); };
-  for (let i = 0; i < 10; i++) pon(String(i), 0, i); pon('€', 1, 0); pon(',', 1, 1, 60, 1.5); const t = texC(c, { srgb: false, aniso: 1 }); t.wrapS = THREE.ClampToEdgeWrapping; return t;
+  for (let i = 0; i < 10; i++) pon(String(i), 0, i); pon('€', 1, 0); pon(',', 1, 1, 60, 1.5);
+  const I = x.getImageData(0, 0, cw * 2, H).data, W = cw * 4, D = new Uint8Array(W * H * 4), pon1 = (i, j, v) => { const q = ((H - 1 - j) * W + i) * 4; D[q] = D[q + 1] = D[q + 2] = v; D[q + 3] = 255; };          // la fila 0 del lienzo, arriba (v = 1)
+  for (let j = 0; j < H; j++) for (let i = 0; i < cw * 2; i++) pon1(i, j, I[(j * cw * 2 + i) * 4]);
+  for (let i = 0; i < cw; i++) {                                    // la tira en pasos (con el hueco entre cifras), que da la vuelta del 9 al 0; media corrida por sumas acumuladas
+    const T = new Float32Array(H); for (let j = 0; j < H; j++) { const f = (j % ch + 0.5) / ch, l = (f - 0.5) / LLENO + 0.5; T[j] = l < 0 || l >= 1 ? 0 : I[((Math.floor(j / ch) * ch + Math.floor(l * ch)) * cw * 2 + i) * 4]; }
+    const corre = (A, w) => { const n = Math.round(w), B = new Float32Array(H); let q = 0; for (let k = 0; k < n; k++) q += A[((k - (n >> 1)) % H + H) % H]; for (let j = 0; j < H; j++) { B[j] = q / n; q += A[(j - (n >> 1) + n) % H] - A[((j - (n >> 1)) % H + H) % H]; } return B; };
+    const p = corre(corre(T, 0.2 * ch), 0.1 * ch), g = corre(corre(T, 0.9 * ch), 0.3 * ch); for (let j = 0; j < H; j++) { pon1(cw * 2 + i, j, p[j]); pon1(cw * 3 + i, j, g[j]); }
+  }
+  const t = new THREE.DataTexture(D, W, H, THREE.RGBAFormat); t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter; t.magFilter = THREE.LinearFilter; t.needsUpdate = true; return t;
 }
 function matLed(U) {
   const m = new THREE.MeshStandardMaterial({ color: 0x050505, roughness: 0.6, metalness: 0, envMapIntensity: 0.35 }); m.onBeforeCompile = s => {
     Object.assign(s.uniforms, U); s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec2 vL;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvL = position.xy;');
     s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
-      varying vec2 vL; uniform sampler2D uDig; uniform vec4 uTira[5]; uniform vec4 uCel; uniform vec3 uLuz;      // uTira: x del centro, valor (o fila), columna, subida · uCel: ancho y alto de celda, separación entre números · uLuz: brillo, destello, fondo
-      float tira(vec2 c, vec4 q, float nv){ float u = (c.x - q.x) / uCel.x + 0.5; if (u < 0.0 || u > 1.0) return 0.0; float y = (c.y - q.w) / uCel.z, s = q.y - y + 0.5, k = floor(s), l = (s - k - 0.5) * uCel.z / uCel.y + 0.5; if (l < 0.0 || l > 1.0) return 0.0; if (q.z > 0.5) { if (abs(y) > 0.5) return 0.0; k = q.y; } return textureLod(uDig, vec2((u + q.z) * 0.5, 1.0 - (mod(k, 10.0) + l) / 10.0), nv).r; }`)
+      varying vec2 vL; uniform sampler2D uDig; uniform vec4 uTira[5]; uniform float uCor[5]; uniform vec4 uCel; uniform vec3 uLuz;      // uTira: x del centro, valor (o fila), columna, subida · uCor: cuántas cifras corre mientras la cámara mira · uCel: ancho y alto de celda, separación entre números · uLuz: brillo, destello, fondo
+      float tira(vec2 c, vec4 q, float cor, float nv, float luz){ float u = (c.x - q.x) / uCel.x + 0.5, y = (c.y - q.w) / uCel.z, s = q.y - y + 0.5, k = floor(s), l = (s - k - 0.5) * uCel.z / uCel.y + 0.5, n = 0.0; if (q.z > 0.5) k = q.y;
+        if (l >= 0.0 && l <= 1.0 && (q.z < 0.5 || abs(y) <= 0.5)) n = textureLod(uDig, vec2((u + q.z) * 0.25, 1.0 - (mod(k, 10.0) + l) * 0.1), nv).r; if (luz > 0.5) n = smoothstep(0.30, 0.62, n); if (cor < 0.03) return n;
+        float v = 1.0 - fract(s * 0.1), a = textureLod(uDig, vec2((u + 2.0) * 0.25, v), min(nv, 1.0)).r, b = textureLod(uDig, vec2((u + 3.0) * 0.25, v), min(nv, 1.0)).r; return mix(n, mix(a, b, smoothstep(0.24, 0.8, cor)), smoothstep(0.03, 0.2, cor)); }`)
       .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
-      { const float PASO = 0.0156; vec2 ce = (floor(vL / PASO) + 0.5) * PASO, f = fract(vL / PASO) - 0.5; float ap = max(fwidth(vL.x), fwidth(vL.y)) / PASO, lejos = smoothstep(0.19, 0.36, ap); vec2 c = mix(ce, vL, lejos); float on = 0.0, ha = 0.0; for (int i = 0; i < 5; i++) { on = max(on, tira(c, uTira[i], 0.0)); ha = max(ha, tira(vL, uTira[i], 4.5)); }
-        on = smoothstep(0.30, 0.62, on); float d = length(f), pt = mix(0.16 + 0.55 * smoothstep(0.56, 0.36, d) + 1.5 * smoothstep(0.34, 0.02, d), 0.80, lejos), en = max(on, uLuz.z);
-        vec3 am = mix(vec3(1.0, 0.185, 0.0), vec3(1.0, 0.36, 0.05), clamp(uLuz.y * 0.8, 0.0, 1.0)); totalEmissiveRadiance += am * uLuz.x * (1.0 + uLuz.y) * (en * pt + 0.045 * ha * (1.0 - 0.5 * en)) + vec3(0.030, 0.024, 0.020) * smoothstep(0.42, 0.30, d) * (1.0 - en) * (1.0 - lejos); }`);
+      { const float PASO = 0.0156; vec2 ce = (floor(vL / PASO) + 0.5) * PASO, f = fract(vL / PASO) - 0.5; float ap = max(fwidth(vL.x), fwidth(vL.y)) / PASO, lejos = smoothstep(0.19, 0.36, ap); vec2 c = mix(ce, vL, lejos); float on = 0.0, ha = 0.0;
+        if (uLuz.x > 0.001) for (int i = 0; i < 5; i++) { if (abs(vL.x - uTira[i].x) > 0.5 * uCel.x) continue; on = max(on, tira(c, uTira[i], uCor[i], 0.0, 1.0)); ha = max(ha, tira(vL, uTira[i], uCor[i], 4.5, 0.0)); }
+        float d = length(f), pt = mix(0.16 + 0.55 * smoothstep(0.56, 0.36, d) + 1.5 * smoothstep(0.34, 0.02, d), 0.80, lejos), en = max(on, uLuz.z);
+        vec3 am = mix(vec3(1.0, 0.185, 0.0), vec3(1.0, 0.36, 0.05), clamp(uLuz.y * 0.8, 0.0, 1.0)); totalEmissiveRadiance += am * uLuz.x * (1.0 + uLuz.y) * (en * pt + 0.045 * ha * (1.0 - 0.5 * en)) + vec3(0.030, 0.024, 0.020) * smoothstep(0.42, 0.30, d) * (1.0 - en * step(0.001, uLuz.x)) * (1.0 - lejos); }`);
   }; m.customProgramCacheKey = () => 'gasLed'; return m;
 }
 
@@ -64,7 +78,7 @@ function matLed(U) {
 export function makePoste(R, { S, T, FB }) {
   const G = new THREE.Group(), L = []; G.name = 'poste'; G.position.set(PO.x, 0, PO.z); const gz = PO.g / 2, ALU = { c: 0xd3d6d8, r: 0.32, m: 0.86, s: 0.03 }, OSC = { c: 0x15171a, r: 0.42, s: 0.06 }, NEG = { c: 0x08090a, r: 0.7, s: 0.1 };
   // perfiles de los lados, travesaños, fondo, remate oscuro con costillas y sombrerete
-  for (const s of [-1, 1]) { pieza(L, caja(0.105, PO.y1 - PO.y0 + 0.03, PO.g + 0.02, 0.03), ALU, s * (W / 2 - 0.0525), (PO.y0 + PO.y1) / 2, 0); pieza(L, caja(0.012, PO.y1 - PO.y0 - 0.1, 0.02, 0.003), NEG, s * (W / 2 - 0.112), (PO.y0 + PO.y1) / 2, gz - 0.02); }
+  for (const s of [-1, 1]) { pieza(L, caja(0.105, PO.y1 - PO.y0 + 0.03, PO.g + 0.02, 0.03), ALU, s * (W / 2 - 0.0525), (PO.y0 + PO.y1) / 2, 0); }
   pieza(L, caja(A + 0.04, PO.y1 - PO.y0 - 0.06, 0.02), NEG, 0, (PO.y0 + PO.y1) / 2, -gz + 0.02); pieza(L, caja(A + 0.03, 0.93, PO.g - 0.05, 0.02), OSC, 0, 5.725, -0.005); for (let i = 0; i < 15; i++) pieza(L, caja(0.045, 0.86, 0.03, 0.012), { c: 0x1b1e22, r: 0.36, s: 0.05 }, -A / 2 + 0.09 + i * (A - 0.18) / 14, 5.72, gz - 0.02); pieza(L, caja(W + 0.03, 0.05, PO.g + 0.05, 0.016), { ...ALU, c: 0x9a9da0, s: 0.12, h: 1 }, 0, PO.y1 + 0.012, 0);
   for (const y of [5.225, 4.375, 3.425, 2.07]) pieza(L, caja(A + 0.02, 0.022, 0.13, 0.006), { ...ALU, c: 0x9fa2a5, h: 1 }, 0, y, gz - 0.10);
   // caja del marcador: marco negro y visera
@@ -88,20 +102,24 @@ export function makePoste(R, { S, T, FB }) {
     const le = new THREE.Mesh(C[i].g, i ? new THREE.MeshStandardMaterial({ color: 0xf6f4ee, roughness: 0.38 }) : new THREE.MeshStandardMaterial({ color: 0x140d06, roughness: 0.3, metalness: 0.2 })); le.position.set(0, C[i].dy, 0.0505); b.add(le); G.add(g); return g; });
 
   // el marcador y los dos hilos de luz de los perfiles
-  const uTira = [0, 1, 2, 3, 4].map(() => new THREE.Vector4()), UL = { uDig: { value: cifras() }, uTira: { value: uTira }, uCel: { value: new THREE.Vector4(0.45, 0.82, 1.25, 0) }, uLuz: { value: new THREE.Vector3(2, 0, 0) } }, led = new THREE.Mesh(new THREE.PlaneGeometry(LW + 0.03, LH + 0.02), matLed(UL)); led.position.set(0, (LED.y0 + LED.y1) / 2, gz - 0.09); led.receiveShadow = true; G.add(led);
+  const uTira = [0, 1, 2, 3, 4].map(() => new THREE.Vector4()), uCor = [0, 0, 0, 0, 0], UL = { uDig: { value: cifras() }, uTira: { value: uTira }, uCor: { value: uCor }, uCel: { value: new THREE.Vector4(0.45, 0.82, 1.25, 0) }, uLuz: { value: new THREE.Vector3(2, 0, 0) } }, led = new THREE.Mesh(new THREE.PlaneGeometry(LW + 0.03, LH + 0.02), matLed(UL)); led.position.set(0, (LED.y0 + LED.y1) / 2, gz - 0.09); led.receiveShadow = true; G.add(led);
   const UH = { uS: { value: 0 }, uB: { value: 0 } }, hilo = new THREE.ShaderMaterial({ uniforms: UH, vertexShader: 'varying float y; void main(){ y = position.y; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
-    fragmentShader: `varying float y; uniform float uS, uB; void main(){ float f = smoothstep(uS + 0.01, uS - 0.05, y); gl_FragColor = vec4(mix(vec3(0.05, 0.035, 0.02), vec3(1.0, 0.60, 0.16) * (1.3 + 3.0 * uB) + vec3(0.9) * exp(-abs(y - uS) * 9.0) * step(0.02, uS) * step(uS, 0.99), f), 1.0);\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n}` });
-  for (const s of [-1, 1]) { const g = new THREE.PlaneGeometry(0.024, 1).translate(0, 0.5, 0), m = new THREE.Mesh(g, hilo); m.scale.y = 5.22 - PO.y0 - 0.06; m.position.set(s * (W / 2 - 0.113), PO.y0 + 0.06, gz - 0.007); G.add(m); }
+    fragmentShader: `varying float y; uniform float uS, uB; void main(){ float f = smoothstep(uS + 0.01, uS - 0.05, y); gl_FragColor = vec4(mix(vec3(0.05, 0.035, 0.02), vec3(1.0, 0.46, 0.07) * (1.35 + 3.0 * uB) + vec3(0.9, 0.7, 0.4) * exp(-abs(y - uS) * 9.0) * step(0.02, uS) * step(uS, 0.99), f), 1.0);\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n}` });
+  for (const s of [-1, 1]) { const g = new THREE.PlaneGeometry(0.013, 1).translate(0, 0.5, 0), m = new THREE.Mesh(g, hilo); m.scale.y = 5.22 - PO.y0 - 0.06; m.position.set(s * (W / 2 - 0.0525), PO.y0 + 0.06, gz + 0.0145); G.add(m); }
 
-  const TB = S.TB, t0 = TB.gira, tC = t0 + 0.15 + Math.max(0.4, TB.clava - t0 - 0.15), VA = [1, 7], VD = [9, 25];                 // tC: cuando S.cifra llega a 1 · de «1» a «7» y de «9» a «5» (vuelta y media)
-  const antes = [[-0.76, 1, 0], [-0.445, 1, 1], [-0.14, 4, 0], [0.31, 9, 0], [0.76, 0, 1]], despues = [-0.635, 0, 0, 0.0, 0.655];
+  // tC: cuando S.cifra llega a 1 · tOff: se apaga «1,49 €» (al decir «todo», y siempre antes de que vuelen las placas de rotulos.js) · tOn: se encienden los rodillos · tA: se clava el 7
+  const TB = S.TB, t0 = TB.gira, tOn = t0 + 0.15, tC = tOn + Math.max(0.4, TB.clava - tOn), tA = tOn + 0.7 * (tC - tOn), tOff = Math.min((T.todo ?? t0) - 0.05, t0 - 0.54), VR = 26, FR = 0.2;
+  const antes = [[-0.76, 1, 0], [-0.445, 1, 1], [-0.14, 4, 0], [0.31, 9, 0], [0.76, 0, 1]], despues = [[-0.635, 7, 0], [0, 5, 0], [0.655, 0, 1]];
+  // un rodillo que se clava en «n» en el instante tn: corre a VR cifras/s y frena en los últimos FR segundos → [cifra, cuántas corre en un fotograma]
+  const rodillo = (t, n, tn) => { const τ = tn - t; if (τ <= 0) return [n + 0.085 * Math.sin(-τ * 34) * Math.exp(τ * 13), 0]; const v = VR * Math.min(1, τ / FR); return [n - (τ >= FR ? VR * (τ - FR / 2) : VR * τ * τ / (2 * FR)), 0.6 * (1 - Math.exp(-v / 7))]; };
   function set(t) {
     // lamas: aceleran, dan en el tope y rebotan
     LAMAS.forEach((l, i) => { const u = (t - t0 - l.d) / l.dur; let a = u <= 0 ? 0 : u < 1 ? Math.PI * Math.pow(u, 1.8) : Math.PI; if (u > 1) { const τ = (u - 1) * l.dur; a -= 0.20 * Math.abs(Math.sin(τ * 15)) * Math.exp(-τ * 9); } const g = τgolpe(t - tC); lam[i].rotation.x = a + 0.012 * g * (i ? 1 : -0.7); lam[i].position.z = gz - 0.085; });
-    // el marcador: en el primer cuarto, «1» y «9» se separan y crecen, y «,4» sale por arriba; luego corren y frenan hasta 7 y 5
-    const u = S.cifra(t), g = sm(0, 0.26, u), τ = t - tC, gol = τgolpe(τ), fr = 1 - Math.pow(1 - u, 2.1), fr2 = 1 - Math.pow(1 - u, 2.5), reb = τ > 0 ? 0.085 * Math.sin(τ * 34) * Math.exp(-τ * 13) : 0;
-    uTira[0].set(mx(antes[0][0], despues[0], g), mx(VA[0], VA[1], fr) + reb * 0.7, 0, 0); uTira[1].set(antes[1][0], 1, 1, u > 0 ? 9 * u : 0); uTira[2].set(antes[2][0], 4, 0, u > 0 ? 40 * u : 0); if (u > 0) uTira[2].x = u > 0.03 ? 99 : antes[2][0]; uTira[3].set(mx(antes[3][0], despues[3], g), mx(VD[0], VD[1], fr2) + reb, 0, 0); uTira[4].set(mx(antes[4][0], despues[4], g), 0, 1, 0);
-    UL.uCel.value.x = mx(0.45, 0.645, g); UL.uCel.value.y = mx(0.82, 1.165, g); UL.uCel.value.z = mx(1.25, 1.21, g); const fl = τ > 0 ? Math.exp(-τ * 5.5) : 0; UL.uLuz.value.set(mx(1.25, 1.55, g), 1.25 * fl, τ > 0 ? 0.30 * Math.exp(-τ * 24) : 0);
+    // el marcador: «1,49 €» → apagado → rodillos → 7 → 75 €
+    const u = S.cifra(t), g = t < tOff + 0.12 ? 0 : 1, τ = t - tC, gol = τgolpe(τ) + 0.45 * τgolpe(t - tA);
+    if (!g) antes.forEach((q, i) => { uTira[i].set(q[0], q[1], q[2], 0); uCor[i] = 0; });
+    else { const R = [rodillo(t, 7, tA), rodillo(t, 5, tC), [0, 0]]; for (let i = 0; i < 5; i++) { const q = despues[i]; if (!q) { uTira[i].set(99, 0, 0, 0); uCor[i] = 0; continue; } uTira[i].set(q[0], q[2] ? q[1] : R[i][0], q[2], 0); uCor[i] = R[i][1]; } }
+    UL.uCel.value.set(mx(0.45, 0.645, g), mx(0.82, 1.165, g), mx(1.25, 1.21, g), 0); const fl = τ > 0 ? Math.exp(-τ * 5.5) : 0; UL.uLuz.value.set(g ? 1.55 * sm(tOn, tOn + 0.09, t) : 1.25 * (1 - sm(tOff, tOff + 0.12, t)), 1.25 * fl, τ > 0 ? 0.30 * Math.exp(-τ * 24) : 0);
     led.position.z = gz - 0.09 - 0.022 * gol; G.position.y = 0; G.rotation.x = 0.0022 * gol; G.rotation.z = -0.0012 * gol;
     // reflejos: el sol corre por la placa al acabar de girar y otra vez al clavarse el precio
     const a = (t - t0 - 0.5) / 0.55, b = (τ - 0.02) / 0.6, k = b > 0 && b < 1 ? b : a > 0 && a < 1 ? a : -1; U.uGl.value = mx(-1.7, 1.7, k); U.uGk.value = k < 0 ? 0 : 0.9 * Math.sin(Math.PI * cl(k)); U.uFl.value = fl; UH.uS.value = u; UH.uB.value = fl;

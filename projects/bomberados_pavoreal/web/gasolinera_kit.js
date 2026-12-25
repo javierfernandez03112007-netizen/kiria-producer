@@ -65,8 +65,8 @@ export function matLiso(o = {}) {
     s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\nvarying vec4 vAc; varying vec2 vUm; varying vec3 vWp; varying float vNy; uniform sampler2D uRui;\n${o.cab || ''}`)
       .replace('#include <color_fragment>', `#include <color_fragment>
         vec4 r1 = texture2D(uRui, vUm * ${(0.21 * (o.esc || 1)).toFixed(3)}), r2 = texture2D(uRui, vUm * vec2(1.3, 0.9) * ${(o.esc || 1).toFixed(2)} + 0.37); float hz = smoothstep(0.6, 0.95, abs(vNy));
-        float suc = vAc.z * clamp(mix(0.5 * smoothstep(0.42, 0.85, r1.b) * (0.4 + r2.g) + 0.55 * smoothstep(0.75, 0.0, vWp.y) * (0.35 + r2.r), 0.22 + 0.75 * smoothstep(0.35, 0.8, 0.6 * r1.r + 0.4 * r2.g), hz) + 0.10 * r2.g, 0.0, 0.92);
-        diffuseColor.rgb *= mix(0.93 + 0.14 * r1.g, 0.86 + 0.26 * texture2D(uRui, vUm * vec2(3.1, 0.13) * ${(o.esc || 1).toFixed(2)}).b, vAc.y); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.155, 0.135, 0.108) * (0.7 + 0.6 * r2.r), suc * 0.8);`)
+        float suc = vAc.z * clamp(mix(0.5 * smoothstep(0.42, 0.85, r1.b) * (0.4 + r2.g) * smoothstep(0.22, 0.7, vWp.y) + 0.55 * smoothstep(0.75, 0.0, vWp.y) * (0.35 + r2.r), 0.22 + 0.75 * smoothstep(0.35, 0.8, 0.6 * r1.r + 0.4 * r2.g), hz) + 0.10 * r2.g, 0.0, 0.92);
+        diffuseColor.rgb *= mix(0.93 + 0.14 * r1.g, 0.86 + 0.26 * texture2D(uRui, vUm * vec2(3.1, 0.13) * ${(o.esc || 1).toFixed(2)}).b, vAc.y); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.155, 0.135, 0.108) * (0.7 + 0.6 * r2.r), suc * 0.8); diffuseColor.rgb *= 1.0 + (0.34 * (r2.a - 0.5) + 0.22 * (r1.a - 0.5)) * smoothstep(0.78, 0.88, vAc.x);`)
       .replace('#include <roughnessmap_fragment>', 'float roughnessFactor = clamp(mix(vAc.x * (0.86 + 0.28 * r2.g), 0.93, suc), 0.05, 1.0);').replace('#include <metalnessmap_fragment>', 'float metalnessFactor = vAc.y * (1.0 - suc);')
       .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>\ntotalEmissiveRadiance += diffuseColor.rgb * vAc.w;\n${o.glsl || ''}`);
   };
