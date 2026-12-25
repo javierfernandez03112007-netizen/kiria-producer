@@ -99,3 +99,27 @@ las frases de venta a ≈ 5). Con la voz de verdad, `asr.py` + `ajustar_voz.py` 
 - Aquí: `ESPERA=<nº de trozos> REV=<commit> recoger_trozos.sh projects/<p>` (en segundo plano: espera a que estén todos
   los trozos de ese commit) → fotogramas en out/frames → `compose.py`.
 - Calidad: el trozo (crf 12) vuelve a fotogramas con ≈ 46 dB de PSNR y desvío de color < 0,1 niveles: no se nota el corte.
+
+## Calidad máxima y comprobaciones (desde el 25 dic, «¡Ni una gota!»)
+- **Cues**: `python3 bomberados/plantillas/pregunta/revisar_cues.py projects/<p>` (cada cue con su instante; sale con 1 si falta una palabra).
+- **Rótulos**: `node bomberados/plantillas/pregunta/revisar_rotulos.mjs projects/<p>` (≈ 1 min, sin pintar el 3D): zona de subtítulos,
+  márgenes y solapes de todo el vídeo. La escena tiene que exponer `DBG.RH` y los rótulos apuntarse en `RH.registro` (ver
+  `projects/bomberados_centrifuga/web/rotulos.js`).
+- **Subtítulos sobre la escena**: van a y = 330. Nada con letras claras (el letrero del camión, un cartel) puede pasar por y 250–420: en esta
+  escena BOMBEROS estaba en el cajón rojo y chocaba con ellos de 10,9 a 21 s; ahora va en la persiana y sube con ella. Se comprueba pintando los
+  subtítulos sobre fotogramas de prueba: `compose.py projects/<p> --test t1 t2 …` (usa out/test/fNNNNN.jpg).
+- **Parpadeos**: `python3 bomberados/plantillas/pregunta/parpadeo.py <trozo.mp4> <primer fotograma> <salida.jpg>`: enciende las piezas quietas
+  que tiemblan (dos caras en el mismo plano). Se mira con los trozos de la primera pasada, antes de la definitiva.
+- **Papeles que se ordenan en un tomo**: cada folio llega ya PLANO (si aún está curvado al posarse, cruza a los demás y se ven medias páginas) y
+  la cara del bloque enseña la misma página que el último folio, 1,5 mm por detrás (`projects/bomberados_centrifuga/web/folios.js`).
+- **Pico real**: se mide con `ebur128=peak=true` sobre el mp4 (el AAC sube el pico). Si pasa de −1,2, `"mezcla": {"limite": 0.794}` en
+  video.json (por defecto 0,841): aquí pasó de −1,0 a −1,6 dBTP con la misma sonoridad.
+- **Portada**: "baja" (px), "tam" (tamaño del titular) y "oscurecer" de 0 a 1, en video.json → "portada".
+- **Probar sin recargar**: `PROJ=projects/<p> node bomberados/plantillas/pregunta/laboratorio.mjs <salida> 1 '[{"n":"a","t":0.5,"js":""}]'`.
+- **Supermuestreo**: `"supermuestreo": 2` en video.json. capture.mjs pone `window.SS` solo en el render final (`--range` a tamaño real) y en la
+  portada; la escena hace `renderer.setPixelRatio(PRX * (window.SS || 1))`. Rejas, hojas, bandas y bordes salen limpios. Cuesta ≈ 2,5 veces más.
+- **Codificación**: `"calidad": {"crf": 18, "maxrate": "10M", "bufsize": "20M"}` en video.json (por defecto, 20 y 8M).
+- **Procesos por máquina** (`projects/<p>/procesos`), medido con el doble de resolución en 3 máquinas cruzadas, 12 fotogramas: 2 → 97 s, 3 → 86 s,
+  4 → 86 s. Con trozos largos, 4.
+- **Tono de película**: `renderer.toneMapping = THREE.ACESFilmicToneMapping` (exposición 1,0) quedó más de foto que Neutral y AgX; con él, la luz
+  ambiente a 0,3 para que el fuego mande.
