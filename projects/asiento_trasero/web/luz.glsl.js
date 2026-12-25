@@ -11,11 +11,11 @@ const float FX = 0.66, FY = -2.15, FZ = 0.66;          // los faros en el coche 
 // intensidad (cd) de un faro hacia la dirección d (normalizada, espacio del coche: −Y delante, +X izquierda)
 float candelas(vec3 d){
   float a = degrees(atan(d.x, -d.y)), b = degrees(asin(clamp(d.z, -1., 1.)));
-  if (d.y > -0.05) return 0.;
+  if (d.y > -0.02) return 0.; float lado = smoothstep(.02, .45, -d.y);                          // de lado se apaga poco a poco (si no, la barandilla parece cortada)
   float corte = smoothstep(.9, -.5, b - clamp(-a, 0., 9.) * .17);                               // cruce: corte arriba, sube un poco a la derecha
   float cruce = corte * (11000. * exp(-pow((a + 1.5) / 15., 2.) - pow((b + 1.6) / 2.4, 2.)) + 3000. * exp(-pow(a / 27., 2.) - pow((b + 5.) / 6., 2.)));
   float larga = 30000. * exp(-pow(a / 7.5, 2.) - pow((b - .6) / 3.2, 2.)) + 9500. * exp(-pow(a / 19., 2.) - pow((b - 3.) / 7.5, 2.)) + 3200. * exp(-pow(a / 38., 2.) - pow((b - 7.) / 15., 2.));
-  return cruce + larga * uLargas + 60. * exp(-pow(a / 60., 2.) - pow(b / 30., 2.));
+  return cruce + larga * uLargas + 60. * exp(-pow(a / 60., 2.) - pow(b / 30., 2.)) * lado;
 }
 // luz (lux) que llega a p de cada faro, perpendicular al rayo; dir = hacia el faro
 float faro(vec3 p, float lado, out vec3 dir){ vec3 v = vec3(lado * FX, FY, FZ) - p; float r2 = dot(v, v); dir = v / sqrt(r2); return candelas(-dir) / max(r2, .25) * exp(-uNiebla * sqrt(r2)); }

@@ -34,14 +34,16 @@ def ampliar(m):                                            # rejilla → mapa en
     return cv2.warpAffine(m.astype(np.float32), np.array([[1 / PX, 0, 0], [0, 1 / PX, 0]], np.float64), (W, H), flags=cv2.INTER_LINEAR | cv2.WARP_INVERSE_MAP, borderMode=cv2.BORDER_REPLICATE)
 
 
+SOMBRA = .74                                              # tu propio respaldo queda a la sombra de tu cabeza (que en la escena no está)
 REF = .22                                                  # cuánto queda del reflejo de las pantallas en el parabrisas (un cristal de verdad lleva tratamiento), y sin pasar nunca de un velo tenue
 class Vista:
     def __init__(s, nombre, dir_=None):
         d = os.path.join(dir_ or DV, nombre); s.c = json.load(open(os.path.join(d, 'cam.json'))); s.W, s.H = s.c['W'], s.c['H']; s.G = {g: np.load(os.path.join(d, g + '.npy'), mmap_mode='r') for g in GR}
         s.M = {m: np.load(os.path.join(d, m + '.npy')).astype(np.float32) for m in ('alfa', 'm_espejo', 'm_pantalla', 'm_cuadro')}; s.pers = s.c['tipo'] == 'persp'
         if s.pers: s.B = base(s.c['guin'], s.c['cab'], 0); s.k = s.H / 2 / math.tan(rad(s.c['fov']) / 2)
-        s.ult = None; s.op = ((s.M['alfa'] - .35) / .5).clip(0, 1); y, x = np.nonzero(s.op < .999); s.vid = (x.min(), y.min(), x.max() + 1, y.max() + 1) if len(x) and nombre in ('general', 'pantalla', 'retrovisor', 'lado') else (0, 0, 0, 0)      # cristal: da ≈ 0,23
+        s.ult = s.som = None; s.op = ((s.M['alfa'] - .35) / .5).clip(0, 1); y, x = np.nonzero(s.op < .999); s.vid = (x.min(), y.min(), x.max() + 1, y.max() + 1) if len(x) and nombre in ('general', 'pantalla', 'retrovisor', 'lado') else (0, 0, 0, 0)      # cristal: da ≈ 0,23
         if nombre in ('general', 'pantalla', 'retrovisor'): s.limar()
+        if nombre == 'lado' and os.path.exists(os.path.join(d, 'distancia.npy')): z = np.load(os.path.join(d, 'distancia.npy')); z = cv2.GaussianBlur((z < .62).astype(np.float32), (0, 0), 1.6); s.som = 1 - SOMBRA * cv2.resize(z, (s.W, s.H), interpolation=cv2.INTER_LINEAR)
     def limar(s):
         """Quita dos piquitos del marco de la pantalla (triángulos sueltos del modelo): pone encima el fondo de alrededor."""
         G = None
@@ -74,6 +76,7 @@ class Vista:
                 if g in ('cuadro', 'pantalla') and X1 > X0 and Y1 > Y0:          # lo que las pantallas reflejan en el parabrisas
                     z = q[Y0 - y0:Y1 - y0, X0 - x0:X1 - x0]; al = s.op[Y0:Y1, X0:X1]; mx = cv2.max(cv2.max(z[..., 0], z[..., 1]), z[..., 2]); z *= (al + (1 - al) * REF / (1 + mx * (REF / .022)))[..., None]
                 o += q
+        if s.som is not None: o *= s.som[y0:y1, x0:x1, None]
         s.ult = (w, r, o); return s.mezcla(w, r0) if HOLGURA[0] else o
 
 
@@ -101,6 +104,8 @@ def rayo(f):                                               # relámpago: dos gol
     for t0 in RAYOS:
         j = f - round(t0 * FPS)
         if 0 <= j < len(PARPADEO) - 1: i = int(j); y = max(y, PARPADEO[i] * (1 - (j - i)) + PARPADEO[i + 1] * (j - i))
+    t0, g = D.get('rayo_fin', [1e9, [0]]); j = f - round(t0 * FPS)
+    if 0 <= j <= len(g) - 1: i = min(int(j), len(g) - 2); y = max(y, g[i] * (1 - (j - i)) + g[i + 1] * (j - i))
     return y
 
 
@@ -174,7 +179,7 @@ class Asiento:
             if len(s.cache) > 6: s.cache.pop(next(iter(s.cache)))
             s.cache[i] = Trozo(s.dk[i], guarda=True); s.cache[i].a = s.cache[i].alfa()
         return s.cache[i]
-    def correa(s, w, im, v, K_):
+    def correa(s, w, im, v, K_, luz=None):
         """La correa (y su lengüeta) en el punto k de su recorrido; entre dos estados calculados se mueve con el flujo de la imagen."""
         if not s.K: return
         j = int(np.searchsorted(s.K, K_)); j = min(len(s.K) - 1, max(0, j)); i = max(0, j - 1); u = 0. if s.K[j] - s.K[i] < 1e-6 else (K_ - s.K[i]) / (s.K[j] - s.K[i]); u = float(min(1., max(0., u)))
@@ -185,7 +190,7 @@ class Asiento:
             if (i, j) not in s.flu:
                 g = lambda z: (np.clip(z[..., 3] * .45 + .55 * np.clip(z[..., :3].mean(2) / (np.percentile(z[..., :3].mean(2)[z[..., 3] > .5], 97) + 1e-6), 0, 1), 0, 1) * 255).astype(np.uint8); D_ = cv2.DISOpticalFlow_create(cv2.DISOPTICAL_FLOW_PRESET_MEDIUM); s.flu.clear(); s.flu[i, j] = (D_.calc(g(qa), g(qb), None), D_.calc(g(qb), g(qa), None))
             fa, fb = s.flu[i, j]; yy, xx = np.mgrid[0:qa.shape[0], 0:qa.shape[1]].astype(np.float32); A_ = cv2.remap(qa, xx - u * fa[..., 0], yy - u * fa[..., 1], cv2.INTER_LINEAR, borderMode=cv2.BORDER_CONSTANT); B_ = cv2.remap(qb, xx - (1 - u) * fb[..., 0], yy - (1 - u) * fb[..., 1], cv2.INTER_LINEAR, borderMode=cv2.BORDER_CONSTANT); q = A_ * (1 - u) + B_ * u; mm = np.clip((cv2.GaussianBlur(np.abs(A_[..., 3] - B_[..., 3]), (0, 0), 2.) - .10) / .15, 0, 1)[..., None]; q = q * (1 - mm) + (qa if u < .5 else qb) * mm          # donde el flujo no casa, el estado más cercano (nada de transparencias)
-        X0, Y0, X1, Y1 = r; al = np.clip(q[..., 3:], 0, 1); im[Y0:Y1, X0:X1] = im[Y0:Y1, X0:X1] * (1 - al) + q[..., :3].clip(0)
+        X0, Y0, X1, Y1 = r; al = np.clip(q[..., 3:], 0, 1); im[Y0:Y1, X0:X1] = im[Y0:Y1, X0:X1] * (1 - al) + q[..., :3].clip(0) * (1. if luz is None else luz[Y0:Y1, X0:X1])
 _AS = []
 def atras():
     if not _AS: _AS.append(Asiento())
@@ -206,13 +211,20 @@ def vin_dentro(v, p, ry):
     return 1 - _VD[v.W] * .46 * p * (1 - .7 * min(1, ry))
 
 
+COJIN = float(os.environ.get('COJIN', 1.35)); CORREA_LUZ = .6; _CO = {}
+def luz_cojin(v, p, ry):
+    """El cojín es lo que hay que ver (liso, hundido, con el cinturón encima): un poco más de luz ahí, sin borde que se note."""
+    if v.W not in _CO: y, x = np.mgrid[0:v.H, 0:v.W].astype(np.float32); r = np.hypot((x / v.W - .49) / .52, (y / v.H - .84) / .235); m = np.clip(1.25 - r, 0, 1); _CO[v.W] = (m * m * (3 - 2 * m))[..., None]
+    return 1 + _CO[v.W] * COJIN * p * (1 - .75 * min(1, ry))
+
+
 def dentro_img(f, w):
     v = vista('dentro'); win, lum = cristales(v); gan = 1.45 + .90 * suave(en('portal', f) * 1.15); wv, w = w, {k: (z * (gan if k != 'cielo' or w['rayo'] < .01 else 1.) if isinstance(z, np.ndarray) else z) for k, z in w.items()}; w['fuera'] = w['fuera'] - w['rayo'] * np.array([44., 55., 74.]) * (gan - 1); im = v.mezcla(w, (0, 0, v.W, v.H)); H_, K_ = en('hund', f), en('cinta', f); atras().pintar(f, w, im, v, H_, K_)
-    im *= vin_dentro(v, en('portal', f), w['rayo'])
+    im *= vin_dentro(v, en('portal', f), w['rayo']) * luz_cojin(v, en('portal', f), w['rayo'])
     a, b = LUN.img(f / FPS); a, b = (cv2.resize(z, (v.W, v.H), interpolation=cv2.INTER_LINEAR) for z in (a, b)); g = np.clip(lum, 0, 1); luz = g ** 1.15 * (.86 - .60 * a) + b * (.12 + g) * 1.25                          # la luneta: lluvia roja por los pilotos
     im = im * (1 - win) + win * (luz[..., None] * np.array([.55, .030, .018], np.float32) * (wv['piloto'][0] / 5.2) + np.array([.0016, .0022, .0034], np.float32) * (1 - .5 * a + b)[..., None])
     if w['rayo'] > .01: im += win * (.38 - .26 * a + .8 * b)[..., None] * np.array([1.25, 1.55, 2.1], np.float32) * w['rayo']          # el relámpago, detrás de las gotas
-    atras().correa(w, im, v, K_); return im
+    atras().correa(w, im, v, K_, 1 + (luz_cojin(v, en('portal', f), w['rayo']) - 1) * CORREA_LUZ); return im
 
 
 CEN_ESP = np.array([.0025, -.4121, 1.2798]) - OJO
@@ -266,12 +278,13 @@ def componer(f):
             mx, my = ampliar(np.nan_to_num(mx, nan=-1e4)), ampliar(np.nan_to_num(my, nan=-1e4)); col = pasar(v.mezcla(w, rc), mx, my, rc); m = pasar(np.dstack([v.M[z][rc[1]:rc[3], rc[0]:rc[2]] for z in ('alfa', 'm_espejo', 'm_pantalla', 'm_cuadro')]), mx, my, rc)
             bo = np.minimum(np.minimum(mx, v.W - 1 - mx), np.minimum(my, v.H - 1 - my)); ff = max(6., v.W * .03); a = np.clip(bo / ff, 0, 1) if n != 'general' else (np.clip(bo / 2 + 1, 0, 1)); a = a * a * (3 - 2 * a); capa = capa * (1 - a[..., None]) + np.dstack([col, m]) * a[..., None]
         im += capa[..., :3] / K; out_a += capa[..., 3] / K; me += capa[..., 4] / K; ms += capa[..., 5] / K; mc += capa[..., 6] / K
+        if p < .985:                                        # el testigo del techo: cristal negro con su dibujo
+            q = pegar(B, fov, P_LEN, PT.testigo(en('pulso', f), en('rojo', f)))
+            if q is not None: im = im * (1 - q[..., 3:] / K) + q[..., :3] * 1.5 / K
         if p < .5:
             for esq, tex, mk, br in ((P_SCR, ui, 5, 1.25), (P_CUA, cu, 6, .95)):
                 q = pegar(B, fov, esq, tex)
                 if q is not None: sc += q * capa[..., mk:mk + 1] * br / K
-            q = pegar(B, fov, P_LEN, PT.testigo(en('pulso', f), en('rojo', f)))       # el testigo del techo: cristal negro con su dibujo
-            if q is not None: im = im * (1 - q[..., 3:] / K) + q[..., :3] * 1.5 / K
             # el volante, que gira en su plano
             v = vista('volante'); de = rad(-en('volante', u)); n_ = VOL_N; Kx = np.array([[0, -n_[2], n_[1]], [n_[2], 0, -n_[0]], [-n_[1], n_[0], 0]]); R = np.eye(3) + math.sin(-de) * Kx + (1 - math.cos(de)) * Kx @ Kx; Mh = R + np.outer(VOL_C - R @ VOL_C, n_) / (n_ @ VOL_C)
             mx, my = v.mapa(d @ Mh.T); rc = v.recorte(mx, my)

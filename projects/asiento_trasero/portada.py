@@ -1,4 +1,4 @@
-"""«Asiento trasero» · portada (1080×1920) y miniatura (1080×1440, el recorte de la cuadrícula): el cinturón abrochado sobre nadie, con el relámpago.
+"""«Asiento trasero» · portada (1080×1920) y miniatura (1080×1440, el recorte de la cuadrícula): el cinturón abrochado sobre nadie, con la luz roja del aviso.
     /opt/vis/bin/python portada.py [segundo] [fuerza del relámpago]"""
 import os, sys
 import cv2
@@ -6,9 +6,11 @@ import numpy as np
 from PIL import Image, ImageDraw, ImageFilter
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..')); import montar as M
 from engine.fin_draw import font
-O = os.path.join(M.RAIZ, 'out'); t = float(sys.argv[1]) if len(sys.argv) > 1 else 49.1; r = float(sys.argv[2]) if len(sys.argv) > 2 else .55
-f = int(round(t * M.FPS)); M.rayo = lambda _: r; im = Image.fromarray(M.foto(f)[..., ::-1]).convert('RGB')
-g = np.ones((1920, 1080, 1), np.float32); y = np.arange(1920)[:, None, None]; g *= 1 - .72 * np.clip((760 - y) / 420, 0, 1) - .55 * np.clip((y - 1420) / 360, 0, 1); im = Image.fromarray((np.asarray(im, np.float32) * g).clip(0, 255).astype(np.uint8))
+O = os.path.join(M.RAIZ, 'out'); t = float(sys.argv[1]) if len(sys.argv) > 1 else 49.1; r = float(sys.argv[2]) if len(sys.argv) > 2 else .03
+f = int(round(t * M.FPS)); M.rayo = lambda _: r
+for k, v in dict(plano=.04, pulso=1., rojo=1., verde=0.).items(): M.A[k][f:f + 2] = v          # el asiento entero, con el pulso rojo encendido
+im = Image.fromarray(M.foto(f)[..., ::-1]).convert('RGB')
+g = np.ones((1920, 1080, 1), np.float32); y = np.arange(1920)[:, None, None]; g *= 1 - .46 * np.clip((690 - y) / 330, 0, 1) - .55 * np.clip((y - 1420) / 360, 0, 1); q = np.asarray(im, np.float32) / 255; q = 1 - (1 - q) ** 1.32; q = q.mean(2, keepdims=True) + (q - q.mean(2, keepdims=True)) * 1.12; im = Image.fromarray((q * 255 * g).clip(0, 255).astype(np.uint8))
 
 
 def linea(im, y, s, tam, caja=False):

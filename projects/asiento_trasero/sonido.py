@@ -131,6 +131,10 @@ def sucesos():
     poner(at, reson((3100, 4700, 6900), (.05, .035, .02), (1, .7, .4), 9000), S[26] - .45, .06); poner(at, reson((2700, 5200, 7100), (.04, .03, .02), (1, .7, .4), 9000), S[27] + .35, .045)                                              # la lengüeta, que tintinea
     k = 26                                                    # truenos: lejos, después del destello
     for t0, g_, d in ((RAYOS[0] + 2.15, .50, 3.4), (RAYOS[1] + .85, .20, 1.9)): n = int(d * SR); q = np.arange(n) / SR; x = lp(ruido(n), 150) * 6 * np.interp(q, [0, .12, .5, 1.1, 1.6, d], [0, 1, .55, .85, .4, 0]) * (1 + .6 * lp(ruido(n), 5) * 20); poner(o, x, t0, g_ * .30)
+    # el tercero, encima (la tormenta se ha ido acercando: 2,1 s · 0,85 s · 0,3 s): chasquido seco en el corte a negro y retumbo que se va bajo la cartela
+    n = int(1.12 * SR); q = np.arange(n) / SR; ch = np.zeros(n); t = .0
+    while t < .26: i = int(t * SR); m = int(.05 * SR); e = np.exp(-np.arange(min(m, n - i)) / SR / rng.uniform(.004, .016)); ch[i:i + len(e)] += rng.standard_normal(len(e)) * e * rng.uniform(.35, 1.) * math.exp(-t / .16); t += rng.exponential(.011)
+    tr = bp(ch, 240, 6500, 1) * 1.15 + lp(ruido(n), 210) * 9 * np.interp(q, [0, .012, .16, .42, .7, 1.12], [0, 1.25, .8, .62, .30, 0]) * (1 + .5 * lp(ruido(n), 9) * 14) + np.sin(2 * np.pi * (34 * q + 48 * .10 * (1 - np.exp(-q / .10)))) * np.exp(-q / .30) * np.minimum(1, q / .004) * 1.3; poner(o, tr, CORTE - .012, .40)
     # respirar: la tuya, contenida; y al final otra, justo detrás
     def alien(d, f0, f1, g): n = int(d * SR); q = np.linspace(0, 1, n); return bp(ruido(n), f0, f1, 1) * np.sin(np.pi * q) ** 1.6 * g
     for t0, d, g in ((S[19] + .95, .75, .15), (S[21] - .15, 1.05, .10), (S[24] - .55, .9, .11), (S[24] + 1.15, 1.2, .09), (CLIC + .38, .42, .20)): poner(o, alien(d, 520, 2100, g), t0)
@@ -140,7 +144,7 @@ def sucesos():
     cl = np.zeros((int(.9 * SR), 2)); n = int(.25 * SR); b = lambda s: ruido(n) * np.exp(-np.arange(n) / SR / s); a_ = reson((1480, 2350, 3900, 6100), (.007, .006, .004, .003), (1, .8, .7, .4), n) * .55 + bp(b(.002), 1500, 9000, 1) * .8; z = reson((430, 2080, 2950, 4700, 7600), (.018, .012, .040, .010, .005), (1.1, 1., .55, .8, .5), n) + bp(b(.0032), 900, 11000, 1) * 1.5; poner(cl, a_, .0, .55); poner(cl, z, .034, 1.); poner(cl, reson((2950, 4420), (.085, .05), (1, .5), n), .05, .10)
     clic = np.zeros((N, 2)); poner(clic, cabina(cl, .5, 12000, .14), CLIC - .034, .62); n = int(1.6 * SR); q = np.arange(n) / SR; poner(clic, np.sin(2 * np.pi * (31 * q + 42 * .16 * (1 - np.exp(-q / .16)))) * np.exp(-q / .48) * np.minimum(1, q / .006), CLIC + .02, .62)
     for f, dt, g in ((659.3, .22, .15), (987.8, .40, .15)): poner(clic, ding(f, .8), CLIC + dt, g)                                                             # el coche, tan contento: «abrochado»
-    poner(clic, ding(988, .7), CORTE + .10, .10); return o + at, clic
+    poner(clic, ding(988, .7), CORTE + .52, .13); return o + at, clic
 
 
 PER_L, FASE_L = 1.62, .35; RAYOS = D.get('rayos', [S[17] + .62, S[27] + .30])

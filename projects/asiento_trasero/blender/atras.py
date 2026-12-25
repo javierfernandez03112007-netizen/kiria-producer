@@ -213,6 +213,13 @@ if __name__ == '__main__':
             f = i0 + (i1 - i0) * j / 16; h = float(np.interp(f, range(len(L['hund'])), L['hund'])); D.A.hundir(h); t = lote(V, D.s, os.path.join(O, 'atras', 'hund', f'{j:02d}'), float(a[1]), int(a[2]), borde=ZONA, extra=dict(f=f, h=h), grupos=['pantalla', 'cuadro', 'fuera', 'cielo', 'piloto'], rapido=True); print(f'HUND {j} f {f:.1f} h {h:.3f}: {t:.1f} s', flush=True)
     if a[0] == 'lado':                                      # al girarte: el asiento hundido y el cinturón puesto
         D = Detras(); W = dict(E.VISTAS['lado']); ocultar(W); D.A.hundir(1.); D.cinta(1.); t = lote(W, D.s, os.path.join(O, a[3] if len(a) > 3 else 'vistas', 'lado'), float(a[1]), int(a[2])); print(f'VISTA lado: {t:.1f} s', flush=True)
+    if a[0] == 'cerca':                                     # distancia de los ojos a cada punto de la vista «lado» (rayos, sin render): el respaldo propio está a la sombra de tu cabeza
+        s, _ = E.montar(manos_=False); W = E.VISTAS['lado']; ocultar(W); dg = bpy.context.evaluated_depsgraph_get(); n, m = 416, 368; Z = np.full((m, n), 9., np.float32); (g0, g1), (c0, c1) = W['guin'], W['cab']
+        for i in range(m):
+            for j in range(n):
+                ok, p, _, _, ob, _ = s.ray_cast(dg, E.OJO, E.direccion(g0 + (j + .5) / n * (g1 - g0), c1 - (i + .5) / m * (c1 - c0)))
+                if ok and ob.visible_camera: Z[i, j] = (p - E.OJO).length
+        np.save(os.path.join(O, 'vistas', 'lado', 'distancia.npy'), Z); print(f'CERCA {time.time() - t0:.1f} s', float(Z.min()), flush=True)
     if a[0] == 'ventana':                                   # máscara limpia de la luneta y la ventanilla: ventana escala carpeta [escala carpeta …]
         s, _ = E.montar(manos_=False); ocultar(V); import bmesh
         for ob in list(bpy.data.objects):

@@ -53,7 +53,7 @@ M += [(S[20] - 0.08, 0.40, MANOS, 60), (S[21] - 0.12, 0.45, CARR, 72), (S[22] - 
 M += [(S[23] - 0.3, 3.0, (2.0, -5.0), 58), (S[25] - 0.15, 0.8, (5.0, 0.5), 54)]
 M += [(S[26] - 0.55, 0.60, ESP, 47)]
 M += [(CLIC + 0.50, 0.42, PANT, 30), (S[29] - 0.1, 1.1, (29.2, -24.7), 23)]
-M += [(E[29] - 0.55, 1.75, (152.0, -11.0), 70)]                                  # la cabeza se gira… y corta
+M += [(E[29] - 0.55, 1.75, (140.5, -13.0), 66)]                                  # la cabeza se gira… y corta
 guin = pista(-4.0, [(a, d, x[0]) for a, d, x, _ in M]); cab = pista(-17.0, [(a, d, x[1]) for a, d, x, _ in M])
 fov = np.exp(pista(math.log(76), [(a, d, math.log(z)) for a, d, _, z in M]))
 alab = pista(5.0, [(0.42, 0.5, -0.8), (1.2, 0.9, 0.0), (S[19] - 0.3, 0.9, 1.5), (E[19] + 0.05, 0.5, 0.0), (E[29] - 0.55, 1.6, 2.5)])
@@ -101,9 +101,10 @@ foco = np.interp(T, [S[9] - 0.3, S[9] - 0.1, S[10] - 0.05, S[10] + 0.5, S[25] - 
 fuera = (portal < 0.985) & ~((np.abs(guin - 29.3) < 3) & (fov < 27)) & (T < CORTE)     # ¿se ve la carretera?
 
 RAYOS = [S[17] + 0.62, S[27] + 0.30]                                                # relámpagos: con el asiento recién hundido y con la correa a medio camino
+RAYO_FIN = [(int(CORTE * FPS) - 10) / FPS, [1., .74, .22, .95, .84, .66, .50, .36, .24, .15, .08]]          # el último: al llegar la cabeza alumbra el cinturón cerrado sobre nadie; se apaga y corta a negro
 
 if __name__ == '__main__':
-    d = dict(fps=FPS, n=N, T0=T0, fin=FIN, corte=CORTE, clic=CLIC, calla=CALLA, per=PER, pit0=PIT0, S=S, E=E, curvas=CURVAS, rayos=RAYOS,
+    d = dict(fps=FPS, n=N, T0=T0, fin=FIN, corte=CORTE, clic=CLIC, calla=CALLA, per=PER, pit0=PIT0, S=S, E=E, curvas=CURVAS, rayos=RAYOS, rayo_fin=RAYO_FIN,
              **{k: [round(float(x), 5) for x in v] for k, v in dict(guin=guin, cab=cab, fov=fov, alab=alab, portal=portal, plano=plano, s=s, desvio=desvio, rumbo=rumbo, volante=vol,
                 coche_cab=coche_cab, coche_alab=coche_alab, banda=banda, pulso=pulso, rojo=rojo, verde=verde, radio=radio, aviso=aviso, barras=barras, hund=hund, cinta=cinta, parp=parp,
                 borroso=borroso, foco=foco, fuera=fuera).items()})

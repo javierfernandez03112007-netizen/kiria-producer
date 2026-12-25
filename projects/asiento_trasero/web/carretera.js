@@ -11,7 +11,7 @@ const OJO = V3(0.38, -0.02, 1.24);
 const renderer = new THREE.WebGLRenderer({ antialias: false, preserveDrawingBuffer: true, alpha: false });
 renderer.setPixelRatio(1); renderer.setSize(W, H); document.body.appendChild(renderer.domElement); renderer.autoClear = false; renderer.outputColorSpace = THREE.LinearSRGBColorSpace;
 const gl = renderer.getContext(); window.glLost = () => gl.isContextLost();
-const U = { uLargas: { value: 1 }, uNiebla: { value: 0.0075 }, uOjo: { value: OJO.clone() }, uRuta: { value: null }, uS0: { value: 0 }, uSc: { value: 0 }, uEsp: { value: 1 }, uT: { value: 0 }, uPulso: { value: 0 },
+const U = { uLargas: { value: 1 }, uNiebla: { value: 0.0075 }, uOjo: { value: OJO.clone() }, uRuta: { value: null }, uS0: { value: 0 }, uSc: { value: 0 }, uEsp: { value: 1 }, uT: { value: 0 }, uPulso: { value: 0 }, uRayo: { value: 0 },
   uRes: { value: new THREE.Vector2(W, H) }, uCorte: { value: 0.5 } };
 const mat = (vs, fs, u = {}, o = {}) => new THREE.RawShaderMaterial({ glslVersion: THREE.GLSL3, vertexShader: vs, fragmentShader: fs, uniforms: { ...U, ...u }, side: THREE.DoubleSide, ...o });
 
@@ -30,6 +30,8 @@ function ponerRuta(s, desvio, rumbo) {
   for (let i = 0; i < 332; i++) { const q = s0 + i, dx = en(TX, q) - x0, dy = en(TY, q) - y0; datos[i * 4] = dx * c - dy * z; datos[i * 4 + 1] = dx * z + dy * c; datos[i * 4 + 2] = en(TH, q) - th; }
   texRuta.needsUpdate = true; U.uS0.value = s0; U.uSc.value = s;
 }
+// relámpago del final (los otros dos se ven por el espejo y los pinta el montaje): los mismos golpes de luz que montar.py
+const relampago = t => { const [t0, g] = D.rayo_fin || [1e9, [0]], j = Math.round(t * D.fps) - Math.round(t0 * D.fps); return j >= 0 && j < g.length ? g[j] : 0; };
 const val = (k, t) => { const A = D[k], x = Math.min(A.length - 1.001, Math.max(0, t * D.fps)), i = Math.floor(x); return A[i] + (A[i + 1] - A[i]) * (x - i); };
 
 // ------------------------------------------------------------------ texturas
@@ -159,7 +161,7 @@ const VS = 'precision highp float; in vec3 position; void main(){ gl_Position = 
 const pase = (m, dst) => { quad.material = m; renderer.setRenderTarget(dst); renderer.render(ESCQ, cam); };
 const RAYO = `uniform vec3 uDer, uArr, uDel; uniform vec2 uTan; uniform vec2 uRes; vec3 rayo(vec2 px){ vec2 q = px / uRes * 2. - 1.; return normalize(uDel + uDer * q.x * uTan.x + uArr * q.y * uTan.y); }\n`;
 const CU = { uDer: { value: V3() }, uArr: { value: V3() }, uDel: { value: V3() }, uTan: { value: new THREE.Vector2() } };
-const matCielo = mat(VS, COMUN + RAYO + `uniform float uEsp; out vec4 o; void main(){ vec3 d = rayo(gl_FragCoord.xy); float h = abs(d.z); float nub = fbm(vec2(atan(d.x, -d.y) * 2.2, h * 5.)); o = vec4(CIELO * (.55 + .75 * nub) * mix(1.25, .75, smoothstep(0., .4, h)), 1.); }`, CU, { depthTest: false, depthWrite: false });
+const matCielo = mat(VS, COMUN + RAYO + `uniform float uEsp, uRayo; out vec4 o; void main(){ vec3 d = rayo(gl_FragCoord.xy); float h = abs(d.z), ag = atan(d.x, -d.y); float nub = fbm(vec2(ag * 2.2, h * 5.)); o = vec4(CIELO * (.55 + .75 * nub) * mix(1.25, .75, smoothstep(0., .4, h)) + vec3(.70, .86, 1.16) * 4.5 * uRayo * (.35 + 1.1 * nub) * mix(1., .22, smoothstep(.16, .42, h)) * smoothstep(-.004, .004, d.z * uEsp + .022 - .080 * ruido(vec2(ag * 6., 3.)) - .046 * ruido(vec2(ag * 23., 9.)) - .020 * ruido(vec2(ag * 90., h * 40.))), 1.); }`, CU, { depthTest: false, depthWrite: false });
 const matHalo = mat(VS, COMUN + RAYO + `uniform sampler2D tC, tZ; uniform mat4 uInvP; uniform float uT; out vec4 o;
 void main(){ vec2 uv = gl_FragCoord.xy / uRes; float z = texture(tZ, uv).r; vec4 q = uInvP * vec4(uv * 2. - 1., z * 2. - 1., 1.); float fin = min(length(q.xyz / q.w), 70.); vec3 d = rayo(gl_FragCoord.xy); float j = hash1(gl_FragCoord.xy + fract(uT) * 91.), s = 0.;
   for (int i = 0; i < 12; i++) { float a = (float(i) + j) / 12., r = 1.6 * pow(fin / 1.6, a), dr = r * log(max(fin / 1.6, 1.0001)) / 12.; vec3 p = uOjo + d * r; if (p.z > -.05) s += luxTotal(p) * exp(-uNiebla * r) * dr; }
@@ -222,7 +224,7 @@ function pintar(t, dst, esp) {
 let TS = {};
 window.renderAt = function (t, K = val('guin', t) > 20 ? 14 : window.SUB || 8) {   // mirando de lado todo pasa más deprisa: más pasos de estela
   const sh = 0.5 / D.fps; if (gl.isContextLost()) return;
-  const poner = q => { U.uT.value = q; ponerRuta(val('s', q), val('desvio', q), val('rumbo', q)); mirar(q); };
+  const poner = q => { U.uT.value = q; U.uRayo.value = relampago(t); ponerRuta(val('s', q), val('desvio', q), val('rumbo', q)); mirar(q); };
   poner(t + sh / 2); pintar(t, rtR, -1);
   renderer.setRenderTarget(rtS); renderer.setClearColor(0, 1); renderer.clear(); if (LL) LL.material.uniforms.uDt.value = sh / K;
   for (let k = 0; k < K; k++) { poner(t + (k + 0.5) / K * sh); pintar(t, rtA, 1); matSuma.uniforms.tA.value = rtA.texture; matSuma.uniforms.uP.value = 1 / K; U.uRes.value.set(W, H); pase(matSuma, rtH2()); }
