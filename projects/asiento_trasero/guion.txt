@@ -1,0 +1,75 @@
+«ASIENTO TRASERO» — serie de miedo e intriga en 5 capítulos de ≈ 1 minuto (guiones del 25-12-2026, a falta de la voz de Javi)
+
+Javi, 25-12: «Mas temeroso, que de miedo e intriga mucha intriga, es hacer una serie de x capítulos que enganchen mucho mucho» y «La del
+cinturón pero narrada de miedo una serie, y van sucediendo cosas para hacer unos 5 vídeos de 1 minuto».
+Historia INVENTADA (decirlo en la descripción). Textos para ElevenLabs: voz/cap1.txt … cap5.txt (Danny) y voz/mujer.txt (navegador y Lucía).
+
+LA VERDAD (no se cuenta hasta el capítulo 5; todo lo anterior tiene que encajar con esto)
+- 2016, 03:33. Lucía, 22 años, iba dormida en el asiento de atrás, descalza (siempre se quitaba los zapatos para dormir) y sin cinturón. El que
+  conducía se quedó dormido en la curva. Ella murió; él llevaba cinturón y vive.
+- Desde entonces, Lucía se sube al coche de quien va a dormirse camino de esa curva e intenta que pare: el pitido lo despierta, el navegador le
+  pide que dé la vuelta, y al final se sienta a su lado y se lo escribe. Lo primero que hace al subir es lo que no hizo aquella noche: ponerse el cinturón.
+- Esa noche, además, la lluvia se ha llevado la carretera justo en la curva.
+- EL NARRADOR es quien conducía en 2016. Va cada noche a las 03:33 a cambiar las flores; los que frenan se encuentran con él y se lo cuentan. Por
+  eso sabe qué hacen «todos». Los que aceleran no llegan a contarlo: «A esos no los he conocido nunca».
+DOS MISTERIOS A LA VEZ: quién va detrás (cap. 5) y quién lo está contando (última frase de la serie: «Y a mí no me despertó nadie»).
+
+REGLAS DE LA SERIE
+- Primera persona: la cámara son los ojos de quien conduce, con respiración y giros de cabeza (carretera → espejo → pantalla). Un capítulo = una toma.
+  Cada capítulo empieza donde acabó el anterior; unidos son una película de ≈ 5 min.
+- A Lucía NO se la ve: se ve lo que hace (asiento que se hunde, cinta que se tensa, huellas, vaho, dibujo en la pantalla). Nada de sangre ni de sustos con gritos.
+- Coche corriente sin marca, con asiento de atrás. Pantalla propia: plano del coche visto desde arriba con los asientos, vista de lo que detecta, mapa.
+- Una pista escondida por capítulo y una frase con «todos» (el narrador sabe demasiado).
+- Reloj del coche: cap. 1 03:09 · cap. 2 03:12 · cap. 3 03:24 · cap. 4 03:31 · cap. 5 03:33.
+- Sonido: lluvia, limpias, motor, pitido y clic de verdad; silencio antes de cada susto. Al final de cada uno, 1 s: «1 de 5 · mañana, a la misma hora».
+
+CAPÍTULO 1 · CLIC (03:09)
+0,0 s  Dos párpados que se abren sobre una luz naranja borrosa, ya pitando; las ruedas pisan la línea del arcén y el volante corrige. PISTA: no es un
+       fundido, son tus ojos: te estabas durmiendo.
+«Vas solo en el coche.»            Carretera de montaña, pinos, lluvia en los faros. «Tu coche dice que no.» → la mirada baja a la pantalla: icono en rojo.
+«…en el asiento de atrás.»         El coche visto desde arriba: los cuatro asientos, el de atrás a la derecha parpadea.
+«Miras por el espejo…»             Retrovisor: asiento vacío, lluvia roja en la luneta por las luces de atrás.
+«Son las tres y nueve…»            Reloj 03:09; curva y contracurva sin un solo coche.
+«…subes la radio…» «también sube»  Barra de volumen en la pantalla; la del aviso crece sola por encima. LO NUNCA VISTO.
+«…está hundido.»                   Espejo: la espuma del asiento baja sola y se arruga, como con un peso. LO NUNCA VISTO.
+«No te gires…»                     La cabeza empieza a girar y vuelve a la carretera.
+«…se calla. Solo.»                 Icono fuera. Solo limpias y lluvia.
+«…algo que se desliza…»            Espejo: la cinta sale sola del pilar, cruza el asiento vacío y… CLIC. El icono se pone verde.
+«Alguien se acaba de poner…»       La cabeza se gira hacia atrás y corta justo antes de llegar.
+
+CAPÍTULO 2 · DOS (03:12)
+«En tu coche, alguien…»            Espejo: el cinturón cerrado sobre nadie. «Frenas» → frenazo, luces rojas en el asfalto mojado; puerta, lluvia encima.
+«Abres la puerta de atrás…»        Luz de techo que se enciende; la cinta, tirante, respira: sube y baja muy poco. LO NUNCA VISTO.
+«Está empapado.»                   El agua brilla y gotea del asiento.
+«…huellas de barro…» «ninguna sale» Alfombrilla: huellas de pies descalzos, todas hacia dentro. PISTA: descalza.
+«…ves la pantalla…»                Por la ventanilla con gotas, la pantalla encendida: árboles, líneas, el coche y una figura gris junto a la puerta.
+«Das un paso…»                     La figura da el mismo paso. «Dibuja a dos.» → parpadeo: hay otra, pegada a la espalda. LO NUNCA VISTO.
+«…justo detrás.»                   En el reflejo del cristal, detrás de tu hombro, algo tapa los faros un instante. Corte.
+
+CAPÍTULO 3 · DÉ LA VUELTA (03:24)
+«Tu coche ve a dos personas…»      Dentro: seguros que bajan, arranque; en la pantalla queda una sola figura, y está DENTRO del coche.
+«…se enciende solo.»               Mapa que se abre solo. [Dé la vuelta.] «Lo apagas» → negro. Dos curvas. Se enciende. [Dé la vuelta.]
+«Bajas el volumen a cero.»         Barra en 0 y la onda de la voz sigue moviéndose. [Dé la vuelta.] LO NUNCA VISTO.
+«Suena detrás.»                    La rejilla del altavoz de atrás vibra y suelta gotas de agua.
+«Miras el mapa…»                   Un punto rojo en una curva, 03:33. PISTA: la línea de la carretera se corta en la curva.
+«…ningún navegador ha dicho nunca.» La onda se queda quieta… [Dé la vuelta… por favor.] Corte.
+
+CAPÍTULO 4 · DELANTE (03:31)
+«Ningún navegador dice por favor…» La onda se apaga. «Noventa. Cien. Ciento diez.» → el número crece en el cristal; los árboles, como un túnel.
+«…dos asientos encendidos…»        Plano del coche: el tuyo y el de atrás. El de atrás se apaga… y se enciende el de al lado. LO NUNCA VISTO.
+«El cinturón del copiloto…»        De reojo: la cinta sale, cruza y se abrocha (clic).
+«El cristal… se empaña»            Vaho que crece y mengua, como una respiración. Un dedo que no se ve escribe F · R · E… PISTA: en la radio, entre ruido,
+                                   se oye «…carretera cortada…».
+«A esos… no los he conocido nunca.» Señal de curva peligrosa en los faros. [Frena.] La N y la A se escriben solas. Corte.
+
+CAPÍTULO 5 · LA CURVA (03:33)
+«Frena, te ha dicho al oído.»      Señal «100 m». «Frenas» → patinazo, el mundo gira, faros que barren pinos y quitamiedos; silencio.
+«…la carretera ya no está.»        A dos metros del morro, el asfalto roto y el vacío con lluvia cayendo dentro de la luz. LO NUNCA VISTO.
+«Y entonces lo entiendes.»         Tres recuerdos dentro de la misma toma, en el parabrisas mojado: los párpados del capítulo 1, el mapa cortado, el FRENA.
+«En la curva hay flores…»          Te bajas: ramo atado al quitamiedos, foto mojada (no se le ve bien la cara). Junto a la foto, unas zapatillas.
+[En esta curva me maté yo. Tú… no.]  El cinturón del copiloto se suelta y vuelve despacio a su sitio; la puerta se abre sola.
+«Porque los que frenan me lo cuentan…» A la luz de los faros, un hombre de espaldas, con abrigo, cambia las flores.
+«…conducía yo. Y a mí… no me despertó nadie.» Él se gira a mirar la carretera: a lo lejos, los faros de otro coche que se tuerce. Dentro de ese coche, a
+                                   oscuras, un icono naranja empieza a parpadear… y CLIC. (Enlaza con el primer fotograma del capítulo 1.)
+
+DURACIÓN: 129, 142, 112, 122 y 134 palabras de narrador: ≈ 57, 63, 50 (+ el navegador, ≈ 10), 55 y 59 s (+ Lucía, ≈ 5) con silencios.

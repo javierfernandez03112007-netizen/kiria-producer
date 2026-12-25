@@ -1218,6 +1218,9 @@ datos oficiales, respuesta al final y pregunta de bando al cierre («¿abogado o
 -3. **Serie de miedo e intriga por capítulos (Javi, 25-12-2026: «más temeroso, que dé miedo e intriga, mucha intriga… una serie de x capítulos que enganchen
    mucho mucho»)**. Tres propuestas (elige él); 5 capítulos de 35–45 s, uno por noche, cada uno acaba en el susto sin resolver y el siguiente empieza donde acabó
    (unidos = una película de ≈ 3 min sin cortes); cada capítulo se entiende solo y esconde una pista. Primero se hace el 1; si le gusta, los otros antes de subir.
+   👤 **ELEGIDA (Javi, 25-12): «La del cinturón pero narrada de miedo una serie, y van sucediendo cosas para hacer unos 5 vídeos de 1 minuto».** Guiones, verdad de fondo, pistas y
+   plan de imagen en `projects/asiento_trasero/guion.txt` (textos para ElevenLabs en `voz/`). Cambios sobre lo de abajo: Lucía iba dormida ATRÁS, descalza y **sin cinturón** (por eso
+   es lo primero que se pone) y **el narrador es quien conducía aquella noche** («Y a mí no me despertó nadie»). Falta: visto bueno y MP3 de Javi (Danny; y una voz de mujer desde el cap. 3).
    - **«Asiento trasero» (recomendada)**: la chica de la curva, contada por los sensores de un coche. **Primera persona: la cámara son los ojos del que conduce**
      (sin actor, sin cortes, casi todo en 3D gratis; coche sin marca). Verdad de fondo: Lucía murió en esa curva en 2016 y esa noche intenta que pares. Reloj del coche 03:09 → 03:33.
      1 «Clic»: vas solo, llueve, la imagen se va a negro un segundo (PISTA: te duermes); pitido del cinturón, asiento trasero; no hay nadie; se calla solo: clic.
