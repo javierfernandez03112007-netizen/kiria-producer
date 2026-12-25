@@ -1,0 +1,537 @@
+[
+{
+"w": "Este",
+"start": 0.0,
+"end": 0.32
+},
+{
+"w": "camión",
+"start": 0.32,
+"end": 0.72
+},
+{
+"w": "tiene",
+"start": 0.72,
+"end": 0.96
+},
+{
+"w": "un",
+"start": 0.96,
+"end": 1.04
+},
+{
+"w": "río",
+"start": 1.04,
+"end": 1.36
+},
+{
+"w": "al",
+"start": 1.36,
+"end": 1.6
+},
+{
+"w": "lado,",
+"start": 1.6,
+"end": 2.08
+},
+{
+"w": "y",
+"start": 2.08,
+"end": 2.24
+},
+{
+"w": "no",
+"start": 2.24,
+"end": 2.48
+},
+{
+"w": "saca",
+"start": 2.48,
+"end": 2.88
+},
+{
+"w": "ni",
+"start": 2.88,
+"end": 3.12
+},
+{
+"w": "una",
+"start": 3.12,
+"end": 3.36
+},
+{
+"w": "gota.",
+"start": 3.36,
+"end": 4.08
+},
+{
+"w": "Su",
+"start": 4.08,
+"end": 4.32
+},
+{
+"w": "bomba",
+"start": 4.32,
+"end": 4.72
+},
+{
+"w": "no",
+"start": 4.72,
+"end": 4.88
+},
+{
+"w": "es",
+"start": 4.88,
+"end": 5.04
+},
+{
+"w": "autoaspirante.",
+"start": 5.04,
+"end": 6.32
+},
+{
+"w": "Y",
+"start": 6.32,
+"end": 6.56
+},
+{
+"w": "entra",
+"start": 6.56,
+"end": 7.04
+},
+{
+"w": "siempre",
+"start": 7.04,
+"end": 7.36
+},
+{
+"w": "en",
+"start": 7.36,
+"end": 7.52
+},
+{
+"w": "el",
+"start": 7.52,
+"end": 7.68
+},
+{
+"w": "examen.",
+"start": 7.68,
+"end": 8.4
+},
+{
+"w": "Otra",
+"start": 8.4,
+"end": 8.72
+},
+{
+"w": "bomba",
+"start": 8.72,
+"end": 9.12
+},
+{
+"w": "tiene",
+"start": 9.12,
+"end": 9.36
+},
+{
+"w": "que",
+"start": 9.36,
+"end": 9.52
+},
+{
+"w": "cebarla.",
+"start": 9.52,
+"end": 10.32
+},
+{
+"w": "Generalmente",
+"start": 10.32,
+"end": 11.04
+},
+{
+"w": "una",
+"start": 11.04,
+"end": 11.36
+},
+{
+"w": "volumétrica.",
+"start": 11.36,
+"end": 12.48
+},
+{
+"w": "¡Ahora",
+"start": 12.48,
+"end": 13.04
+},
+{
+"w": "sí!",
+"start": 13.04,
+"end": 13.6
+},
+{
+"w": "El",
+"start": 13.6,
+"end": 13.76
+},
+{
+"w": "agua",
+"start": 13.76,
+"end": 14.16
+},
+{
+"w": "entra",
+"start": 14.16,
+"end": 14.48
+},
+{
+"w": "por",
+"start": 14.48,
+"end": 14.64
+},
+{
+"w": "el",
+"start": 14.64,
+"end": 14.8
+},
+{
+"w": "centro.",
+"start": 14.8,
+"end": 15.44
+},
+{
+"w": "Entrada",
+"start": 15.44,
+"end": 16.0
+},
+{
+"w": "axial.",
+"start": 16.0,
+"end": 16.72
+},
+{
+"w": "El",
+"start": 16.72,
+"end": 16.88
+},
+{
+"w": "giro",
+"start": 16.88,
+"end": 17.36
+},
+{
+"w": "la",
+"start": 17.36,
+"end": 17.52
+},
+{
+"w": "lanza",
+"start": 17.52,
+"end": 17.92
+},
+{
+"w": "hacia",
+"start": 17.92,
+"end": 18.16
+},
+{
+"w": "afuera.",
+"start": 18.16,
+"end": 18.72
+},
+{
+"w": "Por",
+"start": 18.72,
+"end": 18.96
+},
+{
+"w": "eso",
+"start": 18.96,
+"end": 19.2
+},
+{
+"w": "es",
+"start": 19.2,
+"end": 19.44
+},
+{
+"w": "centrífuga.",
+"start": 19.44,
+"end": 20.56
+},
+{
+"w": "Sale",
+"start": 20.56,
+"end": 20.96
+},
+{
+"w": "tangencial,",
+"start": 20.96,
+"end": 21.84
+},
+{
+"w": "dice",
+"start": 21.84,
+"end": 22.16
+},
+{
+"w": "la",
+"start": 22.16,
+"end": 22.24
+},
+{
+"w": "mayoría",
+"start": 22.24,
+"end": 22.56
+},
+{
+"w": "de",
+"start": 22.56,
+"end": 22.72
+},
+{
+"w": "temarios.",
+"start": 22.72,
+"end": 23.68
+},
+{
+"w": "La",
+"start": 23.68,
+"end": 23.92
+},
+{
+"w": "trampa.",
+"start": 23.92,
+"end": 24.64
+},
+{
+"w": "Con",
+"start": 24.64,
+"end": 24.88
+},
+{
+"w": "difusor",
+"start": 24.88,
+"end": 25.68
+},
+{
+"w": "también",
+"start": 25.68,
+"end": 26.08
+},
+{
+"w": "puede",
+"start": 26.08,
+"end": 26.4
+},
+{
+"w": "salir",
+"start": 26.4,
+"end": 26.72
+},
+{
+"w": "radial.",
+"start": 26.72,
+"end": 27.44
+},
+{
+"w": "Caudal",
+"start": 27.44,
+"end": 28.08
+},
+{
+"w": "y",
+"start": 28.08,
+"end": 28.24
+},
+{
+"w": "presión,",
+"start": 28.24,
+"end": 28.88
+},
+{
+"w": "la",
+"start": 28.88,
+"end": 29.04
+},
+{
+"w": "más",
+"start": 29.04,
+"end": 29.28
+},
+{
+"w": "adecuada",
+"start": 29.28,
+"end": 29.84
+},
+{
+"w": "contra",
+"start": 29.84,
+"end": 30.16
+},
+{
+"w": "el",
+"start": 30.16,
+"end": 30.24
+},
+{
+"w": "fuego.",
+"start": 30.24,
+"end": 30.88
+},
+{
+"w": "Y",
+"start": 30.88,
+"end": 31.04
+},
+{
+"w": "tú,",
+"start": 31.04,
+"end": 31.44
+},
+{
+"w": "con",
+"start": 31.44,
+"end": 31.6
+},
+{
+"w": "la",
+"start": 31.6,
+"end": 31.76
+},
+{
+"w": "manguera",
+"start": 31.76,
+"end": 32.32
+},
+{
+"w": "seca,",
+"start": 32.32,
+"end": 32.96
+},
+{
+"w": "aceleras",
+"start": 32.96,
+"end": 33.68
+},
+{
+"w": "o",
+"start": 33.68,
+"end": 33.92
+},
+{
+"w": "cebas.",
+"start": 33.92,
+"end": 34.64
+},
+{
+"w": "Comenta.",
+"start": 34.64,
+"end": 35.44
+},
+{
+"w": "¿Cuántas",
+"start": 35.44,
+"end": 35.92
+},
+{
+"w": "horas",
+"start": 35.92,
+"end": 36.16
+},
+{
+"w": "perderías",
+"start": 36.16,
+"end": 36.88
+},
+{
+"w": "organizando",
+"start": 36.88,
+"end": 37.36
+},
+{
+"w": "el",
+"start": 37.36,
+"end": 37.44
+},
+{
+"w": "temario?",
+"start": 37.44,
+"end": 38.24
+},
+{
+"w": "Ya",
+"start": 38.24,
+"end": 38.48
+},
+{
+"w": "lo",
+"start": 38.48,
+"end": 38.72
+},
+{
+"w": "hemos",
+"start": 38.72,
+"end": 38.96
+},
+{
+"w": "hecho",
+"start": 38.96,
+"end": 39.2
+},
+{
+"w": "por",
+"start": 39.2,
+"end": 39.36
+},
+{
+"w": "ti.",
+"start": 39.36,
+"end": 39.84
+},
+{
+"w": "Todo",
+"start": 39.84,
+"end": 40.24
+},
+{
+"w": "por",
+"start": 40.24,
+"end": 40.48
+},
+{
+"w": "75",
+"start": 40.48,
+"end": 41.28
+},
+{
+"w": "euros.",
+"start": 41.28,
+"end": 41.84
+},
+{
+"w": "Mándaselo",
+"start": 41.84,
+"end": 42.56
+},
+{
+"w": "a",
+"start": 42.56,
+"end": 42.64
+},
+{
+"w": "quien",
+"start": 42.64,
+"end": 42.88
+},
+{
+"w": "oposite",
+"start": 42.88,
+"end": 43.44
+},
+{
+"w": "contigo.",
+"start": 43.44,
+"end": 44.042
+}
+]

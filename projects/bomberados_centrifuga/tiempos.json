@@ -2,612 +2,612 @@
  {
   "text": "Este camión tiene un río al lado… ¡y no saca ni una gota!",
   "start": 0.0,
-  "end": 2.638,
+  "end": 3.4,
   "words": [
    {
     "w": "Este",
     "start": 0.0,
-    "end": 0.222
+    "end": 0.291
    },
    {
     "w": "camión",
-    "start": 0.222,
-    "end": 0.444
+    "start": 0.291,
+    "end": 0.655
    },
    {
     "w": "tiene",
-    "start": 0.444,
-    "end": 0.665
+    "start": 0.655,
+    "end": 0.873
    },
    {
     "w": "un",
-    "start": 0.665,
-    "end": 0.796
+    "start": 0.873,
+    "end": 0.945
    },
    {
     "w": "río",
-    "start": 0.796,
-    "end": 0.927
+    "start": 0.945,
+    "end": 1.236
    },
    {
     "w": "al",
-    "start": 0.927,
-    "end": 1.058
+    "start": 1.236,
+    "end": 1.455
    },
    {
     "w": "lado…",
-    "start": 1.058,
-    "end": 1.28
+    "start": 1.455,
+    "end": 1.909
    },
    {
     "w": "¡y",
-    "start": 1.58,
-    "end": 1.711
+    "start": 1.909,
+    "end": 2.009
    },
    {
     "w": "no",
-    "start": 1.711,
-    "end": 1.842
+    "start": 2.009,
+    "end": 2.227
    },
    {
     "w": "saca",
-    "start": 1.842,
-    "end": 2.064
+    "start": 2.227,
+    "end": 2.591
    },
    {
     "w": "ni",
-    "start": 2.064,
-    "end": 2.195
+    "start": 2.591,
+    "end": 2.809
    },
    {
     "w": "una",
-    "start": 2.195,
-    "end": 2.416
+    "start": 2.809,
+    "end": 3.027
    },
    {
     "w": "gota!",
-    "start": 2.416,
-    "end": 2.638
+    "start": 3.027,
+    "end": 3.4
    }
   ]
  },
  {
   "text": "Su bomba no es autoaspirante. Y entra siempre en el examen.",
-  "start": 3.088,
-  "end": 5.446,
+  "start": 3.727,
+  "end": 7.109,
   "words": [
    {
     "w": "Su",
-    "start": 3.088,
-    "end": 3.219
+    "start": 3.727,
+    "end": 3.791
    },
    {
     "w": "bomba",
-    "start": 3.219,
-    "end": 3.441
+    "start": 3.791,
+    "end": 4.155
    },
    {
     "w": "no",
-    "start": 3.441,
-    "end": 3.572
+    "start": 4.155,
+    "end": 4.3
    },
    {
     "w": "es",
-    "start": 3.572,
-    "end": 3.703
+    "start": 4.3,
+    "end": 4.445
    },
    {
     "w": "autoaspirante.",
-    "start": 3.703,
-    "end": 4.197
+    "start": 4.445,
+    "end": 5.573
    },
    {
     "w": "Y",
-    "start": 4.297,
-    "end": 4.428
+    "start": 5.573,
+    "end": 5.691
    },
    {
     "w": "entra",
-    "start": 4.428,
-    "end": 4.65
+    "start": 5.691,
+    "end": 6.127
    },
    {
     "w": "siempre",
-    "start": 4.65,
-    "end": 4.872
+    "start": 6.127,
+    "end": 6.418
    },
    {
     "w": "en",
-    "start": 4.872,
-    "end": 5.003
+    "start": 6.418,
+    "end": 6.564
    },
    {
     "w": "el",
-    "start": 5.003,
-    "end": 5.133
+    "start": 6.564,
+    "end": 6.709
    },
    {
     "w": "examen.",
-    "start": 5.133,
-    "end": 5.446
+    "start": 6.709,
+    "end": 7.109
    }
   ]
  },
  {
   "text": "Otra bomba tiene que cebarla: generalmente, una volumétrica.",
-  "start": 5.896,
-  "end": 8.496,
+  "start": 7.436,
+  "end": 10.582,
   "words": [
    {
     "w": "Otra",
-    "start": 5.896,
-    "end": 6.118
+    "start": 7.436,
+    "end": 7.564
    },
    {
     "w": "bomba",
-    "start": 6.118,
-    "end": 6.34
+    "start": 7.564,
+    "end": 7.927
    },
    {
     "w": "tiene",
-    "start": 6.34,
-    "end": 6.561
+    "start": 7.927,
+    "end": 8.145
    },
    {
     "w": "que",
-    "start": 6.561,
-    "end": 6.692
+    "start": 8.145,
+    "end": 8.291
    },
    {
     "w": "cebarla:",
-    "start": 6.692,
-    "end": 7.005
+    "start": 8.291,
+    "end": 9.0
    },
    {
     "w": "generalmente,",
-    "start": 7.185,
-    "end": 7.68
+    "start": 9.0,
+    "end": 9.591
    },
    {
     "w": "una",
-    "start": 7.78,
-    "end": 8.001
+    "start": 9.591,
+    "end": 9.882
    },
    {
     "w": "volumétrica.",
-    "start": 8.001,
-    "end": 8.496
+    "start": 9.882,
+    "end": 10.582
    }
   ]
  },
  {
   "text": "¡Ahora sí! El agua entra por el centro: entrada axial.",
-  "start": 8.946,
-  "end": 11.262,
+  "start": 10.909,
+  "end": 14.309,
   "words": [
    {
     "w": "¡Ahora",
-    "start": 8.946,
-    "end": 9.259
+    "start": 10.909,
+    "end": 11.327
    },
    {
     "w": "sí!",
-    "start": 9.259,
-    "end": 9.39
+    "start": 11.327,
+    "end": 11.836
    },
    {
     "w": "El",
-    "start": 9.49,
-    "end": 9.621
+    "start": 11.836,
+    "end": 11.948
    },
    {
     "w": "agua",
-    "start": 9.621,
-    "end": 9.842
+    "start": 11.948,
+    "end": 12.209
    },
    {
     "w": "entra",
-    "start": 9.842,
-    "end": 10.064
+    "start": 12.209,
+    "end": 12.5
    },
    {
     "w": "por",
-    "start": 10.064,
-    "end": 10.195
+    "start": 12.5,
+    "end": 12.645
    },
    {
     "w": "el",
-    "start": 10.195,
-    "end": 10.326
+    "start": 12.645,
+    "end": 12.791
    },
    {
     "w": "centro:",
-    "start": 10.326,
-    "end": 10.548
+    "start": 12.791,
+    "end": 13.364
    },
    {
     "w": "entrada",
-    "start": 10.728,
-    "end": 11.041
+    "start": 13.364,
+    "end": 13.864
    },
    {
     "w": "axial.",
-    "start": 11.041,
-    "end": 11.262
+    "start": 13.864,
+    "end": 14.309
    }
   ]
  },
  {
   "text": "El giro la lanza hacia fuera: por eso es centrífuga.",
-  "start": 11.712,
-  "end": 13.928,
+  "start": 14.636,
+  "end": 17.564,
   "words": [
    {
     "w": "El",
-    "start": 11.712,
-    "end": 11.843
+    "start": 14.636,
+    "end": 14.765
    },
    {
     "w": "giro",
-    "start": 11.843,
-    "end": 12.065
+    "start": 14.765,
+    "end": 15.064
    },
    {
     "w": "la",
-    "start": 12.065,
-    "end": 12.196
+    "start": 15.064,
+    "end": 15.209
    },
    {
     "w": "lanza",
-    "start": 12.196,
-    "end": 12.417
+    "start": 15.209,
+    "end": 15.573
    },
    {
     "w": "hacia",
-    "start": 12.417,
-    "end": 12.639
+    "start": 15.573,
+    "end": 15.791
    },
    {
     "w": "fuera:",
-    "start": 12.639,
-    "end": 12.861
+    "start": 15.791,
+    "end": 16.282
    },
    {
     "w": "por",
-    "start": 13.041,
-    "end": 13.172
+    "start": 16.282,
+    "end": 16.455
    },
    {
     "w": "eso",
-    "start": 13.172,
-    "end": 13.394
+    "start": 16.455,
+    "end": 16.673
    },
    {
     "w": "es",
-    "start": 13.394,
-    "end": 13.525
+    "start": 16.673,
+    "end": 16.891
    },
    {
     "w": "centrífuga.",
-    "start": 13.525,
-    "end": 13.928
+    "start": 16.891,
+    "end": 17.564
    }
   ]
  },
  {
   "text": "Sale tangencial, dice la mayoría de temarios.",
-  "start": 14.378,
-  "end": 16.122,
+  "start": 17.891,
+  "end": 20.364,
   "words": [
    {
     "w": "Sale",
-    "start": 14.378,
-    "end": 14.6
+    "start": 17.891,
+    "end": 18.218
    },
    {
     "w": "tangencial,",
-    "start": 14.6,
-    "end": 14.913
+    "start": 18.218,
+    "end": 19.045
    },
    {
     "w": "dice",
-    "start": 15.013,
-    "end": 15.234
+    "start": 19.045,
+    "end": 19.309
    },
    {
     "w": "la",
-    "start": 15.234,
-    "end": 15.365
+    "start": 19.309,
+    "end": 19.382
    },
    {
     "w": "mayoría",
-    "start": 15.365,
-    "end": 15.678
+    "start": 19.382,
+    "end": 19.673
    },
    {
     "w": "de",
-    "start": 15.678,
-    "end": 15.809
+    "start": 19.673,
+    "end": 19.818
    },
    {
     "w": "temarios.",
-    "start": 15.809,
-    "end": 16.122
+    "start": 19.818,
+    "end": 20.364
    }
   ]
  },
  {
   "text": "La trampa: con difusor, también puede salir radial.",
-  "start": 16.572,
-  "end": 20.172,
+  "start": 20.691,
+  "end": 23.782,
   "words": [
    {
     "w": "La",
-    "start": 16.572,
-    "end": 16.812
+    "start": 20.691,
+    "end": 20.873
    },
    {
     "w": "trampa:",
-    "start": 16.812,
-    "end": 17.252
+    "start": 20.873,
+    "end": 21.564
    },
    {
     "w": "con",
-    "start": 17.432,
-    "end": 17.672
+    "start": 21.564,
+    "end": 21.664
    },
    {
     "w": "difusor,",
-    "start": 17.672,
-    "end": 18.312
+    "start": 21.664,
+    "end": 22.391
    },
    {
     "w": "también",
-    "start": 18.412,
-    "end": 18.852
+    "start": 22.391,
+    "end": 22.755
    },
    {
     "w": "puede",
-    "start": 18.852,
-    "end": 19.292
+    "start": 22.755,
+    "end": 23.045
    },
    {
     "w": "salir",
-    "start": 19.292,
-    "end": 19.732
+    "start": 23.045,
+    "end": 23.336
    },
    {
     "w": "radial.",
-    "start": 19.732,
-    "end": 20.172
+    "start": 23.336,
+    "end": 23.782
    }
   ]
  },
  {
   "text": "Caudal y presión: la más adecuada contra el fuego.",
-  "start": 20.622,
-  "end": 22.617,
+  "start": 24.109,
+  "end": 26.791,
   "words": [
    {
     "w": "Caudal",
-    "start": 20.622,
-    "end": 20.844
+    "start": 24.109,
+    "end": 24.518
    },
    {
     "w": "y",
-    "start": 20.844,
-    "end": 20.975
+    "start": 24.518,
+    "end": 24.664
    },
    {
     "w": "presión:",
-    "start": 20.975,
-    "end": 21.197
+    "start": 24.664,
+    "end": 25.273
    },
    {
     "w": "la",
-    "start": 21.377,
-    "end": 21.507
+    "start": 25.273,
+    "end": 25.382
    },
    {
     "w": "más",
-    "start": 21.507,
-    "end": 21.638
+    "start": 25.382,
+    "end": 25.6
    },
    {
     "w": "adecuada",
-    "start": 21.638,
-    "end": 22.042
+    "start": 25.6,
+    "end": 26.109
    },
    {
     "w": "contra",
-    "start": 22.042,
-    "end": 22.264
+    "start": 26.109,
+    "end": 26.4
    },
    {
     "w": "el",
-    "start": 22.264,
-    "end": 22.395
+    "start": 26.4,
+    "end": 26.473
    },
    {
     "w": "fuego.",
-    "start": 22.395,
-    "end": 22.617
+    "start": 26.473,
+    "end": 26.791
    }
   ]
  },
  {
   "text": "Y tú, con la manguera seca… ¿aceleras o cebas? Comenta.",
-  "start": 23.067,
-  "end": 25.694,
+  "start": 27.118,
+  "end": 30.845,
   "words": [
    {
     "w": "Y",
-    "start": 23.067,
-    "end": 23.198
+    "start": 27.118,
+    "end": 27.36
    },
    {
     "w": "tú,",
-    "start": 23.198,
-    "end": 23.329
+    "start": 27.36,
+    "end": 27.655
    },
    {
     "w": "con",
-    "start": 23.429,
-    "end": 23.56
+    "start": 27.655,
+    "end": 27.728
    },
    {
     "w": "la",
-    "start": 23.56,
-    "end": 23.691
+    "start": 27.728,
+    "end": 27.818
    },
    {
     "w": "manguera",
-    "start": 23.691,
-    "end": 24.003
+    "start": 27.818,
+    "end": 28.327
    },
    {
     "w": "seca…",
-    "start": 24.003,
-    "end": 24.225
+    "start": 28.327,
+    "end": 28.927
    },
    {
     "w": "¿aceleras",
-    "start": 24.525,
-    "end": 24.929
+    "start": 28.927,
+    "end": 29.645
    },
    {
     "w": "o",
-    "start": 24.929,
-    "end": 25.06
+    "start": 29.645,
+    "end": 29.745
    },
    {
     "w": "cebas?",
-    "start": 25.06,
-    "end": 25.282
+    "start": 29.745,
+    "end": 30.409
    },
    {
     "w": "Comenta.",
-    "start": 25.382,
-    "end": 25.694
+    "start": 30.409,
+    "end": 30.845
    }
   ]
  },
  {
   "text": "¿Cuántas horas perderías organizando el temario? Ya lo hemos hecho por ti. Todo por 75 euros.",
-  "start": 26.144,
-  "end": 33.184,
+  "start": 31.173,
+  "end": 36.491,
   "words": [
    {
     "w": "¿Cuántas",
-    "start": 26.144,
-    "end": 26.584
+    "start": 31.173,
+    "end": 31.427
    },
    {
     "w": "horas",
-    "start": 26.584,
-    "end": 27.024
+    "start": 31.427,
+    "end": 31.645
    },
    {
     "w": "perderías",
-    "start": 27.024,
-    "end": 27.664
+    "start": 31.645,
+    "end": 32.3
    },
    {
     "w": "organizando",
-    "start": 27.664,
-    "end": 28.704
+    "start": 32.3,
+    "end": 32.736
    },
    {
     "w": "el",
-    "start": 28.704,
-    "end": 28.944
+    "start": 32.736,
+    "end": 32.809
    },
    {
     "w": "temario?",
-    "start": 28.944,
-    "end": 29.584
+    "start": 32.809,
+    "end": 33.5
    },
    {
     "w": "Ya",
-    "start": 29.684,
-    "end": 29.924
+    "start": 33.5,
+    "end": 33.645
    },
    {
     "w": "lo",
-    "start": 29.924,
-    "end": 30.164
+    "start": 33.645,
+    "end": 33.864
    },
    {
     "w": "hemos",
-    "start": 30.164,
-    "end": 30.604
+    "start": 33.864,
+    "end": 34.082
    },
    {
     "w": "hecho",
-    "start": 30.604,
-    "end": 31.044
+    "start": 34.082,
+    "end": 34.3
    },
    {
     "w": "por",
-    "start": 31.044,
-    "end": 31.284
+    "start": 34.3,
+    "end": 34.445
    },
    {
     "w": "ti.",
-    "start": 31.284,
-    "end": 31.524
+    "start": 34.445,
+    "end": 34.845
    },
    {
     "w": "Todo",
-    "start": 31.624,
-    "end": 32.064
+    "start": 34.845,
+    "end": 35.182
    },
    {
     "w": "por",
-    "start": 32.064,
-    "end": 32.304
+    "start": 35.182,
+    "end": 35.4
    },
    {
     "w": "75",
-    "start": 32.304,
-    "end": 32.744
+    "start": 35.4,
+    "end": 36.127
    },
    {
     "w": "euros.",
-    "start": 32.744,
-    "end": 33.184
+    "start": 36.127,
+    "end": 36.491
    }
   ]
  },
  {
   "text": "¡Mándaselo a quien oposite contigo!",
-  "start": 33.634,
-  "end": 35.016,
+  "start": 36.791,
+  "end": 38.409,
   "words": [
    {
     "w": "¡Mándaselo",
-    "start": 33.634,
-    "end": 34.038
+    "start": 36.791,
+    "end": 37.291
    },
    {
     "w": "a",
-    "start": 34.038,
-    "end": 34.169
+    "start": 37.291,
+    "end": 37.364
    },
    {
     "w": "quien",
-    "start": 34.169,
-    "end": 34.299
+    "start": 37.364,
+    "end": 37.582
    },
    {
     "w": "oposite",
-    "start": 34.299,
-    "end": 34.703
+    "start": 37.582,
+    "end": 38.091
    },
    {
     "w": "contigo!",
-    "start": 34.703,
-    "end": 35.016
+    "start": 38.091,
+    "end": 38.409
    }
   ]
  }
