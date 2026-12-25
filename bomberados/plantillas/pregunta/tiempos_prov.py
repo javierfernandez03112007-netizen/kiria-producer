@@ -39,7 +39,7 @@ for i, l in enumerate(lines):
         elif w[-1] in ",.?!":
             t += 0.1
     out.append({"text": l, "start": round(t0, 3), "end": ws[-1]["end"], "words": ws})
-    t = ws[-1]["end"] + pause.get(i, V.get("pause_def", 0.24))
+    t = ws[-1]["end"] + pause.get(i + 1, V.get("pause_def", 0.24))   # frases numeradas desde 1, como ajustar_voz.py
     if V.get("count") and i == V.get("count_line", -1):
         t += V["count"]
     t += float(V.get("counts", {}).get(str(i), 0))

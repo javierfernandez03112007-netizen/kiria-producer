@@ -120,333 +120,333 @@
  },
  {
   "text": "Lo colocas en el suelo, le das agua… ¡y abre la cola!",
-  "start": 8.676,
-  "end": 12.413,
+  "start": 8.936,
+  "end": 12.673,
   "words": [
    {
     "w": "Lo",
-    "start": 8.676,
-    "end": 8.875
+    "start": 8.936,
+    "end": 9.135
    },
    {
     "w": "colocas",
-    "start": 8.875,
-    "end": 9.391
+    "start": 9.135,
+    "end": 9.651
    },
    {
     "w": "en",
-    "start": 9.391,
-    "end": 9.59
+    "start": 9.651,
+    "end": 9.85
    },
    {
     "w": "el",
-    "start": 9.59,
-    "end": 9.788
+    "start": 9.85,
+    "end": 10.048
    },
    {
     "w": "suelo,",
-    "start": 9.788,
-    "end": 10.146
+    "start": 10.048,
+    "end": 10.406
    },
    {
     "w": "le",
-    "start": 10.246,
-    "end": 10.445
+    "start": 10.506,
+    "end": 10.705
    },
    {
     "w": "das",
-    "start": 10.445,
-    "end": 10.643
+    "start": 10.705,
+    "end": 10.903
    },
    {
     "w": "agua…",
-    "start": 10.643,
-    "end": 11.001
+    "start": 10.903,
+    "end": 11.261
    },
    {
     "w": "¡y",
-    "start": 11.301,
-    "end": 11.499
+    "start": 11.561,
+    "end": 11.759
    },
    {
     "w": "abre",
-    "start": 11.499,
-    "end": 11.857
+    "start": 11.759,
+    "end": 12.117
    },
    {
     "w": "la",
-    "start": 11.857,
-    "end": 12.056
+    "start": 12.117,
+    "end": 12.316
    },
    {
     "w": "cola!",
-    "start": 12.056,
-    "end": 12.413
+    "start": 12.316,
+    "end": 12.673
    }
   ]
  },
  {
   "text": "Un abanico de protección: ¡180 grados!",
-  "start": 12.773,
-  "end": 15.415,
+  "start": 13.033,
+  "end": 15.675,
   "words": [
    {
     "w": "Un",
-    "start": 12.773,
-    "end": 12.972
+    "start": 13.033,
+    "end": 13.232
    },
    {
     "w": "abanico",
-    "start": 12.972,
-    "end": 13.647
+    "start": 13.232,
+    "end": 13.907
    },
    {
     "w": "de",
-    "start": 13.647,
-    "end": 13.845
+    "start": 13.907,
+    "end": 14.105
    },
    {
     "w": "protección:",
-    "start": 13.845,
-    "end": 14.362
+    "start": 14.105,
+    "end": 14.622
    },
    {
     "w": "¡180",
-    "start": 14.542,
-    "end": 15.058
+    "start": 14.802,
+    "end": 15.318
    },
    {
     "w": "grados!",
-    "start": 15.058,
-    "end": 15.415
+    "start": 15.318,
+    "end": 15.675
    }
   ]
  },
  {
   "text": "Ojo, que tiene alias: formador de cortina, hidroshield, acortinador… ¡es el mismo pavo!",
-  "start": 15.775,
-  "end": 21.519,
+  "start": 16.035,
+  "end": 21.779,
   "words": [
    {
     "w": "Ojo,",
-    "start": 15.775,
-    "end": 16.132
+    "start": 16.035,
+    "end": 16.392
    },
    {
     "w": "que",
-    "start": 16.232,
-    "end": 16.431
+    "start": 16.492,
+    "end": 16.691
    },
    {
     "w": "tiene",
-    "start": 16.431,
-    "end": 16.789
+    "start": 16.691,
+    "end": 17.049
    },
    {
     "w": "alias:",
-    "start": 16.789,
-    "end": 17.146
+    "start": 17.049,
+    "end": 17.406
    },
    {
     "w": "formador",
-    "start": 17.326,
-    "end": 17.842
+    "start": 17.586,
+    "end": 18.102
    },
    {
     "w": "de",
-    "start": 17.842,
-    "end": 18.041
+    "start": 18.102,
+    "end": 18.301
    },
    {
     "w": "cortina,",
-    "start": 18.041,
-    "end": 18.557
+    "start": 18.301,
+    "end": 18.817
    },
    {
     "w": "hidroshield,",
-    "start": 18.657,
-    "end": 19.173
+    "start": 18.917,
+    "end": 19.433
    },
    {
     "w": "acortinador…",
-    "start": 19.273,
-    "end": 20.107
+    "start": 19.533,
+    "end": 20.367
    },
    {
     "w": "¡es",
-    "start": 20.407,
-    "end": 20.606
+    "start": 20.667,
+    "end": 20.866
    },
    {
     "w": "el",
-    "start": 20.606,
-    "end": 20.805
+    "start": 20.866,
+    "end": 21.065
    },
    {
     "w": "mismo",
-    "start": 20.805,
-    "end": 21.162
+    "start": 21.065,
+    "end": 21.422
    },
    {
     "w": "pavo!",
-    "start": 21.162,
-    "end": 21.519
+    "start": 21.422,
+    "end": 21.779
    }
   ]
  },
  {
   "text": "¡Fuego a tu espalda! ¿Dónde pones el pavo real: A, B o C? Comenta.",
-  "start": 21.879,
-  "end": 26.411,
+  "start": 22.229,
+  "end": 26.761,
   "words": [
    {
     "w": "¡Fuego",
-    "start": 21.879,
-    "end": 22.236
+    "start": 22.229,
+    "end": 22.586
    },
    {
     "w": "a",
-    "start": 22.236,
-    "end": 22.435
+    "start": 22.586,
+    "end": 22.785
    },
    {
     "w": "tu",
-    "start": 22.435,
-    "end": 22.634
+    "start": 22.785,
+    "end": 22.984
    },
    {
     "w": "espalda!",
-    "start": 22.634,
-    "end": 23.15
+    "start": 22.984,
+    "end": 23.5
    },
    {
     "w": "¿Dónde",
-    "start": 23.25,
-    "end": 23.608
+    "start": 23.6,
+    "end": 23.958
    },
    {
     "w": "pones",
-    "start": 23.608,
-    "end": 23.965
+    "start": 23.958,
+    "end": 24.315
    },
    {
     "w": "el",
-    "start": 23.965,
-    "end": 24.164
+    "start": 24.315,
+    "end": 24.514
    },
    {
     "w": "pavo",
-    "start": 24.164,
-    "end": 24.521
+    "start": 24.514,
+    "end": 24.871
    },
    {
     "w": "real:",
-    "start": 24.521,
-    "end": 24.72
+    "start": 24.871,
+    "end": 25.07
    },
    {
     "w": "A,",
-    "start": 24.9,
-    "end": 25.099
+    "start": 25.25,
+    "end": 25.449
    },
    {
     "w": "B",
-    "start": 25.199,
-    "end": 25.397
+    "start": 25.549,
+    "end": 25.747
    },
    {
     "w": "o",
-    "start": 25.397,
-    "end": 25.596
+    "start": 25.747,
+    "end": 25.946
    },
    {
     "w": "C?",
-    "start": 25.596,
-    "end": 25.795
+    "start": 25.946,
+    "end": 26.145
    },
    {
     "w": "Comenta.",
-    "start": 25.895,
-    "end": 26.411
+    "start": 26.245,
+    "end": 26.761
    }
   ]
  },
  {
   "text": "Élite Bomberos: todo el temario por 75 euros.",
-  "start": 26.771,
-  "end": 30.671,
+  "start": 27.121,
+  "end": 31.021,
   "words": [
    {
     "w": "Élite",
-    "start": 26.771,
-    "end": 27.411
+    "start": 27.121,
+    "end": 27.761
    },
    {
     "w": "Bomberos:",
-    "start": 27.411,
-    "end": 28.051
+    "start": 27.761,
+    "end": 28.401
    },
    {
     "w": "todo",
-    "start": 28.231,
-    "end": 28.671
+    "start": 28.581,
+    "end": 29.021
    },
    {
     "w": "el",
-    "start": 28.671,
-    "end": 28.911
+    "start": 29.021,
+    "end": 29.261
    },
    {
     "w": "temario",
-    "start": 28.911,
-    "end": 29.551
+    "start": 29.261,
+    "end": 29.901
    },
    {
     "w": "por",
-    "start": 29.551,
-    "end": 29.791
+    "start": 29.901,
+    "end": 30.141
    },
    {
     "w": "75",
-    "start": 29.791,
-    "end": 30.231
+    "start": 30.141,
+    "end": 30.581
    },
    {
     "w": "euros.",
-    "start": 30.231,
-    "end": 30.671
+    "start": 30.581,
+    "end": 31.021
    }
   ]
  },
  {
   "text": "¡Mándaselo a quien oposite contigo!",
-  "start": 31.031,
-  "end": 33.294,
+  "start": 31.381,
+  "end": 33.644,
   "words": [
    {
     "w": "¡Mándaselo",
-    "start": 31.031,
-    "end": 31.706
+    "start": 31.381,
+    "end": 32.056
    },
    {
     "w": "a",
-    "start": 31.706,
-    "end": 31.905
+    "start": 32.056,
+    "end": 32.255
    },
    {
     "w": "quien",
-    "start": 31.905,
-    "end": 32.103
+    "start": 32.255,
+    "end": 32.453
    },
    {
     "w": "oposite",
-    "start": 32.103,
-    "end": 32.778
+    "start": 32.453,
+    "end": 33.128
    },
    {
     "w": "contigo!",
-    "start": 32.778,
-    "end": 33.294
+    "start": 33.128,
+    "end": 33.644
    }
   ]
  }

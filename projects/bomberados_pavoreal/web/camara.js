@@ -15,10 +15,10 @@ export function keysCamara(T, TB, V) {
   k(T.llama - 0.25, V(-6.5, 5.6, 20), V(0.1, 2.8, 0), 54);
   // 2 · detrás de TÚ
   k(T.esta + 0.05, V(-4.4, 2.55, 12.3), V(0.1, 3, 0), 56);
-  k(TB.reb0 + 0.15, V(-4.1, 2.1, 7.8), V(0.05, 2.3, 0), 56);
+  k(TB.reb0 + 0.12, V(-4.4, 2.1, 10.1), V(0.05, 2.35, 0), 56);
   // 3–4 · el aparato, cerca: es el plano de la foto de la ficha
   k(T.suelo - 0.38, V(-2.2, 1.45, 2.75), V(0.2, 0.52, 0.32), 49);
-  k(T.das, V(-1.5, 1.02, 1.95), V(0.06, 0.3, 0.16), 46);
+  k(T.das, V(-1.62, 1.1, 2.14), V(0.06, 0.3, 0.16), 45);
   k(TB.abre - 0.3, V(-1.85, 1.3, 3.35), V(0.04, 0.6, 0.15), 50);
   // 5–6 · abre la cola
   k(TB.abre + 0.68, V(-3.7, 2.9, 9.5), V(0, 2.9, 0), 57);
@@ -36,7 +36,9 @@ export function keysCamara(T, TB, V) {
   // 9 · el poste, centrado y entero de ancho (a 6,3 m de su cara)
   k(T.todo + 0.1, V(-11.6, 6.9, 27), V(-9.3, 3.7, 14.3), 50);
   k(T.temario + 0.05, V(-11.5, 4.5, 22.7), V(-9.6, 3.66, 14.7), 48);
-  k(T.euros + 0.3, V(-10.4, 4.2, 22.2), V(-9.6, 3.64, 14.7), 48);
+  k(T.euros + 0.1, V(-10.55, 4.15, 21.9), V(-9.6, 3.86, 14.7), 48);
+  k(T.mandaselo - 0.2, V(-10.35, 4.2, 22.3), V(-9.55, 3.86, 14.7), 48);
+  k(T.mandaselo + 0.35, V(-9.8, 5.9, 25.8), V(-8.7, 3.4, 14.5), 48.5);
   // 10 · se aleja: el fuego nuevo delante y nadie en medio (vuelve a empezar)
   k(T.contigo + 0.2, V(-7.4, 13.2, 41), V(-1.6, 1.7, 14), 50);
   k(T.end + 0.3, V(-6, 17, 50), V(-0.5, 1.5, 15), 50);

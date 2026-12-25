@@ -6,7 +6,7 @@ import fs from 'fs'; import path from 'path'; import http from 'http';
 const [out, pr, lista] = process.argv.slice(2), root = path.resolve(new URL('../../..', import.meta.url).pathname), P = process.env.PROJ;
 if (!P || !lista) { console.log('uso: PROJ=projects/<p> laboratorio.mjs <salida> <PR> <json>'); process.exit(1); }
 fs.mkdirSync(out, { recursive: true });
-const types = { '.js': 'text/javascript', '.html': 'text/html', '.json': 'application/json', '.otf': 'font/otf', '.ttf': 'font/ttf', '.png': 'image/png' };
+const types = { '.js': 'text/javascript', '.html': 'text/html', '.json': 'application/json', '.otf': 'font/otf', '.ttf': 'font/ttf', '.png': 'image/png', '.webp': 'image/webp' };
 const srv = http.createServer((q, r) => fs.readFile(path.join(root, decodeURIComponent(q.url.split('?')[0])), (e, d) => { if (e) { r.writeHead(404); r.end(); } else { r.writeHead(200, { 'Content-Type': types[path.extname(q.url.split('?')[0])] || 'application/octet-stream' }); r.end(d); } }));
 await new Promise(r => srv.listen(0, '127.0.0.1', r));
 const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--disable-web-security'] });
@@ -17,7 +17,7 @@ const t0 = Date.now(); await pg.goto(`http://127.0.0.1:${srv.address().port}/${P
 console.log('carga', ((Date.now() - t0) / 1000).toFixed(1), 's', await pg.evaluate(() => window.failed || ''));
 for (const x of JSON.parse(lista)) {
   if (x.js) await pg.evaluate(x.js);
-  const r = await pg.evaluate(async t => { await window.renderAt(t); const a = performance.now(); await window.renderAt(t); const gl = window.DBG.renderer.getContext(); gl.finish(); return performance.now() - a; }, x.t);
+  const r = await pg.evaluate(async t => { await window.renderAt(t); const a = performance.now(); await window.renderAt(t); const gl = window.DBG.renderer.getContext(); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(4)); return performance.now() - a; }, x.t);
   await pg.evaluate(() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))));
   await pg.screenshot({ path: path.join(out, x.n + '.jpg'), type: 'jpeg', quality: 92 }); console.log(x.n, 't', x.t, (r / 1000).toFixed(2), 's/fotograma');
 }

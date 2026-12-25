@@ -12,7 +12,7 @@ export const FUEGO2 = { x0: -17, x1: 14, z0: 31.2, z1: 38 };                   /
 export const FUEGO1 = { x0: -25, x1: 25, z0: -12.5, z1: -34 };                 // el frente del pinar
 export const COPA = { x: -5.2, z: -15.4 };                                     // el pino cuya copa revienta en llamas en «fuego»
 export const VIENTO = [-0.35, 0, 0.75];                                        // m/s cerca del suelo: del pinar hacia la gasolinera y un poco a la izquierda
-export const PAVESA = [[-3.5, 9.5, -14], [-1.5, 14.5, 4], [-2.2, 12.5, 20], [-3.2, 0.6, 32.2]];   // la que cruza por encima de la marquesina y prende el matorral
+export const PAVESA = [[-4.6, 10, -14], [-4.0, 14, 4], [-7.4, 10.5, 21], [-3.2, 0.6, 32.2]];   // la que cruza por encima de la marquesina y prende el matorral
 export const COLA = { r: 8.0, h: 7.8 };                                        // la cola de agua: medio ancho tupido y alto
 export const LETRAS = { A: [0, 0, 0], B: [0.4, 4.6, 15.5], C: [-0.6, 0, 24.3] };   // dónde se pondría el pavo real en cada opción
 // personas: TÚ (B1) agachado en P1 (a la izquierda de la manguera y del aparato visto desde el dron); en el rebobinado desanda hasta PD (junto al aparato); luego se retira a PR y corre a P2 por la izquierda de la marquesina
@@ -26,7 +26,8 @@ const sm = (a, b, x) => { const k = Math.min(1, Math.max(0, (x - a) / (b - a)));
 export function hT(x, z) {
   const d = Math.max(0, -10.4 - z), lad = 0.12 * Math.max(0, d - 2.5) * sm(0, 6, d);
   const fuera = Math.max(sm(0, 6, -10.4 - z), sm(0, 6, EXPLANADA.x0 - 0.8 - x), sm(0, 6, x - EXPLANADA.x1 - 0.8), sm(0, 5, z - EXPLANADA.z1 - 0.8));
-  return lad + fuera * (0.75 * (n2(x * 0.09 + 3.1, z * 0.09 + 7.7) - 0.42) + 0.16 * (n2(x * 0.5, z * 0.5) - 0.5));
+  const llano = z < -2 && z > -10.4 ? 0 : sm(0, 2.2, Math.max(-10.4 - z, z > -2 ? Math.max(EXPLANADA.x0 - 0.4 - x, x - EXPLANADA.x1 - 0.4, z - EXPLANADA.z1 - 0.4) : 0));   // la calzada es plana
+  return lad + fuera * llano * (0.75 * (n2(x * 0.09 + 3.1, z * 0.09 + 7.7) - 0.42) + 0.16 * (n2(x * 0.5, z * 0.5) - 0.5));
 }
 // los pinos (deterministas): { x, z, y (suelo), h (alto total), r (radio de la copa), g (giro), s (semilla 0–1) }. Ninguno en la carretera ni en el vuelo del dron
 export const PINOS = (() => {
@@ -35,6 +36,6 @@ export const PINOS = (() => {
     const n = j * 40 + i, x = -56 + i * 4.3 + (j % 2) * 2.1 + (h1(n) - 0.5) * 2.6, z = -13.6 - j * 4.1 - h1(n + 0.3) * 2.4; if (h1(n + 0.7) < 0.1) continue;
     if (Math.hypot(x - COPA.x, z - COPA.z) < 3.4) continue; L.push({ x, z, h: 9 + 5 * h1(n + 0.11), r: 1.9 + 1.3 * h1(n + 0.19) });
   }
-  for (const [x, z] of [[-24, -4], [-29, 6], [-22, 14], [-31, 20], [-26, 29], [25, -2], [30, 7], [24, 13], [33, 19], [27, 27], [-38, 2], [-41, 16], [40, 3], [43, 17]]) L.push({ x, z, h: 9.5 + 3.5 * h1(x * 3.1 + z), r: 2.2 + h1(x + z * 7.7) });
+  for (const [x, z] of [[-24, -1.1], [-29, 6], [-22, 14], [-31, 20], [-26, 29], [25, -2], [30, 7], [24, 13], [33, 19], [27, 27], [-38, 2], [-41, 16], [40, 3], [43, 17]]) L.push({ x, z, h: 9.5 + 3.5 * h1(x * 3.1 + z), r: 2.2 + h1(x + z * 7.7) });
   return L.map((p, k) => ({ ...p, y: hT(p.x, p.z), g: h1(k + 0.41) * 6.283, s: h1(k + 0.83) }));
 })();

@@ -41,7 +41,7 @@ export function makeEstado(T) {
   S.aparato = t => { const u = S.alza(t); return { p: [0.2 * u, 0.44 * u, 0.3 * u], g: [0.34 * u, -0.22 * u, 0.1 * u] }; };   // g: giros x, y, z (orden XYZ) alrededor del punto del suelo bajo la placa
   S.llena = t => (t < TB.reb1 ? 1 - sm(TB.reb0 + 0.2, TB.reb0 + 0.7, t) : pr(t, TB.llena, Math.max(0.35, TB.abre - TB.llena)));   // 0–1: hasta dónde ha llegado el agua por la manguera, desde la toma al aparato
   // el suelo mojado: 1 mientras hay cola, se seca con el rebobinado y vuelve a crecer desde el aparato al abrir; después del corte, sigue mojado
-  S.mojado = t => (t < TB.abre - 0.2 ? S.agua(t) : e3(pr(t, TB.abre + 0.25, 2.6)));
+  S.mojado = t => (t < TB.abre - 0.2 ? S.agua(t) : e3(pr(t, TB.abre + 0.1, 1.8)));
   S.recoge = t => e3(pr(t, T.mismo - 0.08, Math.max(0.5, T.pavo2 - T.mismo + 0.28)));      // 0 → 1: los ojos resbalan hasta el tubo
   // los «ojos» de las plumas: cada nombre enciende uno al oírlo y en «el mismo pavo» resbalan hasta el tubo
   S.ojos = t => [['formador', 'FORMADOR DE CORTINA', 2.32, 0.7], ['hidroshield', 'HIDROSHIELD', 1.571, 0.76], ['acortinador', 'ACORTINADOR', 0.82, 0.7]]
