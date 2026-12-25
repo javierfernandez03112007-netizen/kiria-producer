@@ -92,15 +92,31 @@ def redoble(o, fam, t0, t1, a, f0, f1, div=.075):
         o.nota(fam, t0 + i * div + var(-.006, .006), div * 1.4, a, f0 + (f1 - f0) * (i / k) ** 1.6 + var(-4, 4))
 
 
+def planeta(o, t, C):
+    """La estratosfera, un compás: un golpe hondo que se abre y todo flota sobre un Mib muy ancho (con la séptima mayor, que suena a asombro); una trompa lejos, arpa que sube y, al final, un redoble que vuelve a empujar."""
+    golpe(o, t, 92, plato=True, timbal='Eb2')
+    for fam, notas, f in (('contrabajos', ['Eb2'], 96), ('chelos', ['Bb2', 'Eb3'], 92), ('violas', ['G3', 'D4'], 88), ('coro', ['Eb4', 'G4', 'Bb4', 'D5'], 116), ('coro2', ['G4', 'Bb4', 'Eb5'], 104), ('violines2', ['Bb4', 'D5'], 100)):
+        o.nota(fam, t, C * .99, notas, f); o.ola(fam, t, t + C * .55, 84, 112); o.ola(fam, t + C * .56, t + C * .97, 112, 127)
+    o.nota('violines', t, 2 * P * 1.02, ['G5', 'Bb5'], 112); o.nota('violines', t + 2 * P, 2 * P * .97, ['Bb5', 'D6'], 118)
+    o.nota('tremolo', t, C * .98, ['D5', 'G5'], 74); o.ola('tremolo', t, t + C * .97, 50, 120, 1.3)
+    melodia(o, 'trompas', t, [('Eb4', 1.5), ('F4', .5), ('G4', 2)], 96); melodia(o, 'trompas2', t, [('Bb3', 1.5), ('Bb3', .5), ('Eb4', 2)], 84)
+    for i, a in enumerate(('Eb3', 'Bb3', 'D4', 'F4', 'G4', 'Bb4', 'D5', 'F5', 'G5', 'Bb5', 'D6', 'F6', 'G6', 'F6', 'D6', 'Bb5')):
+        o.nota('arpa', t + i * P / 4 + var(-.006, .006), 1.8, a, 92 + var(-5, 5) + (8 if i % 4 == 0 else 0))
+    o.nota('campanas', t, 3, ['Bb4', 'G5'], 100); o.nota('campanas', t + 2 * P, 2, ['D5'], 84)
+    redoble(o, 'timbales', t + 2.5 * P, t + C - .03, 'F2', 26, 118, .08); redoble(o, 'platos', t + 2 * P, t + C - .04, 49, 5, 100, .11); redoble(o, 'caja', t + 3 * P, t + C - .02, 38, 20, 108)
+
+
 LETRAS = [round(k / 24, 4) for k in (0, 5, 8, 12, 17, 24, 29, 35)]          # kiria.ai: cuándo se enciende cada letra después de la primera (fotogramas a 24)
 VERSIONES = {1: dict(ppm=100, t0=0.05, tb=27.42, lanza=3, final=5),
              2: dict(ppm=96, t0=-0.625, tb=27.5, lanza=2, final=4, acento=4, letras=38.75),
-             3: dict(ppm=96, t0=-0.625, tb=29.375, lanza=2, final=4, acento=4, letras=40.625, latidos=(27.5, 28.125, 28.75))}       # la máscara se queda cerrada 2 s: un compás entero de espera
+             3: dict(ppm=96, t0=-0.625, tb=29.375, lanza=2, final=4, acento=4, letras=40.625, latidos=(27.5, 28.125, 28.75)),       # la máscara se queda cerrada 2 s: un compás entero de espera
+             4: dict(ppm=96, t0=-0.625, tb=29.375, lanza=2, final=5, acento=4, letras=43.125, latidos=(27.5, 28.125, 28.75), espacio=4)}       # un compás más: sale de las nubes y está sobre el planeta
 
 
-def compone(ppm=96, t0=-0.625, tb=27.5, lanza=2, final=4, acento=None, letras=None, latidos=None):
+def compone(ppm=96, t0=-0.625, tb=27.5, lanza=2, final=4, acento=None, letras=None, latidos=None, espacio=None):
     """t0 = inicio del compás 1 · tb = se enciende la visera (compás 1 de la parte B) · lanza = compases hasta el despegue · final = compases hasta el acorde final · acento = compás de la parte A con el primer golpe
-    grande (el guante) · letras = segundo en que se enciende el rótulo · latidos = segundos de la espera con la máscara cerrada: latido, una nota grave y un hilo agudo que crecen hasta la luz."""
+    grande (el guante) · letras = segundo en que se enciende el rótulo · latidos = segundos de la espera con la máscara cerrada: latido, una nota grave y un hilo agudo que crecen hasta la luz
+    · espacio = compás de la parte B en que está por encima del planeta: se acaban los tambores y queda el aire (coro, cuerda alta y arpa)."""
     global P
     P = 60 / ppm
     o, C = Obra(), 4 * P
@@ -219,7 +235,12 @@ def compone(ppm=96, t0=-0.625, tb=27.5, lanza=2, final=4, acento=None, letras=No
     armB[lanza + 1], armB[lanza + 2] = 'Bb', 'F'
     for c in range(lanza + 3, final + 1):
         armB[c] = 'Eb' if c % 2 else 'F'
+    if espacio:                                             # Sib (despega) → Mib (el planeta) → Fa (se lanza) → Sol
+        armB[espacio], armB[espacio + 1] = 'Eb', 'F'
     for c, ac in armB.items():
+        if c == espacio:
+            planeta(o, B(c), C)
+            continue
         arriba = c > lanza                                  # ya vuela
         f = 124 if arriba else 112
         r = ACORDES[ac][0]
@@ -247,9 +268,13 @@ def compone(ppm=96, t0=-0.625, tb=27.5, lanza=2, final=4, acento=None, letras=No
     # despegue: el motivo arriba del todo, en mayor
     vuelo = [('D5', 1.5), ('Eb5', .5), ('D5', 1), ('Bb4', 1), ('C5', 1.5), ('D5', .5), ('F5', 1), ('A5', 1)]
     for fam, tr, f in (('trompetas', 0, 122), ('trompetas2', 0, 108), ('trompas', -12, 127), ('trompas2', -12, 124), ('violines', 0, 118), ('violines2', 12, 100)):
-        melodia(o, fam, B(lanza + 1), vuelo, f, tr)
+        melodia(o, fam, B(lanza + 1), vuelo[:4] if espacio else vuelo, f, tr)
+        if espacio:                                         # la segunda mitad del motivo, cuando vuelve a caer
+            melodia(o, fam, B(espacio + 1), vuelo[4:], f, tr)
     golpe(o, B(lanza + 1), 127, plato=True, timbal='Bb1'); golpe(o, B(lanza + 1) + .02, 122, plato=False, timbal='Bb1')
     o.nota('campanas', B(lanza + 1), 3, ['Bb4', 'F5'], 104)
+    if espacio:
+        golpe(o, B(espacio + 1) + .012, 118, plato=True, timbal='F2')
 
     # acorde final (Sol mayor) que se queda sonando
     t = B(final + 1)
@@ -271,7 +296,7 @@ def compone(ppm=96, t0=-0.625, tb=27.5, lanza=2, final=4, acento=None, letras=No
             o.nota('arpa', fin + .045 * (i + 1), 2.5, a, 104)
         o.nota('campanas', fin, 3, ['G5', 'B5', 'D6'], 110); golpe(o, letras, 74, plato=False, timbal='G1'); golpe(o, fin, 96, plato=True, timbal='G1')
     o.dur = t + (3.2 if letras is None else letras - t + 3.4)
-    o.marcas = dict(corte=fin_a, luz=tb, fogonazo=B(1, 2), despegue=B(lanza + 1), final=t, acento=A(acento) if acento else None, letras=letras, latidos=latidos)
+    o.marcas = dict(corte=fin_a, luz=tb, fogonazo=B(1, 2), despegue=B(lanza + 1), final=t, acento=A(acento) if acento else None, letras=letras, latidos=latidos, espacio=(B(espacio), B(espacio + 1)) if espacio else None)
     return o
 
 

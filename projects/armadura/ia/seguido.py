@@ -1,6 +1,6 @@
 """Tercera versión del vídeo: UNA SOLA TOMA (Javi, 24-12: «algo igual pero sin cortes y sin caras exageradas mías»). No gasta: usa los clips ya pagados.
 
-    /opt/vis/bin/python seguido.py [SALIDA=armadura3] [--sin-musica]
+    /opt/vis/bin/python seguido.py [SALIDA=armadura4] [--sin-musica]
     /opt/vis/bin/python seguido.py --tira F0 F1 PASO OUT.jpg [F0 F1 PASO OUT.jpg …]        solo mirar: esos fotogramas en pequeño, sin montar nada
     /opt/vis/bin/python seguido.py --exporta  y luego  /opt/mus/bin/python nitido.py        rehace al doble de tamaño lo que la cámara mira muy de cerca (≈ 7 s por fotograma)
 
@@ -26,6 +26,7 @@ import capas
 import dentro
 import montaje as M1
 import montaje2 as M2
+import piezas
 from hf import OUT
 from monta import mezcla_final, sonido
 
@@ -45,14 +46,15 @@ def toma(n, clip, ini, fin, tramos, cam, son=(), golpes=(), capas=(), extra=(), 
     ORDEN.append(n)
 
 
-def union(a, b, f0, f1, pa, pb, s, giro=0, p=2.4, curva='s', bomba=0, orden='mapa', wa=None, wb=None, borde=(160, 160), luz=None, blanco=None, silueta=None, techo=(0, 0), telon=None):
+def union(a, b, f0, f1, pa, pb, s, giro=0, p=2.4, curva='s', bomba=0, orden='mapa', wa=None, wb=None, borde=(160, 160), luz=None, blanco=None, silueta=None, techo=(0, 0), telon=None, cortejo=None):
     """De la toma a a la b entre los fotogramas f0 y f1. El punto pa de a y el pb de b son el mismo sitio; un píxel de b mide s píxeles de a; giro = grados que hay que girar b para que case con a.
     p = brusquedad del movimiento; bomba = octavas de aumento de más a mitad de camino; wa/wb = tramo (0–1) en que se apaga a / se enciende b; luz = ganancia por fotograma; blanco = luz sumada.
     borde = px de borde difuminado de cada una: un número o (izquierda, arriba, derecha, abajo), y cada lado puede ser (desde, ancho) para que acabe antes de su borde.
     silueta = (0 o 1, caja x0 y0 x1 y1): esa toma (la de arriba) va recortada por su figura y del resto solo cuentan las luces, para que no se vea su rectángulo negro.
     techo = px que se alarga cada una por arriba (el haz de luz sigue subiendo en vez de cortarse).
-    telon = (f0, f1, aumento): una placa del traje pasa pegada al objetivo entre esos fotogramas y tapa el cambio."""
-    UNIONES.append(dict(a=a, b=b, f0=f0, f1=f1, pa=pa, pb=pb, s=s, giro=giro, p=p, curva=curva, bomba=bomba, orden=orden, wa=wa, wb=wb, borde=borde, luz=luz, blanco=blanco, silueta=silueta, techo=techo, telon=telon))
+    telon = (f0, f1, aumento[, pieza, giro]): una placa del traje pasa pegada al objetivo entre esos fotogramas y tapa el cambio (la del pecho, o una de piezas.py).
+    cortejo = (semilla, cuántas): piezas sueltas que cruzan por delante mientras la cámara le da la vuelta, cada una a su distancia."""
+    UNIONES.append(dict(a=a, b=b, f0=f0, f1=f1, pa=pa, pb=pb, s=s, giro=giro, p=p, curva=curva, bomba=bomba, orden=orden, wa=wa, wb=wb, borde=borde, luz=luz, blanco=blanco, silueta=silueta, techo=techo, telon=telon, cortejo=cortejo))
 
 
 ENLACES = []                                                # versión 4: tramos con capas propias (enlaces.py), que mandan sobre tomas y uniones
@@ -63,7 +65,7 @@ FIN = TOMAS[ORDEN[-1]]['fin']
 
 
 # ---------- imagen de cada toma ----------
-@lru_cache(3)
+@lru_cache(2)                                               # cada clip ocupa ≈ 600 MB y hay cuatro procesos
 def clip(f):
     return M2.lee_clip(f)
 
@@ -394,6 +396,8 @@ _FOGO = {}
 def cuadro(f, imagenes, E=1.0):
     """El fotograma f del vídeo."""
     for l in ENLACES:
+        if l.memo and not l.f0 <= f < l.f1:
+            l.memo.clear()                                  # sus capas pesan mucho
         if l.f0 <= f < l.f1:
             return l.cuadro(f, imagenes, E)
     ab, un, _ = disposicion(f, f, E)
@@ -404,7 +408,9 @@ def cuadro(f, imagenes, E=1.0):
         for n2, m2, peso2 in p1:
             if n == n2 and max(peso, peso2) > .02:          # cuánto se mueve la imagen EN PANTALLA mientras el obturador está abierto
                 mov = max(mov, float(np.abs(m2 @ np.vstack([cv2.invertAffineTransform(m) @ pant, np.ones(5)]) - pant[:2]).max()) / E)
-    if un and un['telon'] and un['telon'][0] - 1 < f < un['telon'][1] + 1:
+    if un and un['cortejo']:
+        mov = max(mov, 420)
+    elif un and un['telon'] and un['telon'][0] - 1 < f < un['telon'][1] + 1:
         mov = max(mov, 200)
     fino = {n: imagenes(n).fina(f - TOMAS[n]['ini']) for n, _, peso in ab if peso > .02} if E > .5 and mov < 60 else {}
     zoom = max(np.hypot(m[0, 0], m[1, 0]) / E for _, m, peso in ab if peso > .3) if any(p[2] > .3 for p in ab) else 1.0
@@ -477,16 +483,17 @@ def cuadro(f, imagenes, E=1.0):
 def mezcla(c, un, t, w, h, E):
     A, B = c
     if un['telon'] and A and B:                             # la placa cruza de derecha a izquierda; detrás de ella ya es la otra toma
-        f0, f1, z = un['telon']
+        f0, f1, z, pl, gi = (*un['telon'], None, -24)[:5] if len(un['telon']) < 5 else un['telon']
         u = (t - f0) / (f1 - f0)
-        xc, m = (1.0 - u) * 2.6 - .8, placa()
+        xc, m = (1.0 - u) * 2.6 - .8, piezas.borrosa(pl, 3.2) if pl else placa()
         x = np.linspace(0, 1, w, dtype=np.float32)
         b = suave((x - xc) / .12 + .5)[None, :, None]
         r = A[0] * A[1][..., None] * (1 - b) + B[0] * B[1][..., None] * b
+        if un['cortejo']:
+            r = cortejo(r, un, t, E)
         if -.05 < u < 1.05:
-            q = rot(np.radians(-24 + 30 * u)) * z * E / 3
-            pl = cv2.warpAffine(m, np.column_stack([q, np.float64([xc * W, H * (.50 + .05 * u)]) * E - q @ np.float64([m.shape[1] / 2, m.shape[0] / 2])]), (w, h), flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_CONSTANT)
-            r = r * (1 - pl[..., 3:]) + pl[..., :3] * .8
+            q = rot(np.radians(gi + 30 * u)) * z * E / (1 if pl else 3)
+            r = piezas.pon(r, m, np.column_stack([q, np.float64([xc * W, H * (.50 + .05 * u)]) * E - q @ np.float64([m.shape[1] / 2, m.shape[0] / 2])]), .8)
         return r
     if A is None or B is None:
         im, o = (A or B or (np.zeros((h, w, 3), np.float32), np.zeros((h, w), np.float32)))[:2]
@@ -499,6 +506,34 @@ def mezcla(c, un, t, w, h, E):
     return X[0] * X[1][..., None] + Y[0] * (Y[1] * (1 - X[1]))[..., None]
 
 
+@lru_cache(None)
+def _cortejo(semilla, n, cambio, f0, f1):
+    """Quién pasa: (instante en que cruza el centro, tamaño, altura, giro inicial, giro por fotograma, pieza), de lejos a cerca."""
+    r, nombres = np.random.default_rng(semilla), list(piezas.SITIOS)
+    ts = f0 + (f1 - f0) * (np.arange(n) + r.uniform(.1, .9, n)) / n
+    s = np.sort(np.exp(r.uniform(np.log(.42), np.log(2.3), n)))
+    al = (np.arange(n) * .618 + r.random()) % 1             # alturas repartidas; antes del cambio, nunca por delante de su cara
+    return [(float(a), float(b), float(.06 + .88 * c if a > cambio else .50 + .46 * c), r.uniform(-180, 180), r.choice((-1, 1)) * r.uniform(1.5, 6), nombres[r.integers(4)]) for a, b, c in zip(r.permutation(ts), s, al)]
+
+
+def cortejo(r, un, t, E):
+    for tc, s, y, g, dg, n in _cortejo(*un['cortejo'], un['telon'][1], un['f0'], un['f1']):
+        v = ritmo_cortejo(un, t) - ritmo_cortejo(un, tc)     # lo que ha girado la cámara desde que la pieza estaba en el centro
+        x = W / 2 - v * (W * (.75 + 1.15 * s))
+        if not -.6 * W * s - 200 < x < W + .6 * W * s + 200:
+            continue
+        m = piezas.borrosa(n, 1.0 if s < .8 else 2.2 if s < 1.4 else 4.5)
+        q = rot(np.radians(g + dg * (t - tc))) * s * E
+        r = piezas.pon(r, m, np.column_stack([q, np.float64([x, y * H + 30 * s * v]) * E - q @ np.float64([m.shape[1] / 2, m.shape[0] / 2])]), .75)
+    return r
+
+
+def ritmo_cortejo(un, t):
+    """Vueltas de cámara (en anchos de pantalla a media distancia): despacio al principio y al final, deprisa en medio."""
+    u = np.clip((t - un['f0']) / (un['f1'] - un['f0']), -.4, 1.4)
+    return 2.2 * (u + np.sin(2 * np.pi * (np.clip(u, 0, 1) - .5)) / (2 * np.pi) * .9)
+
+
 class Almacen(dict):
     def __call__(self, n):
         if n not in self:
@@ -509,22 +544,50 @@ class Almacen(dict):
 
 
 # ---------- trozos y montaje ----------
-def trozos():
-    """El vídeo se parte por fotogramas tranquilos (a mitad de cada toma), y cada trozo lleva dentro una unión."""
+def trozos(paso=26):
+    """El vídeo se parte por fotogramas tranquilos (fuera de uniones y enlaces, o entre dos), en trozos parecidos para repartir."""
+    ocupado = [(u['f0'], u['f1']) for u in UNIONES] + [(l.f0, l.f1) for l in ENLACES]
+    libres = [f for f in range(1, FIN) if not any(a - 1 < f < b + 1 for a, b in ocupado)] + [l.f0 for l in ENLACES] + [l.f1 for l in ENLACES]
     lim = [0]
-    for i, n in enumerate(ORDEN[1:-1], 1):
-        lim.append((UNIONES[i - 1]['f1'] + UNIONES[i]['f0']) // 2)
-    return [(a, b) for a, b in zip(lim, lim[1:] + [FIN]) if b > a]
+    while FIN - lim[-1] > 1.6 * paso:
+        c = [f for f in libres if lim[-1] + .5 * paso < f < FIN - .5 * paso]
+        m = lim[-1] + paso
+        d = [f for l in ENLACES if l.f0 < m < l.f1 for f in [m]]                                      # dentro de un enlace largo se puede partir donde sea: cada fotograma se pinta solo
+        lim.append(min(c + d, key=lambda f: abs(f - m)))
+    return list(zip(lim, lim[1:] + [FIN]))
+
+
+def _codigo(x):
+    import inspect
+    return inspect.getsource(x)
 
 
 def firma(a, b):
+    """Resumen de todo lo que cambia cómo se ve un trozo: si no cambia, no se vuelve a hacer."""
     ns = [n for n in ORDEN if TOMAS[n]['ini'] < b + 30 and TOMAS[n]['fin'] > a - 30]
     cl = [os.path.getmtime(os.path.join(OUT, TOMAS[n]['clip'] if TOMAS[n]['clip'] != 'dentro' else 'c11_fin.png')) for n in ns]
     vis = [{k: v for k, v in TOMAS[n].items() if k != 'son'} for n in ns]
     cod = open(os.path.abspath(__file__)).read()
     cod = cod[cod.index('# ---------- imagen'):cod.index('# ---------- trozos')] + open(capas.__file__).read()
+    if any(e[0] == 'Tormenta' for n in ns for e in TOMAS[n]['extra']):
+        cod += _clase_planos('Tormenta')
+    if any(u['cortejo'] for u in UNIONES if u['f0'] < b and u['f1'] > a):
+        cod += open(piezas.__file__).read()
+    for l in ENLACES:
+        if l.f0 < b and l.f1 > a:                           # el código de ese enlace y las capas de las que tira
+            import enlaces
+            import luces
+            cod += _codigo(type(l)) + _codigo(enlaces.Enlace) + open(luces.__file__).read()
+            for d in ('toque', 'vuelo'):
+                if d == type(l).__name__.lower() or d == 'vuelo' and type(l).__name__ == 'Estratos':
+                    cod += str(sorted((v, os.path.getmtime(os.path.join(OUT, d, v))) for v in os.listdir(os.path.join(OUT, d))))
     fin = sorted(v[2] for (n, k), v in finas().items() if n in ns and a - 2 <= TOMAS[n]['ini'] + k < b + 2 or n[0] == '@' and any(TOMAS[m]['clip'].startswith(n[1:] + '_') for m in ns))
     return hashlib.sha1(json.dumps([a, b, vis, cl, fin, [u for u in UNIONES if u['f0'] < b and u['f1'] > a], OBT, cod]).encode()).hexdigest()[:12]
+
+
+def _clase_planos(n):
+    i = CODIGO_PLANOS.index('class %s:' % n)
+    return CODIGO_PLANOS[i:CODIGO_PLANOS.index('capas.%s = %s' % (n, n), i)]
 
 
 def trozo(ab):
@@ -606,4 +669,4 @@ if __name__ == '__main__':
     elif '--exporta' in sys.argv:
         exporta()
     else:
-        haz(next((a for a in sys.argv[1:] if not a.startswith('--')), 'armadura3'), '--sin-musica' not in sys.argv)
+        haz(next((a for a in sys.argv[1:] if not a.startswith('--')), 'armadura4'), '--sin-musica' not in sys.argv)

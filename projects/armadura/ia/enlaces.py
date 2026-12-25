@@ -1,6 +1,7 @@
 """Enlaces de la versión 4: los momentos en que se pasa de una toma a otra SIN corte y hacen falta capas (Javi, 25-12: «que no haya cortes entre sesiones y que sea fluido»).
 
   Toque     el guante llega, le toca el dedo, salta una chispa grande y el guante se abre sobre su brazo          (n2 → n3)
+  Baja      baja el brazo ya puesto y es el que le cuelga en la toma siguiente                                      (n3 → n6)
   Estratos  despega y sale del plano; la cámara sube por las nubes y lo encuentra en la estratosfera, con la Tierra detrás; cae con él  (n11 → n12 → n13)
 
 Cada enlace pinta el instante t (con decimales) en luz lineal y el fotograma es la media de muchos instantes, como una cámara. Lo llama seguido.py: S es ese módulo.
@@ -48,6 +49,19 @@ def con_haz(im, px):
     return np.vstack([r * (np.exp(-d / 650) * suave(d[::-1] / 400))[:, None, None], im]).astype(np.float32)
 
 
+def rellena(im, falta):
+    """Rellena lo que falta (0–1) con lo de alrededor, de lo grueso a lo fino: sirve para lo liso y lo borroso."""
+    p = [(im * (1 - falta)[..., None], 1 - falta)]
+    while min(p[-1][1].shape) > 4:
+        p.append(tuple(cv2.pyrDown(q) for q in p[-1]))
+    r = p[-1][0] / np.maximum(p[-1][1], 1e-4)[..., None]
+    for c, m in reversed(p[:-1]):
+        r = cv2.pyrUp(r, dstsize=(c.shape[1], c.shape[0]))
+        a = np.clip(m, 0, 1)[..., None]
+        r = r * (1 - a) + c / np.maximum(m, 1e-4)[..., None] * a
+    return r
+
+
 class Enlace:
     f0 = f1 = 0
     chispas = ()
@@ -73,6 +87,10 @@ class Enlace:
         """Lo que no se desenfoca (rayos): una vez por fotograma."""
         return None
 
+    def figura(s, f, E, w, h):
+        """Alguien que va en su propia capa, a tamaño completo aunque el fondo vaya muy movido: (color x recorte, recorte, luz que suma) o None."""
+        return None
+
     def tambien(s, f, E, imagenes):
         """Chispas de una toma que ya está debajo."""
         return []
@@ -89,6 +107,9 @@ class Enlace:
         suma /= n
         if R < 1:
             suma = np.maximum(0, cv2.resize(suma, (w, h), interpolation=cv2.INTER_CUBIC))
+        e = s.figura(f, E, w, h)
+        if e is not None:
+            suma = (suma + e[2]) * (1 - e[1]) + e[0]
         e = s.encima(f, E, w, h)
         if e is not None:
             suma = suma + e * (1 - .6 * np.clip(suma, 0, 1))
@@ -349,6 +370,82 @@ class Toque(Enlace):
         return R.luz()
 
 
+# ---------------------------------------------------------------- el brazo baja
+class Baja(Enlace):
+    """211–228. Con el puño ya cerrado, baja el brazo (n3) mientras la cámara se aparta: gira por el codo y acaba siendo, exactamente, el guantelete que le cuelga al lado en la toma siguiente (n6). Él aparece alrededor
+    y la cámara corre hacia el otro brazo, donde ya le están llegando las piezas (225)."""
+    f0, f1 = 211, 229
+    CODO3, MU3 = np.float64([180, 1350]), np.float64([765, 540])           # codo y muñeca en n3
+    CODO6, MU6 = np.float64([870, 1290]), np.float64([945, 1605])           # los mismos, colgando, en n6
+    HUECO = [(800, 1150), (985, 1130), (1090, 1260), (1090, 1930), (800, 1930), (800, 1560), (770, 1330)]
+
+    def muestras(s, f, E):
+        return 6 if f < 213 else 22 if f < 223 else 14 if f < 226 else 5
+
+    def hueco(s):
+        m = np.zeros((H, W), np.uint8)
+        cv2.fillPoly(m, [np.int32(s.HUECO)], 255)
+        return cv2.GaussianBlur(m.astype(np.float32) / 255, (0, 0), 16)[..., None]
+
+    def tambien(s, f, E, imagenes):
+        if f < 225:
+            return []
+        o = s.S.OBT / 2
+        return [imagenes('d6').brasas(f - 225, s.lado(f - o, f, E), s.lado(f + o, f, E), 1.0)]
+
+    def lado(s, t, f, E, M=False):
+        """Matriz de n6 a la pantalla: primero el lado del guantelete; luego corre hacia el otro brazo."""
+        S = s.S
+        sac = S.sacude('d6', f, t) if f >= 225 else np.zeros(2)
+        c1, z1, g1 = S.camara('d6', max(t, 225), sac)
+        e = suave(entre(t, 217.5, 226.5))
+        z0 = float(np.exp(curva(t, [(211, np.log(2.55)), (222, np.log(2.0))])))
+        c0 = np.float64([815, 1372 + 300 * (1 - suave(entre(t, 211.5, 219)))])                       # la otra mano entra por arriba, no aparece
+        c = c0 * (1 - e) + c1 * e
+        z = float(np.exp(np.log(z0) * (1 - e) + np.log(z1) * e))
+        return S.matriz(z, g1 * e, c, np.float64([W / 2, H / 2]), t, sac, E)
+
+    def pinta(s, t, f, E, w, h):
+        S = s.S
+        B = s.lado(t, f, E)
+        k = f - 225
+        im6 = s.guarda(('n6', f), lambda: cv2.LUT(s.im('d6')(max(k, 0) if k >= 0 else k), LUT), 3)
+        ya = suave(entre(t, 220.4, 222.6))                  # el brazo que baja y el que cuelga, ya superpuestos
+        if ya < 1:
+            im6 = im6 * (1 - s.guarda('hueco', s.hueco) * (1 - ya))
+        r = s.lleva(im6, B, w, h) * suave(entre(t, 212.5, 218.5))
+        if ya >= 1:
+            return r
+        # el brazo
+        def hace():
+            lin = cv2.LUT(s.im('d3')(f - 165), LUT)
+            c = S.indices('d3')[0]
+            m = mate.lee('n3_p', int(np.clip(round(c[min(len(c) - 1, f - 165)]), 60, 72)))[..., None]
+            peq = lambda z: cv2.resize(z, (W // 4, H // 4), interpolation=cv2.INTER_AREA)
+            g = np.clip(cv2.dilate(peq(m[..., 0]), np.ones((7, 7), np.uint8)) * 1.6, 0, 1)
+            fondo = cv2.resize(rellena(peq(lin), g), (W, H), interpolation=cv2.INTER_LINEAR)          # el haz de luz de detrás, sin el hueco del brazo
+            g = cv2.resize(g, (W, H), interpolation=cv2.INTER_LINEAR)[..., None]
+            return np.dstack([lin * m, m]).astype(np.float32), (lin * (1 - g) + fondo * g).astype(np.float32)
+        cap, fondo = s.guarda(('n3', f), hace, 2)
+        c3, z3, g3 = S.camara('d3', min(t, 225), np.zeros(2))
+        A0 = S.matriz(z3, g3, c3, np.float64([W / 2, H / 2]), t, np.zeros(2), E)
+        d3, d6 = s.MU3 - s.CODO3, s.MU6 - s.CODO6
+        an, es = np.arctan2(d6[1], d6[0]) - np.arctan2(d3[1], d3[0]), np.hypot(*d6) / np.hypot(*d3)
+        L = lambda m, p: m[:, :2] @ p + m[:, 2]
+        u = entre(t, 211.2, 221.6)
+        e = suave(u) ** 1.15
+        q0, q1 = L(A0, s.CODO3), L(B, s.CODO6)
+        q = q0 + (q1 - q0) * e
+        z0, z1 = np.hypot(A0[0, 0], A0[1, 0]), np.hypot(B[0, 0], B[1, 0]) * es
+        z = float(np.exp(np.log(z0) * (1 - e) + np.log(z1) * e))
+        g0, g1 = np.arctan2(A0[1, 0], A0[0, 0]), np.arctan2(B[1, 0], B[0, 0]) + an
+        R = z * S.rot(g0 + (g1 - g0) * e)
+        m = np.column_stack([R, q - R @ s.CODO3])
+        r = r + s.lleva(fondo, A0, w, h) * (1 - suave(entre(t, 211.5, 216.5)))
+        a = s.lleva(cap, m, w, h) * (1 - ya)
+        return r * (1 - a[..., 3:]) + a[..., :3]
+
+
 # ---------------------------------------------------------------- la estratosfera
 class Estratos(Enlace):
     """845–1005. Él ya ha salido del plano: se queda la columna de polvo y luz; la cámara sube por ella, atraviesa las nubes y aparece la Tierra con el Sol a punto de salir (885); una estela cruza el horizonte, viene hacia
@@ -414,7 +511,10 @@ class Estratos(Enlace):
                 x, y, rx, ry = (float(np.interp(c, *zip(*[(p[0], p[i]) for p in s.SUELTA]))) for i in (1, 2, 3, 4))
                 X, Y = luces.rejilla(W, H, 1)
                 d = np.sqrt(((X - x) / rx) ** 2 + ((Y - y) / np.where(Y < y, 1.6 * ry, ry)) ** 2)
-                luz = luz * (1 - np.clip((1.5 - d) / .6, 0, 1) * min(1, (c - 18) / 2, (41 - c) / 2))[..., None]
+                q = (np.clip((1.5 - d) / .5, 0, 1) * min(1, (c - 18) / 2, (41 - c) / 2)).astype(np.float32)
+                nada = np.maximum(q, np.clip(m[..., 0] * 1.5, 0, 1))                                  # ni la llama ni él: lo de alrededor
+                peq = lambda z: cv2.resize(z, (W // 4, H // 4), interpolation=cv2.INTER_AREA)
+                luz = luz * (1 - q[..., None]) + cv2.resize(rellena(peq(luz.astype(np.float32)), peq(nada)), (W, H), interpolation=cv2.INTER_LINEAR) * (q * (1 - m[..., 0]))[..., None]
             return np.dstack([lin * m, m]).astype(np.float32), luz.astype(np.float32), T
         return s.guarda(('h', round(c, 2)), hace, 3)
 
@@ -438,10 +538,63 @@ class Estratos(Enlace):
             s.memo[k] = hace()
         return s.memo[k]
 
+    TOCA = 996.5                                            # los pies tocan el suelo
+    # él, mientras la cámara le alcanza cayendo: (t, dx, dy, tamaño, giro) respecto a donde aterriza
+    ALCANZA = [(979, 95, 1720, 1.62, -12), (981.5, 60, 900, 1.38, -9), (984.5, 24, 250, 1.17, -4.5), (988, 6, 40, 1.05, -1.4), (992.5, 0, 0, 1.0, 0), (996.5, 0, 0, 1.0, 0)]
+
     def bajada(s, t):
-        """Lo que falta para llegar al plató al caer, en alturas de pantalla: 0 al llegar."""
-        v = lambda q: np.interp(q, [972, 976, 980, 985, 989, 993, 997, 1000], [0, .10, .30, .30, .24, .11, .03, 0])
-        return s.tabla('baja', 1005, v) - s.tabla('baja', t, v)
+        """Lo que falta para llegar al plató al caer, en alturas de pantalla: 0 al llegar, con un pequeño rebote de la cámara."""
+        if t >= s.TOCA:
+            return -.0145 * np.exp(-(t - s.TOCA) / 2.6) * np.sin((t - s.TOCA) * .85)
+        v = lambda q: np.interp(q, [971, 975, 979, 985, 990, 994, 996.5, 996.6], [0, .08, .27, .30, .27, .19, .13, 0])
+        return s.tabla('baja', s.TOCA, v) - s.tabla('baja', t, v)
+
+    def cayendo(s, f):
+        """Su capa en el aterrizaje (n13): (color x recorte, recorte), la luz de sus chorros y la que deja en el suelo."""
+        def hace():
+            k = f - s.S.TOMAS['d13']['ini']
+            x = s.S.indices('d13')[0]
+            lin = cv2.LUT(s.im('d13')(k), LUT)
+            m = mate.lee('n13_p', int(round(x[k])))[..., None]
+            luz = np.maximum(0, lin - s.plato()) * (1 - m)
+            y = (np.arange(H, dtype=np.float32) + .5)[:, None, None]
+            corte = float(np.interp(x[k], [0, 13, 15, 18], [1400, 1400, 1350, 1330]))                 # por encima, sus chorros, que van con él; por debajo, polvo y reflejos, que son del suelo
+            su = suave((y - corte) / 130)
+            ch = np.maximum(0, luz - .006) * (1 - suave((y - corte + 110) / 260)) * suave((y - 760) / 160) * (1 - suave(entre(x[k], 13.5, 16)))                # los apaga justo antes de tocar
+            peq = lambda z: cv2.resize(z, (W // 4, H // 4), interpolation=cv2.INTER_AREA)
+            hueco = cv2.dilate(peq(m[..., 0]), np.ones((9, 9), np.uint8))                              # el polvo no lleva el hueco de sus piernas
+            llena = cv2.resize(rellena(peq(luz), np.clip(hueco * 2, 0, 1)), (W, H), interpolation=cv2.INTER_LINEAR)
+            g = cv2.resize(np.clip(hueco * 2, 0, 1), (W, H), interpolation=cv2.INTER_LINEAR)[..., None]
+            return np.dstack([lin * m, m]).astype(np.float32), ch, (luz * (1 - g) + llena * g) * su
+        return s.guarda(('cae', f), hace, 2)
+
+    @lru_cache(None)
+    def plato(s):
+        return np.load(os.path.join(s.D, 'plato.npy')).astype(np.float32)
+
+    def figura(s, f, E, w, h):
+        if not 979 <= f < 997:
+            return None
+        from scipy.interpolate import PchipInterpolator
+        S, n = s.S, 24 if f < 985 else 10
+        p = np.float64(s.ALCANZA)
+        g = s.guarda('alcanza', lambda: PchipInterpolator(p[:, 0], np.column_stack([p[:, 1:3], np.log(p[:, 3]), np.radians(p[:, 4])])))
+        cap, luz, _ = s.cayendo(f)
+        a, l = np.zeros((h, w, 4), np.float32), np.zeros((h, w, 3), np.float32)
+        PE = np.float64([540, 1080])
+        for i in range(n):
+            t = f + S.OBT * ((i + .5) / n - .5)
+            if t >= s.TOCA:                                 # ya en el suelo: va en la propia toma
+                continue
+            sac = S.sacude('d13', f, t)
+            c, z, gi = S.camara('d13', t, sac)
+            dx, dy, e, an = g(np.clip(t, p[0, 0], p[-1, 0]))
+            q = np.float64([W / 2, H / 2]) + z * S.rot(gi) @ (PE - c) + np.float64([dx, dy])
+            m = S.matriz(z * np.exp(e), gi + an, PE, q, t, sac, E)
+            a += s.lleva(cap, m, w, h, inter=cv2.INTER_CUBIC if f > 985 and E > .5 else cv2.INTER_LINEAR)
+            l += s.lleva(luz, m, w, h)
+        azul = 1 - suave(entre(f, 985, 993))                # entre las nubes le da una luz más azul y más baja
+        return np.maximum(0, a[..., :3]) / n * (1 - azul * np.float32([.02, .22, .34])), np.clip(a[..., 3:] / n, 0, 1), l / n
 
     def muestras(s, f, E):
         if f < 849:
@@ -452,10 +605,10 @@ class Estratos(Enlace):
             return 12
         if f < 948:
             return 4
-        return 8 if f < 972 else 24 if f < 998 else 8
+        return 8 if f < 972 else 26 if f < 997 else 8
 
     def rapido(s, f):
-        return 856 <= f < 893 or 975 <= f < 996
+        return 856 <= f < 893 or 975 <= f < 997
 
     def pinta(s, t, f, E, w, h):
         S, k = s.S, s.S.sacude
@@ -489,7 +642,7 @@ class Estratos(Enlace):
             z = 1.04 + .05 * suave(entre(t, 885, 950)) + .06 * entre(t, 945, 977)
             am = .55 + .45 * suave(entre(t, 880, 940)) + .25 * suave(entre(t, 930, 972))          # amanece
             q = s.guarda(('cielo', round(am, 2)), lambda: s.fondo(am), 2)
-            cae = s.bajada(970) - s.bajada(t) if t > 972 else 0           # la cámara se vuelca tras él: el planeta se va por arriba
+            cae = s.bajada(970) - s.bajada(t) if t > 970 else 0           # la cámara se vuelca tras él: el planeta se va por arriba
             m = base(z, dy=-1.0 * H * cae)
             m = (np.vstack([m, [0, 0, 1]]) @ np.linalg.inv(np.vstack([s.mueve(s.reloj(f)), [0, 0, 1]])))[:2]          # el fondo se mueve como en el clip
             if est < .995:                                  # estirar solo de horizonte para abajo
@@ -502,7 +655,7 @@ class Estratos(Enlace):
                 c = np.clip(np.arange(h, dtype=np.float32) - y0, 0, 1)[:, None, None]
                 q = sup * (1 - c) + inf * c
             else:
-                q = s.lleva(q, m, w, h, borde=cv2.BORDER_REPLICATE)
+                q = s.lleva(q, m, w, h, borde=cv2.BORDER_REFLECT_101)
             r = r * (1 - ve) + q * ve
         # él
         if 887 <= t <= 973:
@@ -516,18 +669,44 @@ class Estratos(Enlace):
             col = np.float32([.066, .035, .0195]) * lum
             luz = s.farol(t, E, w, h)
             r = r * (1 - nie * borde * .96) + (col + luz * .4) * (nie * borde)
-        for n, v, ini, al in (('lejos', .62, .55, .80), ('cerca', 1.5, .75, .85)):
-            y = (sub - ini) * v * H                         # lo que ha pasado ya del muro
-            tl = s.telon(n)
-            alto, fin = tl.shape[0] * 2, (ab + .22 - ini) * v * H             # la cima (fila 0) llega arriba del todo al abrirse
-            for rep in range(3):
-                y0 = y - fin + rep * (alto - 1000)          # el mismo muro otra vez debajo, solapado
-                if y0 > H or y0 + alto < 0 or t > 905:
-                    continue
-                q = cv2.warpAffine(tl, np.float64([[2 * E, 0, 0], [0, 2 * E, y0 * E]]), (w, h), flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_CONSTANT)
+        if t < 905:
+            gan = .55 + 1.5 * entre(sub, .8, ab) ** 2 + 5 * s.farol(t, E, w, h)
+            for n, v, ini, al in (('lejos', .45, .45, .82), ('cerca', 1.2, .70, .80)):
                 a = al * suave(entre(sub, ini, ini + .8))
-                r = r * (1 - q[..., 3:] * a) + (q[..., :3] * (.55 + 1.5 * entre(sub, .8, ab) ** 2 + 5 * s.farol(t, E, w, h))) * a
+                if a > 0:                                   # la cima llega arriba del todo al abrirse
+                    r = s.muro(r, n, (sub - ab - .22) * v * H, False, a, gan, E, w, h)
         return r + s.farol(t, E, w, h) * .55
+
+    def muro(s, r, nom, y, abajo, a, gan, E, w, h):
+        """Un muro de nubes, repetido hacia abajo (y = su cima en la pantalla) o hacia arriba (abajo = True: y = su panza)."""
+        tl = s.telon(nom)
+        alto = tl.shape[0] * 2
+        for rep in range(5):
+            y0 = y - alto - rep * (alto - 1000) if abajo else y + rep * (alto - 1000)
+            if y0 > H or y0 + alto < 0:
+                continue
+            q = cv2.warpAffine(tl, np.float64([[2 * E, 0, 0], [0, 2 * E, y0 * E]]), (w, h), flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_CONSTANT)
+            r = r * (1 - q[..., 3:] * a) + (q[..., :3] * gan) * a
+        return r
+
+    def encima(s, f, E, w, h):
+        """Cristales de hielo que pasan a toda velocidad."""
+        if 857 <= f < 890:
+            v, y, g = (s.subida(f + .5) - s.subida(f - .5)), s.subida(f), suave(entre(f, 857, 864)) * (1 - suave(entre(f, 882, 890)))
+        elif 978 <= f < 996:
+            v, y, g = (s.bajada(f + .5) - s.bajada(f - .5)), s.bajada(f), suave(entre(f, 979, 983)) * (1 - suave(entre(f, 985, 990)))
+        else:
+            return None
+        r = np.random.default_rng(77)
+        c = np.zeros((h, w), np.uint8)
+        for _ in range(70):
+            x, y0, p, l = r.uniform(-40, W + 40), r.uniform(0, 1.7), r.uniform(.45, 1.9), r.uniform(.25, 1)
+            ym = ((y0 + y * p * .8) % 1.7 - .35) * H
+            la = abs(v) * p * .8 * H * s.S.OBT / 2 + 2
+            cv2.line(c, (int(x * E * 16), int((ym - la) * E * 16)), (int(x * E * 16), int((ym + la) * E * 16)), int(255 * l * min(1, 110 / la) * min(1, .4 + .5 * p)), max(1, int(round((.8 + 1.5 * p) * E))), cv2.LINE_AA, 4)
+        c = cv2.GaussianBlur(c.astype(np.float32) / 255, (0, 0), max(.4, .8 * E))
+        c = cv2.blur(c, (1, max(1, int(60 * E)) | 1))
+        return (c * g * (.10 if E > .5 else .05))[..., None] * np.float32([1.0, .80, .66])
 
     def farol(s, t, E, w, h):
         """Su luz a través de la nube, por delante de la cámara."""
@@ -566,15 +745,13 @@ class Estratos(Enlace):
         x, y, e = s.sitio(t)
         PE = np.float64([545, 850])                         # el centro del pecho en el clip
         z = 1.04 + .07 * suave(entre(t, 903, 950)) + .06 * entre(t, 945, 977)
-        # al final pasa rozando la cámara, por la derecha
+        # al final pasa rozando la cámara, por debajo
         pasa = max(0.0, t - 970)
         z2 = float(np.exp(.050 * pasa ** 1.75))
-        an = np.radians(-32 * (1 - suave(entre(t, 893, 905))))
+        an = np.radians(-32 * (1 - suave(entre(t, 893, 905))) - 1.1 * pasa)
         M0 = np.float64([W / 2, H / 2])
-        q0 = M0 + z * (np.float64([x, y]) - M0)
         an2 = PE if not pasa else np.float64([640, 740])    # se agranda desde el casco
-        if pasa:
-            q0 = M0 + z * (an2 - M0) + np.float64([13, 6]) * pasa ** 1.95
+        q0 = M0 + z * (np.float64([x, y]) + an2 - PE - M0) + np.float64([70, 560]) * (z2 - 1)
         m = S.matriz(z * e * z2, an, an2, q0, t, np.zeros(2), E)
         if t < 904:                                         # todavía es una estela
             r = s.estela(r, t, E, w, h, base)
@@ -608,24 +785,28 @@ class Estratos(Enlace):
 
     # --- la caída
     def abajo(s, t, f, E, w, h, base, r):
+        """El fondo: las nubes y luego el plató, que suben. Él va aparte (figura), hasta que toca el suelo."""
         S = s.S
         fal = s.bajada(t)
         n = r * (1 - suave(entre(t, 978, 981)))
-        # el plató, que sube desde abajo, y él, que cae desde arriba
-        if fal < 1.6:
-            lin = s.guarda(('n13', f), lambda: con_haz(cv2.LUT(s.im('d13')(f - S.TOMAS['d13']['ini']), LUT), 1500), 2)
+        if fal < 1.8:
+            k = f - S.TOMAS['d13']['ini']
             sac = S.sacude('d13', f, t)
             c, z, g = S.camara('d13', t, sac)
-            m = S.matriz(z, g, c, np.float64([W / 2, H / 2 + fal * H]), t, sac, E)
-            n = cv2.warpAffine(lin, S.adapta(m, 1, 1500), (w, h), flags=cv2.INTER_LINEAR if fal > .002 else cv2.INTER_CUBIC, borderMode=cv2.BORDER_CONSTANT)
+            m = S.adapta(S.matriz(z, g, c, np.float64([W / 2, H / 2 + fal * H]), t, sac, E), 1, 1500)
+            if t < s.TOCA:
+                q = s.guarda('plato_haz', lambda: con_haz(s.plato(), 1500))
+                n = cv2.warpAffine(q, m, (w, h), flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_CONSTANT)
+                if fal < .6:                                # la luz de sus chorros en el suelo
+                    n = n + s.lleva(s.cayendo(f)[2], S.matriz(z, g, c, np.float64([W / 2, H / 2 + fal * H]), t, sac, E), w, h) * suave(entre(-fal, -.6, -.05))
+            else:
+                q = s.guarda(('n13', f), lambda: con_haz(cv2.LUT(s.im('d13')(k), LUT), 1500), 2)
+                n = cv2.warpAffine(q, m, (w, h), flags=cv2.INTER_CUBIC, borderMode=cv2.BORDER_REPLICATE)
         ni = suave(entre(fal, .7, 1.7)) * suave(entre(t, 975, 979)) * .7
         if ni > 0:
             n = n * (1 - ni) + np.float32([.066, .035, .0195]) * (ni * (.2 + 1.1 * entre(fal, 1, 3.6) ** 1.5))
-        for nom, v, hb, al in (('lejos', .7, .85, .8), ('cerca', 1.6, .5, .85)):
-            tl = s.telon(nom)
-            alto, y = tl.shape[0] * 2, H / 2 + (fal - hb) * v * H             # y: dónde está en pantalla la panza del muro
-            if y > 0:
-                q = cv2.warpAffine(tl, np.float64([[2 * E, 0, 0], [0, 2 * E, (y - alto) * E]]), (w, h), flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_CONSTANT)
-                a = al * suave(entre(fal, .5, 1.1)) * suave(entre(t, 973.5, 978))
-                n = n * (1 - q[..., 3:] * a) + q[..., :3] * (a * (.5 + 1.0 * entre(fal, 1, 3.6)))
+        for nom, v, hb, al in (('lejos', .45, 1.15, .82), ('cerca', 1.2, .9, .80)):
+            a = al * suave(entre(fal, .75, 1.35)) * suave(entre(t, 973.5, 978))
+            if a > 0:                                       # la panza del muro queda por encima al llegar
+                n = s.muro(n, nom, H / 2 + (fal - hb) * v * H, True, a, .5 + 1.0 * entre(fal, 1, 3.6), E, w, h)
         return n

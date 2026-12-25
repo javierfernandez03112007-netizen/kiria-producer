@@ -36,6 +36,32 @@ class Barrido:
 
 capas.Barrido = Barrido
 
+
+class Tormenta:
+    """Piezas y chispas de los primeros fotogramas de n4 (cuando estalla la tormenta), por detrás de él. puntos = (k de la toma, fotograma del clip); fuera = de qué k a qué k se van apagando."""
+    def __init__(self, puntos, fuera):
+        self.p, self.fuera, self.m = puntos, fuera, {}
+
+    def tapa(self, q):
+        j = int(np.clip(round(q / 4) * 4, 0, 44))
+        if j not in self.m:                                 # su cuerpo en ese fotograma (con lo que lleva pegado) no cuenta
+            import mate
+            m = cv2.dilate(mate.lee('n4_p', j), np.ones((21, 21), np.uint8))
+            self.m[j] = 1 - cv2.GaussianBlur(m, (0, 0), 5)[..., None]
+        return self.m[j]
+
+    def __call__(self, im, k):
+        if not self.p[0][0] <= k <= self.p[-1][0]:
+            return im
+        q = float(np.interp(k, *zip(*self.p)))
+        v, j = clip('n4_p.mp4'), int(q)
+        z = v[j] if q - j < .1 else v[j + 1] if q - j > .9 else M2.medio(v[j], v[j + 1], q - j)
+        g = self.tapa(q) * (1 - suave((k - self.fuera[0]) / (self.fuera[1] - self.fuera[0])))
+        return np.maximum(im, (z * g + .5).astype(np.uint8))
+
+
+capas.Tormenta = Tormenta
+
 toma('d1', 'n1b_p.mp4', 0, 60, [(2, 62, 60)], [(0, 598, 800, 1.02), (60, 590, 800, 1.10)],
      son=[(0, GO, -5, .52), (0, AV + 'aire', -10, .55), (3, GA + 'onda', -13, .55), (17, AV + 'subida', -12, 1.75, 1.18), (45, GO, -2, .58), (45, AV + 'whoosh_largo', -5, .72), (45, LU, -8, .60), (46, AV + 'impacto', -8, .5)],
      golpes=[(45, 7)], capas=[('destello', 45 / FPS, 560, 930, 560, .30), ('ascuas', 1.9, 2.5, 26, 3)])
@@ -63,18 +89,18 @@ toma('d5', 'n5_p.mp4', 276, 324, [(12, 0, 9), (0, 3, 3), (3, 20, 5), (20, 36, 7)
      + [(29, RO + 'servo', -9, .90), (32, AV + 'clic', -8, .95), (35, GA + 'cierre', -4, .86), (39, LU, -4, .72), (39, AV + 'jet', -5, .92, .9), (39, GO, -5, .60)],
      golpes=[(9, 13), (24, 14), (35, 4), (39, 6)], capas=choque(9, 700, 1270, 110, 1.5, (0, -.2), 1.0, 520, .9) + choque(24, 440, 1090, 60, 1.3, (-.6, -.5), .8, 420, .6) + choque(24, 690, 1090, 60, 1.3, (.6, -.5), .8, 420, .6))
 
-# la tormenta: de las botas al torso, con las piezas viniendo de todas partes (al revés); choque en 345
-toma('d4a', 'n4_p.mp4', 324, 360, [(42, 15, 21), (15, 0, 15)], [(0, 545, 960, 1.86), (9, 550, 965, 1.84), (21, 585, 1085, 1.50), (30, 580, 1095, 1.53), (36, 540, 1130, 1.60)],
-     son=[(9, AV + 'whoosh', -6, 1.15)] + metal(21, 0, .56) + [(21, GO, -2, .50), (25, CE + 'clunk', -6, 1.05), (26, CH, -8, 1.1), (29, CE + 'clunk', -7, .95), (32, CE + 'clunk', -7, 1.12)],
-     golpes=[(21, 20), (29, 6)], capas=choque(21, 440, 480, 80, 1.5, (-.5, -.6), .9, 480, .8) + choque(21, 690, 520, 80, 1.5, (.6, -.5), .9, 480, .8) + choque(21, 750, 850, 60, 1.4, (.6, 0), .9, 380, .6) + choque(21, 470, 960, 60, 1.4, (-.6, .1), .9, 380, .6))
-
-# las piernas de cerca y, sin parar, hacia atrás hasta verlo entero (hombros y caderas en 405)
-toma('d4b', 'n4_p.mp4', 360, 420, [(56, 90, 30), (90, 101, 10), (101, 106, 5), (106, 119, 15)],
-     [(5, 420, 1210, 1.95), (10, 428, 1205, 1.92), (20, 500, 1215, 1.75), (30, 560, 1180, 1.60), (38, 545, 1010, 1.24), (45, 545, 900, 1.09), (60, 560, 880, 1.10)],
-     son=[(0, CH, -7, 1.0), (6, CH, -8, 1.0), (9, CE + 'clunk', 0, .88), (9, AV + 'impacto', -8, .8), (12, CH, -10, 1.2), (15, RO + 'monta', -8, .90), (21, RO + 'servo', -10, .90)] + metal(30, -1, .60)
-     + [(35, GA + 'cierre', -5, .85), (40, AV + 'whoosh', -6, 1.05, .3)] + metal(45, 0, .70) + [(45, CH, -3, .90)],
-     golpes=[(9, 5), (30, 13), (35, 4), (45, 12)], capas=choque(0, 400, 1190, 50, 1.2, (-.3, -.6), 1.0, 380, .35) + choque(9, 420, 1130, 60, 1.1, (-.3, -.7), 1.0, 300, .5) + choque(30, 600, 1040, 90, 1.2, (0, -.5), 1.0, 420, .8)
-     + choque(45, 400, 470, 60, 1.2, (-.5, -.7), .9, 380, .6) + choque(45, 720, 470, 60, 1.2, (.5, -.7), .9, 380, .6) + choque(45, 700, 790, 50, 1.0, (.6, -.3), .9, 300, .5) + choque(45, 420, 790, 50, 1.0, (-.6, -.3), .9, 300, .5))
+# sube con él por el pantalón negro, retrocede y ahí está entero, flotando: la tormenta de piezas le cae encima (345), rodillas, muslos (390) y hombros y caderas (405). Una sola toma, hacia delante.
+# La tormenta sale de los primeros fotogramas del mismo clip, al revés, puestos por detrás de él (tiene la misma postura): así no hay que volver atrás en lo que ya lleva puesto.
+toma('d4', 'n4_p.mp4', 324, 420, [(62, 68, 21, True), (68, 74.5, 15, True), (74.5, 80, 15, True), (80, 88, 15, True), (88, 106, 15, True), (106, 119, 15)],
+     [(0, 525, 845, 2.80), (4, 525, 848, 2.76), (15, 540, 1195, 1.38), (21, 540, 1200, 1.36), (36, 505, 1230, 1.52), (51, 500, 1220, 1.70), (60, 528, 1190, 1.62), (66, 545, 1140, 1.46), (74, 545, 1000, 1.20), (81, 545, 900, 1.09), (96, 560, 880, 1.10)],
+     son=[(9, AV + 'whoosh', -6, 1.15)] + metal(21, 0, .56) + [(21, GO, -2, .50), (24, CE + 'clunk', -6, 1.05), (27, CH, -8, 1.1), (30, CE + 'clunk', -8, .95)]
+     + [(36, CE + 'clunk', -1, .92), (36, AV + 'impacto', -9, .85), (36, CH, -8, 1.0), (42, RO + 'servo', -11, .95), (46, CH, -10, 1.2), (51, CE + 'clunk', 0, .88), (51, AV + 'impacto', -8, .8), (53, RO + 'monta', -8, .90), (58, RO + 'servo', -10, .90)] + metal(66, -1, .60)
+     + [(71, GA + 'cierre', -5, .85), (76, AV + 'whoosh', -6, 1.05, .3)] + metal(81, 0, .70) + [(81, CH, -3, .90)],
+     golpes=[(21, 20), (36, 5), (51, 5), (66, 13), (71, 4), (81, 12)],
+     capas=choque(21, 372, 1175, 90, 1.5, (-.4, -.6), 1.0, 520, .8) + choque(21, 610, 1190, 90, 1.5, (.5, -.5), 1.0, 520, .8) + choque(21, 745, 850, 70, 1.4, (.6, -.2), .9, 420, .6) + choque(21, 470, 960, 70, 1.4, (-.6, -.1), .9, 420, .6)
+     + choque(36, 390, 1180, 50, 1.2, (-.3, -.6), 1.0, 380, .4) + choque(51, 600, 1190, 50, 1.1, (.4, -.6), 1.0, 320, .45) + choque(66, 600, 1040, 90, 1.2, (0, -.5), 1.0, 420, .8)
+     + choque(81, 400, 470, 60, 1.2, (-.5, -.7), .9, 380, .6) + choque(81, 720, 470, 60, 1.2, (.5, -.7), .9, 380, .6) + choque(81, 700, 790, 50, 1.0, (.6, -.3), .9, 300, .5) + choque(81, 420, 790, 50, 1.0, (-.6, -.3), .9, 300, .5),
+     extra=[('Tormenta', [(2, 44), (20, 21), (24, 13), (62, 0)], (44, 62))])
 
 toma('v9', 'v9_p.mp4', 420, 495, [(18, 63, 45), (63, 73, 10), (73, 88, 5), (88, 96, 8), (96, 96, 7)], [(0, 515, 900, 1.05), (12, 535, 985, 1.10), (45, 540, 900, 1.17), (75, 552, 835, 1.24)],
      son=[(0, RO + 'servo', -10, .72), (4, AV + 'servo', -11, .80)] + [(6.5 + 2.35 * i, (AV if i % 2 else GA) + 'clic', -8 + .25 * i, .78 + .055 * i) for i in range(10)]
@@ -113,28 +139,26 @@ toma('d11', 'n11_p.mp4', 765, 845, [(0, 60, 74, True), (60, 86, 26)], [(0, 540, 
 # el vuelo por la estratosfera (845–1005) es un enlace: enlaces.Estratos
 
 LETRAS = (59, 64, 67, 71, 76, 83, 88, 94)
-toma('d13', 'n13_p.mp4', 976, 1105, [(0, 9, 13), (9, 29, 16), (29, 43, 30, True), (43, 95, 52), (95, 95, 18)], [(0, 540, 960, 1.02), (29, 540, 960, 1.03), (36, 540, 955, 1.05), (59, 540, 940, 1.06), (129, 540, 905, 1.11)],
-     son=[(0, AV + 'jet', -4, .95, .85), (18, CE + 'clunk', 0, .62), (22, CE + 'clunk', -1, .54), (22, 'robo_banco/hormigon', -2, .72), (29, AV + 'impacto', 0, .36), (29, GO, 0, .42), (29, 'robo_banco/hormigon', -1, .80),
+toma('d13', 'n13_p.mp4', 976, 1105, [(0, 0, 3), (0, 17.6, 17), (17.6, 29, 9), (29, 43, 30, True), (43, 95, 52), (95, 95, 18)], [(0, 540, 960, 1.05), (29, 540, 960, 1.05), (36, 540, 955, 1.05), (59, 540, 940, 1.06), (129, 540, 905, 1.11)],
+     son=[(0, AV + 'jet', -4, .95, .85), (20.5, CE + 'clunk', 0, .62), (23, CE + 'clunk', -1, .54), (21, 'robo_banco/hormigon', -2, .72), (29, AV + 'impacto', 0, .36), (29, GO, 0, .42), (29, 'robo_banco/hormigon', -1, .80),
           (29, 'robo_banco/rotura', -5, .72), (33, 'quimica/vapor', -8, .60), (38, AV + 'humo', -11, .80)]
      + [(f, GA + 'clic', -11, .90 + .05 * i) for i, f in enumerate(LETRAS)] + [(59, LU, -3, .95), (59, FO, -4, .80), (94, FO, 0, .66), (94, GO, -2, .60), (95, AV + 'brillo', -12, .80), (60, RO + 'zumbido', -13, .62)],
-     golpes=[(18, 4), (22, 6), (29, 24), (34, 9), (94, 3)], capas=[('destello', 29 / FPS, 380, 1650, 520, .7), ('ascuas', 1.25, 5.4, 60, 21)],
-     extra=[('Rotulo', 94, 80, 210, 1010, 490, .55), ('Chorro', [(11, 911, 1196, 912, 1240, 20, .7), (12, 911, 1186, 911, 1262, 20, .95), (13, 901, 1172, 912, 1300, 19, .8), (14, 898, 1160, 918, 1372, 16, .5), (15, 891, 1142, 928, 1455, 12, .2),
-                                                                     (16, 885, 1115, 927, 1520, 10, 0)])])
+     golpes=[(21, 11), (29, 24), (34, 9), (94, 3)], capas=[('destello', 29 / FPS, 380, 1650, 520, .7), ('ascuas', 1.25, 5.4, 60, 21)],
+     extra=[('Rotulo', 94, 80, 210, 1010, 490, .55), ('Chorro', [(13.6, 911, 1196, 912, 1240, 20, 0.7), (14.6, 911, 1186, 911, 1262, 20, 0.95), (15.6, 901, 1172, 912, 1300, 19, 0.8), (16.5, 898, 1160, 918, 1372, 16, 0.5), (17.5, 891, 1142, 928, 1455, 12, 0.2), (18.5, 885, 1115, 927, 1520, 10, 0)])])
 
 # lo que se mira tan de cerca que hay que rehacerlo al doble (toma: de qué k a qué k); solo el metal: su cara no se toca
-CERCA = {'d6': (0, 37), 'd8': (0, 42), 'd4a': (-4, 36), 'd4b': (0, 38), 'd5': (22, 46)}
+CERCA = {'d6': (0, 37), 'd8': (0, 42), 'd4': (30, 68), 'd5': (22, 46)}
 CERCA_CLIP = [('n9_p.mp4', range(59, 69), (136, 92, 948, 1500))]                                       # y estos fotogramas del clip, porque ahí va muy despacio (la máscara cerrada)
 
 # ---------- uniones ----------
 union('d1', 'd2', 49, 69, (530, 870), (541, 843), 14.75, p=2.1, orden='A', wa=(.66, .90), wb=(.44, .70), borde=((300, 300, 300, 1), 1), silueta=(0, (0, 60, 1080, 1700)), techo=(900, 0))       # la cámara retrocede de golpe: él queda diminuto y el guante entra por delante
 union('d2', 'd3', 159, 168, (700, 745), (520, 930), .30, p=2.0, orden='B', wa=(.575, .635), wb=(.56, .62), borde=(1, 260),
       blanco=dict(x=535, y=985, r=300, t=[(163.4, 0), (164.2, 1.5), (164.7, 2.2), (165.3, .9), (166.3, .16), (167.5, 0)]))        # se mete en su mano justo en el choque
-union('d3', 'd6', 215, 227, (-1080, 1110), (392, 1210), 1.72, p=2.4, borde=(260, 200))                                                        # barrido hasta el otro brazo
+# d3 → d6: baja el brazo y ya es el que le cuelga al lado (enlaces.Baja)
 union('d6', 'd5', 271, 285, (540, 2520), (560, 1080), .55, p=2.3, borde=(200, 200))                                                           # cae por las piernas hasta los pies
-union('d5', 'd4a', 317, 333, (570, 60), (560, 1330), 1.2, p=2.3, orden='B', borde=((160, 240, 160, 160), (160, 160, 160, (400, 240))))                   # sube con él por los pantalones negros hasta el torso
-union('d4a', 'd4b', 353, 367, (385, 1210), (390, 1210), 1.0, p=2.6, wa=(.36, .56), wb=(.40, .60), borde=(200, 200))                            # se lanza a la rodilla
-union('d4b', 'v9', 410, 428, (1420, 640), (515, 860), .485, p=2.4, bomba=.45, borde=(200, 260))                                               # le da la vuelta: de frente a la espalda
-union('v9', 'd8', 485, 498, (1700, 900), (600, 1172), .915, p=2.4, bomba=.25, borde=(260, 260))                                               # y sigue girando hasta el pecho
+union('d5', 'd4', 315, 329, (560, 269), (520, 1010), 1.9, p=1.9, orden='A', wa=(.80, .94), borde=((160, 260, 160, 1), (160, 160, 160, (640, 260))))                   # sube con él por el pantalón negro: las botas salen por abajo y ya es la otra toma
+union('d4', 'v9', 407, 429, (545, 470), (540, 600), .485, p=1.6, borde=(1, (70, 1, 70, 300)), telon=(417, 423, 4.8, 'espinilla', 4), cortejo=(5, 9))                    # le da la vuelta mientras se acerca: las piezas cruzan por delante y una tapa el paso de la cara a la espalda
+union('v9', 'd8', 480, 497, (545, 600), (575, 780), .97, p=1.7, borde=(1, 1), telon=(485.5, 491.5, 5.6, 'pua', -46), cortejo=(12, 8))                    # sigue girando hasta el pecho
 union('d8', 'd10', 545, 566, (562, 366), (540, 840), 1.22, p=1.5, borde=(1, 1), techo=(300, 0), telon=(550, 557.5, 6.2))                                       # cara con cara: una placa pasa rozando el objetivo y tapa el cambio
 union('d10', 'd9', 591, 605, (541, 850), (541, 850), 1.0, p=1.6, wa=(.3, .7), wb=(.3, .7), borde=(1, 1))
 union('d9', 'v11', 691, 698, (541, 863), (540, 930), .12, p=2.2, curva='entra', orden='B', wa=(.86, 1), wb=(.86, 1), borde=(1, 300), luz=[(691, 1), (694, .85), (695.5, .4), (696.7, 0), (698.5, 0)])   # entra por la ranura de la visera, a oscuras
@@ -147,4 +171,4 @@ SILBIDOS += [(52, AV + 'whoosh_largo', -4, .80), (217, AV + 'whoosh', -5, 1.10),
 
 # ---------- enlaces con capas propias ----------
 import enlaces
-ENLACES += [enlaces.Toque(sys.modules[__name__]), enlaces.Estratos(sys.modules[__name__])]
+ENLACES += [enlaces.Toque(sys.modules[__name__]), enlaces.Baja(sys.modules[__name__]), enlaces.Estratos(sys.modules[__name__])]

@@ -1,6 +1,6 @@
 """Toca la partitura (partitura.py) y la mezcla como una banda sonora: cada familia con su nivel, varios músicos por parte, sala de grabación, graves de cine en los cuatro golpes grandes y un arco de menos a más.
 
-    /opt/vis/bin/python mezcla.py                      compone, toca (fluidsynth) y mezcla  →  ../assets/musica/vertebra_3.mp3 (--v2 y --v1: las de las versiones anteriores del vídeo)
+    /opt/vis/bin/python mezcla.py                      compone, toca (fluidsynth) y mezcla  →  ../assets/musica/vertebra_4.mp3 (--v3, --v2 y --v1: las de las versiones anteriores del vídeo)
     /opt/vis/bin/python mezcla.py --solo-mezcla        aprovecha lo ya tocado (solo cambian niveles)
 Necesita: apt-get install fluidsynth musescore-general-soundfont.
 """
@@ -86,7 +86,7 @@ def limita(x, techo=.89, ataque=.004, suelta=.12):
 
 def familia(a):
     """Una familia a su nivel, sin sala y la parte que va a la sala."""
-    k, fam, n, desp, fin = a
+    k, fam, n, desp, fin, esp = a
     f = os.path.join(CARPETA, fam + '.wav')
     if not os.path.exists(f):
         return None
@@ -95,7 +95,7 @@ def familia(a):
         x = wavfile.read(f)[1].astype(np.float32)[:n]
     x = np.pad(x, ((0, n - len(x)), (0, 0)))
     niv, hp, br, s, varios = M[fam]
-    ref = db(x[int(desp * SR):int(fin * SR)])
+    ref = db(np.concatenate([x[int(a * SR):int(b * SR)] for a, b in (((desp, esp[0]), (esp[1], fin)) if esp else ((desp, fin),))]))          # sin contar el compás de aire
     if ref < -55:                                           # no toca en el clímax: se mide donde más suena
         v = np.array([db(x[i:i + SR]) for i in range(0, n - SR, SR // 2)])
         ref, niv = np.percentile(v[v > v.max() - 12], 60), niv - 5
@@ -110,13 +110,13 @@ def familia(a):
 
 def mezcla(m, cola=2.8):
     corte, luz, fogo, desp, fin, ace, letras = (m.get(k) for k in ('corte', 'luz', 'fogonazo', 'despegue', 'final', 'acento', 'letras'))
-    ult = letras or fin
+    ult, esp = letras or fin, m.get('espacio')
     n = int((ult + 3.2) * SR)
     with Pool(4) as p:
-        r = [v for v in p.map(familia, [(k, f, n, desp, fin) for k, f in enumerate(M)], chunksize=1) if v is not None]
+        r = [v for v in p.map(familia, [(k, f, n, desp, fin, esp) for k, f in enumerate(M)], chunksize=1) if v is not None]
     seco, moj, h = sum(v[0] for v in r), sum(v[1] for v in r), sala()
     x = seco + .95 * filtro(np.stack([fftconvolve(moj[:, c], h[:, c])[:n] for c in (0, 1)], 1), 'high', 70)
-    x += sum(bum(t, n, g=g, dur=d) for t, g, d in ((corte, .30, 1.1), (fogo, .22, 1.2), (desp, .46, 2.0), (fin, .50, 2.2), *([(ace, .44, 1.8)] if ace else []), *([(letras, .20, 1.4)] if letras else [])))[:, None]
+    x += sum(bum(t, n, g=g, dur=d) for t, g, d in ((corte, .30, 1.1), (fogo, .22, 1.2), (desp, .46, 2.0), (fin, .50, 2.2), *([(ace, .44, 1.8)] if ace else []), *([(letras, .20, 1.4)] if letras else []), *([(esp[0], .34, 2.2), (esp[1], .26, 1.4)] if esp else [])))[:, None]
     x = x + filtro(x, 'high', 5000, 1) * (10 ** (-3 / 20) - 1)
     # el arco de menos a más: el principio no queda enterrado, la subida se contiene y el despegue es lo más fuerte
     t = np.arange(n) / SR
@@ -126,7 +126,7 @@ def mezcla(m, cola=2.8):
     # aire antes de los dos golpes grandes y silencio de verdad dentro del casco (solo se oye el latido de los efectos)
     q = [(0, 0), (corte - .11, 0), (corte - .08, -12), (corte - .006, -12), (corte, 1.5), (corte + .12, 0), (corte + .42, -26), (luz - .02, -26), (luz + .02, 0), (desp - .20, 0), (desp - .16, -20), (desp - .006, -20), (desp, 2.5),
          (desp + .35, 0), (n / SR, 0)]
-    q += [p for g, h in ((ace, 1.5), (fin if letras else None, 2.0)) if g for p in ((g - .13, 0), (g - .10, -14), (g - .006, -14), (g, h), (g + .3, 0))]
+    q += [p for g, h in ((ace, 1.5), (fin if letras else None, 2.0), (esp and esp[0], 1.0), (esp and esp[1], 1.0)) if g for p in ((g - .13, 0), (g - .10, -14), (g - .006, -14), (g, h), (g + .3, 0))]
     if m.get('latidos'):                                    # máscara cerrada: casi nada, un latido y una nota que crece; un respiro y la luz
         q = [p for p in q if not corte + .3 < p[0] < luz + .01] + [(corte + .42, -14), (m['latidos'][0] - .1, -5), (luz - .14, 9), (luz - .09, -26), (luz - .02, -26)]
     q.sort()
@@ -138,7 +138,7 @@ def mezcla(m, cola=2.8):
 
 
 if __name__ == '__main__':
-    v = 1 if '--v1' in sys.argv else 2 if '--v2' in sys.argv else 3
+    v = next((k for k in (1, 2, 3) if '--v%d' % k in sys.argv), 4)
     o = partitura.compone(**partitura.VERSIONES[v])
     print({k: np.round(x, 3).tolist() for k, x in o.marcas.items() if x})
     CARPETA, SALIDA = CARPETA + '_%d' % v, SALIDA if v == 1 else SALIDA.replace('.mp3', '_%d.mp3' % v)
