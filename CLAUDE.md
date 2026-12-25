@@ -28,7 +28,7 @@ importante claro, bien explicado y visualmente correcto; nada de planos monóton
 tanda); plantilla `projects/armadura/ia/`.
 
 **Serie de miedo en primera persona (25-12): `projects/asiento_trasero/METODO.md`** — una sola toma con los ojos del que conduce, interior calculado una vez con cada luz por separado (Blender) y
-carretera de noche en three.js; guiones de los 5 capítulos en `projects/asiento_trasero/guion.txt`.
+carretera de noche en three.js; guiones de los 5 capítulos en `projects/asiento_trasero/guion.txt`. **Personaje propio dibujado** (Lucía, anime de terror con la luz real del coche): sección «Lucía» del mismo METODO.md.
 
 **Música original** (sin derechos, compuesta en código y encajada en los golpes): `engine/MUSICA.md`; `engine/oidos.py` puntúa versiones, porque la máquina no oye.
 

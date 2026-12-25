@@ -261,7 +261,8 @@ RELAMPAGO = dict(a=(0., (35., 4., -5.), .003), b=(0., (9., 17., 13.), .024), c=(
 
 
 if __name__ == '__main__':
-    a = sys.argv[1:]; t0 = time.time()
+    a = sys.argv[1:]; t0 = time.time(); ya = lambda *p: os.path.exists(os.path.join(P0, 'out', *p, 'cam.json'))
+    if (a[0] == 'retrato' and ya('lucia', 'retrato')) or (a[0] == 'sombra' and ya('vistas', 'dentro_l')): sys.exit('ya estaba')
     if a[0] == 'cara':                                      # cara i|todas escala muestras: los estados del final
         D = T.Detras(); D.A.hundir(1.); T.ocultar(VF); D.cinta(1.); preparar(D.s); esc, spp = float(a[2]), int(a[3])
         for i in (range(len(FINAL)) if a[1] == 'todas' else [int(x) for x in a[1].split(',')]):
@@ -279,7 +280,7 @@ if __name__ == '__main__':
     if a[0] == 'rayo':                                      # rayo escala muestras: los tres dibujos de los relámpagos en el espejo
         L = json.load(open(os.path.join(P0, 'out', 'linea.json'))); D = T.Detras(); D.A.hundir(1.); V = dict(E.VISTAS['dentro']); T.ocultar(V)
         for n, (k, g, ab) in RELAMPAGO.items():
-            if len(a) > 3 and n not in a[3]: continue
+            if (len(a) > 3 and n not in a[3]) or ya('lucia', 'r_' + n): continue
             k = L['cinta'][round(L['rayos'][1] * 30) + 3] if k is None else k; Lu = Lucia(); D.cinta(k)
             if n != 'c': WD = A3(X0 - .075, .640, .690); Lu.manual = [(WD, (.34, -.90, -.16), (0, 0, -1.), [(14, 22, 14), (18, 26, 16), (22, 30, 18), (30, 34, 20)], (4, 8, 6), (-.25, -.05, -.4)), (A3(X0 + .085, .655, .692), (-.34, -.90, -.16), (0, 0, -1.), [(16, 24, 14), (20, 28, 16), (25, 31, 18), (32, 34, 20)], (4, 8, 6), (.25, -.05, -.4))]
             Lu.pose(k, g, 'mira', pasos=420, abre=ab); preparar(D.s); acercar_correa(D, V['loc']); t = calcular(V, D.s, os.path.join(LU, 'r_' + n), float(a[1]), int(a[2]), borde=(.10, 1., .04, 1.), extra=dict(k=k)); print(f'RAYO {n} {t:.1f} s · total {time.time() - t0:.1f}', flush=True)
@@ -287,7 +288,7 @@ if __name__ == '__main__':
         D = T.Detras(); D.A.hundir(1.); V = dict(E.VISTAS['dentro']); T.ocultar(V, ['Cinta']); D.cinta(.6); Lu = Lucia(); Lu.pose(.6, pasos=300, abre=.003)
         for ob in bpy.data.objects:
             if ob.name.startswith('Lucia'): ob.visible_camera = False
-        t = T.lote(V, D.s, os.path.join(P0, 'out', 'vistas', 'dentro_l'), float(a[1]), int(a[2]), borde=T.ZONA); print(f'SOMBRA {t:.1f} s', flush=True)
+        t = T.lote(V, D.s, os.path.join(P0, 'out', 'vistas', 'dentro_l'), float(a[1]), int(a[2]), borde=json.load(open(os.path.join(P0, 'out', 'vistas', 'dentro_h', 'cam.json')))['borde']); print(f'SOMBRA {t:.1f} s', flush=True)
     if a[0] == 'dedos':                                     # dedos escala muestras: la mano que asoma por detrás del respaldo del copiloto, cinco dibujos
         D = T.Detras(); T.ocultar(VD); D.cinta(1.); Lu = Lucia(60); Lu.G = (I3, np.zeros(3)); esc, spp = float(a[1]), int(a[2])
         for i, q in enumerate([(0, 0, 0, 0), (-16, 0, 6, 8), (6, -16, 0, 6), (8, 6, -16, 0), (10, 10, 8, -14)][:int(a[3]) if len(a) > 3 else 5]):

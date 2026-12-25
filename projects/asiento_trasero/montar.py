@@ -44,7 +44,13 @@ class Vista:
         if s.pers: s.B = base(s.c['guin'], s.c['cab'], 0); s.k = s.H / 2 / math.tan(rad(s.c['fov']) / 2)
         s.ult = s.som = None; s.op = ((s.M['alfa'] - .35) / .5).clip(0, 1); y, x = np.nonzero(s.op < .999); s.vid = (x.min(), y.min(), x.max() + 1, y.max() + 1) if len(x) and nombre in ('general', 'pantalla', 'retrovisor', 'lado') else (0, 0, 0, 0)      # cristal: da ≈ 0,23
         if nombre in ('general', 'pantalla', 'retrovisor'): s.limar()
+        if nombre == 'dentro': s.motas()
         if nombre == 'lado' and os.path.exists(os.path.join(d, 'distancia.npy')): z = np.load(os.path.join(d, 'distancia.npy')); z = cv2.GaussianBlur((z < .62).astype(np.float32), (0, 0), 1.6); s.som = 1 - SOMBRA * cv2.resize(z, (s.W, s.H), interpolation=cv2.INTER_LINEAR)
+    def motas(s):
+        """Quita los puntitos sueltos (12 píxeles o menos, cuatro veces más claros que lo de alrededor) que deja el cálculo con pocas muestras."""
+        for g in ('piloto', 'pantalla', 'cuadro', 'fuera', 'cielo'):
+            x = np.array(s.G[g], np.float32); y = x.max(2); m = cv2.medianBlur(y, 5); n, l, e, _ = cv2.connectedComponentsWithStats((y > m * 4 + np.percentile(y, 99) * .05).astype(np.uint8)); k = np.isin(l, [i for i in range(1, n) if e[i, 4] <= 12])
+            if k.any(): k = cv2.dilate(k.astype(np.uint8), np.ones((3, 3))) > 0; x[k] = np.dstack([cv2.medianBlur(x[..., c], 5) for c in range(3)])[k]; s.G[g] = x
     def limar(s):
         """Quita dos piquitos del marco de la pantalla (triángulos sueltos del modelo): pone encima el fondo de alrededor."""
         G = None
@@ -222,6 +228,7 @@ def luz_cojin(v, p, ry):
 
 # ---------------------------------------------------------------- LUCÍA: en qué fotogramas sale y con qué dibujo (todos en out/lucia, de blender/lucia.py + tinta.py)
 LU = os.path.join(RAIZ, 'out', 'lucia'); R_ = [round(t * FPS) for t in RAYOS]; GOL = D.get('golpes') or [N, N, N]; _DI = {}; _RF = {}
+def ss_(a, b, x): t = np.clip((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t)
 def dibujo(n):
     if n not in _DI:
         while len(_DI) > 4: _DI.pop(next(iter(_DI)))
@@ -246,7 +253,7 @@ def pintada(f):
     """Su dibujo con la luz de este fotograma; en la cara del final, de la barbilla para abajo, oscuridad."""
     q = en_vivo(f)
     if q is None or not os.path.exists(os.path.join(LU, q[0], 'dibujo.npz')): return None
-    t = dibujo(q[0]); L = t.pintar(luces(f)); L[..., :3] *= q[1]
+    t = dibujo(q[0]); L = t.pintar(luces(f), tela=(.10, .12, .17) if 'dist' in t.c else (.40, .50, .68)); L[..., :3] *= q[1]          # en el final, el camisón casi negro: solo la cara
     if 'dist' in t.c: B = base(t.c['guin'], t.c['cab'], 0); d = base(t.c['g'], t.c['c'], 0)[2]; k = t.H / 2 / math.tan(rad(t.c['fov']) / 2); R = .118 / t.c['dist'] * k; y = (np.arange(t.h) + t.y1 - (t.H / 2 - d @ B[1] / (d @ B[2]) * k)) / R; m = np.clip((y - .95) / .95, 0, 1); L[..., :3] *= (1 - .93 * m * m * (3 - 2 * m))[:, None, None].astype(np.float32)
     return t, L
 def capa_viva(t, L, B, fov):                                # dibujo calculado desde tus ojos → este fotograma
@@ -367,7 +374,10 @@ def componer(f):
         q = en_parabrisas(f, B, fov); ext = ext if q is None else ext + q; im += ext * (1 - np.clip(out_a, 0, 1))[..., None]
     foc = en('foco', f)
     if vol[..., 3].max() > .01: im = im * (1 - vol[..., 3:]) + vol[..., :3]
-    if chica is not None: im = im * (1 - chica[..., 3:]) + chica[..., :3].clip(0)
+    if chica is not None:
+        if f >= GOL[0]:                                     # los golpes de luz son para ella: el coche se va quedando atrás, más oscuro y desenfocado cuanto más cerca está
+            n_ = 0 if f < GOL[1] else 1 if f < GOL[2] else 2; o_, s_ = (.62, .40, .24)[n_], (2.6, 5., 11.)[n_]; im = (cv2.GaussianBlur(im, (0, 0), s_) if s_ else im) * o_ * (1 - .85 * ss_(880, 1480, np.arange(H)))[:, None, None].astype(np.float32)
+        im = im * (1 - chica[..., 3:]) + chica[..., :3].clip(0)
     if K > 1:                                               # la estela, seguida: rellena el hueco entre un paso y el siguiente
         q = H / 2 / math.tan(rad(fov) / 2) / K; im = estela(im, -rad(en('guin', f + .5) - en('guin', f)) * math.cos(rad(c)) * q, rad(en('cab', f + .5) - en('cab', f)) * q)
     return im, dict(alfa=out_a, vol=vol[..., 3], fov=fov, p=p)

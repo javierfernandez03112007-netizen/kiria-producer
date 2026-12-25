@@ -44,8 +44,8 @@ class Dibujo:
         alb = s.alb if tela is None else s.alb * (1 - s.tela[..., None] * (1 - np.array(tela, np.float32)))
         a = np.maximum(s.a, 1e-3)[..., None]; C = s.luz(w) / a; g = lambda x, k: cv2.GaussianBlur(x, (0, 0), k); duro = 1 - s.pelo; e = s.e
         I = C / np.maximum(s.alb, .03); Y = I @ LUM; m = duro * s.a; k = 1.6 * e; Ys = g(Y * m, k) / np.maximum(g(m, k), .02); v = Ys[m > .6]; ref = float(np.percentile(v, 88)) + 1e-6 if len(v) > 50 else 1.
-        r = Ys / ref; pi = (1 - s.pelo) * (1 - s.tela); T = .16 + .17 * pi + (.30 - .13 * pi) * ss(.20, .24, r) + (.34 - .04 * pi) * ss(.45, .50, r)          # la piel nunca se apaga del todo: pálida
-        + .26 * ss(.86, .93, r); T = T * plano + np.clip(r, 0, 1.3) * (1 - plano); tono = np.stack([g(I[..., i] * m, 9 * e) / np.maximum(g(m, 9 * e), .02) for i in range(3)], -1); tono = tono / np.maximum(tono @ LUM, 1e-6)[..., None]
+        r = Ys / ref; pi = (1 - s.pelo) * (1 - s.tela); T = .16 + .17 * pi + (.30 - .13 * pi) * ss(.20, .24, r) + (.34 - .04 * pi) * ss(.45, .50, r) + .26 * ss(.86, .93, r); T = T * plano + np.clip(r, 0, 1.3) * (1 - plano)          # la piel nunca se apaga del todo: pálida
+        tono = np.stack([g(I[..., i] * m, 9 * e) / np.maximum(g(m, 9 * e), .02) for i in range(3)], -1); tono = tono / np.maximum(tono @ LUM, 1e-6)[..., None]
         plana = alb * tono * (T * ref)[..., None]
         Yp = C @ LUM; rp = Yp / ref; br = ss(.030, .055, rp) * .55 + ss(.085, .13, rp) * .9; tp = C / np.maximum(Yp, 1e-6)[..., None]; tp = tp * .6 + tono * .4; pelo = np.array([.0040, .0046, .0072], np.float32) * ref * (tono * .5 + .5) + tp * (br * .072 * ref)[..., None]
         o = plana * duro[..., None] + pelo * s.pelo[..., None]; L = (s.linea * (1 - s.pelo * (1 - .45 * ss(.55, .95, s.a))))[..., None]; o = o * (1 - L * .94) + L * np.array([.0030, .0030, .0050], np.float32) * ref * .5
