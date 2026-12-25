@@ -22,8 +22,8 @@ GRUPOS = ['pantalla', 'cuadro', 'fuera', 'cielo', 'piloto', 'botones', 'aviso']
 OJO = Vector((0.38, -0.02, 1.24))              # los ojos de quien conduce
 ESPEJO = Vector((0.0029, -0.412, 1.2806))      # centro del retrovisor
 MIRA_ATRAS = Vector((-0.34, 1.05, 1.13))       # adonde apunta el retrovisor: el asiento de atrás a la derecha y la luneta
-GIRO_ESPEJO = 1.0
-CAM_ESPEJO = Vector((0.02, -0.40, 1.25))       # la mirada «dentro» del espejo
+GIRO_ESPEJO = 0.47
+CAM_ESPEJO = Vector((0.02, -0.40, 1.25))
 
 
 def direccion(guinada, cabeceo):
@@ -138,12 +138,13 @@ def montar(faros=True):
 # ---------------------------------------------------------------- vistas
 VISTAS = {
     # desde los ojos: todo el salpicadero, la luna, el espejo y el lado del copiloto (sin el volante, que gira aparte)
-    'general': dict(tipo='pano', loc=OJO, guin=(-42, 78), cab=(-58, 34), ppg=22, spp=96, ocultar=['SteeringWheel_']),
-    'lado': dict(tipo='pano', loc=OJO, guin=(74, 150), cab=(-50, 38), ppg=11, spp=64, ocultar=['SteeringWheel_']),
-    'volante': dict(tipo='persp', loc=OJO, guin=0, cab=-33, fov=56, res=(1500, 1400), spp=96, solo=['SteeringWheel_']),
-    'pantalla': dict(tipo='persp', loc=OJO, guin=28.8, cab=-20.4, fov=30, res=(1080, 1500), spp=96, ocultar=['SteeringWheel_']),
-    'retrovisor': dict(tipo='persp', loc=OJO, guin=43.9, cab=11.0, fov=27, res=(1700, 1300), spp=96, ocultar=['SteeringWheel_']),
-    'dentro': dict(tipo='persp', loc=CAM_ESPEJO, guin=180 - 14, cab=-12, fov=64, res=(1500, 1500), spp=128, ocultar=['RearviewMirror', 'CeilingConsole']),
+    'general': dict(tipo='pano', loc=OJO, guin=(-42, 80), cab=(-62, 36), ppg=20, spp=40, ocultar=['SteeringWheel_']),
+    'lado': dict(tipo='pano', loc=OJO, guin=(74, 178), cab=(-52, 40), ppg=11, spp=48, ocultar=['SteeringWheel_']),
+    'volante': dict(tipo='persp', loc=OJO, guin=0, cab=-37, fov=58, res=(1500, 1400), spp=48, solo=['SteeringWheel_', 'Mano', 'Manga']),
+    'pantalla': dict(tipo='persp', loc=OJO, guin=29.3, cab=-24.4, fov=30, res=(1000, 1500), spp=48, ocultar=['SteeringWheel_']),
+    'retrovisor': dict(tipo='persp', loc=OJO, guin=43.9, cab=5.5, fov=27, res=(1600, 1300), spp=48, ocultar=['SteeringWheel_']),
+    # la mirada «dentro» del espejo: el asiento de atrás a la derecha (se monta del revés, como en un espejo)
+    'dentro': dict(tipo='persp', loc=Vector((-0.07, 0.0, 1.31)), a=Vector((-0.40, 0.90, 0.82)), fov=59.7, res=(1500, 1950), spp=56, ocultar=['RearviewMirror', 'CeilingConsole']),
     # pruebas
     'p_frente': dict(tipo='persp', loc=OJO, guin=3, cab=-10, fov=78, res=(1080, 1920), spp=48),
     'p_pantalla': dict(tipo='persp', loc=OJO, guin=28.8, cab=-20.4, fov=34, res=(1080, 1920), spp=48),
