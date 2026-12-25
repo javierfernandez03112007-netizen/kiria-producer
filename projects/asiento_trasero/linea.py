@@ -9,7 +9,7 @@ FPS = 30; T0 = 0.35
 _L = json.load(open(os.path.join(RAIZ, 'tiempos_cap1.json')))
 S = [None] + [l['start'] + T0 for l in _L]; E = [None] + [l['end'] + T0 for l in _L]      # S[k], E[k]: principio y final de la línea k
 CLIC = E[28] + 0.50                                     # el broche
-CORTE = E[29] + 1.05                                    # corta a negro justo antes de llegar
+CORTE = E[29] + 1.90                                    # corta a negro en pleno grito
 FIN = CORTE + 1.15                                      # cartela «1 de 5»
 CALLA = S[22] + 1.62                                    # el aviso se calla (en «calla»)
 N = int(round(FIN * FPS))
@@ -32,9 +32,9 @@ def pista(ini, movs, f=giro):                           # valor inicial + [(cuan
 
 
 def ruido(frec, semilla, oct=2):                        # ruido suave en el tiempo, −1…1
-    r = np.random.default_rng(semilla); y = np.zeros(N)
+    r = np.random.default_rng(semilla); y = np.zeros(N); fin0 = E[29] + 2.20       # (con la duración de la primera versión: así alargar el final no cambia lo ya calculado)
     for o in range(oct):
-        f = frec * 2 ** o; n = int(FIN * f) + 4; p = r.uniform(-1, 1, n); x = T * f; i = x.astype(int); u = x - i; u = u * u * (3 - 2 * u)
+        f = frec * 2 ** o; n = int(fin0 * f) + 4; p = np.r_[r.uniform(-1, 1, n), np.random.default_rng(semilla + 100 + o).uniform(-1, 1, int(4 * f) + 4)]; x = T * f; i = x.astype(int); u = x - i; u = u * u * (3 - 2 * u)
         y += (p[i] * (1 - u) + p[i + 1] * u) / 2 ** o
     return y / 1.5
 
@@ -52,16 +52,19 @@ M += [(S[19] - 0.30, 0.95, (97.0, -9.0), 66), (E[19] + 0.05, 0.50, (0.5, -9.0), 
 M += [(S[20] - 0.08, 0.40, MANOS, 60), (S[21] - 0.12, 0.45, CARR, 72), (S[22] - 0.2, 2.2, (3.0, -6.5), 64)]
 M += [(S[23] - 0.3, 3.0, (2.0, -5.0), 58), (S[25] - 0.15, 0.8, (5.0, 0.5), 54)]
 M += [(S[26] - 0.55, 0.60, ESP, 47)]
-M += [(CLIC + 0.50, 0.42, PANT, 30), (S[29] - 0.1, 1.1, (29.2, -24.7), 23)]
+M += [(CLIC + 0.90, 0.42, PANT, 30), (CLIC + 1.34, 0.9, (29.2, -24.7), 23)]
 M += [(E[29] - 0.55, 1.75, (140.5, -13.0), 66)]                                  # la cabeza se gira… y corta
 guin = pista(-4.0, [(a, d, x[0]) for a, d, x, _ in M]); cab = pista(-17.0, [(a, d, x[1]) for a, d, x, _ in M])
 fov = np.exp(pista(math.log(76), [(a, d, math.log(z)) for a, d, _, z in M]))
 alab = pista(5.0, [(0.42, 0.5, -0.8), (1.2, 0.9, 0.0), (S[19] - 0.3, 0.9, 1.5), (E[19] + 0.05, 0.5, 0.0), (E[29] - 0.55, 1.6, 2.5)])
 portal = pista(0, [(S[6] - 0.25, 1.55, 1.0), (S[8] - 0.62, 0.34, 0.0),
                    (S[15] + 0.35, 1.15, 1.0), (S[19] - 0.42, 0.36, 0.0),
-                   (S[26] - 0.10, 1.10, 1.0), (CLIC + 0.42, 0.34, 0.0)], suave)
+                   (S[26] - 0.10, 1.10, 1.0), (CLIC + 0.82, 0.34, 0.0)], suave)
 # dentro del espejo: encuadre propio (0 = asiento entero, 1 = la espuma, 2 = hombro y cinta)
-plano = pista(0, [(S[17] - 1.05, 1.6, 0.45), (S[18] - 0.1, 2.0, 1.0), (S[26] - 0.6, 0.2, 0.0), (S[28] - 0.2, 1.5, 0.35)], suave)
+plano = pista(0, [(S[17] - 1.05, 1.3, 0.22), (S[17] + 1.05, 2.2, 1.0), (S[26] - 0.6, 0.2, 0.0)], suave)
+ENC = [(.02, -.015, 58.), (.045, -.215, 37.)]             # encuadres dentro del espejo: (centro x, centro y en tangentes, fov vertical): asiento entero → el cojín hundido
+enx, eny, enf = (ENC[0][k] + (ENC[1][k] - ENC[0][k]) * plano for k in range(3)); _t3 = T >= S[26] - 0.6
+for _v, _m in ((enx, pista(-.02, [(S[26] + 0.6, 2.6, -.055), (CLIC + 0.16, 0.62, .036)], suave)), (eny, pista(.060, [(S[26] + 0.6, 2.6, .085), (CLIC + 0.16, 0.62, .318)], suave)), (enf, pista(57., [(S[26] + 0.6, 2.6, 49.), (CLIC + 0.16, 0.95, 27.)], suave))): _v[_t3] = _m[_t3]          # con Lucía: entera, tirando del cinturón → tras el clic, a su cara
 tam = np.clip(fov / 70, 0.15, 1)                        # de cerca, el pulso de la cabeza se nota más: se rebaja
 quieto = (1 - 0.75 * portal) * tam
 guin += (0.55 * ruido(0.35, 1) + 0.10 * ruido(2.1, 2)) * quieto; cab += (0.38 * np.sin(2 * np.pi * T / 3.4) + 0.32 * ruido(0.5, 3) + 0.10 * ruido(2.6, 4)) * quieto
@@ -94,20 +97,24 @@ aviso = np.interp(T, [S[13] - 0.35, S[13] + 0.35, S[14], E[14] + 0.25], [8, 14, 
 barras = np.clip((T - S[12] - 0.05) / 0.25, 0, 1) * np.clip((S[15] + 0.5 - T) / 0.3, 0, 1)
 hund = suave((T - (S[17] - 1.12)) / 1.15)
 cinta = np.interp(T, [S[26] - 0.9, S[26] + 0.2, S[27], S[28], CLIC], [0, 0.10, 0.42, 0.72, 1.0]); cinta = np.convolve(np.pad(cinta, 7, 'edge'), np.ones(15) / 15, 'valid'); cinta[T >= CLIC] = 1
-parp = np.interp(T, [0, 0.06, 0.13, 0.17, 0.30, 0.40], [0.36, 0.40, 0.09, 0.09, 0.86, 1.0])                                        # párpados: 0 cerrados, 1 abiertos (se cierran un instante y se abren de golpe)
+parp = np.interp(T, [0, 0.10, 0.25, 0.305, 0.36, 0.47, 0.56], [0.58, 0.70, 0.74, 0.03, 0.03, 0.88, 1.0])                           # párpados: 0 cerrados, 1 abiertos. Al principio: ella en mitad de la carretera; un parpadeo y ya no está
 parp = np.where((T > S[15] - 0.40) & (T < S[15] - 0.22), 0.05 + 0.95 * np.abs((T - (S[15] - 0.31)) / 0.09), parp)               # un parpadeo antes de volver a mirar
-borroso = np.interp(T, [0, 0.20, 0.62], [0.70, 0.60, 0.0])
+borroso = np.interp(T, [0, 0.12, 0.30, 0.36, 0.62], [0.10, 0.0, 0.0, 0.55, 0.0])
 foco = np.interp(T, [S[9] - 0.3, S[9] - 0.1, S[10] - 0.05, S[10] + 0.5, S[25] - 0.2, S[25] + 0.3, S[26] - 0.6, S[26] - 0.3], [0, 1, 1, 0, 0, 1, 1, 0])       # 0: carretera · 1: el cristal
 fuera = (portal < 0.985) & ~((np.abs(guin - 29.3) < 3) & (fov < 27)) & (T < CORTE)     # ¿se ve la carretera?
 
 RAYOS = [S[17] + 0.62, S[27] + 0.30]                                                # relámpagos: con el asiento recién hundido y con la correa a medio camino
-RAYO_FIN = [(int(CORTE * FPS) - 10) / FPS, [1., .74, .22, .95, .84, .66, .50, .36, .24, .15, .08]]          # el último: al llegar la cabeza alumbra el cinturón cerrado sobre nadie; se apaga y corta a negro
+_c = int(round(CORTE * FPS))                                                         # el final a golpes de luz: cada relámpago la enseña más cerca; entre uno y otro se apaga el coche entero
+GOLPES = [_c - 39, _c - 28, _c - 16]
+RAYO_FIN = [GOLPES[0] / FPS, [1., .70, .95, .55, .26, .10, .03, 0, 0, 0, 0,  1., .66, .98, .60, .30, .12, .03, 0, 0, 0, 0, 0,  1., .55, 1., .80, .42, 1., .92, .60, 1., .85, 1., .78, 1., .90, 1., 1.]]
+apagon = np.ones(N)
+for a_, b_, v_ in ((GOLPES[0] + 5, GOLPES[1], .05), (GOLPES[1], GOLPES[1] + 5, .45), (GOLPES[1] + 5, GOLPES[2], .02), (GOLPES[2], N, .55)): apagon[a_:b_] = v_
 
 if __name__ == '__main__':
-    d = dict(fps=FPS, n=N, T0=T0, fin=FIN, corte=CORTE, clic=CLIC, calla=CALLA, per=PER, pit0=PIT0, S=S, E=E, curvas=CURVAS, rayos=RAYOS, rayo_fin=RAYO_FIN,
+    d = dict(fps=FPS, n=N, T0=T0, fin=FIN, corte=CORTE, clic=CLIC, calla=CALLA, per=PER, pit0=PIT0, S=S, E=E, curvas=CURVAS, rayos=RAYOS, rayo_fin=RAYO_FIN, golpes=GOLPES,
              **{k: [round(float(x), 5) for x in v] for k, v in dict(guin=guin, cab=cab, fov=fov, alab=alab, portal=portal, plano=plano, s=s, desvio=desvio, rumbo=rumbo, volante=vol,
                 coche_cab=coche_cab, coche_alab=coche_alab, banda=banda, pulso=pulso, rojo=rojo, verde=verde, radio=radio, aviso=aviso, barras=barras, hund=hund, cinta=cinta, parp=parp,
-                borroso=borroso, foco=foco, fuera=fuera).items()})
+                borroso=borroso, foco=foco, enx=enx, eny=eny, enf=enf, apagon=apagon, fuera=fuera).items()})
     os.makedirs(os.path.join(RAIZ, 'out'), exist_ok=True); json.dump(d, open(os.path.join(RAIZ, 'out', 'linea.json'), 'w'))
     print(f'{FIN:.2f} s, {N} fotogramas; carretera en {int(fuera.sum())}; clic {CLIC:.2f}, calla {CALLA:.2f}, corte {CORTE:.2f}')
     for k in range(1, 30):
