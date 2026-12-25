@@ -73,7 +73,7 @@ def capas():
     for i in range(n):
         a, b, c, e = (np.array(pts[(i + k) % n]) for k in (-1, 0, 1, 2))
         for u in np.linspace(0, 1, 16, endpoint=False): C.append(.5 * (2 * b + (c - a) * u + (2 * a - 5 * b + 4 * c - e) * u ** 2 + (3 * b - a - 3 * c + e) * u ** 3))
-    d.line([(X(p[0]), Y(p[1])) for p in C + C[:2]], fill=(60, 78, 102), width=5, joint='curve'); base += halo(arr(im), 10, .8)
+    d.line([(X(p[0]), Y(p[1])) for p in C + C[:2]], fill=(60, 78, 102), width=5, joint='curve'); base += halo(arr(im), 10, .8) * np.clip((yy - 385) / 190, 0, 1)[..., None]
     # aviso: título arriba (fijo) y asiento encendido (parpadea)
     im, d = lienzo(PW, PH); texto(d, 640, 236, 'Cinturón sin abrochar', 'Bold', 74, BL); texto(d, 640, 318, 'Asiento trasero derecho', 'SemiBold', 52, (255, 92, 80)); titulo = arr(im)
     im, d = lienzo(PW, PH); icono_cinturon(d, 160, 272, 150, ROJO); ico = halo(arr(im), 26, .9)
@@ -103,6 +103,18 @@ def central(pulso=0., alarma=1., verde=0., barras=0., radio=6, aviso=8.):
         texto(d, x1, 1242, str(int(radio)), 'Bold', 44, BL, 'rm'); texto(d, x1, 1062, 'MÁX' if aviso >= 29.5 else str(int(aviso)), 'Bold', 44, (255, 120, 108), 'rm')
         im += halo(arr(q), 16, .5) * barras * np.clip(ram * 1.6, 0, 1)
     return im
+
+
+# ---------------------------------------------------------------- testigo del techo (encima del retrovisor)
+@lru_cache(1)
+def _testigo():
+    w, h = 466, 296; im, d = lienzo(w, h); icono_cinturon(d, 156, 152, 134, ROJO); x0 = 258                    # el dibujo y los cinco asientos: se enciende el de atrás a la derecha
+    for i, (x, y) in enumerate(((x0, 112), (x0 + 88, 112), (x0, 188), (x0 + 44, 188), (x0 + 88, 188))): d.rounded_rectangle([x - 15, y - 21, x + 15, y + 21], 7, **(dict(fill=ROJO) if i == 4 else dict(outline=(96, 26, 22), width=4)))
+    q = np.zeros((h, w), np.uint8); cv2.rectangle(q, (14, 14), (w - 15, h - 15), 255, -1); a = cv2.GaussianBlur(q, (0, 0), 5).astype(np.float32) / 255; return halo(arr(im), 14, .8), a
+
+
+def testigo(pulso=0., alarma=1.):
+    c, a = _testigo(); return np.dstack([c * 5.5 * alarma * (.05 + .95 * pulso) + np.array([.004, .005, .007], np.float32) * a[..., None], a])
 
 
 # ---------------------------------------------------------------- cuadro de mandos

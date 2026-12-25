@@ -41,7 +41,7 @@ def rodar():
     for c in (0, 1): r = ruido(); o[:, c] = (lp(r, 95) * 1.5 + bp(r, 95, 340, 1) * .42 + bp(r, 1100, 3600, 1) * .055 * (1 + .3 * np.sin(T * 1.7))) * vel
     zum = sum(g * np.sin(2 * np.pi * np.cumsum(f * vel) / SR) for f, g in ((58, .5), (116, .28), (348, .035), (522, .02))); o += pan(zum * .10, 0)
     # banda sonora del arcén: los golpes de las ruedas (cada 30 cm) y el traqueteo del salpicadero
-    ph = np.cumsum(np.gradient(A['s']) * SR / .30) / SR; pul = (np.maximum(0, np.sin(2 * np.pi * ph)) ** 6); b = A['banda'] ** .7; g = lp(pul - pul.mean(), 260) * 2.2 + bp(pul * (1 + .6 * ruido()), 280, 1500, 1) * .55; o += pan(g * b * .62, .35); return o * .30
+    ph = np.cumsum(np.gradient(A['s']) * SR / .30) / SR; pul = (np.maximum(0, np.sin(2 * np.pi * ph)) ** 6); b = A['banda'] ** .7; g = lp(pul - pul.mean(), 260) * 2.2 + bp(pul * (1 + .6 * ruido()), 280, 1500, 1) * .55; o += pan(g * b * (.62 - .22 * (T > .30)), .35); return o * .30
 
 
 def limpia():
@@ -49,7 +49,7 @@ def limpia():
     while t0 < DUR:
         n = int(med * SR); u = np.linspace(0, 1, n); a = np.sin(np.pi * u) ** 1.3; r = bp(ruido(n), 420, 2300, 1) * a * .55 + bp(ruido(n), 160, 420, 1) * a * .30; ch = bp(ruido(n), 1500 + 260 * (k % 2), 2050 + 260 * (k % 2), 2) * a ** 3 * .16
         poner(o, r + ch, t0, .60, -.25 if k % 2 else .25); g = reson((82, 143, 290), (.045, .030, .016), (1, .6, .35), int(.2 * SR)); poner(o, g, t0 - .012, .34, .3 if k % 2 else -.3); t0 += med; k += 1
-    return cabina(o, .3, 4200) * .105
+    return cabina(o, .3, 4200) * .20
 
 
 # ---------------------------------------------------------------- aviso y radio
@@ -60,7 +60,7 @@ def ding(f=988., d=.62, agrio=0.):
 def aviso():
     o = np.zeros((N, 2)); t = P0T
     while t < CALLA - .02:
-        lv = np.interp(t * FPS, range(NF), D['aviso']); q = np.clip((lv - 8) / 26, 0, 1); x = ding(988, .62, q); poner(o, x, t, db(-20.5 + 12.5 * q ** .8), .18 * (1 - q)); t += PER
+        lv = np.interp(t * FPS, range(NF), D['aviso']); q = np.clip((lv - 8) / 26, 0, 1); x = ding(988, .62, q); poner(o, x, t, db(-20.5 + 9.5 * q ** .8), .18 * (1 - q)); t += PER
     i = int(CALLA * SR); o[i:] *= np.exp(-np.arange(N - i) / SR / .004)[:, None]; return cabina(o, .4, 7000)
 
 
@@ -80,7 +80,7 @@ def radio():
         if m != '-': toca(hz(m), t + rng.normal(0, .006), .42, 1.5)
         t += neg; k += 1
     x = bp(o[:N], 380, 3000, 2); x = np.tanh(x * 1.6) * .7; pierde = env(T, [(0, .10), (14, .16), (20, .10), (30, .22), (33, .5), (36, .85), (39, 1.)]) * (.65 + .35 * (lp(ruido(), 2.2) * 30 > 0)); es = bp(ruido(), 500, 4200, 1) * .34; cr = np.zeros(N); cr[rng.integers(0, N, int(DUR * 16))] = rng.exponential(1, int(DUR * 16)); cr = bp(cr, 900, 5000, 1) * 1.6
-    x = x * (1 - .82 * np.clip(lp(pierde, 9), 0, 1)) + es * np.clip(pierde, 0, 1) + cr * .5; vol = db(-33 + 15.5 * np.clip((A['radio'] - 6) / 13, 0, 1)); vol *= env(T, [(0, 1), (24.2, 1), (26.4, .62), (39, .62)]); x = x * vol * (T < CALLA); i = int(CALLA * SR); x[i - 200:i] *= np.linspace(1, 0, 200); return cabina(pan(x, .10), .5, 5200) * 1.25
+    x = x * (1 - .82 * np.clip(lp(pierde, 9), 0, 1)) + es * np.clip(pierde, 0, 1) + cr * .5; vol = db(-29 + 18.5 * np.clip((A['radio'] - 6) / 13, 0, 1)); vol *= env(T, [(0, 1), (24.2, 1), (26.4, .62), (39, .62)]); x = x * vol * (T < CALLA); i = int(CALLA * SR); x[i - 200:i] *= np.linspace(1, 0, 200); return cabina(pan(x, .10), .5, 5200) * 1.25
 
 
 # ---------------------------------------------------------------- música de tensión
@@ -100,8 +100,8 @@ def musica():
     for r, q in ((1., .16), (1.0595, .13), (1.122, .10)): pon(cuerda(g * r, t0, t1, q, 1.6, 4200), t0, [(t0, 0), (t0 + 1.5, .25), (t1 - .5, 1.), (t1 - .03, 1.1), (t1, 0)])
     pon(cuerda(41.2, t0, t1, .9, .2, 300), t0, [(t0, 0), (t0 + 2, .5), (t1 - .1, 1.1), (t1, 0)])
     # después del clic: abajo un trueno de cuerdas y arriba el racimo que sube hasta el corte
-    a, b = CLIC + .75, CORTE; k = np.linspace(0, 1, int((b - a) * SR)); pon(cuerda(36.7, a, b, 1.5, .2, 380), a, [(a, 0), (a + 1.2, .8), (b - .02, 1.5), (b, 0)])
-    for r, q in ((1., .34), (1.0595, .30), (1.189, .24), (1.335, .20)): pon(cuerda(293.7 * r * 2 ** (k ** 2.6 * 14 / 12), a, b, q, 2.2, 5200), a, [(a, 0), (S[29] + .6, .18), (S[29] + 1.9, .55), (b - .02, 1.6), (b, 0)])
+    a, b = CLIC + .75, CORTE; k = np.linspace(0, 1, int((b - a) * SR)); pon(cuerda(36.7, a, b, 1.5, .2, 380), a, [(a, 0), (a + 1.2, .8), (b - .5, 1.6), (b - .02, 2.6), (b, 0)])
+    for r, q in ((1., .34), (1.0595, .30), (1.189, .24), (1.335, .20)): pon(cuerda(293.7 * r * 2 ** (k ** 2.6 * 14 / 12), a, b, q, 2.2, 5200), a, [(a, 0), (S[29] + .6, .20), (S[29] + 1.9, .75), (b - .4, 2.2), (b - .02, 3.4), (b, 0)])
     lat = np.zeros((N, 2)); t = CALLA + 1.0; p = 1.02                    # el corazón, cuando ya no se oye nada
     while t < CLIC - .75:
         for dt, g_ in ((0, 1.), (.17, .62)): n = int(.28 * SR); q = np.arange(n) / SR; poner(lat, np.sin(2 * np.pi * (46 * q + 34 * .045 * (1 - np.exp(-q / .045)))) * np.exp(-q / .075) * np.minimum(1, q / .004), t + dt, g_)
@@ -119,14 +119,14 @@ def crujido(d, curva, res, seco=.010, g_=1.):
 def sucesos():
     o = np.zeros((N, 2)); at = np.zeros((N, 2))                # at: lo que suena detrás a la derecha
     vg = np.abs(np.gradient(lp(A['guin'], 12))) * SR + np.abs(np.gradient(lp(A['cab'], 12))) * SR; m = np.clip(vg / 190, 0, 1) ** 1.25; o += pan(bp(ruido(), 180, 1300, 1) * m * .55 + bp(ruido(), 1800, 5200, 1) * m ** 2 * .16, 0)       # girar la cabeza
-    vp = np.abs(np.gradient(lp(A['portal'], 9))) * SR; o += pan(bp(ruido(), 90, 620, 1) * np.clip(vp / 1.5, 0, 1) * .55, 0); n = int(1.5 * SR); q = np.arange(n) / SR
-    for t0 in (S[6] - .25, S[15] - .25, S[26] - .1): x = np.sin(2 * np.pi * (58 * q - 13 * q ** 2 / 2)) * np.sin(np.pi * np.clip(q / 1.5, 0, 1)) ** 1.5; poner(o, x, t0, .22)
+    vp = np.abs(np.gradient(lp(A['portal'], 9))) * SR; o += pan(bp(ruido(), 90, 620, 1) * np.clip(vp / 1.5, 0, 1) * .33, 0); n = int(1.5 * SR); q = np.arange(n) / SR
+    for t0 in (S[6] - .25, S[15] - .25, S[26] - .1): x = np.sin(2 * np.pi * (58 * q - 13 * q ** 2 / 2)) * np.sin(np.pi * np.clip(q / 1.5, 0, 1)) ** 1.5; poner(o, x, t0, .15)
     for i in range(1, NF):                                    # la rueda del volumen: un clic por punto
         if int(round(D['radio'][i])) != int(round(D['radio'][i - 1])): poner(o, reson((1700, 3600), (.004, .002), (1, .6), 900), i / FPS, .10, .3)
-    h0 = S[17] - 1.12; poner(at, crujido(1.15, ([0, .35, .7, 1], [16, 44, 27, 12]), (232, 410, 760, 1420), .011), h0, .55); poner(at, crujido(.8, ([0, .5, 1], [70, 120, 50]), (520, 980, 1750, 2900), .006), h0 + .18, .20); n = int(.8 * SR); q = np.arange(n) / SR; poner(at, lp(ruido(n), 170) * np.sin(np.pi * np.clip(q / .8, 0, 1)) ** 2 * 7, h0 + .22, .40); poner(at, crujido(.45, ([0, 1], [22, 9]), (260, 470, 820, 1500), .012), h0 + 2.7, .22)        # cuero y espuma
+    h0 = S[17] - 1.12; poner(at, crujido(1.15, ([0, .35, .7, 1], [16, 44, 27, 12]), (232, 410, 760, 1420), .011), h0, .30); poner(at, crujido(.8, ([0, .5, 1], [70, 120, 50]), (520, 980, 1750, 2900), .006), h0 + .18, .12); n = int(.8 * SR); q = np.arange(n) / SR; poner(at, lp(ruido(n), 170) * np.sin(np.pi * np.clip(q / .8, 0, 1)) ** 2 * 7, h0 + .22, .30); poner(at, crujido(.45, ([0, 1], [22, 9]), (260, 470, 820, 1500), .012), h0 + 2.7, .22)        # cuero y espuma
     poner(o, crujido(.42, ([0, .4, 1], [60, 95, 40]), (330, 620, 1150, 2100), .008), S[20] + .10, .20, -.2); poner(o, crujido(.30, ([0, 1], [70, 45]), (360, 690, 1240, 2300), .007), S[20] + .52, .15, .25)                           # las manos aprietan el volante
     v = np.clip(np.gradient(lp(A['cinta'], 14)) * SR, 0, None); v = v * ((T > S[26] - .9) & (T < CLIC)); vv = v / .21; L = np.cumsum(v) / SR * .95          # la correa: trama que raspa y el carrete que cuenta
-    tr = (.5 + .5 * np.sin(2 * np.pi * 620 * L)) ** 2; ras = bp(ruido(), 900, 5200, 1) * (.35 + .9 * tr) * np.clip(vv, 0, 1.6) ** .9; ras *= 1 + .45 * lp(ruido(), 6) * 18; at += pan(ras * .26, 0); c = np.floor(L / .0115); j = np.nonzero(np.diff(c) > 0)[0]
+    tr = (.5 + .5 * np.sin(2 * np.pi * 620 * L)) ** 2; ras = bp(ruido(), 900, 5200, 1) * (.35 + .9 * tr) * np.clip(vv, 0, 1.6) ** .9; ras *= 1 + .45 * lp(ruido(), 6) * 18; at += pan(ras * .19, 0); c = np.floor(L / .0115); j = np.nonzero(np.diff(c) > 0)[0]
     for i in j: poner(at, reson((1250, 2600, 4100), (.005, .003, .002), (1, .6, .4), 1100), i / SR, .13 * rng.uniform(.5, 1.))
     poner(at, reson((3100, 4700, 6900), (.05, .035, .02), (1, .7, .4), 9000), S[26] - .45, .06); poner(at, reson((2700, 5200, 7100), (.04, .03, .02), (1, .7, .4), 9000), S[27] + .35, .045)                                              # la lengüeta, que tintinea
     k = 26                                                    # truenos: lejos, después del destello
@@ -151,11 +151,14 @@ def voz():
 
 
 def main():
-    v = voz(); ev = np.sqrt(lp(v ** 2, 9).clip(0)); ev /= np.percentile(ev[ev > .01], 90); hab = np.clip(lp(np.clip(ev * 1.7, 0, 1), 6), 0, 1); v = v / np.sqrt(np.mean(v[np.abs(ev) > .25] ** 2)) * db(-18.5); v = np.tanh(v * 1.5) / 1.5; v2 = pan(v, 0) / 1.2 * 1.414
-    amb = lluvia() * 1.30 + rodar(); lim = limpia(); av = aviso(); ra = radio(); mu, lat = musica(); fx, clic = sucesos()
+    v = voz(); ref = np.sqrt(np.mean(v[np.abs(v) > .02] ** 2)); g = np.ones(N)
+    for k in range(1, 30):
+        a, b = int(S[k] * SR), int(E[k] * SR); r_ = np.sqrt(np.mean(v[a:b] ** 2)) + 1e-9; q = np.clip((20 * math.log10(ref / r_) - 3.2) * .85, -3., 11.); m = int(.5 * (S[k] + (E[k - 1] if k > 1 else 0)) * SR); g[m:] = db(q)
+    v = v * db(20 * np.log10(np.maximum(1e-3, lp(g, 5)))); ev = np.sqrt(lp(v ** 2, 9).clip(0)); ev /= np.percentile(ev[ev > .01], 90); hab = np.clip(lp(np.clip(ev * 1.7, 0, 1), 6), 0, 1); v = v / np.sqrt(np.mean(v[np.abs(ev) > .25] ** 2)) * db(-18.5); v = np.tanh(v * 1.5) / 1.5; v2 = pan(v, 0) / 1.2 * 1.414
+    amb = lluvia() * 1.60 + rodar() * 1.1; lim = limpia(); av = aviso(); ra = radio(); mu, lat = musica(); fx, clic = sucesos()
     sil = env(T, [(0, 1), (CLIC - .62, 1), (CLIC - .42, .33), (CLIC + .25, .33), (CLIC + 1.2, .8), (CORTE - .05, 1.), (CORTE, .22), (DUR, .16)])[:, None]          # medio segundo de casi nada antes del clic
-    tras = env(T, [(0, 1), (CALLA - .02, 1), (CALLA + .02, .62), (S[25] - .1, .62), (S[25] + .4, 1.25), (S[26], 1.0), (DUR, 1.)])[:, None]                 # al callarse el aviso todo se encoge; «solo la lluvia…» y sube
-    d = lambda q: db(-q * hab)[:, None]; pistas = dict(ambiente=amb * sil * tras * d(5), limpia=lim * sil * tras * d(4), aviso=av * d(3.5), radio=ra * d(5), musica=mu * d(4), corazon=lat * d(2), sucesos=fx * d(2.5) * env(T, [(0, 1), (CLIC - .30, 1), (CLIC - .2, .15), (CLIC + .2, 1.), (DUR, 1)])[:, None], clic=clic, voz=v2)
+    tras = env(T, [(0, 1), (CALLA - .02, 1), (CALLA + .02, .62), (S[25] - .1, .62), (S[25] + .5, 1.75), (S[26] - .2, 1.6), (S[26] + .6, .85), (DUR, 1.)])[:, None]                 # al callarse el aviso todo se encoge; «solo la lluvia…» y sube
+    d = lambda q: db(-q * hab)[:, None]; pistas = dict(ambiente=amb * sil * tras * d(5), limpia=lim * sil * tras * d(4), aviso=av * d(13.), radio=ra * d(9.), musica=mu * 1.2 * d(4), corazon=lat * d(2), sucesos=fx * d(8.) * env(T, [(0, 1), (CLIC - .30, 1), (CLIC - .2, .15), (CLIC + .2, 1.), (DUR, 1)])[:, None], clic=clic, voz=v2)
     fin = env(T, [(0, 0), (.03, 1), (DUR - .25, 1), (DUR, 0)])[:, None]; os.makedirs(os.path.join(RAIZ, 'out', 'pistas'), exist_ok=True); import wave
     def guarda(n, x):
         with wave.open(n, 'wb') as w: w.setnchannels(2); w.setsampwidth(2); w.setframerate(SR); w.writeframes((np.clip(x, -1, 1) * 32767).astype(np.int16).tobytes())

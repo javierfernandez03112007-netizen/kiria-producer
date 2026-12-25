@@ -67,19 +67,28 @@ def pasar(im, mx, my, r, inter=cv2.INTER_LINEAR, borde=cv2.BORDER_REPLICATE):
 
 
 # ---------------------------------------------------------------- luces de cada instante (ya en brillo de imagen: 0,18 = gris medio)
+RAYOS = D.get('rayos', []); PARPADEO = [1., .62, .10, .80, .46, .26, .15, .08, .04, .02]
+def rayo(f):                                               # relámpago: dos golpes de luz en siete fotogramas
+    y = 0.
+    for t0 in RAYOS:
+        j = f - round(t0 * FPS)
+        if 0 <= j < len(PARPADEO) - 1: i = int(j); y = max(y, PARPADEO[i] * (1 - (j - i)) + PARPADEO[i + 1] * (j - i))
+    return y
+
+
 def luces(f):
     t = f / FPS; p, al, ve = en('pulso', f), en('rojo', f), en('verde', f); vela = .5 + .5 * math.sin(t * 7.3) * math.sin(t * 3.1); off = 1 - al
-    ba = en('barras', f)
-    pant = np.array([.9, 1.25, 1.75]) * (1.0 + .5 * ba) + al * (np.array([1.1, .16, .12]) + p * np.array([26., 3.2, 2.4])) + ve * np.array([1.2, 9.5, 4.2]) * (1 + 1.6 * math.exp(-max(0, t - D['clic'] - .12) * 5)) + off * np.array([.7, 1.0, 1.5])
-    cua = np.array([.80, 1.10, 1.55]) + al * p * np.array([1.1, .08, .06]); fue = np.array([1.75, 1.95, 2.2]) * (.92 + .16 * vela)
-    ad = 1 + 2.1 * max(en('portal', f), .55 * max(0., 1 - abs(en('guin', f) - 43.9) / 9)); pant = pant * ad; fue = fue * ad; cua = cua * ad
-    return dict(pantalla=pant, cuadro=cua, fuera=fue, cielo=np.array([.05, .08, .14]), piloto=np.array([5.2, .30, .20]) * (.94 + .12 * vela), botones=np.array([8., 7.2, 6.2]), aviso=al * p * np.array([46., 2.6, 1.5]))
+    ba = en('barras', f); ry = rayo(f); g = en('guin', f)
+    esp = max(en('portal', f), .55 * max(0., 1 - abs(g - 43.9) / 9)); atr = suave((g - 62) / 40); ad = 1 + 2.1 * esp + 2.4 * atr; amb = 1 + (7.5 + 4.0 * off) * esp + 9. * atr          # al mirar al espejo o hacia atrás, los ojos se hacen a la oscuridad
+    pant = (np.array([.9, 1.25, 1.75]) * (1.0 + .5 * ba) + off * np.array([.7, 1.0, 1.5])) * amb + (al * (np.array([1.1, .16, .12]) + p * np.array([26., 3.2, 2.4])) + ve * np.array([1.2, 9.5, 4.2]) * (1 + 1.6 * math.exp(-max(0, t - D['clic'] - .12) * 5))) * ad
+    cua = np.array([.80, 1.10, 1.55]) * amb + al * p * np.array([1.1, .08, .06]) * ad; fue = np.array([1.75, 1.95, 2.2]) * (.92 + .16 * vela) * (1 + (amb - 1) * .55) + ry * np.array([44., 55., 74.]); cie = np.array([.05, .08, .14]) * (1 + 1.6 * esp) + ry * np.array([2.3, 3.1, 4.4])
+    return dict(pantalla=pant, cuadro=cua, fuera=fue, cielo=cie, piloto=np.array([5.2, .30, .20]) * (.94 + .12 * vela), botones=np.array([8., 7.2, 6.2]), aviso=al * p * np.array([46., 2.6, 1.5]), rayo=ry)
 
 
 # ---------------------------------------------------------------- lluvia en la luneta (roja por las luces de atrás)
 class Luneta:
     def __init__(s, w=900, h=700):
-        r = np.random.default_rng(5); s.w, s.h = w, h; n = 620; s.x, s.y, s.r, s.f = r.uniform(0, w, n), r.uniform(0, h, n), 2.2 + 8.5 * r.random(n) ** 3, r.random(n); s.vel = np.where(r.random(n) < .10, r.uniform(20, 70, n), r.uniform(0, 1.2, n)); s.ve = r.uniform(1.1, 1.7, n)
+        r = np.random.default_rng(5); s.w, s.h = w, h; n = 1000; s.x, s.y, s.r, s.f = r.uniform(0, w, n), r.uniform(0, h, n), 2.6 + 8.5 * r.random(n) ** 2.6, r.random(n); s.vel = np.where(r.random(n) < .10, r.uniform(20, 70, n), r.uniform(0, 1.2, n)); s.ve = r.uniform(1.1, 1.7, n)
     def img(s, t):
         a = np.zeros((s.h, s.w), np.float32); b = np.zeros_like(a)
         for i in range(len(s.x)):
@@ -99,16 +108,89 @@ def dentro_mapa(f, qx, qy, p):
 FOV_P = 6.0                                                         # a esta apertura el cristal del espejo llena la pantalla del móvil
 
 
+DA = os.path.join(RAIZ, os.environ.get('ATRAS', 'out/atras'))
+
+
+class Trozo:
+    """Un estado calculado aparte (asiento a medio hundir, correa…): sus luces y dónde cae dentro de la vista «dentro»."""
+    def __init__(s, d, grupos=GR, guarda=False):
+        s.c = json.load(open(os.path.join(d, 'cam.json'))); s.G = {g: np.load(os.path.join(d, g + '.npy'), mmap_mode=None if guarda else 'r') for g in grupos if os.path.exists(os.path.join(d, g + '.npy'))}; s.h, s.w = next(iter(s.G.values())).shape[:2]; b = s.c.get('borde') or (0, 1, 0, 1); W_, H_ = s.c['W'], s.c['H']; s.x0, s.y1 = int(b[0] * W_), H_ - int(b[3] * H_); s.W, s.H = W_, H_; s.d = d
+    def luz(s, w): return sum(v.astype(np.float32) * np.asarray(w[g], np.float32) for g, v in s.G.items() if max(w[g]) > 1e-6)
+    def alfa(s): return np.load(os.path.join(s.d, 'alfa.npy')).astype(np.float32)
+    def sitio(s, v): e = v.W / s.W; return s.x0 * e, s.y1 * e, e
+
+
+def encajar(q, tr, v, borde=cv2.BORDER_CONSTANT, inter=cv2.INTER_CUBIC):      # trozo → rectángulo de la vista
+    x, y, e = tr.sitio(v); X0, Y0, X1, Y1 = int(max(0, math.floor(x))), int(max(0, math.floor(y))), int(min(v.W, math.ceil(x + tr.w * e))), int(min(v.H, math.ceil(y + tr.h * e))); M = np.array([[1 / e, 0, (X0 + .5 - x) / e - .5], [0, 1 / e, (Y0 + .5 - y) / e - .5]]); return cv2.warpAffine(q, M, (X1 - X0, Y1 - Y0), flags=inter | cv2.WARP_INVERSE_MAP, borderMode=borde), (X0, Y0, X1, Y1)
+
+
+class Asiento:
+    def __init__(s):
+        e = lambda *p: os.path.exists(os.path.join(*p, 'cam.json')); s.h = Trozo(os.path.join(DV, 'dentro_h')) if e(DV, 'dentro_h') else None; s.c = Trozo(os.path.join(DV, 'dentro_c')) if e(DV, 'dentro_c') else None
+        dh = os.path.join(DA, 'hund'); s.E = [Trozo(os.path.join(dh, n), guarda=True) for n in sorted(os.listdir(dh))] if os.path.isdir(dh) else []; s.fs = [t.c['f'] for t in s.E]; dc = os.path.join(DA, 'cinta'); K = []
+        for n in (sorted(os.listdir(dc)) if os.path.isdir(dc) else []):
+            if n.isdigit() and os.path.exists(os.path.join(dc, n, 'alfa.npy')): K.append((json.load(open(os.path.join(dc, n, 'cam.json')))['k'], os.path.join(dc, n)))
+        K.sort(); s.K = [k for k, _ in K]; s.dk = [d for _, d in K]; s.cache = {}; s.flu = {}
+    def pintar(s, f, w, im, v, H_, K_):
+        """Sobre el asiento vacío ya iluminado (im) pone el hundimiento que toca."""
+        if H_ <= .004 or s.h is None: return
+        q, r = encajar(s.h.luz(w), s.h, v, cv2.BORDER_REPLICATE)
+        if K_ > .02 and s.c is not None: m = suave((K_ - .25) / .75); q = q * (1 - m) + encajar(s.c.luz(w), s.c, v, cv2.BORDER_REPLICATE)[0] * m
+        X0, Y0, X1, Y1 = r; o = im[Y0:Y1, X0:X1]
+        if H_ < .996 and s.E:                               # a medias: forma de los estados pequeños + detalle fino de los dos extremos
+            n = s.E[0]; u = float(np.interp(f, [s.fs[0] - (s.fs[1] - s.fs[0])] + s.fs + [s.fs[-1] + (s.fs[1] - s.fs[0])], range(len(s.fs) + 2))); i = int(min(len(s.fs), max(0, math.floor(u)))); u -= i; ba = lambda z: encajar(z, n, v, cv2.BORDER_REPLICATE, cv2.INTER_LINEAR)[0]
+            tam = (n.w, n.h); peq = lambda z: cv2.resize(z, tam, interpolation=cv2.INTER_AREA); lo0, lo1 = peq(o), peq(q); est = lambda j: lo0 if j == 0 else lo1 if j == len(s.fs) + 1 else s.E[j - 1].luz(w); m_ = est(i) * (1 - u) + est(i + 1) * u; aj = lambda z: cv2.resize(z, (o.shape[1], o.shape[0]), interpolation=cv2.INTER_LINEAR); q = aj(m_) + (o - aj(lo0)) * (1 - H_) + (q - aj(lo1)) * H_
+        h_, w_ = o.shape[:2]; y, x = np.ogrid[:h_, :w_]; B = max(6, w_ * .02); a = np.clip(np.minimum(np.minimum(x + (X0 == 0) * B, w_ - 1 - x), np.minimum(y, h_ - 1 - y + (Y1 >= v.H) * B)) / B, 0, 1)[..., None].astype(np.float32); im[Y0:Y1, X0:X1] = o * (1 - a) + q.clip(0) * a
+    def _trozo(s, i):
+        if i not in s.cache:
+            if len(s.cache) > 6: s.cache.pop(next(iter(s.cache)))
+            s.cache[i] = Trozo(s.dk[i], guarda=True); s.cache[i].a = s.cache[i].alfa()
+        return s.cache[i]
+    def correa(s, w, im, v, K_):
+        """La correa (y su lengüeta) en el punto k de su recorrido; entre dos estados calculados se mueve con el flujo de la imagen."""
+        if not s.K: return
+        j = int(np.searchsorted(s.K, K_)); j = min(len(s.K) - 1, max(0, j)); i = max(0, j - 1); u = 0. if s.K[j] - s.K[i] < 1e-6 else (K_ - s.K[i]) / (s.K[j] - s.K[i]); u = float(min(1., max(0., u)))
+        def lienzo(n): t = s._trozo(n); return encajar(np.dstack([t.luz(w), t.a]), t, v)
+        if u < .03 or u > .97 or i == j: q, r = lienzo(i if u < .5 else j)
+        else:
+            (qa, ra), (qb, rb) = lienzo(i), lienzo(j); r = (min(ra[0], rb[0]), min(ra[1], rb[1]), max(ra[2], rb[2]), max(ra[3], rb[3])); n = lambda z, r_: cv2.copyMakeBorder(z, r_[1] - r[1], r[3] - r_[3], r_[0] - r[0], r[2] - r_[2], cv2.BORDER_CONSTANT, value=0) if z.ndim == 2 else np.dstack([cv2.copyMakeBorder(z[..., c], r_[1] - r[1], r[3] - r_[3], r_[0] - r[0], r[2] - r_[2], cv2.BORDER_CONSTANT, value=0) for c in range(z.shape[2])]); qa, qb = n(qa, ra), n(qb, rb)
+            if (i, j) not in s.flu:
+                g = lambda z: (np.clip(z[..., 3] * .45 + .55 * np.clip(z[..., :3].mean(2) / (np.percentile(z[..., :3].mean(2)[z[..., 3] > .5], 97) + 1e-6), 0, 1), 0, 1) * 255).astype(np.uint8); D_ = cv2.DISOpticalFlow_create(cv2.DISOPTICAL_FLOW_PRESET_MEDIUM); s.flu.clear(); s.flu[i, j] = (D_.calc(g(qa), g(qb), None), D_.calc(g(qb), g(qa), None))
+            fa, fb = s.flu[i, j]; yy, xx = np.mgrid[0:qa.shape[0], 0:qa.shape[1]].astype(np.float32); A_ = cv2.remap(qa, xx - u * fa[..., 0], yy - u * fa[..., 1], cv2.INTER_LINEAR, borderMode=cv2.BORDER_CONSTANT); B_ = cv2.remap(qb, xx - (1 - u) * fb[..., 0], yy - (1 - u) * fb[..., 1], cv2.INTER_LINEAR, borderMode=cv2.BORDER_CONSTANT); q = A_ * (1 - u) + B_ * u; mm = np.clip((cv2.GaussianBlur(np.abs(A_[..., 3] - B_[..., 3]), (0, 0), 2.) - .10) / .15, 0, 1)[..., None]; q = q * (1 - mm) + (qa if u < .5 else qb) * mm          # donde el flujo no casa, el estado más cercano (nada de transparencias)
+        X0, Y0, X1, Y1 = r; al = np.clip(q[..., 3:], 0, 1); im[Y0:Y1, X0:X1] = im[Y0:Y1, X0:X1] * (1 - al) + q[..., :3].clip(0)
+_AS = []
+def atras():
+    if not _AS: _AS.append(Asiento())
+    return _AS[0]
+
+
+_CR = {}
+def cristales(v):
+    """Qué trozos de la vista «dentro» son cristal (luneta y ventanilla; máscara de blender/atras.py ventana) y cuánta luz roja de los pilotos hay detrás."""
+    if v.W not in _CR:
+        m = np.load(os.path.join(DV, 'dentro', 'ventana.npy')).astype(np.float32).reshape(v.H, v.W); m[int(v.H * .4):] = 0; p = v.G['piloto'][..., 0].astype(np.float32) * m; s_ = v.W * .03; p = cv2.GaussianBlur(p, (0, 0), s_) / np.maximum(cv2.GaussianBlur(m, (0, 0), s_), .05); _CR[v.W] = (m[..., None], p)
+    return _CR[v.W]
+
+
+_VD = {}
+def vin_dentro(v, p, ry):
+    if v.W not in _VD: y, x = np.mgrid[0:v.H, 0:v.W].astype(np.float32); _VD[v.W] = np.clip(np.hypot((x / v.W - .53) / .50, (y / v.H - .52) / .56), 0, 1.5)[..., None] ** 2
+    return 1 - _VD[v.W] * .46 * p * (1 - .7 * min(1, ry))
+
+
 def dentro_img(f, w):
-    v = vista('dentro'); r = (0, 0, v.W, v.H); L = dict(w); pil = v.G['piloto'].astype(np.float32); L['piloto'] = np.zeros(3); im = v.mezcla(L, r)
-    lum = pil[..., 0]; win = np.clip((lum - .16) / .10, 0, 1); im += pil * (1 - win[..., None]) * np.asarray(w['piloto'], np.float32)
-    a, b = LUN.img(f / FPS); a, b = (cv2.resize(z, (v.W, v.H), interpolation=cv2.INTER_LINEAR) for z in (a, b)); g = np.clip(lum, 0, 1); luz = g * (1 - .62 * a) + b * (.35 + g) * .9
-    im += (win * luz)[..., None] * np.array([.55, .030, .018], np.float32) * (w['piloto'][0] / 5.2); return im
+    v = vista('dentro'); win, lum = cristales(v); gan = 1.45 + .90 * suave(en('portal', f) * 1.15); wv, w = w, {k: (z * (gan if k != 'cielo' or w['rayo'] < .01 else 1.) if isinstance(z, np.ndarray) else z) for k, z in w.items()}; w['fuera'] = w['fuera'] - w['rayo'] * np.array([44., 55., 74.]) * (gan - 1); im = v.mezcla(w, (0, 0, v.W, v.H)); H_, K_ = en('hund', f), en('cinta', f); atras().pintar(f, w, im, v, H_, K_)
+    im *= vin_dentro(v, en('portal', f), w['rayo'])
+    a, b = LUN.img(f / FPS); a, b = (cv2.resize(z, (v.W, v.H), interpolation=cv2.INTER_LINEAR) for z in (a, b)); g = np.clip(lum, 0, 1); luz = g ** 1.15 * (.86 - .60 * a) + b * (.12 + g) * 1.25                          # la luneta: lluvia roja por los pilotos
+    im = im * (1 - win) + win * (luz[..., None] * np.array([.55, .030, .018], np.float32) * (wv['piloto'][0] / 5.2) + np.array([.0016, .0022, .0034], np.float32) * (1 - .5 * a + b)[..., None])
+    if w['rayo'] > .01: im += win * (.38 - .26 * a + .8 * b)[..., None] * np.array([1.25, 1.55, 2.1], np.float32) * w['rayo']          # el relámpago, detrás de las gotas
+    atras().correa(w, im, v, K_); return im
 
 
 CEN_ESP = np.array([.0025, -.4121, 1.2798]) - OJO
 P_SCR = np.array([(.0574, -.7619, .9639), (-.0968, -.7493, .9606), (-.0877, -.6862, .7797), (.0665, -.6989, .7830)]) - OJO
 P_CUA = np.array([(.5464, -.9019, 1.0864), (.2131, -.9166, 1.0777), (.2223, -.8065, .7626), (.5557, -.7918, .7713)]) - OJO
+_n = np.array([0, .72, -.69]) / math.hypot(.72, .69); _a2 = np.cross(_n, [1., 0, 0]); _cl = np.array([-.005, -.4125, 1.3245]) + _n * .0016; P_LEN = np.array([_cl + np.array([sx * .0154, 0, 0]) + _a2 * sy * .0098 for sx, sy in ((1, -1), (-1, -1), (-1, 1), (1, 1))]) - OJO
 VOL_C = np.array([.3857, -.5579, .8429]) - OJO; VOL_N = np.array([0, .9643, .2648])
 
 
@@ -150,6 +232,8 @@ def componer(f):
             for esq, tex, mk, br in ((P_SCR, ui, 5, 1.25), (P_CUA, cu, 6, .95)):
                 q = pegar(B, fov, esq, tex)
                 if q is not None: sc += q * capa[..., mk:mk + 1] * br / K
+            q = pegar(B, fov, P_LEN, PT.testigo(en('pulso', f), en('rojo', f)))       # el testigo del techo: cristal negro con su dibujo
+            if q is not None: im = im * (1 - q[..., 3:] / K) + q[..., :3] * 1.5 / K
             # el volante, que gira en su plano
             v = vista('volante'); de = rad(-en('volante', u)); n_ = VOL_N; Kx = np.array([[0, -n_[2], n_[1]], [n_[2], 0, -n_[0]], [-n_[1], n_[0], 0]]); R = np.eye(3) + math.sin(-de) * Kx + (1 - math.cos(de)) * Kx @ Kx; Mh = R + np.outer(VOL_C - R @ VOL_C, n_) / (n_ @ VOL_C)
             mx, my = v.mapa(d @ Mh.T); rc = v.recorte(mx, my)
@@ -194,8 +278,24 @@ def foto(f):
     im, info = componer(f); return (acabado(im, f, info)[..., ::-1] * 255 + .5).astype(np.uint8)
 
 
+def tramo(dest, i0, i1):
+    """Del fotograma i0 al i1−1 → un trozo de vídeo casi sin pérdida (los subtítulos y el sonido se ponen al final, en entrega.py)."""
+    ff = subprocess.Popen(['ffmpeg', '-y', '-v', 'error', '-f', 'rawvideo', '-pix_fmt', 'bgr24', '-s', f'{W}x{H}', '-r', str(FPS), '-i', '-', '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '9', '-pix_fmt', 'yuv420p', '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-vf', 'scale=out_color_matrix=bt709:out_range=tv', '-threads', '1', dest + '.tmp.mp4'], stdin=subprocess.PIPE)
+    for f in range(i0, i1): ff.stdin.write(foto(f).tobytes())
+    ff.stdin.close()
+    if ff.wait() == 0: os.replace(dest + '.tmp.mp4', dest)
+
+
 if __name__ == '__main__':
     a = sys.argv[1:]
+    if a[0] == '--trozos':                                  # --trozos [ini fin]: coge el siguiente trozo libre de 30 fotogramas hasta acabar (se lanzan varios a la vez)
+        d = os.path.join(RAIZ, 'out', 'trozos'); os.makedirs(d, exist_ok=True); FC = int(round(D['corte'] * FPS)); i0, i1 = (int(a[1]), int(a[2])) if len(a) > 2 else (0, FC)
+        for i in range(i0 - i0 % 30, i1, 30):
+            n = os.path.join(d, f'{i:05d}.mp4'); c = n + '.mio'
+            if os.path.exists(n): continue
+            try: os.close(os.open(c, os.O_CREAT | os.O_EXCL))
+            except FileExistsError: continue
+            t0 = time.time(); tramo(n, i, min(i + 30, FC)); os.remove(c); print(f'TROZO {i} {time.time() - t0:.0f} s', flush=True)
     if a[0] == '--fotos':
         d = os.path.join(RAIZ, 'out', 'fotos'); os.makedirs(d, exist_ok=True)
         for t in a[1:]:

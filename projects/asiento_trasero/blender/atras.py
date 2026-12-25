@@ -2,7 +2,7 @@
   hundir(h)      0…1: huella de muslos y nalgas en el cojín y espalda en el respaldo (mueve los vértices y también sus normales)
   cinta(k, …)    0…1: la lengüeta sale de su sitio, cruza por delante y entra en el cierre; la correa se tensa sobre un torso invisible (hilo tirante con choque)
 Uso: /opt/bpy/bin/python blender/atras.py base | final | final2 | hund i0 i1 | cinta i0 i1 | lado | prueba …   (HILOS=n)"""
-import json, math, os, sys, time
+import shutil, json, math, os, sys, time
 import numpy as np
 import bpy
 from mathutils import Matrix, Vector
@@ -213,3 +213,12 @@ if __name__ == '__main__':
             f = i0 + (i1 - i0) * j / 16; h = float(np.interp(f, range(len(L['hund'])), L['hund'])); D.A.hundir(h); t = lote(V, D.s, os.path.join(O, 'atras', 'hund', f'{j:02d}'), float(a[1]), int(a[2]), borde=ZONA, extra=dict(f=f, h=h), grupos=['pantalla', 'cuadro', 'fuera', 'cielo', 'piloto'], rapido=True); print(f'HUND {j} f {f:.1f} h {h:.3f}: {t:.1f} s', flush=True)
     if a[0] == 'lado':                                      # al girarte: el asiento hundido y el cinturón puesto
         D = Detras(); W = dict(E.VISTAS['lado']); ocultar(W); D.A.hundir(1.); D.cinta(1.); t = lote(W, D.s, os.path.join(O, a[3] if len(a) > 3 else 'vistas', 'lado'), float(a[1]), int(a[2])); print(f'VISTA lado: {t:.1f} s', flush=True)
+    if a[0] == 'ventana':                                   # máscara limpia de la luneta y la ventanilla: ventana escala carpeta [escala carpeta …]
+        s, _ = E.montar(manos_=False); ocultar(V); import bmesh
+        for ob in list(bpy.data.objects):
+            if ob.type != 'MESH': continue
+            if ob.name.startswith(('Luz', 'RearDoorGlass', 'QuarterPanelGlass', 'QuarterpanelGlass', 'Windsheild Rear', 'SeatBelts Rear')): ob.visible_camera = False
+            else: ob.is_holdout = True
+        me = bpy.data.meshes.new('Cielo'); b = bmesh.new(); bmesh.ops.create_uvsphere(b, u_segments=16, v_segments=8, radius=60); b.to_mesh(me); o = bpy.data.objects.new('Cielo', me); s.collection.objects.link(o); s.cycles.max_bounces = 0; s.cycles.use_adaptive_sampling = False
+        for i in range(1, len(a), 2):
+            t = lote(V, s, os.path.join(O, 'atras', 'tmp_ventana'), float(a[i]), 12, grupos=['cielo'], rapido=True); shutil.copy(os.path.join(O, 'atras', 'tmp_ventana', 'alfa.npy'), os.path.join(O, a[i + 1], 'dentro', 'ventana.npy')); print(f'VENTANA {a[i]}: {t:.1f} s', flush=True)

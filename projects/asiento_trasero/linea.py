@@ -100,8 +100,10 @@ borroso = np.interp(T, [0, 0.45, 0.95], [1.0, 0.75, 0.0])
 foco = np.interp(T, [S[9] - 0.3, S[9] - 0.1, S[10] - 0.05, S[10] + 0.5, S[25] - 0.2, S[25] + 0.3, S[26] - 0.6, S[26] - 0.3], [0, 1, 1, 0, 0, 1, 1, 0])       # 0: carretera · 1: el cristal
 fuera = (portal < 0.985) & ~((np.abs(guin - 29.3) < 3) & (fov < 27)) & (T < CORTE)     # ¿se ve la carretera?
 
+RAYOS = [S[17] + 0.62, S[27] + 0.30]                                                # relámpagos: con el asiento recién hundido y con la correa a medio camino
+
 if __name__ == '__main__':
-    d = dict(fps=FPS, n=N, T0=T0, fin=FIN, corte=CORTE, clic=CLIC, calla=CALLA, per=PER, pit0=PIT0, S=S, E=E, curvas=CURVAS,
+    d = dict(fps=FPS, n=N, T0=T0, fin=FIN, corte=CORTE, clic=CLIC, calla=CALLA, per=PER, pit0=PIT0, S=S, E=E, curvas=CURVAS, rayos=RAYOS,
              **{k: [round(float(x), 5) for x in v] for k, v in dict(guin=guin, cab=cab, fov=fov, alab=alab, portal=portal, plano=plano, s=s, desvio=desvio, rumbo=rumbo, volante=vol,
                 coche_cab=coche_cab, coche_alab=coche_alab, banda=banda, pulso=pulso, rojo=rojo, verde=verde, radio=radio, aviso=aviso, barras=barras, hund=hund, cinta=cinta, parp=parp,
                 borroso=borroso, foco=foco, fuera=fuera).items()})
