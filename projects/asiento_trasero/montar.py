@@ -295,7 +295,7 @@ def dentro_img(f, w):
     if w['rayo'] > .01: im += win * (.38 - .26 * a + .8 * b)[..., None] * np.array([1.25, 1.55, 2.1], np.float32) * w['rayo']          # el relámpago, detrás de las gotas
     atras().correa(w, im, v, K_, 1 + (luz_cojin(v, en('portal', f), w['rayo']) - 1) * CORREA_LUZ)
     if ella:
-        t = dibujo(ella[0]); ry = min(1., float(w['rayo'])); L = t.pintar({k: z * (1 - .72 * ry) if k in ('pantalla', 'cuadro', 'piloto') else z for k, z in w.items()}, tela=tuple(np.array([.40, .50, .68]) * (1 - ry) + np.array([.74, .80, .92]) * ry)); L = cv2.copyMakeBorder(L, 0, max(0, t.H - t.y1 - t.h), 0, 0, cv2.BORDER_REPLICATE)          # hasta el borde de abajo
+        t = dibujo(ella[0]); ry = min(1., float(w['rayo'])); L = t.pintar({k: z * (1 - .72 * ry) if k in ('pantalla', 'cuadro', 'piloto') else z for k, z in w.items()}, tela=tuple(np.array([.40, .50, .68]) * (1 - ry) + np.array([.74, .80, .92]) * ry)); L[..., :3] *= 1 + (.38 if ella[0][0] == 'e' else 0.) * (1 - ry) * (1 - en('verde', f)); L = cv2.copyMakeBorder(L, 0, max(0, t.H - t.y1 - t.h), 0, 0, cv2.BORDER_REPLICATE)          # hasta el borde de abajo
         L, (X0, Y0, X1, Y1) = encajar(L, SimpleNamespace(w=t.w, h=L.shape[0], sitio=t.sitio), v); a = np.clip(L[..., 3:], 0, 1); im[Y0:Y1, X0:X1] = im[Y0:Y1, X0:X1] * (1 - a) + L[..., :3].clip(0) * vin_dentro(v, en('portal', f), w['rayo'])[Y0:Y1, X0:X1]
     return im
 
