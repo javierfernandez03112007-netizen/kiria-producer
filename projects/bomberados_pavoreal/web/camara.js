@@ -10,8 +10,9 @@ export function keysCamara(T, TB, V) {
   const k = (t, p, f, fov, despl = 0) => { const d = f.distanceTo(p), M = 9; K.push([t, p, d > M ? p.clone().addScaledVector(f.clone().sub(p).divideScalar(d), M) : f, despl, fov]); };
   // 1 · TODO de un vistazo; baja abriéndose a la izquierda, que la marquesina no tape la cola
   k(-0.7, V(-4.6, 16.4, 38.6), V(0.05, 1.9, 4.2), 50);
-  k(0.55, V(-5.2, 14.5, 34.9), V(0, 2.05, 3.8), 50);
-  k(T.solo - 0.2, V(-6.6, 11, 29), V(0.1, 2.3, 2), 51);
+  k(0.55, V(-5.1, 14.6, 35.0), V(0.15, 2.05, 3.8), 51);
+  k(T.gasolina + 0.55, V(-5.6, 12.35, 31.3), V(0.6, 2.1, 3.4), 54.5);   // GASOLINA entera en cuadro mientras se dice y la recorre el brillo
+  k(T.solo + 0.35, V(-6.4, 9.4, 26.4), V(0.2, 2.4, 1.5), 53.5);
   k(T.llama - 0.25, V(-6.5, 5.6, 20), V(0.1, 2.8, 0), 54);
   // 2 · detrás de TÚ
   k(T.esta + 0.05, V(-4.4, 2.55, 12.3), V(0.1, 3, 0), 56);
