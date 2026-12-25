@@ -20,7 +20,7 @@ Metros, Y arriba. La cámara está SIEMPRE en +Z mirando hacia −Z. El aparato 
 - `web/estado.js`: `makeEstado(T)` → `S`: qué pasa en cada instante, colgado de las palabras (`S.T`) y de los sucesos (`S.TB`). Lo más usado:
   `S.agua(t)` presión 0–1 · `S.abre(t)` apertura 0–1 · `S.historia(t, edad)` → [presión, apertura] al nacer la gota · `S.reloj(t)` **el tiempo de todo lo
   que se mueve solo** (en el rebobinado corre hacia atrás: fuego, humo, gotas, hierba) · `S.llena(t)` · `S.alza(t)`, `S.aparato(t)` → { p, g } · `S.mojado(t)` ·
-  `S.ojos(t)` · `S.fuego1/quemado/fuego2/pavesa(t)` · `S.brillo/brilloX(t)` · `S.poste/cifra(t)` · `S.letra(t, 'a'|'b'|'c')`.
+  `S.ojos(t)` (los tres ojos con nombre) · `S.plumas(t)` → { k, cae } (la cola entera llena de ojos: en «pavo real» y en «es el mismo pavo») · `S.fuego1/quemado/fuego2/pavesa(t)` · `S.brillo/brilloX(t)` · `S.poste/cifra(t)` · `S.letra(t, 'a'|'b'|'c')`.
 - `web/luz.js` (sol por detrás y a la izquierda de la cámara, ACES 1,0), `web/camara.js` (la toma), `web/pavoreal_real.js` (monta todo), `web/index.html`.
 
 Cues provisionales (s): fuego 0,68 · gasolina 1,60 · pavo 3,66 · está 6,57 · protegerte 7,64 · rebobinado 8,03–8,96 · suelo 9,79 · agua 10,64 · abre 11,50 ·

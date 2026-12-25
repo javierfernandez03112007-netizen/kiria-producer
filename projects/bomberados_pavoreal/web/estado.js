@@ -42,9 +42,12 @@ export function makeEstado(T) {
   S.llena = t => (t < TB.reb1 ? 1 - sm(TB.reb0 + 0.2, TB.reb0 + 0.7, t) : pr(t, TB.llena, Math.max(0.35, TB.abre - TB.llena)));   // 0–1: hasta dónde ha llegado el agua por la manguera, desde la toma al aparato
   // el suelo mojado: 1 mientras hay cola, se seca con el rebobinado y vuelve a crecer desde el aparato al abrir; después del corte, sigue mojado
   S.mojado = t => (t < TB.abre - 0.2 ? S.agua(t) : e3(pr(t, TB.abre + 0.25, 2.6)));
+  S.recoge = t => e3(pr(t, T.mismo - 0.08, Math.max(0.5, T.pavo2 - T.mismo + 0.28)));      // 0 → 1: los ojos resbalan hasta el tubo
   // los «ojos» de las plumas: cada nombre enciende uno al oírlo y en «el mismo pavo» resbalan hasta el tubo
   S.ojos = t => [['formador', 'FORMADOR DE CORTINA', 2.32, 0.7], ['hidroshield', 'HIDROSHIELD', 1.571, 0.76], ['acortinador', 'ACORTINADOR', 0.82, 0.7]]
-    .map(([c, nombre, ang, r]) => ({ nombre, ang, r, k: eO(pr(t, T[c] - 0.06, 0.4)) * (1 - sm(T.pavo2 + 0.1, T.pavo2 + 0.45, t)), cae: e3(pr(t, T.es - 0.02, Math.max(0.45, T.pavo2 - T.es + 0.1))) }));
+    .map(([c, nombre, ang, r]) => ({ nombre, ang, r, k: eO(pr(t, T[c] - 0.06, 0.4)) * (1 - sm(T.pavo2 + 0.1, T.pavo2 + 0.45, t)), cae: S.recoge(t) }));
+  // la cola ENTERA se llena de ojos de pavo real: un destello en «pavo real» (el gancho) y otra vez en «es el mismo pavo», donde resbalan todos hasta el tubo
+  S.plumas = t => ({ k: Math.max(sm(T.pavo - 0.12, T.pavo + 0.22, t) * (1 - sm(T.llama - 0.1, T.verdad + 0.1, t)), sm(T.es - 0.12, T.mismo - 0.05, t) * (1 - sm(T.pavo2 + 0.1, T.pavo2 + 0.4, t))), cae: S.recoge(t) });
   // los fuegos
   S.fuego1 = t => mx(1, 0.05, sm(T.es - 0.15, TB.f2 + 0.35, t));    // el pinar: arde entero y se consume solo
   S.quemado = t => sm(T.es - 0.1, TB.f2 + 0.1, t);                  // troncos y suelo negros, humo blanco
