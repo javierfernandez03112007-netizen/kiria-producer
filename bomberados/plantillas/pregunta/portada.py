@@ -2,7 +2,9 @@
 Uso: python3 bomberados/plantillas/pregunta/portada.py projects/<p>   (necesita out/frames)
 → out/portada.jpg (1080x1920) y out/portada_grid.jpg (1080x1440, el recorte de la cuadrícula del perfil).
 Textos en pregunta.json → "portada": {"titulo": "...", "etiqueta": "...", "desfase": 1.3}; fotograma: «desfase» s (1,3 por defecto)
-después de que salgan las opciones."""
+después de que salgan las opciones.
+Opcionales en "portada": "baja" (px que baja el rótulo entero; con 40 no toca el borde de la cuadrícula), "tam" (tamaño del titular, 118)
+y "oscurecer" (true, o de 0 a 1 para oscurecer menos el fondo)."""
 import json
 import os
 import sys
@@ -43,7 +45,7 @@ def centered(d, y, s, size, fill, stroke=9):
 if P.get("oscurecer"):                 # fondo claro detrás del titular: degradado oscuro arriba para que se lea
     sh = Image.new("L", im.size, 0)
     for y in range(0, 640):
-        a = int(170 * min(1, (640 - y) / 260))
+        a = int(170 * float(P["oscurecer"]) * min(1, (640 - y) / 260))
         ImageDraw.Draw(sh).line([(0, y), (W, y)], fill=a)
     im = Image.composite(Image.new("RGB", im.size, (8, 6, 6)), im, sh)
 glow = Image.new("RGBA", im.size, (0, 0, 0, 0))
@@ -53,9 +55,10 @@ d = ImageDraw.Draw(im)
 f = ImageFont.truetype(IMPACT, 46)
 lab = P.get("etiqueta", "PREGUNTA DE EXAMEN OFICIAL")
 lw = d.textlength(lab, font=f)
-d.rounded_rectangle(((W - lw) / 2 - 28, 236, (W + lw) / 2 + 28, 300), radius=32, fill="#FF5A4E")
-d.text(((W - lw) / 2, 242), lab, font=f, fill="#FFFFFF")
-centered(d, 306, P.get("titulo", "¿LA SABES?"), 118, "#F2B233")
+B = P.get("baja", 0)
+d.rounded_rectangle(((W - lw) / 2 - 28, 236 + B, (W + lw) / 2 + 28, 300 + B), radius=32, fill="#FF5A4E")
+d.text(((W - lw) / 2, 242 + B), lab, font=f, fill="#FFFFFF")
+centered(d, 306 + B, P.get("titulo", "¿LA SABES?"), P.get("tam", 118), "#F2B233")
 os.makedirs(os.path.join(PROJ, "out"), exist_ok=True)
 im.save(os.path.join(PROJ, "out", "portada.jpg"), quality=94)
 im.crop((0, 240, W, 1680)).save(os.path.join(PROJ, "out", "portada_grid.jpg"), quality=94)

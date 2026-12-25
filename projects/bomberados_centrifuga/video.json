@@ -17,7 +17,7 @@
   "titulo": "¡NI UNA GOTA!",
   "etiqueta": "CON EL RÍO AL LADO",
   "t": 0.0,
-  "oscurecer": true
+  "oscurecer": 0.7, "baja": 44, "tam": 176
  },
  "supermuestreo": 2,
  "calidad": {
