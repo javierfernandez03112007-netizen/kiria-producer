@@ -96,8 +96,8 @@ def familia(a):
     x = np.pad(x, ((0, n - len(x)), (0, 0)))
     niv, hp, br, s, varios = M[fam]
     ref = db(np.concatenate([x[int(a * SR):int(b * SR)] for a, b in (((desp, esp[0]), (esp[1], fin)) if esp else ((desp, fin),))]))          # sin contar el compás de aire
-    if ref < -55:                                           # no toca en el clímax: se mide donde más suena
-        v = np.array([db(x[i:i + SR]) for i in range(0, n - SR, SR // 2)])
+    v = np.array([db(x[i:i + SR]) for i in range(0, n - SR, SR // 2)])
+    if ref < max(-55, v.max() - 20):                        # no toca en el clímax (o solo queda la cola de una nota): se mide donde más suena
         ref, niv = np.percentile(v[v > v.max() - 12], 60), niv - 5
     x = filtro(x, 'high', hp)
     if br:
