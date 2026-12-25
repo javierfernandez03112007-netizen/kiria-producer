@@ -240,6 +240,9 @@ function recortar(t) {
   for (const r of DEST) { r.scissorTest = false; renderer.setRenderTarget(r); renderer.setClearColor(0, 1); renderer.clear(); r.scissor.set(x0, y0, x1 - x0, y1 - y0); r.scissorTest = true; } renderer.setRenderTarget(null); renderer.setScissorTest(false); renderer.clear(); renderer.setScissor(x0, y0, x1 - x0, y1 - y0); renderer.setScissorTest(true);
   matCristal.uniforms.uCaja.value.set((x0 + 2) / W, (y0 + 2) / H, (x1 - 2) / W, (y1 - 2) / H);
 }
+// el limpia manda: mira al suelo; pasa la escobilla por ella (fotograma 1142) y te está mirando; vuelve a pasar (1166) y ya no está
+const LUCIA = [], ARCEN = { s: 651.5, u: -3.86, luz: .17, pasos: [[0, 1074, 1142], [1, 1142, 1166]] };
+const _rl = window.renderAt; window.renderAt = (t, K) => { const f = Math.round(t * D.fps); for (const [m, a, b] of LUCIA) m.visible = f >= a && f < b; _rl(t, K); };
 const _rb = window.renderAt; window.renderAt = (t, K) => { recortar(t); _rb(t, K); };
 window.png = () => renderer.domElement.toDataURL('image/png');
 
@@ -266,6 +269,9 @@ window.png = () => renderer.domElement.toDataURL('image/png');
     quitamiedos(); const C = []; for (let s = 0; s < 1330; s += 4) C.push([s, -4.72, 0, 0, .10, .06, .70, 0]);
     for (let s = 3; s < 1330; s += 20) { C.push([s, -4.32, 0, 0, .13, .06, 1.02, 1]); C.push([s + 1, 4.42, 0, 1, .13, .06, 1.02, 1]); }
     for (const [p, q, k] of D.curvas) if (Math.abs(k) > 1 / 100) for (let s = p + 6; s < q; s += 10) C.push([s, k > 0 ? -5.0 : 4.95, .95, k > 0 ? 1 : -1, 1.15, .05, .55, 2]);
-    cajas(C); lluvia(); window.S = { mundo, U, matCristal, matHalo, D, renderer }; window.dbgEval = s => eval(s); window.ready = true;
+    cajas(C); lluvia();
+    // Lucía de pie en el arcén (tinta.py cartel). Va la última para no cambiar el azar de los árboles
+    for (const [i, a, b] of ARCEN.pasos) { const j = await (await fetch(B + `lucia/pie${i}.json`)).json(), m = recortes(await cargar(B + `lucia/pie${i}.png`, true, false), [[ARCEN.s, ARCEN.u, j.alto, 0]], ARCEN.luz)(j.alto, j.asp, 90); m.geometry.attributes.iB.array.set([.2, .5, 0, .3]); m.geometry.attributes.iB.needsUpdate = true; LUCIA.push([m, a, b]); }
+    window.S = { mundo, U, matCristal, matHalo, D, renderer }; window.dbgEval = s => eval(s); window.ready = true;
   } catch (e) { window.failed = String(e && e.stack || e); }
 })();

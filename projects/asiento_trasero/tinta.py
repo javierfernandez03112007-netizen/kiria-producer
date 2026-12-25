@@ -64,6 +64,11 @@ class Dibujo:
 
 if __name__ == '__main__':
     import sys, time, glob
+    if sys.argv[1] == 'cartel':                             # tinta.py cartel out/lucia/p0 out/lucia/p1 …: su dibujo de pie, recortado y con los faros de frente (pie0.png…), para plantarla en la carretera de three.js
+        for d in sys.argv[2:]:
+            t = Dibujo(d); L = t.pintar(dict(pantalla=np.zeros(3), cuadro=np.zeros(3), fuera=np.ones(3), cielo=np.zeros(3), piloto=np.zeros(3)), tela=(.46, .50, .60)); a = L[..., 3]; y, x = np.nonzero(a > .5); y0, y1, x0, x1 = y.min() - 6, y.max() + 2, x.min() - 6, x.max() + 7; c = L[..., :3] / np.maximum(a, 1e-3)[..., None]; h = np.clip((np.arange(len(a)) - y0) / (y1 - y0), 0, 1)[:, None, None]; c = np.clip(c / np.percentile(c[a > .9], 98) * .90, 0, 1) ** 1.25 * (1 - .55 * ss(.42, .92, h)); c = c ** (1 / 2.2)                       # calada: el bajo del camisón y los pies se pierden en lo oscuro y manda la cara
+            c = cv2.inpaint((c * 255).astype(np.uint8), (a < .6).astype(np.uint8), 4, cv2.INPAINT_TELEA)[y0:y1, x0:x1]; z = np.dstack([c[..., ::-1], (np.clip(a, 0, 1) * 255).astype(np.uint8)[y0:y1, x0:x1]]); o = os.path.join(os.path.dirname(d), 'pie' + d[-1] + '.png'); cv2.imwrite(o, z); m = (y1 - y0) * abs(1.0 - t.c['loc'][1]) / (t.H / 2 / np.tan(np.radians(t.c['fov']) / 2)); json.dump(dict(alto=round(float(m), 3), asp=round((x1 - x0) / (y1 - y0), 4)), open(o[:-3] + 'json', 'w')); print(o, z.shape, round(float(m), 3))
+        sys.exit()
     if sys.argv[1] == 'compacta':                           # tinta.py compacta carpeta…: va guardando en pequeño los estados que acaban de calcularse (hasta que aparezca out/lucia/fin)
         while True:
             q = [d for c in sys.argv[2:] for d in sorted(glob.glob(c)) if os.path.exists(os.path.join(d, 'cam.json')) and not os.path.exists(os.path.join(d, 'dibujo.npz')) and os.path.exists(os.path.join(d, 'alfa.npy'))]

@@ -1222,7 +1222,7 @@ datos oficiales, respuesta al final y pregunta de bando al cierre («¿abogado o
    plan de imagen en `projects/asiento_trasero/guion.txt` (textos para ElevenLabs en `voz/`). Cambios sobre lo de abajo: Lucía iba dormida ATRÁS, descalza y **sin cinturón** (por eso
    es lo primero que se pone) y **el narrador es quien conducía aquella noche** («Y a mí no me despertó nadie»). Javi mandó la voz del cap. 1 el 25-12: **capítulo 1 hecho** (55 s, una toma,
    3D propio casi foto real; método, órdenes y lo que se reutiliza en `projects/asiento_trasero/METODO.md`). Al ver la idea pidió: «que dé miedo de verdad, que se vea tu personaje animado como
-   anime o un personaje creado por ti ficticio» → **Lucía se ve** (dibujo de anime de terror sentado en el coche real, 8 apariciones; receta en METODO.md, sección «Lucía»). Los capítulos 2–5, solo si le convence el 1 (faltan sus MP3; voz de mujer desde el 3).
+   anime o un personaje creado por ti ficticio» → **Lucía se ve** (dibujo de anime de terror sentado en el coche real, 9 apariciones; receta en METODO.md, sección «Lucía»). Los capítulos 2–5, solo si le convence el 1 (faltan sus MP3; voz de mujer desde el 3).
    - **«Asiento trasero» (recomendada)**: la chica de la curva, contada por los sensores de un coche. **Primera persona: la cámara son los ojos del que conduce**
      (sin actor, sin cortes, casi todo en 3D gratis; coche sin marca). Verdad de fondo: Lucía murió en esa curva en 2016 y esa noche intenta que pares. Reloj del coche 03:09 → 03:33.
      1 «Clic»: vas solo, llueve, la imagen se va a negro un segundo (PISTA: te duermes); pitido del cinturón, asiento trasero; no hay nadie; se calla solo: clic.

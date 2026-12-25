@@ -33,6 +33,9 @@ Es geometría de verdad sentada en el asiento de verdad, con las mismas luces se
 4. **Tinta** (`tinta.py`): 3–4 tonos planos sacados de la luz real, líneas en siluetas y pliegues, pelo negro con brillos cortados. La piel nunca se apaga del todo (pálida).
 5. **Montaje** (`montar.py`): `en_espejo` (qué dibujo toca), `en_vivo` (desde tus ojos: mano y cara del final), `figura` (de pie en la carretera), `cara_cristal` (reflejos).
    En lo lento, un dibujo cada 4 fotogramas (como el anime); al levantar la cabeza, cada 2.
+- **En la carretera** (arcén, 37 s): `tinta.py cartel out/lucia/p0 out/lucia/p1` saca su dibujo de pie recortado (`pie0/1.png`) y `ARCEN` en `web/carretera.js` la planta en un metro concreto,
+   con la luz de los faros, la niebla y su reflejo en el asfalto. **El limpia hace de cortina**: pasa la escobilla y te mira; vuelve a pasar y no está (fotogramas 1142 y 1166; el golpe de sonido va en los mismos).
+- **Repartir trozos**: máximo 4 procesos. El 25-12 se lanzaron miles por confundir «procesos» con «número de trozo» y la máquina se quedó bloqueada 6 minutos; `out/trozos_obrero.sh` ya no deja pasar de 4.
 - **Orden para dar miedo**: donde nadie mira → en un relámpago → de espaldas a su cara → la cara dos veces. Antes de cada susto, 4–8 fotogramas de nada.
 - **El final a golpes de luz**: el coche se apaga (`apagon` en `linea.py`) y cada destello la enseña más cerca; de la barbilla para abajo, oscuridad. Una mano al lado de la cara quitaba miedo.
 - **No tocar el ruido de `linea.py`** al alargar el vídeo: cambiaría la mirada y habría que recalcular toda la carretera (por eso `fin0` está fijo).

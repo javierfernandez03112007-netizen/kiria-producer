@@ -162,6 +162,9 @@ def lucia():
     poner(at, al(1.3, 420, 1700), S[13] + 1.0, .16)                                   # la cara en la pantalla: alguien respira
     poner(o, zarpazo(1.1, 640), R0 / FPS, .33); poner(o, zarpazo(.5, 980, .004, .10, .3), (R0 + 3) / FPS, .26)       # el relámpago que la enseña sentada
     for i, f in enumerate((1010, 1012, 1014, 1016)): poner(o, reson((1450 + 130 * i, 3100, 5200), (.006, .004, .002), (1, .7, .4), 1500), f / FPS, .17, .55)                          # las uñas en el respaldo
+    # en el arcén: una nota que crece mientras te acercas, un golpe cuando te mira (1142) y, al pasar la escobilla (1166), nada
+    n = int((ADIOS - 36.2) * SR); q = np.linspace(0, 1, n); tt = np.arange(n) / SR; poner(o, sum(np.sin(2 * np.pi * f * tt * (1 + .012 * q) + f) for f in (988, 1047, 1480, 1568)) * q ** 2.4 * (.75 + .25 * np.sin(2 * np.pi * 7.5 * tt)) * np.minimum(1, (1 - q) * n / SR / .006) * .25, 36.2, .15)
+    poner(o, zarpazo(.75, 700, .006, .20, .7), 1142 / FPS, .22); m = int(.45 * SR); q = np.arange(m) / SR; poner(o, np.sin(2 * np.pi * (34 * q + 46 * .05 * (1 - np.exp(-q / .05)))) * np.exp(-q / .13) * np.minimum(1, q / .003), ADIOS, .40)
     poner(at, al(1.25, 380, 1500), 42.55, .20); n = int(1.3 * SR); q = np.linspace(0, 1, n); poner(o, sum(np.sin(2 * np.pi * f * np.arange(n) / SR + f) for f in (1318, 1397, 1976)) * np.sin(np.pi * q ** 1.5) ** 2 * .3, 42.45, .055)             # la cara en el parabrisas
     for t0, d, g in ((44.7, 1.35, .17), (46.75, 1.2, .16), (48.45, .45, .13)): poner(at, al(d, 300, 1250), t0, g)                      # en el espejo: respira mojado
     for t0 in (44.55, 45.62, 47.12, 48.28): n = int(.06 * SR); q = np.arange(n) / SR; poner(at, np.sin(2 * np.pi * (820 * q + 9000 * q * q)) * np.exp(-q / .014), t0, .11)          # y gotea
@@ -176,6 +179,7 @@ def lucia():
     o[int(CORTE * SR):] *= np.exp(-np.arange(N - int(CORTE * SR)) / SR / .010)[:, None]; return o + cabina(np.stack([at.sum(1) * .30, at.sum(1) * .62], 1), .55, 5600)
 
 
+ADIOS = 1166 / FPS                                            # el fotograma en que desaparece del arcén (web/carretera.js)
 PER_L, FASE_L = 1.62, .35; R0, R1 = [round(t * FPS) for t in D['rayos']]; RAYOS = D.get('rayos', [S[17] + .62, S[27] + .30])
 
 
@@ -190,7 +194,7 @@ def main():
     v = v * db(20 * np.log10(np.maximum(1e-3, lp(g, 5)))); ev = np.sqrt(lp(v ** 2, 9).clip(0)); ev /= np.percentile(ev[ev > .01], 90); hab = np.clip(lp(np.clip(ev * 1.7, 0, 1), 6), 0, 1); v = v / np.sqrt(np.mean(v[np.abs(ev) > .25] ** 2)) * db(-18.5); v = np.tanh(v * 1.5) / 1.5; v2 = pan(v, 0) / 1.2 * 1.414
     amb = lluvia() * 1.60 + rodar() * 1.1; lim = limpia(); av = aviso(); ra = radio(); mu, lat = musica(); fx, clic = sucesos(); el = lucia(); G = [g / FPS for g in D['golpes']]; hueco = env(T, [(0, 1), (.30, 1), (.33, .5), (.60, 1), (G[0] + .16, 1), (G[0] + .20, .30), (G[1] - .01, .30), (G[1], 1), (G[1] + .16, 1), (G[1] + .20, .14), (G[2] - .01, .14), (G[2], 1), (DUR, 1)])[:, None]
     sil = env(T, [(0, 1), (CLIC - .62, 1), (CLIC - .42, .33), (CLIC + .25, .33), (CLIC + 1.2, .8), (CORTE - .05, 1.), (CORTE, .22), (DUR, .16)])[:, None]          # medio segundo de casi nada antes del clic
-    tras = env(T, [(0, 1), (CALLA - .02, 1), (CALLA + .02, .62), (S[25] - .1, .62), (S[25] + .5, 1.75), (S[26] - .2, 1.6), (S[26] + .6, .85), (DUR, 1.)])[:, None]                 # al callarse el aviso todo se encoge; «solo la lluvia…» y sube
+    tras = env(T, [(0, 1), (ADIOS - .01, 1), (ADIOS + .02, .55), (CALLA + .3, .62), (S[25] - .1, .62), (S[25] + .5, 1.75), (S[26] - .2, 1.6), (S[26] + .6, .85), (DUR, 1.)])[:, None]                 # al callarse el aviso todo se encoge; «solo la lluvia…» y sube
     d = lambda q: db(-q * hab)[:, None]; pistas = dict(ambiente=amb * sil * tras * hueco * d(5), limpia=lim * sil * tras * hueco * d(4), aviso=av * d(13.), radio=ra * d(9.), musica=mu * 1.2 * hueco * d(4), corazon=lat * d(6), sucesos=fx * d(8.) * env(T, [(0, 1), (CLIC - .30, 1), (CLIC - .2, .15), (CLIC + .2, 1.), (DUR, 1)])[:, None] * env(T, [(0, 1), (S[27] - .15, 1), (S[27], .62), (E[27], .62), (E[27] + .12, 1), (DUR, 1)])[:, None], clic=clic, ella=el * d(4.), voz=v2)
     fin = env(T, [(0, 0), (.03, 1), (DUR - .25, 1), (DUR, 0)])[:, None]; os.makedirs(os.path.join(RAIZ, 'out', 'pistas'), exist_ok=True); import wave
     def guarda(n, x):
