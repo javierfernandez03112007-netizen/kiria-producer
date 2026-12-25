@@ -369,10 +369,11 @@ def adapta(m, k, techo):
 
 
 def con_techo(im, px):
-    """Alarga la imagen por arriba repitiendo su primera fila, que se va apagando."""
-    f = cv2.blur(im[:6].mean(0, keepdims=True), (31, 1))
-    g = suave(np.linspace(0, 1, px, dtype=np.float32))[:, None, None]
-    return np.vstack([f * g, im])
+    """Alarga la imagen por arriba: la luz sigue creciendo cada vez menos (sin escalón donde se pega) y luego se apaga."""
+    f, g = (cv2.blur(im[a:b].mean(0, keepdims=True), (31, 1)) for a, b in ((0, 6), (24, 30)))
+    y = np.arange(px, 0, -1, dtype=np.float32)[:, None, None]
+    sube = np.maximum(f - g, 0) / 24 * 70 * (1 - np.exp(-y / 70))
+    return np.vstack([(f + sube) * suave(np.linspace(0, 1, px, dtype=np.float32))[:, None, None], im]).astype(im.dtype)
 
 
 def fogonazo(b, t, w, h):
