@@ -63,12 +63,17 @@ sin gastar: con los mismos clips. Plantilla: `planos4.py` (tomas), `enlaces.py` 
   2. **La misma parte del cuerpo se convierte en la de la toma siguiente** (`enlaces.Baja`): el brazo ya puesto baja, gira por el codo y acaba, al píxel, siendo el que le cuelga en el otro clip.
   3. **Una toma larga en vez de tres.** Mejor un solo clip hacia delante con la cámara acercándose y alejándose que saltar dentro del mismo clip. Lo que falte (piezas que llegan) se añade por detrás de él con su recorte (`Tormenta`).
   4. **Un suceso con luz justo encima del cambio** (`enlaces.Toque`): el toque, los rayos y el fogonazo caen en el punto exacto en que un clip pasa a ser el otro, con las dos figuras colocadas en el mismo sitio.
+     **El destello solo no basta:** si su cara desaparece en un fotograma, se nota el corte. La cámara baja al brazo y él se queda detrás, sale por arriba cada vez más desenfocado y a oscuras (`detras`), y las placas del guante salen
+     disparadas hacia la cámara y destapan lo nuevo (`saltan`), sin pasarle nunca por delante de la cara. Son 7 fotogramas y se lee como una sola toma.
 - **Recortes de persona:** `mate.py` (BiRefNet lite, MIT, gratis, 6–10 s por fotograma). Con la persona, el fondo y la luz de los chorros por separado se puede mover cada cosa a su ritmo.
 - **Salir y volver a aparecer** (`enlaces.Estratos`): él se va por arriba y NO se le sigue; la cámara sube sola (columna de polvo → nubes → silencio) y sale al planeta; él llega desde el horizonte como una luz que crece. Ese medio segundo
   sin él es lo que da el tamaño.
 - **Fondo limpio sacado del propio clip** (`alinea.py` + `fondo_vuelo.py`): se alinean los fotogramas por las nubes y en cada píxel se queda lo más oscuro. El planeta, las estrellas y el amanecer son código (`planeta.py`).
 - **Quitar una luz que sobra en el cielo:** no se borra ni se rellena con el promedio (sale una bola gris): se alisa solo ese trozo con lo que tiene pegado (`alisa`) y nunca se añade luz, solo se quita.
 - **Al pasar del fondo limpio al clip, despacio** (un segundo): si entra de golpe, las nubes dan un salto.
+- **El fondo que sirve para restar no sirve para verlo:** se queda con huecos oscuros y costuras justo donde él tapaba siempre. Se hacen dos: `plano.npy` (para restar) y `vista.npy` (con esos huecos llenos de nubes, para cuando él aún no está).
+- **El recorte pierde brazos y piernas en los giros rápidos** (parecen de cristal): mirar el recorte de CADA fotograma del giro y marcar a mano lo que falte (`Estratos.FALTA`). El clip está bien; es solo la máscara.
+- **Barridos muy rápidos:** si las luces salen como un peine, faltan muestras de movimiento en ese fotograma (`muestras`).
 - **Antes de montar, ver el vídeo entero en pequeño** (270 px, ≈ 3 min) y mirar cada unión fotograma a fotograma: ahí se ve todo.
 
 ## Qué modelo para qué (precios del 24-12-2026, cuenta de Javi)

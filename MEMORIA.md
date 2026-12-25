@@ -900,7 +900,8 @@ datos oficiales, respuesta al final y pregunta de bando al cierre («¿abogado o
     planeta, y cuando llega el guante a la persona le toque el dedo, haya una chispa grande y empiece a colocarse, pero en transición». `out/armadura4.mp4`, 46 s (`ia/seguido.py armadura4` + `ia/planos4.py` + `ia/enlaces.py`):
     el guante le toca el dedo (rayos, chispa, se deshace y se monta en el brazo), la cámara le da la vuelta entre piezas en vez de cambiar de plano, al despegar se va por arriba y la cámara sube sola por las nubes hasta el planeta
     (`ia/planeta.py`), él llega desde el horizonte, se lanza y aterriza. Recortes de persona gratis en local (`ia/mate.py`), sonidos propios (`ia/efectos.py`) y música un compás más larga (`assets/musica/vertebra_4.mp3`).
-    Lo aprendido: `engine/FORMATO_IA_CINE.md`, «Que no se note ni una unión». Siguen valiendo la portada y la miniatura de la versión 2. Gasto nuevo: 0 $. Pendiente de que Javi la vea.
+    Lo aprendido: `engine/FORMATO_IA_CINE.md`, «Que no se note ni una unión». Siguen valiendo la portada y la miniatura de la versión 2. Gasto nuevo: 0 $. Comprobado: 1105 fotogramas, 0 cortes,
+    0 parones, −15,1 LUFS, sonido en su sitio (1,5 ms) y todas las uniones miradas fotograma a fotograma. Entregada el 25-12; pendiente de que Javi la vea.
   - **Rechazado: el muñeco 3D** («Eso no es real… que no sea un maniquí»). El modelo de Blender (`blender/`) queda solo como referencia del diseño del traje.
   - **Decidido por Javi: «IA con mis fotos, sin grabarme»**, con Higgsfield. Sus fotos y su vídeo de 360° se suben SOLO ahí y solo para este vídeo; nunca al repo ni a otras máquinas.
   - **Diseño propio** (rojo metalizado + grafito/acero, mecánica plateada debajo, líneas de luz blanca, visera en banda). Nada del traje de Marvel: ni rojo y

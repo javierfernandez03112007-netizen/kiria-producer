@@ -147,17 +147,17 @@ class Toque(Enlace):
     chispas = [('chispas', 165 / FPS, 540, 985, 230, 1.55, (0, -.35), 1.0), ('chispas', 165.6 / FPS, 540, 985, 90, 2.3, (0, -.2), 1.0), ('chispas', 168 / FPS, 540, 985, 120, 1.3, (-.4, .3), 1.0),
                ('chispas', 170.5 / FPS, 530, 1000, 150, 2.1, (-.3, .2), 1.0), ('chispas', 160 / FPS, 534, 990, 14, .7, (0, -.3), 1.0), ('chispas', 162.5 / FPS, 536, 990, 20, .8, (0, -.3), 1.0)]
     # trozos del guante (fotograma 120) y hacia dónde se abre cada uno: polígono, (vx, vy) en px/fotograma, giro en grados/fotograma, cuánto crece
-    TROZOS = [([(370, 720), (500, 720), (500, 800), (458, 920), (380, 860), (365, 800)], (16, -30), 3.0, .020),
-              ([(290, 700), (395, 700), (395, 800), (372, 860), (300, 860), (280, 790)], (4, -40), -2.2, .025),
-              ([(205, 750), (290, 745), (300, 860), (225, 905), (200, 870)], (-14, -34), 2.4, .025),
-              ([(130, 835), (225, 845), (230, 905), (200, 935), (135, 1040)], (-34, -20), -3.4, .02),
+    TROZOS = [([(370, 720), (500, 720), (500, 800), (458, 920), (380, 860), (365, 800)], (-12, -32), -3.0, .020),
+              ([(290, 700), (395, 700), (395, 800), (372, 860), (300, 860), (280, 790)], (-11, -42), -2.2, .025),
+              ([(205, 750), (290, 745), (300, 860), (225, 905), (200, 870)], (-25, -32), 2.4, .025),
+              ([(130, 835), (225, 845), (230, 905), (200, 935), (135, 1040)], (-42, -15), -3.4, .02),
               ([(140, 1040), (200, 935), (300, 860), (372, 860), (380, 880), (330, 990), (250, 985)], (-20, -14), -1.6, .05),
-              ([(330, 990), (380, 880), (460, 920), (470, 960), (420, 1010), (400, 1060)], (18, -8), 2.0, .04),
+              ([(330, 990), (380, 880), (460, 920), (470, 960), (420, 1010), (400, 1060)], (26, 2), 2.0, .03),
               ([(400, 1060), (420, 1010), (470, 955), (620, 940), (620, 1050), (540, 1080), (470, 1150), (400, 1180)], (36, 10), 4.2, .03),
               ([(-20, 1040), (140, 1040), (250, 985), (290, 1010), (130, 1200), (-20, 1300)], (-36, -8), -2.8, .06),
-              ([(130, 1200), (290, 1010), (400, 1060), (400, 1180), (350, 1300), (180, 1220)], (10, 16), 1.4, .05),
+              ([(130, 1200), (290, 1010), (400, 1060), (400, 1180), (350, 1300), (180, 1220)], (27, 27), 1.4, .035),
               ([(-20, 1300), (130, 1200), (180, 1220), (180, 1330), (200, 1720), (-20, 1760)], (-26, 26), -2.0, .04),
-              ([(180, 1330), (180, 1220), (350, 1300), (345, 1430), (260, 1740), (200, 1720)], (26, 30), 2.6, .05)]
+              ([(180, 1330), (180, 1220), (350, 1300), (345, 1430), (260, 1740), (200, 1720)], (31, 36), 2.6, .04)]
 
     def __init__(s, S):
         super().__init__(S)
@@ -280,7 +280,7 @@ class Toque(Enlace):
         I = s.carga(t)
         r = np.zeros((h, w, 3), np.float32)
         x, y = s.X, s.Y
-        if t < s.CAMBIO + .5:
+        if t < s.CAMBIO - .5:
             el, gu, q, qg = s.camaras(t, f, E)
             x, y = q
             lin, lejos, mano = s.el(s.reloj(f))
@@ -301,20 +301,66 @@ class Toque(Enlace):
                 r = r * (1 - q4[..., 3:]) + q4[..., :3] * lg
             else:
                 r = s.trozos(r, g, gu, abre, lg, w, h, E)
-            sale = suave(entre(t, s.CAMBIO - .5, s.CAMBIO + .5))
-            r = r * (1 - sale)
+        elif t < s.FUERA:
+            r = s.detras(t, f, E, w, h, X, Y, I)
         if t >= s.CAMBIO - .5:
             m = s.brazo(t, f, E)
             im = s.guarda(('d3', f), lambda: cv2.LUT(s.im('d3')(f - 165), LUT))
             o = 1 - (1 - s.guarda('orla', s.borde_brazo, 9)) * (1 - suave(entre(t, 176, 181)))
             im = s.lleva(im, m, w, h) * cv2.warpAffine(o, s.S.adapta(m, .25, 0), (w, h), flags=cv2.INTER_LINEAR)[..., None]
             luz = luces.bano(X, Y, x, y, 1.6, 300, .8, 600) * max(0, I) * (1 - entre(t, 171, 176))
-            r = r + im * suave(entre(t, s.CAMBIO - .5, s.CAMBIO + .5)) * (1 + luz[..., None] * np.float32([1.12, 1.0, .88]))
+            im = im * suave(entre(t, s.CAMBIO - .5, s.CAMBIO + .5)) * (1 + luz[..., None] * np.float32([1.12, 1.0, .88]))
+            if t < s.FUERA:                                 # el brazo tapa lo que tiene detrás, y las placas del guante pasan por delante
+                r = r * (1 - np.clip(im.max(2) * 8, 0, 1)[..., None]) + im
+                r = s.saltan(r, t, f, E, w, h, X, Y, I)
+            else:
+                r = r + im
         # el destello
         if I > .02:
             k = I * (.55 if t < s.HIT - .1 else 1)
             r = r + luces.chispazo(X, Y, x, y, min(1.5, .75 * k), .45 + .62 * min(3.2, k), raya=min(1, .5 * k), velo=.5 + .5 * min(3, k), giro=.7 * int(f)) * (1 - .9 * entre(t, 171.5, 176))
         return r
+
+    FUERA = 177.6                                           # ya no queda nada del plano anterior
+
+    def bajada(s, t, f):
+        """Cuánto se ha movido la cámara (en la pantalla) desde el guante hacia el brazo."""
+        a, b = (s.brazo(u, f, 1.0) for u in (s.CAMBIO - .5, t))
+        return (b[:, :2] - a[:, :2]) @ s.MU0 + b[:, 2] - a[:, 2]
+
+    def detras(s, t, f, E, w, h, X, Y, I):
+        """Él no desaparece con el destello: la cámara baja al brazo y él se queda detrás, sale por arriba, cada vez más desenfocado y más a oscuras."""
+        _, gu, q, _ = s.camaras(t, f, E)
+        d = s.bajada(t, f)
+        m = s.S.matriz(s.zoom(t) * (1 + .30 * suave(entre(t, s.CAMBIO, s.FUERA))), 0, s.DEDO, q + .9 * d, t, s.sacude(f), E)
+
+        def hace():
+            lejos = cv2.resize(s.el(s.reloj(f))[1], (W // 4, H // 4), interpolation=cv2.INTER_AREA)
+            g = 22 * suave(entre(f, 169, 176)) / 4
+            y = (np.arange(H // 4, dtype=np.float32) * 4 + 2)[:, None, None]
+            return (cv2.GaussianBlur(lejos, (0, 0), g) if g > .3 else lejos), np.repeat(1 - suave((y - 600) / 110), W // 4, 1).astype(np.float32)
+        im, cara = s.guarda(('detras', f), hace, 4)
+        im, cara = s.lleva(im, m, w, h, .25, cv2.BORDER_REPLICATE), s.lleva(cara, m, w, h, .25, cv2.BORDER_REPLICATE)
+        lento, pronto = 1 - suave(entre(t, s.CAMBIO, s.FUERA)), 1 - suave(entre(t, s.CAMBIO - .5, s.CAMBIO + 1.4))        # su mano y su brazo de antes se van con el destello
+        r = im * (cara * lento + (1 - cara) * pronto)[..., None]
+        r = r * (1 + (luces.bano(X, Y, s.X, s.Y, 0, 1, .62, 520) * I)[..., None] * np.float32([1.12, 1.0, .88]))
+        if pronto > 0:
+            (_, ch), _, _ = s.guante(s.reloj(t))
+            r += s.lleva(ch, gu, w, h) * pronto
+        return r
+
+    def saltan(s, r, t, f, E, w, h, X, Y, I):
+        """Las placas del guante salen disparadas hacia la cámara y dejan ver el brazo que hay debajo."""
+        v = max(0.0, t - s.CAMBIO)
+        op = 1 - suave(entre(v, 1.6, 5.2))
+        if op <= 0:
+            return r
+        _, gu, _, _ = s.camaras(t, f, E)
+        gu = gu.copy()
+        gu[:, 2] += s.bajada(t, f) * E
+        (g, _), _, _ = s.guante(s.reloj(t))
+        lg = (1 + (luces.bano(X, Y, s.X, s.Y, 1.9, 230, .8, 420) * I)[..., None] * np.float32([1.12, 1.0, .88]))
+        return s.trozos(r, g, gu, t - (s.HIT + 1.6) + 6.2 * (v / 4) ** 1.5, lg, w, h, E, op, 7 * entre(f, 170, 174))
 
     def borde_brazo(s):
         """Borde difuminado del plano del brazo; por arriba, solo donde está el haz (los dedos llegan casi al borde)."""
@@ -322,9 +368,11 @@ class Toque(Enlace):
         y, x = np.mgrid[0:H // 4, 0:W // 4].astype(np.float32) * 4 + 2
         return (o * (1 - (1 - suave(y / 420)) * (1 - suave((x - 560) / 160)))).astype(np.float32)
 
-    def trozos(s, r, g, gu, d, lg, w, h, E):
-        """El guante se abre en sus placas, que salen hacia los lados girando."""
-        tr = s.guarda('trozos', lambda: s.corta(), 9)
+    def trozos(s, r, g, gu, d, lg, w, h, E, op=1.0, foco=0):
+        """El guante se abre en sus placas, que salen hacia los lados girando (op = cuánto se ven; foco = desenfoque de lo que ya está muy cerca)."""
+        tr, k = s.guarda('trozos', lambda: s.corta(), 9), 1
+        if foco > 0:
+            tr, k = s.guarda(('trozos', foco), lambda: [(cv2.GaussianBlur(cv2.resize(p, (W // 2, H // 2), interpolation=cv2.INTER_AREA), (0, 0), foco / 2), c) for p, c in tr], 9), .5
         G = np.vstack([gu, [0, 0, 1]])
         m0 = np.vstack([s.M[20], [0, 0, 1]])
         for (mas, c), (_, v, gi, cr) in zip(tr, s.TROZOS):
@@ -333,7 +381,7 @@ class Toque(Enlace):
             R = z * s.S.rot(an)
             T = np.eye(3)
             T[:2, :2], T[:2, 2] = R, c - R @ c + np.float64(v) * d2 * .62
-            q4 = s.lleva(mas, (G @ T)[:2], w, h)
+            q4 = s.lleva(mas, (G @ T)[:2], w, h, k) * op
             r = r * (1 - q4[..., 3:]) + q4[..., :3] * lg
         return r
 
