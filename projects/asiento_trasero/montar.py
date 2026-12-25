@@ -3,6 +3,7 @@ La cámara son los ojos: no cambia de sitio, solo gira. Cada vista del interior 
 y se abre el «portal» del retrovisor (el marco crece y lo de dentro casi no: acabas dentro del espejo sin ningún corte).
 Uso: python3 montar.py --fotos 1.0 8.8 … | --tramo proceso procesos [ini fin]      VISTAS=out/bajo para probar con las vistas pequeñas"""
 import json, math, os, subprocess, sys, time
+from types import SimpleNamespace
 import cv2
 import numpy as np
 
@@ -293,7 +294,9 @@ def dentro_img(f, w):
     im = im * (1 - win) + win * (luz[..., None] * np.array([.55, .030, .018], np.float32) * (wv['piloto'][0] / 5.2) + np.array([.0016, .0022, .0034], np.float32) * (1 - .5 * a + b)[..., None])
     if w['rayo'] > .01: im += win * (.38 - .26 * a + .8 * b)[..., None] * np.array([1.25, 1.55, 2.1], np.float32) * w['rayo']          # el relámpago, detrás de las gotas
     atras().correa(w, im, v, K_, 1 + (luz_cojin(v, en('portal', f), w['rayo']) - 1) * CORREA_LUZ)
-    if ella: t = dibujo(ella[0]); L, (X0, Y0, X1, Y1) = encajar(t.pintar(w), t, v); a = np.clip(L[..., 3:], 0, 1); im[Y0:Y1, X0:X1] = im[Y0:Y1, X0:X1] * (1 - a) + L[..., :3].clip(0) * vin_dentro(v, en('portal', f), w['rayo'])[Y0:Y1, X0:X1]
+    if ella:
+        t = dibujo(ella[0]); ry = min(1., float(w['rayo'])); L = t.pintar({k: z * (1 - .72 * ry) if k in ('pantalla', 'cuadro', 'piloto') else z for k, z in w.items()}, tela=tuple(np.array([.40, .50, .68]) * (1 - ry) + np.array([.74, .80, .92]) * ry)); L = cv2.copyMakeBorder(L, 0, max(0, t.H - t.y1 - t.h), 0, 0, cv2.BORDER_REPLICATE)          # hasta el borde de abajo
+        L, (X0, Y0, X1, Y1) = encajar(L, SimpleNamespace(w=t.w, h=L.shape[0], sitio=t.sitio), v); a = np.clip(L[..., 3:], 0, 1); im[Y0:Y1, X0:X1] = im[Y0:Y1, X0:X1] * (1 - a) + L[..., :3].clip(0) * vin_dentro(v, en('portal', f), w['rayo'])[Y0:Y1, X0:X1]
     return im
 
 

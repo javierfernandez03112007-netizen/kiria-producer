@@ -36,7 +36,17 @@ class Dibujo:
     def abrir(s, d):
         s.c = json.load(open(os.path.join(d, 'cam.json'))); Z = np.load(os.path.join(d, 'dibujo.npz')); q = json.loads(str(Z['datos'])); I = lambda k: cv2.imdecode(Z[k], cv2.IMREAD_UNCHANGED).astype(np.float32) / 255; s.d = d; s.e = q['e']
         for k in ('a', 'alb', 'pelo', 'tela', 'linea'): setattr(s, k, I(k))
-        s.G = {g: I('G_' + g) ** 2 * m for g, m in q['mx'].items()}; s.h, s.w = s.a.shape; b = s.c.get('borde') or (0, 1, 0, 1); s.W, s.H = s.c['W'], s.c['H']; s.x0, s.y1 = int(b[0] * s.W), s.H - int(b[3] * s.H)
+        s.G = {g: I('G_' + g) ** 2 * m for g, m in q['mx'].items()}; s.coronilla(); s.h, s.w = s.a.shape; b = s.c.get('borde') or (0, 1, 0, 1); s.W, s.H = s.c['W'], s.c['H']; s.x0, s.y1 = int(b[0] * s.W), s.H - int(b[3] * s.H)
+    def coronilla(s):
+        """Repaso del pelo: tapa los puntitos de piel o de fondo que asoman en lo alto de la cabeza y quita los mechones sueltos que se escapan lejos del cuerpo."""
+        m = (s.a * s.pelo > .5).astype(np.uint8); y = np.nonzero(m.sum(1) > 12)[0]; el = lambda r: cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (2 * int(r * s.e) + 1,) * 2)
+        if not len(y): return
+        y0, y1 = int(y[0]), int(y[0] + .13 * (y[-1] - y[0])); c = cv2.morphologyEx(cv2.copyMakeBorder(m[:y1 + 40], 30, 0, 0, 0, cv2.BORDER_CONSTANT, value=0), cv2.MORPH_CLOSE, el(9))[30 + y0:30 + y1]; n = (c > 0) & (m[y0:y1] == 0) & (np.cumsum(m[y0:y1], 0) > 0)
+        for q, x in ((s.a, 1.), (s.pelo, 1.), (s.tela, 0.), (s.linea, 0.)): q[y0:y1][n] = x
+        for g in s.G.values(): g[y0:y1][n] = 0
+        k = cv2.morphologyEx((s.a > .5).astype(np.uint8), cv2.MORPH_OPEN, el(9)); k = cv2.GaussianBlur(cv2.dilate(k, el(26)).astype(np.float32), (0, 0), 7 * s.e); s.a *= k
+        for g in s.G.values(): g *= k[..., None]
+        s.linea *= k
     def luz(s, w):                                          # el cuadro alumbra desde el mismo sitio que la pantalla, y el cielo desde donde la calle: van con ellas
         w = dict(w); w['pantalla'] = np.asarray(w['pantalla']) + (.35 * np.asarray(w['cuadro']) if 'cuadro' not in s.G else 0); w['fuera'] = np.asarray(w['fuera']) + (1.0 * np.asarray(w['cielo']) if 'cielo' not in s.G else 0); return sum(v * np.asarray(w[g], np.float32) for g, v in s.G.items() if max(w[g]) > 1e-6)
     def pintar(s, w, plano=.80, tela=(.40, .50, .68)):

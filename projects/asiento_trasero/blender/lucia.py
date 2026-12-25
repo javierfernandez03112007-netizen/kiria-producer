@@ -257,7 +257,7 @@ def d_pie(P):
     """De pie, con el camisón mojado hasta media pierna y descalza (para el primer segundo, en mitad de la carretera)."""
     x, y, z = P[:, 0] - X0, P[:, 1] - 1.0, P[:, 2]; t = np.clip((1.02 - z) / 1.02, 0, 1); an = np.arctan2(y, x); rx = np.interp(t, [0, .12, .30, .48, 1], [.120, .135, .112, .150, .188]) + .010 * np.sin(an * 5 + z * 7) * t + .006 * np.sin(an * 11 + 2) * t; ry = np.interp(t, [0, .12, .30, .48, 1], [.055, .095, .085, .110, .150]) + .008 * np.sin(an * 7 + 1) * t; q = np.hypot(x / rx, y / ry); d = (q - 1) * np.minimum(rx, ry); d = np.maximum(d, z - 1.035); d = np.maximum(d, (.02 + .012 * np.sin(an * 9)) - z); return d * .8
 def pierna(P): return np.stack([cono(P, (X0 + s * .062, .995, .10), (X0 + s * .058, 1.0, -.36), .050, .030) for s in (-1, 1)] + [cono(P, (X0 + s * .058, 1.0, -.385), (X0 + s * .070, .875, -.405), .030, .020) for s in (-1, 1)]).min(0)
-RELAMPAGO = dict(a=(0., (35., 4., -5.), .003), b=(0., (9., 17., 13.), .024), c=(None, (17., 15., 9.), .015))         # sentada y con la cabeza baja · mirándote · (c) lo mismo mientras tira del cinturón
+RELAMPAGO = dict(a=(0., (35., 4., -5.), .003), b=(0., (7., 18., 15.), .037), c=(None, (17., 15., 9.), .015))         # sentada y con la cabeza baja · mirándote · (c) lo mismo mientras tira del cinturón
 
 
 if __name__ == '__main__':
@@ -292,6 +292,7 @@ if __name__ == '__main__':
     if a[0] == 'dedos':                                     # dedos escala muestras: la mano que asoma por detrás del respaldo del copiloto, cinco dibujos
         D = T.Detras(); T.ocultar(VD); D.cinta(1.); Lu = Lucia(60); Lu.G = (I3, np.zeros(3)); esc, spp = float(a[1]), int(a[2])
         for i, q in enumerate([(0, 0, 0, 0), (-16, 0, 6, 8), (6, -16, 0, 6), (8, 6, -16, 0), (10, 10, 8, -14)][:int(a[3]) if len(a) > 3 else 5]):
+            if ya('lucia', f'd{i}'): continue
             dd = [(6 + q[0], 13, 9), (7 + q[1], 15, 10), (9 + q[2], 17, 11), (13 + q[3], 20, 13)]; W = A3(-.272, .168, 1.004); Lu.manual = [(W, (-.10, -.985, .10), (-1., .10, .0), dd, (2, 6, 4), (0, .5, -.6)), (A3(X0 + .1, .9, .6), (0, -1, 0), (0, 0, -1), dd, (0, 0, 0), (0, 0, -1))]; br = Lu._manos(Lu.manual); C = W + A3(-.045, .235, -.085); b = (C + A3(-.16, .26, .02), C, W - u_(W - C) * .055); V_, F_ = malla(lambda P: d_manga(P, *b), np.minimum(np.minimum(*b[:2]), b[2]) - .07, np.maximum(np.maximum(*b[:2]), b[2]) + .07, .0036); poner('LuciaVestido', V_, F_, Lu.m['tela']); m = Lu.md; poner('LuciaManoD', Lu.fr(m.V), m.F if m.lado * m.esp > 0 else m.F[:, ::-1], Lu.m['piel'], atr=m.una); preparar(D.s); t = calcular(VD, D.s, os.path.join(LU, f'd{i}'), esc, spp); print(f'DEDOS {i} {t:.1f} s', flush=True)
     if a[0] == 'pie':                                       # pie escala muestras: de pie en la carretera, con los faros de frente (dos dibujos: cabeza baja · mirándote)
         D = T.Detras(); D.cinta(1.); esc, spp = float(a[1]), int(a[2]); E.VISTAS
