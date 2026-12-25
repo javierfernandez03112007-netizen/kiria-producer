@@ -97,7 +97,7 @@ def sfx_track(path):
     vap0 = c["caudal"] + 0.5                                       # llega a la casa: vapor
     cor0 = c["tu"] - 0.12                                          # el chorro se corta (0,6 s)
     fol0, ord0, ord1 = c["cuantas"] - 0.35, c["ya"] - 0.05, c["hecho"] + 0.3   # los folios: caen, se ordenan
-    tapa = c["hecho"] + 0.55                                       # la tapa cierra
+    tapa = c["hecho"] + 0.69                                       # la tapa toca las hojas en la pausa, antes de «Todo» (la escena la cierra de hecho + 0,1 a hecho + 0,75)
     fin = c["mandaselo"]
 
     # 1 · FONDO: el río (fuerte con el dron encima del agua: principio, pregunta y final), el fuego y el motor del camión

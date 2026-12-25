@@ -6,7 +6,7 @@
 //   FO.update(t, { caos, orden, cierre });
 //     caos   0–1  0: no hay nada (están por encima del cuadro) … 1: todos cayendo. Súbelo en ≈ 1 s.
 //     orden  0–1  los folios dejan de volar y entran uno detrás de otro en el tomo (el contratapa sale al empezar). ≈ 0,9–1,2 s.
-//     cierre 0–1  la tapa gira sobre el lomo y cierra (ya suavizado por quien llama). ≈ 0,9 s, desde orden ≈ 0,8: que no parezca un corte.
+//     cierre 0–1  la tapa gira sobre el lomo y cierra (ya suavizado por quien llama). ≈ 0,65 s, desde orden ≈ 0,8: que no parezca un corte.
 // Función pura de t (sin Math.random ni estado). Opciones: n (340), luz (0,34: luz propia del papel, para que se lea al anochecer),
 // giro (−0,42 rad: el tomo de 3/4, para que se vea el lomo), alto (1,6).
 export function makeFolios(THREE, o = {}) {
