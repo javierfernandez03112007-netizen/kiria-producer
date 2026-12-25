@@ -1215,6 +1215,25 @@ datos oficiales, respuesta al final y pregunta de bando al cierre («¿abogado o
   de continuidad están en los cambios de objeto o de rótulo y el último fotograma casa con el primero en las tres (Vox 7,4 frente a 7,3; PP 3,8 frente a
   4,2; Frente Amplio 3,7 frente a 3,3).
 ## Próximas ideas
+-2. **Ficción propia (Javi, 25-12-2026)**: «una historia dramática que vaya transcurriendo con el tiempo» y, al verme buscar casos reales, «no historias
+   reales… crear nosotros una historia como si fuéramos directores de cine… que haga trama y drama y genere entusiasmo». **Propuestas del 25-12 (elige él):**
+   - **«Solo puedes bajarte una vez»** (la que recomiendo): un hombre mayor entra en el ascensor de un hospital con la foto de la boda de su hija y su silla
+     vacía; los botones son años y solo puede bajarse una vez. 1998 (su triunfo, no se baja) → 1984 (su mujer, joven, casi) → 1966 (su madre viva: «¿Vienes a
+     cenar?», ya con un pie fuera) → mira la foto y pulsa 2011: la silla vacía. Final: el ascensor vuelve vacío y en la foto del suelo ya sale él. «No eligió su
+     mejor día. Eligió el que se perdió.» Las puertas tapan los cambios (sin cortes) y el dilema madre/hija parte los comentarios. (Nació en 1958.)
+   - «Cámara 4» (suspense): una cámara va diez minutos adelantada y el vigilante se ve en el suelo; reloj en pantalla 03:50 → 04:00; sale a salvar a una niña y
+     acaba en el suelo, riéndose. «La cámara no mentía: le faltaba un trozo.»
+   - «Te quedan 12»: ve un número sobre cada persona; no son días, son las veces que verá a su madre; baja al despedirse. «Mamá, ¿me puedo quedar?»
+   - «Feliz cumpleaños, hijo»: audios de un padre muerto cada cumpleaños, cámara que gira en la misma mesa; solo el primero era suyo, los demás los hizo la
+     madre con IA. «¿Tú se lo habrías contado?»
+   - «Espérame aquí» (gratis, en 3D y sin caras): el robot que espera 30 años en la misma habitación; la puerta nunca estuvo cerrada.
+   Con actores inventados (formato `engine/FORMATO_IA_CINE.md`): cálculo ≈ 7–10 $ (45 s × 0,096 $/s, más fotos y repeticiones); quedan ≈ 0,23 $. Nada autorizado.
+   Casos reales ya comprobados, por si algún día los quiere: el rover Opportunity (90 días previstos, casi 15 años; «mi batería está baja y oscurece» es de un
+   periodista, no del robot), Harrison Okene (60 h en una burbuja de aire a 30 m), Petrov (26-9-1983), los 33 de Chile, y la Voyager 1 a un día luz (18-11-2026).
+   **Metricool, 25-12 (Instagram: visualizaciones · se van antes de 3 s · media vista):** motor de disco 245.941 · 21,2 % · 28,5 s; volante 199.744 · 25,2 % ·
+   27,6 s; ABS 81.968 · 26,3 % · 23,3 s; carretera (subida el 24-12) 74.348 · **17,7 %** · 39,5 s; Tourbillon 19.300 · 30,1 %; Luna 11.373 · 22,5 %; Niágara 8.121 ·
+   32,1 %; Nvidia en el espacio 3.823 · 41,8 %; ascensor 3.032 · 37,8 %; entrevistas en la calle 2.428 · 64,2 %. → **Lo que funciona es la tecnología del coche por
+   dentro; las historias reales, entre 3.000 y 11.400.** La ficción, como reel de prueba.
 -1. **Serie «la ciudad de los seguidores» (idea de Javi, 17-11-2026; episodio 1 hecho el 18-11)**. Javi: «una serie
    donde creamos un universo, un país… donde cada seguidor es una persona; cuanto más seguidores, más grande es; cada personaje con su nombre de
    Instagram encima; el que tenga más likes en el comentario del vídeo anterior es el presidente o rey ese día» y «contamos una historia de la
