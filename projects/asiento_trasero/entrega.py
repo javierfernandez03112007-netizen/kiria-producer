@@ -15,8 +15,9 @@ for l in LIN:
 CLAVE = {1: ['solo'], 2: ['no'], 5: ['espejo'], 6: ['todos'], 7: ['nadie'], 8: ['madrugada'], 9: ['llueve'], 10: ['veinte', 'minutos'], 11: ['fallo'], 12: ['radio'], 13: ['pitido'], 14: ['sube'], 15: ['mirar'], 16: ['vacío'], 17: ['hundido'], 18: ['alguien'], 19: ['no', 'te', 'gires'],
          20: ['volante'], 21: ['carretera'], 22: ['calla'], 23: ['solo'], 24: ['nada'], 25: ['lluvia'], 26: ['desliza'], 27: ['despacio'], 28: ['detrás'], 29: ['cinturón']}
 CALLADAS = {3, 4}                                          # lo dice la pantalla del coche: sin subtítulo
-ARRIBA = {6, 7, 16, 17, 18, 26, 27, 28}                    # dentro del espejo lo importante está abajo (cojín y broche): el subtítulo, arriba
-Y_AB, Y_AR = 1430, 300; ROJO = np.array([.075, .070, .80], np.float32)   # BGR
+ARRIBA = {6, 7, 16, 18}                                    # dentro del espejo lo importante está abajo (cojín y broche): el subtítulo, arriba
+MEDIO = {17, 26, 27, 28}                                   # con Lucía en el espejo: a media altura, sobre su pelo (ni la cara ni la mano con el cinturón)
+Y_AB, Y_AR, Y_ME = 1430, 300, 1010; ROJO = np.array([.075, .070, .80], np.float32)   # BGR
 
 
 class Rotulos(Subs):
@@ -38,7 +39,7 @@ class Rotulos(Subs):
 
 def hacer():
     r = {}
-    for y, cual in ((Y_AB, lambda k: k not in ARRIBA), (Y_AR, lambda k: k in ARRIBA)):
+    for y, cual in ((Y_AB, lambda k: k not in ARRIBA | MEDIO), (Y_AR, lambda k: k in ARRIBA), (Y_ME, lambda k: k in MEDIO)):
         li, cl = [], {}
         for k, l in enumerate(LIN, 1):
             if k in CALLADAS or not cual(k): continue
@@ -73,7 +74,7 @@ def main():
     tr = sorted(glob.glob(os.path.join(RAIZ, 'out', 'trozos', '?????.mp4'))); esp = [os.path.join(RAIZ, 'out', 'trozos', f'{i:05d}.mp4') for i in range(0, FC, 30)]; falta = [os.path.basename(e) for e in esp if e not in tr]; assert not falta, f'faltan trozos: {falta}'
     li = os.path.join(RAIZ, 'out', 'trozos', 'lista.txt'); open(li, 'w').write(''.join(f"file '{e}'\n" for e in esp)); sal = os.path.join(RAIZ, 'out', 'asiento_trasero_1.mp4')
     e = subprocess.Popen(['ffmpeg', '-v', 'error', '-f', 'concat', '-safe', '0', '-i', li, '-vf', 'scale=in_color_matrix=bt709:in_range=tv', '-f', 'rawvideo', '-pix_fmt', 'bgr24', '-'], stdout=subprocess.PIPE)
-    s = subprocess.Popen(['ffmpeg', '-y', '-v', 'error', '-f', 'rawvideo', '-pix_fmt', 'bgr24', '-s', f'{W}x{H}', '-r', str(FPS), '-i', '-', '-i', os.path.join(RAIZ, 'out', 'sonido.wav'), '-vf', 'scale=out_color_matrix=bt709:out_range=tv', '-c:v', 'libx264', '-preset', 'medium', '-crf', '16', '-maxrate', '26M', '-bufsize', '52M', '-pix_fmt', 'yuv420p', '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-c:a', 'aac', '-b:a', '256k', '-shortest', '-movflags', '+faststart', sal], stdin=subprocess.PIPE); n = 0
+    s = subprocess.Popen(['ffmpeg', '-y', '-v', 'error', '-f', 'rawvideo', '-pix_fmt', 'bgr24', '-s', f'{W}x{H}', '-r', str(FPS), '-i', '-', '-i', os.path.join(RAIZ, 'out', 'sonido.wav'), '-vf', 'scale=out_color_matrix=bt709:out_range=tv', '-c:v', 'libx264', '-preset', 'medium', '-crf', '18', '-maxrate', '17M', '-bufsize', '34M', '-pix_fmt', 'yuv420p', '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-c:a', 'aac', '-b:a', '256k', '-shortest', '-movflags', '+faststart', sal], stdin=subprocess.PIPE); n = 0
     while True:
         b = e.stdout.read(W * H * 3)
         if len(b) < W * H * 3: break

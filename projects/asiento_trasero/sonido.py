@@ -147,7 +147,36 @@ def sucesos():
     poner(clic, ding(988, .7), CORTE + .52, .13); return o + at, clic
 
 
-PER_L, FASE_L = 1.62, .35; RAYOS = D.get('rayos', [S[17] + .62, S[27] + .30])
+def zarpazo(d=.9, f0=620., ata=.004, cae=.24, sub=1.):
+    """Racimo de cuerdas frotadas que entra de golpe, con un chasquido y un golpe grave debajo."""
+    n = int(d * SR); q = np.arange(n) / SR; x = np.zeros((n, 2))
+    for i in range(16): f = f0 * 2 ** (rng.uniform(0, 26) / 12); ph = 2 * np.pi * np.cumsum(f * (1 + .010 * np.sin(2 * np.pi * rng.uniform(5, 9) * q + rng.uniform(0, 6)))) / SR; x += pan(sum(np.sin(h * ph + i) / h ** .75 for h in range(1, 8)), rng.uniform(-.9, .9))
+    x = x / 9 * (np.minimum(1, q / ata) * np.exp(-np.maximum(0, q - ata) / cae))[:, None]; r = bp(ruido(n), 1300, 8500, 1) * np.exp(-q / .030) * 1.1 + np.sin(2 * np.pi * (35 * q + 62 * .055 * (1 - np.exp(-q / .055)))) * np.exp(-q / .34) * np.minimum(1, q / .003) * 1.5 * sub; return x + pan(r, 0)
+
+
+def lucia():
+    """Todo lo que suena cuando aparece ella."""
+    o = np.zeros((N, 2)); at = np.zeros((N, 2)); G = [g / FPS for g in D['golpes']]; al = lambda d, f0, f1: bp(ruido(int(d * SR)), f0, f1, 1) * np.sin(np.pi * np.linspace(0, 1, int(d * SR))) ** 1.6
+    # en la carretera: todo sube del revés hasta el parpadeo… y se corta
+    x = zarpazo(.31, 560, .004, .13, .4)[::-1]; poner(o, x, 0., .62); n = int(.5 * SR); q = np.arange(n) / SR; poner(o, np.sin(2 * np.pi * (38 * q + 40 * .05 * (1 - np.exp(-q / .05)))) * np.exp(-q / .13) * np.minimum(1, q / .004), .305, .55)
+    poner(at, al(1.3, 420, 1700), S[13] + 1.0, .16)                                   # la cara en la pantalla: alguien respira
+    poner(o, zarpazo(1.1, 640), R0 / FPS, .33); poner(o, zarpazo(.5, 980, .004, .10, .3), (R0 + 3) / FPS, .26)       # el relámpago que la enseña sentada
+    for i, f in enumerate((1010, 1012, 1014, 1016)): poner(o, reson((1450 + 130 * i, 3100, 5200), (.006, .004, .002), (1, .7, .4), 1500), f / FPS, .17, .55)                          # las uñas en el respaldo
+    poner(at, al(1.25, 380, 1500), 42.55, .20); n = int(1.3 * SR); q = np.linspace(0, 1, n); poner(o, sum(np.sin(2 * np.pi * f * np.arange(n) / SR + f) for f in (1318, 1397, 1976)) * np.sin(np.pi * q ** 1.5) ** 2 * .3, 42.45, .055)             # la cara en el parabrisas
+    for t0, d, g in ((44.7, 1.35, .17), (46.75, 1.2, .16), (48.45, .45, .13)): poner(at, al(d, 300, 1250), t0, g)                      # en el espejo: respira mojado
+    for t0 in (44.55, 45.62, 47.12, 48.28): n = int(.06 * SR); q = np.arange(n) / SR; poner(at, np.sin(2 * np.pi * (820 * q + 9000 * q * q)) * np.exp(-q / .014), t0, .11)          # y gotea
+    poner(o, zarpazo(.55, 900, .004, .12, .5), (R1 + 3) / FPS, .15)
+    t0 = CLIC + 4 / FPS                                       # levanta la cabeza: el cuello… y la cara
+    for dt, g, f in ((0, .8, 1.), (.05, .5, 1.3), (.115, 1., .85), (.165, .6, 1.15)): poner(o, reson((520 * f, 1180 * f, 2350 * f, 4300 * f), (.011, .008, .005, .003), (1, .9, .7, .5), 2600) + bp(ruido(2600) * np.exp(-np.arange(2600) / SR / .0022), 900, 8000, 1) * 1.2, t0 + dt, .36 * g)
+    poner(o, zarpazo(1.25, 520, .035, .34), t0 + .13, .44); poner(o, zarpazo(.7, 1040, .05, .22, .0), t0 + .17, .18)
+    # el final: tres golpes de luz, cada uno más cerca, y entre uno y otro casi nada
+    for k, (t0, g, f, d) in enumerate(((G[0], .40, 480, .45), (G[1], .58, 610, .45), (G[2], .85, 760, .62))): poner(o, zarpazo(d, f, .003, .16 if k < 2 else .9), t0, g); m = int(.05 * SR); poner(o, bp(ruido(m) * np.exp(-np.arange(m) / SR / .006), 700, 9000, 1) * np.sign(np.sin(2 * np.pi * 100 * np.arange(m) / SR)), t0, .5 * g)
+    n = int((CORTE - G[2]) * SR); q = np.arange(n) / SR; u = q / q[-1]; f = 640 * 2 ** (u * 7 / 12) * (1 + .03 * lp(ruido(n), 30) * 6); ph = 2 * np.pi * np.cumsum(f) / SR; gl = sum(np.sin(h * ph) / h ** .5 for h in range(1, 14)) + ruido(n) * .8; x = bp(gl, 850, 1250, 2) * 1.2 + bp(gl, 1500, 2100, 2) + bp(gl, 2800, 3900, 2) * .8; x = np.tanh(x * 1.4) * np.minimum(1, q / .02) * (.6 + .4 * u); poner(o, x, G[2], .20, .1); poner(o, np.roll(x, 700), G[2], .14, -.5)           # chirrido con hechuras de garganta
+    poner(at, al(.42, 500, 2300), G[0] + .10, .42); poner(at, al(.42, 500, 2600), G[1] + .08, .62)
+    o[int(CORTE * SR):] *= np.exp(-np.arange(N - int(CORTE * SR)) / SR / .010)[:, None]; return o + cabina(np.stack([at.sum(1) * .30, at.sum(1) * .62], 1), .55, 5600)
+
+
+PER_L, FASE_L = 1.62, .35; R0, R1 = [round(t * FPS) for t in D['rayos']]; RAYOS = D.get('rayos', [S[17] + .62, S[27] + .30])
 
 
 def voz():
@@ -159,10 +188,10 @@ def main():
     for k in range(1, 30):
         a, b = int(S[k] * SR), int(E[k] * SR); r_ = np.sqrt(np.mean(v[a:b] ** 2)) + 1e-9; q = np.clip((20 * math.log10(ref / r_) - 3.2) * .85, -3., 11.); m = int(.5 * (S[k] + (E[k - 1] if k > 1 else 0)) * SR); g[m:] = db(q)
     v = v * db(20 * np.log10(np.maximum(1e-3, lp(g, 5)))); ev = np.sqrt(lp(v ** 2, 9).clip(0)); ev /= np.percentile(ev[ev > .01], 90); hab = np.clip(lp(np.clip(ev * 1.7, 0, 1), 6), 0, 1); v = v / np.sqrt(np.mean(v[np.abs(ev) > .25] ** 2)) * db(-18.5); v = np.tanh(v * 1.5) / 1.5; v2 = pan(v, 0) / 1.2 * 1.414
-    amb = lluvia() * 1.60 + rodar() * 1.1; lim = limpia(); av = aviso(); ra = radio(); mu, lat = musica(); fx, clic = sucesos()
+    amb = lluvia() * 1.60 + rodar() * 1.1; lim = limpia(); av = aviso(); ra = radio(); mu, lat = musica(); fx, clic = sucesos(); el = lucia(); G = [g / FPS for g in D['golpes']]; hueco = env(T, [(0, 1), (.30, 1), (.33, .5), (.60, 1), (G[0] + .16, 1), (G[0] + .20, .30), (G[1] - .01, .30), (G[1], 1), (G[1] + .16, 1), (G[1] + .20, .14), (G[2] - .01, .14), (G[2], 1), (DUR, 1)])[:, None]
     sil = env(T, [(0, 1), (CLIC - .62, 1), (CLIC - .42, .33), (CLIC + .25, .33), (CLIC + 1.2, .8), (CORTE - .05, 1.), (CORTE, .22), (DUR, .16)])[:, None]          # medio segundo de casi nada antes del clic
     tras = env(T, [(0, 1), (CALLA - .02, 1), (CALLA + .02, .62), (S[25] - .1, .62), (S[25] + .5, 1.75), (S[26] - .2, 1.6), (S[26] + .6, .85), (DUR, 1.)])[:, None]                 # al callarse el aviso todo se encoge; «solo la lluvia…» y sube
-    d = lambda q: db(-q * hab)[:, None]; pistas = dict(ambiente=amb * sil * tras * d(5), limpia=lim * sil * tras * d(4), aviso=av * d(13.), radio=ra * d(9.), musica=mu * 1.2 * d(4), corazon=lat * d(6), sucesos=fx * d(8.) * env(T, [(0, 1), (CLIC - .30, 1), (CLIC - .2, .15), (CLIC + .2, 1.), (DUR, 1)])[:, None] * env(T, [(0, 1), (S[27] - .15, 1), (S[27], .62), (E[27], .62), (E[27] + .12, 1), (DUR, 1)])[:, None], clic=clic, voz=v2)
+    d = lambda q: db(-q * hab)[:, None]; pistas = dict(ambiente=amb * sil * tras * hueco * d(5), limpia=lim * sil * tras * hueco * d(4), aviso=av * d(13.), radio=ra * d(9.), musica=mu * 1.2 * hueco * d(4), corazon=lat * d(6), sucesos=fx * d(8.) * env(T, [(0, 1), (CLIC - .30, 1), (CLIC - .2, .15), (CLIC + .2, 1.), (DUR, 1)])[:, None] * env(T, [(0, 1), (S[27] - .15, 1), (S[27], .62), (E[27], .62), (E[27] + .12, 1), (DUR, 1)])[:, None], clic=clic, ella=el * d(4.), voz=v2)
     fin = env(T, [(0, 0), (.03, 1), (DUR - .25, 1), (DUR, 0)])[:, None]; os.makedirs(os.path.join(RAIZ, 'out', 'pistas'), exist_ok=True); import wave
     def guarda(n, x):
         with wave.open(n, 'wb') as w: w.setnchannels(2); w.setsampwidth(2); w.setframerate(SR); w.writeframes((np.clip(x, -1, 1) * 32767).astype(np.int16).tobytes())
@@ -171,7 +200,7 @@ def main():
     for k, p in pistas.items(): guarda(os.path.join(RAIZ, 'out', 'pistas', k + '.wav'), p)
     guarda(os.path.join(RAIZ, 'out', 'sonido_bruto.wav'), mez)
     q = subprocess.run(['ffmpeg', '-hide_banner', '-i', os.path.join(RAIZ, 'out', 'sonido_bruto.wav'), '-af', 'ebur128=peak=true', '-f', 'null', '-'], capture_output=True, text=True).stderr.split('Summary:')[-1]; I = float(q.split('I:')[1].split('LUFS')[0]); print('bruto', I, 'LUFS'); G = -15 - I
-    subprocess.run(['ffmpeg', '-y', '-v', 'error', '-i', os.path.join(RAIZ, 'out', 'sonido_bruto.wav'), '-af', f'volume={G}dB,alimiter=limit=0.84:attack=2:release=60:level=false', '-ar', '48000', os.path.join(RAIZ, 'out', 'sonido.wav')]); q = subprocess.run(['ffmpeg', '-hide_banner', '-i', os.path.join(RAIZ, 'out', 'sonido.wav'), '-af', 'ebur128=peak=true', '-f', 'null', '-'], capture_output=True, text=True).stderr.split('Summary:')[-1]; print('final', ' '.join(q.split())[:260])
+    subprocess.run(['ffmpeg', '-y', '-v', 'error', '-i', os.path.join(RAIZ, 'out', 'sonido_bruto.wav'), '-af', f'volume={G}dB,alimiter=limit=0.70:attack=2:release=60:level=false', '-ar', '48000', os.path.join(RAIZ, 'out', 'sonido.wav')]); q = subprocess.run(['ffmpeg', '-hide_banner', '-i', os.path.join(RAIZ, 'out', 'sonido.wav'), '-af', 'ebur128=peak=true', '-f', 'null', '-'], capture_output=True, text=True).stderr.split('Summary:')[-1]; print('final', ' '.join(q.split())[:260])
 
 
 if __name__ == '__main__': main()

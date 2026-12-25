@@ -61,10 +61,10 @@ portal = pista(0, [(S[6] - 0.25, 1.55, 1.0), (S[8] - 0.62, 0.34, 0.0),
                    (S[15] + 0.35, 1.15, 1.0), (S[19] - 0.42, 0.36, 0.0),
                    (S[26] - 0.10, 1.10, 1.0), (CLIC + 0.82, 0.34, 0.0)], suave)
 # dentro del espejo: encuadre propio (0 = asiento entero, 1 = la espuma, 2 = hombro y cinta)
-plano = pista(0, [(S[17] - 1.05, 1.3, 0.22), (S[17] + 1.05, 2.2, 1.0), (S[26] - 0.6, 0.2, 0.0)], suave)
+plano = pista(0, [(S[17] + 1.0, 2.3, 1.0), (S[26] - 0.6, 0.2, 0.0)], suave)                         # el asiento entero hasta que pasa el relámpago (hay alguien) y luego, el cojín
 ENC = [(.02, -.015, 58.), (.045, -.215, 37.)]             # encuadres dentro del espejo: (centro x, centro y en tangentes, fov vertical): asiento entero → el cojín hundido
 enx, eny, enf = (ENC[0][k] + (ENC[1][k] - ENC[0][k]) * plano for k in range(3)); _t3 = T >= S[26] - 0.6
-for _v, _m in ((enx, pista(-.02, [(S[26] + 0.6, 2.6, -.055), (CLIC + 0.16, 0.62, .036)], suave)), (eny, pista(.060, [(S[26] + 0.6, 2.6, .085), (CLIC + 0.16, 0.62, .318)], suave)), (enf, pista(57., [(S[26] + 0.6, 2.6, 49.), (CLIC + 0.16, 0.95, 27.)], suave))): _v[_t3] = _m[_t3]          # con Lucía: entera, tirando del cinturón → tras el clic, a su cara
+for _v, _m in ((enx, pista(-.02, [(S[26] + 0.6, 3.6, -.045), (CLIC + 0.14, 0.62, -.066)], suave)), (eny, pista(.025, [(S[26] + 0.6, 3.6, .042), (CLIC + 0.14, 0.62, .328)], suave)), (enf, pista(58., [(S[26] + 0.6, 3.6, 51.5), (CLIC + 0.14, 0.95, 27.)], suave))): _v[_t3] = _m[_t3]          # con Lucía: entera, tirando del cinturón → tras el clic, a su cara
 tam = np.clip(fov / 70, 0.15, 1)                        # de cerca, el pulso de la cabeza se nota más: se rebaja
 quieto = (1 - 0.75 * portal) * tam
 guin += (0.55 * ruido(0.35, 1) + 0.10 * ruido(2.1, 2)) * quieto; cab += (0.38 * np.sin(2 * np.pi * T / 3.4) + 0.32 * ruido(0.5, 3) + 0.10 * ruido(2.6, 4)) * quieto

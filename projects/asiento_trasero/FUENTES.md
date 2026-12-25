@@ -15,4 +15,5 @@ La historia, los personajes, la carretera y las cifras del narrador («ya van on
 | Interior del coche: «Volvo S90 Recharge (Free)», de **lazercar** (sin marca, colores y materiales cambiados) | https://sketchfab.com/3d-models/9462b07c10244fd4a28d86846dc9e3a9 (copia de Objaverse) | CC BY 4.0: citar al autor |
 | Pinos y abetos (`fir_sapling_medium`, `pine_sapling_medium`, `fir_tree_01`…), hierba y matas (`grass_medium_01/02`, `wild_rooibos_bush`…) | https://polyhaven.com | CC0 |
 | Asfalto, grava y tierra (`asphalt_02`, `gravel_road`, `aerial_grass_rock`…) | https://polyhaven.com | CC0 |
-| Manos: cuerpo de MakeHuman con su esqueleto | http://www.makehumancommunity.org | CC0 |
+| Manos (las tuyas y las de Lucía, estiradas): cuerpo de MakeHuman con su esqueleto | http://www.makehumancommunity.org | CC0 |
+| Lucía (cabeza, pelo, vestido, cara a tinta) | hecha aquí: `blender/lucia.py`, `lucia/cara.py`, `tinta.py` | propia |

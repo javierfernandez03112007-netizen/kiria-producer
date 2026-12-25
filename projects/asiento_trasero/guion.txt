@@ -17,25 +17,28 @@ DOS MISTERIOS A LA VEZ: quién va detrás (cap. 5) y quién lo está contando (�
 REGLAS DE LA SERIE
 - Primera persona: la cámara son los ojos de quien conduce, con respiración y giros de cabeza (carretera → espejo → pantalla). Un capítulo = una toma.
   Cada capítulo empieza donde acabó el anterior; unidos son una película de ≈ 5 min.
-- A Lucía NO se la ve: se ve lo que hace (asiento que se hunde, cinta que se tensa, huellas, vaho, dibujo en la pantalla). Nada de sangre ni de sustos con gritos.
+- A LUCÍA SE LA VE (Javi, 25-12 por la noche: «que dé miedo de verdad, que se vea tu personaje animado como anime o un personaje creado por ti ficticio»).
+  Es un dibujo de anime de terror dentro de un coche casi real: pelo negro mojado hasta la cintura, un ojo a la vista, camisón, manos larguísimas. Solo ella está dibujada.
+  Cómo aparece: primero donde nadie mira (reflejos, un relámpago), luego de espaldas a su cara (pelo), y la cara entera solo dos veces por capítulo. Nada de sangre.
+  Su gesto del final del capítulo 1 es un «¡despierta!» mudo: parece un grito para asustar y en el 5 se entiende que quería salvarte.
 - Coche corriente sin marca, con asiento de atrás. Pantalla propia: plano del coche visto desde arriba con los asientos, vista de lo que detecta, mapa.
 - Una pista escondida por capítulo y una frase con «todos» (el narrador sabe demasiado).
 - Reloj del coche: cap. 1 03:09 · cap. 2 03:12 · cap. 3 03:24 · cap. 4 03:31 · cap. 5 03:33.
 - Sonido: lluvia, limpias, motor, pitido y clic de verdad; silencio antes de cada susto. Al final de cada uno, 1 s: «1 de 5 · mañana, a la misma hora».
 
-CAPÍTULO 1 · CLIC (03:09)
-0,0 s  Dos párpados que se abren sobre una luz naranja borrosa, ya pitando; las ruedas pisan la línea del arcén y el volante corrige. PISTA: no es un
-       fundido, son tus ojos: te estabas durmiendo.
-«Vas solo en el coche.»            Carretera de montaña, pinos, lluvia en los faros. «Tu coche dice que no.» → la mirada baja a la pantalla: icono en rojo.
-«…en el asiento de atrás.»         El coche visto desde arriba: los cuatro asientos, el de atrás a la derecha parpadea.
+CAPÍTULO 1 · CLIC (03:09)                       (8 apariciones de Lucía, marcadas con ★)
+0,0 s  ★1 Una chica de pie en mitad de la carretera, con los faros encima. Un parpadeo… y no hay nadie. PISTA: te estabas durmiendo; ella sale cuando se te cierran los ojos.
+«Vas solo en el coche.»            Carretera de montaña, lluvia en los faros. «Tu coche dice que no.» → la mirada baja a la pantalla: icono en rojo.
+«…en el asiento de atrás.»         El coche visto desde arriba: el asiento de atrás a la derecha parpadea.
 «Miras por el espejo…»             Retrovisor: asiento vacío, lluvia roja en la luneta por las luces de atrás.
 «Son las tres y nueve…»            Reloj 03:09; curva y contracurva sin un solo coche.
-«…subes la radio…» «también sube»  Barra de volumen en la pantalla; la del aviso crece sola por encima. LO NUNCA VISTO.
-«…está hundido.»                   Espejo: la espuma del asiento baja sola y se arruga, como con un peso. LO NUNCA VISTO.
-«No te gires…»                     La cabeza empieza a girar y vuelve a la carretera.
-«…se calla. Solo.»                 Icono fuera. Solo limpias y lluvia.
-«…algo que se desliza…»            Espejo: la cinta sale sola del pilar, cruza el asiento vacío y… CLIC. El icono se pone verde.
-«Alguien se acaba de poner…»       La cabeza se gira hacia atrás y corta justo antes de llegar.
+«…subes la radio…» «también sube»  Barra de volumen; la del aviso crece sola por encima. ★2 Entre pitido y pitido, una cara reflejada en el cristal de la pantalla.
+«…está hundido.»                   Espejo: la espuma baja sola, como con un peso. ★3 Relámpago: está sentada, con la cabeza baja; segundo destello: te mira. A oscuras, nadie.
+«No te gires…»                     La cabeza empieza a girar: ★4 una mano larguísima detrás del asiento de al lado, dando golpecitos. Vuelves a la carretera.
+«…se calla. Solo.»                 Icono fuera. Solo limpias y lluvia. ★5 «Solo la lluvia…»: su cara en el parabrisas, detrás de las gotas.
+«…algo que se desliza…»            ★6 Espejo: sentada, el pelo le tapa la cara, y tira muy despacio del cinturón. Relámpago: un ojo. CLIC. Cuatro fotogramas de nada… y levanta la cabeza.
+«Alguien se acaba de poner…»       La pantalla en verde, ★7 con su reflejo. La cabeza se gira hacia atrás.
+Final                              ★8 El coche se apaga y tres golpes de luz la traen: a un metro, a medio y encima, gritando sin voz. Corte a negro con el trueno.
 
 CAPÍTULO 2 · DOS (03:12)
 «En tu coche, alguien…»            Espejo: el cinturón cerrado sobre nadie. «Frenas» → frenazo, luces rojas en el asfalto mojado; puerta, lluvia encima.

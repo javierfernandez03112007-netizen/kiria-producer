@@ -25,6 +25,7 @@ class Dibujo:
         ns = np.dstack([g(n[..., i] * duro, 1.0 * e) for i in range(3)]) / np.maximum(g(duro, 1.0 * e), .15)[..., None]; pli = ss(.34, .78, salto(ns, 1.6 * e)) * duro
         s.linea = np.clip(np.maximum(np.maximum(sil * (.35 + .65 * duro), piel_tela), pli * .85), 0, 1); s.linea = np.clip(g(s.linea, .55 * e) * 1.15, 0, 1) * s.a; s.e = e; s.n = n
         rug = g(s.pelo, .1); s.rug = rug
+    def sitio(s, v): e = v.W / s.W; return s.x0 * e, s.y1 * e, e          # dónde cae en la vista entera
     def guardar(s):
         """Todo lo que necesita pintar(), en 8 bits (la luz, con raíz cuadrada): de 60 MB a menos de 10; borra lo calculado."""
         P = lambda x: cv2.imencode('.png', (np.clip(x, 0, 1) * 255 + .5).astype(np.uint8), [cv2.IMWRITE_PNG_COMPRESSION, 4])[1]; o = {k: P(getattr(s, k)) for k in ('a', 'alb', 'pelo', 'tela', 'linea')}; mx = {}
@@ -38,13 +39,14 @@ class Dibujo:
         s.G = {g: I('G_' + g) ** 2 * m for g, m in q['mx'].items()}; s.h, s.w = s.a.shape; b = s.c.get('borde') or (0, 1, 0, 1); s.W, s.H = s.c['W'], s.c['H']; s.x0, s.y1 = int(b[0] * s.W), s.H - int(b[3] * s.H)
     def luz(s, w):                                          # el cuadro alumbra desde el mismo sitio que la pantalla, y el cielo desde donde la calle: van con ellas
         w = dict(w); w['pantalla'] = np.asarray(w['pantalla']) + (.35 * np.asarray(w['cuadro']) if 'cuadro' not in s.G else 0); w['fuera'] = np.asarray(w['fuera']) + (1.0 * np.asarray(w['cielo']) if 'cielo' not in s.G else 0); return sum(v * np.asarray(w[g], np.float32) for g, v in s.G.items() if max(w[g]) > 1e-6)
-    def pintar(s, w, plano=.80):
-        """→ RGB premultiplicado y alfa."""
+    def pintar(s, w, plano=.80, tela=(.40, .50, .68)):
+        """→ RGB premultiplicado y alfa. tela: el camisón va mojado y azulado, para que con luz roja no parezca piel."""
+        alb = s.alb if tela is None else s.alb * (1 - s.tela[..., None] * (1 - np.array(tela, np.float32)))
         a = np.maximum(s.a, 1e-3)[..., None]; C = s.luz(w) / a; g = lambda x, k: cv2.GaussianBlur(x, (0, 0), k); duro = 1 - s.pelo; e = s.e
         I = C / np.maximum(s.alb, .03); Y = I @ LUM; m = duro * s.a; k = 1.6 * e; Ys = g(Y * m, k) / np.maximum(g(m, k), .02); v = Ys[m > .6]; ref = float(np.percentile(v, 88)) + 1e-6 if len(v) > 50 else 1.
         r = Ys / ref; pi = (1 - s.pelo) * (1 - s.tela); T = .16 + .17 * pi + (.30 - .13 * pi) * ss(.20, .24, r) + (.34 - .04 * pi) * ss(.45, .50, r)          # la piel nunca se apaga del todo: pálida
         + .26 * ss(.86, .93, r); T = T * plano + np.clip(r, 0, 1.3) * (1 - plano); tono = np.stack([g(I[..., i] * m, 9 * e) / np.maximum(g(m, 9 * e), .02) for i in range(3)], -1); tono = tono / np.maximum(tono @ LUM, 1e-6)[..., None]
-        plana = s.alb * tono * (T * ref)[..., None]
+        plana = alb * tono * (T * ref)[..., None]
         Yp = C @ LUM; rp = Yp / ref; br = ss(.030, .055, rp) * .55 + ss(.085, .13, rp) * .9; tp = C / np.maximum(Yp, 1e-6)[..., None]; tp = tp * .6 + tono * .4; pelo = np.array([.0040, .0046, .0072], np.float32) * ref * (tono * .5 + .5) + tp * (br * .072 * ref)[..., None]
         o = plana * duro[..., None] + pelo * s.pelo[..., None]; L = (s.linea * (1 - s.pelo * (1 - .45 * ss(.55, .95, s.a))))[..., None]; o = o * (1 - L * .94) + L * np.array([.0030, .0030, .0050], np.float32) * ref * .5
         return np.dstack([o * s.a[..., None], s.a])

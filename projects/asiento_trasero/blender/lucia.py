@@ -202,6 +202,7 @@ def acercar_correa(D, cam, m=.075):
 
 # ---------------------------------------------------------------- cálculo: ella sola (con todo lo demás como recorte), cada luz aparte y lo que hace falta para la tinta
 def preparar(s):
+    c = s.cycles; c.max_bounces, c.diffuse_bounces, c.glossy_bounces, c.transmission_bounces, c.transparent_max_bounces = 2, 1, 1, 1, 6          # la tinta deja tres o cuatro tonos planos: con un rebote sobra
     vl = s.view_layers[0]; vl.use_pass_z = True; vl.use_pass_normal = True
     if 'quien' not in [a.name for a in vl.aovs]: a = vl.aovs.add(); a.name = 'quien'; a.type = 'VALUE'
     for ob in bpy.data.objects:
@@ -223,11 +224,12 @@ def calcular(v, s, dir_, escala, spp, borde=None, extra=None, grupos=('pantalla'
 VF = dict(tipo='persp', loc=E.OJO, guin=140.5, cab=-13., fov=76, res=(1240, 1960), spp=16, ocultar=['SteeringWheel_', 'Mano', 'Manga'])        # tu mirada al final del giro
 VD = dict(tipo='persp', loc=E.OJO, guin=99., cab=-13., fov=46, res=(1200, 1200), spp=24, ocultar=['SteeringWheel_', 'Mano', 'Manga'])               # el respaldo del copiloto, cuando casi te giras
 def encima(Lu, dist=.36, g=136., c=-11., gc=(-2., 0., 16.), gesto='grito', abre=.040, pasos=420, inc=48., resp=0., agarra=1.):
-    """Se ha echado hacia delante entre los asientos: la cabeza a «dist» metros de tus ojos y una mano agarrada a tu respaldo."""
+    """Se ha echado hacia delante entre los asientos: la cabeza a «dist» metros de tus ojos."""
     o = np.array(E.OJO, float); d = np.array(E.direccion(g, c), float); at = o + d * dist; yaw = math.degrees(math.atan2(-d[0], d[1])); pit = -math.degrees(math.asin(-d[2])); gc_ = (gc[0] + pit, gc[1] + yaw, gc[2]); R = rot((0, 0, 1), gc_[1]) @ rot((1, 0, 0), gc_[0]) @ rot((0, 1, 0), gc_[2]); at = at + R @ ATLAS + R @ A3(0, .060, .02)
     GR = rot((0, 0, 1), yaw * .55) @ rot((1, 0, 0), inc); b = A3(X0, 1.022, 1.046); Lu.G = (GR, at - R @ A3(0, -.012, 0) + np.array([-d[0], -d[1], 0]) * -.085 + A3(0, 0, -.085) - GR @ b); hd = Lu.G[0] @ HOM[1] + Lu.G[1]
-    Lu.manual = [(hd + A3(-.10, .10, -.42), (0, -.2, -1), (1, 0, 0), [(20, 25, 15)] * 4, (5, 8, 6), (-.3, .3, 0)), (A3(.196, .222, 1.112), (.30, -.95, .06), (.95, .30, 0), [(52 * agarra, 38, 22), (55 * agarra, 41, 22), (58 * agarra, 43, 24), (62 * agarra, 45, 26)], (0, 6, 4), (-.15, .45, -.6))]
+    Lu.manual = [(hd + A3(-.10, .10, -.42), (0, -.2, -1), (1, 0, 0), [(20, 25, 15)] * 4, (5, 8, 6), (-.3, .3, 0)), (hd + A3(.12, .10, -.42), (0, -.2, -1), (-1, 0, 0), [(20, 25, 15)] * 4, (5, 8, 6), (.3, .3, 0))]
     Lu.pose(.0, gc_, gesto, resp=resp, pasos=pasos, cab_pos=at, abre=abre)
+    for n in ('LuciaManoD', 'LuciaManoI'): bpy.data.objects[n].hide_render = True          # solo la cara en la oscuridad: con una mano al lado daba menos miedo
 FINAL = [dict(dist=.60, g=138.0, c=-11.5, gc=(24., -4., -9.), gesto='mira', abre=.017), dict(dist=.58, g=138.0, c=-11.7, gc=(21., -3., -11.), gesto='mira', abre=.020),          # tres golpes de luz, cada vez más cerca
          dict(dist=.42, g=137.0, c=-11.2, gc=(19., 0., 9.), gesto='mira', abre=.034), dict(dist=.40, g=136.8, c=-11.2, gc=(17., 0., 12.), gesto='mira', abre=.036),
          dict(dist=.300, g=135.8, c=-10.6, gc=(-1., 0., 15.), gesto='grito', abre=.040), dict(dist=.275, g=135.6, c=-10.6, gc=(-3., 0., 18.), gesto='grito', abre=.041), dict(dist=.258, g=135.6, c=-10.8, gc=(-4., 1., 21.), gesto='grito', abre=.042),
@@ -263,7 +265,7 @@ if __name__ == '__main__':
     if a[0] == 'cara':                                      # cara i|todas escala muestras: los estados del final
         D = T.Detras(); D.A.hundir(1.); T.ocultar(VF); D.cinta(1.); preparar(D.s); esc, spp = float(a[2]), int(a[3])
         for i in (range(len(FINAL)) if a[1] == 'todas' else [int(x) for x in a[1].split(',')]):
-            Lu = Lucia(); encima(Lu, **FINAL[i]); preparar(D.s); t = calcular(VF, D.s, os.path.join(LU, f'f{i}'), esc, spp); print(f'CARA {i} {t:.1f} s · total {time.time() - t0:.1f}', flush=True)
+            Lu = Lucia(); encima(Lu, **FINAL[i]); preparar(D.s); t = calcular(VF, D.s, os.path.join(LU, f'f{i}'), esc, spp, extra=dict(FINAL[i])); print(f'CARA {i} {t:.1f} s · total {time.time() - t0:.1f}', flush=True)
     if a[0] == 'sim':
         Lu = Lucia(); simular(Lu, json.load(open(os.path.join(P0, 'out', 'linea.json')))); print(f'SIM {time.time() - t0:.1f} s', flush=True)
     if a[0] == 'espejo':                                    # espejo escala muestras [f0 f1]: los estados que falten (varios procesos a la vez: cada uno coge el suyo)
@@ -304,7 +306,7 @@ if __name__ == '__main__':
                 for k, x in enumerate((-.55, .55)): l = bpy.data.lights.new(f'Faros{k}', 'AREA'); l.energy = 260.; l.size = .5; o = bpy.data.objects.new('Faros' if k == 0 else 'Faros1', l); bpy.context.scene.collection.objects.link(o); o.location = (X0 + x * 1.4, -5., .30); o.rotation_euler = (Vector((X0, 1., .5)) - o.location).to_track_quat('-Z', 'Y').to_euler(); o.lightgroup = 'fuera'
             V = dict(tipo='persp', loc=Vector((X0 + .10, -5.6, .80)), a=Vector((X0, 1., .42)), fov=17.5, res=(760, 1300), spp=24); preparar(D.s); t = calcular(V, D.s, os.path.join(LU, f'p{i}'), esc, spp, grupos=('fuera',)); print(f'PIE {i} {t:.1f} s', flush=True)
     if a[0] == 'retrato':                                   # retrato escala muestras: su cara de frente, sin coche delante (para los reflejos en los cristales)
-        D = T.Detras(); Lu = Lucia(); Lu.manual = [(A3(X0 - .075, .640, .690), (.34, -.90, -.16), (0, 0, -1.), [(14, 22, 14)] * 4, (4, 8, 6), (-.25, -.05, -.4)), (A3(X0 + .085, .655, .692), (-.34, -.90, -.16), (0, 0, -1.), [(16, 24, 14)] * 4, (4, 8, 6), (.25, -.05, -.4))]; Lu.pose(0., (4., 0., 7.), 'mira', pasos=420, abre=.036); C = Lu.C; V = dict(tipo='persp', loc=Vector(C + A3(.02, -.85, .05)), a=Vector(C + A3(0, 0, -.055)), fov=30, res=(1000, 1300), spp=24); preparar(D.s)
+        D = T.Detras(); Lu = Lucia(); Lu.manual = [(A3(X0 - .075, .640, .690), (.34, -.90, -.16), (0, 0, -1.), [(14, 22, 14)] * 4, (4, 8, 6), (-.25, -.05, -.4)), (A3(X0 + .085, .655, .692), (-.34, -.90, -.16), (0, 0, -1.), [(16, 24, 14)] * 4, (4, 8, 6), (.25, -.05, -.4))]; Lu.pose(0., (21., 0., 7.), 'mira', pasos=420, abre=.036); C = Lu.C; V = dict(tipo='persp', loc=Vector(C + A3(.02, -.85, .05)), a=Vector(C + A3(0, 0, -.055)), fov=30, res=(1000, 1300), spp=24); preparar(D.s)
         for ob in bpy.data.objects:
             if ob.type == 'MESH' and not ob.name.startswith('Lucia'): ob.is_holdout = False; ob.visible_camera = False
         t = calcular(V, D.s, os.path.join(LU, 'retrato'), float(a[1]), int(a[2])); print(f'RETRATO {t:.1f} s', flush=True)
