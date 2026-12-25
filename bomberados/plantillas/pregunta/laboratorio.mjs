@@ -1,6 +1,6 @@
 // LABORATORIO: carga la escena UNA vez (≈ 4–8 s) y saca varios fotogramas, con cambios al vuelo entre uno y otro (tono, luces, materiales…), para
 // comparar sin recargar. uso: PROJ=projects/<p> node bomberados/plantillas/pregunta/laboratorio.mjs <salida> <PR> '[{"n":"a","t":0.5,"js":""},…]'
-// INI='window.SS=2;' pone variables antes de cargar. PR: 1 = 1080×1920, 0.5 = la mitad. Los tiempos que imprime son orientativos (la GPU es la CPU).
+// INI='window.SS=2;' pone variables antes de cargar. PAG=_prueba_x.html carga otra página de la carpeta web (por defecto, index.html). PR: 1 = 1080×1920, 0.5 = la mitad. Los tiempos que imprime son orientativos (la GPU es la CPU).
 import { chromium } from '/opt/node-tools/node_modules/playwright/index.mjs';
 import fs from 'fs'; import path from 'path'; import http from 'http';
 const [out, pr, lista] = process.argv.slice(2), root = path.resolve(new URL('../../..', import.meta.url).pathname), P = process.env.PROJ;
@@ -13,7 +13,7 @@ const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftsha
 const pg = await b.newPage({ viewport: { width: 1080, height: 1920 }, deviceScaleFactor: Number(pr) });
 await pg.addInitScript(`window.PR=${pr};${process.env.INI || ''}`); pg.setDefaultTimeout(300000);
 pg.on('console', m => { if (m.type() === 'error' || m.text().startsWith('ERROR') || m.text().startsWith('>')) console.log('[page]', m.text().slice(0, 300)); }); pg.on('pageerror', e => console.log('[pageerror]', e.message));
-const t0 = Date.now(); await pg.goto(`http://127.0.0.1:${srv.address().port}/${P}/web/index.html`); await pg.waitForFunction(() => window.ready === true || window.failed, null, { timeout: 280000 });
+const t0 = Date.now(); await pg.goto(`http://127.0.0.1:${srv.address().port}/${P}/web/${process.env.PAG || 'index.html'}`); await pg.waitForFunction(() => window.ready === true || window.failed, null, { timeout: 280000 });
 console.log('carga', ((Date.now() - t0) / 1000).toFixed(1), 's', await pg.evaluate(() => window.failed || ''));
 for (const x of JSON.parse(lista)) {
   if (x.js) await pg.evaluate(x.js);
