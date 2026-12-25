@@ -101,7 +101,7 @@ def espejo():
     return u
 
 
-def montar(faros=True):
+def montar(manos_=True):
     bpy.ops.wm.open_mainfile(filepath=os.path.join(P, 'out', 'coche.blend'))
     s = bpy.context.scene; s.render.engine = 'CYCLES'; s.cycles.device = 'CPU'
     n = espejo()
@@ -119,6 +119,8 @@ def montar(faros=True):
     # testigo del cinturón en la moldura negra del techo, encima del retrovisor (el dibujo del icono lo pone montar.py)
     c = Vector((-0.005, -0.4125, 1.3245)); nn = Vector((0.0, 0.72, -0.69)).normalized(); a1 = Vector((1, 0, 0)); a2 = nn.cross(a1); c += nn * 0.0015
     luz_malla('LuzAviso', [tuple(c + a1 * sx * 0.010 + a2 * sy * 0.0055) for sx, sy in ((-1, -1), (1, -1), (1, 1), (-1, 1))], [(0, 1, 2, 3)], gauss({'k': 1.0, 0: (0, 9.0)}), 'aviso')
+    if manos_:                                     # quien conduce: manos, mangas y rodillas
+        sys.path.insert(0, AQUI); import manos; manos.poner(s)
     w = bpy.data.worlds.new('noche'); s.world = w; w.use_nodes = True; b = w.node_tree.nodes['Background']; b.inputs[0].default_value = (1, 1, 1, 1); b.inputs[1].default_value = 1.0
     w.lightgroup = 'cielo'
     vl = s.view_layers[0]
@@ -138,9 +140,9 @@ def montar(faros=True):
 # ---------------------------------------------------------------- vistas
 VISTAS = {
     # desde los ojos: todo el salpicadero, la luna, el espejo y el lado del copiloto (sin el volante, que gira aparte)
-    'general': dict(tipo='pano', loc=OJO, guin=(-42, 80), cab=(-62, 36), ppg=20, spp=40, ocultar=['SteeringWheel_']),
-    'lado': dict(tipo='pano', loc=OJO, guin=(74, 178), cab=(-52, 40), ppg=11, spp=48, ocultar=['SteeringWheel_']),
-    'volante': dict(tipo='persp', loc=OJO, guin=0, cab=-37, fov=58, res=(1500, 1400), spp=48, solo=['SteeringWheel_', 'Mano', 'Manga']),
+    'general': dict(tipo='pano', loc=OJO, guin=(-42, 80), cab=(-62, 36), ppg=20, spp=40, ocultar=['SteeringWheel_', 'Mano', 'Manga']),
+    'lado': dict(tipo='pano', loc=OJO, guin=(74, 178), cab=(-52, 40), ppg=11, spp=48, ocultar=['SteeringWheel_', 'Mano', 'Manga']),
+    'volante': dict(tipo='pano', loc=OJO, guin=(-58, 60), cab=(-78, -8), ppg=22, spp=44, solo=['SteeringWheel_', 'Mano', 'Manga']),
     'pantalla': dict(tipo='persp', loc=OJO, guin=29.3, cab=-24.4, fov=30, res=(1000, 1500), spp=48, ocultar=['SteeringWheel_']),
     'retrovisor': dict(tipo='persp', loc=OJO, guin=43.9, cab=5.5, fov=27, res=(1600, 1300), spp=48, ocultar=['SteeringWheel_']),
     # la mirada «dentro» del espejo: el asiento de atrás a la derecha (se monta del revés, como en un espejo)
@@ -169,13 +171,16 @@ def camara(s, v):
     return o, W, H
 
 
-def salida(s, nombre, dir_):
+def salida(s, nombre, dir_, grupos=None, rapido=False):
     """Compositor: cada grupo de luz limpio de ruido por separado → un EXR por grupo."""
     t = bpy.data.node_groups.new('C', 'CompositorNodeTree'); s.compositing_node_group = t; N, L = t.nodes, t.links
     rl = N.new('CompositorNodeRLayers'); f = N.new('CompositorNodeOutputFile'); f.directory = dir_; f.file_name = ''
     f.format.media_type = 'IMAGE'; f.format.file_format = 'OPEN_EXR'; f.format.color_depth = '16'; f.format.exr_codec = 'DWAA' if 'DWAA' in [e.identifier for e in f.format.bl_rna.properties['exr_codec'].enum_items] else 'ZIP'
-    for g in GRUPOS:
-        d = N.new('CompositorNodeDenoise'); L.new(rl.outputs['Combined_' + g], d.inputs['Image']); L.new(rl.outputs['Denoising Albedo'], d.inputs['Albedo']); L.new(rl.outputs['Denoising Normal'], d.inputs['Normal'])
+    for g in grupos or GRUPOS:
+        d = N.new('CompositorNodeDenoise')
+        if rapido:                                  # sin limpiar antes las guías: 5 veces más rápido y, a oscuras, igual
+            d.inputs['Prefilter'].default_value = 'None'; d.inputs['Quality'].default_value = 'Balanced'
+        L.new(rl.outputs['Combined_' + g], d.inputs['Image']); L.new(rl.outputs['Denoising Albedo'], d.inputs['Albedo']); L.new(rl.outputs['Denoising Normal'], d.inputs['Normal'])
         f.file_output_items.new('RGBA', g); L.new(d.outputs[0], f.inputs[g])
     f.file_output_items.new('FLOAT', 'alfa'); L.new(rl.outputs['Alpha'], f.inputs['alfa'])
     for a in ('m_espejo', 'm_pantalla', 'm_cuadro'):
