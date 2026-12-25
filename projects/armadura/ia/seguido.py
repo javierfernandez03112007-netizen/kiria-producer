@@ -618,8 +618,7 @@ def retrasa(s):
 
 
 def haz(sal, musica=True):
-    M2.SUYO = M2.SUYO.replace('_2.mp3', '_3.mp3')
-    M2.HUECOS = [(retrasa(a), retrasa(b), q) for a, b, q in M2.HUECOS]
+    M2.SUYO = M2.SUYO.replace('_2.mp3', '_4.mp3')
     M2.SUBE, M2.ARCO = (([retrasa(v) for v in q[0]], q[1]) for q in (M2.SUBE, M2.ARCO))
     ts = trozos()
     with Pool(4) as pool:

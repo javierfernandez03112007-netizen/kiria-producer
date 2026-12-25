@@ -26,3 +26,7 @@ puede usar (silencian el vídeo): se compone **una propia con el mismo espíritu
   de la música por tramos, +8 al empezar), `ARCO` (dB del conjunto) y `HUECOS` (un instante de aire antes de los dos golpes mayores). Objetivo que funcionó: golpes de 4 a 12 dB por encima de la música y 4–5 dB más de volumen al final que al principio.
 - **Alargar una espera:** se mete un compás entero (o los pulsos que hagan falta) en la partitura y en la imagen a la vez, así lo de después sigue a tempo (`VERSIONES[3]`: la segunda parte va anclada en `tb`). En la espera, los efectos
   a −18 dB o menos, un latido por pulso y una nota sin melodía que crece de −25 a −16 dB; 0,09 s de silencio y entra la luz. Si los efectos se quedan a su nivel normal, no hay tensión: se mide por medio segundo.
+- **Un compás de aire en mitad del clímax** (`VERSIONES[4]`, `espacio`): al salir a la estratosfera se callan los tambores y el metal y queda el coro, la cuerda alta, el arpa y una trompa lejana sobre un acorde ancho con séptima mayor (asombro);
+  en los dos últimos pulsos, un redoble que vuelve a empujar. El picado de después pega el doble. Armonía: Sib (despega) → Mib (el planeta) → Fa (se lanza) → Sol (aterriza).
+- **Efectos que no están en la biblioteca** (`projects/armadura/ia/efectos.py`, con números y sin derechos): arcos eléctricos (chasquidos de medio milisegundo en ráfagas + zumbido de 100 Hz), chispazo, subida por nubes, aire de altura,
+  algo que llega de lejos, algo que pasa rozando (el tono baja justo al cruzar) y caída con el viento cortado al tocar el suelo.

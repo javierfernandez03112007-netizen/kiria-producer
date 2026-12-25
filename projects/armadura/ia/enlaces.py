@@ -62,6 +62,20 @@ def rellena(im, falta):
     return r
 
 
+def alisa(im, falta, n=900):
+    """Rellena una zona pequeña con la piel más lisa que une su borde (Laplace): solo mira lo que tiene pegado."""
+    y, x = np.where(falta)
+    a, b, c, d = max(0, y.min() - 2), y.max() + 3, max(0, x.min() - 2), x.max() + 3
+    r, m = im[a:b, c:d].copy(), falta[a:b, c:d]
+    r[m] = np.median(r[cv2.dilate(m.astype(np.uint8), np.ones((3, 3), np.uint8)).astype(bool) & ~m], 0)
+    k = np.float32([[0, .25, 0], [.25, 0, .25], [0, .25, 0]])
+    for _ in range(n):
+        r[m] = cv2.filter2D(r, -1, k, borderType=cv2.BORDER_REPLICATE)[m]
+    im = im.copy()
+    im[a:b, c:d] = r
+    return im
+
+
 class Enlace:
     f0 = f1 = 0
     chispas = ()
@@ -377,10 +391,10 @@ class Baja(Enlace):
     f0, f1 = 211, 229
     CODO3, MU3 = np.float64([180, 1350]), np.float64([765, 540])           # codo y muñeca en n3
     CODO6, MU6 = np.float64([870, 1290]), np.float64([945, 1605])           # los mismos, colgando, en n6
-    HUECO = [(800, 1150), (985, 1130), (1090, 1260), (1090, 1930), (800, 1930), (800, 1560), (770, 1330)]
+    HUECO = [(770, 1130), (985, 1130), (1090, 1260), (1090, 1930), (770, 1930), (735, 1560), (725, 1330)]
 
     def muestras(s, f, E):
-        return 6 if f < 213 else 22 if f < 223 else 14 if f < 226 else 5
+        return 6 if f < 212 else (44 if E > .5 else 20) if f < 223 else 20 if f < 226 else 5
 
     def hueco(s):
         m = np.zeros((H, W), np.uint8)
@@ -422,9 +436,10 @@ class Baja(Enlace):
             c = S.indices('d3')[0]
             m = mate.lee('n3_p', int(np.clip(round(c[min(len(c) - 1, f - 165)]), 60, 72)))[..., None]
             peq = lambda z: cv2.resize(z, (W // 4, H // 4), interpolation=cv2.INTER_AREA)
-            g = np.clip(cv2.dilate(peq(m[..., 0]), np.ones((7, 7), np.uint8)) * 1.6, 0, 1)
-            fondo = cv2.resize(rellena(peq(lin), g), (W, H), interpolation=cv2.INTER_LINEAR)          # el haz de luz de detrás, sin el hueco del brazo
-            g = cv2.resize(g, (W, H), interpolation=cv2.INTER_LINEAR)[..., None]
+            g = np.clip(cv2.dilate(peq(m[..., 0]), cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (41, 41))) * 1.6, 0, 1)
+            fondo = cv2.resize(cv2.GaussianBlur(rellena(peq(lin), g), (0, 0), 8), (W, H), interpolation=cv2.INTER_LINEAR)          # el haz de luz de detrás, sin el hueco del brazo
+            g = cv2.resize(cv2.GaussianBlur(g, (0, 0), 7), (W, H), interpolation=cv2.INTER_LINEAR)[..., None]
+            g = np.clip((g - .35) / .6, 0, 1)
             return np.dstack([lin * m, m]).astype(np.float32), (lin * (1 - g) + fondo * g).astype(np.float32)
         cap, fondo = s.guarda(('n3', f), hace, 2)
         c3, z3, g3 = S.camara('d3', min(t, 225), np.zeros(2))
@@ -454,7 +469,7 @@ class Estratos(Enlace):
     SALE, ABRE, LLEGA, GIRA, PASA, CAE = 850, 885, 905, 945, 976.5, 992
     YH = 900
     chispas = [('ascuas', 846 / FPS, 853 / FPS, 26, 3)]
-    SUELTA = [(18, 612, 415, 20, 66), (22, 606, 428, 26, 76), (26, 592, 452, 38, 90), (30, 585, 480, 50, 96), (33, 580, 486, 96, 96), (37, 576, 490, 130, 104), (41, 582, 495, 130, 104)]
+    SUELTA = [(18, 612, 415, 20, 50), (22, 606, 428, 24, 60), (26, 592, 452, 32, 66), (30, 585, 480, 38, 68), (33, 580, 486, 50, 70), (37, 576, 488, 66, 70), (40, 578, 488, 66, 70)]
 
     def __init__(s, S):
         super().__init__(S)
@@ -507,14 +522,19 @@ class Estratos(Enlace):
             fon = cv2.warpAffine(s.plano(), T, (W, H), flags=cv2.INTER_LINEAR | cv2.WARP_INVERSE_MAP, borderMode=cv2.BORDER_REPLICATE)
             m = m[..., None]
             luz = (lin - fon) * (1 - m)
-            if 18 <= c <= 41:                               # una llama suelta que se inventó la IA encima de su espalda: no se suma
+            if 18 <= c < 40:                                # una llama suelta que se inventó la IA encima de su espalda: no se suma (luego se funde con los chorros)
                 x, y, rx, ry = (float(np.interp(c, *zip(*[(p[0], p[i]) for p in s.SUELTA]))) for i in (1, 2, 3, 4))
                 X, Y = luces.rejilla(W, H, 1)
-                d = np.sqrt(((X - x) / rx) ** 2 + ((Y - y) / np.where(Y < y, 1.6 * ry, ry)) ** 2)
-                q = (np.clip((1.5 - d) / .5, 0, 1) * min(1, (c - 18) / 2, (41 - c) / 2)).astype(np.float32)
-                nada = np.maximum(q, np.clip(m[..., 0] * 1.5, 0, 1))                                  # ni la llama ni él: lo de alrededor
+                d = np.sqrt(((X - x) / rx) ** 2 + ((Y - y) / np.where(Y < y, 1.5 * ry, ry)) ** 2)
+                q = (np.clip((1.5 - d) / .5, 0, 1) * min(1, (c - 18) / 2, (40 - c) / 2)).astype(np.float32)
                 peq = lambda z: cv2.resize(z, (W // 4, H // 4), interpolation=cv2.INTER_AREA)
-                luz = luz * (1 - q[..., None]) + cv2.resize(rellena(peq(luz.astype(np.float32)), peq(nada)), (W, H), interpolation=cv2.INTER_LINEAR) * (q * (1 - m[..., 0]))[..., None]
+                cie = cv2.resize(alisa(peq(luz.astype(np.float32)), peq(d.astype(np.float32)) < 1.5), (W, H), interpolation=cv2.INTER_LINEAR)
+                luz = luz + (np.minimum(luz, cie) - luz) * q[..., None]                              # solo quita luz, nunca pone
+            # lo que va con él (chorros y halo) y lo que es del cielo del clip, que entra despacio
+            peq = lambda z: cv2.resize(z, (W // 8, H // 8), interpolation=cv2.INTER_AREA)
+            z = cv2.GaussianBlur(np.maximum(cv2.dilate(peq(m[..., 0]), np.ones((13, 13), np.uint8)), np.clip(peq(luz.max(2)) / .05 - .4, 0, 1)), (0, 0), 5)
+            suyo = cv2.resize(np.clip(z * 1.5, 0, 1), (W, H), interpolation=cv2.INTER_LINEAR)[..., None]
+            luz = np.dstack([luz, suyo])
             return np.dstack([lin * m, m]).astype(np.float32), luz.astype(np.float32), T
         return s.guarda(('h', round(c, 2)), hace, 3)
 
@@ -669,12 +689,12 @@ class Estratos(Enlace):
             col = np.float32([.066, .035, .0195]) * lum
             luz = s.farol(t, E, w, h)
             r = r * (1 - nie * borde * .96) + (col + luz * .4) * (nie * borde)
-        if t < 905:
+        if t < 912:
             gan = .55 + 1.5 * entre(sub, .8, ab) ** 2 + 5 * s.farol(t, E, w, h)
             for n, v, ini, al in (('lejos', .45, .45, .82), ('cerca', 1.2, .70, .80)):
-                a = al * suave(entre(sub, ini, ini + .8))
-                if a > 0:                                   # la cima llega arriba del todo al abrirse
-                    r = s.muro(r, n, (sub - ab - .22) * v * H, False, a, gan, E, w, h)
+                a = al * suave(entre(sub, ini, ini + .8)) * (1 - suave(entre(t, 891, 911)))
+                if a > 0:                                   # la cima llega arriba del todo al abrirse; luego se hunde y quedan las nubes del planeta
+                    r = s.muro(r, n, (sub - ab - .22) * v * H + 700 * suave(entre(t, 888, 911)), False, a, gan, E, w, h)
         return r + s.farol(t, E, w, h) * .55
 
     def muro(s, r, nom, y, abajo, a, gan, E, w, h):
@@ -760,8 +780,11 @@ class Estratos(Enlace):
         if pasa > 0:                                        # desenfocado de tan cerca
             sg = min(30, 1.1 * pasa ** 1.6) * E
             a = cv2.GaussianBlur(a, (0, 0), sg) if sg > .5 else a
-        l = s.lleva(luz, m, w, h) * suave(entre(e, .05, .4))
-        l = np.maximum(l, np.minimum(l, 0) * suave(entre(e, .85, 1)))         # lo que el fondo tenía de más solo se resta cuando está en su sitio exacto
+        l = s.lleva(luz, m, w, h)
+        l, su = l[..., :3], l[..., 3:]
+        cl = suave(entre(t, 905.5, 930))                    # las nubes del clip, más definidas que las del fondo limpio: entran poco a poco
+        l = l * (su + (1 - su) * cl) * suave(entre(e, .05, .4))
+        l = np.maximum(l, np.minimum(l, 0) * max(cl, suave(entre(t, 903, 912))))         # lo que el fondo tenía de más solo se resta cuando está en su sitio exacto
         r = np.maximum(r + l * (1 - pasa / 8 if pasa < 8 else 0), 0)
         r = r * (1 - a[..., 3:] * g) + a[..., :3] * g
         return r

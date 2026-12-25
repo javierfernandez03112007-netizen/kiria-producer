@@ -55,6 +55,22 @@ Javi: «algo igual pero sin cortes y sin caras exageradas mías» y «que no hay
 - **La espera antes de lo importante:** Javi pidió 2 s con la máscara cerrada antes de enseñar el interior. Casi quieta, pero viva: la cámara se acerca, un reflejo recorre la visera, latido y una nota que crece.
 - **Para el próximo vídeo, pedirlo así desde el principio:** encadenar los clips (la foto final de uno es la inicial del siguiente) y que la cámara siga moviéndose en la misma dirección al pasar de uno a otro.
 
+## Que no se note ni una unión (VÉRTEBRA 4, 25-12-2026)
+Javi: «necesito que no haya cortes entre sesiones y que sea fluido», «que desaparezca del plano y luego se muestre en la estratosfera», «que le toque el dedo, haya una chispa grande y empiece a colocarse, pero en transición». También
+sin gastar: con los mismos clips. Plantilla: `planos4.py` (tomas), `enlaces.py` (uniones con capas propias) y las piezas sueltas de abajo.
+- **Lo que delata: ver dos cuerpos a la vez.** Una unión en la que él sale por un lado y vuelve a entrar por el otro se nota siempre. En su lugar:
+  1. **La cámara le da la vuelta** (de frente → espalda → pecho): él siempre en el centro y del mismo tamaño, piezas sueltas cruzando por delante a distintas distancias (`cortejo`) y una muy cerca que tapa el cambio (`telon`).
+  2. **La misma parte del cuerpo se convierte en la de la toma siguiente** (`enlaces.Baja`): el brazo ya puesto baja, gira por el codo y acaba, al píxel, siendo el que le cuelga en el otro clip.
+  3. **Una toma larga en vez de tres.** Mejor un solo clip hacia delante con la cámara acercándose y alejándose que saltar dentro del mismo clip. Lo que falte (piezas que llegan) se añade por detrás de él con su recorte (`Tormenta`).
+  4. **Un suceso con luz justo encima del cambio** (`enlaces.Toque`): el toque, los rayos y el fogonazo caen en el punto exacto en que un clip pasa a ser el otro, con las dos figuras colocadas en el mismo sitio.
+- **Recortes de persona:** `mate.py` (BiRefNet lite, MIT, gratis, 6–10 s por fotograma). Con la persona, el fondo y la luz de los chorros por separado se puede mover cada cosa a su ritmo.
+- **Salir y volver a aparecer** (`enlaces.Estratos`): él se va por arriba y NO se le sigue; la cámara sube sola (columna de polvo → nubes → silencio) y sale al planeta; él llega desde el horizonte como una luz que crece. Ese medio segundo
+  sin él es lo que da el tamaño.
+- **Fondo limpio sacado del propio clip** (`alinea.py` + `fondo_vuelo.py`): se alinean los fotogramas por las nubes y en cada píxel se queda lo más oscuro. El planeta, las estrellas y el amanecer son código (`planeta.py`).
+- **Quitar una luz que sobra en el cielo:** no se borra ni se rellena con el promedio (sale una bola gris): se alisa solo ese trozo con lo que tiene pegado (`alisa`) y nunca se añade luz, solo se quita.
+- **Al pasar del fondo limpio al clip, despacio** (un segundo): si entra de golpe, las nubes dan un salto.
+- **Antes de montar, ver el vídeo entero en pequeño** (270 px, ≈ 3 min) y mirar cada unión fotograma a fotograma: ahí se ve todo.
+
 ## Qué modelo para qué (precios del 24-12-2026, cuenta de Javi)
 | Para | Modelo | Precio |
 |---|---|---|

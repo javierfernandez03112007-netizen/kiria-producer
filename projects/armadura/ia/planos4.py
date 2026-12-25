@@ -1,6 +1,6 @@
 # La toma única: tomas (qué clip, a qué ritmo y dónde mira la cámara) y uniones (cómo se pasa de una a otra). Lo ejecuta seguido.py. Todo en fotogramas; un pulso de la música = 15.
-# Golpes grandes en los mismos sitios que la versión 2 hasta el casco: 45, 165 (guante), 225, 285, 345, 405, 465, 525, 585, 645 (casco). Luego la máscara se queda cerrada 2 s (Javi, 24-12) y todo va 45 más tarde:
-# 705 (luz dentro), 735 (visera), 825 (despegue), 945 (aterriza), 975–1010 (rótulo).
+# Golpes grandes: 45, 165 (el guante le toca el dedo), 225, 285, 345, 405, 465, 525, 585, 645 (casco). Luego la máscara se queda cerrada 2 s (Javi, 24-12): 705 (luz dentro), 735 (visera), 825 (despegue).
+# Versión 4 (Javi, 25-12: sin cortes, que desaparezca al despegar y salga en la estratosfera): 844 ya no se le ve, 885 sale de las nubes y está el planeta, 945 se lanza, 1005 aterriza, 1035–1070 rótulo.
 # Caras: en n6 (hasta el 44), n4 (hasta el 86) y n8 (17–57) aprieta los dientes; ahí la cámara va pegada al metal y su cara queda fuera de cuadro.
 AV, CE, RO, GA = M2.AV, M2.CE, M2.RO, M2.GA
 CH, GO, LU, FO = M2.CH, M2.GO, M2.LU, M2.FO
@@ -71,7 +71,7 @@ toma('d2', 'n2_p.mp4', 60, 165, [(0, 30, 28), (30, 66, 26, True), (66, 100, 24, 
           (80, RO + 'servo', -12, 1.1), (95, AV + 'whoosh', -4, 1.15, .36)], vibra=(1.2, 5.0))
 
 toma('d3', 'n3_p.mp4', 165, 225, [(0, 0, 5), (0, 1, 2), (1, 6, 3), (6, 20.4, 5), (20.4, 59, 30, True), (59, 72, 15)], [(0, 520, 930, 1.17, -2.2), (15, 525, 930, 1.12, -1.3), (45, 548, 930, 1.08, .7), (60, 540, 930, 1.10, 1.3)],
-     son=metal(0, 0, .60) + [(0, GO, 0, .50), (0, AV + 'whoosh_largo', -8, .65), (4, RO + 'despiece', -10, 1.10)] + metal(15, -1, .78)
+     son=[(0, AV + 'impacto', -2, .45), (0, GO, 0, .50), (0, AV + 'whoosh_largo', -8, .65), (5.5, RO + 'despiece', -5, 1.10), (5.5, CE + 'clunk', -4, .92), (5.5, GO, -5, .70)] + metal(15, -1, .78)
      + [(19, RO + 'monta', -8, 1.05), (23, AV + 'clic', -9, 1.0), (26, RO + 'servo', -11, .95), (28, GA + 'clic', -9, 1.12), (32, AV + 'clic', -9, 1.18), (37, CE + 'clunk', -2, .84), (37, AV + 'impacto', -9, .8),
         (41, GA + 'clic', -8, .9), (45, GA + 'cierre', -3, .80), (45, AV + 'impacto', -6, .72), (47, LU, -8, 1.05), (47, FO, -11, .90)],
      golpes=[(15, 14), (37, 4), (45, 7)], capas=choque(15, 545, 905, 70, 1.6, (0, -.5), 1.0, 520, .15))
@@ -157,7 +157,7 @@ union('d2', 'd3', 159, 168, (700, 745), (520, 930), .30, p=2.0, orden='B', wa=(.
 # d3 → d6: baja el brazo y ya es el que le cuelga al lado (enlaces.Baja)
 union('d6', 'd5', 271, 285, (540, 2520), (560, 1080), .55, p=2.3, borde=(200, 200))                                                           # cae por las piernas hasta los pies
 union('d5', 'd4', 315, 329, (560, 269), (520, 1010), 1.9, p=1.9, orden='A', wa=(.80, .94), borde=((160, 260, 160, 1), (160, 160, 160, (640, 260))))                   # sube con él por el pantalón negro: las botas salen por abajo y ya es la otra toma
-union('d4', 'v9', 407, 429, (545, 470), (540, 600), .485, p=1.6, borde=(1, (70, 1, 70, 300)), telon=(417, 423, 4.8, 'espinilla', 4), cortejo=(5, 9))                    # le da la vuelta mientras se acerca: las piezas cruzan por delante y una tapa el paso de la cara a la espalda
+union('d4', 'v9', 407, 429, (545, 470), (540, 600), .485, p=1.6, borde=(1, (70, 1, 70, 300)), telon=(417, 423, 4.8, 'espinilla', 4), cortejo=(5, 9), techo=(0, 900))                    # le da la vuelta mientras se acerca: las piezas cruzan por delante y una tapa el paso de la cara a la espalda
 union('v9', 'd8', 480, 497, (545, 600), (575, 780), .97, p=1.7, borde=(1, 1), telon=(485.5, 491.5, 5.6, 'pua', -46), cortejo=(12, 8))                    # sigue girando hasta el pecho
 union('d8', 'd10', 545, 566, (562, 366), (540, 840), 1.22, p=1.5, borde=(1, 1), techo=(300, 0), telon=(550, 557.5, 6.2))                                       # cara con cara: una placa pasa rozando el objetivo y tapa el cambio
 union('d10', 'd9', 591, 605, (541, 850), (541, 850), 1.0, p=1.6, wa=(.3, .7), wb=(.3, .7), borde=(1, 1))
@@ -165,9 +165,16 @@ union('d9', 'v11', 691, 698, (541, 863), (540, 930), .12, p=2.2, curva='entra', 
 union('v11', 'd9b', 729, 745, (540, 900), (541, 857), 8.3, p=2.0, orden='A', wa=(.29, .32), wb=(.27, .30), borde=(200, 1), luz=[(729, 1), (731.5, 1.8), (733, 5), (734.3, 14), (735.5, 5), (737.5, 1.9), (741, 1)],
       blanco=[(733.2, 0), (733.7, .9), (734.3, 1), (735.7, 0)])                                                # la visera se enciende y sale por ella
 union('d9b', 'd11', 748, 769, (547, 800), (551, 222), 2.78, p=2.1, orden='A', wa=(.52, .80), wb=(.22, .50), borde=(240, 1), silueta=(0, (0, 200, 1080, 1920)), techo=(500, 700))                 # se aleja hasta verlo entero, suspendido
-# la cámara también suena: un silbido por barrido, con el pico en lo más rápido
-SILBIDOS += [(52, AV + 'whoosh_largo', -4, .80), (217, AV + 'whoosh', -5, 1.10), (273, AV + 'whoosh', -5, .95), (319, AV + 'whoosh_largo', -4, .95), (356, AV + 'whoosh', -7, 1.15), (414, AV + 'whoosh', -4, .82), (487, AV + 'whoosh', -4, .92),
-             (550, AV + 'whoosh', -4, .88), (691, AV + 'whoosh', -4, 1.10), (751, AV + 'whoosh_largo', -5, .80), (834, AV + 'whoosh_largo', -3, .78), (908, AV + 'whoosh', -3, .70), (915, AV + 'whoosh_largo', -4, .95)]
+# lo que no va con una toma, en fotogramas del vídeo: la electricidad del toque, los barridos de cámara (con el pico en lo más rápido) y el viaje por la estratosfera (efectos.py)
+AR = 'armadura/'
+SILBIDOS += [(52, AV + 'whoosh_largo', -4, .80), (149, AR + 'arco', -4, 1.0), (165, AR + 'chispazo', 1, 1.0), (170.5, AR + 'restos', -4, 1.0),
+             (213.5, AV + 'whoosh', -6, 1.0), (220.5, AV + 'whoosh', -7, 1.2), (273, AV + 'whoosh', -5, .95), (319, AV + 'whoosh_largo', -4, .95), (326, AV + 'whoosh_largo', -6, 1.1),
+             (409, AV + 'whoosh', -10, 1.3), (412, AV + 'whoosh', -8, 1.1), (418.5, AV + 'whoosh', -3, .78), (424, AV + 'whoosh', -9, 1.2),
+             (481.5, AV + 'whoosh', -9, 1.2), (487, AV + 'whoosh', -3, .85), (493.5, AV + 'whoosh', -11, 1.3),
+             (550, AV + 'whoosh', -4, .88), (691, AV + 'whoosh', -4, 1.10), (751, AV + 'whoosh_largo', -5, .80), (829, AV + 'whoosh_largo', -3, .78),
+             (850, AR + 'nubes', -2, 1.0), (885, AR + 'altura', -12, 1.0), (881, AR + 'estela', -2, 1.0), (904, AV + 'jet', -9, 1.0, 1.8), (943, AV + 'whoosh_largo', -4, .82), (954, AV + 'whoosh', -5, .80),
+             (967, AR + 'roza', 1, 1.0), (979, AR + 'caida', -1, 1.0)]
+M2.HUECOS[:] = [(165 / FPS - .10, 165 / FPS, 11), (885 / FPS - .07, 885 / FPS, 6), (1005 / FPS - .07, 1005 / FPS, 7)]           # un instante de aire antes de cada golpe grande
 
 # ---------- enlaces con capas propias ----------
 import enlaces
