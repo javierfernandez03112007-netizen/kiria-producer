@@ -1,0 +1,52 @@
+«¿UN PAVO REAL?» — el formador de cortina de Adrián (Notion «LUNES 28», 43ed785b-2d75-800f-84b7-fdff17aac559, VIDEO 1).
+Molde de los virales («¿Serie o paralelo?» y «Este incendio tiene cabeza, cola… ¡y dedos!»; Javi, 24 dic): gancho de una frase
+con una rareza que se ve entera, frases cortas señalando, pregunta ABIERTA al final (la respuesta va en el comentario fijado) y
+cierre con la venta. Contenido: SOLO la ficha (FUENTES.md). 79 palabras (≈ 29–30 s con la voz al 1,09).
+Ojo con la fecha: el lunes 28 de diciembre es el Día de los Inocentes; la descripción dice que no es una inocentada (la voz no,
+porque caduca).
+
+Voz: Danny (Relatable, Expressive and Warm, español peninsular) · Modelo: Eleven v3 · Estabilidad: Natural
+Pega el bloque ENTERO, DESDE LA PRIMERA LÍNEA, TAL CUAL. Lo que va entre corchetes no se lee; las MAYÚSCULAS son énfasis.
+Saca 2 o 3 tomas y mándamelas. Comprueba que la toma tiene la PRIMERA y la ÚLTIMA frase.
+Si dice raro «hidroshield», escríbelo «hidroshild».
+
+----- COPIAR DESDE AQUÍ (Eleven v3) -----
+[urgent, alarmed] Entre el fuego y la gasolina… ¡solo hay un PAVO REAL!
+[amazed, sincere] Se llama así, DE VERDAD. Y está ahí para protegerte.
+[brisk, building up] Lo colocas en el suelo, le das agua… [excited] ¡y ABRE LA COLA!
+[impressed] Un abanico de protección: ¡CIENTO OCHENTA grados!
+[conspiratorial, amused] Ojo, que tiene ALIAS: formador de cortina, hidroshield, acortinador… ¡es el MISMO pavo!
+[alarmed, challenging] ¡FUEGO a tu espalda! ¿DÓNDE pones el pavo real: A, B o C? [playful] ¡Comenta!
+[warm, confident] Élite Bomberos: todo el temario por setenta y cinco euros.
+[excited] ¡MÁNDASELO a quien oposite contigo!
+----- HASTA AQUÍ -----
+
+Si usas Multilingual v2, pega el mismo texto sin lo que va entre corchetes.
+
+GUION COMPLETO (voz y pantalla)
+Una sola escena que se transforma y un dron que no para (sin cortes): una gasolinera pequeña junto a un pinar que arde, de día.
+Entre las llamas y los surtidores, solo en el suelo, el aparato de la foto con su cola de agua abierta. Pocas palabras en
+pantalla, pegadas a la cosa.
+
+1. «Entre el fuego y la gasolina… ¡solo hay un pavo real!»
+   PRIMER FOTOGRAMA, todo entero desde el dron: arriba el pinar en llamas, en medio la cola de agua gigante y abajo la gasolinera
+   con su letrero. En «pavo real», la etiqueta «PAVO REAL» se pega al tubo rojo del suelo.
+2. «Se llama así, de verdad. Y está ahí para protegerte.»
+   El dron baja y se queda detrás de un bombero agachado junto a los surtidores: eres «TÚ». Al otro lado del agua, las llamas.
+3. «Lo colocas en el suelo, le das agua… ¡y abre la cola!»
+   La cola se pliega hasta desaparecer dentro de una pieza pequeñísima. Un guante la apoya en el asfalto; la manguera se hincha y
+   el agua se abre como la cola de un pavo real, por encima de ti.
+4. «Un abanico de protección: ¡180 grados!»
+   Una línea recorre el borde del agua, de suelo a suelo, contando hasta «180º».
+5. «Ojo, que tiene alias: formador de cortina, hidroshield, acortinador… ¡es el mismo pavo!»
+   En el agua se encienden «ojos» como los de las plumas, cada uno con su nombre al oírlo; en «el mismo pavo» se juntan en el
+   tubo rojo.
+6. «¡Fuego a tu espalda! ¿Dónde pones el pavo real: A, B o C? Comenta.»
+   El dron retrocede y sube. Prende el matorral de detrás de la gasolinera. A, donde está; B, en el techo; C, en el suelo, entre
+   el fuego nuevo y tú. «💬 COMENTA».
+7. «Élite Bomberos: todo el temario por 75 euros.»
+   El poste de precios de la gasolinera: donde ponía GASOLINA pone TEMARIO y los números giran hasta 75 €.
+8. «¡Mándaselo a quien oposite contigo!»
+   Un curioso del cordón manda el vídeo con el móvil. «📲 MÁNDASELO».
+
+Respuesta de la pregunta (comentario fijado, no va en el vídeo): C, en el suelo y ENTRE el fuego y tú.
