@@ -71,7 +71,9 @@ export function makeFolios(THREE, o = {}) {
   const caja = (w, h, d, m) => { const b = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); b.castShadow = b.receiveShadow = false; return b; };
   const contra = caja(WB + 0.05, HB + 0.05, 0.022, mAz); contra.position.z = -GRU / 2 - 0.011; LIBRO.add(contra);
   const lomo = caja(0.024, HB + 0.05, GRU + 0.044, mAz); lomo.position.x = -WB / 2 - 0.025; LIBRO.add(lomo);
-  const bloque = caja(1, 1, 1, [mCan, mCan, mCan, mCan, H[0].material, H[0].material]); LIBRO.add(bloque);
+  // la cara del bloque enseña la MISMA página que el último folio en llegar (que mide 0,985 del bloque): al quitar los folios no cambia nada
+  const mUlt = H[L.findIndex(l => l.tu === 1) % NT].material.clone(); { const m = mUlt.map.clone(), r = 1 / 0.985; m.repeat.set(r, r); m.offset.set(0.5 - r / 2, 0.5 - r / 2); m.needsUpdate = true; mUlt.map = mUlt.emissiveMap = m; }
+  const bloque = caja(1, 1, 1, [mCan, mCan, mCan, mCan, mUlt, mUlt]); LIBRO.add(bloque);
   const EJE = new THREE.Group(); EJE.position.set(-WB / 2 - 0.025, 0, GRU / 2 + 0.011); LIBRO.add(EJE);
   const front = caja(WB + 0.05, HB + 0.05, 0.022, [mAz, mAz, mAz, mAz, mTapa, mAz]); front.position.x = (WB + 0.05) / 2; EJE.add(front);
 
@@ -83,7 +85,7 @@ export function makeFolios(THREE, o = {}) {
     const kg = sm(0.0, 0.9, orden); _e.set(0.05 * kg + 0.015 * Math.sin(t * 1.1), giro * kg + 0.05 * Math.sin(t * 0.9 + 0.6), 0.0); LIBRO.quaternion.setFromEuler(_e);
     LIBRO.position.set(0, 0.03 * Math.sin(t * 1.4), 0); LIBRO.scale.setScalar(1 + 0.055 * Math.sin(Math.PI * cierre));
     const kc = bk(cl(orden / 0.22)); LIBRO.visible = orden > 0.001; contra.scale.setScalar(Math.max(0.001, kc)); lomo.scale.set(1, Math.max(0.001, kc), Math.max(0.001, kc));
-    const hechas = cl((orden - 0.24) / 0.66), gr = Math.max(0.002, GRU * 0.985 * hechas); bloque.visible = hechas > 0.01; bloque.scale.set(WB, HB, gr); bloque.position.z = -GRU / 2 + gr / 2;
+    const hechas = cl((orden - 0.24) / 0.66), gr = Math.max(0.002, GRU * 0.985 * hechas - 0.0015); bloque.visible = hechas > 0.01; bloque.scale.set(WB, HB, gr); bloque.position.z = -GRU / 2 + gr / 2;
     const ka = sm(0.3, 0.62, orden); EJE.visible = ka > 0.002; EJE.scale.set(Math.max(0.001, ka), 1, 1); EJE.rotation.y = mx(-2.55, 0, cierre);
     LIBRO.updateMatrix();
     const todas = orden >= 0.999; for (const im of H) im.visible = caos > 0.001 && !todas; if (caos <= 0.001 || todas) return;
@@ -98,7 +100,7 @@ export function makeFolios(THREE, o = {}) {
       if (o1 > 0) {                                                                                                  // a su sitio en el tomo, de atrás adelante
         const k = e3(o1), zt = -GRU / 2 + GRU * 0.985 * (0.02 + 0.98 * l.tu); _b.set(0, 0, zt).applyMatrix4(LIBRO.matrix);
         const arco = Math.sin(Math.PI * k); _p.lerp(_b, k); _p.z += 0.9 * arco; _p.x += 0.35 * arco * (l.x > 0 ? 1 : -1); _p.y += 0.25 * arco;
-        _q.slerp(LIBRO.quaternion, sm(0.15, 0.85, o1)); esc = mx(esc, HB * 0.985, k * k); _s.set(esc, esc, mx(esc, 0.0015, sm(0.55, 1, o1)));
+        _q.slerp(LIBRO.quaternion, sm(0.15, 0.85, o1)); esc = mx(esc, HB * 0.985, k * k); _s.set(esc, esc, mx(esc, 0.0015, sm(0.35, 0.8, o1)));   // plano ANTES de posarse: si no, cruza a los demás y se ven medias páginas
       } else _s.set(esc, esc, esc);
       if (esc < 1e-4) _s.setScalar(1e-4);
       _m.compose(_p, _q, _s); im.setMatrixAt(j, _m);
