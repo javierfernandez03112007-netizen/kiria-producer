@@ -24,7 +24,7 @@ const PRX = window.PR || 1, W2 = 1080, H2 = 1920;
 const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true, powerPreference: 'high-performance' });
 renderer.setPixelRatio(PRX); renderer.setSize(W2, H2);
 renderer.domElement.style.zIndex = 1; document.body.appendChild(renderer.domElement); cv.style.zIndex = 2;
-R.prepararRenderer(renderer, { exposicion: 1.0 });
+R.prepararRenderer(renderer, { exposicion: 1.0 }); renderer.toneMapping = THREE.ACESFilmicToneMapping;       // curva de película: más foto y menos «plástico»
 const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(50, W2 / H2, 0.05, 420); scene.add(cam);
 
 // ------------------------------------------------------------------ sitios

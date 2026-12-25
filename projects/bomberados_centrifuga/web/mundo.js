@@ -261,7 +261,7 @@ function montes(scene) {
 // ------------------------------------------------------------------ todo junto
 export async function makeMundo(R, { scene, renderer }) {
   // el sol se pone a la espalda de la cámara (a la derecha): ilumina la trasera del camión; detrás de la casa, el cielo violeta
-  const E = await R.entorno(renderer, scene, { hdri: 'belfast_sunset_puresky', intensidad: 0.42, sombraTam: 26, sombraRes: 2048 });
+  const E = await R.entorno(renderer, scene, { hdri: 'belfast_sunset_puresky', intensidad: 0.3, sombraTam: 26, sombraRes: 2048 });
   const az = Math.atan2(E.dir.z, E.dir.x), quiero = Math.atan2(0.86, 0.5), rot = az - quiero; scene.environmentRotation.y = rot; scene.backgroundRotation.y = rot;
   const el = 0.3; E.dir.set(Math.cos(quiero) * Math.cos(el), Math.sin(el), Math.sin(quiero) * Math.cos(el));
   E.sol.color.setRGB(1.0, 0.72, 0.5); E.sol.intensity = 1.7; E.sol.shadow.bias = -0.0004; E.sol.shadow.normalBias = 0.03; E.seguir(V(1.2, 0, -4));
