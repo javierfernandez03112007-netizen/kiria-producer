@@ -40,6 +40,19 @@ class Vista:
         d = os.path.join(dir_ or DV, nombre); s.c = json.load(open(os.path.join(d, 'cam.json'))); s.W, s.H = s.c['W'], s.c['H']; s.G = {g: np.load(os.path.join(d, g + '.npy'), mmap_mode='r') for g in GR}
         s.M = {m: np.load(os.path.join(d, m + '.npy')).astype(np.float32) for m in ('alfa', 'm_espejo', 'm_pantalla', 'm_cuadro')}; s.pers = s.c['tipo'] == 'persp'
         if s.pers: s.B = base(s.c['guin'], s.c['cab'], 0); s.k = s.H / 2 / math.tan(rad(s.c['fov']) / 2)
+        s.ult = None; s.op = ((s.M['alfa'] - .35) / .5).clip(0, 1); y, x = np.nonzero(s.op < .999); s.vid = (x.min(), y.min(), x.max() + 1, y.max() + 1) if len(x) and nombre in ('general', 'pantalla', 'retrovisor', 'lado') else (0, 0, 0, 0)      # cristal: da ≈ 0,23
+        if nombre in ('general', 'pantalla', 'retrovisor'): s.limar()
+    def limar(s):
+        """Quita dos piquitos del marco de la pantalla (triángulos sueltos del modelo): pone encima el fondo de alrededor."""
+        G = None
+        for pol in PICOS:
+            mx, my = s.mapa(pol)
+            if not np.isfinite(mx).all() or mx.min() < 3 or my.min() < 3 or mx.max() > s.W - 4 or my.max() > s.H - 4: continue
+            if G is None: G = np.array(s.G['pantalla'])
+            x0, y0 = int(mx.min()) - 8, int(my.min()) - 8; x1, y1 = min(s.W, int(mx.max()) + 10), min(s.H, int(my.max()) + 10); x0, y0 = max(0, x0), max(0, y0); m = np.zeros(((y1 - y0) * 8, (x1 - x0) * 8), np.uint8)
+            cv2.fillPoly(m, [np.int32(np.stack([(mx + .5 - x0) * 8, (my + .5 - y0) * 8], 1))], 255); m = cv2.resize(m, (x1 - x0, y1 - y0), interpolation=cv2.INTER_AREA).astype(np.float32)[..., None] / 255; z = G[y0:y1, x0:x1].astype(np.float32); an = (cv2.dilate(m[..., 0], np.ones((9, 9))) > .05) & (m[..., 0] < .02); q = z[an]; q = q[q.max(1) <= np.percentile(q.max(1), 45)]
+            G[y0:y1, x0:x1] = z * (1 - m) + np.median(q, 0) * m
+        if G is not None: s.G['pantalla'] = G
     def mapa(s, d):                                        # dirección → píxel de esta vista
         if s.pers:
             z = d @ s.B[2]; q = np.where(z > .05, z, np.nan); return s.W / 2 + (d @ s.B[0]) / q * s.k - .5, s.H / 2 - (d @ s.B[1]) / q * s.k - .5
@@ -49,17 +62,28 @@ class Vista:
         ok = np.isfinite(mx) & (mx > -40) & (mx < s.W + 40) & (my > -40) & (my < s.H + 40)
         if ok.sum() < 6: return None
         x0, x1 = int(max(0, mx[ok].min() - m)), int(min(s.W, mx[ok].max() + m + 2)); y0, y1 = int(max(0, my[ok].min() - m)), int(min(s.H, my[ok].max() + m + 2)); return (x0, y0, x1, y1) if x1 - x0 > 4 and y1 - y0 > 4 else None
-    def mezcla(s, w, r):                                   # suma de luces en el recorte
-        x0, y0, x1, y1 = r; o = np.zeros((y1 - y0, x1 - x0, 3), np.float32); al = ((s.M['alfa'][y0:y1, x0:x1, None] - .35) / .5).clip(0, 1)      # el cristal da ≈ 0,23
+    def mezcla(s, w, r):                                   # suma de luces en el recorte (se guarda la última: varios pasos del mismo fotograma usan la misma)
+        q = s.ult
+        if q and q[0] is w and q[1][0] <= r[0] and q[1][1] <= r[1] and q[1][2] >= r[2] and q[1][3] >= r[3]: return q[2][r[1] - q[1][1]:r[3] - q[1][1], r[0] - q[1][0]:r[2] - q[1][0]]
+        if HOLGURA[0]: h = HOLGURA[0]; r0 = r; r = (max(0, r[0] - h), max(0, r[1] - h), min(s.W, r[2] + h), min(s.H, r[3] + h))
+        x0, y0, x1, y1 = r; o = np.zeros((y1 - y0, x1 - x0, 3), np.float32); X0, Y0, X1, Y1 = max(x0, s.vid[0]), max(y0, s.vid[1]), min(x1, s.vid[2]), min(y1, s.vid[3])
         for g in GR:
             c = np.asarray(w[g], np.float32)
             if c.max() > 1e-6:
                 q = s.G[g][y0:y1, x0:x1].astype(np.float32) * c
-                if g in ('cuadro', 'pantalla'): q *= al + (1 - al) * REF / (1 + q.max(2, keepdims=True) * REF / .022)
+                if g in ('cuadro', 'pantalla') and X1 > X0 and Y1 > Y0:          # lo que las pantallas reflejan en el parabrisas
+                    z = q[Y0 - y0:Y1 - y0, X0 - x0:X1 - x0]; al = s.op[Y0:Y1, X0:X1]; mx = cv2.max(cv2.max(z[..., 0], z[..., 1]), z[..., 2]); z *= (al + (1 - al) * REF / (1 + mx * (REF / .022)))[..., None]
                 o += q
-        return o
+        s.ult = (w, r, o); return s.mezcla(w, r0) if HOLGURA[0] else o
 
 
+def _picos():
+    c = json.load(open(os.path.join(DV, 'pantalla', 'cam.json'))); B = base(c['guin'], c['cab'], 0); k = c['H'] / 2 / math.tan(rad(c['fov']) / 2); o = []
+    for pol in ([(686, 422.5), (683.5, 416.5), (688, 411), (709, 400), (716, 402), (714, 409)], [(319.5, 1102.5), (337.5, 1106.5), (339, 1128), (333, 1143), (322, 1130)]):
+        p = np.array(pol, float); d = B[2] + B[0] * ((p[:, 0] + .5 - c['W'] / 2) / k)[:, None] - B[1] * ((p[:, 1] + .5 - c['H'] / 2) / k)[:, None]; o.append(d / np.linalg.norm(d, axis=1, keepdims=True))
+    return o
+PICOS = _picos()
+HOLGURA = [0]                                              # con la cabeza girando se mezcla un poco más de vista de una vez
 V = {}
 def vista(n):
     if n not in V: V[n] = Vista(n)
@@ -131,7 +155,7 @@ def encajar(q, tr, v, borde=cv2.BORDER_CONSTANT, inter=cv2.INTER_CUBIC):      # 
 class Asiento:
     def __init__(s):
         e = lambda *p: os.path.exists(os.path.join(*p, 'cam.json')); s.h = Trozo(os.path.join(DV, 'dentro_h')) if e(DV, 'dentro_h') else None; s.c = Trozo(os.path.join(DV, 'dentro_c')) if e(DV, 'dentro_c') else None
-        dh = os.path.join(DA, 'hund'); s.E = [Trozo(os.path.join(dh, n), guarda=True) for n in sorted(os.listdir(dh))] if os.path.isdir(dh) else []; s.fs = [t.c['f'] for t in s.E]; dc = os.path.join(DA, 'cinta'); K = []
+        dh = os.path.join(DA, 'hund'); s.E = [Trozo(os.path.join(dh, n), guarda=True) for n in sorted(os.listdir(dh)) if e(dh, n)] if os.path.isdir(dh) else []; s.fs = [t.c['f'] for t in s.E]; dc = os.path.join(DA, 'cinta'); K = []
         for n in (sorted(os.listdir(dc)) if os.path.isdir(dc) else []):
             if n.isdigit() and os.path.exists(os.path.join(dc, n, 'alfa.npy')): K.append((json.load(open(os.path.join(dc, n, 'cam.json')))['k'], os.path.join(dc, n)))
         K.sort(); s.K = [k for k, _ in K]; s.dk = [d for _, d in K]; s.cache = {}; s.flu = {}
@@ -208,10 +232,20 @@ def pegar(B, fov, esq, im):                                 # textura en perspec
     h, w = im.shape[:2]; M = cv2.getPerspectiveTransform(np.float32([(0, 0), (w, 0), (w, h), (0, h)]), np.float32(p)); return cv2.warpPerspective(im, M, (W, H), flags=cv2.INTER_LINEAR)
 
 
+ESPERA = [None]                                            # con --trozos: out/cajas.json, para esperar a los fotogramas de carretera que aún se están calculando
 def carretera(f):
-    a = os.path.join(DC, f'{f:05d}.png'); im = cv2.imread(a)
+    a = os.path.join(DC, f'{f:05d}.png')
+    while ESPERA[0] and ESPERA[0][f] and not os.path.exists(a): time.sleep(1)
+    im = cv2.imread(a) if os.path.exists(a) else None
     if im is None: return None
     x = im[..., ::-1].astype(np.float32) / 255; return cv2.resize(2e-3 * np.exp(x * math.log(2.5e5)) - 2e-3, (W, H), interpolation=cv2.INTER_CUBIC).clip(0, 400)
+
+
+def estela(im, dx, dy):
+    L = math.hypot(dx, dy)
+    if L < 2: return im
+    n = int(math.ceil(L / 2)) + 1; k = np.zeros(((2 * n + 1) * 8, (2 * n + 1) * 8), np.uint8); m = (n + .5) * 8; cv2.line(k, (int(m - dx * 4), int(m - dy * 4)), (int(m + dx * 4), int(m + dy * 4)), 255, 8, cv2.LINE_AA); k = cv2.resize(k.astype(np.float32), (2 * n + 1, 2 * n + 1), interpolation=cv2.INTER_AREA)
+    return cv2.filter2D(im, -1, k / k.sum(), borderType=cv2.BORDER_REPLICATE)
 
 
 def componer(f):
@@ -219,8 +253,8 @@ def componer(f):
     w = luces(f); g, c, r, fov, p = (en(k, f) for k in ('guin', 'cab', 'alab', 'fov', 'portal'))
     ce = CEN_ESP / np.linalg.norm(CEN_ESP); ge, cc = math.degrees(math.atan2(-ce[0], -ce[1])), math.degrees(math.asin(ce[2]))
     if p > 0: q = suave(p); g, c, r, fov = g + (ge - g) * q, c + (cc - c) * q, r * (1 - q), math.exp(math.log(fov) + (math.log(FOV_P) - math.log(fov)) * p)
-    v0 = abs(en('guin', f + .5) - en('guin', f)) + abs(en('cab', f + .5) - en('cab', f)); K = int(np.clip(math.ceil(v0 / fov * H / 14), 1, 9)) if p < .02 else 1      # subfotogramas si la cabeza gira deprisa
-    im = np.zeros((H, W, 3), np.float32); out_a = np.zeros((H, W), np.float32); me = np.zeros((H, W), np.float32); ms = np.zeros_like(me); mc = np.zeros_like(me); vol = np.zeros((H, W, 4), np.float32); sc = np.zeros_like(im)
+    v0 = abs(en('guin', f + .5) - en('guin', f)) + abs(en('cab', f + .5) - en('cab', f)); K = int(np.clip(math.ceil(v0 / fov * H / 8), 1, 9)) if p < .02 else 1      # subfotogramas si la cabeza gira deprisa
+    HOLGURA[0] = 0 if K == 1 else 110; im = np.zeros((H, W, 3), np.float32); out_a = np.zeros((H, W), np.float32); me = np.zeros((H, W), np.float32); ms = np.zeros_like(me); mc = np.zeros_like(me); vol = np.zeros((H, W, 4), np.float32); sc = np.zeros_like(im)
     ui = PT.central(en('pulso', f), en('rojo', f), en('verde', f), en('barras', f), round(en('radio', f)), en('aviso', f)); cu = PT.cuadro(en('pulso', f), en('rojo', f))
     for k in range(K):
         u = f + (k + .5) / K * .5 if K > 1 else f; gg, ccab, rr = (g, c, r) if K == 1 else (en('guin', u), en('cab', u), en('alab', u)); B = base(gg, ccab, rr); d = rayos(B, fov)
@@ -253,6 +287,8 @@ def componer(f):
         ex = .235 * np.array([.96, 1.0, 1.06], np.float32); im += ext * ex * (1 - np.clip(out_a, 0, 1))[..., None]
     foc = en('foco', f)
     if vol[..., 3].max() > .01: im = im * (1 - vol[..., 3:]) + vol[..., :3]
+    if K > 1:                                               # la estela, seguida: rellena el hueco entre un paso y el siguiente
+        q = H / 2 / math.tan(rad(fov) / 2) / K; im = estela(im, -rad(en('guin', f + .5) - en('guin', f)) * math.cos(rad(c)) * q, rad(en('cab', f + .5) - en('cab', f)) * q)
     return im, dict(alfa=out_a, vol=vol[..., 3], fov=fov, p=p)
 
 
@@ -314,7 +350,7 @@ if __name__ == '__main__':
     if a[0] == '--cajas':                                   # out/cajas.json para web/ (dónde se ve la carretera)
         q = [caja(f) if D['fuera'][f] else None for f in range(N)]; json.dump(q, open(os.path.join(RAIZ, 'out', 'cajas.json'), 'w')); v = [x for x in q if x]; print(len(v), 'con carretera de', sum(D['fuera']), '· parte media de la imagen:', round(sum((x[2] - x[0]) * (x[3] - x[1]) for x in v) / len(v), 3))
     if a[0] == '--trozos':                                  # --trozos [ini fin]: coge el siguiente trozo libre de 30 fotogramas hasta acabar (se lanzan varios a la vez)
-        d = os.path.join(RAIZ, 'out', 'trozos'); os.makedirs(d, exist_ok=True); FC = int(round(D['corte'] * FPS)); i0, i1 = (int(a[1]), int(a[2])) if len(a) > 2 else (0, FC)
+        ESPERA[0] = json.load(open(os.path.join(RAIZ, 'out', 'cajas.json'))); d = os.path.join(RAIZ, 'out', 'trozos'); os.makedirs(d, exist_ok=True); FC = int(round(D['corte'] * FPS)); i0, i1 = (int(a[1]), int(a[2])) if len(a) > 2 else (0, FC)
         for i in range(i0 - i0 % 30, i1, 30):
             n = os.path.join(d, f'{i:05d}.mp4'); c = n + '.mio'
             if os.path.exists(n): continue
