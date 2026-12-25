@@ -1215,6 +1215,24 @@ datos oficiales, respuesta al final y pregunta de bando al cierre («¿abogado o
   de continuidad están en los cambios de objeto o de rótulo y el último fotograma casa con el primero en las tres (Vox 7,4 frente a 7,3; PP 3,8 frente a
   4,2; Frente Amplio 3,7 frente a 3,3).
 ## Próximas ideas
+-3. **Serie de miedo e intriga por capítulos (Javi, 25-12-2026: «más temeroso, que dé miedo e intriga, mucha intriga… una serie de x capítulos que enganchen
+   mucho mucho»)**. Tres propuestas (elige él); 5 capítulos de 35–45 s, uno por noche, cada uno acaba en el susto sin resolver y el siguiente empieza donde acabó
+   (unidos = una película de ≈ 3 min sin cortes); cada capítulo se entiende solo y esconde una pista. Primero se hace el 1; si le gusta, los otros antes de subir.
+   - **«Asiento trasero» (recomendada)**: la chica de la curva, contada por los sensores de un coche. **Primera persona: la cámara son los ojos del que conduce**
+     (sin actor, sin cortes, casi todo en 3D gratis; coche sin marca). Verdad de fondo: Lucía murió en esa curva en 2016 y esa noche intenta que pares. Reloj del coche 03:09 → 03:33.
+     1 «Clic»: vas solo, llueve, la imagen se va a negro un segundo (PISTA: te duermes); pitido del cinturón, asiento trasero; no hay nadie; se calla solo: clic.
+     2 «Dos»: paras y sales; el cinturón, abrochado; por la ventanilla, la pantalla dibuja a las personas que ve: dos; la otra está detrás de ti.
+     3 «Dé la vuelta»: el navegador lo repite; lo apagas; se enciende: «Dé la vuelta… por favor».
+     4 «Delante»: el dibujo del asiento ocupado se apaga atrás y se enciende a tu lado; aceleras; al oído: «Frena».
+     5 «La curva»: frenas; la carretera se ha hundido; flores y una foto. «En esta curva me maté yo. Tú, no.» «No te perseguía. Te estaba despertando.» A lo lejos llega otro coche… clic.
+     Real: hay vídeos virales de pantallas de Tesla que «ven» a gente en cementerios vacíos (fallos: p. ej. un jarrón con flores; Gizmodo, Carscoops). El `CarConcept.glb` es de
+     dos plazas: hay que modelar un interior con asiento de atrás.
+   - «¿Está dormida?»: a las 03:14 el altavoz inteligente de Clara dice «No. Está despierta» y nadie ha preguntado; en el historial, un susurro: «¿Está dormida?», 47 noches. Hay alguien
+     escondido en la casa y el altavoz mentía para protegerla; ella lo desenchufa en el 4. Final: «¿Por qué?» «Porque siempre me das las buenas noches.»
+   - «No le digas»: primera noche de un vigilante en un hospital cerrado; un café caliente y siete reglas en una hoja rota por la mitad; suena el teléfono a las 03:33: «Ha vuelto a
+     cogerlo»; sale en la foto de los vigilantes de 1994. Al juntar las mitades, las reglas eran para los vivos: «No le digas… que está muerto. Cree que hoy es su primera noche.»
+     Mitades: 1 «Si suena el teléfono a las 03:33, no lo cojas | lo coge él» · 2 «No busques la cámara 7 | delante de él» · 3 «Deja siempre un café caliente | para él» · 4 «Si llaman a la puerta,
+     no abras | es él» · 5 «No uses el ascensor | ahí cayó en 1994» · 6 «Deja esta hoja en la mesa | si no la ve, te busca a ti» · 7. La serie entera se ve por la cámara 7.
 -2. **Ficción propia (Javi, 25-12-2026)**: «una historia dramática que vaya transcurriendo con el tiempo» y, al verme buscar casos reales, «no historias
    reales… crear nosotros una historia como si fuéramos directores de cine… que haga trama y drama y genere entusiasmo». **Propuestas del 25-12 (elige él):**
    - **«Solo puedes bajarte una vez»** (la que recomiendo): un hombre mayor entra en el ascensor de un hospital con la foto de la boda de su hija y su silla
