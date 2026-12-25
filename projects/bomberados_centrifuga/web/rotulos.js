@@ -184,7 +184,7 @@ export function makeRotulos(h) {
       const q = punto('lanza'), a = win(t, tg, f1);
       if (q && a > 0.005 && q.x > 70 && q.x < W2 - 70 && q.y > 500 && q.y < Y.gota - 230) { const s = golpe(t, tg, 0.34, 0.4), x = cl(q.x, M + 52, W2 - M - 52), y = q.y + 96; reg('sin gota', x, y, 100, 100); g.save(); g.globalAlpha = a; g.translate(x, y); g.scale(s, s); g.beginPath(); g.arc(0, 0, 47, 0, 7); g.fillStyle = FONDO; g.fill(); g.strokeStyle = ROJO; g.lineWidth = 6; g.stroke(); icono('nogota', 0, AZUL, 1.15); g.restore(); } }
     // 2 · no es autoaspirante; siempre en el examen
-    placa(t, T.auto - 0.12, T.otra - 0.14, 'NO ES AUTOASPIRANTE', null, ROJO, 500);          // por encima del letrero BOMBEROS del camión
+    { const q = punto('letrero'); placa(t, T.auto - 0.12, T.otra - 0.14, 'NO ES AUTOASPIRANTE', null, ROJO, q ? cl(q.y + 8, 500, 720) : 500); }   // encima del letrero BOMBEROS del camión, tapándolo entero: a medias se leían media letras
     sello(t, T.siempre - 0.1, T.otra - 0.14, 'SIEMPRE EN EL EXAMEN', Y.sello);
     // 3 · la bomba de cebado: generalmente, volumétrica (pegado a SU etiqueta: encima de la centrífuga se entendería al revés)
     { const f3 = T.ahora - 0.14, e = etiqueta(t, wt(3, 'bomba', 1, T.otra + 0.2) - 0.06, f3, 'cebado', 'BOMBA DE CEBADO', ORO, { px: 72, dx: -40, dy: 330, ymin: 760, ymax: 1435, sola: t > T.general - 0.1, def: { x: 760, y: 1080 } });
@@ -198,7 +198,7 @@ export function makeRotulos(h) {
     placa(t, wt(4, 'entrada', 1, T.axial - 0.35) - 0.06, T.giro - 0.2, 'ENTRADA AXIAL', 'por el centro', AZUL, 560, { ts: T.centro - 0.12 });
     // 5 · del centro hacia fuera: centrífuga
     etiqueta(t, T.giro - 0.08, T.sale - 0.14, 'rodete', 'RODETE', NARANJA, { px: 64, dx: -210, dy: 430, ymin: 760, def: { x: 540, y: 1000 } });
-    placa(t, T.centrifuga - 0.1, T.sale - 0.14, 'CENTRÍFUGA', 'del centro hacia fuera', NARANJA, 560, { ts: T.fuera - 0.14 });
+    placa(t, T.centrifuga - 0.1, T.sale - 0.14, 'CENTRÍFUGA', 'del centro hacia fuera', NARANJA, 500, { ts: T.fuera - 0.14 });
     // 6 · tangencial (un poco a la izquierda: a la derecha está la punta de la flecha)
     placa(t, T.tangencial - 0.12, T.trampa - 0.22, 'TANGENCIAL', 'la mayoría de temarios', CIAN, 634, { x: 455, ts: T.mayoria - 0.12 });
     // 7 · la trampa

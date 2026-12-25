@@ -16,6 +16,6 @@ La ficha dice, tal cual («CARACTERISTICAS DE UNA BOMBA CENTRIFUGA QUE ENTRAN SI
 - Venta: «¿Cuántas horas perderías buscando, recopilando y organizando todo el temario de bombero? Nosotros ya hemos hecho ese
   trabajo por ti. Todo por 75 €» → frase 10 (acortada, con sus palabras).
 
-Lo que es solo la forma de contarlo (no son datos): el camión junto al río, la nave ardiendo y la pregunta «¿aceleras o
+Lo que es solo la forma de contarlo (no son datos): el camión junto al río, la casa ardiendo y la pregunta «¿aceleras o
 cebas?», que se contesta con la ficha (no es autoaspirante: hay que cebarla). La bomba de cebado se dibuja de pistón, que es un
 tipo de bomba volumétrica; en pantalla solo se nombra «VOLUMÉTRICA», como en la ficha.

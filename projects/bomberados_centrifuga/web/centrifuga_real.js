@@ -5,6 +5,7 @@
 // Atardecer. Cámara a ≥ 2,5 m de las personas. Sin desenfoque, estelas ni brillos. TODO es función pura de t.
 import * as THREE from 'three';
 import * as R from '../../../bomberados/plantillas/realismo/realismo.js';
+import { vestir } from '../../../bomberados/plantillas/realismo/traje.js';
 import { makeLanza } from '../../bomberados_diametros/web/equipo.js';
 import { vivo, mezcla, local } from '../../bomberados_diametros/web/mov.js';
 import { makeMundo, Manguera, hT, CASA, YRIO } from './mundo.js';
@@ -42,8 +43,10 @@ async function build() {
   // las abrazaderas del tubo del techo, como aros (de frente, los discos macizos parecían focos)
   { const ab = new THREE.MeshStandardMaterial({ color: 0x555c64, metalness: 0.7, roughness: 0.45, side: THREE.DoubleSide }); B.G.traverse(o => { const q = o.isMesh && o.geometry.type === 'CylinderGeometry' && o.geometry.parameters; if (q && q.height === 0.03 && q.radialSegments === 36 && !q.openEnded) { o.geometry = new THREE.CylinderGeometry(q.radiusTop, q.radiusTop, 0.06, 36, 1, true); o.material = ab; } }); }
   OP = R.bombero({ era: false, traje: 'arena', cuerpo: 'hombre', casco: 0xd8231b, visera: false, piel: 0xc08a6c, barba: 0.35 });
-  B1 = R.bombero({ era: true, traje: 'arena', cuerpo: 'hombre_alto', casco: 0xf2c21a, visera: true });
-  B2 = R.bombero({ era: true, traje: 'arena', cuerpo: 'hombre', casco: 0xf2c21a, visera: true });
+  B1 = R.bombero({ era: false, traje: 'arena', cuerpo: 'hombre_alto', casco: 0xf2c21a, visera: false, piel: 0xb98068 });
+  B2 = R.bombero({ era: false, traje: 'arena', cuerpo: 'hombre', casco: 0xf2c21a, visera: false, piel: 0xa9705a });
+  vestir(OP, { casco: 0xc4201a, semilla: 1, suciedad: 0.6 }); vestir(B1, { casco: 0xf2c21a, era: true, semilla: 2, suciedad: 0.95, aprieta: [[V(-0.13, 0.94, 0.24), V(-0.27, 0.88, 0.07), 0.074], [V(-0.27, 0.88, 0.07), V(-0.36, 0.74, -0.2), 0.074]] });
+  vestir(B2, { casco: 0xf2c21a, era: true, semilla: 3, suciedad: 0.85 });
   OP.G.position.copy(OPE); OP.G.rotation.y = Math.PI * 0.5; B1.G.position.copy(LANZ); B2.G.position.copy(AYU);
   const yaw = (p, q) => Math.atan2(q.x - p.x, q.z - p.z); B1.G.rotation.y = yaw(LANZ, DES); B2.G.rotation.y = yaw(AYU, DES);
   scene.add(OP.G, B1.G, B2.G);
@@ -65,7 +68,7 @@ function setupTimes() {
   TB.giro = tabla(t => (3.2 * sm(T.ahora, T.centro + 0.4, t) + 9.5 * sm(T.giro - 0.05, T.fuera + 0.5, t) - 3.5 * sm(T.sale, T.tangencial, t)) * para(t));
   TB.ceb = tabla(t => 9.5 * sm(T.otra - 0.1, T.otra + 0.35, t) * (1 - sm(T.centro + 0.1, T.axial + 0.3, t)));
   KEYS = keysCamara(T, { V, CB, CEB, TEM, LAN: V(3.9, 1.25, -4.5), CAS: CASA.O });
-  ROT = makeRotulos({ g, txt, rr, proj, W2, H2, T, wt, P });
+  ROT = makeRotulos(RH = { g, txt, rr, proj, W2, H2, T, wt, P });
 }
 const kFuego = t => cl(1 - 0.66 * e3(pr(t, T.presion + 0.15, 1.5)) + 0.66 * e3(pr(t, TB.corta + 0.08, 0.95)));
 const kChorro = t => e3(pr(t, T.caudal + 0.05, 0.42)) * (1 - e3(pr(t, TB.corta, 0.6)));
@@ -88,28 +91,47 @@ const punta = () => LZ.localToWorld(LZ.userData.punta.clone()), cola = () => LZ.
 const kApunta = t => sm(T.caudal - 0.95, T.caudal - 0.12, t) * (1 - sm(TB.corta + 0.65, TB.corta + 1.5, t));   // 1: los dos, con el agua, hacia la casa
 const gira = (a, b, k) => a + ((((b - a + Math.PI) % TAU) + TAU) % TAU - Math.PI) * k;
 const enCuerpo = (P, x, y, z) => P.mesh.localToWorld(esc(P, V(x, y, z)));
-function animB1(t) {                                              // en punta: seca, se vuelve hacia el camión con la lanza goteando; con agua, la aguanta
-  const kw = kApunta(t), kc = kChorro(t), P = B1, w = 0.012 * Math.sin(t * 23) * kc;
-  P.G.position.copy(LANZ); P.G.rotation.y = gira(-2.0 + 0.1 * Math.sin(t * 0.6), Math.atan2(DES.x - LANZ.x, DES.z - LANZ.z), kw);
-  mezcla(P, () => vivo(P, t, { pose: 'depie', sem: 1.3, cabeza: [0.5 * sm(-0.2, 0.8, Math.sin(t * 0.7 + 0.4)), 0.16] }), () => P.posar('lanza', { hacia: V(0, 0.12, 1), cabeza: [0, -0.05] }), kw);
-  const A = esc(P, V(-0.08, mx(1.0, 1.04, kw), 0.3)), dl = CH.dir.clone().applyQuaternion(P.G.quaternion.clone().invert());
+// hacia dónde mira cada uno: [[t, punto del mundo], …]; la cabeza gira en 0,5 s y, si queda detrás, no salta de lado. Devuelve [giro, inclinación]
+const miraA = (P, t, L) => {
+  const an = p => { const d = P.mesh.worldToLocal(p.clone()).sub(V(0, P.info.H * 0.92, 0)), a = Math.atan2(d.x, d.z), q = Math.abs(a); return [q < Math.PI / 2 ? cl(a, -1.05, 1.05) : Math.sign(a) * 1.05 * Math.sin(q), cl(-Math.atan2(d.y, Math.hypot(d.x, d.z)), -0.42, 0.5)]; };
+  P.G.updateMatrixWorld(true); P.mesh.updateMatrixWorld(true); let r = an(L[0][1]);
+  for (const [t0, p] of L.slice(1)) { const k = sm(t0, t0 + 0.5, t); if (k <= 0) break; const b = an(p); r = [mx(r[0], b[0], k), mx(r[1], b[1], k)]; } return r;
+};
+// al girarse, un pie y luego el otro se levantan (no resbalan por el suelo)
+const pisa = (P, k) => { for (const [s, a] of [['R', 0.02], ['L', 0.46]]) { const q = cl((k - a) / 0.5), h = Math.sin(q * Math.PI); if (h > 0.01) { P.girar(`upperleg01.${s}`, -0.34 * h, 0, 0); P.girar(`lowerleg01.${s}`, 0.62 * h, 0, 0); P.girar(`foot.${s}`, -0.16 * h, 0, 0); } } };
+const abre = (P, l) => { for (const s of l) { const g = s === 'L' ? 1 : -1; P.girar(`upperarm01.${s}`, -0.05, 0, 0.13 * g); } };                 // los brazos caídos, por fuera del faldón
+const respira = (P, t, sem, am = 1) => { const r = Math.sin(t * TAU / 2.9 + sem); P.girar('spine02', 0.012 * r * am, 0, 0); P.girar('clavicle.L', 0, 0, 0.018 * r * am); P.girar('clavicle.R', 0, 0, -0.018 * r * am); };
+function animB1(t) {                                              // en punta: seca, mira la lanza que gotea, el fuego y el camión; con agua, aguanta el retroceso
+  const kw = kApunta(t), kc = kChorro(t), P = B1, w = (0.006 * Math.sin(t * 23) + 0.004 * Math.sin(t * 31 + 1)) * kc, tg = T.caudal + 0.05;
+  const gol = t > tg ? Math.exp(-(t - tg) * 3.2) * Math.sin(Math.min(1, (t - tg) / 0.16) * Math.PI / 2) * (1 - sm(TB.corta, TB.corta + 0.3, t)) : 0;     // el golpe al llegar el agua: lo echa atrás y se recoloca
+  P.G.position.copy(LANZ); P.G.rotation.y = gira(-2.0 + 0.07 * Math.sin(t * 0.6), Math.atan2(DES.x - LANZ.x, DES.z - LANZ.z), kw);
+  const LZ0 = V(LANZ.x - 0.7, 0.75, LANZ.z - 0.2), CAM = V(0.6, 1.9, -1.2), mir = miraA(P, t, [[-9, LZ0], [0.95, CAM], [2.2, LZ0], [3.9, CASA.O.clone().setY(4)], [5.6, CAM], [T.examen + 0.6, LZ0], [T.general, CAM], [T.ahora + 0.5, CASA.O.clone().setY(4)], [T.axial, CAM], [TB.corta + 0.75, LZ0], [T.cebas - 0.1, CAM], [T.cuantas, LZ0], [T.cuantas + 2.4, CAM]]);
+  mezcla(P, () => { vivo(P, t, { pose: 'depie', sem: 1.3, cabeza: [cl(mir[0] + 0.26, -1.05, 1.05), mir[1] - 0.1] }); P.girar('spine05', 0.13, -0.28, 0); }, () => { P.posar('lanza', { hacia: V(0, 0.12, 1), cabeza: [0, -0.05] }); P.girar('spine05', -0.16 * gol + 0.05 * kc + 0.012 * Math.sin(t * 2.3), 0.02 * Math.sin(t * 1.7), 0); P.girar('head', 0.1 * gol, 0.05 * Math.sin(t * 0.9), 0); }, kw);
+  respira(P, t, 1.3, 1 + 0.6 * kc); if (kw > 0.001 && kw < 0.999) pisa(P, kw);
+  const A = esc(P, V(-0.08, mx(1.0, 1.04, kw) + 0.006 * Math.sin(t * TAU / 2.9 + 1), 0.3 - 0.075 * gol)), dl = CH.dir.clone().applyQuaternion(P.G.quaternion.clone().invert());
   dl.lerp(V(-0.05, -0.16 + 0.07 * Math.sin(t * 1.1), 1).normalize(), 1 - kw).normalize();
   const BB = A.clone().addScaledVector(dl, 0.46); BB.y += w; BB.x += 0.6 * w;
-  P.ik('R', A.clone().lerp(BB, 0.2).add(V(0, -0.05, 0))); P.puño('R', 0.8); P.ik('L', A.clone().lerp(BB, 0.62).add(V(0.03, -0.035, 0))); P.puño('L', 0.75);
+  P.ik('R', A.clone().lerp(BB, mx(0.06, 0.2, kw)).add(V(-0.01, -0.05, 0))); P.puño('R', 0.8); P.ik('L', A.clone().lerp(BB, mx(0.32, 0.55, kw)).add(V(0.035, -0.02, 0))); P.puño('L', 0.75);
   P.G.updateMatrixWorld(true); P.mesh.updateMatrixWorld(true); colocaLanza(LZ, P.mesh.localToWorld(A.clone()), P.mesh.localToWorld(BB.clone()));
 }
-function animB2(t) {                                              // detrás: pide agua hacia el camión; con agua, sujeta la manguera
-  const P = B2, kw = kApunta(t);
-  P.G.position.copy(AYU); P.G.rotation.y = gira(Math.atan2(0.2 - AYU.x, 0.6 - AYU.z), Math.atan2(DES.x - AYU.x, DES.z - AYU.z), kw);
-  const al = 0.5 + 0.5 * Math.sin(t * TAU * 0.95);
-  mezcla(P, () => { vivo(P, t, { pose: 'depie', sem: 2.2 }); P.ik('R', esc(P, V(-0.34, mx(1.62, 1.98, al), 0.24))); P.puño('R', 0.15); }, () => P.posar('sujetar', { manos: V(-0.05, 0.92, 0.36) }), kw);
+function animB2(t) {                                              // detrás: pide agua hacia el camión a ratos y mira al compañero; con agua, sujeta la manguera
+  const P = B2, kw = kApunta(t), ph = (t + 0.6) % 4.8, pide = sm(0, 0.42, ph) * (1 - sm(3.05, 3.55, ph)), al = 0.5 + 0.5 * Math.sin(ph * TAU * 1.05 - 1.2);
+  P.G.position.copy(AYU); P.G.rotation.y = gira(Math.atan2(0.2 - AYU.x, 0.6 - AYU.z) + 0.06 * Math.sin(t * 0.53 + 1), Math.atan2(DES.x - AYU.x, DES.z - AYU.z), kw);
+  const CAM = V(-0.6, 1.75, 0.4), CO = V(LANZ.x, 1.35, LANZ.z), L = [[-9, CAM]]; for (let c = 0; c < 9; c++) { L.push([c * 4.8 + 2.75, CO], [c * 4.8 + 3.95, CAM]); }
+  const mir = miraA(P, t, L.filter(q => q[0] < T.caudal - 1 || q[0] > TB.corta));
+  mezcla(P, () => { vivo(P, t, { pose: 'depie', sem: 2.2, cabeza: mir }); abre(P, 'LR'); P.girar('spine03', 0, 0.1 * pide, -0.05 * pide); P.G.updateMatrixWorld(true); P.mesh.updateMatrixWorld(true);
+    const h0 = P.mesh.worldToLocal(P.mundo('wrist.R')).add(V(-0.05, 0.02, 0.03)); P.ik('R', h0.lerp(esc(P, V(mx(-0.4, -0.3, al), mx(1.66, 1.95, al), 0.26)), pide)); P.puño('R', 0.4 - 0.25 * pide); },
+  () => { P.posar('sujetar', { manos: V(-0.05, 0.93, 0.38), cabeza: [0.12 * Math.sin(t * 0.8), -0.06] }); P.girar('spine05', 0.09 + 0.012 * Math.sin(t * 2.1), 0, 0); }, kw);
+  respira(P, t, 2.2, 1.2); if (kw > 0.001 && kw < 0.999) pisa(P, kw);
   P.G.updateMatrixWorld(true); P.mesh.updateMatrixWorld(true);
 }
-function animOP(t) {                                              // el de la bomba: mira el río, baja la palanca del cebado y se queda pendiente
+function animOP(t) {                                              // el de la bomba: del río a la lanza seca, baja la palanca del cebado y se queda pendiente de la bomba y de los compañeros
   const P = OP, u = e3(pr(t, T.otra - 0.15, 0.55)), k = sm(T.otra - 1.0, T.otra - 0.45, t) * (1 - sm(T.axial, T.axial + 0.7, t)); M.palanca(u);
   P.G.position.copy(OPE); P.G.rotation.y = mx(0.75, 1.25, sm(T.auto - 0.4, T.auto + 0.5, t));
-  vivo(P, t, { pose: 'depie', sem: 0.7, cabeza: [mx(-0.1, 0.35, sm(T.auto, T.auto + 0.6, t)), mx(-0.02, 0.02, sm(T.auto, T.auto + 0.6, t))] });
-  if (k > 0.001) { P.G.updateMatrixWorld(true); P.mesh.updateMatrixWorld(true); const h0 = P.mesh.worldToLocal(P.mundo('wrist.L')), h1 = local(P, M.pomo().add(V(-0.03, -0.03, 0.02))); P.ik('L', h0.lerp(h1, k)); P.puño('L', 0.2 + 0.65 * k); }
+  const RIO = V(1.6, 0.2, 6.5), GEN = V(LANZ.x, 1.5, LANZ.z), PAL = M.pomo().clone(), BOM = V(0.2, 1.1, 0.3), mir = miraA(P, t, [[-9, GEN], [T.rio - 0.15, RIO], [T.gota - 0.3, GEN], [T.auto - 0.1, BOM], [T.examen, RIO], [T.otra - 0.8, PAL], [T.general, BOM], [T.ahora, PAL], [T.centro, BOM], [T.caudal - 0.2, GEN], [T.seca - 0.2, BOM], [T.cebas - 0.2, PAL], [T.comenta + 0.3, GEN], [T.cuantas + 1.6, BOM], [T.mandaselo - 0.3, GEN]]);
+  vivo(P, t, { pose: 'depie', sem: 0.7, cabeza: mir }); abre(P, 'LR'); respira(P, t, 0.7);
+  P.girar('spine03', 0.1 * k * sm(T.otra - 0.2, T.otra + 0.3, t) * (1 - sm(T.cebarla, T.general, t)), 0.06 * k, 0);          // carga el cuerpo al bajar la palanca
+  if (k > 0.001) { P.G.updateMatrixWorld(true); P.mesh.updateMatrixWorld(true); const h0 = P.mesh.worldToLocal(P.mundo('wrist.L')), po = local(P, M.pomo()), h1 = po.clone().addScaledVector(po.clone().sub(P.mesh.worldToLocal(P.mundo('upperarm01.L'))).normalize(), -0.085).add(V(0, 0.028, 0)); P.ik('L', h0.lerp(h1, k)); P.puño('L', 0.2 + 0.6 * k); }
 }
 function animManguera(t) {                                        // del tubo del techo, por el costado de la cabina, al suelo y a la lanza (por el costado derecho de cada uno)
   const kg = kApunta(t), kw = sm(T.caudal - 0.75, T.caudal + 0.05, t) * (1 - sm(TB.corta + 0.1, TB.corta + 1.2, t)), z0 = -8.6, G0 = 0.05, b = (...a) => enCuerpo(...a), sue = v => v.setY(G0);
@@ -122,7 +144,7 @@ function animManguera(t) {                                        // del tubo de
 // ------------------------------------------------------------------ anclas para los rótulos
 function P(n) {
   if (n === 'lanza') return punta(); if (n === 'chorro') return CH.punto(0.55); if (n === 'fuego') return CASA.O.clone().add(V(0.5, 7.5, 0)); if (n === 'camion') return V(0, 3.1, -3);
-  if (n === 'temario') return TEM.clone(); if (n === 'rio') return V(1.15, YRIO, 5.6);
+  if (n === 'letrero') return V(0, 2.9, 0.12); if (n === 'temario') return TEM.clone(); if (n === 'rio') return V(1.15, YRIO, 5.6);
   return B.ancla(n);
 }
 
@@ -158,6 +180,7 @@ function render3D(t) {
   renderer.render(scene, cam); renderer.shadowMap.autoUpdate = true;
 }
 function proj(v) { const p = v.clone().project(cam); return { x: (p.x * 0.5 + 0.5) * W2, y: (-p.y * 0.5 + 0.5) * H2, ok: p.z < 1 && p.z > -1 }; }
+let RH;                                                                                    // RH.registro = []: las cajas de los rótulos, para comprobar zonas sin pintar
 async function overlay(t) {
   g.setTransform(PRX, 0, 0, PRX, 0, 0); g.globalAlpha = 1; g.clearRect(0, 0, W2, H2);
   if (!window.SIN_TEXTOS) ROT.dibujar(t);
@@ -183,7 +206,7 @@ function comprueba(paso = 0.05) {
 window.renderAt = async t => { render3D(t); await overlay(t); };
 window.__T = () => T;
 window.renderCover = () => { window.SIN_TEXTOS = true; return window.renderAt(window.COVER_T ?? 0.0); };
-window.DBG = { scene, cam, THREE, renderer, update, overlay, camVec, lookAt, apunta, V, estado, proj, comprueba, P, distancias: comprueba, get T() { return T; }, KEYS: () => KEYS, get M() { return M; }, get B() { return B; }, get CH() { return CH; }, get FO() { return FO; }, gente: () => ({ OP, B1, B2 }) };
+window.DBG = { get RH() { return RH; }, scene, cam, THREE, renderer, update, overlay, camVec, lookAt, apunta, V, estado, proj, comprueba, P, distancias: comprueba, get T() { return T; }, KEYS: () => KEYS, get M() { return M; }, get B() { return B; }, get CH() { return CH; }, get FO() { return FO; }, gente: () => ({ OP, B1, B2 }) };
 
 (async () => {
   try {

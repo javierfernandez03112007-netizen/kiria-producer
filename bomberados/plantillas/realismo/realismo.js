@@ -1053,6 +1053,7 @@ export function bombero(o = {}) {
     }
     return ['chaq', 0.04];
   }, { radioPie: 0.035, extraPie: 0.008 });
+  P.prendas = mats;      // por si traje.js las sustituye por prendas con volumen
   // CASCO (pegado al hueso de la cabeza)
   const hh = P.rest.head.h, top = P.info.top, cz = P.info.cz;
   const casco = new THREE.Group(); casco.name = 'casco';

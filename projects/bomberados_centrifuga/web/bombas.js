@@ -5,6 +5,8 @@
 // S (0–1 salvo los giros, en rad): abre, ceb, giroCeb, sube, nivel, giro, flujo, axial, centri, tang, radial, dif.
 // Opcionales: fan (0–1: el mangote se aclara junto a la bomba para que se vea el rodete; si no, sale solo), mang (transparencia del mangote; si no, sale sola con ceb / sube / flujo), techo (hasta dónde llega el agua por el
 // tubo del techo; si no, = flujo).
+import { envHueco, normalDe, grano, sinFuego } from './camion.js';
+
 export function makeBombas(THREE, R) {
   const TAU = Math.PI * 2;
   const V = (x, y, z) => new THREE.Vector3(x, y, z);
@@ -39,14 +41,28 @@ export function makeBombas(THREE, R) {
   const ruido = (() => { const c = document.createElement('canvas'); c.width = c.height = 256; const x = c.getContext('2d'); x.fillStyle = '#808080'; x.fillRect(0, 0, 256, 256);
     for (let i = 0; i < 2600; i++) { const v = 95 + rnd(i) * 70 | 0; x.fillStyle = `rgba(${v},${v},${v},0.35)`; x.beginPath(); x.arc(rnd(i + 0.3) * 256, rnd(i + 0.6) * 256, 0.6 + rnd(i + 0.9) * 2.2, 0, TAU); x.fill(); }
     const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(3, 3); return t; })();
-  const MS = o => new THREE.MeshStandardMaterial(o);
-  const hierro = MS({ color: 0x6d7a86, metalness: 0.35, roughness: 0.5, bumpMap: ruido, bumpScale: 0.5, side: THREE.DoubleSide, emissive: 0x0c1014 });
-  const corte = MS({ color: 0xd5281c, metalness: 0.05, roughness: 0.42, emissive: 0x5e0d08 });
-  const bronce = MS({ color: 0xe2a052, metalness: 0.7, roughness: 0.3, emissive: 0x7a4a17, envMapIntensity: 1.5, side: THREE.DoubleSide });
-  const bronceT = MS({ color: 0xffcf7d, metalness: 0.55, roughness: 0.34, emissive: 0xb06f1e });
-  const acero = MS({ color: 0xc3c8ce, metalness: 0.95, roughness: 0.28, side: THREE.DoubleSide });
-  const amarillo = MS({ color: 0xf2b01e, metalness: 0.1, roughness: 0.4, emissive: 0x2e1e02 });
-  const negro = MS({ color: 0x17191c, metalness: 0.1, roughness: 0.6 });
+  const MS = o => new THREE.MeshStandardMaterial(o), ENV = envHueco();
+  const lz = (w, h, f) => { const c = document.createElement('canvas'); c.width = w; c.height = h; f(c.getContext('2d'), w, h); return c; }, tex = (c, col = true) => { const q = new THREE.CanvasTexture(c); if (col) q.colorSpace = THREE.SRGBColorSpace; q.wrapS = q.wrapT = THREE.RepeatWrapping; q.anisotropy = 8; return q; };
+  const nFun = normalDe(grano(256, 1), 5, [5, 5]), nFin = normalDe(grano(256, 0.8), 1.6, [3, 3]);                       // grano de fundición, basto y fino
+  const hierro = MS({ color: 0xa3150f, metalness: 0.1, roughness: 0.36, normalMap: nFun, normalScale: new THREE.Vector2(0.55, 0.55), side: THREE.DoubleSide, envMap: ENV, envMapIntensity: 0.55 });      // carcasa: fundición pintada en rojo
+  const hierroN = MS({ color: 0x343b43, metalness: 0.25, roughness: 0.46, normalMap: nFun, normalScale: new THREE.Vector2(0.7, 0.7), side: THREE.DoubleSide, envMap: ENV, envMapIntensity: 0.6 });       // bancada: hierro pintado oscuro
+  // el canto cortado: filo de pintura roja y acero recién mecanizado (uv.y 0 = fuera)
+  const cantoC = tex(lz(256, 64, (x, w, h) => { const g = x.createLinearGradient(0, h, 0, 0); g.addColorStop(0, '#c2180f'); g.addColorStop(0.27, '#d4210f'); g.addColorStop(0.28, '#5b6066'); g.addColorStop(0.33, '#e9edf1'); g.addColorStop(0.93, '#d3d8dd'); g.addColorStop(1, '#80868c'); x.fillStyle = g; x.fillRect(0, 0, w, h); for (let i = 0; i < 128; i++) { x.fillStyle = `rgba(${rnd(i) > 0.5 ? '255,255,255' : '40,46,52'},${0.05 + 0.12 * rnd(i + 0.4)})`; x.fillRect(i * 2, 0, 1, h * 0.72); } }));
+  const cantoR = tex(lz(4, 64, (x, w, h) => { x.fillStyle = 'rgb(0,84,255)'; x.fillRect(0, 0, w, h); x.fillStyle = 'rgb(0,92,0)'; x.fillRect(0, h * 0.72, w, h); }), false); cantoC.repeat.set(5, 1);
+  const corte = MS({ color: 0xffffff, map: cantoC, metalness: 1, roughness: 1, metalnessMap: cantoR, roughnessMap: cantoR, envMap: ENV, envMapIntensity: 0.95 });
+  const esmalte = MS({ color: 0xc01a12, metalness: 0.05, roughness: 0.3, envMap: ENV, envMapIntensity: 0.5 });
+  const torneado = tex(lz(512, 512, (x, w) => { x.fillStyle = '#e4e4e4'; x.fillRect(0, 0, w, w); for (let i = 0; i < 230; i++) { x.strokeStyle = `rgba(${rnd(i) > 0.5 ? '255,255,255' : '150,130,110'},${0.06 + 0.16 * rnd(i + 0.6)})`; x.lineWidth = 0.7 + 0.5 * rnd(i + 0.2); x.beginPath(); x.arc(w / 2, w / 2, 2 + i * 1.1, 0, TAU); x.stroke(); } }));
+  const bronce = MS({ color: 0xe09a4a, metalness: 1, roughness: 0.3, normalMap: nFin, normalScale: new THREE.Vector2(0.4, 0.4), envMap: ENV, envMapIntensity: 1.05, emissive: 0x2a1404, side: THREE.DoubleSide });
+  const bronceD = MS({ color: 0xd48b3c, map: torneado, metalness: 1, roughness: 0.34, envMap: ENV, envMapIntensity: 0.95, emissive: 0x1e0e02 });
+  bronceD.onBeforeCompile = s => { s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vTo;').replace('#include <project_vertex>', '#include <project_vertex>\nvTo=mvPosition.xyz-modelViewMatrix[3].xyz;');
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vTo;').replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
+      { vec2 d=normalize(vTo.xy+vec2(1e-5)); float a=pow(abs(dot(d,vec2(.42,.907))),22.)*1.15+pow(abs(dot(d,vec2(-.80,.60))),40.)*.55+pow(abs(dot(d,vec2(.985,.17))),60.)*.35; reflectedLight.indirectSpecular+=vec3(1.,.74,.42)*a*smoothstep(.02,.16,length(vTo.xy)); }`); };
+
+  const bronceT = MS({ color: 0xffd694, metalness: 0.9, roughness: 0.24, envMap: ENV, envMapIntensity: 1.25, emissive: 0x5a3408 });
+  const acero = MS({ color: 0xd2d6da, metalness: 1, roughness: 0.24, side: THREE.DoubleSide, envMap: ENV, envMapIntensity: 1.0 });
+  const amarillo = MS({ color: 0xdca63a, metalness: 1, roughness: 0.27, emissive: 0x1a0f01, envMap: ENV, envMapIntensity: 1.15 });      // latón de la bomba de cebado
+  const negro = MS({ color: 0x17191c, metalness: 0.1, roughness: 0.6 }), tornM = MS({ color: 0x8b9197, metalness: 1, roughness: 0.34, envMap: ENV, envMapIntensity: 0.8 });
+  for (const m of [hierro, hierroN, corte, esmalte, bronce, bronceT, acero, amarillo, tornM]) sinFuego(m); sinFuego(bronceD, 'torneado');
   // cristal ligero: bordes que se ven, brillo del cielo y casi nada en el centro (una pasada, sin luces)
   const vidrio = (op = 0.14, borde = [0.80, 0.92, 1.0], cen = 0.35) => new THREE.ShaderMaterial({ transparent: true, depthWrite: false, toneMapped: false, uniforms: { uO: { value: op }, uB: { value: V(...borde) }, uCe: { value: cen } },
     vertexShader: 'varying vec3 vN,vE; void main(){ vec4 m=modelViewMatrix*vec4(position,1.); vN=normalMatrix*normal; vE=-m.xyz; gl_Position=projectionMatrix*m; }',
@@ -104,29 +120,36 @@ export function makeBombas(THREE, R) {
     s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vQ;\n' + GL + (m.userData.dec || '')).replace('#include <clipping_planes_fragment>', cuerpo + '\n#include <clipping_planes_fragment>'); }; m.customProgramCacheKey = () => cuerpo + (m.userData.dec || ''); return m; };
   // el fondo de la carcasa (recortado con la misma forma) y el cristal de delante
   const plano = (frag, o = {}) => new THREE.ShaderMaterial({ toneMapped: false, uniforms: { ...UF }, vertexShader: 'varying vec2 vP; void main(){ vP=position.xy; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }', fragmentShader: 'varying vec2 vP; ' + GL + ' void main(){ ' + frag + ' }', ...o });
-  pon(new THREE.PlaneGeometry(1.8, 1.8).translate(0, 0, ZB), plano(`if(!dentroG(vP,-${EP})) discard; float r=length(vP); vec3 c=mix(vec3(.055,.072,.092),vec3(.15,.185,.22),smoothstep(-.85,.95,vP.y)); gl_FragColor=vec4(c*(.72+.28*smoothstep(.35,.85,r)),1.);`), GB, false);
+  pon(new THREE.PlaneGeometry(1.8, 1.8).translate(0, 0, ZB), plano(`if(!dentroG(vP,-${EP})) discard; float r=length(vP), w=max(paredG(atan(vP.y,vP.x))-r,min(${HW}-abs(vP.x-uC.x),vP.y+.3)), g=fG(vP*95.)-.5, g2=fG(vP*31.+4.)-.5; vec3 c=mix(vec3(.205,.225,.25),vec3(.075,.088,.105),smoothstep(-.75,.75,vP.y)); c*=(.42+.58*smoothstep(-.01,.17,w))*(.80+.20*smoothstep(.40,.60,r)); c*=1.+.42*g+.30*g2; c+=vec3(.05,.055,.06)*smoothstep(.012,.0,abs(r-.505)); gl_FragColor=vec4(c,1.);`), GB, false);
   const CRISTAL = pon(new THREE.PlaneGeometry(1.8, 1.8).translate(0, 0, ZF - 0.012), plano(`float b=vP.x*.80-vP.y*.60, a=smoothstep(.05,.035,abs(b+.36))+.7*smoothstep(.018,.008,abs(b+.27)); if(a<.01||length(vP)<.17||!dentroG(vP,.004)) discard; gl_FragColor=vec4(vec3(.92,.97,1.),a*.085);`, { transparent: true, depthWrite: false }), GB, false); CRISTAL.renderOrder = 30;
   // la tapa de hierro (cerrada): se abre como un diafragma desde el cuello
   const uIris = { value: 0.15 };
-  const tapaM = MS({ color: 0x6d7a86, metalness: 0.35, roughness: 0.5, bumpMap: ruido, bumpScale: 0.5, side: THREE.DoubleSide, emissive: 0x0c1014 }); tapaM.userData = { u: { uIris }, dec: 'uniform float uIris;' };
-  conD(tapaM, `if(length(vQ.xy)<uIris) discard;`);
-  { const NT = 160, NR = 12, P = [], U = [], I = [], x = xdDe(0), [a0, a1] = angDe(0);
-    for (let i = 0; i <= NT; i++) { const th = mx(a0, a0 + TAU, i / NT), f = Math.min(1, (th - a0) / (a1 - a0)), Rw = (th > a1 ? RT0 : paredDe(f, 0)) + EP;
-      for (let j = 0; j <= NR; j++) { const u = j / NR, r = mx(0.15, Rw, u), z = ZF + 0.004 + 0.075 * Math.pow(1 - u, 1.6) + (u > 0.9 ? 0.012 : 0); P.push(r * Math.cos(th), r * Math.sin(th), z); U.push(r * Math.cos(th), r * Math.sin(th)); } }
-    for (let i = 0; i < NT; i++) for (let j = 0; j < NR; j++) { const a = i * (NR + 1) + j, b = a + NR + 1; I.push(a, a + 1, b + 1, a, b + 1, b); }
-    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(U, 2)); g.setIndex(I); g.computeVertexNormals();
-    var TAPA = new THREE.Group(); GB.add(TAPA); pon(g, tapaM, TAPA);
-    pon(new THREE.BoxGeometry(HW * 2 + EP * 2, YT, 0.03).translate(x, YT / 2, ZF + 0.012), tapaM, TAPA);
-    const tM = MS({ color: 0xaeb4ba, metalness: 0.95, roughness: 0.3 }); conD(tM, 'if(vQ.z<-9.) discard;');
-    var TORN = []; for (let k = 0; k < 18; k++) { const th = mx(a0 + 0.12, a1 - 0.05, k / 17), r = paredDe((th - a0) / (a1 - a0), 0) + EP * 0.35; const o = pon(new THREE.CylinderGeometry(0.017, 0.017, 0.03, 6).rotateX(Math.PI / 2), tM, TAPA); o.position.set(r * Math.cos(th), r * Math.sin(th), ZF + 0.03); TORN.push([o, r]); }
+  const tapaM = MS({ color: 0x9c1711, metalness: 0.12, roughness: 0.36, normalMap: nFun, normalScale: new THREE.Vector2(0.8, 0.8), side: THREE.DoubleSide, envMap: ENV, envMapIntensity: 0.6 }); tapaM.userData = { u: { uIris }, dec: 'uniform float uIris;' };
+  conD(tapaM, `if(length(vQ.xy)<uIris) discard;`); sinFuego(tapaM, 'tapa');
+  { const x = xdDe(0), [a0, a1] = angDe(0), xi = x - HW - EP, sh = new THREE.Shape(), C = caminoCarcasa(0);
+    // una sola plancha con la silueta de la carcasa (la boca incluida) y un cubo torneado encima
+    C.map(p => [p[0] + p[2] * EP, p[1] + p[3] * EP]).filter(([u, v], i) => i < ND ? Math.hypot(u, v) > RT0 + EP : i > ND + 30 || u < xi - 1e-4).forEach(([u, v], i) => i ? sh.lineTo(u, v) : sh.moveTo(u, v)); sh.closePath();
+    { const h = new THREE.Path(); h.absarc(0, 0, 0.15, 0, TAU, true); sh.holes.push(h); }
+    const g = new THREE.ExtrudeGeometry(sh, { depth: 0.016, bevelEnabled: true, bevelThickness: 0.007, bevelSize: 0.007, bevelOffset: -0.007, bevelSegments: 2, curveSegments: 40 }).translate(0, 0, ZF + 0.009);
+    var TAPA = new THREE.Group(); GB.add(TAPA); pon(g, tapaM, TAPA); const z0 = ZF + 0.032;
+    const perfil = [[0.15, 0.088], [0.196, 0.088], [0.204, 0.082], [0.21, 0.066], [0.24, 0.056], [0.30, 0.044], [0.37, 0.031], [0.43, 0.017], [0.475, 0.006], [0.505, -0.002]].map(([r, z]) => new THREE.Vector2(r, z)), cu = new THREE.LatheGeometry(new THREE.SplineCurve(perfil).getPoints(46), 120).rotateX(Math.PI / 2); { const q = cu.attributes.position, u = cu.attributes.uv; for (let i = 0; i < q.count; i++) { q.setZ(i, z0 + q.getZ(i)); u.setXY(i, q.getX(i), q.getY(i)); } cu.computeVertexNormals(); }
+    pon(cu, tapaM, TAPA);
+    for (let k = 0; k < 9; k++) { const c = new THREE.BoxGeometry(0.30, 0.014, 0.05).translate(0.375, 0, z0 + 0.0).rotateZ(k * TAU / 9 + 0.35); pon(c, tapaM, TAPA); }                       // nervios
+    const tM = MS({ color: 0xccd1d6, metalness: 1, roughness: 0.26, envMap: ENV }); tM.userData = { u: { uIris }, dec: 'uniform float uIris;' }; conD(tM, 'if(uIris>length(vQ.xy)&&vQ.z>.1) discard;'); sinFuego(tM, 'cubo');
+    pon(new THREE.RingGeometry(0.152, 0.198, 72, 1).translate(0, 0, z0 + 0.0895), tM, TAPA); pon(new THREE.TorusGeometry(0.545, 0.0045, 8, 120, TAU).translate(0, 0, ZF + 0.032), tM, TAPA);
+    const gT = new THREE.CylinderGeometry(0.0155, 0.0155, 0.02, 6).rotateX(Math.PI / 2), gA = new THREE.CylinderGeometry(0.023, 0.023, 0.005, 20).rotateX(Math.PI / 2).translate(0, 0, -0.011), tP = tornM;
+    var TORN = []; const per = (X, Y) => { const o = pon(gT, tP, TAPA), a = pon(gA, tP, o); a.castShadow = false; o.position.set(X, Y, ZF + 0.0445); o.rotation.z = X * 9 + Y * 5; TORN.push([o, Math.hypot(X, Y)]); };
+    for (let k = 0; k < 20; k++) { const th = mx(a0 + 0.16, a1 - 0.03, k / 19), r = paredDe((th - a0) / (a1 - a0), 0) + EP * 0.35; per(r * Math.cos(th), r * Math.sin(th)); }
+    for (const y of [0.24, 0.5, 0.76]) per(x + HW + EP * 0.35, y); for (const y of [0.52, 0.77]) per(x - HW - EP * 0.35, y);
   }
   // patas y eje de detrás
-  for (const s of [-1, 1]) pon(new THREE.BoxGeometry(0.1, 0.5, 0.2).translate(s * 0.34, -0.99, -0.02), hierro, GB);
-  pon(cilZ(0.13, 0.17, 0.3, ZB - 0.16), hierro, GB); pon(cilZ(0.055, 0.055, 0.5, ZB - 0.5), acero, GB);
+  for (const s of [-1, 1]) { pon(new THREE.BoxGeometry(0.036, 0.52, 0.2).translate(s * 0.34, -0.97, -0.02), hierroN, GB); pon(new THREE.BoxGeometry(0.12, 0.52, 0.03).translate(s * 0.34, -0.97, -0.1), hierroN, GB); pon(new THREE.BoxGeometry(0.2, 0.022, 0.28).translate(s * 0.34, -1.228, -0.02), hierroN, GB);      // patas en T con su pletina
+    for (const e of [-1, 1]) pon(new THREE.CylinderGeometry(0.017, 0.017, 0.018, 6).translate(s * 0.34 + e * 0.07, -1.209, 0.075), acero, GB); }
+  pon(cilZ(0.13, 0.17, 0.3, ZB - 0.16), hierroN, GB); pon(cilZ(0.055, 0.055, 0.5, ZB - 0.5), acero, GB);
 
   // ---------------------------------------------------------------- el rodete (bronce, abierto por delante)
   const ROD = new THREE.Group(); GB.add(ROD);
-  pon(cilZ(R2, R2, 0.022, ZB + 0.032, 96), bronce, ROD);
+  pon(cilZ(R2, R2, 0.022, ZB + 0.032, 96), [bronce, bronceD, bronceD], ROD);
   pon(cilZ(R1 * 0.75, R1 * 0.5, 0.11, ZB + 0.095, 40), bronce, ROD);
   pon(cilZ(0.045, 0.045, 0.03, ZB + 0.165, 6), acero, ROD); pon(new THREE.SphereGeometry(0.028, 20, 10).translate(0, 0, ZB + 0.185), acero, ROD);
   for (let j = 0; j < NV; j++) {
@@ -137,7 +160,7 @@ export function makeBombas(THREE, R) {
 
   // ---------------------------------------------------------------- el difusor: corona de álabes fijos (crece desde el fondo)
   const NVD = 11, DIF = new THREE.Group(); GB.add(DIF); DIF.position.z = ZB;
-  const difM = MS({ color: 0xa31c12, metalness: 0.05, roughness: 0.45, emissive: 0x3a0805, side: THREE.DoubleSide }), difT = MS({ color: 0xff4a36, metalness: 0.02, roughness: 0.4, emissive: 0x8a1a0e });
+  const difM = MS({ color: 0xb01a11, metalness: 0.1, roughness: 0.34, envMap: ENV, envMapIntensity: 0.6, side: THREE.DoubleSide }), difT = MS({ color: 0xffc9b8, metalness: 0.75, roughness: 0.26, envMap: ENV, envMapIntensity: 1.1, emissive: 0x7a1c10 }); sinFuego(difM); sinFuego(difT);
   for (let j = 0; j < NVD; j++) {
     const n = 16, r0 = 0.485, r1 = 0.63, bk = 1.35, pts = camino(n, u => { const r = mx(r0, r1, u), th = j * TAU / NVD + bk * Math.log(r / r0), c = Math.cos(th), s = Math.sin(th), tx = c - bk * s, ty = s + bk * c, l = Math.hypot(tx, ty); return [r * c, r * s, ty / l, -tx / l]; });
     const e = i => 0.007 + 0.017 * Math.sin(Math.PI * (0.06 + 0.9 * i / (n - 1)));
@@ -145,7 +168,7 @@ export function makeBombas(THREE, R) {
   }
 
   // ---------------------------------------------------------------- el cuello de entrada (hierro → cristal) y sus bridas
-  const cuelloH = MS({ color: 0x6d7a86, metalness: 0.35, roughness: 0.5, emissive: 0x0c1014, transparent: true });
+  const cuelloH = MS({ color: 0x9c1711, metalness: 0.12, roughness: 0.36, normalMap: nFun, envMap: ENV, envMapIntensity: 0.6, transparent: true }); sinFuego(cuelloH);
   const CUH = pon(cilZ(0.15, 0.15, ZN - ZF - 0.02, (ZN + ZF) / 2 + 0.02, 48, true), cuelloH, GB);
   const CUV = pon(cilZ(0.145, 0.145, ZN - 0.13, (ZN + 0.13) / 2, 48, true), vidrio(0.16), GB, false); CUV.renderOrder = 31;
   pon(new THREE.TorusGeometry(0.152, 0.012, 12, 56).translate(0, 0, 0.14), acero, GB);
@@ -164,17 +187,21 @@ export function makeBombas(THREE, R) {
     vertexShader: 'varying float vS,vW; varying vec3 vN,vE; void main(){ vS=uv.x; vW=uv.y; vec4 m=modelViewMatrix*vec4(position,1.); vN=normalize(normalMatrix*normal); vE=normalize(-m.xyz); gl_Position=projectionMatrix*m; }',
     fragmentShader: `uniform float uL,uF,uT,uV,uA,uK,uFan; varying float vS,vW; varying vec3 vN,vE; ${GL}
       void main(){ float s=vS*uL, w=.03*sin(vW*TAU*2.+uT*9.)+.02*sin(vW*TAU*3.-uT*13.); if(s>uF+w*step(uF,uL-.01)) discard;
-        float q=abs(dot(normalize(vN),normalize(vE))), m=abs(vW*2.-1.), n=fG(vec2(m*4.,s*3.2-uV*uT*3.2)), n2=fG(vec2(m*3.+5.,s*1.3-uV*uT*1.3));
-        vec3 c=mix(vec3(.02,.24,.66),vec3(.08,.58,1.),.25+.6*q); c=mix(c,vec3(.80,.97,1.),smoothstep(.56,.80,n)*(.35+.6*uK)); c+=vec3(.10,.22,.30)*smoothstep(.5,.8,n2)*uK;
-        float e=smoothstep(.22,.0,uF-s)*step(uF,uL-.01); c=mix(c,vec3(.93,.99,1.),e*.85);
-        gl_FragColor=vec4(c,uA*mix(.72,.92,q)*(1.-uFan*smoothstep(.50,.72,vS))); }` });
+        vec3 nn=normalize(vN), ee=normalize(vE); float q=abs(dot(nn,ee)), m=abs(vW*2.-1.), z=s-uV*uT;
+        float n=fG(vec2(m*4.+.4*fG(vec2(m*3.,z*2.)),z*2.6)), n2=fG(vec2(m*3.+5.,z*1.1)), hi=fG(vec2(m*13.+3.,z*1.25+7.)), hj=fG(vec2(m*22.+9.,z*1.9)), g=fG(vec2(m*26.,z*13.));
+        vec3 c=mix(vec3(.010,.13,.36),vec3(.05,.42,.80),.12+.60*q+.42*(n2-.5)); c=mix(c,vec3(.20,.68,.95),smoothstep(.50,.78,n)*.42);           // hondo en los bordes, claro en el centro
+        c=mix(c,vec3(.86,.975,1.),(smoothstep(.62,.78,hi)*.75+smoothstep(.66,.80,hj)*.45)*(.30+.70*uK));                                        // hilos de corriente
+        c=mix(c,vec3(.90,.98,1.),smoothstep(.60,.80,n)*smoothstep(.52,.74,g)*(.25+.55*uK));                                                     // espuma menuda
+        c+=vec3(.75,.88,.95)*pow(max(dot(nn,normalize(ee+vec3(-.35,.85,.25))),0.),60.)*.8; c+=vec3(.05,.16,.22)*pow(1.-q,3.);
+        float e=smoothstep(.26,.0,uF-s)*step(uF,uL-.01); c=mix(c,vec3(.93,.99,1.),e*(.45+.5*smoothstep(.4,.62,g)));
+        gl_FragColor=vec4(c,uA*mix(.94,.84,q)*(1.-uFan*smoothstep(.50,.72,vS))); }` });
 
   // ---------------------------------------------------------------- el mangote: alcachofa en el río → ribera → sube → recto al ojo
   const PM = [V(0.35, -1.27, 5.12), V(0.34, -1.18, 4.9), V(0.31, -0.93, 4.4), V(0.27, -0.64, 3.8), V(0.22, -0.27, 3.1), V(0.15, 0.06, 2.45), V(0.06, 0.3, 2.0), V(-0.06, 0.82, 1.64), V(-0.17, 1.42, 1.32), V(-0.215, 1.77, 0.98), V(CB.x, CB.y, 0.66), V(CB.x, CB.y, 0.4), V(CB.x, CB.y, 0.09)];
   const cM = new THREE.CatmullRomCurve3(PM, false, 'centripetal'), LM = cM.getLength();
   const NSM = 640, gM = tubo(cM, NSM, 24, u => { const s = u * LM / 0.05; return 0.1 + 0.011 * Math.pow(0.5 + 0.5 * Math.cos(s * TAU), 3); }); gM.computeVertexNormals();
   const mangO = MS({ color: 0x16181a, roughness: 0.48, metalness: 0.05 }), mangT = mangO.clone(), mangX = vidrio(0.4, [0.62, 0.76, 0.86], 0.22); mangT.transparent = true; mangT.depthWrite = false;
-  const MANG = pon(gM, mangO), MANX = pon(gM, mangX, G, false); MANG.renderOrder = 11; MANX.renderOrder = 12;
+  sinFuego(mangO); sinFuego(mangT); const MANG = pon(gM, mangO), MANX = pon(gM, mangX, G, false); MANG.renderOrder = 11; MANX.renderOrder = 12;
   // el agua del mangote: la misma curva y sigue por el cuello hasta el rodete
   const cA = new THREE.CatmullRomCurve3([...PM.slice(0, -1), V(CB.x, CB.y, 0.1), V(CB.x, CB.y, -0.12), V(CB.x, CB.y, CB.z + 0.1)], false, 'centripetal'), LA = cA.getLength();
   let SR = 0; for (let i = 0; i <= 400; i++) if (cA.getPointAt(i / 400).y < YRIO) SR = i / 400 * LA; else break;       // hasta aquí ya hay río
@@ -195,18 +222,19 @@ export function makeBombas(THREE, R) {
   // ---------------------------------------------------------------- la bomba de cebado (pistón, cilindro de cristal, volante y biela)
   const PC = V(0.86, 1.25, -0.4), GC = new THREE.Group(); GC.position.set(PC.x, 0, PC.z); G.add(GC);
   const YC = 0.955, RCg = 0.095, LB = 0.29, YCIL0 = 1.17, YCIL1 = 1.5, RCI = 0.135;
-  pon(new THREE.BoxGeometry(0.42, 0.05, 0.36).translate(0, 0.8, 0), amarillo, GC);
-  for (const s of [-1, 1]) pon(new THREE.BoxGeometry(0.035, 0.42, 0.08).translate(s * 0.18, 1.0, -0.06), amarillo, GC);
+  pon(new THREE.BoxGeometry(0.42, 0.045, 0.36).translate(0, 0.8, 0), hierroN, GC);
+  for (const s of [-1, 1]) { pon(new THREE.BoxGeometry(0.03, 0.42, 0.09).translate(s * 0.18, 1.0, -0.06), hierroN, GC); pon(new THREE.BoxGeometry(0.05, 0.16, 0.3).translate(s * 0.17, 0.70, 0), hierroN, GC);
+    pon(cilZ(0.03, 0.03, 0.05, 0.0, 20).translate(s * 0.18, YC, -0.02).rotateY(0), amarillo, GC); for (const e of [-1, 1]) pon(new THREE.CylinderGeometry(0.014, 0.014, 0.014, 6).translate(s * 0.17, 0.829, e * 0.13), acero, GC); }
   pon(new THREE.CylinderGeometry(RCI + 0.045, RCI + 0.045, 0.035, 40).translate(0, YCIL0 - 0.012, 0), amarillo, GC);
   pon(new THREE.CylinderGeometry(RCI + 0.045, RCI + 0.045, 0.055, 40).translate(0, YCIL1 + 0.025, 0), amarillo, GC);
-  for (let k = 0; k < 4; k++) { const a = k * TAU / 4 + TAU / 8; pon(new THREE.CylinderGeometry(0.009, 0.009, YCIL1 - YCIL0 + 0.03, 10).translate((RCI + 0.03) * Math.cos(a), (YCIL0 + YCIL1) / 2, (RCI + 0.03) * Math.sin(a)), acero, GC); }
+  for (let k = 0; k < 4; k++) { const a = k * TAU / 4 + TAU / 8; const X = (RCI + 0.03) * Math.cos(a), Z = (RCI + 0.03) * Math.sin(a); pon(new THREE.CylinderGeometry(0.009, 0.009, YCIL1 - YCIL0 + 0.03, 12).translate(X, (YCIL0 + YCIL1) / 2, Z), acero, GC); pon(new THREE.CylinderGeometry(0.008, 0.008, 0.05, 10).translate(X, YCIL1 + 0.072, Z), acero, GC); pon(new THREE.CylinderGeometry(0.017, 0.017, 0.02, 6).translate(X, YCIL1 + 0.063, Z), acero, GC); }
   const CIL = pon(new THREE.CylinderGeometry(RCI, RCI, YCIL1 - YCIL0, 40, 1, true).translate(0, (YCIL0 + YCIL1) / 2, 0), vidrio(0.2), GC, false); CIL.renderOrder = 33;
   const VOL = new THREE.Group(); VOL.position.set(0, YC, 0.1); GC.add(VOL);
-  pon(new THREE.TorusGeometry(0.125, 0.017, 12, 44), acero, VOL); for (let k = 0; k < 3; k++) { const o = pon(new THREE.BoxGeometry(0.22, 0.02, 0.014), acero, VOL); o.rotation.z = k * TAU / 6; }
-  pon(cilZ(0.03, 0.03, 0.12, -0.02, 20), negro, VOL); pon(cilZ(0.018, 0.018, 0.06, 0.03, 16).translate(0, RCg, 0), corte, VOL);
+  pon(new THREE.TorusGeometry(0.125, 0.017, 16, 60), esmalte, VOL); pon(aro(0.139, 0.1445, 0.022, 0), acero, VOL); for (let k = 0; k < 3; k++) { const o = pon(new THREE.BoxGeometry(0.22, 0.02, 0.014), esmalte, VOL); o.rotation.z = k * TAU / 6; }
+  pon(cilZ(0.03, 0.03, 0.12, -0.02, 20), acero, VOL); pon(cilZ(0.018, 0.018, 0.06, 0.03, 16).translate(0, RCg, 0), amarillo, VOL);
   const BIELA = pon(new THREE.BoxGeometry(0.034, LB, 0.02).translate(0, LB / 2, 0), acero, GC); BIELA.position.z = 0.125;
   const PIS = new THREE.Group(); GC.add(PIS);
-  pon(new THREE.CylinderGeometry(RCI - 0.006, RCI - 0.006, 0.07, 40), acero, PIS); pon(new THREE.TorusGeometry(RCI - 0.008, 0.008, 10, 40).rotateX(Math.PI / 2), corte, PIS);
+  pon(new THREE.CylinderGeometry(RCI - 0.006, RCI - 0.006, 0.07, 40), acero, PIS); for (const y of [-0.018, 0.016]) pon(new THREE.TorusGeometry(RCI - 0.008, 0.0065, 10, 48).rotateX(Math.PI / 2).translate(0, y, 0), negro, PIS);
   const VAST = pon(new THREE.CylinderGeometry(0.02, 0.02, 0.1, 14), acero, PIS); VAST.position.y = -0.07;
   const lampM = MS({ color: 0x223322, emissive: 0x3ddc84, emissiveIntensity: 0, roughness: 0.4 }); pon(new THREE.SphereGeometry(0.022, 16, 10).translate(0.15, 0.84, 0.18), lampM, GC, false);
   // el tubo fino: de lo alto de la centrífuga a la culata; y el escape
@@ -223,19 +251,34 @@ export function makeBombas(THREE, R) {
     uniforms: { ...UF, uN: { value: 0 }, uG: { value: 0 }, uF: { value: 0 }, uT: { value: 0 } },
     vertexShader: 'varying vec2 vP; void main(){ vP=position.xy; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }',
     fragmentShader: `uniform float uN,uG,uF,uT; varying vec2 vP; ${GL}
+      float HI(vec2 q){ return smoothstep(.60,.80,fG(q+vec2(3.1,5.7)))*.50+smoothstep(.64,.82,fG(q*vec2(1.7,1.55)+vec2(9.3,1.2)))*.32; }
       void main(){ vec2 p=vP; float q=1.-smoothstep(.96,1.,uN), yN=mix(-.86,.90,uN)+q*(.014*sin(p.x*11.+uT*5.)+.008*sin(p.x*23.-uT*7.)); if(p.y>yN||!dentroG(p,.002)) discard;
         float r=length(p), th=atan(p.y,p.x), b=th-uG+${BK.toFixed(4)}*log(max(r,${R1})/${R1}), kr=smoothstep(${R2 - 0.015},${R2 + 0.03},r), kD=smoothstep(.35,.7,uD);
         float kd=smoothstep(.02,.16,p.y)*step(abs(p.x-uC.x),${HW})*smoothstep(uC.y-.03,uC.y+.05,r);
         float n=mix(fG(vec2(b/TAU*16.,r*9.-uT*6.)), mix(fG(vec2(th/TAU*16.-uT*2.6,r*24.)), fG(vec2((th-1.35*log(max(r,.2)/.485))/TAU*32.,r*9.-uT*6.)), kD), kr); n=mix(n,fG(vec2(p.x*26.,p.y*6.-uT*9.)),kd);
-        vec3 c=mix(vec3(.01,.22,.62),vec3(.05,.50,.98),.35+.5*n); c=mix(vec3(.02,.17,.50),c,mix(.35,1.,kr)); c=mix(c,vec3(.72,.95,1.),smoothstep(.56,.80,n)*uF*.8);
-        c=mix(c,vec3(.55,.90,1.),smoothstep(.17,.09,r)*uF*.6);
-        c=mix(c,vec3(.90,.98,1.),smoothstep(.022,.0,yN-p.y)*q);
-        gl_FragColor=vec4(c,mix(.80,.92,kr)); }` });
+        float wA=paredG(th)-r, wB=min(${HW}-abs(p.x-uC.x),p.y+.3), w=max(wA,wB);                                                    // distancia a la pared
+        float hC=0., hV=0.; if(kr<1.) hC=HI(vec2(b/TAU*48.,r*4.2-uT*3.6)); if(kr>0.&&kd<1.){ hV=HI(vec2(th/TAU*32.-uT*4.8+.4*n,r*30.)); if(kD>0.) hV=mix(hV,HI(vec2((th-1.35*log(max(r,.2)/.485))/TAU*80.,r*5.-uT*4.)),kD*smoothstep(.68,.60,r)); } if(kd>0.) hV=mix(hV,HI(vec2(p.x*44.,p.y*3.2-uT*5.6)),kd);
+        float h=mix(hC,hV,kr), g=fG(p*34.+vec2(uT*1.1,-uT*.7)), ca=1.-abs(2.*fG(p*9.+vec2(.5*n,uT*.5))-1.);
+        vec3 c=mix(vec3(.010,.13,.37),vec3(.035,.40,.80),clamp(.10+.75*n+.16*p.y,0.,1.)); c=mix(vec3(.010,.10,.27),c,mix(.55,1.,kr));
+        c*=.62+.38*smoothstep(0.,.10,w);                                                                                              // más hondo junto a la pared
+        c+=vec3(.05,.17,.22)*pow(ca,5.)*(.5+.5*kr);                                                                                   // cáusticas
+        c=mix(c,vec3(.42,.82,1.),smoothstep(.50,.74,n)*uF*.42); c=mix(c,vec3(.86,.975,1.),h*uF);      // corriente en hilos
+        c=mix(c,vec3(.92,.985,1.),smoothstep(.58,.80,n)*smoothstep(.50,.72,g)*uF*.70);                                              // espuma
+        c=mix(c,vec3(.70,.93,1.),smoothstep(.17,.09,r)*uF*.45);
+        float su=smoothstep(.030,.0,yN-p.y)*q; c=mix(c,vec3(.80,.95,1.),su); c+=vec3(.10,.22,.28)*smoothstep(.16,.0,yN-p.y)*q*smoothstep(.45,.7,g);
+        gl_FragColor=vec4(c,mix(.68,.90,kr)); }` });
   const LAM = pon(new THREE.PlaneGeometry(1.8, 1.8).translate(0, 0, ZA), aguaC, GB, false); LAM.renderOrder = 8;
 
   // ---------------------------------------------------------------- chorros (gotas alargadas) y burbujas de aire
-  const NG = 420, GOT = new THREE.InstancedMesh(new THREE.SphereGeometry(1, 8, 12).rotateX(Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0xc8f2ff, toneMapped: false }), NG); GOT.frustumCulled = false; GOT.castShadow = false; GOT.renderOrder = 9; G.add(GOT);
-  const NU = 150, BUR = new THREE.InstancedMesh(new THREE.SphereGeometry(1, 14, 10), MS({ color: 0xffffff, roughness: 0.15, metalness: 0, emissive: 0xb9d6e6, emissiveIntensity: 0.55 }), NU); BUR.frustumCulled = false; BUR.castShadow = false; BUR.renderOrder = 11; G.add(BUR);
+  // estelas: cintas finas que miran a la cámara, de borde suave y afinadas por los dos extremos; la cabeza, más viva que la cola
+  const NG = 420, cartel = (n, frag, o = {}) => { const m = new THREE.InstancedMesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMaterial({ transparent: true, depthWrite: false, toneMapped: false, side: THREE.DoubleSide,
+    vertexShader: `varying vec2 vC; varying float vK; void main(){ vC=position.xy; mat4 M=modelViewMatrix*instanceMatrix; vec3 P=M[3].xyz, D=M[2].xyz; vK=fract(sin(dot(instanceMatrix[3].xy,vec2(12.9,78.2)))*43758.5);
+      ${o.punto ? 'vec3 S=vec3(1.,0.,0.)*length(M[0].xyz), T=vec3(0.,1.,0.)*length(M[0].xyz);' : 'vec3 S=normalize(cross(D,P))*length(M[0].xyz), T=D;'} gl_Position=projectionMatrix*vec4(P+S*position.x+T*position.y,1.); }`,
+    fragmentShader: 'varying vec2 vC; varying float vK; void main(){ ' + frag + ' }' }), n); m.frustumCulled = false; m.castShadow = false; m.renderOrder = o.orden; G.add(m); return m; };
+  const GOT = cartel(NG, 'float v=vC.y, w=pow(max(1.-v*v,0.),.75)*mix(.45,1.,smoothstep(-1.,.5,v)), u=abs(vC.x)/max(w,.001), a=pow(max(1.-u*u,0.),1.5)*mix(.20,1.,smoothstep(-1.,.45,v))*(.62+.38*vK); if(a<.01) discard; gl_FragColor=vec4(mix(vec3(.45,.84,1.),vec3(.95,.99,1.),a),a);', { orden: 9 });
+  // burbujas: solo el borde y dos brillos; el vaho del escape, suave
+  const NU = 150, BUR = cartel(NU, 'float r=length(vC); if(r>1.) discard; float z=sqrt(1.-r*r), b=smoothstep(.55,.95,r)*(1.-smoothstep(.95,1.,r)*.5), h=smoothstep(.30,.12,length(vC-vec2(-.38,.42))), k=smoothstep(.34,.0,length((vC-vec2(.30,-.46))*vec2(1.,1.7)))*.6; gl_FragColor=vec4(mix(vec3(.72,.90,1.),vec3(1.),max(h,b*.6)),clamp(.16+.72*b*(.7+.3*vC.y)+h+k,0.,1.));', { punto: true, orden: 35 });
+  const PUF = cartel(48, 'float r=length(vC), a=pow(max(1.-r*r,0.),1.6); if(a<.01) discard; float n=.5+.5*sin(vC.x*5.+vK*40.)*sin(vC.y*4.3-vK*31.); gl_FragColor=vec4(vec3(.84,.90,.96),a*(.24+.26*n));', { punto: true, orden: 36 });
   const _m = new THREE.Matrix4(), _q = new THREE.Quaternion(), _s = V(1, 1, 1), _z = V(0, 0, 1), _p = V(0, 0, 0), _d = V(0, 0, 0);
   // carriles (líneas de corriente, no se cruzan). A · voluta: del rodete a la pared y todas giran con él hasta la boca.
   // B · difusor: salen entre los álabes fijos y suben por los dos lados a la boca del centro.
@@ -325,19 +368,19 @@ export function makeBombas(THREE, R) {
     LAM.visible = s.nivel > 0.004; const uC = aguaC.uniforms; uC.uN.value = cl(s.nivel); uC.uG.value = s.giro; uC.uF.value = cl(s.flujo); uC.uT.value = t;
     // el cebado
     const th = s.giroCeb, py = YC + RCg * Math.cos(th), pxx = -RCg * Math.sin(th), yP = py + Math.sqrt(LB * LB - pxx * pxx);
-    VOL.rotation.z = th; BIELA.position.x = pxx; BIELA.position.y = py; BIELA.rotation.z = Math.atan2(pxx, yP - py); PIS.position.y = yP + 0.05; lampM.emissiveIntensity = 2.2 * s.ceb; amarillo.emissiveIntensity = 1 + 5 * s.ceb;
+    VOL.rotation.z = th; BIELA.position.x = pxx; BIELA.position.y = py; BIELA.rotation.z = Math.atan2(pxx, yP - py); PIS.position.y = yP + 0.05; lampM.emissiveIntensity = 2.2 * s.ceb; amarillo.emissiveIntensity = 1 + 3 * s.ceb;
     // chorros
     let i = 0; const f = cl(s.flujo);
     if (f > 0.01) {
-      for (let k = 0; k < 26 && i < NG; k++) { const u = fr(t * 1.5 + rnd(k)), a = rnd(k + 0.5) * TAU, r = 0.09 * Math.sqrt(rnd(k + 0.7)); pon1(GOT, i++, CB.x + r * Math.cos(a), CB.y + r * Math.sin(a), mx(0.62, CB.z + 0.12, u), 0, 0, -1, 0.0075 * f, 0.05 * f); }        // por el cuello
+      for (let k = 0; k < 26 && i < NG; k++) { const u = fr(t * 1.5 + rnd(k)), a = rnd(k + 0.5) * TAU, r = 0.09 * Math.sqrt(rnd(k + 0.7)); pon1(GOT, i++, CB.x + r * Math.cos(a), CB.y + r * Math.sin(a), mx(0.62, CB.z + 0.12, u), 0, 0, -1, 0.0085 * f, 0.075 * f); }        // por el cuello
       for (let c = 0; c < NV; c++) for (let l = 0; l < 3; l++) for (let k = 0; k < 5 && i < NG; k++) {         // entre los álabes, en tres filas, del centro hacia fuera
         const u = fr(t * 1.25 + (k + l / 3 + 0.12 * rnd(c * 13 + k * 3 + l)) / 5), r = mx(0.10, R2 + 0.005, Math.pow(u, 1.2)), a = s.giro + (c + 0.25 + 0.25 * l) * TAU / NV + thetaC(Math.max(r, R1)), da = r > R1 ? -BK : 0;
-        const cc = Math.cos(a), sn = Math.sin(a), e = f * ss(0, 0.12, u) * (1 - ss(0.93, 1, u)); if (e > 0.02) pon1(GOT, i++, CB.x + r * cc, CB.y + r * sn, CB.z + 0.085, cc - sn * da, sn + cc * da, 0, 0.0125 * e * (0.7 + 0.5 * u), (0.026 + 0.03 * u) * e); }
-      for (const C of CARR) for (let k = 0; k < C.n && i < NG; k++) { const u = fr(t * 1.9 / C.T0 + (k + 0.3 * rnd(k + C.i * 9.1)) / C.n + C.z); enCarril(C, u * C.T); const x = _p.x, y = _p.y, dx = _d.x, dy = _d.y, e = f * C.w * ss(0, 0.05, u); if (e > 0.02) pon1(GOT, i++, CB.x + x, CB.y + y, CB.z + 0.078 + C.z * 0.012, dx, dy, 0, (C.q ? 0.0095 : 0.0125) * e, (C.q ? 0.046 : 0.058) * e); }
+        const cc = Math.cos(a), sn = Math.sin(a), e = f * ss(0, 0.12, u) * (1 - ss(0.93, 1, u)); if (e > 0.02) pon1(GOT, i++, CB.x + r * cc, CB.y + r * sn, CB.z + 0.085, cc - sn * da, sn + cc * da, 0, 0.0112 * e * (0.7 + 0.5 * u), (0.044 + 0.062 * u) * e); }
+      for (const C of CARR) for (let k = 0; k < C.n && i < NG; k++) { const u = fr(t * 1.9 / C.T0 + (k + 0.3 * rnd(k + C.i * 9.1)) / C.n + C.z); enCarril(C, u * C.T); const x = _p.x, y = _p.y, dx = _d.x, dy = _d.y, e = f * C.w * ss(0, 0.05, u); if (e > 0.02) pon1(GOT, i++, CB.x + x, CB.y + y, CB.z + 0.078 + C.z * 0.012, dx, dy, 0, (C.q ? 0.0092 : 0.0108) * e, (C.q ? 0.084 : 0.112) * e); }
     }
     GOT.count = i; GOT.instanceMatrix.needsUpdate = true; GOT.visible = i > 0;
     // el aire: dentro de la centrífuga hacia el tubo fino, por el tubo, en la cámara del pistón y por el escape
-    let j = 0; const c = cl(s.ceb), fa = th / TAU, yN = mx(-0.86, 0.9, cl(s.nivel));
+    let j = 0, jp = 0; const c = cl(s.ceb), fa = th / TAU, yN = mx(-0.86, 0.9, cl(s.nivel));
     if (c > 0.01) {
       const aire = c * (1 - ss(0.86, 0.99, s.nivel));
       if (aire > 0.01) for (let k = 0; k < 44; k++) { const a = rnd(k + 9.1) * TAU, r0 = 0.12 + 0.4 * Math.sqrt(rnd(k + 9.4)), hx = r0 * Math.cos(a), hy = r0 * Math.sin(a), q = fr(fa * 0.42 + rnd(k + 9.7)), e = q * q; const tx = 0.62 * Math.cos(aP), ty = 0.62 * Math.sin(aP), x = mx(hx, tx, e), y = mx(hy, ty, e); if (y < yN + 0.02) continue;
@@ -345,9 +388,9 @@ export function makeBombas(THREE, R) {
       if (aire > 0.01) for (let k = 0; k < 26; k++) { const q = fr(fa * 0.5 + k / 26), p = cF.getPointAt(q), w = (0.013 + 0.006 * rnd(k + 20.2)) * aire; pon1(BUR, j++, p.x, p.y, p.z, 0, 0, 1, w, w); }
       const y0 = yP + 0.1, hC = Math.max(0.02, YCIL1 - 0.01 - y0);
       if (aire > 0.01) for (let k = 0; k < 22; k++) { const a = rnd(k + 30.1) * TAU, r = (RCI - 0.035) * Math.sqrt(rnd(k + 30.4)), w = (0.011 + 0.012 * rnd(k + 30.8)) * aire * ss(0.0, 0.06, hC); pon1(BUR, j++, PC.x + r * Math.cos(a), y0 + hC * rnd(k + 30.6), PC.z + r * Math.sin(a), 0, 0, 1, w, w); }
-      if (aire > 0.01) { const pe = cE.getPointAt(1); for (let k = 0; k < 40; k++) { const g = k % 2, q = fr(fa - 0.25 - 0.3 * rnd(k + 40.2)) + g, v = q / 2; if (fa < g) continue; const w = (0.014 + 0.02 * rnd(k + 40.5)) * aire * ss(0, 0.06, v) * (1 - ss(0.6, 1, v)); pon1(BUR, j++, pe.x + (rnd(k + 40.7) - 0.5) * 0.26 * v + 0.05 * v, pe.y + 0.02 + 0.62 * v, pe.z + 0.05 + 0.42 * Math.sqrt(v) * (0.6 + 0.6 * rnd(k + 40.9)), 0, 0, 1, w, w); } }
+      if (aire > 0.01) { const pe = cE.getPointAt(1); for (let k = 0; k < 40; k++) { const g = k % 2, q = fr(fa - 0.25 - 0.3 * rnd(k + 40.2)) + g, v = q / 2; if (fa < g) continue; const w = (0.014 + 0.02 * rnd(k + 40.5)) * aire * ss(0, 0.06, v) * (1 - ss(0.6, 1, v)); pon1(PUF, jp++, pe.x + (rnd(k + 40.7) - 0.5) * 0.26 * v + 0.05 * v, pe.y + 0.02 + 0.62 * v, pe.z + 0.05 + 0.42 * Math.sqrt(v) * (0.6 + 0.6 * rnd(k + 40.9)), 0, 0, 1, w * (1.6 + 3.4 * v), 1); } }
     }
-    BUR.count = j; BUR.instanceMatrix.needsUpdate = true; BUR.visible = j > 0;
+    BUR.count = j; BUR.instanceMatrix.needsUpdate = true; BUR.visible = j > 0; PUF.count = jp; PUF.instanceMatrix.needsUpdate = true; PUF.visible = jp > 0;
     // flechas
     const ka = cl(s.axial); AXI.visible = ka > 0.004; axC.opacity = axB.opacity = ss(0, 0.5, ka); AXI.position.z = 0.13 + 0.32 * (1 - ss(0, 1, ka)) + 0.035 * (0.5 + 0.5 * Math.sin(t * 5.2));
     for (let k = 0; k < 6; k++) { const a0 = (k + 0.5) * TAU / 6 + 0.1, dz = 0.022 * (0.5 + 0.5 * Math.sin(t * 6 - 0.0)); FC[k].pinta(u => { const r = mx(0.185, 0.6, u) + dz, a = a0 + 0.42 * u; return [r * Math.cos(a), r * Math.sin(a)]; }, ss(0, 1, s.centri), ss(0, 0.35, s.centri), ZF + 0.03); }
