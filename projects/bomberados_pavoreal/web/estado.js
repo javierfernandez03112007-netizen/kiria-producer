@@ -19,7 +19,7 @@ export function makeEstado(T) {
   const TB = {
     copa: T.fuego - 0.02,                                          // revienta en llamas la copa de un pino
     brillo: T.gasolina - 0.05,                                     // el resplandor barre el letrero GASOLINA
-    reb0: T.lo - 0.62, reb1: T.colocas + 0.12,                     // REBOBINADO: la cola se pliega y TÚ desanda hasta el aparato
+    reb0: T.lo - 0.78, reb1: T.colocas + 0.12,                     // REBOBINADO: la cola se pliega y TÚ desanda hasta el aparato
     pon: T.suelo + 0.12, suelta: T.suelo + 0.34,                   // el aparato toca el suelo · el guante lo suelta
     llena: T.agua - 0.04, abre: T.abre + 0.05,                     // la manguera empieza a hincharse · el agua choca con la placa y sale
     corta: T.pavo2 + 0.3,                                          // se corta el agua (el primer fuego ya se ha consumido)
@@ -31,23 +31,24 @@ export function makeEstado(T) {
   { const n = 240, a = TB.reb0, b = TB.reb1, w = [0]; for (let i = 1; i <= n; i++) { const x = a + (b - a) * (i - 0.5) / n; w.push(w[i - 1] + (b - a) / n * 2.6 * sm(a, a + 0.14, x) * (1 - sm(b - 0.18, b, x))); }
     S.reloj = t => { if (t <= a) return t; const u = Math.min(1, (t - a) / (b - a)) * n, i = Math.min(n - 1, Math.floor(u)); return t - (w[i] + (w[i + 1] - w[i]) * (u - i)); }; }
   // el agua: presión (0–1) y apertura de la cola (0 = plegada en un chorro vertical, 1 = 180º)
-  S.agua = t => (t < TB.abre - 0.2 ? 1 - e3(pr(t, TB.reb0 + 0.05, 0.62)) : e3(pr(t, TB.abre, 0.3))) * (1 - e3(pr(t, TB.corta, 0.6)));
-  S.abre = t => (t < TB.abre - 0.2 ? 1 - e3(pr(t, TB.reb0, 0.55)) : bk(pr(t, TB.abre + 0.08, 0.95), 1.1));
+  S.agua = t => (t < TB.abre - 0.2 ? 1 - e3(pr(t, TB.reb0 + 0.08, 0.7)) : e3(pr(t, TB.abre, 0.3))) * (1 - e3(pr(t, TB.corta, 0.6)));
+  S.abre = t => (t < TB.abre - 0.2 ? 1 - e3(pr(t, TB.reb0 + 0.02, 0.64)) : bk(pr(t, TB.abre + 0.08, 0.95), 1.1));
   // lo que valían presión y apertura cuando nació una gota de edad «a»: [k, abre]. En el rebobinado la cola se pliega entera a la vez (vale lo de ahora);
   // al abrir y al cortar, cada gota recuerda su nacimiento: el agua sale del aparato hacia fuera y, al cortar, lo que está en el aire sigue cayendo.
   S.historia = (t, a) => t < TB.abre - 0.2 ? [S.agua(t), S.abre(t)] : t - a < TB.abre - 0.2 ? [0, 0] : [S.agua(t - a), S.abre(t - a)];
   // dónde está el aparato: en el suelo (0, 0, 0) salvo cuando TÚ lo levanta (rebobinado) y lo vuelve a poner en «suelo». Lo usan el aparato, la manguera y la mano.
-  S.alza = t => (t < TB.reb1 ? e3(pr(t, TB.reb0 + 0.48, TB.reb1 - TB.reb0 - 0.48)) : 1 - e3(pr(t, TB.reb1 + 0.04, TB.pon - TB.reb1 - 0.04)));
+  S.alza = t => (t < TB.reb1 ? e3(pr(t, TB.reb0 + 0.62, TB.reb1 - TB.reb0 - 0.62)) : 1 - e3(pr(t, TB.reb1 + 0.04, TB.pon - TB.reb1 - 0.04)));
   S.aparato = t => { const u = S.alza(t); return { p: [0.2 * u, 0.44 * u, 0.3 * u], g: [0.34 * u, -0.22 * u, 0.1 * u] }; };   // g: giros x, y, z (orden XYZ) alrededor del punto del suelo bajo la placa
-  S.llena = t => (t < TB.reb1 ? 1 - sm(TB.reb0 + 0.2, TB.reb0 + 0.7, t) : pr(t, TB.llena, Math.max(0.35, TB.abre - TB.llena)));   // 0–1: hasta dónde ha llegado el agua por la manguera, desde la toma al aparato
+  S.llena = t => (t < TB.reb1 ? 1 - sm(TB.reb0 + 0.3, TB.reb0 + 0.82, t) : pr(t, TB.llena, Math.max(0.35, TB.abre - TB.llena)));   // 0–1: hasta dónde ha llegado el agua por la manguera, desde la toma al aparato
   // el suelo mojado: 1 mientras hay cola, se seca con el rebobinado y vuelve a crecer desde el aparato al abrir; después del corte, sigue mojado
   S.mojado = t => (t < TB.abre - 0.2 ? S.agua(t) : e3(pr(t, TB.abre + 0.1, 1.8)));
   S.recoge = t => e3(pr(t, T.mismo - 0.08, Math.max(0.5, T.pavo2 - T.mismo + 0.28)));      // 0 → 1: los ojos resbalan hasta el tubo
   // los «ojos» de las plumas: cada nombre enciende uno al oírlo y en «el mismo pavo» resbalan hasta el tubo
   S.ojos = t => [['formador', 'FORMADOR DE CORTINA', 2.32, 0.7], ['hidroshield', 'HIDROSHIELD', 1.571, 0.76], ['acortinador', 'ACORTINADOR', 0.82, 0.7]]
     .map(([c, nombre, ang, r]) => ({ nombre, ang, r, k: eO(pr(t, T[c] - 0.06, 0.4)) * (1 - sm(T.pavo2 + 0.1, T.pavo2 + 0.45, t)), cae: S.recoge(t) }));
-  // la cola ENTERA se llena de ojos de pavo real: un destello en «pavo real» (el gancho) y otra vez en «es el mismo pavo», donde resbalan todos hasta el tubo
-  S.plumas = t => ({ k: Math.max(sm(T.pavo - 0.12, T.pavo + 0.22, t) * (1 - sm(T.llama - 0.1, T.verdad + 0.1, t)), sm(T.es - 0.12, T.mismo - 0.05, t) * (1 - sm(T.pavo2 + 0.1, T.pavo2 + 0.4, t))), cae: S.recoge(t) });
+  // la cola ENTERA se llena de ojos de pavo real: ya está así en el primer fotograma (lo más raro del vídeo, de golpe), se apagan al reventar la copa y
+  // vuelven en «pavo real» (el gancho) y en «es el mismo pavo», donde resbalan todos hasta el tubo
+  S.plumas = t => ({ k: Math.max(1 - sm(0.45, 1.15, t), sm(T.pavo - 0.12, T.pavo + 0.22, t) * (1 - sm(T.llama - 0.1, T.verdad + 0.1, t)), sm(T.es - 0.12, T.mismo - 0.05, t) * (1 - sm(T.pavo2 + 0.1, T.pavo2 + 0.4, t))), cae: S.recoge(t) });
   // los fuegos
   S.fuego1 = t => mx(1, 0.05, sm(T.es - 0.15, TB.f2 + 0.35, t));    // el pinar: arde entero y se consume solo
   S.quemado = t => sm(T.es - 0.1, TB.f2 + 0.1, t);                  // troncos y suelo negros, humo blanco

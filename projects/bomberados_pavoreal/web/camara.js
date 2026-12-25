@@ -29,8 +29,8 @@ export function keysCamara(T, TB, V) {
   k(T.formador + 0.2, V(-9.0, 10.9, 28.0), V(0.25, 3.4, 0), 53);
   k(T.es + 0.05, V(-7.5, 9.4, 25.9), V(0.15, 3.3, 0), 53);
   // 8 · la pregunta: de un tirón hacia atrás, y el fuego nuevo aparece debajo justo en «¡Fuego a tu espalda!»
-  k(TB.corta, V(-8.9, 13.8, 34), V(0.3, 2.4, 6), 53);
-  k(T.fuego2 + 0.32, V(-11.0, 20.2, 42.8), V(0.6, 1.4, 14), 54);
+  k(T.pavo2 + 0.1, V(-8.9, 13.8, 34), V(0.3, 2.4, 6), 53);
+  k(T.fuego2 + 0.12, V(-11.0, 20.2, 42.8), V(0.6, 1.4, 14), 54);
   k(T.a - 0.45, V(-12, 24, 46.3), V(0.6, 1.2, 16), 54);
   k(T.comenta + 0.2, V(-10.5, 21, 46.5), V(0.3, 1.2, 17.5), 56);
   // 9 · el poste, centrado y entero de ancho (a 6,3 m de su cara)

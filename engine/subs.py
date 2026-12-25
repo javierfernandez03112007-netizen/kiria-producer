@@ -76,11 +76,19 @@ def emoji_sprite(e, size):
     return rgb.astype(np.float32), out_a.astype(np.float32)
 
 
+COLGANTES = {"y", "o", "e", "ni", "el", "la", "los", "las", "lo", "un", "una", "unos", "unas", "de", "del", "al", "a", "en", "con", "sin", "por", "para", "que", "es", "se", "te", "le", "su", "tu", "mi"}
+
+
+def chars_de(ws):
+    return sum(len(x["w"]) + 1 for x in ws)
+
+
 class Subs:
     def __init__(self, lines, key=None, emoji=None, y=330, size=88, maxw=940, max_words=4, max_chars=21, W=1080, style='box', accent=None, stroke=7,
-                 face="black"):
+                 face="black", colgantes=False):
         """style='box': palabra clave en recuadro de selección; style='accent': palabra clave en color (accent, BGR 0-1).
-        face: letra de los subtítulos («black» = Inter Black; «impact» = Impact)."""
+        face: letra de los subtítulos («black» = Inter Black; «impact» = Impact).
+        colgantes=True: corta también tras «…» y no deja al final de un grupo una palabra suelta («y», «el», «por»…): pasa al siguiente."""
         self.size, self.y, self.maxw, self.W = size, y, maxw, W
         self.style, self.accent, self.stroke, self.face = style, accent, stroke, face
         key = key or {}
@@ -99,12 +107,21 @@ class Subs:
                 cur.append(w)
                 chars = sum(len(x["w"]) + 1 for x in cur)
                 nxt = ws[i + 1] if i + 1 < len(ws) else None
-                brk = re.search(r"[,:;.?!]$", w["w"]) is not None
+                brk = re.search(r"[,:;.?!…]$" if colgantes else r"[,:;.?!]$", w["w"]) is not None
                 # no se corta dentro de un grupo de palabras clave
                 keep = nxt is not None and w["key"] and nxt["key"]
                 if nxt is None or (not keep and (brk or len(cur) >= max_words or chars + len(nxt["w"]) > max_chars)):
+                    pasa = []
+                    if colgantes and not brk and nxt is not None and len(cur) > 2 and (i + 2 == len(ws) or re.search(r"[,:;.?!…]$", nxt["w"])) and \
+                            len(cur[-1]["w"]) + len(nxt["w"]) + 2 <= max_chars:      # que la última palabra de la frase no se quede sola
+                        pasa.insert(0, cur.pop())
+                    while colgantes and nxt is not None and len(cur) > 1 and norm(cur[-1]["w"]) in COLGANTES and not re.search(r"\W$", cur[-1]["w"]) and \
+                            chars_de(pasa) + len(cur[-1]["w"]) + len(nxt["w"]) + 2 <= max_chars:
+                        pasa.insert(0, cur.pop())
+                    if len(cur) == 1 and pasa and norm(cur[0]["w"]) in COLGANTES:      # se quedaría sola una de esas palabras: mejor como estaba
+                        cur, pasa = cur + pasa, []
                     self.chunks.append(dict(words=cur, t0=cur[0]["start"] - 0.06))
-                    cur = []
+                    cur = pasa
         for i, c in enumerate(self.chunks):
             nxt = self.chunks[i + 1]["t0"] if i + 1 < len(self.chunks) else 1e9
             c["t1"] = min(nxt, c["words"][-1]["end"] + 0.7)

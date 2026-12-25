@@ -16,7 +16,7 @@ export const PAVESA = [[-4.6, 10, -14], [-4.0, 14, 4], [-7.4, 10.5, 21], [-3.2, 
 export const COLA = { r: 8.0, h: 7.8 };                                        // la cola de agua: medio ancho tupido y alto
 export const LETRAS = { A: [0, 0, 0], B: [0.4, 4.6, 15.5], C: [-0.6, 0, 24.3] };   // dónde se pondría el pavo real en cada opción
 // personas: TÚ (B1) agachado en P1 (a la izquierda de la manguera y del aparato visto desde el dron); en el rebobinado desanda hasta PD (junto al aparato); luego se retira a PR y corre a P2 por la izquierda de la marquesina
-export const SITIOS = { P1: [-1.75, 6.7], PD: [0.62, 0.95], PR: [1.15, 2.7], P2: [-1.9, 19.7], B2: [1.3, 19.2], B3: [3.7, 18.7], cinta: [[-11.8, 24.6], [-9.4, 23.4], [-7.0, 22.8], [-4.9, 23.6]], curiosos: [[-9.9, 25.2], [-8.6, 24.6], [-7.5, 25.0], [-6.3, 24.7]], huida: [[-13.2, 13.2], [-12.4, 16.6], [-13.4, 17.8], [-12.9, 15.0]] };
+export const SITIOS = { P1: [-1.75, 6.7], PD: [0.62, 0.95], PR: [1.15, 2.7], P2: [-1.9, 19.7], B2: [1.3, 19.2], B3: [3.7, 18.7], cinta: [[-11.8, 24.6], [-9.4, 23.4], [-7.0, 22.8], [-4.9, 23.6]], curiosos: [[-9.9, 25.2], [-8.6, 24.6], [-7.5, 25.0], [-6.3, 24.7]], huida: [[-16.2, 13.2], [-15.2, 16.6], [-16.4, 17.8], [-15.9, 15.0]] };
 
 const h1 = i => { const s = Math.sin(i * 127.1 + 311.7) * 43758.5453; return s - Math.floor(s); };
 const h2 = (x, y) => { const s = Math.sin(x * 127.1 + y * 311.7) * 43758.5453; return s - Math.floor(s); };

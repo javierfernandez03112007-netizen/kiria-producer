@@ -71,3 +71,12 @@ INI='window.SOLO="agua,equipo";' PROJ=projects/bomberados_pavoreal nice -n 5 tim
 - **`gente.js` — `makeGente`**: TÚ (B1), B2, B3 y los curiosos. Devuelve `ancla('tu')` (encima del casco) y `donde(t)` → [[nombre, x, z], …].
 - **`rotulos.js` — `makeRotulos({ g, txt, rr, proj, W2, H2, T, S, P, borde, enCola, LIN, SIT })`** → `{ dibujar(t) }`: los textos 2D.
 - **`../sfx_track.py`**: los efectos de sonido.
+
+## Segunda vuelta (25 dic, tras ver el primer borrador entero en movimiento)
+
+- La cola sale ya llena de ojos de pavo real en el PRIMER fotograma (`S.plumas`: k = 1 hasta 0,45 s y se apaga en 1,15 s); vuelven en «pavo real».
+- Rebobinado más largo: `TB.reb0 = T.lo − 0,78` (dura ≈ 1,1 s). `S.mojado` empieza antes (abre + 0,1; 1,8 s).
+- Cámara: TÚ entero en «protegerte»; el tirón hacia atrás se adelanta para que el fuego nuevo se vea en «¡Fuego a tu espalda!»; el poste, centrado de «temario» a «Mándaselo».
+- `PAVESA` cae por la izquierda de la marquesina, sin cruzarse con surtidores ni bomberos. `huida` queda fuera del plano del poste.
+- El suelo mojado de abanico.js se pinta en el orden 3; todo lo que deba verse a través del agua va por debajo de 26.
+- Para medir tiempos: `laboratorio.mjs` ya espera a la tarjeta (pinta dos veces: el valor es el doble del real).
