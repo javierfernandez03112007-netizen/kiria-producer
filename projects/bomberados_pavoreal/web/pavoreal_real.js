@@ -52,6 +52,7 @@ function P(n) {
   if (n in SIT.LETRAS) return V(...SIT.LETRAS[n]);
   if (n === 'letrero') return V(SIT.MARQUESINA.x, (SIT.MARQUESINA.y0 + SIT.MARQUESINA.y1) / 2, SIT.MARQUESINA.z + SIT.MARQUESINA.f / 2);
   if (n === 'tu') return M.gente ? M.gente.ancla('tu') : V(SIT.SITIOS.P1[0], 1.25, SIT.SITIOS.P1[1]);
+  if (n === 'b2') return M.gente ? M.gente.ancla('b2') : V(SIT.SITIOS.B2[0], 1.9, SIT.SITIOS.B2[1]);
   if (n === 'poste') return V(SIT.POSTE.x, (SIT.POSTE.y0 + SIT.POSTE.y1) / 2, SIT.POSTE.z);
   if (n === 'tubo') return M.equipo ? M.equipo.ancla('tubo') : V(0, 0.1, 0.12);
   return null;
@@ -83,7 +84,6 @@ function proj(v) { const p = v.clone().project(cam); return { x: (p.x * 0.5 + 0.
 async function overlay(t) {
   g.setTransform(PRX, 0, 0, PRX, 0, 0); g.globalAlpha = 1; g.clearRect(0, 0, W2, H2);
   if (!window.SIN_TEXTOS && ROT) ROT.dibujar(t);
-  const fo = sm(T.end - 0.3, T.end, t); if (fo > 0) { g.globalAlpha = fo; g.fillStyle = '#000'; g.fillRect(0, 0, W2, H2); }
   g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; g.fillStyle = 'rgba(0,0,0,0.01)'; g.fillRect(0, 0, 2, 2);
 }
 
@@ -94,7 +94,7 @@ function comprueba(paso = 0.05) {
   const Q = SIT.MARQUESINA, D = SIT.TIENDA, O = SIT.POSTE;
   for (let t = 0; t <= T.end; t += paso) {
     const v = camVec(t), c = V(v[0], v[1], v[2]), d = V(v[3], v[4], v[5]).sub(c).normalize();
-    const gente = M.gente ? M.gente.donde(t) : [['TU', ...(t < S.TB.reb0 ? SIT.SITIOS.P1 : SIT.SITIOS.PD)], ['B2', ...SIT.SITIOS.B2], ['B3', ...SIT.SITIOS.B3], ...SIT.SITIOS.curiosos.map((q, i) => ['C' + i, ...q])];
+    const gente = M.gente ? M.gente.donde(t) : [['TU', ...(t < S.TB.reb0 ? SIT.SITIOS.P1 : SIT.SITIOS.PD)], ['B2', ...SIT.SITIOS.B2], ...SIT.SITIOS.curiosos.map((q, i) => ['C' + i, ...q])];
     for (const [n, x, z] of gente) min('gente', Math.hypot(c.x - x, c.y - cl(c.y, 0, 1.85), c.z - z), t, n);
     min('suelo', c.y - SIT.hT(c.x, c.z), t); min('marquesina', caja(c, Q.x - Q.a / 2, Q.x + Q.a / 2, 0, Q.y1, Q.z - Q.f / 2, Q.z + Q.f / 2), t);
     min('tienda', caja(c, D.x0, D.x1, 0, D.h, D.z0, D.z1), t); min('poste', caja(c, O.x - O.a / 2, O.x + O.a / 2, 0, O.y1, O.z - O.g / 2, O.z + O.g / 2), t); min('agua', c.z, t);

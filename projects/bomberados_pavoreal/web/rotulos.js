@@ -74,7 +74,7 @@ export function makeRotulos(h) {
   // ---------------------------------------------------------------- 2 y 6 · PAVO REAL: rodea el tubo rojo con un aro (la PIEZA, no el agua) y lleva su raya hasta la etiqueta
   function pavo(t, t0, t1, tg, o = {}) {
     const a = o.releva ? (t < t0 ? 0 : 1 - sm(t1 - 0.12, t1, t)) : o.deja ? (t < t1 ? sm(t0, t0 + 0.09, t) : 0) : win(t, t0, t1), v = h.P('tubo'), q = en(v); if (a <= 0.005 || !q) return;   // deja / releva: una cápsula se convierte en la otra en un fotograma
-    const px = o.px || 88, { w, h: alto } = talla('PAVO REAL', px), k = o.releva ? 1 : eO(pr(t, t0, 0.24)), r = cl(pxm(v) * 0.36, 34, 80), x = enMargen(q.x - (o.dx || 250), w), y = enAlto(q.y + r + 112, alto);
+    const px = o.px || 88, { w, h: alto } = talla('PAVO REAL', px), k = o.releva ? 1 : eO(pr(t, t0, 0.24)), r = cl(pxm(v) * 0.36, 34, 80), x = enMargen(q.x - (o.dx ?? 250), w), y = enAlto(q.y + r + 112, alto);
     const d = { x: cl(q.x - 40, x - w / 2 + 70, x + w / 2 - 70), y: y - alto / 2 }, n = Math.hypot(d.x - q.x, d.y - q.y) || 1, s = { x: q.x + (d.x - q.x) / n * r, y: q.y + (d.y - q.y) / n * r };
     g.save(); g.globalAlpha = a; raya(s, d, k, ORO, 7); aro(q.x, q.y, r * (o.releva ? 1 + toque(t, t0, 0.3) : mx(2.6, 1, eO(pr(t, t0, 0.3)))), ORO, 7);
     for (const o of [t0, tg]) { const u = pr(t, o + 0.02, 0.55); if (u > 0 && u < 1) aro(q.x, q.y, r * (1 + 1.7 * eO(u)), ORO, 6 * (1 - u) + 1, (1 - u) * 0.8); }
@@ -177,7 +177,8 @@ export function makeRotulos(h) {
       if (o.k <= 0.005 || o.cae >= 0.97) return;
       const v = h.enCola(o.ang, o.r * (1 - o.cae)), q = en(v); if (!q) return;
       const s = DOS[o.nombre] || o.nombre, px = 66, { w, h: alto } = talla(s, px), r = cl(pxm(v) * 0.86, 52, 96), f = 1 - o.cae, a = sm(0.3, 0.8, o.k) * (1 - sm(0.3, 0.85, o.cae)), e = mx(0.62, 1, bk(cl((o.k - 0.2) / 0.8))) * mx(0.2, 1, f * f);   // el nombre se enciende a la vez que su ojo
-      const x = mx(q.x, enMargen(q.x + [-60, 0, 10][i], w), f), y = q.y - (r + alto / 2 + [8, 24, 8][i]) * f;
+      const x = mx(q.x, enMargen(q.x + [-60, 22, 10][i], w), f), sube = [8, 74, 8][i], y = q.y - (r + alto / 2 + sube) * f;       // el del centro, más alto: no pisa a los de los lados, y una raya lo une a su ojo
+      if (sube > 40 && f > 0.9) { g.save(); g.globalAlpha = a; raya({ x: q.x, y: q.y - r + 6 }, { x: q.x, y: y + alto / 2 }, 1, TURQUESA, 6); g.restore(); }
       capsula(x, y, s, { a, px, col: TURQUESA, e, num: i + 2, n: o.cae < 0.12 ? o.nombre : null });     // al caer ya no se lee: es una chispa que va al tubo
     });
   }
@@ -253,14 +254,27 @@ export function makeRotulos(h) {
     capsula(540, 1500, 'MÁNDASELO', { a: am, px: 126, modo: 'oro', ic: 'movil', e: golpe(t, tm, 0.36, 0.5) * (1 + latido(t, tm + 0.5, 0.7, 0.035)) });
   }
 
+  // «…a quien oposite CONTIGO»: debajo de los dos bomberos de la gasolinera, TÚ y TU COMPAÑERO, y el móvil saltando de uno a otro
+  function contigo(t) {
+    const t0 = T.contigo - 0.3, f = T.end + 1, a = win(t, t0, f); if (a <= 0.005) return; const vq = h.P('tu'), vr = h.P('b2'), q = en(vq), r = en(vr); if (!q || !r) return;
+    const px = 50, W = [talla('TÚ', px).w, talla('TU COMPAÑERO', px).w], alto = talla('TÚ', px).h, pies = v => en(v.clone().setY(0)) || { x: 540, y: 1200 }, pq = pies(vq), pr2 = pies(vr), y = Math.min(1392, Math.max(pq.y, pr2.y) + 44 + alto / 2), hueco = 22;
+    const xr = cl(pr2.x + 0.18 * W[1], W[1] / 2 + W[0] + M + hueco, 936 - W[1] / 2), xq = Math.min(pq.x - 0.1 * W[0], xr - (W[0] + W[1]) / 2 - hueco), llega = t0 + 0.82;
+    [['TÚ', xq, pq, t0, 0], ['TU COMPAÑERO', xr, pr2, t0 + 0.12, 1]].forEach(([s, x, p, ti, i]) => { g.save(); g.globalAlpha = a * sm(ti, ti + 0.1, t); flecha({ x: cl(p.x, x - W[i] / 2 + 34, x + W[i] / 2 - 34), y: y - alto / 2 + 4 }, { x: p.x, y: p.y + 10 }, '#FFFFFF', px * 0.17); g.restore(); capsula(x, y, s, { a: a * sm(ti, ti + 0.08, t), px, modo: 'color', col: '#FFFFFF', e: golpe(t, ti) * (i ? 1 + toque(t, llega, 0.14) : 1) }); });
+    const A = { x: q.x + 8, y: q.y + 18 }, B = { x: r.x - 6, y: r.y + 18 }, alza = 66 + 0.2 * Math.abs(B.x - A.x), C = u => ({ x: mx(A.x, B.x, u), y: mx(A.y, B.y, u) - 4 * alza * u * (1 - u) }), u0 = t - (t0 + 0.2); if (u0 < 0) return;
+    const v = (u0 % 1.3) / 0.62, u = e3(cl(v)), ap = v > 1 ? 1 - sm(1.25, 1.85, v) : 1;
+    g.save(); for (let i = 1; i < 12; i++) { const k = i / 12; if (k > u) break; const p = C(k); g.globalAlpha = a * ap; g.beginPath(); g.arc(p.x, p.y, 7, 0, 7); g.fillStyle = 'rgba(8,10,14,0.85)'; g.fill(); g.beginPath(); g.arc(p.x, p.y, 4.4, 0, 7); g.fillStyle = ORO; g.fill(); } g.restore();
+    if (v < 1.3) { const p = C(u), e = 1.15 * sm(0, 0.12, v) * (1 - sm(1.05, 1.3, v)) * (1 + 0.35 * sm(0.95, 1.2, v)); g.save(); g.globalAlpha = a; g.translate(p.x, p.y); g.rotate(0.35 * Math.sin(Math.PI * u)); g.scale(e, e); rr(-22, -37, 44, 74, 10); g.shadowColor = 'rgba(0,0,0,0.6)'; g.shadowBlur = 16; g.fillStyle = NEGRO; g.fill(); g.shadowBlur = 0; g.strokeStyle = ORO; g.lineWidth = 5; g.stroke(); rr(-15, -28, 30, 50, 4); g.fillStyle = oro(-28, 22); g.fill(); g.beginPath(); g.moveTo(-7, -13); g.lineTo(10, -3); g.lineTo(-7, 7); g.closePath(); g.fillStyle = NEGRO; g.fill(); g.restore(); }
+  }
+
   function dibujar(t) {
     g.save(); g.globalAlpha = 1;
-    pavo(t, T.pavo - 0.08, TB.reb0, T.llama + 0.1);
+    tu(t, -1, T.solo - 0.05, { px: 58, lado: 118, lat: T.fuego });                                              // TÚ, entre el fuego y la gasolina, desde el primer fotograma
+    pavo(t, T.pavo - 0.08, TB.reb0, T.llama + 0.1, { px: 80, dx: 0 });                                          // debajo del tubo: a la izquierda está TÚ y a la derecha, la marquesina
     tu(t, T.esta - 0.06, TB.reb0, { lat: T.protegerte });
     suelo(t); agua(t); grados(t); ojo(t); pavo(t, T.alias - 0.05, T.pavo2 - 0.04, -9, { px: 66, dx: 232, modo: 'negra', num: 1, deja: 1 }); alias(t);
     pavo(t, T.pavo2 - 0.04, T.fuego2 - 0.05, T.pavo2 + 0.16, { dx: 232, releva: 0.75 });
     detras(t); pregunta(t); tu(t, T.fuego2 + 0.1, T.elite - 0.04, { px: 60, lado: 132 });
-    venta(t); g.restore();
+    venta(t); contigo(t); g.restore();
   }
   return { dibujar };
 }

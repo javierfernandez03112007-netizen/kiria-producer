@@ -8,7 +8,7 @@
 // Retoques sobre el kit, sin tocarlo: verdugo hasta la máscara, BOMBEROS en el faldón y etiquetas en la botella (verdugo, rotula).
 // TODO es función pura de t. En el rebobinado, TÚ es una cinta: se graba de PD a P1 y se pasa al revés.
 import { vestir } from '../../../bomberados/plantillas/realismo/traje.js';
-import { SITIOS, MANGUERA, LETRAS, COPA, CAMION, FUEGO2 } from './sitios.js';
+import { SITIOS, MANGUERA, LETRAS, COPA, VOLANTE, FUEGO2 } from './sitios.js';
 import { cl, mx, sm, pr, e3, eO } from './estado.js';
 
 const TAU = Math.PI * 2, Y = 'YXZ';
@@ -173,7 +173,7 @@ export async function makeGente(THREE, R, { scene, S, T, M }) {
   const P1 = { ...v2(SITIOS.P1), yaw: at(SITIOS.P1, [0.2, -2]) }, P2 = { ...v2(SITIOS.P2), yaw: at(SITIOS.P2, [-1.2, -14]) };
   const PA = [mx(SITIOS.PD[0], 0, 0.27), mx(SITIOS.PD[1], 0.09, 0.3)], PD = { x: PA[0], z: PA[1], yaw: at(PA, [-0.02, 0.09]) };     // de rodillas junto al aparato, al alcance del asa
   const asa = t => { const e = M && M.equipo; if (e && e.asa) return [e.asa().clone(), e.asaEje ? e.asaEje().clone() : V(0, 0, 1)]; const a = S.aparato(t), q = new THREE.Quaternion().setFromEuler(new THREE.Euler(...a.g)); return [V(0, 0.155, 0.11).applyQuaternion(q).add(V(...a.p)), V(0, 0, 1).applyQuaternion(q)]; };
-  const F = { izq: V(-9, 4, -14), cen: V(0.5, 6, -14), der: V(9, 5, -14), copa: V(COPA.x, 10, COPA.z), agua: V(0, 7.5, 0), aguaI: V(-7.5, 2.5, 0), aguaD: V(7.5, 2.5, 0), tubo: V(0, 0.2, 0), camion: V(CAMION.x - 1.2, 1.5, CAMION.z - 1.4), nuevo: V(mx(FUEGO2.x0, FUEGO2.x1, 0.5), 1.6, FUEGO2.z0 + 1), nuevoD: V(6, 1.8, FUEGO2.z0 + 2), nuevoI: V(-11, 1.8, FUEGO2.z0 + 2), A: V(LETRAS.A[0], 1, LETRAS.A[2]), B: V(...LETRAS.B), C: V(LETRAS.C[0], 0.6, LETRAS.C[2]), pinar: V(-1, 4, -14) };
+  const F = { izq: V(-9, 4, -14), cen: V(0.5, 6, -14), der: V(9, 5, -14), copa: V(COPA.x, 10, COPA.z), agua: V(0, 7.5, 0), aguaI: V(-7.5, 2.5, 0), aguaD: V(7.5, 2.5, 0), tubo: V(0, 0.2, 0), camion: V(VOLANTE[0], 1.6, VOLANTE[2] + 0.5), nuevo: V(mx(FUEGO2.x0, FUEGO2.x1, 0.5), 1.6, FUEGO2.z0 + 1), nuevoD: V(6, 1.8, FUEGO2.z0 + 2), nuevoI: V(-11, 1.8, FUEGO2.z0 + 2), A: V(LETRAS.A[0], 1, LETRAS.A[2]), B: V(...LETRAS.B), C: V(LETRAS.C[0], 0.6, LETRAS.C[2]), pinar: V(-1, 4, -14) };
 
   // --- 1 · agachado en P1, detrás de la cola de agua
   const r1 = arrodilla(B1, 'R', P1, -0.13, 0.05, -0.08), l1 = { ...pie(P1, 0.17, 0.5, 0.14), ab: 0.12 };
@@ -284,19 +284,19 @@ export async function makeGente(THREE, R, { scene, S, T, M }) {
     };
   })();
 
-  // ================================================================ B3, en la bomba del camión, con la mano en el volante de la salida: da el agua, la corta y se vuelve hacia el fuego nuevo
-  const BOMBA = [CAMION.x - 1.93, CAMION.z - 2.86], donB3 = () => BOMBA;
+  // ================================================================ B3, en la bomba del camión, junto a la boca de donde sale la manguera: la mano en el volante, atento a la cola de agua. Da el agua y la corta; con el fuego nuevo se gira hacia él y levanta el brazo a TÚ
+  const BOMBA = [VOLANTE[0] + 0.17, VOLANTE[2] + 0.56], donB3 = () => BOMBA;
   const animB3 = (() => {
-    const P = B3, k = alt(P), vol = V(CAMION.x - 1.35, 1.48, CAMION.z - 2.62), b = { ...v2(BOMBA), yaw: Math.PI / 2 - 0.1 }, t0 = T.fuego2 + 0.42, tu = cara(SITIOS.P2), man = V(CAMION.x - 1.25, 1.8, CAMION.z - 2.4);
-    const GI = [[t0, 0.75, -1.35], [T.donde + 0.55, 0.5, -0.22], [T.a + 0.5, 0.5, 0.25]], ys = GI.reduce((a, g) => [...a, a[a.length - 1] + g[2]], [b.yaw]), dx = [-0.04, -0.09, -0.02];
-    const f0 = { L: { ...pie(b, 0.13, 0.1, 0.14), ab: 0.04 }, R: { ...pie(b, -0.13, -0.08, -0.2), ab: 0.04 } }, E = GI.map((g, i) => { const c = { x: b.x + dx[i], z: b.z + 0.03, yaw: ys[i + 1] }; return { L: pie(c, 0.13, 0.05, 0.14), R: pie(c, -0.13, -0.05, -0.2) }; });
+    const P = B3, k = alt(P), vol = V(VOLANTE[0], VOLANTE[1], VOLANTE[2] + 0.02), b = { ...v2(BOMBA), yaw: -2.42 }, t0 = T.fuego2 + 0.42, tu = cara(SITIOS.P2), man = V(VOLANTE[0] + 0.1, 2.0, VOLANTE[2]);
+    const GI = [[t0, 0.8, 1.72], [T.donde + 0.55, 0.5, -0.3], [T.a + 0.5, 0.5, 0.25]], ys = GI.reduce((a, g) => [...a, a[a.length - 1] + g[2]], [b.yaw]), dz = [0.1, 0.05, 0.12];
+    const f0 = { L: { ...pie(b, 0.13, 0.1, 0.14), ab: 0.04 }, R: { ...pie(b, -0.13, -0.08, -0.2), ab: 0.04 } }, E = GI.map((g, i) => { const c = { x: b.x, z: b.z + dz[i], yaw: ys[i + 1] }; return { L: pie(c, 0.13, 0.05, 0.14), R: pie(c, -0.13, -0.05, -0.2) }; });
     const mira = [[-9, man], [TB.copa + 0.25, F.copa, 0.35], [T.gasolina + 0.3, man, 0.5], [T.pavo, F.agua, 0.5], [T.verdad, man, 0.5], [T.abanico, F.agua, 0.6], [T.ojo, man, 0.5], [T.formador, F.agua, 0.5], [TB.corta - 0.4, man, 0.4], [t0 - 0.06, F.nuevo, 0.32], [T.donde + 0.5, tu, 0.45], [T.a + 0.35, F.nuevoD, 0.4], [T.c + 0.1, tu, 0.4], [T.elite, F.nuevo, 0.5]];
     return t => {
-      const rr = S.reloj(t), re = Math.sin(rr * TAU / 2.9 + 5), gira = Math.max(sube(t, TB.llena - 0.3, TB.llena + 0.5, 0.15, 0.2), sube(t, TB.corta - 0.35, TB.corta + 0.3, 0.12, 0.2)), a = 0.8 * Math.sin(t * 8) * gira, asaV = vol.clone().add(V(0, 0.075 * Math.cos(a), 0.075 * Math.sin(a))), su = sm(t0, t0 + 0.7, t), peso = 0.03 * on(rr, 13, 0.21) * (0.5 + 0.5 * su);
-      let yaw = b.yaw, tw = 0, px = 0; GI.forEach(([a0, d, g], i) => { const kk = sm(a0, a0 + d, t); yaw += g * kk; px += (dx[i] - (i ? dx[i - 1] : 0)) * kk; tw += 0.16 * g * (sm(a0 - 0.05, a0 + 0.25 * d, t) - sm(a0 + 0.4 * d, a0 + 1.1 * d, t)); });
-      const pasos = (s, f) => GI.reduce((p, [a0, d], i) => paso(p, E[i][s], pr(t, a0 + d * (s === 'R' ? 0.1 : 0.52), 0.28), 0.06), f);
-      pon(P, { x: b.x + px, z: b.z + 0.03 * su + peso, yaw, y: 0.978 * k, pel: [0.04, 0.03 * on(rr, 5, 0.1), 0.6 * peso], tro: [0.1 + 0.05 * gira + 0.012 * re - 0.04 * su, 0.05 * on(rr, 6, 0.12) + tw, -0.6 * peso], cab: [0, 0, 0.03 * on(rr, 7, 0.2)], pies: { L: pasos('L', f0.L), R: pasos('R', f0.R) }, rods: [], mira,
-        R: [[1, agarra(asaV, V(0, Math.sin(a), Math.cos(a)))], [sm(t0 - 0.05, t0 + 0.4, t), cuelga(0.1, 0.18, 0.4)]], L: [[1, cuelga(0.12, 0.16, 0.5)], [sm(t0 + 0.4, t0 + 0.85, t), agarra(vol.clone().add(V(0, 0.075, 0)), V(0, 0, 1))]] }, t);
+      const rr = S.reloj(t), re = Math.sin(rr * TAU / 2.9 + 5), gira = Math.max(sube(t, TB.llena - 0.3, TB.llena + 0.5, 0.15, 0.2), sube(t, TB.corta - 0.35, TB.corta + 0.3, 0.12, 0.2)), a = 0.8 * Math.sin(t * 8) * gira, asaV = vol.clone().add(V(0.075 * Math.sin(a), 0.075 * Math.cos(a), 0)), su = sm(t0, t0 + 0.7, t), peso = 0.03 * on(rr, 13, 0.21) * (0.5 + 0.5 * su);
+      let yaw = b.yaw, tw = 0, pz = 0; GI.forEach(([a0, d, g], i) => { const kk = sm(a0, a0 + d, t); yaw += g * kk; pz += (dz[i] - (i ? dz[i - 1] : 0)) * kk; tw += 0.16 * g * (sm(a0 - 0.05, a0 + 0.25 * d, t) - sm(a0 + 0.4 * d, a0 + 1.1 * d, t)); });
+      const pasos = (s, f) => GI.reduce((p, [a0, d, g], i) => paso(p, E[i][s], pr(t, a0 + d * (s === (g > 0 ? 'L' : 'R') ? 0.1 : 0.52), 0.28), 0.06), f), avisa = sube(t, t0 + 0.75, T.a - 0.1, 0.35, 0.45), va = 0.10 * Math.sin((t - t0) * TAU * 1.3);     // el pie de fuera abre el giro
+      pon(P, { x: b.x + peso, z: b.z + pz, yaw, y: 0.978 * k, pel: [0.04, 0.03 * on(rr, 5, 0.1), 0.6 * peso], tro: [0.1 + 0.05 * gira + 0.012 * re - 0.04 * su, 0.05 * on(rr, 6, 0.12) + tw, -0.6 * peso], cab: [0, 0, 0.03 * on(rr, 7, 0.2)], pies: { L: pasos('L', f0.L), R: pasos('R', f0.R) }, rods: [], mira,
+        R: [[1, agarra(asaV, V(Math.cos(a), -Math.sin(a), 0))], [sm(t0 - 0.05, t0 + 0.4, t), cuelga(0.1, 0.18, 0.4)]], L: [[1, cuelga(0.12, 0.16, 0.5)], [avisa, alzado(0.26 + va, 0.12, 0.12 + 0.5 * va)]] }, t);
     };
   })();
 
@@ -329,6 +329,6 @@ export async function makeGente(THREE, R, { scene, S, T, M }) {
     if (cm) { mm.multiplyMatrices(cm.projectionMatrix, cm.matrixWorldInverse); fr.setFromProjectionMatrix(mm); }
     donde(t).forEach(([, x, z], i) => { const P = TODOS[i], v = !cm || seVe(x, z); P.G.visible = v; if (v || i === 0) ANIM[i](t); });
   }
-  const ancla = () => B1.mesh.localToWorld(B1._local('head').add(V(0, 0.2, 0))).add(V(0, 0.2, 0));
+  const ancla = n => { const P = n === 'b2' ? B2 : B1; return P.mesh.localToWorld(P._local('head').add(V(0, 0.2, 0))).add(V(0, 0.2, 0)); };
   return { G, set, ancla, donde, B1, B2, B3, CUR, dbg: { C1, C2, C3, CAM, marcha, cruce, t5a, t3a, asa, PD, PR, PR2, P1, P2 } };
 }

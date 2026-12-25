@@ -373,80 +373,80 @@
  },
  {
   "text": "Élite Bomberos: todo el temario por 75 euros.",
-  "start": 27.121,
-  "end": 31.021,
+  "start": 27.511,
+  "end": 31.411,
   "words": [
    {
     "w": "Élite",
-    "start": 27.121,
-    "end": 27.761
+    "start": 27.511,
+    "end": 28.151
    },
    {
     "w": "Bomberos:",
-    "start": 27.761,
-    "end": 28.401
+    "start": 28.151,
+    "end": 28.791
    },
    {
     "w": "todo",
-    "start": 28.581,
-    "end": 29.021
+    "start": 28.971,
+    "end": 29.411
    },
    {
     "w": "el",
-    "start": 29.021,
-    "end": 29.261
+    "start": 29.411,
+    "end": 29.651
    },
    {
     "w": "temario",
-    "start": 29.261,
-    "end": 29.901
+    "start": 29.651,
+    "end": 30.291
    },
    {
     "w": "por",
-    "start": 29.901,
-    "end": 30.141
+    "start": 30.291,
+    "end": 30.531
    },
    {
     "w": "75",
-    "start": 30.141,
-    "end": 30.581
+    "start": 30.531,
+    "end": 30.971
    },
    {
     "w": "euros.",
-    "start": 30.581,
-    "end": 31.021
+    "start": 30.971,
+    "end": 31.411
    }
   ]
  },
  {
   "text": "¡Mándaselo a quien oposite contigo!",
-  "start": 31.381,
-  "end": 33.644,
+  "start": 31.771,
+  "end": 34.034,
   "words": [
    {
     "w": "¡Mándaselo",
-    "start": 31.381,
-    "end": 32.056
+    "start": 31.771,
+    "end": 32.446
    },
    {
     "w": "a",
-    "start": 32.056,
-    "end": 32.255
+    "start": 32.446,
+    "end": 32.645
    },
    {
     "w": "quien",
-    "start": 32.255,
-    "end": 32.453
+    "start": 32.645,
+    "end": 32.843
    },
    {
     "w": "oposite",
-    "start": 32.453,
-    "end": 33.128
+    "start": 32.843,
+    "end": 33.518
    },
    {
     "w": "contigo!",
-    "start": 33.128,
-    "end": 33.644
+    "start": 33.518,
+    "end": 34.034
    }
   ]
  }

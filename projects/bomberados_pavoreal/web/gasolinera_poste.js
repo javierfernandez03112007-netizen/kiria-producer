@@ -107,8 +107,8 @@ export function makePoste(R, { S, T, FB }) {
     fragmentShader: `varying float y; uniform float uS, uB; void main(){ float f = smoothstep(uS + 0.01, uS - 0.05, y); gl_FragColor = vec4(mix(vec3(0.05, 0.035, 0.02), vec3(1.0, 0.46, 0.07) * (1.35 + 3.0 * uB) + vec3(0.9, 0.7, 0.4) * exp(-abs(y - uS) * 9.0) * step(0.02, uS) * step(uS, 0.99), f), 1.0);\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n}` });
   for (const s of [-1, 1]) { const g = new THREE.PlaneGeometry(0.013, 1).translate(0, 0.5, 0), m = new THREE.Mesh(g, hilo); m.scale.y = 5.22 - PO.y0 - 0.06; m.position.set(s * (W / 2 - 0.0525), PO.y0 + 0.06, gz + 0.0145); G.add(m); }
 
-  // tC: cuando S.cifra llega a 1 · tOff: se apaga «1,49 €» (al decir «todo», y siempre antes de que vuelen las placas de rotulos.js) · tOn: se encienden los rodillos · tA: se clava el 7
-  const TB = S.TB, t0 = TB.gira, tOn = t0 + 0.15, tC = tOn + Math.max(0.4, TB.clava - tOn), tA = tOn + 0.7 * (tC - tOn), tOff = Math.min((T.todo ?? t0) - 0.05, t0 - 0.54), VR = 26, FR = 0.2;
+  // tC: cuando S.cifra llega a 1 · tOff: se apaga «1,49 €» (al decir «Élite»: ese precio nunca se ve junto a la marca, y siempre antes de que vuelen las placas de rotulos.js) · tOn: se encienden los rodillos · tA: se clava el 7
+  const TB = S.TB, t0 = TB.gira, tOn = t0 + 0.15, tC = tOn + Math.max(0.4, TB.clava - tOn), tA = tOn + 0.7 * (tC - tOn), tOff = Math.min((T.elite ?? t0) - 0.05, t0 - 0.54), VR = 26, FR = 0.2;
   const antes = [[-0.76, 1, 0], [-0.445, 1, 1], [-0.14, 4, 0], [0.31, 9, 0], [0.76, 0, 1]], despues = [[-0.635, 7, 0], [0, 5, 0], [0.655, 0, 1]];
   // un rodillo que se clava en «n» en el instante tn: corre a VR cifras/s y frena en los últimos FR segundos → [cifra, cuántas corre en un fotograma]
   const rodillo = (t, n, tn) => { const τ = tn - t; if (τ <= 0) return [n + 0.085 * Math.sin(-τ * 34) * Math.exp(τ * 13), 0]; const v = VR * Math.min(1, τ / FR); return [n - (τ >= FR ? VR * (τ - FR / 2) : VR * τ * τ / (2 * FR)), 0.6 * (1 - Math.exp(-v / 7))]; };

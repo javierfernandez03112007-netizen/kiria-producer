@@ -6,7 +6,7 @@
   "count": 0,
   "cortar": true,
   "pause_def": 0.36,
-  "pause": {"2": 0.62, "5": 0.45},
+  "pause": {"2": 0.62, "5": 0.45, "6": 0.75},
   "inner_max": 0.3,
   "inner_long": 0.3
  },

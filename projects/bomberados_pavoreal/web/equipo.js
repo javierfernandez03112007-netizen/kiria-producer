@@ -9,11 +9,8 @@ import { makeManguera } from './manguera.js';
 import { makeCamion } from './camion.js';
 
 const V = (x, y, z) => new THREE.Vector3(x, y, z), cl = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
-// LA AUTOBOMBA, como se enseña a dejarla: paralela a la carretera, con el morro hacia lo despejado (la explanada y la boca a la carretera) y el panel de
-// bombeo del lado contrario al fuego; nunca encajonada contra la tienda ni de culo al incendio. Mientras sitios.js traiga la de antes (sin «giro»), mandan
-// estas medidas; cuando las traiga puestas, las de sitios.js. «lado»: en qué costado de la cabina va el panel (−1: el izquierdo, para que dé a la gasolinera).
-const NUEVA = SIT.CAMION.giro === undefined, CAM = NUEVA ? { x: 12.4, z: 3.2, giro: Math.PI, lado: -1, boca: [14.8, 0.95, 4.52], d: [0, 0, 1] } : SIT.CAMION;
-const MANG = NUEVA ? [...SIT.MANGUERA.slice(0, 6), [7.2, 8.55], [10.8, 8.5], [13.6, 7.7], [14.8, 5.9]] : SIT.MANGUERA;
+// la autobomba y la manguera van donde dice sitios.js: el camión paralelo a la carretera, con el morro hacia lo despejado y el panel de bombeo (lado) del lado contrario al fuego
+const CAM = SIT.CAMION, MANG = SIT.MANGUERA;
 export async function makeEquipo(_T, R, { scene, S }) {
   const G = new THREE.Group(); G.name = 'equipo'; scene.add(G);
   const MT = materiales(), A = makeAparato(MT), hue = makeHuella(); G.add(A.G, hue);
