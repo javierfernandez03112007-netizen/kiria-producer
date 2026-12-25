@@ -21,8 +21,9 @@ const e3 = x => { x = cl(x); return x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * 
 const V = (x, y, z) => new THREE.Vector3(x, y, z), UP = V(0, 1, 0), TAU = Math.PI * 2;
 const PRX = window.PR || 1, W2 = 1080, H2 = 1920;
 
-const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true, powerPreference: 'high-performance' });
-renderer.setPixelRatio(PRX); renderer.setSize(W2, H2);
+const renderer = new THREE.WebGLRenderer({ antialias: window.AA !== 0, preserveDrawingBuffer: true, powerPreference: 'high-performance' });
+const SS = window.SS || 1;                                    // supermuestreo: el 3D se pinta a SS× y el navegador lo reduce (bordes, rejas, hojas y bandas limpias)
+renderer.setPixelRatio(PRX * SS); renderer.setSize(W2, H2);
 renderer.domElement.style.zIndex = 1; document.body.appendChild(renderer.domElement); cv.style.zIndex = 2;
 R.prepararRenderer(renderer, { exposicion: 1.0 }); renderer.toneMapping = THREE.ACESFilmicToneMapping;       // curva de película: más foto y menos «plástico»
 const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(50, W2 / H2, 0.05, 420); scene.add(cam);

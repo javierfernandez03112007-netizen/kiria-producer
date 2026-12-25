@@ -19,9 +19,15 @@
   "t": 0.0,
   "oscurecer": true
  },
+ "supermuestreo": 2,
+ "calidad": {
+  "crf": 18,
+  "maxrate": "10M",
+  "bufsize": "20M"
+ },
  "mezcla": {
   "sfx": 0.85,
-  "ganancia": 0.0
+  "ganancia": 0.6
  },
  "cues": {
   "camion": [

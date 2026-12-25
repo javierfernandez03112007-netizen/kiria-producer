@@ -4366,10 +4366,12 @@ def main():
     sfxp = os.path.join(PROJ, "out", "sfx.wav")
     sfx_any(sfxp)
     dst = os.path.join(PROJ, "out", os.path.basename(PROJ) + os.environ.get("SUFIJO", "") + ".mp4")
+    cal = Q.get("calidad", {})      # opcional en video.json: {"crf": 18, "maxrate": "10M", "bufsize": "20M"} (por defecto 20 y 8M)
     cmd = ["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "bgr24", "-s", f"{W}x{H}", "-r", str(FPS),
            "-i", "-", "-i", AUDIO, "-i", sfxp, "-filter_complex",
            audio_filter(),
-           "-map", "0:v", "-map", "[a]", "-c:v", "libx264", "-preset", "slow", "-crf", "20", "-maxrate", "8M", "-bufsize", "16M", "-pix_fmt", "yuv420p",
+           "-map", "0:v", "-map", "[a]", "-c:v", "libx264", "-preset", "slow", "-crf", str(cal.get("crf", 20)), "-maxrate", cal.get("maxrate", "8M"),
+           "-bufsize", cal.get("bufsize", "16M"), "-pix_fmt", "yuv420p",
            "-c:a", "aac", "-b:a", "192k", "-ar", "48000", "-ac", "2", "-t", f"{N / FPS:.3f}", "-movflags", "+faststart", dst]
     ff = subprocess.Popen(cmd, stdin=subprocess.PIPE)
     with Pool(4, initializer=init) as pool:

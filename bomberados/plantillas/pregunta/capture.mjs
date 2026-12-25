@@ -26,6 +26,10 @@ const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=sw
 const PR = Number(process.env.PR || 1);   // PR=2 → 2160x3840 reales (4K vertical)
 const page = await browser.newPage({ viewport: { width: 1080, height: 1920 }, deviceScaleFactor: PR });
 await page.addInitScript(`window.PR = ${PR};`);
+// supermuestreo («supermuestreo»: 2 en video.json): solo en el render final (--range a tamaño real) y en la portada; las pruebas, a 1 (SS=2 lo fuerza)
+let SS = Number(process.env.SS || 0);
+if (!SS && PR === 1 && (rest[0] === '--range' || process.env.COVER)) { try { SS = JSON.parse(fs.readFileSync(path.join(root, PROJ, 'video.json'), 'utf8')).supermuestreo || 1; } catch (e) { SS = 1; } }
+if (SS > 1) await page.addInitScript(`window.SS = ${SS};`);
 if (process.env.COVER_T) await page.addInitScript(`window.COVER_T = ${Number(process.env.COVER_T)};`);
 if (process.env.COVER_CAM) await page.addInitScript(`window.COVER_CAM = [${process.env.COVER_CAM}];`);
 page.setDefaultTimeout(300000);
