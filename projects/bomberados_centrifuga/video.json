@@ -27,7 +27,7 @@
  },
  "mezcla": {
   "sfx": 0.85,
-  "ganancia": 0.6
+  "ganancia": 0.8, "limite": 0.794
  },
  "cues": {
   "camion": [

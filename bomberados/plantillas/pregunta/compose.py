@@ -4353,10 +4353,11 @@ def _envelope(rs, amount, ramp=0.08):    # expresión de ffmpeg: 1 fuera de los 
 def audio_filter():
     sv = Q.get("mezcla", {}).get("sfx", 0.35)
     gan = Q.get("mezcla", {}).get("ganancia", 0.0)          # dB sobre la mezcla final (antes del limitador)
+    lim = Q.get("mezcla", {}).get("limite", 0.841)          # tope del limitador (0,841 = −1,5 dB; 0,794 = −2 dB si el pico real tras el AAC roza −1)
     rs = realce()
     return ("[1:a]loudnorm=I=-15:TP=-1.5:LRA=11,volume='" + _envelope(rs, 0.41) + "':eval=frame,aresample=48000,"
             "aformat=channel_layouts=stereo,apad[v];[2:a]volume=" + str(sv) + ",volume='" + _envelope(rs, -0.6) + "':eval=frame[s];"
-            "[v][s]amix=inputs=2:duration=first:normalize=0,volume=" + str(gan) + "dB,alimiter=limit=0.841:level=disabled[a]")
+            "[v][s]amix=inputs=2:duration=first:normalize=0,volume=" + str(gan) + "dB,alimiter=limit=" + str(lim) + ":level=disabled[a]")
 
 
 def main():
