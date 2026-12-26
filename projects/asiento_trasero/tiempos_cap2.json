@@ -1,0 +1,854 @@
+[
+ {
+  "text": "En tu coche, alguien se acaba de poner el cinturón.",
+  "start": 0.0,
+  "end": 2.79,
+  "words": [
+   {
+    "w": "En",
+    "start": 0.0,
+    "end": 0.24
+   },
+   {
+    "w": "tu",
+    "start": 0.24,
+    "end": 0.4
+   },
+   {
+    "w": "coche,",
+    "start": 0.4,
+    "end": 0.92
+   },
+   {
+    "w": "alguien",
+    "start": 0.92,
+    "end": 1.2
+   },
+   {
+    "w": "se",
+    "start": 1.2,
+    "end": 1.36
+   },
+   {
+    "w": "acaba",
+    "start": 1.36,
+    "end": 1.76
+   },
+   {
+    "w": "de",
+    "start": 1.76,
+    "end": 1.84
+   },
+   {
+    "w": "poner",
+    "start": 1.84,
+    "end": 2.08
+   },
+   {
+    "w": "el",
+    "start": 2.08,
+    "end": 2.32
+   },
+   {
+    "w": "cinturón.",
+    "start": 2.32,
+    "end": 2.79
+   }
+  ]
+ },
+ {
+  "text": "Y vas solo.",
+  "start": 3.19,
+  "end": 3.88,
+  "words": [
+   {
+    "w": "Y",
+    "start": 3.19,
+    "end": 3.32
+   },
+   {
+    "w": "vas",
+    "start": 3.32,
+    "end": 3.64
+   },
+   {
+    "w": "solo.",
+    "start": 3.64,
+    "end": 3.88
+   }
+  ]
+ },
+ {
+  "text": "Has elegido parar.",
+  "start": 4.3,
+  "end": 5.28,
+  "words": [
+   {
+    "w": "Has",
+    "start": 4.3,
+    "end": 4.44
+   },
+   {
+    "w": "elegido",
+    "start": 4.44,
+    "end": 5.0
+   },
+   {
+    "w": "parar.",
+    "start": 5.0,
+    "end": 5.28
+   }
+  ]
+ },
+ {
+  "text": "Y bajarte.",
+  "start": 5.7,
+  "end": 6.35,
+  "words": [
+   {
+    "w": "Y",
+    "start": 5.7,
+    "end": 5.947
+   },
+   {
+    "w": "bajarte.",
+    "start": 5.947,
+    "end": 6.35
+   }
+  ]
+ },
+ {
+  "text": "Todos eligen lo mismo.",
+  "start": 6.75,
+  "end": 7.92,
+  "words": [
+   {
+    "w": "Todos",
+    "start": 6.75,
+    "end": 6.99
+   },
+   {
+    "w": "eligen",
+    "start": 6.99,
+    "end": 7.55
+   },
+   {
+    "w": "lo",
+    "start": 7.55,
+    "end": 7.71
+   },
+   {
+    "w": "mismo.",
+    "start": 7.71,
+    "end": 7.92
+   }
+  ]
+ },
+ {
+  "text": "Abres la puerta de atrás.",
+  "start": 8.58,
+  "end": 9.84,
+  "words": [
+   {
+    "w": "Abres",
+    "start": 8.58,
+    "end": 8.91
+   },
+   {
+    "w": "la",
+    "start": 8.91,
+    "end": 9.07
+   },
+   {
+    "w": "puerta",
+    "start": 9.07,
+    "end": 9.39
+   },
+   {
+    "w": "de",
+    "start": 9.39,
+    "end": 9.55
+   },
+   {
+    "w": "atrás.",
+    "start": 9.55,
+    "end": 9.84
+   }
+  ]
+ },
+ {
+  "text": "Nadie.",
+  "start": 10.38,
+  "end": 10.78,
+  "words": [
+   {
+    "w": "Nadie.",
+    "start": 10.38,
+    "end": 10.78
+   }
+  ]
+ },
+ {
+  "text": "Pero el cinturón está abrochado.",
+  "start": 11.33,
+  "end": 12.93,
+  "words": [
+   {
+    "w": "Pero",
+    "start": 11.33,
+    "end": 11.456
+   },
+   {
+    "w": "el",
+    "start": 11.456,
+    "end": 11.54
+   },
+   {
+    "w": "cinturón",
+    "start": 11.54,
+    "end": 12.18
+   },
+   {
+    "w": "está",
+    "start": 12.18,
+    "end": 12.34
+   },
+   {
+    "w": "abrochado.",
+    "start": 12.34,
+    "end": 12.93
+   }
+  ]
+ },
+ {
+  "text": "Y tirante… como si sujetara a alguien.",
+  "start": 13.27,
+  "end": 15.98,
+  "words": [
+   {
+    "w": "Y",
+    "start": 13.27,
+    "end": 13.41
+   },
+   {
+    "w": "tirante…",
+    "start": 13.41,
+    "end": 14.42
+   },
+   {
+    "w": "como",
+    "start": 14.42,
+    "end": 14.71
+   },
+   {
+    "w": "si",
+    "start": 14.71,
+    "end": 14.87
+   },
+   {
+    "w": "sujetara",
+    "start": 14.87,
+    "end": 15.59
+   },
+   {
+    "w": "a",
+    "start": 15.59,
+    "end": 15.67
+   },
+   {
+    "w": "alguien.",
+    "start": 15.67,
+    "end": 15.98
+   }
+  ]
+ },
+ {
+  "text": "Tocas el asiento.",
+  "start": 16.53,
+  "end": 17.43,
+  "words": [
+   {
+    "w": "Tocas",
+    "start": 16.53,
+    "end": 16.84
+   },
+   {
+    "w": "el",
+    "start": 16.84,
+    "end": 17.0
+   },
+   {
+    "w": "asiento.",
+    "start": 17.0,
+    "end": 17.43
+   }
+  ]
+ },
+ {
+  "text": "Está empapado.",
+  "start": 17.91,
+  "end": 18.84,
+  "words": [
+   {
+    "w": "Está",
+    "start": 17.91,
+    "end": 18.23
+   },
+   {
+    "w": "empapado.",
+    "start": 18.23,
+    "end": 18.84
+   }
+  ]
+ },
+ {
+  "text": "En la alfombrilla hay huellas de barro.",
+  "start": 19.36,
+  "end": 21.27,
+  "words": [
+   {
+    "w": "En",
+    "start": 19.36,
+    "end": 19.492
+   },
+   {
+    "w": "la",
+    "start": 19.492,
+    "end": 19.624
+   },
+   {
+    "w": "alfombrilla",
+    "start": 19.624,
+    "end": 20.24
+   },
+   {
+    "w": "hay",
+    "start": 20.24,
+    "end": 20.48
+   },
+   {
+    "w": "huellas",
+    "start": 20.48,
+    "end": 20.88
+   },
+   {
+    "w": "de",
+    "start": 20.88,
+    "end": 21.04
+   },
+   {
+    "w": "barro.",
+    "start": 21.04,
+    "end": 21.27
+   }
+  ]
+ },
+ {
+  "text": "De pies descalzos.",
+  "start": 21.57,
+  "end": 22.75,
+  "words": [
+   {
+    "w": "De",
+    "start": 21.57,
+    "end": 21.74
+   },
+   {
+    "w": "pies",
+    "start": 21.74,
+    "end": 22.06
+   },
+   {
+    "w": "descalzos.",
+    "start": 22.06,
+    "end": 22.75
+   }
+  ]
+ },
+ {
+  "text": "Entran en el coche… y ninguna sale.",
+  "start": 23.27,
+  "end": 25.66,
+  "words": [
+   {
+    "w": "Entran",
+    "start": 23.27,
+    "end": 23.7
+   },
+   {
+    "w": "en",
+    "start": 23.7,
+    "end": 23.78
+   },
+   {
+    "w": "el",
+    "start": 23.78,
+    "end": 24.02
+   },
+   {
+    "w": "coche…",
+    "start": 24.02,
+    "end": 24.68
+   },
+   {
+    "w": "y",
+    "start": 24.68,
+    "end": 24.801
+   },
+   {
+    "w": "ninguna",
+    "start": 24.801,
+    "end": 25.22
+   },
+   {
+    "w": "sale.",
+    "start": 25.22,
+    "end": 25.66
+   }
+  ]
+ },
+ {
+  "text": "Cierras de un portazo.",
+  "start": 26.11,
+  "end": 27.31,
+  "words": [
+   {
+    "w": "Cierras",
+    "start": 26.11,
+    "end": 26.61
+   },
+   {
+    "w": "de",
+    "start": 26.61,
+    "end": 26.69
+   },
+   {
+    "w": "un",
+    "start": 26.69,
+    "end": 26.93
+   },
+   {
+    "w": "portazo.",
+    "start": 26.93,
+    "end": 27.31
+   }
+  ]
+ },
+ {
+  "text": "Y entonces ves la pantalla, al otro lado del cristal.",
+  "start": 27.93,
+  "end": 30.86,
+  "words": [
+   {
+    "w": "Y",
+    "start": 27.93,
+    "end": 28.01
+   },
+   {
+    "w": "entonces",
+    "start": 28.01,
+    "end": 28.49
+   },
+   {
+    "w": "ves",
+    "start": 28.49,
+    "end": 28.81
+   },
+   {
+    "w": "la",
+    "start": 28.81,
+    "end": 28.97
+   },
+   {
+    "w": "pantalla,",
+    "start": 28.97,
+    "end": 29.65
+   },
+   {
+    "w": "al",
+    "start": 29.65,
+    "end": 29.77
+   },
+   {
+    "w": "otro",
+    "start": 29.77,
+    "end": 30.01
+   },
+   {
+    "w": "lado",
+    "start": 30.01,
+    "end": 30.25
+   },
+   {
+    "w": "del",
+    "start": 30.25,
+    "end": 30.41
+   },
+   {
+    "w": "cristal.",
+    "start": 30.41,
+    "end": 30.86
+   }
+  ]
+ },
+ {
+  "text": "Es la que dibuja lo que el coche ve a su alrededor:",
+  "start": 31.26,
+  "end": 33.62,
+  "words": [
+   {
+    "w": "Es",
+    "start": 31.26,
+    "end": 31.332
+   },
+   {
+    "w": "la",
+    "start": 31.332,
+    "end": 31.42
+   },
+   {
+    "w": "que",
+    "start": 31.42,
+    "end": 31.58
+   },
+   {
+    "w": "dibuja",
+    "start": 31.58,
+    "end": 32.06
+   },
+   {
+    "w": "lo",
+    "start": 32.06,
+    "end": 32.14
+   },
+   {
+    "w": "que",
+    "start": 32.14,
+    "end": 32.22
+   },
+   {
+    "w": "el",
+    "start": 32.22,
+    "end": 32.3
+   },
+   {
+    "w": "coche",
+    "start": 32.3,
+    "end": 32.7
+   },
+   {
+    "w": "ve",
+    "start": 32.7,
+    "end": 32.94
+   },
+   {
+    "w": "a",
+    "start": 32.94,
+    "end": 33.02
+   },
+   {
+    "w": "su",
+    "start": 33.02,
+    "end": 33.18
+   },
+   {
+    "w": "alrededor:",
+    "start": 33.18,
+    "end": 33.62
+   }
+  ]
+ },
+ {
+  "text": "los árboles, las líneas… las personas.",
+  "start": 33.88,
+  "end": 36.84,
+  "words": [
+   {
+    "w": "los",
+    "start": 33.88,
+    "end": 34.1
+   },
+   {
+    "w": "árboles,",
+    "start": 34.1,
+    "end": 34.9
+   },
+   {
+    "w": "las",
+    "start": 34.9,
+    "end": 35.14
+   },
+   {
+    "w": "líneas…",
+    "start": 35.14,
+    "end": 36.02
+   },
+   {
+    "w": "las",
+    "start": 36.02,
+    "end": 36.34
+   },
+   {
+    "w": "personas.",
+    "start": 36.34,
+    "end": 36.84
+   }
+  ]
+ },
+ {
+  "text": "Ahora mismo hay una, de pie, junto a la puerta.",
+  "start": 37.36,
+  "end": 40.12,
+  "words": [
+   {
+    "w": "Ahora",
+    "start": 37.36,
+    "end": 37.6
+   },
+   {
+    "w": "mismo",
+    "start": 37.6,
+    "end": 37.92
+   },
+   {
+    "w": "hay",
+    "start": 37.92,
+    "end": 38.24
+   },
+   {
+    "w": "una,",
+    "start": 38.24,
+    "end": 38.64
+   },
+   {
+    "w": "de",
+    "start": 38.64,
+    "end": 38.88
+   },
+   {
+    "w": "pie,",
+    "start": 38.88,
+    "end": 39.3
+   },
+   {
+    "w": "junto",
+    "start": 39.3,
+    "end": 39.6
+   },
+   {
+    "w": "a",
+    "start": 39.6,
+    "end": 39.68
+   },
+   {
+    "w": "la",
+    "start": 39.68,
+    "end": 39.84
+   },
+   {
+    "w": "puerta.",
+    "start": 39.84,
+    "end": 40.12
+   }
+  ]
+ },
+ {
+  "text": "Eres tú.",
+  "start": 40.52,
+  "end": 41.37,
+  "words": [
+   {
+    "w": "Eres",
+    "start": 40.52,
+    "end": 40.92
+   },
+   {
+    "w": "tú.",
+    "start": 40.92,
+    "end": 41.37
+   }
+  ]
+ },
+ {
+  "text": "Das un paso.",
+  "start": 41.37,
+  "end": 42.11,
+  "words": [
+   {
+    "w": "Das",
+    "start": 41.37,
+    "end": 41.67
+   },
+   {
+    "w": "un",
+    "start": 41.67,
+    "end": 41.83
+   },
+   {
+    "w": "paso.",
+    "start": 41.83,
+    "end": 42.11
+   }
+  ]
+ },
+ {
+  "text": "El dibujo da un paso.",
+  "start": 42.57,
+  "end": 43.84,
+  "words": [
+   {
+    "w": "El",
+    "start": 42.57,
+    "end": 42.721
+   },
+   {
+    "w": "dibujo",
+    "start": 42.721,
+    "end": 43.24
+   },
+   {
+    "w": "da",
+    "start": 43.24,
+    "end": 43.4
+   },
+   {
+    "w": "un",
+    "start": 43.4,
+    "end": 43.64
+   },
+   {
+    "w": "paso.",
+    "start": 43.64,
+    "end": 43.84
+   }
+  ]
+ },
+ {
+  "text": "La pantalla parpadea.",
+  "start": 44.36,
+  "end": 45.55,
+  "words": [
+   {
+    "w": "La",
+    "start": 44.36,
+    "end": 44.488
+   },
+   {
+    "w": "pantalla",
+    "start": 44.488,
+    "end": 44.93
+   },
+   {
+    "w": "parpadea.",
+    "start": 44.93,
+    "end": 45.55
+   }
+  ]
+ },
+ {
+  "text": "Y ya no dibuja a una persona.",
+  "start": 46.05,
+  "end": 47.61,
+  "words": [
+   {
+    "w": "Y",
+    "start": 46.05,
+    "end": 46.131
+   },
+   {
+    "w": "ya",
+    "start": 46.131,
+    "end": 46.23
+   },
+   {
+    "w": "no",
+    "start": 46.23,
+    "end": 46.39
+   },
+   {
+    "w": "dibuja",
+    "start": 46.39,
+    "end": 46.87
+   },
+   {
+    "w": "a",
+    "start": 46.87,
+    "end": 47.11
+   },
+   {
+    "w": "una",
+    "start": 47.11,
+    "end": 47.35
+   },
+   {
+    "w": "persona.",
+    "start": 47.35,
+    "end": 47.61
+   }
+  ]
+ },
+ {
+  "text": "Dibuja a dos.",
+  "start": 47.95,
+  "end": 49.08,
+  "words": [
+   {
+    "w": "Dibuja",
+    "start": 47.95,
+    "end": 48.56
+   },
+   {
+    "w": "a",
+    "start": 48.56,
+    "end": 48.8
+   },
+   {
+    "w": "dos.",
+    "start": 48.8,
+    "end": 49.08
+   }
+  ]
+ },
+ {
+  "text": "Y la otra… la tienes justo detrás.",
+  "start": 49.877,
+  "end": 52.307,
+  "words": [
+   {
+    "w": "Y",
+    "start": 49.877,
+    "end": 49.974
+   },
+   {
+    "w": "la",
+    "start": 49.974,
+    "end": 50.207
+   },
+   {
+    "w": "otra…",
+    "start": 50.207,
+    "end": 50.907
+   },
+   {
+    "w": "la",
+    "start": 50.907,
+    "end": 51.063
+   },
+   {
+    "w": "tienes",
+    "start": 51.063,
+    "end": 51.452
+   },
+   {
+    "w": "justo",
+    "start": 51.452,
+    "end": 51.763
+   },
+   {
+    "w": "detrás.",
+    "start": 51.763,
+    "end": 52.307
+   }
+  ]
+ }
+]
