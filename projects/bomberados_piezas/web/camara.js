@@ -1,0 +1,73 @@
+// CÁMARA de «Faltan tres piezas»: UN DRON que no para, sin cortes (Hermite en piezas_real.js). Baja desde el plano entero, se desliza a medio metro del
+// asfalto de hueco en hueco —la pieza en las manos del bombero, el fuego detrás y arriba—, sube con la ola, vuelve al racor atascado y acaba en el mupi.
+// Claves [t, posición, foco, fov], colgadas de las cues (T) y de los sucesos (TB): se adapta a la voz. En vez del foco se da qué punto del mundo cae en qué
+// píxel (de 1080 × 1920): k(t, [x, y, z], fov, punto, px, py). El foco queda a 9 m por ese rayo, así los giros salen suaves entre lo cercano y lo lejano.
+import { HUECOS, VENTANA, CONTENEDOR, MUPI, VERTICAL } from './sitios.js';
+
+const F = fov => 960 / Math.tan(fov * Math.PI / 360);
+// foco (a 9 m) que pone el punto q en el píxel (px, py) mirando desde p, sin ladear
+export function foco(p, q, px, py, fov, M = 9) {
+  const dx = q[0] - p[0], dy = q[1] - p[1], dz = q[2] - p[2], az = Math.atan2(dx, -dz), el = Math.atan2(dy, Math.hypot(dx, dz)), nx = (px - 540) / F(fov), ny = (960 - py) / F(fov), N = Math.hypot(nx, ny, 1), R = Math.hypot(1, ny);
+  const th = Math.asin(Math.max(-1, Math.min(1, N * Math.sin(el) / R))) - Math.atan(ny), ps = az - Math.atan2(nx, Math.cos(th) - ny * Math.sin(th));
+  return [p[0] + M * Math.sin(ps) * Math.cos(th), p[1] + M * Math.sin(th), p[2] - M * Math.cos(ps) * Math.cos(th)];
+}
+export function keysCamara(T, TB, V) {
+  const K = [], k = (t, p, fov, q, px, py) => K.push([t, V(...p), V(...foco(p, q, px, py, fov)), fov]);
+  const P = n => { const h = HUECOS[n].p; return [h[0], HUECOS[n].alto, h[2]]; }, FU = [VENTANA.x, VENTANA.y, 0], RAC = [-0.17, 0.12, 12.62], MU = [MUPI.x, MUPI.y0 + MUPI.alto / 2, MUPI.z], VE = [VERTICAL.x, 4, VERTICAL.z];
+  // 1 · TODO de un vistazo: el piso ardiendo, la manguera seca y sus tres huecos. Baja sobre la línea
+  k(-0.6, [-1.9, 13.4, 39.8], 50, FU, 690, 560);
+  k(T.pero - 0.1, [-1.6, 12.2, 37.8], 50, FU, 690, 555);
+  k(T.tres + 0.1, [-0.8, 9.2, 33.8], 52, FU, 680, 525);
+  k(T.sin + 0.45, [0.2, 5.0, 29.0], 54, FU, 660, 430);
+  k(T.llega + 0.1, [0.75, 2.1, 25.6], 51, P(1), 470, 1270);
+  // 2 · hueco 1
+  k(T.primer + 0.45, [0.8, 0.92, 24.0], 47, P(1), 470, 1330);
+  k(T.fina, [0.4, 0.62, 23.5], 44, P(1), 490, 1360);
+  k(T.reduccion + 0.1, [-0.02, 0.56, 23.46], 42.5, P(1), 530, 1360);
+  // 3 · hueco 2: salta por encima de la manguera, por la derecha del bombero que se aparta
+  k(T.segundo - 0.2, [1.5, 1.3, 23.0], 47, P(2), 500, 1190);
+  k(T.segundo + 0.3, [2.05, 1.7, 21.1], 49, P(2), 450, 1270);
+  k(T.gordas, [0.45, 0.74, 19.5], 46, P(2), 480, 1340);
+  k(T.enganchan + 0.2, [0.0, 0.58, 19.22], 44, P(2), 510, 1360);
+  k(T.adaptador + 0.1, [-0.4, 0.55, 19.2], 43.5, P(2), 540, 1360);
+  // 4 · hueco 3: sube y retrocede (una manguera y DOS fuegos) y vuelve a bajar a la Y
+  k(T.tercero + 0.1, [0.0, 1.9, 20.0], 51, P(3), 500, 1330);
+  k(T.dos + 0.05, [0.75, 3.4, 21.0], 56, P(3), 490, 1500);
+  k(T.una, [0.35, 1.75, 17.0], 52, P(3), 520, 1360);
+  k(T.bifurcacion - 0.05, [0.08, 1.4, 15.95], 50, P(3), 540, 1330);
+  // 5 · ¡AGUA!: otra vez TODO, ahora sin huecos
+  k(T.bifurcacion + 0.45, [0.05, 1.75, 17.0], 51, P(3), 545, 1370);
+  k(T.puestas - 0.1, [-0.1, 4.3, 22.6], 54, P(3), 540, 1230);
+  k(T.agua + 0.15, [-0.45, 8.0, 29.6], 54, FU, 690, 500);
+  k(T.agua + 1.0, [-0.2, 9.9, 33.3], 52, FU, 700, 545);
+  k(T.apagados + 0.1, [-1.2, 10.5, 34.3], 51, FU, 690, 560);
+  // 6 · la vertical, llena: del plano entero al racor, sin volver atrás
+  k(T.pero2 + 0.05, [-0.6, 8.6, 31.8], 52, FU, 695, 520);
+  k(T.vertical, [0.35, 4.0, 22.6], 54, VE, 420, 660);
+  k(T.suelta + 0.2, [0.75, 2.3, 18.4], 54, RAC, 470, 1420);
+  k(T.arriba, [0.7, 2.1, 17.4], 53, RAC, 480, 1430);
+  k(T.bloquea + 0.1, [0.4, 1.5, 16.0], 46, RAC, 520, 1290);
+  k(T.racor2 + 0.25, [0.25, 1.4, 15.8], 44, RAC, 530, 1250);
+  // 7 · la pregunta: las tres en fila a la izquierda (a la derecha, sus tres lupas)
+  k(T.cual, [0.9, 4.2, 21.8], 49, P(3), 380, 850);
+  k(T.vacias, [1.75, 8.0, 30.4], 49, P(2), 290, 1090);
+  k(T.comenta + 0.35, [2.1, 8.4, 31.2], 48, P(2), 285, 1080);
+  // 8 · el mupi: entra de frente y sigue empujando despacio (nunca parado)
+  k(T.elite + 0.45, [5.7, 3.7, 24.8], 46, MU, 540, 1000);
+  k(T.todo, [7.35, 2.1, 21.4], 47, MU, 540, 985);
+  k(T.precio, [7.1, 1.84, 20.7], 47, MU, 540, 985);
+  k(T.euros + 0.3, [6.72, 1.76, 20.4], 47, MU, 540, 985);
+  k(T.mandaselo + 0.02, [6.2, 2.0, 21.0], 47.5, MU, 545, 975);
+  // 9 · se aleja: la calle entera, apagada (y vuelve a empezar)
+  k(T.contigo - 0.1, [4.0, 6.6, 27.4], 51, FU, 700, 500);
+  k(T.end + 0.25, [0.4, 10.6, 35.4], 51, FU, 690, 555);
+  K.sort((a, b) => a[0] - b[0]);
+  return K;
+}
+// la toma en el instante t: { p, f, fov } (Hermite por las claves)
+export function toma(K, t) {
+  const n = K.length; let i = 0; while (i < n - 2 && t > K[i + 1][0]) i++;
+  const t0 = K[i][0], h = K[i + 1][0] - t0, u = Math.min(1, Math.max(0, (t - t0) / h)), u2 = u * u, u3 = u2 * u, w = [2 * u3 - 3 * u2 + 1, h * (u3 - 2 * u2 + u), -2 * u3 + 3 * u2, h * (u3 - u2)];
+  const una = c => { const g = j => c(K[j]), s = j => { const a = Math.max(0, j - 1), b = Math.min(n - 1, j + 1); return (g(b) - g(a)) / (K[b][0] - K[a][0]); }; return w[0] * g(i) + w[1] * s(i) + w[2] * g(i + 1) + w[3] * s(i + 1); };
+  return { p: [una(k => k[1].x), una(k => k[1].y), una(k => k[1].z)], f: [una(k => k[2].x), una(k => k[2].y), una(k => k[2].z)], fov: una(k => k[3]) };
+}
