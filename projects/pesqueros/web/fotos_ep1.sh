@@ -9,6 +9,7 @@ cat <<'L' | xargs -P 3 -L1 sh -c 'node web/captura.mjs $1 out/5_episodio_001/bas
 10_la_primera_sin_pintar primera {}
 11_el_faro farol {}
 12_la_niebla niebla {}
+13_huye_de_la_niebla niebla {\"flota\":[[1,-1.0,31,-1.05,0.5]],\"cam\":[-2,5.2,66,0,17.5,-20,50]}
 cartel cartel {}
 cartel_ancho cartel {\"cam\":[-1,9.5,134,2.5,10.2,0,34]} 1.5 1920 1080
 cartel_cuadrado cartel {\"cam\":[-1,9.5,134,2.5,26.8,0,48.7]} 1.5 1080 900

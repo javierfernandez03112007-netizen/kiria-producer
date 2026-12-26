@@ -1221,7 +1221,7 @@ Serie animada para TikTok e Instagram: un mar gigante que crece con los seguidor
 - **Cuaderno privado** (mapa, barcos, registro, episodios, votos, textos): https://claude.ai/artifact/CbnBKxDGfnpptzyfRB59Uo — se actualiza desde `cuaderno/` con `arma.sh` y `publish_files`.
 - Por decidir (Javi): cuentas nuevas o las de siempre; comprobar que @pesquerosalpoder está libre en las dos redes. Para el episodio 002 hacen falta sus cifras reales de seguidores y likes y el nombre más votado del océano.
 - 👤 Javi: «no me mandes fotos para descargar sino lo típico que a veces me muestras fotos del proceso… quiero que lo hagas en un vídeo para hacer una serie».
-- «Asiento trasero», capítulo 2: entregado el 26-12; Javi no ha dicho nada todavía. Los capítulos 3–5 esperan la votación A/B y su voz.
+- Miniatura del episodio 001: «10 SEGUIDORES = 1 BARCO», el barco huyendo de la Niebla (`web/laminas.sh`, `miniatura_episodio_001`; la parte 3:4 del centro es la que se ve en el perfil).
 
 ## Próximas ideas
 -3. **Serie de miedo e intriga por capítulos (Javi, 25-12-2026: «más temeroso, que dé miedo e intriga, mucha intriga… una serie de x capítulos que enganchen
@@ -1240,6 +1240,8 @@ Serie animada para TikTok e Instagram: un mar gigante que crece con los seguidor
    (vistas y movimientos, cada luz por separado), camino de la cámara en `camino2.py`, huellas en `huellas.py`, la pantalla que dibuja a las personas en `blender/ui2.py` + `pantallas2.py`.
    👤 **Javi, 26-12: «Pon sonidos de terror de vez en cuando algo que de intriga sonidos tipicos»** → norma para toda la serie: `projects/asiento_trasero/terror.py` (puerta que chirría, piano, caja de música, violines, susurro,
    tarareo, trueno, viento…), unos once por vídeo, cada uno pegado a lo que pasa y sin tapar la voz.
+   👤 **Javi, 26-12 (noche): «La gente ha pedido hacer el capítulo 2 en base a la respuesta A»** → capítulo 2 nuevo, **«El túnel»**, todo dentro del coche y en marcha (`voz/cap2A.txt`, plan en `guion.txt`; falta su MP3). El de la B
+   (`asiento_trasero_2.mp4`) queda sin publicar, como extra del final. Luces del túnel: `blender/tunel.py`.
    - **«Asiento trasero» (recomendada)**: la chica de la curva, contada por los sensores de un coche. **Primera persona: la cámara son los ojos del que conduce**
      (sin actor, sin cortes, casi todo en 3D gratis; coche sin marca). Verdad de fondo: Lucía murió en esa curva en 2016 y esa noche intenta que pares. Reloj del coche 03:09 → 03:33.
      1 «Clic»: vas solo, llueve, la imagen se va a negro un segundo (PISTA: te duermes); pitido del cinturón, asiento trasero; no hay nadie; se calla solo: clic.
