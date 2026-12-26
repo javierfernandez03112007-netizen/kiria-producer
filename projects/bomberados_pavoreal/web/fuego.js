@@ -297,7 +297,7 @@ export async function makeFuegos(THREE, R, { scene, E, renderer, S, T, cam, M })
   const LP0 = tarjetas(80, 13.3, 'masa'), LP = tarjetas(120, 14, 'masa'), LB = tarjetas(4, 15, 'bola'), LH = tarjetas(40, 12, 'hilo');
 
   // ---------------------------------------------------------------- EL MATORRAL: prende en (−3,2; 32,2) y corre a los lados. Un frente continuo en el borde que mira a la gasolinera; detrás, llamitas y rescoldos
-  const F0 = PAVESA[3], tpx = (x, z = 32) => TB.f2 + 0.04 + 0.85 * Math.hypot(x - F0[0], (z - 32) * 1.6) / 17;
+  const F0 = PAVESA[3], tpx = (x, z = 32) => TB.f2 + 0.04 + 0.85 * Math.hypot(x - F0[0], (z - 32) * 1.6) / 17 + 0.8 * sm(-6.5, -10.5, x);      // la punta izquierda prende la última: por ahí salen corriendo los curiosos
   const lim = x => mx(1, 0.60, sm(-4, 9, x));                    // a la derecha, más bajo: en la pregunta no tapa ni la C ni a nadie
   const F2C = [[31.35, 5.0, 10.4], [32.0, 5.6, 11.6], [32.8, 4.4, 9.3]].map(([z0, win, per], f) => {
     const c = cinta({ x0: FUEGO2.x0 - 1.5, x1: FUEGO2.x1 + 2.5, paso: 0.5, per, fase: 23 * f + 9, sem: 0.31 + 0.23 * f, rit: 0.80 * Math.sqrt(9 / win), esp: f % 2 ? -1 : 1, z: x => z0 + 0.38 * Math.sin(x * 0.37 + 1.2) + 0.20 * Math.sin(x * 0.91 + f * 2.2) }, 41 + 0.4 * f);
@@ -326,7 +326,7 @@ export async function makeFuegos(THREE, R, { scene, E, renderer, S, T, cam, M })
   // ---------------------------------------------------------------- LA PAVESA: un trozo de corteza al rojo que cruza por encima de la marquesina, con otras más pequeñas a su lado
   const CP = new THREE.CatmullRomCurve3(PAVESA.map(p => V(...p)), false, 'centripetal'); CP.arcLengthDivisions = 400;
   const donde = u => { const p = CP.getPointAt(cl(u)); p.x += 0.35 * Math.sin(u * 9.0) * Math.sin(u * Math.PI); return p; }, paso = t => { const x = S.pavesa(t); return 0.86 * x + 0.14 * x * x * x; };
-  const ESC = 0.44, RA = new THREE.Group(); { const m = new THREE.ShaderMaterial({ uniforms: { tR: { value: tR }, uT: { value: 0 }, uSol: { value: dirS } }, vertexShader: RV, fragmentShader: RF }), palo = (P, r, pt = 0.30) => { const c = new THREE.CatmullRomCurve3(P.map(p => V(...p))), g = new THREE.TubeGeometry(c, 16, r, 8), q = g.attributes.position, n = 9; for (let i = 0; i <= 16; i++) { const v = i / 16, o = c.getPointAt(v), k0 = Math.min(1, 0.10 + v / 0.16) * Math.min(1, pt + (1 - v) / 0.35); for (let j = 0; j < n; j++) { const s = i * n + j, k = k0 * (0.72 + 0.5 * rnd(i * 3.1 + (j % 8) * 7.7 + r * 90)); q.setXYZ(s, o.x + (q.getX(s) - o.x) * k, o.y + (q.getY(s) - o.y) * k, o.z + (q.getZ(s) - o.z) * k); } } g.computeVertexNormals(); RA.add(new THREE.Mesh(g, m)); };
+  const ESC = 0.27, RA = new THREE.Group(); { const m = new THREE.ShaderMaterial({ uniforms: { tR: { value: tR }, uT: { value: 0 }, uSol: { value: dirS } }, vertexShader: RV, fragmentShader: RF }), palo = (P, r, pt = 0.30) => { const c = new THREE.CatmullRomCurve3(P.map(p => V(...p))), g = new THREE.TubeGeometry(c, 16, r, 8), q = g.attributes.position, n = 9; for (let i = 0; i <= 16; i++) { const v = i / 16, o = c.getPointAt(v), k0 = Math.min(1, 0.10 + v / 0.16) * Math.min(1, pt + (1 - v) / 0.35); for (let j = 0; j < n; j++) { const s = i * n + j, k = k0 * (0.72 + 0.5 * rnd(i * 3.1 + (j % 8) * 7.7 + r * 90)); q.setXYZ(s, o.x + (q.getX(s) - o.x) * k, o.y + (q.getY(s) - o.y) * k, o.z + (q.getZ(s) - o.z) * k); } } g.computeVertexNormals(); RA.add(new THREE.Mesh(g, m)); };
     palo([[-0.56, 0, 0], [-0.22, 0.07, 0.03], [0.1, -0.02, -0.03], [0.58, 0.09, 0.02]], 0.17, 0.05); palo([[-0.1, 0.05, 0], [0.10, 0.20, 0.1], [0.22, 0.36, 0.14]], 0.07, 0.05); palo([[0.2, 0.0, 0], [0.34, -0.15, -0.1], [0.42, -0.30, -0.2]], 0.055, 0.05); palo([[-0.3, 0.05, 0], [-0.40, 0.2, -0.12], [-0.52, 0.28, -0.16]], 0.05, 0.05); RA.userData.m = m; RA.traverse(o => { o.renderOrder = 41; }); } G.add(RA);
   const LR = tarjetas(4, 44, 'masa'), LN = tarjetas(2, 40, 'hilo');
   // las compañeras: brasas sueltas que salen y caen un poco antes o después, cada una por su lado
@@ -335,7 +335,7 @@ export async function makeFuegos(THREE, R, { scene, E, renderer, S, T, cam, M })
     const u = paso(t), viva = u > 0 && u < 1; RA.visible = viva; vis.length = 0;
     if (viva) {
       const p = donde(u), v = donde(Math.min(1, u + 0.01)).sub(donde(Math.max(0, u - 0.01))).normalize(); RA.position.copy(p); RA.rotation.set(tau * 5.1, tau * 3.7 + 1, tau * 4.3); RA.userData.m.uniforms.uT.value = tau; RA.scale.setScalar(ESC * sm(0, 0.02, u));
-      for (let j = 0; j < 3; j++) { const e = v.clone().multiplyScalar(-[1.15, 0.85, 1.35][j]).add(V([-0.08, 0.1, -0.2][j], [0.75, 0.62, 0.45][j], 0)); vis.push({ x: p.x + [0, 0.10, -0.12][j] - e.x * 0.16, y: p.y - e.y * 0.16, z: p.z + 0.06 * j - e.z * 0.16, e, h: 1, w: [0.95, 0.75, 0.7][j], vx: 0, vy: 0.12, vz: 0, fase: j * 21, tipo: 2, esp: j % 2 ? 1 : -1, rit: 2.0, sem: 0.2 + 0.3 * j, k: sm(0, 0.05, u), tono: 1.18, hol: 0.0 }); }
+      for (let j = 0; j < 3; j++) { const e = v.clone().multiplyScalar(-[0.85, 0.62, 1.05][j]).add(V([-0.08, 0.1, -0.2][j], [0.25, 0.2, 0.14][j], 0)); vis.push({ x: p.x + [0, 0.10, -0.12][j] - e.x * 0.16, y: p.y - e.y * 0.16, z: p.z + 0.06 * j - e.z * 0.16, e, h: 1, w: [0.5, 0.38, 0.35][j], vx: 0, vy: 0.12, vz: 0, fase: j * 21, tipo: 2, esp: j % 2 ? 1 : -1, rit: 2.0, sem: 0.2 + 0.3 * j, k: sm(0, 0.05, u), tono: 1.18, hol: 0.0 }); }
     }
     LR.pinta(vis, tau * 24);
     vis.length = 0; if (viva) for (let j = 0; j < 2; j++) { const d = [0.40, 0.75][j], q = n => donde(paso(t - n)).add(V(SIT.VIENTO[0] * n * 1.5 - 1.0 * n, 1.2 * n, 0)), p0 = q(0), p1 = q(d / 2), p2 = q(d), w = p0.clone().add(p2).addScaledVector(p1, -2).multiplyScalar(2), e = p2.clone().sub(p0).sub(w), L = p2.distanceTo(p0); if (L < 0.4) continue;
@@ -348,7 +348,7 @@ export async function makeFuegos(THREE, R, { scene, E, renderer, S, T, cam, M })
   }
 
   const vis = [], vi2 = [];
-  const oleada = t => eO(pr(t, T.protegerte - 0.15, 0.38)) * (1 - sm(TB.reb0 + 0.05, TB.reb0 + 0.5, t));             // la llamarada de «protegerte»: 0–1
+  const oleada = t => eO(pr(t, T.protegerte - 0.35, 0.38)) * (1 - sm(TB.reb0 + 0.05, TB.reb0 + 0.5, t));             // la llamarada de «protegerte»: 0–1
   function llamas(t, tau) {
     const F = S.fuego1(t), qm = S.quemado(t), sin = sm(TB.reb0 + 0.1, TB.reb0 + 0.6, t) * (1 - sm(TB.abre + 0.1, TB.abre + 0.8, t)), ol = oleada(t), fr = tau * 24, lat2 = (p, f = 0.8) => 1 + 0.10 * Math.sin(tau * f * TAU + p) + 0.06 * Math.sin(tau * f * 2.7 * TAU + p * 2); vis.length = vi2.length = 0;
     const prof = l => (l.x - cw.x) * cf.x + (l.y + l.h * 0.3 - cw.y) * cf.y + (l.z - cw.z) * cf.z, orden = (a, b) => b.d - a.d;
@@ -392,7 +392,7 @@ export async function makeFuegos(THREE, R, { scene, E, renderer, S, T, cam, M })
   }
 
   // ---------------------------------------------------------------- pavesas del pinar (y la oleada de «protegerte»)
-  const uP = { uT: { value: 0 }, uTr: { value: 0 }, uAg0: { value: TB.reb0 + 0.12 }, uAg1: { value: TB.abre + 0.12 }, uFu: { value: 1 }, uOla: { value: T.protegerte }, uAlto: { value: 1920 }, uK: { value: 1 }, uCola: { value: new THREE.Vector2(COLA.r, COLA.h) }, uMu: { value: 0 } };
+  const uP = { uT: { value: 0 }, uTr: { value: 0 }, uAg0: { value: TB.reb0 + 0.12 }, uAg1: { value: TB.abre + 0.12 }, uFu: { value: 1 }, uOla: { value: T.protegerte - 0.2 }, uAlto: { value: 1920 }, uK: { value: 1 }, uCola: { value: new THREE.Vector2(COLA.r, COLA.h) }, uMu: { value: 0 } };
   { const N = 950, NO = 240, g = new THREE.InstancedBufferGeometry(), p = new THREE.PlaneGeometry(1, 1), s = new Float32Array((N + NO) * 4); g.index = p.index; g.setAttribute('position', p.getAttribute('position'));
     for (let i = 0; i < N + NO; i++) s.set([rnd(i * 1.3 + 0.1), rnd(i * 2.1 + 0.7), rnd(i * 3.7 + 0.3), i < N ? 0 : 1], i * 4); g.setAttribute('iS', new THREE.InstancedBufferAttribute(s, 4)); g.instanceCount = N + NO;
     for (const [mu, orden] of [[0, 18], [1, 31]]) { const m = new THREE.Mesh(g, new THREE.ShaderMaterial({ uniforms: { ...uP, uMu: { value: mu } }, vertexShader: PV, fragmentShader: PF, ...PREM })); m.frustumCulled = false; m.renderOrder = orden; G.add(m); } }

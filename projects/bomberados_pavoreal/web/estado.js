@@ -31,8 +31,8 @@ export function makeEstado(T) {
   { const n = 240, a = TB.reb0, b = TB.reb1, w = [0]; for (let i = 1; i <= n; i++) { const x = a + (b - a) * (i - 0.5) / n; w.push(w[i - 1] + (b - a) / n * 2.6 * sm(a, a + 0.14, x) * (1 - sm(b - 0.18, b, x))); }
     S.reloj = t => { if (t <= a) return t; const u = Math.min(1, (t - a) / (b - a)) * n, i = Math.min(n - 1, Math.floor(u)); return t - (w[i] + (w[i + 1] - w[i]) * (u - i)); }; }
   // el agua: presión (0–1) y apertura de la cola (0 = plegada en un chorro vertical, 1 = 180º)
-  S.agua = t => (t < TB.abre - 0.2 ? 1 - e3(pr(t, TB.reb0 + 0.08, 0.7)) : e3(pr(t, TB.abre, 0.3))) * (1 - e3(pr(t, TB.corta, 0.6)));
-  S.abre = t => (t < TB.abre - 0.2 ? 1 - e3(pr(t, TB.reb0 + 0.02, 0.64)) : bk(pr(t, TB.abre + 0.08, 0.95), 1.1));
+  S.agua = t => (t < TB.abre - 0.2 ? 1 - e3(pr(t, TB.reb0 + 0.08, 0.54)) : e3(pr(t, TB.abre, 0.3))) * (1 - e3(pr(t, TB.corta, 0.6)));
+  S.abre = t => (t < TB.abre - 0.2 ? 1 - e3(pr(t, TB.reb0 + 0.02, 0.5)) : bk(pr(t, TB.abre + 0.08, 0.95), 1.1));
   // lo que valían presión y apertura cuando nació una gota de edad «a»: [k, abre]. En el rebobinado la cola se pliega entera a la vez (vale lo de ahora);
   // al abrir y al cortar, cada gota recuerda su nacimiento: el agua sale del aparato hacia fuera y, al cortar, lo que está en el aire sigue cayendo.
   S.historia = (t, a) => t < TB.abre - 0.2 ? [S.agua(t), S.abre(t)] : t - a < TB.abre - 0.2 ? [0, 0] : [S.agua(t - a), S.abre(t - a)];
@@ -46,13 +46,13 @@ export function makeEstado(T) {
   // los «ojos» de las plumas: cada nombre enciende uno al oírlo y en «el mismo pavo» resbalan hasta el tubo
   S.ojos = t => [['formador', 'FORMADOR DE CORTINA', 2.32, 0.7], ['hidroshield', 'HIDROSHIELD', 1.571, 0.76], ['acortinador', 'ACORTINADOR', 0.82, 0.7]]
     .map(([c, nombre, ang, r]) => ({ nombre, ang, r, k: eO(pr(t, T[c] - 0.06, 0.4)) * (1 - sm(T.pavo2 + 0.1, T.pavo2 + 0.45, t)), cae: S.recoge(t) }));
-  // la cola ENTERA se llena de ojos de pavo real: ya está así en el primer fotograma (lo más raro del vídeo, de golpe), se apagan al reventar la copa y
+  // la cola ENTERA se llena de ojos de pavo real: ya está así en el primer fotograma (lo más raro del vídeo, de golpe), se apagan en «gasolina» y
   // vuelven en «pavo real» (el gancho) y en «es el mismo pavo»: ahí la cola se queda abierta y llena de ojos hasta que se corta el agua y se pliega con ella
-  S.plumas = t => ({ k: Math.max(1 - sm(0.45, 1.15, t), sm(T.pavo - 0.12, T.pavo + 0.22, t) * (1 - sm(T.llama - 0.1, T.verdad + 0.1, t)), sm(T.es - 0.12, T.mismo - 0.05, t) * (1 - sm(TB.corta + 0.12, TB.corta + 0.55, t))), cae: e3(pr(t, TB.corta, 0.7)) });
+  S.plumas = t => ({ k: Math.max(1 - sm(T.gasolina - 0.25, T.gasolina + 0.45, t), sm(T.pavo - 0.12, T.pavo + 0.22, t) * (1 - sm(T.verdad + 0.12, T.esta + 0.17, t)), sm(T.es - 0.12, T.mismo - 0.05, t) * (1 - sm(TB.corta + 0.12, TB.corta + 0.55, t))), cae: e3(pr(t, TB.corta, 0.7)) });
   // los fuegos
   // el pinar se consume SOLO, poco a poco, mientras se dicen los nombres (la cola protege, no apaga): a la mitad en «acortinador» y sin una llama cuando prende el matorral
-  S.fuego1 = t => 1 - 0.5 * sm(T.alias, T.acortinador, t) - 0.5 * sm(T.es - 0.1, TB.f2 + 0.2, t);
-  S.quemado = t => 0.55 * sm(T.ojo, T.es, t) + 0.45 * sm(T.es - 0.1, TB.f2 + 0.1, t);   // troncos y suelo negros, humo blanco
+  S.fuego1 = t => 1 - pr(t, T.alias, TB.f2 + 0.2 - T.alias);      // recta, sin escalones: si se apaga de golpe justo cuando la cola se llena de ojos, parece que la apaga el pavo real
+  S.quemado = t => pr(t, T.alias, TB.f2 + 0.1 - T.alias);   // troncos y suelo negros, humo blanco
   S.fuego2 = t => eO(pr(t, TB.f2, 0.9)) * (1 + 0.25 * Math.exp(-Math.max(0, t - TB.f2 - 0.35) * 3) * (t > TB.f2 ? 1 : 0));   // el matorral: revienta y se queda
   S.pavesa = t => pr(t, T.acortinador + 0.3, Math.max(0.6, TB.f2 - T.acortinador - 0.3));   // la pavesa que cruza por encima de la marquesina hasta el matorral (se ve venir)
   // la gasolinera

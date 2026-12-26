@@ -279,8 +279,8 @@ export async function makeGente(THREE, R, { scene, S, T, M }) {
       const su = sm(t0 + 0.04, t0 + 0.55, t), pie0 = sm(t0 + 0.6, t0 + 1.25, t), sus = sube(t, t0, t0 + 0.4, 0.14, 0.7), sen = sube(t, t0 + 0.66, T.donde + 0.15, 0.32, 0.45), se2 = sube(t, T.comenta + 0.5, T.elite + 0.4, 0.35, 0.5), da = sube(t, T.espalda + 0.35, T.donde + 0.55, 0.35, 0.5), peso = 0.035 * pie0 * on(t, 13, 0.24), ani = sube(t, T.contigo + 0.25, T.end + 1, 0.3, 0.5), seN = 1 - sm(TB.copa - 0.02, TB.copa + 0.16, t) + sube(t, T.solo - 0.3, T.pavo, 0.4, 0.5);
       pon(P, { x: mx(x, b.x + px + peso, su), z: mx(z, b.z - 0.15, su), yaw, y: mx(mx(0.5, 0.82 * k, su), 0.978 * k, pie0) - 0.05 * sus, pel: [mx(0.2, 0.04, pie0) + 0.16 * enc, 0.04 * on(rr, 5, 0.1), -0.7 * peso], tro: [mx(0.32, 0.07, pie0) + 0.36 * enc - 0.08 * su * (1 - pie0) + 0.1 * sus + 0.013 * re + 0.03 * hab * on(rr, 3, 1.1), 0.06 * on(rr, 6, 0.12) - 0.16 * sube(t, T.gasolina - 0.1, T.solo - 0.1, 0.4, 0.5) - 0.3 * enc + tw, 0.025 * on(rr, 7, 0.14) + 0.7 * peso], cab: [0.16 * enc + 0.05 * hab * on(rr, 8, 1.3), 0.05 * hab * on(rr, 9, 0.9), 0.04 * on(rr, 10, 0.2)],
         pies: { L: pasos('L', l), R: pasos('R', r.pie) }, rods: [{ ...r.rod, w: 1 - sm(t0, t0 + 0.2, t) }], mira,
-        L: [[1, enRodilla('L')], [seN, senala(F.copa)], [enc, cubre(0.01 * on(rr, 4, 0.8))], [sm(t0, t0 + 0.18, t), cubre()], [sm(t0 + 0.6, t0 + 1.0, t), cuelga(0.1 + 0.04 * on(t, 11, 0.3), 0.18, 0.4)], [Math.max(sen, se2), senala(F.nuevo)]],
-        R: [[1, enRodilla('L', 0.6, 0.128, -0.05)], [su, cuelga(0.14, 0.24, 0.45 + 0.05 * on(t, 12, 0.3))], [da, tiende(tu)], [ani, (Q, s) => { alzado(0.3, 0.32, 0.3)(Q, s); Q.puño(s, 0.95); }]] }, t);
+        L: [[1, enRodilla('L')], [seN, senala(F.copa)], [enc, cubre(0.01 * on(rr, 4, 0.8))], [sm(t0, t0 + 0.18, t), cubre()], [sm(t0 + 0.6, t0 + 1.0, t), cuelga(0.1 + 0.04 * on(t, 11, 0.3), 0.18, 0.4)], [Math.max(sen, se2), senala(F.nuevo)], [ani, tiende(tu)]],
+        R: [[1, enRodilla('L', 0.6, 0.128, -0.05)], [su, cuelga(0.14, 0.24, 0.45 + 0.05 * on(t, 12, 0.3))], [da, tiende(tu)]] }, t);
     };
   })();
 

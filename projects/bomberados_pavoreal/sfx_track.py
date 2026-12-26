@@ -86,9 +86,9 @@ def sfx_track(path):
         x = cl(x)
         return 1 + (c + 1) * (x - 1) ** 3 + c * (x - 1) ** 2
     antes = TB.abre - 0.2
-    s_agua = lambda t: np.where(t < antes, 1 - e3(pr(t, TB.reb0 + 0.08, 0.7)), e3(pr(t, TB.abre, 0.3))) * (1 - e3(pr(t, TB.corta, 0.6)))  # noqa: E731
-    s_abre = lambda t: np.where(t < antes, 1 - e3(pr(t, TB.reb0 + 0.02, 0.64)), bk(pr(t, TB.abre + 0.08, 0.95)))  # noqa: E731
-    s_fuego1 = lambda t: 1 - 0.5 * sm(T.alias, T.acortinador, t) - 0.5 * sm(T.es - 0.1, TB.f2 + 0.2, t)  # noqa: E731
+    s_agua = lambda t: np.where(t < antes, 1 - e3(pr(t, TB.reb0 + 0.08, 0.54)), e3(pr(t, TB.abre, 0.3))) * (1 - e3(pr(t, TB.corta, 0.6)))  # noqa: E731
+    s_abre = lambda t: np.where(t < antes, 1 - e3(pr(t, TB.reb0 + 0.02, 0.5)), bk(pr(t, TB.abre + 0.08, 0.95)))  # noqa: E731
+    s_fuego1 = lambda t: 1 - pr(t, T.alias, TB.f2 + 0.2 - T.alias)  # noqa: E731
 
     def camara(t):                        # el mismo Hermite que pavoreal_real.js (solo la posición)
         kt, kp = np.array([q[0] for q in CAM]), np.stack([q[1] for q in CAM])
@@ -250,7 +250,7 @@ def sfx_track(path):
     d = max(0.15, min(0.4, TB.copa - 0.12))
     put(barrido(d, 260 * 4 ** (_t(d) / d), 0.8, 63, 2) * np.exp((_t(d) - d) / 0.11)[:, None], TB.copa - 0.04 - d, -31, d, 0.05, 0.02)   # coge aire…
     fogonazo(TB.copa - 0.03, -19, 64)
-    kf2 = sm(TB.f2, TB.f2 + 0.35, tk) * (12 / np.maximum(9, d_f2 + 2)) ** 0.6 * (1 + 0.5 * sm(T.contigo, T.end - 0.4, tk))
+    kf2 = sm(TB.f2, TB.f2 + 0.35, tk) * (12 / np.maximum(9, d_f2 + 2)) ** 0.6 * (1 + 0.5 * sm(T.contigo, T.end - 0.4, tk)) * (1 + 0.6 * sm(T.donde - 0.2, T.donde + 0.2, tk) * (1 - sm(T.elite - 0.3, T.elite + 0.1, tk)))   # en la pregunta, más cerca: la prisa
     pista["fuego"] += incendio(47, al(cl(1.9 - d_f2 / 30, 0.3, 1.4))) * (dB(-31.3) * al(kf2))[:, None]
     fogonazo(TB.f2 - 0.03, -18, 72, 2.2, 0.05, 0.7)
 
@@ -325,9 +325,9 @@ def sfx_track(path):
 
     # ------------------------------------------------------------ 4 · EL APARATO se apoya en el asfalto y la manguera se hincha
     for q, g in ((0.0, 0), (0.09, -9)):
-        put(metal(0.4, (318, 742, 1190, 1874, 2660), (0.07, 0.055, 0.04, 0.03, 0.02)), TB.pon + q, -28 + g, 0.35, 0.002, 0.15)
-        put(tono(0.2, 95 + 90 * np.exp(-_t(0.2) / 0.02), 0.05, (1, 0.6, 0.4, 0.2)), TB.pon + q, -27 + g, 0.2, 0.003, 0.08)
-    put(color(0.12, [(800, -30), (2500, 0), (6000, 0), (12000, -12)], 101) * np.exp(-_t(0.12) / 0.03)[:, None], TB.pon + 0.008, -34, 0.12, 0.004, 0.05)   # arenilla
+        put(metal(0.4, (318, 742, 1190, 1874, 2660), (0.07, 0.055, 0.04, 0.03, 0.02)), TB.pon - 0.15 + q, -28 + g, 0.35, 0.002, 0.15)
+        put(tono(0.2, 95 + 90 * np.exp(-_t(0.2) / 0.02), 0.05, (1, 0.6, 0.4, 0.2)), TB.pon - 0.15 + q, -27 + g, 0.2, 0.003, 0.08)
+    put(color(0.12, [(800, -30), (2500, 0), (6000, 0), (12000, -12)], 101) * np.exp(-_t(0.12) / 0.03)[:, None], TB.pon - 0.142, -34, 0.12, 0.004, 0.05)   # arenilla
     for i in range(3):                    # TÚ se levanta y retrocede (gente.js: camina de suelta + 0,3 a + 0,92 de lo que falta para abrir)
         t = _t(0.16)
         put(tono(0.16, 78 + 60 * np.exp(-t / 0.015), 0.03, (1, 0.7, 0.4, 0.2)) + 0.35 * color(0.16, [(400, -20), (1500, 0), (4000, -3), (9000, -14)], 105 + i, 1)[:, 0] * np.exp(-t / 0.025) * cl(t / 0.004),
@@ -371,7 +371,7 @@ def sfx_track(path):
             u = i / max(1, len(notas) - 1)
             _put(y, pan(_tramo(est(campana(MI[f], d, brillo)), d, 0.004, 0.3)[:, 0], p0 + (p1 - p0) * u) * (1 - 0.25 * (i % 2)), dur * u)
         return y
-    rz = lambda c: 4 * (c in Q.get("realce", ()))  # noqa: E731   compose.py baja 8 dB los efectos desde esa cue hasta el fin de su frase: se compensa la mitad
+    rz = lambda c: 7 * (c in Q.get("realce", ()))  # noqa: E731   compose.py baja 8 dB los efectos desde esa cue hasta el fin de su frase: aquí se compensan casi enteros
     # el resplandor barre el letrero: brillo metálico de izquierda a derecha
     d = 0.95
     t = _t(d + 0.4)
@@ -387,7 +387,7 @@ def sfx_track(path):
     pop(T.pavo - 0.08, 0.75, -27)
     # la oleada de pavesas que se apaga en el agua (fuego.js: cruzan entre protegerte − 0,2 y + 0,7)
     rg = np.random.default_rng(17)
-    q = T.protegerte - 0.25
+    q = T.protegerte - 0.45
     d = max(0.3, TB.reb0 - q + 0.02)
     t = _t(d)
     y = color(d, [(900, -34), (2600, -10), (5500, 0), (10000, -2), (16000, -14)], 139, 2) * (0.3 * sm(0, 0.8 * d, t) * lento(d, 40, 138, 0.5))[:, None]
@@ -400,8 +400,8 @@ def sfx_track(path):
     pop(T.esta - 0.06, 0.9)
     pop(T.suelo - 0.08, 0.85)
     pop(T.agua - 0.08, 1.1)
-    # 180: la línea recorre el borde de suelo a suelo (rotulos.js: de g180 − 0,55 a grados + 0,1), una nota por cada 30º, y campanada al llegar
-    q, d = T.g180 - 0.55, T.grados + 0.1 - T.g180 + 0.55
+    # 180: la línea recorre el borde de suelo a suelo (rotulos.js: de proteccion − 0,02 a g180 + 0,07), una nota por cada 30º, y campanada al llegar
+    q, d = T.proteccion - 0.02, T.g180 + 0.07 - T.proteccion + 0.02
     x_ = np.linspace(0, 1, 400)
     kx = x_ + (cl(x_) ** 2 * (3 - 2 * x_) - x_) * 0.7
     for i in range(1, 18):
@@ -409,7 +409,7 @@ def sfx_track(path):
         put(clac(230 + i, 2400 + 1500 * u, 5200, 900, 0.35, 0.1), q + d * np.interp(u, kx, x_), -41 + 3 * u, p=-0.85 + 1.7 * u)
     for i, f in enumerate(("e5", "fs5", "gs5", "b5", "cs6", "e6")):
         put(campana(MI[f], 0.3, 0.4), q + d * np.interp(i / 6, kx, x_), -34 + 0.5 * i, 0.28, 0.004, 0.15, p=-0.85 + 0.28 * i)
-    put(campana(MI["gs6"], 1.5) + 0.7 * campana(MI["e6"], 1.5) + 0.25 * campana(MI["b6"], 1.5), T.grados + 0.1, -28, 1.4, 0.004, 0.7)
+    put(campana(MI["gs6"], 1.5) + 0.7 * campana(MI["e6"], 1.5) + 0.25 * campana(MI["b6"], 1.5), q + d, -28, 1.4, 0.004, 0.7)
     pop(T.proteccion - 0.1, 0.9)
     # ojo: aviso de trampa
     for q, f in ((-0.05, 246.94), (0.10, 233.08)):

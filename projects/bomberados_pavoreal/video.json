@@ -15,7 +15,7 @@
   "titulo": "¿UN PAVO REAL?",
   "etiqueta": "ENTRE FUEGO Y GASOLINA",
   "t": 0.0,
-  "oscurecer": 0.7, "baja": 44, "tam": 150
+  "oscurecer": 0.7, "baja": 58, "tam": 186
  },
  "supermuestreo": 1,
  "calidad": {"crf": 18, "maxrate": "10M", "bufsize": "20M"},
