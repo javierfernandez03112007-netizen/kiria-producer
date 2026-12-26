@@ -85,7 +85,35 @@ def capas():
     return dict(base=base, titulo=titulo, rojo=rojo, verde=verde, gris=gris)
 
 
-def central(pulso=0., alarma=1., verde=0., barras=0., radio=6, aviso=8.):
+BOTONES = (('A', 'Seguimos', 'conduciendo', 372, 852, (44, 128, 238), (8, 19, 36)), ('B', 'Paramos y', 'nos bajamos', 912, 1392, (232, 36, 28), (36, 8, 7)))
+@lru_cache(8)
+def _boton(i, vivo):
+    """Un botón de la pregunta, apagado o encendido."""
+    l, t1, t2, y0, y1, col, fon = BOTONES[i]; im, d = lienzo(PW, PH); m = (y0 + y1) // 2; mez = lambda a, b, k: tuple(int(p + (q - p) * k) for p, q in zip(a, b)); f = mez(fon, col, .34 if vivo else .0); cl = mez(col, (255, 255, 255), .22)
+    d.rounded_rectangle([44, y0, PW - 44, y1], 60, fill=f, outline=cl if vivo else mez(fon, col, .60), width=11 if vivo else 6); d.rounded_rectangle([80, y0 + 40, 322, y1 - 40], 44, fill=col if vivo else mez(fon, col, .62)); d.text((201, m + 6), l, font=f_('Bold', 268), fill=(255, 255, 255) if vivo else (226, 230, 236), anchor='mm')
+    for k, x in enumerate((t1, t2)): d.text((364, m + (-68 if k == 0 else 72)), x, font=f_('Bold', 116), fill=(255, 255, 255) if vivo else mez((0, 0, 0), BL, .84), anchor='lm')
+    a = arr(im); return halo(a, 40, .30) if vivo else halo(a, 14, .10)
+
+
+@lru_cache(1)
+def _pregunta():
+    im, d = lienzo(PW, PH); d.text((62, 58), '03:09', font=f_('SemiBold', 58), fill=(170, 180, 194), anchor='lt'); d.text((PW - 62, 62), '6 °C', font=f_('Medium', 50), fill=(120, 130, 146), anchor='rt'); q, e = lienzo(PW, PH); texto(e, PW // 2, 252, '¿Qué hacemos?', 'Bold', 132, (255, 255, 255)); return arr(im) + np.array([.0035, .0055, .0095], np.float32), halo(arr(q), 18, .22)
+
+
+def pregunta(k, a, b, br):
+    """El coche pregunta: A, seguimos conduciendo · B, paramos y nos bajamos. a, b: cuánto ha entrado cada botón; br: −1 enciende la A, 1 la B."""
+    f, t = _pregunta(); im = f + t * k
+    for i, (q, v) in enumerate(((a, max(0., -br)), (b, max(0., br)))):
+        if q > .002: im = im + (_boton(i, 0) * (1 - v) + _boton(i, 1) * v) * q
+    return im
+
+
+def central(pulso=0., alarma=1., verde=0., barras=0., radio=6, aviso=8., preg=0., op_a=0., op_b=0., brillo=0.):
+    if preg >= .999: return pregunta(1., op_a, op_b, brillo).astype(np.float32)
+    im = _central(pulso, alarma, verde, barras, radio, aviso); return im if preg <= .001 else (im * max(0., 1 - 2.2 * preg) + pregunta(1., op_a, op_b, brillo) * max(0., 2 * preg - 1)).astype(np.float32)          # primero se apaga lo de antes: dos letreros nunca a la vez
+
+
+def _central(pulso=0., alarma=1., verde=0., barras=0., radio=6, aviso=8.):
     C = capas(); im = C['base'].copy()
     if alarma > 0: im += C['titulo'] * alarma + C['rojo'] * (alarma * (.16 + .84 * pulso))
     if verde > 0: im += C['verde'] * verde
@@ -134,5 +162,5 @@ def cuadro(pulso=0., alarma=1., vel=58, hora='03:09'):
 
 if __name__ == '__main__':
     g = lambda a: (np.clip(a, 0, 1) ** (1 / 2.2) * 255).astype(np.uint8)[..., ::-1]
-    A = [central(1), central(.2, barras=1, radio=19, aviso=17), central(1, barras=1, radio=19, aviso=34), central(0, 0, 1)]; c = cuadro(1)[448:1216]
+    A = [central(1), central(.2, barras=1, radio=19, aviso=17), central(1, barras=1, radio=19, aviso=34), central(0, 0, 1), central(0, 0, 1, preg=1, op_a=1, op_b=1), central(0, 0, 1, preg=1, op_a=1, op_b=1, brillo=-1), central(0, 0, 1, preg=1, op_a=1, op_b=1, brillo=1)]; c = cuadro(1)[448:1216]
     os.makedirs(os.path.join(RAIZ, 'out', 'prueba'), exist_ok=True); cv2.imwrite(os.path.join(RAIZ, 'out', 'prueba', 'ui.jpg'), cv2.resize(np.hstack([g(a) for a in A]), None, fx=.45, fy=.45, interpolation=cv2.INTER_AREA)); cv2.imwrite(os.path.join(RAIZ, 'out', 'prueba', 'cuadro.jpg'), g(c))

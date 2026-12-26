@@ -257,7 +257,7 @@ def d_pie(P):
     """De pie, con el camisón mojado hasta media pierna y descalza (para el primer segundo, en mitad de la carretera)."""
     x, y, z = P[:, 0] - X0, P[:, 1] - 1.0, P[:, 2]; t = np.clip((1.02 - z) / 1.02, 0, 1); an = np.arctan2(y, x); rx = np.interp(t, [0, .12, .30, .48, 1], [.120, .135, .112, .150, .188]) + .010 * np.sin(an * 5 + z * 7) * t + .006 * np.sin(an * 11 + 2) * t; ry = np.interp(t, [0, .12, .30, .48, 1], [.055, .095, .085, .110, .150]) + .008 * np.sin(an * 7 + 1) * t; q = np.hypot(x / rx, y / ry); d = (q - 1) * np.minimum(rx, ry); d = np.maximum(d, z - 1.035); d = np.maximum(d, (.02 + .012 * np.sin(an * 9)) - z); return d * .8
 def pierna(P): return np.stack([cono(P, (X0 + s * .062, .995, .10), (X0 + s * .058, 1.0, -.36), .050, .030) for s in (-1, 1)] + [cono(P, (X0 + s * .058, 1.0, -.385), (X0 + s * .070, .875, -.405), .030, .020) for s in (-1, 1)]).min(0)
-RELAMPAGO = dict(a=(0., (35., 4., -5.), .003), b=(0., (7., 18., 15.), .037), c=(None, (17., 15., 9.), .015))         # sentada y con la cabeza baja · mirándote · (c) lo mismo mientras tira del cinturón
+RELAMPAGO = dict(a=(0., (35., 4., -5.), .003), b=(0., (7., 18., 15.), .037), c=(None, (17., 15., 9.), .015), d=(0., (12., -44., -9.), 0.))         # sentada y con la cabeza baja · mirándote · (c) lo mismo mientras tira del cinturón · (d) vuelta hacia su ventanilla
 
 
 if __name__ == '__main__':
@@ -312,5 +312,14 @@ if __name__ == '__main__':
         for ob in bpy.data.objects:
             if ob.type == 'MESH' and not ob.name.startswith('Lucia'): ob.is_holdout = False; ob.visible_camera = False
         t = calcular(V, D.s, os.path.join(LU, 'retrato'), float(a[1]), int(a[2])); print(f'RETRATO {t:.1f} s', flush=True)
+    if a[0] == 'fantasma':                                  # fantasma escala muestras [0,1]: vista de reojo y sin mirarte: 0 = sentada detrás, abrochada, con la cabeza caída · 1 = tras el asiento de al lado, mirando la carretera
+        for i in [int(x) for x in (a[3] if len(a) > 3 else '0,1').split(',')]:
+            if ya('lucia', f'g{i}'): continue
+            V = VF if i == 0 else dict(VF, guin=112., cab=-10., fov=60, res=(1100, 1500)); D = T.Detras(); D.A.hundir(1.); T.ocultar(V); D.cinta(1.); Lu = Lucia(); regazo = [(A3(X0 - .075, .640, .690), (.34, -.90, -.16), (0, 0, -1.), [(14, 22, 14), (18, 26, 16), (22, 30, 18), (30, 34, 20)], (4, 8, 6), (-.25, -.05, -.4)), (A3(X0 + .085, .655, .692), (-.34, -.90, -.16), (0, 0, -1.), [(16, 24, 14), (20, 28, 16), (25, 31, 18), (32, 34, 20)], (4, 8, 6), (.25, -.05, -.4))]
+            if i == 0: Lu.manual = regazo; Lu.pose(1., (36., -10., -13.), 'mira', pasos=420, abre=0.)
+            else:
+                at = A3(-.600, .575, 1.060); GR = rot((0, 1, 0), -8.) @ rot((1, 0, 0), 40.); Lu.G = (GR, at - A3(.01, -.045, .080) - GR @ A3(X0, 1.022, 1.046)); hd = Lu.G[0] @ HOM[1] + Lu.G[1]; hi = Lu.G[0] @ HOM[-1] + Lu.G[1]
+                Lu.manual = [(hd + A3(-.04, .02, -.46), (0, -.2, -1), (1, 0, 0), [(20, 25, 15)] * 4, (5, 8, 6), (-.3, .3, 0)), (hi + A3(.05, .02, -.46), (0, -.2, -1), (-1, 0, 0), [(20, 25, 15)] * 4, (5, 8, 6), (.3, .3, 0))]; Lu.pose(.0, (13., 4., -11.), 'mira', pasos=420, cab_pos=at, abre=.004)
+            preparar(D.s); acercar_correa(D, V['loc']); t = calcular(V, D.s, os.path.join(LU, f'g{i}'), float(a[1]), int(a[2]), extra=dict(fantasma=i)); print(f'FANTASMA {i} {t:.1f} s · total {time.time() - t0:.1f}', flush=True)
     if a[0] == 'prueba':                                    # prueba escala muestras nombre k=… gc=a,b,c gesto=…
         kv = dict(x.split('=') for x in a[4:]); D = T.Detras(); D.A.hundir(1.); V = dict(E.VISTAS['dentro']); T.ocultar(V); print(f'coche {time.time() - t0:.1f} s', flush=True); k = float(kv.get('k', 1)); D.cinta(k); Lu = Lucia(); Lu.pose(k, tuple(float(x) for x in kv.get('gc', '38,6,5').split(',')), kv.get('gesto', 'mira'), pasos=int(kv.get('pasos', 420)), abre=float(kv.get('abre', 0))); print(f'lucia {time.time() - t0:.1f} s', flush=True); preparar(D.s); acercar_correa(D, V['loc']); t = calcular(V, D.s, os.path.join(LU, a[3]), float(a[1]), int(a[2]), borde=(.10, 1., .0, 1.)); print(f'PRUEBA {t:.1f} s · total {time.time() - t0:.1f}', flush=True)

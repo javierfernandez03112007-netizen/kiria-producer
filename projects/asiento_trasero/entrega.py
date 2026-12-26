@@ -1,4 +1,4 @@
-"""«Asiento trasero» · ENTREGA: une los trozos de montar.py, pone subtítulos y cartela final y le pega el sonido → out/asiento_trasero_1.mp4
+"""«Asiento trasero» · ENTREGA: une los trozos de montar.py, pone los subtítulos y le pega el sonido (sin cartela ni nada detrás: acaba en la pregunta) → out/asiento_trasero_1.mp4
     /opt/vis/bin/python entrega.py            |  --fotos t1 t2 …  (prueba de subtítulos sobre las fotos de montar.py)"""
 import glob, json, math, os, subprocess, sys
 import cv2
@@ -15,9 +15,8 @@ for l in LIN:
 CLAVE = {1: ['solo'], 2: ['no'], 5: ['espejo'], 6: ['todos'], 7: ['nadie'], 8: ['madrugada'], 9: ['llueve'], 10: ['veinte', 'minutos'], 11: ['fallo'], 12: ['radio'], 13: ['pitido'], 14: ['sube'], 15: ['mirar'], 16: ['vacío'], 17: ['hundido'], 18: ['alguien'], 19: ['no', 'te', 'gires'],
          20: ['volante'], 21: ['carretera'], 22: ['calla'], 23: ['solo'], 24: ['nada'], 25: ['lluvia'], 26: ['desliza'], 27: ['despacio'], 28: ['detrás'], 29: ['cinturón']}
 CALLADAS = {3, 4}                                          # lo dice la pantalla del coche: sin subtítulo
-ARRIBA = {6, 7, 16, 18}                                    # dentro del espejo lo importante está abajo (cojín y broche): el subtítulo, arriba
-MEDIO = {17, 26, 27, 28}                                   # con Lucía en el espejo: a media altura, sobre su pelo (ni la cara ni la mano con el cinturón)
-Y_AB, Y_AR, Y_ME = 1430, 300, 1010; ROJO = np.array([.075, .070, .80], np.float32)   # BGR
+ARRIBA = {6, 7, 16, 17, 18, 26, 27, 28}                    # dentro del espejo lo importante está abajo (cojín y broche): el subtítulo, arriba
+Y_AB, Y_AR = 1430, 300; ROJO = np.array([.075, .070, .80], np.float32)   # BGR
 
 
 class Rotulos(Subs):
@@ -39,7 +38,7 @@ class Rotulos(Subs):
 
 def hacer():
     r = {}
-    for y, cual in ((Y_AB, lambda k: k not in ARRIBA | MEDIO), (Y_AR, lambda k: k in ARRIBA), (Y_ME, lambda k: k in MEDIO)):
+    for y, cual in ((Y_AB, lambda k: k not in ARRIBA), (Y_AR, lambda k: k in ARRIBA)):
         li, cl = [], {}
         for k, l in enumerate(LIN, 1):
             if k in CALLADAS or not cual(k): continue
@@ -50,7 +49,7 @@ def hacer():
     # un subtítulo no puede seguir puesto cuando entra el siguiente en la otra posición
     ini = sorted(c['t0'] for s in r.values() for c in s.chunks)
     for s in r.values():
-        for c in s.chunks: c['t1'] = min([c['t1']] + [t for t in ini if t > c['t0'] + .01]); c['t1'] = min(c['t1'], D['corte'])
+        for c in s.chunks: c['t1'] = min([c['t1']] + [t for t in ini if t > c['t0'] + .01]); c['t1'] = min(c['t1'], D['miras'] - .15)          # el asiento vacío con el cinturón puesto se ve limpio, y la pregunta también
         for c in s.chunks:
             if c['words'][-1]['end'] > D['clic'] - 1.6 and c['words'][-1]['end'] < D['clic']: c['t1'] = min(c['t1'], D['clic'] - .22)      # el clic se ve limpio
     return r
@@ -64,12 +63,6 @@ def subtitular(im, t):
     return im
 
 
-def cartela(t):
-    """Negro, el testigo rojo que pita una vez y «1 de 5 · mañana, a la misma hora»."""
-    d = t - D['corte']; im = Image.new('RGB', (W, H), (0, 0, 0)); q = ImageDraw.Draw(im); PT.icono_cinturon(q, W // 2, 770, 210, (255, 48, 38)); a = np.asarray(im, np.float32) / 255; pu = min(1, max(0, (d - .10) / .03)) * min(1, max(.16, 1 - (d - .45) / .25)); g = cv2.resize(cv2.GaussianBlur(cv2.resize(a, None, fx=.25, fy=.25, interpolation=cv2.INTER_AREA), (0, 0), 9), (W, H)); o = (a + g * .9) * pu
-    im = Image.new('RGB', (W, H), (0, 0, 0)); q = ImageDraw.Draw(im); q.text((W // 2, 1010), '1 de 5', font=font('impact', 150), fill=(255, 255, 255), anchor='mm'); q.text((W // 2, 1140), 'Mañana, a la misma hora', font=font('impact', 74), fill=(255, 62, 50), anchor='mm'); o = o + np.asarray(im, np.float32) / 255 * min(1, max(0, (d - .16) / .14)); r = np.random.default_rng(int(t * 1000)); return ((o + r.normal(0, .006, (H, W, 1))).clip(0, 1)[..., ::-1] * 255 + .5).astype(np.uint8)
-
-
 def main():
     tr = sorted(glob.glob(os.path.join(RAIZ, 'out', 'trozos', '?????.mp4'))); esp = [os.path.join(RAIZ, 'out', 'trozos', f'{i:05d}.mp4') for i in range(0, FC, 30)]; falta = [os.path.basename(e) for e in esp if e not in tr]; assert not falta, f'faltan trozos: {falta}'
     li = os.path.join(RAIZ, 'out', 'trozos', 'lista.txt'); open(li, 'w').write(''.join(f"file '{e}'\n" for e in esp)); sal = os.path.join(RAIZ, 'out', 'asiento_trasero_1.mp4')
@@ -79,13 +72,12 @@ def main():
         b = e.stdout.read(W * H * 3)
         if len(b) < W * H * 3: break
         s.stdin.write(subtitular(np.frombuffer(b, np.uint8).reshape(H, W, 3).copy(), n / FPS).tobytes()); n += 1
-    for f in range(n, N): s.stdin.write(cartela(f / FPS).tobytes())
-    s.stdin.close(); s.wait(); print(f'{n} fotogramas + cartela {N - n} → {sal}', os.path.getsize(sal) // 1000000, 'MB')
+    s.stdin.close(); s.wait(); assert n == N, (n, N); print(f'{n} fotogramas → {sal}', os.path.getsize(sal) // 1000000, 'MB')
 
 
 if __name__ == '__main__':
     if len(sys.argv) > 1 and sys.argv[1] == '--fotos':
         d = os.path.join(RAIZ, 'out', 'fotos')
         for t in map(float, sys.argv[2:]):
-            f = int(round(t * FPS)); im = cartela(f / FPS) if t >= D['corte'] else subtitular(cv2.imread(os.path.join(d, f'{f:05d}.jpg')), f / FPS); cv2.imwrite(os.path.join(d, f'{f:05d}.jpg'), im, [1, 93])
+            f = int(round(t * FPS)); im = subtitular(cv2.imread(os.path.join(d, f'{f:05d}.jpg')), f / FPS); cv2.imwrite(os.path.join(d, f'{f:05d}.jpg'), im, [1, 93])
     else: main()

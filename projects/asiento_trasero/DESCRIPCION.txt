@@ -2,41 +2,44 @@ Vas solo en el coche. Tu coche dice que no. 🚗🌧️
 
 Son las 03:09, llueve y hace veinte minutos que no te cruzas con nadie. Y el coche no para de avisar: alguien va sin cinturón… en el asiento de atrás.
 
-🔴 ASIENTO TRASERO · Capítulo 1 de 5
-⏰ El segundo, mañana a la misma hora.
+Y ahora, ¿qué hacemos?
 
-👁️ Ella sale 9 veces en este vídeo. ¿Cuántas has visto?
+🅰️ Seguimos conduciendo
+🅱️ Paramos y nos bajamos
 
-👇 Dime tu número en los comentarios.
+👇 Escribe A o B. Lo que más votéis es lo que pasa en el capítulo 2.
 📲 Mándaselo a quien vuelve solo a casa de noche.
+
+🔴 ASIENTO TRASERO · Capítulo 1
 
 Historia y personaje inventados. Todo está hecho por ordenador (el coche, la carretera y las manos en 3D; ella, dibujada) y la voz es de IA. Coche en 3D: lazercar (Sketchfab, CC BY 4.0), modificado y sin marca. Árboles y texturas: Poly Haven. Manos: MakeHuman.
 
-#historiasdemiedo #terror #anime #suspense #miniserie #intriga #miedo #relatosdeterror #cortodeterror #kiriaai
+#historiasdemiedo #terror #suspense #miniserie #intriga #miedo #relatosdeterror #cortodeterror #fantasmas
 
 
 ———— VERSIÓN CORTA (TikTok) ————
 
 Vas solo en el coche. Tu coche dice que no. 🚗🌧️
 
-🔴 ASIENTO TRASERO · Capítulo 1 de 5
-👁️ Ella sale 9 veces. ¿Cuántas has visto?
+¿Qué hacemos? 🅰️ Seguimos conduciendo · 🅱️ Paramos y nos bajamos
+👇 A o B: lo que más votéis es lo que pasa en el capítulo 2.
 
 Historia y personaje inventados, hechos por ordenador. Voz de IA.
 
-#historiasdemiedo #terror #anime #suspense #miniserie
+#historiasdemiedo #terror #suspense #miniserie #fantasmas
 
 
 ———— COMENTARIO FIJADO (para el canal) ————
 
-Sale 9 veces. ¿Cuántas has visto? (La primera es antes de que diga una palabra.) Mañana, a la misma hora, el capítulo 2. 🔴
+¿Qué hacemos? A: seguimos conduciendo · B: paramos y nos bajamos. (Y si la has visto a ella, no digas dónde.) 🔴
 
 
 ———— NOTAS DE ENTREGA ————
 
-- Vídeo: out/asiento_trasero_1.mp4 (55 s, 1080 × 1920, 30 fps). Voz de Javi (ElevenLabs «Danny»), a su velocidad, con las pausas del guion.
+- Vídeo: out/asiento_trasero_1.mp4 (58 s, 1080 × 1920, 30 fps). Voz de Javi (ElevenLabs «Danny»), a su velocidad, con las pausas del guion. Sin cartelas ni publicidad.
 - Una sola toma: la cámara son los ojos de quien conduce. El espejo se «abre» y acabas dentro sin ningún corte.
-- Las 9 veces (para contestar comentarios sin desvelar nada): 0 s de pie en la carretera · 23 s reflejada en la pantalla · 29 s sentada, en el relámpago · 33 s la mano detrás
-  del asiento de al lado · 37–38 s quieta en el arcén (pasa el limpia y te mira; vuelve a pasar y no está) · 42 s su cara en el parabrisas · 44–50 s en el espejo · 50 s reflejada en la pantalla verde · 52 s la cara del final.
-- PISTA que no hay que contar: al principio son tus párpados, te estabas durmiendo. Y lo del final parece un grito, pero es un «¡despierta!» (capítulo 5).
+- Dónde se la intuye (para contestar comentarios sin desvelar nada): 0 s junto al quitamiedos · 7 s en el espejo, al llegar la vista · 25 s otra vez en el espejo, más cerca · 33 s detrás del
+  asiento de al lado, en el borde · 36–38 s al fondo, en el arcén · 50 s en el espejo, al irse los ojos · 52 s sentada, justo antes del relámpago (y al volver la cabeza, un instante).
+- El voto: el capítulo 2 está escrito para la B; si gana la A solo cambian dos frases (voz/cap2_si_gana_A.txt).
+- PISTA que no hay que contar: al principio y al final son tus párpados, te estás durmiendo.
 - Al publicar, marcar la casilla de contenido hecho con IA (voz sintética y escena realista por ordenador).

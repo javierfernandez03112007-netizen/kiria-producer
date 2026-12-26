@@ -3,7 +3,6 @@ La cámara son los ojos: no cambia de sitio, solo gira. Cada vista del interior 
 y se abre el «portal» del retrovisor (el marco crece y lo de dentro casi no: acabas dentro del espejo sin ningún corte).
 Uso: python3 montar.py --fotos 1.0 8.8 … | --tramo proceso procesos [ini fin]      VISTAS=out/bajo para probar con las vistas pequeñas"""
 import json, math, os, subprocess, sys, time
-from types import SimpleNamespace
 import cv2
 import numpy as np
 
@@ -123,7 +122,8 @@ def luces(f):
     esp = max(en('portal', f), .55 * max(0., 1 - abs(g - 43.9) / 9)); atr = suave((g - 62) / 40); ad = 1 + 2.1 * esp + 2.4 * atr; amb = 1 + (7.5 + 4.0 * off) * esp + 9. * atr          # al mirar al espejo o hacia atrás, los ojos se hacen a la oscuridad
     pant = (np.array([.9, 1.25, 1.75]) * (1.0 + .5 * ba) + off * np.array([.7, 1.0, 1.5])) * amb + (al * (np.array([1.1, .16, .12]) + p * np.array([26., 3.2, 2.4])) + ve * np.array([1.2, 9.5, 4.2]) * (1 + 1.6 * math.exp(-max(0, t - D['clic'] - .12) * 5))) * ad
     cua = np.array([.80, 1.10, 1.55]) * amb + al * p * np.array([1.1, .08, .06]) * ad; fue = np.array([1.75, 1.95, 2.2]) * (.92 + .16 * vela) * (1 + (amb - 1) * .55) + ry * np.array([44., 55., 74.]); cie = np.array([.05, .08, .14]) * (1 + 1.6 * esp) + ry * np.array([2.3, 3.1, 4.4])
-    ap = en('apagon', f); pant, cua = pant * ap, cua * ap
+    q = en('preg', f)
+    if q > .001: br = en('brillo', f); pant = pant * (1 - q) + q * (np.array([.95, 1.05, 1.35]) + en('op_a', f) * np.array([.16, .60, 1.35]) * (1 + 1.8 * max(0., -br)) + en('op_b', f) * np.array([1.45, .18, .15]) * (1 + 1.8 * max(0., br)))
     return dict(pantalla=pant, cuadro=cua, fuera=fue, cielo=cie, piloto=np.array([5.2, .30, .20]) * (.94 + .12 * vela), botones=np.array([8., 7.2, 6.2]), aviso=al * p * np.array([46., 2.6, 1.5]), rayo=ry)
 
 
@@ -167,17 +167,16 @@ def encajar(q, tr, v, borde=cv2.BORDER_CONSTANT, inter=cv2.INTER_CUBIC):      # 
 
 class Asiento:
     def __init__(s):
-        e = lambda *p: os.path.exists(os.path.join(*p, 'cam.json')); s.h = Trozo(os.path.join(DV, 'dentro_h')) if e(DV, 'dentro_h') else None; s.c = Trozo(os.path.join(DV, 'dentro_c')) if e(DV, 'dentro_c') else None; s.l = Trozo(os.path.join(DV, 'dentro_l')) if e(DV, 'dentro_l') else None
+        e = lambda *p: os.path.exists(os.path.join(*p, 'cam.json')); s.h = Trozo(os.path.join(DV, 'dentro_h')) if e(DV, 'dentro_h') else None; s.c = Trozo(os.path.join(DV, 'dentro_c')) if e(DV, 'dentro_c') else None
         dh = os.path.join(DA, 'hund'); s.E = [Trozo(os.path.join(dh, n), guarda=True) for n in sorted(os.listdir(dh)) if e(dh, n)] if os.path.isdir(dh) else []; s.fs = [t.c['f'] for t in s.E]; dc = os.path.join(DA, 'cinta'); K = []
         for n in (sorted(os.listdir(dc)) if os.path.isdir(dc) else []):
             if n.isdigit() and os.path.exists(os.path.join(dc, n, 'alfa.npy')): K.append((json.load(open(os.path.join(dc, n, 'cam.json')))['k'], os.path.join(dc, n)))
         K.sort(); s.K = [k for k, _ in K]; s.dk = [d for _, d in K]; s.cache = {}; s.flu = {}
-    def pintar(s, f, w, im, v, H_, K_, ella=False):
+    def pintar(s, f, w, im, v, H_, K_):
         """Sobre el asiento vacío ya iluminado (im) pone el hundimiento que toca."""
         if H_ <= .004 or s.h is None: return
         q, r = encajar(s.h.luz(w), s.h, v, cv2.BORDER_REPLICATE)
-        if ella and s.l is not None: q = encajar(s.l.luz(w), s.l, v, cv2.BORDER_REPLICATE)[0]
-        elif K_ > .02 and s.c is not None: m = suave((K_ - .25) / .75); q = q * (1 - m) + encajar(s.c.luz(w), s.c, v, cv2.BORDER_REPLICATE)[0] * m
+        if K_ > .02 and s.c is not None: m = suave((K_ - .25) / .75); q = q * (1 - m) + encajar(s.c.luz(w), s.c, v, cv2.BORDER_REPLICATE)[0] * m
         X0, Y0, X1, Y1 = r; o = im[Y0:Y1, X0:X1]
         if H_ < .996 and s.E:                               # a medias: forma de los estados pequeños + detalle fino de los dos extremos
             n = s.E[0]; u = float(np.interp(f, [s.fs[0] - (s.fs[1] - s.fs[0])] + s.fs + [s.fs[-1] + (s.fs[1] - s.fs[0])], range(len(s.fs) + 2))); i = int(min(len(s.fs), max(0, math.floor(u)))); u -= i; ba = lambda z: encajar(z, n, v, cv2.BORDER_REPLICATE, cv2.INTER_LINEAR)[0]
@@ -227,76 +226,63 @@ def luz_cojin(v, p, ry):
     return 1 + _CO[v.W] * COJIN * p * (1 - .75 * min(1, ry))
 
 
-# ---------------------------------------------------------------- LUCÍA: en qué fotogramas sale y con qué dibujo (todos en out/lucia, de blender/lucia.py + tinta.py)
-LU = os.path.join(RAIZ, 'out', 'lucia'); R_ = [round(t * FPS) for t in RAYOS]; GOL = D.get('golpes') or [N, N, N]; _DI = {}; _RF = {}
-def ss_(a, b, x): t = np.clip((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t)
+# ---------------------------------------------------------------- LUCÍA, UN FANTASMA (Javi, 26-12). Si miras de frente al asiento, no hay nadie. Solo está mientras giras la cabeza: translúcida,
+# en el espejo aún pequeño, en un borde o al fondo; dura medio segundo y nunca mira. (dibujo de out/lucia, empieza, entera, se va, ya no está, cuánto se ve[, tamaño en el espejo: la segunda vez, más cerca])
+LU = os.path.join(RAIZ, 'out', 'lucia'); _DI = {}; _RF = {}
+_g0, _v0 = round(D['giro'] * FPS), round(D['vuelves'] * FPS)
+ESPEJO = [('r_a', 198, 203, 215, 227, .62, .42), ('r_d', 747, 752, 763, 775, .66, .60), ('r_a', 1500, 1504, 1507, 1514, .70, .46)]                         # llegas al espejo y alguien duerme detrás · vuelves a mirar y mira por su ventanilla · te vas, y ahí está, abrochada
+VIVO = [('g1', 1000, 1010, 1015, 1025, .60), ('g0', _g0 + 13, _g0 + 18, _g0 + 21, _g0 + 28, .62), ('g1', _v0 - 1, _v0 + 1, _v0 + 5, _v0 + 9, .44)]          # «No te gires» · la última mirada · al volver, un poco más cerca
 def dibujo(n):
     if n not in _DI:
         while len(_DI) > 4: _DI.pop(next(iter(_DI)))
         _DI[n] = tinta.Dibujo(os.path.join(LU, n))
     return _DI[n]
-ESTADOS = sorted(int(n) for n in (os.listdir(os.path.join(LU, 'espejo')) if os.path.isdir(os.path.join(LU, 'espejo')) else []) if n.isdigit() and os.path.exists(os.path.join(LU, 'espejo', n, 'dibujo.npz')))
-def en_espejo(f):
-    """Sentada detrás: (dibujo, punto k del cinturón que lleva en la mano) o nada."""
-    j = f - R_[0]
-    if j in (0, 1): return 'r_a', 0.                        # primer golpe del relámpago: hay alguien, con la cabeza baja
-    if 3 <= j <= 5: return 'r_b', 0.                        # segundo: te está mirando. Y a oscuras otra vez, nadie
-    j = f - R_[1]
-    if 3 <= j <= 6: return 'r_c', D['cinta'][R_[1] + 3]
-    e = [n for n in ESTADOS if n <= f]; return (f'espejo/{e[-1]:05d}', D['cinta'][min(e[-1], N - 1)]) if e and en('portal', f) > .005 else None
-def en_vivo(f):
-    """Vista con tus propios ojos: los dedos detrás del asiento de al lado y la cara del final."""
-    if 1003 <= f <= 1026: return ['d0', 'd1', 'd2', 'd3', 'd4', 'd0'][min(5, max(0, (f - 1008) // 2))], 1.7
-    a, b, c = GOL
-    if f < a - 10: return None
-    return ('f0' if f < a + 3 else 'f1' if f < b else 'f2' if f < b + 3 else 'f3' if f < c else ['f4', 'f5', 'f6', 'f7', 'f8', 'f6', 'f8', 'f7'][min(7, (f - c) // 2)]), 1.12
+def _sube(f, a, b, c, d): return suave((f - a) / max(1, b - a)) * (1 - suave((f - c) / max(1, d - c)))
+def sale(lista, f):
+    """Quién toca en este fotograma y cuánto se ve (0…1)."""
+    for n, a, b, c, d, k, *m in lista:
+        r = _sube(f, a, b, c, d) * k
+        if r > .004 and os.path.exists(os.path.join(LU, n, 'dibujo.npz')): return (n, r, *m)
+    return None
+def espectro(L, e, op, pie=(.62, 1.), luz=None):
+    """Un dibujo suyo ya iluminado (RGB premultiplicado y alfa) → fantasma: pálido, corrido, con el borde apenas encendido y deshecho hacia abajo.
+    luz: lo que brilla lo más claro de ella (en luz de imagen), para que se la intuya también cuando el coche está a oscuras."""
+    g = lambda x, k: cv2.GaussianBlur(x, (0, 0), k * e); a = np.clip(L[..., 3], 0, 1); Y = L[..., :3] @ tinta.LUM; v = Y[a > .5]; ref = float(np.percentile(v, 96)) + 1e-7 if len(v) > 50 else 1.; ga = 1. if luz is None else max(1., luz / ref) if luz > 0 else 1.; Y = Y * ga; ref *= ga
+    b = np.clip(a - g(a, 11.), 0, 1) * a; frio = np.array([.78, .96, 1.14], np.float32); c = (Y[..., None] * .84 + (b * ref * .62 + a * ref * .045)[..., None]) * frio + L[..., :3] * ga * .10; q = g(np.dstack([c, a * .78]), 1.5)
+    h, w = a.shape; m = 7. * e; mu = lambda dx: cv2.warpAffine(q, np.float32([[1, 0, dx], [0, 1, 0]]), (w, h)); q = q * .60 + (mu(m) + mu(-m)) * .20          # corrida, como una foto movida
+    y = np.nonzero((a > .3).sum(1) > 4)[0]
+    if len(y) and pie: t = (np.arange(h) - y[0]) / max(1, y[-1] - y[0]); q = q * (1 - tinta.ss(pie[0], pie[1], t))[:, None, None].astype(np.float32)
+    return (q * op).astype(np.float32)
 def pintada(f):
-    """Su dibujo con la luz de este fotograma; en la cara del final, de la barbilla para abajo, oscuridad."""
-    q = en_vivo(f)
-    if q is None or not os.path.exists(os.path.join(LU, q[0], 'dibujo.npz')): return None
-    t = dibujo(q[0]); L = t.pintar(luces(f), tela=(.10, .12, .17) if 'dist' in t.c else (.40, .50, .68)); L[..., :3] *= q[1]          # en el final, el camisón casi negro: solo la cara
-    if 'dist' in t.c: B = base(t.c['guin'], t.c['cab'], 0); d = base(t.c['g'], t.c['c'], 0)[2]; k = t.H / 2 / math.tan(rad(t.c['fov']) / 2); R = .118 / t.c['dist'] * k; y = (np.arange(t.h) + t.y1 - (t.H / 2 - d @ B[1] / (d @ B[2]) * k)) / R; m = np.clip((y - .95) / .95, 0, 1); L[..., :3] *= (1 - .93 * m * m * (3 - 2 * m))[:, None, None].astype(np.float32)
-    return t, L
+    """Lo que se ve de reojo, con tus propios ojos (dibujos calculados desde tu sitio, tapados por los asientos)."""
+    q = sale(VIVO, f)
+    if q is None: return None
+    t = dibujo(q[0]); L = t.pintar(luces(f)); return t, espectro(L, t.W / 1000, q[1], (.55, .95), LUZ_VIVO)
 def capa_viva(t, L, B, fov):                                # dibujo calculado desde tus ojos → este fotograma
     Bc = base(t.c['guin'], t.c['cab'], 0); k = t.H / 2 / math.tan(rad(t.c['fov']) / 2); d = rayos(B, fov); z = d @ Bc[2]; mx = np.where(z > .05, t.W / 2 + (d @ Bc[0]) / z * k - .5 - t.x0, -1e4); my = np.where(z > .05, t.H / 2 - (d @ Bc[1]) / z * k - .5 - t.y1, -1e4); return cv2.remap(L, ampliar(mx), ampliar(my), cv2.INTER_CUBIC, borderMode=cv2.BORDER_CONSTANT)
 def figura(f, B, fov):
-    """El primer segundo: de pie en mitad de la carretera, con los faros encima. RGB (luz de imagen) y alfa."""
-    n = 'p0' if f < 4 else 'p1'; t = dibujo(n)
-    if n not in _RF: L = t.pintar(dict(pantalla=np.zeros(3), cuadro=np.zeros(3), fuera=np.array([1., 1.02, 1.06]), cielo=np.zeros(3), piloto=np.zeros(3)), tela=None); L[..., :3] /= np.percentile(L[..., :3][t.a > .5], 97); _RF[n] = L
-    L = _RF[n]; di = 7.4 - .533 * f; Bc = base(t.c['guin'], t.c['cab'], 0); lo = np.array(t.c['loc']); k = t.H / 2 / math.tan(rad(t.c['fov']) / 2); d = rayos(B, fov); s = np.where(d[..., 1] < -.05, (-di - OJO[1]) / np.minimum(d[..., 1], -.05), np.nan); X, Z = OJO[0] + d[..., 0] * s, OJO[2] + d[..., 2] * s
-    def toma(z_): P = np.stack([-.355 - (X - .30), np.full(X.shape, 1.0), z_ - .41], -1) - lo; w_ = P @ Bc[2]; return cv2.remap(L, ampliar(np.nan_to_num(t.W / 2 + P @ Bc[0] / w_ * k - .5 - t.x0, nan=-1e4)), ampliar(np.nan_to_num(t.H / 2 - P @ Bc[1] / w_ * k - .5 - t.y1, nan=-1e4)), cv2.INTER_AREA, borderMode=cv2.BORDER_CONSTANT)
-    q = toma(Z); r = cv2.GaussianBlur(toma(-Z), (0, 0), sigmaX=2.5, sigmaY=9) * (ampliar(np.nan_to_num(Z, nan=1.)) < 0)[..., None]; q[..., :3] += r[..., :3] * .16; return cv2.GaussianBlur(q, (0, 0), .9)
-def cara_cristal(alto):
-    """Su cara sola, gris fría, para los reflejos (pantalla y parabrisas): lo negro del pelo no se refleja."""
-    if alto not in _RF: t = dibujo('retrato'); L = t.pintar(dict(pantalla=np.array([.8, 1.0, 1.25]), cuadro=np.zeros(3), fuera=np.array([.3, .36, .45]), cielo=np.zeros(3), piloto=np.zeros(3)))[..., :3]; L = L[int(t.h * .04):int(t.h * .64), int(t.w * .20):int(t.w * .82)]; L = L / np.percentile(L, 97); h, w = L.shape[:2]; L = cv2.resize(L, (int(w * alto / h), alto), interpolation=cv2.INTER_AREA if alto < h else cv2.INTER_CUBIC); y, x = np.mgrid[-1:1:L.shape[0] * 1j, -1:1:L.shape[1] * 1j]; _RF[alto] = (L * np.clip((1.05 - np.hypot(x, y)) / .45, 0, 1)[..., None]).astype(np.float32).clip(0, 1.6)
-    return _RF[alto]
-def _sube(f, a, b, c, d): return suave((f - a) / max(1, b - a)) * (1 - suave((f - c) / max(1, d - c)))
-def en_pantalla(ui, f):
-    """En el cristal de la pantalla del coche, entre pitido y pitido, hay una cara reflejada."""
-    for a, b, c, d, cx, cy, al, k in ((698, 716, 740, 748, 850, 690, 800, .115), (1512, 1522, 1546, 1552, 740, 640, 1080, .125)):
-        r = _sube(f, a, b, c, d) * k * (1 - .75 * en('pulso', f))
-        if r > .001: q = cara_cristal(al); ui = ui.copy(); h, w = q.shape[:2]; y0, x0 = cy - h // 2, cx - w // 2; H0, W0 = ui.shape[:2]; a0, b0, a1, b1 = max(0, y0), max(0, x0), min(H0, y0 + h), min(W0, x0 + w); ui[a0:a1, b0:b1] += q[a0 - y0:a1 - y0, b0 - x0:b1 - x0] * r
-    return ui
-def en_parabrisas(f, B, fov):
-    """«Solo la lluvia…»: su cara en el cristal, detrás de las gotas."""
-    r = _sube(f, 1274, 1292, 1300, 1310) * .20
-    if r < .001: return None
-    q = cara_cristal(900); h, w = q.shape[:2]; Bc = base(-3.5, 5.2, 0); k = h / .36; d = rayos(B, fov); z = d @ Bc[2]; return cv2.remap(q, ampliar(w / 2 + (d @ Bc[0]) / z * k), ampliar(h / 2 - (d @ Bc[1]) / z * k), cv2.INTER_LINEAR, borderMode=cv2.BORDER_CONSTANT) * r
+    """El primer segundo: al borde de la carretera, junto al quitamiedos, con la cabeza baja. Un parpadeo y ya no está. RGB (luz de imagen) y alfa."""
+    t = dibujo('p0')
+    if 'p0' not in _RF: L = t.pintar(dict(pantalla=np.zeros(3), cuadro=np.zeros(3), fuera=np.array([1., 1.02, 1.06]), cielo=np.zeros(3), piloto=np.zeros(3)), tela=None); L[..., :3] /= np.percentile(L[..., :3][t.a > .5], 97); _RF['p0'] = espectro(L, .8, .86, (.66, 1.))
+    L = _RF['p0']; di = 11.4 - .533 * f; Bc = base(t.c['guin'], t.c['cab'], 0); lo = np.array(t.c['loc']); k = t.H / 2 / math.tan(rad(t.c['fov']) / 2); d = rayos(B, fov); s = np.where(d[..., 1] < -.05, (-di - OJO[1]) / np.minimum(d[..., 1], -.05), np.nan); X, Z = OJO[0] + d[..., 0] * s, OJO[2] + d[..., 2] * s
+    P = np.stack([-.355 - (X - X_ARCEN), np.full(X.shape, 1.0), Z - .41], -1) - lo; w_ = P @ Bc[2]; q = cv2.remap(L, ampliar(np.nan_to_num(t.W / 2 + P @ Bc[0] / w_ * k - .5 - t.x0, nan=-1e4)), ampliar(np.nan_to_num(t.H / 2 - P @ Bc[1] / w_ * k - .5 - t.y1, nan=-1e4)), cv2.INTER_AREA, borderMode=cv2.BORDER_CONSTANT); return cv2.GaussianBlur(q, (0, 0), 1.1)
+X_ARCEN = float(os.environ.get('X_ARCEN', -1.15)); LUZ_ESP, LUZ_VIVO = float(os.environ.get('LUZ_ESP', .20)), float(os.environ.get('LUZ_VIVO', .17)); ESP_X, ESP_Y = .026, .043
 
 
 def dentro_img(f, w):
-    v = vista('dentro'); win, lum = cristales(v); gan = 1.45 + .90 * suave(en('portal', f) * 1.15); wv, w = w, {k: (z * (gan if k != 'cielo' or w['rayo'] < .01 else 1.) if isinstance(z, np.ndarray) else z) for k, z in w.items()}; w['fuera'] = w['fuera'] - w['rayo'] * np.array([44., 55., 74.]) * (gan - 1); im = v.mezcla(w, (0, 0, v.W, v.H)); H_, K_ = en('hund', f), en('cinta', f); ella = en_espejo(f)
-    if ella and not os.path.exists(os.path.join(LU, ella[0], 'dibujo.npz')): ella = None
-    if ella: K_ = ella[1]
-    atras().pintar(f, w, im, v, H_, K_, bool(ella))
-    im *= vin_dentro(v, en('portal', f), w['rayo']) * (luz_cojin(v, en('portal', f), w['rayo']) if not ella else 1.)
+    v = vista('dentro'); win, lum = cristales(v); gan = 1.45 + .90 * suave(en('portal', f) * 1.15); wv, w = w, {k: (z * (gan if k != 'cielo' or w['rayo'] < .01 else 1.) if isinstance(z, np.ndarray) else z) for k, z in w.items()}; w['fuera'] = w['fuera'] - w['rayo'] * np.array([44., 55., 74.]) * (gan - 1); im = v.mezcla(w, (0, 0, v.W, v.H)); H_, K_ = en('hund', f), en('cinta', f); ella = sale(ESPEJO, f)
+    atras().pintar(f, w, im, v, H_, K_)
+    im *= vin_dentro(v, en('portal', f), w['rayo']) * luz_cojin(v, en('portal', f), w['rayo'])
     a, b = LUN.img(f / FPS); a, b = (cv2.resize(z, (v.W, v.H), interpolation=cv2.INTER_LINEAR) for z in (a, b)); g = np.clip(lum, 0, 1); luz = g ** 1.15 * (.86 - .60 * a) + b * (.12 + g) * 1.25                          # la luneta: lluvia roja por los pilotos
     im = im * (1 - win) + win * (luz[..., None] * np.array([.55, .030, .018], np.float32) * (wv['piloto'][0] / 5.2) + np.array([.0016, .0022, .0034], np.float32) * (1 - .5 * a + b)[..., None])
     if w['rayo'] > .01: im += win * (.38 - .26 * a + .8 * b)[..., None] * np.array([1.25, 1.55, 2.1], np.float32) * w['rayo']          # el relámpago, detrás de las gotas
     atras().correa(w, im, v, K_, 1 + (luz_cojin(v, en('portal', f), w['rayo']) - 1) * CORREA_LUZ)
     if ella:
-        t = dibujo(ella[0]); ry = min(1., float(w['rayo'])); L = t.pintar({k: z * (1 - .72 * ry) if k in ('pantalla', 'cuadro', 'piloto') else z for k, z in w.items()}, tela=tuple(np.array([.40, .50, .68]) * (1 - ry) + np.array([.74, .80, .92]) * ry)); L[..., :3] *= 1 + (.38 if ella[0][0] == 'e' else 0.) * (1 - ry) * (1 - en('verde', f)); L = cv2.copyMakeBorder(L, 0, max(0, t.H - t.y1 - t.h), 0, 0, cv2.BORDER_REPLICATE)          # hasta el borde de abajo
-        L, (X0, Y0, X1, Y1) = encajar(L, SimpleNamespace(w=t.w, h=L.shape[0], sitio=t.sitio), v); a = np.clip(L[..., 3:], 0, 1); im[Y0:Y1, X0:X1] = im[Y0:Y1, X0:X1] * (1 - a) + L[..., :3].clip(0) * vin_dentro(v, en('portal', f), w['rayo'])[Y0:Y1, X0:X1]
+        t = dibujo(ella[0]); L = espectro(t.pintar(w), t.W / 1000, ella[1], (.60, 1.05), LUZ_ESP); e = v.W / t.W
+        p_ = en('portal', f); a = L[..., 3]; y0 = int(np.nonzero(a.max(1) > .3 * a.max())[0][0]); hx = float(np.average(np.arange(t.w), weights=a[y0:y0 + t.h // 12].sum(0)))                      # en el espejo aún pequeño cabe entera, de la cabeza al pecho, y mide siempre lo mismo dentro de él
+        tx, ty = dentro_mapa(f, ESP_X, ESP_Y, p_); e *= ella[2] * (math.tan(rad(en('enf', f)) / 2) / math.tan(rad(FOV_P) / 2) / 1.75) ** p_; x, y = v.W / 2 - tx * v.k - hx * e, v.H / 2 - ty * v.k - y0 * e
+        X0, Y0, X1, Y1 = int(max(0, math.floor(x))), int(max(0, math.floor(y))), int(min(v.W, math.ceil(x + t.w * e))), int(min(v.H, math.ceil(y + t.h * e))); L = cv2.warpAffine(L, np.array([[1 / e, 0, (X0 + .5 - x) / e - .5], [0, 1 / e, (Y0 + .5 - y) / e - .5]]), (X1 - X0, Y1 - Y0), flags=cv2.INTER_LINEAR | cv2.WARP_INVERSE_MAP, borderMode=cv2.BORDER_CONSTANT)
+        im[Y0:Y1, X0:X1] = im[Y0:Y1, X0:X1] * (1 - np.clip(L[..., 3:], 0, 1)) + L[..., :3].clip(0)
     return im
 
 
@@ -338,10 +324,9 @@ def componer(f):
     w = luces(f); g, c, r, fov, p = (en(k, f) for k in ('guin', 'cab', 'alab', 'fov', 'portal'))
     ce = CEN_ESP / np.linalg.norm(CEN_ESP); ge, cc = math.degrees(math.atan2(-ce[0], -ce[1])), math.degrees(math.asin(ce[2]))
     if p > 0: q = suave(p); g, c, r, fov = g + (ge - g) * q, c + (cc - c) * q, r * (1 - q), math.exp(math.log(fov) + (math.log(FOV_P) - math.log(fov)) * p)
-    if f >= GOL[2]: j = f - GOL[2]; z_ = np.random.default_rng(900 + f).uniform(-1, 1, 3); g, c, r, fov = g + 1.1 * z_[0], c + .9 * z_[1], r + 1.8 * z_[2], fov - 5.5 * suave(j / 14)          # el grito: tiembla y se te echa encima
     v0 = abs(en('guin', f + .5) - en('guin', f)) + abs(en('cab', f + .5) - en('cab', f)); K = int(np.clip(math.ceil(v0 / fov * H / 8), 1, 9)) if p < .02 else 1      # subfotogramas si la cabeza gira deprisa
     HOLGURA[0] = 0 if K == 1 else 110; im = np.zeros((H, W, 3), np.float32); out_a = np.zeros((H, W), np.float32); me = np.zeros((H, W), np.float32); ms = np.zeros_like(me); mc = np.zeros_like(me); vol = np.zeros((H, W, 4), np.float32); sc = np.zeros_like(im); chica = None
-    ui = PT.central(en('pulso', f), en('rojo', f), en('verde', f), en('barras', f), round(en('radio', f)), en('aviso', f)); cu = PT.cuadro(en('pulso', f), en('rojo', f)); ui = en_pantalla(ui, f); viva = pintada(f); ap = en('apagon', f)
+    ui = PT.central(en('pulso', f), en('rojo', f), en('verde', f), en('barras', f), round(en('radio', f)), en('aviso', f), en('preg', f), en('op_a', f), en('op_b', f), en('brillo', f)); cu = PT.cuadro(en('pulso', f), en('rojo', f)); viva = pintada(f)
     for k in range(K):
         u = f + (k + .5) / K * .5 if K > 1 else f; gg, ccab, rr = (g, c, r) if K == 1 else (en('guin', u), en('cab', u), en('alab', u)); B = base(gg, ccab, rr); d = rayos(B, fov)
         usa = [n for n, ok in (('general', gg < 104), ('lado', gg > 52), ('pantalla', fov < 52 and abs(gg - 29.3) < 14 and p < .02), ('retrovisor', fov < 52 and abs(gg - ge) < 12)) if ok]
@@ -359,7 +344,7 @@ def componer(f):
         if p < .5:
             for esq, tex, mk, br in ((P_SCR, ui, 5, 1.25), (P_CUA, cu, 6, .95)):
                 q = pegar(B, fov, esq, tex)
-                if q is not None: sc += q * capa[..., mk:mk + 1] * br * ap / K
+                if q is not None: sc += q * capa[..., mk:mk + 1] * br / K
             # el volante, que gira en su plano
             v = vista('volante'); de = rad(-en('volante', u)); n_ = VOL_N; Kx = np.array([[0, -n_[2], n_[1]], [n_[2], 0, -n_[0]], [-n_[1], n_[0], 0]]); R = np.eye(3) + math.sin(-de) * Kx + (1 - math.cos(de)) * Kx @ Kx; Mh = R + np.outer(VOL_C - R @ VOL_C, n_) / (n_ @ VOL_C)
             mx, my = v.mapa(d @ Mh.T); rc = v.recorte(mx, my)
@@ -374,12 +359,10 @@ def componer(f):
     if ext is not None:
         ex = .235 * np.array([.96, 1.0, 1.06], np.float32); ext = ext * ex
         if f <= 10: q = figura(f, B, fov); a_ = np.clip(q[..., 3:], 0, 1); ext = ext * (1 - a_) + q[..., :3].clip(0) * 1.05
-        q = en_parabrisas(f, B, fov); ext = ext if q is None else ext + q; im += ext * (1 - np.clip(out_a, 0, 1))[..., None]
+        im += ext * (1 - np.clip(out_a, 0, 1))[..., None]
     foc = en('foco', f)
     if vol[..., 3].max() > .01: im = im * (1 - vol[..., 3:]) + vol[..., :3]
     if chica is not None:
-        if f >= GOL[0]:                                     # los golpes de luz son para ella: el coche se va quedando atrás, más oscuro y desenfocado cuanto más cerca está
-            n_ = 0 if f < GOL[1] else 1 if f < GOL[2] else 2; o_, s_ = (.62, .40, .24)[n_], (2.6, 5., 11.)[n_]; im = (cv2.GaussianBlur(im, (0, 0), s_) if s_ else im) * o_ * (1 - .85 * ss_(880, 1480, np.arange(H)))[:, None, None].astype(np.float32)
         im = im * (1 - chica[..., 3:]) + chica[..., :3].clip(0)
     if K > 1:                                               # la estela, seguida: rellena el hueco entre un paso y el siguiente
         q = H / 2 / math.tan(rad(fov) / 2) / K; im = estela(im, -rad(en('guin', f + .5) - en('guin', f)) * math.cos(rad(c)) * q, rad(en('cab', f + .5) - en('cab', f)) * q)

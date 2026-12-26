@@ -94,7 +94,7 @@ function suelo(T) {
 }
 
 // ------------------------------------------------------------------ árboles y matas: recortes que miran a los ojos, iluminados por lo que les llega
-function recortes(tex, lista, ret) {
+function recortes(tex, lista, ret, fan = 0) {                 // fan > 0: un fantasma (translúcido, pálido, sin pies)
   const g = new THREE.InstancedBufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute([-.5, 0, 0, .5, 0, 0, .5, 1, 0, -.5, 1, 0], 3)); g.setIndex([0, 1, 2, 0, 2, 3]);
   g.setAttribute('iA', new THREE.InstancedBufferAttribute(new Float32Array(lista.flat()), 4)); g.setAttribute('iB', new THREE.InstancedBufferAttribute(new Float32Array(lista.map(() => [rnd(), rnd(), rnd() * 2 - 1, rnd()]).flat()), 4)); g.instanceCount = lista.length;
   const vs = COMUN + RUTA + `uniform mat4 projectionMatrix, viewMatrix; uniform float uSc, uAsp, uT, uVer; in vec3 position; in vec4 iA, iB; out vec3 vP; out vec2 vU; out vec2 vC;
@@ -104,9 +104,10 @@ function recortes(tex, lista, ret) {
     float viento = sin(uT * 1.7 + iB.y * 40.) * .006 + sin(uT * 3.1 + iB.w * 30.) * .003;
     vP = b + der * (position.x * iA.z * uAsp + (position.y * position.y * viento + position.y * iB.z * .03) * iA.z) + vec3(0., 0., position.y * iA.z * uEsp); gl_Position = projectionMatrix * viewMatrix * vec4(vP, 1.); }`;
   const fs = COMUN + `uniform sampler2D tM; uniform float uRet, uEsp, uT, uLod; in vec3 vP; in vec2 vU, vC; out vec4 o;
-  void main(){ vec4 t = texture(tM, vU); float j = hash1(gl_FragCoord.xy + floor(uT * 977.)); if (t.a < mix(.18, .62, j)) discard; vec3 c = t.rgb / max(t.a, .2); c = mix(vec3(dot(c, vec3(.3, .55, .15))), c, .55) * vec3(1., .98, .92);
-    vec3 pl = vec3(vP.xy, vP.z * uEsp); float e = luxTotal(pl); vec3 L = c * mix(.75, 1.15, vC.x) * mix(vec3(1.), vec3(1.10, .98, .82), vC.y * .5) * e / 3.1416 * uRet * FARO + CIELO * c * .5; o = vec4(bruma(L, vP, 1.), 1.); }`;
-  return (alto, asp, ver) => malla(g, mat(vs, fs, { tM: { value: tex }, uAsp: { value: asp }, uRet: { value: ret }, uVer: { value: ver } }), 2);
+  ${fan ? 'uniform float uFan;' : ''}
+  void main(){ vec4 t = texture(tM, vU); float j = hash1(gl_FragCoord.xy + floor(uT * 977.)); ${fan ? 'if (t.a < .02) discard;' : 'if (t.a < mix(.18, .62, j)) discard;'} vec3 c = t.rgb / max(t.a, .2); c = mix(vec3(dot(c, vec3(.3, .55, .15))), c, .55) * vec3(1., .98, .92);
+    vec3 pl = vec3(vP.xy, vP.z * uEsp); float e = luxTotal(pl); vec3 L = c * mix(.75, 1.15, vC.x) * mix(vec3(1.), vec3(1.10, .98, .82), vC.y * .5) * e / 3.1416 * uRet * FARO + CIELO * c * .5; ${fan ? 'L = (vec3(dot(L, vec3(.3, .55, .15))) + .05 * e / 3.1416 * uRet * FARO) * vec3(.84, .98, 1.12); o = vec4(bruma(L, vP, 1.), t.a * uFan * smoothstep(.02, .42, vU.y));' : 'o = vec4(bruma(L, vP, 1.), 1.);'} }`;
+  return (alto, asp, ver) => malla(g, mat(vs, fs, { tM: { value: tex }, uAsp: { value: asp }, uRet: { value: ret }, uVer: { value: ver }, uFan: { value: fan } }, fan ? { transparent: true, depthWrite: false } : {}), fan ? 8 : 2);
 }
 
 // ------------------------------------------------------------------ quitamiedos, hitos y paneles de curva
@@ -240,8 +241,8 @@ function recortar(t) {
   for (const r of DEST) { r.scissorTest = false; renderer.setRenderTarget(r); renderer.setClearColor(0, 1); renderer.clear(); r.scissor.set(x0, y0, x1 - x0, y1 - y0); r.scissorTest = true; } renderer.setRenderTarget(null); renderer.setScissorTest(false); renderer.clear(); renderer.setScissor(x0, y0, x1 - x0, y1 - y0); renderer.setScissorTest(true);
   matCristal.uniforms.uCaja.value.set((x0 + 2) / W, (y0 + 2) / H, (x1 - 2) / W, (y1 - 2) / H);
 }
-// el limpia manda: mira al suelo; pasa la escobilla por ella (fotograma 1142) y te está mirando; vuelve a pasar (1166) y ya no está
-const LUCIA = [], ARCEN = { s: 651.5, u: -3.86, luz: .17, pasos: [[0, 1074, 1142], [1, 1142, 1166]] };
+// Lucía en el arcén: un fantasma al fondo, con la cabeza baja (no mira nunca); pasa el limpia (fotograma 1166) y ya no está
+const LUCIA = [], ARCEN = { s: 651.5, u: -3.86, luz: .30, ve: .62, pasos: [[0, 1074, 1166]] };
 const _rl = window.renderAt; window.renderAt = (t, K) => { const f = Math.round(t * D.fps); for (const [m, a, b] of LUCIA) m.visible = f >= a && f < b; _rl(t, K); };
 const _rb = window.renderAt; window.renderAt = (t, K) => { recortar(t); _rb(t, K); };
 window.png = () => renderer.domElement.toDataURL('image/png');
@@ -271,7 +272,7 @@ window.png = () => renderer.domElement.toDataURL('image/png');
     for (const [p, q, k] of D.curvas) if (Math.abs(k) > 1 / 100) for (let s = p + 6; s < q; s += 10) C.push([s, k > 0 ? -5.0 : 4.95, .95, k > 0 ? 1 : -1, 1.15, .05, .55, 2]);
     cajas(C); lluvia();
     // Lucía de pie en el arcén (tinta.py cartel). Va la última para no cambiar el azar de los árboles
-    for (const [i, a, b] of ARCEN.pasos) { const j = await (await fetch(B + `lucia/pie${i}.json`)).json(), m = recortes(await cargar(B + `lucia/pie${i}.png`, true, false), [[ARCEN.s, ARCEN.u, j.alto, 0]], ARCEN.luz)(j.alto, j.asp, 90); m.geometry.attributes.iB.array.set([.2, .5, 0, .3]); m.geometry.attributes.iB.needsUpdate = true; LUCIA.push([m, a, b]); }
+    for (const [i, a, b] of ARCEN.pasos) { const j = await (await fetch(B + `lucia/pie${i}.json`)).json(), m = recortes(await cargar(B + `lucia/pie${i}.png`, true, false), [[ARCEN.s, ARCEN.u, j.alto, 0]], ARCEN.luz, ARCEN.ve)(j.alto, j.asp, 90); m.geometry.attributes.iB.array.set([.2, .5, 0, .3]); m.geometry.attributes.iB.needsUpdate = true; LUCIA.push([m, a, b]); }
     window.S = { mundo, U, matCristal, matHalo, D, renderer }; window.dbgEval = s => eval(s); window.ready = true;
   } catch (e) { window.failed = String(e && e.stack || e); }
 })();

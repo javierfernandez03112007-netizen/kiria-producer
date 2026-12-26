@@ -11,7 +11,7 @@ coche se calcula UNA vez** (Blender, luz de verdad) y se monta encima de la carr
 3. **Carretera** (`web/`): `montar.py --cajas` (qué parte se ve por el cristal: solo se calcula esa) → `node web/capturar.mjs out/carretera --turno 0 1651`, 4 procesos (se pueden sumar en
    cualquier momento). Todo en unidades reales (candelas, lux, retrorreflexión), por eso los faros, las señales y el asfalto mojado parecen de verdad.
 4. **Montaje**: `montar.py --trozos`, 4 a la vez → `out/trozos/`. Fotos sueltas: `montar.py --fotos 9 29.7 49.1`.
-5. **Sonido**: `sonido.py` (≈ 30 s). **Entrega**: `entrega.py` (subtítulos, cartela y sonido; ≈ 2 min). **Portada**: `portada.py`.
+5. **Sonido**: `sonido.py` (≈ 30 s). **Entrega**: `entrega.py` (subtítulos y sonido; ≈ 2 min; sin cartela: acaba en la pregunta A/B). **Portada**: `portada.py`.
 
 ## Lo que costó y ya está resuelto
 - **Correa**: es una cinta tirante de verdad (cuerda más corta que rodea el asiento; la de la cintura, media elipse de la lengüeta al anclaje). Estados cada 2 fotogramas y flujo óptico entre medias;
@@ -31,13 +31,18 @@ Es geometría de verdad sentada en el asiento de verdad, con las mismas luces se
    sin él, latigazos) y mechones en cinta acabados en punta. `abre` separa el pelo de la cara.
 3. **Cálculo**: todo lo que no es ella se vuelve recorte; dos rebotes de luz y 6–8 muestras bastan (≈ 50 s por estado). `tinta.py compacta` guarda cada estado en 8 bits: 60 MB → 5.
 4. **Tinta** (`tinta.py`): 3–4 tonos planos sacados de la luz real, líneas en siluetas y pliegues, pelo negro con brillos cortados. La piel nunca se apaga del todo (pálida).
-5. **Montaje** (`montar.py`): `en_espejo` (qué dibujo toca), `en_vivo` (desde tus ojos: mano y cara del final), `figura` (de pie en la carretera), `cara_cristal` (reflejos).
-   En lo lento, un dibujo cada 4 fotogramas (como el anime); al levantar la cabeza, cada 2.
-- **En la carretera** (arcén, 37 s): `tinta.py cartel out/lucia/p0 out/lucia/p1` saca su dibujo de pie recortado (`pie0/1.png`) y `ARCEN` en `web/carretera.js` la planta en un metro concreto,
-   con la luz de los faros, la niebla y su reflejo en el asfalto. **El limpia hace de cortina**: pasa la escobilla y te mira; vuelve a pasar y no está (fotogramas 1142 y 1166; el golpe de sonido va en los mismos).
+5. **Fantasma** (Javi, 26-12: «en planos secundarios… que no se miren a los ojos… en modo fantasma, pero sutiles, no todo el rato»). **Si la miras de frente no hay nadie**: solo está mientras
+   giras la cabeza. `montar.py`: listas `ESPEJO` (espejo pequeño) y `VIVO` (desde tus ojos) con (dibujo, empieza, entera, se va, ya no está, cuánto se ve); `espectro` la vuelve pálida, corrida,
+   con el borde apenas encendido y deshecha hacia abajo. Con opacidad .45–.70 se la ve sin que sea un muñeco; `LUZ_ESP`/`LUZ_VIVO` = lo que brilla aunque el coche esté a oscuras (sin eso, no se veía).
+   En el espejo pequeño se encoge (≈ .42–.60) para que quepan cabeza y hombros: a su tamaño real solo se veía una mancha de pelo.
+   Dibujos: `lucia.py fantasma` (`g0` sentada vista desde tu sitio, `g1` tras el asiento de al lado) y `lucia.py rayo … d` (vuelta hacia su ventanilla).
+- **Junto a la carretera**: primer segundo (`figura`, en el montaje) y arcén del 37 s (`ARCEN` en `web/carretera.js`: `pie0.png` translúcido, con luz de faros, niebla y reflejo en el asfalto). **El limpia
+  hace de cortina**: pasa la escobilla (fotograma 1166) y ya no está.
+- **La última mirada**: se la intuye al llegar la cabeza (≈ 10 fotogramas) y el relámpago enseña el asiento vacío con el cinturón cerrado. Es lo que más miedo da y no sale ella.
+- **Pregunta A/B**: `pantallas.pregunta` (letras de 116 px en la pantalla del coche, dos botones que se encienden por turnos; `preg`, `op_a`, `op_b`, `brillo` en `linea.py`); la luz del coche va
+  detrás (azul/rojo) y el sonido también (motor/intermitente). 3,6 s para leerla y contestar. Al cambiar de letrero, primero se apaga el de antes.
 - **Repartir trozos**: máximo 4 procesos. El 25-12 se lanzaron miles por confundir «procesos» con «número de trozo» y la máquina se quedó bloqueada 6 minutos; `out/trozos_obrero.sh` ya no deja pasar de 4.
-- **Orden para dar miedo**: donde nadie mira → en un relámpago → de espaldas a su cara → la cara dos veces. Antes de cada susto, 4–8 fotogramas de nada.
-- **El final a golpes de luz**: el coche se apaga (`apagon` en `linea.py`) y cada destello la enseña más cerca; de la barbilla para abajo, oscuridad. Una mano al lado de la cara quitaba miedo.
+- La versión con la cara a la vista (relámpago, reflejos, mano, golpes de luz y grito) está en el historial (commit «Lucía en el arcén…», 26-12): Javi la quitó por poco sutil.
 - **No tocar el ruido de `linea.py`** al alargar el vídeo: cambiaría la mirada y habría que recalcular toda la carretera (por eso `fin0` está fijo).
 
 ## Qué sirve tal cual para los capítulos 2–5
