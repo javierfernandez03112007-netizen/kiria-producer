@@ -46,6 +46,26 @@ Es geometría de verdad sentada en el asiento de verdad, con las mismas luces se
 - La versión con la cara a la vista (relámpago, reflejos, mano, golpes de luz y grito) está en el historial (commit «Lucía en el arcén…», 26-12): Javi la quitó por poco sutil.
 - **No tocar el ruido de `linea.py`** al alargar el vídeo: cambiaría la mirada y habría que recalcular toda la carretera (por eso `fin0` está fijo).
 
+## CAPÍTULO 2: cómo está hecho (fuera del coche, 26-12)
+Empieza dentro (montaje del capítulo 1 con otra línea de tiempo), te bajas, rodeas el coche bajo la lluvia, abres la puerta de atrás, tocas el asiento, ves las huellas, portazo, y miras la
+pantalla por la ventanilla mojada. Una sola toma. **Truco: solo se calculan fotograma a fotograma los MOVIMIENTOS (salir, tocar, retro, cerrar, paso: ≈ 320 fotogramas a 768–864 px de alto); donde te
+quedas quieto mirando (asiento, alfombra, huellas, ventanilla a y b) basta UNA vista buena con su distancia (`z`)**, que se vuelve a mirar desde los ojos que respiran. Todo con cada luz por separado.
+1. **Voz**: MP3 → `asr_parakeet.py` (16 kHz, 4 s de silencio al final) → `CAP=2 python3 ajustar_voz.py` → `tiempos_cap2.json`. Los silencios entre frases están en `PAUSAS[2]` de `ajustar_voz.py`.
+2. **`linea2.py`** (`--prueba` = tiempos inventados para ir montando sin la voz) → `out/linea2.json`: todo sale de ahí. **`camino2.py`**: por dónde van los ojos (`VISTAS` y `MOV`).
+3. **Coche por fuera** (`/opt/bpy/bin/python`): `blender/coche2.py` (puertas que se abren, interior de la puerta, cristales, matrícula lisa) → `out/coche2.blend`; `huellas.py` (pies descalzos de barro, todas hacia
+   dentro); `blender/tocar.py` (la mano mojada); `blender/datos2.py` (medidas del cristal y de la correa). `blender/cap2.py vista NOMBRE escala muestras` y `blender/cap2.py mov NOMBRE paso p/n alto muestras`
+   (`RANGO=a-b`, `HILOS`). Cola entera en `out/cap2/obrero5.sh`: ≈ 1 h 15 min con 4 núcleos. **Si cambia la voz no hay que repetir nada de esto**: los movimientos duran lo mismo y las vistas quietas se estiran.
+4. **La pantalla que dibuja a las personas**: `blender/ui2.py` (coche, árboles, líneas y dos maniquíes sin cara, por capas) + `pantallas2.py` (`ve`, `pregunta2`). El marco del coche tapa el canto derecho
+   desde fuera: `SCR(y)` la estrecha (.885–.95) para que quepa.
+5. **`montar2.py`** (`--fotos`, `--trozos`): `luces` (intermitentes a 1,45 por segundo, luz de techo), `bruma` (lo que encienden los pilotos en el aire, integral de verdad), `lluvia` (gotas en 3D, goteo del techo, aros en
+   el suelo), `cristal` (gotas y regueros, enfoque del cristal a la pantalla con `focof`), `reflejo` (tu silueta y ella). `EXPO` = brillo por tramos.
+6. **`sonido2.py`** (`--mudo` sin la voz) y **`entrega2.py`** (une, subtítulos, sonido). **`portada2.py`**.
+- **Ella, tres veces, medio segundo**: `cuneta` (de pie junto a los faros mientras rodeas el coche), `sentada` (por la ventanilla de atrás, justo al dar el portazo) y `ella_ref` (en el reflejo, detrás de tu hombro, lo que dura
+  un golpe de luz naranja). Lo que no funcionó: detrás de la luneta (la tapa el reposacabezas) y como silueta oscura (no se veía).
+- **El cristal inclinado reflejaría el cielo, no a quien está detrás**: licencia, se refleja como si estuviera casi derecho (`n` en `reflejo`), y con los ojos en el cristal lo de dentro se apaga (.86).
+- **La distancia de los movimientos se guarda con pocos decimales** (escalones de 3 cm): comparar siempre con margen (`ss(.045, .075, z − cristal)`) o salen dientes en los bordes.
+- La cabeza ladeada para ver la pantalla derecha: el ladeo va en negativo (`ROL_A` −30, `ROL_B` −22); con el signo cambiado se torcía el doble.
+
 ## Qué sirve tal cual para los capítulos 2–5
 El coche entero con sus luces, las manos, la correa abrochada (última vista `dentro_c`), la carretera (1.330 m con sus curvas), la lluvia, el limpia, la pantalla y todos los sonidos.
 Nuevo en cada uno: 2 = exterior del coche, puerta, huellas y pantalla con siluetas · 3 = mapa y navegador (voz de mujer) · 4 = cinturón del copiloto y vaho con letras · 5 = curva cortada, flores y el hombre.
