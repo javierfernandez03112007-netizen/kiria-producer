@@ -128,7 +128,7 @@ export function makeRotulos(h) {
     else if (t < T.dos) { if (!z) return; x = z.x; y = z.y; r = 56; kh = eO(pr(t, T.manguera3 - 0.2, 0.22)); hilo = +(kh > 0); }                       // la raya espera a que se aparte el que pasa por delante
     else { x = C.x; y = C.y; r = 58; }
     const th = TB['h' + n], uh = pr(t, th - 0.03, 0.4); if (uh > 0 && uh < 1) y -= 58 * Math.sin(Math.PI * Math.pow(uh, 0.8));       // el salto al pasar el agua
-    const late = ini ? latido(t, 0.1 + 0.17 * m, 0.92, 0.12) : fila ? 0 : latido(t, E[0] + 0.5, 0.8, 0.045), e = (ini || (fila && n === 3) ? 1 : golpe(t, E[0], 0.34, 0.4)) * (1 + late + toque(t, T.tres - 0.02, 0.34) + toque(t, T.primer, n === 1 ? 0.32 : 0) + toque(t, tb + 0.06, 0.3) + (n === 3 ? toque(t, pop[3], 0.3) : 0) + toque(t, th, 0.3));
+    const late = ini ? latido(t, 0.1 + 0.17 * m, 0.92, 0.12) : fila ? 0 : latido(t, E[0] + 0.5, 0.8, 0.045), e = (ini || (fila && n === 3) ? 1 : golpe(t, E[0], 0.34, 0.4)) * (1 + late + toque(t, T.tres + 0.02 + m * cl(0.6 * (T.piezas - T.tres), 0.12, 0.2), 0.34) + toque(t, T.primer, n === 1 ? 0.32 : 0) + toque(t, tb + 0.06, 0.3) + (n === 3 ? toque(t, pop[3], 0.3) : 0) + toque(t, th, 0.3));
     const u = pr(t, tb, 0.17), hecho = u >= 0.5, gx = u > 0 && u < 1 ? Math.abs(1 - 2 * u) : 1, col = hecho ? p.col : ROJO;
     g.save(); g.globalAlpha *= cl(a);
     if (hilo > 0.01 && q) { const L = Math.hypot(q.x - x, q.y - y) || 1; if (L > r + 20) cable({ x: x + (q.x - x) / L * r, y: y + (q.y - y) / L * r }, q, kh, col, hilo); }

@@ -24,15 +24,15 @@ export function makeGestos(S) {
   // ---------------------------------------------------------------- huecos 1 y 2: comparar las bocas · coger la pieza · CLAC · CLAC · posar
   const { a1, b1, a2, b2, a3, b3, b3d, coge1, coge2, coge3, choca1, choca2 } = TB;
   const DOS = {
-    1: { a: a1, b: b1, coge: coge1, eng: [G45, G45], piso: [0.16, SUELO[1], -0.27],
+    1: { a: a1, b: b1, coge: coge1, posa: [b1 + 0.48, b1 + 0.86], eng: [G45, G45], piso: [0.16, SUELO[1], -0.27],          // posa: la deja en el suelo cuando el nombre ya se ha leído con la pieza a la vista
       A: [[T.gorda - 0.2, [-0.27, SUELO[1], 0]], [T.gorda + 0.2, [-0.1, H(1), 0]], [T.fina - 0.05, [-0.1, H(1), 0]], [T.fina + 0.2, [-0.07, H(1), 0]]],
       B: [[T.otra - 0.32, [0.27, 0.052, 0]], [T.otra + 0.08, [0.1, H(1), 0]], [T.fina - 0.05, [0.1, H(1), 0]], [T.fina + 0.2, [0.0, H(1), 0]]] },
-    2: { a: a2, b: b2, coge: coge2, eng: [G45, GST], piso: [0.14, SUELO[2], -0.27],
+    2: { a: a2, b: b2, coge: coge2, posa: [b2 + 0.5, b2 + 0.84], eng: [G45, GST], piso: [0.14, SUELO[2], -0.27],
       A: [[T.igual - 0.2, [-0.27, 0.052, 0]], [T.gordas - 0.12, [-0.052, H(2), 0]]],
       B: [[T.igual - 0.12, [0.27, 0.055, 0]], [T.gordas - 0.06, [0.052, H(2), 0]], [choca1 - 0.16, [0.05, H(2), 0]], [choca1, [-0.03, H(2), 0]], [choca1 + 0.13, [0.03, H(2), 0]], [choca2 - 0.15, [0.03, H(2), 0]], [choca2, [-0.03, H(2), 0]], [choca2 + 0.16, [0.045, H(2), 0]]] },
   };
   function dos(n, t) {
-    const q = DOS[n], [la, lb] = LARGO[n], baja = sm(q.b + 0.26, q.b + 0.62, t), h0 = H(n), y = mx(h0, SUELO[n], baja), tir = Math.exp(-Math.pow((t - q.b - 0.17) / 0.05, 2)) * 0.006, cla = (c, a) => Math.max(0, t - c) < 0.12 && t > c ? a * Math.sin((t - c) * 90) * Math.exp(-(t - c) * 28) : 0;
+    const q = DOS[n], [la, lb] = LARGO[n], baja = sm(q.posa[0], q.posa[1], t), h0 = H(n), y = mx(h0, SUELO[n], baja), tir = Math.exp(-Math.pow((t - q.b - 0.17) / 0.05, 2)) * 0.006, cla = (c, a) => Math.max(0, t - c) < 0.12 && t > c ? a * Math.sin((t - c) * 90) * Math.exp(-(t - c) * 28) : 0;
     const A = kf(t, q.A).slice(), v = cla(q.a, 0.003) + cla(q.b, 0.003);
     if (t > q.coge) A[0] = mx(A[0], -la, sm(q.coge, q.coge + 0.3, t)); if (t > q.b) A[1] = y;
     // la pieza: del suelo a la boca de A (a 3 cm), empuja y gira
@@ -66,7 +66,7 @@ export function makeGestos(S) {
   const at = (o, a) => ({ p: [0, 1, 2].map(i => o.p[i] - o.d[i] * a), e: o.d }), en = (o, s, h = 0) => ({ p: [o.p[0] + o.d[0] * s, o.p[1] + h, o.p[2] + o.d[2] * s], e: o.d });
   // tramos [[t0, función(t) → agarre], …]: la mano pasa de un agarre al siguiente en «d» segundos y está suelta (k = 0) antes del primero y después de t1
   const ruta = (R, t0, t1) => t => { if (t < t0 - 0.35 || t > t1 + 0.4) return null; let i = 0; while (i < R.length - 1 && t >= R[i + 1][0]) i++; let g = R[i][1](t); if (i && t < R[i][0] + (R[i][2] ?? 0.16)) { const u = sm(R[i][0], R[i][0] + (R[i][2] ?? 0.16), t), a = R[i - 1][1](t); g = { p: a.p.map((x, j) => mx(x, g.p[j], u) + (j === 1 ? 0.05 * Math.sin(Math.PI * u) : 0)), e: a.e.map((x, j) => mx(x, g.e[j], u)) }; } return { ...g, k: sm(t0 - 0.35, t0, t) * (1 - sm(t1, t1 + 0.4, t)) }; };
-  const suelta1 = b1 + 0.64, suelta2 = b2 + 0.64, suelta3 = TB.nombre3 + 0.3, vuelve = T.vertical - 0.35, deja = T.con - 0.25;
+  const suelta1 = DOS[1].posa[1] + 0.02, suelta2 = DOS[2].posa[1] + 0.02, suelta3 = b3d + 0.14, vuelve = T.vertical - 0.35, deja = T.con - 0.25;
   const RUTAS = {
     B1: { R: [ruta([[0, t => at(obj(1, t).A, 0.075)]], T.gorda - 0.25, suelta1)],                                                                    // la derecha, siempre en la de 70
       L: [ruta([[0, t => at(obj(1, t).B, 0.06)], [coge1 + 0.03, t => en(obj(1, t).P, 0.012), 0.21], [a1 + 0.02, t => at(obj(1, t).B, 0.06), 0.2]], T.otra - 0.34, suelta1)] },

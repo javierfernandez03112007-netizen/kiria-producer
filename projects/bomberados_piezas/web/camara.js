@@ -23,20 +23,21 @@ export function keysCamara(T, TB, V) {
   // 2 · hueco 1
   k(T.primer + 0.45, [0.8, 0.92, 24.0], 47, P(1), 470, 1330);
   k(T.fina, [0.42, 0.64, 23.56], 44, P(1), 490, 1360);
-  k(T.reduccion + 0.1, [-0.02, 0.56, 23.46], 42.5, P(1), 530, 1360);
+  k(T.reduccion + 0.36, [-0.06, 0.57, 23.47], 42.5, P(1), 500, 1335);
   // 3 · hueco 2: salta por encima de la manguera, por la derecha del bombero que se aparta
-  k(T.segundo - 0.2, [1.5, 1.3, 23.0], 47, P(2), 500, 1190);
-  k(T.segundo + 0.3, [2.05, 1.7, 21.1], 49, P(2), 450, 1270);
+  k(T.segundo + 0.02, [1.46, 1.28, 23.0], 47, P(2), 500, 1190);
+  k(T.segundo + 0.45, [2.0, 1.66, 21.15], 49, P(2), 450, 1270);
   k(T.gordas, [0.45, 0.74, 19.5], 46, P(2), 480, 1340);
   k(T.enganchan + 0.2, [0.0, 0.58, 19.22], 44, P(2), 510, 1360);
-  k(T.adaptador + 0.1, [-0.4, 0.55, 19.2], 43.5, P(2), 540, 1360);
+  k(T.adaptador - 0.05, [-0.38, 0.57, 19.22], 43.5, P(2), 540, 1290);
+  k(T.adaptador + 0.52, [-0.36, 0.66, 19.3], 44.5, P(2), 535, 1262);
   // 4 · hueco 3: sube y retrocede (una manguera y DOS fuegos) y vuelve a bajar a la Y
   k(T.tercero + 0.1, [0.0, 1.9, 20.0], 51, P(3), 500, 1330);
   k(T.dos + 0.05, [0.75, 3.4, 21.0], 56, P(3), 490, 1500);
-  k(T.una, [0.35, 1.75, 17.0], 52, P(3), 520, 1360);
-  k(T.bifurcacion - 0.05, [0.08, 1.4, 15.95], 50, P(3), 540, 1330);
+  k(T.una, [0.33, 2.35, 16.75], 51, P(3), 520, 1330);
+  k(T.bifurcacion - 0.05, [0.1, 2.6, 15.6], 47, P(3), 540, 1235);
   // 5 · ¡AGUA!: otra vez TODO, ahora sin huecos
-  k(T.bifurcacion + 0.45, [0.05, 1.75, 17.0], 51, P(3), 545, 1370);
+  k(T.bifurcacion + 0.52, [0.06, 2.8, 16.1], 48.5, P(3), 545, 1240);
   k(T.puestas - 0.1, [-0.1, 4.3, 22.6], 54, P(3), 540, 1230);
   k(T.agua + 0.15, [-0.45, 8.0, 29.6], 54, FU, 690, 500);
   k(T.agua + 1.0, [-0.2, 9.9, 33.3], 52, FU, 700, 545);
@@ -49,9 +50,9 @@ export function keysCamara(T, TB, V) {
   k(T.bloquea + 0.02, [0.42, 1.55, 16.2], 45.5, RAC, 520, 1290);
   k(T.racor2 + 0.02, [0.36, 1.6, 16.25], 44.5, RAC, 525, 1250);
   // 7 · la pregunta: las tres en fila a la izquierda (a la derecha, sus tres lupas)
-  k(T.con + 0.1, [0.84, 4.2, 21.9], 49, P(3), 400, 880);
-  k(T.vacias + 0.08, [1.72, 7.75, 29.8], 49.5, P(2), 290, 1090);
-  k(T.comenta + 0.35, [2.1, 8.4, 31.2], 48, P(2), 285, 1080);
+  k(T.con + 0.08, [0.95, 4.35, 22.0], 50, P(3), 428, 815);
+  k(T.vacias - 0.06, [1.5, 7.0, 27.8], 50, P(2), 300, 1035);
+  k(T.comenta + 0.65, [1.7, 7.5, 28.6], 48.5, P(2), 300, 1030);
   // 8 · el mupi: entra de frente y sigue empujando despacio (nunca parado)
   k(T.elite + 0.3, [5.7, 3.7, 24.8], 46, MU, 540, 1000);
   k(T.todo - 0.14, [7.35, 2.1, 21.4], 47, MU, 540, 985);
