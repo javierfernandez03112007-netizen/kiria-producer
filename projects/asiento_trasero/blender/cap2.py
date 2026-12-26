@@ -130,7 +130,7 @@ class Cap2(A.Detras):
         return o
     def luces(s):
         s.lampara('Techo1', (-.03, -.335, 1.312), 5., 'techo', area=(.09, .035)); s.lampara('Techo2', (-.02, .93, 1.352), 7., 'techo', area=(.13, .035), hacia=(-.15, -.18, -1)); s.lampara('Pies', (-.62, .06, .40), .55, 'techo', area=(.05, .02), hacia=(.42, .55, -.62))          # la de dentro: delante, detrás y la de los pies
-        p = s.lampara('Bajo', (0, 0, 0), 2.2, 'techo', area=(.05, .03), hacia=(-.30, .05, -1)); p.parent = s.puertas['PuertaTD']; p.location = (-.03, .62, -.46)          # y la que llevan las puertas por debajo, que alumbra el suelo
+        p = s.lampara('Bajo', (0, 0, 0), .5, 'techo', area=(.05, .03), hacia=(-.30, .05, -1)); p.parent = s.puertas['PuertaTD']; p.location = (-.03, .62, -.46); p = s.lampara('BajoDifusa', (0, 0, 0), 6.5, 'techo', area=(.20, .06), hacia=(-.05, .55, -1)); p.parent = s.puertas['PuertaTD']; p.location = (-.03, .62, -.46); p.visible_glossy = False          # y la que llevan las puertas por debajo, que alumbra el suelo
         for i, (x, y, z, w) in enumerate(((-1.012, -.60, 1.045, 5), (1.012, -.60, 1.045, 5), (-.90, -2.05, .76, 14), (.90, -2.05, .76, 14), (-.76, 2.36, .79, 14), (.76, 2.36, .79, 14))): s.lampara(f'Ambar{i}', (x, y, z), w, 'ambar', .025)
         for i, x in enumerate((-.70, .70)): s.lampara(f'Piloto{i}', (x, 2.44, .86), 16, 'piloto', .05)
         rojo, rojo2, amb = emisor('EmiRojo', 9.), emisor('EmiRojo2', 1.6), emisor('EmiAmbar', 12.)
@@ -201,6 +201,10 @@ if __name__ == '__main__':
             if i and Q.dot(QA) < 0: Q.negate()
             QA = Q.copy(); c.location, c.rotation_quaternion = L_, Q; f = i; c.keyframe_insert('location', frame=f); c.keyframe_insert('rotation_quaternion', frame=f); c.data.keyframe_insert('lens', frame=f)
             for nom, k in (('PuertaTD', 'td'), ('PuertaCI', 'ci')): C.puerta(nom, q[k][i]); C.puertas[nom].keyframe_insert('rotation_euler', frame=f)
+        ma = None
+        if a[1] == 'tocar':
+            import tocar; ma = tocar.Mano(C)
+            for i in range(n + 2): b_, l_, _ = tocar.gesto((i - 1) / K.FPS); ma.poner(b_, l_, marco=i)
         sc.render.use_motion_blur = True; sc.render.motion_blur_shutter = .5; sc.render.motion_blur_position = 'CENTER'; sc.cycles.sample_clamp_direct = 30
         C.ver()
         ti = a[0] == 'tira'; paso_ = int(a[2]); pr, prs = (0, 1) if ti else (int(x) for x in a[3].split('/')); H = int(a[3 if ti else 4]) if len(a) > (3 if ti else 4) else (270 if ti else 960); spp = int(a[4 if ti else 5]) if len(a) > (4 if ti else 5) else (5 if ti else 20); W = H * 9 // 16; ti_ = []
@@ -208,6 +212,7 @@ if __name__ == '__main__':
         for i in ([int(x) for x in os.environ['SOLO'].split(',')] if 'SOLO' in os.environ else list(range(*(int(x) for x in os.environ.get('RANGO', f'0-{n}').split('-')), paso_))[pr::prs]):
             f_ = os.path.join(dd, f'{i:03d}.npz')
             if not ti and os.path.exists(f_): continue
+            if ma: b_, _, m_ = tocar.gesto(i / K.FPS); ma.ceder(b_, m_)
             sc.frame_set(i + 1); z, t = calcular(sc, os.path.join(dd, f'tmp{i:03d}'), W, H, spp, {}, False); os.rmdir(os.path.join(dd, f'tmp{i:03d}'))
             if ti: ti_.append(tono(sum(z[g].astype(np.float32) * np.array(MEZ[g], np.float32) for g in GR)))
             else:
@@ -219,6 +224,7 @@ if __name__ == '__main__':
         for n in a[1].split(','):
             v = K.VISTAS[n]; C.puerta('PuertaTD', v.get('td', 0)); C.puerta('PuertaCI', v.get('ci', 0)); camara(C.s, v['ojo'], v['guin'], v['cab'], v.get('alab', 0), v['fov']); W, H = v.get('res', (1080, 1920)); d = os.path.join(O, 'vistas' if a[0] == 'vista' else 'prueba', n)
             C.ver(v.get('ocultar', ()))
+            if 'mano' in v: import tocar; ma = tocar.Mano(C); b, l, mo = (v['mano'], 0., 1.) if not isinstance(v['mano'], tuple) else v['mano']; ma.poner(b, l); ma.ceder(b, mo); C.ver()
             q, t = calcular(C.s, d, int(W * esc), int(H * esc), int(a[3]) if len(a) > 3 else 12, {}, a[0] == 'vista')
             if a[0] == 'vista':
                 for g, z in q.items(): np.save(os.path.join(d, g + '.npy'), z)

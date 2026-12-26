@@ -243,13 +243,13 @@ function recortar(t) {
 }
 // Lucía en el arcén: un fantasma al fondo, con la cabeza baja (no mira nunca); pasa el limpia (fotograma 1166) y ya no está
 const LUCIA = [], ARCEN = { s: 651.5, u: -3.86, luz: .30, ve: .62, pasos: [[0, 1074, 1166]] };
-const _rl = window.renderAt; window.renderAt = (t, K) => { const f = Math.round(t * D.fps); for (const [m, a, b] of LUCIA) m.visible = f >= a && f < b; _rl(t, K); };
+const _rl = window.renderAt; window.renderAt = (t, K) => { const f = Math.round(t * D.fps); for (const [m, a, b] of LUCIA) m.visible = f >= a && f < b && !window.CAP2; _rl(t, K); };
 const _rb = window.renderAt; window.renderAt = (t, K) => { recortar(t); _rb(t, K); };
 window.png = () => renderer.domElement.toDataURL('image/png');
 
 (async () => {
   try {
-    const B = '/projects/asiento_trasero/out/'; D = await (await fetch(B + 'linea.json')).json(); trazar(); try { CAJAS = await (await fetch(B + 'cajas.json')).json(); } catch (e) { CAJAS = null; }
+    const B = '/projects/asiento_trasero/out/'; D = await (await fetch(B + (window.LINEA || 'linea.json'))).json(); trazar(); try { CAJAS = await (await fetch(B + (window.CAJAS_ || 'cajas.json'))).json(); } catch (e) { CAJAS = null; }
     const [a, an, g, gn, m, mn, h, hn] = await Promise.all([cargar(PH + 'asphalt_02/diff.jpg', true), cargar(PH + 'asphalt_02/nor.jpg'), cargar(PH + 'gravel_road/diff.jpg', true), cargar(PH + 'gravel_road/nor.jpg'), cargar(PH + 'aerial_grass_rock/diff.jpg', true), cargar(PH + 'aerial_grass_rock/nor.jpg'), cargar(PH + 'hierba/diff.jpg', true), cargar(PH + 'hierba/nor.jpg')]);
     TS = { tAsf: { value: a }, tAsfN: { value: an }, tGra: { value: g }, tGraN: { value: gn }, tMon: { value: m }, tMonN: { value: mn }, tHoj: { value: h }, tHojN: { value: hn }, tRef: { value: rtR.texture } }; suelo(TS);
     const med = (await Promise.all([0, 1, 2].map(async i => (await fetch(B + `arboles/medidas_${i}.json`)).json()))).flat(), matas = await (await fetch(B + 'arboles/matas.json')).json();

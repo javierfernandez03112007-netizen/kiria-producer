@@ -14,6 +14,8 @@ f_ = lru_cache(64)(lambda peso, t: ImageFont.truetype(os.path.join(F, f'Inter-{p
 ROJO, VERDE, BL, GR = (255, 48, 38), (64, 232, 128), (236, 240, 246), (128, 140, 156)
 
 
+HORA = os.environ.get('HORA', '03:09')                      # capítulo 2: 03:12
+
 def lienzo(w, h):
     im = Image.new('RGB', (w, h), (0, 0, 0)); return im, ImageDraw.Draw(im)
 
@@ -64,7 +66,7 @@ def capas():
     P = _planta(); g = P['g'][..., None]; yy, xx = np.mgrid[0:PH, 0:PW].astype(np.float32)
     base = np.zeros((PH, PW, 3), np.float32); base += np.array([.0035, .0055, .0095], np.float32) * (1.4 - .8 * np.hypot((xx - CX) / 700, (yy - CY) / 900)[..., None]).clip(.25, 2)
     base += g ** 1.15 * np.array([.085, .115, .160], np.float32); base += (g * P['cond'][..., None]) * np.array([.10, .26, .42], np.float32)
-    im, d = lienzo(PW, PH); d.text((62, 58), '03:09', font=f_('SemiBold', 58), fill=(170, 180, 194), anchor='lt'); d.text((PW - 62, 62), '6 °C', font=f_('Medium', 50), fill=(120, 130, 146), anchor='rt')
+    im, d = lienzo(PW, PH); d.text((62, 58), HORA, font=f_('SemiBold', 58), fill=(170, 180, 194), anchor='lt'); d.text((PW - 62, 62), '6 °C', font=f_('Medium', 50), fill=(120, 130, 146), anchor='rt')
     d.line([62, 150, PW - 62, 150], fill=(26, 32, 42), width=3); base += arr(im)
     # silueta del coche: una línea fina de luz alrededor
     im, d = lienzo(PW, PH); s = 334 * ESC_P * 1.12; X = lambda x: CX - x * s; Y = lambda y: CY + (y - .25) * s
@@ -97,7 +99,7 @@ def _boton(i, vivo):
 
 @lru_cache(1)
 def _pregunta():
-    im, d = lienzo(PW, PH); d.text((62, 58), '03:09', font=f_('SemiBold', 58), fill=(170, 180, 194), anchor='lt'); d.text((PW - 62, 62), '6 °C', font=f_('Medium', 50), fill=(120, 130, 146), anchor='rt'); q, e = lienzo(PW, PH); texto(e, PW // 2, 252, '¿Qué hacemos?', 'Bold', 132, (255, 255, 255)); return arr(im) + np.array([.0035, .0055, .0095], np.float32), halo(arr(q), 18, .22)
+    im, d = lienzo(PW, PH); d.text((62, 58), HORA, font=f_('SemiBold', 58), fill=(170, 180, 194), anchor='lt'); d.text((PW - 62, 62), '6 °C', font=f_('Medium', 50), fill=(120, 130, 146), anchor='rt'); q, e = lienzo(PW, PH); texto(e, PW // 2, 252, '¿Qué hacemos?', 'Bold', 132, (255, 255, 255)); return arr(im) + np.array([.0035, .0055, .0095], np.float32), halo(arr(q), 18, .22)
 
 
 def pregunta(k, a, b, br):
@@ -156,8 +158,8 @@ def _cuadro(hora, vel):
     base = halo(arr(im), 12, .25); q, d = lienzo(CW, CH); icono_cinturon(d, 800, 528, 118, ROJO); return base * .9, halo(arr(q), 22, .9) * 1.6
 
 
-def cuadro(pulso=0., alarma=1., vel=58, hora='03:09'):
-    b, r = _cuadro(hora, vel); return b + r * (alarma * (.10 + .90 * pulso))
+def cuadro(pulso=0., alarma=1., vel=58, hora=None):
+    b, r = _cuadro(hora or HORA, vel); return b + r * (alarma * (.10 + .90 * pulso))
 
 
 if __name__ == '__main__':

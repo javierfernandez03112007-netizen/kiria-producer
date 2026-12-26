@@ -74,7 +74,7 @@ def pega(b, rgb, a, x, y, k=1.):
     if x1 > x0 and y1 > y0: s = a[y0 - y:y1 - y, x0 - x:x1 - x, None] * k; b[y0:y1, x0:x1] = b[y0:y1, x0:x1] * (1 - s) + rgb[y0 - y:y1 - y, x0 - x:x1 - x] * s
 
 
-def ve(arb=0., lin_=0., per=0., t=0., paso=0., dos=0., cab=0, glitch=0., n=1, rojo=0., semilla=0, solo_base=False):
+def ve(arb=0., lin_=0., per=0., t=0., paso=0., dos=0., cab=0, glitch=0., n=1, rojo=0., semilla=0, solo_base=False, tu=1.):
     """arb, lin_, per: cuánto se enciende cada cosa al nombrarla (0–1). paso: 0–1, dónde estás. dos: 0–1, la otra persona. cab: 0 cabeza caída, 1 la levanta un poco. glitch: 0–1. rojo: 0–1, la alarma del contador."""
     F, li, ar, ca, (X, Y, ok) = fondo(); b = F.copy(); L = .16 + 1.05 * lin_; b += li[..., None] * np.array([.62, .72, .86], np.float32) * L
     b = b * (1 - ar[..., 3:]) + ar[..., :3] * (1.1 + 1.6 * arb) + ar[..., 3:] * np.array([.004, .030, .075], np.float32) * arb
@@ -86,7 +86,7 @@ def ve(arb=0., lin_=0., per=0., t=0., paso=0., dos=0., cab=0, glitch=0., n=1, ro
     def aro(c, col, k, r=.46): q = np.hypot(X - c[0], Y - c[1]); return (np.clip((.030 - np.abs(q - r)) / .012 + .5, 0, 1) * ok * k)[..., None] * np.array(col, np.float32) + (np.clip((r - q) / .02, 0, 1) * ok * .16 * k)[..., None] * np.array(col, np.float32)
     ta = P.lin(np.array(AZ, np.float32) / 255); tr = P.lin(np.array(ROJ, np.float32) / 255)
     pi = .45 + .55 * per
-    b += aro(pos, ta, pi); m = g[..., 3:]; col = g[..., :3] * (np.array([.62, .90, 1.30], np.float32) * (1.05 + .30 * per)); b = b * (1 - m) + col
+    b += aro(pos, ta, pi * tu); m = g[..., 3:] * tu; col = tu * g[..., :3] * (np.array([.62, .90, 1.30], np.float32) * (1.05 + .30 * per)); b = b * (1 - m) + col
     if dos > 0:
         o = gente(f'otra_{cab}'); b += aro((-1.67, .10), tr, dos, .40); m = o[..., 3:] * dos; b = b * (1 - m) + o[..., :3] * dos * np.array([1.95, .80, .72], np.float32)
     b *= np.interp(np.arange(PH), [0, 150, 330], [.10, .10, 1.])[:, None, None].astype(np.float32)          # la cabecera, limpia
@@ -94,7 +94,7 @@ def ve(arb=0., lin_=0., per=0., t=0., paso=0., dos=0., cab=0, glitch=0., n=1, ro
     def cae(k): return max(0., min(1., k))
     if arb > .01: r, a = etiqueta('ÁRBOLES', AZ, 60); pega(b, r, a, 432, 300, cae(arb))
     if lin_ > .01: r, a = etiqueta('LÍNEAS', AZ, 60); pega(b, r, a, 905, 1140, cae(lin_))
-    if per > .01 and dos < .01: q, _ = pro((*pos[:2], 1.95)); r, a = etiqueta('PERSONA', AZ, 60); pega(b, r, a, q[0, 0], q[0, 1] - 62, cae(per))
+    if per > .01 and dos < .01 and tu > .5: q, _ = pro((*pos[:2], 1.95)); r, a = etiqueta('PERSONA', AZ, 60); pega(b, r, a, q[0, 0], q[0, 1] - 62, cae(per))
     # contador
     im, d = lienzo(PW, PH); alto = 1244; c = (255, 88, 74) if n > 1 else BL_; d.rounded_rectangle([62, alto, PW - 62, alto + 168], 40, fill=(46, 10, 9) if n > 1 else (15, 20, 29), outline=(232, 50, 38) if n > 1 else (40, 54, 74), width=6); d.text((120, alto + 88), 'PERSONAS FUERA', font=f_('Bold', 72), fill=c, anchor='lm'); d.text((PW - 128, alto + 88), str(n), font=f_('Bold', 150), fill=(255, 255, 255), anchor='rm'); a = np.asarray(im, np.float32).max(-1) > 0; q = arr(im); k = cae(.25 + .75 * per) if n == 1 else 1.; a = (a * k)[..., None]; b = b * (1 - a) + q * k * (1 + .6 * rojo)
     b += cabecera(); b = halo(b.astype(np.float32), 18, .16)

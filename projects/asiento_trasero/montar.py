@@ -10,7 +10,8 @@ RAIZ = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, RAIZ)
 import pantallas as PT
 import tinta
 cv2.setNumThreads(1)
-W, H = 1080, 1920; D = json.load(open(os.path.join(RAIZ, 'out', 'linea.json'))); FPS, N = D['fps'], D['n']; A = {k: np.array(v, np.float64) for k, v in D.items() if isinstance(v, list) and len(v) == N}
+# LINEA=linea2.json: lo de dentro del coche del capítulo 2 (montar2.py)
+W, H = 1080, 1920; CAP2 = 'LINEA' in os.environ; SAL = os.path.join(RAIZ, 'out', *(['cap2'] if CAP2 else [])); D = json.load(open(os.path.join(RAIZ, 'out', os.environ.get('LINEA', 'linea.json')))); FPS, N = D['fps'], D['n']; A = {k: np.array(v, np.float64) for k, v in D.items() if isinstance(v, list) and len(v) == N}
 DV = os.path.join(RAIZ, os.environ.get('VISTAS', 'out/vistas')); DC = os.path.join(RAIZ, os.environ.get('CARRETERA', 'out/carretera')); GR = ['pantalla', 'cuadro', 'fuera', 'cielo', 'piloto', 'botones', 'aviso']
 OJO = np.array([.38, -.02, 1.24]); rad = np.radians
 def en(k, f): x = min(N - 1.001, max(0, f)); i = int(x); return A[k][i] * (1 - (x - i)) + A[k][i + 1] * (x - i)
@@ -124,6 +125,7 @@ def luces(f):
     cua = np.array([.80, 1.10, 1.55]) * amb + al * p * np.array([1.1, .08, .06]) * ad; fue = np.array([1.75, 1.95, 2.2]) * (.92 + .16 * vela) * (1 + (amb - 1) * .55) + ry * np.array([44., 55., 74.]); cie = np.array([.05, .08, .14]) * (1 + 1.6 * esp) + ry * np.array([2.3, 3.1, 4.4])
     q = en('preg', f)
     if q > .001: br = en('brillo', f); pant = pant * (1 - q) + q * (np.array([.95, 1.05, 1.35]) + en('op_a', f) * np.array([.16, .60, 1.35]) * (1 + 1.8 * max(0., -br)) + en('op_b', f) * np.array([1.45, .18, .15]) * (1 + 1.8 * max(0., br)))
+    if CAP2: am = en('amb', f); fue = fue + am * np.array([2.6, 1.0, .08]); cua = cua + am * np.array([1.3, .55, .05]) * amb          # las luces de emergencia: naranja en la lluvia y en el cuadro
     return dict(pantalla=pant, cuadro=cua, fuera=fue, cielo=cie, piloto=np.array([5.2, .30, .20]) * (.94 + .12 * vela), botones=np.array([8., 7.2, 6.2]), aviso=al * p * np.array([46., 2.6, 1.5]), rayo=ry)
 
 
@@ -232,6 +234,7 @@ LU = os.path.join(RAIZ, 'out', 'lucia'); _DI = {}; _RF = {}
 _g0 = round(D['giro'] * FPS)
 ESPEJO = [('r_a', 198, 203, 215, 227, .62, .42), ('r_d', 747, 752, 763, 775, .66, .60), ('r_a', 1500, 1504, 1507, 1514, .70, .46)]                         # llegas al espejo y alguien duerme detrás · vuelves a mirar y mira por su ventanilla · te vas, y ahí está, abrochada
 VIVO = [('g1', 1000, 1010, 1015, 1025, .60), ('g0', _g0 + 13, _g0 + 18, _g0 + 21, _g0 + 28, .62)]          # «No te gires» · la última mirada (y el relámpago enseña el asiento vacío)
+if CAP2: ESPEJO, VIVO = [], []
 def dibujo(n):
     if n not in _DI:
         while len(_DI) > 4: _DI.pop(next(iter(_DI)))
@@ -326,7 +329,7 @@ def componer(f):
     if p > 0: q = suave(p); g, c, r, fov = g + (ge - g) * q, c + (cc - c) * q, r * (1 - q), math.exp(math.log(fov) + (math.log(FOV_P) - math.log(fov)) * p)
     v0 = abs(en('guin', f + .5) - en('guin', f)) + abs(en('cab', f + .5) - en('cab', f)); K = int(np.clip(math.ceil(v0 / fov * H / 8), 1, 9)) if p < .02 else 1      # subfotogramas si la cabeza gira deprisa
     HOLGURA[0] = 0 if K == 1 else 110; im = np.zeros((H, W, 3), np.float32); out_a = np.zeros((H, W), np.float32); me = np.zeros((H, W), np.float32); ms = np.zeros_like(me); mc = np.zeros_like(me); vol = np.zeros((H, W, 4), np.float32); sc = np.zeros_like(im); chica = None
-    ui = PT.central(en('pulso', f), en('rojo', f), en('verde', f), en('barras', f), round(en('radio', f)), en('aviso', f), en('preg', f), en('op_a', f), en('op_b', f), en('brillo', f)); cu = PT.cuadro(en('pulso', f), en('rojo', f)); viva = pintada(f)
+    ui = PT.central(en('pulso', f), en('rojo', f), en('verde', f), en('barras', f), round(en('radio', f)), en('aviso', f), en('preg', f), en('op_a', f), en('op_b', f), en('brillo', f)); cu = PT.cuadro(en('pulso', f), en('rojo', f), round(en('vel', f)) if CAP2 else 58); viva = pintada(f)
     for k in range(K):
         u = f + (k + .5) / K * .5 if K > 1 else f; gg, ccab, rr = (g, c, r) if K == 1 else (en('guin', u), en('cab', u), en('alab', u)); B = base(gg, ccab, rr); d = rayos(B, fov)
         usa = [n for n, ok in (('general', gg < 104), ('lado', gg > 52), ('pantalla', fov < 52 and abs(gg - 29.3) < 14 and p < .02), ('retrovisor', fov < 52 and abs(gg - ge) < 12)) if ok]
@@ -358,7 +361,7 @@ def componer(f):
     desen = 0.
     if ext is not None:
         ex = .235 * np.array([.96, 1.0, 1.06], np.float32); ext = ext * ex
-        if f <= 10: q = figura(f, B, fov); a_ = np.clip(q[..., 3:], 0, 1); ext = ext * (1 - a_) + q[..., :3].clip(0) * 1.05
+        if f <= 10 and not CAP2: q = figura(f, B, fov); a_ = np.clip(q[..., 3:], 0, 1); ext = ext * (1 - a_) + q[..., :3].clip(0) * 1.05
         im += ext * (1 - np.clip(out_a, 0, 1))[..., None]
     foc = en('foco', f)
     if vol[..., 3].max() > .01: im = im * (1 - vol[..., 3:]) + vol[..., :3]
@@ -425,9 +428,9 @@ def tramo(dest, i0, i1):
 if __name__ == '__main__':
     a = sys.argv[1:]
     if a[0] == '--cajas':                                   # out/cajas.json para web/ (dónde se ve la carretera)
-        q = [caja(f) if D['fuera'][f] else None for f in range(N)]; json.dump(q, open(os.path.join(RAIZ, 'out', 'cajas.json'), 'w')); v = [x for x in q if x]; print(len(v), 'con carretera de', sum(D['fuera']), '· parte media de la imagen:', round(sum((x[2] - x[0]) * (x[3] - x[1]) for x in v) / len(v), 3))
+        q = [caja(f) if D['fuera'][f] else None for f in range(N)]; json.dump(q, open(os.path.join(SAL, 'cajas.json'), 'w')); v = [x for x in q if x]; print(len(v), 'con carretera de', sum(D['fuera']), '· parte media de la imagen:', round(sum((x[2] - x[0]) * (x[3] - x[1]) for x in v) / len(v), 3))
     if a[0] == '--trozos':                                  # --trozos [ini fin]: coge el siguiente trozo libre de 30 fotogramas hasta acabar (se lanzan varios a la vez)
-        ESPERA[0] = json.load(open(os.path.join(RAIZ, 'out', 'cajas.json'))); d = os.path.join(RAIZ, 'out', 'trozos'); os.makedirs(d, exist_ok=True); FC = int(round(D['corte'] * FPS)); i0, i1 = (int(a[1]), int(a[2])) if len(a) > 2 else (0, FC)
+        ESPERA[0] = json.load(open(os.path.join(SAL, 'cajas.json'))); d = os.path.join(SAL, 'trozos'); os.makedirs(d, exist_ok=True); FC = int(round(D['corte'] * FPS)); i0, i1 = (int(a[1]), int(a[2])) if len(a) > 2 else (0, FC)
         for i in range(i0 - i0 % 30, i1, 30):
             n = os.path.join(d, f'{i:05d}.mp4'); c = n + '.mio'
             if os.path.exists(n): continue

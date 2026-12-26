@@ -7,7 +7,7 @@ import numpy as np
 RAIZ = os.path.dirname(os.path.abspath(__file__)); X0, X1, Y0, Y1, PPM = -2.30, -.10, -.15, 1.15, 1500      # zona del suelo (metros) y píxeles por metro
 W, H = int((X1 - X0) * PPM), int((Y1 - Y0) * PPM); ss = lambda a, b, x: (lambda t: t * t * (3 - 2 * t))(np.clip((x - a) / (b - a), 0, 1))
 # (x, y del centro del pie, hacia dónde apuntan los dedos en grados [0 = hacia dentro del coche, −90 = hacia el morro], pie, cuánto barro, cuánto lo ha lavado la lluvia)
-PASOS = [(-2.05, .55, 3, 'i', .85, .50), (-1.62, .38, -5, 'd', .9, .42), (-1.20, .50, 5, 'i', 1., .30), (-.80, .335, -4, 'd', 1., .06), (-.475, .345, -7, 'i', 1., 0.), (-.405, .185, -14, 'd', 1., 0.)]
+PASOS = [(-2.176, .930, -29, 'd', .92, .42), (-1.758, .880, -19, 'i', .95, .36), (-1.445, .612, -28, 'd', 1., .30), (-1.045, .565, -16, 'i', 1., .22), (-.80, .335, -4, 'd', 1., .06), (-.475, .345, -7, 'i', 1., 0.), (-.405, .185, -14, 'd', 1., 0.)]
 
 
 def ruido(n, semilla, esc, oct=4):
@@ -47,7 +47,7 @@ def main():
         for c in range(3): L[..., c] = np.maximum(L[..., c], cv2.warpAffine(S[c], M, (W, H), flags=cv2.INTER_LINEAR))
     # gotas de barro sueltas a lo largo del camino y un arrastre en el umbral
     r = np.random.default_rng(3)
-    for _ in range(420): x, y = r.uniform(-2.2, -.2), .52 - .10 * r.random() + r.normal(0, .11) - .16 * max(0, r.random() - .5); q = float(r.uniform(.3, .9)); c = (int((x - X0) * PPM), int((Y1 - y) * PPM)); k = int(max(1, r.exponential(2.2))); cv2.circle(L, c, k, (q, q * .8, q * .5), -1, cv2.LINE_AA)
+    for _ in range(420): x = r.uniform(-2.25, -.2); y = np.interp(x, [-2.2, -1.0, -.8, -.3], [.98, .50, .36, .27]) + r.normal(0, .085); q = float(r.uniform(.3, .9)); c = (int((x - X0) * PPM), int((Y1 - y) * PPM)); k = int(max(1, r.exponential(2.2))); cv2.circle(L, c, k, (q, q * .8, q * .5), -1, cv2.LINE_AA)
     os.makedirs(os.path.join(RAIZ, 'out', 'cap2'), exist_ok=True); cv2.imwrite(os.path.join(RAIZ, 'out', 'cap2', 'huellas.png'), (np.clip(L[..., ::-1] / 1.4, 0, 1) * 65535).astype(np.uint16))
     f = np.array([.35, .36, .37]); b = np.array([.16, .25, .36]); a = np.clip(L[..., :1], 0, 1); v = f * (1 - .35 * np.clip(L[..., 2:], 0, 1)) * (1 - a) + b * a * (.7 + .6 * np.clip(L[..., 1:2], 0, 1)); cv2.imwrite(os.path.join(RAIZ, 'out', 'cap2', 'huellas_vista.jpg'), cv2.resize((v.clip(0, 1) * 255).astype(np.uint8), None, fx=.6, fy=.6, interpolation=cv2.INTER_AREA))
     print('huellas', W, H)
