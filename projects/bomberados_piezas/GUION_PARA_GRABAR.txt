@@ -1,0 +1,51 @@
+«FALTAN TRES PIEZAS» — reducciones, bifurcaciones y adaptadores de Adrián (Notion «MARTES 29», 43ed785b-2d75-80eb-a977-fb2db03718f4,
+VIDEO 1). Molde de los virales («¿Serie o paralelo?» y «Este incendio tiene cabeza, cola… ¡y dedos!»; Javi, 24 dic): gancho con un
+peligro que se ve entero, frases cortas señalando (primero pasa, luego se nombra), pregunta ABIERTA al final (la respuesta va en el
+comentario fijado) y cierre con la venta. Contenido: SOLO la ficha (FUENTES.md). 92 palabras (≈ 35 s).
+Guion elegido el 26 dic entre 4 versiones, con 5 jueces (retención, jefe de dotación, espectador, jefe de dotación otra vez y oído).
+
+Voz: Danny (Relatable, Expressive and Warm, español peninsular) · Modelo: Eleven v3 · Estabilidad: Natural
+Pega el bloque ENTERO, DESDE LA PRIMERA LÍNEA, TAL CUAL. Lo que va entre corchetes no se lee; las MAYÚSCULAS son énfasis.
+Saca 2 o 3 tomas y mándamelas. Comprueba que la toma tiene la PRIMERA y la ÚLTIMA frase.
+Si dice raro «racor», escríbelo «racór».
+
+----- COPIAR DESDE AQUÍ (Eleven v3) -----
+[urgent, alarmed] ¡ARDE un piso! Pero a esta manguera le faltan TRES piezas.
+[tense] Sin ellas, el agua NO llega.
+[brisk, pointing] Primer hueco: una manguera GORDA y otra FINA.
+[confident] Distinto DIÁMETRO: reducción.
+[brisk] Segundo: igual de gordas… [surprised] ¡y NO enganchan!
+[confident] Distinto RACOR: adaptador.
+[building up] Tercero: UNA manguera y DOS fuegos.
+[confident] Entra una, salen dos: BIFURCACIÓN.
+[building up] Las tres puestas. [shouting, excited] ¡AGUA!
+[relieved] ¡Apagados! [alarmed] Pero la manguera vertical… ¡NO se suelta!
+[serious] Llena hasta arriba: la PRESIÓN bloquea el racor.
+[challenging] ¿Con CUÁL de las tres la vacías? [playful] ¡Comenta!
+[warm, confident] Élite Bomberos: todo el temario por setenta y cinco euros.
+[excited] ¡MÁNDASELO a quien oposite contigo!
+----- HASTA AQUÍ -----
+
+Si usas Multilingual v2, pega el mismo texto sin lo que va entre corchetes.
+
+GUION COMPLETO (voz y pantalla)
+Una sola escena y un dron que no para (sin cortes): de día, un bloque de pisos con toldos arde por una ventana y, abajo, arde un contenedor.
+Del camión sale una manguera hacia el edificio… cortada por tres huecos. Pocas palabras en pantalla, pegadas a la cosa.
+
+1. «¡Arde un piso! Pero a esta manguera le faltan tres piezas.»
+   PRIMER FOTOGRAMA, todo entero desde el dron: arriba el piso en llamas, abajo el camión y, en medio, la manguera con sus tres huecos (1, 2, 3).
+2. «Sin ellas, el agua no llega.»  El dron baja hacia el primer hueco; las llamas crecen al fondo.
+3. «Primer hueco: una manguera gorda y otra fina.»  Las dos puntas no casan: «70 mm» y «45 mm».
+4. «Distinto diámetro: reducción.»  Un bombero encaja la pieza. «REDUCCIÓN».
+5. «Segundo: igual de gordas… ¡y no enganchan!»  Las dos de 45, pero los enganches son distintos: «BARCELONA» y «STORZ».
+6. «Distinto racor: adaptador.»  La pieza tiene un enganche de cada tipo. «ADAPTADOR».
+7. «Tercero: una manguera y dos fuegos.»  Delante, dos mangueras vacías: una sube por la fachada, otra va al contenedor.
+8. «Entra una, salen dos: bifurcación.»  «BIFURCACIÓN», «45» y «25 + 25».
+9. «Las tres puestas. ¡Agua!»  Todo entero otra vez, ya sin huecos: la ola sale del camión, pasa por las tres piezas, se parte en dos y salen dos chorros.
+10. «¡Apagados! Pero la manguera vertical… ¡no se suelta!»  Vapor blanco. Al pie de la fachada, dos bomberos tiran del racor y no cede.
+11. «Llena hasta arriba: la presión bloquea el racor.»  La columna de agua empuja hacia abajo.
+12. «¿Con cuál de las tres la vacías? Comenta.»  Las tres piezas a la vista: A, bifurcación; B, adaptador; C, reducción.
+13. «Élite Bomberos: todo el temario por 75 euros.»
+14. «¡Mándaselo a quien oposite contigo!»
+
+Respuesta de la pregunta (comentario fijado, no va en el vídeo): la A, la bifurcación, que hace de VÁLVULA DE DESCARGA.
