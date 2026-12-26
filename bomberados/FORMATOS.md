@@ -37,7 +37,8 @@ quema) con las llamas simuladas de `hornear_fuego/`. Es el más real que tenemos
 
 **Las actualizaciones que se mantienen**: kit de realismo (cielo y materiales reales, personas con pelo y ojos que se mueven),
 la cámara Hermite de los álabes sin cortes, imagen nítida, nada atraviesa nada, subtítulos en y = 330 y rótulos fuera de
-y 250–420, 40 s como mucho (mejor menos) y voz al ≈ 1,09.
+y 250–420, 40 s como mucho (mejor menos). La voz, por su RITMO y no por un número fijo: 4,9–5,4 sílabas por segundo contando pausas
+(`ajustar_voz.py` lo dice al acabar). Suele salir con tempo ≈ 1,09; la toma del «Pavo real» ya venía así de rápida y se dejó al 1,0.
 
 ## Los demás formatos
 | # | Formato | Duración | Estructura | Render | Plantilla |

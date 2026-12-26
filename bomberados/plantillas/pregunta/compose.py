@@ -4383,6 +4383,19 @@ def main():
     print("vídeo →", dst)
 
 
+def solo_audio():
+    """--audio: rehace la voz y los efectos sobre el vídeo YA montado, sin tocar la imagen (≈ 15 s en vez de ≈ 4 min).
+    Solo vale si tiempos.json no ha cambiado: los subtítulos y la escena son los del vídeo montado."""
+    dst = os.path.join(PROJ, "out", os.path.basename(PROJ) + os.environ.get("SUFIJO", "") + ".mp4")
+    sfxp, tmp = os.path.join(PROJ, "out", "sfx.wav"), dst[:-4] + "_audio.mp4"
+    sfx_any(sfxp)
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", dst, "-i", AUDIO, "-i", sfxp, "-filter_complex", audio_filter(),
+                    "-map", "0:v", "-map", "[a]", "-c:v", "copy", "-c:a", "aac", "-b:a", "192k", "-ar", "48000", "-ac", "2",
+                    "-t", f"{N / FPS:.3f}", "-movflags", "+faststart", tmp], check=True)
+    os.replace(tmp, dst)
+    print("sonido nuevo en", dst)
+
+
 if __name__ == "__main__":
     if len(sys.argv) > 2 and sys.argv[2] == "--test":
         init()
@@ -4392,6 +4405,8 @@ if __name__ == "__main__":
             img = cv2.imread(os.path.join(PROJ, "out", "test", f"f{fi:05d}.jpg")).astype(np.float32) / 255
             SUBS.draw(img, t, 1)
             cv2.imwrite(os.path.join(PROJ, "out", "ctest", f"c{t:05.2f}.jpg"), (np.clip(img, 0, 1) * 255).astype(np.uint8))
+    elif len(sys.argv) > 2 and sys.argv[2] == "--audio":
+        solo_audio()
     elif len(sys.argv) > 2 and sys.argv[2] == "--sfx":
         os.makedirs(os.path.join(PROJ, "out"), exist_ok=True)
         sfx_any(os.path.join(PROJ, "out", "sfx.wav"))

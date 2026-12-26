@@ -134,10 +134,16 @@ def main():
     # hueco de la cuenta atrás: después de la frase COUNT_LINE (con un punto de anclaje a cada lado del hueco, para que
     # la interpolación no reparta el desplazamiento entre las palabras de antes)
     # «counts» ({nº de frase: s}): varias cuentas (p. ej. un concurso con 3 s tras cada pregunta); se meten en orden
+    def callado(a, b):                # el punto más callado entre el final de una frase (a) y el principio de la siguiente (b)
+        # antes iba siempre a 0,05 s del final: cortaba la cola de la última palabra y su soplido sonaba suelto después
+        i0, i1, w = int((a + 0.03) * SR), int((b - 0.05) * SR), int(0.03 * SR)
+        if i1 - i0 <= w:
+            return a + 0.05
+        return (i0 + int(np.argmin(np.convolve(x[i0:i1] ** 2, np.ones(w), "valid"))) + w / 2) / SR
     ko, kn = np.array(kp).T
     huecos = sorted(([(COUNT_LINE, COUNT)] if COUNT else []) + [(int(k), float(v)) for k, v in V.get("counts", {}).items()])
     for L, secs in huecos:
-        tc = lend[L] + 0.05
+        tc = callado(lend[L], lstart[L + 1] if L + 1 < len(lines) else lend[L])
         nc = float(np.interp(tc, ko, kn))
         ic = int(nc * SR)
         y = np.concatenate([y[:ic], np.zeros(int(secs * TEMPO * SR), np.float32), y[ic:]])
@@ -158,8 +164,12 @@ def main():
         out.append(dict(text=l, start=round(remap(lstart[L]), 3), end=round(remap(lend[L]), 3), words=ws))
     json.dump(out, open(os.path.join(ROOT, "tiempos.json"), "w"), ensure_ascii=False, indent=1)
     print(f"voz original {sp1 - lstart[0]:.2f}s → sin pausas largas {len(y) / SR:.2f}s → atempo {TEMPO} → {len(y) / SR / TEMPO:.2f}s")
+    print(f"ritmo final: {sum(syl(w) for _, w in sw) / (out[-1]['end'] - out[0]['start']):.2f} sílabas/s con pausas "
+          "(los dos virales, 4,9 y 5,3; «¡Ni una gota!», 5,4): el tempo se elige para quedar por ahí")
+    # a tempo 1 no se pasa por atempo: aunque no acelere, recoloca trocitos de la voz (hasta 5 ms) y a veces la solapa
+    tempo = ["-af", f"atempo={TEMPO:.4f}"] if abs(TEMPO - 1) > 1e-3 else []
     subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "f32le", "-ar", str(SR), "-ac", "1", "-i", "-",
-                    "-af", f"atempo={TEMPO:.4f}", "-c:a", "libmp3lame", "-b:a", "192k",
+                    *tempo, "-c:a", "libmp3lame", "-b:a", "192k",
                     os.path.join(ROOT, "assets", "voz.mp3")], input=y.tobytes(), check=True)
 
 
