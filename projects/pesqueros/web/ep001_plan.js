@@ -1,5 +1,5 @@
 // Episodio 001 · «El océano que no existía»: qué toma se ve en cada momento. 30 fotogramas por segundo; los tiempos salen de voz/ep001_tiempos.json
-export const FPS = 30, FIN = 1392, f = s => Math.round(s * 30);
+export const FPS = 30, FIN = 1410, f = s => Math.round(s * 30);
 export const TOMAS = [
   { k: 'gota', escena: 'gota', de: 0, a: f(3.06) },                                              // La gota cae y pinta el puerto
   { k: 'mapa', de: f(3.0), a: f(6.06) },                                                         // Nacen seis mares (2D: montaje)
@@ -12,11 +12,11 @@ export const TOMAS = [
   { k: 'logo', de: f(15.3), a: f(17.7) },                                                        // Cortinilla (2D)
   { k: 'vacio', escena: 'vacio', de: f(17.55), a: f(20.0) },                                     // Solo faltan… los pesqueros
   { k: 'nora', escena: 'nora', de: f(19.9), a: f(22.3) },                                        // Los pones tú
-  { k: 'nace', escena: 'nace', de: f(22.2), a: f(26.4) },                                        // Nace un barco
+  { k: 'nace', escena: 'nace', de: f(22.2), a: f(26.6) },                                        // Nace un barco
   { k: 'faro', escena: 'faro', de: f(26.3), a: f(29.68) },                                       // El faro trae dos más
-  { k: 'niebla', escena: 'niebla', de: f(29.5), a: f(34.8) },                                    // La Niebla se lleva dos
-  { k: 'cuentas', escena: 'cuentas', de: f(34.7), a: f(37.6) },                                  // Cero
+  { k: 'niebla', escena: 'niebla', de: f(29.5), a: f(34.9) },                                    // La Niebla se lleva dos
+  { k: 'cuentas', escena: 'cuentas', de: f(34.6), a: f(37.7) },                                  // Cero
   { k: 'subes', escena: 'subes', de: f(37.45), a: f(40.5) },                                     // ¿Subes?
-  { k: 'nombre', de: f(40.35), a: f(45.9) },                                                     // Sin nombre (2D sobre el mapa)
-  { k: 'cierre', de: f(45.55), a: FIN },                                                         // El color vuelve a la gota (la primera toma, al revés)
+  { k: 'nombre', de: f(40.3), a: f(46.5) },                                                     // Sin nombre (2D sobre el mapa)
+  { k: 'cierre', de: f(46.3), a: FIN },                                                         // El color vuelve a la gota (la primera toma, al revés)
 ];
