@@ -11,7 +11,7 @@ from montar import W, H, PX, D, FPS, N, en, suave, rad, ampliar
 O = os.path.join(RAIZ, 'out', 'cap2'); GR = ['pantalla', 'cuadro', 'fuera', 'cielo', 'piloto', 'techo', 'ambar']; DAT = np.load(os.path.join(O, 'datos.npz')) if os.path.exists(os.path.join(O, 'datos.npz')) else None
 A3 = lambda *v: np.array(v, np.float32); LUM = A3(.25, .60, .15); fr = lambda t: int(round(t * FPS)); PL = D['planos']; ISALE = fr(D['sale'])
 for p in PL: p['i0'], p['i1'] = fr(p['a']), min(N, fr(p['b']))
-VISTAS = dict(asiento=['asiento', 'broche'], alfombra=['alfombra', 'barro'], huellas=['huellas'], a=['a_ancha', 'a_cerca'], b=['b_ancha', 'b_cerca', 'b_vuelta'])
+VISTAS = dict(asiento=['asiento', 'broche'], alfombra=['alfombra', 'barro'], huellas=['suelo', 'arriba', 'huellas'], a=['a_ancha', 'a_cerca'], b=['b_ancha', 'b_cerca', 'b_vuelta'])
 def ss(a, b, x): x = np.clip((np.asarray(x, np.float32) - a) / (b - a), 0, 1); return x * x * (3 - 2 * x)
 def claves(f, q): t = f / FPS; return float(np.interp(t, [a for a, _ in q], [b for _, b in q]))
 
@@ -65,6 +65,7 @@ class Quieta:
         d = M.rayos(B, fov); o = np.asarray(ojo, float) - s.o; c = [d @ s.B[i] for i in range(3)]; oo = [o @ s.B[i] for i in range(3)]; z = None; mx = s.W / 2 + c[0] / c[2] * s.k - .5; my = s.H / 2 - c[1] / c[2] * s.k - .5; t = None
         for _ in range(3):
             zz = cv2.remap(s.zs, np.clip(mx, 0, s.W - 1).astype(np.float32), np.clip(my, 0, s.H - 1).astype(np.float32), cv2.INTER_LINEAR); t = (zz - oo[2]) / np.maximum(c[2], .05); Z = np.maximum(oo[2] + t * c[2], .05); mx = s.W / 2 + (oo[0] + t * c[0]) / Z * s.k - .5; my = s.H / 2 - (oo[1] + t * c[1]) / Z * s.k - .5
+        zf = cv2.remap(s.zs, np.clip(mx, 0, s.W - 1).astype(np.float32), np.clip(my, 0, s.H - 1).astype(np.float32), cv2.INTER_LINEAR); t = (zf - oo[2]) / np.maximum(c[2], .05)          # la distancia es la del punto que se pinta (en los bordes, lo que se destapa es del fondo)
         if resp and s.dis is not None: q, e = s.dis; v = cv2.remap(q, (mx / e).astype(np.float32), (my / e).astype(np.float32), cv2.INTER_LINEAR, borderMode=cv2.BORDER_CONSTANT); mx, my = mx - v[..., 0] * resp, my - v[..., 1] * resp
         return ampliar(mx), ampliar(my), ampliar(t)
 _qt = {}
@@ -167,7 +168,7 @@ def cristal(f, im, z, ojo, B, fov, w, foco):
     for _ in range(6): P = [ojo[i] + d[..., i] * t for i in range(3)]; F = P[0] - X(P[1], P[2]); dF = d[..., 0] - (c[1] + 2 * c[3] * P[1] + c[5] * P[2]) * d[..., 1] - (c[2] + 2 * c[4] * P[2] + c[5] * P[1]) * d[..., 2]; t = np.clip(t - F / np.where(np.abs(dF) < .05, .05, dF), .02, 6)
     y, zz = ojo[1] + d[..., 1] * t, ojo[2] + d[..., 2] * t; ok = (d[..., 0] > .02).astype(np.float32); mx, my = (y - Y0) * ESC, C.h - (zz - Z0) * ESC * CO26; m = cv2.remap(C.m, mx.astype(np.float32), my.astype(np.float32), cv2.INTER_LINEAR) * ok
     if m.max() < .02: return im
-    MX, MY, T_ = ampliar(mx), ampliar(my), ampliar(t); m = (ampliar(m) * ss(.045, .075, z - T_)).clip(0, 1); m = ss(.22, .78, cv2.GaussianBlur(m.astype(np.float32), (0, 0), 2.2)); L = C.lienzo(f / FPS); k = H / 2 / math.tan(rad(fov) / 2); foco = float(np.clip(foco, 0, 1)); td = en('techo', f)
+    MX, MY, T_ = ampliar(mx), ampliar(my), ampliar(t); m = (ampliar(m) * ss(.045, .075, z - T_)).clip(0, 1); foco = float(np.clip(foco, 0, 1)); m = ss(.22, .78, cv2.GaussianBlur(m.astype(np.float32), (0, 0), 2.2 + 3.6 * min(1, foco * 2.5) * (ojo[1] > .05 and fov > 34))); L = C.lienzo(f / FPS); k = H / 2 / math.tan(rad(fov) / 2); td = en('techo', f)
     # lo de dentro, desenfocado cuando los ojos están en el cristal
     if foco > .03: s_ = .0040 * k * foco; q = cv2.resize(im, None, fx=.5, fy=.5, interpolation=cv2.INTER_AREA); q = cv2.resize(cv2.GaussianBlur(q, (0, 0), max(.4, s_ / 2)), (W, H), interpolation=cv2.INTER_LINEAR); im = im * (1 - m[..., None] * min(1, foco * 2)) + q * m[..., None] * min(1, foco * 2)
     if ojo[1] > .05 and f / FPS > D['vuelta']: im = im * (1 - (m * .86 * foco)[..., None])
@@ -189,12 +190,13 @@ def reflejo(f, ojo, d, C, y, zz, w, foco, k):
     if q > .003:
         x, z_, del_ = plano(ELLA_P); t = M.dibujo('c2_reflejo')
         if 'c2' not in _er or abs(_er['c2'][0] - w['amb']) > .04: L = t.pintar(dict(pantalla=np.zeros(3), cuadro=np.zeros(3), fuera=np.array([.55, .70, .95]), cielo=np.zeros(3), piloto=np.array([2.6, .95, .10]) * (.12 + .5 * w['amb'])), tela=(.62, .70, .84)); v = np.percentile(L[..., :3].max(-1)[L[..., 3] > .5], 96) + 1e-6; E_ = M.espectro(L, t.W / 1000, 1., (.75, 1.10), .30); _er['c2'] = (w['amb'], np.dstack([L[..., :3] / v * .30 + E_[..., :3] * 1.05, np.maximum(L[..., 3] * .90, E_[..., 3])]).astype(np.float32))
-        L = _er['c2'][1]; kd = t.H / 2 / math.tan(rad(t.c['fov']) / 2); di = 1.03; cx, cy = t.W * .47, t.H * .30; G = cv2.remap(L, (cx - x / di * kd).astype(np.float32), (cy - z_ / di * kd).astype(np.float32), cv2.INTER_LINEAR, borderMode=cv2.BORDER_CONSTANT) * (del_ * q * ss(-.62, -.34, z_))[..., None].astype(np.float32); o_ = o_ * (1 - G[..., 3:].clip(0, 1)) + G[..., :3] * .20
-    x, z_, del_ = plano((ojo[0] - .03, ojo[1], ojo[2])); tu = silueta(x / .88, z_ / .88) * del_; bor = np.clip(tu - cv2.GaussianBlur(tu.astype(np.float32), (0, 0), 4), 0, 1); o_ = o_ * (1 - .97 * tu[..., None]) + (bor * (.25 + 1.6 * w['amb']))[..., None] * A3(.0105, .0042, .0012)
+        L = _er['c2'][1]; kd = t.H / 2 / math.tan(rad(t.c['fov']) / 2); di = 1.03; cx, cy = t.W * .47, t.H * .30; G = cv2.remap(L, (cx - x / di * kd).astype(np.float32), (cy - z_ / di * kd).astype(np.float32), cv2.INTER_LINEAR, borderMode=cv2.BORDER_CONSTANT) * (del_ * q * ss(-.62, -.34, z_))[..., None].astype(np.float32); o_ = o_ * (1 - G[..., 3:].clip(0, 1)) + G[..., :3] * .26
+    x, z_, del_ = plano((ojo[0] - .03, ojo[1], ojo[2])); tu = silueta(x / .88, (z_ + .115) / .88) * del_; bor = np.clip(tu - cv2.GaussianBlur(tu.astype(np.float32), (0, 0), 4), 0, 1); o_ = o_ * (1 - .97 * tu[..., None]) + (bor * (.25 + 1.6 * w['amb']))[..., None] * A3(.0105, .0042, .0012)
     s_ = .0030 * k / PX * (1 - foco); o_ = cv2.GaussianBlur(o_.astype(np.float32), (0, 0), s_) if s_ > .4 else o_; return ampliar(o_)
 def silueta(x, z):
-    """Cabeza, cuello y hombros de un hombre visto de frente (metros, con el cero en los ojos)."""
-    ca = np.hypot(x / .079, (z - .004) / np.where(z > 0, .118, .124)) - 1; an = np.arctan2(x, z); pe = (.0016 * np.sin(an * 17 + 1) + .0013 * np.sin(an * 41 + 2) + .0010 * np.sin(an * 73)) * ss(.0, .05, z); ca = ca * .085 - pe; cu = np.maximum(np.abs(x) - .058 - np.clip(-z - .13, 0, 1) * .35, z + .06); ho = np.maximum(z + .185 + 1.9 * np.maximum(np.abs(x) - .05, 0) ** 1.6, np.abs(x) - .235); m = np.stack([ca, cu, ho]); q = m.min(0); dd = q - .012 * np.log(np.exp(-(m - q) / .012).sum(0)); return ss(.004, -.004, dd)
+    """Cabeza con orejas y pelo corto, cuello y hombros de un hombre visto de frente (metros, con el cero en los ojos)."""
+    an = np.arctan2(x, z); pe = (.0014 * np.sin(an * 11 + 1) + .0008 * np.sin(an * 29 + 2) + .0006 * np.sin(an * 67 + 5 * np.sin(an * 5))) * ss(.02, .08, z); ab = np.abs(x); ca = (np.hypot(x / (.076 - .10 * np.clip(-z - .045, 0, .09)), (z - .004) / .121) - 1) * .080 - pe; ore = (np.hypot((ab - .078) / .010, (z + .014) / .031) - 1) * .012; cu = np.maximum(ab - .052 - np.clip(-z - .135, 0, 1) * .42, z + .06)
+    ho = np.maximum(z + .186 + 1.9 * np.maximum(ab - .05, 0) ** 1.6, ab - .235); m = np.stack([ca, ore, cu, ho]); q = m.min(0); dd = q - .006 * np.log(np.exp(-(m - q) / .006).sum(0)); return ss(.004, -.004, dd)
 _er = {}; ELLA_P = np.array([-1.62, -.125, 1.425])
 def X_(c, y, z): return c[0] + c[1] * y + c[2] * z + c[3] * y * y + c[4] * z * z + c[5] * y * z
 # cuándo se la ve (tres veces, medio segundo, y solo mientras giras la cabeza): en la cuneta, al rodear el coche · por la ventanilla, al cerrar de un portazo · detrás de ti, en un golpe de luz naranja

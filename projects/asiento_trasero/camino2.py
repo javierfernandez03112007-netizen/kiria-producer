@@ -24,6 +24,7 @@ VISTAS = {
     'portada': dict(**hacia((-1.80, 1.02, 1.50), (-.47, .74, .93)), alab=-3, fov=44, td=0, res=(1080, 1920)),          # la ventanilla mojada, recién cerrada: solo para la portada
     # dos pasos más atrás: las huellas entran en el coche
     'huellas': dict(**hacia(C4, (-1.10, .68, .42)), fov=74, td=68, res=(1080, 1920)),
+    'suelo': dict(**hacia(C4, (-1.70, .82, .0)), fov=72, td=68, res=(1080, 1920)), 'arriba': dict(**hacia(C4, (-.52, .66, .95)), fov=74, td=68, res=(1080, 1920)),          # lo que se sale de «huellas» por abajo y por arriba
     # ventanilla de delante: donde te paras (a) y un paso después (b); la pantalla de cerca, con la cabeza ladeada para verla derecha
     'a_ancha': dict(**hacia(C3A, PANT), fov=58, res=(1080, 1920)), 'a_cerca': dict(**hacia(C3A, PANT), alab=ROL_A, fov=20, res=(1080, 1920)),
     'b_ancha': dict(ojo=C3B, guin=-70., cab=-17., fov=96, res=(1080, 1920)), 'b_cerca': dict(**hacia(C3B, PANT), alab=ROL_B, fov=20, res=(1080, 1920)),
