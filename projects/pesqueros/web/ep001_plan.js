@@ -1,5 +1,5 @@
 // Episodio 001 · «El océano que no existía»: qué toma se ve en cada momento. 30 fotogramas por segundo; los tiempos salen de voz/ep001_tiempos.json
-export const FPS = 30, FIN = 1410, f = s => Math.round(s * 30);
+export const FPS = 30, FIN = 1426, f = s => Math.round(s * 30);
 export const TOMAS = [
   { k: 'gota', escena: 'gota', de: 0, a: f(3.06) },                                              // La gota cae y pinta el puerto
   { k: 'mapa', de: f(3.0), a: f(6.06) },                                                         // Nacen seis mares (2D: montaje)
@@ -17,6 +17,6 @@ export const TOMAS = [
   { k: 'niebla', escena: 'niebla', de: f(29.5), a: f(34.9) },                                    // La Niebla se lleva dos
   { k: 'cuentas', escena: 'cuentas', de: f(34.6), a: f(37.7) },                                  // Cero
   { k: 'subes', escena: 'subes', de: f(37.45), a: f(40.5) },                                     // ¿Subes?
-  { k: 'nombre', de: f(40.3), a: f(46.5) },                                                     // Sin nombre (2D sobre el mapa)
-  { k: 'cierre', de: f(46.3), a: FIN },                                                         // El color vuelve a la gota (la primera toma, al revés)
+  { k: 'nombre', de: f(40.3), a: f(47.2) },                                                     // Sin nombre (2D sobre el mapa)
+  { k: 'cierre', de: f(46.7), a: FIN },                                                         // El color vuelve a la gota (la primera toma, al revés)
 ];

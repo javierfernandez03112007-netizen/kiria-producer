@@ -1,5 +1,5 @@
 """Orquesta de bolsillo: notas escritas en segundos → fluidsynth (banco MuseScore General, licencia MIT) → matriz estéreo. Y los efectos de mar hechos con números. Todo original, sin derechos de nadie."""
-import os, struct, subprocess, tempfile, warnings
+import hashlib, os, struct, subprocess, tempfile, time, warnings
 import numpy as np
 from scipy.io import wavfile
 from scipy.signal import butter, fftconvolve, sosfilt
@@ -14,7 +14,11 @@ def nota(n):
 
 def toca(voces, dur):
     """voces: {nombre: (instrumento o 'bateria', [(t, nota, dura, fuerza 0-1), …])} → {nombre: audio}. Cada voz por separado, para mezclarlas."""
-    sal = {}
+    sal = {}; memo = os.environ.get('VOCES')        # carpeta donde guardar las voces ya tocadas: al retocar la partitura solo se repite lo que cambia
+    ruta = {k: memo and f'{memo}/{k}_{hashlib.md5(repr((INST.get(q[0]), q[1], dur)).encode()).hexdigest()[:12]}.npy' for k, q in voces.items()}
+    for k in list(voces):
+        if ruta[k] and os.path.exists(ruta[k]): sal[k] = np.load(ruta[k]).astype(np.float32)
+    voces = {k: q for k, q in voces.items() if k not in sal}
     with tempfile.TemporaryDirectory() as d:
         P = []
         for k, (ins, N) in voces.items():
@@ -31,12 +35,14 @@ def toca(voces, dur):
                 tr += v + b
             tr = b'\x00\xff\x51\x03' + struct.pack('>I', 500000)[1:] + tr + b'\x00\xff\x2f\x00'
             open(f'{d}/{k}.mid', 'wb').write(b'MThd' + struct.pack('>IHHH', 6, 0, 1, 500) + b'MTrk' + struct.pack('>I', len(tr)) + tr)
+            while sum(q.poll() is None for _, q in P) >= 4: time.sleep(.02)        # de cuatro en cuatro: cada una carga el banco entero en memoria
             P.append((k, subprocess.Popen(['fluidsynth', '-ni', '-q', '-r', str(SR), '-g', '0.6', '-R', '0', '-C', '0', '-F', f'{d}/{k}.wav', SF, f'{d}/{k}.mid'], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)))
         for k, p in P:
             p.wait()
             with warnings.catch_warnings():
                 warnings.simplefilter('ignore'); x = wavfile.read(f'{d}/{k}.wav')[1].astype(np.float32) / 32768
             n = int(dur * SR); x = x[:n]; sal[k] = np.pad(x, ((0, n - len(x)), (0, 0)))
+            if ruta[k]: np.save(ruta[k], sal[k].astype(np.float16))
     return sal
 
 

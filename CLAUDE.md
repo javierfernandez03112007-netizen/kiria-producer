@@ -30,6 +30,8 @@ tanda); plantilla `projects/armadura/ia/`.
 **Serie de miedo en primera persona (25-12): `projects/asiento_trasero/METODO.md`** — una sola toma con los ojos del que conduce, interior calculado una vez con cada luz por separado (Blender) y
 carretera de noche en three.js; guiones de los 5 capítulos en `projects/asiento_trasero/guion.txt`. **Personaje propio dibujado** (Lucía, anime de terror con la luz real del coche): sección «Lucía» del mismo METODO.md.
 
+**Pesqueros al poder (26-12): `projects/pesqueros/METODO.md`** — serie animada propia (un mar que crece con los seguidores): motor 3D de dibujo animado, letras, música y registro de barcos; antes de un episodio nuevo, leerlo junto con `ENCARGO.md`.
+
 **Música original** (sin derechos, compuesta en código y encajada en los golpes): `engine/MUSICA.md`; `engine/oidos.py` puntúa versiones, porque la máquina no oye.
 
 Sección **Bomberados** (vídeos para la marca, estructuras propias): antes de cualquier vídeo de Bomberados lee

@@ -1214,6 +1214,15 @@ datos oficiales, respuesta al final y pregunta de bando al cierre («¿abogado o
   **Pasada de prueba de las tres escenas (25-11, 17:50 UTC; 1/4 de tamaño, 30 fps, ≈ 6 min cada una con el equipo libre)**: sin errores; los únicos picos
   de continuidad están en los cambios de objeto o de rótulo y el último fotograma casa con el primero en las tres (Vox 7,4 frente a 7,3; PP 3,8 frente a
   4,2; Frente Amplio 3,7 frente a 3,3).
+## Pesqueros al poder (serie propia, desde el 26-12-2026)
+Serie animada para TikTok e Instagram: un mar gigante que crece con los seguidores (encargo de Javi, literal, en `projects/pesqueros/ENCARGO.md`; método en `projects/pesqueros/METODO.md`). Reglas: 10 seguidores nuevos = 1 barco ·
+100 likes en Instagram = +2 · 100 likes en TikTok = −2 · 10 tripulantes por barco; cifras siempre del registro (`registro/motor.js`), nunca a mano.
+- **Episodio 001 hecho y entregado el 26-12** (47,5 s, sobre su voz): `out/5_episodio_001/pesqueros_al_poder_ep001.mp4`; se rehace con `bash hacer_ep001.sh <carpeta>`. Textos para publicar en `cuaderno/contenido.js` (`EPISODIOS[0]`).
+- **Cuaderno privado** (mapa, barcos, registro, episodios, votos, textos): https://claude.ai/artifact/CbnBKxDGfnpptzyfRB59Uo — se actualiza desde `cuaderno/` con `arma.sh` y `publish_files`.
+- Por decidir (Javi): cuentas nuevas o las de siempre; comprobar que @pesquerosalpoder está libre en las dos redes. Para el episodio 002 hacen falta sus cifras reales de seguidores y likes y el nombre más votado del océano.
+- 👤 Javi: «no me mandes fotos para descargar sino lo típico que a veces me muestras fotos del proceso… quiero que lo hagas en un vídeo para hacer una serie».
+- «Asiento trasero», capítulo 2: entregado el 26-12; Javi no ha dicho nada todavía. Los capítulos 3–5 esperan la votación A/B y su voz.
+
 ## Próximas ideas
 -3. **Serie de miedo e intriga por capítulos (Javi, 25-12-2026: «más temeroso, que dé miedo e intriga, mucha intriga… una serie de x capítulos que enganchen
    mucho mucho»)**. Tres propuestas (elige él); 5 capítulos de 35–45 s, uno por noche, cada uno acaba en el susto sin resolver y el siguiente empieza donde acabó
