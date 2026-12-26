@@ -190,7 +190,7 @@ def pregunta():
 
 
 ADIOS = 1166 / FPS                                            # el fotograma en que desaparece del arcén (web/carretera.js)
-PER_L, FASE_L = 1.62, .35; RAYOS = D.get('rayos') or [0, 0]; R0, R1 = [round(t * FPS) for t in RAYOS]
+PER_L, FASE_L = 1.62, .35; RAYOS = (list(D.get('rayos') or []) + [0, 0])[:2]; R0, R1 = [round(t * FPS) for t in RAYOS]
 
 
 def voz():

@@ -17,6 +17,10 @@ eco = lambda x, c=2.4, m=.65, s=3000., g=140.: X.sala(x, c, m, sorda=s, grave=g)
 def golpe_grave(f0=38, f1=60, tau=.16, d=.6, ata=.004): q = q_(d); return np.sin(2 * np.pi * (f0 * q + f1 * .055 * (1 - np.exp(-q / .055)))) * np.exp(-q / tau) * np.minimum(1, q / ata)
 def soplo(d, f0, f1, k=1.6): n = int(d * SR); return bp(ruido(n), f0, f1, 1) * np.sin(np.pi * np.linspace(0, 1, n)) ** k
 def gota(f=820., g=1.): q = q_(.09); return (np.sin(2 * np.pi * (f * q + 9000 * q * q)) * np.exp(-q / .016) + .35 * np.sin(2 * np.pi * (f * 1.9 * q + 14000 * q * q)) * np.exp(-q / .007)) * g
+def pisada(k=1.):
+    """Un pie mojado y descalzo que se apoya en el cristal: la puerta que lo acusa, el cristal, la palmada de la piel y el chirrido corto al asentarse."""
+    o = np.zeros((int(1.1 * SR), 2)); n = int(.06 * SR); poner(o, golpe_grave(58 * k, 52, .085, .36, .002), 0, .55, .45); poner(o, reson((212 * k, 371 * k, 655 * k, 1130 * k), (.050, .032, .017, .010), (1, .6, .35, .25), int(.25 * SR)), .002, .50, .5); poner(o, bp(ruido(n), 480, 3600, 1) * np.exp(-np.arange(n) / SR / .012), 0, .80, .5)
+    d = .19; q = q_(d); f = 1180 * k * 2 ** np.interp(q / d, [0, .35, 1], [0, .42, .10]); x = np.tanh(3 * np.sin(2 * np.pi * np.cumsum(f) / SR)) * (.6 + .4 * np.sin(2 * np.pi * 57 * q)) * np.sin(np.pi * q / d) ** .7; poner(o, bp(x, 850, 5200, 1), .085, .075, .5); return cabina(o, .5, 7500)
 def cerradura(g=1.): o = np.zeros((int(.4 * SR), 2)); n = int(.25 * SR); poner(o, reson((310, 780, 1650, 3300), (.016, .010, .007, .004), (1, .9, .6, .4), n) + bp(ruido(n) * np.exp(-np.arange(n) / SR / .004), 700, 7000, 1) * .9, 0, g); poner(o, reson((190, 520, 1240), (.020, .012, .006), (1, .7, .4), n), .055, g * .8); return o
 
 
@@ -62,6 +66,7 @@ def sucesos():
     for t, d, c, g in ((D['resp0'] - .05, .80, ((0, .3, .7, 1), (14, 40, 26, 10)), .36), (D['resp0'] + D['presp'] - .05, .70, ((0, .4, 1), (16, 36, 12)), .22)): poner(o, cabina(pan(crujido(d, c, (232, 410, 760, 1420), .011) + .35 * crujido(d, c, (520, 980, 1750, 2900), .006), .45), .5, 6000), t, g)          # el cuero cruje cuando la correa se hincha
     for f, dt, g in ((659.3, 0, .15), (987.8, .16, .16)): poner(o, cabina(pan(ding(f, .7), .1), .4, 7000), S[3] + .10 + dt, g)                                                                                                    # se enciende la A
     poner(o, golpe_grave(30, 34, .22, 1.0, .012), BOCA - .02, .75); poner(o, soplo(.55, 70, 420, 1.2), BOCA - .20, .60)                                                                                                           # la presión en los oídos al cruzar la boca
+    poner(o, pisada(1.), D['pie1'] - .012, .80); poner(o, pisada(.90), D['pie2'] - .012, .70); poner(o, cabina(pan(soplo(1.5, 300, 1250, 1.1), .6), .5, 5000), E[13] - .42, .17)          # dos pies en el cristal; y antes, un aliento que lo empaña
     for t0, d, g in ((E[6] + .10, .9, .12), (E[12] - .10, .8, .10), (S[18] + .35, .9, .13), (E[29] + .10, .8, .13)): poner(o, soplo(d, 520, 2100), t0, g)                                                                          # tu respiración
     return o
 
@@ -91,6 +96,8 @@ def pantalla():
     o = np.zeros((N, 2)); tic = lambda f, d=.10: (np.sin(2 * np.pi * f * q_(d)) + .3 * np.sin(4 * np.pi * f * q_(d))) * np.exp(-q_(d) / .022) * np.minimum(1, q_(d) / .002)
     for t, f in ((LIN, 1046), (LIN + .09, 1175), (COC, 1175), (COC + .09, 1318), (PER, 1568), (PER + .10, 1760)): poner(o, tic(f), t, .20, .1)
     for t in (S[22] + .04, S[23], S[24], S[25]): poner(o, tic(1318), t, .15, .1)
+    q = q_(1.7); poner(o, (np.sin(2 * np.pi * 784 * q) + .4 * np.sin(2 * np.pi * 1176 * q)) * np.exp(-q / .42) * np.minimum(1, q / .004), D['dib_t'], .13, .05); poner(o, soplo(1.9, 520, 2900, 1.3), D['dib_t'] + .02, .085, .05)          # el barrido que dibuja la carretera
+    for i in range(7): poner(o, tic(880 * 2 ** (i / 12), .06), D['dib_t'] + 1.35 + .16 * i, .075, .1)                                               # y las paredes, una a una
     r = ruido(); k = int(SR / 5200); zu = np.repeat(r[::k], k)[:N]; por = np.repeat(rng.random(N // 1900 + 1), 1900)[:N] > .42; g = sum(np.clip(1 - np.abs(T - t) / d, 0, 1) for t, d in ((PER + .02, .18), (DENTRO + .06, .22))); o += pan((np.sin(2 * np.pi * 100 * T) * .25 + np.sign(np.sin(2 * np.pi * 50 * T)) * .12 + zu * .16) * g * por * .60, .1)
     pi = np.sin(2 * np.pi * 2090 * q_(.075)) * np.minimum(1, q_(.075) / .002) * np.minimum(1, (.075 - q_(.075)) / .004); t = S[25] + .12          # «justo detrás de ti»: a treinta centímetros, y ahí se queda
     while t < S[30] - .30: hueco = any(E[k_] - .02 < t < S[k_ + 1] - .02 for k_ in range(25, 29)); poner(o, pi, t, .17 if hueco or t < S[25] + 1.2 else .085, .1); t += .36
@@ -114,7 +121,8 @@ def terror():
     poner(su, eco(X.susurro(.9, 5.6, 12), .9, .30, 5200), ELLA0 + .05, .26, .7)                                                                      # al pasar a su lado
     poner(o, X.viento(2.6, 330., semilla=9), BOCA + .02, .17)                                                                                         # el aire del túnel aúlla al entrar
     poner(o, eco(X.piano(65.4, 4.) + .8 * X.piano(69.3, 4.), 3., .40), E[10] + .02, .22)                                                              # «Nadie.» … dos teclas de abajo, pegadas
-    x = X.subida(.90, 349.2); poner(o, x, L3 - .90, .20); poner(o, eco(X.bum(), 2.4, .45, 900, 40), L3, .32); poner(o, eco(X.violines(1.2, 1864.), 1.9, .45), L3 + .02, .30)          # la tercera luz, y el cristal
+    poner(o, eco(X.bum(1.5), 1.8, .40, 900, 40), L3, .20)                                                                                              # la tercera luz, y el cristal que se empaña
+    x = X.subida(.80, 349.2); poner(o, x, D['pie1'] - .80, .20); poner(o, eco(X.bum(), 2.4, .45, 900, 40), D['pie1'], .34); poner(o, eco(X.violines(1.05, 1864.), 1.6, .42), D['pie1'] + .02, .27)          # el primer pie, en el silencio
     poner(o, eco(X.unas(.62), 1.2, .35, 6000), E[16] + .02, .12, .45)                                                                                 # «dos huellas»: algo resbala por el cristal
     poner(o, eco(X.caja(X.VALS[:9], .34, 1.085, -34., 1.3), 1.5, .25, 5200, 300), E[17] + .02, .17)                                                   # descalzos: el vals de tu radio, en una caja de música que se queda sin cuerda
     poner(o, eco(X.piano(58.27, 3.) + .8 * X.piano(61.7, 3.), 2.6, .40), E[22] + .02, .22)                                                            # «dibuja a una.»

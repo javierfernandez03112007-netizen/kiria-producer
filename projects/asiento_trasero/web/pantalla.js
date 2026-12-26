@@ -27,9 +27,9 @@ try {
   const pie = new THREE.Mesh(geo.ella_pie, mp), ella = new THREE.Mesh(geo.ella, md), tu = new THREE.Mesh(geo.tu, mt); esc.add(pie, ella, tu); pie.matrixAutoUpdate = false;
 
   // ---------------------------------------------------------------- el suelo, las líneas, la sombra, los aros y las ondas del sensor
-  const U = { uS: { value: 0 }, uLin: { value: 0 }, uT: { value: 0 }, uAro: { value: new THREE.Vector4(-.32, 2.70, .40, 0) }, uCol: { value: new THREE.Color(.05, .30, 1.) }, uVac: { value: 0 }, uOnda: { value: 1 }, uPer: { value: 0 } };
+  const U = { uS: { value: 0 }, uLin: { value: 0 }, uT: { value: 0 }, uAro: { value: new THREE.Vector4(-.32, 2.70, .40, 0) }, uCol: { value: new THREE.Color(.05, .30, 1.) }, uVac: { value: 0 }, uOnda: { value: 1 }, uPer: { value: 0 }, uDib: { value: 999 } };
   const suelo = new THREE.Mesh(new THREE.PlaneGeometry(90, 160).translate(0, -30, 0), new THREE.ShaderMaterial({ uniforms: U, vertexShader: `varying vec3 vP; void main(){ vP = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }`, fragmentShader: `
-    uniform float uS, uLin, uT, uVac, uOnda, uPer; uniform vec4 uAro; uniform vec3 uCol; varying vec3 vP;
+    uniform float uS, uLin, uT, uVac, uOnda, uPer, uDib; uniform vec4 uAro; uniform vec3 uCol; varying vec3 vP;
     float raya(float v, float w){ float h = fwidth(v) * .75; return smoothstep(w * .5 + h, w * .5 - h, abs(v)) * min(1., w / (h * 2.) + .35); }
     void main(){ float x = vP.x, y = vP.y, r = length(vP.xy - vec2(0., -.5)), lej = exp(-max(0., -y - 4.) / 17.) * smoothstep(17., 6., y); float s = uS - y;                    // s crece hacia delante (−y)
       float via = smoothstep(-3.16, -3.10, x) * smoothstep(6.66, 6.60, x); vec3 c = vec3(.0040, .0058, .0095) * lej; c += via * vec3(.0088, .0118, .0180) * lej;
@@ -40,6 +40,7 @@ try {
       float q = length(max(abs(vP.xy) - vec2(.9, 2.4), 0.)); for (int k = 0; k < 2; k++) { float a = fract(uT * .55 + float(k) * .5); c += exp(-pow((q - a * 5.2) / .06, 2.)) * pow(1. - a, 1.5) * .10 * uOnda * vec3(.30, .70, 1.) * step(.02, q); }
       float d = length(vP.xy - uAro.xy), h = fwidth(d), an = atan(vP.y - uAro.y, vP.x - uAro.x); float a = smoothstep(.028 + h, .028 - h, abs(d - uAro.z)); c = mix(c, uCol * 1.5, a * uAro.w); c += smoothstep(uAro.z, uAro.z - .02, d) * uCol * .16 * uAro.w; c += exp(-max(0., d - uAro.z) / .22) * step(uAro.z, d) * uCol * .10 * uAro.w;
       float va = smoothstep(.022 + h, .022 - h, abs(d - uAro.z)) * step(.5, fract(an * 14. / 6.2832 + uT * .25)); c = mix(c, vec3(.62, .70, .80), va * uVac);
+      float dr = length((vP.xy - vec2(0., .2)) * vec2(1., .62)); c *= smoothstep(uDib, uDib - .9, dr); c += (exp(-pow((dr - uDib) / .10, 2.)) * 1.1 + exp(-max(0., uDib - dr) / 1.1) * step(dr, uDib) * .16) * vec3(.10, .42, 1.) * smoothstep(48., 20., uDib) * smoothstep(1.7, 2.6, uDib);          // el sensor barre y va dibujando el suelo
       gl_FragColor = vec4(c + vec3(.0022, .0034, .0060), 1.);
       #include <tonemapping_fragment>
       #include <colorspace_fragment>
@@ -74,7 +75,8 @@ try {
     ella.visible = tu.visible = k >= .60; md.opacity = 1; md.emissiveIntensity = .35 + .45 * Math.exp(-Math.max(0, dt) * 2.2) + .12 * Math.sin(t * 7); uCor.value = dt < 0 ? 9 : li(1.9, -1.7, su(0, .42, dt)); uAbre.value = dt < 0 ? 0 : 1 - su(.36, .6, dt);
     // la carretera
     U.uS.value = s; U.uT.value = t; U.uLin.value = en('v_lin', t); U.uAro.value.set(P0[0], P0[1] + .02, .40 + .03 * Math.sin(t * 5), ap * (1 - su(.0, .22, k))); U.uCol.value.setRGB(.05, .30, 1.); U.uVac.value = en('casi', t) * (1 - su(0, .3, dt)) * (.55 + .45 * Math.sin(t * 9)); U.uOnda.value = 1 - .6 * k;
-    const p = 6, i0 = Math.floor(s / p); let j = 0; const T = new THREE.Matrix4(), cz = new THREE.Color(); for (let i = i0 - 2; j < NA; i++, j++) { const y = s - i * p; T.makeTranslation(0, y, 0); arcos.setMatrixAt(j, T); const lu = i * p < D.boca ? 0 : su(o[1] - 1.0, o[1] - 3.5, y) * Math.exp(-Math.max(0, -y) / 26); arcos.setColorAt(j, cz.setRGB(lu, lu, lu)); } arcos.instanceMatrix.needsUpdate = true; arcos.instanceColor.needsUpdate = true; ma.opacity = .85 * (1 - su(.0, .35, k)); arcos.visible = ma.opacity > .01; ma.blending = THREE.AdditiveBlending;
+    const d1 = en('dib', t), d2 = en('dib2', t), R2 = 1 + 40 * d2 ** 1.8; U.uDib.value = d1 >= 1 ? 999 : 1.7 + 46 * d1 ** 2.1;
+    const p = 6, i0 = Math.floor(s / p); let j = 0; const T = new THREE.Matrix4(), cz = new THREE.Color(); for (let i = i0 - 2; j < NA; i++, j++) { const y = s - i * p; T.makeTranslation(0, y, 0); arcos.setMatrixAt(j, T); const da = Math.abs(y) * .62, lu = i * p < D.boca || d2 <= 0 ? 0 : su(o[1] - 1.0, o[1] - 3.5, y) * Math.exp(-Math.max(0, -y) / 26) * (su(R2, R2 - 3, da) + 2.2 * Math.exp(-(((da - R2 + 1.5) / 1.6) ** 2)) * (d2 < 1)); arcos.setColorAt(j, cz.setRGB(lu, lu, lu)); } arcos.instanceMatrix.needsUpdate = true; arcos.instanceColor.needsUpdate = true; ma.opacity = .85 * (1 - su(.0, .35, k)); arcos.visible = ma.opacity > .01; ma.blending = THREE.AdditiveBlending;
     // los otros coches, por el carril contrario
     otros.forEach((g, i) => { const y = (t - D.cruce_t - i * .46) * 38, v = su(-46, -30, y); g.position.set(3.5, y, 0); g.visible = y > -46 && y < 16; for (const m of Object.values(g.userData.m)) m.opacity = v; });
     suelo.position.x = -lat * .0; ren.render(esc, cam);

@@ -55,7 +55,7 @@ M = [(S[3] - .40, .44, PANT, 30), (S[3] + .08, max(1.2, S[4] - S[3] - .3), (29.6
      (S[7] - .42, .48, ESP, 47),
      (S[18] + .02, .50, PANT, 32), (S[19] + .16, 1.1, PANT, 21), (S[20] + .4, 1.6, (29.3, -24.2), 18.6),
      (LIN - .22, .50, (29.0, -24.6), 16.5), (COC - .16, .50, (28.1, -23.9), 15.5), (PER - .24, .55, (29.6, -24.3), 15.5), (S[22] - .10, 1.0, (29.7, -24.6), 17.6), (S[23] - .1, 1.3, (30.0, -24.75), 15.4), (S[25] - .12, 1.2, (29.6, -24.6), 16.6),
-     (S[26] - .32, .42, (-4.4, -21.5), 32), (S[26] + .14, .8, (-5.2, -21.6), 24.), (S[27] - .28, .40, ESP, 47),
+     (S[26] - .32, .42, (-6.4, -21.5), 31), (S[26] + .14, .8, (-7.6, -21.5), 22.), (S[27] - .28, .40, ESP, 47),
      (E[27] + .10, .46, PANT, 26), (S[28] + .25, .8, (29.4, -24.4), 18.6), (S[29] - .10, 1.0, (30.0, -24.7), 15.4),
      (GIRA, 1.2, (29.3, -24.4), 18.8), (S[32] - .15, 1.2, (29.3, -24.3), 17.4), (DENTRO - .10, .80, (29.6, -24.45), 16.9), (E[33] + .25, .8, (29.25, -24.55), 18.2), (PREG + 1.12, 2.9, (29.25, -24.5), 17.0)]
 guin = pista(8.0, [(a, d, x[0]) for a, d, x, _ in M]); cab = pista(-6.0, [(a, d, x[1]) for a, d, x, _ in M]); fov = np.exp(pista(math.log(66), [(a, d, math.log(z)) for a, d, _, z in M]))
@@ -67,9 +67,11 @@ qu = (1 - .75 * portal) * np.clip(fov / 70, .15, 1); guin = guin + (.55 * ruido(
 # en el túnel, la mirada DENTRO del espejo: una cámara en (−.07, 0, 1.31) que gira; (guiñada, cabeceo, fov) hacia cada cosa
 CE = np.array([-.07, 0., 1.31])
 def hacia(p): d = np.asarray(p, float) - CE; d /= np.linalg.norm(d); return math.degrees(math.atan2(-d[0], -d[1])), math.degrees(math.asin(d[2]))
-GOTAS, ASI, VENT, HUE, LUNE, CHICO = (-.33, .82, .74), (-.37, .97, .93), (-.660, .80, 1.150), (-.690, .735, 1.185), (.03, 2.2, 1.205), (-.25, 1.1, 1.17)          # CHICO: lo que se ve en el espejo aún pequeño
-EM = [(S[8] - .10, .85, ASI, 50.), (S[9] + .3, 2.4, (-.38, .96, .95), 46.), (E[12] - .12, .98, VENT, 41.), (S[14] - .05, 1.3, VENT, 34.), (S[16] - .12, 1.7, HUE, 24.), (S[18] + .4, .1, LUNE, 27.), (S[27], 1.6, LUNE, 21.)]
+GOTAS, ASI, VENT, HUE, LUNE, CHICO = (-.33, .82, .74), (-.37, .97, .93), (-.660, .80, 1.150), (-.690, .735, 1.185), (.03, 2.2, 1.205), (-.25, 1.1, 1.17)          # CHICO: lo que se ve en el espejo aún pequeño. Con cada «nadie», la mirada se acerca: el reposacabezas y luego la correa
+PIE1, PIE2 = max(E[15] + .06, S[16] - .34), pal(16, 'dos') - .02          # dos pies que no se ven se apoyan en el cristal empañado: uno en el silencio, el otro al decir «dos»
+EM = [(S[8] - .10, .85, ASI, 50.), (S[9] - .05, 1.1, (-.375, .97, .97), 47.), (S[10] - .14, .62, (-.365, 1.00, 1.075), 33.), (S[11] - .12, 1.05, (-.375, .93, .85), 36.), (S[12] - .12, .55, (-.375, .94, .90), 31.), (E[12] - .12, .98, VENT, 41.), (S[14] - .05, 1.5, (-.675, .770, 1.170), 35.), (PIE1 + .03, .42, (-.690, .795, 1.185), 29.), (PIE2 - .38, .60, (-.690, .728, 1.183), 33.), (S[17] - .15, 1.6, (-.690, .735, 1.185), 28.), (S[18] + .4, .1, LUNE, 27.), (S[27], 1.6, LUNE, 21.)]
 eg = pista(hacia(GOTAS)[0], [(a, d, hacia(p)[0]) for a, d, p, _ in EM]); ec = pista(hacia(GOTAS)[1], [(a, d, hacia(p)[1]) for a, d, p, _ in EM]); ef = np.exp(pista(math.log(42.), [(S[7] + .2, 1.2, math.log(37.))] + [(a, d, math.log(z)) for a, d, _, z in EM]))
+for _p, _a in ((PIE1, .20), (PIE2, .15)): _d = np.clip(T - _p, 0, None); ec = ec + _a * np.exp(-_d / .13) * np.sin(2 * np.pi * 7.5 * _d); eg = eg + .6 * _a * np.exp(-_d / .16) * np.sin(2 * np.pi * 6.1 * _d)          # el golpe en el cristal se nota en el espejo
 eg = eg + .30 * ruido(.33, 21) * np.clip(ef / 50, .3, 1); ec = ec + (.24 * np.sin(2 * np.pi * T / 3.3) + .20 * ruido(.45, 23)) * np.clip(ef / 50, .3, 1)
 
 # ================================================================ el coche y el camino
@@ -86,6 +88,7 @@ CRUCE = COC + .30                                            # el otro coche: pa
 cruce = np.exp(-((T - CRUCE) / .16) ** 2)
 
 # ================================================================ lo demás
+DIB_T = pal(20, 'dibuja') - .14; dib, dib2 = pista(0., [(DIB_T, 1.9, 1.)], lambda x: np.clip(x, 0, 1)), pista(0., [(pal(20, 'alrededor') - .75, 1.5, 1.)], lambda x: np.clip(x, 0, 1))          # la pantalla dibuja: primero el suelo y las líneas, luego las paredes
 cinta = np.interp(T, [0, .30, .62, CLIC], [.40, .52, .76, 1.0]); cinta[T >= CLIC] = 1.; PRESP, RESP0 = 2.25, CLIC + .22; _r = np.clip((T - RESP0) / PRESP, 0, None) % 1; resp = np.where(T > RESP0, np.where(_r < .42, suave(_r / .42), 1 - suave((_r - .42) / .46)), 0.)          # la correa respira: sube y baja como si hubiera un pecho debajo
 verde = np.clip((T - CLIC - .12) / .06, 0, 1) * (1 - np.clip((T - S[3] + .45) / .3, 0, 1)); uno, cero = np.ones(N), np.zeros(N)
 elige = np.clip((T - (S[3] - .50)) / .20, 0, 1) * (1 - np.clip((T - S[4] + .02) / .30, 0, 1)); op_b = elige * (1 - np.clip((T - S[3] - .55) / .25, 0, 1)); brillo = -np.clip((T - (S[3] + .06)) / .10, 0, 1)          # la A se enciende y la B se apaga
@@ -102,10 +105,10 @@ ELLA_BOCA = dict(s=BOCA - 2.2, u=-4.15, luz=.75, ve=.86, pasos=[[0, F(S[5] - .60
 g0 = F(E[12] + .10); g1 = F(S[18] + .02); ELLA_ESP = [['r_a', g0, g0 + 5, g0 + 10, g0 + 17, .80, 1.], ['r_d', g1, g1 + 4, g1 + 11, g1 + 17, .85, .60]]          # a oscuras, entre la segunda y la tercera · al apartar la vista, en el espejo pequeño
 
 if __name__ == '__main__':
-    d = dict(fps=FPS, n=N, T0=T0, fin=FIN, corte=FIN, clic=CLIC, resp0=round(RESP0, 3), presp=PRESP, calla=0., S=S, E=E, curvas=CURVAS, pit0=0., rayos=[round(S[2] + .24, 3)], giro=0., preg_t=PREG, cierra=CIERRA, acel=ACEL, t_boca=BOCA_T, t_para=PARA, boca=BOCA, t_lamp=[round(t, 3) for t in t_l], lamparas=LAMP, l1=L1, l2=L2, l3=L3, gira=GIRA, dgira=DGIRA, dentro_t=DENTRO, lin_t=LIN, coc_t=COC, per_t=PER, cruce_t=CRUCE,
+    d = dict(fps=FPS, n=N, T0=T0, fin=FIN, corte=FIN, clic=CLIC, pie1=round(PIE1, 3), pie2=round(PIE2, 3), dib_t=round(DIB_T, 3), resp0=round(RESP0, 3), presp=PRESP, calla=0., S=S, E=E, curvas=CURVAS, pit0=0., rayos=[round(S[2] + .24, 3)], giro=0., preg_t=PREG, cierra=CIERRA, acel=ACEL, t_boca=BOCA_T, t_para=PARA, boca=BOCA, t_lamp=[round(t, 3) for t in t_l], lamparas=LAMP, l1=L1, l2=L2, l3=L3, gira=GIRA, dgira=DGIRA, dentro_t=DENTRO, lin_t=LIN, coc_t=COC, per_t=PER, cruce_t=CRUCE,
              ella_boca=ELLA_BOCA, gotas=GOTA, tcae=TCAE, chico=hacia(CHICO), ella_esp=ELLA_ESP, frases=[dict(text=l['text'], start=l['start'] + T0, end=l['end'] + T0, words=[dict(w=w.get('w', w.get('word')), start=w['start'] + T0, end=w['end'] + T0) for w in l['words']]) for l in _L],
              **{k: [round(float(x), 5) for x in v] for k, v in dict(guin=guin, cab=cab, fov=fov, alab=alab, portal=portal, plano=plano, s=s, desvio=desvio, rumbo=rumbo, volante=volante, coche_cab=coche_cab, coche_alab=coche_alab, banda=cero, pulso=cero, rojo=cero, verde=verde, radio=uno * 6, aviso=uno * 8, barras=cero, hund=uno, resp=resp, cinta=cinta, parp=parp, borroso=borroso, foco=foco,
-                enx=enx, eny=eny, enf=enf, preg=elige, op_a=elige, op_b=op_b, brillo=brillo, vel=vel * 3.6, amb=cero, fuera=fuera, eg=eg, ec=ec, ef=ef, preg2=preg, pa=pA, pb=pB, pbr=pbr, v_lin=v_lin, v_coc=v_coc, v_per=v_per, orb=orb, den=den, casi=casi, cerca=cerca, ve_on=ve_on, luneta=luneta, tunel=en_tunel, cruce=cruce).items()})
+                enx=enx, eny=eny, enf=enf, preg=elige, op_a=elige, op_b=op_b, brillo=brillo, vel=vel * 3.6, amb=cero, fuera=fuera, eg=eg, ec=ec, ef=ef, preg2=preg, pa=pA, pb=pB, pbr=pbr, v_lin=v_lin, v_coc=v_coc, v_per=v_per, orb=orb, den=den, casi=casi, cerca=cerca, ve_on=ve_on, luneta=luneta, tunel=en_tunel, cruce=cruce, dib=dib, dib2=dib2).items()})
     os.makedirs(os.path.join(RAIZ, 'out'), exist_ok=True); json.dump(d, open(os.path.join(RAIZ, 'out', os.environ.get('LINEA', 'linea2A.json')), 'w'))
     print(f'{FIN:.2f} s, {N} fotogramas · carretera en {int(fuera.sum())} · luneta en {int(luneta.sum())} · pantalla en {int(ve_on.sum())}'); print(f'clic {CLIC:.2f} pisas {ACEL:.2f} boca {BOCA_T:.2f} (s {BOCA:.0f}) limpias paran {PARA:.2f} lámparas {L1:.2f} {L2:.2f} {L3:.2f} gira {GIRA:.2f}+{DGIRA:.2f} dentro {DENTRO:.2f} pregunta {PREG:.2f} cierra {CIERRA:.2f}')
     for k in range(1, len(S)): i = int((S[k] + E[k]) / 2 * FPS); print(f'{k:2d} {S[k]:5.2f}–{E[k]:5.2f}  g {guin[i]:6.1f} c {cab[i]:6.1f} f {fov[i]:5.1f} p {portal[i]:.2f} v {vel[i] * 3.6:3.0f}  {_L[k - 1]["text"]}')

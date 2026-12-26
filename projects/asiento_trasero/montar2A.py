@@ -119,7 +119,8 @@ VH = dict(Y0=.34, Z1=1.37, PM=3600.)
 
 
 # regueros: gotas de agua que bajan de las huellas (y, z de donde sale, cuándo empieza, velocidad en m/s, grosor)
-RE = [(.650, 1.092, S[14] - .2, .010, .0021), (.803, 1.104, S[15] + .5, .015, .0024), (.690, 1.262, S[16] - .1, .021, .0019), (.772, 1.272, S[17] - .2, .024, .0021), (.838, 1.225, S[16] + .9, .012, .0017)]
+PI1, PI2 = D['pie1'], D['pie2']; RE = [(.803, 1.104, PI1 + .45, .015, .0024), (.772, 1.272, PI1 + 1.0, .024, .0021), (.650, 1.092, PI2 + .5, .012, .0021), (.690, 1.262, PI2 + .8, .021, .0019), (.838, 1.225, S[17] + .3, .012, .0017)]
+def apoya(t, t0): return .92 * float(ss(0, .26, t - t0)) + .08 * float(ss(.26, 1.3, t - t0))          # el pie que se apoya: el contacto crece de golpe y luego se asienta
 def regueros(Y, Z, t):
     """Camino limpio que va dejando cada gota y la gota gorda de la punta."""
     c, b = np.zeros_like(Y), np.zeros_like(Y)
@@ -219,8 +220,12 @@ def dentro_img(f, w):
         o = fon * (1 - g_[..., None]) + got * g_[..., None] * (.35 + .75 * bz[..., None]); o += (g_ * ss(.55, .95, bz) * .010)[..., None] * SODIO * (1 + 14 * lam); im = im * (1 - rear[..., None]) + o * rear[..., None] * .20 * (1 + .75 * q)
     # ---------------------------------------------------------------- la ventanilla: empañada por dentro, y las huellas
     if side.max() > .01:
-        a, b = -D3[..., 1] / D3[..., 0], -D3[..., 2] / D3[..., 0]; q2 = P(np.clip(a, -.2, 2.4), np.clip(b, -1, 1)) @ X; Y, Z = q2[..., 0], q2[..., 1]; V = textura('vaho'); mx, my = ((Y - VH['Y0']) * VH['PM']).astype(np.float32), ((VH['Z1'] - Z) * VH['PM']).astype(np.float32); s_ = lambda k, b=0.: cv2.remap(V[k], mx, my, cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE if k == 'den' else cv2.BORDER_CONSTANT, borderValue=b); den, cla, cre, luz = s_('den'), s_('cla'), s_('cre'), s_('luz')
-        hay = float(ss(D['l2'] + .30, D['l2'] + .75, t)); niebla = .30 + .70 * float(ss(D['l1'] - .3, D['l3'] - .2, t)); cla = cla * hay; cre = cre * hay; ca, pu = regueros(Y, Z, t); cla = np.maximum(cla, ca * .92); lla = lambda y, s: np.exp(-((Y - y) / s) ** 2)
+        a, b = -D3[..., 1] / D3[..., 0], -D3[..., 2] / D3[..., 0]; q2 = P(np.clip(a, -.2, 2.4), np.clip(b, -1, 1)) @ X; Y, Z = q2[..., 0], q2[..., 1]; V = textura('vaho'); mx, my = ((Y - VH['Y0']) * VH['PM']).astype(np.float32), ((VH['Z1'] - Z) * VH['PM']).astype(np.float32); s_ = lambda k, b=0.: cv2.remap(V[k], mx, my, cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE if k in ('den', 'den0', 'fr') else cv2.BORDER_CONSTANT, borderValue=b); e1, e2 = apoya(t, PI1), apoya(t, PI2)
+        if e2 >= 1: den, cla, cre, luz = s_('den'), s_('cla'), s_('cre'), s_('luz')
+        elif e1 <= 0: den, luz = s_('den0'), s_('luz0'); cla = cre = np.zeros_like(den)
+        else:                                              # cada huella crece por donde más aprieta el pie
+            i = Y > .731; E_ = np.where(i, e1, e2).astype(np.float32); b_ = np.where(i, s_('p1', -1.), s_('p2', -1.)) - (1 - E_) * .62; hu = E_ > 0; cla = ss(-.02, .10, b_) * s_('am') * hu; cre = np.exp(-((b_ - .015) / .035) ** 2) * s_('cc') * hu; g_ = ss(.75, 1., E_); den, luz = s_('den0') * (1 - g_) + s_('den') * g_, s_('luz0') * (1 - g_) + s_('luz') * g_
+        u_ = (t - D['l3'] + .75) / (S[14] + .45 - D['l3'] + .75); niebla = .34 + .66 * ss(-.14, .26, u_ * 1.42 - .14 - s_('fr')) if u_ < 1.05 else 1.; ca, pu = regueros(Y, Z, t); cla = np.maximum(cla, ca * .92); lla = lambda y, s: np.exp(-((Y - y) / s) ** 2)
         lu_ = np.zeros_like(Y); s0 = en('s', f)
         for y in s0 - LAMP:                                 # cada lámpara, por detrás del vaho
             if -16 < y < 14: lu_ += 1.05 / (1 + ((Y - y) / 1.05) ** 2) ** 1.5 + .05 * math.exp(-(y / 7.) ** 2)
@@ -251,6 +256,16 @@ M.componer = componer
 _caja = M.caja
 def caja(f): AHORA[0] = f; return _caja(f)
 M.caja = caja
+
+
+# ================================================================ los ojos se hacen a la oscuridad: en el túnel, entre lámpara y lámpara, se ve más (en un móvil quedaba negro)
+E_OSC, E_LAMP = [float(v) for v in os.environ.get('EXPO', '1.50,1.12').split(',')]
+def expo(f):
+    t = f / FPS
+    if t < BOCA_T: return 1.
+    c = lamparas(f)[1]; return 1 + float(ss(0, 1.1, t - BOCA_T)) * (E_LAMP + (E_OSC - E_LAMP) * (1 - math.exp(-(c / 8.) ** 2)) - 1)
+_aca = M.acabado
+M.acabado = lambda im, f, info: _aca(im * expo(f), f, info)
 
 
 if __name__ == '__main__':

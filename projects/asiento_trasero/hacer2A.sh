@@ -14,9 +14,12 @@ fi
 python3 linea2A.py $A > $L/linea.txt; N=$(python3 -c "import json; print(json.load(open('out/linea2A.json'))['n'])"); paso "tiempos: $N fotogramas"
 rm -rf $O/carretera $O/atras $O/pant $O/trozos; mkdir -p $O/carretera $O/atras $O/pant $O/trozos
 $V montar2A.py --cajas > $L/cajas.txt 2>&1 & $V montar2A.py --atras > $L/cajas_atras.txt 2>&1 & wait; paso "ventanas: $(tail -1 $L/cajas.txt) · $(tail -1 $L/cajas_atras.txt)"
-export LINEA=linea2A.json; TUNEL=1 CAJAS=cap2A/cajas.json node web/capturar.mjs $O/carretera --turno 0 $N > $L/carretera_0.txt 2>&1 &
-TUNEL=1 CAJAS=cap2A/cajas.json node web/capturar.mjs $O/carretera --turno 0 $N > $L/carretera_1.txt 2>&1 &
-TUNEL=1 ATRAS_=1 CAMPO=luneta CAJAS=cap2A/cajas_atras.json node web/capturar.mjs $O/atras --turno 0 $N > $L/atras.txt 2>&1 &
-(PAGINA=pantalla.html CAMPO=ve_on CAJAS=cap2A/nada.json node web/capturar.mjs $O/pant --turno 0 $N > $L/pant.txt 2>&1; $V sonido2A.py $M > $L/sonido.txt 2>&1) & wait; paso "carretera $(ls $O/carretera | wc -l) · luneta $(ls $O/atras | wc -l) · dibujo $(ls $O/pant | wc -l) · sonido $(tail -1 $L/sonido.txt | cut -c1-90)"
+export LINEA=linea2A.json          # cuatro cadenas a la vez, una por núcleo: cuando una acaba lo suyo ayuda a las otras (con --turno nadie repite un fotograma)
+ruta() { TUNEL=1 CAJAS=cap2A/cajas.json node web/capturar.mjs $O/carretera --turno 0 $N >> $L/carretera_$1.txt 2>&1; }
+luna() { TUNEL=1 ATRAS_=1 CAMPO=luneta CAJAS=cap2A/cajas_atras.json node web/capturar.mjs $O/atras --turno 0 $N >> $L/atras_$1.txt 2>&1; }
+dibu() { PAGINA=pantalla.html CAMPO=ve_on CAJAS=cap2A/nada.json node web/capturar.mjs $O/pant --turno 0 $N >> $L/pant_$1.txt 2>&1; }
+rm -f $L/carretera_*.txt $L/atras_*.txt $L/pant_*.txt $O/sonido.wav
+(ruta 0; luna 0) & (ruta 1; luna 1) & (luna 2; ruta 2) & (dibu 3; $V sonido2A.py $M > $L/sonido.txt 2>&1; ruta 3) & wait
+paso "carretera $(ls $O/carretera | wc -l) · luneta $(ls $O/atras | wc -l) · dibujo $(ls $O/pant | wc -l) · sonido $(tail -1 $L/sonido.txt)"
 for i in 0 1 2 3; do $V montar2A.py --trozos > $L/trozos_$i.txt 2>&1 & sleep 1; done; wait; paso "imagen: $(ls $O/trozos/*.mp4 | wc -l) trozos"
 $V entrega2A.py $E > $L/entrega.txt 2>&1; paso "$(tail -1 $L/entrega.txt)"
