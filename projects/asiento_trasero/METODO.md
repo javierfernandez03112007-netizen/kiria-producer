@@ -98,6 +98,11 @@ Los ficheros llevan `2A` para no pisar los de la B. **Todo de una vez: `bash hac
 - **Dentro del túnel, el ojo se acostumbra** (`expo` en `montar2A.py`, `EXPO=1.50,1.12`): entre foco y foco la imagen se quedaba en 20 de 255 y en el móvil no se veía nada; ahora no baja de 24–35.
 - **Nada importante donde va el subtítulo** (centro ≈ .745 del alto): en la pantalla del coche el contador de personas va ARRIBA, y los pies de la figura y la trasera del coche quedan por encima del texto.
   Se comprueba con un fotograma por frase con su subtítulo puesto.
+- **La mejor aparición es la que se cruza**: al apartar la vista de las huellas, la mirada barre el asiento (punto `CRUZA`, 0,66 s) y ella está sentada ahí, transparente y con el pelo por la cara; cuando la mirada llega, la luz de un foco
+  enseña el asiento vacío. Medio segundo, siempre en movimiento, nunca de frente. Tres fotogramas (como estaba antes) no los ve nadie.
+- **Ángulos del espejo, de 0 a 360** (`hacia` en `linea2A.py`): al pasar de 170° a −177° la mirada daba la vuelta larga, cruzaba las huellas y el espejo se quedaba negro cuatro fotogramas. El control de saltos no lo cantó:
+  ahora `comprobar2A.py negro` busca trozos de imagen que se quedan en negro y vuelven.
+- **Voz sin pausas**: si Javi enlaza dos frases, `ajustar_voz.py` saca el final de cada una del silencio de verdad (antes lo apuntaba medio segundo tarde y los golpes llegaban a destiempo). Probado con ruido y con su voz del capítulo B.
 - **Memoria**: cada `montar2A.py` ocupa ≈ 2,8 GB: nunca más de cuatro a la vez (con siete, el sistema mató uno).
 - **Esperas sin fin (dos veces)**: el montaje esperaba fotogramas de la luneta y dibujos de la pantalla que nunca se calculan, y se quedó una hora y cuarto parado sin decir nada. Ahora solo espera lo que de verdad se calcula, se rinde a los
   dos minutos con «FALTA …», `hacer2A.sh` cuenta los trozos y siempre acaba escribiendo «FIN 0» o «FIN 1». Si se corta: `SEGUIR=1 bash hacer2A.sh [--ensayo]` sigue con lo que falte.
