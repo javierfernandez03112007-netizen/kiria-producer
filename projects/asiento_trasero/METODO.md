@@ -66,6 +66,12 @@ quedas quieto mirando (asiento, alfombra, huellas, ventanilla a y b) basta UNA v
    tarareo. **Unos once por vídeo, cada uno pegado a lo que pasa y en el hueco entre frases** (`terror()` en `sonido2.py`); en la frase susurrada del final, nada. Como la máquina no oye, cada sonido se eligió
    entre 5–12 versiones preguntando a CLAP «¿a qué suena?» (puerta .57, golpe .63, piano .52, violines .44, susurro .43, caja .39, tarareo .36, trueno .33, viento .32); el reloj de pared no se reconocía y se quitó.
    Para que no tapen la voz se mira, frase a frase, la energía entre 300 y 4000 Hz de cada pista contra la voz: por lo menos 5 dB por debajo (10 en el susurro).
+8. **Todo de una vez: `bash hacer2.sh voz.mp3`** (o `--ensayo`, sin voz): tiempos de cada palabra, línea de tiempo, carretera, sonido, imagen y unión; ≈ 18 min con 4 núcleos. **No tocar el guion `.sh` mientras corre**
+   (bash lo va leyendo: se saltó el último paso). Después, `comprobar2.py saltos | voz | huecos | hoja`.
+9. **Vistas quietas en capas** (`VISTAS` en `montar2.py`): la primera es la base y las siguientes, más finas, se ponen encima. Si un movimiento entra o sale mirando a otro lado, la vista se queda corta y salen rayas:
+   se arregla con una vista más para esa parte (`suelo` y `arriba` para las huellas), no con una de ángulo enorme. La distancia que cuenta es la del punto que se pinta (`zf` en `mapa`), o el borde del cristal sale dentado.
+10. **Lo que se oye, a la vez que se ve**: la mano aprieta el cuero en «asiento» y se levanta mojada en «empapado» (`TOCA` sale de la frase 11); la luz del techo aguanta mientras miras por el cristal, para que se entienda
+   que la pantalla está dentro del coche, y se apaga sola en «cristal».
 - **Ella, tres veces, medio segundo**: `cuneta` (de pie junto a los faros mientras rodeas el coche), `sentada` (por la ventanilla de atrás, justo al dar el portazo) y `ella_ref` (en el reflejo, detrás de tu hombro, lo que dura
   un golpe de luz naranja). Lo que no funcionó: detrás de la luneta (la tapa el reposacabezas) y como silueta oscura (no se veía).
 - **El cristal inclinado reflejaría el cielo, no a quien está detrás**: licencia, se refleja como si estuviera casi derecho (`n` en `reflejo`), y con los ojos en el cristal lo de dentro se apaga (.86).

@@ -29,7 +29,7 @@ fr = lambda t: round(t * FPS) / FPS
 CLIC = fr(1.03)                                              # el broche
 SALE = fr(S[4] - .06)                                        # el movimiento «salir»: te bajas, rodeas el coche y abres la puerta de atrás (3,42 s después se abre)
 SALE = fr(min(SALE, S[6] + .42 - 3.42)) if S[6] + .42 - 3.42 > S[3] + 1.0 else SALE
-ASI = SALE + K.dura('salir'); TOCA = fr(S[10] - .50); ALF = fr(TOCA + K.dura('tocar')); RETRO = fr(max(ALF + .3, S[14] - .30)); HUE = fr(RETRO + K.dura('retro')); CIERRA_P = fr(max(HUE + .4, S[15] - .06)); GOLPE = CIERRA_P + .70; VEN = fr(CIERRA_P + K.dura('cerrar')); PASO = fr(S[21] - .10); VENB = fr(PASO + K.dura('paso'))
+ASI = SALE + K.dura('salir'); TOCA = fr(min(max(S[11] - 1.40, S[10] - .50), S[10] + .05)); ALF = fr(TOCA + K.dura('tocar')); RETRO = fr(max(ALF + .3, S[14] - .30)); HUE = fr(RETRO + K.dura('retro')); CIERRA_P = fr(max(HUE + .4, S[15] - .06)); GOLPE = CIERRA_P + .70; VEN = fr(CIERRA_P + K.dura('cerrar')); PASO = fr(S[21] - .10); VENB = fr(PASO + K.dura('paso'))
 GLITCH = S[23] + .30; DOS = max(pal(25, 'dos') - .06, S[25]); VUELTA = S[26] - .10; ELLA = pal(26, 'tienes') if any('tienes' in w['w'].lower() for w in _L[25]['words']) else E[26] - .8; PREG = fr(E[26] + .62); CIERRA = PREG + 3.75; FIN = CIERRA + .50
 N = int(round(FIN * FPS)); T = np.arange(N) / FPS
 
@@ -111,7 +111,7 @@ preg = np.clip((T - PREG + .06) / .30, 0, 1); pA = np.clip((T - PREG - .42) / .2
 sube = lambda t0, t1, a=.14, b=.45: np.clip((T - t0) / a, 0, 1) * (1 - np.clip((T - t1) / b, 0, 1))
 varb, vlin, vper = sube(ARB - .06, LIN - .10), sube(LIN - .06, PER - .06), sube(PER - .06, FIN + 9); andar = suave((T - PASO - .22) / .80); sacude = lambda a, b: np.clip((T - a) / .04, 0, 1) * (1 - np.clip((T - b) / .16, 0, 1)); glitch = np.maximum(sacude(GLITCH, GLITCH + .50), sacude(DOS - .20, DOS + .12)) * (.55 + .45 * np.abs(ruido(9., 41))); apaga = ((T > GLITCH + .12) & (T < GLITCH + .27)) | ((T > DOS - .11) & (T < DOS))
 dos = (T >= DOS).astype(float); nadie = ((T >= GLITCH + .27) & (T < DOS)).astype(float);          # «ya no dibuja a una persona»: por un momento, a nadie
-techo = np.clip((T - SALE - .20) / .25, 0, 1) * (1 - np.clip((T - GOLPE - .9) / 1.5, 0, 1))
+techo = np.clip((T - SALE - .20) / .25, 0, 1) * (1 - np.clip((T - E[16] + .75) / 1.15, 0, 1))          # la luz del techo aguanta mientras miras por el cristal y se apaga sola: solo queda la pantalla
 
 if __name__ == '__main__':
     d = dict(fps=FPS, n=N, T0=T0, fin=FIN, corte=FIN, clic=CLIC, calla=0., S=S, E=E, curvas=_D1['curvas'], pit0=0., rayos=[], giro=0., preg_t=PREG, cierra=CIERRA, sale=SALE, asi=ASI, toca=TOCA, alf=ALF, retro=RETRO, hue=HUE, cierra_p=CIERRA_P, golpe=GOLPE, ven=VEN, paso_t=PASO, venb=VENB, glitch_t=GLITCH, dos_t=DOS, vuelta=VUELTA, ella=ELLA, frena=FRENA, parado=PARADO, ambar0=ambar0, arb=ARB, lin=LIN, gente=PER, planos=P, frases=[dict(text=l['text'], start=round(l['start'] + T0, 3), end=round(l['end'] + T0, 3), words=[dict(w=w['w'], start=round(w['start'] + T0, 3), end=round(w['end'] + T0, 3)) for w in l['words']]) for l in _L],
