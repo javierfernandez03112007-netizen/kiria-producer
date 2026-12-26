@@ -1229,6 +1229,8 @@ datos oficiales, respuesta al final y pregunta de bando al cierre («¿abogado o
    👤 **Javi, 26-12: «Vamos a hacer el video numero 2 habiendo ganado la B»** → capítulo 2 en marcha: texto final en `voz/cap2.txt` (falta su MP3), final con pregunta «¿Qué hacemos? A · Nos giramos · B · Nos metemos
    en el coche». Escenario nuevo **fuera del coche** (lluvia, luces de emergencia, puerta de atrás, huellas de pies descalzos, asiento empapado): `blender/coche2.py` (coche con puertas que se abren) → `blender/cap2.py`
    (vistas y movimientos, cada luz por separado), camino de la cámara en `camino2.py`, huellas en `huellas.py`, la pantalla que dibuja a las personas en `blender/ui2.py` + `pantallas2.py`.
+   👤 **Javi, 26-12: «Pon sonidos de terror de vez en cuando algo que de intriga sonidos tipicos»** → norma para toda la serie: `projects/asiento_trasero/terror.py` (puerta que chirría, piano, caja de música, violines, susurro,
+   tarareo, trueno, viento…), unos once por vídeo, cada uno pegado a lo que pasa y sin tapar la voz.
    - **«Asiento trasero» (recomendada)**: la chica de la curva, contada por los sensores de un coche. **Primera persona: la cámara son los ojos del que conduce**
      (sin actor, sin cortes, casi todo en 3D gratis; coche sin marca). Verdad de fondo: Lucía murió en esa curva en 2016 y esa noche intenta que pares. Reloj del coche 03:09 → 03:33.
      1 «Clic»: vas solo, llueve, la imagen se va a negro un segundo (PISTA: te duermes); pitido del cinturón, asiento trasero; no hay nadie; se calla solo: clic.

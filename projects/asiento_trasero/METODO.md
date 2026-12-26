@@ -54,12 +54,18 @@ quedas quieto mirando (asiento, alfombra, huellas, ventanilla a y b) basta UNA v
 2. **`linea2.py`** (`--prueba` = tiempos inventados para ir montando sin la voz) → `out/linea2.json`: todo sale de ahí. **`camino2.py`**: por dónde van los ojos (`VISTAS` y `MOV`).
 3. **Coche por fuera** (`/opt/bpy/bin/python`): `blender/coche2.py` (puertas que se abren, interior de la puerta, cristales, matrícula lisa) → `out/coche2.blend`; `huellas.py` (pies descalzos de barro, todas hacia
    dentro); `blender/tocar.py` (la mano mojada); `blender/datos2.py` (medidas del cristal y de la correa). `blender/cap2.py vista NOMBRE escala muestras` y `blender/cap2.py mov NOMBRE paso p/n alto muestras`
-   (`RANGO=a-b`, `HILOS`). Cola entera en `out/cap2/obrero5.sh`: ≈ 1 h 15 min con 4 núcleos. **Si cambia la voz no hay que repetir nada de esto**: los movimientos duran lo mismo y las vistas quietas se estiran.
+   (`RANGO=a-b`, `HILOS`). Primeros planos aparte: `barro` (las dos pisadas de la alfombrilla), `broche` y `b_vuelta` (el reflejo final). Orden de la cola: movimientos (864 px, 10–12 muestras) en una
+   línea y vistas quietas (.6–1.1, 14–20 muestras) en otra: ≈ 1 h 30 min con 4 núcleos; `cap2.py prueba VISTA .3 8` enseña cualquier vista en 15 s. **Si cambia la voz no hay que repetir nada de esto**: los movimientos duran lo mismo y las vistas quietas se estiran.
 4. **La pantalla que dibuja a las personas**: `blender/ui2.py` (coche, árboles, líneas y dos maniquíes sin cara, por capas) + `pantallas2.py` (`ve`, `pregunta2`). El marco del coche tapa el canto derecho
    desde fuera: `SCR(y)` la estrecha (.885–.95) para que quepa.
 5. **`montar2.py`** (`--fotos`, `--trozos`): `luces` (intermitentes a 1,45 por segundo, luz de techo), `bruma` (lo que encienden los pilotos en el aire, integral de verdad), `lluvia` (gotas en 3D, goteo del techo, aros en
    el suelo), `cristal` (gotas y regueros, enfoque del cristal a la pantalla con `focof`), `reflejo` (tu silueta y ella). `EXPO` = brillo por tramos.
 6. **`sonido2.py`** (`--mudo` sin la voz) y **`entrega2.py`** (une, subtítulos, sonido). **`portada2.py`**.
+7. **Sonidos típicos de miedo: `terror.py`** (Javi, 26-12: «pon sonidos de terror de vez en cuando, algo que dé intriga, sonidos típicos»; norma para toda la serie). Hechos en código: puerta que chirría, viento, trueno
+   (rayo quebrado: cada trozo llega a su hora), dos teclas de piano pegadas, caja de música sin cuerda (el vals que sonaba en la radio del capítulo 1), subida al revés + violines, golpe grave, susurro que no se entiende,
+   tarareo. **Unos once por vídeo, cada uno pegado a lo que pasa y en el hueco entre frases** (`terror()` en `sonido2.py`); en la frase susurrada del final, nada. Como la máquina no oye, cada sonido se eligió
+   entre 5–12 versiones preguntando a CLAP «¿a qué suena?» (puerta .57, golpe .63, piano .52, violines .44, susurro .43, caja .39, tarareo .36, trueno .33, viento .32); el reloj de pared no se reconocía y se quitó.
+   Para que no tapen la voz se mira, frase a frase, la energía entre 300 y 4000 Hz de cada pista contra la voz: por lo menos 5 dB por debajo (10 en el susurro).
 - **Ella, tres veces, medio segundo**: `cuneta` (de pie junto a los faros mientras rodeas el coche), `sentada` (por la ventanilla de atrás, justo al dar el portazo) y `ella_ref` (en el reflejo, detrás de tu hombro, lo que dura
   un golpe de luz naranja). Lo que no funcionó: detrás de la luneta (la tapa el reposacabezas) y como silueta oscura (no se veía).
 - **El cristal inclinado reflejaría el cielo, no a quien está detrás**: licencia, se refleja como si estuviera casi derecho (`n` en `reflejo`), y con los ojos en el cristal lo de dentro se apaga (.86).
