@@ -116,6 +116,12 @@ las frases de venta a ≈ 5). Con la voz de verdad, `asr.py` + `ajustar_voz.py` 
   video.json (por defecto 0,841): aquí pasó de −1,0 a −1,6 dBTP con la misma sonoridad.
 - **Portada**: "baja" (px), "tam" (tamaño del titular) y "oscurecer" de 0 a 1, en video.json → "portada".
 - **Probar sin recargar**: `PROJ=projects/<p> node bomberados/plantillas/pregunta/laboratorio.mjs <salida> 1 '[{"n":"a","t":0.5,"js":""}]'`.
+- **Hojas de fotogramas** (desde el 26 dic, «Pavo real»): `PROJ=projects/<p> bash bomberados/plantillas/pregunta/tira.sh <carpeta> <salida.jpg> 0.35 8 236 t1 t2 …`
+  pinta esos segundos con 3 navegadores a la vez (27 ≈ 1 min) y hace la hoja; `hoja.py <carpeta> <salida.jpg> [columnas] [ancho]` para otras fotos.
+- **Borrador en movimiento**: con `"supermuestreo": 1` las 15 máquinas tardan ≈ 4 min en el vídeo entero. `recoger_vivo.sh projects/<p> <commit> 0 <N>`
+  guarda los trozos según llegan y acaba con LISTO; `compose.py` con `VOZ=<un mp3 en silencio>` lo monta sin voz; `saltos.py projects/<p>` dice en qué
+  segundos hay un corte, un destello o un fotograma repetido. Después se revisa con los ojos (gancho, movimiento, bomberos, rótulos y sonido) y
+  se corrige ANTES del render bueno: en «Pavo real» salieron así 14 fallos que en fotos quietas no se veían.
 - **Supermuestreo**: `"supermuestreo": 2` en video.json. capture.mjs pone `window.SS` solo en el render final (`--range` a tamaño real) y en la
   portada; la escena hace `renderer.setPixelRatio(PRX * (window.SS || 1))`. Rejas, hojas, bandas y bordes salen limpios. Cuesta ≈ 2,5 veces más.
 - **Codificación**: `"calidad": {"crf": 18, "maxrate": "10M", "bufsize": "20M"}` en video.json (por defecto, 20 y 8M).
