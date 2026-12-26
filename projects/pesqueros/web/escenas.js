@@ -40,7 +40,7 @@ ES.muestra = E => { E.ambiente('dia'); const r = azar(3), PA = ['#FFF3DC', '#FFD
 
 if (P) (async () => {
   try {
-    await numeros(); if (!ES[P.escena]) { const m = await import('./mundo.js').catch(e => { throw e; }); Object.assign(ES, m.escenas); } if (P.trozos) [P.nx, P.ny] = P.trozos; const E = new Estudio(P.w, P.h, P.ss), S = await ES[P.escena](E, P); console.log('· triángulos', E.escena.children.reduce((a, o) => a + (o.isMesh ? (o.geometry.index?.count || 0) / 3 * (o.count || 1) : 0), 0) | 0);
+    await numeros(); if (!ES[P.escena]) { const m = await import('./mundo.js').catch(e => { throw e; }); Object.assign(ES, m.escenas); } if (!ES[P.escena]) Object.assign(ES, (await import('./episodio.js')).escenas); if (P.trozos) [P.nx, P.ny] = P.trozos; const E = new Estudio(P.w, P.h, P.ss), S = await ES[P.escena](E, P); console.log('· triángulos', E.escena.children.reduce((a, o) => a + (o.isMesh ? (o.geometry.index?.count || 0) / 3 * (o.count || 1) : 0), 0) | 0);
     window.foto = (t, z) => { U.uT.value = t; const c = S.cam(t); S.antes?.(t, c); if (z) { const [i, j, nx, ny] = z; c.setViewOffset(P.w * nx, P.h * ny, i * P.w, j * P.h, P.w, P.h); c.updateProjectionMatrix(); } E.pinta(c, { ...(S.op || {}), ...(typeof S.opt === 'function' ? S.opt(t, z, c) : {}), trozo: z ? [z[0] / z[2], 1 - (z[1] + 1) / z[3], 1 / z[2], 1 / z[3]] : null }); return E.r.domElement.toDataURL('image/png'); }; window.E = E; window.listo = true;
   } catch (e) { console.error(e.stack || e); window.fallo = String(e.stack || e); }
 })();
