@@ -102,7 +102,7 @@ def espejo():
 
 
 def montar(manos_=True):
-    bpy.ops.wm.open_mainfile(filepath=os.path.join(P, 'out', 'coche.blend'))
+    bpy.ops.wm.open_mainfile(filepath=os.path.join(P, 'out', os.environ.get('COCHE', 'coche.blend')))
     s = bpy.context.scene; s.render.engine = 'CYCLES'; s.cycles.device = 'CPU'
     n = espejo()
     for obj, mat, gr, masc in (('InfoTainment Screen_infotainmentScreen_0', 'P1', 'pantalla', 'm_pantalla'), ('SpeedoScreen_Speedometer_0', 'P2', 'cuadro', 'm_cuadro')):
