@@ -108,6 +108,11 @@ def main():
     lstart = [st[first[L]] for L in range(len(lines))]
     stl = [max(a, b) if a is not None else b for a, b in zip(stl, st)]
     lend = [min(speech_end(stl[last[L]]), lstart[L + 1] if L + 1 < len(lines) else sp1) for L in range(len(lines))]
+    for L in range(len(lines) - 1):   # la frase acaba donde empieza el silencio más largo entre su última palabra y la frase siguiente (si no, ese silencio se tomaba por uno de dentro y se recortaba de más)
+        w0 = st[last[L]]
+        d = max(((g1 - g0, g0) for g0, g1 in gaps if w0 + 0.02 <= (g0 + g1) / 2 <= lstart[L + 1] + 0.07), default=None)
+        if d:
+            lend[L] = min(max(d[1], w0 + 0.08), lstart[L + 1])
     # cortes: silencios más largos de lo deseado
     cuts = []
     for a, b in gaps:
@@ -126,6 +131,7 @@ def main():
             cuts.append((a, b, want))
     # silencio que falta entre frases pegadas: se mete en el punto más callado entre la última palabra y la siguiente frase
     fr = int(0.01 * SR)
+    umbral = float((x[:len(x) // fr * fr].reshape(-1, fr) ** 2).mean(1).max()) * 10 ** -3.8     # el mismo de silences(): 38 dB por debajo de lo más fuerte
     inserts = []
     for L, want in MIN_PAUSE.items():
         a, b = st[last[L - 1]] + 0.12, lstart[L] + 0.02
@@ -134,7 +140,18 @@ def main():
             continue
         i0, i1 = int(a * SR), int(b * SR)
         en = [float(np.mean(x[k:k + fr] ** 2)) for k in range(i0, i1 - fr, fr)]
-        m = (i0 + int(np.argmin(en)) * fr + fr // 2) / SR
+        j = k = int(np.argmin(en))
+        m = (i0 + j * fr + fr // 2) / SR
+        if have == 0:                 # la pausa natural era de menos de 0,12 s: cuenta como parte de la pedida, y la frase ACABA ahí (si no, su final se apuntaba donde empieza la siguiente)
+            if en[j] < umbral:
+                while j > 0 and en[j - 1] < umbral:
+                    j -= 1
+                while k + 1 < len(en) and en[k + 1] < umbral:
+                    k += 1
+                have = (k - j + 1) * fr / SR
+            lend[L - 1] = min(lend[L - 1], (i0 + j * fr) / SR)
+        if have >= want:
+            continue
         inserts.append((m, want - have))
         print(f"  pausa tras la frase {L}: {have:.2f}s → {want:.2f}s (en {m:.2f}s)")
     s0 = max(0, int(lstart[0] * SR) - int(0.06 * SR))
