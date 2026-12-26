@@ -75,10 +75,15 @@ def tunel(n):
 # ================================================================ la pantalla
 P2.BOT = (('A', 'Nos giramos', '', 372, 852, (44, 128, 238), (8, 19, 36)), ('B', 'Apagamos', 'la pantalla', 912, 1392, (232, 36, 28), (36, 8, 7))); P2._boton.cache_clear(); _central = PT.central; AHORA = [0.]
 DP = os.path.join(RAIZ, 'out', 'cap2A', os.environ.get('PANT', 'pant'))
+def espera(a, hace_falta):
+    """Con --trozos, espera a un fotograma que aún se está calculando; solo si de verdad se calcula, y nunca más de dos minutos sin avisar."""
+    t0 = time.time()
+    while M.ESPERA[0] and hace_falta and not os.path.exists(a):
+        if time.time() - t0 > 120: raise SystemExit(f'FALTA {a}')
+        time.sleep(1)
 @lru_cache(3)
 def dib(i):
-    a = os.path.join(DP, f'{i:05d}.png')
-    while M.ESPERA[0] and not os.path.exists(a): time.sleep(1)
+    a = os.path.join(DP, f'{i:05d}.png'); espera(a, D['ve_on'][min(i, N - 1)])
     im = cv2.imread(a); return np.zeros((PT.PH, PT.PW, 3), np.float32) if im is None else PT.halo(PT.lin(im[..., ::-1].astype(np.float32) / 255), 18, .14)
 def central(*a):
     f = AHORA[0]; t = f / FPS; el = en('preg', f); pr = en('preg2', f); b = None
@@ -180,8 +185,7 @@ except OSError: SEVE = []
 @lru_cache(2)
 def tunel_atras(f):
     a = os.path.join(DAT, f'{f:05d}.png')
-    se = f < len(SEVE) and SEVE[f]
-    while M.ESPERA[0] and se and not os.path.exists(a): time.sleep(1)
+    espera(a, f < len(SEVE) and SEVE[f])
     im = cv2.imread(a) if os.path.exists(a) else None; return np.zeros((336, 1440, 3), np.float32) if im is None else (2e-3 * np.exp(im[..., ::-1].astype(np.float32) / 255 * math.log(2.5e5)) - 2e-3).clip(0, 300)
 
 
