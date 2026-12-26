@@ -50,8 +50,8 @@ sube = lambda t0, t1, a=.14, b=.40: np.clip((T - t0) / a, 0, 1) * (1 - np.clip((
 
 # ================================================================ la mirada
 CARR, PANT, ESP, RELOJ = (2.0, -7.5), (29.3, -24.4), (43.9, 4.3), (-.4, -21.5); LIN, COC, PER = pal(21, 'neas'), pal(21, 'coches') - .22, pal(21, 'personas')
-M = [(S[3] - .40, .44, PANT, 30), (S[3] + .08, 1.2, PANT, 24.5), (S[4] - .10, .42, RELOJ, 34), (S[4] + .34, .9, RELOJ, 27),
-     (S[5] - .55, .50, (3.4, -5.2), 60), (S[5] + .02, 1.1, (2.6, -3.4), 50), (BOCA_T - .12, .75, (3.5, -2.2), 66), (S[6] + .30, 1.0, (7.5, -1.0), 62),
+M = [(S[3] - .40, .44, PANT, 30), (S[3] + .08, max(1.2, S[4] - S[3] - .3), (29.6, -23.4), 17.), (S[4] - .10, .42, (-3.0, -16.0), 47), (S[4] + .34, .9, (-3.3, -16.6), 40),
+     (S[5] - .55, .50, (.8, -2.6), 45), (S[5] + .02, 1.1, (.2, -1.6), 36.5), (BOCA_T - .34, .75, (2.6, -1.8), 63), (S[6] + .30, 1.0, (7.0, -1.0), 58),
      (S[7] - .42, .48, ESP, 47),
      (S[18] + .02, .50, PANT, 32), (S[19] + .16, 1.1, PANT, 21), (S[20] + .4, 1.6, (29.3, -24.2), 18.6),
      (LIN - .22, .50, (29.0, -24.6), 16.5), (COC - .16, .50, (28.1, -23.9), 15.5), (PER - .24, .55, (29.6, -24.3), 15.5), (S[22] - .10, 1.0, (29.7, -24.6), 17.6), (S[23] - .1, 1.3, (30.0, -24.75), 15.4), (S[25] - .12, 1.2, (29.6, -24.6), 16.6),
@@ -61,7 +61,8 @@ M = [(S[3] - .40, .44, PANT, 30), (S[3] + .08, 1.2, PANT, 24.5), (S[4] - .10, .4
 guin = pista(8.0, [(a, d, x[0]) for a, d, x, _ in M]); cab = pista(-6.0, [(a, d, x[1]) for a, d, x, _ in M]); fov = np.exp(pista(math.log(66), [(a, d, math.log(z)) for a, d, _, z in M]))
 alab = pista(0., [(S[2], .6, .8), (S[3] - .4, .4, 0.), (BOCA_T - .1, .5, -.8), (BOCA_T + .5, .9, 0.)])
 portal = pista(1., [(S[3] - .42, .38, 0.), (S[7] - .22, .92, 1.), (S[18] - .02, .36, 0.), (S[27] - .10, .58, 1.), (E[27] + .10, .32, 0.)], suave)
-plano = pista(.30, [(.25, 1.0, .42), (1.45, 1.7, .95)], suave); ENC = [(.02, -.015, 58.), (.045, -.215, 37.)]; enx, eny, enf = (ENC[0][k] + (ENC[1][k] - ENC[0][k]) * plano for k in range(3))          # antes del túnel: el asiento y la correa que se cruza (como en el capítulo 1)
+plano = pista(.30, [(.25, 1.0, .42), (1.45, 1.7, .95)], suave); ENC = [(.02, -.015, 58.), (.045, -.215, 37.)]; KE = [(.22, .85, (.028, -.05, 51.)), (CLIC - .12, .62, (-.075, -.200, 37.)), (CLIC + .55, 1.3, (-.050, -.195, 40.)), (S[2] - .62, 1.05, (-.035, .215, 38.))]          # el broche · y al decir «vas solo», correa arriba hasta el reposacabezas: un relámpago, y nadie
+enx, eny, enf = (pista(ENC[0][k], [(a, d, q[k]) for a, d, q in KE], suave) for k in range(3)); enx, eny = enx + .0035 * ruido(.45, 31), eny + .0045 * ruido(.4, 33)          # antes del túnel: el asiento y la correa que se cruza (como en el capítulo 1)
 qu = (1 - .75 * portal) * np.clip(fov / 70, .15, 1); guin = guin + (.55 * ruido(.35, 1) + .10 * ruido(2.1, 2)) * qu; cab = cab + (.35 * np.sin(2 * np.pi * T / 3.1) + .30 * ruido(.5, 3) + .10 * ruido(2.6, 4)) * qu; alab = alab + .35 * ruido(.3, 5) * qu
 # en el túnel, la mirada DENTRO del espejo: una cámara en (−.07, 0, 1.31) que gira; (guiñada, cabeceo, fov) hacia cada cosa
 CE = np.array([-.07, 0., 1.31])
@@ -85,7 +86,8 @@ CRUCE = COC + .30                                            # el otro coche: pa
 cruce = np.exp(-((T - CRUCE) / .16) ** 2)
 
 # ================================================================ lo demás
-cinta = np.interp(T, [0, .30, .62, CLIC], [.40, .52, .76, 1.0]); cinta[T >= CLIC] = 1.; verde = np.clip((T - CLIC - .12) / .06, 0, 1) * (1 - np.clip((T - S[3] + .45) / .3, 0, 1)); uno, cero = np.ones(N), np.zeros(N)
+cinta = np.interp(T, [0, .30, .62, CLIC], [.40, .52, .76, 1.0]); cinta[T >= CLIC] = 1.; PRESP, RESP0 = 2.25, CLIC + .22; _r = np.clip((T - RESP0) / PRESP, 0, None) % 1; resp = np.where(T > RESP0, np.where(_r < .42, suave(_r / .42), 1 - suave((_r - .42) / .46)), 0.)          # la correa respira: sube y baja como si hubiera un pecho debajo
+verde = np.clip((T - CLIC - .12) / .06, 0, 1) * (1 - np.clip((T - S[3] + .45) / .3, 0, 1)); uno, cero = np.ones(N), np.zeros(N)
 elige = np.clip((T - (S[3] - .50)) / .20, 0, 1) * (1 - np.clip((T - S[4] + .02) / .30, 0, 1)); op_b = elige * (1 - np.clip((T - S[3] - .55) / .25, 0, 1)); brillo = -np.clip((T - (S[3] + .06)) / .10, 0, 1)          # la A se enciende y la B se apaga
 parp = np.interp(T, [0, .12, .24], [.60, .85, 1.]); parp = np.where(T > CIERRA, np.interp(T, CIERRA + np.array([0, .16, .24, .44]), [1, .42, .50, 0.]), parp); borroso = np.interp(T, [0, .16, CIERRA - .05, CIERRA + .35], [.12, 0., 0., .30])
 foco = pista(0., [(S[6] - .12, .35, .55), (S[7] - .45, .3, 0.)], suave)          # al dejar de llover, la vista se va un momento al cristal
@@ -100,10 +102,10 @@ ELLA_BOCA = dict(s=BOCA - 2.2, u=-4.15, luz=.75, ve=.86, pasos=[[0, F(S[5] - .60
 g0 = F(E[12] + .10); g1 = F(S[18] + .02); ELLA_ESP = [['r_a', g0, g0 + 5, g0 + 10, g0 + 17, .80, 1.], ['r_d', g1, g1 + 4, g1 + 11, g1 + 17, .85, .60]]          # a oscuras, entre la segunda y la tercera · al apartar la vista, en el espejo pequeño
 
 if __name__ == '__main__':
-    d = dict(fps=FPS, n=N, T0=T0, fin=FIN, corte=FIN, clic=CLIC, calla=0., S=S, E=E, curvas=CURVAS, pit0=0., rayos=[], giro=0., preg_t=PREG, cierra=CIERRA, acel=ACEL, t_boca=BOCA_T, t_para=PARA, boca=BOCA, t_lamp=[round(t, 3) for t in t_l], lamparas=LAMP, l1=L1, l2=L2, l3=L3, gira=GIRA, dgira=DGIRA, dentro_t=DENTRO, lin_t=LIN, coc_t=COC, per_t=PER, cruce_t=CRUCE,
+    d = dict(fps=FPS, n=N, T0=T0, fin=FIN, corte=FIN, clic=CLIC, resp0=round(RESP0, 3), presp=PRESP, calla=0., S=S, E=E, curvas=CURVAS, pit0=0., rayos=[round(S[2] + .24, 3)], giro=0., preg_t=PREG, cierra=CIERRA, acel=ACEL, t_boca=BOCA_T, t_para=PARA, boca=BOCA, t_lamp=[round(t, 3) for t in t_l], lamparas=LAMP, l1=L1, l2=L2, l3=L3, gira=GIRA, dgira=DGIRA, dentro_t=DENTRO, lin_t=LIN, coc_t=COC, per_t=PER, cruce_t=CRUCE,
              ella_boca=ELLA_BOCA, gotas=GOTA, tcae=TCAE, chico=hacia(CHICO), ella_esp=ELLA_ESP, frases=[dict(text=l['text'], start=l['start'] + T0, end=l['end'] + T0, words=[dict(w=w.get('w', w.get('word')), start=w['start'] + T0, end=w['end'] + T0) for w in l['words']]) for l in _L],
-             **{k: [round(float(x), 5) for x in v] for k, v in dict(guin=guin, cab=cab, fov=fov, alab=alab, portal=portal, plano=plano, s=s, desvio=desvio, rumbo=rumbo, volante=volante, coche_cab=coche_cab, coche_alab=coche_alab, banda=cero, pulso=cero, rojo=cero, verde=verde, radio=uno * 6, aviso=uno * 8, barras=cero, hund=uno, cinta=cinta, parp=parp, borroso=borroso, foco=foco,
+             **{k: [round(float(x), 5) for x in v] for k, v in dict(guin=guin, cab=cab, fov=fov, alab=alab, portal=portal, plano=plano, s=s, desvio=desvio, rumbo=rumbo, volante=volante, coche_cab=coche_cab, coche_alab=coche_alab, banda=cero, pulso=cero, rojo=cero, verde=verde, radio=uno * 6, aviso=uno * 8, barras=cero, hund=uno, resp=resp, cinta=cinta, parp=parp, borroso=borroso, foco=foco,
                 enx=enx, eny=eny, enf=enf, preg=elige, op_a=elige, op_b=op_b, brillo=brillo, vel=vel * 3.6, amb=cero, fuera=fuera, eg=eg, ec=ec, ef=ef, preg2=preg, pa=pA, pb=pB, pbr=pbr, v_lin=v_lin, v_coc=v_coc, v_per=v_per, orb=orb, den=den, casi=casi, cerca=cerca, ve_on=ve_on, luneta=luneta, tunel=en_tunel, cruce=cruce).items()})
-    os.makedirs(os.path.join(RAIZ, 'out'), exist_ok=True); json.dump(d, open(os.path.join(RAIZ, 'out', 'linea2A.json'), 'w'))
+    os.makedirs(os.path.join(RAIZ, 'out'), exist_ok=True); json.dump(d, open(os.path.join(RAIZ, 'out', os.environ.get('LINEA', 'linea2A.json')), 'w'))
     print(f'{FIN:.2f} s, {N} fotogramas · carretera en {int(fuera.sum())} · luneta en {int(luneta.sum())} · pantalla en {int(ve_on.sum())}'); print(f'clic {CLIC:.2f} pisas {ACEL:.2f} boca {BOCA_T:.2f} (s {BOCA:.0f}) limpias paran {PARA:.2f} lámparas {L1:.2f} {L2:.2f} {L3:.2f} gira {GIRA:.2f}+{DGIRA:.2f} dentro {DENTRO:.2f} pregunta {PREG:.2f} cierra {CIERRA:.2f}')
     for k in range(1, len(S)): i = int((S[k] + E[k]) / 2 * FPS); print(f'{k:2d} {S[k]:5.2f}–{E[k]:5.2f}  g {guin[i]:6.1f} c {cab[i]:6.1f} f {fov[i]:5.1f} p {portal[i]:.2f} v {vel[i] * 3.6:3.0f}  {_L[k - 1]["text"]}')

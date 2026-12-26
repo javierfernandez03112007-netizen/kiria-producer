@@ -78,6 +78,22 @@ quedas quieto mirando (asiento, alfombra, huellas, ventanilla a y b) basta UNA v
 - **La distancia de los movimientos se guarda con pocos decimales** (escalones de 3 cm): comparar siempre con margen (`ss(.045, .075, z − cristal)`) o salen dientes en los bordes.
 - La cabeza ladeada para ver la pantalla derecha: el ladeo va en negativo (`ROL_A` −30, `ROL_B` −22); con el signo cambiado se torcía el doble.
 
+## CAPÍTULO 2 BUENO (ganó la A): «El túnel», todo dentro del coche en marcha (26-12)
+Los ficheros llevan `2A` para no pisar los de la B. **Todo de una vez: `bash hacer2A.sh voz.mp3`** (o `--ensayo`, sin voz). Orden de lo que se calcula una sola vez (no depende de la voz):
+1. **`blender/tunel.py`**: las siete vistas del interior alumbradas por UNA lámpara de sodio puesta en 16 sitios a lo largo del coche (`FASES`, de −17 a +11 m). En el montaje se mezclan según lo lejos que está cada lámpara
+   de verdad (`lamparas(f)`): por eso la luz barre los asientos al pasar. Las vistas nuevas `cristal`, `dentro` y `luneta` están hechas desde el punto del espejo (−.07, 0, 1.31): dentro del túnel el espejo es una cámara que gira.
+2. **`vaho.py`**: la ventanilla empañada con las dos huellas (dedos gordos hacia dentro, talón abajo, piel con sus rayas) y las gotas quietas de la luneta como lentes. **`blender/cojin.py`**: alturas del asiento (para que las gotas
+   salpiquen donde toca). **`blender/ui3.py`**: el coche por piezas y tres figuras sin cara para el dibujo de la pantalla.
+3. **`web/tunel.js`** (dentro de `carretera.js`, solo con `TUNEL=1`): túnel de paneles sucios, focos a mano derecha, boca de hormigón. `ATRAS_=1 CAMPO=luneta` = lo que se ve por la luneta, en una banda de 1440×336.
+4. **`web/pantalla.js`** (`PAGINA=pantalla.html`): el dibujo de la pantalla en 3D de verdad, con rótulos. La revelación es geometría: al subir la cámara, ella resbala por el rayo de la cámara hasta quedar DENTRO del coche, así
+   que desde detrás parecía estar fuera y desde arriba está en el asiento.
+5. **`linea2A.py`** → `out/linea2A.json` (todos los tiempos) · **`montar2A.py`** (`--cajas`, `--atras`, `--fotos f…`, `--ensayo 3`, `--trozos`) · **`sonido2A.py`** · **`entrega2A.py`** · **`portada2A.py`** · **`comprobar2A.py`**.
+- **La correa respira** (`respira` en `montar2A.py`, `resp` en la línea de tiempo): la correa abrochada sin nadie sube y baja como si hubiera un pecho debajo, con el cuero crujiendo a la vez. Es deformar la imagen 15 px alrededor de
+  la correa: barato y da más miedo que cualquier susto. Sirve para todos los capítulos.
+- **Nada de tres segundos quietos**: en el arranque los ojos van al broche, bajan a la correa que respira y suben por ella hasta el reposacabezas vacío (relámpago justo en «vas solo»).
+- **Ensayo rápido**: `montar2A.py --ensayo 3` + capturas con `PASO=3 SUB=2` = el capítulo entero a 10 imágenes por segundo en ≈ 9 min; ahí se ven los parones y los encuadres antes de gastar el render bueno (≈ 25 min).
+- Error que costó un rato: el montaje esperaba fotogramas de la luneta que nunca se calculan (los que no asoman por el espejo). Ahora mira `cajas_atras.json`.
+
 ## Qué sirve tal cual para los capítulos 2–5
 El coche entero con sus luces, las manos, la correa abrochada (última vista `dentro_c`), la carretera (1.330 m con sus curvas), la lluvia, el limpia, la pantalla y todos los sonidos.
 Nuevo en cada uno: 2 = exterior del coche, puerta, huellas y pantalla con siluetas · 3 = mapa y navegador (voz de mujer) · 4 = cinturón del copiloto y vaho con letras · 5 = curva cortada, flores y el hombre.

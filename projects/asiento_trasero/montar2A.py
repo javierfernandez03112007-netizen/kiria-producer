@@ -1,7 +1,7 @@
 """«Asiento trasero 2» con la A, «El túnel» · MONTAJE. Usa montar.py (la mirada, el interior, el espejo que se abre) y le añade lo del túnel:
 las lámparas que barren el coche (blender/tunel.py), el espejo por dentro como una cámara que gira (asiento, cristal empañado con huellas, luneta con el túnel que se queda atrás),
 las gotas que caen de la nada, y la pantalla que dibuja lo que hay alrededor (web/pantalla.js).
-Uso: python3 montar2A.py --cajas | --fotos t… | --trozos [ini fin]"""
+Uso: python3 montar2A.py --cajas | --atras | --fotos t… | --ensayo paso [ini fin] | --trozos [ini fin]"""
 import json, math, os, sys, time
 from functools import lru_cache
 os.environ.setdefault('LINEA', 'linea2A.json'); os.environ.setdefault('CARRETERA', 'out/cap2A/carretera'); os.environ.setdefault('HORA', '03:12')
@@ -109,7 +109,7 @@ def cristal_():
     """La ventanilla: polinomio dirección → (y, z) del cristal, y dónde está en cada vista."""
     c, m = tunel('cristal'), {}; q = np.load(os.path.join(DT, 'cristal', 'vidrio.npy')); h, w = q.shape[:2]; j, i = np.meshgrid(np.arange(w), np.arange(h)); k = h / 2 / math.tan(rad(c.c['fov']) / 2); d = ((j + .5 - w / 2) / k)[..., None] * c.B[0] - ((i + .5 - h / 2) / k)[..., None] * c.B[1] + c.B[2]; ok = np.isfinite(q[..., 0]); a, b = -d[..., 1] / d[..., 0], -d[..., 2] / d[..., 0]
     P = lambda a, b: np.stack([np.ones_like(a), a, b, a * a, a * b, b * b, a ** 3, a * a * b, a * b * b, b ** 3], -1); X, *_ = np.linalg.lstsq(P(a[ok], b[ok]), q[ok], rcond=None); print('cristal: error', np.abs(P(a[ok], b[ok]) @ X - q[ok]).max(0), flush=True) if os.environ.get('VER') else None
-    for n in ('dentro', 'cristal'): z = np.isfinite(np.load(os.path.join(DT, n, 'vidrio.npy'))[..., 0]).astype(np.float32); m[n] = cv2.GaussianBlur(z, (0, 0), 1.0)
+    for n in ('dentro', 'cristal'): z = np.isfinite(np.load(os.path.join(DT, n, 'vidrio.npy'))[..., 0]).astype(np.float32); m[n] = cv2.GaussianBlur(z, (0, 0), 2.6)
     v0 = np.load(os.path.join(M.DV, 'dentro', 'ventana.npy')).astype(np.float32).reshape(1657, 1275); v0[660:] = 0; z = cv2.resize(m['dentro'], (1275, 1657)); lu = dict(dentro=v0 * (np.arange(1275)[None] > 420), luneta=(1 - ss(.42, .85, tunel('luneta').M['alfa'])).astype(np.float32)); lu['luneta'][:int(.375 * lu['luneta'].shape[0])] = 0; lu['luneta'][int(.53 * lu['luneta'].shape[0]):] = 0; return P, X, m, lu
 TX = {}
 def textura(n):
@@ -174,15 +174,29 @@ def correa_dentro():
 
 
 DAT = os.path.join(RAIZ, 'out', 'cap2A', 'atras')
+try: SEVE = json.load(open(os.path.join(RAIZ, 'out', 'cap2A', 'cajas_atras.json')))                                # fotogramas en que asoma la luneta (los demás no se calculan)
+except OSError: SEVE = []
 @lru_cache(2)
 def tunel_atras(f):
     a = os.path.join(DAT, f'{f:05d}.png')
-    while M.ESPERA[0] and D['luneta'][f] and not os.path.exists(a): time.sleep(1)
-    im = cv2.imread(a); return np.zeros((336, 1440, 3), np.float32) if im is None else (2e-3 * np.exp(im[..., ::-1].astype(np.float32) / 255 * math.log(2.5e5)) - 2e-3).clip(0, 300)
+    se = f < len(SEVE) and SEVE[f]
+    while M.ESPERA[0] and se and not os.path.exists(a): time.sleep(1)
+    im = cv2.imread(a) if os.path.exists(a) else None; return np.zeros((336, 1440, 3), np.float32) if im is None else (2e-3 * np.exp(im[..., ::-1].astype(np.float32) / 255 * math.log(2.5e5)) - 2e-3).clip(0, 300)
+
+
+@lru_cache(1)
+def pecho():
+    """Cuánto se mueve cada punto de la vista «dentro» al llenarse el pecho que no está: la correa en diagonal, más en el medio; el resto, casi nada."""
+    a = correa_dentro(); y, x = np.mgrid[0:1657, 0:1275].astype(np.float32); f = np.nonzero(a.max(1) > .5)[0]; y0, y1 = f[0], f[-1]; u = np.clip((y - y0) / max(1., (y1 - y0) * .74), 0, 1); p = np.sin(np.pi * u) ** 1.2; q = cv2.GaussianBlur(cv2.dilate(a, np.ones((31, 31))), (0, 0), 16.); return (q * p).astype(np.float32)
+EMPUJE = [float(v) for v in os.environ.get('EMPUJE', '15,-9').split(',')]          # hacia dónde se va la correa en esa vista (píxeles)
+def respira(im, f):
+    r = float(en('resp', f))
+    if r < .02: return im
+    q = pecho(); y, x = np.mgrid[0:q.shape[0], 0:q.shape[1]].astype(np.float32); return cv2.remap(im, x - q * r * EMPUJE[0], y - q * r * EMPUJE[1], cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE)
 
 
 def dentro_img(f, w):
-    if not en_tunel(f): return _dimg(f, w)
+    if not en_tunel(f): return respira(_dimg(f, w), f)
     t = f / FPS; p = en('portal', f); q = suave(p * 1.05); g0, c0 = D['chico']; g, c = g0 + (en('eg', f) - g0) * q, c0 + (en('ec', f) - c0) * q; vo = OJ.W; B = base(g, c, 0); gx, gy = rejilla(vo); d = ((gx + .5 - vo / 2) / OJ.k)[..., None] * B[0] - ((gy + .5 - H / 2) / OJ.k)[..., None] * B[1] + B[2]
     gan = 1.45 + .90 * suave(p * 1.15); w = {k: (z * gan if k in M.GR else z) for k, z in w.items()}; im, side, rear, cor = np.zeros((H, vo, 3), np.float32), np.zeros((H, vo), np.float32), np.zeros((H, vo), np.float32), np.zeros((H, vo), np.float32); P, X, mv, lu = cristal_()
     for n in ('dentro', 'cristal', 'luneta'):
@@ -190,8 +204,9 @@ def dentro_img(f, w):
         if rc is None: continue
         mx, my = amp(np.nan_to_num(mx, nan=-1e4), vo), amp(np.nan_to_num(my, nan=-1e4), vo); bo = np.minimum(np.minimum(mx, v.W - 1 - mx), np.minimum(my, v.H - 1 - my)); a = ss(0, v.W * (.012 if n == 'dentro' else .10), bo).astype(np.float32)
         if a.max() < .004: continue
+        if n == 'dentro' and en('resp', f) > .02 and t < S[13]: k_ = v.W / 1275; q_ = cv2.remap(pecho(), (mx + .5) / k_ - .5, (my + .5) / k_ - .5, cv2.INTER_LINEAR, borderMode=cv2.BORDER_CONSTANT) * float(en('resp', f)) * k_; mx, my = mx - q_ * EMPUJE[0], my - q_ * EMPUJE[1]
         a_ = a[..., None]; im = im * (1 - a_) + M.pasar(v.mezcla(w, rc), mx, my, rc) * a_; e = lambda z: cv2.remap(z, (mx + .5) * z.shape[1] / v.W - .5, (my + .5) * z.shape[0] / v.H - .5, cv2.INTER_LINEAR, borderMode=cv2.BORDER_CONSTANT)
-        if n in mv: side = side * (1 - a) + ss(.32, .68, e(mv[n])) * a
+        if n in mv: side = side * (1 - a) + ss(.38, .62, e(mv[n])) * a
         else: side = side * (1 - a)
         if n in lu: rear = rear * (1 - a) + e(lu[n]) * a
         else: rear = rear * (1 - a)
@@ -259,6 +274,13 @@ if __name__ == '__main__':
             try: os.close(os.open(c, os.O_CREAT | os.O_EXCL))
             except FileExistsError: continue
             t0 = time.time(); M.tramo(n, i, min(i + 30, N)); os.remove(c); print(f'TROZO {i} {time.time() - t0:.0f} s', flush=True)
+    if a[0] == '--ensayo':                                  # --ensayo paso [ini fin]: uno de cada «paso» fotogramas, a media resolución, en out/cap2A/ensayo (se lanzan varios a la vez)
+        d = os.path.join(M.SAL, 'ensayo'); os.makedirs(d, exist_ok=True); pa = int(a[1]); i0, i1 = (int(a[2]), int(a[3])) if len(a) > 3 else (0, N)
+        for f in range(i0 - i0 % pa, i1, pa):
+            n = os.path.join(d, f'{f:05d}.jpg')
+            try: os.close(os.open(n, os.O_CREAT | os.O_EXCL))
+            except FileExistsError: continue
+            cv2.imwrite(n, cv2.resize(M.foto(f), (W // 2, H // 2), interpolation=cv2.INTER_AREA), [1, 90])
     if a[0] == '--fotos':
         d = os.path.join(M.SAL, 'fotos'); os.makedirs(d, exist_ok=True)
         for x in a[1:]: t0 = time.time(); f = int(x[1:]) if x[0] == 'f' else int(round(float(x) * FPS)); cv2.imwrite(os.path.join(d, f'{f:05d}.jpg'), M.foto(f), [1, 93]); print(x, f, f'{time.time() - t0:.1f} s', flush=True)
