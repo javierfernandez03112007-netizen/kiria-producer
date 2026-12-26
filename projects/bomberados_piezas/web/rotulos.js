@@ -94,11 +94,11 @@ export function makeRotulos(h) {
     g.fillStyle = o.col ? relleno(o.col, -px * 0.36, px * 0.36) : '#FFFFFF'; g.fillText(s, 0, b); g.restore();
   }
   // la placa de cada pieza: su nombre y, dentro, qué une. Cae con el CLAC, siempre en el mismo sitio (debajo de la pieza)
-  const PLACA = { x: 540, y: 1561, h: 186 };
+  const PLACA = { x: { 1: 660, 2: 540, 3: 540 }, y: 1564, h: 182 };                 // la 1, a la derecha: al girar el dron, la pieza y las manos se van por la izquierda
   function placa(t, t0, t1, n) {
     const p = PIEZA[n], a = win(t, t0, t1, 0.06); if (a <= 0.005) return; const px = 112, H = PLACA.h, w = Math.max(ancho(p.nom, px), ancho(p.sub, 48, 'Inter', 800)) + 92, e = golpe(t, t0, 0.32, 0.72), y = PLACA.y - 26 * (1 - eO(pr(t, t0, 0.14)));
-    reg(p.nom, PLACA.x, PLACA.y, w, H); g.save(); g.globalAlpha *= a; g.translate(PLACA.x, y); g.scale(e, e); rr(-w / 2, -H / 2, w, H, 30); sombra(34, 6, p.col); g.fillStyle = relleno(p.col, -H / 2, H / 2); g.fill(); nada();
-    rr(-w / 2 - 3, -H / 2 - 3, w + 6, H + 6, 33); g.strokeStyle = FILO; g.lineWidth = 6; g.stroke(); canto(w, H, 30, 5); txt(p.nom, 0, -H / 2 + 26 + px * 0.7, px, NEGRO, 400, 'center', 'Bebas');
+    reg(p.nom, PLACA.x[n], PLACA.y, w, H); g.save(); g.globalAlpha *= a; g.translate(PLACA.x[n], y); g.scale(e, e); rr(-w / 2, -H / 2, w, H, 30); sombra(34, 6, p.col); g.fillStyle = relleno(p.col, -H / 2, H / 2); g.fill(); nada();
+    rr(-w / 2 - 3, -H / 2 - 3, w + 6, H + 6, 33); g.strokeStyle = FILO; g.lineWidth = 6; g.stroke(); canto(w, H, 30, 5); txt(p.nom, 0, -H / 2 + 24 + px * 0.7, px, NEGRO, 400, 'center', 'Bebas');
     g.globalAlpha *= sm(t0 + 0.05, t0 + 0.13, t); txt(p.sub, 0, H / 2 - 28, 48, NEGRO, 800, 'center', 'Inter'); g.restore();
   }
   // el CLAC en una unión: seis rayos cortos que salen y se apagan. La onda: un aro del color de la pieza que se abre
@@ -198,7 +198,7 @@ export function makeRotulos(h) {
   const curva = L => { const R = [], n = 14, p = i => L[Math.min(L.length - 1, Math.max(0, i))]; for (let i = 0; i < L.length - 1; i++) for (let j = 0; j < n + (i === L.length - 2); j++) { const u = j / n, u2 = u * u, u3 = u2 * u; R.push(V(...[0, 1, 2].map(c => 0.5 * (2 * p(i)[c] + (p(i + 1)[c] - p(i - 1)[c]) * u + (2 * p(i - 1)[c] - 5 * p(i)[c] + 4 * p(i + 1)[c] - p(i + 2)[c]) * u2 + (3 * p(i)[c] - p(i - 1)[c] - 3 * p(i + 1)[c] + p(i + 2)[c]) * u3)))); } let l = 0; R[0].l = 0; for (let i = 1; i < R.length; i++) { l += R[i].distanceTo(R[i - 1]); R[i].l = l; } R.largo = l; return R; };
   const enCurva = (R, l) => { let a = 0, b = R.length - 1; l = cl(l, 0, R.largo); while (b - a > 1) { const m = (a + b) >> 1; if (R[m].l <= l) a = m; else b = m; } return R[a].clone().lerp(R[b], (l - R[a].l) / (R[b].l - R[a].l || 1)); };
   const VE = SIT.VERTICAL, VN = SIT.VENTANA, CT = SIT.CONTENEDOR, sube = [[Q.izq[4][0] - 0.2, 0.15, Q.izq[4][1] - 1.3], [VE.x, 0.35, VE.z + 0.05]];
-  const RUTA = { V: curva([[-0.02, 0.03, 12.75], [-0.16, 0.03, 11.2], [-0.42, 0.03, 8.8], [-0.62, 0.03, 6.2], [-0.62, 0.16, 3.6], [-0.5, 0.2, 0.25], [-0.36, 2.2, 0.12], [0.02, 4.5, 0.12], [VN.x - VN.w / 2 + 0.5, VN.y - VN.h / 2 - 0.15, 0.12]]), C: curva([[0.06, 0.03, 12.75], [0.3, 0.03, 11.2], [0.66, 0.03, 9.2], [0.98, 0.03, 7.4], [CT.x - 1.42, 0.03, CT.z + 0.9]]) };
+  const RUTA = { V: curva([[-0.02, 0.03, 12.75], [-0.16, 0.03, 11.2], [-0.42, 0.03, 8.8], [-0.62, 0.03, 6.2], [-0.62, 0.16, 3.6], [-0.5, 0.2, 0.25], [-0.36, 2.2, 0.12], [0.02, 4.5, 0.12], [VN.x - VN.w / 2 + 0.5, VN.y - VN.h / 2 - 0.15, 0.12]]), C: curva([[0.06, 0.03, 12.75], [0.24, 0.03, 11.2], [0.47, 0.03, 9.2], [0.68, 0.03, 7.4], [CT.x - 1.25, 0.03, CT.z + 0.3], [CT.x - 1.24, 0.8, CT.z]]) };
   function trazos(R, t, t0, lm, a) {                                             // trazos blancos en perspectiva, corriendo hacia el fuego. lm: hasta qué metro del camino
     if (a <= 0.005 || lm <= 0) return; const per = 0.62, lleno = 0.34, off = ((t - t0) * 1.7) % per, D = []; for (let l = off - per; l < lm; l += per) { const l0 = Math.max(0.12, l), l1 = Math.min(l + lleno, lm); if (l1 - l0 < 0.05) continue; const A = [0, 0.5, 1].map(u => en(enCurva(R, mx(l0, l1, u)))); if (A.some(p => !p)) continue; D.push([A, cl(pxm(enCurva(R, (l0 + l1) / 2)) * 0.075, 8, 17)]); }
     g.save(); g.globalAlpha *= a; g.lineCap = 'round'; g.lineJoin = 'round'; for (const [A, w] of D) { camino(A); g.strokeStyle = FILO; g.lineWidth = w + 8; g.stroke(); } for (const [A, w] of D) { camino(A); g.strokeStyle = '#FFFFFF'; g.lineWidth = w; g.stroke(); } g.restore();
@@ -223,7 +223,7 @@ export function makeRotulos(h) {
   // ---------------------------------------------------------------- 9 y 10 · «¡AGUA!» (y después, ni un rótulo: mandan el agua y el fuego) · los dos ✔ verdes · la vertical y sus dos tirones
   function agua(t) {
     const t0 = T.agua - 0.05, t1 = t0 + 0.75, a = win(t, t0, t1, 0.05, 0.15); if (a <= 0.005) return; const u = sm(t1 - 0.16, t1, t);
-    suelta(540, 800 - 120 * u, '¡AGUA!', 250, { a, col: AZUL, filo: '#FFFFFF', e: mx(1.35, 1, eO(pr(t, t0, 0.17))) * (1 + latido(t, t0 + 0.24, 0.5, 0.03)) });
+    suelta(540, 798 - 120 * u, '¡AGUA!', 306, { a, col: AZUL, filo: '#FFFFFF', e: mx(1.35, 1, eO(pr(t, t0, 0.17))) * (1 + latido(t, t0 + 0.24, 0.5, 0.03)) });
   }
   function apagados(t) {
     const t0 = T.apagados, t1 = T.pero2 + 0.02; for (const n of ['ventana', 'contenedor']) { const a = win(t, t0, t1, 0.05), q = a > 0.005 && ancla(n, t); if (!q) continue; const x = cl(q.x, 130, 930), y = Math.max(q.y, Y0 + 66); onda({ x, y }, t, t0 + 0.02, VERDE, 62, 0.5, 1.2); bola(x, y, 60, '✔', { a, col: VERDE, n: '✔ ' + n, e: golpe(t, t0, 0.34, 0.3) * (1 + toque(t, t0 + 0.42, 0.1)) }); }
@@ -235,8 +235,8 @@ export function makeRotulos(h) {
     const tv = T.manguera + 0.14, b = win(t, tv, t1), q = en(vertical(0.42)), px = 84, { w, h: H } = talla('VERTICAL', px); if (b > 0.005 && q) { const x = enMargen(q.x - 236, w), y = cl(q.y, 640, 900); cable(sale(x, y, w, H, { x: q.x, y }), { x: q.x, y }, eO(pr(t, tv + 0.04, 0.2)), ORO, b); capsula(x, y, 'VERTICAL', { a: b, px, col: ORO, e: golpe(t, tv) * (1 + toque(t, T.vertical, 0.14)) }); }
   }
   function nocede(t) {
-    const t0 = TB.tiron1 + 0.06, t1 = T.llena - 0.04, a = win(t, t0, t1); if (a <= 0.005) return; const v = P('racorV', t), q = en(v), px = 94, { w, h: H } = talla('¡NO CEDE!', px), k = S.tiron(t), ti = 7 * k * Math.sin(t * 78), x = 286, y = 1588; if (!q) return;
-    const r = cl(pxm(v) * 0.16, 46, 74); g.save(); g.globalAlpha *= a; g.translate(q.x - 9 * k, q.y); g.scale(1 + 0.26 * k, 1 - 0.1 * k); aro(0, 0, r, ROJO, 8 + 4 * k); g.restore();   // el aro se estira con cada tirón y vuelve
+    const t0 = TB.tiron1 + 0.06, t1 = T.llena - 0.04, a = win(t, t0, t1); if (a <= 0.005) return; const A = agarre(t, 0.13), q = A && A.q, px = 94, { w, h: H } = talla('¡NO CEDE!', px), k = S.tiron(t), ti = 7 * k * Math.sin(t * 78), x = 286, y = 1588; if (!q) return;
+    const r = cl(A.m * 0.13, 44, 62); g.save(); g.globalAlpha *= a; g.translate(q.x - 9 * k, q.y); g.scale(1 + 0.26 * k, 1 - 0.1 * k); aro(0, 0, r, ROJO, 8 + 4 * k); g.restore();   // el aro se estira con cada tirón y vuelve
     const L = Math.hypot(q.x - x, q.y - y) || 1, p = { x: q.x - (q.x - x) / L * r, y: q.y - (q.y - y) / L * r }; g.save(); g.globalAlpha *= a; raya(sale(x, y, w, H, q, 60), p, eO(pr(t, t0, 0.16)), ROJO, 7); g.restore();
     capsula(x + ti, y, '¡NO CEDE!', { a, px, modo: 'color', col: ROJO, r: 28, e: golpe(t, t0, 0.3, 0.5) * (1 + 0.05 * k + toque(t, TB.tiron2 + 0.05, 0.12)) });
   }
@@ -262,7 +262,7 @@ export function makeRotulos(h) {
     const tp = T.presion - 0.04, f = T.con - 0.12, b = win(t, tp, f); if (b > 0.005) { const q = enAltura(520); if (q) { const px = 92, { w, h: H } = talla('PRESIÓN', px), y = 520, x = enMargen(cl(q.x + 262, 0, 936 - w / 2), w); cable(sale(x, y, w, H, q), q, eO(pr(t, tp + 0.04, 0.2)), AZUL, b); capsula(x, y, 'PRESIÓN', { a: b, px, col: AZUL, e: golpe(t, tp) * (1 + toque(t, T.bloquea, 0.1)) }); } }
   }
   // el punto donde aprieta: el racor de la manguera por el lado de la MANGUERA, que por el otro lado empieza la pieza y ahí está su llave (la respuesta). D: hacia la manguera, en pantalla
-  function agarre(t, m = 0.12) { const o = G.obj(3, t).I, a = V(o.p[0] - o.d[0] * m, o.p[1] - o.d[1] * m, o.p[2] - o.d[2] * m), b = V(o.p[0] - o.d[0] * (m + 0.15), o.p[1] - o.d[1] * (m + 0.15), o.p[2] - o.d[2] * (m + 0.15)), q = en(a), z = en(b); if (!q || !z) return null; const l = Math.hypot(z.x - q.x, z.y - q.y) || 1; let N = { x: (z.y - q.y) / l, y: -(z.x - q.x) / l }; if (N.x > 0) N = { x: -N.x, y: -N.y }; return { q, m: pxm(a), N }; }   // N: de lado, hacia la izquierda
+  function agarre(t, m = 0.22) { const o = G.obj(3, t).I, a = V(o.p[0] - o.d[0] * m, o.p[1] - o.d[1] * m, o.p[2] - o.d[2] * m), b = V(o.p[0] - o.d[0] * (m + 0.15), o.p[1] - o.d[1] * (m + 0.15), o.p[2] - o.d[2] * (m + 0.15)), q = en(a), z = en(b); if (!q || !z) return null; const l = Math.hypot(z.x - q.x, z.y - q.y) || 1; let N = { x: (z.y - q.y) / l, y: -(z.x - q.x) / l }; if (N.x > 0) N = { x: -N.x, y: -N.y }; return { q, m: pxm(a), N }; }   // N: de lado, hacia la izquierda
   function bloquea(t) {
     const t0 = T.bloquea - 0.03, t1 = T.con - 0.1, a = win(t, t0, t1, 0.05), A = a > 0.005 && agarre(t); if (!A) return; const { q, m, N } = A, k = eO(pr(t, t0, 0.17)), re = toque(t, t0 + 0.15, 6, 0.08) + toque(t, T.racor2, 12, 0.12), z = cl(m * 0.07, 34, 48), d0 = mx(150, cl(m * 0.056, 26, 40), k) - re, fin = d0 + 2 * z + 8;
     // cuatro cuñas, dos por lado y en línea, que se cierran sobre la manguera y la estrangulan

@@ -299,7 +299,7 @@ export async function makeLinea(THREE, R, ctx) {
     for (const n of [1, 2, 3]) pon(piezas[n], P[n].P);
     for (const k of ['A1', 'B1', 'A2', 'B2', 'A3', 'I', 'D']) { const q = qRac(P, k); pon(rac[k], q); rac[k].userData.gira.rotation.z = q.c || 0; } pon(rac.K, boca()); pon(rac.LB, P.LB); pon(rac.LC, P.LC);
     for (const [s, k] of SO) { const a = k(P, t); s.visible = a > 0.01; s.material.opacity = a; }
-    piezas[3].userData.llave(0, S.llaveI(t)); piezas[3].userData.llave(1, S.llaveD(t)); MT.U.uMoj.value = S.mojado(t); { const k = MR.U.uRojo.value = S.rojo(t) * (0.65 + 0.15 * Math.sin((t - T.bloquea) * TAU * 1.7)); for (const m of [MR.storz, MR.meca]) m.emissive.setRGB(0.62 * k * k, 0.012 * k, 0.006 * k); }      // con algo de luz propia: ahí le da la sombra del bombero
+    piezas[3].userData.llave(0, S.llaveI(t)); piezas[3].userData.llave(1, S.llaveD(t)); MT.U.uMoj.value = S.mojado(t); { const k = MR.U.uRojo.value = S.rojo(t) * (0.65 + 0.15 * Math.sin((t - T.bloquea) * TAU * 1.7)); for (const m of [MR.storz, MR.meca]) m.emissive.setRGB(1.35 * k * k, 0.020 * k, 0.010 * k); }      // con algo de luz propia: ahí le da la sombra del bombero
     fino(t, cam); mangueras(P, t); arosEn(t, cam); hilos(t);
     rayosX(t, cam);
   }

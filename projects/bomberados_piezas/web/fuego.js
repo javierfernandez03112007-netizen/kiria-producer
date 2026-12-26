@@ -134,16 +134,18 @@ uniform sampler3D tR; uniform mat4 uInv; uniform vec3 uCam, uSol, uSolC, uCieC, 
 #define BLANDO mix(1.0, 0.62, gV)
 #define PARED mix(0.75, 0.22, gV)
 #define LENTO mix(0.85, 0.55, gV)
+#define NUCLEO (gV * uRoH.w * max(0.0, e - 0.34) * 0.75)
 #else
 #define BLANDO 1.0
 #define PARED 0.75
 #define LENTO 0.85
+#define NUCLEO 0.0
 #endif
 #ifdef DOS
 uniform vec4 uD, uJ;      // la otra boca: a qué distancia (m), su ancho respecto a la primera, cuánto sale menos y cuánto nace más abajo · cuánto se acerca cada una, a qué altura se han juntado y redondeo de la unión
 #endif
 #ifdef VAP
-uniform vec4 uVf, uVn; uniform vec3 uBla; uniform vec3 uRoH; float gV;      // hasta dónde ha subido el vapor (m), cuánto ensancha (m), densidad y rotura · contraste, hueco, deshilachado del frente (m) y aire (0–1)
+uniform vec4 uVf, uVn; uniform vec3 uBla; uniform vec4 uRoH; float gV;      // hasta dónde ha subido el vapor (m), cuánto ensancha (m), densidad y rotura · contraste, hueco, deshilachado del frente (m) y aire (0–1)
 #endif
 float forma(vec3 p, out float H) {
   float h = p.y - uB.y; H = max(h, 0.0); float s = uSal * (1.0 - exp(-H * 1.1)), at = max(0.0, p.y - uAlero);
@@ -168,10 +170,10 @@ float dens(vec3 p, float fino, out float e, out float H) {
   gV = smoothstep(uVf.x + 0.8, uVf.x - 0.8, H + (n0.b - 0.5) * uVn.z); rom = mix(rom + uRoH.x * smoothstep(0.12, 0.62, H / uAlto), uVf.w + uRoH.y * smoothstep(0.12, 0.55, H / uAlto), gV); con = mix(con, uVn.x, gV); des = mix(des, uVn.y + uRoH.z * smoothstep(0.8, 3.2, H), gV);
 #endif
   float ab = 1.0 - smoothstep(0.08, 1.0, H / uAlto), du = uDur * mix(0.45, 1.0, ab) * BLANDO, gf = fino * (0.275 + 0.15 * rom), d = e - des + (n0.b - 0.5) * LENTO + (n0.g - 0.5) * (0.30 + rom) - rom * 0.55 - pared * PARED;                  // contra la pared se deshace: sin corte
-  if (d + 0.475 * con + gf < 0.0) return 0.0;                                                                                  // ni con el ruido a tope habría humo: se ahorran las lecturas que faltan
-  d += (mix(T3(tR, q).b, T3(tR, q * 0.55).b, g2 * 0.7) - 0.5) * 0.95 * con; if (d + gf < 0.0) return 0.0;
+  float nu = NUCLEO; if (d + 0.475 * con + gf < nu) return clamp(nu * du, 0.0, 1.0) * ab * ab * sqrt(ab);                                                                                  // ni con el ruido a tope habría humo: se ahorran las lecturas que faltan
+  d += (mix(T3(tR, q).b, T3(tR, q * 0.55).b, g2 * 0.7) - 0.5) * 0.95 * con; if (d + gf < nu) return clamp(nu * du, 0.0, 1.0) * ab * ab * sqrt(ab);
   if (fino > 0.5 && (d - gf) * du < 1.0) d += (T3(tR, q * 2.7 + 0.31).b * 0.65 + T3(tR, q * 5.9 + 0.7).a * 0.35 - 0.5) * (0.55 + 0.3 * rom);      // en lo macizo, el grano fino no cambia nada
-  return clamp(d * du, 0.0, 1.0) * ab * ab * sqrt(ab);                  // al subir se abre y se aclara poco a poco, hasta nada
+  return clamp(max(d, nu) * du, 0.0, 1.0) * ab * ab * sqrt(ab);                  // al subir se abre y se aclara poco a poco, hasta nada
 }
 void main() {
   vec4 w = uInv * vec4(vN, 1.0, 1.0); vec3 rd = normalize(w.xyz / w.w - uCam), iv = 1.0 / rd, a0 = (uLo - uCam) * iv, a1 = (uHi - uCam) * iv, mi = min(a0, a1), ma = max(a0, a1);
@@ -446,7 +448,7 @@ export async function makeFuegos(THREE, R, { scene, renderer, E, ventana, ventan
       lo.set(x0, y0 - 0.7 - baja, Math.max(o.muro && y0 + H <= alero ? 0.03 : -99, Math.min(B.z - o.w[1] * 1.7 - ap, zz - wz - at * o.atras))); hi.set(x1, y0 + H, zz + wz); }; caja(o.alto, 0, 0);
     const u = { tR: { value: tR }, uInv: { value: inv }, uCam: { value: cw }, uSol: { value: dirS }, uSolC: { value: solC }, uCieC: { value: V(0.55, 0.62, 0.72) }, uB: { value: B }, uAlb: { value: V(...o.alb) }, uGloC: { value: V(0, 0, 0) }, uLo: { value: lo }, uHi: { value: hi }, uW: { value: new THREE.Vector2(...o.w) }, uAb: { value: new THREE.Vector2(...o.ab) }, uIn: { value: new THREE.Vector2(...o.in) },
       uT: { value: 0 }, uDen: { value: 0 }, uSal: { value: o.sale }, uAlero: { value: alero }, uAtras: { value: o.atras }, uAlto: { value: o.alto }, uRom: { value: 0 }, uVel: { value: o.vel }, uEsc: { value: o.esc }, uSem: { value: o.sem }, uMuro: { value: o.muro ? 1 : 0 }, uDur: { value: o.dur ?? 2.7 }, uGlH: { value: o.glH ?? 1.5 }, uAp: { value: ap }, uCon: { value: o.con ?? 1 }, uDes: { value: o.des ?? 0 } };
-    const defines = {}; if (D) { defines.DOS = 1; u.uD = { value: new THREE.Vector4(D.x, D.an, D.sale, 0) }; u.uJ = { value: new THREE.Vector4(D.j1, D.j2, D.junta, D.red) }; } if (o.vap) { defines.VAP = 1; u.uVf = { value: new THREE.Vector4(-9, 0, 0, 0) }; u.uVn = { value: new THREE.Vector4(1.7, o.hueco ?? 0.16, 4.2, o.aire ?? 1) }; u.uBla = { value: V(0.8, 0.8, 0.8) }; u.uRoH = { value: V(...(o.rasga || [0, 0, 0])) }; }
+    const defines = {}; if (D) { defines.DOS = 1; u.uD = { value: new THREE.Vector4(D.x, D.an, D.sale, 0) }; u.uJ = { value: new THREE.Vector4(D.j1, D.j2, D.junta, D.red) }; } if (o.vap) { defines.VAP = 1; u.uVf = { value: new THREE.Vector4(-9, 0, 0, 0) }; u.uVn = { value: new THREE.Vector4(1.7, o.hueco ?? 0.16, 4.2, o.aire ?? 1) }; u.uBla = { value: V(0.8, 0.8, 0.8) }; u.uRoH = { value: new THREE.Vector4(...(o.rasga || [0, 0, 0]), 0) }; }
     const q = new THREE.Mesh(QG, new THREE.ShaderMaterial({ uniforms: u, defines, vertexShader: HV, fragmentShader: HF, depthTest: false, depthWrite: false, blending: THREE.NoBlending })); q.frustumCulled = false; esH.add(q);
     const uC = { tH: { value: null }, uRes: { value: new THREE.Vector2(1, 1) }, uCaja: { value: new THREE.Vector4() }, uInv: { value: inv }, uVP: { value: vp }, uCam: { value: cw }, uEje: { value: V(B.x, 0, B.z + (o.pared ? o.sale : 0)) }, uPl: { value: V(o.pared ? 0 : o.plano, B.z + o.plano, o.pared ? 1 : 0) } };
     const capa = (orden, de) => { const v = o.vap ? { ...uC, uCo: { value: new THREE.Vector4(-99, 999, 0, de) }, uPl: { value: uC.uPl.value.clone() } } : uC, m = new THREE.Mesh(QG, new THREE.ShaderMaterial({ uniforms: v, defines: o.vap ? { VAP: 1 } : {}, vertexShader: CV, fragmentShader: CF, side: THREE.DoubleSide, ...PREM, toneMapped: true })); m.frustumCulled = false; m.renderOrder = orden; m.visible = false; G.add(m); return m; };
@@ -496,8 +498,8 @@ export async function makeFuegos(THREE, R, { scene, renderer, E, ventana, ventan
     llama(FD, LD, tau, kV, fr, kV2); llama(FV, LV_, tau, kV, fr, kV2); llama(FC, LC, tau, kC, fr);
     vis.length = 0; for (const l of HI) { const k = q * (1 - sm(0.0, 0.45, l.ve ? kV : kC)) * (1 - 0.75 * sm(0.2, 0.8, l.ve ? vV : vC)) * l.fz * 0.95; if (k > 0.02) vis.push({ ...l, tono: l.ve ? 0.72 : 0.50, vx: 0.20 * l.h * wx, vz: l.ve ? 0.10 * l.h : -0.03 * l.h, k }); } LHI.pinta(vis, fr);
     // con dos ventanas, cada columna lleva dentro su vapor: mientras arde, humo negro; al caer la llama, el vapor blanco sale a lo grande de las bocas y lo empuja hacia arriba; lo que quedaba arriba se deshace y al final solo humea un poco
-    const nube = (P, k, v, g, o) => { const u = P.u, s = v > 0 ? Math.max(Math.pow(v, 0.6), 1 - sm(0, 0.12, k)) : 0, hasta = mx(-3, o.sube, s), clara = sm(0.1, 0.75, v); u.uB.value.y = P.y0 - o.baja * sm(0, 0.5, v); u.uRom.value = 0.6 * sm(0.75, 0.0, k); u.uGloC.value.set(1.0, 0.30, 0.050).multiplyScalar(0.34 * k * g);
-      u.uVf.value.set(hasta, 0, 0, 0.45 * (1 - sm(0.1, 0.8, v))); u.uBla.value.set(1, 0.99, 0.975).multiplyScalar(mx(0.40, 0.84, clara));
+    const nube = (P, k, v, g, o) => { const u = P.u, s = v > 0 ? Math.max(Math.pow(v, 0.6), 1 - sm(0, 0.12, k)) : 0, hasta = mx(-3, o.sube, s), clara = sm(0.1, 0.75, v); u.uRoH.value.w = sm(0.3, 0.8, v); u.uB.value.y = P.y0 - o.baja * sm(0, 0.5, v); u.uRom.value = 0.6 * sm(0.75, 0.0, k); u.uGloC.value.set(1.0, 0.30, 0.050).multiplyScalar(0.34 * k * g);
+      u.uVf.value.set(hasta, 0, 0, 0.45 * (1 - sm(0.1, 0.8, v))); u.uBla.value.set(1, 0.99, 0.975).multiplyScalar(mx(0.56, 0.84, clara));
       P.pinta(tau, o.den * Math.max(sm(0.0, 0.55, k), 0.75 * sm(0.35, 0.95, v)), { denV: (2.1 * sm(0.08, 1, v) + 1.1 * sm(0, 0.1, v)) * o.cuerpo, alto: mx(o.queda, o.alto, Math.max(sm(0, 0.3, k), sm(0.3, 0.9, v))), ancho: mx(-o.w0 * sm(0, 0.1, v), o.ancho, sm(0.1, 0.7, v)), baja: o.baja, hasta, velo: [o.velo, o.tapa * k] }); };
     if (W2) { nube(P1, Math.max(kV, kV2), vV, pV, { den: 6.5, alto: 21, queda: 8, sube: 9.2, ancho: 0.7, w0: 0.75, baja: 0.65, velo: 3.4, tapa: 0.40, cuerpo: 1 }); nube(P2, kC, vC, pC, { den: 6.5, alto: 10.5, queda: 5.5, sube: 5, ancho: 0.40, w0: 0.12, baja: 0.7, velo: 2.6, tapa: 0, cuerpo: 1.5 }); }
     const hum = (P, k, v, g) => { P.u.uB.value.y = P.y0 + 2.6 * (1 - sm(0.0, 0.8, k));      // al morir el fuego, el humo negro se despega y se va

@@ -2,20 +2,20 @@
 //   const Q = await makeMupi(THREE, R, ctx)  → { G, set(t, cam), cartel }        cartel = el plano a × alto (z = MUPI.z + 0,02), iluminado por dentro
 // El cartel es UN plano con un sombreador sencillo y capas ya horneadas (mupi_fondo, mupi_letras, mupi_precio, mupi_mar .webp): no se redibuja nada por fotograma.
 //   S.cartel(t): sube el rollo (antes → cinta oscura → el nuestro) y da un golpecito al clavarse · T.elite: la placa · T.todo → T.temario: las letras, de izquierda a derecha ·
-//   TB.clava: el 75 € pasa del 30 % a encendido de golpe, crece un 6 % y vuelve (S.precio) · T.euros: la cinta. Escribe colores de pantalla (sin mapeo de tono): el blanco es blanco y nada se quema.
+//   TB.clava: el 75 € pasa del 30 % a encendido de golpe, crece un 6 % y vuelve (S.precio) · T.euros − 0,2: la cinta. Escribe colores de pantalla (sin mapeo de tono): el blanco es blanco y nada se quema.
 import * as THREE from 'three';
-import { Piezas, Relieve, RB, CY, barra, chapa, rect, mat, lienzo, tx, V, H, cl, mx, sm, rnd } from './camion_kit.js';
+import { Piezas, Relieve, RB, CY, chapa, rect, mat, lienzo, tx, H, cl, mx, sm } from './camion_kit.js';
 
 const BANDA = 0.085;                                                       // alto de la cinta oscura entre los dos carteles (en altos de cartel)
 const FR = 0.055, FO = -0.12, PZ = 0.02;                                   // frente y fondo del mueble, y plano del cartel, desde MUPI.z
 
 export async function makeMupi(_, R, ctx) {
-  const { scene, E, S, T, SIT, M, renderer } = ctx, Q = SIT.MUPI, TB = S.TB, G = new THREE.Group(); G.name = 'mupi'; G.position.set(Q.x, 0, Q.z); G.rotation.y = Q.giro;
+  const { scene, E, S, T, SIT, M } = ctx, Q = SIT.MUPI, TB = S.TB, G = new THREE.Group(); G.name = 'mupi'; G.position.set(Q.x, 0, Q.z); G.rotation.y = Q.giro;
   const carga = async n => { const t = await new THREE.TextureLoader().loadAsync(new URL(`./mupi_${n}.webp`, import.meta.url).href); t.colorSpace = THREE.NoColorSpace; t.premultiplyAlpha = true; t.anisotropy = 2; t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter; t.needsUpdate = true; return t; };
   const [tF, tL, tP, tM] = await Promise.all(['fondo', 'letras', 'precio', 'mar'].map(carga));
 
   // ---------------------------------------------------------------- el mueble
-  const [cs, xs] = lienzo(64, 32); xs.fillStyle = 'rgb(96,0,0)'; xs.fillRect(0, 0, 64, 32); const tSuc = new THREE.DataTexture(new Uint8Array([88, 0, 0, 255]), 1, 1); tSuc.needsUpdate = true;
+  const tSuc = new THREE.DataTexture(new Uint8Array([88, 0, 0, 255]), 1, 1); tSuc.needsUpdate = true;
   const sol = E.sol.color.clone().multiplyScalar(E.sol.intensity / Math.PI), luzEn = (a, k) => new THREE.Color(a[0] * (sol.r * k + 0.30), a[1] * (sol.g * k + 0.36), a[2] * (sol.b * k + 0.46)), U = { tSuc: { value: tSuc }, uFac: { value: luzEn([0.44, 0.37, 0.30], 0.52) }, uAsf: { value: luzEn([0.17, 0.165, 0.16], 0.74) }, uLed: { value: new THREE.Color(0, 0, 0) } };
   const gris = mat({ color: 0x343a3f, metalness: 0.25, roughness: 0.46 }, U, { polvo: 0.9, bajos: 0.07, canto: 0.10, cCanto: 0x6a6f73, var: 0.035, sitio: 0.7 }), oscuro = mat({ color: 0x17191b, roughness: 0.62 }, U, { polvo: 0.7, bajos: 0.5, var: 0.08 }), inox = mat({ color: 0xb9bcbe, metalness: 0.9, roughness: 0.32 }, U, { polvo: 0.4, bajos: 0.5, var: 0.05 }), junta = mat({ color: 0x0b0c0d, roughness: 0.72 }, U, { polvo: 0.1, bajos: 0.03, sitio: 0, var: 0.1 });
   const P = new Piezas(), f4 = v => +v.toFixed(4), B = (x0, x1, y0, y1, z0, z1, m, r = 0.01, s = 1) => P.add(RB(f4(x1 - x0), f4(y1 - y0), f4(z1 - z0), r, s), m, (x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2), pone = (P2, hu, e, m, z, b = 0.005, s = 2) => P.add(chapa(P2, hu, e, b, s), m, 0, 0, z);
@@ -25,10 +25,10 @@ export async function makeMupi(_, R, ctx) {
   pone(rect(-w + 0.006, w - 0.006, yB + 0.006, yT - 0.006, 0.054), [], 0.006, junta, -0.002, 0);                                                                   // la ranura entre los dos
   pone(rect(-a - jg - 0.002, a + jg + 0.002, y0 - jg - 0.002, y1 + jg + 0.002), [rect(-a, a, y0, y1).reverse()], FR - 0.004 - PZ + 0.006, junta, PZ - 0.004, 0.0015, 1);          // la goma del cristal
   B(-0.47, 0.47, suelo + 0.012, yB + 0.02, FO + 0.018, 0.012, gris, 0.014, 2); B(-0.455, 0.455, yB - 0.030, yB + 0.004, FO + 0.012, 0.020, junta, 0.004); B(-0.53, 0.53, suelo, suelo + 0.014, FO - 0.06, 0.085, oscuro, 0.004); for (const x of [-0.49, 0.49]) for (const z of [FO - 0.03, 0.055]) { P.add(CY(0.014, 0.018, 6), inox, x, suelo + 0.022, z); P.add(CY(0.022, 0.004, 14), inox, x, suelo + 0.016, z); }
-  for (const y of [y0 + 0.30, y1 - 0.30]) { P.add(CY(0.0125, 0.008, 18).rotateX(H), inox, a + 0.058, y, FR + 0.002); P.add(RB(0.003, 0.012, 0.003, 0.001).clone(), junta, a + 0.058, y, FR + 0.0065); } for (const y of [y0 + 0.12, (y0 + y1) / 2, y1 - 0.12]) P.add(CY(0.009, 0.075, 12), gris, -w + 0.010, y, FR - 0.012);      // cierres y bisagras
+  for (const y of [y0 + 0.30, y1 - 0.30]) { P.add(CY(0.0125, 0.008, 18).rotateX(H), inox, a + 0.058, y, FR + 0.002); P.add(RB(0.003, 0.012, 0.003, 0.001), junta, a + 0.058, y, FR + 0.0065); } for (const y of [y0 + 0.12, (y0 + y1) / 2, y1 - 0.12]) P.add(CY(0.009, 0.075, 12), gris, -w + 0.010, y, FR - 0.012);      // cierres y bisagras
   for (let k = 0; k < 7; k++) for (const s of [-1, 1]) B(s * 0.30 - 0.055, s * 0.30 + 0.055, yB + 0.072 + k * 0.011, yB + 0.0765 + k * 0.011, FR - 0.0015, FR + 0.0006, junta, 0.001);                                                                           // rejillas de ventilación
   if (!M || !M.calle) { const [x0, x1, z0, z1, h] = Q.isleta, c = mat({ color: 0x9a958b, roughness: 0.92 }, U, { polvo: 0.5, bajos: 0.3, sitio: 0, var: 0.2 }); B(x0 - Q.x, x1 - Q.x, 0, h, z0 - Q.z, z1 - Q.z, c, 0.02, 2); }                               // (solo en pruebas sin calle)
-  const rel = new Relieve(P, { ejes: [0, 1, 2], u: [-0.9, 0.9], v: [0, 2.9], nu: 180, nv: 290, piso: -3, filtro: q => q.g.attributes.position.array[1] > 0.13 || true });
+  const rel = new Relieve(P, { ejes: [0, 1, 2], u: [-0.9, 0.9], v: [0, 2.9], nu: 180, nv: 290, piso: -3 });
   P.cada(q => { const p = q.g.attributes.position.array, n = q.g.attributes.normal.array, k = q.g.attributes.aK.array; for (let i = 0; i < p.length; i += 3) { const x = p[i], y = p[i + 1], z = p[i + 2]; const liso = y > yB + 0.012 && (n[i + 2] > 0.985 && z > FR - 0.006 || Math.abs(n[i]) > 0.985 && Math.abs(x) > w - 0.02); if (Math.abs(x) < 0.85 && z > FO + 0.02 && !liso) k[i / 3 * 2] = rel.luz(x, y, z, n[i], n[i + 1], n[i + 2], 0.25) * (y < yB ? mx(0.62, 1, sm(suelo, suelo + 0.25, y)) : 1); } });
   P.monta(G);
   { const [c, x] = lienzo(256, 96); x.fillStyle = '#000'; x.fillRect(0, 0, 256, 96); x.filter = 'blur(9px)'; x.fillStyle = '#fff'; x.fillRect(32, 30, 192, 36); const m = new THREE.Mesh(new THREE.PlaneGeometry(1.42, 0.60).rotateX(-H), new THREE.MeshBasicMaterial({ color: 0x08090a, alphaMap: tx(c, false), transparent: true, opacity: 0.62, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 })); m.position.set(0, suelo + 0.003, -0.02); m.renderOrder = 2; G.add(m); }
