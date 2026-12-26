@@ -11,7 +11,7 @@ from montar import W, H, PX, D, FPS, N, en, suave, rad, ampliar
 O = os.path.join(RAIZ, 'out', 'cap2'); GR = ['pantalla', 'cuadro', 'fuera', 'cielo', 'piloto', 'techo', 'ambar']; DAT = np.load(os.path.join(O, 'datos.npz')) if os.path.exists(os.path.join(O, 'datos.npz')) else None
 A3 = lambda *v: np.array(v, np.float32); LUM = A3(.25, .60, .15); fr = lambda t: int(round(t * FPS)); PL = D['planos']; ISALE = fr(D['sale'])
 for p in PL: p['i0'], p['i1'] = fr(p['a']), min(N, fr(p['b']))
-VISTAS = dict(asiento=['asiento', 'broche'], alfombra=['alfombra'], huellas=['huellas'], a=['a_ancha', 'a_cerca'], b=['b_ancha', 'b_cerca'])
+VISTAS = dict(asiento=['asiento', 'broche'], alfombra=['alfombra', 'barro'], huellas=['huellas'], a=['a_ancha', 'a_cerca'], b=['b_ancha', 'b_cerca', 'b_vuelta'])
 def ss(a, b, x): x = np.clip((np.asarray(x, np.float32) - a) / (b - a), 0, 1); return x * x * (3 - 2 * x)
 def claves(f, q): t = f / FPS; return float(np.interp(t, [a for a, _ in q], [b for _, b in q]))
 

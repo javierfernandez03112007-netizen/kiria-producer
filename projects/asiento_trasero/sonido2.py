@@ -5,11 +5,11 @@ import math, os, subprocess, sys, wave
 os.environ.setdefault('LINEA', 'linea2.json')
 import numpy as np
 from scipy.signal import fftconvolve
-import sonido as Z
+import sonido as Z, terror as X
 from sonido import A, D, DUR, FPS, N, NF, SR, T, bp, cabina, crujido, cuerda, db, ding, env, hp, lp, pan, poner, reson, roce, ruido, zarpazo
 RAIZ = Z.RAIZ; O = os.path.join(RAIZ, 'out', 'cap2'); rng = np.random.default_rng(312); S, E = [0] + D['S'][-26:], [0] + D['E'][-26:]; FU = (T > D['sale']).astype(float)                  # 0 = dentro del coche, 1 = fuera
 CLIC, FRENA, PARADO, SALE, ASI, TOCA, ALF, RETRO, HUE, CIERRA_P, GOLPE, VEN, PASO, GLITCH, DOS, VUELTA, ELLA, PREG, CIERRA = [D[k] for k in ('clic', 'frena', 'parado', 'sale', 'asi', 'toca', 'alf', 'retro', 'hue', 'cierra_p', 'golpe', 'ven', 'paso_t', 'glitch_t', 'dos_t', 'vuelta', 'ella', 'preg_t', 'cierra')]
-ABRE = next(i for i, x in enumerate(D['p_td']) if x > .01) / FPS; CONT = TOCA + .86                    # empieza a abrirse la puerta de atrás · la mano toca el cuero
+T_ELLA = D['ambar0'] + math.ceil((ELLA - .45 - D['ambar0']) * 1.45) / 1.45; ABRE = next(i for i, x in enumerate(D['p_td']) if x > .01) / FPS; CONT = TOCA + .86                    # empieza a abrirse la puerta de atrás · la mano toca el cuero
 q_ = lambda d: np.arange(int(d * SR)) / SR
 def golpe_grave(f0=38, f1=60, tau=.16, d=.6, ata=.004): q = q_(d); return np.sin(2 * np.pi * (f0 * q + f1 * .055 * (1 - np.exp(-q / .055)))) * np.exp(-q / tau) * np.minimum(1, q / ata)
 def soplo(d, f0, f1, k=1.6): n = int(d * SR); return bp(ruido(n), f0, f1, 1) * np.sin(np.pi * np.linspace(0, 1, n)) ** k
@@ -94,7 +94,7 @@ def pantalla():
     for t in (S[22] + .10, S[22] + .52): poner(o, tic(1318), t, .26, .1)
     g = np.interp(T * FPS, np.arange(NF), D['glitch']); r = ruido(); k = int(SR / 5200); zu = np.repeat(r[::k], k)[:N]; por = (np.repeat(rng.random(N // 1900 + 1), 1900)[:N] > .42); o += pan((np.sin(2 * np.pi * 100 * T) * .25 + np.sign(np.sin(2 * np.pi * 50 * T)) * .12 + zu * .16) * np.clip(g, 0, 1) * por * .55, .1)
     t, p = DOS + .06, .46                                    # «Dibuja a dos.» · pi · pi · pi · pi, cada vez más cerca
-    while t < VUELTA + .45: x = np.sin(2 * np.pi * 2090 * q_(.07)) * np.minimum(1, q_(.07) / .002) * np.minimum(1, (.07 - q_(.07)) / .004); poner(o, x, t, .20, .1); t += p; p = max(.085, p * .80)
+    while t < min(VUELTA + .45, S[26] - .10): x = np.sin(2 * np.pi * 2090 * q_(.07)) * np.minimum(1, q_(.07) / .002) * np.minimum(1, (.07 - q_(.07)) / .004); poner(o, x, t, .20, .1); t += p; p = max(.085, p * .80)
     y = np.stack([lp(o[:, c], 2600) for c in (0, 1)], 1); return cabina(y, .7, 3400) * 1.5
 
 
@@ -104,6 +104,23 @@ def ella():
     at = np.zeros((N, 2)); poner(at, roce(1.5, .52, .03), ELLA - .55); poner(at, soplo(.95, 330, 1300), ELLA + .12, .30); poner(at, soplo(.7, 300, 1150), PREG - .30, .26)
     for k in range(5): poner(at, gota(rng.uniform(560, 900), 1.), VUELTA + .35 + .34 * k, .09)               # gotea… detrás de ti
     return o + cabina(np.stack([at.sum(1) * .62, at.sum(1) * .40], 1), .5, 6000)
+
+
+def terror():
+    """Los sonidos típicos del miedo (Javi, 26-12: «de vez en cuando, algo que dé intriga»): once en todo el vídeo, cada uno en su hueco y pegado a lo que pasa. Devuelve (lo que suena, los susurros aparte: esos se apartan más de la voz)."""
+    o, su = np.zeros((N, 2)), np.zeros((N, 2)); eco = lambda x, c=2.4, m=.65, s=3000., g=140.: X.sala(x, c, m, sorda=s, grave=g)
+    x = X.subida(.95, 293.7); poner(o, x, CLIC - .95, .20); poner(o, eco(X.bum(1.6), 1.6, .40, 900, 40), CLIC + .02, .26)               # aspira… y el broche
+    poner(o, X.viento(ABRE - SALE + .6, 430.), SALE + .10, .15); poner(o, X.trueno(5.5, semilla=3), SALE + .85, .34)                      # rodeas el coche: aúlla el viento y truena lejos
+    d = max(.9, S[7] - .04 - ABRE); poner(o, eco(X.chirrido(d, quejido=1.5), .9, .25), ABRE - .02, .30)          # la puerta de atrás, sin aceite; se calla justo antes de «Nadie»
+    poner(o, eco(X.piano(65.4, 4.) + .8 * X.piano(69.3, 4.), 3., .40), E[7] + .04, .24)                             # «Nadie.» … dos teclas de abajo, pegadas
+    poner(o, eco(X.caja(X.VALS[:9], .34, 1.085, -34., 1.3), 1.5, .25, 5200, 300), E[12] - .05, .17)                 # los pies descalzos: el vals que sonaba en tu radio, en una caja de música que se queda sin cuerda
+    x = X.subida(.92, 392.); poner(o, x, GOLPE - .92, .24); poner(o, eco(X.violines(1.25, 1864.), 1.8, .45), GOLPE + .015, .38)          # el portazo, y ella
+    poner(o, eco(X.piano(58.27, 3.) + .8 * X.piano(61.7, 3.), 2.6, .40), E[18] + .02, .20); poner(o, eco(X.bum(), 2.6, .5, 900, 40), S[20] - .02, .32)      # «las personas.» · «Eres tú.»
+    x = paso_agua(1.); poner(o, eco(np.concatenate([x, np.zeros(2000)]), .7, .30, 2600), E[22] + .16, .34)          # tú ya te has parado… y suena otro paso, detrás
+    x = X.subida(1.7, 261.6); poner(o, x, DOS - 1.70, .24); poner(o, eco(X.bum(), 2.4, .4, 900, 40), DOS, .32); poner(o, eco(X.violines(1.5, 1864.), 2.2, .5), max(DOS + .10, E[25] - .10), .42)      # «Dibuja a dos.»: la palabra se oye y los violines contestan
+    poner(su, eco(X.susurro(1.05, 5.4, 21), .8, .22, 6500), E[26] + .06, .30, .55)                                   # justo detrás, al oído: algo que no se entiende
+    x = X.tarareo(['E4', 'A4', 'C5', 'B4', 'A4'], .50, 1.05, vib=.018); poner(o, eco(x, 1.8, .15, 3000), min(PREG + 1.15, CIERRA + .10 - 2.9), .16)          # y mientras decides, canturrea el vals
+    return o, su
 
 
 def musica():
@@ -166,7 +183,7 @@ def main():
     fu = lp(np.interp(T, [0, SALE - .05, SALE + .22, DUR], [0, 0, 1, 1]), 12).clip(0, 1); resg = env(T, [(0, 0), (ABRE + .8, 0), (ASI, 1), (TOCA + 2.4, 1), (HUE, .3), (HUE + .3, 0), (DUR, 0)])          # dentro o fuera; y con la cabeza metida por la puerta, la lluvia queda detrás
     llf = lluvia_fuera(); so = np.stack([lp(llf[:, c], 2600) for c in (0, 1)], 1); llf = llf * (1 - .45 * resg)[:, None] * (1 - .4 * resg[:, None]) + so * (.35 * resg)[:, None]; amb = (Z.lluvia() * 1.60) * (1 - fu)[:, None] + llf * 3.1 * fu[:, None]; mu, lat = musica()
     calma = env(T, [(0, 1), (S[7] - .14, 1), (S[7] - .04, .40), (E[7] + .1, .42), (S[8], .9), (GOLPE - .02, 1.), (GOLPE + .10, .55), (GOLPE + 1.3, 1.), (S[20] - .15, .9), (S[20] - .05, .45), (S[20] + .9, .8), (VUELTA + .40, .9), (VUELTA + .52, .34), (PREG - .2, .34), (PREG + .5, .45), (CIERRA, .42), (CIERRA + .42, .08), (DUR, .05)])[:, None]
-    d = lambda q: db(-q * hab)[:, None]; pistas = dict(ambiente=amb * calma * d(6), coche=dentro() * (1 - fu)[:, None] * 1.1 * d(5), limpia=limpias() * (1 - fu)[:, None] * d(4), rele=intermitentes() * d(5) * env(T, [(0, 1), (CIERRA, 1), (CIERRA + .3, 0), (DUR, 0)])[:, None], pantalla=pantalla() * d(4), musica=mu * 1.05 * d(4), corazon=lat * d(6), sucesos=sucesos() * d(5), ella=ella() * d(3), pregunta=pregunta(), voz=pan(v, 0) / 1.2 * 1.414)
+    te, su = terror(); d = lambda q: db(-q * hab)[:, None]; pistas = dict(terror=te * d(3), susurros=su * d(9), ambiente=amb * calma * d(6), coche=dentro() * (1 - fu)[:, None] * 1.1 * d(5), limpia=limpias() * (1 - fu)[:, None] * d(4), rele=intermitentes() * d(5) * env(T, [(0, 1), (CIERRA, 1), (CIERRA + .3, 0), (DUR, 0)])[:, None], pantalla=pantalla() * d(6), musica=mu * 1.05 * d(4), corazon=lat * d(6), sucesos=sucesos() * d(7), ella=ella() * d(3) * env(T, [(0, 1), (S[26] - .05, 1), (S[26] + .15, .36), (E[26] - .05, .36), (E[26] + .10, 1), (DUR, 1)])[:, None], pregunta=pregunta(), voz=pan(v, 0) / 1.2 * 1.414)
     fin = env(T, [(0, 0), (.03, 1), (DUR - .25, 1), (DUR, 0)])[:, None]; os.makedirs(os.path.join(O, 'pistas'), exist_ok=True)
     def guarda(n, x):
         with wave.open(n, 'wb') as w: w.setnchannels(2); w.setsampwidth(2); w.setframerate(SR); w.writeframes((np.clip(x, -1, 1) * 32767).astype(np.int16).tobytes())

@@ -19,6 +19,7 @@ VISTAS = {
     'asiento': dict(**hacia(C2, (-.38, .90, .74)), fov=66, td=68, res=(1080, 1920)),
     'broche': dict(**hacia(C2, (-.24, .87, .66)), fov=36, td=68, res=(1080, 1920)),
     'alfombra': dict(**hacia(C2B, (-.45, .28, .22)), fov=50, td=68, res=(1080, 1920)),
+    'barro': dict(**hacia(C2B, (-.435, .28, .22)), fov=34, td=68, res=(1080, 1920)),          # las huellas de la alfombrilla, de cerca
     'mano': dict(**hacia(C2B, (-.42, .66, .55)), fov=50, td=68, mano=1.3),
     'portada': dict(**hacia((-1.80, 1.02, 1.50), (-.47, .74, .93)), alab=-3, fov=44, td=0, res=(1080, 1920)),          # la ventanilla mojada, recién cerrada: solo para la portada
     # dos pasos más atrás: las huellas entran en el coche
@@ -26,6 +27,7 @@ VISTAS = {
     # ventanilla de delante: donde te paras (a) y un paso después (b); la pantalla de cerca, con la cabeza ladeada para verla derecha
     'a_ancha': dict(**hacia(C3A, PANT), fov=58, res=(1080, 1920)), 'a_cerca': dict(**hacia(C3A, PANT), alab=ROL_A, fov=20, res=(1080, 1920)),
     'b_ancha': dict(ojo=C3B, guin=-70., cab=-17., fov=96, res=(1080, 1920)), 'b_cerca': dict(**hacia(C3B, PANT), alab=ROL_B, fov=20, res=(1080, 1920)),
+    'b_vuelta': dict(ojo=C3B, guin=-85.5, cab=-19.5, alab=1.5, fov=58, res=(1080, 1920)),          # el cristal, cuando dejas de mirar la pantalla y te ves en él
 }
 
 
