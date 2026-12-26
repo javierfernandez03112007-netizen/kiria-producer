@@ -2,86 +2,353 @@
  "formato": "piezas",
  "estilo": "app",
  "voz": {
-  "tempo": 1.0,
+  "tempo": 1.05,
   "count": 0,
-  "counts": {},
+  "counts": {
+   "8": 1.35,
+   "10": 0.2,
+   "11": 0.35
+  },
   "cortar": false,
   "pause_def": 0.34,
-  "pause": {"2": 0.5, "8": 0.42, "9": 1.7, "11": 0.5, "12": 0.75},
+  "pause": {
+   "2": 0.5,
+   "8": 0.42,
+   "9": 1.7,
+   "11": 0.5,
+   "12": 0.75
+  },
   "inner_max": 0.3,
   "inner_long": 0.3
  },
- "realce": ["arde", "precio"],
+ "realce": [
+  "arde",
+  "precio"
+ ],
  "portada": {
   "titulo": "FALTAN 3 PIEZAS",
   "etiqueta": "ARDE UN PISO",
   "t": 0.0,
-  "oscurecer": 0.7, "baja": 58, "tam": 186
+  "oscurecer": 0.7,
+  "baja": 58,
+  "tam": 186
  },
  "supermuestreo": 2,
- "calidad": {"crf": 18, "maxrate": "10M", "bufsize": "20M"},
- "mezcla": {"sfx": 0.85, "ganancia": 0.8, "limite": 0.794},
+ "calidad": {
+  "crf": 18,
+  "maxrate": "10M",
+  "bufsize": "20M"
+ },
+ "mezcla": {
+  "sfx": 0.85,
+  "ganancia": 0.8,
+  "limite": 0.794
+ },
  "cues": {
-  "arde": ["Arde", 1, 1],
-  "piso": ["piso", 1, 1],
-  "pero": ["Pero", 1, 1],
-  "faltan": ["faltan", 1, 1],
-  "tres": ["tres", 1, 1],
-  "piezas": ["piezas", 1, 1],
-  "sin": ["Sin", 1, 2],
-  "agua1": ["agua", 1, 2],
-  "nollega": ["no", 1, 2],
-  "llega": ["llega", 1, 2],
-  "primer": ["Primer", 1, 3],
-  "hueco": ["hueco", 1, 3],
-  "gorda": ["gorda", 1, 3],
-  "otra": ["otra", 1, 3],
-  "fina": ["fina", 1, 3],
-  "distinto": ["Distinto", 1, 4],
-  "diametro": ["diámetro", 1, 4],
-  "reduccion": ["reducción", 1, 4],
-  "segundo": ["Segundo", 1, 5],
-  "igual": ["igual", 1, 5],
-  "gordas": ["gordas", 1, 5],
-  "noeng": ["no", 1, 5],
-  "enganchan": ["enganchan", 1, 5],
-  "distinto2": ["Distinto", 1, 6],
-  "racor": ["racor", 1, 6],
-  "adaptador": ["adaptador", 1, 6],
-  "tercero": ["Tercero", 1, 7],
-  "manguera3": ["manguera", 1, 7],
-  "dos": ["dos", 1, 7],
-  "fuegos": ["fuegos", 1, 7],
-  "entra": ["Entra", 1, 8],
-  "una": ["una", 1, 8],
-  "salen": ["salen", 1, 8],
-  "dos2": ["dos", 1, 8],
-  "bifurcacion": ["bifurcación", 1, 8],
-  "las": ["Las", 1, 9],
-  "puestas": ["puestas", 1, 9],
-  "agua": ["Agua", 1, 9],
-  "apagados": ["Apagados", 1, 10],
-  "pero2": ["Pero", 1, 10],
-  "manguera": ["manguera", 1, 10],
-  "vertical": ["vertical", 1, 10],
-  "nosuelta": ["no", 1, 10],
-  "suelta": ["suelta", 1, 10],
-  "llena": ["Llena", 1, 11],
-  "arriba": ["arriba", 1, 11],
-  "presion": ["presión", 1, 11],
-  "bloquea": ["bloquea", 1, 11],
-  "racor2": ["racor", 1, 11],
-  "con": ["Con", 1, 12],
-  "cual": ["cuál", 1, 12],
-  "vacias": ["vacías", 1, 12],
-  "comenta": ["Comenta", 1, 12],
-  "elite": ["Élite", 1, 13],
-  "bomberos": ["Bomberos", 1, 13],
-  "todo": ["todo", 1, 13],
-  "temario": ["temario", 1, 13],
-  "precio": ["75", 1, 13],
-  "euros": ["euros", 1, 13],
-  "mandaselo": ["Mándaselo", 1, 14],
-  "contigo": ["contigo", 1, 14]
+  "arde": [
+   "Arde",
+   1,
+   1
+  ],
+  "piso": [
+   "piso",
+   1,
+   1
+  ],
+  "pero": [
+   "Pero",
+   1,
+   1
+  ],
+  "faltan": [
+   "faltan",
+   1,
+   1
+  ],
+  "tres": [
+   "tres",
+   1,
+   1
+  ],
+  "piezas": [
+   "piezas",
+   1,
+   1
+  ],
+  "sin": [
+   "Sin",
+   1,
+   2
+  ],
+  "agua1": [
+   "agua",
+   1,
+   2
+  ],
+  "nollega": [
+   "no",
+   1,
+   2
+  ],
+  "llega": [
+   "llega",
+   1,
+   2
+  ],
+  "primer": [
+   "Primer",
+   1,
+   3
+  ],
+  "hueco": [
+   "hueco",
+   1,
+   3
+  ],
+  "gorda": [
+   "gorda",
+   1,
+   3
+  ],
+  "otra": [
+   "otra",
+   1,
+   3
+  ],
+  "fina": [
+   "fina",
+   1,
+   3
+  ],
+  "distinto": [
+   "Distinto",
+   1,
+   4
+  ],
+  "diametro": [
+   "diámetro",
+   1,
+   4
+  ],
+  "reduccion": [
+   "reducción",
+   1,
+   4
+  ],
+  "segundo": [
+   "Segundo",
+   1,
+   5
+  ],
+  "igual": [
+   "igual",
+   1,
+   5
+  ],
+  "gordas": [
+   "gordas",
+   1,
+   5
+  ],
+  "noeng": [
+   "no",
+   1,
+   5
+  ],
+  "enganchan": [
+   "enganchan",
+   1,
+   5
+  ],
+  "distinto2": [
+   "Distinto",
+   1,
+   6
+  ],
+  "racor": [
+   "racor",
+   1,
+   6
+  ],
+  "adaptador": [
+   "adaptador",
+   1,
+   6
+  ],
+  "tercero": [
+   "Tercero",
+   1,
+   7
+  ],
+  "manguera3": [
+   "manguera",
+   1,
+   7
+  ],
+  "dos": [
+   "dos",
+   1,
+   7
+  ],
+  "fuegos": [
+   "fuegos",
+   1,
+   7
+  ],
+  "entra": [
+   "Entra",
+   1,
+   8
+  ],
+  "una": [
+   "una",
+   1,
+   8
+  ],
+  "salen": [
+   "salen",
+   1,
+   8
+  ],
+  "dos2": [
+   "dos",
+   1,
+   8
+  ],
+  "bifurcacion": [
+   "bifurcación",
+   1,
+   8
+  ],
+  "las": [
+   "Las",
+   1,
+   9
+  ],
+  "puestas": [
+   "puestas",
+   1,
+   9
+  ],
+  "agua": [
+   "Agua",
+   1,
+   9
+  ],
+  "apagados": [
+   "Apagados",
+   1,
+   10
+  ],
+  "pero2": [
+   "Pero",
+   1,
+   10
+  ],
+  "manguera": [
+   "manguera",
+   1,
+   10
+  ],
+  "vertical": [
+   "vertical",
+   1,
+   10
+  ],
+  "nosuelta": [
+   "no",
+   1,
+   10
+  ],
+  "suelta": [
+   "suelta",
+   1,
+   10
+  ],
+  "llena": [
+   "Llena",
+   1,
+   11
+  ],
+  "arriba": [
+   "arriba",
+   1,
+   11
+  ],
+  "presion": [
+   "presión",
+   1,
+   11
+  ],
+  "bloquea": [
+   "bloquea",
+   1,
+   11
+  ],
+  "racor2": [
+   "racor",
+   1,
+   11
+  ],
+  "con": [
+   "Con",
+   1,
+   12
+  ],
+  "cual": [
+   "cuál",
+   1,
+   12
+  ],
+  "vacias": [
+   "vacías",
+   1,
+   12
+  ],
+  "comenta": [
+   "Comenta",
+   1,
+   12
+  ],
+  "elite": [
+   "Élite",
+   1,
+   13
+  ],
+  "bomberos": [
+   "Bomberos",
+   1,
+   13
+  ],
+  "todo": [
+   "todo",
+   1,
+   13
+  ],
+  "temario": [
+   "temario",
+   1,
+   13
+  ],
+  "precio": [
+   "75",
+   1,
+   13
+  ],
+  "euros": [
+   "euros",
+   1,
+   13
+  ],
+  "mandaselo": [
+   "Mándaselo",
+   1,
+   14
+  ],
+  "contigo": [
+   "contigo",
+   1,
+   14
+  ]
  }
 }

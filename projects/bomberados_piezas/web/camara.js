@@ -22,7 +22,7 @@ export function keysCamara(T, TB, V) {
   k(T.llega + 0.1, [0.75, 2.1, 25.6], 51, P(1), 470, 1270);
   // 2 · hueco 1
   k(T.primer + 0.45, [0.8, 0.92, 24.0], 47, P(1), 470, 1330);
-  k(T.fina, [0.4, 0.62, 23.5], 44, P(1), 490, 1360);
+  k(T.fina, [0.42, 0.64, 23.56], 44, P(1), 490, 1360);
   k(T.reduccion + 0.1, [-0.02, 0.56, 23.46], 42.5, P(1), 530, 1360);
   // 3 · hueco 2: salta por encima de la manguera, por la derecha del bombero que se aparta
   k(T.segundo - 0.2, [1.5, 1.3, 23.0], 47, P(2), 500, 1190);
@@ -42,19 +42,19 @@ export function keysCamara(T, TB, V) {
   k(T.agua + 1.0, [-0.2, 9.9, 33.3], 52, FU, 700, 545);
   k(T.apagados + 0.1, [-1.2, 10.5, 34.3], 51, FU, 690, 560);
   // 6 · la vertical, llena: del plano entero al racor, sin volver atrás
-  k(T.pero2 + 0.05, [-0.6, 8.6, 31.8], 52, FU, 695, 520);
-  k(T.vertical, [0.35, 4.0, 22.6], 54, VE, 420, 660);
-  k(T.suelta + 0.2, [0.75, 2.3, 18.4], 54, RAC, 470, 1420);
-  k(T.arriba, [0.7, 2.1, 17.4], 53, RAC, 480, 1430);
-  k(T.bloquea + 0.1, [0.4, 1.5, 16.0], 46, RAC, 520, 1290);
-  k(T.racor2 + 0.25, [0.25, 1.4, 15.8], 44, RAC, 530, 1250);
+  k(T.pero2 - 0.3, [-0.85, 9.4, 33.0], 52, FU, 695, 535);
+  k(T.vertical - 0.05, [0.1, 5.5, 25.9], 54, VE, 440, 700);
+  k(T.suelta, [0.72, 2.5, 19.0], 54, RAC, 470, 1400);
+  k(T.arriba, [0.7, 2.1, 17.5], 53, RAC, 480, 1430);
+  k(T.bloquea + 0.02, [0.42, 1.55, 16.2], 45.5, RAC, 520, 1290);
+  k(T.racor2 + 0.02, [0.36, 1.6, 16.25], 44.5, RAC, 525, 1250);
   // 7 · la pregunta: las tres en fila a la izquierda (a la derecha, sus tres lupas)
-  k(T.cual, [0.9, 4.2, 21.8], 49, P(3), 380, 850);
-  k(T.vacias, [1.75, 8.0, 30.4], 49, P(2), 290, 1090);
+  k(T.con + 0.1, [0.84, 4.2, 21.9], 49, P(3), 400, 880);
+  k(T.vacias + 0.08, [1.72, 7.75, 29.8], 49.5, P(2), 290, 1090);
   k(T.comenta + 0.35, [2.1, 8.4, 31.2], 48, P(2), 285, 1080);
   // 8 · el mupi: entra de frente y sigue empujando despacio (nunca parado)
-  k(T.elite + 0.45, [5.7, 3.7, 24.8], 46, MU, 540, 1000);
-  k(T.todo, [7.35, 2.1, 21.4], 47, MU, 540, 985);
+  k(T.elite + 0.3, [5.7, 3.7, 24.8], 46, MU, 540, 1000);
+  k(T.todo - 0.14, [7.35, 2.1, 21.4], 47, MU, 540, 985);
   k(T.precio, [7.1, 1.84, 20.7], 47, MU, 540, 985);
   k(T.euros + 0.3, [6.72, 1.76, 20.4], 47, MU, 540, 985);
   k(T.mandaselo + 0.02, [6.2, 2.0, 21.0], 47.5, MU, 545, 975);

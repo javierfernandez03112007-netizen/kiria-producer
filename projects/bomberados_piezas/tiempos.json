@@ -2,548 +2,548 @@
  {
   "text": "¡Arde un piso! Pero a esta manguera le faltan tres piezas.",
   "start": 0.0,
-  "end": 4.34,
+  "end": 3.118,
   "words": [
    {
     "w": "¡Arde",
     "start": 0.0,
-    "end": 0.44
+    "end": 0.456
    },
    {
     "w": "un",
-    "start": 0.44,
-    "end": 0.68
+    "start": 0.456,
+    "end": 0.532
    },
    {
     "w": "piso!",
-    "start": 0.68,
-    "end": 1.12
+    "start": 0.532,
+    "end": 1.074
    },
    {
     "w": "Pero",
-    "start": 1.22,
-    "end": 1.66
+    "start": 1.074,
+    "end": 1.217
    },
    {
     "w": "a",
-    "start": 1.66,
-    "end": 1.9
+    "start": 1.217,
+    "end": 1.369
    },
    {
     "w": "esta",
-    "start": 1.9,
-    "end": 2.34
+    "start": 1.369,
+    "end": 1.521
    },
    {
     "w": "manguera",
-    "start": 2.34,
-    "end": 2.98
+    "start": 1.521,
+    "end": 1.977
    },
    {
     "w": "le",
-    "start": 2.98,
-    "end": 3.22
+    "start": 1.977,
+    "end": 2.053
    },
    {
     "w": "faltan",
-    "start": 3.22,
-    "end": 3.66
+    "start": 2.053,
+    "end": 2.433
    },
    {
     "w": "tres",
-    "start": 3.66,
-    "end": 3.9
+    "start": 2.433,
+    "end": 2.662
    },
    {
     "w": "piezas.",
-    "start": 3.9,
-    "end": 4.34
+    "start": 2.662,
+    "end": 3.118
    }
   ]
  },
  {
   "text": "Sin ellas, el agua no llega.",
-  "start": 4.68,
-  "end": 6.174,
+  "start": 3.403,
+  "end": 5.247,
   "words": [
    {
     "w": "Sin",
-    "start": 4.68,
-    "end": 4.848
+    "start": 3.403,
+    "end": 3.574
    },
    {
     "w": "ellas,",
-    "start": 4.848,
-    "end": 5.145
+    "start": 3.574,
+    "end": 4.202
    },
    {
     "w": "el",
-    "start": 5.245,
-    "end": 5.413
+    "start": 4.202,
+    "end": 4.335
    },
    {
     "w": "agua",
-    "start": 5.413,
-    "end": 5.709
+    "start": 4.335,
+    "end": 4.639
    },
    {
     "w": "no",
-    "start": 5.709,
-    "end": 5.877
+    "start": 4.639,
+    "end": 4.867
    },
    {
     "w": "llega.",
-    "start": 5.877,
-    "end": 6.174
+    "start": 4.867,
+    "end": 5.247
    }
   ]
  },
  {
   "text": "Primer hueco: una manguera gorda y otra fina.",
-  "start": 6.674,
-  "end": 9.225,
+  "start": 5.637,
+  "end": 8.051,
   "words": [
    {
     "w": "Primer",
-    "start": 6.674,
-    "end": 6.97
+    "start": 5.637,
+    "end": 5.856
    },
    {
     "w": "hueco:",
-    "start": 6.97,
-    "end": 7.267
+    "start": 5.856,
+    "end": 6.512
    },
    {
     "w": "una",
-    "start": 7.447,
-    "end": 7.743
+    "start": 6.512,
+    "end": 6.616
    },
    {
     "w": "manguera",
-    "start": 7.743,
-    "end": 8.168
+    "start": 6.616,
+    "end": 6.996
    },
    {
     "w": "gorda",
-    "start": 8.168,
-    "end": 8.464
+    "start": 6.996,
+    "end": 7.377
    },
    {
     "w": "y",
-    "start": 8.464,
-    "end": 8.632
+    "start": 7.377,
+    "end": 7.529
    },
    {
     "w": "otra",
-    "start": 8.632,
-    "end": 8.929
+    "start": 7.529,
+    "end": 7.757
    },
    {
     "w": "fina.",
-    "start": 8.929,
-    "end": 9.225
+    "start": 7.757,
+    "end": 8.051
    }
   ]
  },
  {
   "text": "Distinto diámetro: reducción.",
-  "start": 9.565,
-  "end": 11.019,
+  "start": 8.289,
+  "end": 9.962,
   "words": [
    {
     "w": "Distinto",
-    "start": 9.565,
-    "end": 9.99
+    "start": 8.289,
+    "end": 8.745
    },
    {
     "w": "diámetro:",
-    "start": 9.99,
-    "end": 10.414
+    "start": 8.745,
+    "end": 9.354
    },
    {
     "w": "reducción.",
-    "start": 10.594,
-    "end": 11.019
+    "start": 9.354,
+    "end": 9.962
    }
   ]
  },
  {
   "text": "Segundo: igual de gordas… ¡y no enganchan!",
-  "start": 11.359,
-  "end": 13.786,
+  "start": 10.257,
+  "end": 12.833,
   "words": [
    {
     "w": "Segundo:",
-    "start": 11.359,
-    "end": 11.784
+    "start": 10.257,
+    "end": 10.979
    },
    {
     "w": "igual",
-    "start": 11.964,
-    "end": 12.26
+    "start": 10.979,
+    "end": 11.179
    },
    {
     "w": "de",
-    "start": 12.26,
-    "end": 12.428
+    "start": 11.179,
+    "end": 11.331
    },
    {
     "w": "gordas…",
-    "start": 12.428,
-    "end": 12.725
+    "start": 11.331,
+    "end": 11.958
    },
    {
     "w": "¡y",
-    "start": 13.025,
-    "end": 13.193
+    "start": 11.958,
+    "end": 12.087
    },
    {
     "w": "no",
-    "start": 13.193,
-    "end": 13.361
+    "start": 12.087,
+    "end": 12.244
    },
    {
     "w": "enganchan!",
-    "start": 13.361,
-    "end": 13.786
+    "start": 12.244,
+    "end": 12.833
    }
   ]
  },
  {
   "text": "Distinto racor: adaptador.",
-  "start": 14.126,
-  "end": 15.58,
+  "start": 13.033,
+  "end": 14.62,
   "words": [
    {
     "w": "Distinto",
-    "start": 14.126,
-    "end": 14.551
+    "start": 13.033,
+    "end": 13.536
    },
    {
     "w": "racor:",
-    "start": 14.551,
-    "end": 14.847
+    "start": 13.536,
+    "end": 14.069
    },
    {
     "w": "adaptador.",
-    "start": 15.027,
-    "end": 15.58
+    "start": 14.069,
+    "end": 14.62
    }
   ]
  },
  {
   "text": "Tercero: una manguera y dos fuegos.",
-  "start": 15.92,
-  "end": 17.878,
+  "start": 14.972,
+  "end": 17.13,
   "words": [
    {
     "w": "Tercero:",
-    "start": 15.92,
-    "end": 16.345
+    "start": 14.972,
+    "end": 15.609
    },
    {
     "w": "una",
-    "start": 16.525,
-    "end": 16.821
+    "start": 15.609,
+    "end": 15.818
    },
    {
     "w": "manguera",
-    "start": 16.821,
-    "end": 17.246
+    "start": 15.818,
+    "end": 16.274
    },
    {
     "w": "y",
-    "start": 17.246,
-    "end": 17.414
+    "start": 16.274,
+    "end": 16.426
    },
    {
     "w": "dos",
-    "start": 17.414,
-    "end": 17.582
+    "start": 16.426,
+    "end": 16.654
    },
    {
     "w": "fuegos.",
-    "start": 17.582,
-    "end": 17.878
+    "start": 16.654,
+    "end": 17.13
    }
   ]
  },
  {
   "text": "Entra una, salen dos: bifurcación.",
-  "start": 18.218,
-  "end": 20.108,
+  "start": 17.367,
+  "end": 19.592,
   "words": [
    {
     "w": "Entra",
-    "start": 18.218,
-    "end": 18.514
+    "start": 17.367,
+    "end": 17.719
    },
    {
     "w": "una,",
-    "start": 18.514,
-    "end": 18.811
+    "start": 17.719,
+    "end": 18.023
    },
    {
     "w": "salen",
-    "start": 18.911,
-    "end": 19.207
+    "start": 18.023,
+    "end": 18.403
    },
    {
     "w": "dos:",
-    "start": 19.207,
-    "end": 19.375
+    "start": 18.403,
+    "end": 18.784
    },
    {
     "w": "bifurcación.",
-    "start": 19.555,
-    "end": 20.108
+    "start": 18.784,
+    "end": 19.592
    }
   ]
  },
  {
   "text": "Las tres puestas. ¡Agua!",
-  "start": 20.528,
-  "end": 21.557,
+  "start": 19.848,
+  "end": 21.559,
   "words": [
    {
     "w": "Las",
-    "start": 20.528,
-    "end": 20.696
+    "start": 19.848,
+    "end": 20.0
    },
    {
     "w": "tres",
-    "start": 20.696,
-    "end": 20.864
+    "start": 20.0,
+    "end": 20.304
    },
    {
     "w": "puestas.",
-    "start": 20.864,
-    "end": 21.161
+    "start": 20.304,
+    "end": 20.989
    },
    {
     "w": "¡Agua!",
-    "start": 21.261,
-    "end": 21.557
+    "start": 20.989,
+    "end": 21.559
    }
   ]
  },
  {
   "text": "¡Apagados! Pero la manguera vertical… ¡no se suelta!",
-  "start": 23.257,
-  "end": 26.156,
+  "start": 23.118,
+  "end": 26.065,
   "words": [
    {
     "w": "¡Apagados!",
-    "start": 23.257,
-    "end": 23.81
+    "start": 23.118,
+    "end": 24.031
    },
    {
     "w": "Pero",
-    "start": 23.91,
-    "end": 24.206
+    "start": 24.031,
+    "end": 24.164
    },
    {
     "w": "la",
-    "start": 24.206,
-    "end": 24.374
+    "start": 24.164,
+    "end": 24.24
    },
    {
     "w": "manguera",
-    "start": 24.374,
-    "end": 24.799
+    "start": 24.24,
+    "end": 24.696
    },
    {
     "w": "vertical…",
-    "start": 24.799,
-    "end": 25.224
+    "start": 24.696,
+    "end": 25.229
    },
    {
     "w": "¡no",
-    "start": 25.524,
-    "end": 25.692
+    "start": 25.229,
+    "end": 25.381
    },
    {
     "w": "se",
-    "start": 25.692,
-    "end": 25.86
+    "start": 25.381,
+    "end": 25.609
    },
    {
     "w": "suelta!",
-    "start": 25.86,
-    "end": 26.156
+    "start": 25.609,
+    "end": 26.065
    }
   ]
  },
  {
   "text": "Llena hasta arriba: la presión bloquea el racor.",
-  "start": 26.496,
-  "end": 28.919,
+  "start": 26.341,
+  "end": 28.803,
   "words": [
    {
     "w": "Llena",
-    "start": 26.496,
-    "end": 26.792
+    "start": 26.341,
+    "end": 26.75
    },
    {
     "w": "hasta",
-    "start": 26.792,
-    "end": 27.089
+    "start": 26.75,
+    "end": 26.902
    },
    {
     "w": "arriba:",
-    "start": 27.089,
-    "end": 27.513
+    "start": 26.902,
+    "end": 27.396
    },
    {
     "w": "la",
-    "start": 27.693,
-    "end": 27.862
+    "start": 27.396,
+    "end": 27.51
    },
    {
     "w": "presión",
-    "start": 27.862,
-    "end": 28.158
+    "start": 27.51,
+    "end": 27.89
    },
    {
     "w": "bloquea",
-    "start": 28.158,
-    "end": 28.454
+    "start": 27.89,
+    "end": 28.347
    },
    {
     "w": "el",
-    "start": 28.454,
-    "end": 28.623
+    "start": 28.347,
+    "end": 28.499
    },
    {
     "w": "racor.",
-    "start": 28.623,
-    "end": 28.919
+    "start": 28.499,
+    "end": 28.803
    }
   ]
  },
  {
   "text": "¿Con cuál de las tres la vacías? Comenta.",
-  "start": 29.419,
-  "end": 31.249,
+  "start": 29.288,
+  "end": 31.313,
   "words": [
    {
     "w": "¿Con",
-    "start": 29.419,
-    "end": 29.587
+    "start": 29.288,
+    "end": 29.383
    },
    {
     "w": "cuál",
-    "start": 29.587,
-    "end": 29.755
+    "start": 29.383,
+    "end": 29.611
    },
    {
     "w": "de",
-    "start": 29.755,
-    "end": 29.924
+    "start": 29.611,
+    "end": 29.687
    },
    {
     "w": "las",
-    "start": 29.924,
-    "end": 30.092
+    "start": 29.687,
+    "end": 29.763
    },
    {
     "w": "tres",
-    "start": 30.092,
-    "end": 30.26
+    "start": 29.763,
+    "end": 29.991
    },
    {
     "w": "la",
-    "start": 30.26,
-    "end": 30.428
+    "start": 29.991,
+    "end": 30.144
    },
    {
     "w": "vacías?",
-    "start": 30.428,
-    "end": 30.725
+    "start": 30.144,
+    "end": 30.838
    },
    {
     "w": "Comenta.",
-    "start": 30.825,
-    "end": 31.249
+    "start": 30.838,
+    "end": 31.313
    }
   ]
  },
  {
   "text": "Élite Bomberos: todo el temario por 75 euros.",
-  "start": 31.999,
-  "end": 35.899,
+  "start": 32.034,
+  "end": 35.066,
   "words": [
    {
     "w": "Élite",
-    "start": 31.999,
-    "end": 32.639
+    "start": 32.034,
+    "end": 32.395
    },
    {
     "w": "Bomberos:",
-    "start": 32.639,
-    "end": 33.279
+    "start": 32.395,
+    "end": 33.108
    },
    {
     "w": "todo",
-    "start": 33.459,
-    "end": 33.899
+    "start": 33.108,
+    "end": 33.307
    },
    {
     "w": "el",
-    "start": 33.899,
-    "end": 34.139
+    "start": 33.307,
+    "end": 33.383
    },
    {
     "w": "temario",
-    "start": 34.139,
-    "end": 34.779
+    "start": 33.383,
+    "end": 33.84
    },
    {
     "w": "por",
-    "start": 34.779,
-    "end": 35.019
+    "start": 33.84,
+    "end": 33.992
    },
    {
     "w": "75",
-    "start": 35.019,
-    "end": 35.459
+    "start": 33.992,
+    "end": 34.676
    },
    {
     "w": "euros.",
-    "start": 35.459,
-    "end": 35.899
+    "start": 34.676,
+    "end": 35.066
    }
   ]
  },
  {
   "text": "¡Mándaselo a quien oposite contigo!",
-  "start": 36.239,
-  "end": 38.106,
+  "start": 35.285,
+  "end": 36.939,
   "words": [
    {
     "w": "¡Mándaselo",
-    "start": 36.239,
-    "end": 36.792
+    "start": 35.285,
+    "end": 35.817
    },
    {
     "w": "a",
-    "start": 36.792,
-    "end": 36.96
+    "start": 35.817,
+    "end": 35.893
    },
    {
     "w": "quien",
-    "start": 36.96,
-    "end": 37.128
+    "start": 35.893,
+    "end": 36.121
    },
    {
     "w": "oposite",
-    "start": 37.128,
-    "end": 37.681
+    "start": 36.121,
+    "end": 36.653
    },
    {
     "w": "contigo!",
-    "start": 37.681,
-    "end": 38.106
+    "start": 36.653,
+    "end": 36.939
    }
   ]
  }

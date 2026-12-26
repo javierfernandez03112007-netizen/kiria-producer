@@ -1,0 +1,452 @@
+[
+ {
+  "w": "¡Parde",
+  "start": 0.0,
+  "end": 0.48
+ },
+ {
+  "w": "un",
+  "start": 0.48,
+  "end": 0.56
+ },
+ {
+  "w": "piso!",
+  "start": 0.56,
+  "end": 1.12
+ },
+ {
+  "w": "Pero",
+  "start": 1.12,
+  "end": 1.28
+ },
+ {
+  "w": "a",
+  "start": 1.28,
+  "end": 1.44
+ },
+ {
+  "w": "esta",
+  "start": 1.44,
+  "end": 1.6
+ },
+ {
+  "w": "manguera",
+  "start": 1.6,
+  "end": 2.08
+ },
+ {
+  "w": "le",
+  "start": 2.08,
+  "end": 2.16
+ },
+ {
+  "w": "faltan",
+  "start": 2.16,
+  "end": 2.56
+ },
+ {
+  "w": "tres",
+  "start": 2.56,
+  "end": 2.8
+ },
+ {
+  "w": "piezas.",
+  "start": 2.8,
+  "end": 3.52
+ },
+ {
+  "w": "Sin",
+  "start": 3.52,
+  "end": 3.76
+ },
+ {
+  "w": "ellas,",
+  "start": 3.76,
+  "end": 4.32
+ },
+ {
+  "w": "el",
+  "start": 4.32,
+  "end": 4.56
+ },
+ {
+  "w": "agua",
+  "start": 4.56,
+  "end": 4.88
+ },
+ {
+  "w": "no",
+  "start": 4.88,
+  "end": 5.12
+ },
+ {
+  "w": "llega.",
+  "start": 5.12,
+  "end": 5.76
+ },
+ {
+  "w": "Primer",
+  "start": 5.76,
+  "end": 6.16
+ },
+ {
+  "w": "hueco,",
+  "start": 6.16,
+  "end": 6.8
+ },
+ {
+  "w": "una",
+  "start": 6.8,
+  "end": 6.96
+ },
+ {
+  "w": "manguera",
+  "start": 6.96,
+  "end": 7.36
+ },
+ {
+  "w": "gorda",
+  "start": 7.36,
+  "end": 7.76
+ },
+ {
+  "w": "y",
+  "start": 7.76,
+  "end": 7.92
+ },
+ {
+  "w": "otra",
+  "start": 7.92,
+  "end": 8.16
+ },
+ {
+  "w": "fina.",
+  "start": 8.16,
+  "end": 8.72
+ },
+ {
+  "w": "Distin",
+  "start": 8.72,
+  "end": 9.2
+ },
+ {
+  "w": "diámetro,",
+  "start": 9.2,
+  "end": 9.84
+ },
+ {
+  "w": "reducción.",
+  "start": 9.84,
+  "end": 10.72
+ },
+ {
+  "w": "Segundo,",
+  "start": 10.72,
+  "end": 11.44
+ },
+ {
+  "w": "igual",
+  "start": 11.44,
+  "end": 11.76
+ },
+ {
+  "w": "de",
+  "start": 11.76,
+  "end": 11.92
+ },
+ {
+  "w": "gordas",
+  "start": 11.92,
+  "end": 12.48
+ },
+ {
+  "w": "y",
+  "start": 12.48,
+  "end": 12.64
+ },
+ {
+  "w": "no",
+  "start": 12.64,
+  "end": 12.88
+ },
+ {
+  "w": "enganchan.",
+  "start": 12.88,
+  "end": 13.68
+ },
+ {
+  "w": "Distinto",
+  "start": 13.68,
+  "end": 14.24
+ },
+ {
+  "w": "rácor,",
+  "start": 14.24,
+  "end": 14.8
+ },
+ {
+  "w": "adaptador.",
+  "start": 14.8,
+  "end": 15.68
+ },
+ {
+  "w": "Tercero,",
+  "start": 15.68,
+  "end": 16.4
+ },
+ {
+  "w": "una",
+  "start": 16.4,
+  "end": 16.64
+ },
+ {
+  "w": "manguera",
+  "start": 16.64,
+  "end": 17.12
+ },
+ {
+  "w": "y",
+  "start": 17.12,
+  "end": 17.28
+ },
+ {
+  "w": "dos",
+  "start": 17.28,
+  "end": 17.52
+ },
+ {
+  "w": "fuegos.",
+  "start": 17.52,
+  "end": 18.24
+ },
+ {
+  "w": "Entra",
+  "start": 18.24,
+  "end": 18.64
+ },
+ {
+  "w": "una,",
+  "start": 18.64,
+  "end": 18.96
+ },
+ {
+  "w": "salen",
+  "start": 18.96,
+  "end": 19.36
+ },
+ {
+  "w": "dos.",
+  "start": 19.36,
+  "end": 19.76
+ },
+ {
+  "w": "Bifurcación.",
+  "start": 19.76,
+  "end": 20.88
+ },
+ {
+  "w": "Las",
+  "start": 20.88,
+  "end": 21.04
+ },
+ {
+  "w": "tres",
+  "start": 21.04,
+  "end": 21.36
+ },
+ {
+  "w": "puestas.",
+  "start": 21.36,
+  "end": 21.92
+ },
+ {
+  "w": "¡Agua!",
+  "start": 21.92,
+  "end": 22.72
+ },
+ {
+  "w": "¡Apagados!",
+  "start": 22.72,
+  "end": 23.76
+ },
+ {
+  "w": "Pero",
+  "start": 23.76,
+  "end": 24.0
+ },
+ {
+  "w": "la",
+  "start": 24.0,
+  "end": 24.08
+ },
+ {
+  "w": "manguera",
+  "start": 24.08,
+  "end": 24.56
+ },
+ {
+  "w": "vertical",
+  "start": 24.56,
+  "end": 25.12
+ },
+ {
+  "w": "no",
+  "start": 25.12,
+  "end": 25.28
+ },
+ {
+  "w": "se",
+  "start": 25.28,
+  "end": 25.52
+ },
+ {
+  "w": "suelta.",
+  "start": 25.52,
+  "end": 26.24
+ },
+ {
+  "w": "Llena",
+  "start": 26.24,
+  "end": 26.72
+ },
+ {
+  "w": "hasta",
+  "start": 26.72,
+  "end": 26.88
+ },
+ {
+  "w": "arriba.",
+  "start": 26.88,
+  "end": 27.36
+ },
+ {
+  "w": "La",
+  "start": 27.36,
+  "end": 27.52
+ },
+ {
+  "w": "presión",
+  "start": 27.52,
+  "end": 27.92
+ },
+ {
+  "w": "bloquea",
+  "start": 27.92,
+  "end": 28.4
+ },
+ {
+  "w": "el",
+  "start": 28.4,
+  "end": 28.56
+ },
+ {
+  "w": "rácor.",
+  "start": 28.56,
+  "end": 28.96
+ },
+ {
+  "w": "¿Con",
+  "start": 28.96,
+  "end": 29.28
+ },
+ {
+  "w": "cuál",
+  "start": 29.28,
+  "end": 29.52
+ },
+ {
+  "w": "de",
+  "start": 29.52,
+  "end": 29.6
+ },
+ {
+  "w": "las",
+  "start": 29.6,
+  "end": 29.68
+ },
+ {
+  "w": "tres",
+  "start": 29.68,
+  "end": 29.92
+ },
+ {
+  "w": "la",
+  "start": 29.92,
+  "end": 30.08
+ },
+ {
+  "w": "vacías?",
+  "start": 30.08,
+  "end": 30.72
+ },
+ {
+  "w": "¡Comen.",
+  "start": 30.72,
+  "end": 31.52
+ },
+ {
+  "w": "Élite",
+  "start": 31.52,
+  "end": 32.08
+ },
+ {
+  "w": "Bomberos.",
+  "start": 32.08,
+  "end": 32.8
+ },
+ {
+  "w": "Todo",
+  "start": 32.8,
+  "end": 33.04
+ },
+ {
+  "w": "el",
+  "start": 33.04,
+  "end": 33.12
+ },
+ {
+  "w": "temario",
+  "start": 33.12,
+  "end": 33.6
+ },
+ {
+  "w": "por",
+  "start": 33.6,
+  "end": 33.76
+ },
+ {
+  "w": "75",
+  "start": 33.76,
+  "end": 34.48
+ },
+ {
+  "w": "euros.",
+  "start": 34.48,
+  "end": 34.96
+ },
+ {
+  "w": "¡Mándaselo",
+  "start": 34.96,
+  "end": 35.68
+ },
+ {
+  "w": "a",
+  "start": 35.68,
+  "end": 35.76
+ },
+ {
+  "w": "quien",
+  "start": 35.76,
+  "end": 36.0
+ },
+ {
+  "w": "oposite",
+  "start": 36.0,
+  "end": 36.56
+ },
+ {
+  "w": "contigo!",
+  "start": 36.56,
+  "end": 37.04
+ }
+]

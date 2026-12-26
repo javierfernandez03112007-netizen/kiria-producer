@@ -1,5 +1,9 @@
 # «Faltan tres piezas» — contrato de la escena
 
+> **26 dic, 19:15 — YA ESTÁ LA VOZ DE VERDAD.** `tiempos.json` tiene los tiempos reales de cada palabra (el vídeo dura 38,1 s) y `camara.js` y `gestos.js`
+> están reajustados a ellos (B1 levanta la manguera fina con «otra»; las manos van más despacio; la bajada a la vertical y la subida a la pregunta empiezan
+> antes). Si tenías segundos apuntados, vuelve a sacarlos de S.T y S.TB. Nada más cambia: mapa, interfaces y reglas son los mismos.
+
 Reel de Bomberados (1080 × 1920, 60 fps, ≈ 38 s). Ficha de Adrián, MARTES 29, vídeo 1: reducciones, adaptadores y bifurcaciones. Guion: `script.txt`; datos: `FUENTES.md`.
 **El molde** (`bomberados/FORMATOS.md`, «★ EL MOLDE DE LOS VIRALES»): planos abiertos de dron, fuego y agua grandes, UNA sola escena que se transforma, un dron que
 no para, poquísimo texto pegado a las cosas. Tiene que parecer VÍDEO REAL grabado por un dron, no un catálogo 3D.
