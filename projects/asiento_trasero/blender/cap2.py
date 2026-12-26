@@ -35,13 +35,22 @@ def gotas(N, L, co, esc, llenas=.55):
 def mancha(N, L, pos, r0=(-2.30, -.15), tam=(2.2, 1.3)):
     """Mapa de las huellas, proyectado desde arriba."""
     m = N.new('ShaderNodeMapping'); m.vector_type = 'TEXTURE'; m.inputs['Location'].default_value = (*r0, 0); m.inputs['Scale'].default_value = (*tam, 1); L.new(pos, m.inputs[0]); t = N.new('ShaderNodeTexImage'); t.image = bpy.data.images.get('huellas.png') or bpy.data.images.load(os.path.join(O, 'huellas.png')); t.image.colorspace_settings.name = 'Non-Color'; t.extension = 'CLIP'; L.new(m.outputs[0], t.inputs[0]); s = N.new('ShaderNodeSeparateColor'); L.new(t.outputs[0], s.inputs[0]); return [mt(N, L, 'MULTIPLY', s.outputs[i], 1.4) for i in range(3)]
-def barro(N, L, b, a, g, moj, pos, prof=.0035, seco=1.):
+def barro(N, L, b, a, g, moj, pos, prof=.0035, seco=1., agua=0.):
     """Pone barro mojado sobre un Principled ya montado: color, brillo y relieve."""
     def antes(n): q = b.inputs[n]; return q.links[0].from_socket if q.links else None
-    f = mt(N, L, 'MINIMUM', a, 1.); c0 = antes('Base Color'); k = N.new('ShaderNodeMix'); k.data_type = 'RGBA'; L.new(f, k.inputs['Factor'])
+    f = mt(N, L, 'MINIMUM', a, 1.)
+    if agua:                                                  # cerco de agua sucia: alrededor de cada pisada, el fondo se oscurece y brilla
+        w = mt(N, L, 'MULTIPLY', mt(N, L, 'MINIMUM', moj, 1.), agua); k = N.new('ShaderNodeMix'); k.data_type = 'RGBA'; k.blend_type = 'MULTIPLY'; L.new(w, k.inputs['Factor']); q = antes('Base Color'); k.inputs[7].default_value = (.34, .29, .25, 1)
+        if q is not None: L.new(q, k.inputs[6])
+        else: k.inputs[6].default_value = b.inputs['Base Color'].default_value
+        L.new(k.outputs[2], b.inputs['Base Color']); q = antes('Roughness'); k = N.new('ShaderNodeMix'); L.new(w, k.inputs['Factor']); k.inputs[3].default_value = .30
+        if q is not None: L.new(q, k.inputs[2])
+        else: k.inputs[2].default_value = b.inputs['Roughness'].default_value
+        L.new(k.outputs[0], b.inputs['Roughness'])
+    c0 = antes('Base Color'); k = N.new('ShaderNodeMix'); k.data_type = 'RGBA'; L.new(f, k.inputs['Factor'])
     if c0 is not None: L.new(c0, k.inputs[6])
     else: k.inputs[6].default_value = b.inputs['Base Color'].default_value
-    L.new(color(N, L, ruido(N, L, pos, 70, 4), (.050, .028, .014), (.120, .072, .038)), k.inputs[7]); L.new(k.outputs[2], b.inputs['Base Color'])
+    L.new(color(N, L, mt(N, L, 'ADD', mt(N, L, 'MULTIPLY', ruido(N, L, pos, 70, 4), .7), mt(N, L, 'MULTIPLY', g, .25)), (.028, .018, .011), (.088, .056, .033)), k.inputs[7]); L.new(k.outputs[2], b.inputs['Base Color'])
     r0 = antes('Roughness'); k = N.new('ShaderNodeMix'); L.new(f, k.inputs['Factor'])
     if r0 is not None: L.new(r0, k.inputs[2])
     else: k.inputs[2].default_value = b.inputs['Roughness'].default_value
@@ -143,7 +152,7 @@ class Cap2(A.Detras):
             N, L, out = E.nodos(m); t = N.new('ShaderNodeBsdfTransparent'); t.inputs[0].default_value = (.85, .30, .28, 1); g = N.new('ShaderNodeBsdfGlossy'); g.inputs['Roughness'].default_value = .03; f = N.new('ShaderNodeFresnel'); f.inputs[0].default_value = 1.35; x = N.new('ShaderNodeMixShader'); L.new(f.outputs[0], x.inputs[0]); L.new(t.outputs[0], x.inputs[1]); L.new(g.outputs[0], x.inputs[2]); L.new(x.outputs[0], out.inputs[0])
     def alfombra(s):
         m, b, N, L = mat('Alfombrilla', (.020, .020, .022), .82); p = pos_(N); q = N.new('ShaderNodeSeparateXYZ'); L.new(p, q.inputs[0]); pelo = mt(N, L, 'ADD', mt(N, L, 'MULTIPLY', ruido(N, L, p, 900, 2), .6), mt(N, L, 'MULTIPLY', ruido(N, L, p, 260, 3), .5)); L.new(color(N, L, paso(N, L, pelo, .35, .75), (.024, .024, .026), (.085, .084, .086)), b.inputs['Base Color']); L.new(relieve(N, L, pelo, .0022), b.inputs['Normal']); b.inputs['Sheen Weight'].default_value = .3
-        a, g, w = mancha(N, L, p); barro(N, L, b, a, g, w, p, .0040); bpy.data.objects['Rear Carpet_Shell_0'].data.materials.clear(); bpy.data.objects['Rear Carpet_Shell_0'].data.materials.append(m)
+        a, g, w = mancha(N, L, p); barro(N, L, b, a, g, w, p, .0040, agua=1.); bpy.data.objects['Rear Carpet_Shell_0'].data.materials.clear(); bpy.data.objects['Rear Carpet_Shell_0'].data.materials.append(m)
         for n in ('Shell', 'Plastic', 'rubber'):                # el umbral y lo de alrededor también se manchan (solo por debajo de 46 cm)
             m = bpy.data.materials.get(n)
             if not m or not any(k.type == 'BSDF_PRINCIPLED' for k in m.node_tree.nodes): continue

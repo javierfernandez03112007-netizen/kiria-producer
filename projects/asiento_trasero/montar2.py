@@ -22,7 +22,7 @@ def luces(f):
     w = {k: v.copy() for k, v in COL.items()}; am = en('amb', f); w['techo'] *= en('techo', f); w['ambar'] *= am; w['pantalla'] *= (1 - .92 * en('apaga', f)) * (1 + .5 * en('glitch', f)); w['amb'] = am
     if en('dos', f) > .5 and en('preg2', f) < .5: w['pantalla'] = w['pantalla'] * A3(1.6, .75, .62)
     return w
-EXPO = [(D['sale'], 1.30), (D['sale'] + .2, 2.3), (D['sale'] + .95, 2.2), (D['sale'] + 1.5, 1.35), (D['asi'] - .6, 1.25), (D['asi'] + .5, .98), (D['hue'], 1.08), (D['golpe'], 1.15), (D['golpe'] + 1.6, 1.95), (D['ven'] + 1.2, 1.75), (D['arb'] - .4, 1.20), (D['vuelta'], 1.20), (D['vuelta'] + .9, 2.5), (D['preg_t'] - .4, 2.4), (D['preg_t'] + .3, 1.2)]
+EXPO = [(D['sale'], 1.30), (D['sale'] + .2, 2.3), (D['sale'] + .95, 2.2), (D['sale'] + 1.5, 1.35), (D['asi'] - .6, 1.25), (D['asi'] + .5, .98), (D['alf'] - .1, .98), (D['alf'] + .5, 1.30), (D['retro'], 1.30), (D['hue'], 1.15), (D['golpe'], 1.15), (D['golpe'] + 1.6, 1.95), (D['ven'] + 1.2, 1.75), (D['arb'] - .4, 1.20), (D['vuelta'], 1.20), (D['vuelta'] + .9, 2.5), (D['preg_t'] - .4, 2.4), (D['preg_t'] + .3, 1.2)]
 
 
 # ---------------------------------------------------------------- de dónde sale cada fotograma: imagen (luz lineal), distancia (z) y qué parte es pantalla
@@ -118,12 +118,12 @@ def alumbra(P, V, w, td):
     return c
 MAXL = .9
 def lluvia(f, im, z, pose0, pose1, w):
-    (o0, B0, fo0), (o1, B1, fo1) = pose0, pose1; t = f / FPS; td = en('techo', f) * en('p_td', f); lz = np.zeros((H, W, 3), np.uint8); k0, k1 = (H / 2 / math.tan(rad(x) / 2) for x in (fo0, fo1)); seg = []
+    (o0, B0, fo0), (o1, B1, fo1) = pose0, pose1; t = f / FPS; td = en('techo', f) * en('p_td', f); lz, cer = np.zeros((H, W, 3), np.uint8), np.zeros((H, W, 3), np.uint8); k0, k1 = (H / 2 / math.tan(rad(x) / 2) for x in (fo0, fo1)); seg = []
     def trazos(P0, P1, c, gr=.0021, cor=(0, 0, 0)):
         a = (P0 - o0) @ B0.T; b = (P1 - o1) @ B1.T; ok = (a[:, 2] > .42) & (b[:, 2] > .42); a, b, c = a[ok], b[ok], c[ok]
         if not len(a): return
         p = np.stack([W / 2 + a[:, 0] / a[:, 2] * k0, H / 2 - a[:, 1] / a[:, 2] * k0], 1); q = np.stack([W / 2 + b[:, 0] / b[:, 2] * k1, H / 2 - b[:, 1] / b[:, 2] * k1], 1); m = (p + q) / 2; dz = (a[:, 2] + b[:, 2]) / 2; en_ = (m[:, 0] > 0) & (m[:, 0] < W - 1) & (m[:, 1] > 0) & (m[:, 1] < H - 1); p, q, m, dz, c = p[en_], q[en_], m[en_], dz[en_], c[en_]; ok = z[m[:, 1].astype(int), m[:, 0].astype(int)] > dz; an = gr / dz * (k0 + k1) / 2; L = np.maximum(np.linalg.norm(q - p, axis=1), 1.)
-        for i in np.nonzero(ok)[0]: g = max(1., an[i]); e = c[i] * min(1., an[i]) * min(1., 90. / L[i] + .25) / MAXL * 255; [cv2.line(lz, tuple(np.int32((m[i] + (p[i] - m[i]) * a_) * 16)), tuple(np.int32((m[i] + (q[i] - m[i]) * a_) * 16)), tuple(float(min(255, x * b_)) for x in e), max(1, int(round(g * c_))), cv2.LINE_AA, 4) for a_, b_, c_ in ((1., .42, .7), (.72, .75, 1.), (.40, 1., 1.))]
+        for i in np.nonzero(ok)[0]: g = max(1., an[i]); e = c[i] * min(1., an[i]) * min(1., 90. / L[i] + .25) / MAXL * 255; [cv2.line(cer if dz[i] < .92 else lz, tuple(np.int32((m[i] + (p[i] - m[i]) * a_) * 16)), tuple(np.int32((m[i] + (q[i] - m[i]) * a_) * 16)), tuple(float(min(255, x * b_)) for x in e), max(1, int(round(g * c_))), cv2.LINE_AA, 4) for a_, b_, c_ in ((1., .42, .7), (.72, .75, 1.), (.40, 1., 1.))]
     ce = o0 + B0[2] * 1.6; q = (GOTA + VEL * t - ce + CAJA / 2) % CAJA + ce - CAJA / 2; fuera = ~((np.abs(q[:, 0]) < .93) & (q[:, 1] > -2.3) & (q[:, 1] < 2.45) & (q[:, 2] < 1.47)) & (q[:, 2] > .0); q, v, k = q[fuera], VEL[fuera], FUER[fuera]; trazos(q, q + v / 60, alumbra(q, q - o0, w, td) * k[:, None])
     if td > .02:                                            # gotea del canto del techo sobre la puerta abierta
         r = np.random.default_rng(5); y = r.uniform(.12, 1.02, 16); per = r.uniform(.42, 1.1, 16); fa = r.random(16); u = (t / per + fa) % 1 * per; h = 1.40 - 4.9 * u ** 2; P = np.stack([-.775 - .02 * np.sin(y * 30), y, h], 1); ok = h > .30; P, u = P[ok], u[ok]; trazos(P, P - np.stack([0 * u, 0 * u, 9.8 * u / 60 + .004], 1), alumbra(P, P - o0, w, td) * 1.6, .0030)
@@ -133,7 +133,9 @@ def lluvia(f, im, z, pose0, pose1, w):
         for i in np.nonzero((a[:, 2] > .7) & (a[:, 2] < 5.5))[0]:
             R = .006 + .22 * u[i]; q = (np.stack([x[i] + R * np.cos(an), y[i] + R * np.sin(an), 0 * an], 1) - o0) @ B0.T; p = np.stack([W / 2 + q[:, 0] / q[:, 2] * k0, H / 2 - q[:, 1] / q[:, 2] * k0], 1); m = p.mean(0)
             if 0 <= m[0] < W and 0 <= m[1] < H and z[int(m[1]), int(m[0])] > a[i, 2] - .06: cv2.polylines(lz, [np.int32(p * 16)], False, tuple(float(min(255, v)) for v in c[i] * 1.1 * (1 - u[i] / .16) / MAXL * 255), 1, cv2.LINE_AA, 4)
-    return im + cv2.GaussianBlur(lz, (0, 0), .8).astype(np.float32) / 255 * MAXL
+    im = im + cv2.GaussianBlur(lz, (0, 0), .8).astype(np.float32) / 255 * MAXL
+    if cer.any(): p = cv2.resize(cer, (W // 2, H // 2), interpolation=cv2.INTER_AREA).astype(np.float32); im = im + cv2.resize(cv2.GaussianBlur(p, (0, 0), 3.4) * .62 + cv2.GaussianBlur(p, (0, 0), 1.5) * .10, (W, H)) / 255 * MAXL          # las que pasan pegadas a la cara no se ven nítidas
+    return im
 
 
 # ---------------------------------------------------------------- el cristal mojado de la puerta de delante: gotas, regueros, enfoque y lo que se refleja (tú, y quien haya detrás)
