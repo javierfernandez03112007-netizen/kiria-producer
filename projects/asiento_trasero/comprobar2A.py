@@ -1,5 +1,6 @@
 """«Asiento trasero 2 · El túnel» · comprobaciones antes de entregar (con /opt/vis/bin/python):
     comprobar2A.py saltos [f0 f1]   fotogramas que cambian de golpe (los focos del túnel, la boca y el clic están explicados y se quitan) o casi parados
+    comprobar2A.py negro [f0 f1]    partes de la imagen que se quedan en negro unos fotogramas y vuelven
     comprobar2A.py voz              frase a frase, energía entre 300 y 4000 Hz de cada pista contra la voz (por lo menos 5 dB por debajo)
     comprobar2A.py hoja vídeo sal.jpg [t0 t1 cuantos]   hoja de contactos"""
 import json, os, subprocess, sys, wave
@@ -12,6 +13,16 @@ def saltos(f0=0, f1=N):
     for i in range(n, f1, 30): b = subprocess.run(['ffmpeg', '-v', 'error', '-i', os.path.join(O, 'trozos', f'{i:05d}.mp4'), '-vf', 'scale=135:240:flags=area', '-f', 'rawvideo', '-pix_fmt', 'gray', '-'], capture_output=True).stdout; A.append(np.frombuffer(b, np.uint8).reshape(-1, 240, 135))
     A = np.concatenate(A).astype(np.float32); d = np.abs(np.diff(A, axis=0)).mean((1, 2)); m = np.array([np.median(d[max(0, k - 4):k + 5]) for k in range(len(d))]); r = d / (m + .35); q = np.abs(np.diff(A.mean((1, 2)), prepend=A[0].mean()))[1:]
     print('fotogramas', n, '–', n + len(A), '· cambio medio', d.mean().round(2)); print('saltos (fotograma, cambio, veces lo normal, cuánto es solo de luz):', [(n + int(k) + 1, round(float(d[k]), 1), round(float(r[k]), 1), round(float(q[k] / d[k]), 2)) for k in np.nonzero((r > 1.9) & (d > 1.6))[0]]); print('casi parados:', [n + int(k) + 1 for k in np.nonzero(d < .25)[0]][:60])
+
+
+def negro(f0=0, f1=N):
+    """Un trozo de la imagen que se queda en negro unos fotogramas y vuelve (así se escapó el espejo que daba la vuelta larga): bloques que caen a negro y a los pocos fotogramas ya no lo están."""
+    A = []; n = f0 - f0 % 30
+    for i in range(n, f1, 30): b = subprocess.run(['ffmpeg', '-v', 'error', '-i', os.path.join(O, 'trozos', f'{i:05d}.mp4'), '-vf', 'scale=18:32:flags=area', '-f', 'rawvideo', '-pix_fmt', 'gray', '-'], capture_output=True).stdout; A.append(np.frombuffer(b, np.uint8).reshape(-1, 32, 18))
+    A = np.concatenate(A).astype(np.float32); o = []
+    for k in range(len(A)):
+        a, b = A[max(0, k - 9):max(1, k - 1)].max(0), A[k + 2:k + 10].max(0) if k + 2 < len(A) else A[k]; o.append(float(((A[k] < 5) & (a > 16) & (b > 16)).mean()))
+    print('fotogramas', n, '–', n + len(A), '· negros de paso (fotograma, parte de la imagen):', [(n + k, round(v, 2)) for k, v in enumerate(o) if v > .06])
 
 
 def voz():
@@ -28,4 +39,4 @@ def hoja(vid, sal, t0=0., t1=N / FPS, cuantos=40):
 
 
 if __name__ == '__main__':
-    a = sys.argv[1:]; dict(saltos=lambda *x: saltos(*map(int, x)), voz=voz, hoja=hoja)[a[0]](*a[1:])
+    a = sys.argv[1:]; dict(saltos=lambda *x: saltos(*map(int, x)), negro=lambda *x: negro(*map(int, x)), voz=voz, hoja=hoja)[a[0]](*a[1:])

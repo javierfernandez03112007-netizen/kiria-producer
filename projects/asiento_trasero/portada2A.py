@@ -1,5 +1,5 @@
 """«Asiento trasero 2 · El túnel» · portada (1080×1920) y miniatura (1080×1440, el recorte de la cuadrícula): el cristal de atrás, empañado por dentro, con las dos huellas, a la luz de una lámpara del túnel.
-    /opt/vis/bin/python portada2A.py      (EXPO, FASE, FOV, MIRA="y,z" para probar)"""
+    /opt/vis/bin/python portada2A.py      (LUZ, FASE, FOV, MIRA="y,z" para probar)"""
 import os, sys
 import numpy as np
 from PIL import Image, ImageDraw, ImageFilter
@@ -8,10 +8,10 @@ from linea2A import hacia
 M = Q.M; D = Q.D; sys.path.insert(0, os.path.join(Q.RAIZ, '..', '..'))
 from engine.fin_draw import font
 e_ = lambda k, v: float(os.environ.get(k, v))
-f = int(D['l3'] * Q.FPS) + 75; y, z = (float(v) for v in os.environ.get('MIRA', '.735,1.150').split(',')); g, c = hacia((-.69, y, z))
+f = int(D['pie2'] * Q.FPS) + 26; y, z = (float(v) for v in os.environ.get('MIRA', '.735,1.150').split(',')); g, c = hacia((-.69, y, z))
 lam = min(Q.LAMP, key=lambda s: abs(s - D['s'][f]))
 for k, v in dict(eg=g, ec=c, ef=e_('FOV', 41.), portal=1., s=lam + e_('FASE', .9), parp=1., borroso=0., foco=0.).items(): M.A[k][f:f + 2] = v
-im, info = M.componer(f); im = Image.fromarray((M.acabado(im * e_('EXPO', .92), f, info) * 255).clip(0, 255).astype(np.uint8)).convert('RGB')
+im, info = M.componer(f); im = Image.fromarray((M.acabado(im * e_('LUZ', .92), f, info) * 255).clip(0, 255).astype(np.uint8)).convert('RGB')
 y = np.arange(1920)[:, None, None]; g = (1 - .15 * np.clip((300 - y) / 300, 0, 1)) * (1 - .66 * np.clip((y - 1120) / 300, 0, 1)); q = np.asarray(im, np.float32) / 255; q = 1 - (1 - q) ** 1.12; q = q.mean(2, keepdims=True) + (q - q.mean(2, keepdims=True)) * 1.10; im = Image.fromarray((q * 255 * g).clip(0, 255).astype(np.uint8))
 
 
