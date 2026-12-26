@@ -92,7 +92,16 @@ Los ficheros llevan `2A` para no pisar los de la B. **Todo de una vez: `bash hac
   la correa: barato y da más miedo que cualquier susto. Sirve para todos los capítulos.
 - **Nada de tres segundos quietos**: en el arranque los ojos van al broche, bajan a la correa que respira y suben por ella hasta el reposacabezas vacío (relámpago justo en «vas solo»).
 - **Ensayo rápido**: `montar2A.py --ensayo 3` + capturas con `PASO=3 SUB=2` = el capítulo entero a 10 imágenes por segundo en ≈ 9 min; ahí se ven los parones y los encuadres antes de gastar el render bueno (≈ 25 min).
-- Error que costó un rato: el montaje esperaba fotogramas de la luneta que nunca se calculan (los que no asoman por el espejo). Ahora mira `cajas_atras.json`.
+- **Lo que da miedo ocurre delante de ti, cuando la voz lo nombra**: el cristal se empaña solo de los bordes al centro (`fr` en `vaho.npz`), el primer pie se marca en el silencio de después de «Por dentro» y el segundo en «dos»
+  (`pie1`, `pie2`), cada uno con su golpe mojado y un temblor del espejo. Antes las huellas ya estaban ahí y no impresionaban.
+- **La pantalla dibuja cuando la voz dice «dibuja»**: una onda azul de sensor va pintando el suelo y las líneas (`uDib`), y los arcos del túnel salen en «alrededor».
+- **Dentro del túnel, el ojo se acostumbra** (`expo` en `montar2A.py`, `EXPO=1.50,1.12`): entre foco y foco la imagen se quedaba en 20 de 255 y en el móvil no se veía nada; ahora no baja de 24–35.
+- **Nada importante donde va el subtítulo** (centro ≈ .745 del alto): en la pantalla del coche el contador de personas va ARRIBA, y los pies de la figura y la trasera del coche quedan por encima del texto.
+  Se comprueba con un fotograma por frase con su subtítulo puesto.
+- **Memoria**: cada `montar2A.py` ocupa ≈ 2,8 GB: nunca más de cuatro a la vez (con siete, el sistema mató uno).
+- **Esperas sin fin (dos veces)**: el montaje esperaba fotogramas de la luneta y dibujos de la pantalla que nunca se calculan, y se quedó una hora y cuarto parado sin decir nada. Ahora solo espera lo que de verdad se calcula, se rinde a los
+  dos minutos con «FALTA …», `hacer2A.sh` cuenta los trozos y siempre acaba escribiendo «FIN 0» o «FIN 1». Si se corta: `SEGUIR=1 bash hacer2A.sh [--ensayo]` sigue con lo que falte.
+- Para tirar una salida se escribe `> /dev/null`; **nunca `mv algo /dev/null`** (como administrador, sustituye el dispositivo por un archivo; se arregla con `mknod -m 666 /dev/null c 1 3`).
 
 ## Qué sirve tal cual para los capítulos 2–5
 El coche entero con sus luces, las manos, la correa abrochada (última vista `dentro_c`), la carretera (1.330 m con sus curvas), la lluvia, el limpia, la pantalla y todos los sonidos.
