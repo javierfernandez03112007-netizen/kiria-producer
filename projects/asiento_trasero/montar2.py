@@ -165,7 +165,7 @@ def cristal(f, im, z, ojo, B, fov, w, foco):
     for _ in range(6): P = [ojo[i] + d[..., i] * t for i in range(3)]; F = P[0] - X(P[1], P[2]); dF = d[..., 0] - (c[1] + 2 * c[3] * P[1] + c[5] * P[2]) * d[..., 1] - (c[2] + 2 * c[4] * P[2] + c[5] * P[1]) * d[..., 2]; t = np.clip(t - F / np.where(np.abs(dF) < .05, .05, dF), .02, 6)
     y, zz = ojo[1] + d[..., 1] * t, ojo[2] + d[..., 2] * t; ok = (d[..., 0] > .02).astype(np.float32); mx, my = (y - Y0) * ESC, C.h - (zz - Z0) * ESC * CO26; m = cv2.remap(C.m, mx.astype(np.float32), my.astype(np.float32), cv2.INTER_LINEAR) * ok
     if m.max() < .02: return im
-    MX, MY, T_ = ampliar(mx), ampliar(my), ampliar(t); m = (ampliar(m) * ss(-.004, .010, z - T_)).clip(0, 1); L = C.lienzo(f / FPS); k = H / 2 / math.tan(rad(fov) / 2); foco = float(np.clip(foco, 0, 1)); td = en('techo', f)
+    MX, MY, T_ = ampliar(mx), ampliar(my), ampliar(t); m = (ampliar(m) * ss(.045, .075, z - T_)).clip(0, 1); m = ss(.22, .78, cv2.GaussianBlur(m.astype(np.float32), (0, 0), 2.2)); L = C.lienzo(f / FPS); k = H / 2 / math.tan(rad(fov) / 2); foco = float(np.clip(foco, 0, 1)); td = en('techo', f)
     # lo de dentro, desenfocado cuando los ojos están en el cristal
     if foco > .03: s_ = .0040 * k * foco; q = cv2.resize(im, None, fx=.5, fy=.5, interpolation=cv2.INTER_AREA); q = cv2.resize(cv2.GaussianBlur(q, (0, 0), max(.4, s_ / 2)), (W, H), interpolation=cv2.INTER_LINEAR); im = im * (1 - m[..., None] * min(1, foco * 2)) + q * m[..., None] * min(1, foco * 2)
     if ojo[1] > .05 and f / FPS > D['vuelta']: im = im * (1 - (m * .86 * foco)[..., None])

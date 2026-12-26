@@ -96,11 +96,11 @@ fija(P[2], C2, cabo('salir', 1), [(S[7] - .10, .9, (-.36, .90, .82), 0, 56), (S[
 fija(P[4], C2B, cabo('tocar', 1), [(S[12] + .30, 1.1, (-.45, .30, .22), 1, 34), (S[13] - .05, 1.0, (-.42, .26, .22), 0, 27)], cabo('retro', 0))
 fija(P[6], C4, cabo('retro', 1), [(max(HUE, pal(14, 'coche') - .35), 1.15, (-1.00, .62, .30), 0, 60), (pal(14, 'ninguna') - .15, .9, (-.48, .72, .62), 0, 50)], cabo('cerrar', 0))
 # la pantalla, a través del cristal mojado: va buscando lo que nombra (árboles, líneas, personas)
-def enp(x, y):                                              # punto de la pantalla (0…1 de ancho y de alto) en el espacio del coche
-    q = np.array([(.0574, -.7619, .9639), (-.0968, -.7493, .9606), (-.0877, -.6862, .7797), (.0665, -.6989, .7830)]); return tuple((q[0] * (1 - x) + q[1] * x) * (1 - y) + (q[3] * (1 - x) + q[2] * x) * y)
+def enp(x, y, k=.885):                                      # punto de la pantalla (0…1 de ancho y de alto) en el espacio del coche; k = lo que deja ver el marco desde ahí (montar2.SCR)
+    x = x * k; q = np.array([(.0574, -.7619, .9639), (-.0968, -.7493, .9606), (-.0877, -.6862, .7797), (.0665, -.6989, .7830)]); return tuple((q[0] * (1 - x) + q[1] * x) * (1 - y) + (q[3] * (1 - x) + q[2] * x) * y)
 RA, RB = K.ROL_A, K.ROL_B; ARB, LIN, PER = pal(18, 'rboles'), pal(18, 'neas'), pal(18, 'personas')
 fija(P[8], C3A, cabo('cerrar', 1), [(S[16] + .55, .9, SCR, RA * .7, 30), (S[17] - .15, 1.5, SCR, RA, 15.5), (ARB - .30, .55, enp(.42, .26), RA, 11), (LIN - .32, .50, enp(.62, .70), RA, 11), (PER - .34, .55, enp(.68, .46), RA, 9.5), (S[19] - .10, 1.9, enp(.66, .50), RA, 8.4), (S[20] - .20, .8, enp(.56, .50), RA, 14)], cabo('paso', 0))
-fija(P[10], C3B, cabo('paso', 1), [(S[22] - .05, 1.2, enp(.60, .52), RB, 12.5), (S[23] - .10, .9, enp(.55, .50), RB, 14), (DOS - .10, .30, enp(.62, .50), RB, 9.5), (E[25] + .10, .9, enp(.62, .50), RB, 8.6), (VUELTA, max(1.0, ELLA - VUELTA + .20), (-85., -20.), 2, 52), (max(VUELTA + 1.1, ELLA + .35), 1.3, (-86., -19.), 1, 47), (PREG - .42, .62, enp(.5, .5), RB, 14.5), (PREG + .35, 3.4, enp(.5, .5), RB, 12.6)], None)
+fija(P[10], C3B, cabo('paso', 1), [(S[22] - .05, 1.2, enp(.60, .52, .95), RB, 12.5), (S[23] - .10, .9, enp(.55, .50, .95), RB, 14), (DOS - .10, .30, enp(.62, .50, .95), RB, 9.5), (E[25] + .10, .9, enp(.62, .50, .95), RB, 8.6), (VUELTA, max(1.0, ELLA - VUELTA + .20), (-85., -20.), 2, 52), (max(VUELTA + 1.1, ELLA + .35), 1.3, (-86., -19.), 1, 47), (PREG - .42, .62, enp(.5, .5, .95), RB, 14.5), (PREG + .35, 3.4, enp(.5, .5, .95), RB, 12.6)], None)
 
 parp = np.interp(T, [0, .12, .24], [.60, .85, 1.]); parp = np.where(T > CIERRA, np.interp(T, CIERRA + np.array([0, .16, .24, .44]), [1, .42, .50, 0.]), parp); borroso = np.interp(T, [0, .16, CIERRA - .05, CIERRA + .35], [.12, 0., 0., .30])
 # enfoque: 0 = lo de dentro (la pantalla), 1 = el cristal mojado y lo que refleja
