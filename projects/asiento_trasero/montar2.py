@@ -168,29 +168,32 @@ def cristal(f, im, z, ojo, B, fov, w, foco):
     MX, MY, T_ = ampliar(mx), ampliar(my), ampliar(t); m = (ampliar(m) * ss(-.004, .010, z - T_)).clip(0, 1); L = C.lienzo(f / FPS); k = H / 2 / math.tan(rad(fov) / 2); foco = float(np.clip(foco, 0, 1)); td = en('techo', f)
     # lo de dentro, desenfocado cuando los ojos están en el cristal
     if foco > .03: s_ = .0040 * k * foco; q = cv2.resize(im, None, fx=.5, fy=.5, interpolation=cv2.INTER_AREA); q = cv2.resize(cv2.GaussianBlur(q, (0, 0), max(.4, s_ / 2)), (W, H), interpolation=cv2.INTER_LINEAR); im = im * (1 - m[..., None] * min(1, foco * 2)) + q * m[..., None] * min(1, foco * 2)
+    if ojo[1] > .05 and f / FPS > D['vuelta']: im = im * (1 - (m * .86 * foco)[..., None])
     e = 1 if foco > .5 else 4; qx, qy = (MX, MY) if e == 1 else (mx.astype(np.float32), my.astype(np.float32)); h_, w_ = qx.shape; G = cv2.remap(L, qx, qy, cv2.INTER_LINEAR if e == 1 or fov < 30 else cv2.INTER_AREA); nx, ny, g = G[..., 0], G[..., 1], G[..., 2]
     ch = cv2.resize(im, (W // 4, H // 4), interpolation=cv2.INTER_AREA); ch = cv2.GaussianBlur(ch, (0, 0), 9); yy, xx = np.mgrid[0:h_, 0:w_].astype(np.float32) * (1 if e == 1 else 4) / 4; R = .34 * W / 4; rr = nx ** 2 + ny ** 2; go = cv2.remap(ch, xx - nx * R, yy - ny * R * 1.2, cv2.INTER_LINEAR, borderMode=cv2.BORDER_REFLECT) * (1.18 - .75 * ss(.35, 1., rr))[..., None]
     go = go + (ss(.25, .95, ny) * (1 - ss(.75, 1.05, rr)))[..., None] * (A3(.010, .014, .020) + td * A3(.020, .016, .011)) + (ss(.34, .02, np.hypot(nx + .32, ny + .40)))[..., None] * (A3(.020, .026, .034) + td * A3(.10, .08, .055)) + (ss(.35, .9, nx) * (1 - ss(.80, 1.05, rr)))[..., None] * A3(.30, .11, .011) * w['amb'] * .55
-    al = g * (.90 if e == 1 else .62); lay = np.dstack([go * al[..., None], al]).astype(np.float32); s_ = .0051 * k * (1 - foco) / e
+    al = g * (.90 if e == 1 else .62); lay = np.dstack([go * al[..., None], al]).astype(np.float32); s_ = .0021 * k * (1 - foco) / e
     if s_ > .4: q = max(1, int(s_ / 6)); lay = cv2.GaussianBlur(lay, (0, 0), s_) if q == 1 else cv2.resize(cv2.GaussianBlur(cv2.resize(lay, None, fx=1 / q, fy=1 / q, interpolation=cv2.INTER_AREA), (0, 0), s_ / q), (w_, h_), interpolation=cv2.INTER_LINEAR)
     if e == 4: lay = np.dstack([ampliar(lay[..., i]) for i in range(4)])
     m_ = m[..., None]; im = im * (1 - lay[..., 3:] * m_) + lay[..., :3] * m_
     return im + reflejo(f, ojo, d, C, y, zz, w, foco, k) * m_
 def reflejo(f, ojo, d, C, y, zz, w, foco, k):
-    """El cristal como espejo tenue: cielo y árboles, tu silueta oscura y, un golpe de luz, alguien detrás."""
-    n = C.n0(.05, 1.22).astype(np.float32); p0 = np.array([X_(C.c, .05, 1.22), .05, 1.22]); u = d / np.linalg.norm(d, axis=-1, keepdims=True); co = np.abs(u @ n); r = u - 2 * (u @ n)[..., None] * n; o = ojo - 2 * ((ojo - p0) @ n) * n; R = .075 + .60 * (1 - np.clip(co, 0, 1)) ** 4; el = r[..., 2]; az = np.arctan2(r[..., 1], -r[..., 0])
-    cop = .22 + .10 * np.sin(az * 9 + 1) + .06 * np.sin(az * 23 + 2) + .035 * np.sin(az * 57); cie = ss(cop - .03, cop + .05, el); E = (cie * (.028 + .020 * np.clip(el, 0, 1)))[..., None] * A3(.55, .75, 1.15) + (ss(-.5, .1, el) * (1 - cie) * .0022)[..., None] * A3(.8, 1., 1.) + (w['amb'] * ss(.75, -.35, el))[..., None] * A3(.020, .0072, .0007)
+    """El cristal como espejo tenue: cielo y árboles, tu silueta y, un golpe de luz, alguien justo detrás. (Licencia: el cristal refleja como si estuviera casi derecho; inclinado de verdad, a ella se la vería a la altura de tu cintura.)"""
+    n = A3(-1., 0., .225); n /= np.linalg.norm(n); p0 = np.array([X_(C.c, .10, 1.27), .10, 1.27]); u = d / np.linalg.norm(d, axis=-1, keepdims=True); co = np.abs(u @ n); r = u - 2 * (u @ n)[..., None] * n; o = ojo - 2 * ((ojo - p0) @ n) * n; R = .080 + .60 * (1 - np.clip(co, 0, 1)) ** 4; el = r[..., 2]; az = np.arctan2(r[..., 1], -r[..., 0])
+    cop = .20 + .09 * np.sin(az * 9 + 1) + .05 * np.sin(az * 23 + 2) + .030 * np.sin(az * 57); cie = ss(cop - .03, cop + .05, el); E = (cie * (.36 + .16 * np.clip(el, 0, 1)))[..., None] * A3(.62, .80, 1.12) + (ss(-.8, .12, el) * (1 - cie) * .20)[..., None] * A3(.70, .88, 1.08) + (w['amb'] * ss(.85, -.55, el))[..., None] * A3(.30, .112, .0115)
     def plano(c):                                           # corte con un plano vertical que mira al reflejo del ojo: a la derecha y hacia arriba, en metros
         v = np.asarray(c, float) - o; v[2] = 0; v /= np.linalg.norm(v); s = ((np.asarray(c) - o) @ v) / np.maximum(r @ v.astype(np.float32), 1e-3); P = o + r * s[..., None]; de = np.cross(v, [0, 0, 1.]); return (P - c) @ de, P[..., 2] - c[2], (r @ v.astype(np.float32) > .05)
-    x, z_, del_ = plano((ojo[0] - .03, ojo[1], ojo[2] - .02)); cab = np.hypot(x / .108, (z_ - .015) / .142); ho = np.hypot((np.abs(x) - .06) / .19, np.minimum(z_ + .33, 0) * 0 + np.maximum(z_ + .315, 0) / .13); hom = np.where(z_ < -.315, np.abs(x) / .25, ho); si = np.maximum(ss(1.05, .95, cab), ss(1.05, .95, hom)) * del_; si = np.maximum(si, ss(.075, .062, np.abs(x)) * (z_ < 0) * (z_ > -.33) * del_); bor = np.clip(si - cv2.GaussianBlur(si, (0, 0), 5), 0, 1); E = E * (1 - si[..., None]) + si[..., None] * A3(.0010, .0013, .0018) + (bor * (.4 + 2.2 * w['amb']))[..., None] * A3(.030, .012, .003)
-    q = ella_ref(f)
-    o_ = E * R[..., None]
+    q = ella_ref(f); o_ = E * R[..., None]
     if q > .003:
-        x, z_, del_ = plano(ELLA_P); t = M.dibujo('c2_reflejo'); 
-        if 'c2' not in _er or abs(_er['c2'][0] - w['amb']) > .04: L = t.pintar(dict(pantalla=np.zeros(3), cuadro=np.zeros(3), fuera=np.array([.55, .70, .95]), cielo=np.zeros(3), piloto=np.array([2.6, .95, .10]) * (.25 + w['amb'])), tela=(.62, .70, .84)); _er['c2'] = (w['amb'], M.espectro(L, t.W / 1000, 1., (.62, 1.02), None))
-        L = _er['c2'][1]; kd = t.H / 2 / math.tan(rad(t.c['fov']) / 2); di = 1.03; cx, cy = t.W * .47, t.H * .36; G = cv2.remap(L, (cx - x / di * kd).astype(np.float32), (cy - z_ / di * kd).astype(np.float32), cv2.INTER_LINEAR, borderMode=cv2.BORDER_CONSTANT) * (del_ * q)[..., None].astype(np.float32); v = np.percentile(L[..., :3].max(-1)[L[..., 3] > .5], 96) + 1e-6; o_ = o_ * (1 - .75 * G[..., 3:].clip(0, 1)) + G[..., :3] / v * .062
+        x, z_, del_ = plano(ELLA_P); t = M.dibujo('c2_reflejo')
+        if 'c2' not in _er or abs(_er['c2'][0] - w['amb']) > .04: L = t.pintar(dict(pantalla=np.zeros(3), cuadro=np.zeros(3), fuera=np.array([.55, .70, .95]), cielo=np.zeros(3), piloto=np.array([2.6, .95, .10]) * (.12 + .5 * w['amb'])), tela=(.62, .70, .84)); v = np.percentile(L[..., :3].max(-1)[L[..., 3] > .5], 96) + 1e-6; E_ = M.espectro(L, t.W / 1000, 1., (.75, 1.10), .30); _er['c2'] = (w['amb'], np.dstack([L[..., :3] / v * .30 + E_[..., :3] * 1.05, np.maximum(L[..., 3] * .90, E_[..., 3])]).astype(np.float32))
+        L = _er['c2'][1]; kd = t.H / 2 / math.tan(rad(t.c['fov']) / 2); di = 1.03; cx, cy = t.W * .47, t.H * .30; G = cv2.remap(L, (cx - x / di * kd).astype(np.float32), (cy - z_ / di * kd).astype(np.float32), cv2.INTER_LINEAR, borderMode=cv2.BORDER_CONSTANT) * (del_ * q * ss(-.62, -.34, z_))[..., None].astype(np.float32); o_ = o_ * (1 - G[..., 3:].clip(0, 1)) + G[..., :3] * .20
+    x, z_, del_ = plano((ojo[0] - .03, ojo[1], ojo[2])); tu = silueta(x / .88, z_ / .88) * del_; bor = np.clip(tu - cv2.GaussianBlur(tu.astype(np.float32), (0, 0), 4), 0, 1); o_ = o_ * (1 - .97 * tu[..., None]) + (bor * (.25 + 1.6 * w['amb']))[..., None] * A3(.0105, .0042, .0012)
     s_ = .0030 * k / PX * (1 - foco); o_ = cv2.GaussianBlur(o_.astype(np.float32), (0, 0), s_) if s_ > .4 else o_; return ampliar(o_)
-_er = {}; ELLA_P = np.array([-1.66, -.20, 1.44])
+def silueta(x, z):
+    """Cabeza, cuello y hombros de un hombre visto de frente (metros, con el cero en los ojos)."""
+    ca = np.hypot(x / .079, (z - .004) / np.where(z > 0, .118, .124)) - 1; an = np.arctan2(x, z); pe = (.0016 * np.sin(an * 17 + 1) + .0013 * np.sin(an * 41 + 2) + .0010 * np.sin(an * 73)) * ss(.0, .05, z); ca = ca * .085 - pe; cu = np.maximum(np.abs(x) - .058 - np.clip(-z - .13, 0, 1) * .35, z + .06); ho = np.maximum(z + .185 + 1.9 * np.maximum(np.abs(x) - .05, 0) ** 1.6, np.abs(x) - .235); m = np.stack([ca, cu, ho]); q = m.min(0); dd = q - .012 * np.log(np.exp(-(m - q) / .012).sum(0)); return ss(.004, -.004, dd)
+_er = {}; ELLA_P = np.array([-1.62, -.125, 1.425])
 def X_(c, y, z): return c[0] + c[1] * y + c[2] * z + c[3] * y * y + c[4] * z * z + c[5] * y * z
 # cuándo se la ve (tres veces, medio segundo, y solo mientras giras la cabeza): en la cuneta, al rodear el coche · por la ventanilla, al cerrar de un portazo · detrás de ti, en un golpe de luz naranja
 def pulso(t): return D['ambar0'] + math.ceil((t - D['ambar0']) * 1.45) / 1.45          # el primer golpe de luz naranja a partir de t
@@ -219,7 +222,9 @@ def sentada(f, im, z, ojo, B, fov, w, i0):
 
 
 # ---------------------------------------------------------------- la pantalla del coche
-SCR = M.P_SCR + M.OJO
+SCR0 = M.P_SCR + M.OJO
+def SCR(y):                                                 # desde el lado del copiloto, el marco tapa el canto de la pantalla (más cuanto más adelante estás): todo cabe en lo que se ve
+    k = float(np.interp(y, [-.25, .12, .40], [.885, .950, 1.])); return np.stack([SCR0[0], SCR0[0] + (SCR0[1] - SCR0[0]) * k, SCR0[3] + (SCR0[2] - SCR0[3]) * k, SCR0[3]])
 def pantalla(f):
     k = en('preg2', f); ap = en('apaga', f); t = f / FPS; b = None
     if k < .999: no = en('nadie', f) > .5; do = en('dos', f); b = U.ve(en('varb', f), en('vlin', f), en('vper', f), t, en('andar', f), do, 1 if t > D['dos_t'] + .9 else 0, en('glitch', f), 0 if no else 2 if do > .5 else 1, .5 + .5 * math.sin(t * 9) if do > .5 else 0., f, tu=0. if no else 1.)
@@ -248,7 +253,7 @@ def fuera(f):
     if p['n'] == 'salir': im = cuneta(f, im, z, ojo, B, fov, w)
     if p['n'] == 'cerrar': im = sentada(f, im, z, ojo, B, fov, w, p['i0'])
     if mp is not None and mp.max() > .02:
-        q = M.pegar(B, fov, SCR - ojo, pantalla(f))
+        q = M.pegar(B, fov, SCR(ojo[1]) - ojo, pantalla(f))
         if q is not None: im = im * (1 - .85 * mp[..., None]) + q * mp[..., None] * 1.15
     im = cristal(f, im, z, ojo, B, fov, w, en('focof', f)); im = bruma(f, im, z, ojo, B, fov, w); im = lluvia(f, im, z, (ojo, B, fov), postura(min(N - 1, f + .5)), w); return im * claves(f, EXPO), dict(fov=fov)
 

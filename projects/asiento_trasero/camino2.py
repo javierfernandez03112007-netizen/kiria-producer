@@ -13,18 +13,19 @@ def base(g, c, r=0.):                                       # derecha, arriba, d
 def hacia(ojo, p): d = np.asarray(p, float) - np.asarray(ojo, float); return dict(ojo=tuple(ojo), guin=math.degrees(math.atan2(-d[0], -d[1])), cab=math.degrees(math.atan2(d[2], math.hypot(d[0], d[1]))))
 
 
-C2 = (-1.22, .74, 1.42); C2B = (-1.06, .77, 1.27); C4 = (-2.42, 1.02, 1.52); ROL = 18; C3A = (-1.00, -.25, 1.42); C3B = (-.98, .12, 1.42); PANT = (-.012, -.722, .872); OJO = (.38, -.02, 1.24)
+C2 = (-1.22, .74, 1.42); C2B = (-1.06, .77, 1.27); C4 = (-2.42, 1.02, 1.52); ROL_A, ROL_B = -30, -22; C3A = (-1.00, -.25, 1.355); C3B = (-.98, .12, 1.42); PANT = (-.012, -.722, .872); OJO = (.38, -.02, 1.24)
 VISTAS = {
     # puerta de atrás, desde C2: el cinturón y el cojín · la alfombrilla
     'asiento': dict(**hacia(C2, (-.38, .90, .74)), fov=66, td=68, res=(1080, 1920)),
     'broche': dict(**hacia(C2, (-.24, .87, .66)), fov=36, td=68, res=(1080, 1920)),
     'alfombra': dict(**hacia(C2B, (-.45, .28, .22)), fov=50, td=68, res=(1080, 1920)),
     'mano': dict(**hacia(C2B, (-.42, .66, .55)), fov=50, td=68, mano=1.3),
+    'portada': dict(**hacia((-1.80, 1.02, 1.50), (-.47, .74, .93)), alab=-3, fov=44, td=0, res=(1080, 1920)),          # la ventanilla mojada, recién cerrada: solo para la portada
     # dos pasos más atrás: las huellas entran en el coche
     'huellas': dict(**hacia(C4, (-1.10, .68, .42)), fov=74, td=68, res=(1080, 1920)),
-    # ventanilla de delante: donde te paras (a) y un paso después (b); la pantalla de cerca, con la cabeza ladeada
-    'a_ancha': dict(**hacia(C3A, PANT), fov=58, res=(1080, 1920)), 'a_cerca': dict(**hacia(C3A, PANT), alab=ROL, fov=20, res=(1080, 1920)),
-    'b_ancha': dict(ojo=C3B, guin=-65., cab=-13., fov=80, res=(1080, 1920)), 'b_cerca': dict(**hacia(C3B, PANT), alab=ROL, fov=20, res=(1080, 1920)),
+    # ventanilla de delante: donde te paras (a) y un paso después (b); la pantalla de cerca, con la cabeza ladeada para verla derecha
+    'a_ancha': dict(**hacia(C3A, PANT), fov=58, res=(1080, 1920)), 'a_cerca': dict(**hacia(C3A, PANT), alab=ROL_A, fov=20, res=(1080, 1920)),
+    'b_ancha': dict(ojo=C3B, guin=-70., cab=-17., fov=96, res=(1080, 1920)), 'b_cerca': dict(**hacia(C3B, PANT), alab=ROL_B, fov=20, res=(1080, 1920)),
 }
 
 
@@ -40,9 +41,9 @@ MOV = {
     'retro': [(0.00, C2B, (-.45, .28, .22), 0, 40, 60, 68), (0.45, (-1.56, .88, 1.42), (-1.05, .52, .0), 1, 54, 60, 68), (0.95, C4, (-1.72, .80, .0), 0, 58, 60, 68)],
     # portazo, y los ojos se van a la ventanilla de delante
     'cerrar': [(0.00, C4, (-.52, .66, .60), 0, 62, 60, 68), (0.32, (-2.12, 1.10, 1.54), (-.80, .62, .72), 0, 64, 60, 64), (0.56, (-1.84, 1.13, 1.56), (-.86, .78, 1.02), -1, 63, 60, 30), (0.70, (-1.77, 1.10, 1.56), (-.86, .81, 1.10), -1, 62, 60, 0), (0.88, (-1.73, .98, 1.55), (-.86, .66, 1.12), 1, 62, 60, 0), (1.14, (-1.50, .48, 1.52), (-.80, -.10, 1.13), 1, 62, 60, 0),
-               (1.50, (-1.14, -.10, 1.44), (-.20, -.62, .96), 5, 56, 60, 0), (1.80, C3A, PANT, 9, 50, 60, 0)],
+               (1.50, (-1.14, -.10, 1.41), (-.20, -.62, .96), -6, 56, 60, 0), (1.80, C3A, PANT, -14, 50, 60, 0)],
     # un paso de lado, sin dejar de mirar la pantalla
-    'paso': [(0.0, C3A, PANT, ROL, 19, 60, 0), (0.95, C3B, PANT, ROL, 19, 60, 0)],
+    'paso': [(0.0, C3A, PANT, ROL_A, 19, 60, 0), (0.95, C3B, PANT, ROL_B, 19, 60, 0)],
 }
 FPS = 30
 
