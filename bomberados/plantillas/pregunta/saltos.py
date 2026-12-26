@@ -1,4 +1,4 @@
-"""Saltos y parpadeos entre fotogramas seguidos de out/frames (≈ 45 s para 2.100 fotogramas).
+"""Saltos y parpadeos entre fotogramas seguidos de out/frames (≈ 15 s para 2.100 fotogramas).
 Uso: python3 bomberados/plantillas/pregunta/saltos.py projects/<p>
 «x2.0»: ese cambio es el doble de lo normal a su alrededor (un corte, un destello o algo que aparece de golpe). Repetidos: fotogramas iguales al anterior."""
 import os

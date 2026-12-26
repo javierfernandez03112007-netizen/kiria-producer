@@ -32,6 +32,9 @@ Son `projects/bomberados_acoplamiento/` (106.000 vistas; 55 me gusta y 12,8 comp
 **La imagen**: planos de dron ABIERTOS con el fenómeno entero (los dos camiones y el edificio; el incendio completo), fuego y
 agua grandes, una sola escena que se transforma y un dron que no para. No primeros planos de piezas sobre un panel oscuro.
 
+**Fuego grande ya hecho**: `projects/bomberados_pavoreal/web/fuego.js` (muro de llamas, árboles que arden enteros, pavesas, suelo que se
+quema) con las llamas simuladas de `hornear_fuego/`. Es el más real que tenemos: partir de él, no de tarjetas nuevas.
+
 **Las actualizaciones que se mantienen**: kit de realismo (cielo y materiales reales, personas con pelo y ojos que se mueven),
 la cámara Hermite de los álabes sin cortes, imagen nítida, nada atraviesa nada, subtítulos en y = 330 y rótulos fuera de
 y 250–420, 40 s como mucho (mejor menos) y voz al ≈ 1,09.
