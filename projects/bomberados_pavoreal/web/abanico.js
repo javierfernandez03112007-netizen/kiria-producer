@@ -218,9 +218,9 @@ export async function makeAbanico(THREE, R, { scene, E, renderer, S, T, cam, M }
     // las 25 plumas: al encenderse, el color sale con el agua desde dentro hasta su sitio (del centro a los lados); al apagarse, el agua se lo lleva hacia fuera (la fila de fuera
     // primero y de izquierda a derecha: por la izquierda revienta la copa). Donde hay un ojo con nombre no hay pluma, hasta que ese resbala hacia el tubo
     const seVa = S.plumas(t + 0.004).k < pl.k - 1e-7, c1 = x => Math.min(1, Math.max(0, x)), pk = 0.5 - Math.sin(Math.asin(1 - 2 * c1(pl.k)) / 3);
-    for (let i = 0; i < 25; i++) { const fuera = i < 13, an = (fuera ? i + 0.5 : i - 13 + 1) / 13 * Math.PI, w = seVa ? an / Math.PI : Math.abs(an - Math.PI / 2) / (Math.PI / 2), on = c1((pk * 2.1 - (fuera ? 0.75 : 0.25) - 0.35 * w) / 0.9), f = 1 - on, r0 = (fuera ? 0.83 : 0.545) * (seVa ? 1 + (fuera ? 0.20 : 0.34) * f * f : 1 - 0.30 * f * f), q = 1 - pl.cae; let k = on;
+    for (let i = 0; i < 25; i++) { const fuera = i < 13, an = (fuera ? i + 0.5 : i - 13 + 1) / 13 * Math.PI, w = seVa ? an / Math.PI : Math.abs(an - Math.PI / 2) / (Math.PI / 2), on = c1((pk * 2.1 - (fuera ? 0.75 : 0.25) - 0.35 * w) / 0.9), f = 1 - on, r0 = (fuera ? 0.83 : 0.545) * (seVa ? 1 + (fuera ? 0.20 : 0.34) * f * f : 1 - 0.30 * f * f), q = 1 - pl.cae, la = S.late(t, Math.abs(an - Math.PI / 2) / (Math.PI / 2)), R1 = r0 * (1 + 0.05 * la); let k = on;
       for (const o of N3) if (o.k > 0) k *= 1 - o.k * (1 - c1(o.cae / 0.3)) * Math.max(0, 1 - Math.hypot((an - o.ang) * r0 * 8 / 1.5, (r0 - o.r) * 8 / 1.9)) ** 0.5;
-      U.uPl.value[i].set(Math.cos(an) * COLA.r * r0 * q, Math.sin(an) * COLA.h * r0 * q, (fuera ? 0.70 : 0.50) * q * (seVa ? 1 + 0.25 * f : 0.7 + 0.3 * on), k * (1 - Math.max(0, (pl.cae - 0.93) / 0.07))); }
+      U.uPl.value[i].set(Math.cos(an) * COLA.r * R1 * q, Math.sin(an) * COLA.h * R1 * q, (fuera ? 0.70 : 0.50) * (1 + 0.34 * la) * q * (seVa ? 1 + 0.25 * f : 0.7 + 0.3 * on), k * (1 - Math.max(0, (pl.cae - 0.93) / 0.07))); }
     U.uHayO.value = hay > 0.004 || pl.k > 0.004 ? 1 : 0;
     const v = vivo > 0.004; lam1.visible = lam2.visible = gotas.visible = salpica.visible = neblina.visible = v; mojado.visible = U.uM.value > 0.003; estalla.visible = nube.visible = t > S.TB.abre && t < S.TB.abre + 1.25;
   }

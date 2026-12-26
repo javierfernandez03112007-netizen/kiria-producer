@@ -2,9 +2,10 @@
  "formato": "pavoreal",
  "estilo": "app",
  "voz": {
-  "tempo": 1.09,
+  "tempo": 1.0,
   "count": 0,
-  "cortar": true,
+  "counts": {"1": 0.3, "5": 0.4},
+  "cortar": false,
   "pause_def": 0.36,
   "pause": {"2": 0.62, "5": 0.45, "6": 0.75},
   "inner_max": 0.3,
@@ -17,7 +18,7 @@
   "t": 0.0,
   "oscurecer": 0.7, "baja": 58, "tam": 186
  },
- "supermuestreo": 1,
+ "supermuestreo": 2,
  "calidad": {"crf": 18, "maxrate": "10M", "bufsize": "20M"},
  "mezcla": {"sfx": 0.85, "ganancia": 0.8, "limite": 0.794},
  "cues": {

@@ -1,452 +1,452 @@
 [
  {
   "text": "Entre el fuego y la gasolina… ¡solo hay un pavo real!",
-  "start": 0.0,
-  "end": 4.34,
+  "start": 0.06,
+  "end": 3.039,
   "words": [
    {
     "w": "Entre",
-    "start": 0.0,
-    "end": 0.44
+    "start": 0.06,
+    "end": 0.299
    },
    {
     "w": "el",
-    "start": 0.44,
-    "end": 0.68
+    "start": 0.299,
+    "end": 0.379
    },
    {
     "w": "fuego",
-    "start": 0.68,
-    "end": 1.12
+    "start": 0.379,
+    "end": 0.697
    },
    {
     "w": "y",
-    "start": 1.12,
-    "end": 1.36
+    "start": 0.697,
+    "end": 0.777
    },
    {
     "w": "la",
-    "start": 1.36,
-    "end": 1.6
+    "start": 0.777,
+    "end": 0.857
    },
    {
     "w": "gasolina…",
-    "start": 1.6,
-    "end": 2.44
+    "start": 0.857,
+    "end": 1.654
    },
    {
     "w": "¡solo",
-    "start": 2.74,
-    "end": 3.18
+    "start": 1.654,
+    "end": 1.973
    },
    {
     "w": "hay",
-    "start": 3.18,
-    "end": 3.42
+    "start": 1.973,
+    "end": 2.132
    },
    {
     "w": "un",
-    "start": 3.42,
-    "end": 3.66
+    "start": 2.132,
+    "end": 2.292
    },
    {
     "w": "pavo",
-    "start": 3.66,
-    "end": 4.1
+    "start": 2.292,
+    "end": 2.69
    },
    {
     "w": "real!",
-    "start": 4.1,
-    "end": 4.34
+    "start": 2.69,
+    "end": 3.039
    }
   ]
  },
  {
   "text": "Se llama así, de verdad. Y está ahí para protegerte.",
-  "start": 4.7,
-  "end": 8.316,
+  "start": 3.418,
+  "end": 6.656,
   "words": [
    {
     "w": "Se",
-    "start": 4.7,
-    "end": 4.899
+    "start": 3.418,
+    "end": 3.567
    },
    {
     "w": "llama",
-    "start": 4.899,
-    "end": 5.256
+    "start": 3.567,
+    "end": 3.966
    },
    {
     "w": "así,",
-    "start": 5.256,
-    "end": 5.614
+    "start": 3.966,
+    "end": 4.364
    },
    {
     "w": "de",
-    "start": 5.714,
-    "end": 5.912
+    "start": 4.364,
+    "end": 4.524
    },
    {
     "w": "verdad.",
-    "start": 5.912,
-    "end": 6.27
+    "start": 4.524,
+    "end": 5.251
    },
    {
     "w": "Y",
-    "start": 6.37,
-    "end": 6.569
+    "start": 5.251,
+    "end": 5.4
    },
    {
     "w": "está",
-    "start": 6.569,
-    "end": 6.926
+    "start": 5.4,
+    "end": 5.639
    },
    {
     "w": "ahí",
-    "start": 6.926,
-    "end": 7.283
+    "start": 5.639,
+    "end": 5.879
    },
    {
     "w": "para",
-    "start": 7.283,
-    "end": 7.641
+    "start": 5.879,
+    "end": 6.038
    },
    {
     "w": "protegerte.",
-    "start": 7.641,
-    "end": 8.316
+    "start": 6.038,
+    "end": 6.656
    }
   ]
  },
  {
   "text": "Lo colocas en el suelo, le das agua… ¡y abre la cola!",
-  "start": 8.936,
-  "end": 12.673,
+  "start": 7.354,
+  "end": 10.483,
   "words": [
    {
     "w": "Lo",
-    "start": 8.936,
-    "end": 9.135
+    "start": 7.354,
+    "end": 7.454
    },
    {
     "w": "colocas",
-    "start": 9.135,
-    "end": 9.651
+    "start": 7.454,
+    "end": 7.853
    },
    {
     "w": "en",
-    "start": 9.651,
-    "end": 9.85
+    "start": 7.853,
+    "end": 8.012
    },
    {
     "w": "el",
-    "start": 9.85,
-    "end": 10.048
+    "start": 8.012,
+    "end": 8.092
    },
    {
     "w": "suelo,",
-    "start": 10.048,
-    "end": 10.406
+    "start": 8.092,
+    "end": 8.49
    },
    {
     "w": "le",
-    "start": 10.506,
-    "end": 10.705
+    "start": 8.49,
+    "end": 8.729
    },
    {
     "w": "das",
-    "start": 10.705,
-    "end": 10.903
+    "start": 8.729,
+    "end": 8.968
    },
    {
     "w": "agua…",
-    "start": 10.903,
-    "end": 11.261
+    "start": 8.968,
+    "end": 9.477
    },
    {
     "w": "¡y",
-    "start": 11.561,
-    "end": 11.759
+    "start": 9.477,
+    "end": 9.606
    },
    {
     "w": "abre",
-    "start": 11.759,
-    "end": 12.117
+    "start": 9.606,
+    "end": 10.005
    },
    {
     "w": "la",
-    "start": 12.117,
-    "end": 12.316
+    "start": 10.005,
+    "end": 10.164
    },
    {
     "w": "cola!",
-    "start": 12.316,
-    "end": 12.673
+    "start": 10.164,
+    "end": 10.483
    }
   ]
  },
  {
   "text": "Un abanico de protección: ¡180 grados!",
-  "start": 13.033,
-  "end": 15.675,
+  "start": 10.772,
+  "end": 13.731,
   "words": [
    {
     "w": "Un",
-    "start": 13.033,
-    "end": 13.232
+    "start": 10.772,
+    "end": 10.882
    },
    {
     "w": "abanico",
-    "start": 13.232,
-    "end": 13.907
+    "start": 10.882,
+    "end": 11.519
    },
    {
     "w": "de",
-    "start": 13.907,
-    "end": 14.105
+    "start": 11.519,
+    "end": 11.599
    },
    {
     "w": "protección:",
-    "start": 14.105,
-    "end": 14.622
+    "start": 11.599,
+    "end": 12.396
    },
    {
     "w": "¡180",
-    "start": 14.802,
-    "end": 15.318
+    "start": 12.396,
+    "end": 13.273
    },
    {
     "w": "grados!",
-    "start": 15.318,
-    "end": 15.675
+    "start": 13.273,
+    "end": 13.731
    }
   ]
  },
  {
   "text": "Ojo, que tiene alias: formador de cortina, hidroshield, acortinador… ¡es el mismo pavo!",
-  "start": 16.035,
-  "end": 21.779,
+  "start": 14.02,
+  "end": 19.58,
   "words": [
    {
     "w": "Ojo,",
-    "start": 16.035,
-    "end": 16.392
+    "start": 14.02,
+    "end": 14.389
    },
    {
     "w": "que",
-    "start": 16.492,
-    "end": 16.691
+    "start": 14.389,
+    "end": 14.548
    },
    {
     "w": "tiene",
-    "start": 16.691,
-    "end": 17.049
+    "start": 14.548,
+    "end": 14.867
    },
    {
     "w": "alias:",
-    "start": 17.049,
-    "end": 17.406
+    "start": 14.867,
+    "end": 15.535
    },
    {
     "w": "formador",
-    "start": 17.586,
-    "end": 18.102
+    "start": 15.535,
+    "end": 15.983
    },
    {
     "w": "de",
-    "start": 18.102,
-    "end": 18.301
+    "start": 15.983,
+    "end": 16.063
    },
    {
     "w": "cortina,",
-    "start": 18.301,
-    "end": 18.817
+    "start": 16.063,
+    "end": 16.621
    },
    {
     "w": "hidroshield,",
-    "start": 18.917,
-    "end": 19.433
+    "start": 16.621,
+    "end": 17.497
    },
    {
     "w": "acortinador…",
-    "start": 19.533,
-    "end": 20.367
+    "start": 17.497,
+    "end": 18.434
    },
    {
     "w": "¡es",
-    "start": 20.667,
-    "end": 20.866
+    "start": 18.434,
+    "end": 18.693
    },
    {
     "w": "el",
-    "start": 20.866,
-    "end": 21.065
+    "start": 18.693,
+    "end": 18.853
    },
    {
     "w": "mismo",
-    "start": 21.065,
-    "end": 21.422
+    "start": 18.853,
+    "end": 19.171
    },
    {
     "w": "pavo!",
-    "start": 21.422,
-    "end": 21.779
+    "start": 19.171,
+    "end": 19.58
    }
   ]
  },
  {
   "text": "¡Fuego a tu espalda! ¿Dónde pones el pavo real: A, B o C? Comenta.",
-  "start": 22.229,
-  "end": 26.761,
+  "start": 19.978,
+  "end": 24.592,
   "words": [
    {
     "w": "¡Fuego",
-    "start": 22.229,
-    "end": 22.586
+    "start": 19.978,
+    "end": 20.287
    },
    {
     "w": "a",
-    "start": 22.586,
-    "end": 22.785
+    "start": 20.287,
+    "end": 20.367
    },
    {
     "w": "tu",
-    "start": 22.785,
-    "end": 22.984
+    "start": 20.367,
+    "end": 20.526
    },
    {
     "w": "espalda!",
-    "start": 22.984,
-    "end": 23.5
+    "start": 20.526,
+    "end": 21.104
    },
    {
     "w": "¿Dónde",
-    "start": 23.6,
-    "end": 23.958
+    "start": 21.104,
+    "end": 21.403
    },
    {
     "w": "pones",
-    "start": 23.958,
-    "end": 24.315
+    "start": 21.403,
+    "end": 21.722
    },
    {
     "w": "el",
-    "start": 24.315,
-    "end": 24.514
+    "start": 21.722,
+    "end": 21.802
    },
    {
     "w": "pavo",
-    "start": 24.514,
-    "end": 24.871
+    "start": 21.802,
+    "end": 22.121
    },
    {
     "w": "real:",
-    "start": 24.871,
-    "end": 25.07
+    "start": 22.121,
+    "end": 22.609
    },
    {
     "w": "A,",
-    "start": 25.25,
-    "end": 25.449
+    "start": 22.609,
+    "end": 22.997
    },
    {
     "w": "B",
-    "start": 25.549,
-    "end": 25.747
+    "start": 22.997,
+    "end": 23.466
    },
    {
     "w": "o",
-    "start": 25.747,
-    "end": 25.946
+    "start": 23.466,
+    "end": 23.555
    },
    {
     "w": "C?",
-    "start": 25.946,
-    "end": 26.145
+    "start": 23.555,
+    "end": 24.113
    },
    {
     "w": "Comenta.",
-    "start": 26.245,
-    "end": 26.761
+    "start": 24.113,
+    "end": 24.592
    }
   ]
  },
  {
   "text": "Élite Bomberos: todo el temario por 75 euros.",
-  "start": 27.511,
-  "end": 31.411,
+  "start": 25.37,
+  "end": 28.519,
   "words": [
    {
     "w": "Élite",
-    "start": 27.511,
-    "end": 28.151
+    "start": 25.37,
+    "end": 25.789
    },
    {
     "w": "Bomberos:",
-    "start": 28.151,
-    "end": 28.791
+    "start": 25.789,
+    "end": 26.456
    },
    {
     "w": "todo",
-    "start": 28.971,
-    "end": 29.411
+    "start": 26.456,
+    "end": 26.666
    },
    {
     "w": "el",
-    "start": 29.411,
-    "end": 29.651
+    "start": 26.666,
+    "end": 26.745
    },
    {
     "w": "temario",
-    "start": 29.651,
-    "end": 30.291
+    "start": 26.745,
+    "end": 27.303
    },
    {
     "w": "por",
-    "start": 30.291,
-    "end": 30.531
+    "start": 27.303,
+    "end": 27.463
    },
    {
     "w": "75",
-    "start": 30.531,
-    "end": 30.971
+    "start": 27.463,
+    "end": 28.1
    },
    {
     "w": "euros.",
-    "start": 30.971,
-    "end": 31.411
+    "start": 28.1,
+    "end": 28.519
    }
   ]
  },
  {
   "text": "¡Mándaselo a quien oposite contigo!",
-  "start": 31.771,
-  "end": 34.034,
+  "start": 28.778,
+  "end": 30.472,
   "words": [
    {
     "w": "¡Mándaselo",
-    "start": 31.771,
-    "end": 32.446
+    "start": 28.778,
+    "end": 29.296
    },
    {
     "w": "a",
-    "start": 32.446,
-    "end": 32.645
+    "start": 29.296,
+    "end": 29.376
    },
    {
     "w": "quien",
-    "start": 32.645,
-    "end": 32.843
+    "start": 29.376,
+    "end": 29.615
    },
    {
     "w": "oposite",
-    "start": 32.843,
-    "end": 33.518
+    "start": 29.615,
+    "end": 30.173
    },
    {
     "w": "contigo!",
-    "start": 33.518,
-    "end": 34.034
+    "start": 30.173,
+    "end": 30.472
    }
   ]
  }

@@ -46,9 +46,10 @@ export function makeEstado(T) {
   // los «ojos» de las plumas: cada nombre enciende uno al oírlo y en «el mismo pavo» resbalan hasta el tubo
   S.ojos = t => [['formador', 'FORMADOR DE CORTINA', 2.32, 0.7], ['hidroshield', 'HIDROSHIELD', 1.571, 0.76], ['acortinador', 'ACORTINADOR', 0.82, 0.7]]
     .map(([c, nombre, ang, r]) => ({ nombre, ang, r, k: eO(pr(t, T[c] - 0.06, 0.4)) * (1 - sm(T.pavo2 + 0.1, T.pavo2 + 0.45, t)), cae: S.recoge(t) }));
-  // la cola ENTERA se llena de ojos de pavo real: ya está así en el primer fotograma (lo más raro del vídeo, de golpe), se apagan en «gasolina» y
-  // vuelven en «pavo real» (el gancho) y en «es el mismo pavo»: ahí la cola se queda abierta y llena de ojos hasta que se corta el agua y se pliega con ella
-  S.plumas = t => ({ k: Math.max(1 - sm(T.gasolina - 0.25, T.gasolina + 0.45, t), sm(T.pavo - 0.12, T.pavo + 0.22, t) * (1 - sm(T.verdad + 0.12, T.esta + 0.17, t)), sm(T.es - 0.12, T.mismo - 0.05, t) * (1 - sm(TB.corta + 0.12, TB.corta + 0.55, t))), cae: e3(pr(t, TB.corta, 0.7)) });
+  // la cola ENTERA está llena de ojos de pavo real desde el primer fotograma (lo más raro del vídeo) hasta «de verdad»: con la voz real no da tiempo a apagarlos y volver;
+  // en «pavo real» LATEN en oleada del centro a los lados (S.late). Vuelven en «es el mismo pavo»: ahí la cola se queda abierta y llena de ojos hasta que se corta el agua y se pliega con ella
+  S.plumas = t => ({ k: Math.max(1 - sm(T.verdad + 0.12, T.esta + 0.17, t), sm(T.es - 0.12, T.mismo - 0.05, t) * (1 - sm(TB.corta + 0.12, TB.corta + 0.55, t))), cae: e3(pr(t, TB.corta, 0.7)) });
+  S.late = (t, w) => { const x = (t - T.pavo + 0.03 - 0.2 * w) / 0.52; return x <= 0 || x >= 1 ? 0 : Math.sin(Math.PI * Math.pow(x, 0.72)) ** 2; };   // w: 0 en el centro de la cola, 1 en los lados
   // los fuegos
   // el pinar se consume SOLO, poco a poco, mientras se dicen los nombres (la cola protege, no apaga): a la mitad en «acortinador» y sin una llama cuando prende el matorral
   S.fuego1 = t => 1 - pr(t, T.alias, TB.f2 + 0.2 - T.alias);      // recta, sin escalones: si se apaga de golpe justo cuando la cola se llena de ojos, parece que la apaga el pavo real
