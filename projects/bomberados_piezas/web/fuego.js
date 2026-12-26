@@ -1,11 +1,16 @@
-// FUEGO.JS — los dos fuegos de «Faltan tres piezas» y cómo se apagan: el PISO (por la ventana) y el CONTENEDOR (r170, de día, sin postproceso).
-//   const F = await makeFuegos(THREE, R, { scene, renderer, E, ventana, contenedor, viento, alero });   F.set(t, cam, e);   // F.G ya va en scene
-//   e = { kV, kC (intensidad 0–1), vapV, vapC (vapor 0–1), quemado (0–1), reloj (s; por defecto t), mojado (0–1; por defecto quemado·(1 − k)) }
+// FUEGO.JS — los dos fuegos de «Faltan tres piezas» y cómo se apagan: el PISO (por dos ventanas de la misma habitación) y el CONTENEDOR (r170, de día, sin postproceso).
+//   const F = await makeFuegos(THREE, R, { scene, renderer, E, ventana, ventana2, contenedor, viento, alero, muro });   F.set(t, cam, e);   // F.G ya va en scene
+//   e = { kV, kC (intensidad 0–1), vapV, vapC (vapor 0–1), quemado (0–1), reloj (s; por defecto t), mojado (0–1; por defecto quemado·(1 − k)) }      kV y vapV valen para las dos ventanas
+//   F = { G, set, luces: [piso, contenedor], contenedor, habitacion, habitacion2 }
+// · DOS VENTANAS: ventana2 es opcional ({ x, y, z, w, h }). Lleva lo suyo: corredera con los cristales reventados, persiana descolgada de un lado, llamas con otras fases, anchos y alturas, hollín,
+//   churretes, gotas y pavesas; cae un suspiro después que la primera. Sin ventana2 se pinta, píxel a píxel, la escena de una sola ventana.
 // · LLAMAS: libro de fotogramas de tres simulaciones de fluidos propias (fuego_boca*.webp: dos ventanas y una boca de contenedor). Entre cuadro y cuadro se sigue la
-//   velocidad del gas: sin fantasmas a cualquier ritmo. Cada tarjeta va con otra fase, otro ancho y, algunas, en espejo: no hay dos iguales.
+//   velocidad del gas: sin fantasmas a cualquier ritmo. Cada tarjeta va con otra fase, otro ancho y, algunas, en espejo: no hay dos iguales. «casillas» dice qué trozos de tarjeta están vacíos: ahí no se calcula nada.
 // · HUMO y VAPOR: volúmenes recorridos con rayos en un pase aparte (solo en su trozo de pantalla) y compuestos por delante de la fachada, respetando la profundidad.
+//   Con dos ventanas, UNA columna nace en los dos huecos y se junta encima (DOS), y lleva dentro su vapor (VAP): un frente blanco que sube desde las bocas y echa al humo negro. La misma imagen se compone en
+//   dos capas, detrás y delante de las llamas, que juntas tapan lo mismo que una sola: así las puntas se meten en el humo y el vapor las tapa. El contenedor, igual, con su columna.
 // · alero: altura (m) hasta la que hay fachada detrás del humo; por encima, el humo se va hacia atrás. Con viento.x > 0 se va a la derecha.
-// Todo es función pura de t y de e. Pintado: hollín 1–2, humo 10–12, hilos 13, llamas 14–16, pavesas y gotas 18, vapor 24–25.
+// Todo es función pura de t y de e. Pintado: hollín 1, humo 10–11, hilos 13, llamas 14–16, pavesas y gotas 18, vapor (con dos ventanas, la capa de delante de cada columna) 24–25.
 // Base: projects/bomberados_pavoreal/web/fuego.js (libros, ruidos, columna) y projects/bomberados_racor/web/fuego_casa.js (el hueco en la fachada).
 const AQUI = new URL('.', import.meta.url).href, TAU = Math.PI * 2;
 const cl = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), mx = (a, b, k) => a + (b - a) * k, sm = (a, b, x) => { const k = cl((x - a) / (b - a)); return k * k * (3 - 2 * k); };
@@ -491,7 +496,7 @@ export async function makeFuegos(THREE, R, { scene, renderer, E, ventana, ventan
     llama(FD, LD, tau, kV, fr, kV2); llama(FV, LV_, tau, kV, fr, kV2); llama(FC, LC, tau, kC, fr);
     vis.length = 0; for (const l of HI) { const k = q * (1 - sm(0.0, 0.45, l.ve ? kV : kC)) * (1 - 0.75 * sm(0.2, 0.8, l.ve ? vV : vC)) * l.fz * 0.95; if (k > 0.02) vis.push({ ...l, tono: l.ve ? 0.72 : 0.50, vx: 0.20 * l.h * wx, vz: l.ve ? 0.10 * l.h : -0.03 * l.h, k }); } LHI.pinta(vis, fr);
     // con dos ventanas, cada columna lleva dentro su vapor: mientras arde, humo negro; al caer la llama, el vapor blanco sale a lo grande de las bocas y lo empuja hacia arriba; lo que quedaba arriba se deshace y al final solo humea un poco
-    const nube = (P, k, v, g, o) => { const u = P.u, s = v > 0 ? Math.max(sm(0.05, 1, v), 1 - sm(0, 0.3, k)) : 0, hasta = mx(-3, o.sube, s), clara = sm(0.1, 0.75, v); u.uB.value.y = P.y0 - o.baja * sm(0, 0.5, v); u.uRom.value = 0.6 * sm(0.75, 0.0, k); u.uGloC.value.set(1.0, 0.30, 0.050).multiplyScalar(0.34 * k * g);
+    const nube = (P, k, v, g, o) => { const u = P.u, s = v > 0 ? Math.max(Math.pow(v, 0.6), 1 - sm(0, 0.12, k)) : 0, hasta = mx(-3, o.sube, s), clara = sm(0.1, 0.75, v); u.uB.value.y = P.y0 - o.baja * sm(0, 0.5, v); u.uRom.value = 0.6 * sm(0.75, 0.0, k); u.uGloC.value.set(1.0, 0.30, 0.050).multiplyScalar(0.34 * k * g);
       u.uVf.value.set(hasta, 0, 0, 0.45 * (1 - sm(0.1, 0.8, v))); u.uBla.value.set(1, 0.99, 0.975).multiplyScalar(mx(0.40, 0.84, clara));
       P.pinta(tau, o.den * Math.max(sm(0.0, 0.55, k), 0.75 * sm(0.35, 0.95, v)), { denV: (2.1 * sm(0.08, 1, v) + 1.1 * sm(0, 0.1, v)) * o.cuerpo, alto: mx(o.queda, o.alto, Math.max(sm(0, 0.3, k), sm(0.3, 0.9, v))), ancho: mx(-o.w0 * sm(0, 0.1, v), o.ancho, sm(0.1, 0.7, v)), baja: o.baja, hasta, velo: [o.velo, o.tapa * k] }); };
     if (W2) { nube(P1, Math.max(kV, kV2), vV, pV, { den: 6.5, alto: 21, queda: 8, sube: 9.2, ancho: 0.7, w0: 0.75, baja: 0.65, velo: 3.4, tapa: 0.40, cuerpo: 1 }); nube(P2, kC, vC, pC, { den: 6.5, alto: 10.5, queda: 5.5, sube: 5, ancho: 0.40, w0: 0.12, baja: 0.7, velo: 2.6, tapa: 0, cuerpo: 1.5 }); }

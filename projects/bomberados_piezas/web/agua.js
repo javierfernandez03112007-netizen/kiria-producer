@@ -91,7 +91,7 @@ export async function makeAgua(THREE, R, { scene, E, renderer, S, T, cam, M, SIT
   }
   // lo que rebosa por el alféizar y lo que corre bajo el contenedor: arranca un poco después del golpe y se va agotando al cortar
   const rebosa = (te, d) => sm(TB.chorro + 0.24 + d, TB.chorro + 0.75 + d, te) * Math.exp(-Math.max(0, te - TB.corta - 0.35 - d) / 0.85);
-  const sm_ = { balcon: 0, calle: 0 }, KG = { balcon: 0, calle: 0 };                                                 // la edad de lo más viejo que sigue en el aire · el golpe de ahora
+  const edadV = { balcon: 0, calle: 0 }, KG = { balcon: 0, calle: 0 };                                                 // la edad de lo más viejo que sigue en el aire · el golpe de ahora
   function historia(t) {
     LZ.forEach((n, j) => {
       const w = new Float32Array(NH), q = new Float32Array(NH * 3); let viejo = 0;
@@ -101,7 +101,7 @@ export async function makeAgua(THREE, R, { scene, E, renderer, S, T, cam, M, SIT
         if (vivo) { if (s < r[0]) viejo = Math.max(viejo, s); const x = (s - r[0]) / PASO, m = Math.floor(x), f = x - m; for (const [c, g] of [[m, 1 - f], [m + 1, f]]) if (c >= 0 && c < NH) { const e = g * b.k * b.k * (1 + 1.1 * Math.exp(-(((t - s - TB.chorro - 0.06) / 0.13) ** 2))); w[c] += e; for (let d = 0; d < 3; d++) q[c * 3 + d] += e * r[d + 1]; } }
         hd[(6 * NH + i) * 4 + 2 + j] = rebosa(t - s, 0) * (1 + 0.42 * Math.exp(-(((t - s - TB.chorro - 0.95) / 0.42) ** 2)));
       }
-      sm_[n] = viejo; let u = BLANCO[n]; KG[n] = Math.min(1.5, w[0]);
+      edadV[n] = viejo; let u = BLANCO[n]; KG[n] = Math.min(1.5, w[0]);
       for (let c = 0; c < NH; c++) { const o = ((4 + j) * NH + c) * 4; if (w[c] > 1e-4) u = [q[c * 3] / w[c], q[c * 3 + 1] / w[c], q[c * 3 + 2] / w[c]]; hd[o] = u[0]; hd[o + 1] = u[1]; hd[o + 2] = u[2]; hd[o + 3] = Math.min(2.1, w[c]); }
     });
     hist.needsUpdate = true;
@@ -266,8 +266,11 @@ export async function makeAgua(THREE, R, { scene, E, renderer, S, T, cam, M, SIT
   // three no rehace los niveles de detalle de una copia de pantalla: se hacen aquí
   const niveles = (r, x) => { const gl = r.getContext(), p = r.properties.get(x).__webglTexture; if (!p) return; r.state.activeTexture(gl.TEXTURE0); r.state.bindTexture(gl.TEXTURE_2D, p); gl.generateMipmap(gl.TEXTURE_2D); r.state.unbindTexture(); };
   // copia de lo ya pintado (todo lo opaco) justo antes de pintar el suelo mojado
-  const _t = new THREE.Vector2(); let fondo = null;
-  suelo.onBeforeRender = r => { r.getDrawingBufferSize(_t); if (!fondo || fondo.image.width !== _t.x || fondo.image.height !== _t.y) { if (fondo) fondo.dispose(); fondo = new THREE.FramebufferTexture(_t.x, _t.y); fondo.generateMipmaps = true; fondo.minFilter = THREE.LinearMipmapLinearFilter; fondo.magFilter = THREE.LinearFilter; uS.uB.value = fondo; uS.uRes.value.copy(_t); } r.copyFramebufferToTexture(fondo); if (uS.uBo.value) niveles(r, fondo); };
+  const _t = new THREE.Vector4(), _c = V(), fondos = {};
+  suelo.onBeforeRender = (r, _, ca) => {
+    r.getCurrentViewport(_t); const w = Math.round(_t.z), h = Math.round(_t.w), k = w + 'x' + h; let f = fondos[k]; if (!f) { f = fondos[k] = new THREE.FramebufferTexture(w, h); f.generateMipmaps = true; f.minFilter = THREE.LinearMipmapLinearFilter; f.magFilter = THREE.LinearFilter; }
+    r.copyFramebufferToTexture(f); const m = 2 * Math.tan((ca.fov || 40) * Math.PI / 360) / h; ca.getWorldPosition(_c); uS.uBo.value = +ZONAS.some(z => Math.hypot(_c.x - z[0], _c.y, _c.z - z[1]) * m < 0.0062); if (uS.uBo.value) niveles(r, f); uS.uB.value = f; uS.uRes.value.set(w, h); suelo.material.uniformsNeedUpdate = true;
+  };
   // la fachada tal como se ve de frente, para los reflejos: se pinta una sola vez, al empezar
   let refl = null; const camF = new THREE.OrthographicCamera(-16, 16, 24, 0, 0.1, 80); camF.position.set(0, 0, 45);
   function retrata() {
@@ -280,37 +283,36 @@ export async function makeAgua(THREE, R, { scene, E, renderer, S, T, cam, M, SIT
   kg.setAttribute('A', new THREE.InstancedBufferAttribute(kA, 4).setUsage(THREE.DynamicDrawUsage)); kg.setAttribute('B', new THREE.InstancedBufferAttribute(kB, 4).setUsage(THREE.DynamicDrawUsage)); kg.instanceCount = 0;
   malla('goteo', kg, mat(/* glsl */`${COMUN}${TRAZO} void main() { pinta(A.xyz, B.xyz, A.w, 1. / 70., mix(vec3(.80, .85, .89), CLARA, fract(A.x * 7.3)), B.w, 1.); }`, TRAZO_F), 22);
   const gota = (x, y, z, r, vx, vy, vz, al) => { if (kn >= KN || al < 0.02) return; const o = kn++ * 4; kA.set([x, y, z, r], o); kB.set([vx, vy, vz, al], o); };
-  // una gota suelta en t0 desde (x, y, z) con velocidad v: cae y, al tocar el suelo, da tres saltitos
-  const cae = (t, t0, x, y, z, v, r, al, s) => { const a = t - t0; if (a < 0) return; const su = SIT.hT(x, z) + 0.005, vy = v[1], tf = (vy + Math.sqrt(vy * vy + 2 * G9 * Math.max(0, y - su))) / G9; if (a < tf) return gota(x + v[0] * a, y + vy * a - G9 / 2 * a * a, z + v[2] * a, r, v[0], vy - G9 * a, v[2], al);
+  // una gota suelta en t0 desde (x, y, z) con velocidad v: cae y, al tocar el suelo (o el del balcón), da tres saltitos
+  const cae = (t, t0, x, y, z, v, r, al, s) => { const a = t - t0; if (a < 0) return; const vy = v[1], B = SIT.BALCON, tb = y > B.y ? (vy + Math.sqrt(vy * vy + 2 * G9 * (y - B.y))) / G9 : 9, enB = tb < 9 && x + v[0] * tb < B.x1 && x + v[0] * tb > B.x0 && z + v[2] * tb < B.z1, su = enB ? B.y + 0.01 : SIT.hT(x, z) + 0.005, tf = (vy + Math.sqrt(vy * vy + 2 * G9 * Math.max(0, y - su))) / G9; if (z + v[2] * Math.min(a, tf) < 0.03 && z > 0.03) return; if (a < tf) return gota(x + v[0] * a, y + vy * a - G9 / 2 * a * a, z + v[2] * a, r, v[0], vy - G9 * a, v[2], al);
     const b = a - tf; if (b < 0.2) for (let q = 0; q < 3; q++) { const g = az(s, q) * 6.283, u = 0.35 + 0.5 * az(s, q + 5), w = 0.9 + 0.5 * az(s, q + 9); gota(x + v[0] * tf + Math.cos(g) * u * b, su + w * b - G9 / 2 * b * b, z + v[2] * tf + Math.sin(g) * u * b, r * 0.5, Math.cos(g) * u, w - G9 * b, Math.sin(g) * u, al * 0.8 * (1 - b / 0.2)); } };
   const FUENTES = [], fu = (n, f) => { for (let i = 0; i < n; i++) FUENTES.push(f(i, q => az(i * 3.7 + n, q))); };      // { x, y, z, t0, p: cada cuánto al principio, g: cuánto se va espaciando }
   fu(13, (i, r) => ({ x: W.x + ((i + 0.5 + 0.7 * (r(1) - 0.5)) / 13 * 2 - 1) * (W.w / 2 + 0.03), y: YA - 0.03, z: 0.17, t0: TB.corta + 0.5 + 0.8 * r(2), p: 0.13 + 0.24 * r(3), g: 0.075 + 0.05 * r(4), r: 0.0065 + 0.003 * r(5) }));      // el alféizar
   fu(8, (i, r) => ({ x: W.x + ((i + 0.5 + 0.7 * (r(1) - 0.5)) / 8 * 2 - 1) * (W.w / 2 - 0.1), y: W.y + W.h / 2 - 0.05, z: -0.20 + 0.22 * r(6), t0: TB.corta + 0.3 + 0.6 * r(2), p: 0.15 + 0.25 * r(3), g: 0.09 + 0.05 * r(4), r: 0.0055 + 0.003 * r(5) }));      // el dintel
   fu(8, (i, r) => ({ x: C.x + ((i + 0.5 + 0.6 * (r(1) - 0.5)) / 8 * 2 - 1) * 0.60, y: 0.32 + 0.35 * r(6), z: C.z + 0.56, t0: TB.corta + 0.2 + 0.4 * r(2), p: 0.12 + 0.2 * r(3), g: 0.12 + 0.06 * r(4), r: 0.0055 + 0.003 * r(5) }));      // el contenedor
   fu(4, (i, r) => ({ x: SIT.BALCON.x1 - 0.12 - 0.5 * i * r(1), y: SIT.BALCON.y - 0.17, z: SIT.BALCON.z1 - 0.02, t0: TB.corta + 0.5 + 0.8 * r(2), p: 0.3 + 0.35 * r(3), g: 0.12 + 0.05 * r(4), r: 0.006 }));      // el canto del balcón
-  const PI_ = LZ.map(n => { const L = SIT.LANZAS[n]; return { n, h: L.p[1] - SIT.hT(L.p[0], L.p[2]) }; });
   function goteo(t) {
     kn = 0;
     if (t > TB.corta) for (let i = 0; i < FUENTES.length; i++) { const f = FUENTES[i]; if (t < f.t0) continue; const n1 = Math.log(1 + (t - f.t0) * f.g / f.p) / f.g, n0 = Math.log(1 + Math.max(0, t - f.t0 - 1.5) * f.g / f.p) / f.g; for (let n = Math.floor(n0); n <= n1; n++) cae(t, f.t0 + f.p * (Math.exp(n * f.g) - 1) / f.g + 0.4 * f.p * (az(i, n % 97) - 0.5), f.x + 0.02 * (az(n, i) - 0.5), f.y, f.z, [0.02 * (az(i, n % 83 + 7) - 0.5), 0, 0.05], f.r * (0.8 + 0.4 * az(n, 3)), 0.9, i * 31 + n % 211); }
     // al cerrar, a cada lanza le queda un hilillo y después gotas; seca, la de la calle suelta una en «no llega» (y la del balcón, otra)
-    for (const { n } of PI_) { const e0 = TB.corta + 0.26; if (t > e0 && t < e0 + 5) for (let i = 0; i < 46; i++) { const u = i / 45, t0 = e0 + 0.62 * u + (u > 0.7 ? (u - 0.7) ** 2 * 26 : 0), a = t - t0; if (a < 0 || a > 1.4) continue; const L = S.lanza(n, t0), k = 0.55 + 1.5 * (1 - u) ** 2; cae(t, t0, L.p[0], L.p[1], L.p[2], [L.d[0] * k, L.d[1] * k, L.d[2] * k], 0.0085 - 0.003 * u, 0.92, i + 400); }
+    for (const n of LZ) { const e0 = TB.corta + 0.26; if (t > e0 && t < e0 + 5) for (let i = 0; i < 46; i++) { const u = i / 45, t0 = e0 + 0.62 * u + (u > 0.7 ? (u - 0.7) ** 2 * 26 : 0), a = t - t0; if (a < 0 || a > 1.4) continue; const L = S.lanza(n, t0), k = 0.55 + 1.5 * (1 - u) ** 2; cae(t, t0, L.p[0], L.p[1], L.p[2], [L.d[0] * k, L.d[1] * k, L.d[2] * k], 0.0085 - 0.003 * u, 0.92, i + 400); }
       for (const [j, t0] of [[0, T.agua1 - 0.05], [1, T.nollega]]) { const L = S.lanza(n, t0), a = t - t0; if (a > -0.4 && a < 0) gota(L.p[0], L.p[1] - 0.012 + 0.012 * a, L.p[2], 0.008 * sm(-0.4, -0.05, a), 0, -0.4, 0, 0.95); else if (a >= 0 && a < 1.6) cae(t, t0, L.p[0], L.p[1] - 0.02, L.p[2], [0, 0, 0], 0.008, 0.95, 700 + j); } }
     kg.instanceCount = kn; kg.attributes.A.needsUpdate = kg.attributes.B.needsUpdate = true; ver('goteo', kn > 0);
   }
 
   // ================================================================ un fotograma
-  const _s = new THREE.Vector2(), _v = V();
+  const _s = new THREE.Vector2();
   function set(t, cm) {
     const c = cm || cam, on = t > TB.chorro - 0.02 && t < TB.corta + 3.4; renderer.getDrawingBufferSize(_s); if (!refl) retrata();
     U.uT.value = t; U.uPx.value = 2 * Math.tan(c.fov * Math.PI / 360) / _s.y; U.uFu.value = S.fuegoV(t);
     if (on) historia(t);
     LZ.forEach((n, j) => {
-      const vivo = on && sm_[n] > 0; partes['chorro_' + n].material.uniforms.uSm.value = sm_[n] + 0.02; ver('chorro_' + n, vivo); ver('gotas_' + n, on && t < TB.corta + 1.9); ver('corona_' + n, on && t < TB.corta + 2.2);
+      const vivo = on && edadV[n] > 0; partes['chorro_' + n].material.uniforms.uSm.value = edadV[n] + 0.02; ver('chorro_' + n, vivo); ver('gotas_' + n, on && t < TB.corta + 1.9); ver('corona_' + n, on && t < TB.corta + 2.2);
       const u = partes['nube_' + n].material.uniforms, o = ((4 + j) * NH) * 4; u.uQ.value.set(hd[o], hd[o + 1], hd[o + 2]); u.uCe.value.copy(u.uQ.value).add(j ? V(0, 0.35, 0.35) : V(0.1, -0.15, 0.3)); ver('nube_' + n, on && t < TB.corta + 1.7);
     });
     ver('cortina', on); ver('lluvia', on);
     const seca = sm(TB.corta + 3, T.end, t), w = partes.pared.material.uniforms; ver('pared', t > TB.chorro + 0.2); w.uL.value = Math.max(0, t - TB.chorro - 0.30); w.uFl.value = on ? rebosa(t, 0.1) : 0; w.uSp.value = sm(TB.chorro + 0.2, TB.corta, t); w.uSe.value = seca;
-    ver('suelo', t > TB.h1); if (suelo.visible) { ZONAS.forEach((z, i) => { UZ.b[i].z = z[5](t); }); uS.uSe.value = seca; uS.uAg.value = t < TB.corta ? 1 : Math.exp(-(t - TB.corta) / 1.2); uS.uBo.value = +ZONAS.some(z => c.position.distanceTo(_v.set(z[0], 0, z[1])) * U.uPx.value < 0.0062); uS.uFo.value.z = on ? Math.max(sm(0.05, 0.7, KG.calle), 0.8 * rebosa(t, 0) ** 1.5) : 0; uS.uFo.value.w = 0.25 + 1.25 * (1 - Math.exp(-Math.max(0, t - TB.chorro - 0.26) / 0.5)); uS.uAc.value.z = Math.max(on ? rebosa(t, 1.1) : 0, 0.35 * sm(TB.chorro + 1, TB.corta, t) * (1 - 0.8 * seca)); }
+    ver('suelo', t > TB.h1); if (suelo.visible) { ZONAS.forEach((z, i) => { UZ.b[i].z = z[5](t); }); uS.uSe.value = seca; uS.uAg.value = t < TB.corta ? 1 : Math.exp(-(t - TB.corta) / 1.2); uS.uFo.value.z = on ? Math.max(sm(0.05, 0.7, KG.calle), 0.8 * rebosa(t, 0) ** 1.5) : 0; uS.uFo.value.w = 0.25 + 1.25 * (1 - Math.exp(-Math.max(0, t - TB.chorro - 0.26) / 0.5)); uS.uAc.value.z = Math.max(on ? rebosa(t, 1.1) : 0, 0.35 * sm(TB.chorro + 1, TB.corta, t) * (1 - 0.8 * seca)); }
     goteo(t);
   }
   return { G, set, partes };
