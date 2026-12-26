@@ -281,7 +281,7 @@ export function makeBifurcacion(MT) {
     L.add(torno([[0, 0.0402], [0.0174, 0.0402, 0.0014], [0.0174, 0.0338, 0.0014], [0.0118, 0.0330, 0, 0.35]], 44).rotateX(-Math.PI / 2), MT.fund, 0, Mv);   // el platillo, torneado
     for (let b = 0; b < 4; b++) { const a = (45 + b * 90) * D2R; L.add(cil(0.0024, 0.0024, 0.0026, 0.0412, 6).translate(Math.cos(a) * 0.0138, 0, Math.sin(a) * 0.0138), MT.acero, 0.4, Mv); }
     // el MANERAL: chapa doblada, pintada, con su funda gorda en la mano; gira con la bola
-    const g = new THREE.Group(), l = new Lote(), y = B.yManeral, PT = i ? MT.amar : MT.rojo; g.position.copy(pv);
+    const g = new THREE.Group(), l = new Lote(), y = B.yManeral, PT = MT.amar; g.position.copy(pv);
     l.add(cil(0.0074, 0.0070, 0.006, 0.0430, 18), MT.acero, 0.3); l.add(cil(0.0052, 0.0052, 0.012, 0.050), MT.acero, 0.3); l.add(cil(0.0082, 0.0082, 0.0055, 0.0562, 6), MT.acero, 0.6); l.add(cil(0.0044, 0.0040, 0.003, 0.0598, 12), MT.acero, 0.6);
     l.add(pletina([[-0.0130, 0.0505], [0.0220, 0.0505, 0.007], [0.0400, y, 0.009], [B.manetaLargo - 0.004, y]], 0.0225, 0.0052, 0.0016), PT); l.add(pletina([[0.0520, y], [0.0850, y + 0.0002], [B.manetaLargo, y]], 0.0275, 0.0125, 0.0052), PT);
     l.monta(g); G.add(g); GI.push([g, an, sx]); });

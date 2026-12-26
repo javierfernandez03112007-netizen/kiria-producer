@@ -23,30 +23,33 @@ export function keysCamara(T, TB, V) {
   // 2 · hueco 1
   k(T.primer + 0.45, [0.8, 0.92, 24.0], 47, P(1), 470, 1330);
   k(T.fina, [0.42, 0.64, 23.56], 44, P(1), 490, 1360);
-  k(T.reduccion + 0.36, [-0.06, 0.57, 23.47], 42.5, P(1), 500, 1335);
+  k(T.reduccion + 0.1, [-0.12, 0.52, 23.52], 42.3, P(1), 560, 1295);
+  k(T.reduccion + 0.55, [0.0, 0.6, 23.5], 42.8, P(1), 520, 1330);
   // 3 · hueco 2: salta por encima de la manguera, por la derecha del bombero que se aparta
-  k(T.segundo + 0.02, [1.46, 1.28, 23.0], 47, P(2), 500, 1190);
-  k(T.segundo + 0.45, [2.0, 1.66, 21.15], 49, P(2), 450, 1270);
+  k(T.segundo + 0.19, [1.42, 1.3, 23.0], 47, P(2), 480, 1200);
+  k(T.segundo + 0.6, [1.5, 1.5, 21.1], 49, P(2), 400, 1275);
   k(T.gordas, [0.45, 0.74, 19.5], 46, P(2), 480, 1340);
   k(T.enganchan + 0.2, [0.0, 0.58, 19.22], 44, P(2), 510, 1360);
   k(T.adaptador - 0.05, [-0.38, 0.57, 19.22], 43.5, P(2), 540, 1290);
-  k(T.adaptador + 0.52, [-0.36, 0.66, 19.3], 44.5, P(2), 535, 1262);
+  k(T.adaptador + 0.3, [-0.42, 0.57, 19.24], 43.6, P(2), 545, 1272);
+  k(T.adaptador + 0.7, [-0.34, 0.68, 19.32], 44.6, P(2), 535, 1262);
   // 4 · hueco 3: sube y retrocede (una manguera y DOS fuegos) y vuelve a bajar a la Y
-  k(T.tercero + 0.1, [0.0, 1.9, 20.0], 51, P(3), 500, 1330);
-  k(T.dos + 0.05, [0.75, 3.4, 21.0], 56, P(3), 490, 1500);
+  k(T.tercero + 0.26, [0.05, 2.0, 20.15], 51.5, P(3), 500, 1340);
+  k(T.dos + 0.3, [0.75, 3.4, 21.0], 56, P(3), 490, 1500);
   k(T.una, [0.33, 2.35, 16.75], 51, P(3), 520, 1330);
   k(T.bifurcacion - 0.05, [0.1, 2.6, 15.6], 47, P(3), 540, 1235);
   // 5 · ¡AGUA!: otra vez TODO, ahora sin huecos
-  k(T.bifurcacion + 0.52, [0.06, 2.8, 16.1], 48.5, P(3), 545, 1240);
-  k(T.puestas - 0.1, [-0.1, 4.3, 22.6], 54, P(3), 540, 1230);
-  k(T.agua + 0.15, [-0.45, 8.0, 29.6], 54, FU, 690, 500);
-  k(T.agua + 1.0, [-0.2, 9.9, 33.3], 52, FU, 700, 545);
+  k(T.bifurcacion + 0.42, [0.08, 2.5, 15.6], 46, P(3), 540, 1235);
+  k(T.bifurcacion + 0.82, [0.06, 2.85, 16.9], 48.5, P(3), 543, 1238);
+  k(T.puestas - 0.02, [-0.1, 4.9, 23.2], 54, P(3), 540, 1200);
+  k(T.agua + 0.13, [-0.45, 9.0, 31.4], 55, FU, 690, 470);
+  k(T.agua + 1.0, [-0.2, 10.1, 33.6], 52, FU, 700, 540);
   k(T.apagados + 0.1, [-1.2, 10.5, 34.3], 51, FU, 690, 560);
   // 6 · la vertical, llena: del plano entero al racor, sin volver atrás
   k(T.pero2 - 0.3, [-0.85, 9.4, 33.0], 52, FU, 695, 535);
   k(T.vertical - 0.05, [0.1, 5.5, 25.9], 54, VE, 440, 700);
-  k(T.suelta, [0.72, 2.5, 19.0], 54, RAC, 470, 1400);
-  k(T.arriba, [0.7, 2.1, 17.5], 53, RAC, 480, 1430);
+  k(T.suelta, [0.72, 2.35, 18.3], 52.5, RAC, 475, 1400);
+  k(T.arriba, [0.68, 2.05, 17.2], 52.5, RAC, 480, 1430);
   k(T.bloquea + 0.02, [0.42, 1.55, 16.2], 45.5, RAC, 520, 1290);
   k(T.racor2 + 0.02, [0.36, 1.6, 16.25], 44.5, RAC, 525, 1250);
   // 7 · la pregunta: las tres en fila a la izquierda (a la derecha, sus tres lupas)
@@ -58,7 +61,7 @@ export function keysCamara(T, TB, V) {
   k(T.todo - 0.14, [7.35, 2.1, 21.4], 47, MU, 540, 985);
   k(T.precio, [7.1, 1.84, 20.7], 47, MU, 540, 985);
   k(T.euros + 0.3, [6.72, 1.76, 20.4], 47, MU, 540, 985);
-  k(T.mandaselo + 0.02, [6.2, 2.0, 21.0], 47.5, MU, 545, 975);
+  k(T.mandaselo + 0.02, [6.6, 2.0, 21.1], 47.5, MU, 590, 1070);
   // 9 · se aleja: la calle entera, apagada (y vuelve a empezar)
   k(T.contigo - 0.1, [4.0, 6.6, 27.4], 51, FU, 700, 500);
   k(T.end + 0.25, [0.4, 10.6, 35.4], 51, FU, 690, 555);

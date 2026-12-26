@@ -136,10 +136,10 @@ export function makeRotulos(h) {
     bola(x, y, r, hecho ? '✔' : String(n), { col, e, gx, n: 'burbuja ' + n }); g.restore();
   }
 
-  // ---------------------------------------------------------------- 1 y 2 · «¿QUÉ FALTA?» · «Sin ellas, el agua no llega»: gota tachada en cada lanza y «SECA» en la manguera
+  // ---------------------------------------------------------------- 1 y 2 · «FALTAN 3 PIEZAS», desde el primer instante: sin sonido, el gancho se entiende igual · «Sin ellas, el agua no llega»: gota tachada en cada lanza y «SECA» en la manguera
   function falta(t) {
-    const t0 = T.faltan - 0.06, t1 = T.sin - 0.18, a = win(t, t0, t1), q = a > 0.005 && en(V(-0.87, 2.96, 0.1)); if (!q) return;
-    suelta(enMargen(q.x, 640), cl(q.y, 760, 900), '¿QUÉ FALTA?', 170, { a, e: mx(1.35, 1, eO(pr(t, t0, 0.2))) * (1 + toque(t, T.tres, 0.07) + latido(t, T.piezas, 0.6, 0.03)) });
+    const t0 = 0.1, t1 = T.sin - 0.18, a = win(t, t0, t1), q = a > 0.005 && en(V(-0.87, 2.96, 0.1)); if (!q) return;
+    suelta(enMargen(q.x, 760), cl(q.y, 740, 790), 'FALTAN 3 PIEZAS', 150, { a, e: mx(1.35, 1, eO(pr(t, t0, 0.2))) * (1 + toque(t, T.tres, 0.07) + latido(t, T.piezas, 0.6, 0.03)) });
   }
   function seca(t) {
     // las dos lanzas, sin una gota: el disco cae al lado de la punta (la del balcón, abajo a la derecha; la de la calle, arriba a la izquierda) y la tacha se cruza después
@@ -161,15 +161,15 @@ export function makeRotulos(h) {
   }
   const distinto = (x, y, s, a) => { if (a <= 0.005) return; reg('≠', x, y, 0.8 * s, 0.9 * s); g.save(); g.globalAlpha *= a; g.translate(x, y); g.lineCap = 'round'; for (const [c, w] of [[FILO, 0.3], ['#FFFFFF', 0.155]]) { g.strokeStyle = c; g.lineWidth = w * s; g.beginPath(); for (const j of [-1, 1]) { g.moveTo(-0.32 * s, j * 0.15 * s); g.lineTo(0.32 * s, j * 0.15 * s); } g.moveTo(-0.17 * s, 0.4 * s); g.lineTo(0.17 * s, -0.4 * s); g.stroke(); } g.restore(); };
   function hueco1(t) {
-    const t7 = T.gorda - 0.06, t4 = T.fina - 0.06, f = TB.a1 + 0.14; if (t > t7 && t < f + 0.02) {
-      const o = G.obj(1, t), ve = 1 - sm(TB.coge1 + 0.12, TB.coge1 + 0.26, t), tn = T.distinto + 0.02, junta = 26 * e3(pr(t, tn - 0.08, 0.2)), y = 1548;
+    const t7 = T.gorda - 0.06, t4 = T.fina - 0.06, f = TB.b1 - 0.1; if (t > t7 && t < f + 0.02) {
+      const o = G.obj(1, t), ve = 1 - sm(TB.coge1 + 0.12, TB.coge1 + 0.26, t), tn = T.distinto + 0.02, junta = 26 * e3(pr(t, tn - 0.08, 0.2)), y = 1584;
       for (const [s, r, D, px, x0, ti] of [['70 mm', o.A, 0.070, 98, 226 + junta, t7], ['45 mm', o.B, 0.045, 72, 766 - junta, t4]]) {
         const a = win(t, ti, f); if (a <= 0.005) continue; const q = boca(r, D, t, ti, '#FFFFFF', a * ve), { w, h: H } = talla(s, px); if (q) cable(sale(x0, y, w, H, q, 40), { x: q.x, y: q.y + 14 }, eO(pr(t, ti + 0.04, 0.2)), BLANCO, a * ve, 8);
         capsula(x0, y, s, { a, px, e: golpe(t, ti) * (1 + toque(t, tn, 0.12)) });
       }
       distinto(536, y, 150 * golpe(t, tn, 0.28, 0.3), win(t, tn, f, 0.05));
     }
-    clac(t, 1); placa(t, TB.b1 + 0.05, T.segundo + 0.14, 1);
+    clac(t, 1); placa(t, TB.b1 + 0.05, T.segundo + 0.03, 1);
   }
 
   // ---------------------------------------------------------------- 5 y 6 · HUECO 2: «45 = 45», chocan (✕) y no entran: cada racor es de una marca, BARCELONA y STORZ. CLAC
@@ -191,7 +191,7 @@ export function makeRotulos(h) {
       const ti = tm + d, a = win(t, ti, fm), px = 82, { w, h: H } = talla(s, px, ic), v = P(n, t), q = en(v); if (a <= 0.005) continue; const e = golpe(t, ti) * (1 + toque(t, T.racor, 0.12)), rr2 = cl(pxm(v) * 0.05, 30, 66), dy = q ? Math.sign(y - q.y) : 1;
       if (q) { const p = { x: q.x, y: q.y + dy * rr2 }; cable(sale(x, y, w, H, p, 40), p, eO(pr(t, ti + 0.04, 0.2)), col, a, 9); } capsula(x, y, s, { a, px, col, ic, e });
     }
-    clac(t, 2); placa(t, TB.b2 + 0.05, T.tercero + 0.12, 2);
+    clac(t, 2); placa(t, TB.b2 + 0.05, T.tercero - 0.02, 2);
   }
 
   // ---------------------------------------------------------------- 7 y 8 · HUECO 3: del hueco salen DOS caminos punteados (uno por su manguera, a la ventana; otro, al contenedor). Luego, «25 mm» y «25 mm». CLAC
@@ -216,7 +216,7 @@ export function makeRotulos(h) {
     }
     // las dos salidas, iguales: por debajo de las manos y a los dos lados del número del hueco
     const t2 = T.salen - 0.04, f2 = TB.nombre3 - 0.1, b = win(t, t2, f2);
-    if (b > 0.005) for (const [i, k, x0] of [[0, 'I', 288], [1, 'D', 792]]) { const v = P(k, t), q = en(v), y = 1561, px = 82, { w, h: H } = talla('25 mm', px), x = x0, d = cl(pxm(v) * 0.075, 34, 60); if (q) { const p = { x: q.x + (i ? 14 : -14), y: q.y + d }; cable(sale(x, y, w, H, p, 40), p, eO(pr(t, t2 + 0.04, 0.2)), '#FFD23A', b, 10); } capsula(x, y, '25 mm', { a: b, px, col: '#FFD23A', n: '25 mm ' + i, e: golpe(t, t2) * (1 + toque(t, i ? TB.b3d : TB.b3, 0.14)) }); }
+    if (b > 0.005) for (const [i, k, x0] of [[0, 'I', 288], [1, 'D', 792]]) { const v = P(k, t), q = en(v), y = 1561, px = 82, { w, h: H } = talla('25 mm', px), x = x0; if (q) { const p = { x: q.x, y: q.y }; cable(sale(x, y, w, H, p, 40), p, eO(pr(t, t2 + 0.04, 0.2)), '#FFD23A', b, 10); } capsula(x, y, '25 mm', { a: b, px, col: '#FFD23A', n: '25 mm ' + i, e: golpe(t, t2) * (1 + toque(t, i ? TB.b3d : TB.b3, 0.14)) }); }
     clac(t, 3); placa(t, TB.nombre3, T.las - 0.06, 3);
   }
 
@@ -259,14 +259,14 @@ export function makeRotulos(h) {
   const enAltura = y => { let a = null; for (let i = 0; i <= 40; i++) { const p = en(vertical(1 - i / 40)); if (p && a && a.y < y && p.y >= y) return { x: mx(a.x, p.x, (y - a.y) / (p.y - a.y)), y }; if (p) a = p; } return null; };       // dónde corta la vertical esa altura de la pantalla
   function llena(t) {
     const t0 = T.llena - 0.02, t1 = T.presion - 0.06, a = win(t, t0, t1); if (a > 0.005) { const q = enAltura(512), px = 86, { w, h: H } = talla('LLENA', px, 'gota'), y = 512; if (q) { const x = enMargen(q.x + 232, w); cable(sale(x, y, w, H, { x: q.x, y }), { x: q.x, y }, eO(pr(t, t0 + 0.04, 0.2)), AZUL, a); capsula(x, y, 'LLENA', { a, px, col: AZUL, ic: 'gota', e: golpe(t, t0) * (1 + toque(t, T.arriba, 0.16)) }); } }
-    const tp = T.presion - 0.04, f = T.con - 0.12, b = win(t, tp, f); if (b > 0.005) { const q = enAltura(520); if (q) { const px = 92, { w, h: H } = talla('PRESIÓN', px), y = 520, x = enMargen(cl(q.x + 262, 0, 936 - w / 2), w); cable(sale(x, y, w, H, q), q, eO(pr(t, tp + 0.04, 0.2)), AZUL, b); capsula(x, y, 'PRESIÓN', { a: b, px, col: AZUL, e: golpe(t, tp) * (1 + toque(t, T.bloquea, 0.1)) }); } }
+    const tp = T.presion - 0.04, f = T.racor2 + 0.16, b = win(t, tp, f); if (b > 0.005) { const q = enAltura(520); if (q) { const px = 92, { w, h: H } = talla('PRESIÓN', px), y = 520, x = enMargen(cl(q.x + 262, 0, 936 - w / 2), w); cable(sale(x, y, w, H, q), q, eO(pr(t, tp + 0.04, 0.2)), AZUL, b); capsula(x, y, 'PRESIÓN', { a: b, px, col: AZUL, e: golpe(t, tp) * (1 + toque(t, T.bloquea, 0.1)) }); } }
   }
   // el punto donde aprieta: el racor de la manguera por el lado de la MANGUERA, que por el otro lado empieza la pieza y ahí está su llave (la respuesta). D: hacia la manguera, en pantalla
   function agarre(t, m = 0.22) { const o = G.obj(3, t).I, a = V(o.p[0] - o.d[0] * m, o.p[1] - o.d[1] * m, o.p[2] - o.d[2] * m), b = V(o.p[0] - o.d[0] * (m + 0.15), o.p[1] - o.d[1] * (m + 0.15), o.p[2] - o.d[2] * (m + 0.15)), q = en(a), z = en(b); if (!q || !z) return null; const l = Math.hypot(z.x - q.x, z.y - q.y) || 1; let N = { x: (z.y - q.y) / l, y: -(z.x - q.x) / l }; if (N.x > 0) N = { x: -N.x, y: -N.y }; return { q, m: pxm(a), N }; }   // N: de lado, hacia la izquierda
   function bloquea(t) {
-    const t0 = T.bloquea - 0.03, t1 = T.con - 0.1, a = win(t, t0, t1, 0.05), A = a > 0.005 && agarre(t); if (!A) return; const { q, m, N } = A, k = eO(pr(t, t0, 0.17)), re = toque(t, t0 + 0.15, 6, 0.08) + toque(t, T.racor2, 12, 0.12), z = cl(m * 0.07, 34, 48), d0 = mx(150, cl(m * 0.056, 26, 40), k) - re, fin = d0 + 2 * z + 8;
-    // cuatro cuñas, dos por lado y en línea, que se cierran sobre la manguera y la estrangulan
-    g.save(); g.globalAlpha *= a; for (const l of [1, -1]) for (const i of [1, 0]) { g.save(); g.translate(q.x + N.x * l * (d0 + i * (z + 7)), q.y + N.y * l * (d0 + i * (z + 7))); g.rotate(Math.atan2(N.y * l, N.x * l)); g.beginPath(); g.moveTo(0, 0); g.lineTo(z, -z * 0.56); g.lineTo(z, z * 0.56); g.closePath(); g.lineJoin = 'round'; g.strokeStyle = FILO; g.lineWidth = 14; g.stroke(); g.strokeStyle = g.fillStyle = ROJO; g.lineWidth = 5; g.stroke(); g.fill(); g.restore(); } g.restore();
+    const t0 = T.bloquea - 0.03, t1 = T.con - 0.1, a = win(t, t0, t1, 0.05), A = a > 0.005 && agarre(t, 0.06); if (!A) return; const { q, m, N } = A, k = eO(pr(t, t0, 0.17)), re = toque(t, t0 + 0.15, 6, 0.08) + toque(t, T.racor2, 12, 0.12), z = cl(m * 0.07, 34, 48), d0 = mx(150, cl(m * 0.056, 26, 40), k) - re, fin = d0 + 2 * z + 8;
+    // dos cuñas en línea que se cierran sobre el RACOR (el metal), no sobre la manguera; solo por la izquierda: por la derecha apuntarían a la llave de la pieza (la respuesta)
+    g.save(); g.globalAlpha *= a; for (const l of [1]) for (const i of [1, 0]) { g.save(); g.translate(q.x + N.x * l * (d0 + i * (z + 7)), q.y + N.y * l * (d0 + i * (z + 7))); g.rotate(Math.atan2(N.y * l, N.x * l)); g.beginPath(); g.moveTo(0, 0); g.lineTo(z, -z * 0.56); g.lineTo(z, z * 0.56); g.closePath(); g.lineJoin = 'round'; g.strokeStyle = FILO; g.lineWidth = 14; g.stroke(); g.strokeStyle = g.fillStyle = ROJO; g.lineWidth = 5; g.stroke(); g.fill(); g.restore(); } g.restore();
     onda(q, t, t0 + 0.15, ROJO, m * 0.05, 0.36, 1.1); const s = 'BLOQUEADO', px = 106, tb = t0 + 0.1, { w, h: H } = talla(s, px, 'candado'), x = M + 6 + w / 2, y = 1578, b = win(t, tb, t1); if (b <= 0.005) return;
     const p = { x: q.x + N.x * (fin + 12), y: q.y + N.y * (fin + 12) }; g.save(); g.globalAlpha *= b; raya(sale(x, y, w, H, p, 60), p, eO(pr(t, tb, 0.16)), ROJO, 7); g.restore(); capsula(x, y, s, { a: b, px, modo: 'color', col: ROJO, r: 30, ic: 'candado', u: e3(pr(t, tb + 0.16, 0.14)), e: golpe(t, tb, 0.32, 0.6) * (1 + toque(t, T.racor2, 0.09)) });
   }
@@ -292,9 +292,9 @@ export function makeRotulos(h) {
     if (a <= 0.005) return; const w = ancho(s, px) + 0.84 * px, H = px * 1.36, r = px * 0.27; reg(s, x, y, w, H); g.save(); g.globalAlpha *= a; g.translate(x, y); g.scale(e, e); rr(-w / 2, -H / 2, w, H, r); sombra(38, 0, 'rgba(255,122,47,0.75)'); g.fillStyle = grad(-H / 2, H / 2, ...TINTA[ORO]); g.fill(); nada(); canto(w, H, r, 5); txt(s, 0, px * 0.36, px, '#160F05', 400, 'center', 'Bebas'); g.restore();
   }
   function venta(t) {
-    const t0 = T.mandaselo - 0.06, f = T.end + 1, a = win(t, t0, f); if (a <= 0.005) return; const t2 = T.mandaselo + 0.72, sube = e3(pr(t, t2 - 0.14, 0.26));
-    capsula(540, mx(1573, 1428, sube), 'MÁNDASELO', { a, px: 117, modo: 'color', col: ORO, ic: 'movil', e: golpe(t, t0, 0.36, 0.5) * (1 + latido(t, t0 + 0.5, 0.7, 0.035)) });
-    capsula(540, 1592, '¿A, B O C? COMENTA', { a: win(t, t2, f), px: 70, col: ORO, e: golpe(t, t2) * (1 + toque(t, T.contigo, 0.08)) });
+    const t0 = T.mandaselo + 0.07, f = T.end + 1, a = win(t, t0, f); if (a <= 0.005) return; const t2 = T.contigo + 0.02, baja = e3(pr(t, T.mandaselo + 0.58, 0.32));      // entra por encima del mupi, que se está yendo (nunca tapa el precio ni «ENLACE EN LA BIO»), y baja a la calzada cuando ya ha salido
+    capsula(540, mx(556, 1428, baja), 'MÁNDASELO', { a, px: 117, modo: 'color', col: ORO, ic: 'movil', e: golpe(t, t0, 0.36, 0.5) * (1 + latido(t, t0 + 0.5, 0.7, 0.035)) });
+    capsula(540, 1592, '¿CON CUÁL LA VACÍAS? A, B O C', { a: win(t, t2, f), px: 70, col: ORO, e: golpe(t, t2) });            // la pregunta otra vez, sola: es lo último que entra
     const t3 = T.mandaselo + 0.86; placaOro(540, 768, 'ÉLITE BOMBEROS · 75 €', 100, win(t, t3, f), golpe(t, t3, 0.34));
   }
 

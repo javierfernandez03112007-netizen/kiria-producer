@@ -25,7 +25,7 @@ export function makeGestos(S) {
   const { a1, b1, a2, b2, a3, b3, b3d, coge1, coge2, coge3, choca1, choca2 } = TB;
   const DOS = {
     1: { a: a1, b: b1, coge: coge1, posa: [b1 + 0.48, b1 + 0.86], eng: [G45, G45], piso: [0.16, SUELO[1], -0.27],          // posa: la deja en el suelo cuando el nombre ya se ha leído con la pieza a la vista
-      A: [[T.gorda - 0.2, [-0.27, SUELO[1], 0]], [T.gorda + 0.2, [-0.1, H(1), 0]], [T.fina - 0.05, [-0.1, H(1), 0]], [T.fina + 0.2, [-0.07, H(1), 0]]],
+      A: [[T.gorda - 0.2, [-0.20, SUELO[1], 0.04]], [T.gorda, [-0.15, 0.2, 0.10]], [T.gorda + 0.2, [-0.1, H(1), 0]], [T.fina - 0.05, [-0.1, H(1), 0]], [T.fina + 0.2, [-0.07, H(1), 0]]],
       B: [[T.otra - 0.32, [0.27, 0.052, 0]], [T.otra + 0.08, [0.1, H(1), 0]], [T.fina - 0.05, [0.1, H(1), 0]], [T.fina + 0.2, [0.0, H(1), 0]]] },
     2: { a: a2, b: b2, coge: coge2, posa: [b2 + 0.5, b2 + 0.84], eng: [G45, GST], piso: [0.14, SUELO[2], -0.27],
       A: [[T.igual - 0.2, [-0.27, 0.052, 0]], [T.gordas - 0.12, [-0.052, H(2), 0]]],
@@ -70,10 +70,10 @@ export function makeGestos(S) {
   const RUTAS = {
     B1: { R: [ruta([[0, t => at(obj(1, t).A, 0.075)]], T.gorda - 0.25, suelta1)],                                                                    // la derecha, siempre en la de 70
       L: [ruta([[0, t => at(obj(1, t).B, 0.06)], [coge1 + 0.03, t => en(obj(1, t).P, 0.012), 0.21], [a1 + 0.02, t => at(obj(1, t).B, 0.06), 0.2]], T.otra - 0.34, suelta1)] },
-    B2: { L: [ruta([[0, t => at(obj(2, t).A, 0.06)]], T.igual - 0.25, suelta2), ruta([[0, t => en(obj(3, t).P, -0.03, 0.02)]], T.salen + 0.12, suelta3), ruta([[0, t => en(obj(3, t).P, -0.05, 0.02)]], vuelve, deja)],
+    B2: { L: [ruta([[0, t => at(obj(2, t).A, 0.06)]], T.igual - 0.25, suelta2), ruta([[0, t => en(obj(3, t).P, -0.05, 0.02)]], vuelve, deja)],
       R: [ruta([[0, t => at(obj(2, t).B, 0.06)], [coge2 + 0.03, t => en(obj(2, t).P, 0.01), 0.21], [a2 + 0.02, t => at(obj(2, t).B, 0.06), 0.2]], T.igual - 0.2, suelta2), ruta([[0, t => at(obj(3, t).D, 0.05)]], T.salen + 0.06, suelta3), ruta([[0, maneral]], TB.cierra - 0.02, TB.cierra + 0.46)] },
     B3: { R: [ruta([[0, t => at(obj(3, t).A, 0.06)]], T.manguera3 - 0.2, suelta3), ruta([[0, t => at(obj(3, t).I, 0.115)]], vuelve + 0.05, deja)],
-      L: [ruta([[0, t => en(obj(3, t).P, 0.03, 0.02)], [a3 + 0.3, t => at(obj(3, t).I, 0.05)]], coge3 + 0.05, suelta3), ruta([[0, t => at(obj(3, t).I, 0.05)]], vuelve, deja)] },
+      L: [ruta([[0, t => en(obj(3, t).P, 0.03, 0.02)], [a3 + 0.16, t => at(obj(3, t).I, 0.05)]], coge3 + 0.05, suelta3), ruta([[0, t => at(obj(3, t).I, 0.05)]], vuelve, deja)] },
   };
   const mano = (q, l, t) => { for (const f of RUTAS[q][l]) { const g = f(t); if (g && g.k > 0) return g; } return null; };
   return { obj, mano, puesta, palanca, maneral, posada: { 1: T.sin + 0.75, 2: T.sin + 0.95, 3: T.sin + 1.05 }, mundo, M, tiempos: { suelta1, suelta2, suelta3, vuelve, deja } };

@@ -85,10 +85,11 @@ def chars_de(ws):
 
 class Subs:
     def __init__(self, lines, key=None, emoji=None, y=330, size=88, maxw=940, max_words=4, max_chars=21, W=1080, style='box', accent=None, stroke=7,
-                 face="black", colgantes=False):
+                 face="black", colgantes=False, min_grupo=0.0):
         """style='box': palabra clave en recuadro de selección; style='accent': palabra clave en color (accent, BGR 0-1).
         face: letra de los subtítulos («black» = Inter Black; «impact» = Impact).
-        colgantes=True: corta también tras «…» y no deja al final de un grupo una palabra suelta («y», «el», «por»…): pasa al siguiente."""
+        colgantes=True: corta también tras «…» y no deja al final de un grupo una palabra suelta («y», «el», «por»…): pasa al siguiente.
+        min_grupo: segundos que tiene que durar, como poco, lo que queda delante cuando se pasa una palabra al grupo siguiente (0 = no se mira)."""
         self.size, self.y, self.maxw, self.W = size, y, maxw, W
         self.style, self.accent, self.stroke, self.face = style, accent, stroke, face
         key = key or {}
@@ -112,8 +113,8 @@ class Subs:
                 keep = nxt is not None and w["key"] and nxt["key"]
                 if nxt is None or (not keep and (brk or len(cur) >= max_words or chars + len(nxt["w"]) > max_chars)):
                     pasa = []
-                    if colgantes and not brk and nxt is not None and len(cur) > 2 and (i + 2 == len(ws) or re.search(r"[,:;.?!…]$", nxt["w"])) and \
-                            len(cur[-1]["w"]) + len(nxt["w"]) + 2 <= max_chars:      # que la última palabra de la frase no se quede sola
+                    if colgantes and not brk and nxt is not None and len(cur) > 2 and cur[-2]["end"] - cur[0]["start"] > min_grupo and (i + 2 == len(ws) or re.search(r"[,:;.?!…]$", nxt["w"])) and \
+                            len(cur[-1]["w"]) + len(nxt["w"]) + 2 <= max_chars:      # que la última palabra de la frase no se quede sola (salvo que lo que queda delante pase como un parpadeo)
                         pasa.insert(0, cur.pop())
                     while colgantes and nxt is not None and len(cur) > 1 and norm(cur[-1]["w"]) in COLGANTES and not re.search(r"\W$", cur[-1]["w"]) and \
                             chars_de(pasa) + len(cur[-1]["w"]) + len(nxt["w"]) + 2 <= max_chars:

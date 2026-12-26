@@ -34,7 +34,7 @@ export function makeEstado(T) {
   };
   TB.a1 = TB.b1 - 0.72; TB.a2 = TB.b2 - 0.72;                      // la pieza entra primero por el lado del camión
   TB.coge1 = TB.a1 - 0.68; TB.coge2 = TB.a2 - 0.68; TB.coge3 = TB.a3 - 0.66;   // la mano deja la manguera y va a por la pieza
-  TB.h1 = TB.abre + 0.36; TB.h2 = TB.abre + 0.66; TB.h3 = TB.abre + 0.92; TB.lanza = TB.abre + 1.28;     // el frente del agua pasa por cada pieza y llega a las dos lanzas A LA VEZ
+  TB.h1 = TB.abre + 0.28; TB.h2 = TB.abre + 0.48; TB.h3 = TB.abre + 0.66; TB.lanza = TB.abre + 0.90;     // el frente del agua pasa por cada pieza y llega a las dos lanzas A LA VEZ
   TB.chorro = TB.lanza + 0.04;
   TB.apaga = Math.max(TB.chorro + 0.16, T.apagados - 0.5);         // las llamas empiezan a caer (con el tic verde de «¡Apagados!» ya no queda ninguna)
   TB.corta = T.pero2 + 0.12;                                       // las dos lanzas se cierran sin golpe
@@ -53,7 +53,7 @@ export function makeEstado(T) {
     return { p: [L.p[0] - d[0] * r, L.p[1] - d[1] * r - 0.05 * c, L.p[2] - d[2] * r], d }; };
   // los fuegos: el piso (V) y el contenedor (C) se apagan juntos en «¡Apagados!»
   S.fuegoV = t => 1 - sm(TB.apaga, T.apagados + 0.1, t); S.fuegoC = t => 1 - sm(TB.apaga - 0.06, T.apagados + 0.05, t);
-  S.vapor = t => sm(TB.chorro + 0.1, T.apagados + 0.35, t) * (1 - 0.72 * sm(T.manguera, T.presion, t)) * (1 - 0.6 * sm(T.con, T.elite, t));        // vapor blanco: estalla al apagar y va clareando
+  S.vapor = t => sm(TB.chorro + 0.28, T.apagados + 0.35, t) * (1 - 0.72 * sm(T.manguera, T.presion, t)) * (1 - 0.6 * sm(T.con, T.elite, t));        // vapor blanco: estalla al apagar y va clareando
   S.quemado = t => sm(TB.apaga, T.apagados + 0.5, t);
   S.mojado = t => sm(TB.h1, TB.h1 + 1.6, t);                        // aluminio y asfalto mojados alrededor de las piezas
   // la vertical, llena: rayos X (la columna de agua se enciende de abajo arriba) y el empuje sobre el racor

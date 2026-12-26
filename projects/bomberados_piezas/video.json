@@ -33,7 +33,9 @@
   "baja": 58,
   "tam": 186
  },
- "supermuestreo": 1,
+ "subs_palabras": 5,
+ "subs_min": 0.35,
+ "supermuestreo": 2,
  "calidad": {
   "crf": 18,
   "maxrate": "10M",

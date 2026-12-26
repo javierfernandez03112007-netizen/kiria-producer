@@ -169,7 +169,7 @@ export async function makeLinea(THREE, R, ctx) {
     const L = largo0[n], q = n === 'der' ? (x => (x < X.izq ? x - X.izq : (x - X.izq) * L / (largo0.izq + largo0.izqB)))(avance(t)) : avance(t) - X[n]; const F = n === 'der' && t > TB.lanza ? L + (avance(t) - X.izq - largo0.izq - largo0.izqB) : q;
     return { F, P: F <= seca ? 0 : F >= L + plena ? 1 : ola(F, { ancho: 1.1 }), ini: sm(-0.1, 0.7, F), fin: sm(L - 0.3, L + 0.8, F) };
   }
-  const FZ = { m70: 1.25, m45: 1.6, m45b: 1.6, izq: 1.35, der: 1.15, izqB: 0.6 }; let lejosK = 0;                                             // la sacudida de cada una
+  const FZ = { m70: 1.25, m45: 1.05, m45b: 1.05, izq: 1.35, der: 1.15, izqB: 0.6 }; let lejosK = 0;                                             // la sacudida de cada una
   // en los planos de dron, lo que ya tiene agua se engorda un poco (a 30 m la de 45 mide 3 píxeles): nada junto a los racores, en la barandilla ni en las manos de los lanceros
   const GORDA = 0.30, COLA = { m70: 0.25, m45: 0.25, m45b: 0.25, izq: 1.4, der: 1.9 };
   function engorda(m, n) {
@@ -286,7 +286,7 @@ export async function makeLinea(THREE, R, ctx) {
     return (t, cam) => {
       const k = S.rayos(t); if (k <= 0.001 || !cam) { o.visible = false; m.columna(0); return; } m.columna(1, t - T.llena); m.halo.visible = false; m.U.uCol.value = k;
       const { C, T: D, s_ } = m, sT = m.U.uTop.value, Lc = m.U.uLc.value, pie = C.findIndex(c => c.y > ACERA.y + 0.6), Lv = Lc - s_[pie], n = S.columna(t), alto = n < 0.3 ? (Lc - Lv) * n / 0.3 : Lc - Lv + Lv * (n - 0.3) / 0.7, niv = Lc - alto - 0.02; m.U.uNiv.value = Math.max(niv, 0.005);      // el nivel, en metros desde la barandilla: sube deprisa por el suelo y se ve trepar por la fachada
-      let w = 0, X = 0, Y = 0, i = 0; for (; i < NS && s_[i] <= sT + 0.001; i++) { v.copy(C[i]).project(cam); const x = v.x * 540, y = v.y * 960; if (i) w += Math.hypot(x - X, y - Y); X = x; Y = y; const c = C[i].toArray(), d = D[i].toArray(); for (let q = 0; q < 2; q++) { const j = i * 2 + q; A.position[0].set(c, j * 3); A.aT[0].set(d, j * 3); A.aQ[0].set([q ? 1 : -1, sT - s_[i], w], j * 3); } }
+      let w = 0, X = 0, Y = 0, i = 0; for (; i < NS && s_[i] <= sT + 0.001; i++) { v.copy(C[i]).project(cam); const x = v.x * 540, y = v.y * 960; if (i && s_[i] > 0.07) w += Math.hypot(x - X, y - Y); X = x; Y = y; const c = C[i].toArray(), d = D[i].toArray(); for (let q = 0; q < 2; q++) { const j = i * 2 + q; A.position[0].set(c, j * 3); A.aT[0].set(d, j * 3); A.aQ[0].set([q ? 1 : -1, sT - s_[i], w], j * 3); } }
       g.setDrawRange(0, Math.max(0, i - 1) * 6); for (const q in A) g.attributes[q].needsUpdate = true;
       U.uK.value = k; U.uNiv.value = niv; U.uT.value = t - T.llena; U.uFase.value = ((t - T.presion) * 2.5) % 64; const e = S.empuje(t), ya = t > T.bloquea + 0.05; U.uFr.value = ya ? 1e3 : Lc * e * 1.02; U.uF.value = ya ? 1 : sm(0, 0.08, e); o.visible = true;
     };

@@ -68,7 +68,7 @@ def sfx_track(path):
     TB = N(b1=T.reduccion + 0.04, b2=T.adaptador + 0.04, a3=T.una + 0.04, b3=T.dos2 + 0.04, b3d=T.dos2 + 0.13, choca1=T.noeng + 0.03, choca2=T.enganchan + 0.16, nombre3=T.bifurcacion - 0.02,
            abre=T.agua + 0.06, cierra=T.manguera - 0.05, tiron1=T.nosuelta + 0.05, tiron2=T.suelta + 0.1, cartel=T.elite - 0.2, clava=T.precio + 0.08)
     TB.update(a1=TB.b1 - 0.72, a2=TB.b2 - 0.72)
-    TB.update(coge1=TB.a1 - 0.68, coge2=TB.a2 - 0.68, coge3=TB.a3 - 0.66, h1=TB.abre + 0.36, h2=TB.abre + 0.66, h3=TB.abre + 0.92, lanza=TB.abre + 1.28)
+    TB.update(coge1=TB.a1 - 0.68, coge2=TB.a2 - 0.68, coge3=TB.a3 - 0.66, h1=TB.abre + 0.28, h2=TB.abre + 0.48, h3=TB.abre + 0.66, lanza=TB.abre + 0.90)
     TB.update(chorro=TB.lanza + 0.04, corta=T.pero2 + 0.12)
     TB.update(apaga=max(TB.chorro + 0.16, T.apagados - 0.34))
     EST, SIT, GES = js("estado.js"), js("sitios.js"), js("gestos.js")
@@ -179,7 +179,7 @@ def sfx_track(path):
     s_bomba = e3(pr(tk, TB.abre - 0.06, d_bomba)) * (1 - e3(pr(tk, TB.cierra - 0.1, 0.5)))
     s_chorro = lambda t: eO(pr(t, TB.chorro, 0.3)) * (1 - e3(pr(t, TB.corta, d_corta)))  # noqa: E731
     s_fV, s_fC = 1 - sm(TB.apaga, T.apagados + 0.32, tk), 1 - sm(TB.apaga - 0.06, T.apagados + 0.26, tk)
-    s_vapor = sm(TB.chorro + 0.1, T.apagados + 0.35, tk) * (1 - 0.72 * sm(T.manguera, T.presion, tk)) * (1 - 0.6 * sm(T.con, T.elite, tk))
+    s_vapor = sm(TB.chorro + 0.28, T.apagados + 0.35, tk) * (1 - 0.72 * sm(T.manguera, T.presion, tk)) * (1 - 0.6 * sm(T.con, T.elite, tk))
     vueltas = tarda(s_bomba, 0.30, 0.55)                                                             # 0 al ralentí, 1 dando presión
     P = hermite(CAM, tk)
     lejos = lambda q: np.sqrt(((P - np.asarray(q, float)) ** 2).sum(1))  # noqa: E731   metros de la cámara a un punto
@@ -537,7 +537,7 @@ def sfx_track(path):
     clac(TB.a3, 45, "CLAC a3 (bifurcación, entrada)", -20.5, None, False, 0.0, 0.1, 5)
     clac(TB.b3, 25, "CLAC b3 (salida izquierda): SOL", -19, DO * 1.4983, True, -0.45, 0.1, 6, 0.30)
     clac(TB.b3d, 25, "CLAC b3d (salida derecha)", -19, DO * 2 * 1.4983, True, 0.45, 0.075, 7, 0.34)
-    for i, q in enumerate((TB.b1 + 0.60, TB.b2 + 0.60, TB.a3 + 0.29)):                                  # y la deja en el asfalto
+    for i, q in enumerate((TB.b1 + 0.84, TB.b2 + 0.82, TB.a3 + 0.29)):                                  # y la deja en el asfalto
         put(modos(0.3, [(196, 1, 0.030), (372, 0.8, 0.022), (690, 0.5, 0.014), (1450, 0.25, 0.010)], 10 + i) + 0.2 * chas(0.3, 0.002, 10 + i, 4), q, -31.5, 0.3, 0.001, 0.12, n=f"posada la pieza {i + 1}", e=0.15)
     put(bom(0.4, 120, 58, 0.07, 1.6), TB.nombre3, -28, 0.4, 0.002, 0.15, n="cae el nombre: bifurcación")
 
@@ -595,18 +595,19 @@ def sfx_track(path):
     x += 0.5 * pan(chasca(L, 260, 268, (240, 1300), (0.002, 0.009), 0.3, 0.8, k=kc[(np.arange(N2) / SR * 200).astype(int)]).mean(1), 0.5)
     pista["agua"] += x * (dB(-31.3) * al(kc * kd))[:, None]
     # «¡APAGADOS!»: el vapor estalla en cuanto el agua toca el fuego y se va; las brasas chisporrotean y se callan
-    q = TB.chorro + 0.17
+    q = TB.chorro + 0.34                  # lo que tarda el agua en llegar
     d = 1.5
     t = _t(d)
     put(color(d, [(250, -26), (700, -8), (1600, -1), (3500, 0), (7000, -1), (11000, -5), (16000, -16)], 270, junto=0.15) * (cl(t / 0.05) ** 1.5 * np.exp(-np.maximum(0, t - 0.1) / 0.42) * lento(d, 10, 271, 0.25))[:, None], q, -23.5, d, 0.004, 0.5, "agua", n="el agua toca el fuego: vapor")
     kv = s_vapor ** 1.6 * (0.35 + 0.65 * np.exp(-np.maximum(0, tk - T.apagados - 0.35) / 1.1))
     x = color(L, [(300, -34), (800, -17), (1600, -8), (3400, -2), (6000, 0), (9500, -1), (13000, -6), (17000, -18)], 272) * lento(L, 2.2, 273, 0.35)[:, None] + granos(carga("vapor"), L, 274) * 0.5
     pista["agua"] += x * (dB(-29) * al(kv * (18 / np.maximum(9, d_piso)) ** 0.4))[:, None]
-    ks = sm(TB.chorro + 0.12, TB.apaga + 0.1, tk) * np.exp(-np.maximum(0, tk - T.apagados - 0.15) / 0.75)
+    ks = sm(TB.chorro + 0.30, TB.chorro + 0.50, tk) * np.exp(-np.maximum(0, tk - T.apagados - 0.15) / 0.75)
     x = chasca(L, 330, 276, (1800, 9000), (0.0006, 0.005), 0.9, 0.35, 1.6, k=ks[(np.arange(N2) / SR * 200).astype(int)])
     pista["agua"] += np.tanh(x / 5) * 5 * (dB(-24) * al(np.sqrt(ks)))[:, None] * 0.5
     x = barrido(2.2, 5200 * 2 ** (-2.2 * _t(2.2) / 2.2), 0.9, 278, 2) * (cl(_t(2.2) / 0.25) * np.exp(-np.maximum(0, _t(2.2) - 0.3) / 0.75))[:, None]
     put(x, T.apagados + 0.05, -24, 2.2, 0.05, 0.6, "agua", n="apagados: el vapor se va")
+    put(marimba(DO, 0.6, 0.2) + marimba(DO * 1.4983, 0.6, 0.2), T.apagados + 0.02, -28, 0.6, 0.001, 0.25, n="apagados: los dos ✔", e=0.4)
     # unos pocos vecinos aplauden, lejos: cada uno con su mano y su ritmo
     rg = np.random.default_rng(33)
     d = max(1.6, T.vertical + 0.25 - T.apagados - 0.45)
@@ -656,7 +657,7 @@ def sfx_track(path):
 
     # ------------------------------------------------------------ 6 · LA VERTICAL: dos tirones que no pueden, la columna que se llena, la presión y el cerrojo
     CHIRRIA = modos(0.09, [(188, 1, 0.016), (302, 0.6, 0.012), (640, 0.45, 0.009), (1130, 0.45, 0.007), (1870, 0.45, 0.006), (2740, 0.5, 0.005), (4600, 0.5, 0.004), (6900, 0.35, 0.003)], 60)
-    for i, (q, D, lu) in enumerate(((TB.tiron1, d_tira[0], -26.5), (TB.tiron2, d_tira[1], -23))):
+    for i, (q, D, lu) in enumerate(((TB.tiron1, d_tira[0], -31), (TB.tiron2, d_tira[1], -23))):
         s, pre = D * 0.5 ** (1 / 0.6), 0.07 + 0.03 * i                                               # sube hasta «s» y no hay más
         d = s + pre
         t = _t(d)
@@ -700,6 +701,12 @@ def sfx_track(path):
         put(campana(f, 0.6, 0.35), q + 0.05, -26, 0.55, 0.002, 0.3, p=-0.2, n=f"letra {w}", en=q + 0.05, e=0.4)
     put(campana(2 * DO * 1.6818, 0.5, 0.3), T.comenta - 0.02, -27, 0.45, 0.002, 0.2, p=-0.05, n="Comenta: aviso", e=0.4)
     put(campana(4 * DO * 1.26, 0.9, 0.3), T.comenta + 0.09, -24.5, 0.85, 0.002, 0.45, p=0.05, e=0.5)
+    d = 0.45                              # el dron se va deprisa al mupi
+    t = _t(d)
+    put(barrido(d, 400 * 4 ** (t / d), 0.7, 345) * np.sin(np.pi * t / d), T.comenta + 0.62, -27, d, 0.03, 0.08, n="el dron barre hacia el mupi", en=T.comenta + 0.62)
+    d = 0.33                              # «TODO EL TEMARIO» se enciende de izquierda a derecha
+    t = _t(d)
+    put(pan(barrido(d, 1200 * 4 ** (t / d), 0.6, 336) * np.sin(np.pi * t / d), 1.6 * t / d - 0.8), T.todo - 0.06, -31, d, 0.02, 0.05, n="se enciende TODO EL TEMARIO", en=T.todo - 0.06)
     # el mupi: el motorcillo del rollo sigue la velocidad del cartel y el cartel da en su tope
     d = d_cartel
     t = _t(d)
@@ -735,14 +742,19 @@ def sfx_track(path):
     # «¡Mándaselo!»: aire que sale volando y una campanita que llega
     d = 0.42
     t = _t(d)
-    put(pan(barrido(d, 520 * 7 ** (t / d), 0.65, 340) * np.sin(np.pi * (t / d) ** 0.8) ** 1.4, -0.1 + 0.8 * t / d), T.mandaselo - 0.10, -24.5, d, 0.03, 0.1, n="Mándaselo: aire", en=T.mandaselo - 0.10)
-    put(campana(4 * DO * 0.7492, 0.5, 0.3), T.mandaselo + 0.13, -27, 0.45, 0.002, 0.2, p=0.25, e=0.5)
-    put(campana(4 * DO, 1.0, 0.8), T.mandaselo + 0.22, -23, 0.95, 0.002, 0.45, p=0.4, n="Mándaselo: campanita", e=0.6)
-    # el último medio segundo: el fuego coge aire hacia atrás… y el vídeo vuelve a empezar con su llamarada
-    d = 0.58
+    put(pan(barrido(d, 520 * 7 ** (t / d), 0.65, 340) * np.sin(np.pi * (t / d) ** 0.8) ** 1.4, -0.1 + 0.8 * t / d), T.mandaselo + 0.01, -24.5, d, 0.03, 0.1, n="Mándaselo: aire", en=T.mandaselo + 0.01)
+    put(campana(4 * DO * 0.7492, 0.5, 0.3), T.mandaselo + 0.12, -27, 0.45, 0.002, 0.2, p=0.25, e=0.5)
+    put(campana(4 * DO, 1.0, 0.8), T.mandaselo + 0.24, -23, 0.95, 0.002, 0.45, p=0.4, n="Mándaselo: campanita", e=0.6)
+    d = 0.34                                                                                         # la placa baja de la fachada a la calzada y se posa; salen las otras dos
     t = _t(d)
-    x = color(d, [(40, -14), (110, 0), (260, 0), (600, -8), (1500, -20), (4000, -34)], 350, junto=0.4) * (0.75 * np.exp((t - d) / 0.17))[:, None] + barrido(d, 240 * 9 ** (t / d) ** 1.5, 0.8, 351, 2) * (0.55 * np.exp((t - d) / 0.14))[:, None]
-    x += chasca(d, 160, 352, (1600, 8000)) * (0.30 * np.exp((t - d) / 0.16))[:, None] + est(bom(d, 150, 58, 0.25)[::-1]) * 0.5
+    put(pan(barrido(d, 1500 * 0.3 ** (t / d), 0.7, 341) * np.sin(np.pi * (t / d) ** 1.3) ** 1.3, 0.05), T.mandaselo + 0.58, -31, d, 0.03, 0.08, n="Mándaselo: baja la placa", en=T.mandaselo + 0.58)
+    put(campana(2 * DO * 1.4983, 0.5, 0.3), T.mandaselo + 0.86, -31, 0.45, 0.002, 0.2, p=-0.1, n="sale la placa de Élite", e=0.4)
+    put(campana(2 * DO * 1.6818, 0.6, 0.35), T.contigo + 0.04, -26, 0.55, 0.002, 0.25, p=0.05, n="¿con cuál la vacías?: aviso", e=0.5)
+    # el último segundo: el fuego coge aire hacia atrás… y el vídeo vuelve a empezar con su llamarada
+    d = 1.0
+    t = _t(d)
+    x = color(d, [(40, -14), (110, 0), (260, 0), (600, -8), (1500, -20), (4000, -34)], 350, junto=0.4) * (0.75 * np.exp((t - d) / 0.30))[:, None] + barrido(d, 240 * 9 ** (t / d) ** 1.5, 0.8, 351, 2) * (0.55 * np.exp((t - d) / 0.26))[:, None]
+    x += chasca(d, 160, 352, (1600, 8000)) * (0.30 * np.exp((t - d) / 0.28))[:, None] + est(bom(d, 150, 58, 0.25)[::-1]) * 0.5
     put(x, FIN - d, -20, d, 0.05, 0.006, "fuego", n="coge aire: enlaza con el principio", en=FIN - d)
     # el aire del dron: sube y se aclara con la velocidad de la cámara, así que cuadra con cualquier retoque de la toma
     pista["calle"] += barrido(L, al(250 * 2 ** cl(vel / 5.5, 0, 2.6)), 0.75, 151, 2) * al(dB(-38.5) * cl(vel / 8, 0, 1.7) ** 1.6)[:, None]
