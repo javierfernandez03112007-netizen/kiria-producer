@@ -1,0 +1,8 @@
+De aquí salen web/fuego_masas.webp y web/fuego_masas_v.webp (las llamas grandes: el muro continuo y los árboles ardiendo enteros).
+NO hace falta para renderizar; solo si se quiere otro fuego. Necesita numpy, scipy y opencv.
+
+  cd hornear_fuego
+  python3 nuevas.py M T1 T2      # simula el muro (M) y las dos torres (T1, T2): deja M.npz, T1.npz, T2.npz y una hoja .jpg de cada una (unos 4-5 min cada una, se pueden lanzar a la vez; los .npz pesan 134 MB: no se suben)
+  python3 empaca2.py 78          # los empaqueta en ../web/fuego_masas.webp (calidad 78) y ../web/fuego_masas_v.webp (velocidades, para fundir entre fotogramas)
+
+La bola de fuego y el hilo (fuego_bola*.webp, fuego_hilo.webp) salen de web/fuego_hornear.py.

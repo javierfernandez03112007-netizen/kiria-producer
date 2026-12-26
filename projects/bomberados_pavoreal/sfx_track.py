@@ -86,9 +86,9 @@ def sfx_track(path):
         x = cl(x)
         return 1 + (c + 1) * (x - 1) ** 3 + c * (x - 1) ** 2
     antes = TB.abre - 0.2
-    s_agua = lambda t: np.where(t < antes, 1 - e3(pr(t, TB.reb0 + 0.05, 0.62)), e3(pr(t, TB.abre, 0.3))) * (1 - e3(pr(t, TB.corta, 0.6)))  # noqa: E731
-    s_abre = lambda t: np.where(t < antes, 1 - e3(pr(t, TB.reb0, 0.55)), bk(pr(t, TB.abre + 0.08, 0.95)))  # noqa: E731
-    s_fuego1 = lambda t: 1 - 0.95 * sm(T.es - 0.15, TB.f2 + 0.35, t)  # noqa: E731
+    s_agua = lambda t: np.where(t < antes, 1 - e3(pr(t, TB.reb0 + 0.08, 0.7)), e3(pr(t, TB.abre, 0.3))) * (1 - e3(pr(t, TB.corta, 0.6)))  # noqa: E731
+    s_abre = lambda t: np.where(t < antes, 1 - e3(pr(t, TB.reb0 + 0.02, 0.64)), bk(pr(t, TB.abre + 0.08, 0.95)))  # noqa: E731
+    s_fuego1 = lambda t: 1 - 0.5 * sm(T.alias, T.acortinador, t) - 0.5 * sm(T.es - 0.1, TB.f2 + 0.2, t)  # noqa: E731
 
     def camara(t):                        # el mismo Hermite que pavoreal_real.js (solo la posición)
         kt, kp = np.array([q[0] for q in CAM]), np.stack([q[1] for q in CAM])
@@ -438,7 +438,7 @@ def sfx_track(path):
     for i in range(5):
         put(tono(0.1, (620 + 700 * rg.random()) * (1 + 0.6 * cl(_t(0.1) / 0.04)), 0.018, (1, 0.1)), TB.corta + 0.36 + 0.9 * rg.random(), -40 - i, 0.1, 0.003, 0.04, p=1.2 * rg.random() - 0.6)
     # la pavesa que cruza hacia el matorral: una mecha que se acerca
-    q = T.mismo - 0.55
+    q = T.acortinador + 0.3
     d = max(0.6, TB.f2 - q)
     t = _t(d)
     put(pan(color(d, [(1200, -30), (3500, 0), (8000, 0), (14000, -14)], 181, 1)[:, 0] * lento(d, 30, 182, 0.6) * (t / d) ** 2.2, -0.35 + 0.25 * t / d), q, -31, d, 0.1, 0.05)
@@ -451,7 +451,7 @@ def sfx_track(path):
         pop(q - 0.04, 0.95, -31)
     pop(T.comenta - 0.08, 1.3, -26)
     pop(T.elite - 0.04, 0.7, -28)
-    pop(T.todo - 0.06, 1.0)
+    put(pan(barrido(0.42, 420 * 4 ** (_t(0.42) / 0.42), 0.7, 184) * np.sin(np.pi * _t(0.42) / 0.42) ** 1.4, -0.2), TB.gira - 0.42, -33, 0.42, 0.04, 0.04)   # la placa ÉLITE BOMBEROS vuela a su lama
     # el poste: las lamas se dan la vuelta, los números corren y se frenan, y la campanita de la caja
     lam = [(float(a), float(b)) for a, b in re.findall(r"\bd: ([\d.]+), dur: ([\d.]+)", js("gasolinera_poste.js"))]
     if not lam:
@@ -482,6 +482,13 @@ def sfx_track(path):
     put(campana(MI["b5"], 0.4, 0.2), T.mandaselo + 0.10, -29, 0.4, 0.004, 0.2, p=0.2)
     put(campana(MI["e6"], 0.7, 0.2), T.mandaselo + 0.18, -27, 0.7, 0.004, 0.35, p=0.35)
     pop(T.mandaselo - 0.06, 0.85, -29)
+    # contigo: el móvil salta de TÚ a TU COMPAÑERO (rotulos.js: sale en contigo − 0,1, tarda 0,62 s y vuelve a salir a los 0,85 s)
+    pop(T.contigo - 0.28, 1.1, -31)
+    for i in range(2):
+        q, d = T.contigo - 0.1 + 0.85 * i, 0.5
+        if q + 0.62 < END - 0.1:
+            put(pan(barrido(d, 600 * 3 ** (_t(d) / d), 0.6, 205 + i) * np.sin(np.pi * _t(d) / d) ** 1.3, -0.15 + 0.4 * _t(d) / d), q + 0.06, -33, d, 0.04, 0.06)
+            put(campana(MI["gs6"], 0.5, 0.2), q + 0.6, -31, 0.5, 0.004, 0.25, p=0.25)
     # el aire del dron: sube y se aclara con la velocidad de la cámara, así que cuadra con cualquier retoque de la toma
     vel = np.linalg.norm(np.gradient(P, 1 / 200, axis=0), axis=1)
     vel = np.convolve(np.pad(vel, 20, "edge"), np.hanning(41) / 20, "same")[20:-20]

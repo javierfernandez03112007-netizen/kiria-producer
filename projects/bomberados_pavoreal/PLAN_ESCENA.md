@@ -1,5 +1,7 @@
 # «¿Un pavo real?» — plan de la escena (contrato de los módulos)
 
+> **Las posiciones que valen son las de `web/sitios.js` y los tiempos los de `web/estado.js`**: las de este plan son las del primer borrador (el camión, TÚ y las letras se han movido después).
+
 Ficha de Adrián (LUNES 28, VIDEO 1): «¿Sabes lo que es? Pavo real. También llamado formador de cortina, hidroshield o acortinador. Se emplea
 como protección, se coloca en el suelo y forma un abanico de protección 180º». Guion en `script.txt`. **Nada que no esté en la ficha se dice ni se rotula.**
 

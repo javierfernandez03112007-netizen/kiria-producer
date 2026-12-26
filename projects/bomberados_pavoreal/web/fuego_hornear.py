@@ -1,4 +1,4 @@
-# FUEGO_HORNEAR.PY — hornea los libros de fotogramas que lee fuego.js (fuego_llamas*, fuego_bola*, fuego_hilo .webp). NO hace falta para renderizar:
+# FUEGO_HORNEAR.PY — hornea los libros de fotogramas que lee fuego.js (fuego_bola*, fuego_hilo .webp; las llamas grandes salen ahora de ../hornear_fuego). NO hace falta para renderizar:
 # solo si se quiere otro fuego.  python3 fuego_hornear.py CARPETA_DE_TRABAJO [calidad]   (unos 3 min; necesita numpy, scipy y opencv; escribe los .webp junto a este archivo)
 # Simulación 2D de llamas: fluido incompresible con flotación, «coordenada de reacción» Y (1 al nacer, se gasta a ritmo constante; hay llama donde Y > 0) y hollín S.
 import numpy as np, cv2, sys, time, os
