@@ -49,7 +49,7 @@ def hacer():
     # un subtítulo no puede seguir puesto cuando entra el siguiente en la otra posición
     ini = sorted(c['t0'] for s in r.values() for c in s.chunks)
     for s in r.values():
-        for c in s.chunks: c['t1'] = min([c['t1']] + [t for t in ini if t > c['t0'] + .01]); c['t1'] = min(c['t1'], D['miras'] - .15)          # el asiento vacío con el cinturón puesto se ve limpio, y la pregunta también
+        for c in s.chunks: c['t1'] = min([c['t1']] + [t for t in ini if t > c['t0'] + .01]); c['t1'] = min(c['t1'], D['miras'] - .42)          # la última mirada (ella, el asiento vacío con el cinturón puesto y la pregunta) se ve limpia
         for c in s.chunks:
             if c['words'][-1]['end'] > D['clic'] - 1.6 and c['words'][-1]['end'] < D['clic']: c['t1'] = min(c['t1'], D['clic'] - .22)      # el clic se ve limpio
     return r

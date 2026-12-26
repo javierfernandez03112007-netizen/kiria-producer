@@ -38,7 +38,8 @@ Es geometría de verdad sentada en el asiento de verdad, con las mismas luces se
    Dibujos: `lucia.py fantasma` (`g0` sentada vista desde tu sitio, `g1` tras el asiento de al lado) y `lucia.py rayo … d` (vuelta hacia su ventanilla).
 - **Junto a la carretera**: primer segundo (`figura`, en el montaje) y arcén del 37 s (`ARCEN` en `web/carretera.js`: `pie0.png` translúcido, con luz de faros, niebla y reflejo en el asfalto). **El limpia
   hace de cortina**: pasa la escobilla (fotograma 1166) y ya no está.
-- **La última mirada**: se la intuye al llegar la cabeza (≈ 10 fotogramas) y el relámpago enseña el asiento vacío con el cinturón cerrado. Es lo que más miedo da y no sale ella.
+- **La última mirada**: se la intuye al llegar la cabeza (≈ 10 fotogramas) y el relámpago enseña el asiento vacío con el cinturón cerrado. Es lo que más miedo da y no sale ella. Se probó otro
+  destello al volver la cabeza y se quitó: corrido por el giro, solo se veía la manga blanca, como una mancha.
 - **Pregunta A/B**: `pantallas.pregunta` (letras de 116 px en la pantalla del coche, dos botones que se encienden por turnos; `preg`, `op_a`, `op_b`, `brillo` en `linea.py`); la luz del coche va
   detrás (azul/rojo) y el sonido también (motor/intermitente). 3,6 s para leerla y contestar. Al cambiar de letrero, primero se apaga el de antes.
 - **Repartir trozos**: máximo 4 procesos. El 25-12 se lanzaron miles por confundir «procesos» con «número de trozo» y la máquina se quedó bloqueada 6 minutos; `out/trozos_obrero.sh` ya no deja pasar de 4.

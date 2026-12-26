@@ -229,9 +229,9 @@ def luz_cojin(v, p, ry):
 # ---------------------------------------------------------------- LUCÍA, UN FANTASMA (Javi, 26-12). Si miras de frente al asiento, no hay nadie. Solo está mientras giras la cabeza: translúcida,
 # en el espejo aún pequeño, en un borde o al fondo; dura medio segundo y nunca mira. (dibujo de out/lucia, empieza, entera, se va, ya no está, cuánto se ve[, tamaño en el espejo: la segunda vez, más cerca])
 LU = os.path.join(RAIZ, 'out', 'lucia'); _DI = {}; _RF = {}
-_g0, _v0 = round(D['giro'] * FPS), round(D['vuelves'] * FPS)
+_g0 = round(D['giro'] * FPS)
 ESPEJO = [('r_a', 198, 203, 215, 227, .62, .42), ('r_d', 747, 752, 763, 775, .66, .60), ('r_a', 1500, 1504, 1507, 1514, .70, .46)]                         # llegas al espejo y alguien duerme detrás · vuelves a mirar y mira por su ventanilla · te vas, y ahí está, abrochada
-VIVO = [('g1', 1000, 1010, 1015, 1025, .60), ('g0', _g0 + 13, _g0 + 18, _g0 + 21, _g0 + 28, .62), ('g1', _v0 - 1, _v0 + 1, _v0 + 5, _v0 + 9, .44)]          # «No te gires» · la última mirada · al volver, un poco más cerca
+VIVO = [('g1', 1000, 1010, 1015, 1025, .60), ('g0', _g0 + 13, _g0 + 18, _g0 + 21, _g0 + 28, .62)]          # «No te gires» · la última mirada (y el relámpago enseña el asiento vacío)
 def dibujo(n):
     if n not in _DI:
         while len(_DI) > 4: _DI.pop(next(iter(_DI)))

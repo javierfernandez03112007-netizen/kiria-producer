@@ -39,7 +39,8 @@ Historia y personaje inventados, hechos por ordenador. Voz de IA.
 - Vídeo: out/asiento_trasero_1.mp4 (58 s, 1080 × 1920, 30 fps). Voz de Javi (ElevenLabs «Danny»), a su velocidad, con las pausas del guion. Sin cartelas ni publicidad.
 - Una sola toma: la cámara son los ojos de quien conduce. El espejo se «abre» y acabas dentro sin ningún corte.
 - Dónde se la intuye (para contestar comentarios sin desvelar nada): 0 s junto al quitamiedos · 7 s en el espejo, al llegar la vista · 25 s otra vez en el espejo, más cerca · 33 s detrás del
-  asiento de al lado, en el borde · 36–38 s al fondo, en el arcén · 50 s en el espejo, al irse los ojos · 52 s sentada, justo antes del relámpago (y al volver la cabeza, un instante).
+  asiento de al lado, en el borde · 36–38 s al fondo, en el arcén · 50 s en el espejo, al irse los ojos · 52 s sentada, justo antes del relámpago.
 - El voto: el capítulo 2 está escrito para la B; si gana la A solo cambian dos frases (voz/cap2_si_gana_A.txt).
+- La pregunta sale escrita en la pantalla del coche, sin voz. Si se quiere dicha por el narrador: voz/pregunta_cap1.txt.
 - PISTA que no hay que contar: al principio y al final son tus párpados, te estás durmiendo.
 - Al publicar, marcar la casilla de contenido hecho con IA (voz sintética y escena realista por ordenador).

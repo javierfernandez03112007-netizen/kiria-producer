@@ -103,14 +103,14 @@ def musica():
     a, b = CLIC + .75, RF; k = np.linspace(0, 1, int((b - a) * SR)); pon(cuerda(36.7, a, b, 1.5, .2, 380), a, [(a, 0), (a + 1.2, .8), (b - .5, 1.5), (b - .02, 2.2), (b, 0)])
     for r, q in ((1., .34), (1.0595, .30), (1.189, .24), (1.335, .20)): pon(cuerda(293.7 * r * 2 ** (k ** 2.6 * 14 / 12), a, b, q, 2.2, 5200), a, [(a, 0), (S[29] + .6, .20), (S[29] + 1.6, .60), (b - .35, 1.5), (b - .02, 2.5), (b, 0)])
     a, b = PREG - .35, CIERRA + .30
-    for f, q in ((55., 1.1), (82.4, .55), (155.6, .26), (311.1, .13), (622.3, .07), (659.3, .06)): pon(cuerda(f, a, b, q, .5 if f < 200 else 1.6, 420 if f < 100 else 3600), a, [(a, 0), (a + .7, .7), (b - .8, 1.35), (b - .25, 1.6), (b, 0)])
+    for f, q in ((55., 1.4), (82.4, .75), (155.6, .40), (311.1, .22), (622.3, .13), (659.3, .11)): pon(cuerda(f, a, b, q, .5 if f < 200 else 1.6, 420 if f < 100 else 3600), a, [(a, 0), (a + .7, .7), (b - .8, 1.35), (b - .25, 1.6), (b, 0)])
     lat = np.zeros((N, 2)); t = CALLA + 1.0; p = 1.02                    # el corazón, cuando ya no se oye nada
     while t < CLIC - .75:
         for dt, g_ in ((0, 1.), (.17, .62)): n = int(.28 * SR); q = np.arange(n) / SR; poner(lat, np.sin(2 * np.pi * (46 * q + 34 * .045 * (1 - np.exp(-q / .045)))) * np.exp(-q / .075) * np.minimum(1, q / .004), t + dt, g_)
         t += p; p = max(.74, p * .965)
     t = VUELVES + .30; p = .88                                # y otra vez mientras decides, cada vez más deprisa
     while t < CIERRA + .1:
-        for dt, g_ in ((0, 1.), (.16, .62)): n = int(.28 * SR); q = np.arange(n) / SR; poner(lat, np.sin(2 * np.pi * (46 * q + 34 * .045 * (1 - np.exp(-q / .045)))) * np.exp(-q / .075) * np.minimum(1, q / .004), t + dt, g_ * 1.05)
+        for dt, g_ in ((0, 1.), (.16, .62)): n = int(.28 * SR); q = np.arange(n) / SR; poner(lat, np.sin(2 * np.pi * (46 * q + 34 * .045 * (1 - np.exp(-q / .045)))) * np.exp(-q / .075) * np.minimum(1, q / .004), t + dt, g_ * 1.35)
         t += p; p = max(.52, p * .925)
     return o * .125, lat * .30 * env(T, [(CALLA, .2), (S[25], .7), (S[28], 1.), (CLIC, 1.)])[:, None]
 
@@ -170,7 +170,7 @@ def lucia():
     o = np.zeros((N, 2)); at = np.zeros((N, 2)); al = lambda d, f0, f1: bp(ruido(int(d * SR)), f0, f1, 1) * np.sin(np.pi * np.linspace(0, 1, int(d * SR))) ** 1.6
     # junto al quitamiedos: todo sube del revés hasta el parpadeo… y se corta
     x = zarpazo(.31, 560, .004, .13, .4)[::-1]; poner(o, x, 0., .52); n = int(.5 * SR); q = np.arange(n) / SR; poner(o, np.sin(2 * np.pi * (38 * q + 40 * .05 * (1 - np.exp(-q / .05)))) * np.exp(-q / .13) * np.minimum(1, q / .004), .305, .50)
-    for a, d, g in ((198 / FPS, 1.05, .26), (747 / FPS, 1.0, .34), (1000 / FPS, .95, .36), (1499 / FPS, .62, .40), (GIRO + .38, RF - GIRO - .36, .42), (VUELVES - .04, .42, .36)): poner(at, roce(d, g, .03), a)
+    for a, d, g in ((198 / FPS, 1.05, .26), (747 / FPS, 1.0, .34), (1000 / FPS, .95, .36), (1499 / FPS, .62, .40), (GIRO + .38, RF - GIRO - .36, .42)): poner(at, roce(d, g, .03), a)
     # al fondo, en el arcén: una nota que crece mientras te acercas y, al pasar la escobilla (1166), nada
     n = int((ADIOS - 36.2) * SR); q = np.linspace(0, 1, n); tt = np.arange(n) / SR; poner(o, sum(np.sin(2 * np.pi * f * tt * (1 + .012 * q) + f) for f in (988, 1047, 1480, 1568)) * q ** 2.4 * (.75 + .25 * np.sin(2 * np.pi * 7.5 * tt)) * np.minimum(1, (1 - q) * n / SR / .006) * .25, 36.2, .12); m = int(.45 * SR); q = np.arange(m) / SR; poner(o, np.sin(2 * np.pi * (34 * q + 46 * .05 * (1 - np.exp(-q / .05)))) * np.exp(-q / .13) * np.minimum(1, q / .003), ADIOS, .32)
     for t0, d, g in ((44.7, 1.35, .13), (46.75, 1.2, .12), (48.45, .45, .10)): poner(at, al(d, 300, 1250), t0, g)                      # mientras la correa se mueve sola, alguien respira
@@ -182,10 +182,10 @@ def pregunta():
     """¿Qué hacemos? El coche pregunta con su campanita; al encenderse la A ronronea el motor y al encenderse la B suena el intermitente."""
     o = np.zeros((N, 2))
     for f, dt, g in ((784., 0, .15), (659.3, .42, .11), (554.4, .84, .12)): poner(o, cabina(pan(ding(f, .9), 0), .4, 7000), PREG + dt, g)
-    b = A['brillo']; a_ = lp(np.clip(-b, 0, 1), 9); vb = sum(g * np.sin(2 * np.pi * np.cumsum(f * (1 + .10 * a_)) / SR) for f, g in ((47, .8), (94, .5), (141, .26), (188, .12))) * (1 + .25 * np.sin(2 * np.pi * 23.5 * T)); o += pan(lp(np.tanh(vb * 1.3), 420) * a_ * .20, 0)
+    b = A['brillo']; a_ = lp(np.clip(-b, 0, 1), 9); vb = sum(g * np.sin(2 * np.pi * np.cumsum(f * (1 + .10 * a_)) / SR) for f, g in ((47, .8), (94, .5), (141, .26), (188, .12))) * (1 + .25 * np.sin(2 * np.pi * 23.5 * T)); o += pan(lp(np.tanh(vb * 1.3), 420) * a_ * .15, 0)
     on = np.nonzero((np.diff((b > .5).astype(int)) == 1))[0] / SR
     for t0 in on:
-        for dt, f in ((0, 1.), (.33, .80)): n = int(.05 * SR); poner(o, reson((1250 * f, 2300 * f, 3900 * f, 380 * f), (.006, .004, .003, .010), (1, .7, .4, .6), n), t0 + dt, .15, -.25)
+        for dt, f in ((0, 1.), (.33, .80)): n = int(.05 * SR); poner(o, reson((1250 * f, 2300 * f, 3900 * f, 380 * f), (.006, .004, .003, .010), (1, .7, .4, .6), n), t0 + dt, .34, -.25)
     return o
 
 

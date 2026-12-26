@@ -110,7 +110,7 @@ fuera = (portal < 0.985) & ~((np.abs(guin - 29.3) < 3) & (fov < 27)) & (T < CORT
 RAYOS = [S[17] + 0.62, S[27] + 0.30]                                                # relámpagos: con el asiento recién hundido y con la correa a medio camino
 RAYO_FIN = [round((MIRAS - 0.02) * FPS) / FPS, [1., .74, .22, .95, .84, .66, .50, .36, .24, .15, .08]]            # el último, al llegar la cabeza: alumbra el cinturón cerrado sobre nadie
 preg = np.clip((T - PREG + 0.06) / 0.30, 0, 1); opA = np.clip((T - PREG - 0.42) / 0.20, 0, 1); opB = np.clip((T - PREG - 0.84) / 0.20, 0, 1)          # la pregunta en la pantalla y sus dos botones
-_u = T - PREG - 1.45; brillo = np.where((_u >= 0) & (T < CIERRA + .2), np.where((_u % 1.44) < .72, -1., 1.) * np.clip(np.minimum(_u % .72, .72 - _u % .72) / .12, 0, 1), 0.)            # se encienden por turnos: −1 la A, 1 la B
+_u = T - PREG - 1.45; _p = (CIERRA - PREG - 1.45) / 4; brillo = np.where((_u >= 0) & (T < CIERRA), np.where((_u % (2 * _p)) < _p, -1., 1.) * np.clip(np.minimum(_u % _p, _p - _u % _p) / .10, 0, 1), 0.)            # se encienden por turnos, dos veces cada una (−1 la A, 1 la B): ninguna sale más que la otra
 
 if __name__ == '__main__':
     d = dict(fps=FPS, n=N, T0=T0, fin=FIN, corte=CORTE, clic=CLIC, calla=CALLA, per=PER, pit0=PIT0, S=S, E=E, curvas=CURVAS, rayos=RAYOS, rayo_fin=RAYO_FIN, giro=GIRO, miras=MIRAS, vuelves=VUELVES, preg_t=PREG, cierra=CIERRA,
