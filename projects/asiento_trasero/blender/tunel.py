@@ -1,7 +1,7 @@
 """Capítulo 2 (con la A), dentro del túnel: las mismas vistas del coche con la luz de una lámpara de la pared en 16 sitios a lo largo del camino (cada sitio, un grupo de luz L00…L15).
 Al montar se funde de uno al siguiente y la franja de luz recorre el interior como cuando pasas de verdad por debajo.
     /opt/bpy/bin/python blender/tunel.py VISTA escala muestras [todo]     → out/cap2A/vistas/VISTA/{L00…L15}.npy (con «todo», también las luces de siempre), alfa.npy, cam.json, vidrio.npy
-VISTA: dentro (el espejo: asiento hundido y cinturón puesto) · cristal (el espejo, vuelto hacia la ventanilla de atrás) · general · volante · pantalla · retrovisor"""
+VISTA: dentro (el espejo: asiento hundido y cinturón puesto) · cristal (el espejo, vuelto hacia la ventanilla de atrás) · luneta (el espejo, hacia el cristal de atrás) · general · volante · pantalla · retrovisor"""
 import json, math, os, sys, time
 import bpy, numpy as np
 from mathutils import Vector
@@ -11,6 +11,7 @@ FASES = [-17., -11.5, -8., -5.6, -4., -2.8, -1.9, -1.1, -.3, .5, 1.3, 2.2, 3.3, 
 LAMP = [f'L{i:02d}' for i in range(len(FASES))]; BASE = list(E.GRUPOS); E.GRUPOS = BASE + LAMP
 PARED, ALTO = -3.15, 2.95                                       # pared de la derecha y altura del tubo
 E.VISTAS['cristal'] = dict(tipo='persp', loc=Vector((-0.07, 0.0, 1.31)), a=Vector((-0.735, 0.80, 1.075)), fov=50, res=(1300, 1700), spp=48, ocultar=['RearviewMirror', 'CeilingConsole'])
+E.VISTAS['luneta'] = dict(tipo='persp', loc=Vector((-0.07, 0.0, 1.31)), a=Vector((-0.12, 2.2, 1.09)), fov=52, res=(1300, 1700), spp=48, ocultar=['RearviewMirror', 'CeilingConsole'])       # el espejo, puesto como debe: la luneta entera (el túnel que se queda atrás lo pone web/)
 
 
 def lamparas():
@@ -38,10 +39,11 @@ def vidrio(v, d, paso=3):
 
 if __name__ == '__main__':
     n, esc, spp = sys.argv[1], float(sys.argv[2]), int(sys.argv[3]); todo = 'todo' in sys.argv; t0 = time.time(); v = dict(E.VISTAS[n]); d = os.path.join(E.P, 'out', 'cap2A', os.environ.get('SAL', 'vistas'), n); os.makedirs(d, exist_ok=True)
-    if n in ('dentro', 'cristal'):
+    if n in ('dentro', 'cristal', 'luneta'):
         import atras as A
         D = A.Detras(); D.A.hundir(1.); D.cinta(1.); s = D.s
     else: s, _ = E.montar()
+    if n == 'luneta': bpy.data.objects['LuzPiloto'].visible_camera = False          # por la luneta se ve lo de fuera: queda transparente
     lamparas(); A_ = sys.modules.get('atras') or __import__('atras'); A_.ocultar(v)
     if 'solo' in v:
         for ob in bpy.data.objects:

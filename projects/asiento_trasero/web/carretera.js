@@ -3,7 +3,8 @@
 // La carretera es plana y se dobla con las curvas: así el reflejo en el asfalto mojado es exacto (se pinta el mundo del revés, z → −z).
 // Salida: brillo real (cd/m²) en escala logarítmica, para que montar.py haga la exposición de toda la imagen junta.
 import * as THREE from 'three';
-import { COMUN, RUTA } from './luz.glsl.js';
+import { COMUN as COMUN0, RUTA, TUNEL } from './luz.glsl.js';
+const TUN = !!window.TUNEL, COMUN = TUN ? COMUN0 + TUNEL : COMUN0;          // capítulo 2 con la A: la carretera entra en un túnel (web/tunel.js)
 
 const ESC = window.ESCALA || 0.6667, W = Math.round(1080 * ESC), H = Math.round(1920 * ESC);
 const V3 = (...a) => new THREE.Vector3(...a), rad = x => x * Math.PI / 180;
@@ -13,6 +14,7 @@ renderer.setPixelRatio(1); renderer.setSize(W, H); document.body.appendChild(ren
 const gl = renderer.getContext(); window.glLost = () => gl.isContextLost();
 const U = { uLargas: { value: 1 }, uNiebla: { value: 0.0075 }, uOjo: { value: OJO.clone() }, uRuta: { value: null }, uS0: { value: 0 }, uSc: { value: 0 }, uEsp: { value: 1 }, uT: { value: 0 }, uPulso: { value: 0 }, uRayo: { value: 0 },
   uRes: { value: new THREE.Vector2(W, H) }, uCorte: { value: 0.5 } };
+if (TUN) Object.assign(U, { uLuces: { value: null }, uTun: { value: new THREE.Vector2(1e6, 2e6) }, uCar: { value: 0 }, uPil: { value: 0 }, uSent: { value: 1 }, uRefl: { value: 1 } });
 const mat = (vs, fs, u = {}, o = {}) => new THREE.RawShaderMaterial({ glslVersion: THREE.GLSL3, vertexShader: vs, fragmentShader: fs, uniforms: { ...U, ...u }, side: THREE.DoubleSide, ...o });
 
 // ------------------------------------------------------------------ trazado
@@ -24,11 +26,11 @@ function trazar() {
 }
 const en = (A, s) => { const x = Math.min(A.length - 1.001, Math.max(0, s / PASO)), i = Math.floor(x); return A[i] + (A[i + 1] - A[i]) * (x - i); };
 const datos = new Float32Array(332 * 4), texRuta = new THREE.DataTexture(datos, 332, 1, THREE.RGBAFormat, THREE.FloatType); U.uRuta.value = texRuta;
-const ATRAS = 14;
+let ATRAS = 14;
 function ponerRuta(s, desvio, rumbo) {
   const th = en(TH, s) + rad(rumbo), u = -1.75 + desvio, x0 = en(TX, s) + Math.cos(en(TH, s)) * u, y0 = en(TY, s) + Math.sin(en(TH, s)) * u, c = Math.cos(-th), z = Math.sin(-th), s0 = Math.floor(s) - ATRAS;
   for (let i = 0; i < 332; i++) { const q = s0 + i, dx = en(TX, q) - x0, dy = en(TY, q) - y0; datos[i * 4] = dx * c - dy * z; datos[i * 4 + 1] = dx * z + dy * c; datos[i * 4 + 2] = en(TH, q) - th; }
-  texRuta.needsUpdate = true; U.uS0.value = s0; U.uSc.value = s;
+  texRuta.needsUpdate = true; U.uS0.value = s0; U.uSc.value = s; if (TUN) U.uCar.value = s;
 }
 // relámpago del final (los otros dos se ven por el espejo y los pinta el montaje): los mismos golpes de luz que montar.py
 const relampago = t => { const [t0, g] = D.rayo_fin || [1e9, [0]], j = Math.round(t * D.fps) - Math.round(t0 * D.fps); return j >= 0 && j < g.length ? g[j] : 0; };
@@ -49,11 +51,12 @@ function suelo(T) {
   for (let i = 0; i < S.length - 1; i++) for (let j = 0; j < n - 1; j++) { const a = i * n + j; ix.push(a, a + 1, a + n, a + 1, a + n + 1, a + n); }
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setIndex(ix);
   const vs = COMUN + RUTA + `uniform mat4 projectionMatrix, viewMatrix; uniform float uSc; in vec3 position; out vec3 vP; out vec2 vS; out vec3 vN;
-  void main(){ float s = floor(uSc / 4.) * 4. + position.x, u = position.y, h = altura(u, s); vS = vec2(s, u); vP = aCoche(s, u, h);
+  ${TUN ? 'uniform float uSent;' : ''}
+  void main(){ float s = floor(uSc / 4.) * 4. + position.x${TUN ? ' * uSent' : ''}, u = position.y, h = altura(u, s); vS = vec2(s, u); vP = aCoche(s, u, h);
     float e = .35; vec3 a = aCoche(s + e, u, altura(u, s + e)) - vP, b = aCoche(s, u + e, altura(u + e, s)) - aCoche(s, u - e, altura(u - e, s)); vN = normalize(cross(b, a)); if (vN.z * uEsp < 0.) vN = -vN;
     gl_Position = projectionMatrix * viewMatrix * vec4(vP, 1.); }`;
   const fs = COMUN + `uniform sampler2D tAsf, tAsfN, tGra, tGraN, tMon, tMonN, tHoj, tHojN, tRef; uniform vec2 uRes; uniform float uEsp, uT; in vec3 vP; in vec2 vS; in vec3 vN; out vec4 o;
-  uniform vec2 uGota;
+  uniform vec2 uGota; ${TUN ? 'uniform float uRefl;' : ''}
   float linea(float x, float c, float a){ float w = fwidth(x) * .7 + .004; return smoothstep(a + w, a - w, abs(x - c)); }
   void main(){
     vec3 p = vP; float s = vS.x, u = vS.y, r = length(p - uOjo); if (uEsp < 0. && abs(u) < 4.1) discard;
@@ -64,6 +67,9 @@ function suelo(T) {
       vec2 q = vec2(u, s); float cerca = smoothstep(46., 9., r);
       vec3 c = texture(tAsf, q / 2.3).rgb; vec3 m = (texture(tAsfN, q / 1.15).xyz * 2. - 1.) * .8 + (texture(tAsfN, q / 3.1 + .3).xyz * 2. - 1.) * .7;
       float rodada = exp(-pow((abs(abs(u) - 1.75) - .78) / .30, 2.)); float agua = smoothstep(.36, .70, fbm(q * vec2(.55, .16)) + rodada * .22 + smoothstep(2.9, 3.9, abs(u)) * .12);
+      #ifdef TUNEL
+      float den = smoothstep(uTun.x - 1., uTun.x + 15., s); agua = agua * (1. - den) + den * .75 * exp(-max(0., s - uTun.x) / 26.) * exp(-pow((abs(abs(u) - 1.75) - .78) / .17, 2.)) * smoothstep(.25, .6, fbm(vec2(u * 3., s * .5)));          // dentro está seco: solo las rodadas mojadas que se van perdiendo
+      #endif
       vec3 n = normalize(vec3(m.xy * mix(.55, .18, agua) * vec2(1., -1.), 1.));
       vec3 a, b; float ea = faro(p, 1., a), eb = faro(p, -1., b); float grano = ea * (max(dot(n, a), 0.) * .8 + .055) + eb * (max(dot(n, b), 0.) * .8 + .055);
       float parche = mix(.72, 1.15, ruido(q * vec2(.33, .045))) * mix(1., .72, linea(u, -.42 + .03 * sin(s * .4), .02) * step(.5, ruido(vec2(s * .05, 2.))));
@@ -74,10 +80,21 @@ function suelo(T) {
       float f = .02 + .98 * pow(1. - max(v.z, 0.), 5.); vec2 uv = gl_FragCoord.xy / uRes, dis = m.xy * vec2(.010, .004) * mix(1.6, .5, agua) * cerca; vec3 R = vec3(0.); float sw = 0.;
       float raya = mix(.030, .010, agua) * smoothstep(120., 12., r) + .003, jit = hash1(gl_FragCoord.xy + uT * 61.);
       for (int i = 0; i < 7; i++) { float k = (float(i) + jit) / 7. * 2. - 1., w = exp(-k * k * 2.); R += textureLod(tRef, uv + dis + vec2(0., k * raya), 1.).rgb * w; sw += w; }
-      L += R / sw * f * mix(.30, .82, agua);
+      L += R / sw * f * mix(.30, .82, agua)
+      #ifdef TUNEL
+        * mix(1., .16 + .9 * agua, den) * uRefl
+      #endif
+      ;
       // salpicaduras de la lluvia: puntitos que saltan donde da la luz
       vec2 g = q * 5.5; vec2 id = floor(g); vec3 h = hash3(id + floor(uT * 9. + hash1(id) * 9.) * 13.); float d = length((fract(g) - .2 - h.xy * .6) * vec2(1., .55)); float fw = fwidth(g.x) + fwidth(g.y);
-      L += step(.80, h.z) * smoothstep(.09 + fw * .5, .02, d) * (ea + eb) * .007 * smoothstep(34., 10., r) * min(1., .16 / (fw + .05));
+      L += step(.80, h.z) * smoothstep(.09 + fw * .5, .02, d) * (ea + eb) * .007 * smoothstep(34., 10., r) * min(1., .16 / (fw + .05))
+      #ifdef TUNEL
+        * step(s, uTun.x)
+      #endif
+      ;
+      #ifdef TUNEL
+      vec3 al = mix(c * mix(.62, .30, agua) * parche * .92, vec3(.62, .60, .55), pin * .8); L += al * lamparas(vec3(s, u, 0.), normalize(vec3(n.y, n.x, n.z * 1.6)), .04) / 3.1416 * SODIO / FARO + al * pilotos(p, vec3(0., 0., 1.)) / 3.1416 * vec3(1., .045, .02);
+      #endif
     }
     if (asf < .999) {
       vec2 q = vec2(u, s); float izq = step(0., u), au = abs(u); float gr = smoothstep(5.6, 4.7, au + (fbm(q * 1.3) - .5) * 1.1);
@@ -119,7 +136,7 @@ function quitamiedos() {
   const vs = COMUN + RUTA + `uniform mat4 projectionMatrix, viewMatrix; uniform float uSc; in vec3 position; in float aV; out vec3 vP; out vec2 vS;
   void main(){ float s = floor(uSc) + position.x; vS = vec2(s, aV); vP = aCoche(s, -4.62 - position.y * -1., position.z); gl_Position = projectionMatrix * viewMatrix * vec4(vP, 1.); }`;
   const fs = COMUN + `uniform float uEsp; in vec3 vP; in vec2 vS; out vec4 o;
-  void main(){ vec3 n = normalize(cross(dFdx(vP), dFdy(vP))), v = normalize(uOjo - vP); if (dot(n, v) < 0.) n = -n; vec3 pl = vec3(vP.xy, vP.z * uEsp); if (uEsp < 0.) n.z = -n.z;
+  void main(){ ${TUN ? 'if (vS.x > uTun.x - .4) discard; ' : ''}vec3 n = normalize(cross(dFdx(vP), dFdy(vP))), v = normalize(uOjo - vP); if (dot(n, v) < 0.) n = -n; vec3 pl = vec3(vP.xy, vP.z * uEsp); if (uEsp < 0.) n.z = -n.z;
     float suc = .55 + .45 * fbm(vec2(vS.x * 1.3, vS.y * 5.)), junta = smoothstep(.03, .012, abs(fract(vS.x / 4.) - .5) * 4.); vec3 a, b; float ea = faro(pl, 1., a), eb = faro(pl, -1., b); vec3 vl = normalize(vec3(uOjo) - pl);
     float dif = (ea * max(dot(n, a), .06) + eb * max(dot(n, b), .06)) * .16 / 3.1416, esp = ea * pow(max(dot(n, normalize(a + vl)), 0.), 60.) + eb * pow(max(dot(n, normalize(b + vl)), 0.), 60.);
     vec3 L = vec3(.86, .92, 1.) * (dif * suc + esp * .10 * suc) * (1. - .7 * junta) * FARO + CIELO * .10; o = vec4(bruma(L, vP, 1.), 1.); }`;
@@ -148,7 +165,7 @@ function lluvia() {
   const a = []; for (let i = 0; i < N; i++) a.push(rnd(), rnd(), rnd(), rnd()); g.setAttribute('iA', new THREE.InstancedBufferAttribute(new Float32Array(a), 4)); g.instanceCount = N;
   const vs = COMUN + `uniform mat4 projectionMatrix, viewMatrix; uniform float uT, uDt; uniform vec2 uRes; in vec3 position; in vec4 iA; out float vE; out float vX;
   void main(){ vec3 c = vec3(14., 24., 7.5), o = vec3(-6.6, -26.2, -.4), vel = vec3(.5 + iA.w, 16.0, -8.2 - iA.w * 1.6); vec3 p = o + mod(iA.xyz * c + vel * uT, c); vec3 q = p + vel * uDt; 
-    vec4 A = projectionMatrix * viewMatrix * vec4(p, 1.), B = projectionMatrix * viewMatrix * vec4(q, 1.); if (A.w < .3 || B.w < .3 || p.z < 0.) { gl_Position = vec4(2.); vE = 0.; return; }
+    vec4 A = projectionMatrix * viewMatrix * vec4(p, 1.), B = projectionMatrix * viewMatrix * vec4(q, 1.); if (A.w < .3 || B.w < .3 || p.z < 0.${TUN ? ' || uCar - p.y > uTun.x' : ''}) { gl_Position = vec4(2.); vE = 0.; return; }
     vec2 d = (B.xy / B.w - A.xy / A.w) * uRes; float l = length(d); d = l > .01 ? d / l : vec2(0., 1.); vec2 per = vec2(-d.y, d.x); float r = A.w, px = uRes.y * projectionMatrix[1][1] * .5 * (.0011 + .0008 * iA.w) / r, w = max(px, .62);
     vec4 P = mix(A, B, position.y); P.xy += (per * position.x * w + d * (position.y * 2. - 1.) * .5) * 2. / uRes * P.w; gl_Position = P; vX = position.x; vE = luxTotal(p) * min(px / w, 1.) * smoothstep(.6, 1.6, r) * exp(-uNiebla * r); }`;
   const fs = COMUN + `in float vE; in float vX; out vec4 o; uniform float uBri; void main(){ o = vec4(FARO * vE * uBri * (1. - vX * vX), 1.); }`;
@@ -165,10 +182,10 @@ const CU = { uDer: { value: V3() }, uArr: { value: V3() }, uDel: { value: V3() }
 const matCielo = mat(VS, COMUN + RAYO + `uniform float uEsp, uRayo; out vec4 o; void main(){ vec3 d = rayo(gl_FragCoord.xy); float h = abs(d.z), ag = atan(d.x, -d.y); float nub = fbm(vec2(ag * 2.2, h * 5.)); o = vec4(CIELO * (.55 + .75 * nub) * mix(1.25, .75, smoothstep(0., .4, h)) + vec3(.70, .86, 1.16) * 4.5 * uRayo * (.35 + 1.1 * nub) * mix(1., .22, smoothstep(.16, .42, h)) * smoothstep(-.004, .004, d.z * uEsp + .022 - .080 * ruido(vec2(ag * 6., 3.)) - .046 * ruido(vec2(ag * 23., 9.)) - .020 * ruido(vec2(ag * 90., h * 40.))), 1.); }`, CU, { depthTest: false, depthWrite: false });
 const matHalo = mat(VS, COMUN + RAYO + `uniform sampler2D tC, tZ; uniform mat4 uInvP; uniform float uT; out vec4 o;
 void main(){ vec2 uv = gl_FragCoord.xy / uRes; float z = texture(tZ, uv).r; vec4 q = uInvP * vec4(uv * 2. - 1., z * 2. - 1., 1.); float fin = min(length(q.xyz / q.w), 70.); vec3 d = rayo(gl_FragCoord.xy); float j = hash1(gl_FragCoord.xy + fract(uT) * 91.), s = 0.;
-  for (int i = 0; i < 12; i++) { float a = (float(i) + j) / 12., r = 1.6 * pow(fin / 1.6, a), dr = r * log(max(fin / 1.6, 1.0001)) / 12.; vec3 p = uOjo + d * r; if (p.z > -.05) s += luxTotal(p) * exp(-uNiebla * r) * dr; }
+  for (int i = 0; i < 12; i++) { float a = (float(i) + j) / 12., r = 1.6 * pow(fin / 1.6, a), dr = r * log(max(fin / 1.6, 1.0001)) / 12.; vec3 p = uOjo + d * r; if (p.z > -.05) s += luxTotal(p) * exp(-uNiebla * r) * dr${TUN ? ' * (uCar - p.y > uTun.x ? .22 : 1.)' : ''}; }
   o = vec4(texture(tC, uv).rgb + FARO * s * 2.2e-5 * (.8 + .4 * fbm(d.xz * 9. + uT * vec2(.4, .9))), 1.); }`, { ...CU, tC: { value: null }, tZ: { value: null }, uInvP: { value: new THREE.Matrix4() } }, { depthTest: false, depthWrite: false });
 
-const matCristal = mat(VS, COMUN + RAYO + `uniform sampler2D tC; uniform float uT, uFoco, uPulso, uLimpia; uniform vec4 uLimp[6]; out vec4 o;
+const matCristal = mat(VS, COMUN + RAYO + `uniform sampler2D tC; uniform float uT, uFoco, uPulso, uLimpia${TUN ? ', uSeco, uMoja' : ''}; uniform vec4 uLimp[6]; out vec4 o;
 const float PERL = 1.62;
 uniform vec4 uCaja; vec3 esc(vec2 uv, float lod){ return textureLod(tC, clamp(uv, uCaja.xy, uCaja.zw), lod).rgb; }
 // escobilla: ángulo del brazo en cada instante (0 = tumbada a la derecha) y segundos desde que pasó por un punto
@@ -193,10 +210,11 @@ void main(){
     tapa = min(tapa, 1.);
   } else { float s = g > 0. ? -.72 : .72; dist = clamp((s - uOjo.x) / d.x, .2, 4.); vec3 p = uOjo + d * dist; q = vec2(p.y, p.z); tL = 3.; }
   float blan = mix(.55, .10, uFoco);
-  q.y *= .52; vec4 G = vec4(0.); vec4 a = gotas(q, 62., tL, 1., blan), b = gotas(q + 3.7, 105., tL * 1.3, 9., blan), c = gotas(q * vec2(1., .9) + 7.1, 190., tL * 1.6, 23., blan); float e = 34.; vec4 w = tL > 2.5 ? gotas(q + 1.3, 38., tL, 57., blan) : vec4(0.);
+  q.y *= .52; ${TUN ? 'if (tL < 8.9) tL = max(tL - uSeco, 0.);' : ''}
+  vec4 G = vec4(0.); vec4 a = gotas(q, 62., tL, 1., blan), b = gotas(q + 3.7, 105., tL * 1.3, 9., blan), c = gotas(q * vec2(1., .9) + 7.1, 190., tL * 1.6, 23., blan); float e = 34.; vec4 w = tL > 2.5 ? gotas(q + 1.3, 38., tL, 57., blan) : vec4(0.);
   G = w.z > .01 ? w : a.z > .01 ? a : b.z > .01 ? b : c; float mask = max(max(a.z, b.z * .9), max(c.z * .7, w.z));
   // película de agua recién barrida
-  float film = exp(-tL * 7.) * .35; vec2 of = vec2(ruido(q * vec2(90., 9.)) - .5, ruido(q * vec2(60., 14.) + 5.) - .5) * film * .010;
+  float film = exp(-tL * 7.) * .35${TUN ? ' * uMoja' : ''}; vec2 of = vec2(ruido(q * vec2(90., 9.)) - .5, ruido(q * vec2(60., 14.) + 5.) - .5) * film * .010;
   vec3 col; float lod = uFoco * 3.2;
   if (uFoco > .02) { vec3 s = vec3(0.); float n = 0.; float R = uFoco * .034, j = hash1(px) * 6.28; for (int i = 0; i < 26; i++) { float r = sqrt((float(i) + .5) / 26.), an = float(i) * 2.39996 + j; vec2 k = vec2(cos(an) * uRes.y / uRes.x, sin(an)) * r * R; s += esc(uv + of + k, lod * .55); n += 1.; } col = s / n; }
   else col = esc(uv + of, 0.);
@@ -204,7 +222,7 @@ void main(){
     dentro += (col + vec3(.05)) * luz * uFoco + vec3(1., .05, .03) * uPulso * mix(.12, 1., uFoco) * (.10 * smoothstep(.45, .95, rr) + .15 * smoothstep(.22, .0, length(n - vec2(.32, -.40)))); col = mix(col, dentro, mask * mix(.20, .95, uFoco)); }
   col = mix(col, vec3(.0035, .0036, .004), tapa);
   float h = (hash1(px + 17.) + hash1(px + 53.) - 1.) / 255.; vec3 l = log(max(col, 1e-5) / 2e-3) / log(2.5e5); o = vec4(clamp(l + h, 0., 1.), 1.);
-}`, { ...CU, tC: { value: null }, uFoco: { value: 0 }, uLimpia: { value: 0 }, uCaja: { value: new THREE.Vector4(.002, .002, .998, .998) } }, { depthTest: false, depthWrite: false });
+}`, { ...CU, tC: { value: null }, uFoco: { value: 0 }, uLimpia: { value: 0 }, uSeco: { value: 0 }, uMoja: { value: 1 }, uCaja: { value: new THREE.Vector4(.002, .002, .998, .998) } }, { depthTest: false, depthWrite: false });
 const matSuma = mat(VS, 'precision highp float; uniform sampler2D tA; uniform vec2 uRes; out vec4 o; uniform float uP; void main(){ o = vec4(min(texture(tA, gl_FragCoord.xy / uRes).rgb, 400.) * uP, 1.); }', { tA: { value: null }, uP: { value: 1 } }, { depthTest: false, depthWrite: false, transparent: true, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneFactor, blendEquation: THREE.AddEquation });
 const RT = (w, h, o = {}) => new THREE.WebGLRenderTarget(w, h, { type: THREE.HalfFloatType, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter, depthBuffer: false, ...o });
 const rtA = RT(W, H, { depthBuffer: true, depthTexture: new THREE.DepthTexture(W, H, THREE.UnsignedIntType) }), rtR = RT(W >> 1, H >> 1, { depthBuffer: true, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter }), rtH = RT(W, H), rtS = RT(W, H, { generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter });
@@ -225,12 +243,12 @@ function pintar(t, dst, esp) {
 let TS = {};
 window.renderAt = function (t, K = val('guin', t) > 20 ? 14 : window.SUB || 8) {   // mirando de lado todo pasa más deprisa: más pasos de estela
   const sh = 0.5 / D.fps; if (gl.isContextLost()) return;
-  const poner = q => { U.uT.value = q; U.uRayo.value = relampago(t); ponerRuta(val('s', q), val('desvio', q), val('rumbo', q)); mirar(q); };
+  const poner = q => { U.uT.value = q; U.uRayo.value = relampago(t); if (TUN) U.uLargas.value = 1 - .93 * Math.min(1, Math.max(0, (t - D.t_boca + .12) / .30)); ponerRuta(val('s', q), val('desvio', q), val('rumbo', q)); mirar(q); };
   poner(t + sh / 2); pintar(t, rtR, -1);
   renderer.setRenderTarget(rtS); renderer.setClearColor(0, 1); renderer.clear(); if (LL) LL.material.uniforms.uDt.value = sh / K;
   for (let k = 0; k < K; k++) { poner(t + (k + 0.5) / K * sh); pintar(t, rtA, 1); matSuma.uniforms.tA.value = rtA.texture; matSuma.uniforms.uP.value = 1 / K; U.uRes.value.set(W, H); pase(matSuma, rtH2()); }
   poner(t + sh / 2); U.uRes.value.set(W, H); matHalo.uniforms.tC.value = rtSuma.texture; matHalo.uniforms.tZ.value = rtA.depthTexture; pase(matHalo, rtS);
-  matCristal.uniforms.tC.value = rtS.texture; matCristal.uniforms.uFoco.value = val('foco', t); matCristal.uniforms.uLimpia.value = t + 0.35; U.uPulso.value = val('pulso', t); pase(matCristal, null); renderer.setRenderTarget(null);
+  matCristal.uniforms.tC.value = rtS.texture; matCristal.uniforms.uFoco.value = val('foco', t); matCristal.uniforms.uLimpia.value = (TUN ? Math.min(t, D.t_para) : t) + 0.35; if (TUN) { const q = Math.max(0, t - D.t_boca); matCristal.uniforms.uSeco.value = q - Math.max(0, t - D.t_para); matCristal.uniforms.uMoja.value = 1 - Math.min(1, q / .9); } U.uPulso.value = val('pulso', t); pase(matCristal, null); renderer.setRenderTarget(null);
 };
 const rtSuma = RT(W, H); let sumaT = -1; function rtH2() { return rtSuma; }
 const _ra = window.renderAt; window.renderAt = (t, K) => { renderer.setRenderTarget(rtSuma); renderer.setClearColor(0, 1); renderer.clear(); _ra(t, K); };
@@ -243,9 +261,19 @@ function recortar(t) {
 }
 // Lucía en el arcén: un fantasma al fondo, con la cabeza baja (no mira nunca); pasa el limpia (fotograma 1166) y ya no está
 const LUCIA = [], ARCEN = { s: 651.5, u: -3.86, luz: .30, ve: .62, pasos: [[0, 1074, 1166]] };
-const _rl = window.renderAt; window.renderAt = (t, K) => { const f = Math.round(t * D.fps); for (const [m, a, b] of LUCIA) m.visible = f >= a && f < b && !window.CAP2; _rl(t, K); };
+const _rl = window.renderAt; window.renderAt = (t, K) => { const f = Math.round(t * D.fps); for (const [m, a, b] of LUCIA) m.visible = f >= a && f < b && (TUN || !window.CAP2); _rl(t, K); };
 const _rb = window.renderAt; window.renderAt = (t, K) => { recortar(t); _rb(t, K); };
 window.png = () => renderer.domElement.toDataURL('image/png');
+// mirando hacia atrás desde el espejo (solo en el túnel): lo que se ve por la luneta, sin parabrisas
+const AW = 1440, AH = 336, ATR = {}; window.renderAtras = function (t, K = window.SUBA || 6) {
+  if (gl.isContextLost()) return; const sh = .5 / D.fps, [ox, oy, oz] = [-.07, 0, 1.31], c = rad(-2.6), kx = .45, ky = .105;
+  if (!ATR.a) { renderer.setSize(AW, AH); ATR.a = RT(AW, AH, { depthBuffer: true }); ATR.s = RT(AW, AH); ATR.m = mat(VS, COMUN + `uniform sampler2D tC; uniform vec2 uRes; out vec4 o; void main(){ vec3 c = texture(tC, gl_FragCoord.xy / uRes).rgb; float h = (hash1(gl_FragCoord.xy + 17.) + hash1(gl_FragCoord.xy + 53.) - 1.) / 255.; o = vec4(clamp(log(max(c, 1e-5) / 2e-3) / log(2.5e5) + h, 0., 1.), 1.); }`, { tC: { value: null } }, { depthTest: false, depthWrite: false }); }
+  ATRAS = 315; U.uSent.value = -1; U.uRefl.value = 0; U.uPil.value = .42; U.uEsp.value = 1; U.uOjo.value.set(ox, oy, oz); if (LL) LL.visible = false; U.uRes.value.set(AW, AH);
+  const del = V3(0, Math.cos(c), Math.sin(c)), der = V3(1, 0, 0), arr = der.clone().cross(del); cam.matrixWorld.makeBasis(der, arr, del.clone().negate()).setPosition(ox, oy, oz); cam.matrixWorldInverse.copy(cam.matrixWorld).invert(); cam.projectionMatrix.makePerspective(-.1 * kx, .1 * kx, .1 * ky, -.1 * ky, .1, 600); cam.projectionMatrixInverse.copy(cam.projectionMatrix).invert(); CU.uDer.value.copy(der); CU.uArr.value.copy(arr); CU.uDel.value.copy(del); CU.uTan.value.set(kx, ky);
+  renderer.setScissorTest(false); renderer.setRenderTarget(ATR.s); renderer.setClearColor(0, 1); renderer.clear();
+  for (let i = 0; i < K; i++) { const q = t + (i + .5) / K * sh; U.uT.value = q; ponerRuta(val('s', q), val('desvio', q), val('rumbo', q)); TS.tRef.value = null; pase(matCielo, ATR.a); renderer.clearDepth(); renderer.setRenderTarget(ATR.a); renderer.render(mundo, cam); matSuma.uniforms.tA.value = ATR.a.texture; matSuma.uniforms.uP.value = 1 / K; pase(matSuma, ATR.s); }
+  ATR.m.uniforms.tC.value = ATR.s.texture; pase(ATR.m, null); renderer.setRenderTarget(null);
+};
 
 (async () => {
   try {
@@ -254,8 +282,8 @@ window.png = () => renderer.domElement.toDataURL('image/png');
     TS = { tAsf: { value: a }, tAsfN: { value: an }, tGra: { value: g }, tGraN: { value: gn }, tMon: { value: m }, tMonN: { value: mn }, tHoj: { value: h }, tHojN: { value: hn }, tRef: { value: rtR.texture } }; suelo(TS);
     const med = (await Promise.all([0, 1, 2].map(async i => (await fetch(B + `arboles/medidas_${i}.json`)).json()))).flat(), matas = await (await fetch(B + 'arboles/matas.json')).json();
     // siembra: la ladera de la izquierda muy cerrada; a la derecha copas que suben desde el barranco, con huecos por donde no se ve nada
-    const L = med.map(() => []), LM = matas.map(() => []); const altos = med.map((x, i) => i).filter(i => med[i].alto > 8), bajos = med.map((x, i) => i).filter(i => med[i].alto <= 9.5);
-    const poner = (s, u, i, e) => L[i].push([s, u, med[i].alto * e, -0.25]);
+    const BOCA = TUN ? D.boca : 1e6, L = med.map(() => []), LM = matas.map(() => []); const altos = med.map((x, i) => i).filter(i => med[i].alto > 8), bajos = med.map((x, i) => i).filter(i => med[i].alto <= 9.5);
+    const poner = (s, u, i, e) => { if (s > BOCA + 90) return; L[i].push([s, u, med[i].alto * e, s > BOCA + .5 ? Math.max(-0.25, 7.2 - Math.max(0, u - 5) * 1.0) : -0.25]); };
     for (let s = -5; s < 1330; s += 2.1) {
       if (rnd() < .62) poner(s + rnd() * 2, 6.6 + rnd() * 2.6, bajos[Math.floor(rnd() * bajos.length)], .45 + rnd() * .55);
       if (rnd() < .80) poner(s + rnd() * 2, 9.5 + rnd() * 5, Math.floor(rnd() * med.length), .75 + rnd() * .5);
@@ -264,14 +292,16 @@ window.png = () => renderer.domElement.toDataURL('image/png');
       if (!hueco && rnd() < .8) poner(s + rnd() * 2, -9 - rnd() * 6, altos[Math.floor(rnd() * altos.length)], .85 + rnd() * .5);
       if (rnd() < (hueco ? .25 : .8)) poner(s + rnd() * 2, -16 - rnd() * 14, altos[Math.floor(rnd() * altos.length)], 1 + rnd() * .5);
     }
-    for (let s = -5; s < 1330; s += .30) for (const lado of [1, -1]) { if (rnd() < .80) { const i = Math.floor(rnd() * matas.length), arb = matas[i].ancho > .45 && matas[i].alto > .4 && i > 4; if (arb && rnd() < .6) continue; const u = arb ? 5.0 + rnd() * 2.2 : 4.12 + Math.pow(rnd(), 1.6) * 2.4; LM[i].push([s + rnd() * .3, u * lado, matas[i].alto * (arb ? .9 + rnd() * .9 : .8 + rnd() * .9), -.02]); } }
+    for (let s = -5; s < 1330; s += .30) for (const lado of [1, -1]) { if (rnd() < .80) { const i = Math.floor(rnd() * matas.length), arb = matas[i].ancho > .45 && matas[i].alto > .4 && i > 4; if (arb && rnd() < .6) continue; if (s > BOCA - 1.2) continue; const u = arb ? 5.0 + rnd() * 2.2 : 4.12 + Math.pow(rnd(), 1.6) * 2.4; LM[i].push([s + rnd() * .3, u * lado, matas[i].alto * (arb ? .9 + rnd() * .9 : .8 + rnd() * .9), -.02]); } }
     const tx = await Promise.all(med.map(x => cargar(B + 'arboles/' + x.img, true, false))), tm = await Promise.all(matas.map(x => cargar(B + 'arboles/' + x.img, true, false)));
     med.forEach((x, i) => { recortes(tx[i], L[i], 4.6)(x.alto, x.ancho / x.alto, 260); }); matas.forEach((x, i) => { if (LM[i].length) recortes(tm[i], LM[i], 1.6)(x.alto, x.ancho / x.alto, 70); });
-    quitamiedos(); const C = []; for (let s = 0; s < 1330; s += 4) C.push([s, -4.72, 0, 0, .10, .06, .70, 0]);
-    for (let s = 3; s < 1330; s += 20) { C.push([s, -4.32, 0, 0, .13, .06, 1.02, 1]); C.push([s + 1, 4.42, 0, 1, .13, .06, 1.02, 1]); }
-    for (const [p, q, k] of D.curvas) if (Math.abs(k) > 1 / 100) for (let s = p + 6; s < q; s += 10) C.push([s, k > 0 ? -5.0 : 4.95, .95, k > 0 ? 1 : -1, 1.15, .05, .55, 2]);
+    if (TUN) { const T = await import('./tunel.js'); await T.hacer({ THREE, U, D, mat, malla, cargar, PH, COMUN, RUTA, rnd, poner, med, altos, mundo }); }
+    quitamiedos(); const FINC = Math.min(1330, BOCA - 1.5), C = []; for (let s = 0; s < FINC; s += 4) C.push([s, -4.72, 0, 0, .10, .06, .70, 0]);
+    for (let s = 3; s < FINC; s += 20) { C.push([s, -4.32, 0, 0, .13, .06, 1.02, 1]); C.push([s + 1, 4.42, 0, 1, .13, .06, 1.02, 1]); }
+    for (const [p, q, k] of D.curvas) if (Math.abs(k) > 1 / 100) for (let s = p + 6; s < Math.min(q, FINC); s += 10) C.push([s, k > 0 ? -5.0 : 4.95, .95, k > 0 ? 1 : -1, 1.15, .05, .55, 2]);
     cajas(C); lluvia();
     // Lucía de pie en el arcén (tinta.py cartel). Va la última para no cambiar el azar de los árboles
+    if (TUN) Object.assign(ARCEN, D.ella_boca);
     for (const [i, a, b] of ARCEN.pasos) { const j = await (await fetch(B + `lucia/pie${i}.json`)).json(), m = recortes(await cargar(B + `lucia/pie${i}.png`, true, false), [[ARCEN.s, ARCEN.u, j.alto, 0]], ARCEN.luz, ARCEN.ve)(j.alto, j.asp, 90); m.geometry.attributes.iB.array.set([.2, .5, 0, .3]); m.geometry.attributes.iB.needsUpdate = true; LUCIA.push([m, a, b]); }
     window.S = { mundo, U, matCristal, matHalo, D, renderer }; window.dbgEval = s => eval(s); window.ready = true;
   } catch (e) { window.failed = String(e && e.stack || e); }

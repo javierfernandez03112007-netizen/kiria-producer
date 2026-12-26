@@ -75,4 +75,4 @@ def main():
     print('huellas', W, H)
 
 
-main()
+if __name__ == '__main__': main()

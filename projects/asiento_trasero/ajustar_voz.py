@@ -15,7 +15,7 @@ sys.path.insert(0, os.path.join(ROOT, "..", ".."))
 from engine.audio import silences  # noqa: E402
 
 SR = 44100
-CAP = int(os.environ.get("CAP", 1))
+CAP = os.environ.get("CAP", "1"); CAP = int(CAP) if CAP.isdigit() else CAP          # «2A»: el capítulo 2 con la respuesta A
 TEMPO = 1.0           # Javi (11-11-2026): la voz a su velocidad natural, sin acelerarla; solo se recortan o se alargan los silencios
 # Segundos de silencio DETRÁS de cada línea de voz/capN_lineas.txt. La voz viene casi sin pausas (≈ 0,15 s): en una serie de miedo el silencio
 # es el que asusta, pero cada hueco largo lleva algo que pasa en la imagen (regla de los «parones»: nada de huecos vacíos de más de 0,8 s)
@@ -28,7 +28,9 @@ PAUSAS = {1: {1: 0.35, 2: 0.45, 3: 0.28, 4: 0.50, 5: 0.38, 6: 0.50, 7: 0.65, 8: 
               23: 0.50, 24: 0.42, 25: 0.65, 26: 0.50, 27: 0.50,   # la cinta cruza
               28: 1.50},      # …CLIC… y nada
           # capítulo 2: todo seguido; los huecos largos llevan acción (abres la puerta, la mano se hunde en el cuero, el portazo, los dos dibujos)
-          2: {1: .40, 2: .42, 3: .42, 4: .40, 5: .66, 6: .52, 7: .55, 8: .34, 9: .55, 10: .42, 11: .52, 12: .30, 13: .52, 14: .45, 15: .62, 16: .40, 17: .26, 18: .52, 19: .40, 20: .62, 21: .46, 22: .52, 23: .50, 24: .34, 25: .80}}
+          2: {1: .40, 2: .42, 3: .42, 4: .40, 5: .66, 6: .52, 7: .55, 8: .34, 9: .55, 10: .42, 11: .52, 12: .30, 13: .52, 14: .45, 15: .62, 16: .40, 17: .26, 18: .52, 19: .40, 20: .62, 21: .46, 22: .52, 23: .50, 24: .34, 25: .80},
+          # capítulo 2 con la A, «El túnel»: los huecos largos son las lámparas que pasan, las gotas, las huellas y el dibujo que gira
+          '2A': {1: .36, 2: .42, 3: .40, 4: .46, 5: .34, 6: .52, 7: .72, 8: .36, 9: .44, 10: .46, 11: .44, 12: .50, 13: .36, 14: .34, 15: .46, 16: .34, 17: .78, 18: .28, 19: .36, 20: .24, 21: .46, 22: .34, 23: .30, 24: .30, 25: .60, 26: .34, 27: .46, 28: .30, 29: .55, 30: .50, 31: .52, 32: .62}}
 PAUSE = PAUSAS[CAP]
 PAUSE_DEF = 0.35
 INNER_MAX = 0.25; INNER_LONG = 0.45; INNER_COLON = 0.4; INNER_DOT = 0.35      # silencios dentro de una línea, como máximo

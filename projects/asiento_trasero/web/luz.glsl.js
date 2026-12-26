@@ -37,3 +37,15 @@ float altura(float u, float s){
   return 0.;
 }
 `;
+// ------------------------------------------------------------------ capítulo 2 (con la A): el túnel. Solo con window.TUNEL; sin él, ningún sombreador cambia
+export const TUNEL = /* glsl */`
+#define TUNEL 1
+uniform highp sampler2D uLuces; uniform vec2 uTun; uniform float uCar, uPil;        // uLuces: para cada metro, las dos lámparas de al lado (s, cuánto luce, s, cuánto luce) · uTun: la boca y el final · uCar: dónde está el coche · uPil: cuánto lucen los pilotos (mirando hacia atrás)
+const vec3 SODIO = vec3(1., .50, .165); const float UL = -4.72, ZL = 2.95;
+float una(vec2 l, vec3 q, vec3 n, float ret){ if (l.y <= 0.) return 0.; float ds = l.x - q.x; vec3 v = vec3(sign(ds) * max(abs(ds) - 1.45, 0.), UL + .16 - q.y, ZL - .05 - q.z); float r2 = dot(v, v) + .03; vec3 d = v / sqrt(r2); float em = .22 + .78 * max(dot(-d, vec3(0., .80, -.60)), 0.); return l.y * em * (max(dot(n, d), 0.) * (1. - ret) + ret) / r2; }
+vec4 deS(float s){ return texelFetch(uLuces, ivec2(clamp(int(floor(s)), 0, 2047), 0), 0); }
+// lux de las lámparas en un punto del camino q = (s, u, z) con normal n (en los mismos ejes), y lo que rebota de las paredes
+float lamparas(vec3 q, vec3 n, float ret){ vec4 l = deS(q.x); return 560. * (una(l.xy, q, n, ret) + una(l.zw, q, n, ret)) + 4.2 * (l.y * exp(-pow((l.x - q.x) / 8.5, 2.)) + l.w * exp(-pow((l.z - q.x) / 8.5, 2.))) * step(uTun.x, q.x); }
+// los pilotos traseros, en rojo, sobre lo que queda detrás
+float pilotos(vec3 p, vec3 n){ float e = 0.; for (int i = -1; i < 2; i += 2) { vec3 v = vec3(float(i) * .68, 2.36, .84) - p; float r2 = dot(v, v) + .1; vec3 d = v / sqrt(r2); e += max(-d.y, 0.) * (max(dot(n, d), 0.) * .85 + .15) / r2; } return e * 190. * uPil; }
+`;
