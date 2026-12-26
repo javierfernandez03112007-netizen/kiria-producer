@@ -46,8 +46,10 @@ CAPÍTULO 1 · CLIC (03:09)                       (★ = se la intuye; el resto 
 Final                              La pantalla pregunta: «¿Qué hacemos? A · Seguimos conduciendo · B · Paramos y nos bajamos». El coche entero se vuelve azul o rojo. Se te cierran los ojos.
 
 CAPÍTULO 2 · DOS (03:12)
-SEGÚN EL VOTO: el texto de voz/cap2.txt es la B (frenas y te bajas). Si gana la A, voz/cap2_si_gana_A.txt: decides seguir y a los cien metros el coche se para solo; desde ahí, igual.
-(Encaja con la verdad: ella intenta que pares.) Preguntas para acabar los siguientes: 2 = A te subes otra vez / B echas a andar · 3 = A das la vuelta / B sigues · 4 = A frenas / B aceleras · 5 = sin pregunta.
+HA GANADO LA B (Javi, 26-12: «vamos a hacer el video número 2 habiendo ganado la B»). El voto entra en la historia: «Has elegido parar. Y bajarte. Todos eligen lo mismo.»
+Texto definitivo en voz/cap2.txt (≈ 130 palabras, ≈ 53 s + la pregunta). Pregunta del final: «¿Qué hacemos? A · Nos giramos · B · Nos metemos en el coche». El capítulo 3 está escrito para la B
+(«No miras atrás. Te metes dentro…»); si gana la A: «Te giras. Nadie. Solo la lluvia. Te metes dentro…» y sigue igual.
+Preguntas para acabar los siguientes: 3 = A das la vuelta / B sigues · 4 = A frenas / B aceleras · 5 = sin pregunta.
 «En tu coche, alguien…»            Espejo: el cinturón cerrado sobre nadie. «Frenas» → frenazo, luces rojas en el asfalto mojado; puerta, lluvia encima.
 «Abres la puerta de atrás…»        Luz de techo que se enciende; la cinta, tirante, respira: sube y baja muy poco. LO NUNCA VISTO.
 «Está empapado.»                   El agua brilla y gotea del asiento.
