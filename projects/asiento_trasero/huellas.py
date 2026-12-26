@@ -49,10 +49,23 @@ def sello(lado, semilla, barro, lava):
     ag = m + (ruido(n, semilla + 7, 90, 4) - .5) * .55; moj = cv2.GaussianBlur(ss(-.42, -.30, ag), (0, 0), 5.); return [np.clip(z_ * barro, 0, 1.4).astype(np.float32) for z_ in (a, gr, moj)]          # y un cerco de agua sucia alrededor
 
 
+def sello_suelo(lado, semilla, barro, lava):
+    """Las del asfalto: lavadas por la lluvia, sin nervaduras."""
+    n = int(.36 * PPM); m = pie(n, lado, semilla); f, g, h = ruido(n, semilla, 60), ruido(n, semilla + 1, 15), ruido(n, semilla + 2, 170, 3); borde = m + (f - .5) * .16 + (g - .5) * .10
+    a = ss(-.01, .07, borde) * (1 - .70 * ss(.52, .70, h) * ss(.12, .5, m)) * (.62 + .55 * f)                                    # barro: falta en algún hueco, como cuando se pega al pie
+    reb = np.exp(-((borde - .035) / .035) ** 2) * .8; gr = np.clip(a * (.35 + .8 * g) + reb * ss(.35, .6, f), 0, 1.4)            # rebaba en el borde: el barro que se escapa por los lados
+    r = np.random.default_rng(semilla + 9); s = np.zeros((n, n), np.float32)
+    for _ in range(70):                                       # salpicaduras
+        an, d = r.uniform(0, 2 * math.pi), r.uniform(.2, 1) ** .7 * n * .47; cv2.circle(s, (int(n / 2 + d * math.cos(an) * 1.0), int(n / 2 + d * math.sin(an) * .62)), int(max(1, r.exponential(2.0))), float(r.uniform(.4, 1.)), -1, cv2.LINE_AA)
+    s *= (m < -.04); a = np.maximum(a, s); gr = np.maximum(gr, s * .8)
+    if lava: q = ss(.30, .30 + .55 * (1 - lava), ruido(n, semilla + 3, 38)); b = cv2.GaussianBlur(a, (0, 0), 3 + 8 * lava); a = (a * (1 - lava) + b * lava) * (1 - lava * .55 * q); gr = cv2.GaussianBlur(gr, (0, 0), 2 + 4 * lava) * (1 - lava * .6)
+    moj = cv2.GaussianBlur((m > -.25).astype(np.float32), (0, 0), n * .035); return [np.clip(z * barro, 0, 1.4).astype(np.float32) for z in (a, gr, moj)]
+
+
 def main():
     L = np.zeros((H, W, 3), np.float32)
     for i, (x, y, an, lado, barro, lava) in enumerate(PASOS):
-        S = sello(lado, 40 + 11 * i, barro, lava); n = S[0].shape[0]; cx, cy = (x - X0) * PPM, (Y1 - y) * PPM; M = cv2.getRotationMatrix2D((n / 2, n / 2), an, 1.); M[:, 2] += (cx - n / 2, cy - n / 2)
+        S = (sello if x > -.9 else sello_suelo)(lado, 40 + 11 * i, barro, lava); n = S[0].shape[0]; cx, cy = (x - X0) * PPM, (Y1 - y) * PPM; M = cv2.getRotationMatrix2D((n / 2, n / 2), an, 1.); M[:, 2] += (cx - n / 2, cy - n / 2)
         for c in range(3): L[..., c] = np.maximum(L[..., c], cv2.warpAffine(S[c], M, (W, H), flags=cv2.INTER_LINEAR))
     # gotas de barro sueltas a lo largo del camino y un arrastre en el umbral
     r = np.random.default_rng(3)

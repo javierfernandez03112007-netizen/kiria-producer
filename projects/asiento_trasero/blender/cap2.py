@@ -35,7 +35,7 @@ def gotas(N, L, co, esc, llenas=.55):
 def mancha(N, L, pos, r0=(-2.30, -.15), tam=(2.2, 1.3)):
     """Mapa de las huellas, proyectado desde arriba."""
     m = N.new('ShaderNodeMapping'); m.vector_type = 'TEXTURE'; m.inputs['Location'].default_value = (*r0, 0); m.inputs['Scale'].default_value = (*tam, 1); L.new(pos, m.inputs[0]); t = N.new('ShaderNodeTexImage'); t.image = bpy.data.images.get('huellas.png') or bpy.data.images.load(os.path.join(O, 'huellas.png')); t.image.colorspace_settings.name = 'Non-Color'; t.extension = 'CLIP'; L.new(m.outputs[0], t.inputs[0]); s = N.new('ShaderNodeSeparateColor'); L.new(t.outputs[0], s.inputs[0]); return [mt(N, L, 'MULTIPLY', s.outputs[i], 1.4) for i in range(3)]
-def barro(N, L, b, a, g, moj, pos, prof=.0035, seco=1., agua=0.):
+def barro(N, L, b, a, g, moj, pos, prof=.0035, seco=1., agua=0., tonos=((.028, .018, .011), (.088, .056, .033)), grueso=.25):
     """Pone barro mojado sobre un Principled ya montado: color, brillo y relieve."""
     def antes(n): q = b.inputs[n]; return q.links[0].from_socket if q.links else None
     f = mt(N, L, 'MINIMUM', a, 1.)
@@ -50,7 +50,7 @@ def barro(N, L, b, a, g, moj, pos, prof=.0035, seco=1., agua=0.):
     c0 = antes('Base Color'); k = N.new('ShaderNodeMix'); k.data_type = 'RGBA'; L.new(f, k.inputs['Factor'])
     if c0 is not None: L.new(c0, k.inputs[6])
     else: k.inputs[6].default_value = b.inputs['Base Color'].default_value
-    L.new(color(N, L, mt(N, L, 'ADD', mt(N, L, 'MULTIPLY', ruido(N, L, pos, 70, 4), .7), mt(N, L, 'MULTIPLY', g, .25)), (.028, .018, .011), (.088, .056, .033)), k.inputs[7]); L.new(k.outputs[2], b.inputs['Base Color'])
+    L.new(color(N, L, mt(N, L, 'ADD', mt(N, L, 'MULTIPLY', ruido(N, L, pos, 70, 4), 1. - .3 * (grueso > 0)), mt(N, L, 'MULTIPLY', g, grueso)), *tonos), k.inputs[7]); L.new(k.outputs[2], b.inputs['Base Color'])
     r0 = antes('Roughness'); k = N.new('ShaderNodeMix'); L.new(f, k.inputs['Factor'])
     if r0 is not None: L.new(r0, k.inputs[2])
     else: k.inputs[2].default_value = b.inputs['Roughness'].default_value
@@ -77,7 +77,7 @@ def asfalto():
     seco = mt(N, L, 'SUBTRACT', 1., charco); ru = N.new('ShaderNodeMix'); L.new(charco, ru.inputs['Factor']); L.new(paso(N, L, ruido(N, L, p, 3.2, 3), .3, .7, .20, .42), ru.inputs[2]); ru.inputs[3].default_value = .035; L.new(ru.outputs[0], b.inputs['Roughness']); b.inputs['Specular IOR Level'].default_value = .5
     v = N.new('ShaderNodeTexVoronoi'); v.inputs['Scale'].default_value = 26; L.new(p, v.inputs['Vector']); sc = N.new('ShaderNodeSeparateColor'); L.new(v.outputs['Color'], sc.inputs[0]); d = v.outputs['Distance']; on = mt(N, L, 'MULTIPLY', mt(N, L, 'SINE', mt(N, L, 'MULTIPLY', mt(N, L, 'SUBTRACT', d, mt(N, L, 'MULTIPLY', sc.outputs[0], .5)), 52.)), mt(N, L, 'MULTIPLY', paso(N, L, d, .55, .05), paso(N, L, sc.outputs[1], .55, .8)))          # aros de la lluvia en los charcos
     h = mt(N, L, 'ADD', mt(N, L, 'MULTIPLY', grano, mt(N, L, 'ADD', mt(N, L, 'MULTIPLY', seco, .92), .02)), mt(N, L, 'MULTIPLY', on, mt(N, L, 'MULTIPLY', charco, .10))); L.new(relieve(N, L, h, .0042), b.inputs['Normal'])
-    a, g, w = mancha(N, L, p); barro(N, L, b, a, g, w, p, .004); return m
+    a, g, w = mancha(N, L, p); barro(N, L, b, a, g, w, p, .004, tonos=((.050, .028, .014), (.120, .072, .038)), grueso=0.); return m
 
 
 def pintura():
