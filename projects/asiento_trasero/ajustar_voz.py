@@ -26,7 +26,9 @@ PAUSAS = {1: {1: 0.35, 2: 0.45, 3: 0.28, 4: 0.50, 5: 0.38, 6: 0.50, 7: 0.65, 8: 
               17: 0.50, 18: 0.65, 19: 0.65,   # la cabeza empieza a girar y vuelve
               20: 0.30, 21: 0.60, 22: 0.75,   # silencio: solo limpias y lluvia
               23: 0.50, 24: 0.42, 25: 0.65, 26: 0.50, 27: 0.50,   # la cinta cruza
-              28: 1.50}}      # …CLIC… y nada
+              28: 1.50},      # …CLIC… y nada
+          # capítulo 2: todo seguido; los huecos largos llevan acción (abres la puerta, la mano se hunde en el cuero, el portazo, los dos dibujos)
+          2: {1: .40, 2: .42, 3: .42, 4: .40, 5: .66, 6: .52, 7: .55, 8: .34, 9: .55, 10: .42, 11: .52, 12: .30, 13: .52, 14: .45, 15: .62, 16: .40, 17: .26, 18: .52, 19: .40, 20: .62, 21: .46, 22: .52, 23: .50, 24: .34, 25: .80}}
 PAUSE = PAUSAS[CAP]
 PAUSE_DEF = 0.35
 INNER_MAX = 0.25; INNER_LONG = 0.45; INNER_COLON = 0.4; INNER_DOT = 0.35      # silencios dentro de una línea, como máximo

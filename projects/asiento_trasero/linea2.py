@@ -5,7 +5,8 @@ import numpy as np
 import camino2 as K
 RAIZ = os.path.dirname(os.path.abspath(__file__)); FPS = 30; T0 = .30; TIEMPOS = os.path.join(RAIZ, 'tiempos_cap2.json'); LINEAS = [l.strip() for l in open(os.path.join(RAIZ, 'voz', 'cap2_lineas.txt'), encoding='utf-8') if l.strip()]
 # silencios detrás de cada línea (los usa también ajustar_voz.py): cada hueco largo lleva algo que pasa en la imagen
-PAUSA = {1: .40, 2: .42, 3: .42, 4: .40, 5: .66, 6: .52, 7: .55, 8: .34, 9: .55, 10: .42, 11: .52, 12: .30, 13: .52, 14: .45, 15: .62, 16: .40, 17: .26, 18: .52, 19: .40, 20: .62, 21: .46, 22: .52, 23: .50, 24: .34, 25: .80, 26: 0.}
+from ajustar_voz import PAUSAS
+PAUSA = {**PAUSAS[2], 26: 0.}
 
 
 def tiempos():
@@ -111,7 +112,7 @@ dos = (T >= DOS).astype(float); nadie = ((T >= GLITCH + .27) & (T < DOS)).astype
 techo = np.clip((T - SALE - .20) / .25, 0, 1) * (1 - np.clip((T - GOLPE - .9) / 1.5, 0, 1))
 
 if __name__ == '__main__':
-    d = dict(fps=FPS, n=N, T0=T0, fin=FIN, corte=FIN, clic=CLIC, calla=0., S=S, E=E, curvas=_D1['curvas'], pit0=0., rayos=[], giro=0., preg_t=PREG, cierra=CIERRA, sale=SALE, asi=ASI, toca=TOCA, alf=ALF, retro=RETRO, hue=HUE, cierra_p=CIERRA_P, golpe=GOLPE, ven=VEN, paso_t=PASO, venb=VENB, glitch_t=GLITCH, dos_t=DOS, vuelta=VUELTA, ella=ELLA, frena=FRENA, parado=PARADO, ambar0=ambar0, arb=ARB, lin=LIN, gente=PER, planos=P,
+    d = dict(fps=FPS, n=N, T0=T0, fin=FIN, corte=FIN, clic=CLIC, calla=0., S=S, E=E, curvas=_D1['curvas'], pit0=0., rayos=[], giro=0., preg_t=PREG, cierra=CIERRA, sale=SALE, asi=ASI, toca=TOCA, alf=ALF, retro=RETRO, hue=HUE, cierra_p=CIERRA_P, golpe=GOLPE, ven=VEN, paso_t=PASO, venb=VENB, glitch_t=GLITCH, dos_t=DOS, vuelta=VUELTA, ella=ELLA, frena=FRENA, parado=PARADO, ambar0=ambar0, arb=ARB, lin=LIN, gente=PER, planos=P, frases=[dict(text=l['text'], start=round(l['start'] + T0, 3), end=round(l['end'] + T0, 3), words=[dict(w=w['w'], start=round(w['start'] + T0, 3), end=round(w['end'] + T0, 3)) for w in l['words']]) for l in _L],
              **{k: [round(float(x), 5) for x in v] for k, v in dict(guin=guin, cab=cab, fov=fov, alab=alab, portal=portal, plano=plano, s=s, desvio=desvio, rumbo=rumbo, volante=volante, coche_cab=coche_cab, coche_alab=coche_alab, banda=banda, pulso=cero, rojo=cero, verde=verde, radio=uno * 6, aviso=uno * 8, barras=cero, hund=uno, cinta=cinta, parp=parp, borroso=borroso, foco=foco * 0, focof=foco,
                 enx=enx, eny=eny, enf=enf, preg=elige, op_a=op_a, op_b=op_b, brillo=brillo, vel=vel * 3.6, amb=amb, fuera=(T < SALE + .12) & (portal < .985), ox=OJO[:, 0], oy=OJO[:, 1], oz=OJO[:, 2], g2=G, c2=C, r2=R, f2=F, preg2=preg, pa=pA, pb=pB, pbr=pbr, varb=varb, vlin=vlin, vper=vper, andar=andar, glitch=glitch, apaga=apaga, dos=dos, nadie=nadie, techo=techo, p_td=PTD).items()})
     os.makedirs(os.path.join(RAIZ, 'out'), exist_ok=True); json.dump(d, open(os.path.join(RAIZ, 'out', 'linea2.json'), 'w'))

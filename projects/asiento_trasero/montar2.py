@@ -192,20 +192,30 @@ def reflejo(f, ojo, d, C, y, zz, w, foco, k):
     s_ = .0030 * k / PX * (1 - foco); o_ = cv2.GaussianBlur(o_.astype(np.float32), (0, 0), s_) if s_ > .4 else o_; return ampliar(o_)
 _er = {}; ELLA_P = np.array([-1.66, -.20, 1.44])
 def X_(c, y, z): return c[0] + c[1] * y + c[2] * z + c[3] * y * y + c[4] * z * z + c[5] * y * z
-# cuándo se la ve (tres veces, medio segundo, y solo mientras giras la cabeza): por la ventanilla de atrás, justo antes de abrir la puerta · en el cristal de la puerta que acabas de cerrar · detrás de ti, en un golpe de luz naranja
+# cuándo se la ve (tres veces, medio segundo, y solo mientras giras la cabeza): en la cuneta, al rodear el coche · por la ventanilla, al cerrar de un portazo · detrás de ti, en un golpe de luz naranja
 def pulso(t): return D['ambar0'] + math.ceil((t - D['ambar0']) * 1.45) / 1.45          # el primer golpe de luz naranja a partir de t
 T_ELLA = pulso(D['ella'] - .45)
 def _rato(f, a, b, c, d): t = f / FPS; return float(ss(a, b, t) * (1 - ss(c, d, t)))
-def ella_ref(f): return max(_rato(f, T_ELLA - .02, T_ELLA + .06, T_ELLA + .40, T_ELLA + .62), .55 * _rato(f, D['golpe'] + .10, D['golpe'] + .22, D['golpe'] + .40, D['golpe'] + .60))
-VENTANA = (ISALE + 87, ISALE + 92, ISALE + 99, ISALE + 105); CAB_L = np.array([-.373, .917, 1.150])
-def ventana(f, im, z, ojo, B, fov, w):
-    """Sentada detrás, con la cabeza caída, por la ventanilla mojada: justo antes de abrir la puerta. Al abrirla, nadie."""
-    q = M._sube(f, *VENTANA) * .92
+def ella_ref(f): return _rato(f, T_ELLA - .02, T_ELLA + .06, T_ELLA + .40, T_ELLA + .62)
+def tapa(z, S, k=.10): return cv2.GaussianBlur(ss(-k, .02, cv2.medianBlur(np.minimum(z, 40), 5) - S), (0, 0), 1.6)
+CUN = (ISALE + 69, ISALE + 74, ISALE + 85, ISALE + 90); CUN_P = np.array([-2.10, -4.6, 0.])
+def cuneta(f, im, z, ojo, B, fov, w):
+    """De pie en la cuneta, en lo que alumbran los faros: por allí llegan las huellas. Solo mientras giras la cabeza al rodear el coche."""
+    q = M._sube(f, *CUN) * .86
+    if q < .004: return im
+    if 'cu' not in _er:
+        a = cv2.imread(os.path.join(M.LU, 'pie0.png'), -1).astype(np.float32) / 255; j = json.load(open(os.path.join(M.LU, 'pie0.json'))); g = (a[..., 2::-1] ** 2.2) @ LUM; al = a[..., 3] * ss(1., .80, np.linspace(0, 1, len(a)))[:, None]; can = np.clip(al - np.roll(cv2.GaussianBlur(al, (0, 0), 5), 11, 1), 0, 1); piel = ss(.35, .60, g); _er['cu'] = (np.dstack([(.040 + g * .20 + piel * .10 + can * .10)[..., None] * A3(.90, .98, 1.06) * al[..., None], al * .96]).astype(np.float32), 1.62, j['asp'])          # pálida, con el canto que da a los faros un poco más claro
+    L, alto, asp = _er['cu']; v = CUN_P - ojo; v[2] = 0; v /= np.linalg.norm(v); d = M.rayos(B, fov).astype(np.float32); s = ((CUN_P - ojo) @ v) / np.maximum(d @ v.astype(np.float32), 1e-3); P = ojo + d * s[..., None] - CUN_P; x = P @ np.cross(v, [0, 0, 1.]); h, w_ = L.shape[:2]
+    G = cv2.GaussianBlur(L, (0, 0), 3.2); G = cv2.remap(G, ampliar((.5 + x / (alto * asp)) * w_), ampliar((1 - P[..., 2] / alto) * h), cv2.INTER_AREA, borderMode=cv2.BORDER_CONSTANT); G = cv2.GaussianBlur(G, (0, 0), 1.7) * (tapa(z, ampliar(s * (d @ B[2].astype(np.float32))), .3) * q)[..., None]; a = np.clip(G[..., 3:], 0, 1); return im * (1 - a) + G[..., :3].clip(0) * (1 - .25 * w['amb'])
+CAB_L = np.array([-.373, .910, 1.144]); CAB_V = np.array([-.400, .800, 1.125])
+def sentada(f, im, z, ojo, B, fov, w, i0):
+    """Cierras de un portazo y, un instante, por la ventanilla mojada: hay alguien sentado, con la cabeza caída, donde no había nadie."""
+    q = M._sube(f, i0 + 17, i0 + 21, i0 + 26, i0 + 31) * .92
     if q < .004 or not os.path.exists(os.path.join(M.LU, 'c2_luneta', 'dibujo.npz')): return im
     t = M.dibujo('c2_luneta'); lo = np.array(t.c['loc']); Bc = M.base(t.c['guin'], t.c['cab'], 0); kd = t.H / 2 / math.tan(rad(t.c['fov']) / 2); h = (CAB_L - lo) @ Bc.T; hx, hy = t.W / 2 + h[0] / h[2] * kd, t.H / 2 - h[1] / h[2] * kd
-    if 'lu' not in _er: L = t.pintar(dict(pantalla=np.array([1.4, 1.2, .95]), cuadro=np.array([.9, .8, .6]), fuera=np.array([1.2, 1., .75]), cielo=np.zeros(3), piloto=np.array([.10, .02, .01]))); v = np.percentile(L[..., :3].max(-1)[L[..., 3] > .5], 97) + 1e-6; _er['lu'] = np.dstack([L[..., :3] / v * .115, L[..., 3] * .94]).astype(np.float32) * .70 + M.espectro(L, t.W / 1000, 1., (.55, .95), .085) * .30          # la luz de dentro le da en el pelo: una cabeza oscura contra los asientos claros
-    d = M.rayos(B, fov).astype(np.float32); s = ((CAB_L - ojo) @ Bc[2]) / np.maximum(d @ Bc[2].astype(np.float32), 1e-3); P = ojo + d * s[..., None] - CAB_L; x, y = P @ Bc[0], P @ Bc[1]; G = cv2.remap(_er['lu'], ampliar(hx + x / h[2] * kd), ampliar(hy - y / h[2] * kd), cv2.INTER_LINEAR, borderMode=cv2.BORDER_CONSTANT); S = ampliar(s * (d @ B[2].astype(np.float32)))
-    ve = cv2.GaussianBlur(ss(-.12, .02, cv2.medianBlur(np.minimum(z, 30), 5) - S), (0, 0), 2.2); G = cv2.GaussianBlur(G, (0, 0), 1.6) * (ve * q)[..., None]; a = np.clip(G[..., 3:], 0, 1); return im * (1 - a) + G[..., :3].clip(0)
+    if 'lu' not in _er: L = t.pintar(dict(pantalla=np.array([1.4, 1.2, .95]), cuadro=np.array([.9, .8, .6]), fuera=np.array([1.2, 1., .75]), cielo=np.zeros(3), piloto=np.array([.10, .02, .01]))); v = np.percentile(L[..., :3].max(-1)[L[..., 3] > .5], 97) + 1e-6; _er['lu'] = np.dstack([L[..., :3] / v * .085, L[..., 3] * .94]).astype(np.float32) * .40 + M.espectro(L, t.W / 1000, 1., (.40, .80), .30) * .75
+    d = M.rayos(B, fov).astype(np.float32); s = ((CAB_V - ojo) @ Bc[2]) / np.maximum(d @ Bc[2].astype(np.float32), 1e-3); P = ojo + d * s[..., None] - CAB_V; x, y = P @ Bc[0], P @ Bc[1]; G = cv2.remap(_er['lu'], ampliar(hx + x / h[2] * kd), ampliar(hy - y / h[2] * kd), cv2.INTER_LINEAR, borderMode=cv2.BORDER_CONSTANT)
+    G = cv2.GaussianBlur(G, (0, 0), 1.6) * (tapa(z, ampliar(s * (d @ B[2].astype(np.float32)))) * q)[..., None]; a = np.clip(G[..., 3:], 0, 1); return im * (1 - a) + G[..., :3].clip(0)
 
 
 # ---------------------------------------------------------------- la pantalla del coche
@@ -235,7 +245,8 @@ def fuera(f):
             if s_ > .3: r = (cv2.GaussianBlur(r[0], (0, 0), s_), r[1], r[2])
     if r is None: return np.zeros((H, W, 3), np.float32) + .02, dict(fov=fov)
     im, z, mp = r
-    if p['n'] == 'salir': im = ventana(f, im, z, ojo, B, fov, w)
+    if p['n'] == 'salir': im = cuneta(f, im, z, ojo, B, fov, w)
+    if p['n'] == 'cerrar': im = sentada(f, im, z, ojo, B, fov, w, p['i0'])
     if mp is not None and mp.max() > .02:
         q = M.pegar(B, fov, SCR - ojo, pantalla(f))
         if q is not None: im = im * (1 - .85 * mp[..., None]) + q * mp[..., None] * 1.15

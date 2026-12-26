@@ -4,8 +4,8 @@ aviso del cinturón que crece por encima de la radio y se calla de golpe, asient
 import json, math, os, subprocess
 import numpy as np
 from scipy.signal import butter, fftconvolve, sosfilt, sosfiltfilt
-RAIZ = os.path.dirname(os.path.abspath(__file__)); D = json.load(open(os.path.join(RAIZ, 'out', 'linea.json'))); SR = 48000; FPS, NF = D['fps'], D['n']; DUR = NF / FPS; N = int(DUR * SR); T = np.arange(N) / SR; rng = np.random.default_rng(309)
-A = {k: np.interp(T * FPS, np.arange(NF), v) for k, v in D.items() if isinstance(v, list) and len(v) == NF}; S, E = [0] + D['S'][-29:], [0] + D['E'][-29:]; CLIC, CALLA, CORTE, PER, P0T = D['clic'], D['calla'], D['corte'], D['per'], D['pit0']; GIRO, MIRAS, VUELVES, PREG, CIERRA, RF = D['giro'], D['miras'], D['vuelves'], D['preg_t'], D['cierra'], D['rayo_fin'][0]
+RAIZ = os.path.dirname(os.path.abspath(__file__)); D = json.load(open(os.path.join(RAIZ, 'out', os.environ.get('LINEA', 'linea.json')))); SR = 48000; FPS, NF = D['fps'], D['n']; DUR = NF / FPS; N = int(DUR * SR); T = np.arange(N) / SR; rng = np.random.default_rng(309)
+A = {k: np.interp(T * FPS, np.arange(NF), v) for k, v in D.items() if isinstance(v, list) and len(v) == NF}; S, E = [0] + D['S'][-29:], [0] + D['E'][-29:]; CLIC, CALLA, CORTE, PER, P0T = [D.get(k) for k in ('clic', 'calla', 'corte', 'per', 'pit0')]; GIRO, MIRAS, VUELVES, PREG, CIERRA = [D.get(k) for k in ('giro', 'miras', 'vuelves', 'preg_t', 'cierra')]; RF = (D.get('rayo_fin') or [0])[0]          # sonido2.py aprovecha estas piezas con su propia línea de tiempo
 db = lambda x: 10 ** (x / 20)
 def bp(x, lo, hi, o=2): return sosfilt(butter(o, [lo / (SR / 2), min(hi / (SR / 2), .999)], 'band', output='sos'), x)
 def lp(x, f, o=2): return sosfilt(butter(o, f / (SR / 2), 'low', output='sos'), x)
@@ -190,7 +190,7 @@ def pregunta():
 
 
 ADIOS = 1166 / FPS                                            # el fotograma en que desaparece del arcén (web/carretera.js)
-PER_L, FASE_L = 1.62, .35; R0, R1 = [round(t * FPS) for t in D['rayos']]; RAYOS = D.get('rayos', [S[17] + .62, S[27] + .30])
+PER_L, FASE_L = 1.62, .35; RAYOS = D.get('rayos') or [0, 0]; R0, R1 = [round(t * FPS) for t in RAYOS]
 
 
 def voz():

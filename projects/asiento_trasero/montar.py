@@ -360,7 +360,7 @@ def componer(f):
     ext = carretera(f) if out_a.min() < .98 and p < .985 else None
     desen = 0.
     if ext is not None:
-        ex = .235 * np.array([.96, 1.0, 1.06], np.float32); ext = ext * ex
+        ex = (.150 if CAP2 else .235) * np.array([.96, 1.0, 1.06], np.float32); ext = ext * ex
         if f <= 10 and not CAP2: q = figura(f, B, fov); a_ = np.clip(q[..., 3:], 0, 1); ext = ext * (1 - a_) + q[..., :3].clip(0) * 1.05
         im += ext * (1 - np.clip(out_a, 0, 1))[..., None]
     foc = en('foco', f)
