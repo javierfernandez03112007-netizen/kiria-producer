@@ -1,0 +1,5 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><title>Dibujante</title><style>@font-face{font-family:Rotulo;src:url(fuentes/titular.woff2)}html,body{margin:0}</style><script type="importmap">{"imports":{"three":"../three.module.min.js"}}</script></head><body><script type="module">
+// Dibuja un barco con el mismo motor de los episodios y se lo devuelve a la página que lo pide
+addEventListener('message', async e => { if (!e.data?.escena || window.PIDE) return; window.PIDE = e.data; const di = m => parent.postMessage({ dibujo: e.data.pide, ...m }, '*'); try { await import('./escenas.js'); const t0 = Date.now(); while (!window.listo && !window.fallo && Date.now() - t0 < 60000) await new Promise(r => setTimeout(r, 40)); if (!window.listo) throw new Error(window.fallo || 'tarda demasiado'); window.foto(1.5); di({ png: E.r.domElement.toDataURL('image/jpeg', .93) }); } catch (x) { di({ error: String(x.message || x) }); } });
+parent.postMessage({ dibujante: 1 }, '*');
+</script></body></html>

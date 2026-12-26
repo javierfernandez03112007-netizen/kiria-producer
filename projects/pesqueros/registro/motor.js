@@ -55,7 +55,7 @@ export function calcular(partes) {
   const vivos = () => barcos.filter(b => b.estado === 'navegando'), alta = (n, d) => { const ids = []; for (let i = 0; i < n; i++) { const b = { ...ficha(barcos.length + 1), estado: 'navegando', origen: d.motivo, alta: d.fecha, ep: d.ep }; if (d.motivo === 'seguidores') { porSeg++; b.tripulantes = [G.tripulacion * (porSeg - 1) + 1, G.tripulacion * porSeg]; } barcos.push(b); ids.push(b.id); } return ids; };
   const orden = partes.map((p, i) => ({ ...p, i })).sort((a, b) => (a.fecha < b.fecha ? -1 : a.fecha > b.fecha ? 1 : a.i - b.i));
   for (const p of orden) {
-    const d = { fecha: p.fecha, ep: p.ep ?? null };
+    const d = { fecha: p.fecha, ep: p.ep ?? null, parte: p.i };
     for (const red of ['tiktok', 'instagram']) if (p[red] != null) { ultimo[red] = entero(p[red], 'seguidores de ' + red); max[red] = Math.max(max[red], p[red]); }
     if (p.inicio) { if (barcos.length) throw new Error('el punto de partida tiene que ser lo primero que se apunta'); base = max.tiktok + max.instagram; }
     const toca = Math.floor((max.tiktok + max.instagram - base) / G.seguidoresPorBarco) - porSeg; if (toca > 0) libro.push({ ...d, tipo: 'alta', motivo: 'seguidores', barcos: alta(toca, { ...d, motivo: 'seguidores' }) });
@@ -71,7 +71,7 @@ export function calcular(partes) {
     }
     for (const n of p.nombres || []) { const b = barcos[n.barco - 1]; if (!b) throw new Error(`no existe el barco ${num(n.barco)}`); libro.push({ ...d, tipo: 'nombre', barcos: [b.id], antes: b.nombre, ahora: n.nombre }); b.nombre = n.nombre; }
   }
-  const cu = f => barcos.filter(f).length, total = { seguidores: ultimo.tiktok + ultimo.instagram, tiktok: ultimo.tiktok, instagram: ultimo.instagram, maximo: max.tiktok + max.instagram, base, nuevos: max.tiktok + max.instagram - base, creados: cu(b => b.origen === 'seguidores'), ganados: cu(b => b.origen === 'instagram'), perdidos: cu(b => b.estado === 'perdido'), actuales: cu(b => b.estado === 'navegando'), sinEfecto, faltan: G.seguidoresPorBarco - (max.tiktok + max.instagram - base) % G.seguidoresPorBarco, episodios: new Set(partes.map(p => p.ep).filter(e => e != null)).size };
+  const cu = f => barcos.filter(f).length, total = { seguidores: ultimo.tiktok + ultimo.instagram, tiktok: ultimo.tiktok, instagram: ultimo.instagram, maximo: max.tiktok + max.instagram, base, nuevos: max.tiktok + max.instagram - base, creados: cu(b => b.origen === 'seguidores'), ganados: cu(b => b.origen === 'instagram'), perdidos: cu(b => b.estado === 'perdido'), actuales: cu(b => b.estado === 'navegando'), sinEfecto, faltan: G.seguidoresPorBarco - (max.tiktok + max.instagram - base) % G.seguidoresPorBarco, episodios: new Set([...partes.map(p => p.ep).filter(e => e != null), ...partes.flatMap(p => (p.likes || []).filter(l => /^\d+$/.test(l.video)).map(l => +l.video))]).size };
   total.tripulaciones = total.actuales; total.tripulantes = total.actuales * G.tripulacion; const r = { total, libro, barcos, videos: Object.values(vid) }; comprobar(r, max); return r;
 }
 

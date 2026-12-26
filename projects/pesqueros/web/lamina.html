@@ -1,0 +1,4 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><title>Lámina</title><style>@font-face{font-family:Rotulo;src:url(fuentes/titular.woff2)}@font-face{font-family:Texto;font-weight:400;src:url(fuentes/texto-400.woff2)}@font-face{font-family:Texto;font-weight:600;src:url(fuentes/texto-600.woff2)}@font-face{font-family:Texto;font-weight:700;src:url(fuentes/texto-700.woff2)}html,body{margin:0}svg{display:block}</style></head><body><script>window.lista=false</script><script type="module">
+// DATOS = { l: 'portada_serie', … }: ver web/laminas.js
+import * as M from './marca.js'; import { L } from './laminas.js'; await M.cargaFuentes(); const [w, h, s] = L[window.DATOS.l](window.DATOS); document.body.innerHTML = M.svg(w, h, s); await Promise.all([...document.querySelectorAll('image')].map(i => { const q = new Image(); q.src = i.getAttribute('href'); return q.decode().catch(() => console.error('falta ' + q.src)); })); window.lista = true;
+</script></body></html>

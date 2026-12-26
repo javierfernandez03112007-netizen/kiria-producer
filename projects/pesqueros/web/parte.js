@@ -1,0 +1,12 @@
+// PARTE DE BARCOS: lámina 9:16 con las cifras del registro, para cada episodio
+import * as M from './marca.js'; import { titulo } from './cromo.js';
+const T = M.C.tinta, mil = n => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+/** t = total del registro; o = { ep, fecha, fondo, dona } */
+export function parte(t, { ep, fecha, fondo, dona } = {}) {
+  const W = 1080, H = 1920, n = mil(t.actuales), px = Math.min(430, 860 / (n.length * .56)); let h = `<defs><linearGradient id="pf" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${T}" stop-opacity=".62"/><stop offset=".5" stop-color="#1168CC" stop-opacity=".35"/><stop offset="1" stop-color="${T}" stop-opacity=".72"/></linearGradient></defs><rect width="${W}" height="${H}" fill="${M.C.oceano}"/>${fondo ? `<image href="${fondo}" width="${W}" height="${H}" preserveAspectRatio="xMidYMid slice"/>` : ''}<rect width="${W}" height="${H}" fill="url(#pf)"/>`;
+  h += titulo('PARTE DE BARCOS', W / 2, 300, 112, '#fff') + M.cinta(ep ? `EPISODIO ${String(ep).padStart(3, '0')}` : fecha || 'HOY', W / 2, 398, 46, { esp: 2 }) + titulo(n, W / 2, 480 + px * .78, px, M.C.faro); const y0 = 574 + px * .78, mas = n => n ? '+' + mil(n) : '0';
+  h += `<text x="${W / 2}" y="${y0 + 12}" text-anchor="middle" font-family="Rotulo" font-size="62" fill="#fff" stroke="${T}" stroke-width="16" paint-order="stroke" stroke-linejoin="round" letter-spacing="2">${t.actuales === 1 ? 'BARCO EN EL MAR' : 'BARCOS EN EL MAR'}</text>`;
+  const F = [['Seguidores', mil(t.seguidores), '#1168CC'], ['Barcos creados', mas(t.creados), '#3FA34D'], ['Ganados en Instagram', mas(t.ganados), '#FF8A1F'], ['Perdidos en TikTok', t.perdidos ? '−' + mil(t.perdidos) : '0', '#7A3FE0'], ['Tripulantes', mil(t.tripulantes), '#E5392F']]; let y = y0 + 66;
+  F.forEach(([a, b, c], i) => { const w = i > 2 ? 640 : 900; h += `<g transform="translate(90,${y + i * 116})"><rect y="7" width="${w}" height="98" rx="28" fill="${T}" opacity=".55"/><rect width="${w}" height="98" rx="28" fill="#FFF8E6" stroke="${T}" stroke-width="6"/><circle cx="54" cy="49" r="18" fill="${c}" stroke="${T}" stroke-width="5"/><text x="92" y="62" font-family="Texto" font-weight="700" font-size="${i > 2 ? 34 : 38}" fill="${T}">${a}</text><text x="${w - 34}" y="66" text-anchor="end" font-family="Rotulo" font-size="54" fill="${T}">${b}</text></g>`; });
+  if (dona) h += `<image href="${dona}" x="690" y="${y + 322}" width="430" height="645"/>`; return h + `<g transform="translate(66,1700) scale(.30) translate(0,-690)">${M.logotipo({ be: 0, chof: 0 })}</g>`;
+}
