@@ -1,0 +1,532 @@
+[
+ {
+  "text": "¡Abajo cortan la luz… y arriba revientan las bombillas!",
+  "start": 0.0,
+  "end": 3.231,
+  "words": [
+   {
+    "w": "¡Abajo",
+    "start": 0.0,
+    "end": 0.469
+   },
+   {
+    "w": "cortan",
+    "start": 0.469,
+    "end": 0.794
+   },
+   {
+    "w": "la",
+    "start": 0.794,
+    "end": 0.977
+   },
+   {
+    "w": "luz…",
+    "start": 0.977,
+    "end": 1.16
+   },
+   {
+    "w": "y",
+    "start": 1.46,
+    "end": 1.643
+   },
+   {
+    "w": "arriba",
+    "start": 1.643,
+    "end": 2.111
+   },
+   {
+    "w": "revientan",
+    "start": 2.111,
+    "end": 2.58
+   },
+   {
+    "w": "las",
+    "start": 2.58,
+    "end": 2.763
+   },
+   {
+    "w": "bombillas!",
+    "start": 2.763,
+    "end": 3.231
+   }
+  ]
+ },
+ {
+  "text": "Han quitado primero el neutro.",
+  "start": 3.531,
+  "end": 5.16,
+  "words": [
+   {
+    "w": "Han",
+    "start": 3.531,
+    "end": 3.714
+   },
+   {
+    "w": "quitado",
+    "start": 3.714,
+    "end": 4.182
+   },
+   {
+    "w": "primero",
+    "start": 4.182,
+    "end": 4.651
+   },
+   {
+    "w": "el",
+    "start": 4.651,
+    "end": 4.834
+   },
+   {
+    "w": "neutro.",
+    "start": 4.834,
+    "end": 5.16
+   }
+  ]
+ },
+ {
+  "text": "Sin él, a un piso de 230 voltios le pueden entrar hasta 400.",
+  "start": 5.46,
+  "end": 9.223,
+  "words": [
+   {
+    "w": "Sin",
+    "start": 5.46,
+    "end": 5.643
+   },
+   {
+    "w": "él,",
+    "start": 5.643,
+    "end": 5.826
+   },
+   {
+    "w": "a",
+    "start": 5.926,
+    "end": 6.109
+   },
+   {
+    "w": "un",
+    "start": 6.109,
+    "end": 6.291
+   },
+   {
+    "w": "piso",
+    "start": 6.291,
+    "end": 6.617
+   },
+   {
+    "w": "de",
+    "start": 6.617,
+    "end": 6.8
+   },
+   {
+    "w": "230",
+    "start": 6.8,
+    "end": 7.269
+   },
+   {
+    "w": "voltios",
+    "start": 7.269,
+    "end": 7.594
+   },
+   {
+    "w": "le",
+    "start": 7.594,
+    "end": 7.777
+   },
+   {
+    "w": "pueden",
+    "start": 7.777,
+    "end": 8.103
+   },
+   {
+    "w": "entrar",
+    "start": 8.103,
+    "end": 8.429
+   },
+   {
+    "w": "hasta",
+    "start": 8.429,
+    "end": 8.754
+   },
+   {
+    "w": "400.",
+    "start": 8.754,
+    "end": 9.223
+   }
+  ]
+ },
+ {
+  "text": "Pregunta de examen: primero se quitan las fases: R, S y T.",
+  "start": 9.523,
+  "end": 13.32,
+  "words": [
+   {
+    "w": "Pregunta",
+    "start": 9.523,
+    "end": 9.992
+   },
+   {
+    "w": "de",
+    "start": 9.992,
+    "end": 10.174
+   },
+   {
+    "w": "examen:",
+    "start": 10.174,
+    "end": 10.643
+   },
+   {
+    "w": "primero",
+    "start": 10.823,
+    "end": 11.292
+   },
+   {
+    "w": "se",
+    "start": 11.292,
+    "end": 11.474
+   },
+   {
+    "w": "quitan",
+    "start": 11.474,
+    "end": 11.8
+   },
+   {
+    "w": "las",
+    "start": 11.8,
+    "end": 11.983
+   },
+   {
+    "w": "fases:",
+    "start": 11.983,
+    "end": 12.309
+   },
+   {
+    "w": "R,",
+    "start": 12.489,
+    "end": 12.672
+   },
+   {
+    "w": "S",
+    "start": 12.772,
+    "end": 12.954
+   },
+   {
+    "w": "y",
+    "start": 12.954,
+    "end": 13.137
+   },
+   {
+    "w": "T.",
+    "start": 13.137,
+    "end": 13.32
+   }
+  ]
+ },
+ {
+  "text": "Y el neutro, siempre el último.",
+  "start": 13.62,
+  "end": 15.389,
+  "words": [
+   {
+    "w": "Y",
+    "start": 13.62,
+    "end": 13.803
+   },
+   {
+    "w": "el",
+    "start": 13.803,
+    "end": 13.986
+   },
+   {
+    "w": "neutro,",
+    "start": 13.986,
+    "end": 14.311
+   },
+   {
+    "w": "siempre",
+    "start": 14.411,
+    "end": 14.737
+   },
+   {
+    "w": "el",
+    "start": 14.737,
+    "end": 14.92
+   },
+   {
+    "w": "último.",
+    "start": 14.92,
+    "end": 15.389
+   }
+  ]
+ },
+ {
+  "text": "En esta caja, la CGP, va a la izquierda de las fases.",
+  "start": 15.689,
+  "end": 18.798,
+  "words": [
+   {
+    "w": "En",
+    "start": 15.689,
+    "end": 15.872
+   },
+   {
+    "w": "esta",
+    "start": 15.872,
+    "end": 16.198
+   },
+   {
+    "w": "caja,",
+    "start": 16.198,
+    "end": 16.523
+   },
+   {
+    "w": "la",
+    "start": 16.623,
+    "end": 16.806
+   },
+   {
+    "w": "CGP,",
+    "start": 16.806,
+    "end": 16.989
+   },
+   {
+    "w": "va",
+    "start": 17.089,
+    "end": 17.272
+   },
+   {
+    "w": "a",
+    "start": 17.272,
+    "end": 17.455
+   },
+   {
+    "w": "la",
+    "start": 17.455,
+    "end": 17.638
+   },
+   {
+    "w": "izquierda",
+    "start": 17.638,
+    "end": 18.106
+   },
+   {
+    "w": "de",
+    "start": 18.106,
+    "end": 18.289
+   },
+   {
+    "w": "las",
+    "start": 18.289,
+    "end": 18.472
+   },
+   {
+    "w": "fases.",
+    "start": 18.472,
+    "end": 18.798
+   }
+  ]
+ },
+ {
+  "text": "Y nace aquí: en el centro de transformación.",
+  "start": 19.098,
+  "end": 21.598,
+  "words": [
+   {
+    "w": "Y",
+    "start": 19.098,
+    "end": 19.281
+   },
+   {
+    "w": "nace",
+    "start": 19.281,
+    "end": 19.607
+   },
+   {
+    "w": "aquí:",
+    "start": 19.607,
+    "end": 19.932
+   },
+   {
+    "w": "en",
+    "start": 20.112,
+    "end": 20.295
+   },
+   {
+    "w": "el",
+    "start": 20.295,
+    "end": 20.478
+   },
+   {
+    "w": "centro",
+    "start": 20.478,
+    "end": 20.804
+   },
+   {
+    "w": "de",
+    "start": 20.804,
+    "end": 20.987
+   },
+   {
+    "w": "transformación.",
+    "start": 20.987,
+    "end": 21.598
+   }
+  ]
+ },
+ {
+  "text": "Y para volver a dar la luz, ¿cuál pones primero? Comenta.",
+  "start": 21.898,
+  "end": 25.109,
+  "words": [
+   {
+    "w": "Y",
+    "start": 21.898,
+    "end": 22.081
+   },
+   {
+    "w": "para",
+    "start": 22.081,
+    "end": 22.407
+   },
+   {
+    "w": "volver",
+    "start": 22.407,
+    "end": 22.732
+   },
+   {
+    "w": "a",
+    "start": 22.732,
+    "end": 22.915
+   },
+   {
+    "w": "dar",
+    "start": 22.915,
+    "end": 23.098
+   },
+   {
+    "w": "la",
+    "start": 23.098,
+    "end": 23.281
+   },
+   {
+    "w": "luz,",
+    "start": 23.281,
+    "end": 23.464
+   },
+   {
+    "w": "¿cuál",
+    "start": 23.564,
+    "end": 23.747
+   },
+   {
+    "w": "pones",
+    "start": 23.747,
+    "end": 24.072
+   },
+   {
+    "w": "primero?",
+    "start": 24.072,
+    "end": 24.541
+   },
+   {
+    "w": "Comenta.",
+    "start": 24.641,
+    "end": 25.109
+   }
+  ]
+ },
+ {
+  "text": "¡Bomberados! Que estudiar sea tu mayor adicción. Por 11,90 al mes.",
+  "start": 25.409,
+  "end": 30.449,
+  "words": [
+   {
+    "w": "¡Bomberados!",
+    "start": 25.409,
+    "end": 26.249
+   },
+   {
+    "w": "Que",
+    "start": 26.349,
+    "end": 26.589
+   },
+   {
+    "w": "estudiar",
+    "start": 26.589,
+    "end": 27.229
+   },
+   {
+    "w": "sea",
+    "start": 27.229,
+    "end": 27.469
+   },
+   {
+    "w": "tu",
+    "start": 27.469,
+    "end": 27.709
+   },
+   {
+    "w": "mayor",
+    "start": 27.709,
+    "end": 28.149
+   },
+   {
+    "w": "adicción.",
+    "start": 28.149,
+    "end": 28.789
+   },
+   {
+    "w": "Por",
+    "start": 28.889,
+    "end": 29.129
+   },
+   {
+    "w": "11,90",
+    "start": 29.129,
+    "end": 29.969
+   },
+   {
+    "w": "al",
+    "start": 29.969,
+    "end": 30.209
+   },
+   {
+    "w": "mes.",
+    "start": 30.209,
+    "end": 30.449
+   }
+  ]
+ },
+ {
+  "text": "¡Mándaselo a quien oposite contigo!",
+  "start": 30.749,
+  "end": 33.549,
+  "words": [
+   {
+    "w": "¡Mándaselo",
+    "start": 30.749,
+    "end": 31.589
+   },
+   {
+    "w": "a",
+    "start": 31.589,
+    "end": 31.829
+   },
+   {
+    "w": "quien",
+    "start": 31.829,
+    "end": 32.069
+   },
+   {
+    "w": "oposite",
+    "start": 32.069,
+    "end": 32.909
+   },
+   {
+    "w": "contigo!",
+    "start": 32.909,
+    "end": 33.549
+   }
+  ]
+ }
+]

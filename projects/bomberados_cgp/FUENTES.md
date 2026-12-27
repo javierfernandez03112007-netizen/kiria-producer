@@ -18,8 +18,9 @@ Reglamento electrotécnico para baja tensión (REBT, RD 842/2002), leído en el 
 - Nace en el centro de transformación (ITC-BT-06, ap. 3.7): el neutro se conecta a tierra en el centro de transformación; sale del punto neutro del transformador.
 - Sin neutro, «hasta 400»: es el PEOR caso y depende de lo que tenga enchufado cada piso, por eso la voz dice «le pueden entrar hasta». Cirprotec: «la sobretensión puede alcanzar
   diferentes valores, siendo el peor caso 400 V»; ABB da un ejemplo de 230 a 415 V (los dos, en los extractos del buscador). A unos pisos les sube y a otros les baja: así se ve.
-- «Revientan las bombillas»: con 380 V en las casas, «explotaron hasta los focos» (Diario de Cuyo, Argentina; allí falló el transformador, no el neutro: lo que las rompe es la tensión).
-  Lo más corriente es que se fundan o se quemen; en el vídeo revientan unas cuantas, no todas.
+- «Revientan las bombillas»: con unos 380 V en las casas, «explotaron hasta los focos» (Diario de Cuyo, Argentina; allí falló el transformador, no el neutro: lo que las rompe es la
+  tensión). Visto SOLO en el extracto del buscador: la página no se ha podido abrir (la red de esta sesión no la permite). Lo más corriente es que se fundan o se quemen; en el
+  vídeo revientan unas cuantas, no todas, y no se cita a nadie.
 - Quien toca la caja lleva guantes aislantes y pantalla facial (RD 614/2001, anexos III y IV).
 
 ## Lo que es solo la forma de contarlo (no son datos)
