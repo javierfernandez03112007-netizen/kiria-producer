@@ -22,6 +22,8 @@ async function build() {
   E = await ponLuz(R, THREE, renderer, scene, window.HACIA ? { hacia: window.HACIA } : {}); await R.cargarCuerpos();
   // LA LUZ DE LAS VENTANAS sobre la calle (sin sombra): sale de la casa hacia fuera y hacia abajo. En A, blanca y a fogonazos; en B, cálida, y se va por tercios cuando se quitan las fases. No toca las fachadas (miran a la calle)
   LA = new THREE.DirectionalLight(0xffffff, 0); LA.position.set(0, 9, -8); LA.target.position.set(0, 0, 4); LA.name = 'luz_ventanas'; scene.add(LA, LA.target);
+  // LA FAROLA de enfrente (sin sombra): cálida, alta y desde la acera de delante. Es la que deja leer las caras: con el cielo solo, al anochecer, quedaban a oscuras
+  LB = new THREE.DirectionalLight(0xffd2a0, window.FAROLA ?? 1.5); LB.name = 'luz_farola'; scene.add(LB, LB.target);
   for (const [n, [ruta, hace]] of Object.entries(MODULOS)) {
     if (SOLO && !SOLO.includes(n)) continue;
     try { const t0 = performance.now(), m = await import(ruta); M[n] = await m[hace](THREE, R, { scene, E, renderer, S, T, cam, M, SIT, KEYS, P }); if (M[n].G && !M[n].G.parent) scene.add(M[n].G); coste[n] = Math.round(performance.now() - t0); }
@@ -66,7 +68,7 @@ function P(n, t) {
   if (/^hueco[AB]_[NRST]$/.test(n)) return V(...SIT.hueco(n[5] === 'A' ? CAJA_A : CAJA_B, n[7]));
   if (n === 'piso') return V(...SIT.PISO_LAMPARA);
   if (/^col[012][AB]$/.test(n)) return V(SIT.xCol(SIT[n[4]], +n[3]), (SIT.yPiso(1) + SIT.TEJADO) / 2, SIT.CASA.z + 0.2);
-  if (n === 'pulso') { const q = S.pulso(t); return q ? V(...SIT.ruta(q.p)) : null; }
+  if (n === 'pulso') { const q = S.pulso(t); return q ? pide('zanja', 'pulso') || V(...SIT.ruta(q.p)) : null; }
   if (n === 'ct') return V(CT.x, CT.alto + 0.35, CT.z);
   if (n === 'estrella') return V(...CT.estrella);
   if (/^pieza_[NRST]$/.test(n)) return pide('caja', n) || V(ARCON.x + EN_ARCON[n[6]], ARCON.alto + 0.14, ARCON.z);
@@ -82,6 +84,7 @@ function update(t) {
   const enA = S.cuentoA(t) !== null && v[0] < 0, s = S.sinNeutro(t), nB = [0, 1, 2].reduce((a, c) => a + (S.volt('B', c, 1, t) > 0 ? 1 / 3 : 0), 0);
   if (enA) { LA.color.setRGB(1, mx(0.72, 0.98, s), mx(0.42, 1.0, s)); LA.intensity = mx(0.5, 1.5, s) + 3.2 * S.fogonazo(t); } else { LA.color.setRGB(1, 0.72, 0.42); LA.intensity = 0.55 * nB; }
   LA.position.set(v[0], 9, -8); LA.target.position.set(v[0], 0, 4); LA.target.updateMatrixWorld();
+  LB.position.set(v[0] - 4.4, 7, 16); LB.target.position.set(v[0], 1.2, 3); LB.target.updateMatrixWorld();
   if (E.seguir) { E.sombraTam && E.sombraTam(16); E.seguir(V(cl(v[0], -11, 12.5), 0.6, 2.6)); }
   for (const f of DEC) f(t);
   for (const k of Object.keys(MODULOS)) if (M[k] && M[k].set) M[k].set(t, cam);

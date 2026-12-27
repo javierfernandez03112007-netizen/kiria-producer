@@ -63,7 +63,7 @@ export function makeRotulos(h) {
   }
   // ---------------------------------------------------------------- 2 · lo que tiene en la mano: el NEUTRO. Y lo ha quitado el primero
   function neutro(t) {
-    const t1 = T.piso - 0.05, q = t > T.primero2 - 0.1 && t < t1 && ancla('novatoPieza', t); if (!q) return; const px = 138, w = ancho('EL NEUTRO', px) + px * 0.8, x = cl(q.x + 60 + w / 2, 44 + w / 2, 940 - w / 2), y = cl(q.y + 210, 1180, 1420);
+    const t1 = T.sin3 + 0.17, q = t > T.primero2 - 0.1 && t < t1 && ancla('novatoPieza', t); if (!q) return; const px = 138, w = ancho('EL NEUTRO', px) + px * 0.8, x = cl(q.x + 60 + w / 2, 44 + w / 2, 940 - w / 2), y = cl(q.y + 210, 1180, 1420);
     capsula(x, y, 'EL NEUTRO', { a: win(t, T.neutro - 0.12, t1), px, col: AZUL, lleno: true, alto: 1.2, e: golpe(t, T.neutro - 0.12) * (1 + toque(t, T.neutro + 0.5, 0.05)), pico: { x: q.x + 6, y: q.y + 58, base: 30 } });
     capsula(x, y + 148, 'EL PRIMERO', { n: 'el primero', a: win(t, T.primero2 - 0.03, t1), px: 84, col: ROJO, icw: 1.0, ic: p => aspa(p * 0.30, eO(pr(t, T.primero2 + 0.05, 0.2))), e: golpe(t, T.primero2 - 0.03) });
   }
@@ -82,7 +82,7 @@ export function makeRotulos(h) {
   function ficha(x, y, d, L, col, o = {}) { const a = cl(o.a ?? 1), e = o.e ?? 1, on = o.on ?? 1; if (a <= 0.005) return; reg(o.n || L, x, y, d * Math.min(1, e), d * Math.min(1, e)); pinta(x, y, e, a, () => { sombra(18, 6); g.beginPath(); g.arc(0, 0, d / 2 + 5, 0, 7); g.fillStyle = FILO; g.fill(); nada(); g.beginPath(); g.arc(0, 0, d / 2, 0, 7); g.fillStyle = on > 0.5 ? relleno(col, -d / 2, d / 2) : '#0b0d12'; g.fill(); g.lineWidth = d * 0.05; g.strokeStyle = on > 0.5 ? 'rgba(255,255,255,0.55)' : col; g.beginPath(); g.arc(0, 0, d / 2 - d * 0.045, 0, 7); g.stroke(); const px = d * 0.80; txt(L, 0, px * 0.352, px, on > 0.5 ? NEGRO : BLANCO); }); }
   // ---------------------------------------------------------------- 5 · y el neutro, el ÚLTIMO
   function ultimo(t) {
-    const t0 = T.neutro5 - 0.03, t1 = T.cgp - 0.18, a = win(t, t0, t1, 0.06, 0.12); if (a <= 0.005) return; const enMano = sm(TB.qN - 0.05, TB.qN + 0.10, t), c = ancla('huecoB_N', t), p = ancla('vetPieza', t) || c; if (!c || !p) return; const q = { x: mx(c.x, p.x, enMano), y: mx(c.y, p.y, enMano) };
+    const t0 = T.neutro5 - 0.03, t1 = T.en6 + 0.34, a = win(t, t0, t1, 0.06, 0.12); if (a <= 0.005) return; const enMano = sm(TB.qN - 0.05, TB.qN + 0.10, t), c = ancla('huecoB_N', t), p = ancla('vetPieza', t) || c; if (!c || !p) return; const q = { x: mx(c.x, p.x, enMano), y: mx(c.y, p.y, enMano) };
     const px = 128, s = 'EL ÚLTIMO', w = ancho(s, px) + px * 0.8, k = win(t, T.ultimo - 0.03, t1, 0.06, 0.12), y = cl(q.y + 230, 1300, 1530), x = cl(q.x, 48 + w / 2, 940 - w / 2);
     capsula(x, y, s, { a: k, px, col: AZUL, lleno: true, alto: 1.2, e: golpe(t, T.ultimo - 0.03), pico: { x: q.x, y: q.y + 74, base: 30 } }); if (k < 0.6) ficha(cl(q.x, 100, 880), q.y + 150, 128, 'N', AZUL, { a: a * (1 - k), e: golpe(t, t0), n: 'N caja' });
   }
@@ -100,8 +100,8 @@ export function makeRotulos(h) {
   // ---------------------------------------------------------------- 7 · el pulso lleva su letra; llega al centro de transformación: AQUÍ NACE
   function nace(t) {
     const q = ancla('pulso', t), p = S.pulso(t); if (q && p && t < TB.pulso1) { const a = p.a * (1 - sm(TB.pulso1 - 0.16, TB.pulso1 - 0.02, t)); ficha(q.x, Math.max(q.y - 118, 500), 104, 'N', AZUL, { a, n: 'N pulso', e: golpe(t, TB.pulso0) }); }
-    const t0 = T.centro - 0.04, t1 = T.volver - 0.06, a = win(t, t0, t1, 0.07, 0.14), c = a > 0.005 && ancla('ct', t); if (!c) return; const s = 'CENTRO DE TRANSFORMACIÓN', px = 88, w = ancho(s, px) + px * 0.8; capsula(cl(c.x, 48 + w / 2, 1032 - w / 2), Math.max(500, c.y), s, { a, px, col: ORO, e: golpe(t, t0) * (1 + toque(t, T.transformacion, 0.05)) });
-    const u0 = TB.estrella, b = win(t, u0, t1), e = b > 0.005 && ancla('estrella', t); if (!e) return; const p2 = 150, w2 = ancho('AQUÍ NACE', p2) + p2 * 0.8; capsula(cl(e.x + 60, 48 + w2 / 2, 940 - w2 / 2), Math.min(e.y + 330, 1480), 'AQUÍ NACE', { a: b, px: p2, col: AZUL, lleno: true, alto: 1.2, e: golpe(t, u0), pico: { x: e.x, y: e.y + 60, base: 34 } });
+    const t0 = T.centro - 0.04, t1 = T.y8 + 0.04, a = win(t, t0, t1, 0.07, 0.14), c = a > 0.005 && ancla('ct', t); if (!c) return; const s = 'CENTRO DE TRANSFORMACIÓN', px = 88, w = ancho(s, px) + px * 0.8; capsula(cl(c.x, 48 + w / 2, 1032 - w / 2), Math.max(500, c.y), s, { a, px, col: ORO, e: golpe(t, t0) * (1 + toque(t, T.transformacion, 0.05)) });
+    const u0 = TB.estrella, b = win(t, u0, t1), e = b > 0.005 && ancla('estrella', t); if (!e) return; const p2 = 150, w2 = ancho('AQUÍ NACE', p2) + p2 * 0.8; capsula(cl(e.x + 60, 48 + w2 / 2, 940 - w2 / 2), Math.min(e.y + 425, 1500), 'AQUÍ NACE', { a: b, px: p2, col: AZUL, lleno: true, alto: 1.2, e: golpe(t, u0), pico: { x: e.x, y: e.y + 60, base: 34 } });
   }
   // ---------------------------------------------------------------- 8 · la pregunta: las cuatro letras sobre sus piezas; la luz va saltando de una a otra, a todas igual, y al decir «Comenta» laten las cuatro a la vez (no se da ni una pista)
   function pregunta(t) {
@@ -112,7 +112,7 @@ export function makeRotulos(h) {
   }
   // ---------------------------------------------------------------- 10 · ¡mándaselo!: el avión de papel acompaña a la chispa que vuelve a la primera casa
   function manda(t) {
-    const t0 = T.mandaselo - 0.02, t1 = T.end - 0.42, a = win(t, t0, t1, 0.06, 0.16); if (a <= 0.005) return; const px = 150, s = '¡MÁNDASELO!', y = 1500, x = 480, v = e3(pr(t, t0 + 0.05, 0.5)), des = pr(t, T.contigo + 0.02, t1 - T.contigo - 0.02), ax = mx(200, 868, eO(v)) + 10 * v * Math.sin((t - t0) * 7) - 900 * des ** 2, ay = y - 118 - 60 * Math.sin(Math.PI * v) + 9 * v * Math.sin((t - t0) * 5) - 560 * des ** 1.6, gi = mx(-0.25, -0.32, v) - 2.3 * sm(0, 0.35, des) + 0.05 * Math.sin((t - t0) * 6);
+    const t0 = T.mandaselo - 0.02, t1 = TB.tirada - 0.02, a = win(t, t0, t1, 0.06, 0.16); if (a <= 0.005) return; const px = 150, s = '¡MÁNDASELO!', y = 1500, x = 480, v = e3(pr(t, t0 + 0.05, 0.5)), des = pr(t, T.contigo + 0.02, t1 - T.contigo - 0.02), ax = mx(200, 868, eO(v)) + 10 * v * Math.sin((t - t0) * 7) - 900 * des ** 2, ay = y - 118 - 60 * Math.sin(Math.PI * v) + 9 * v * Math.sin((t - t0) * 5) - 560 * des ** 1.6, gi = mx(-0.25, -0.32, v) - 2.3 * sm(0, 0.35, des) + 0.05 * Math.sin((t - t0) * 6);
     capsula(x, y, s, { n: 'mándaselo', a, px, col: ORO, lleno: true, alto: 1.22, aire: 0.7, e: golpe(t, t0) * (1 + toque(t, T.contigo, 0.07)) }); if (v > 0.02) { reg('avión', ax, ay, 140, 130); pinta(ax, ay, 1.45 * sm(0, 0.3, v) * (1 - 0.55 * des), a, () => avion(1), gi); }
   }
 
