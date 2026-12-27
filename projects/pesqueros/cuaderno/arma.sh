@@ -1,7 +1,7 @@
 #!/bin/bash
 # bash cuaderno/arma.sh: junta el cuaderno (página, motor del registro, dibujante 3D e imágenes) en out/cuaderno, listo para publicar
 set -e; cd "$(dirname "$0")/.."; S=out/cuaderno; rm -rf $S; mkdir -p $S/{cuaderno,registro,web/fuentes,marca,img}
-cp cuaderno/index.html $S/; cp cuaderno/{app,contenido,palabras}.js cuaderno/estilo.css $S/cuaderno/; cp registro/motor.js $S/registro/; cp web/{marca,cromo,silueta,parte,motor,barcos,piezas,mundo,escenas,episodio,numeros}.js web/dibuja.html $S/web/; cp web/fuentes/*.woff2 $S/web/fuentes/; cp ../carretera/web/node_modules/three/build/three.module.min.js $S/
+cp cuaderno/index.html $S/; cp cuaderno/{app,contenido,palabras}.js cuaderno/estilo.css $S/cuaderno/; cp registro/motor.js $S/registro/; cp web/{marca,cromo,silueta,parte,motor,arte,barcos,piezas,mundo,escenas,episodio,numeros}.js web/dibuja.html $S/web/; cp web/fuentes/*.woff2 $S/web/fuentes/; cp ../carretera/web/node_modules/three/build/three.module.min.js $S/
 [ -f out/1_identidad/letrero.png ] || node web/pagina.mjs web/lamina.html out/1_identidad/letrero.png 1600 660 --claro 1 --datos '{"l":"letrero"}'
 cp out/1_identidad/logo_animado.mp4 $S/img/; for k in portada_de_la_serie foto_de_perfil logo_transparente presentacion_4x5 presentacion_16x9 portada_episodio_001 personajes colores_y_letras; do cp out/1_identidad/$k.png $S/img/marca_$k.png; done; i=1; for f in out/1_identidad/destacados/*.png; do cp "$f" $S/img/destacado_$i.png; i=$((i+1)); done; cp out/2_mapa/mapa_gigante.jpg out/2_mapa/mapa_movil.jpg $S/img/
 /opt/vis/bin/python - <<'PY'
