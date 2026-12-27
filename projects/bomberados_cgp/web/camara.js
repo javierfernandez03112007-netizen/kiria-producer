@@ -22,11 +22,12 @@ export function keysCamara(T, TB, S, V) {
   k(T.piso + 0.12, [-7.55, 6.10, 1.90], 51, PISO_LAMPARA, 530, 760);
   k(T.n230 + 0.10, [-6.80, 7.95, -0.70], 50, PISO_LAMPARA, 520, 780);
   k(T.n400, [-6.42, 8.05, -1.35], 48, PISO_LAMPARA, 520, 790);
-  k(TB.pum + 0.12, [-6.10, 7.95, -1.30], 48, PISO_LAMPARA, 505, 800);
+  k(TB.pum + 0.10, [-6.15, 7.98, -1.30], 48, PISO_LAMPARA, 505, 800);
+  k(T.pregunta4 + 0.05, [-5.60, 7.75, 0.45], 52, PISO_LAMPARA, 440, 860);                        // con el reventón, el dron da un paso atrás
   // 4 · cruza a la casa B, con la puesta de sol en medio: la veterana, en su caja, y la casa encima
-  k(T.examen + 0.05, [-1.60, 6.70, 8.60], 62, [3.4, 5.4, -6], 640, 960);
-  k(T.primero4 + 0.12, [6.60, 2.60, 7.90], 65, CB, 560, 1300);
-  k(T.fases4, [8.95, 1.30, 7.05], 66, CB, 452, 1292);
+  k(T.examen + 0.28, [-1.60, 6.60, 8.60], 62, [3.4, 5.4, -6], 640, 960);
+  k(T.primero4 + 0.36, [6.60, 2.60, 7.90], 65, CB, 560, 1300);
+  k(T.fases4 + 0.12, [8.95, 1.30, 7.05], 66, CB, 452, 1292);
   k(TB.qS, [9.12, 1.24, 6.86], 65, CB, 446, 1290);
   // 5 · el neutro, el último: se vuelve y lo enseña
   k(T.y5 + 0.20, [9.10, 1.28, 6.55], 61, CB, 420, 1240);
@@ -50,14 +51,15 @@ export function keysCamara(T, TB, S, V) {
   k(T.pones, [11.27, 1.70, 8.45], 56, PR, 452, 1050);
   k(T.comenta + 0.12, [11.45, 1.74, 8.20], 55, PR, 440, 1055);
   // 9 · vuelve la luz: sube con ella hasta el letrero
-  k(T.marca - 0.02, [11.20, 3.50, 9.20], 57, [10.0, 7.0, -6], 540, 900);
-  k(T.marca + 0.48, [10.30, 13.40, 12.60], 58, LE, 540, 940);
+  k(T.marca - 0.20, [11.20, 3.10, 9.10], 57, [10.0, 6.4, -6], 540, 900);
+  k(T.marca + 0.56, [10.30, 13.40, 12.60], 58, LE, 540, 940);
   k(T.estudiar, [9.85, 16.10, 13.50], 56, LE, 540, 915);
   k(T.precio, [9.35, 16.90, 12.70], 55, LE, 540, 905);
   k(TB.casa, [9.10, 17.10, 12.20], 55, LE, 540, 905);
   // 10 · y a casa, siguiendo la chispa por la guirnalda de la placita
-  k(TB.casa + 0.75, [4.20, 12.60, 10.40], 60, [1.5, 7.5, -5], 560, 1000);
-  k(TB.casa + 1.70, [-4.40, 5.20, 8.60], 65, [-7.5, 5.5, -6], 520, 880);
+  const vu = T.end - 0.72 - TB.casa;                                                             // lo que dura el vuelo de vuelta
+  k(TB.casa + 0.38 * vu, [4.20, 12.60, 10.40], 60, [1.5, 7.5, -5], 560, 1000);
+  k(TB.casa + 0.73 * vu, [-4.40, 5.20, 8.60], 65, [-7.5, 5.5, -6], 520, 880);
   k(T.end - 0.72, [-8.90, 1.95, 7.35], 66, [CAJA_A.x, CAJA.y, CAJA.z], 600, 1290);
   K.sort((a, b) => a[0] - b[0]);
   // el último fotograma es el primero: las claves del principio se repiten al final (el vídeo enlaza consigo mismo)

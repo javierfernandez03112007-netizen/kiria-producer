@@ -2,530 +2,530 @@
  {
   "text": "¡Abajo cortan la luz… y arriba revientan las bombillas!",
   "start": 0.0,
-  "end": 3.231,
+  "end": 3.022,
   "words": [
    {
     "w": "¡Abajo",
     "start": 0.0,
-    "end": 0.469
+    "end": 0.456
    },
    {
     "w": "cortan",
-    "start": 0.469,
-    "end": 0.794
+    "start": 0.456,
+    "end": 0.912
    },
    {
     "w": "la",
-    "start": 0.794,
-    "end": 0.977
+    "start": 0.912,
+    "end": 0.988
    },
    {
     "w": "luz…",
-    "start": 0.977,
-    "end": 1.16
+    "start": 0.988,
+    "end": 1.378
    },
    {
     "w": "y",
-    "start": 1.46,
-    "end": 1.643
+    "start": 1.378,
+    "end": 1.445
    },
    {
     "w": "arriba",
-    "start": 1.643,
-    "end": 2.111
+    "start": 1.445,
+    "end": 1.825
    },
    {
     "w": "revientan",
-    "start": 2.111,
-    "end": 2.58
+    "start": 1.825,
+    "end": 2.433
    },
    {
     "w": "las",
-    "start": 2.58,
-    "end": 2.763
+    "start": 2.433,
+    "end": 2.509
    },
    {
     "w": "bombillas!",
-    "start": 2.763,
-    "end": 3.231
+    "start": 2.509,
+    "end": 3.022
    }
   ]
  },
  {
   "text": "Han quitado primero el neutro.",
-  "start": 3.531,
-  "end": 5.16,
+  "start": 3.393,
+  "end": 4.657,
   "words": [
    {
     "w": "Han",
-    "start": 3.531,
-    "end": 3.714
+    "start": 3.393,
+    "end": 3.498
    },
    {
     "w": "quitado",
-    "start": 3.714,
-    "end": 4.182
+    "start": 3.498,
+    "end": 3.954
    },
    {
     "w": "primero",
-    "start": 4.182,
-    "end": 4.651
+    "start": 3.954,
+    "end": 4.182
    },
    {
     "w": "el",
-    "start": 4.651,
-    "end": 4.834
+    "start": 4.182,
+    "end": 4.334
    },
    {
     "w": "neutro.",
-    "start": 4.834,
-    "end": 5.16
+    "start": 4.334,
+    "end": 4.657
    }
   ]
  },
  {
   "text": "Sin él, a un piso de 230 voltios le pueden entrar hasta 400.",
-  "start": 5.46,
-  "end": 9.223,
+  "start": 4.971,
+  "end": 9.163,
   "words": [
    {
     "w": "Sin",
-    "start": 5.46,
-    "end": 5.643
+    "start": 4.971,
+    "end": 5.171
    },
    {
     "w": "él,",
-    "start": 5.643,
-    "end": 5.826
+    "start": 5.171,
+    "end": 5.674
    },
    {
     "w": "a",
-    "start": 5.926,
-    "end": 6.109
+    "start": 5.674,
+    "end": 5.756
    },
    {
     "w": "un",
-    "start": 6.109,
-    "end": 6.291
+    "start": 5.756,
+    "end": 5.855
    },
    {
     "w": "piso",
-    "start": 6.291,
-    "end": 6.617
+    "start": 5.855,
+    "end": 6.159
    },
    {
     "w": "de",
-    "start": 6.617,
-    "end": 6.8
+    "start": 6.159,
+    "end": 6.235
    },
    {
     "w": "230",
-    "start": 6.8,
-    "end": 7.269
+    "start": 6.235,
+    "end": 6.995
    },
    {
     "w": "voltios",
-    "start": 7.269,
-    "end": 7.594
+    "start": 6.995,
+    "end": 7.452
    },
    {
     "w": "le",
-    "start": 7.594,
-    "end": 7.777
+    "start": 7.452,
+    "end": 7.604
    },
    {
     "w": "pueden",
-    "start": 7.777,
-    "end": 8.103
+    "start": 7.604,
+    "end": 7.832
    },
    {
     "w": "entrar",
-    "start": 8.103,
-    "end": 8.429
+    "start": 7.832,
+    "end": 8.136
    },
    {
     "w": "hasta",
-    "start": 8.429,
-    "end": 8.754
+    "start": 8.136,
+    "end": 8.44
    },
    {
     "w": "400.",
-    "start": 8.754,
-    "end": 9.223
+    "start": 8.44,
+    "end": 9.163
    }
   ]
  },
  {
   "text": "Pregunta de examen: primero se quitan las fases: R, S y T.",
-  "start": 9.523,
-  "end": 13.32,
+  "start": 9.912,
+  "end": 14.265,
   "words": [
    {
     "w": "Pregunta",
-    "start": 9.523,
-    "end": 9.992
+    "start": 9.912,
+    "end": 10.311
    },
    {
     "w": "de",
-    "start": 9.992,
-    "end": 10.174
+    "start": 10.311,
+    "end": 10.463
    },
    {
     "w": "examen:",
-    "start": 10.174,
-    "end": 10.643
+    "start": 10.463,
+    "end": 11.1
    },
    {
     "w": "primero",
-    "start": 10.823,
-    "end": 11.292
+    "start": 11.1,
+    "end": 11.528
    },
    {
     "w": "se",
-    "start": 11.292,
-    "end": 11.474
+    "start": 11.528,
+    "end": 11.68
    },
    {
     "w": "quitan",
-    "start": 11.474,
-    "end": 11.8
+    "start": 11.68,
+    "end": 11.984
    },
    {
     "w": "las",
-    "start": 11.8,
-    "end": 11.983
+    "start": 11.984,
+    "end": 12.136
    },
    {
     "w": "fases:",
-    "start": 11.983,
-    "end": 12.309
+    "start": 12.136,
+    "end": 12.82
    },
    {
     "w": "R,",
-    "start": 12.489,
-    "end": 12.672
+    "start": 12.82,
+    "end": 13.428
    },
    {
     "w": "S",
-    "start": 12.772,
-    "end": 12.954
+    "start": 13.428,
+    "end": 13.951
    },
    {
     "w": "y",
-    "start": 12.954,
-    "end": 13.137
+    "start": 13.951,
+    "end": 14.113
    },
    {
     "w": "T.",
-    "start": 13.137,
-    "end": 13.32
+    "start": 14.113,
+    "end": 14.265
    }
   ]
  },
  {
   "text": "Y el neutro, siempre el último.",
-  "start": 13.62,
-  "end": 15.389,
+  "start": 14.712,
+  "end": 16.584,
   "words": [
    {
     "w": "Y",
-    "start": 13.62,
-    "end": 13.803
+    "start": 14.712,
+    "end": 14.797
    },
    {
     "w": "el",
-    "start": 13.803,
-    "end": 13.986
+    "start": 14.797,
+    "end": 14.949
    },
    {
     "w": "neutro,",
-    "start": 13.986,
-    "end": 14.311
+    "start": 14.949,
+    "end": 15.634
    },
    {
     "w": "siempre",
-    "start": 14.411,
-    "end": 14.737
+    "start": 15.634,
+    "end": 16.09
    },
    {
     "w": "el",
-    "start": 14.737,
-    "end": 14.92
+    "start": 16.09,
+    "end": 16.242
    },
    {
     "w": "último.",
-    "start": 14.92,
-    "end": 15.389
+    "start": 16.242,
+    "end": 16.584
    }
   ]
  },
  {
   "text": "En esta caja, la CGP, va a la izquierda de las fases.",
-  "start": 15.689,
-  "end": 18.798,
+  "start": 17.04,
+  "end": 20.196,
   "words": [
    {
     "w": "En",
-    "start": 15.689,
-    "end": 15.872
+    "start": 17.04,
+    "end": 17.154
    },
    {
     "w": "esta",
-    "start": 15.872,
-    "end": 16.198
+    "start": 17.154,
+    "end": 17.306
    },
    {
     "w": "caja,",
-    "start": 16.198,
-    "end": 16.523
+    "start": 17.306,
+    "end": 17.839
    },
    {
     "w": "la",
-    "start": 16.623,
-    "end": 16.806
+    "start": 17.839,
+    "end": 17.991
    },
    {
     "w": "CGP,",
-    "start": 16.806,
-    "end": 16.989
+    "start": 17.991,
+    "end": 18.751
    },
    {
     "w": "va",
-    "start": 17.089,
-    "end": 17.272
+    "start": 18.751,
+    "end": 18.903
    },
    {
     "w": "a",
-    "start": 17.272,
-    "end": 17.455
+    "start": 18.903,
+    "end": 19.055
    },
    {
     "w": "la",
-    "start": 17.455,
-    "end": 17.638
+    "start": 19.055,
+    "end": 19.131
    },
    {
     "w": "izquierda",
-    "start": 17.638,
-    "end": 18.106
+    "start": 19.131,
+    "end": 19.587
    },
    {
     "w": "de",
-    "start": 18.106,
-    "end": 18.289
+    "start": 19.587,
+    "end": 19.664
    },
    {
     "w": "las",
-    "start": 18.289,
-    "end": 18.472
+    "start": 19.664,
+    "end": 19.816
    },
    {
     "w": "fases.",
-    "start": 18.472,
-    "end": 18.798
+    "start": 19.816,
+    "end": 20.196
    }
   ]
  },
  {
   "text": "Y nace aquí: en el centro de transformación.",
-  "start": 19.098,
-  "end": 21.598,
+  "start": 20.566,
+  "end": 23.047,
   "words": [
    {
     "w": "Y",
-    "start": 19.098,
-    "end": 19.281
+    "start": 20.566,
+    "end": 20.652
    },
    {
     "w": "nace",
-    "start": 19.281,
-    "end": 19.607
+    "start": 20.652,
+    "end": 21.108
    },
    {
     "w": "aquí:",
-    "start": 19.607,
-    "end": 19.932
+    "start": 21.108,
+    "end": 21.612
    },
    {
     "w": "en",
-    "start": 20.112,
-    "end": 20.295
+    "start": 21.612,
+    "end": 21.717
    },
    {
     "w": "el",
-    "start": 20.295,
-    "end": 20.478
+    "start": 21.717,
+    "end": 21.869
    },
    {
     "w": "centro",
-    "start": 20.478,
-    "end": 20.804
+    "start": 21.869,
+    "end": 22.173
    },
    {
     "w": "de",
-    "start": 20.804,
-    "end": 20.987
+    "start": 22.173,
+    "end": 22.401
    },
    {
     "w": "transformación.",
-    "start": 20.987,
-    "end": 21.598
+    "start": 22.401,
+    "end": 23.047
    }
   ]
  },
  {
   "text": "Y para volver a dar la luz, ¿cuál pones primero? Comenta.",
-  "start": 21.898,
-  "end": 25.109,
+  "start": 23.513,
+  "end": 26.735,
   "words": [
    {
     "w": "Y",
-    "start": 21.898,
-    "end": 22.081
+    "start": 23.513,
+    "end": 23.567
    },
    {
     "w": "para",
-    "start": 22.081,
-    "end": 22.407
+    "start": 23.567,
+    "end": 23.694
    },
    {
     "w": "volver",
-    "start": 22.407,
-    "end": 22.732
+    "start": 23.694,
+    "end": 23.998
    },
    {
     "w": "a",
-    "start": 22.732,
-    "end": 22.915
+    "start": 23.998,
+    "end": 24.074
    },
    {
     "w": "dar",
-    "start": 22.915,
-    "end": 23.098
+    "start": 24.074,
+    "end": 24.226
    },
    {
     "w": "la",
-    "start": 23.098,
-    "end": 23.281
+    "start": 24.226,
+    "end": 24.378
    },
    {
     "w": "luz,",
-    "start": 23.281,
-    "end": 23.464
+    "start": 24.378,
+    "end": 24.967
    },
    {
     "w": "¿cuál",
-    "start": 23.564,
-    "end": 23.747
+    "start": 24.967,
+    "end": 25.138
    },
    {
     "w": "pones",
-    "start": 23.747,
-    "end": 24.072
+    "start": 25.138,
+    "end": 25.518
    },
    {
     "w": "primero?",
-    "start": 24.072,
-    "end": 24.541
+    "start": 25.518,
+    "end": 26.127
    },
    {
     "w": "Comenta.",
-    "start": 24.641,
-    "end": 25.109
+    "start": 26.127,
+    "end": 26.735
    }
   ]
  },
  {
   "text": "¡Bomberados! Que estudiar sea tu mayor adicción. Por 11,90 al mes.",
-  "start": 25.409,
-  "end": 30.449,
+  "start": 27.337,
+  "end": 31.633,
   "words": [
    {
     "w": "¡Bomberados!",
-    "start": 25.409,
-    "end": 26.249
+    "start": 27.337,
+    "end": 28.43
    },
    {
     "w": "Que",
-    "start": 26.349,
-    "end": 26.589
+    "start": 28.43,
+    "end": 28.658
    },
    {
     "w": "estudiar",
-    "start": 26.589,
-    "end": 27.229
+    "start": 28.658,
+    "end": 29.114
    },
    {
     "w": "sea",
-    "start": 27.229,
-    "end": 27.469
+    "start": 29.114,
+    "end": 29.342
    },
    {
     "w": "tu",
-    "start": 27.469,
-    "end": 27.709
+    "start": 29.342,
+    "end": 29.494
    },
    {
     "w": "mayor",
-    "start": 27.709,
-    "end": 28.149
+    "start": 29.494,
+    "end": 29.798
    },
    {
     "w": "adicción.",
-    "start": 28.149,
-    "end": 28.789
+    "start": 29.798,
+    "end": 30.511
    },
    {
     "w": "Por",
-    "start": 28.889,
-    "end": 29.129
+    "start": 30.511,
+    "end": 30.635
    },
    {
     "w": "11,90",
-    "start": 29.129,
-    "end": 29.969
+    "start": 30.635,
+    "end": 31.319
    },
    {
     "w": "al",
-    "start": 29.969,
-    "end": 30.209
+    "start": 31.319,
+    "end": 31.471
    },
    {
     "w": "mes.",
-    "start": 30.209,
-    "end": 30.449
+    "start": 31.471,
+    "end": 31.633
    }
   ]
  },
  {
   "text": "¡Mándaselo a quien oposite contigo!",
-  "start": 30.749,
-  "end": 33.549,
+  "start": 31.908,
+  "end": 33.505,
   "words": [
    {
     "w": "¡Mándaselo",
-    "start": 30.749,
-    "end": 31.589
+    "start": 31.908,
+    "end": 32.384
    },
    {
     "w": "a",
-    "start": 31.589,
-    "end": 31.829
+    "start": 32.384,
+    "end": 32.46
    },
    {
     "w": "quien",
-    "start": 31.829,
-    "end": 32.069
+    "start": 32.46,
+    "end": 32.688
    },
    {
     "w": "oposite",
-    "start": 32.069,
-    "end": 32.909
+    "start": 32.688,
+    "end": 33.22
    },
    {
     "w": "contigo!",
-    "start": 32.909,
-    "end": 33.549
+    "start": 33.22,
+    "end": 33.505
    }
   ]
  }

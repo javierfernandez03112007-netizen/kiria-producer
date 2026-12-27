@@ -28,7 +28,7 @@ export function makeEstado(T) {
     revienta: T.revientan - 0.02,                                  // la traca gorda
     pieza: T.neutro - 0.14,                                        // mira la pieza que tiene en la mano; rótulo NEUTRO
     // 3 · EL PISO: de 230 a 400
-    v230: T.n230 - 0.08, sube: T.pueden - 0.02, v400: T.n400 - 0.06, pum: T.n400 + 0.34,     // sale «230 V» · empieza a subir · llega a 400 · la lámpara revienta (y la guirnalda del balcón detrás)
+    v230: T.n230 - 0.08, sube: T.pueden - 0.02, v400: T.n400 - 0.06, pum: T.L[2].end + 0.02,     // sale «230 V» · empieza a subir · llega a 400 · al acabar la palabra «cuatrocientos», la lámpara revienta (y la guirnalda del balcón detrás)
     limpia: T.primero4,                                              // la casa A ya no se ve: vuelve a estar como al principio
     // 4 · CASA B: la veterana, bien. Cada fase que sale apaga su columna
     examen: T.pregunta4 - 0.05, qR: T.r4 + 0.05, qS: T.s4 + 0.05, qT: T.t4 + 0.05,
@@ -41,7 +41,7 @@ export function makeEstado(T) {
     // 8 · la pregunta
     letras8: T.cual - 0.20, pregunta: T.cual - 0.04, comenta: T.comenta - 0.03,
     // 9 · vuelve la luz: sube por la fachada de B (planta a planta) y enciende el letrero
-    vuelve: T.marca - 0.22, tejado: T.marca + 0.16, marca: T.marca + 0.18, lema: T.que9 + 0.05, precio: T.por9 - 0.10, mes: T.mes - 0.06,
+    vuelve: T.marca - 0.40, tejado: T.marca + 0.08, marca: T.marca + 0.14, lema: T.que9 + 0.05, precio: T.por9 - 0.10, mes: T.mes - 0.06,
     // 10 · y a casa: la chispa corre por la guirnalda que cruza la placita, de B a A
     casa: T.mandaselo + 0.40, cruza0: T.mandaselo + 0.46, cruza1: T.end - 0.90,
   };

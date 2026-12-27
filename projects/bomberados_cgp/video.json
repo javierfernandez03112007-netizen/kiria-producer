@@ -1,7 +1,7 @@
 {
  "formato": "cgp",
  "estilo": "app",
- "voz": { "tempo": 1.0, "count": 0, "counts": {}, "cortar": false, "pause_def": 0.3, "pause": {}, "inner_max": 0.3, "inner_long": 0.3 },
+ "voz": { "tempo": 1.05, "count": 0, "counts": { "2": 0.35, "7": 0.25 }, "cortar": false, "pause_def": 0.34, "pause": {}, "inner_max": 0.3, "inner_long": 0.3 },
  "realce": ["marca", "precio", "mandaselo"],
  "portada": { "titulo": "¡REVIENTAN!", "etiqueta": "ABAJO CORTAN LA LUZ", "t": 0.6, "oscurecer": 0.45, "baja": 24, "tam": 166 },
  "subs_palabras": 5,
