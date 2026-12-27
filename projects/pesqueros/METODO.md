@@ -20,7 +20,8 @@ Encargo completo en `ENCARGO.md`. Estilo: **dibujo animado / videojuego de barco
 - **Sin voz todavía**: `voz/estima.py` da tiempos provisionales a partir del guion y se puede hacer todo menos el dibujo final. Pasada entera a 360×640 y un fotograma de cada tres: ≈ 2,5 min; sirve para ver el ritmo, los rótulos y los pasos.
 - **Un solo reloj**: `web/ep002_plan.js` (palabras clave) + `web/ep002_ritmo.js` (cada golpe) → los usan la escena, los rótulos y, por `web/ep002_golpes.mjs`, la música y los efectos. Nada se coloca a mano.
 - `web/comun2d.js`: letras, píldoras, muñecos, corazones, olas y subtítulos sacados del 001 para cualquier episodio. `sonido/partitura.py`: filas de notas, redobles y golpes de orquesta.
-- `mar(E, x, z, R, n, .035)`: el último número quita la raya blanca que salía en el agua en el centro del mundo.
+- La mancha blanca que salía en el agua en el centro del mundo era el campo de costa sin poner (`uCampo` tapaba el cuadro de 0 a 1 m): arreglado en `motor.js`.
+- Antes de lanzar el dibujo definitivo, **un fotograma a tamaño completo de cada toma con sus rótulos** (`rueda.mjs … --lista f` y `monta.mjs … --lista`): ahí se vio que cada número tenía que ir con su flecha sobre su barco y que el cartel del final tapaba uno.
 - Barcos de la comunidad: `web/siete.js` (nombre, clase, colores, región), dibujo en `barcos2.js`; las cifras oficiales, en `registro/oficial.js` (con su prueba).
 
 ## Piezas que se reutilizan
