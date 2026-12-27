@@ -48,6 +48,7 @@
 - Sin logotipos reales de marcas; sin direcciones reales; vídeo de archivo solo de dominio público.
 
 ## Estilo
+- **Acabado de cine (27-12): `engine/ACABADO.md`** — las 12 técnicas de Javi como herramientas; usar en cada escena las que hagan falta, no todas. Incluye cómo dibujar en Blender 1 de cada 4 fotogramas y construir los demás con el movimiento exacto (gratis y ≈ 5 veces más rápido).
 - Monocromo (negro, blanco y grises). Cámara siempre en movimiento; los datos aparecen mientras se mueve.
 - Cambios negro↔blanco solo acercándose a un objeto blanco o negro; nunca una bola o círculo que crece.
 - Poco desenfoque. Figuras de ingeniería (cotas, despieces, solo aristas) mejor que gráficos al uso.

@@ -32,5 +32,14 @@ Y además: viñeta, grano, orillas del objetivo (`lente` en `compose_peluche.py`
 - **Que nada se atraviese:** los papeles que caen descansan sobre un mapa de alturas (`mesa.bocadillos`), no en posiciones a ojo.
 - **Guardar el crudo:** vídeo de 10 bits en logaritmo (`maquina.sh`): ≈ 50 KB por fotograma y el error no se ve (0,002 sobre 1).
 
+## Dibujar rápido y gratis (27-12, Javi: «No gastes nada»)
+**No hace falta dibujar todos los fotogramas.** La escena 3D sabe hacia dónde va cada píxel, así que se dibuja 1 de cada 4 (6 muestras, sin desenfoque: ≈ 13–17 s) y los demás se
+construyen con ese movimiento exacto. No es IA ni un intermedio «adivinado»: el error frente al dibujado de verdad es del 0,4 % de media.
+1. `engine/blender/vectores.py` (dentro de Blender): `prepara(); uno(pon, O, f, FPS, cam, ruta)` → `.pel` con color, distancia y movimiento. Detecta solo qué objetos se mueven; el zoom de la cámara lo corrige.
+2. `engine/intermedios.py`: `Toma({f: ruta}).final(t)` → fotograma terminado con desenfoque de cámara (media de instantes) y con el grano repartido entre vecinos; `falta(a, b)` dice dónde hay que dibujar más.
+3. `projects/peluche/cola.py` va sacando trabajo de una lista y se le puede añadir mientras corre; `compose_peluche.py --pel` monta con lo que haya.
+Truco de los bordes: cada píxel toma el movimiento de lo más cercano a la cámara que tenga a 3 píxeles; si no, el pelo y las luces desenfocadas salen dentados.
+Hay que dibujar todos los fotogramas donde cambia algo que no es movimiento (una luz que se enciende de golpe, un dibujo que se traza, un párpado que se cierra).
+
 ## Con three.js
 `engine/web/acabado.js` tiene las mismas 12 para vídeos web (media de N pasadas por fotograma). **Sin probar todavía**: probarlo con una escena pequeña antes de usarlo.

@@ -1,11 +1,13 @@
 """Montaje de «El peluche»: imagen en crudo (trozos de las máquinas) → revelado de cine + destellos + sacudidas + subtítulos en inglés + sonido.
     /opt/vis/bin/python compose_peluche.py                     → out/peluche.mp4 (de projects/peluche/trozos/*.mkv; 1080×1920)
+    /opt/vis/bin/python compose_peluche.py --pel [escena …]    → lo mismo, pero con los fotogramas dibujados aquí (out/pel, cola.py); engine/intermedios.py crea los que faltan. Con escenas: solo esas partes
     /opt/vis/bin/python compose_peluche.py --previa DIR        → out/previa.mp4 (de las pruebas sueltas DIR/<escena>/*.png, 540×960)
     /opt/vis/bin/python compose_peluche.py --foto 0.5,3.2 DIR  → out/foto_*.jpg (fotogramas finales sueltos)"""
 import glob, json, math, os, re, subprocess, sys
 from concurrent.futures import ProcessPoolExecutor
 import cv2, numpy as np
 R = os.path.dirname(os.path.abspath(__file__)); RAIZ = os.path.join(R, '../..'); sys.path[:0] = [RAIZ, os.path.join(R, 'blender')]
+from engine.intermedios import Toma
 from engine.revelado import abre, lineal, resplandor, destello, agx, vineta, amplia, grano
 from engine.subs import Subs, norm
 from engine.fin_draw import hex_bgr
@@ -115,6 +117,18 @@ def trozo(q):
         if len(d) < w * h * 6: break
         v.stdin.write(foto(lineal(np.frombuffer(d, np.uint16).reshape(h, w, 3).astype(np.float32) / 65535), f, esc).tobytes()); n += 1
     p.stdout.close(); p.wait(); v.stdin.close(); v.wait(); assert n == b - a, (ruta, n, b - a); os.replace(s + '.tmp.mp4', s); return a, b, s
+def toma(esc, _T={}):
+    if esc not in _T: _T.clear(); _T[esc] = Toma({int(os.path.basename(r)[:5]): r for r in glob.glob(f'{O}/pel/{esc}/*.pel')}, 3)
+    return _T[esc]
+def trozo_pel(q):
+    """Un trozo hecho con los fotogramas de aquí: se crean los intermedios, se revela y se escribe out/partes/<trozo>.mp4."""
+    esc, a, b = q; s = f'{O}/partes/{a:05d}_{b:05d}.mp4'; T = toma(esc); v = sale(s + '.tmp.mp4', W, H)
+    for f in range(a, b): v.stdin.write(foto(T.final(f), f, esc).tobytes())
+    v.stdin.close(); v.wait(); os.replace(s + '.tmp.mp4', s); return a, b, s
+def partes_pel(n=42):
+    Q = []
+    for k, (a, b) in TOMAS.items(): a, b = round(a * FPS), round(b * FPS); m = max(1, round((b - a) / n)); c = [a + (b - a) * i // m for i in range(m + 1)]; Q += [(k, x, y) for x, y in zip(c, c[1:])]
+    return Q
 def escena(f): return next(k for k, (a, b) in TOMAS.items() if round(a * FPS) <= f < round(b * FPS))
 def previa(q):
     d, k, n = q; L = {}; [L.__setitem__(int(os.path.basename(r)[:5]), r) for r in glob.glob(f'{d}/*/*.png') if not r.endswith('_n.png')]; s = f'{O}/partes/previa_{k}.mp4'; v = sale(s, 540, 960, 20, 'veryfast'); T = sorted(L); T = T[len(T) * k // n:len(T) * (k + 1) // n]
@@ -132,6 +146,12 @@ if __name__ == '__main__':
     if a[:1] == ['--previa']:
         with ProcessPoolExecutor(4) as e: L = list(e.map(previa, [(a[1], k, 4) for k in range(4)]))
         une(L, f'{O}/previa.mp4', re_=False)
+    elif a[:1] == ['--pel']:
+        Q = partes_pel(); F = [q for q in Q if (not a[1:] or q[0] in a[1:]) and not os.path.exists(f'{O}/partes/{q[1]:05d}_{q[2]:05d}.mp4')]
+        with ProcessPoolExecutor(int(os.environ.get('N', 4))) as e: [print(*x, flush=True) for x in e.map(trozo_pel, F)]
+        L = [f'{O}/partes/{q[1]:05d}_{q[2]:05d}.mp4' for q in Q]; f = [x for x in L if not os.path.exists(x)]
+        if f: print('faltan', len(f), 'partes')
+        else: une(L, f'{O}/peluche.mp4')
     elif a[:1] == ['--foto']:
         for t in a[1].split(','):
             f = round(float(t) * FPS); r = f'{a[2]}/{f:05d}.png'; r = r if os.path.exists(r) else f'{a[2]}/{escena(f)}/{f:05d}.png'; cv2.imwrite(f'{O}/foto_{f:05d}.jpg', foto(abre(r)[0], f, escena(f)), [cv2.IMWRITE_JPEG_QUALITY, 94])

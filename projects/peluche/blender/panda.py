@@ -120,7 +120,9 @@ def gira_iris(O, giro, beta, tau, s=1, saca=0.):
         z = Quaternion((0, 1, 0), math.radians(beta)) @ d; y = Vector((0, 1, 0)); x = y.cross(z); R = Matrix((x, y, z)).transposed(); p.rotation_quaternion = R.to_quaternion() @ Quaternion((0, 0, 1), math.radians(tau)); p.location = (r * math.cos(a), 0, r * math.sin(a))
 
 
-def pinta_vertices(o, V): o.data.vertices.foreach_set('co', np.asarray(V, np.float32).ravel()); o.data.update()
+def pinta_vertices(o, V):
+    if 'deforma' not in o: o['deforma'] = 1               # engine/blender/vectores.py lo lee: también cuenta este movimiento
+    o.data.vertices.foreach_set('co', np.asarray(V, np.float32).ravel()); o.data.update()
 
 
 NP = 208; _g = (np.arange(NP) + .5) / NP * 2 - 1; GX, GY = np.meshgrid(_g, -_g)     # pantalla redonda del ojo, 208 puntos

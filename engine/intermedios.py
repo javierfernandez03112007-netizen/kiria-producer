@@ -1,0 +1,87 @@
+"""Fotogramas intermedios EXACTOS para vídeos en 3D: se dibujan pocos (engine/blender/vectores.py) y aquí salen todos, con menos grano y con desenfoque de movimiento de verdad.
+No es inteligencia artificial ni «adivinar»: cada píxel sabe dónde estaba y dónde estará porque lo dice la escena; solo hay que llevarlo a su sitio (engine/intermedios.c).
+    S = Toma({f: ruta.pel, …});  S.foto(t)  → luz lineal RGB del instante t (en fotogramas, vale 12.25);  S.final(t, obturador=.5) → con desenfoque;  S.falta(a, b) → cuánto se equivoca entre dos dibujados"""
+import ctypes, json, os, struct, subprocess, zlib
+import cv2, numpy as np
+from functools import lru_cache
+_D = os.path.dirname(os.path.abspath(__file__)); _so = os.path.join('/tmp', 'intermedios_%d.so' % int(os.path.getmtime(_D + '/intermedios.c')))
+if not os.path.exists(_so): subprocess.run(['gcc', '-O3', '-march=native', '-ffast-math', '-shared', '-fPIC', '-o', _so + '.%d' % os.getpid(), _D + '/intermedios.c', '-lm'], check=True); os.replace(_so + '.%d' % os.getpid(), _so)
+_C = ctypes.CDLL(_so); _p = lambda a: a.ctypes.data_as(ctypes.c_void_p)
+
+
+def lee(ruta, solo=None):
+    """.pel → (meta, {'c': (3,h,w), 'z': (h,w), 'v': (4,h,w)}) en 16 bits."""
+    b = open(ruta, 'rb').read(); assert b[:4] == b'PEL1', ruta; n = struct.unpack_from('<I', b, 4)[0]; J = json.loads(b[8:8 + n]); i = 8 + n; R = {}
+    for k, forma, tipo, l in J['capas']:
+        if solo is None or k in solo:
+            q = np.frombuffer(zlib.decompress(b[i:i + l]), np.uint8); m = q.size // 2; z = q[:m].astype(np.uint16) | (q[m:].astype(np.uint16) << 8); d = ((z >> 1) ^ (0 - (z & 1)).astype(np.uint16)).reshape(forma); R[k] = np.cumsum(d, -1, dtype=np.uint16).view(np.dtype(tipo))
+        i += l
+    return J['meta'], R
+
+
+def lineal(a): return np.maximum(np.exp2(a * 16 - 8) - 1 / 256, 0).astype(np.float32)
+def log(x): return np.clip((np.log2(np.maximum(x, 0) + 1 / 256) + 8) / 16, 0, 1).astype(np.float32)
+
+
+def _sm(a, b, x): u = np.clip((x - a) / (b - a), 0, 1); return u * u * (3 - 2 * u)
+def _cede(z, otro): return 1 - _sm(.03, .10, (z - otro) / np.maximum(otro, .05))          # 1 = está igual de cerca o más; 0 = el otro ve algo por delante
+
+
+class Toma:
+    def __init__(s, F, radio=2): s.radio = radio; s.F = dict(F); s.L = sorted(s.F); s._m = {}
+    def abre(s, f):
+        if f not in s._m:
+            if len(s._m) > 7: s._m.pop(next(iter(s._m)))
+            m, R = lee(s.F[f]); v = R['v'].astype(np.float32) / 16; h = m['H']; z = R['z'].astype(np.float32) / 65535; H, W = z.shape; a, b, e = m.get('niebla', (6, 45, 1)); z = (a + b * z ** e).astype(np.float32); v = np.ascontiguousarray(np.concatenate([(v[2:] - v[:2]) / (2 * h), (v[2:] + v[:2]) / (2 * h * h)]))
+            zm = cv2.medianBlur(z, 3); v = np.stack([cv2.medianBlur(x, 3) for x in v]); zo, vo = np.empty_like(z), np.empty_like(v); _C.delante(_p(zm), _p(v), W, H, 4, s.radio, _p(zo), _p(vo))
+            s._m[f] = dict(c=np.ascontiguousarray((R['c'].astype(np.float32) / 4095).transpose(1, 2, 0)), z=zo, v1=np.ascontiguousarray(vo[:2]), v2=np.ascontiguousarray(vo[2:]))
+        return s._m[f]
+    def lleva(s, f, t, vel=False, lado=2.6):
+        """El fotograma dibujado f, visto en el instante t: (color en logaritmo, válido, distancia[, velocidad])."""
+        q = s.abre(f); u = np.float32(t - f); H, W = q['z'].shape; D = np.ascontiguousarray(q['v1'] * u + q['v2'] * u * u); bx, by, zb = (np.empty((H, W), np.float32) for _ in range(3)); ok = np.empty((H, W), np.uint8)
+        if abs(u) < 1e-6: c, k, z = q['c'], np.ones((H, W), np.float32), q['z']; bx = by = None
+        else:
+            _C.lleva(_p(D[0]), _p(D[1]), _p(q['z']), W, H, ctypes.c_float(lado), _p(bx), _p(by), _p(zb), _p(ok)); c = np.empty((H, W, 3), np.float32); _C.toma(_p(q['c']), W, H, 3, _p(bx), _p(by), _p(c)); k, z = ok * (.02 + .98 * _sm(0, 48, np.minimum(np.minimum(bx, by), np.minimum(W - 1 - bx, H - 1 - by)))).astype(np.float32), zb      # cerca de la orilla del cuadro manda el otro fotograma
+        if not vel: return c, k, z
+        v = q['v1'] + 2 * q['v2'] * u; return c, k, z, v if bx is None else np.stack([cv2.remap(x, bx, by, cv2.INTER_LINEAR) for x in v])
+    def lados(s, t, n):
+        """Los n dibujados a cada lado de t (y el propio t si está dibujado)."""
+        i = np.searchsorted(s.L, t); d = i < len(s.L) and s.L[i] == t; return s.L[max(0, i - n):i], [t] if d else [], s.L[i + d:i + d + n]
+    def foto(s, t, n=2, vel=False):
+        """Color (logaritmo) en el instante t. n=1: solo los dos vecinos; n=2: además junta otros dos para quitar grano, allí donde coinciden."""
+        A, C, B = s.lados(t, n); V = None
+        if C: q = s.abre(t); E, usados = q['c'], [t]; V = q['v1'] if vel else None; Z = q['z']; g = np.mean([x for x in ((t - A[-1]) if A else 0, (B[0] - t) if B else 0) if x] or [4]); P = {}
+        else:
+            P = {}; S = ([A[-1]] if A else []) + ([B[0]] if B else []); g = (B[0] - A[-1]) if len(S) == 2 else 4; num = den = nv = 0; G = [s.lleva(f, t, vel) for f in S]
+            for i, (f, r) in enumerate(zip(S, G)):
+                w, k = 1., r[1]
+                if len(S) == 2: o = G[1 - i]; w = abs(S[1 - i] - t) / g; k = cv2.blur(cv2.erode(k, np.ones((3, 3), np.uint8)), (5, 5)) * cv2.blur(np.where(o[1] > 0, _cede(r[2], o[2]), 1).astype(np.float32), (3, 3))
+                P[f] = (r[0], k); k = (w * k + 1e-4 * w)[..., None]; num = num + r[0] * k; den = den + k; nv = nv + r[3] * k[None, ..., 0] if vel else 0
+            E = num / den; usados = S; V = nv / den[None, ..., 0] if vel else None; Z = np.minimum(*[r[2] + 99 * (r[1] == 0) for r in G]) if len(S) == 2 else G[0][2]
+        if n > 1:
+            num, den = E * .35, np.full(E.shape[:2] + (1,), .35, np.float32); e5 = cv2.blur(E, (5, 5))
+            for f in (A + C + B):
+                if f in P: c, k = P[f]
+                elif f == t: c, k = E, np.ones(E.shape[:2], np.float32)
+                else: r = s.lleva(f, t); c, k = r[0], cv2.blur(cv2.erode(r[1], np.ones((3, 3), np.uint8)), (5, 5)) * _cede(r[2], Z) * _cede(Z, r[2])
+                d = np.abs(cv2.blur(c, (5, 5)) - e5).max(-1); w = (np.exp(-.5 * ((f - t) / (.9 * g)) ** 2) * k * np.exp(-(d / .014) ** 2))[..., None].astype(np.float32); num = num + c * w; den = den + w
+            E = num / den
+        return (E, V, Z) if vel else E
+    def final(s, t, obturador=.5, paso=2., tope=13):
+        """Fotograma terminado (luz lineal RGB) con el desenfoque de una cámara: la imagen ya limpia del instante t se lleva a varios momentos mientras el obturador está abierto, y se hace la media."""
+        E, v, z = s.foto(t, 2, True); m = np.hypot(v[0], v[1]); largo = float(np.percentile(m, 99.7)) * obturador; K = int(min(tope, max(1, np.ceil(largo / paso))))
+        if K == 1: return lineal(E)
+        h, w = m.shape; X = 0; E, z = np.ascontiguousarray(E, np.float32), np.ascontiguousarray(z, np.float32); v = np.ascontiguousarray(v, np.float32); bx, by, zb = (np.empty((h, w), np.float32) for _ in range(3)); ok = np.empty((h, w), np.uint8); c = np.empty_like(E)
+        for k in range(K):
+            D = v * np.float32(obturador * ((k + .5) / K - .5))
+            if K % 2 and k == K // 2: X = X + lineal(E); continue
+            _C.lleva(_p(D[0].copy()), _p(D[1].copy()), _p(z), w, h, ctypes.c_float(6.), _p(bx), _p(by), _p(zb), _p(ok)); _C.toma(_p(E), w, h, 3, _p(bx), _p(by), _p(c)); X = X + lineal(c)
+        X = X / K
+        if largo / K > paso * 1.05:                          # lo que queda entre instante e instante se une en la dirección del movimiento
+            x, y = np.meshgrid(np.arange(w, dtype=np.float32), np.arange(h, dtype=np.float32)); v = np.stack([cv2.blur(q, (9, 9)) for q in v]) * obturador / K; X = sum(cv2.remap(X, x + v[0] * j, y + v[1] * j, cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE) for j in (-.4, -.2, 0, .2, .4)) / 5
+        return X.astype(np.float32)
+    def falta(s, a, b):
+        """Desacuerdo (0–1, en pantalla) entre lo que dicen los dos dibujados a y b del instante de en medio; alto = hay que dibujarlo."""
+        from engine.revelado import agx
+        t = (a + b) / 2; P, Q = s.lleva(a, t), s.lleva(b, t); f = lambda c: cv2.blur(agx(lineal(c), .9).astype(np.float32), (5, 5)); d = np.abs(f(P[0]) - f(Q[0])).max(-1); p, q = P[1] > 0, Q[1] > 0; k = p * 1. + q; j = np.minimum(_cede(P[2], Q[2]), _cede(Q[2], P[2])); d = np.where(k > 1.5, d * (.4 + .6 * j), np.where(k > .5, d * .35, np.maximum(d, .15))); x = np.sort(d.ravel())
+        return dict(top=float(x[-len(x) // 200:].mean()), media=float(x.mean()), huecos=float((k < .5).mean()), vel=float(np.percentile(np.hypot(*(s.abre(a)['v1'])), 95)))
