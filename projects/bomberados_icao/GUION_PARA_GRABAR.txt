@@ -1,0 +1,49 @@
+«PIDEN UN KILO» — el código ICAO de Adrián (Notion «MIERCOLES 30», 43ed785b-2d75-80b8-a935-ff44167a05f9, VIDEO 1).
+Molde de los virales («¿Serie o paralelo?» y «Este incendio tiene cabeza, cola… ¡y dedos!»; Javi, 24 dic): gancho con una contradicción que se
+ve entera y con peligro, frases cortas señalando (primero pasa, luego se nombra), pregunta ABIERTA y personal al final (que digan su nombre, como
+pide la ficha) y cierre con la venta. Contenido: la ficha entera (FUENTES.md) + UN dato oficial del BOE para el gancho (la K es el helicóptero de
+más de 3.000 litros). 84 palabras (≈ 35–36 s).
+Guion elegido el 27 dic entre 5 versiones, con 4 jueces (retención, bombero forestal y profesor, espectador y oído): los cuatro, «Kilo».
+
+Voz: Danny (Relatable, Expressive and Warm, español peninsular) · Modelo: Eleven v3 · Estabilidad: Natural
+Pega el bloque ENTERO, DESDE LA PRIMERA LÍNEA, TAL CUAL. Lo que va entre corchetes no se lee; las MAYÚSCULAS son énfasis.
+Saca 2 o 3 tomas y mándamelas. Comprueba que la toma tiene la PRIMERA y la ÚLTIMA frase.
+«Icao» y «Eco» van escritos como suenan (en pantalla saldrá ICAO y ECHO). Si deletrea «Icao», escríbelo «Icáo».
+
+----- COPIAR DESDE AQUÍ (Eleven v3) -----
+[urgent, alarmed] Piden un KILO… [shouting, amazed] ¡y caen TRES TONELADAS!
+[tense] Y NO es un error.
+[confident, pointing] Kilo es la letra ka: ESTE helicóptero.
+[tense] Con este ruido, una letra se PIERDE. [confident] Una PALABRA, no.
+[confident] Es el código Icao.
+[intrigued] Léelo al REVÉS: [clear, marking each word] Organización de Aviación Civil Internacional.
+[brisk] Cada letra del alfabeto, una PALABRA.
+[impressed] Y es el código fonético MÁS extendido a nivel internacional.
+[playful, pointing] Iker es India, Kilo, Eco, Romeo.
+[challenging] Y TÚ, por radio… ¿cómo te llamas? [playful] ¡Comenta!
+[warm, confident] Élite Bomberos: todo el temario por setenta y cinco euros.
+[excited] ¡MÁNDASELO a quien oposite contigo!
+----- HASTA AQUÍ -----
+
+Si usas Multilingual v2, pega el mismo texto sin lo que va entre corchetes.
+
+GUION COMPLETO (voz y pantalla)
+Una sola escena y un dron que no para (sin cortes): de día, una ladera de pinos ardiendo, partida por un cortafuegos. Pocas palabras en pantalla,
+pegadas a la cosa.
+
+1. «Piden un kilo… ¡y caen tres toneladas!»
+   PRIMER FOTOGRAMA, todo entero desde el dron: el pinar en llamas, cuatro bomberos forestales y su autobomba en el cortafuegos y, sobre el fuego, un
+   helicóptero enorme con una pesa de hierro GIGANTE de «1 KG» colgada. En «caen», el hierro se vuelve agua y se desploma sobre las llamas
+   (nunca sobre los bomberos). «3 TONELADAS».
+2. «Y no es un error.»  La cortina de agua golpea el fuego: vapor blanco y las llamas se apagan.
+3. «Kilo es la letra ka: este helicóptero.»  El dron rodea el helicóptero; la K de su costado se abre en «KILO». «+3.000 LITROS».
+4. «Con este ruido, una letra se pierde. Una palabra, no.»  De la emisora de un bombero sale una K suelta: el aire del rotor y el humo la rompen. Sale
+   KILO entera… y llega.
+5. «Es el código ICAO.»  I, C, A y O se levantan, gigantes, en el cortafuegos, una encima de otra ladera arriba.
+6. «Léelo al revés: Organización de Aviación Civil Internacional.»  El dron sube y las pasa de abajo arriba: O, A, C, I. Cada una abre su palabra.
+7. «Cada letra del alfabeto, una palabra.»  A los dos lados se levantan las 26, de la A a la Z.
+8. «Y es el código fonético más extendido a nivel internacional.»  El dron llega arriba del todo: el alfabeto entero y el horizonte. «EL MÁS EXTENDIDO».
+9. «Iker es India, Kilo, Echo, Romeo.»  IKER, el bombero de la emisora: se encienden sus cuatro letras; la K se la trae el helicóptero.
+10. «Y tú, por radio… ¿cómo te llamas? Comenta.»  Las 26 palabras quietas, para buscar tus letras. «¿TU NOMBRE?».
+11. «Élite Bomberos: todo el temario por 75 euros.»  Las letras se juntan y forman la oferta.
+12. «¡Mándaselo a quien oposite contigo!»  El helicóptero vuelve cargado: enlaza con el principio.
