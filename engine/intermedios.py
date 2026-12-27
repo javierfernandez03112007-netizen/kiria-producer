@@ -91,4 +91,4 @@ class Toma:
         """Desacuerdo (0–1, en pantalla) entre lo que dicen los dos dibujados a y b del instante de en medio; alto = hay que dibujarlo."""
         from engine.revelado import agx
         t = (a + b) / 2; P, Q = s.lleva(a, t, otro=b), s.lleva(b, t, otro=a); f = lambda c: cv2.blur(agx(lineal(c), .9).astype(np.float32), (5, 5)); d = np.abs(f(P[0]) - f(Q[0])).max(-1); p, q = P[1] > 0, Q[1] > 0; k = p * 1. + q; j = np.minimum(_cede(P[2], Q[2]), _cede(Q[2], P[2])); d = np.where(k > 1.5, d * (.4 + .6 * j), np.where(k > .5, d * .35, np.maximum(d, .15))); x = np.sort(d.ravel())
-        return dict(top=float(x[-len(x) // 200:].mean()), media=float(x.mean()), huecos=float((k < .5).mean()), vel=float(np.percentile(np.hypot(*(s.abre(a)['v1'])), 95)))
+        return dict(top=float(x[-len(x) // 200:].mean()), media=float(x.mean()), huecos=float((k < .5).mean()), vel=max(float(np.percentile(np.hypot(*(s.abre(f)['v1'])), 95)) for f in (a, b)))
