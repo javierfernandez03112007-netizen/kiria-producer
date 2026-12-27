@@ -124,13 +124,21 @@ export async function makeDotacion(THREE, R, { S, T, SIT, CAM }) {
 
   const GEN = [['bomba', op, opera, bO], ['mando', ma, manda, bM], ['torreta', to, torreta, { x: A.x, z: A.z, suelo: A.suelo }], ['manguera1', m1, tiende, b1], ['manguera2', m2, aprieta, b2], ['cofre', co, cofre, bC]];
   const fr = new THREE.Frustum(), mm = new THREE.Matrix4(), es = new THREE.Sphere(V(0, 0, 0), 1);
-  let ult = null;                                                   // el último instante en que se colocó al de la bomba (las anclas lo recolocan si hace falta)
+  let ult = null, tVe = null;                                       // el último instante en que se colocó al de la bomba (las anclas lo recolocan si hace falta) · el que se está viendo
   function set(t, cam) {
+    tVe = t;
     mm.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse); fr.setFromProjectionMatrix(mm); ult = null;
     for (const [n, P, f, b] of GEN) { es.center.set(b.x + 0.5, (b.suelo || 0) + 0.9, b.z - 0.4); es.radius = 1.6; const v = fr.intersectsSphere(es); P.G.visible = v; if (n === 'cofre') caja.visible = v; if (v) { f(t); if (n === 'bomba') ult = t; } }
     if (op.G.visible) eO.cara(cam); if (ma.G.visible) { eM.piloto(0, 0); eM.cara(cam); }
   }
-  const ancla = (n, t) => { if (n === 'palanca') return CAM.mano(t).p.toArray(); if (ult !== t) { opera(t); ult = t; } op.G.updateMatrixWorld(true); if (n === 'operador') return op.mesh.localToWorld(op._local('head').add(V(0, 0.24, 0))).toArray(); return eO.g.localToWorld(V(0.019, 0.20, 0)).toArray(); };
+  // preguntar por otro instante no puede dejarlo en esa postura: se apunta la respuesta y vuelve a la del fotograma
+  const DICHO = new Map();
+  const ancla = (n, t) => {
+    if (n === 'palanca') return CAM.mano(t).p.toArray(); if (t !== tVe && DICHO.has(t)) return DICHO.get(t)[n].slice();
+    if (ult !== t) { opera(t); ult = t; } op.G.updateMatrixWorld(true);
+    const r = { operador: op.mesh.localToWorld(op._local('head').add(V(0, 0.24, 0))).toArray(), radioAbajo: eO.g.localToWorld(V(0.019, 0.20, 0)).toArray() };
+    if (t !== tVe) { DICHO.set(t, r); if (tVe !== null) { opera(tVe); ult = tVe; op.G.updateMatrixWorld(true); } } return r[n];
+  };
   return { G, set, ancla, donde: () => GEN.map(([n, , , b]) => [n, b.x, b.z, b.suelo || 0]), P: { op, ma, to, m1, m2, co }, AG, JUNTA, EJ, C };
 }
 void rumbo; void e3; void pr;

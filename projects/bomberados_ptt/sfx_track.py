@@ -701,6 +701,11 @@ def sfx_track(path):
     put(bom(1.0, 170, 88.5, 0.14, 2.2), TB.repite, -25, 1.0, 0.002, 0.4, e=0.2)
 
     # ------------------------------------------------------------ 8 · EL SUBTONO: 88,5 Hz, dorado, muy por debajo de la voz; la LLAVE se forma, gira y el CANDADO salta
+    q = T.mientras2 - 0.02                                                                           # el candado se cierra sobre la torre: golpe de acero y cadena
+    x = modos(0.7, [(205, 1, 0.07), (486, 0.9, 0.06), (1015, 0.7, 0.045), (1890, 0.5, 0.03), (3300, 0.35, 0.018)], 307) + 0.7 * chas(0.7, 0.0015, 307, 1) + 0.8 * bom(0.7, 180, 95, 0.07)
+    for i in range(5):
+        _put(x, modos(0.25, [(2100 + 330 * i, 1, 0.02), (3900 + 210 * i, 0.6, 0.012)], 320 + i), 0.06 + 0.045 * i, 0.14)
+    put(hazsitio(denso(x, 1.2), 3), q, -23.0, 0.7, 0.0005, 0.25, n="EL CANDADO se cierra en la torre", e=0.3)
     a, b = TB.tono, T.y9 + 0.55                                                                      # dura mientras pulsa: se va con el dron
     kt_ = sm(a, a + 0.35, tk) * (1 - sm(T.y9 + 0.1, b, tk)) * (1 + 0.25 * sm(TB.llave, TB.gira, tk) + 0.35 * sm(TB.abierto, TB.abierto + 0.1, tk))
     x = np.zeros((N2, 2))

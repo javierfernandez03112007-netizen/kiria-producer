@@ -160,16 +160,23 @@ export async function makeHeroe(THREE, R, ctx) {
 
   if (P.ajustaCorreas) { P.ajustaCorreas([() => pose(TB.boton + 0.5), () => pose(TB.corta - 0.2), () => pose(TB.corta + 1.5)]); ultimo = null; }
 
-  const _f = new THREE.Frustum(), _m = new M4(), _e = new THREE.Sphere();
+  const _f = new THREE.Frustum(), _m = new M4(), _e = new THREE.Sphere(); let tVe = null;      // tVe: el instante que se está viendo
   function set(t, cam) {
-    const c = SIT.matrizCesta(THREE, S, t); _e.center.set(0, 0.9, 0.1).applyMatrix4(c); _e.radius = 1.9;
+    tVe = t; const c = SIT.matrizCesta(THREE, S, t); _e.center.set(0, 0.9, 0.1).applyMatrix4(c); _e.radius = 1.9;
     if (cam) { _m.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse); _f.setFromProjectionMatrix(_m); G.visible = _f.intersectsSphere(_e); if (!G.visible) return; }
     if (cam) { _e.center.y += 0.75; const px = 960 / (Math.max(0.5, cam.position.distanceTo(_e.center)) * Math.tan(cam.fov * GR / 2)), si = window.HEROE_FINO ?? px > 330; P.trajeFino(si); CARA.fino(si); }      // de lejos (menos de 0,33 px por mm), las mallas ligeras
     const e = pose(t); ponCabo(t); CARA.set(cara(t, e.g)); luzFuego(t, cam); EM.set({ dedo: S.dedo(t), led: S.led(t), boton: S.boton ? S.boton(t) : 0 });
   }
+  // preguntar dónde estaba en OTRO instante (los aros de la voz nacen en la antena) no puede dejarlo en esa postura: se apunta la respuesta y vuelve a la del fotograma
+  const DICHO = new Map();
   function ancla(n, t) {
-    const e = pose(t), w = v => { const p = v.clone().applyMatrix4(K.matrix); return [p.x, p.y, p.z]; }, de = l => l.clone().applyQuaternion(e.q).add(e.p);
-    return n === 'cabeza' ? w(e.cab) : n === 'boca' ? w(e.boca) : n === 'radio' ? w(e.p) : n === 'ptt' ? w(de(pttL)) : n === 'antena' ? w(de(antL)) : null;
+    let r = t === tVe ? null : DICHO.get(t);
+    if (!r) {
+      const e = pose(t), w = v => { const p = v.clone().applyMatrix4(K.matrix); return [p.x, p.y, p.z]; }, de = l => l.clone().applyQuaternion(e.q).add(e.p);
+      r = { cabeza: w(e.cab), boca: w(e.boca), radio: w(e.p), ptt: w(de(pttL)), antena: w(de(antL)) };
+      if (t !== tVe) { DICHO.set(t, r); if (tVe !== null) pose(tVe); }
+    }
+    return r[n] || null;
   }
   return { G, set, ancla, dbg: { CARA, P, EM, K, pose, C } };
 }

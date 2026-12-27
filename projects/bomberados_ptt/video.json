@@ -30,10 +30,10 @@
  "portada": {
   "titulo": "LE CORTAN EL AGUA",
   "etiqueta": "PTT · PULSA PARA HABLAR",
-  "t": 0.0,
-  "oscurecer": 0.7,
-  "baja": 58,
-  "tam": 170
+  "t": 2.4,
+  "oscurecer": 0.55,
+  "baja": 24,
+  "tam": 166
  },
  "subs_palabras": 5,
  "subs_min": 0.35,

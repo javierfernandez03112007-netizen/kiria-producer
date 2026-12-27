@@ -32,6 +32,10 @@ Son `projects/bomberados_acoplamiento/` (106.000 vistas; 55 me gusta y 12,8 comp
 
 **La imagen**: planos de dron ABIERTOS con el fenómeno entero (los dos camiones y el edificio; el incendio completo), fuego y
 agua grandes, una sola escena que se transforma y un dron que no para. No primeros planos de piezas sobre un panel oscuro.
+- El protagonista enseña la CARA en el primer segundo (su reacción se retrasa medio segundo si hace falta).
+- Cuando el dron sube, baja o vuelve deprisa, que siga algo (la escala, la manguera, la calle): medio segundo de pared vacía es tiempo muerto.
+- Primero la causa y luego el efecto: el vapor sale cuando el chorro llega al fuego, no cuando se abre la llave.
+- La oferta se ve entera y a todo el ancho al menos 1,4 s; la vuelta al primer fotograma empieza después de «¡Mándaselo!», no con él.
 
 **Fuego grande ya hecho**: `projects/bomberados_pavoreal/web/fuego.js` (muro de llamas, árboles que arden enteros, pavesas, suelo que se
 quema) con las llamas simuladas de `hornear_fuego/`. Es el más real que tenemos: partir de él, no de tarjetas nuevas.
