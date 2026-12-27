@@ -99,6 +99,10 @@ Todo lo hablado con Javi en la conversación de octubre–noviembre 2026 sobre B
    `ajustar_voz.py projects/<p>` (acorta pausas, mete el silencio de la cuenta atrás, atempo; lee `voz` de `pregunta.json` o `video.json`).
    Si el reconocedor dice «sin oír» alguna palabra, comprobar si la voz la dijo de verdad (Danny a veces se salta palabras) y quitarla de
    `script.txt` si no.
+   **Y que se oiga EN UN MÓVIL (27 dic, «¡Ya ha explotado!»)**: después, `nivelar_voz.py projects/<p>` (iguala las frases que Danny graba en voz baja: con las etiquetas
+   `[hushed]` o `[tense, hushed]` tres frases llegaban 11–20 dB por debajo entre 300 y 4.000 Hz, que es lo único que da un móvil) y, con los efectos ya hechos,
+   `oir_movil.py projects/<p>` (transcribe la mezcla sin graves y dice qué palabras se han perdido: así salió que el viento y unas notas tapaban «va a 340», justo el dato).
+   Si se pierde también en la voz sola, es la voz; si no, la tapa un efecto. En el guion, `[hushed]` solo si de verdad hace falta.
 3. Prueba rápida: `cd projects/<p> && PROJ=projects/<p> FPS=60 node ../../bomberados/plantillas/pregunta/capture.mjs out/test 1,5,9` y
    `python3 bomberados/plantillas/pregunta/compose.py projects/<p> --test 1 5 9` (subtítulos encima, en `out/ctest`).
 4. `bomberados/plantillas/pregunta/render.sh projects/<p>` (4 procesos, ≈ 10 min para 27 s) → `compose.py projects/<p>` (≈ 1,5 min) →
