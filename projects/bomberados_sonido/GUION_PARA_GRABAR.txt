@@ -1,0 +1,26 @@
+«YA HA EXPLOTADO» — la velocidad del sonido, de Adrián (Notion «VIERNES 1», 43ed785b-2d75-8015-88d1-cecf978fc7e7, VIDEO 1).
+Molde de los virales («¿Serie o paralelo?» y «Este incendio tiene cabeza, cola… ¡y dedos!»; Javi, 24 dic): gancho con una contradicción de peligro que se
+ve entera, frases cortas señalando (primero pasa, luego se nombra), pregunta con letras al final y cierre con la venta.
+Primer vídeo con la venta de BOMBERADOS en vez del temario de Élite (Javi, 27 dic). Precio y frase, de las fichas de Adrián del 16 y el 19 de diciembre.
+Contenido: la ficha entera (FUENTES.md) + UN ejemplo nuestro (la explosión que se ve antes de oírse). ≈ 161 sílabas (≈ 33 s con el ¡BUM!).
+Guion elegido el 27 dic entre 5 versiones con 3 jueces y 4 lectores a ciegas (la calle, un opositor, un profesor de física y el cliente).
+
+Voz: Danny (Relatable, Expressive and Warm, español peninsular) · Modelo: Eleven v3 · Estabilidad: Natural
+Pega el bloque ENTERO, DESDE LA PRIMERA LÍNEA, TAL CUAL. Lo que va entre corchetes no se lee; las MAYÚSCULAS son énfasis.
+Saca 2 o 3 tomas y mándamelas. Comprueba que la toma tiene la PRIMERA y la ÚLTIMA frase.
+El hueco del ¡BUM! (después de la segunda frase) lo pongo yo: no hace falta que dejes silencio.
+
+----- COPIAR DESDE AQUÍ (Eleven v3) -----
+[urgent, alarmed] ¡Que alguien AVISE a este bombero: el depósito YA ha explotado!
+[tense, hushed] El sonido aún viene de camino…
+[confident, clear] Por el aire va a TRESCIENTOS CUARENTA metros por segundo.
+[intrigued] Pero su MANO lo notó antes.
+[confident, pointing] La tubería es de ACERO: ahí va a CINCO MIL.
+[clear] Si fuera de VIDRIO, a CUATRO MIL OCHOCIENTOS.
+[hushed, dramatic] Y en el VACÍO, el sonido NO se transmite.
+[challenging] Del fogonazo al ¡BUM!, SEIS segundos: ¿a qué distancia ha explotado? ¿A, be o ce? [playful] ¡Comenta!
+[excited, proud] ¡BOMBERADOS! Que estudiar sea tu mayor ADICCIÓN. Por once noventa al mes.
+[excited] ¡MÁNDASELO a quien oposite contigo!
+----- HASTA AQUÍ -----
+
+Si usas Multilingual v2, pega el mismo texto sin lo que va entre corchetes.
