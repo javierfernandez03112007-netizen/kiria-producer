@@ -12,9 +12,9 @@ export async function makeHeroe(THREE, R, ctx) {
   await R.cargarCuerpos(['hombre']);
   const C = makeCuerpo(THREE, R), { V, UP } = C, Q4 = THREE.Quaternion, M4 = THREE.Matrix4;
   const G = new THREE.Group(); G.name = 'heroe'; const K = new THREE.Group(); K.name = 'heroe_flota'; K.matrixAutoUpdate = false; G.add(K);
-  const P = C.bombero({ parque: 2, cuerpo: 'hombre', era: true, semilla: 3, suciedad: 0.5, piel: 0xb27a5e, cejas: 0x2a1a10, barba: 0.7, guantes: 0x7a6238, casco: 0xa81a12, color: 0x6b5735 }); K.add(P.G);
+  const P = C.bombero({ parque: 2, cuerpo: 'hombre', era: true, semilla: 3, suciedad: 0.5, piel: 0xb27a5e, cejas: 0x2a1a10, barba: 0.7, guantes: 0xa3875a, casco: 0xa81a12, color: 0x6b5735 }); K.add(P.G);
   const CARA = await makeCara(THREE, P, { tizne: 0.14, sudor: 0.10, piel: 0xb9825f, luz: 0.42 });
-  const hoyo = new THREE.Mesh(new THREE.CircleGeometry(0.0062, 20), new THREE.MeshBasicMaterial({ color: 0x080302 })); P.pegar(hoyo, 'head', CARA.boca.clone().add(new THREE.Vector3(0, 0.0004, -0.0015)));                      // el fondo negro del agujerito al silbar
+  const hoyo = new THREE.Mesh(new THREE.CircleGeometry(0.0070, 20), new THREE.MeshBasicMaterial({ color: 0x080302 })); P.pegar(hoyo, 'head', CARA.boca.clone().add(new THREE.Vector3(0, 0.0004, -0.0015)));                      // el fondo negro del agujerito al silbar
   let MA = null, MC = null; try { MA = await (await import('./heroe_mano.js')).makeMano(THREE, { E: ctx.E }); G.add(MA.G); MA.G.matrixAutoUpdate = false; MC = await (await import('./heroe_mano.js')).makeMano(THREE, { E: ctx.E, pose: 'cinto' }); } catch (e) { if (!/heroe_mano/.test(String(e))) throw e; console.log('> heroe: sin heroe_mano.js'); }
 
   // el guante del kit, como el bueno: dorso de tela, palma y yemas de cuero negro, puño de punto con su banda (todo en reposo, por la normal y la distancia a la muñeca)
@@ -79,7 +79,7 @@ export async function makeHeroe(THREE, R, ctx) {
     const masc = sm(TB.cae + 0.16, TB.cae + 0.46, t) * (1 - sm(TB.golpe - 0.02, TB.golpe + 0.20, t)), llevaM = tramo(t, TB.cae + 0.05, TB.cae + 0.52, 0.12, 0.22);
     const boc = tramo(t, T.no7 - 0.32, TB.vuelve - 0.22, 0.28, 0.25), grito = Math.max(tramo(t, T.no7 - 0.03, T.no7 + 0.52, 0.09, 0.12), tramo(t, T.transmite + 0.02, TB.vuelve - 0.28, 0.09, 0.14));
     // la pregunta
-    const rasca = tramo(t, B5 + 1.15, V1 + 0.15, 0.3, 0.3), senal = tramo(t, T.comenta - 0.05, TB.marca + 0.1, 0.22, 0.3), abre = tramo(t, V1 + 0.75, TB.marca - 0.35, 0.35, 0.4) * (t > V1 ? 1 : 0), tubo = t < B1 ? 1 : t < TB.cae + 1 ? (1 - (u >= 0 && t < TB.fin1 ? en1 * sm(0, 0.05, u) : 0)) * (1 - sm(TB.cae + 0.02, TB.cae + 0.42, t)) : t < TB.casa - 0.6 ? 0 : 1;
+    const rasca = tramo(t, B5 + 1.15, V1 + 0.15, 0.3, 0.3), senal = tramo(t, T.comenta - 0.05, TB.marca + 0.1, 0.22, 0.3), abre = tramo(t, V1 + 0.75, TB.marca - 0.35, 0.35, 0.4) * (t > V1 ? 1 : 0), tubo = t < B1 ? 1 : t < TB.cae + 1 ? (1 - (u >= 0 && t < TB.fin1 ? en1 * sm(0.17, 0.27, u) : 0)) * (1 - sm(TB.cae + 0.02, TB.cae + 0.42, t)) : t < TB.casa - 0.6 ? 0 : 1;
     const toca = t > TB.golpe && t < B5 + 0.3 ? sm(0.18, 0.5, ug) * (1 - sm(0, 0.06, u5)) : 0;                                                        // tras el golpe, la mano vuelve a la tubería hasta el siguiente susto
     return { t, r, v, vida, silbando, fase, paso, u, u5, en1, en5, ex1, ex5, y: y1 + y5, agacha: agacha + cae, cae, hombros, manosC, mira1, enc1, mira2, extr, levanta, m3, m4, miraT, cayendo, fl, flv, masc, llevaM, boc, grito, rasca, abre, senal, avisa, toque, ellaD, ellaI, tubo: Math.max(tubo, toca) };
   }
@@ -102,7 +102,7 @@ export async function makeHeroe(THREE, R, ctx) {
   // las manos al casco: palmas a los lados, dedos hacia arriba y hacia atrás
   const alCasco = (g, sube = 0) => (P, s) => {
     const e = s === 'L' ? 1 : -1, q = P._qCuerpo('head'), h = P._local('head'); P.girar(`clavicle.${s}`, 0, 0.04 * e, 0.34 * e);
-    P.ik(s, h.clone().add(V(0.172 * e, 0.095 + sube, 0.055).applyQuaternion(q)), V(1.0 * e, -0.10, 0.55)); P._mano(s, V(-0.36 * e, 0.86, -0.30).applyQuaternion(q), V(-0.9 * e, -0.30, -0.12).applyQuaternion(q)); P.puño(s, 0.22);
+    P.ik(s, h.clone().add(V((e > 0 ? 0.166 : 0.148) * e, 0.100 + sube, 0.050).applyQuaternion(q)), V(1.0 * e, -0.10, 0.55)); P._mano(s, V(-0.50 * e, 0.82, -0.26).applyQuaternion(q), V(-0.85 * e, -0.45, -0.10).applyQuaternion(q)); P.puño(s, 0.22);
   };
   const rascar = (t, g) => (P, s) => {
     const e = s === 'L' ? 1 : -1, q = P._qCuerpo('head'), h = P._local('head'), w = Math.sin((t - B5) * 2 * PI * 3.1); P.girar(`clavicle.${s}`, 0, 0, 0.30 * e);
@@ -141,12 +141,12 @@ export async function makeHeroe(THREE, R, ctx) {
     const contra = 1 - Math.min(1, fl + g.ex1 + g.cae * 6 + g.ex5 * sm(0, 0.1, u5) * (t < V1 + 1 ? 1 : 0.4));
     const op = opc(t), aga = g.agacha, comp = (paso - 0.5) * si * quieto;
     const pel = [0.02 + 1.05 * aga - 0.10 * fl, 0.09 * contra + 0.02 * on(r, 1, 0.13) * quieto, -0.095 * contra + 0.010 * comp + 0.012 * mece];
-    const tro = [0.03 + 0.012 * resp + 1.35 * aga * (1 - 0.6 * fl) + 0.05 * g.mira2 + 0.10 * fl * (1 - g.grito) + 0.10 * g.grito * flv - 0.10 * pasmo + 0.05 * tem, -0.03 * contra + 0.10 * miro + 0.17 * g.avisa + 0.05 * g.toque - 0.12 * g.ellaD + 0.16 * g.ellaI + 0.015 * on(r, 5, 0.17) * quieto, 0.140 * contra - 0.012 * comp - 0.030 * mece + 0.045 * miro - 0.022 * g.toque - 0.07 * op.lad * g.abre];
+    const tro = [0.03 + 0.012 * resp + 1.35 * aga * (1 - 0.6 * fl) + 0.05 * g.mira2 + 0.09 * miro + 0.10 * fl * (1 - g.grito) + 0.10 * g.grito * flv - 0.10 * pasmo + 0.05 * tem, -0.03 * contra + 0.24 * miro + 0.17 * g.avisa + 0.05 * g.toque - 0.12 * g.ellaD + 0.16 * g.ellaI + 0.015 * on(r, 5, 0.17) * quieto, 0.140 * contra - 0.012 * comp - 0.030 * mece + 0.045 * miro - 0.022 * g.toque - 0.07 * op.lad * g.abre];
     // la cabeza: [baja, gira a su izquierda, ladea]. Lleva el compás; mira al dron, al cielo, a un lado
     const pas = quieto * si, vag = pas * (1 - miro), cielo = vag * tramo(((r % 34.4) + 34.4) % 34.4, 2.1, 3.3, 0.35, 0.4), lado = vag * tramo(((r % 34.4) + 34.4) % 34.4, 4.2, 5.1, 0.3, 0.35);
     const alza = (t > TB.sube ? 1 : 0) * tramo(t, T.la5 + 0.2, TB.cae - 0.1, 0.5, 0.3) * 0.22 + tramo(t, V1 + 0.7, TB.marca, 0.4, 0.4) * (t > V1 ? 0.40 : 0) + tramo(t, TB.golpe + 0.3, B5, 0.3, 0.1) * 0.28;                                                  // el dron está más alto: levanta la cara hacia él
-    const cab = [0.02 - 0.055 * comp - 0.22 * cielo - alza * (1 - 0.7 * miro) * (1 - g.miraT) + 0.44 * miro - 0.012 * resp + 0.30 * aga * g.en1 * sm(0.35, 0.5, u) - 0.25 * tem - 0.10 * g.boc * flv - 0.06 * g.grito * flv + 0.34 * g.cayendo - 0.20 * pasmo - 0.14 * g.rasca,
-      0.09 + 0.03 * on(r, 7, 0.21) * quieto + 0.60 * miro + 0.72 * g.avisa - 0.72 * g.ellaD + 0.86 * g.ellaI - 0.30 * lado + 0.16 * cielo + 0.55 * g.miraT + 0.30 * fl * Math.sin(w * 1.1 + 0.5) * (1 - g.boc) + g.abre * (0.05 * Math.sin((t - V1) * 1.7) + 0.16 * op.lad), 0.075 * Math.sin(fase * PI) * pas - 0.05 + 0.10 * g.mira2 - 0.10 * lado + 0.10 * g.rasca + g.abre * (0.05 * Math.sin((t - V1) * 1.7 + 0.6) - 0.15 * op.lad) + 0.10 * g.enc1];
+    const cab = [0.02 - 0.055 * comp - 0.22 * cielo - alza * (1 - 0.7 * miro) * (1 - g.miraT) + 0.13 * miro - 0.012 * resp + 0.30 * aga * g.en1 * sm(0.35, 0.5, u) - 0.25 * tem - 0.10 * g.boc * flv - 0.06 * g.grito * flv + 0.34 * g.cayendo - 0.20 * pasmo - 0.14 * g.rasca,
+      0.09 + 0.03 * on(r, 7, 0.21) * quieto + 0.52 * miro + 0.72 * g.avisa - 0.72 * g.ellaD + 0.86 * g.ellaI - 0.30 * lado + 0.16 * cielo + 0.55 * g.miraT + 0.30 * fl * Math.sin(w * 1.1 + 0.5) * (1 - g.boc) + g.abre * (0.05 * Math.sin((t - V1) * 1.7) + 0.16 * op.lad), 0.075 * Math.sin(fase * PI) * pas - 0.05 + 0.10 * g.mira2 - 0.10 * lado + 0.10 * g.rasca + g.abre * (0.05 * Math.sin((t - V1) * 1.7 + 0.6) - 0.15 * op.lad) + 0.10 * g.enc1];
     const pi = pasos(t), tap = si * quieto; if (tap > 0.01) pi.L = { ...pi.L, th: pi.L.th + 0.24 * paso * tap };                                                         // el pie izquierdo (el libre) lleva el compás con la punta
     // las piernas en el vacío: rodillas dobladas, los pies atrás, cada uno a su aire
     if (fl > 0.001 && t < TB.golpe) { const b = { ...b0, yaw: yaw0 }, a = Math.sin(w * 1.5), c = Math.sin(w * 1.2 + 1.3), L = { ...C.pie(b, 0.20, -0.06 + 0.10 * a, 0.30), y: 0.20 + 0.05 * c, th: -0.62, alza: 0 }, D = { ...C.pie(b, -0.19, -0.30 - 0.08 * a, -0.25), y: 0.34 + 0.05 * a, th: -0.85, alza: 0 };
@@ -154,11 +154,11 @@ export async function makeHeroe(THREE, R, ctx) {
     // el cuerpo se carga sobre la pierna derecha (hacia −Z); en el susto se aparta de la explosión
     const cr = Math.cos(yaw), sr = Math.sin(yaw), lat = -0.058 * contra + bal + 0.03 * op.lad * g.abre, ade = -0.02 * contra + 0.02 * aga;
     const q = { x: b0.x + cr * lat + sr * ade, z: b0.z - sr * lat + cr * ade, yaw, y: yCad - 0.016 - 0.020 * contra - aga + g.y + 0.003 * resp - 0.006 * comp, pel, tro, cab, pies: pi };
-    const base = [[1, suelto(g)]], cinto = Math.max(t < B1 || t > TB.casa - 0.6 ? 1 : 0, t < TB.cae + 1 ? (1 - g.ex1) * (1 - sm(TB.cae + 0.02, TB.cae + 0.30, t)) : 0);
+    const base = [[1, suelto(g)]], cinto = Math.max(t < B1 || t > TB.casa - 0.6 ? 1 : 0, t < TB.cae + 1 ? (1 - g.en1 * sm(0.17, 0.27, u)) * (1 - sm(TB.cae + 0.02, TB.cae + 0.30, t)) : 0);
     q.L = [...base, [g.tubo, enTubo(t, g)], [g.manosC, alCasco(g)], [flv, flotar(t, g)], [t < TB.golpe ? flv * sm(TB.vuelve, TB.golpe - 0.03, t) : t < TB.golpe + 0.7 ? 1 - sm(0.28, 0.62, t - TB.golpe) : 0, equilibra(g)], [flv * g.boc, bocina(g)], [g.en5 * tramo(u5, 0.02, 0.34, 0.08, 0.3), equilibra(g)], [g.abre, cuanto(t, g)]];
     q.R = [...base, [cinto, enCinto(t, g)], [g.manosC, alCasco(g)], [flv, flotar(t, g)], [t < TB.golpe ? flv * sm(TB.vuelve, TB.golpe - 0.03, t) : t < TB.golpe + 0.7 ? 1 - sm(0.28, 0.62, t - TB.golpe) : 0, equilibra(g)], [flv * g.llevaM, conMascara(g)], [flv * g.boc, bocina(g)], [g.en5 * tramo(u5, 0.02, 0.34, 0.08, 0.3), equilibra(g)], [g.rasca, rascar(t, g)], [g.abre, cuanto(t, g)], [g.senal, alDron(t)]];
     C.pon(P, q, t);
-    if (MA) { MA.G.visible = g.tubo > 0.999; if (MA.G.visible) { MA.G.matrix.compose(sitioMano(t, g), qMano(g), V(1, 1, 1)); MA.G.matrixWorldNeedsUpdate = true; } guanteL(!MA.G.visible); } if (MC) { MC.G.visible = cinto > 0.999; guanteR(!MC.G.visible); }
+    if (MA) { MA.G.visible = g.tubo > 0.999 && g.manosC < 0.001; if (MA.G.visible) { MA.G.matrix.compose(sitioMano(t, g), qMano(g), V(1, 1, 1)); MA.G.matrixWorldNeedsUpdate = true; } guanteL(!MA.G.visible); } if (MC) { MC.G.visible = cinto > 0.999 && g.manosC < 0.001; guanteR(!MC.G.visible); }
     const Qh = P._qCuerpo('head'), hd = P._local('head'); EST.g = g; EST.cabeza.copy(deB(hd.clone().add(V(0, 0.27, 0.01).applyQuaternion(Qh)))); EST.boca.copy(deB(hd.clone().add(CARA.boca.clone().applyQuaternion(Qh)))); EST.ojos.copy(deB(hd.clone().add(CARA.ojos.clone().applyQuaternion(Qh))));
     EST.mano.copy(deB(P._puñoC('L'))); EST.cuerpo.copy(deB(P._local('spine02'))); EST.hombro.copy(deB(P._local('upperarm01.L').add(V(0.005, 0.072, -0.02)))); P.mascara(g.masc);
     return EST;
@@ -187,7 +187,7 @@ export async function makeHeroe(THREE, R, ctx) {
     const [i2, f2] = fijo(r + 9, 0.83), sac = (Math.sin(i2 * 12.9) * (1 - sm(0.93, 1, f2)) + Math.sin((i2 + 1) * 12.9) * sm(0.93, 1, f2)) * 0.035 * vida, m = ((r % 34.4) + 34.4) % 34.4, vag = pitoDe(g), cielo = vag * tramo(m, 2.0, 3.3, 0.08, 0.10), lado = vag * tramo(m, 4.1, 5.1, 0.08, 0.10);
     let gi = 0, su = 0; if (cam) { const c = P._qCuerpo('head').invert(), d = P.mesh.worldToLocal(cam.position.clone()).sub(P._local('head').add(CARA.ojos.clone().applyQuaternion(P._qCuerpo('head')))).applyQuaternion(c); gi = cl(Math.atan2(d.x, d.z), -0.42, 0.42); su = cl(Math.atan2(d.y, Math.hypot(d.x, d.z)), -0.32, 0.36); }
     const a = (k, x, y) => { gi = mx(gi, x, k); su = mx(su, y, k); }; a(cielo, 0.20, 0.13); a(lado, -0.44, 0.04); a(Math.max(g.mira1, g.mira2, g.m3, g.m4), 0.46, -0.40); a(g.miraT, 0.46, 0.0); a(g.avisa, 0.50, 0.02); a(g.ellaD, -0.48, 0.02); a(g.ellaI, 0.50, 0.02); a(Math.min(1, g.en1), 0, 0.02); a(g.cayendo, 0.05, -0.36); a(g.boc, 0.0, 0.0);
-    f.mira = [cl(gi + sac, -0.40, 0.40), cl(su + sac * 0.5, -0.30, 0.15)]; return f;
+    const mm = Math.max(g.mira1, g.mira2, g.m3, g.m4), top = 0.40 - 0.15 * mm; f.mira = [cl(gi + sac, -top, top), cl(su + sac * 0.5, -0.30 + 0.12 * mm, 0.15)]; return f;
   }
   const pitoDe = g => g.silbando * g.vida * (1 - Math.max(g.mira1, g.mira2, g.en1));
 

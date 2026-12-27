@@ -40,6 +40,8 @@ export function makeEstado(T) {
     flash5: T.fogonazo + 0.02, bum5: T.bum8 + 0.02,                // 8 · quinta vez, a toda prisa: seis segundos en medio
     opciones: T.segundos8 + 0.22,                                  //     salen las tres respuestas
     marca: T.marca - 0.10, precio: T.adiccion + 0.42, mes: T.adiccion + 0.62,   // 9 · las letras gigantes salen de la tierra
+    movil: T.marca + 0.46,                                         //     mientras no salen en cuadro, los tres cambian de sitio: de pie, de cara al dron, enganchados al móvil, con las letras reventando a su espalda (S.movil)
+    acierto: T.estudiar + 0.60, envia: T.mandaselo - 0.02,         //     ella acierta una (sube el puño sin dejar de mirar) · él le da a «enviar» y el avión sale de su móvil
     casa: T.mandaselo + 0.42, fin5: T.mandaselo + 1.26,            // 10 · letras abajo, el hongo se rebobina y el dron vuelve a donde empezó
   };
   const S = { T, TB }, W = n => 2 * Math.PI * n / T.end;           // n vaivenes enteros en todo el vídeo: el final enlaza con el principio
@@ -94,6 +96,10 @@ export function makeEstado(T) {
   // ---------------------------------------------------------------- las letras de la oferta: cada una 0 (bajo tierra) … 1 (de pie, con un rebote corto)
   const sale = (t, t0, d = 0.62) => bk(pr(t, t0, d), 1.1) * (1 - sm(TB.casa, TB.casa + 0.6, t));
   S.letras = t => ({ marca: sale(t, TB.marca), lema: sale(t, T.que9 - 0.05, 0.5), precio: sale(t, TB.precio, 0.5), mes: sale(t, TB.mes, 0.42) });
+  // EL MÓVIL (frase 9: «que estudiar sea tu mayor adicción»): 1 mientras los tres están delante de las letras sin levantar la vista de la pantalla; al rebobinar (TB.casa) vuelven a su sitio del principio
+  S.movil = t => (t >= TB.movil && t < TB.casa ? 1 : 0);
+  // el suelo retumba cuando sale cada renglón (0–1, se apaga); y el vaivén (−1 a 1): se tambalean con él, pero siguen mirando la pantalla
+  S.retumba = t => { let v = 0; [[TB.marca, 1], [TB.precio, 1], [TB.mes, 0.6]].forEach(([q, f]) => { if (t > q) v = Math.max(v, f * sm(q, q + 0.10, t) * Math.exp(-Math.max(0, t - q - 0.35) / 0.30)); }); return v; };
   // ---------------------------------------------------------------- el cronómetro (s): 0 → 6 en la frase 1–2; otra vez en «del fogonazo al ¡bum!»
   S.crono = t => (t < TB.sube + 0.9 ? { v: Math.min(6, t), a: 1 - sm(TB.sube + 0.5, TB.sube + 0.9, t) } : t > TB.flash5 - 0.25 && t < T.marca ? { v: Math.min(6, 6 * pr(t, TB.flash5, TB.bum5 - TB.flash5)), a: sm(TB.flash5 - 0.25, TB.flash5 - 0.05, t) * (1 - sm(T.marca - 0.25, T.marca, t)) } : { v: 0, a: 0 });
   S.brisa = (t, f = 0) => 0.6 * Math.sin(S.reloj(t) * W(9) + f) + 0.4 * Math.sin(S.reloj(t) * W(17) + 1.7 * f + 1);                                         // −1 a 1

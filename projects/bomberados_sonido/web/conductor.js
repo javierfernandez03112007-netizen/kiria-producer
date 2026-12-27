@@ -5,6 +5,7 @@
 import { cl, mx, sm } from './estado.js';
 import { makeCuerpo, on } from './conductor_cuerpo.js';
 import { makePersona } from './conductor_persona.js';
+import { makeMovil, agarre } from './movil.js';
 
 const GR = Math.PI / 180, TAU = Math.PI * 2, hs = (i, s) => { const v = Math.sin(i * 127.1 + s * 311.7) * 43758.5453; return v - Math.floor(v); };
 const golpe = (u, a, b, c = 0) => (u < c ? 0 : sm(0, a, u - c) * (1 - sm(a, a + b, u - c)));                 // sube en a segundos y baja en b, desde c
@@ -77,14 +78,31 @@ export async function makeConductor(THREE, R, { S, T, SIT, E }) {
     cara.set({ parpado: Math.min(1, Math.max(par * (1 - 0.7 * as), 0.95 * res + 0.85 * enc * (1 - sm(0.3 + r, 0.6 + r, u)))), dolor: 0.5 * enc, ceno: 0.5 * enc + 0.10 * ca, cejas: 0.75 * as + 0.5 * enco, ojoAbre: 0.9 * as * (1 - par), entorna: 0.25 * ca + 0.15 * (1 - as), ancha: 0.5 * enc + 0.12 * ca + 0.25 * dr, abre: Math.max(0.35 * res, 0.42 * as * (1 - si) * (1 - 0.75 * dr), 0.10 * si, 0.22 * enco), silbo: si, hunde: 0.5 * si, u: 0, mira: [0.10 * on(rt, 9, 0.4) * ca, 0] });
   }
 
+  // ================================================================ LA VENTA (S.movil): de pie, de cara al dron, con el móvil a un brazo de distancia (la vista cansada) y el índice dándole. Ni las letras gigantes que revientan detrás le hacen levantar los ojos
+  // Sigue ahí, enganchado, mientras el dron le deja atrás (TB.casa + 1,05: ya está fuera de cuadro)
+  const b9 = { x: SIT.OFERTA.conductor.x, z: SIT.OFERTA.conductor.z, yaw: SIT.OFERTA.conductor.yaw * GR + 0.16 }, F9 = { L: { ...pie(b9, 0.15, 0.05, 0.24), ab: 0.05 }, R: { ...pie(b9, -0.16, -0.04, -0.26), ab: 0.05 } };
+  const TEL = makeMovil(THREE, { funda: 0x7a1f18, buena: 2 }), K9 = agarre(THREE, C, TEL, { alto: -0.170, lejos: 0.400, recto: 0.45 }), conMovil = t => t >= TB.movil && t < TB.casa + 1.05;
+  const CLIC = [0.95, 1.55, 1.95, 2.30, 2.95, 3.35, 3.95, 4.40].map(x => TB.movil + x);                                                                                              // cuándo toca la pantalla
+  function ponMovil(t) {
+    const u = t - TB.movil, w = peso(t, 7, 3.1) * 0.6, re = Math.sin(t * TAU / 3.3), ru = S.retumba(t), va = ru * Math.sin((t - TB.precio) * TAU * 3.1), lee = 0.5 + 0.5 * on(t, 12, 0.27), aleja = sm(1.0, 1.5, u) * (1 - sm(3.6, 4.1, u)), acie = en(u, 3.05, 3.55, 0.12, 0.35);
+    let tap = 0; for (const x of CLIC) tap = Math.max(tap, golpe(t, 0.09, 0.15, x - 0.07));
+    K9.f.lejos = 0.385 + 0.045 * aleja; K9.f.alto = -0.170 - 0.02 * aleja; K9.f.ladea = 0.05 * on(t, 3, 0.21);
+    const x = b9.x + Math.cos(b9.yaw) * 0.030 * w, z = b9.z - Math.sin(b9.yaw) * 0.030 * w, P0 = V(x + Math.sin(b9.yaw) * 0.46, 1.33 * k, z + Math.cos(b9.yaw) * 0.46);
+    const q = { x: x + 0.012 * va, z: z + 0.030 * va, yaw: b9.yaw, suelo: 0, y: (0.970 - 0.004 * Math.abs(w)) * k - 0.055 * ru, pel: [0.02 + 0.10 * ru, 0.03 * w, 0.045 * w + 0.05 * va], tro: [0.05 + 0.012 * re + 0.08 * ru - 0.05 * aleja, -0.03 * w, -0.06 * w - 0.06 * va],
+      cab: [0.02 * on(t, 4, 0.3) - 0.07 * aleja + 0.09 * acie, 0.03 * (lee - 0.5), 0.05 * Math.sin(t * TAU / 4.1)], pies: F9, rods: [], mira: [[-1e3, P0]], L: [[1, K9.dedo(tap)]], R: [[1, K9.una]] };
+    C.pon(P, q, t); K9.pon(P); P.G.updateMatrixWorld(true);
+    const i = Math.floor(t / 2.7), xp = t - i * 2.7 - 0.4 - 1.8 * hs(i, 3), par = Math.exp(-((xp / 0.055) ** 2));
+    cara.set({ parpado: Math.max(par, 0.30 + 0.25 * ru), dolor: 0, ceno: 0.22 * aleja * (1 - acie) + 0.35 * ru, cejas: 0.35 * aleja + 0.5 * acie, ojoAbre: 0, entorna: 0.40 * (1 - acie), ancha: 0.30 + 0.55 * acie, abre: 0.05 + 0.20 * acie, silbo: 0, hunde: 0, u: 0, mira: [0.05 * (lee - 0.5), -0.16] });
+  }
+
   // ================================================================ cuándo se le ve
   const fr = new THREE.Frustum(), mm = new THREE.Matrix4(), es = new THREE.Sphere(V(0, 0, 0), 1.5); let puesto = null;
   function set(t, cam) {
-    puesto = null; const y = G.parent ? G.parent.position.y : 0, c = centro(t > TB.vacio && t < TB.precio ? H5 : H1, t > TB.vacio && t < TB.precio ? t - TB.bum5 : t < TB.vacio ? S.cuento(t) - TB.bum : -9);
+    puesto = null; const y = G.parent ? G.parent.position.y : 0, c = conMovil(t) ? b9 : centro(t > TB.vacio && t < TB.precio ? H5 : H1, t > TB.vacio && t < TB.precio ? t - TB.bum5 : t < TB.vacio ? S.cuento(t) - TB.bum : -9);
     mm.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse); fr.setFromProjectionMatrix(mm); es.center.set(c.x + 0.7, 0.8 + y, c.z - 0.9); es.radius = 2.6;                                                                // con su sombra, que cae hacia (+0,5, −0,85)
-    const d = cam.position.distanceTo(es.center), v = fr.intersectsSphere(es) && d < 260 && y > -500; G.visible = v; if (!v) return; cara.fino(d < 2.6); pon(t); puesto = t;
+    const d = cam.position.distanceTo(es.center), v = fr.intersectsSphere(es) && d < 260 && y > -500; G.visible = v; TEL.visible = false; if (!v) return; cara.fino(d < 2.6); (conMovil(t) ? ponMovil : pon)(t); puesto = t;
   }
-  function ancla(n, t) { if (n !== 'conductor') return null; const a = puesto; if (a !== t) pon(t); P.G.updateMatrixWorld(true); const p = P.mesh.localToWorld(P._local('head').add(V(0, 0.27 * k, 0))).toArray(); if (a !== t && a !== null) { pon(a); P.G.updateMatrixWorld(true); } return p; }
+  function ancla(n, t) { if (n !== 'conductor') return null; const a = puesto, va = x => (conMovil(x) ? ponMovil : pon)(x); if (a !== t) va(t); P.G.updateMatrixWorld(true); const p = P.mesh.localToWorld(P._local('head').add(V(0, 0.27 * k, 0))).toArray(); if (a !== t && a !== null) { va(a); P.G.updateMatrixWorld(true); } return p; }
   void E;
-  return { G, set, ancla, P, cara, pon };
+  return { G, set, ancla, P, cara, pon, ponMovil, K9 };
 }

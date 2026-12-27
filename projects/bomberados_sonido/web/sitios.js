@@ -29,6 +29,8 @@ export const MANO = { x: 0.06, y: 1.11, z: 0.0 };                               
 export const COMPA = { x: 5.0, z: 0.42, yaw: 90, llega: { x: 0.45, z: 0.42 } };
 // EL CONDUCTOR del camión, junto a la boca de llenado (−3,2 · 0,95 · −2,78), de cara al costado (−Z)
 export const CONDUCTOR = { x: -2.45, z: -2.15, yaw: 180 };
+// LA VENTA (S.movil): los tres de pie, de cara al dron (yaw −90), con el móvil. En el cuadro, de izquierda a derecha: conductor, él, (la columna del hidrante) y ella. Las letras, detrás y por encima de sus cabezas
+export const OFERTA = { conductor: { x: -0.25, z: -1.18, yaw: -90 }, heroe: { x: 0.10, z: -0.50, yaw: -90 }, compa: { x: 0.30, z: 0.54, yaw: -90 } };
 // LA TUBERÍA de acero (DN 200, franjas rojas): empieza en la columna del hidrante, junto a él, y va recta por z = 0, a 1 m del suelo (baja la ladera con ella) hasta el pie del depósito
 export const TUBO = { r: 0.11, x0: -0.46, x1: D - 10, alto: 1.0, apoyo: 6 };                      // radio · principio · final · altura del eje sobre el suelo · un soporte cada tantos metros
 export const yTubo = x => hT(x, 0) + TUBO.alto;

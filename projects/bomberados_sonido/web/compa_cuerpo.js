@@ -9,7 +9,7 @@
 //   brazos: C.cuelga() C.corre(al) C.enRodilla('L'|'R') C.escudo() C.cubre() C.agarra(p, e, cierra) C.alzado() C.senala(p) C.duda C.tiende(p) C.susto() C.lleva(W, md, pal, codo, cierra)
 //   andar: C.camino([[t, x, z], …], P.info.H, { paso, rumbo0 }) → K · C.marcha(P, K, t) → q · C.ritmo(pts, t0, t1) reparte el tiempo. Ejemplos de todo: pavoreal/web/gente.js.
 // P: P.G (grupo), P.info.H (altura), P.mesh.localToWorld(P._local('head')) (sitio de un hueso), P.ik(s, W, codo), P._mano(s, dedos, palma), P._agarrar, P.puño(s, 0–1).
-import { vestir } from './compa_traje.js';
+import { vestir, deCara } from './compa_traje.js';
 import { cl, mx, sm } from './estado.js';
 
 const TAU = Math.PI * 2, Y = 'YXZ';
@@ -163,10 +163,18 @@ export function makeCuerpo(THREE, R) {
       s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vRp; uniform sampler2D uLet; uniform float uKb; float letra;').replace('#include <color_fragment>', '#include <color_fragment>\n{ vec2 q = vec2(0.5 - vRp.x / (0.36 * uKb), 0.5 + (vRp.y - 0.862 * uKb) / (0.056 * uKb)); letra = vRp.z < 0.0 && min(q.x, q.y) > 0.0 && max(q.x, q.y) < 1.0 ? texture2D(uLet, q).r * 0.9 : 0.0; vec2 qf = vec2(0.5 + (vRp.x + 0.108 * uKb) / (0.118 * uKb), 0.5 + (vRp.y - 1.335 * uKb) / (0.024 * uKb)); float enP = vRp.z > 0.0 ? step(max(abs(qf.x - 0.5) / 0.56, abs(qf.y - 0.5) / 0.78), 1.0) : 0.0; if (enP > 0.0) { diffuseColor.rgb = vec3(0.022, 0.026, 0.036); letra = min(qf.x, qf.y) > 0.0 && max(qf.x, qf.y) < 1.0 ? texture2D(uLet, qf).r * 0.95 : 0.0; } diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.60, 0.62, 0.63), letra); }').replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor = mix(roughnessFactor, 0.42, letra);'); };
     m.customProgramCacheKey = () => 'compa_letras'; t.material = m;
   }
+  // la bota: la caña del cuerpo de debajo sube hasta media pantorrilla y asomaba por la tela (picos negros junto a la banda baja): se corta a la altura del tobillo, dentro de la pernera, y se afina · suela y puntera de goma
+  function bota(P) {
+    const m = P.prendas.botas, f0 = m.onBeforeCompile, k0 = m.customProgramCacheKey(), k = alt(P), n = x => (x * k).toFixed(4);
+    m.onBeforeCompile = (s, q) => { f0.call(m, s, q); s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vBo;').replace('#include <begin_vertex>', `#include <begin_vertex>\nvBo = position; transformed -= normal * 0.011 * smoothstep(${n(0.10)}, ${n(0.16)}, position.y);`);
+      s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vBo;').replace('#include <clipping_planes_fragment>', `#include <clipping_planes_fragment>\nif (vBo.y > ${n(0.20)}) discard;`)
+        .replace('#include <roughnessmap_fragment>', `float kSu = 1.0 - smoothstep(${n(0.024)}, ${n(0.027)}, vBo.y), kPo = smoothstep(${n(0.15)}, ${n(0.17)}, vBo.z); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.034, 0.032, 0.029), max(kSu, 0.6 * kPo)); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.13, 0.10, 0.066), 0.42 * (1.0 - smoothstep(0.0, ${n(0.055)}, vBo.y)));\n#include <roughnessmap_fragment>\nroughnessFactor = mix(max(roughnessFactor, 0.50), 0.85, max(kSu, 0.5 * kPo));`); };
+    m.customProgramCacheKey = () => k0 + '|compa_bota'; deCara(m);
+  }
   // los dos parques: el 1 pone el camión y las mangueras rojas (racor Barcelona); el 2, las amarillas (racor Storz)
   const PARQUE = { 1: { color: 0x232b3d, casco: 0xb3221a }, 2: { color: 0x9a8258, casco: 0xf2c21a } };
   function bombero({ parque = 1, cuerpo = 'hombre', casco, era = false, semilla = 1, suciedad = 0.55, visera = false, color, guantes = 0x4a4034, ...mas } = {}) {
-    const q = PARQUE[parque], P = R.bombero({ era: false, traje: 'arena', cuerpo, casco: casco ?? q.casco, visera, guantes, ...mas }); vestir(P, { era, mascara: 'cara', casco: casco ?? q.casco, color: color ?? q.color, semilla, suciedad }); P.sem = semilla; P.prendas.guantes.roughness = 1.25; rotula(P); return P;
+    const q = PARQUE[parque], P = R.bombero({ era: false, traje: 'arena', cuerpo, casco: casco ?? q.casco, visera, guantes, ...mas }); vestir(P, { era, mascara: 'cara', casco: casco ?? q.casco, color: color ?? q.color, semilla, suciedad }); P.sem = semilla; P.prendas.guantes.roughness = 1.25; bota(P); deCara(P.prendas.guantes); deCara(P.prendas.verdugo); rotula(P); return P;
   }
   return { V, UP, ID, eul, n3, del, alt, sg, UA, LA, brazo, vista, mirada, poseQ, pon, giro, mez, pie, arrodilla, paso, cuelga, corre, enRodilla, escudo, cubre, agarra, alzado, senala, duda, tiende, susto, lleva, camino, pisada, marcha, ritmo, verdugo, rotula, lienzo, bombero };
 }

@@ -31,6 +31,16 @@ async function build() {
     catch (e) { if (window.SOLO !== 'todo') throw e; console.log('> falta ' + n + ': ' + e.message); }
   }
   if (SOLO) decorado();
+  noche();
+}
+// EL VACÍO apaga también lo que no es suelo (la planta, la tubería, el camión, el conductor…): su color, ya iluminado, se multiplica por (1 − vacío). El suelo, el fuego y las letras ya lo hacen por su cuenta
+function noche() {
+  const hecho = new Set(), pon = m => {
+    if (!m || hecho.has(m) || !(m.isMeshStandardMaterial || m.isMeshBasicMaterial || m.isMeshLambertMaterial)) return; hecho.add(m); const f0 = m.onBeforeCompile, k0 = m.customProgramCacheKey.call(m);
+    m.onBeforeCompile = (s, r) => { f0.call(m, s, r); if (/\boNoc\b/.test(s.fragmentShader)) return; s.uniforms.oNocM = OU.oNoc; s.fragmentShader = s.fragmentShader.replace('void main()', 'uniform float oNocM;\nvoid main()').replace('#include <opaque_fragment>', 'outgoingLight *= 1.0 - oNocM;\n#include <opaque_fragment>'); };
+    m.customProgramCacheKey = () => k0 + '|noche'; m.needsUpdate = true;
+  };
+  MUNDO.traverse(o => { if (o.material) (Array.isArray(o.material) ? o.material : [o.material]).forEach(pon); });
 }
 // ------------------------------------------------------------------ lo que falte en una prueba, con cajas
 const DEC = [];
@@ -61,6 +71,7 @@ function P(n, t) {
   const { HEROE: H, MANO, D, LLANO, DEPOSITO: DP, hT, yTubo, LETRAS: L, CAMION: C } = SIT, e = S.edad(t);
   if (['cabeza', 'boca', 'mano', 'cuerpo'].includes(n)) { const a = M.heroe && M.heroe.ancla && M.heroe.ancla(n, t); if (a) return V(...a); const f = 0.55 * S.flota(t); return n === 'cabeza' ? V(H.x, 1.92 + f, H.z) : n === 'boca' ? V(H.x - 0.12, 1.58 + f, H.z) : n === 'mano' ? V(MANO.x, MANO.y + f, MANO.z) : V(H.x, 1.2 + f, H.z); }
   if (n === 'amiga' || n === 'amigaCara') { const a = M.companera && M.companera.ancla && M.companera.ancla(n, t); return a ? V(...a) : V(SIT.COMPA.x, 1.78 + 0.5 * S.flota(t), SIT.COMPA.z); }                          // la compañera: encima del casco · la cara
+  if (n === 'movil') { const a = M.heroe && M.heroe.ancla && M.heroe.ancla(n, t); return a ? V(...a) : V(SIT.OFERTA.heroe.x - 0.36, 1.34, SIT.OFERTA.heroe.z); }                                       // su teléfono en la venta: de ahí sale el avión
   if (n === 'tubo') return V(4, yTubo(4), 0); if (n === 'tuboLejos') return V(300, yTubo(300), 0);
   if (n === 'pulso') { const u = S.pulso(t); if (!u) return null; const x = mx(D, MANO.x, u.p); return V(x, yTubo(x), 0); }
   if (n === 'deposito') return V(DP.x, DP.y, DP.z);

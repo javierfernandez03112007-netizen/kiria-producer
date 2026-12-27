@@ -45,19 +45,20 @@ export function keysCamara(T, TB, S, V) {
   k(T.transmite + 0.75, [-6.7, 1.85, 0.62], 37, PE, 335, 985);
   k(TB.vuelve + 0.05, [-7.0, 2.3, 0.5], 39, PE, 365, 1010);
   // 8 · él a un lado y la explosión al otro: seis segundos en medio
-  k(T.fogonazo + 0.1, [-9.0, 4.3, 0.5], 45, DE, 712, 600);
-  k(T.seis, [-11.6, 6.4, 0.7], 50, DE, 690, 585);
-  k(T.distancia + 0.4, [-12.9, 7.5, 1.0], 51, DE, 685, 580);
-  k(T.b8, [-13.3, 7.9, 0.9], 51, DE, 670, 580);
-  k(T.comenta + 0.25, [-12.6, 8.0, 0.6], 49.5, DE, 640, 600);
-  // 9 · las letras gigantes
-  k(T.marca + 0.75, [-9.8, 8.0, 0.25], 44, LE, 542, 1180);
-  k(T.estudiar + 0.3, [-8.6, 7.9, 0.1], 42, LE, 540, 1190);
-  k(TB.precio, [-7.9, 7.8, 0.05], 41, LE, 540, 1195);
-  k(TB.casa + 0.05, [-7.4, 7.6, 0.0], 40.5, LE, 540, 1195);
-  // 10 · y a casa
-  k(TB.casa + 0.62, [-6.9, 5.3, 0.0], 36, DE, 640, 800);
-  k(TB.fin5 + 0.05, [-6.6, 2.9, 0.0], 28, DE, 725, 770);
+  k(T.fogonazo + 0.1, [-8.7, 4.15, 0.45], 44, DE, 725, 610);
+  k(T.seis, [-9.5, 5.15, 0.70], 48.5, DE, 722, 625);
+  k(T.distancia + 0.4, [-9.9, 5.70, 0.95], 50, DE, 724, 640);
+  k(T.b8, [-9.7, 5.72, 0.60], 50, DE, 716, 640);
+  k(T.comenta + 0.20, [-9.9, 5.95, 0.40], 49, DE, 700, 640);
+  // 9 · las letras gigantes revientan solas en el cuadro; el dron baja y por debajo entran los tres, de cara, que ni se enteran: están con el móvil
+  k(T.marca + 0.10, [-10.3, 6.9, 0.30], 46.5, LE, 541, 1225);
+  k(T.marca + 0.62, [-9.3, 6.0, 0.05], 44, LE, 540, 1215);
+  k(T.estudiar + 0.26, [-7.2, 3.12, -0.30], 42, LE, 540, 1116);
+  k(TB.precio, [-6.75, 2.74, -0.34], 41, LE, 540, 1106);
+  k(TB.casa + 0.02, [-6.35, 2.60, -0.34], 40, LE, 540, 1100);
+  // 10 · y a casa, que ya está al lado
+  k(TB.casa + 0.62, [-6.45, 2.45, -0.16], 32, DE, 690, 790);
+  k(TB.fin5 + 0.10, [-6.35, 2.10, -0.05], 26, DE, 735, 765);
   K.sort((a, b) => a[0] - b[0]);
   // el último fotograma es el primero: las claves del principio se repiten al final (el vídeo enlaza consigo mismo)
   const K0 = K.slice(0, 2).map(q => [q[0] + T.end, q[1], q[2], q[3]]); K.unshift([K[K.length - 1][0] - T.end, K[K.length - 1][1], K[K.length - 1][2], K[K.length - 1][3]]); K.push(...K0);

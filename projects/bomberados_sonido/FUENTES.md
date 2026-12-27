@@ -22,3 +22,8 @@ Todo leído en los extractos del buscador, no en la página abierta (la red de e
 - En una tubería de verdad el temblor llegaría muy débil: aquí se exagera para que se vea; el orden de llegada es el correcto. No se dice nunca que más rápido sea más fuerte,
   ni que sea una forma de avisar. Tampoco se dan distancias de seguridad.
 - En el vacío, él flota SIN TOCAR NADA (un sólido sí le llevaría el temblor), con la máscara y la botella puestas; la explosión, un destello redondo, sin hongo ni humo que suba.
+
+## Material de otros (todo CC0: se puede usar y publicar)
+- El cielo que da la luz de última hora de la tarde: `qwantani_late_afternoon_puresky` (Poly Haven). Las nubes pintadas salen de `kloofendal_48d_partly_cloudy` (Poly Haven).
+- Texturas de tierra, roca, tela y acero del kit de realismo: Poly Haven. Cuerpos y caras: MakeHuman (los tres bomberos no son nadie real).
+- La explosión es una simulación de fluidos hecha aquí (gas caliente, fuego y humo), no un vídeo de una explosión de verdad.

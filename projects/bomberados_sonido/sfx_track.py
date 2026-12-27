@@ -394,12 +394,12 @@ def sfx_track(path):
     put(campo(traqueteo(0.9, 71, 0.5)), TB.noto1, -36.5, "tono", "el secreto: la tubería zumba")
     put(chasca(0.5, lambda u: np.exp(-u * 3), 30, 72, (1400, 5200), (0.002, 0.007), 0.4, 0.95), TB.noto1 + 0.03, -46, "agua", "gotas que saltan")
     # ella corre hacia él por la hierba y le da dos toques en el hombro
-    for i, q in enumerate(np.linspace(T.el2 - 0.18, TB.bum - 0.68, 7) + 0.022 * np.sin(np.arange(7) * 2.4)):
+    for i, q in enumerate((3.45, 3.776, 4.097, 4.423, 4.747, 4.99, 5.274, 5.54, 5.66)):                 # las pisadas de web/companera.js (sus instantes exactos)
         t = seg(0.16)
         x = color(len(t), [(60, -12), (130, -2), (400, -3), (1500, -8), (4000, -9), (9000, -24)], 80 + i, junto=0.6) * (np.exp(-((t - 0.02) / 0.016) ** 2) + 0.35 * np.exp(-t / 0.05) * cl(t / 0.03))[:, None]
         x += est(0.9 * np.sin(PI2 * (88 - 200 * t) * t) * np.exp(-t / 0.03) * cl(t / 0.003))
-        put(pan(x.mean(1), 0.6 - 0.07 * i), q, -42 + 1.2 * i, "golpes", "ella corre" if i == 0 else None)
-    for i, q in enumerate((TB.bum - 0.55, TB.bum - 0.36)):
+        put(pan(x.mean(1), 0.6 - 0.055 * i), q, -42 + (1.1 * i if i < 7 else 0.5), "golpes", "ella corre" if i == 0 else None)
+    for i, q in enumerate((5.48, 5.75)):                                                               # los dos toques en el hombro (web/companera.js)
         t = seg(0.12)
         x = np.sin(PI2 * (150 - 380 * t) * t) * np.exp(-t / 0.022) * cl(t / 0.001) + 0.5 * filtra(rnd(90 + i).standard_normal(len(t)), 300, 2600) * np.exp(-t / 0.014) * cl(t / 0.001)
         put(campo(pan(x, 0.1)), q, -29.5 + i, "golpes", "dos toques en el hombro" if i == 0 else None)
@@ -644,6 +644,21 @@ def sfx_track(path):
     pega_l(x, brillo(0.9, 335, 40, 103, 19), 0.05, 0.22)
     pega_l(x, brillo(0.7, 336, 26, 108, 14), 0.75, 0.12)
     put(campo(np.tanh(x * 0.62)), q, -11.5, "libre", "¡CLANG! de oro: 11,90 € AL MES", corta=2.2, fo=1.2)
+
+    # los tres, a lo suyo con el móvil mientras las letras revientan detrás: toquecitos en la pantalla (los del conductor, a la vez que su dedo: CLIC en web/conductor.js), el «¡tilín!» de la respuesta acertada y el avión que sale
+    for i, u in enumerate((0.95, 1.55, 1.95, 2.30, 2.95, 3.35, 3.95, 4.40)):
+        t = seg(0.05)
+        x = modos(0.05, [(2100 + 90 * (i % 3), 1, 0.004), (3900, 0.5, 0.0025)], 350 + i, 0.0004, 0.5) + 0.5 * np.sin(PI2 * 420 * t) * np.exp(-t / 0.006) * cl(t / 0.0006)
+        put(pan(x, -0.55), TB.movil + u, -38.5, "golpes", "toques en la pantalla" if i == 0 else None)
+    x = np.zeros((int(0.9 * SR), 2))
+    for i, (m, a) in enumerate(((91, 0.8), (98, 1.0))):
+        pega_l(x, pan(modos(0.7, [(hz(m), 1, 0.16), (hz(m + 12), 0.35, 0.09), (hz(m) * 2.76, 0.10, 0.03)], 360 + i, 0.002), 0.45), 0.085 * i, a)
+    put(x, TB.acierto, -26.0, "tono", "¡tilín!: respuesta acertada")
+    d = 0.62
+    t = seg(d)
+    u = t / d
+    x = barrido(d, 520 * 9 ** (u ** 0.8), 0.8, 365) * (np.sin(np.pi * u ** 0.55) ** 1.4)[:, None] + est(0.16 * np.sin(PI2 * np.cumsum(620 * 2.4 ** u) / SR) * np.exp(-t / 0.10) * cl(t / 0.002))
+    put(x * np.stack([cl(1.15 - 0.6 * u), cl(0.55 + 0.6 * u)], 1), TB.envia, -21.5, "medio", "el avión sale del móvil", fo=0.03)
 
     # ============================================================ 10 · LOS REBOBINADOS: lo que acaba de sonar, hacia atrás y deprisa, y un trago de aire que termina en seco
     todo = sum(pista[k] for k in ("golpes", "tono", "medio", "libre", "aire", "silbido"))

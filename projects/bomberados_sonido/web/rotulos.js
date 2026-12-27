@@ -132,7 +132,7 @@ export function makeRotulos(h) {
   }
   // ---------------------------------------------------------------- el tiempo va hacia atrás
   function rebobina(t) {
-    const v = S.rebobina(t), fin = t > TB.casa - 0.01; let a = 0.78 * sm(0, 0.5, v); if (fin) a *= sm(TB.casa + 0.34, TB.casa + 0.5, t); if (a <= 0.005) return; const y = 560, x0 = 176, e = 0.62, d = (t * 3.2) % 1; reg('◀◀', x0, y, 420 * e, 250 * e);                                 // arriba a la izquierda, como en un reproductor: ahí no hay nadie ni otro rótulo
+    const v = S.rebobina(t), fin = t > TB.casa - 0.01; let a = 0.78 * sm(0, 0.5, v); if (fin) a *= sm(TB.casa + 0.48, TB.casa + 0.60, t); if (a <= 0.005) return; const y = fin ? 730 : 560, x0 = 176, e = 0.62, d = (t * 3.2) % 1; reg('◀◀', x0, y, 420 * e, 250 * e);                                 // arriba a la izquierda, como en un reproductor: ahí no hay nadie ni otro rótulo
     g.save(); g.globalAlpha *= a; g.translate(x0 + (13 - 26 * d) * e, y); g.scale(e, e); g.lineJoin = 'round'; sombra(26, 6, 'rgba(0,0,0,0.75)'); g.fillStyle = '#fff'; g.beginPath(); for (const x of [-196, 8]) { const X = x + 184; g.moveTo(X, 0); g.arcTo(X, 124, x, 0, 20); g.arcTo(x - 8, 0, X, -124, 20); g.arcTo(X, -124, X, 0, 20); g.closePath(); } g.fill(); g.restore();
   }
   // ---------------------------------------------------------------- 4 · su mano lo notó: 0,4 s
@@ -143,9 +143,9 @@ export function makeRotulos(h) {
     capsula(x, y, '', { n: '0,4 s', a: win(t, t0, t1, 0.06, 0.12), px, col: ya ? NARANJA : BLANCO, num: [es1(ya ? 0.4 : v), 's'], ic: p => { g.translate(0, p * 0.08); reloj(p * 0.40, v * 1.0, ya ? NARANJA : ORO); }, icw: 1.1, e: golpe(t, t0, 0.24) * (1 + toque(t, TB.noto2, 0.2) + toque(t, T.noto, 0.07)), pico: k > 0.6 ? { x: Math.max(q.x - r * 0.98 - 8, x + w / 2 + 6), y: Math.min(y + 40, q.y + r * 0.2), lado: 'x', base: 24 } : null });
   }
   // ---------------------------------------------------------------- 5 · ACERO, y el aire, que apenas ha salido
-  const X5 = 672;
+  const X5 = 684;
   function acero(t) {
-    const t0 = T.acero - 0.03, t1 = TB.reb3 + 0.12, a = win(t, t0, t1), kn = pr(t, T.n5000 - 0.02, 0.28), y = 1404; placa(X5, y, 'ACERO', '5.000', NARANJA, kn, { a, px: 138, e: golpe(t, t0) * (1 + toque(t, TB.llega3, 0.07)) }); sello(X5 - 40, y - 34, t, T.n5000 + 0.32, a);
+    const t0 = T.acero - 0.03, t1 = TB.reb3 + 0.12, a = win(t, t0, t1), kn = pr(t, T.n5000 - 0.02, 0.28), y = 1424; placa(X5, y, 'ACERO', '5.000', NARANJA, kn, { a, px: 138, e: golpe(t, t0) * (1 + toque(t, TB.llega3, 0.07)) }); sello(X5 - 40, y - 34, t, T.n5000 + 0.32, a);
     const u0 = TB.flash3 + 0.28, b = win(t, u0, TB.reb3 + 0.06); if (b > 0.005) { const v = P('deposito', t).clone(); v.y = h.SIT ? h.SIT.LLANO : -38; v.z += S.frente(t); const q = en(v); if (q) { const px = 72, w = ancho('AIRE', px) + px * 1.9, x = Math.min(q.x + 10, 1036 - w / 2), y1 = q.y + 104; capsula(x, y1, 'AIRE', { n: 'AIRE chico', a: b, px, col: AZUL, icw: 1.1, ic: p => ondas(p / 78, t, AZUL), e: golpe(t, u0), pico: { x: Math.min(q.x, 1000), y: q.y + 14 } }); } }
   }
   // ---------------------------------------------------------------- 6 · VIDRIO, con el acero encima para comparar
@@ -175,10 +175,10 @@ export function makeRotulos(h) {
     const tq = T.distancia - 0.2, tc = T.comenta - 0.03, gi = pr(t, tc - 0.08, 0.08); capsula(500, 724, '¿A QUÉ DISTANCIA?', { a: win(t, Math.max(tq, TB.opciones + 0.2), tc + 0.02, 0.07, 0.08), px: 94, col: BLANCO, alto: 1.26, e: golpe(t, Math.max(tq, TB.opciones + 0.2)) * (1 - 0.3 * gi) });
     capsula(500, 718, 'COMENTA', { a: win(t, tc, fin, 0.05, 0.14), px: 130, col: AZUL, lleno: true, alto: 1.2, icw: 1.2, ic: p => { g.translate(0, p * 0.02); globo(p / 74, NEGRO, AZUL); }, e: golpe(t, tc, 0.3, 0.4) * (1 + toque(t, T.comenta + 0.42, 0.07)) });
   }
-  // ---------------------------------------------------------------- 10 · ¡mándaselo!: entra debajo de la oferta y, cuando las letras se hunden, el avión se lo lleva arriba (él sube por abajo: no le tapa la cara)
+  // ---------------------------------------------------------------- 10 · ¡mándaselo!: el avión SALE del móvil de él (le da con el pulgar) y trae el rótulo, debajo de los teléfonos; cuando las letras se hunden, se lo lleva arriba (sin taparle la cara)
   function manda(t) {
-    const t0 = T.mandaselo - 0.02, t1 = TB.fin5 + 0.6, a = win(t, t0, t1, 0.06, 0.16); if (a <= 0.005) return; const px = 142, s = '¡MÁNDASELO!', u = e3(pr(t, TB.casa + 0.10, 0.50)), y = mx(1400, 540, u), w = ancho(s, px) + px * 0.7, x = 430;
-    const v = e3(pr(t, t0 + 0.05, 0.5)), des = sm(t1 - 0.34, t1, t), ax = mx(800, 868, v) + 10 * Math.sin((t - t0) * 7) + 150 * des * des, ay = y - 8 - 46 * Math.sin(Math.PI * v) + 9 * Math.sin((t - t0) * 5) - 40 * des * des, gi = mx(-0.25, -0.32, v) - 0.75 * Math.sin(Math.PI * u) + 0.05 * Math.sin((t - t0) * 6);
+    const t0 = T.mandaselo - 0.02, t1 = TB.fin5 + 0.6, a = win(t, t0, t1, 0.06, 0.16); if (a <= 0.005) return; const px = 142, s = '¡MÁNDASELO!', u = e3(pr(t, TB.casa + 0.10, 0.50)), y = mx(1548, 540, u), w = ancho(s, px) + px * 0.7, x = 430, tel = ancla('movil', t) || { x: 500, y: 1290 };
+    const v = e3(pr(t, t0 + 0.05, 0.5)), des = sm(t1 - 0.34, t1, t), ax = mx(tel.x, 868, eO(v)) + 10 * v * Math.sin((t - t0) * 7) + 150 * des * des, ay = mx(tel.y, y - 8, v * v) - 60 * Math.sin(Math.PI * v) + 9 * v * Math.sin((t - t0) * 5) - 40 * des * des, gi = mx(-0.25, -0.32, v) + 0.9 * Math.sin(Math.PI * v) * (v - 0.35) - 0.75 * Math.sin(Math.PI * u) + 0.05 * Math.sin((t - t0) * 6);
     capsula(x, y, s, { n: 'mándaselo', a, px, col: ORO, lleno: true, alto: 1.22, aire: 0.7, e: golpe(t, t0) * (1 + toque(t, T.contigo, 0.07)) }); if (v > 0.02) { reg('avión', ax, ay, 140, 130); pinta(ax, ay, 1.45 * sm(0, 0.3, v) * (1 - 0.75 * des), a, () => avion(1), gi); }
   }
 
