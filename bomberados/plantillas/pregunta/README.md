@@ -124,6 +124,8 @@ las frases de venta a ≈ 5). Con la voz de verdad, `asr.py` + `ajustar_voz.py` 
   guarda los trozos según llegan y acaba con LISTO; `compose.py` con `VOZ=<un mp3 en silencio>` lo monta sin voz; `saltos.py projects/<p>` dice en qué
   segundos hay un corte, un destello o un fotograma repetido. Después se revisa con los ojos (gancho, movimiento, bomberos, rótulos y sonido) y
   se corrige ANTES del render bueno: en «Pavo real» salieron así 20 avisos que en fotos sueltas no se habían visto.
+- **Tirones**: `tirones.py projects/<p>` (15 s, sobre out/frames) avisa de lo que da un salto suelto en UN fotograma aunque la cámara vaya suave.
+  Pasarlo en el BORRADOR y antes de entregar: en «Le cortan el agua» el bombero estaba congelado y daba cuatro tirones, y ninguna revisión a ojo lo vio.
 - **Supermuestreo**: `"supermuestreo": 2` en video.json. capture.mjs pone `window.SS` solo en el render final (`--range` a tamaño real) y en la
   portada; la escena hace `renderer.setPixelRatio(PRX * (window.SS || 1))`. Rejas, hojas, bandas y bordes salen limpios. Cuesta ≈ 2,5 veces más.
 - **Codificación**: `"calidad": {"crf": 18, "maxrate": "10M", "bufsize": "20M"}` en video.json (por defecto, 20 y 8M).
