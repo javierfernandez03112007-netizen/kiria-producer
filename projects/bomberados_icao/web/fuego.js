@@ -227,7 +227,7 @@ export async function makeFuego(THREE, R, { renderer, E, scene, resHumo = [450, 
   // ---------------------------------------------------------------- luz: los focos se agrupan alrededor de 8 centros (los más separados entre sí: no dependen de la fuerza, así que no saltan)
   const luzU = { uFuP: { value: Array.from({ length: 8 }, () => new THREE.Vector4()) }, uFuI: { value: new Float32Array(8) } };
   function luces(t, e) {
-    const F = (e.focos || []).filter(o => o.tipo !== 'llamita'), C = [], I = luzU.uFuI.value, P = luzU.uFuP.value; I.fill(0); if (!F.length) return; const d2 = (a, b) => (a.x - b.x) ** 2 + (a.y - b.y) ** 2 + (a.z - b.z) ** 2, D = F.map(() => 1e18); let j = 0;
+    const F = (e.focos || []).filter(o => o.tipo !== 'llamita' && o.g !== 'l'), C = [], I = luzU.uFuI.value, P = luzU.uFuP.value; I.fill(0); if (!F.length) return; const d2 = (a, b) => (a.x - b.x) ** 2 + (a.y - b.y) ** 2 + (a.z - b.z) ** 2, D = F.map(() => 1e18); let j = 0;
     for (let c = 0; c < Math.min(8, F.length); c++) { C.push(F[j]); let m = -1; F.forEach((o, i) => { D[i] = Math.min(D[i], d2(o, C[c])); if (D[i] > m) { m = D[i]; j = i; } }); }
     const S = C.map(() => [0, 0, 0, 0, 0]); for (const o of F) { let b = 0, m = 1e18; C.forEach((c, i) => { const d = d2(o, c); if (d < m) { m = d; b = i; } }); const w = Math.max(1e-4, (o.k ?? 1)) * Math.pow(o.alto, 1.5) * Math.sqrt(o.ancho), s = S[b]; s[0] += w * o.x; s[1] += w * (o.y + o.alto * 0.45); s[2] += w * o.z; s[3] += w; s[4] = Math.max(s[4], o.alto * 0.45 * (o.k ?? 1)); }
     S.forEach((s, i) => { P[i].set(s[0] / s[3], s[1] / s[3], s[2] / s[3], s[4]); I[i] = 0.055 * s[3] * (1 + 0.10 * Math.sin(TAU * 1.9 * t + i * 2.1) + 0.08 * Math.sin(TAU * 4.3 * t + i * 4.7) + 0.05 * Math.sin(TAU * 7.7 * t + i * 1.3)); });

@@ -1,7 +1,7 @@
 // LO DE DETRÁS DE LA CRESTA: el cielo con sus nubes, cinco montes uno tras otro hasta el horizonte, las 26 palabras plantadas en sus laderas, una bandera en cada cumbre y un avión.
 //   const L = await makeLejos(THREE, R, { scene, E, renderer, S, T, SIT, aire })  → { G, set(t, cam), tri, FILAS, BANDERAS }
 // La composición está hecha EN PÍXELES vista desde VIS (la cámara de arriba, CAM.lejos): perfil de cada cresta, renglones de palabras y mástiles. De ahí se lleva al terreno, así que
-// todo está plantado en el monte y, si la cámara cambia, se sigue viendo bien puesto. Función pura de t. Cocido en lejos/ (hornear.sh): cielo, suelo y los mismos pinos de cerca.
+// todo está plantado en el monte y, si la cámara cambia, se sigue viendo bien puesto. Función pura de t. Cocido en lejos/ (hornear.mjs y hornear.py): cielo, suelo y los mismos pinos de cerca.
 import { base } from './pagina.js';
 import { ancho } from './letras/metricas.js';
 import { PALABRAS } from './estado.js';
@@ -18,13 +18,13 @@ const PERFIL = [                                                                
   [[-160, 325], [60, 316], [160, 308], [300, 326], [450, 332], [560, 318], [664, 300], [780, 300], [920, 272], [1040, 286], [1240, 310]]];
 const ALTO = [58, 50, 42, 34, 28];                                                                           // alto de letra, en píxeles
 export const FILAS = [                                                                                       // renglones: [monte, y del pie, x izquierda, x derecha]
-  [0, 632, 610, 880], [0, 702, 60, 1030], [0, 780, 60, 1030], [0, 858, 60, 1030],
+  [0, 632, 610, 880], [0, 702, 60, 985], [0, 780, 60, 985], [0, 858, 70, 975],
   [1, 498, 150, 450], [1, 558, 36, 446], [1, 618, 36, 300],
   [2, 412, 655, 900], [2, 462, 625, 1040], [2, 512, 625, 1040],
   [3, 360, 360, 560], [3, 398, 330, 560],
   [4, 310, 850, 1030], [4, 347, 810, 1030]];
 export const BANDERAS = [                                                                                    // [país, monte, x del mástil, ancho, proporción]
-  ['ES', 0, 452, 130, 1.5], ['FR', 1, 214, 116, 1.5], ['IT', 1, 74, 112, 1.5], ['DE', 2, 712, 108, 1.6], ['GB', 2, 590, 108, 1.8], ['JP', 3, 392, 100, 1.5], ['US', 3, 262, 104, 1.8], ['BR', 4, 884, 96, 1.43]];
+  ['ES', 0, 452, 130, 1.5], ['FR', 1, 214, 116, 1.5], ['IT', 1, 90, 110, 1.5], ['DE', 2, 712, 108, 1.6], ['GB', 2, 590, 108, 1.8], ['JP', 3, 392, 100, 1.5], ['US', 3, 262, 104, 1.8], ['BR', 4, 884, 96, 1.43]];
 const PINO = [{ h: 10, paso: 4.9 }, { h: 10, paso: 5.6 }, { h: 12, paso: 7.6 }, { h: 14.5, paso: 11 }, { h: 19, paso: 17 }];   // alto de los pinos y separación, en metros
 
 export async function makeLejos(THREE, R, { scene, E, renderer, S, T, SIT, aire }) {
@@ -70,11 +70,11 @@ export async function makeLejos(THREE, R, { scene, E, renderer, S, T, SIT, aire 
         c = mix(c, vec3(0.030, 0.040, 0.016) * (0.5 + 1.8 * m), bos * 0.9);
         float cap = 0.5 + 0.5 * sin(vW.y * 0.9 / (0.4 + esc * 3.0) + 9.0 * m); vec3 ro = mix(vec3(0.20, 0.17, 0.14), vec3(0.42, 0.37, 0.31), cap * 0.6 + m * 0.9) * (0.45 + 0.8 * m); c = mix(c, ro, smoothstep(0.35, 0.65, roca + 0.8 * (m - 0.35)));
         float ancho = 1.6 + 3.2 * esc; c = mix(c, vec3(0.42, 0.345, 0.245), (1.0 - smoothstep(ancho * 0.7, ancho * 1.25, pis)) * 0.85); c = mix(c, c * 0.45, smoothstep(ancho * 1.1, ancho * 1.4, pis) * (1.0 - smoothstep(ancho * 1.6, ancho * 3.0, pis)) * 0.6);
-        float so = max(dot(n, uSol), 0.0) / 0.742 * vL.x; vec3 luz = vec3(1.10, 1.03, 0.87) * so + vec3(0.12, 0.155, 0.21) * vL.y; c *= luz * 1.6;
+        float so = max(dot(n, uSol), 0.0) / 0.742 * vL.x; vec3 luz = vec3(1.10, 1.03, 0.87) * so + vec3(0.12, 0.155, 0.21) * vL.y; c *= luz * 1.75;
         c = bruma(c, vW); c = mix(c, uBrC, vH.x); gl_FragColor = vec4(c, 1.0); ${FIN} }` });
   const suelos = M.map(m => { const nx = QS.length, ny = SS.length, N = nx * ny, P = new Float32Array(N * 3), aL = new Float32Array(N * 4), aM = new Float32Array(N * 3), aH = new Float32Array(N * 2), I = [];
-    for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) { const k = j * nx + i, z = m.z + (1 - SS[j]) * m.L, x = QS[i] * (OZ - z), y = alto(m, x, z); P.set([x, y, z], k * 3);
-      if (i < nx - 1 && j < ny - 1) I.push(k, k + 1, k + nx, k + 1, k + nx + 1, k + nx); }
+    for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) { const k = j * nx + i, z = m.z + (1 - SS[j]) * m.L, x = QS[i] * (OZ - z), y = alto(m, x, z); P.set([x, y, z], k * 3); }
+    for (let i = 0; i < nx - 1; i++) for (let j = 0; j < ny - 1; j++) { const k = j * nx + i; I.push(k, k + 1, k + nx, k + 1, k + nx + 1, k + nx); }
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(P, 3)); g.setIndex(I); g.computeVertexNormals(); const nor = g.attributes.normal;
     for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) { const k = j * nx + i, x = P[k * 3], y = P[k * 3 + 1], z = P[k * 3 + 2], s = SS[j]; let sol = 1; for (let d = 0.03; d < 0.5; d *= 1.6) { const l = d * m.H, h = alto(m, x + SOL.x * l, z + SOL.z * l) - (y + SOL.y * l); sol = Math.min(sol, 1 - sm(-0.02 * m.H * d * 4, 0.02 * m.H, h)); }
       const e = 0.07 * m.H, hu = (alto(m, x - e, z) + alto(m, x + e, z) + alto(m, x, z + e) + alto(m, x, z - e)) / 4 - y, ao = cl(1 - hu / e * 1.5, 0.45, 1.15), nb = nube(x, z), bos = s > 1 ? 0.8 : bosqueK(m, x, z, y), pend = 1 - nor.getY(k);
@@ -146,6 +146,7 @@ export async function makeLejos(THREE, R, { scene, E, renderer, S, T, SIT, aire 
   const m4 = new THREE.Matrix4(), Q = new THREE.Quaternion(), EX = V(1, 0, 0), K = V(1, 1, 1), P = V(0, 0, 0), dir = V(0, 0, 0), Q0 = new THREE.Quaternion();
   function set(t, cam) {
     cam.getWorldDirection(dir); const yaw = Math.atan2(dir.x, -dir.z), an = Math.atan(Math.tan(cam.fov * Math.PI / 360) * cam.aspect) * (1 + 0.35 * Math.abs(dir.y)) + 0.06; for (const o of tandas) o.visible = o.userData.az[1] > yaw - an && o.userData.az[0] < yaw + an;
+    { let a = 0, b = QS.length - 1; while (a < b - 1 && Math.atan(QS[a + 1]) < yaw - an) a++; while (b > a + 1 && Math.atan(QS[b - 1]) > yaw + an) b--; const c = (SS.length - 1) * 6; for (const o of suelos) o.geometry.setDrawRange(a * c, (b - a) * c); }
     const hay = t > ola - 0.02 && t < baja + 1.3; GL.visible = hay; if (hay) { for (const p of PAL) { const k = (t - p.t0) / 0.42, b = cl((t - p.t1) / 0.45); p.f = b > 0 ? -(b * b) : k >= 1 ? 0 : alza(k); }
       for (const e of LL) { const f = e.p.f, v = f <= -0.999 ? 0 : 1; Q.setFromAxisAngle(EX, f * 1.36); K.setScalar(e.esc * (v || 1e-5)); P.copy(e.q); if (f < 0) P.addScaledVector(e.N, f * 0.16 * e.esc); m4.compose(P, Q, K); m4.toArray(e.o.a.instanceMatrix.array, e.i * 16); } for (const k in LET) { LET[k].a.instanceMatrix.needsUpdate = true; } }
     const hb2 = t > ola - 0.02 && t < arria + 0.8; GB.visible = hb2; if (hb2) { matB.uniforms.uT2.value = t; for (const b of MAS) { const k = cl((t - b.t0) / 0.6), z = sm(0, 0.7, t - arria), ma = (1 - (1 - cl(k / 0.55)) ** 3) * (1 - sm(0.6, 1, z)), su = sm(0.15, 1, k) * (1 - sm(0, 0.75, z)), h = b.alto * ma, y = mx(b.H * 0.35, b.alto - 1.5 * b.esc, su) * (ma > 0 ? 1 : 0), d = sm(0.1, 0.85, su);

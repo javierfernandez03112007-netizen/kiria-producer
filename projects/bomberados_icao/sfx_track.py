@@ -64,7 +64,7 @@ def sfx_track(path):
     nodos = [shutil.which("node")]
     try:
         import playwright
-        nodos.append(os.path.join(os.path.dirname(playwright.__file__), "driver", "node"))           # el node que trae Playwright (lo hay en todas las máquinas que renderizan)
+        nodos.append(os.path.join(os.path.dirname(playwright.__file__), "driver", "node"))           # el node que trae Playwright, si está
     except Exception:
         pass
     for q in filter(None, nodos):
@@ -112,7 +112,9 @@ def sfx_track(path):
     P_75 = lee(r"T\.precio - ([\d.]+) \+ n \* ([\d.]+), ([\d.]+)", (0.34, 0.07, 0.62))
     P_KILO = lee(r"TB\.abreK \+ ([\d.]+) \+ i \* ([\d.]+), ([\d.]+)", (0.26, 0.09, 0.30))
     P_CIERRA, = lee(r"f3 = T\.con - ([\d.]+)", (0.50,))
-    P_ROMPE, = lee(r"TB\.rompeK - ([\d.]+)", (0.26,))
+    q = lee(r"TB\.rompeK - ([\d.]+), ([\d.]+)", (0.26, 1.45))
+    TIEMBLA = TB.rompeK - q[0]                                                                        # la K suelta empieza a temblar y…
+    PARTE = TIEMBLA + q[1] * lee(r"smoothstep\(([\d.]+), [\d.]+, uK\) \* \(\(uK", (0.3,), LET)[0]           # …aquí se hace trizas
     P_LLEGA = lee(r"T\.no - ([\d.]+), ([\d.]+)", (0.16, 0.50))
     sube_i = lambda a, b, d: np.array([a + (b - a) * i / 25 + KT * d for i in range(26)])  # noqa: E731
 
@@ -503,12 +505,16 @@ def sfx_track(path):
         put(tubo(pito(0.075, 1047)), q + 0.02, lu, None, 0.002, 0.006, p=en(p_ik, q), n=n)
         put(clic(seed + 1, 1500), q + 0.115, lu - 7, None, 0.0005, 0.02, p=en(p_ik, q))
     aprieta(TB.saleK, -26, "emisora: pitido (sale la K)", 90)
-    d = TB.rompeK - P_ROMPE + 0.12 - TB.saleK
+    d = PARTE - TB.saleK
     t = _t(d)
     y = portadora(d, 91, [(0.05, 0.20, 730, 1300)]) * (1 + 0.8 * (lento(d, 18, 95, 0.9) - 1) * cl(t / d))     # «ka», y el ruido se la va comiendo
     put(y, TB.saleK, -29.5, d, 0.004, 0.01, p=en(p_ik, TB.saleK), n="emisora: la K, sola")
     # la K se rompe: chapa fina que revienta y trozos que se lleva el viento (hacia la derecha, como VIENTO)
-    q = TB.rompeK - P_ROMPE + 0.10       # la chapa empieza a abrirse un pelo antes
+    d = PARTE - TIEMBLA                                                                              # antes tiembla y se le abren grietas
+    t = _t(d)
+    x = chasca(d, 45, 98, (1400, 5200), (0.001, 0.006), 0.4, 0.75) * ((t / d) ** 1.5)[:, None] + 0.5 * est(chapa(1730, d, 0.5, 99, 0, 0) * (0.5 + 0.5 * np.sin(PI2 * 41 * t)) * (t / d) ** 2 * np.exp(t / 0.5))
+    put(x, TIEMBLA, -28, d, 0.02, 0.004, p=-0.1, n="la K tiembla y se agrieta")
+    q = PARTE
     d = 0.9
     rg = np.random.default_rng(29)
     x = est(0.9 * chas(d, 0.006, 100, 1) + 0.8 * modos(d, [(1730, 1, 0.05), (2440, 0.9, 0.04), (3310, 0.8, 0.035), (4870, 0.6, 0.03), (6900, 0.4, 0.02), (410, 0.8, 0.03)], 101) + 0.8 * bom(d, 190, 85, 0.06))
@@ -516,7 +522,7 @@ def sfx_track(path):
         u = rg.random() ** 1.3
         f = 2300 * 3.2 ** rg.random()
         _put(x, pan(modos(0.16, [(f, 1, 0.02), (f * 1.52, 0.6, 0.014), (f * 2.31, 0.4, 0.008)], i) + 0.3 * chas(0.16, 0.001, i), -0.3 + 1.1 * u), 0.012 + 0.62 * u, (0.55 - 0.35 * u) * (0.4 + 0.6 * rg.random()))
-    put(x, q, -20.5, d, 0.0005, 0.25, n="la K se rompe", e=0.4)
+    put(x, q, -19.5, d, 0.0005, 0.25, n="la K se rompe", e=0.4)
     d = 0.95
     y = soplido(d, 700, 2900, 103, 0.55, 0.6)
     put(pan(y, np.linspace(-0.3, 0.85, len(y))), q + 0.03, -26.5, d, 0.02, 0.4, "aire", n="el viento se la lleva")
@@ -688,8 +694,8 @@ def sfx_track(path):
     put(pan(cruje(d, 3) * (t / d) ** 1.6, -0.1), FIN - d, -28.0, d, 0.05, 0.003, n="vuelve la pesa: cruje el hierro", en=T.quien, e=0.4)
     # aire de monte, siempre debajo: así ningún hueco se queda en silencio de estudio
     pista["aire"] += bucle(color(L, [(60, -22), (140, -6), (300, 0), (700, -3), (1500, -10), (3500, -20), (9000, -36)], 349, junto=0.25) * lento(L, 0.6, 350, 0.3)[:, None]) * dB(-38)
-    # la manguera de los bomberos: chorro lejano y constante hasta la frase del ruido, y otra vez al final (gente.js)
-    k = np.maximum(1 - sm(T.con, T.con + 0.5, tk), sm(T.precio + 0.15, T.mandaselo, tk))
+    # la manguera de los bomberos: chorro lejano y constante hasta que cae el agua (TB.cierra), y otra vez al final (gente.js)
+    k = np.maximum(1 - sm(TB["cierra"], TB["cierra"] + 0.9, tk), sm(T.precio + 0.15, T.mandaselo, tk))
     pista["agua"] += bucle(color(L, [(300, -24), (900, -7), (2200, 0), (4500, -1), (8000, -6), (14000, -20)], 352, junto=0.5) * lento(L, 6, 353, 0.12)[:, None]) * al(k * dB(-41))[:, None]
     # el aire del dron: sube y se aclara con la velocidad de la cámara, así que cuadra con cualquier retoque de la toma
     pista["aire"] += bucle(barrido(L, al(240 * 2 ** cl(vel / 9, 0, 2.6)), 0.75, 151, 2)) * al(dB(-39.5) * cl(0.25 + vel / 12, 0, 1.8) ** 1.5)[:, None]
@@ -775,14 +781,18 @@ def sfx_track(path):
         ek, eb = tope(ek) * gv, tope(eb) * gv
         cuando = np.interp(tc, ts, habla)
         libra = lambda q, d, f: sm(q - 0.03, q - 0.01, tc) * (1 - sm(q + d, q + d + f, tc))  # noqa: E731   los dos golpes del vídeo tienen bula un instante
-        bg, bp = libra(TB.golpe, 0.18, 0.28), libra(T.precio + 0.015, 0.14, 0.2)
-        for x, e, m in ((yf, ek, 11.5 - 2.5 * np.interp(tc, tk, ruge) - 24 * bg - 8 * bp), (ym, eb, 11.0 - 20 * bg - 5 * bp)):
+        bg, bv, bp = libra(TB.golpe, 0.18, 0.28), libra(TB.golpe, 0.18, 0.36), libra(T.precio + 0.015, 0.14, 0.2)
+        ya = np.fft.irfft(np.fft.rfft(yf, axis=0) * sm(1800, 2600, f)[:, None], N2, axis=0)            # lo de arriba (agua, vapor, brillo) aparte de los graves: la cola del golpe se va siseando, no de un tijeretazo
+        yf -= ya
+        cerca = 12.0 - 2.5 * np.interp(tc, tk, ruge) + 3.5 * sm(TB.golpe, T.y2, tc) * (1 - sm(fin_linea[1], fin_linea[1] + 0.2, tc))   # «Y no es un error» va floja y con la cola del golpe encima: más sitio
+        for x, e, m, b in ((yf, ek, cerca - 24 * bg - 8 * bp, bg), (ya, ek, cerca + 1 - 16 * bv - 9 * bp, bv), (ym, eb, 11.0 - 20 * bg - 5 * bp, bg)):
             g = np.minimum(0, 10 * np.log10(e / (cada(filK(x)) * gs)) - m) * sm(0.25, 0.7, cuando)
             for i in range(1, len(g)):                                                               # baja deprisa y vuelve despacio (45 dB por segundo): si no, la cola de un golpe se hincha en cuanto calla la voz
-                g[i] = min(g[i], g[i - 1] + 0.45 + 40 * max(bg[i], bp[i]))
+                g[i] = min(g[i], g[i - 1] + 0.45 + 40 * max(b[i], bp[i]))
             g = suave(np.min([np.roll(g, j) for j in range(-3, 4)], 0), 4)
-            x *= np.interp(ts, tc + 0.005, dB(np.maximum(g, -16)))[:, None]
+            x *= np.interp(ts, tc + 0.005, dB(np.maximum(g, -13)))[:, None]
             print(f"sfx: la voz manda: los efectos ceden {-g[cuando > 0.5].mean():.1f} dB de media, {-g.min():.1f} como mucho en t = {tc[g.argmin()]:.2f} s")
+        yf += ya
     except subprocess.CalledProcessError:
         print("sfx: sin mp3 de la voz no hay guardia")
     y = yf + ym

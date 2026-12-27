@@ -72,7 +72,7 @@ export async function makeCoreo(THREE, R, { renderer, E, scene, S, T, SIT, M, KE
       });
     });
     // ------------------------------------------------ 11 · la oferta
-    if (t > TB.oferta) { const x0 = T.mandaselo + 0.12, fuera = (l, n) => 1 - pr(t, x0 + n * 0.02, 0.4);
+    if (t > TB.oferta) { const x0 = T.mandaselo - 0.08, fuera = (l, n) => 1 - pr(t, x0 + n * 0.02, 0.4);
       T2.forEach(a => { const b = VAN.get(a); if (!b) return; const w = PG.tabla2.findIndex(g => g.includes(a)), j = PG.tabla2[w].indexOf(a), z0 = TB.oferta + 0.05 * h1(w * 7 + j); if (pr(t, z0, 0.58) >= 1) { const al = fuera(b, OF1.indexOf(b)); if (al > 0) L.push({ ...b, alza: al, luz: 0.2 }); } });
       for (const l of NACEN) { const al = Math.min(pr(t, TB.oferta + 0.2, 0.45), fuera(l, 0)); if (al > 0) L.push({ ...l, alza: al, luz: 0.2 }); }
       vis(PG.oferta[1]).forEach((l, n) => { const al = Math.min(pr(t, T.todo - 0.30 + n * 0.022, 0.46), fuera(l, n)); if (al > 0) L.push({ ...l, alza: al, luz: 0.15 }); });

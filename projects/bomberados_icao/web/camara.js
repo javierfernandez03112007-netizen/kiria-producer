@@ -49,8 +49,8 @@ export function keysCamara(T, TB, S, V) {
   c(T.comenta + 0.3, CAM.tu, [-0.5, 0.1, -0.6]);
   // 8 · la oferta y vuelta a casa
   arco(T.bomberos + 0.1, CAM.oferta, -0.5, 1.0);
-  arco(T.euros + 0.2, CAM.oferta, 1.0, -0.8);
-  k(T.mandaselo + 0.7, [6.4, 10.6, 18.0], 51, [-11, -4, -60], 540, 960);
+  arco(T.mandaselo - 0.12, CAM.oferta, 1.2, -1.0);
+  k(T.mandaselo + 0.95, [6.6, 10.4, 18.4], 51, [-11, -4, -60], 540, 960);
   K.sort((a, b) => a[0] - b[0]);
   for (const d of [0, 0.5]) { const q = toma(K, d); K.push([T.end + d, V(...q.p), V(...q.f), q.fov]); }                    // el último fotograma es el primero: el vídeo enlaza consigo mismo
   return K;

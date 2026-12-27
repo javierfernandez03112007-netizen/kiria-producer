@@ -85,7 +85,7 @@ export function makeRotulos(h) {
   // ---------------------------------------------------------------- 2 y 3 · el peso corre de 1 kg a 3.000 kg mientras cae y se estampa: 3 TONELADAS. Debajo del golpe del agua, nunca encima. Con «no es un error», su ✔
   const miles = n => (n >= 1000 ? Math.floor(n / 1000) + '.' + String(n % 1000).padStart(3, '0') : String(n));
   function toneladas(t) {
-    const t0 = T.caen - 0.02, ts = T.tres - 0.04, f = T.kilo2 - 0.22, x = 474, y = 1540; if (t < t0 || t > f) return;
+    const t0 = T.caen - 0.02, ts = T.tres - 0.04, f = T.kilo2 - 0.22, x = 474, y = 1415; if (t < t0 || t > f) return;
     if (t < ts) { const k = pr(t, t0 + 0.03, ts - t0 - 0.05), n = Math.max(1, Math.round(Math.pow(3000, k))); return suelta(x, y, miles(n) + ' KG', 168, { n: 'peso', a: sm(t0, t0 + 0.05, t), filo: AZUL, e: mx(0.8, 1, k) }); }
     const u = pr(t, ts, 0.15), px = cabe('3 TONELADAS', 210, 790), a = 1 - sm(f - 0.14, f, t), d = t - ts, k = Math.exp(-d * 11), bota = u < 1 ? mx(1.3, 1, u * u) : 1 - 0.05 * Math.sin((d - 0.15) * 34) * Math.exp(-(d - 0.15) * 13);
     if (d > 0.13 && d < 0.5) { const v = pr(d, 0.13, 0.37), W = ancho('3 TONELADAS', px); g.save(); g.globalAlpha = (1 - v) * 0.9; g.strokeStyle = '#fff'; g.lineWidth = 9 * (1 - v) + 1; g.translate(x, y); g.rotate(-0.045); rr(-W / 2 - 26 - 46 * eO(v), -px * 0.44 - 40 * eO(v), W + 52 + 92 * eO(v), px * 0.88 + 80 * eO(v), 30); g.stroke(); g.restore(); }
@@ -130,7 +130,7 @@ export function makeRotulos(h) {
   }
   // ---------------------------------------------------------------- 9 · «el más extendido a nivel internacional», entre los montes de las banderas y la tabla: ni unas ni otra se tapan
   function mundo(t) {
-    const t0 = T.mas - 0.02, t1 = T.iker - 0.18, a = win(t, t0, t1); const f = a > 0.005 && caja(PG.tabla[0]); if (!f) return; placa(540, Math.max(f.y0 - 124, 540), 'EL MÁS EXTENDIDO', 'a nivel internacional', { a, px: 116, ps: 44, col: ORO, e: golpe(t, t0) * (1 + toque(t, T.extendido, 0.06)) });
+    const t0 = T.mas - 0.02, t1 = T.iker - 0.18, a = win(t, t0, t1); const f = a > 0.005 && caja(PG.tabla[0]); if (!f) return; placa(540, Math.max(f.y0 - 112, 540), 'EL MÁS EXTENDIDO', 'a nivel internacional', { a, px: 116, ps: 44, col: ORO, e: golpe(t, t0) * (1 + toque(t, T.extendido, 0.06)) });
   }
   // ---------------------------------------------------------------- 10 · «Iker es…»: quién es Iker, y un aro en cada inicial al decir su palabra
   function iker(t) {

@@ -33,6 +33,8 @@ export function makeEstado(T) {
     O: T.organizacion, A: T.aviacion, C: T.civil, I: T.internacional,
     tabla: T.cada - 0.1, tablaFin: T.palabra2 + 0.25,              // se levantan las 26
     ola: T.mas - 0.05,                                             // la ola sigue hasta el horizonte
+    lejosBaja: T.internacional2 + 0.42,                            // las palabras de los montes se tumban antes de que el dron baje con Iker
+    cierra: T.caen + 0.02 + 0.62,                                  // con tres toneladas encima, la dotación cierra la lanza
     n1: T.india, n2: T.kilo3, n3: T.echo, n4: T.romeo,             // I · K · E · R
     vuelve: T.y10 - 0.1,                                           // las cuatro vuelven a la tabla
     oferta: T.elite - 0.35, precio: T.precio,                      // las letras forman la oferta
@@ -54,13 +56,13 @@ export function makeEstado(T) {
   const reaviva = t => sm(T.mandaselo + 0.15, T.end - 0.25, t);
   S.fuegoA = t => Math.max(1 - sm(TB.golpe - 0.05, TB.golpe + 1.1, t), reaviva(t)); S.fuegoC = t => Math.max(1 - 0.8 * sm(TB.golpe + 0.4, T.es, t), reaviva(t)); S.fuegoD = t => Math.max(1 - sm(TB.golpe, T.con + 0.6, t), reaviva(t));
   S.vapor = t => sm(TB.golpe - 0.05, TB.golpe + 0.5, t) * (1 - sm(T.con, T.es + 0.6, t));
-  S.fuerza = (g, t) => (g === 'a' ? S.fuegoA(t) : g === 'c' ? S.fuegoC(t) : S.fuegoD(t));
+  S.fuerza = (g, t) => (g === 'l' ? 1 : g === 'a' ? S.fuegoA(t) : g === 'c' ? S.fuegoC(t) : S.fuegoD(t));
   // el agua: S.BOCA la rellena el montador (por dónde va la boca, muestreada del helicóptero). null = no hay nada que pintar
   S.BOCA = null; S.agua = t => (t < TB.cae - 0.05 || t > T.es + 1.0 || !S.BOCA ? null : { t0: TB.cae, dur: 1.5, boca: S.BOCA, suelo: PLANO, copas: 10.5, viento: VIENTO, vapor: S.vapor(t) });
   // el humo: columnas { x, y, z, k, alto, radio }. Detrás del pinar que arde; se aclara cuando cae el agua y no se cruza con las letras
   // (se deshace del todo mientras el dron mira la página, 12 s: no pasa por delante de las palabras; al final las columnas crecen desde el pinar)
   S.humo = t => { const a = S.fuegoA(t), q = reaviva(t), c = 1 - 0.5 * sm(TB.golpe + 0.6, T.con, t) - 0.5 * sm(T.con, T.leelo - 0.2, t), k = q > 0 ? 0.35 + 0.65 * q : c, h = q > 0 ? mx(0.10, 1, q) : 1; return [{ x: -62, y: 0, z: -118, k, alto: 95 * h, radio: 14 * mx(0.5, 1, h) }, { x: -44, y: -8, z: -100, k: 0.85 * k, alto: 70 * h, radio: 9 * mx(0.5, 1, h) }, { x: -92, y: 8, z: -136, k: 0.9 * k, alto: 110 * h, radio: 18 * mx(0.5, 1, h) }, { x: -38, y: -34, z: -44, k: 0.7 * a, alto: 48 * mx(0.3, 1, a), radio: 6 }]; };
-  S.pavesas = t => 0.25 + 0.75 * S.fuegoA(t);
+  S.pavesas = t => 0.5 + 0.5 * S.fuegoA(t);
   // letras de la tabla: cuándo se levanta la palabra i (0–25), en ola de la A a la Z; las que ya estaban (I, C, A, O) llegan volando
   S.sube = (t, i) => pr(t, mx(TB.tabla + 0.1, TB.tablaFin - 0.35, i / 25), 0.55);
   return S;

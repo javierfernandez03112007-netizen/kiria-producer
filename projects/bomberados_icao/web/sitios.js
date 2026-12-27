@@ -47,6 +47,11 @@ export const FOCOS = (() => {
     if (a || c) L.push({ x: p.x, z: p.z, y: p.y + 0.4, alto: 17.6 * p.s * (1.25 + 0.5 * h1(p.i * 3.3)), ancho: (5.2 + 3.6 * h1(p.i * 5.1)) * p.s, fase: 9 * h1(p.i * 9.1), k: 0.78 + 0.22 * h1(p.i * 2.2), tipo: 'copa', g: a ? 'a' : 'c', pino: p.i }); }
   for (const [x, z, h, w] of [[-5.5, -5.0, 5.0, 5], [-9, -4.6, 6.4, 6], [-13.5, -5.4, 7.4, 7], [-18, -5.0, 8.0, 7], [-23, -5.8, 7.4, 7], [-28, -6.6, 7.0, 7], [-34, -6.5, 6.5, 7], [-11, -9.5, 7.5, 7], [-15.5, -9.5, 8.2, 8], [-21, -10.5, 8.6, 8]]) mata(x, z, h, w, 'a');
   for (const [x, z, h, w] of [[-19.5, -58, 3.0, 5], [-22.5, -72, 3.4, 6], [-25, -86, 3.2, 6], [17, -64, 2.4, 5], [24.5, -92, 2.8, 6], [-28.5, -103, 3.2, 6]]) mata(x, z, h, w, 'd');
+  // l · la línea de fuego baja que rodea la página (un lado, la cresta y el pie): no se apaga nunca, y la ladera de las letras está viva
+  const linea = (x, z, h, w, tipo = 'llamita') => { const i = 700 + n++; L.push({ x, z, y: hT(x, z) - 0.15, alto: h * (0.7 + 0.7 * h1(i)), ancho: w * (0.8 + 0.5 * h1(i + 0.3)), fase: 9 * h1(i + 0.6), k: 0.82 + 0.18 * h1(i + 0.8), tipo, g: 'l' }); };
+  for (let i = 0; i < 12; i++) { const z = -62 - 6.2 * i + 2.4 * (h1(i * 3.1 + 1) - 0.5); linea(medio(z) + 0.6 + 2.2 * h1(i * 5.7 + 2), z, 3.4, 4.0); }        // el lado derecho (por el izquierdo ya arde el pinar)
+  for (let i = 0; i < 10; i++) { const x = -34 + 7.6 * i + 3 * (h1(i * 2.3 + 40) - 0.5); linea(x, -138 - 2.5 * h1(i * 1.3 + 50), 4.2, 6.0); }                   // la cresta
+  for (let i = 0; i < 13; i++) { const x = -26 + 4.3 * i + 2 * (h1(i * 4.3 + 60) - 0.5); linea(x, -45.6 - 1.8 * h1(i * 2.9 + 70), 5.6, 5.6, 'matorral'); }                   // y el pie: por debajo de la última letra
   return L;
 })();
 // cuánto está quemado cada pino (0 verde … 1 negro): los que arden y sus vecinos

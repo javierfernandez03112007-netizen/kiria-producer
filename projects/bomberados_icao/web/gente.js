@@ -64,7 +64,7 @@ export async function makeGente(THREE, R, { S, T, SIT, KEYS, M }) {
   const guia = (q, dob) => (p, s) => { const g = C.sg(s), d = p.mesh.worldToLocal(q.clone()).sub(p._local(`upperarm01.${s}`)).normalize(); p.girar(`clavicle.${s}`, 0, -0.16 * g, 0.16 * g); p.apuntar(C.UA(s), d.clone().add(V(0.22 * g * dob, -0.25 * dob, 0)).normalize()); p.apuntar(C.LA(s), d.clone().add(V(-0.1 * g * dob, 0.5 * dob, 0)).normalize()); p._mano(s, d.clone().add(V(0, 0.55 * dob, 0)), V(-0.5 * g, -1, 0)); p.puño(s, 0.9, true); };
 
   // -------------------------------------------------------------- la línea de la manguera: por dónde va en las manos de los dos (mundo)
-  const DIANA = V(-16, -4, -9), abre = [T.precio + 0.15, T.end + 9], cierra = [T.con + 0.15];       // el chorro: abierto desde antes de empezar hasta «léelo»; vuelve para el final
+  const DIANA = V(-16, -4, -9), abre = [T.precio + 0.15, T.end + 9], cierra = [S.TB.cierra];       // el chorro: abierto desde antes de empezar hasta que cae el agua; vuelve para el final
   const sigue = t => 0.75 * sube(t, T.iker - 0.1, giroFin[0] + 0.3, 1.0, 1.4);                                       // lanza abajo mientras saludan a la cámara
   function linea(t) {
     const p = W.punta, a = W.ayuda, az = Math.atan2(DIANA.x - p.x, DIANA.z - p.z) + 0.035 * nz(t, 31, 0.16), ba = sigue(t), el = 0.2 + 0.02 * nz(t, 33, 0.21) - 0.62 * ba, em = (1 - ba) * (0.008 * nz(t, 35, 1.6));
