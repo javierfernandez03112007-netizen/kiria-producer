@@ -34,5 +34,7 @@ export const CALLE = { acera: 4, bordillo: 0.15, calz: 20, acera2: 24 };
 export const LONA = { x: 29.9, z0: -14.4, z1: -1.4, y0: 4.6, y1: 23.2 }, CASA = { x0: 30, x1: 47, z0: -16, z1: 0, alto: 26.5 };
 // EL CERRO del repetidor, al fondo de la avenida
 export const CERRO = { x: 178, z: -16, y: 36, r: 95 }, REPE = { x: 178, z: -16, y: 36, alto: 28 };
-export const NOCAE = { x: 9.0, y: 0, z: 5.3 };                                                   // dónde se estrella el NO
+export const NOCAE = { x: 11.4, y: 0, z: 4.9 };                                                  // dónde se estrella el NO, a tres pasos del de la bomba
+// la cesta con su vaivén: marco con origen en el centro de su suelo (lo usan la escala, el bombero y el agua)
+export const matrizCesta = (THREE, S, t) => { const { d, g } = S.cesta(t); return new THREE.Matrix4().makeRotationX(g).setPosition(CESTA.x + d[0], CESTA.y + d[1], CESTA.z + d[2]); };
 export const OTRO = { x: 96, y: 0, z: 9.5, yaw: -90 };                                              // otro camión de bomberos que llega por la avenida (de morro, hacia el dron): a él le llega la voz repetida

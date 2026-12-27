@@ -18,9 +18,9 @@ export function keysCamara(T, TB, S, V) {
   // 2 · en picado, por debajo de la cesta y de la escala, hasta el de la bomba
   k(T.preguntan + 0.3, [-3.4, 15.8, 6.9], 56, OP, 600, 900);
   k(T.corto + 0.35, [0.4, 9.2, 5.1], 42, OP, 600, 960);
-  k(T.ahora + 0.15, [1.9, 6.9, 4.2], 38, OP, 640, 1060);
-  k(T.oyen, [2.5, 5.7, 3.9], 33, OP, 640, 1000);
-  k(T.ahora2 + 0.2, [2.5, 5.4, 4.0], 31, OP, 630, 1000);
+  k(T.ahora + 0.15, [1.7, 7.1, 4.3], 44, OP, 640, 930);
+  k(T.oyen, [2.5, 6.0, 3.9], 39, OP, 640, 910);
+  k(T.ahora2 + 0.2, [2.6, 5.4, 4.0], 31, OP, 625, 990);
   // 3 · el NO, en el suelo, y el dron ya subiendo; arriba, la emisora
   k(T.no3 + 0.02, [0.2, 8.2, 5.4], 42, NO, 545, 1190);
   k(T.perdio + 0.2, [-2.3, 13.2, 7.3], 47, [5.4, 11.6, 5.6], 540, 900);
