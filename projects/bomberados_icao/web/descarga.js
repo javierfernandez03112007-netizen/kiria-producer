@@ -113,7 +113,7 @@ export async function makeDescarga(THREE, R, { renderer, E, scene }) {
     const pr = 1; if (bloque) { const I = Math.floor(i) + 1, h = (I * 0.8191725 + 0.1) % 1, m = mx(2.1, 1.25, h) * 0.86, u = (I * 0.6710436 + 0.3) % 1 * 2 - 1, w = (I * 0.5497005 + 0.3) % 1 * 2 - 1, tau = 0.005 + 0.05 * h + 0.05 * s, o = boca(e.t0 + tau);
       return { tau, p: [o[0] + u * m, o[1] - 4.75 + 3.3 * h, o[2] + w * m], v: [o[3] + u * 2.7 + gau(i * 5.3) * sep, o[4] - 1.0 - 3.4 * (1 - 0.7 * h) * rnd(I * 7.7 + 2) ** 1.6, o[5] + w * 2.7 + gau(i * 7.9 + 5) * sep] }; }
     const f = Math.pow((i % NB + rnd(i * 1.9)) / NB, 1.05), tau = 0.10 + (e.dur - 0.10) * f + 0.10 * s, o = boca(e.t0 + tau), q = 1 - 0.45 * sm(0.7, 1, f);
-    return { tau, p: [o[0] + gau(i * 3.3 + 9) * 0.45, o[1] - 1.3, o[2] + gau(i * 4.1 + 2) * 0.45], v: [o[3] + gau(i * 5.3) * sep * 1.45, o[4] - 5.0 * q, o[5] + gau(i * 7.9 + 5) * sep * 1.45], q };
+    return { tau, p: [o[0] + gau(i * 3.3 + 9) * 0.30, o[1] - 4.3, o[2] + gau(i * 4.1 + 2) * 0.30], v: [o[3] + gau(i * 5.3) * sep * 1.45, o[4] - 5.0 * q, o[5] + gau(i * 7.9 + 5) * sep * 1.45], q };
   }
   function tabla() {
     P = []; GO = []; VA = []; DR = []; W = e.viento || [2.6, 0, -1.2]; const imp = [];

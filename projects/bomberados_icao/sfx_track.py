@@ -102,10 +102,10 @@ def sfx_track(path):
         return tuple(float(x) for x in m.groups()) if m else dflt
     KT, = lee(r"golpeK = ([\d.]+)", (0.56,), LET)                                                    # en qué parte de su alzado da la letra contra el tope
     P_ICAO = lee(r"TB\.icao \+ i \* ([\d.]+), ([\d.]+)", (0.09, 0.62))
-    P_GIRA = lee(r"TB\.gira \+ \(3 - i\) \* ([\d.]+), TB\.girado - TB\.gira - ([\d.]+)", (0.045, 0.135))
+    P_GIRA = (0.02, 0.06)                                                                            # la fila gira de una pieza (vuelca, en coreo.js): las cuatro se asientan casi a la vez
     P_SALE = lee(r"TW\[i\] - ([\d.]+) \+ j \* ([\d.]+), ([\d.]+)", (0.09, 0.026, 0.40))
     P_TABLA = lee(r"mx\(TB\.tabla \+ ([\d.]+), TB\.tablaFin - ([\d.]+), i / 25\)", (0.12, 0.40)) + lee(r"t0 \+ j \* [\d.]+, ([\d.]+)", (0.50,))
-    P_BAJA = lee(r"T\.iker - ([\d.]+)", (0.42,)) + lee(r"cae0 \+ \(25 - i\) \* ([\d.]+)", (0.011,))
+    P_BAJA = lee(r"T\.iker - ([\d.]+)", (0.42,)) + (0.008,)                                         # las dos columnas se tumban a la vez, de abajo arriba
     P_OTRA = lee(r"TB\.vuelve \+ ([\d.]+) \+ i \* ([\d.]+) \+ j \* [\d.]+, ([\d.]+)", (0.04, 0.018, 0.42))
     P_VUELA, = lee(r"k = pr\(t, z0, ([\d.]+)\)", (0.58,))
     P_TODO = lee(r"T\.todo - ([\d.]+) \+ n \* ([\d.]+), ([\d.]+)", (0.30, 0.022, 0.46))
@@ -364,7 +364,7 @@ def sfx_track(path):
     lejania = lambda e: (32 / dd) ** e  # noqa: E731   lo agudo se pierde antes con la distancia
     ruge = sm(T.con - 0.42, T.con + 0.15, tk) * (1 - sm(T.es - 0.05, T.icao + 0.5, tk))              # «Con este ruido…»: el dron está debajo de las palas
     entra = 1 - 0.55 * sm(T.kilo2 - 0.1, T.ka, tk) * (1 - ruge)
-    H1 = dop(grave) * al(lejania(0.85) * dB(-30 + 8.0 * ruge)) + dop(aire) * al(lejania(1.35) * dB(-37 + 9 * ruge) * entra) + dop(fino) * al(lejania(2.0) * dB(-45 + 10 * ruge)) + dop(turb) * al(lejania(1.6) * dB(-50.5 + 8 * ruge))
+    H1 = dop(grave) * al(lejania(0.85) * dB(-30 + 8.0 * ruge)) + dop(aire) * al(lejania(1.35) * dB(-37 + 15 * ruge) * entra) + dop(fino) * al(lejania(2.0) * dB(-45 + 14 * ruge)) + dop(turb) * al(lejania(1.6) * dB(-50.5 + 8 * ruge))
     pista["heli"] += pan(np.tanh(H1 / 0.30) * 0.30, al(p_he * 0.8))
     # el aire del rotor contra el micrófono, mientras el dron está al lado de Iker
     x = color(L, [(25, -10), (55, 0), (110, -3), (220, -12), (500, -26)], 23, junto=0.3) * (0.55 + 0.7 * dop(pala / pala.max()))[:, None] * lento(L, 5, 24, 0.35)[:, None]
@@ -617,20 +617,20 @@ def sfx_track(path):
     for i in range(13):
         _put(y, pan(nota(MAY[24 - 2 * i], 0.5, 0.09, 0.3) + 0.3 * chapa(MAY[24 - 2 * i], 0.5, 0.03, 236 + i, 0.8, 0.4), 0.45 - 0.07 * i), 0.18 + 2 * i * P_BAJA[1])
     y[:int(d * SR)] += est(soplido(d, 1300, 260, 238, 0.9)) * 0.5
-    put(y, q, -25, None, 0.01, 0.2, n="la tabla se tumba (de ZULU a ALFA)", e=0.35)
+    put(y, q, -25, None, 0.01, 0.2, n="la tabla se tumba (de abajo arriba)", e=0.35)
     MOT = [1.4983, 2, 2.52, 2.2449]
     for i in range(4):
         q = TB[f"n{i + 1}"]
         x = nota(DO * 2 * MOT[i], 1.4, 0.34, 0.9) + 0.35 * campana(DO * 4 * MOT[i], 1.4, 0.4) + 0.3 * chapa(DO * MOT[i], 1.4, 0.09, 240 + i, 1.0, 0.5) + 0.35 * bom(1.4, 170, 82, 0.07)
         put(x, q + 0.07, -20 + 0.3 * i, 1.4, 0.001, 0.6, p=-0.3 + 0.12 * i, n=f"{('INDIA', 'KILO', 'ECHO', 'ROMEO')[i]} (nota {i + 1})", en=q, e=0.35)
-    put(soplido(0.5, 900, 330, 250, 0.9), TB.vuelve, -28, 0.5, 0.05, 0.2, "aire", n="las cuatro vuelven a la tabla")
+    put(soplido(0.5, 900, 330, 250, 0.9), TB.vuelve, -28, 0.5, 0.05, 0.2, "aire", n="las cuatro se tumban")
     y = np.zeros((int((25 * P_OTRA[1] + 0.7) * SR), 2))
     for i in range(26):                                                                              # y las 26 otra vez en pie, de carrerilla
         _put(y, pan(nota(MAY[i], 0.5, 0.10, 0.3) + 0.35 * chapa(1.5 * MAY[i], 0.5, 0.03, 252 + i, 0.8, 0.5), -0.45 + (0.9 if i > 12 else 0)), P_OTRA[1] * i)
     put(np.tanh(y / 1.6), TB.vuelve + P_OTRA[0] + KT * P_OTRA[2], -26.5, None, 0.001, 0.3, n="la tabla, otra vez en pie", e=0.35)
     ll = wt(10, "llamas", 1, T.llamas + 0.77, True)
     for i, q in enumerate((T.como, 0.5 * (T.como + T.llamas) + 0.03, T.llamas + 0.03, T.llamas + 0.30)):
-        x = campana(DO * 4 * MOT[i], 1.8 if i == 3 else 0.9, 0.35, 0.42) + 0.6 * marimba(DO * 2 * MOT[i], 1.8 if i == 3 else 0.9, 0.2)
+        x = campana(DO * 2 * MOT[i], 0.9, 0.35, 0.3) + 0.6 * marimba(DO * 2 * MOT[i], 0.9, 0.2)
         put(x, q, -24 + 0.6 * i, None, 0.001, 0.4, p=-0.35 + 0.22 * i, n="¿cómo te llamas?: el motivo, sin resolver" if i == 0 else None, e=0.7)
     d = T.elite - T.llamas - 0.35                                                                    # debajo, la dominante: pide respuesta
     t = _t(d)

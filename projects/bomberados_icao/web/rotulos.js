@@ -85,7 +85,7 @@ export function makeRotulos(h) {
   // ---------------------------------------------------------------- 2 y 3 · el peso corre de 1 kg a 3.000 kg mientras cae y se estampa: 3 TONELADAS. Debajo del golpe del agua, nunca encima. Con «no es un error», su ✔
   const miles = n => (n >= 1000 ? Math.floor(n / 1000) + '.' + String(n % 1000).padStart(3, '0') : String(n));
   function toneladas(t) {
-    const t0 = T.caen - 0.02, ts = T.tres - 0.04, f = T.kilo2 - 0.22, x = 474, y = 1415; if (t < t0 || t > f) return;
+    const t0 = T.caen - 0.02, ts = T.tres - 0.04, f = T.kilo2 - 0.22, x = 474, y = 1345; if (t < t0 || t > f) return;
     if (t < ts) { const k = pr(t, t0 + 0.03, ts - t0 - 0.05), n = Math.max(1, Math.round(Math.pow(3000, k))); return suelta(x, y, miles(n) + ' KG', 168, { n: 'peso', a: sm(t0, t0 + 0.05, t), filo: AZUL, e: mx(0.8, 1, k) }); }
     const u = pr(t, ts, 0.15), px = cabe('3 TONELADAS', 210, 790), a = 1 - sm(f - 0.14, f, t), d = t - ts, k = Math.exp(-d * 11), bota = u < 1 ? mx(1.3, 1, u * u) : 1 - 0.05 * Math.sin((d - 0.15) * 34) * Math.exp(-(d - 0.15) * 13);
     if (d > 0.13 && d < 0.5) { const v = pr(d, 0.13, 0.37), W = ancho('3 TONELADAS', px); g.save(); g.globalAlpha = (1 - v) * 0.9; g.strokeStyle = '#fff'; g.lineWidth = 9 * (1 - v) + 1; g.translate(x, y); g.rotate(-0.045); rr(-W / 2 - 26 - 46 * eO(v), -px * 0.44 - 40 * eO(v), W + 52 + 92 * eO(v), px * 0.88 + 80 * eO(v), 30); g.stroke(); g.restore(); }
@@ -104,8 +104,8 @@ export function makeRotulos(h) {
     g.save(); g.lineJoin = g.lineCap = 'round'; const n = 6; for (let j = 0; j < n; j++) { const v = ((t - t0) * 0.75 + j / n) % 1, r = mx(0.3, 1, v) * R, al = a * sm(0, 0.12, v) * (1 - sm(0.72, 1, v)) * 0.66, L = []; if (al < 0.01) continue; const N = 84, am = 10 * fuerte; for (let k = 0; k <= N; k++) { const u = k / N - 0.5, b = ang + u * 1.05, z = (k % 2 ? 1 : -1) * am * (0.35 + 0.65 * Math.abs(Math.sin(k * 1.9 + j * 2.7 + Math.floor(t * 20) * 1.3))) * (1 - Math.pow(2 * Math.abs(u), 3)); L.push({ x: c.x + (r + z) * Math.cos(b), y: c.y + (r + z) * Math.sin(b) }); } camino(L); g.strokeStyle = velo(al); g.lineWidth = 3.2; g.stroke(); } g.restore();
   }
   function piloto(t) {
-    const t0 = T.pierde - 0.06, tl = TB.llegaKilo, t1 = T.es - 0.03, a = win(t, t0, t1, 0.06), q = a > 0.005 && ancla('heli', t); if (!q) return; const ok = pr(t, tl, 0.2), gx = ok > 0 && ok < 1 ? Math.max(0.05, Math.abs(1 - 2 * ok)) : 1, si = ok >= 0.5, x = 790, y = 540;
-    bocadillo(x, y, 218, 170, { x: cl(q.x, 700, 800), y: 380 }, { a, n: '¿?', rabo: 40, base: 30, aire: 0, r: 46, borde: NEGRO, fondo: relleno(si ? VERDE : ROJO, -85, 85), e: golpe(t, t0, 0.32, 0.3) * (1 + toque(t, tl + 0.08, 0.22)), dentro() { g.scale(gx, 1); if (si) marca(88, NEGRO, 0.24, pr(t, tl + 0.1, 0.18)); else txt('¿?', 0, 58, 164, '#FFFFFF', 400, 'center', 'Bebas'); } });
+    const t0 = T.pierde - 0.06, tl = TB.llegaKilo, t1 = T.es - 0.03, a = win(t, t0, t1, 0.06), q = a > 0.005 && ancla('heli', t); if (!q) return; const ok = pr(t, tl, 0.2), gx = ok > 0 && ok < 1 ? Math.max(0.05, Math.abs(1 - 2 * ok)) : 1, si = ok >= 0.5, x = cl(q.x + 285, 230, 790), y = cl(q.y + 290, 540, 850);
+    bocadillo(x, y, 218, 170, { x: x - 40, y: y - 160 }, { a, n: '¿?', rabo: 40, base: 30, aire: 0, r: 46, borde: NEGRO, fondo: relleno(si ? VERDE : ROJO, -85, 85), e: golpe(t, t0, 0.32, 0.3) * (1 + toque(t, tl + 0.08, 0.22)), dentro() { g.scale(gx, 1); if (si) marca(88, NEGRO, 0.24, pr(t, tl + 0.1, 0.18)); else txt('¿?', 0, 58, 164, '#FFFFFF', 400, 'center', 'Bebas'); } });
   }
   // ---------------------------------------------------------------- 6 · «Es el código ICAO»: qué es, debajo de las cuatro letras
   function icao(t) {
@@ -130,18 +130,18 @@ export function makeRotulos(h) {
   }
   // ---------------------------------------------------------------- 9 · «el más extendido a nivel internacional», entre los montes de las banderas y la tabla: ni unas ni otra se tapan
   function mundo(t) {
-    const t0 = T.mas - 0.02, t1 = T.iker - 0.18, a = win(t, t0, t1); const f = a > 0.005 && caja(PG.tabla[0]); if (!f) return; placa(540, Math.max(f.y0 - 112, 540), 'EL MÁS EXTENDIDO', 'a nivel internacional', { a, px: 116, ps: 44, col: ORO, e: golpe(t, t0) * (1 + toque(t, T.extendido, 0.06)) });
+    const t0 = T.mas - 0.02, t1 = T.iker - 0.40, a = win(t, t0, t1); const f = a > 0.005 && caja(PG.tabla[0]); if (!f) return; placa(540, Math.max(f.y0 - 165, 540), 'EL MÁS EXTENDIDO', 'a nivel internacional', { a, px: 116, ps: 44, col: ORO, e: golpe(t, t0) * (1 + toque(t, T.extendido, 0.06)) });
   }
   // ---------------------------------------------------------------- 10 · «Iker es…»: quién es Iker, y un aro en cada inicial al decir su palabra
   function iker(t) {
-    const t0 = T.iker + 0.1, t1 = T.y10 - 0.06, a = win(t, t0, t1), q = a > 0.005 && ancla('iker', t); if (q && q.y < 2600) { const v = a * sm(2600, 2300, q.y), px = 96, x = q.x + 300, y = cl(q.y - 70, 1200, Y1 - 75), w = ancho('IKER', px) + px, k = eO(pr(t, t0 + 0.05, 0.22)); cable({ x: x - w / 2, y }, { x: q.x + 34, y: q.y - 8 }, k, ORO, v); capsula(x, y, 'IKER', { a: v, px, col: ORO, e: golpe(t, t0) * (1 + toque(t, T.romeo + 0.3, 0.16)) }); }
+    const t0 = T.iker + 0.3, t1 = T.y10 - 0.06, a = win(t, t0, t1), q = a > 0.005 && ancla('iker', t); if (q && q.y < 1900) { const v = a * sm(1900, 1830, q.y), px = 96, x = q.x + 300, y = cl(q.y - 70, 1200, Y1 - 75), w = ancho('IKER', px) + px, k = eO(pr(t, t0 + 0.05, 0.22)); cable({ x: x - w / 2, y }, { x: q.x + 34, y: q.y - 8 }, k, ORO, v); capsula(x, y, 'IKER', { a: v, px, col: ORO, e: golpe(t, t0) * (1 + toque(t, T.romeo + 0.3, 0.16)) }); }
     [T.india, T.kilo3, T.echo, T.romeo].forEach((ti, i) => { const u = pr(t, ti - 0.02, 0.5); if (u <= 0 || u >= 1) return; const c = caja([PG.iker[i][0]]); if (c) aro(c.x, c.y, Math.max(c.w, c.h) * mx(0.42, 0.74, eO(u)), ORO, 13 * (1 - u) + 2, 1 - u * u); });
   }
   // ---------------------------------------------------------------- 11 · «Y tú, por radio… ¿cómo te llamas?»: te lo pregunta la emisora. Una casilla con el cursor parpadeando, esperándote; con «Comenta», la casilla es el botón
   function tuNombre(t) {
-    const t0 = T.tu - 0.06, t1 = T.bomberos + 0.25, a = win(t, t0, t1, 0.07, 0.16), q = a > 0.005 && ancla('radio', t); if (!q) return; const tc = T.comenta - 0.2, w = 410, H = 208, x = X1 - w / 2 - 8, y = Y1 - H / 2 - 8, b = pr(t, tc, 0.22), boton = b >= 0.5;
-    bocadillo(x, y, w, H, { x: q.x + 10, y: q.y }, { a, n: '¿TU NOMBRE?', rabo: 90, aire: 34, base: 24, r: 36, borde: NEGRO, e: golpe(t, t0, 0.34, 0.4) * (1 + toque(t, T.como, 0.09) + toque(t, T.comenta, 0.1)), dentro() {
-      txt('¿TU NOMBRE?', 0, -18, cabe('¿TU NOMBRE?', 110, w - 44), NEGRO, 400, 'center', 'Bebas'); g.translate(0, 49); const W = 366, h2 = 86; g.scale(1, b > 0 && b < 1 ? Math.max(0.05, Math.abs(1 - 2 * b)) : 1);
+    const t0 = T.tu - 0.06, t1 = T.elite, a = win(t, t0, t1, 0.07, 0.16), q = a > 0.005 && ancla('radio', t); if (!q) return; const tc = T.comenta - 0.2, w = 366, H = 186, x = X1 - w / 2 - 4, y = Y1 - H / 2 - 24, qc = ancla('iker', t) || q, b = pr(t, tc, 0.22), boton = b >= 0.5;
+    bocadillo(x, y, w, H, { x: qc.x + 32, y: qc.y + 14 }, { a, n: '¿TU NOMBRE?', rabo: 90, aire: 4, base: 22, r: 36, borde: NEGRO, e: golpe(t, t0, 0.34, 0.4) * (1 + toque(t, T.como, 0.09) + toque(t, T.comenta, 0.1)), dentro() {
+      g.scale(0.89, 0.89); txt('¿TU NOMBRE?', 0, -18, cabe('¿TU NOMBRE?', 110, 366), NEGRO, 400, 'center', 'Bebas'); g.translate(0, 49); const W = 366, h2 = 86; g.scale(1, b > 0 && b < 1 ? Math.max(0.05, Math.abs(1 - 2 * b)) : 1);
       if (!boton) { rr(-W / 2, -h2 / 2, W, h2, 16); g.fillStyle = '#FFFFFF'; g.fill(); g.strokeStyle = AZUL; g.lineWidth = 6; g.stroke(); if (((t - t0) % 0.56) < 0.34) { rr(-W / 2 + 24, -27, 8, 54, 4); g.fillStyle = NEGRO; g.fill(); } g.strokeStyle = 'rgba(11,13,16,0.3)'; g.lineWidth = 6; g.lineCap = 'round'; g.beginPath(); for (let i = 0; i < 5; i++) { g.moveTo(-W / 2 + 54 + i * 54, 24); g.lineTo(-W / 2 + 90 + i * 54, 24); } g.stroke(); }
       else { const e = 1 + latido(t, tc + 0.25, 0.5, 0.05); g.scale(e, e); rr(-W / 2, -h2 / 2, W, h2, 42); g.fillStyle = grad(-42, 42, ...TINTA[ORO]); g.fill(); g.strokeStyle = NEGRO; g.lineWidth = 6; g.stroke(); globo(-118, 2, 1.0, NEGRO, ORO); txt('COMENTA', 34, 28, 80, NEGRO, 400, 'center', 'Bebas'); }
     } });

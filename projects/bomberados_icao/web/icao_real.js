@@ -67,7 +67,7 @@ function update(t) {
   if (M.heli) { M.heli.G.visible = S.heliVisible(t); if (M.heli.G.visible) M.heli.set(t, S.heli(t)); }
   for (const n of ['monte', 'bosque', 'lejos', 'letras', 'camion', 'gente']) if (M[n]) M[n].set(t, cam);
   if (M.agua) { const e = S.agua(t); M.agua.G.visible = !!e; if (e) M.agua.set(t, e, cam); }
-  if (M.fuego) M.fuego.set(t, { focos: focos(t), humo: S.humo(t), pavesas: S.pavesas(t), viento: SIT.VIENTO }, cam);
+  if (M.fuego) M.fuego.set(t > T.nivel ? t - T.end : t, { focos: focos(t), humo: S.humo(t), pavesas: S.pavesas(t), viento: SIT.VIENTO }, cam);
 }
 function render3D(t) { update(t); renderer.render(scene, cam); }
 function proj(v) { const p = v.clone().project(cam); return { x: (p.x * 0.5 + 0.5) * W2, y: (-p.y * 0.5 + 0.5) * H2, ok: p.z < 1 && p.z > -1 }; }

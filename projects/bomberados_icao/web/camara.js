@@ -28,13 +28,14 @@ export function keysCamara(T, TB, S, V) {
   k(T.con + 0.45, [3.9, 4.8, 8.4], 50, he(T.con + 0.45), 585, 610);
   k(T.una + 0.1, [4.5, 3.3, 9.0], 50, IK, 290, 1245);
   k(T.pierde + 0.1, [4.35, 3.0, 8.7], 50, IK, 285, 1255);
-  k(T.no - 0.1, [3.7, 3.9, 7.7], 50, IK, 300, 1320);
+  k(T.palabra - 0.1, [4.2, 3.1, 8.5], 50, he(T.palabra - 0.1), 500, 520);                                               // KILO llega: el helicóptero no se sale del cuadro hasta que contesta
+  k(T.no + 0.12, [3.9, 3.9, 7.9], 50, he(T.no + 0.12), 450, 560);
   // 4 · por encima del cortado: ICAO
-  k(T.codigo - 0.05, [2.6, 7.6, 4.8], 51, [0, -12, -82], 600, 990);
-  arco(T.icao + 0.1, CAM.icao, 1.6, 1.4);
-  arco(T.reves + 0.1, CAM.icao, 0.9, 0.8);
-  arco(T.aviacion, CAM.icao, -0.9, 0);
-  arco(T.internacional + 0.6, CAM.icao, -3.2, 0.4);
+  k(T.codigo + 0.02, [2.5, 7.4, 4.6], 51, [0, -12, -82], 640, 985);
+  arco(T.icao + 0.1, CAM.icao, 4.5, 5);
+  arco(T.reves + 0.1, CAM.icao, 1.8, 2.4);
+  arco(T.aviacion, CAM.icao, -1.5, 0.6);
+  arco(T.internacional + 0.6, CAM.icao, -4.4, -0.4);
   // 5 · la tabla y, detrás, monte tras monte, el horizonte
   c(T.letra3 + 0.1, CAM.tabla, [-3.2, -2.6, -2.0]);
   c(T.palabra2 + 0.15, CAM.tabla, [-0.6, 0, 0]);

@@ -18,8 +18,8 @@ export function paginas(ancho, PAL) {
   P.tabla = PAL.map((w, i) => fila(T, ancho, w, i < 13 ? TABLA.xi : TABLA.xd, TABLA.y0 + (i % 13) * TABLA.paso, TABLA.alto, { inicial: 1 }));
   const U = base(CAM.tu); P.tabla2 = PAL.map((w, i) => fila(U, ancho, w, i < 13 ? 166 : 606, 494 + (i % 13) * 76, 49, { inicial: 1 }));                                             // «¿cómo te llamas?»: las 26, por encima de Iker
   P.icaoFila = fila(I, ancho, 'ICAO', 540, 1000, 262, { centro: true, tinta: 1 });
-  P.icaoCol = ['INTERNACIONAL', 'CIVIL', 'AVIACIÓN', 'ORGANIZACIÓN'].map((w, i) => { const y = 700 + i * 235, a = 150, b = 75; const g = fila(I, ancho, w[0], 66, y, a, { tinta: 1 }), wI = ancho(w[0], 1).total * a, r = fila(I, ancho, w.slice(1), 66 + wI + 12, y, b); return [...g, ...r]; });
+  P.icaoCol = ['INTERNACIONAL', 'CIVIL', 'AVIACIÓN', 'ORGANIZACIÓN'].map((w, i) => { const y = 700 + i * 235, a = 150, b = 71; const g = fila(I, ancho, w[0], 66, y, a, { tinta: 1 }), wI = ancho(w[0], 1).total * a, r = fila(I, ancho, w.slice(1), 66 + wI + (w[0] === 'A' ? -8 : 12), y, b); return [...g, ...r]; });
   P.iker = ['INDIA', 'KILO', 'ECHO', 'ROMEO'].map((w, i) => fila(K, ancho, w, 235, 600 + i * 180, 128, { inicial: 1 }));
-  P.oferta = [fila(O, ancho, 'ÉLITE BOMBEROS', 540, 590, 78, { centro: true }), fila(O, ancho, 'TODO EL TEMARIO', 540, 725, 74, { centro: true }), fila(O, ancho, '75 €', 540, 1130, 300, { centro: true, tinta: 1 })];
+  P.oferta = [[...fila(O, ancho, 'ÉLITE', 545, 610, 110, { centro: true }), ...fila(O, ancho, 'BOMBEROS', 545, 752, 110, { centro: true })], fila(O, ancho, 'TODO EL TEMARIO', 545, 878, 70, { centro: true }), fila(O, ancho, '75 €', 545, 1236, 300, { centro: true, tinta: 1 })];
   return P;
 }

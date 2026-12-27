@@ -284,7 +284,7 @@ export async function makeHelicoptero(THREE, R, { renderer, E, scene, orden = 17
     // la carga cuelga del gancho: bal[0] la lleva hacia +X, bal[1] hacia +Z
     p3.set(...GANCHO).applyMatrix4(H.matrix); const dir = V(Math.sin(bal[0]) * Math.cos(bal[1]), -Math.cos(bal[0]) * Math.cos(bal[1]), Math.sin(bal[1])).normalize(); C.position.copy(p3).addScaledVector(dir, eslinga); C.quaternion.setFromUnitVectors(ABAJO, dir).multiply(qY.setFromAxisAngle(V(0, 1, 0), giro)); C.updateMatrix(); C.updateMatrixWorld(true);
     const lc = Math.max(.05, eslinga - 1.2); CAB.scale.y = lc; CAB.position.y = 1.2 + lc / 2; CAB2.scale.y = lc + .3; CAB2.position.set(.06, 1.05 + lc / 2, .02); CAB2.rotation.z = -.02 / Math.max(1, lc) * 2;
-    uF.value = 1 - cl(pesa); uT.value = t; PESA.visible = pesa > 0; CUBO.visible = pesa < 1; VALV.position.y = -4.42 - .16 * cl(abre);
+    uF.value = 1 - cl(pesa); uT.value = t; PESA.visible = pesa > 0; CUBO.visible = pesa < 0.3; VALV.position.y = -4.42 - .16 * cl(abre);
     // gotas
     const T0 = .4, hay = pesa < 1 && (pesa > 0 || e.desde !== undefined), des = e.desde ?? uF.value * T0, gota = (i, p, v, r) => { const l = v.length(); qD.setFromUnitVectors(ABAJO, v.clone().multiplyScalar(1 / Math.max(l, 1e-4))); m4.compose(p, qD, V(r, r * (1.1 + Math.min(3.2, l * .5)), r)); GOT.setMatrixAt(i, m4); };
     let algo = false; for (let i = 0; i < NG; i++) { const s = SEM[i], a = hay ? des - s.f * T0 : -1; if (a <= 0 || a > 1.4) { GOT.setMatrixAt(i, CERO); continue; } algo = true; const v = s.v.clone().applyQuaternion(C.quaternion); gota(i, s.p.clone().applyMatrix4(C.matrix).addScaledVector(v, a).add(V(0, -4.9 * a * a, 0)), v.add(V(0, -9.8 * a, 0)), s.r * Math.min(1, a * 14)); }

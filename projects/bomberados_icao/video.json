@@ -28,7 +28,7 @@
  },
  "subs_palabras": 5,
  "subs_min": 0.35,
- "supermuestreo": 1,
+ "supermuestreo": 2,
  "calidad": {
   "crf": 18,
   "maxrate": "10M",
@@ -37,7 +37,7 @@
  "mezcla": {
   "sfx": 0.85,
   "ganancia": 0.8,
-  "limite": 0.794
+  "limite": 0.785
  },
  "cues": {
   "piden": [
