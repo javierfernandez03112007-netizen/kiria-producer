@@ -17,9 +17,9 @@ renderer.domElement.style.zIndex = 1; document.body.appendChild(renderer.domElem
 const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(50, W2 / H2, 0.9, 14000); scene.add(cam); scene.background = new THREE.Color(0.32, 0.52, 0.86);
 // MUNDO: todo lo que se cae en el vacío (suelo, planta, tubería, camión, explosión, polvo, letras). El bombero, las estrellas y el cielo van aparte, en la escena
 const MUNDO = new THREE.Group(); MUNDO.name = 'mundo'; scene.add(MUNDO);
-const FUERA = new Set(['heroe', 'vacio']);
+const FUERA = new Set(['heroe', 'companera', 'vacio']);
 
-const MODULOS = { campo: ['./campo.js', 'makeCampo'], terraza: ['./terraza.js', 'makeTerraza'], planta: ['./planta.js', 'makePlanta'], bola: ['./bola.js', 'makeBola'], tubo: ['./tubo.js', 'makeTubo'], heroe: ['./heroe.js', 'makeHeroe'], onda: ['./onda.js', 'makeOnda'], letras: ['./letras.js', 'makeLetras'], vacio: ['./vacio.js', 'makeVacio'] };
+const MODULOS = { campo: ['./campo.js', 'makeCampo'], terraza: ['./terraza.js', 'makeTerraza'], planta: ['./planta.js', 'makePlanta'], bola: ['./bola.js', 'makeBola'], tubo: ['./tubo.js', 'makeTubo'], heroe: ['./heroe.js', 'makeHeroe'], companera: ['./companera.js', 'makeCompanera'], conductor: ['./conductor.js', 'makeConductor'], onda: ['./onda.js', 'makeOnda'], letras: ['./letras.js', 'makeLetras'], vacio: ['./vacio.js', 'makeVacio'] };
 const SOLO = window.SOLO === undefined ? null : window.SOLO === 'todo' ? Object.keys(MODULOS).concat('rotulos') : String(window.SOLO).split(',').filter(Boolean);
 const M = {}, coste = {}; let E, T = {}, S = null, KEYS = [], LIN = null, ROT = null, RH, LFU = null, ENV0 = 0.62, SOL0 = 1;
 async function build() {
@@ -60,6 +60,7 @@ function decorado() {
 function P(n, t) {
   const { HEROE: H, MANO, D, LLANO, DEPOSITO: DP, hT, yTubo, LETRAS: L, CAMION: C } = SIT, e = S.edad(t);
   if (['cabeza', 'boca', 'mano', 'cuerpo'].includes(n)) { const a = M.heroe && M.heroe.ancla && M.heroe.ancla(n, t); if (a) return V(...a); const f = 0.55 * S.flota(t); return n === 'cabeza' ? V(H.x, 1.92 + f, H.z) : n === 'boca' ? V(H.x - 0.12, 1.58 + f, H.z) : n === 'mano' ? V(MANO.x, MANO.y + f, MANO.z) : V(H.x, 1.2 + f, H.z); }
+  if (n === 'amiga' || n === 'amigaCara') { const a = M.companera && M.companera.ancla && M.companera.ancla(n, t); return a ? V(...a) : V(SIT.COMPA.x, 1.78 + 0.5 * S.flota(t), SIT.COMPA.z); }                          // la compañera: encima del casco · la cara
   if (n === 'tubo') return V(4, yTubo(4), 0); if (n === 'tuboLejos') return V(300, yTubo(300), 0);
   if (n === 'pulso') { const u = S.pulso(t); if (!u) return null; const x = mx(D, MANO.x, u.p); return V(x, yTubo(x), 0); }
   if (n === 'deposito') return V(DP.x, DP.y, DP.z);

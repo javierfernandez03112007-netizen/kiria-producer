@@ -5,6 +5,24 @@ Reel de Bomberados (1080 × 1920, 60 fps, 34,3 s). Ficha de Adrián, VIERNES 1, 
 Tiene que parecer VÍDEO REAL grabado por un dron, de día y con sol, no un catálogo 3D ni un videojuego.
 **La idea** (una sola): revienta un depósito a su espalda y él sigue silbando, porque el sonido aún viene de camino. Por la tubería de acero le llega 15 veces antes; por el vacío, nunca.
 
+## 0. CAMBIO DE DIRECCIÓN (27 dic, 19:05 UTC) — lo ha pedido Javi: «como antes, con personajes reales, y que sea cinematográfico»
+**Manda sobre lo de abajo.** Dos cambios para todos:
+
+**A · LUZ DE CINE.** `luz.js` ya está cambiada: última hora de la tarde, sol BAJO y dorado (19°) que entra por la derecha y un poco por detrás del dron, sombras larguísimas, sombra azulada, y un acabado de colorista metido en el mapeo de tonos.
+- **La dirección del sol se lee de `E.dir` y su color de `E.sol.color`. Nadie la escribe a mano.** Ahora es [−0,496, 0,327, 0,804]: 1 m de alto echa 2,9 m de sombra hacia (+0,53, −0,85). Lo que esté COCIDO con el sol de antes (−0,498, 0,742, 0,449) se vuelve a cocer: árboles, sombras del mapa, sierras, luz del humo.
+- Todo ShaderMaterial propio que pinte algo opaco o luminoso acaba con `#include <tonemapping_fragment>` y `#include <colorspace_fragment>`: así lleva el mismo acabado que lo demás.
+- Colores: luces doradas, sombras hacia el azul verdoso. Nada blanco puro al sol salvo el fuego, el cielo no es azul de mediodía.
+- **campo**: hora dorada de verdad: cielo que va de crema y melocotón en el horizonte a un azul profundo arriba, cúmulos con el lado derecho encendido en oro y la panza malva; calima dorada que separa los planos del fondo; sombras largas de árboles, lindes, casas y lomas cruzando los campos (es lo que hace espectacular el plano desde 410 m), y sombras de nubes grandes. · **terraza**: hierba con el filo al sol y motas de pelusa flotando a contraluz cerca del dron. · **planta/bola**: humo con el lado derecho dorado y el izquierdo azul oscuro. · **onda**: el polvo se enciende con el sol bajo. · **letras**: el sol les da de lado (cos ≈ 0,5 en la cara): que la cara siga siendo lo más vivo del cuadro, con sombra larguísima. · **tubo**: reflejo dorado a lo largo del lomo; la tira de sombra pintada, hacia donde cae ahora. · **vacío**: luz dura de lado, como en el espacio.
+
+**B · MÁS PERSONAS: ÉL YA NO ESTÁ SOLO.** Son tres bomberos y actúan:
+- **ÉL** (`heroe.js`, `SIT.HEROE`): silba y no se entera.
+- **LA COMPAÑERA** (`companera.js`, `SIT.COMPA`): está al borde, al otro lado de la tubería, y LO VE. En el fotograma 0 está a la derecha del cuadro (x 834–1.082 px, cabeza en y ≈ 690–800), más pequeña que él, de espaldas, con las manos subiendo a la cabeza delante de la bola de fuego. Se queda sin habla, le mira a él, señala la explosión, y en `T.el2` echa a correr hacia él junto a la tubería. Le toca el hombro izquierdo (el de la derecha de la imagen) por encima de la tubería en `TB.bum − 0,55`; él empieza a volverse hacia ella, aún silbando… y ¡BUM! Los dos se llevan el susto de su vida.
+- **EL CONDUCTOR** (`conductor.js`, `SIT.CONDUCTOR`): veterano, junto a la boca de llenado del camión. Se le ve en la subida (6,3–7,3 s) y en la pregunta (20,3–26,9 s).
+- En el vacío flotan los dos: él delante, a la izquierda, grande, gritando a cámara; ella detrás y a la derecha, más pequeña, dando vueltas y gritándole a él con las manos de bocina. No se oye nada. Su silueta puede pasar por delante del fogonazo.
+- En la pregunta, ella se ha quedado junto a él (`SIT.COMPA.llega`): miran el hongo, se miran, miran al dron.
+- El tiempo de la gente es **`S.cuento(t)`** (segundos que «lleva pasado»: hacia atrás al rebobinar, lento a cámara lenta).
+- **heroe**: cambios: (1) `TB.bum − 0,55`: nota los toques en el hombro izquierdo y gira la cabeza hacia ella (a su izquierda), con los morros aún silbando; el ¡BUM! le pilla así. (2) En la pregunta, comparte miradas con ella (está a su izquierda, al otro lado de la tubería). · **rotulos**: anclas nuevas `P('amiga', t)` (encima de su casco) y `P('amigaCara', t)`: ningún rótulo encima de ella. · **terraza**: nada donde pisan: `SIT.COMPA`, su pasillo de carrera (z 0,2–0,75, x 0,3–5,3) y `SIT.CONDUCTOR` (radio 0,6 m). · **tubo**: soportes que no pisen ese pasillo (nada más allá de |z| 0,2).
+
 ## 1. Qué se ve (los tiempos cuelgan de la voz: `S.T` y `S.TB`)
 | Frase | Lo que pasa |
 |---|---|

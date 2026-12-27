@@ -1,0 +1,2 @@
+// la altura del páramo y la ladera, para paramo.py: node paramo.mjs salida.f32   (1360 × 1360, 0,5 m; x de −430 a 250, z de −340 a 340) + borde y falda de cada z
+import fs from 'fs'; const { hT, BORDE, FALDA } = await import('../../sitios.js'); const N = 1360, a = new Float32Array(N * N + 2 * N); for (let j = 0; j < N; j++) { const z = -340 + (j + .5) / 2; for (let i = 0; i < N; i++) a[j * N + i] = hT(-430 + (i + .5) / 2, z); a[N * N + j] = BORDE(z); a[N * N + N + j] = FALDA(z); } fs.writeFileSync(process.argv[2], Buffer.from(a.buffer));

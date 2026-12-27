@@ -55,6 +55,9 @@ export function makeEstado(T) {
   S.edad = t => { for (const [a, b, u, v, r] of TR) if (t >= a && t < b) { const k = (t - a) / (b - a); return mx(u, v, r ? k * k * (3 - 2 * k) : k); } return NO; };
   S.vuelta = t => (t < TB.fin1 ? 1 : t < TB.fin2 ? 2 : t < TB.fin3 ? 3 : t < TB.vacio ? 4 : t < T.end - E0 ? 5 : 1);                                   // cuál de las veces es
   S.rebobina = t => { for (const [a, b, , , r] of TR) if (r && t >= a && t < b) return Math.sin(Math.PI * (t - a) / (b - a)); return 0; };             // 0–1: el tiempo va hacia atrás (para el rótulo «◀◀», el polvo que se recoge…)
+  // EL CUENTO de la gente (la compañera, el conductor): cuántos segundos «lleva pasado» para ellos. En la primera vuelta, t; al rebobinar, hacia atrás; en cada vuelta vuelve a empezar (a cámara lenta, lento).
+  // Así ella está en el borde, ve el fogonazo y reacciona igual cada vez que se repite. En la quinta (la pregunta) no sale de aquí: va con T y TB
+  S.cuento = t => { const e = S.edad(t); return e < 0 ? 0 : Math.max(0, e - (S.vuelta(t) === 1 ? E0 : 0)); };
   // el SONIDO por el aire: radio del frente (m) con centro en el depósito; 2.040 = le llega. En la primera vuelta la edad lleva 0,2 s de ventaja y el sonido no
   S.frente = t => Math.max(0, VA * (S.edad(t) - (S.vuelta(t) === 1 ? E0 : 0)));
   S.frenteA = t => (S.frente(t) > 1 ? 1 : 0) * (1 - sm(D + 40, D + 420, S.frente(t)));                                                                   // cuánto se ve (se apaga después de pasarle por encima)

@@ -25,6 +25,10 @@ export function hT(x, z) {
 // ------------------------------------------------------------------ EL BOMBERO, de cara al dron (mira a −X), con la mano IZQUIERDA (+Z, a la derecha de la imagen) apoyada encima de la tubería
 export const HEROE = { x: 0.10, z: -0.50, yaw: -90 };                                            // yaw 0 mira a +Z, 90 a +X, −90 a −X (al dron)
 export const MANO = { x: 0.06, y: 1.11, z: 0.0 };                                                // donde apoya la palma: el lomo de la tubería
+// LA COMPAÑERA, que sí lo ha visto: al borde del páramo, al otro lado de la tubería, mirando a la llanura (+X); luego corre a avisarle hasta LLEGA, a su lado (la tubería entre los dos)
+export const COMPA = { x: 5.0, z: 0.42, yaw: 90, llega: { x: 0.45, z: 0.42 } };
+// EL CONDUCTOR del camión, junto a la boca de llenado (−3,2 · 0,95 · −2,78), de cara al costado (−Z)
+export const CONDUCTOR = { x: -2.45, z: -2.15, yaw: 180 };
 // LA TUBERÍA de acero (DN 200, franjas rojas): empieza en la columna del hidrante, junto a él, y va recta por z = 0, a 1 m del suelo (baja la ladera con ella) hasta el pie del depósito
 export const TUBO = { r: 0.11, x0: -0.46, x1: D - 10, alto: 1.0, apoyo: 6 };                      // radio · principio · final · altura del eje sobre el suelo · un soporte cada tantos metros
 export const yTubo = x => hT(x, 0) + TUBO.alto;
