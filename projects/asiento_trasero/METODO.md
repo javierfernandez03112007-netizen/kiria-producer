@@ -103,6 +103,8 @@ Los ficheros llevan `2A` para no pisar los de la B. **Todo de una vez: `bash hac
 - **Ángulos del espejo, de 0 a 360** (`hacia` en `linea2A.py`): al pasar de 170° a −177° la mirada daba la vuelta larga, cruzaba las huellas y el espejo se quedaba negro cuatro fotogramas. El control de saltos no lo cantó:
   ahora `comprobar2A.py negro` busca trozos de imagen que se quedan en negro y vuelven.
 - **Voz sin pausas**: si Javi enlaza dos frases, `ajustar_voz.py` saca el final de cada una del silencio de verdad (antes lo apuntaba medio segundo tarde y los golpes llegaban a destiempo). Probado con ruido y con su voz del capítulo B.
+- **Las gotas respetan la voz** (`goteo` en `sonido2A.py`): la que cae mientras se dice una palabra suena a la mitad; con el ritmo de Javi una tapaba el segundo «Nadie» (4 dB de margen; ahora, 7 o más en las 33 frases).
+  Por eso `comprobar2A.py voz` se pasa SIEMPRE con la voz de verdad: con los tiempos de ensayo no salía.
 - **Memoria**: cada `montar2A.py` ocupa ≈ 2,8 GB: nunca más de cuatro a la vez (con siete, el sistema mató uno).
 - **Esperas sin fin (dos veces)**: el montaje esperaba fotogramas de la luneta y dibujos de la pantalla que nunca se calculan, y se quedó una hora y cuarto parado sin decir nada. Ahora solo espera lo que de verdad se calcula, se rinde a los
   dos minutos con «FALTA …», `hacer2A.sh` cuenta los trozos y siempre acaba escribiendo «FIN 0» o «FIN 1». Si se corta: `SEGUIR=1 bash hacer2A.sh [--ensayo]` sigue con lo que falte.

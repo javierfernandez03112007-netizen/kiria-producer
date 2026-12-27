@@ -73,9 +73,9 @@ def sucesos():
 
 def goteo():
     """Lo que no puede ser: gotas dentro. Cada una, su «plic» en el cuero mojado, con un eco que no es de este coche."""
-    o = np.zeros((N, 2)); f = (760., 980., 640., 1130.)
+    o = np.zeros((N, 2)); f = (760., 980., 640., 1130.); encima = lambda t: any(S[k] - .03 < t < E[k] - .02 for k in range(1, NL + 1))          # la que cae mientras se habla, más floja
     for i, (t, p) in enumerate(D['gotas']):
-        n = int(.12 * SR); q = np.arange(n) / SR; tap = lp(ruido(n), 420) * np.exp(-q / .010) * 1.5 + bp(ruido(n), 900, 5200, 1) * np.exp(-q / .005) * .5; x = gota(f[p] * rng.uniform(.94, 1.07)); x = np.concatenate([x, np.zeros(max(0, n - len(x)))])[:n] + tap * .55; poner(o, eco(x, 1.3, .42, 4200, 260), t + D['tcae'], .62 if i < 4 else .46, .42 if p != 2 else .15)
+        n = int(.12 * SR); q = np.arange(n) / SR; tap = lp(ruido(n), 420) * np.exp(-q / .010) * 1.5 + bp(ruido(n), 900, 5200, 1) * np.exp(-q / .005) * .5; x = gota(f[p] * rng.uniform(.94, 1.07)); x = np.concatenate([x, np.zeros(max(0, n - len(x)))])[:n] + tap * .55; poner(o, eco(x, 1.3, .42, 4200, 260), t + D['tcae'], (.62 if i < 4 else .46) * (.55 if i > 1 and encima(t + D['tcae']) else 1.), .42 if p != 2 else .15)
     t, k = L3 + .9, 0                                        # y sigue, más despacio, mientras miras la pantalla
     while t < S[20] - .2: poner(o, eco(gota(f[k % 4]), 1.3, .5, 3000, 260), t, .16, .5); t += rng.uniform(.9, 1.5); k += 1
     for t in (E[31] + .06, E[33] + .28, E[33] + .62): poner(o, eco(gota(f[0] * rng.uniform(.95, 1.05)), 1.5, .45, 4200, 260), t, .34, .5)
