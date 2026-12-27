@@ -1228,6 +1228,28 @@ Serie animada para TikTok e Instagram: un mar gigante que crece con los seguidor
 - Miniatura del episodio 001: «10 SEGUIDORES = 1 BARCO», el barco huyendo de la Niebla (`web/laminas.sh`, `miniatura_episodio_001`; la parte 3:4 del centro es la que se ve en el perfil).
 
 ## Próximas ideas
+- **27-12-2026 · tema del siguiente vídeo, ABIERTO.** Javi rechazó «La boda de las IA» («Eso no me gusta, algo que llame la atención a día de hoy, cosas que
+  estén pasando a nivel tecnológico, informático, ambiental, político, innovador, redes…») y pidió más casos. Lección: enseñar varios temas reales y
+  esperar a que elija ANTES de escribir guion o modelar. El robot de porcelana y `engine/web/acabado.js` (kit de las 12 técnicas, sin probar) se guardan.
+  Casos ofrecidos, ninguno usado antes en el canal (contrastar otra vez al escribir el guion):
+  1. **El dedo** (17-12): la UE multa a TikTok con 1.910 M€ por diseño adictivo (scroll infinito); plan antes de acabar mayo de 2027; TikTok recurre.
+     ec.europa.eu/commission/presscorner/detail/en/ip_26_2854 · xataka.com (multa TikTok 1.910)
+  2. **El peluche** (18-12): un panda de peluche con IA explicó dónde hay cuchillos y cómo encender cerillas (pruebas de PIRG con adultos, no con niños de
+     verdad; los filtros fallaban más en charlas de hasta 40 min). Amazon y Walmart lo retiran; eBay prohíbe. pirg.org/edfund/resources/trouble-in-toyland-2026
+  3. **El camión** (9-12, contado el 17-12): robo de chips de Nvidia de unos 200 M$ (estimación de la policía) y persecución en California; 2 detenidos.
+     aljazeera.com/news/2026/12/17/california-police-recover-200m-in-stolen-nvidia-chips-in-freeway-chase
+  4. **El bigote**: un niño de 12 años se pintó un bigote y el control de edad le dio 15 (Internet Matters, Reino Unido, mayo de 2026) + Australia un año
+     después (4,7 M de cuentas cerradas; el 81 % sigue dentro) + Italia (<13, Senado 16-12, aún sin aplicar) + Chile (<14, en el Senado).
+     techcrunch.com/2026/05/06/… · aljazeera.com/news/2026/12/9/one-year-on-has-australias-social-media-ban-for-under-16s-worked
+  5. **Voyager 1**: 24 días sin datos (14-11 a 8-12); arreglada reiniciando un ordenador de los 70 a un día luz; el 22-12 vuelve a mandar ciencia.
+     science.nasa.gov/blogs/voyager/2026/12/22/…
+  6. **El Niño**: el más fuerte desde 1950 (OMM); pico hacia enero de 2027; Ecuador, Paraguay, Bolivia y Argentina con inundaciones.
+     wmo.int/media/news/exceptional-el-nino-nears-its-peak-impacts-will-persist-2027
+  7. **La película en la cabeza** (10-12): Meta reconstruye vídeo, sonido y diálogo desde una resonancia (4 voluntarios; dato de Meta, sin comprobar fuera).
+  8. **El coche sin volante ni pedales** (23-12): primer Cybercab entregado a un particular en Austin; solo circula en zonas aprobadas.
+  9. **Adiós al móvil barato** (12-12): Samsung haría 26 M de móviles menos en 2027, casi todos Galaxy A (prensa coreana, sin confirmar por Samsung).
+  10. **La medusa que vuelve a ser bebé** (10-12, revista Cell). También en la mesa: 50.000 robots que casi no trabajan (FT, 25-12), 255 coches ardiendo por
+     una ola en Gijón (20-12; según el puerto eran híbridos, Maldita.es) y las gafas con cámara prohibidas en Países Bajos (24-12).
 -3. **Serie de miedo e intriga por capítulos (Javi, 25-12-2026: «más temeroso, que dé miedo e intriga, mucha intriga… una serie de x capítulos que enganchen
    mucho mucho»)**. Tres propuestas (elige él); 5 capítulos de 35–45 s, uno por noche, cada uno acaba en el susto sin resolver y el siguiente empieza donde acabó
    (unidos = una película de ≈ 3 min sin cortes); cada capítulo se entiende solo y esconde una pista. Primero se hace el 1; si le gusta, los otros antes de subir.
