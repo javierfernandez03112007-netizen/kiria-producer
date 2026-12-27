@@ -12,8 +12,9 @@ export const fbm = (x, y, n = 4) => { let s = 0, a = .5, t = 0; for (let k = 0; 
 
 // ───────── formas ─────────
 // Color: '#rrggbb' fijo, o 'A' (color del barco o pared), 'B' (franja o tejado), 'F0' 'F1' 'F2' (bandera de la región). tono: multiplica.
+// mat 21 arte: pegatina a todo color (rótulos, grafitis, ojos…) del atlas de arte.js; `marco: [u0, v0, u1, v1]` dice qué trozo.
 // mat: 0 mate · 1 cristal · 2 luz · 3 hojas · 4 pintura con brillo · 5 tablas · 6 tejas · 7 ladrillo · 8 chapa ondulada · 9 tela · 10 paja · 11 plancha con remaches · 12 nieve · 13 nube · 14 número pintado · 15 piedra · 16 cuerda · 17 agua que cae
-export const MAT = { mate: 0, cristal: 1, luz: 2, hoja: 3, brillo: 4, tabla: 5, teja: 6, ladrillo: 7, chapa: 8, tela: 9, paja: 10, plancha: 11, nieve: 12, nube: 13, numero: 14, piedra: 15, cuerda: 16, cascada: 17, terreno: 20 };
+export const MAT = { mate: 0, cristal: 1, luz: 2, hoja: 3, brillo: 4, tabla: 5, teja: 6, ladrillo: 7, chapa: 8, tela: 9, paja: 10, plancha: 11, nieve: 12, nube: 13, numero: 14, piedra: 15, cuerda: 16, cascada: 17, terreno: 20, arte: 21 };
 const MASC = { A: 1, B: 2, F0: 3, F1: 4, F2: 5 }, _p = new THREE.Vector3(), _q = new THREE.Quaternion(), _s = new THREE.Vector3(), _e = new THREE.Euler();
 export const M4 = (x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0, sx = 1, sy = sx, sz = sx) => new THREE.Matrix4().compose(_p.set(x, y, z), _q.setFromEuler(_e.set(rx, ry, rz, 'YXZ')), _s.set(sx, sy, sz));
 export class Pieza {
@@ -44,7 +45,7 @@ export class Pieza {
   barra(a, b, r, col, o = {}) { const A = new THREE.Vector3(...a), B = new THREE.Vector3(...b), l = A.distanceTo(B), g = new THREE.CylinderGeometry(o.r1 ?? r, r, l, o.n || 6); g.translate(0, l / 2, 0); g.applyQuaternion(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), B.sub(A).normalize())); g.translate(...a); return this.geo(g, col, { uv: [TAU * r, l], ...o }); }
   /** vela, bandera u otra lámina: función (u,v) → [x,y,z]; dos caras */
   lamina(f, nu, nv, col, o = {}) {
-    const P = [], U = [], I = [], g = new THREE.BufferGeometry(), W = nu + 1; for (let j = 0; j <= nv; j++) for (let i = 0; i <= nu; i++) { P.push(...f(i / nu, j / nv)); U.push(i / nu * (o.lu || 1), j / nv * (o.lv || 1)); } for (let j = 0; j < nv; j++) for (let i = 0; i < nu; i++) { const a = j * W + i; I.push(a, a + 1, a + W + 1, a, a + W + 1, a + W); }
+    const P = [], U = [], I = [], g = new THREE.BufferGeometry(), W = nu + 1; for (let j = 0; j <= nv; j++) for (let i = 0; i <= nu; i++) { P.push(...f(i / nu, j / nv)); o.marco ? U.push(lerp(o.marco[0], o.marco[2], i / nu), lerp(o.marco[1], o.marco[3], j / nv)) : U.push(i / nu * (o.lu || 1), j / nv * (o.lv || 1)); } for (let j = 0; j < nv; j++) for (let i = 0; i < nu; i++) { const a = j * W + i; I.push(a, a + 1, a + W + 1, a, a + W + 1, a + W); }
     g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(U, 2)); g.setIndex(I); if (o.facetas) { const h = g.toNonIndexed(); h.computeVertexNormals(); return this.geo(h, col, o); } g.computeVertexNormals(); return this.geo(g, col, o);
   }
   fin() { const g = new THREE.BufferGeometry(), a = (k, L, n) => g.setAttribute(k, new THREE.Float32BufferAttribute(L, n)); a('position', this.p, 3); a('normal', this.n, 3); a('uv', this.u, 2); a('color', this.c, 3); a('dat', this.d, 4); g.setIndex(this.i); g.computeBoundingSphere(); return g; }
@@ -64,7 +65,7 @@ export const AMBIENTES = {
 // ───────── sombreadores ─────────
 export const U = {
   uT: { value: 0 }, uVivo: { value: .12 }, uPinta: { value: 99 }, uSol: { value: new THREE.Vector3(-.5, .75, .4).normalize() }, uLuz: { value: new THREE.Vector3() }, uSom: { value: new THREE.Vector3() }, uRel: { value: new THREE.Vector3() }, uNiebla: { value: new THREE.Vector4() }, uNoche: { value: 0 }, uOjo: { value: new THREE.Vector3() }, uMapa: { value: 0 }, uPx: { value: 1 }, uFlash: { value: 0 },
-  tSombra: { value: null }, uLuzM: { value: new THREE.Matrix4() }, uSomR: { value: 1 / 4096 }, uEspejo: { value: 0 }, tNum: { value: null }, uBand: { value: Array.from({ length: 18 }, () => new THREE.Vector3()) }, uTie: { value: Array.from({ length: 48 }, () => new THREE.Vector3()) }, uCima: { value: new Float32Array(8).fill(99) }, uNub: { value: [0, 1, 2].map(() => new THREE.Vector3()) },
+  tSombra: { value: null }, uLuzM: { value: new THREE.Matrix4() }, uSomR: { value: 1 / 4096 }, uEspejo: { value: 0 }, tNum: { value: null }, tArte: { value: null }, uBand: { value: Array.from({ length: 18 }, () => new THREE.Vector3()) }, uTie: { value: Array.from({ length: 48 }, () => new THREE.Vector3()) }, uCima: { value: new Float32Array(8).fill(99) }, uNub: { value: [0, 1, 2].map(() => new THREE.Vector3()) },
   tCampo: { value: null }, uCampo: { value: new THREE.Vector4(0, 0, 1, 1) }, uCen: { value: Array.from({ length: 6 }, () => new THREE.Vector4()) }, uAgua: { value: Array.from({ length: 18 }, () => new THREE.Vector3()) }, tEspuma: { value: null }, uEsp: { value: new THREE.Vector4(0, 0, 1, 1) }, tReflejo: { value: null }, uHayRef: { value: 0 }, uRes: { value: new THREE.Vector2(1, 1) }, uOla: { value: .35 }, uSolW: { value: new THREE.Vector4() }, uPlan: { value: 0 },
 };
 const COMUN = /* glsl */`
@@ -98,7 +99,7 @@ out vec3 vC, vW, vN, vNv; out vec2 vU; out vec4 vX; flat out vec4 vD; flat out v
 `;
 const FRAG = /* glsl */`
 in vec3 vC, vW, vN, vNv; in vec2 vU; in vec4 vX; flat in vec4 vD; flat in vec4 vI; flat in float vId; flat in float vF; in vec3 vLo; layout(location = 0) out vec4 oC; layout(location = 1) out vec4 oG;
-uniform sampler2D tNum; uniform vec3 uTie[48], uNub[3]; uniform float uCima[8];
+uniform sampler2D tNum, tArte; uniform vec3 uTie[48], uNub[3]; uniform float uCima[8];
 float raya(float x, float paso, float an){ float q = fwidth(x), d = abs(fract(x / paso) - .5) * paso; return (1. - smoothstep(paso * .5 - an - q, paso * .5 - an + q * .2, paso * .5 - (paso * .5 - d))) ; }
 float junta(float x, float paso, float an){ float q = fwidth(x), d = min(fract(x / paso), 1. - fract(x / paso)) * paso; return (1. - smoothstep(an, an + q * 1.2, d)) * clamp(1.6 - q * 3.5 / paso, 0., 1.); }
 void main(){
@@ -121,6 +122,7 @@ void main(){
   else if (mt == 11) { float j = max(junta(u.x, 1.7, .02), junta(u.y, 1.25, .02)); vec2 r = abs(vec2(fract(u.x / 1.7 * 5.) - .5, fract(u.y / 1.25) - .12)); c *= 1. - .28 * j; br = .45; }
   else if (mt == 12) { c = mix(c, vec3(1.), step(.93, h1(floor(vW.xz * 2.2))) * .4); }
   else if (mt == 14) { vec2 e = fwidth(vU); float n = vI.y; int k = int(floor(vU.x * 7.)); float x = fract(vU.x * 7.); int d = k == 0 || (k == 1 && n < 99999.5) ? 10 : k == 2 && n < 9999.5 ? 11 : int(mod(floor(n / pow(10., float(6 - k)) + .0001), 10.)); vec2 gu = vec2(vU.x * 7. / 12., vU.y); vec4 t = textureGrad(tNum, vec2((float(d) + clamp(x, .03, .97)) / 12., vU.y), dFdx(gu), dFdy(gu)); if (t.r < .5) discard; li = 0.; }
+  else if (mt == 21) { vec4 t = texture(tArte, vU); if (t.a < .5) discard; c = t.rgb / max(t.a, .01); li = 0.; }
   else if (mt == 15) { float f = floor(u.y / .62), x = u.x / 1.15 + h1(vec2(f, 7.)) * .9; c *= mix(.90, 1.09, h1(vec2(floor(x), f))); c *= 1. - .30 * max(junta(u.y, .62, .03), junta(x * 1.15, 1.15, .03)); }
   else if (mt == 16) { c *= 1. - .3 * junta(u.x + u.y * .8, .22, .03); }
   else if (mt == 17) { float s = vn(vec2(u.x * 2.4, u.y * .35 + uT * 2.2)); c = mix(c, vec3(1.), smoothstep(.55, .62, s)); em = .25; li = .25; }
