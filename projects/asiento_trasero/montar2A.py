@@ -89,7 +89,7 @@ def central(*a):
     f = AHORA[0]; t = f / FPS; el = en('preg', f); pr = en('preg2', f); b = None
     if el > .001 or t < S[4] - .16: b = _central(*a)
     if el < .999 and t >= S[4] - .16 and pr < .999: d = dib(int(round(f))); b = d if b is None or el <= .001 else b * el + d * (1 - el)
-    if pr > .001: q = P2.pregunta2(1., en('pa', f), en('pb', f), en('pbr', f)); k = suave(pr); b = q if pr >= .999 or b is None else b * (1 - k) + q * k
+    if pr > .001: k = suave(min(1., 2.2 * pr)); q = P2.pregunta2(suave(max(0., 2 * pr - 1)), en('pa', f), en('pb', f), en('pbr', f)); b = q if pr >= .999 or b is None else b * (1 - k) + q * k          # primero se apaga el dibujo: dos letreros nunca a la vez
     return b
 PT.central = central
 

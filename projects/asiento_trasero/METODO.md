@@ -105,6 +105,8 @@ Los ficheros llevan `2A` para no pisar los de la B. **Todo de una vez: `bash hac
 - **Voz sin pausas**: si Javi enlaza dos frases, `ajustar_voz.py` saca el final de cada una del silencio de verdad (antes lo apuntaba medio segundo tarde y los golpes llegaban a destiempo). Probado con ruido y con su voz del capítulo B.
 - **Las gotas respetan la voz** (`goteo` en `sonido2A.py`): la que cae mientras se dice una palabra suena a la mitad; con el ritmo de Javi una tapaba el segundo «Nadie» (4 dB de margen; ahora, 7 o más en las 33 frases).
   Por eso `comprobar2A.py voz` se pasa SIEMPRE con la voz de verdad: con los tiempos de ensayo no salía.
+- **Con la voz de Javi (27-12)**: 54,2 s de voz, 59,65 s de vídeo (1790 fotogramas). Tiempos de `hacer2A.sh`: voz y ventanas 43 s · capturas 535 s · montaje 950 s · grabación ≈ 140 s. Mientras se monta se revisan los trozos ya hechos
+  (`comprobar2A.py saltos|negro f0 f1`, con `nice`), así al acabar solo queda mirar los subtítulos y entregar.
 - **Memoria**: cada `montar2A.py` ocupa ≈ 2,8 GB: nunca más de cuatro a la vez (con siete, el sistema mató uno).
 - **Esperas sin fin (dos veces)**: el montaje esperaba fotogramas de la luneta y dibujos de la pantalla que nunca se calculan, y se quedó una hora y cuarto parado sin decir nada. Ahora solo espera lo que de verdad se calcula, se rinde a los
   dos minutos con «FALTA …», `hacer2A.sh` cuenta los trozos y siempre acaba escribiendo «FIN 0» o «FIN 1». Si se corta: `SEGUIR=1 bash hacer2A.sh [--ensayo]` sigue con lo que falte.

@@ -1240,7 +1240,8 @@ Serie animada para TikTok e Instagram: un mar gigante que crece con los seguidor
    (vistas y movimientos, cada luz por separado), camino de la cámara en `camino2.py`, huellas en `huellas.py`, la pantalla que dibuja a las personas en `blender/ui2.py` + `pantallas2.py`.
    👤 **Javi, 26-12: «Pon sonidos de terror de vez en cuando algo que de intriga sonidos tipicos»** → norma para toda la serie: `projects/asiento_trasero/terror.py` (puerta que chirría, piano, caja de música, violines, susurro,
    tarareo, trueno, viento…), unos once por vídeo, cada uno pegado a lo que pasa y sin tapar la voz.
-   👤 **Javi, 26-12 (noche): «La gente ha pedido hacer el capítulo 2 en base a la respuesta A»** → capítulo 2 nuevo, **«El túnel»**, todo dentro del coche y en marcha (`voz/cap2A.txt`, plan en `guion.txt`; falta su MP3). El de la B
+   👤 **Javi, 26-12 (noche): «La gente ha pedido hacer el capítulo 2 en base a la respuesta A»** → capítulo 2 nuevo, **«El túnel»**, todo dentro del coche y en marcha (`voz/cap2A.txt`, plan en `guion.txt`). **Hecho el 27-12 sobre su voz** (59,7 s, `out/asiento_trasero_2A.mp4`; se rehace con `bash hacer2A.sh voz.mp3`; unos 30 min) y acaba en
+   «¿Qué hacemos? A · Nos giramos · B · Apagamos la pantalla». **El capítulo 3 ya está escrito para las dos respuestas** (`voz/cap3A.txt`, `voz/cap3B.txt`): falta que Javi diga cuál gana y mande su voz y la de mujer (`voz/mujer.txt`). El de la B
    (`asiento_trasero_2.mp4`) queda sin publicar, como extra del final. Luces del túnel: `blender/tunel.py`.
    - **«Asiento trasero» (recomendada)**: la chica de la curva, contada por los sensores de un coche. **Primera persona: la cámara son los ojos del que conduce**
      (sin actor, sin cortes, casi todo en 3D gratis; coche sin marca). Verdad de fondo: Lucía murió en esa curva en 2016 y esa noche intenta que pares. Reloj del coche 03:09 → 03:33.
