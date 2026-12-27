@@ -63,7 +63,7 @@ export async function makeCoreo(THREE, R, { renderer, E, scene, S, T, SIT, M, KE
       w.forEach((l, j) => {
         let al = pr(t, t0 + j * 0.016, 0.50); if (j === 0 && vuela >= 0) al = t < TB.tabla - 0.02 + 0.46 ? 0 : 1; if (al <= 0) return;
         // las cuatro de IKER van a su renglón en pequeño (así ninguna espera donde aterriza otra) y cada una crece al decirla
-        if (m >= 0) { const b = PG.iker[m][j], o = PG.iker[m][0], CH = 0.44, k = pr(t, cae0 + 0.20 + m * 0.05 + j * 0.01, 0.42), g = k < 1 ? CH : mx(CH, 1, bk(pr(t, TN[m] - 0.22 + j * 0.02, 0.36), 1.2)), c = { ...b, p: mix(o.p, b.p, g), alto: b.alto * g }; if (m === 2 && k < 1) { const f = 1 - pr(t, cae0 + j * 0.005, 0.26), r = pr(t, cae0 + 0.62 + j * 0.01, 0.30); if (f > 0) L.push({ ...l, alza: Math.min(al, f) }); else if (r > 0) L.push({ ...c, alza: r }); return; } L.push(k < 1 ? (k > 0 ? { ...viaja(l, c, k, { vueltas: 0, alto: c.alto * 1.2, carril: 0 }), luz: 0.15 } : { ...l, alza: al }) : { ...c, luz: 0.12 + 0.78 * late(t, TN[m] + 0.02, 0.7) }); return; }
+        if (m >= 0) { const b = PG.iker[m][j], o = PG.iker[m][0], CH = 0.44, k = pr(t, cae0 + 0.20 + m * 0.05 + j * 0.01, 0.42), g = k < 1 ? CH : mx(CH, 1, bk(pr(t, TN[m] - 0.25 + (w.length - 1 - j) * 0.012, 0.36), 1.2)), c = { ...b, p: mix(o.p, b.p, g), alto: b.alto * g }; if (m === 2 && k < 1) { const f = 1 - pr(t, cae0 + j * 0.005, 0.26), r = pr(t, cae0 + 0.62 + j * 0.01, 0.30); if (f > 0) L.push({ ...l, alza: Math.min(al, f) }); else if (r > 0) L.push({ ...c, alza: r }); return; } L.push(k < 1 ? (k > 0 ? { ...viaja(l, c, k, { vueltas: 0, alto: c.alto * 1.2, carril: 0 }), luz: 0.15 } : { ...l, alza: al }) : { ...c, luz: 0.12 + 0.78 * late(t, TN[m] + 0.02, 0.7) }); return; }
         al = Math.min(al, 1 - pr(t, cae0 - 0.06 + (i < 13 ? 12 - i : 25 - i) * 0.010 + j * 0.005, 0.26)); if (al > 0) L.push({ ...l, alza: al, luz: brillo });
       });
     });
@@ -78,7 +78,7 @@ export async function makeCoreo(THREE, R, { renderer, E, scene, S, T, SIT, M, KE
       });
     });
     // ------------------------------------------------ 11 · la oferta
-    if (t > TB.oferta) { const x0 = T.mandaselo - 0.08, fuera = (l, n) => 1 - pr(t, x0 + n * 0.004, 0.4);
+    if (t > TB.oferta) { const x0 = T.mandaselo - 0.08, fuera = (l, n) => 1 - pr(t, x0 + n * 0.004, 0.5);
       T2.forEach(a => { const b = VAN.get(a); if (!b) return; const w = PG.tabla2.findIndex(g => g.includes(a)), j = PG.tabla2[w].indexOf(a), z0 = TB.oferta + 0.05 * h1(w * 7 + j); if (pr(t, z0, 0.58) >= 1) { const al = fuera(b, OF1.indexOf(b)); if (al > 0) L.push({ ...b, alza: al, luz: 0.2 }); } });
       for (const l of NACEN) { const al = Math.min(pr(t, TB.oferta + 0.2, 0.45), fuera(l, 0)); if (al > 0) L.push({ ...l, alza: al, luz: 0.2 }); }
       vis(PG.oferta[1]).forEach((l, n) => { const al = Math.min(pr(t, T.todo - 0.30 + n * 0.022, 0.46), fuera(l, n)); if (al > 0) L.push({ ...l, alza: al, luz: 0.15 }); });
