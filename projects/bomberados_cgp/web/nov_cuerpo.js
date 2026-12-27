@@ -28,10 +28,13 @@ export function makeCuerpo(THREE, R) {
   const HUE = s => ['clavicle', 'shoulder01', 'upperarm01', 'upperarm02', 'lowerarm01', 'lowerarm02', 'wrist'].map(n => `${n}.${s}`).concat([1, 2, 3, 4, 5].flatMap(f => [1, 2, 3].map(j => `finger${f}-${j}.${s}`)));
   const HB = { L: HUE('L'), R: HUE('R') }, sg = s => (s === 'L' ? 1 : -1), alt = P => P.info.H / 1.79;
   const UA = s => [`upperarm01.${s}`, `upperarm02.${s}`], LA = s => [`lowerarm01.${s}`, `lowerarm02.${s}`];
+  // la muñeca no gira sobre el eje del antebrazo: lo hace el antebrazo (casi todo el giro, dentro de la manga). La mano queda donde estaba; el guante deja de estrangularse
+  const EJA = {}, alivia = (P, s) => { const nW = `wrist.${s}`, nA = `lowerarm02.${s}`, u = EJA[s + P.info.H] ||= P.rest[nW].h.clone().sub(P.rest[nA].h).normalize(), q = P.bone[nW].quaternion, w = 2 * Math.atan2(q.x * u.x + q.y * u.y + q.z * u.z, q.w), tw = Math.atan2(Math.sin(w), Math.cos(w)); (P.giroM ||= {})[s] = tw;
+    if (Math.abs(tw) < 1e-4) return; const Q = P._qCuerpo(nW); P.bone[nA].quaternion.multiply(new THREE.Quaternion().setFromAxisAngle(u, tw * 0.86)); P._fijarQ(nW, Q); };
   function brazo(P, s, capas) {                                   // capas [[peso, función(P, s)], …]: cada una tapa a las de antes con su peso
-    let i0 = 0; capas.forEach((c, i) => { if (c[0] >= 1) i0 = i; }); capas[i0][1](P, s);
+    let i0 = 0; capas.forEach((c, i) => { if (c[0] >= 1) i0 = i; }); capas[i0][1](P, s); alivia(P, s);
     for (let i = i0 + 1; i < capas.length; i++) { const k = capas[i][0]; if (k <= 0.001) continue;
-      const a = HB[s].map(n => P.bone[n].quaternion.clone()); for (const n of HB[s]) P.bone[n].quaternion.identity(); capas[i][1](P, s);
+      const a = HB[s].map(n => P.bone[n].quaternion.clone()); for (const n of HB[s]) P.bone[n].quaternion.identity(); capas[i][1](P, s); alivia(P, s);
       HB[s].forEach((n, j) => { const b = P.bone[n].quaternion.clone(); P.bone[n].quaternion.copy(a[j]).slerp(b, k); }); }
   }
   // hacia dónde mira: [giro, inclinación] respecto al pecho, con los límites de un cuello con casco y máscara

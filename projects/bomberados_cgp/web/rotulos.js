@@ -64,9 +64,9 @@ export function makeRotulos(h) {
   }
   // ---------------------------------------------------------------- 2 · lo que tiene en la mano: el NEUTRO. Y lo ha quitado el primero
   function neutro(t) {
-    const t1 = T.sin3 - 0.03, q = t > T.primero2 - 0.1 && t < t1 && ancla('novatoPieza', t); if (!q) return; const px = 138, w = ancho('EL NEUTRO', px) + px * 0.8, x = cl(q.x + 60 + w / 2, 44 + w / 2, 940 - w / 2), y = cl(q.y + 210, 1180, 1500);
+    const t1 = T.sin3 - 0.03, q = t > T.primero2 - 0.1 && t < t1 && ancla('novatoPieza', t); if (!q) return; const px = 138, w = ancho('EL NEUTRO', px) + px * 0.8, x = cl(q.x + 60 + w / 2, 44 + w / 2, 940 - w / 2), y = cl(q.y + 210, 1180, 1462);
     capsula(x, y, 'EL NEUTRO', { a: win(t, T.neutro - 0.12, t1), px, col: AZUL, lleno: true, alto: 1.2, e: golpe(t, T.neutro - 0.12) * (1 + toque(t, T.neutro + 0.5, 0.05)), pico: { x: q.x + 6, y: q.y + 58, base: 30 } });
-    capsula(x, y + 138, 'EL PRIMERO', { n: 'el primero', a: win(t, T.primero2 - 0.03, t1), px: 84, col: ROJO, icw: 1.0, ic: p => aspa(p * 0.30, eO(pr(t, T.primero2 + 0.05, 0.2))), e: golpe(t, T.primero2 - 0.03) });
+    capsula(x, y + 141, 'EL PRIMERO', { n: 'el primero', a: win(t, T.primero2 - 0.03, t1), px: 84, col: ROJO, icw: 1.0, ic: p => aspa(p * 0.30, eO(pr(t, T.primero2 + 0.05, 0.2))), e: golpe(t, T.primero2 - 0.03) });
   }
   // ---------------------------------------------------------------- 3 · el contador de voltios, colgado de la lámpara: 230 … 400
   function voltios(t) {
@@ -110,9 +110,9 @@ export function makeRotulos(h) {
   // ---------------------------------------------------------------- 8 · la pregunta: las cuatro letras sobre sus piezas laten SIEMPRE las cuatro a la vez. Ni una pista: si la luz salta de una en una, alguna cae en «¿cuál pones PRIMERO?» (y era la N); y COMENTA, en blanco, que el azul es el neutro
   function pregunta(t) {
     const t1 = T.marca - 0.06; if (t < TB.letras8 - 0.1 || t > t1) return; const O = h.SIT.ORDEN, paso = 0.44, ph = (t - TB.pregunta) / paso, on = t > TB.pregunta + 0.30 ? (ph - Math.floor(ph) < 0.55 ? 1 : 0) : 0;
-    O.forEach((L, i) => { const u0 = TB.letras8 + 0.07 * i, a = win(t, u0, TB.vuelve - 0.06, 0.06, 0.12), q = a > 0.005 && ancla('pieza_' + L, t); if (!q) return; const col = L === 'N' ? AZUL : ORO, m = ppm('pieza_' + L, t); ficha(q.x, q.y + 0.345 * m, Math.min(112, 0.165 * m), L, col, { a, on, e: golpe(t, u0) * (1 + 0.08 * on * (1 - cl((ph - Math.floor(ph)) / 0.55))), n: 'pieza ' + L }); });
+    O.forEach((L, i) => { const u0 = TB.letras8 + 0.07 * i, a = win(t, u0, TB.vuelve - 0.06, 0.06, 0.12), q = a > 0.005 && ancla('pieza_' + L, t); if (!q) return; const col = L === 'N' ? AZUL : ORO, m = ppm('pieza_' + L, t); ficha(q.x, q.y + 0.345 * m, Math.min(112, 0.165 * m), L, col, { a: a * (1 - sm(1590, 1660, q.y + 0.345 * m)), on, e: golpe(t, u0) * (1 + 0.08 * on * (1 - cl((ph - Math.floor(ph)) / 0.55))), n: 'pieza ' + L }); });
     const tq = TB.pregunta, a = win(t, tq, t1), px = 114, s1 = '¿CUÁL PONES', s2 = 'PRIMERO?', w = Math.max(ancho(s1, px), ancho(s2, px * 1.5)) + 90, H = px * 2.75, y = 594; if (a > 0.005) { reg('pregunta', 540, y, w, H); pinta(540, y, golpe(t, tq) * (1 + toque(t, T.primero8, 0.07)), a, () => { rr(-w / 2 - 6, -H / 2 - 6, w + 12, H + 12, 40); sombra(28, 10); g.fillStyle = FILO; g.fill(); nada(); rr(-w / 2, -H / 2, w, H, 34); g.fillStyle = relleno(BLANCO, -H / 2, H / 2); g.fill(); canto(w, H, 34); txt(s1, 0, -H / 2 + px * 1.05, px, NEGRO); txt(s2, 0, H / 2 - px * 0.34, px * 1.5, '#D8231B'); }); }
-    const tc = TB.comenta; capsula(540, 832, 'COMENTA', { a: win(t, tc, t1, 0.05, 0.12), px: 108, col: BLANCO, lleno: true, alto: 1.2, icw: 1.2, ic: p => { g.translate(0, p * 0.02); globo(p / 74, NEGRO, BLANCO); }, e: golpe(t, tc, 0.3, 0.4) * (1 + toque(t, T.comenta + 0.38, 0.07)) });
+    const tc = TB.comenta; capsula(540, 826, 'COMENTA', { a: win(t, tc, t1, 0.05, 0.12), px: 100, col: BLANCO, lleno: true, alto: 1.2, icw: 1.2, ic: p => { g.translate(0, p * 0.02); globo(p / 74, NEGRO, BLANCO); }, e: golpe(t, tc, 0.3, 0.4) * (1 + toque(t, T.comenta + 0.38, 0.07)) });
   }
   // ---------------------------------------------------------------- 10 · ¡mándaselo!: el avión de papel acompaña a la chispa que vuelve a la primera casa
   function manda(t) {

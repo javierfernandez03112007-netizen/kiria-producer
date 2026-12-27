@@ -67,11 +67,14 @@ export function makeEstado(T) {
     if (t >= TB.vuelve) { const y = CASA.bajo + CASA.planta * (f - 1), k = pr(t, TB.vuelve, TB.tejado - TB.vuelve) * (CASA.bajo + CASA.planta * CASA.n + 1); return k > y + 0.4 * h1(c + f * 3) * 3 ? 230 : 0; }        // la luz que sube
     return t < [TB.qR, TB.qS, TB.qT][c] ? 230 : 0;
   };
+  // sin neutro la luz no se está quieta: cada ventana de la casa A pega su tirón (se hunde y salta 0,13 s) cada segundo y pico, cada una a su aire: el peligro se ve sin sonido y nunca parpadea la fachada entera a la vez
+  S.tiron = (c, f, q) => { const p = 1.05 + 0.40 * h1(c * 11 + f * 5), u = (q + 12 + 1.9 * h1(c * 3 + f * 7)) % p; return u < 0.055 ? 0.30 : u < 0.09 ? 1.3 : u < 0.13 ? 0.55 : 1; };
   // la lámpara de cada piso: { k: cuánta luz da (1 = normal; flujo ≈ (V/230)^3,4, con tope 6), blanco: 0 cálida … 1 blanca, rota }
   S.lampara = (casa, c, f, t) => {
     const v = S.volt(casa, c, f, t); let rota = false;
     if (casa === 'A') { const q = S.cuentoA(t); if (c === 2 && f === 2) rota = t >= TB.pum && t < TB.limpia; else if (c !== 1 && q !== null) { const tr = S.traca(c, f); rota = q > tr[2] + tr[4] * (NB - 1) + 1.15 + 1.6 * h1(c * 5 + f * 11); } }
-    const k = rota ? 0 : Math.min(6, Math.pow(Math.max(0, v) / 230, 3.4)); return { k, blanco: sm(245, 340, v), rota, v };
+    let k = rota ? 0 : Math.min(6, Math.pow(Math.max(0, v) / 230, 3.4)); if (casa === 'A' && c !== 1 && !(c === 2 && f === 2) && k > 1.5) k *= S.tiron(c, f, S.cuentoA(t));
+    return { k, blanco: sm(245, 340, v), rota, v };
   };
   // el fogonazo blanco que ilumina la calle en la casa A (0–1): lo que dan las ventanas de más y cada bombilla que revienta. Para la luz que les cae encima a él y a la acera
   S.fogonazo = t => { const q = S.cuentoA(t); if (q === null) return 0; let v = 0; for (const e of S.estallidos) { const a = q - e.t; if (a >= 0 && a < 0.4) v += Math.exp(-a / 0.07); } return Math.min(1, 0.42 * v); };
@@ -87,7 +90,7 @@ export function makeEstado(T) {
   const tubo = (t, t0) => { const a = t - t0; if (a < 0) return 0; if (a > 0.26) return 1; return a < 0.05 ? 0.85 : a < 0.10 ? 0.15 : a < 0.15 ? 1 : a < 0.19 ? 0.4 : 1; }, fin = t => 1;
   S.letra = (i, t) => tubo(t, TB.marca + i * 0.035);
   // el neón del precio amaga con encenderse mientras se habla de la adicción: tres intentos, cada vez más fuertes, y arranca de verdad con la voz. S.amagos: [instante, fuerza]
-  S.amagos = [[T.estudiar + 0.40, 0.20], [mx(T.estudiar, T.adiccion, 0.80), 0.32], [T.adiccion + 0.32, 0.48]];
+  S.amagos = [[T.estudiar + 0.40, 0.045], [mx(T.estudiar, T.adiccion, 0.80), 0.10], [T.adiccion + 0.32, 0.24]];
   const amago = t => { let v = 0; for (const [t0, k] of S.amagos) { const a = t - t0; if (a < 0 || a > 0.40) continue; v = Math.max(v, k * (a < 0.05 ? 1 : a < 0.09 ? 0.12 : a < 0.15 ? 0.75 : a < 0.20 ? 0.08 : 0.5 * Math.exp(-(a - 0.20) / 0.05))); } return v; };
   S.letrero = t => ({ marca: tubo(t, TB.marca + 0.32), lema: tubo(t, TB.lema), precio: Math.max(tubo(t, TB.precio), amago(t)), mes: tubo(t, TB.precio + 0.22) * (1 + (t > TB.mes ? 0.9 * Math.exp(-(t - TB.mes) / 0.16) : 0)) });      // AL MES se enciende con el precio (la oferta entera se lee casi 2 s) y da un destello al decirse
   S.cruza = t => (t < TB.cruza0 ? -1 : pr(t, TB.cruza0, TB.cruza1 - TB.cruza0));                                             // la chispa que corre por la guirnalda de la placita: 0 en B … 1 en A (−1: nada)
