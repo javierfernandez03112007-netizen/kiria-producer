@@ -1,0 +1,25 @@
+«ABAJO CORTAN LA LUZ» — el neutro en la CGP, de Adrián (Notion «SABADO 2», 43ed785b-2d75-8017-89e3-ce40ca424093, VIDEO 1).
+Molde de los virales («¿Serie o paralelo?» y «Este incendio tiene cabeza, cola… ¡y dedos!»; Javi, 24 dic): gancho con una contradicción de peligro que se
+ve entera, frases cortas señalando (primero pasa, luego se nombra), pregunta que contesta cualquiera al final y cierre con la venta de BOMBERADOS.
+Contenido: la ficha entera (pregunta de examen, fases R, S y T antes que el neutro, a la izquierda en la CGP, nace en el centro de transformación) + UN porqué
+nuestro con su fuente (sin neutro, a un piso le pueden entrar hasta 400 voltios). Datos en FUENTES.md. ≈ 161 sílabas (≈ 33 s).
+Guion elegido el 27 dic entre 13 ganchos; lo han leído la calle, un opositor, el profesor y quien comprueba los datos en el BOE.
+
+Voz: Danny (Relatable, Expressive and Warm, español peninsular) · Modelo: Eleven v3 · Estabilidad: Natural
+Pega el bloque ENTERO, DESDE LA PRIMERA LÍNEA, TAL CUAL. Lo que va entre corchetes no se lee; las MAYÚSCULAS son énfasis.
+Saca 2 o 3 tomas y mándamelas. Comprueba que la toma tiene la PRIMERA y la ÚLTIMA frase, y que se oyen las tres letras: erre, ese y te.
+
+----- COPIAR DESDE AQUÍ (Eleven v3) -----
+[urgent, alarmed] ¡Abajo CORTAN la luz… y arriba REVIENTAN las bombillas!
+[confident, pointing] Han quitado PRIMERO el NEUTRO.
+[alarmed, clear] Sin él… a un piso de doscientos TREINTA voltios le pueden entrar hasta CUATROCIENTOS.
+[confident, clear] Pregunta de EXAMEN: primero se quitan las FASES. Erre… ese… y te.
+[confident, pointing] Y el NEUTRO… siempre el ÚLTIMO.
+[clear, pointing] En esta caja, la ce ge pe, va a la IZQUIERDA de las fases.
+[intrigued, clear] Y nace AQUÍ: en el centro de TRANSFORMACIÓN.
+[challenging] Y para VOLVER a dar la luz… ¿cuál pones PRIMERO? [playful] ¡Comenta!
+[excited, proud] ¡BOMBERADOS! Que estudiar sea tu mayor ADICCIÓN. Por once noventa al mes.
+[excited] ¡MÁNDASELO a quien oposite contigo!
+----- HASTA AQUÍ -----
+
+Si usas Multilingual v2, pega el mismo texto sin lo que va entre corchetes.
