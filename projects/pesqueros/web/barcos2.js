@@ -4,11 +4,7 @@ import { BARCOS, casco, ventana, ojo, flotador, rueda, barandilla, bandera, caja
 import { COSAS, GENTE, persona } from './piezas.js'; import { AR } from './arte.js';
 const BL = '#FBF7EC', CR = '#F3E6CB', MA = '#C98A4B', MO = '#8A5A33', OS = '#39465C', NE = '#2A3142', RO = '#D8402F', NA = '#FF8A1F', AM = '#FFC629', CV = '#8FDDF2', AC = '#B4C0CF', TI = '#1E2436';
 /** ficha de presentación: los números salen del registro (1–5 por seguidores, 6 y 7 por likes) */
-export const SIETE = [
-  { id: 1, tipo: 'thor', nombre: 'Thor', clase: 'Pesquero', casco: '#2B57A6', franja: '#FFC629', region: 'tormentas' }, { id: 2, tipo: 'sunny', nombre: 'Thousand Sunny', clase: 'Velero', casco: '#14A79B', franja: '#FFD23F', region: 'central' },
-  { id: 3, tipo: 'salada', nombre: 'Agua Salada', clase: 'Barco de excursión', casco: '#FF6F61', franja: '#FFD23F', region: 'paraiso' }, { id: 4, tipo: 'seismares', nombre: 'Seis Mares', clase: 'Submarino', casco: '#31427F', franja: '#FF3D8B', region: 'desconocido' },
-  { id: 5, tipo: 'tiburon', nombre: 'El Tiburón', clase: 'Barco de guerra', casco: '#61789A', franja: '#E5392F', region: 'tormentas' }, { id: 6, tipo: 'titanic', nombre: 'Titanic', clase: 'Transatlántico', casco: '#232838', franja: '#E39A35', region: 'norte' },
-  { id: 7, tipo: 'mareastrum', nombre: 'Mareastrum', clase: 'Voraz 505 Cabin', casco: '#1E6FE0', franja: '#FFC629', region: 'central' }];
+export { SIETE } from './siete.js';
 const pega = (g, f, k, nu = 10, nv = 4, o = {}) => g.lamina(f, nu, nv, '#FFFFFF', { mat: MAT.arte, marco: AR[k], ...o });
 /** pegatina en los dos costados, centrada en tc (popa 0 → proa 1), entre s0 y s1 (flotación 0 → borda 1); asp = ancho / alto del dibujo */
 const rotula = (g, h, L, k, tc, s0, s1, asp, sal = .06) => { const an = (s1 - s0) * h.top(tc) * asp * .94 / L, a = tc - an / 2, b = tc + an / 2; for (const l of [1, -1]) pega(g, (u, v) => { const t = l > 0 ? lerp(a, b, u) : lerp(b, a, u), p = h.sup(t, lerp(s0, s1, v), l); return [p[0], p[1], p[2] + l * sal]; }, k, 16, 3, { id: 40 }); };

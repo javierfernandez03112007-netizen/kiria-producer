@@ -4,7 +4,8 @@ const N = 2048, AL = 2560, Z = { thor: [0, 0, 620, 230], sunny: [620, 0, 1000, 2
 /** trozo del lienzo en coordenadas de textura */
 export const AR = Object.fromEntries(Object.entries(Z).map(([k, [x, y, w, h]]) => [k, [x / N, 1 - (y + h) / AL, (x + w) / N, 1 - y / AL]]));
 const T = '#101A38', TAU = Math.PI * 2;
-/** casilla del nombre i (0 a 87) */
+for (let n = 1; n <= 8; n++) AR['n' + n] = [((n - 1) * 256 + 36) / N, 1 - 2558 / AL, ((n - 1) * 256 + 220) / N, 1 - 2374 / AL];
+/** casilla del nombre i (0 a 55; debajo van los números 1–8) */
 export const casilla = i => { const x = i % 8 * 256, y = 2052 + Math.floor(i / 8) * 46; return [(x + 1) / N, 1 - (y + 45) / AL, (x + 255) / N, 1 - (y + 1) / AL]; };
 /** nombres: lista de textos para los letreros de la gente (llegan de fuera al dibujar; nunca se guardan aquí) */
 export async function arte(nombres = []) {
@@ -50,6 +51,7 @@ export async function arte(nombres = []) {
   });
   en('vacio', (w, h) => { x.fillStyle = '#E8B877'; x.fillRect(0, 0, w, h); x.strokeStyle = '#B97F43'; x.lineWidth = 4; for (const y of [22, 46, 74, 101]) { x.beginPath(); for (let i = 0; i <= 40; i++) x.lineTo(i / 40 * w, y + Math.sin(i * .5 + y) * 4); x.stroke(); } letra('MAR VACÍO', w / 2, h * .80, 104, w - 44, [['#FFF6DC', 20]], '#A32018', { esp: .02 }); });
   en('tesoro', (w, h) => { tira('M24,24L106,106M106,24L24,106', null, T, 38); tira('M24,24L106,106M106,24L24,106', null, '#E5392F', 24); });
+  for (let n = 1; n <= 8; n++) { x.save(); x.translate((n - 1) * 256 + 128, 2466); x.fillStyle = '#22314A'; x.beginPath(); x.arc(0, 0, 91, 0, TAU); x.fill(); x.font = '150px Rotulo'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.lineWidth = 16; x.strokeStyle = '#0E1630'; x.strokeText(n, 0, 8); x.fillStyle = '#FFFDF4'; x.fillText(n, 0, 8); x.restore(); }
   nombres.forEach(([t, k], i) => { const X = i % 8 * 256, Y = 2052 + Math.floor(i / 8) * 46; x.save(); x.beginPath(); x.rect(X, Y, 256, 46); x.clip(); x.fillStyle = k; x.fillRect(X, Y, 256, 46); x.fillStyle = '#FFFDF4'; x.fillRect(X + 5, Y + 5, 246, 36); x.font = '700 31px Texto'; const w = x.measureText(t).width, s = Math.min(1, 236 / w); x.translate(X + 128, Y + 23 + 10.5 * Math.max(s, .8)); x.scale(s, Math.max(s, .8)); x.fillStyle = T; x.fillText(t, 0, 0); x.restore(); });
   const t = new THREE.CanvasTexture(c); t.minFilter = THREE.LinearMipmapLinearFilter; t.colorSpace = THREE.NoColorSpace; t.anisotropy = 8; U.tArte.value = t; window.lienzoArte = c; return t;
 }
