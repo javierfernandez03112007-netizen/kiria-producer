@@ -650,6 +650,14 @@ def sfx_track(path):
         t = seg(0.05)
         x = modos(0.05, [(2100 + 90 * (i % 3), 1, 0.004), (3900, 0.5, 0.0025)], 350 + i, 0.0004, 0.5) + 0.5 * np.sin(PI2 * 420 * t) * np.exp(-t / 0.006) * cl(t / 0.0006)
         put(pan(x, -0.55), TB.movil + u, -38.5, "golpes", "toques en la pantalla" if i == 0 else None)
+    for i, u in enumerate((28.046, 28.266, 28.696, 29.476, 29.646, 30.156, 30.596, 30.746, 31.385)):   # los de ella (TOQUES en web/companera.js): uñas más ligeras, a la derecha
+        t = seg(0.04)
+        x = modos(0.04, [(2700 + 110 * (i % 3), 1, 0.003), (4700, 0.5, 0.002)], 370 + i, 0.0004, 0.5) + 0.35 * np.sin(PI2 * 520 * t) * np.exp(-t / 0.005) * cl(t / 0.0006)
+        put(pan(x, 0.5), u, -39.5, "golpes", "toques de ella" if i == 0 else None)
+    for i, u in enumerate((28.146, 28.546, 28.946, 29.806, 30.146, 30.546, 30.886, 31.36)):   # y los de él (web/heroe.js), con el guante puesto: más sordos, en el centro
+        t = seg(0.05)
+        x = modos(0.05, [(1500 + 80 * (i % 3), 1, 0.004), (2600, 0.35, 0.002)], 390 + i, 0.0006, 0.4) + 0.7 * np.sin(PI2 * 300 * t) * np.exp(-t / 0.008) * cl(t / 0.0008)
+        put(pan(x, -0.1), u, -40, "golpes", "toques de él" if i == 0 else None)
     x = np.zeros((int(0.9 * SR), 2))
     for i, (m, a) in enumerate(((91, 0.8), (98, 1.0))):
         pega_l(x, pan(modos(0.7, [(hz(m), 1, 0.16), (hz(m + 12), 0.35, 0.09), (hz(m) * 2.76, 0.10, 0.03)], 360 + i, 0.002), 0.45), 0.085 * i, a)
@@ -659,6 +667,7 @@ def sfx_track(path):
     u = t / d
     x = barrido(d, 520 * 9 ** (u ** 0.8), 0.8, 365) * (np.sin(np.pi * u ** 0.55) ** 1.4)[:, None] + est(0.16 * np.sin(PI2 * np.cumsum(620 * 2.4 ** u) / SR) * np.exp(-t / 0.10) * cl(t / 0.002))
     put(x * np.stack([cl(1.15 - 0.6 * u), cl(0.55 + 0.6 * u)], 1), TB.envia, -21.5, "medio", "el avión sale del móvil", fo=0.03)
+    put(x[::-1] * np.linspace(1, 0.4, len(x))[:, None], T.contigo + 0.04, -28.0, "medio", "el avión se va volando", fo=0.05)
 
     # ============================================================ 10 · LOS REBOBINADOS: lo que acaba de sonar, hacia atrás y deprisa, y un trago de aire que termina en seco
     todo = sum(pista[k] for k in ("golpes", "tono", "medio", "libre", "aire", "silbido"))
@@ -697,6 +706,11 @@ def sfx_track(path):
         pista[k] *= (dB(sin + (con - sin) * sig) * calla)[:, None]
     # tras el ¡bum! no queda un pájaro hasta que se rebobina
     pista["pajaros"] *= (1 - sm(TB.bum - 0.002, TB.bum + 0.004, ts) * (1 - sm(TB.fin1 - 0.05, TB.fin1 + 0.05, ts)))[:, None]
+    # EL DATO DEL AIRE: en un móvil (nada por debajo de 380 Hz) el viento del dron y las seis notas de los anillos tapaban «va a 340» (comprobado transcribiendo la mezcla sin graves): ahí se apartan más
+    k340 = sm(T.n340 - 0.32, T.n340 - 0.14, ts) * (1 - sm(T.segundo + 0.32, T.segundo + 0.55, ts))
+    pista["aire"] *= dB(-9.0 * k340)[:, None]
+    pista["tono"] *= dB(-6.5 * k340)[:, None]
+    pista["medio"] *= dB(-5.0 * k340)[:, None]
     # LA VOZ MANDA: cada 10 ms se comparan los efectos con la voz, en sonoridad y en su banda; lo que se acerca, cede. «libre» tiene más manga ancha y solo un instante
     f = np.fft.rfftfreq(NF, 1 / SR)
     suelo = sm(17, 30, f)[:, None]                                                                     # por debajo de 25 Hz nadie oye nada y se come el techo
@@ -736,6 +750,10 @@ def sfx_track(path):
     vp = np.maximum.reduceat(np.abs(voz), np.arange(0, NF, 48))
     vp = np.max([np.roll(vp, j) for j in range(-12, 13)], 0)
     techo = np.minimum(np.maximum(0.76 - vp, 0.27), 0.95 * SV * GAN * (1 - 0.6 * np.interp(np.arange(len(vp)) + 0.5, np.arange(len(env)), env)))
+    # el AAC del vídeo se pasa del techo en los golpes más secos (le salen picos que en la mezcla no están): en su primer instante se les deja menos sitio
+    tk = np.arange(len(vp)) / 1000
+    for q, cae in ((TB.marca, 3.4), (TB.bum, 3.2), (TB.golpe, 1.0)):
+        techo = techo * dB(-cae * sm(q - 0.012, q - 0.004, tk) * (1 - sm(q + 0.05, q + 0.12, tk)))
     # el silencio del vacío, ceros de verdad: se cierra en 10 ms y se abre de golpe en TB.vuelve
     nada = (1 - sm(TB.vacio - 0.012, TB.vacio, ts)) + (ts >= TB.vuelve) * cl((ts - TB.vuelve) / 0.02)
     nada[(ts >= TB.vacio) & (ts < TB.vuelve)] = 0

@@ -32,7 +32,7 @@ void main() {                                                                   
   if (1.45 * (0.42 * n1 + 0.50) < k) discard;                                                                      // aquí no puede haber polvo: no se lee más
   float n2 = texture(ruido, q.zxy / 21.0 + n1 * 0.10).r, n3 = texture(ruido, q.yzx / 6.7 + n2 * 0.08).r;
   float n = 0.42 * n1 + 0.36 * n2 + 0.22 * n3, den = smoothstep(0.0, blando, n * 1.45 - k);
-  float a = (1.0 - exp(-den * vD.w * 0.30)) * am * vK; if (a < 0.004) discard;
+  float a = (1.0 - exp(-den * vD.w * 0.30)) * am * vK * smoothstep(0.0, 15.0, d + 9.0 * n1 - 3.0); if (a < 0.004) discard;
   float m2 = texture(ruido, (q + GIRO * (sol.zyx * vec3(1.0, 1.35, 0.8) * 5.0)).zxy / 21.0 + n1 * 0.10).r;                                   // más polvo hacia el sol = más sombra
   float ce = 1.0 - 0.55 * smoothstep(180.0, 700.0, vDist), l = clamp(0.52 + ce * (2.5 * (n2 - m2) + 0.25 * (n3 - 0.5)) + 0.38 * (h - 0.25) + 0.9 * (n1 - 0.5) + 0.16 * (1.0 - smoothstep(2.0, 14.0, d)), 0.0, 1.10);     // de lejos, menos contraste fino
   vec3 c = mix(vec3(0.230, 0.165, 0.105), vec3(0.90, 0.745, 0.560) * csol, l);
@@ -44,8 +44,9 @@ void main() {                                                                   
 }` });
   const cortina = new THREE.Mesh(gC, mC); cortina.frustumCulled = false; cortina.renderOrder = 17; G.add(cortina);
   function ponCortina(f, alto, esc, lejos) {                                                                        // lejos: 1 si se ve el anillo entero (desde lo alto o si es pequeño); si no, el lado de allá no se pinta
+    const ampl = Math.min(cl((D - f) * 0.16, 5, 115), f * 0.10), av = angs.map(a => { const s = f * a / esc; return ampl * (1.5 * (SIT.n2(s / 88 + 41.3, f / 420) - 0.62) + 0.75 * (SIT.n2(s / 31 + 17.9, f / 170) - 0.5) + 0.35 * (SIT.n2(s / 12 + 5.3, f / 80) - 0.5)); });       // el borde no es un círculo: lenguas que se adelantan y entrantes (m), a lo largo del frente
     const cerca = f > D - 235; let o = 0; U.blando.value = cerca ? 0.50 : 0.32;                                    // de cerca llena la pantalla: la mitad de telas, el doble de gruesas
-    CAPAS.forEach((d, c) => { const no = cerca && c % 2, r = Math.max(0.5, f - d), gr = (c ? CAPAS[Math.max(0, c - (cerca ? 2 : 1))] - d : 9); for (let i = 0; i <= NA; i++) { const a = angs[i], x = D - r * Math.cos(a), z = r * Math.sin(a), y = hT(x, z), s = r * a / esc, al = alto * (0.42 + 0.75 * SIT.n2(s / 34 + 3.1, f / 260 + d / 60) + 0.42 * SIT.n2(s / 12 + 8.7, f / 110 + d / 25)), al2 = al * (1 - 0.5 * lejos * (1 - Math.abs(Math.cos(a)))), ve = mx(1 - sm(0.9, 1.5, Math.abs(a)), 1, lejos), tope = no ? -0.6 : al2 * 1.2; for (let v = 0; v < 2; v++, o++) { pos[o * 3] = x; pos[o * 3 + 1] = y + (v ? tope : -0.6); pos[o * 3 + 2] = z; dato[o * 4] = r * a; dato[o * 4 + 1] = v ? tope : -0.6; dato[o * 4 + 2] = d; dato[o * 4 + 3] = gr; mas[o * 2] = al2; mas[o * 2 + 1] = ve; } } });
+    CAPAS.forEach((d, c) => { const no = cerca && c % 2, r = Math.max(0.5, f - d), gr = (c ? CAPAS[Math.max(0, c - (cerca ? 2 : 1))] - d : 9); for (let i = 0; i <= NA; i++) { const a = angs[i], rr = Math.max(0.5, r + av[i]), x = D - rr * Math.cos(a), z = rr * Math.sin(a), y = hT(x, z), s = r * a / esc, al = alto * (0.42 + 0.75 * SIT.n2(s / 34 + 3.1, f / 260 + d / 60) + 0.42 * SIT.n2(s / 12 + 8.7, f / 110 + d / 25)), al2 = al * (1 - 0.5 * lejos * (1 - Math.abs(Math.cos(a)))), ve = mx(1 - sm(0.9, 1.5, Math.abs(a)), 1, lejos), tope = no ? -0.6 : al2 * 1.2; for (let v = 0; v < 2; v++, o++) { pos[o * 3] = x; pos[o * 3 + 1] = y + (v ? tope : -0.6); pos[o * 3 + 2] = z; dato[o * 4] = r * a; dato[o * 4 + 1] = v ? tope : -0.6; dato[o * 4 + 2] = d; dato[o * 4 + 3] = gr; mas[o * 2] = al2; mas[o * 2 + 1] = ve; } } });
     gC.attributes.position.needsUpdate = gC.attributes.dato.needsUpdate = gC.attributes.mas.needsUpdate = true;
   }
 
@@ -96,6 +97,26 @@ void main() {
 
   // ---------------------------------------------------------------- EL GOLPE EN LA TERRAZA: polvo que salta del borde y del suelo hacia el dron (−X), un anillo a ras de suelo y arenilla
   const tP = await new THREE.TextureLoader().loadAsync(new URL('./onda/polvo.webp', import.meta.url).href); tP.colorSpace = THREE.NoColorSpace; tP.generateMipmaps = true; tP.minFilter = THREE.LinearMipmapLinearFilter; tP.anisotropy = 2;
+
+  // LAS LENGUAS: bocanadas bajas de varios tamaños que van por delante de la cortina, a ras de suelo, y le deshacen el borde. Viajan con el frente y hierven despacio (función de f, no del reloj)
+  const NL = 150, LE = Array.from({ length: NL }, (_, i) => { const u = (i + 0.9 * h1(i + 7100)) / NL * 2 - 1, g = Math.pow(h1(i + 7200), 2.2); return { a: Math.PI * (0.085 * u + 0.30 * u * u * u), g, ade: h1(i + 7300), k: i, v: Math.floor(8 * h1(i + 7400)) }; });
+  const gL = new THREE.InstancedBufferGeometry(); gL.setAttribute('position', new THREE.Float32BufferAttribute([-1, -1, 0, 1, -1, 0, 1, 1, 0, -1, 1, 0], 3)); gL.setIndex([0, 1, 2, 0, 2, 3]); gL.instanceCount = NL;
+  const lA = new THREE.InstancedBufferAttribute(new Float32Array(NL * 4), 4).setUsage(THREE.DynamicDrawUsage), lB = new THREE.InstancedBufferAttribute(new Float32Array(NL * 4), 4).setUsage(THREE.DynamicDrawUsage); gL.setAttribute('sitio', lA); gL.setAttribute('modo', lB);
+  const mL = new THREE.ShaderMaterial({ uniforms: { tex: { value: tP }, luz: U.luz, noc: U.noc, csol: U.csol }, transparent: true, depthWrite: false,
+    vertexShader: /* glsl */`attribute vec4 sitio, modo; varying vec2 vU; varying vec3 vL; void main() { vec4 m = viewMatrix * modelMatrix * vec4(sitio.xyz, 1.0); float c = cos(modo.z), s = sin(modo.z); vec2 q = position.xy, w = vec2(c * q.x - s * q.y, (s * q.x + c * q.y) * modo.w) * sitio.w; m.xy += w; gl_Position = projectionMatrix * (m + vec4(0.0, 0.0, 6.0, 0.0)); gl_Position = vec4((projectionMatrix * m).xy / (projectionMatrix * m).w * gl_Position.w, gl_Position.zw); float v = modo.y; vU = (vec2(mod(v, 4.0), floor(v / 4.0)) + q * 0.485 + 0.5) / vec2(4.0, 2.0); vL = vec3(modo.x, w.y / (sitio.w * modo.w), -m.z); }`,
+    fragmentShader: /* glsl */`uniform sampler2D tex; uniform float luz, noc; uniform vec3 csol; varying vec2 vU; varying vec3 vL; void main() {
+  vec4 q = texture2D(tex, vU); float a = q.a * vL.x * smoothstep(-0.62, 0.10, vL.y); if (a < 0.004) discard;                                                          // el pie se deshace poco a poco: ni raya ni corte con el suelo
+  float l = smoothstep(0.10, 0.95, q.r); vec3 c = mix(vec3(0.215, 0.158, 0.105), vec3(0.88, 0.735, 0.560) * csol, l) + vec3(0.19, 0.056, 0.010) * luz * smoothstep(0.0, 1.0, vL.y); c = mix(c, vec3(0.66, 0.52, 0.40), 0.35 * (1.0 - exp(-vL.z / 1500.0))); gl_FragColor = vec4(c * (1.0 - noc), a);
+  #include <tonemapping_fragment>
+  #include <colorspace_fragment>
+}` });
+  const lenguas = new THREE.Mesh(gL, mL); lenguas.frustumCulled = false; lenguas.renderOrder = 17.5; G.add(lenguas);
+  function ponLenguas(f, am, esc) {
+    const am2 = Math.min(cl((D - f) * 0.16, 5, 115), f * 0.10), cre = cl((D - f) / 420, 0.42, 1.25) * Math.min(1, f / 500);
+    LE.forEach((q, i) => { const s = f * q.a / esc, av = am2 * (1.5 * (SIT.n2(s / 88 + 41.3, f / 420) - 0.62) + 0.75 * (SIT.n2(s / 31 + 17.9, f / 170) - 0.5)), vi = SIT.n2(q.k * 3.7 + 0.5, f / 190 + q.k), w = (8 + 24 * q.g) * cre * (0.75 + 0.5 * vi), r = Math.max(1, f - 2 + av + am2 * (0.95 * q.ade * q.ade * (0.4 + vi) - 0.10)), x = D - r * Math.cos(q.a), z = r * Math.sin(q.a);
+      lA.setXYZW(i, x, hT(x, z) + w * 0.16, z, w); lB.setXYZW(i, am * (0.42 + 0.55 * vi) * (1 - 0.40 * q.ade), q.v, (h1(q.k + 7500) - 0.5) * 0.5 + 0.25 * (vi - 0.5), 0.36 + 0.16 * h1(q.k + 7600)); });
+    lA.needsUpdate = lB.needsUpdate = true;
+  }
   // cada nube: sitio, a dónde va (m), tamaño, cuánto tarda, fuerza. El sitio se elige para que NUNCA le tape: por detrás de él puede subir; por delante, a ras de suelo o a los lados
   const PU = []; const nube = (x, z, dx, dy, dz, r, a, ret, dur, al = 0.8) => PU.push({ x, z, dx, dy, dz, r, a, ret, dur, al, k: PU.length });
   for (let i = 0; i < 26; i++) { const z = -13 + 26 * (i + h1(i + 40)) / 26, x = SIT.BORDE(z) - 1.5 + 2 * h1(i + 60); nube(x, z, -2.6 - 2.2 * h1(i + 70), 1.3 + 2.0 * h1(i + 80), 0.6 * (h1(i + 90) - 0.5), 1.8 + 1.4 * h1(i + 100), 0.95, -(x - HEROE.x) / 340 - 0.04, 1.45 + 0.4 * h1(i + 110)); }                     // el borde del páramo, detrás de él
@@ -127,15 +148,15 @@ void main() {
   }
 
   function set(t, cam) {
-    const f = S.frente(t), A = S.frenteA(t), mundo = S.hayMundo(t); G.visible = mundo && S.vacio(t) < 0.98; if (!G.visible) return;
+    const f = S.frente(t), A = S.frenteA(t) * (t > S.TB.cae && t < S.TB.vacio ? Math.pow(1 - sm(S.TB.cae + 0.06, S.TB.vacio - 0.05, t), 1.4) : 1), mundo = S.hayMundo(t); G.visible = mundo && S.vacio(t) < 0.98; if (!G.visible) return;
     const F = 960 / Math.tan(cam.fov * Math.PI / 360), dep = cam.position.x < D ? Math.hypot(D - cam.position.x, cam.position.y - LLANO, cam.position.z) : 100, chico = 1 - sm(220, 620, f);     // chico: 1 cuando el anillo aún es pequeño (cámara lenta)
     U.fre.value = f; U.luz.value = S.luz(t); U.noc.value = S.vacio(t); U.alto.value = mx(12.5, 19, chico) * (1 - 0.3 * sm(D - 60, D - 10, f)); U.esc.value = mx(1, 1.5, chico);
-    U.am.value = A * sm(8, 70, f) * (1 - 0.35 * sm(D - 190, D - 90, f)) * (1 - sm(D - 46, D - 1, f)); cortina.visible = U.am.value > 0.004; if (cortina.visible) ponCortina(f, U.alto.value, U.esc.value, Math.max(chico, sm(40, 160, cam.position.y)));
+    U.am.value = A * sm(8, 70, f) * (1 - 0.35 * sm(D - 190, D - 90, f)) * (1 - sm(D - 46, D - 1, f)); cortina.visible = lenguas.visible = U.am.value > 0.004; if (cortina.visible) ponLenguas(f, U.am.value, U.esc.value); if (cortina.visible) ponCortina(f, U.alto.value, U.esc.value, Math.max(chico, sm(40, 160, cam.position.y)));
     const lim = 1 - sm(700, 1000, f), mem = sm(380, 800, f) * (1 - sm(D - 170, D - 45, f)); UE.fre.value = f; UE.am.value = A * sm(10, 60, f); UE.limbo.value = lim; UE.lento.value = S.vuelta(t) === 3 || S.vuelta(t) === 4 ? 1 : 0; UE.membr.value = mem; UE.techo.value = 78; UE.emax.value = mx(Math.PI / 2, Math.asin(Math.min(1, UE.techo.value * 1.15 / Math.max(f, 80))), sm(700, 1000, f)); UE.rpx.value = f / Math.max(50, Math.sqrt(Math.max(1, dep * dep - f * f))) * F;
     aire.visible = UE.am.value > 0.004 && lim + mem > 0.004 && dep > f + 20;
     if (aire.visible) { const c = P('cuerpo', t), v = c.clone().project(cam), h = F / Math.max(0.6, c.distanceTo(cam.position)); UE.tapa.value.set((v.x * 0.5 + 0.5) * 1080, (v.y * 0.5 + 0.5) * 1920, 0.62 * h, 1.15 * h); }
     aves.visible = A > 0.01 && f > BAN[0][0] - 60; if (aves.visible) ponAves(f);
     let q = -1, fz = 0; S.golpes.forEach((b, i) => { if (t >= b - 0.09 && t < b + 1.75) { q = t - b; fz = i ? 0.55 : 1; } }); golpe.visible = gG.visible = fz > 0; if (fz) ponGolpe(q, fz, cam);
   }
-  return { G, set, ondas: { cortina, aire, aves, golpe, gG } };
+  return { G, set, ondas: { cortina, lenguas, aire, aves, golpe, gG } };
 }

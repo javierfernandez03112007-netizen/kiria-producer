@@ -43,6 +43,18 @@ export function soporte(T, U, cerca, m) {
   const ab = new THREE.TorusGeometry(U.r + 0.006, 0.0055, 8, 28, PI).rotateY(PI / 2); t.push(pon(ab, 0, U.alto, 0)); for (const s of [-1, 1]) t.push(pon(new THREE.CylinderGeometry(0.0055, 0.0055, U.r + 0.06, 8), 0, U.alto - (U.r + 0.06) / 2, s * (U.r + 0.006)), pon(hexa(0.0105, 0.01, s), 0, y1 - 0.008, s * (U.r + 0.006)), pon(hexa(0.0105, 0.01, s), 0, y1 + 0.015, s * (U.r + 0.006)));
   return [[h, m.horm], [funde(pf), m.perfil], [funde(t), m.torn]];
 }
+// ------------------------------------------------------------------ EL VIADUCTO: los soportes de la bajada, cada uno de su altura. Bajos: el de siempre, alargado, cada 6 m. Altos (más de 3,2 m): caballete esbelto en A con travesaños, cada 42 m, con un dado en cada pie, a la altura del suelo de ese pie
+export function viaducto(T, U, xs, yT, hT, m) {
+  const ho = [], pe = [], to = [], viga = (a, b, w) => { const d = b.clone().sub(a), l = d.length(); return new THREE.BoxGeometry(w, l, w).applyQuaternion(new THREE.Quaternion().setFromUnitVectors(V(0, 1, 0), d.normalize())).translate((a.x + b.x) / 2, (a.y + b.y) / 2, (a.z + b.z) / 2); }; let ult = -99;
+  for (const x of xs) {
+    const y = yT(x), g0 = hT(x, 0), H = y - g0;
+    if (H < 3.2) { const q = soporte(T, { ...U, alto: H }, x < 26, m); [ho, pe, to].forEach((a, i) => { if (q[i]) a.push(pon(q[i][0], x, g0, 0)); }); continue; }
+    if (x - ult < 41.9) continue; ult = x; const yc = y - U.r - 0.10, w = 0.16 + 0.004 * H, zb = 0.28 + 0.055 * H, P = s => { const g = hT(x, s * zb); return [V(x, yc, s * 0.16), V(x, g + 0.25, s * zb)]; }, A = P(-1), B = P(1), en = (Q, k) => Q[0].clone().lerp(Q[1], k), n = Math.max(1, Math.round(H / 9));
+    pe.push(viga(...A, w), viga(...B, w), pon(new THREE.BoxGeometry(0.30, 0.12, 0.62), x, yc + 0.04, 0)); for (let i = 1; i <= n; i++) { const k = i / (n + 0.35); pe.push(viga(en(A, k), en(B, k), w * 0.62)); }
+    for (const s of [-1, 1]) ho.push(pon(new THREE.BoxGeometry(0.8, 0.9, 0.8), x, hT(x, s * zb) - 0.15, s * zb));
+  }
+  return [[funde(ho), m.horm], [funde(pe), m.perfil], [funde(to), m.torn]];
+}
 // racor Barcelona (eje Y, de y = 0 hacia arriba, largo l): cuerpo, garganta y dos patillas en cuña
 const racor = (r, l = 0.052, a = 0) => { const g = [torno([[r - 0.006, 0], [r + 0.012, 0.0], [r + 0.015, 0.003], [r + 0.015, 0.015], [r + 0.011, 0.019], [r + 0.011, 0.026], [r + 0.005, 0.030], [r + 0.004, l - 0.004], [r - 0.002, l]].reverse().map(q => [q[0], l - q[1]]), 40)]; for (const s of [0, PI]) { const q = torno([[r + 0.010, 0.002], [r + 0.024, 0.002], [r + 0.025, 0.004], [r + 0.025, 0.015], [r + 0.022, 0.018], [r + 0.010, 0.018]], 14, 0.5, a + s - 0.42, a + s + 0.42); g.push(pon(q, 0, l - 0.02, 0)); for (const e of [-0.42, 0.42]) { const c = caja(0.015, 0.016, 0.004, 0.001); c.translate(r + 0.0172, l - 0.010, 0).rotateY(-(a + s + e)); g.push(c); } } return g; };
 

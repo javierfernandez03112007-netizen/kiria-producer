@@ -20,15 +20,17 @@ vec3 ondaSuelo(vec3 c, vec2 p) {
   vec2 q = p - vec2(${DEPOSITO.x.toFixed(1)}, ${DEPOSITO.z.toFixed(1)});
   float r = length(q), w = max(fwidth(r), 0.02);
   float fu = r / 240.0; c += c * vec3(5.0, 1.75, 0.34) * oLuz / pow(1.0 + fu * fu, 1.15);                          // el fuego alumbra el campo
-  float d = oFre - r;                                                                                              // metros que hace que ha pasado
-  if (oFreA > 0.003 && d > -8.0 - 2.0 * w && d < 330.0) {                                                          // EL SONIDO PASA: los cultivos se tumban, brillan y se levantan
+  float d0 = oFre - r;                                                                                             // metros que hace que ha pasado
+  if (oFreA > 0.003 && d0 > -30.0 - 2.0 * w && d0 < 330.0) {                                                          // EL SONIDO PASA: los cultivos se tumban, brillan y se levantan
+    float ale = 1.0 - smoothstep(1500.0, 2010.0, oFre), roto = ondaN(vec2(p.y / 41.0 + 3.0, oFre / 380.0)), roto2 = ondaN(vec2(p.y / 13.0 + 21.0, oFre / 150.0));                  // el borde va roto: ni recto ni de una pieza
+    float d = d0 + (roto - 0.62) * mix(9.0, 62.0, ale) + (roto2 - 0.5) * mix(4.0, 22.0, ale);                                                                                              // metros que hace que ha pasado
     float A = oFreA * (1.0 - smoothstep(400.0, 700.0, oFre) * smoothstep(-0.2, 0.25, q.x / max(r, 1.0))) * (1.0 - 0.6 * smoothstep(1940.0, 2025.0, r));          // por el lado de allá, cuando ya es grande, no se pinta; y en la terraza, a medias
-    float pasa = smoothstep(-0.7 * w - 0.3, 0.7 * w + 0.3, d), dp = max(d, 0.0);
+    float pasa = smoothstep(-0.7 * w - 0.3 - 9.0 * ale, 0.7 * w + 0.3 + 16.0 * ale, d), dp = max(d, 0.0);
     float s = p.y;
     float ra = ondaN(vec2(s / 17.0, dp / 34.0 + oFre / 210.0)) * 0.65 + ondaN(vec2(s / 6.0 + 9.0, dp / 15.0 + oFre / 90.0)) * 0.35;                     // rachas alargadas que corren con el frente
     float tum = pasa * exp(-dp / 46.0) * (0.55 + 0.75 * ra);                                                       // cuánto están tumbados
     float se = pasa * exp(-dp / 60.0) * cos((dp + 9.0 * ra) * 0.42) * (1.0 - smoothstep(2.0, 7.0, w));             // ondas secundarias (se quitan donde no caben en un píxel)
-    float f1 = (d - 2.5) / max(2.2, 1.1 * w), f2 = (d + 1.6) / max(1.8, 0.9 * w), fino = exp(-f1 * f1), ant = exp(-f2 * f2);                                    // el borde de ataque: una raya clara y, justo delante, una oscura
+    float f1 = (d - 2.5) / max(2.2, 1.1 * w), f2 = (d + 1.6) / max(1.8, 0.9 * w), fino = exp(-f1 * f1), ant = exp(-f2 * f2) * smoothstep(0.35, 0.75, roto2) * 0.6; ant *= 1.0 - 0.8 * ale; fino *= mix(0.45, 0.12, ale) * smoothstep(0.30, 0.70, roto) * smoothstep(0.25, 0.6, roto2);                                    // el borde de ataque: una raya clara y, justo delante, una oscura
     float lum = dot(c, vec3(0.30, 0.59, 0.11));
     vec3 tumb = mix(c, vec3(lum) * vec3(1.18, 1.10, 0.86), 0.45) * 1.55 + vec3(0.030, 0.026, 0.017);               // la mies tumbada enseña el tallo: más clara y plateada
     c = mix(c, tumb, clamp(tum, 0.0, 1.0) * A);

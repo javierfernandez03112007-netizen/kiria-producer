@@ -7,6 +7,7 @@ import { ponLuz } from './luz.js';
 import { makeEstado, cl, sm, mx, kf } from './estado.js';
 import { keysCamara, toma } from './camara.js';
 import { OU, ONDA_GLSL, ponOnda } from './onda_suelo.js';
+import { makeContacto } from './contacto.js';
 import * as SIT from './sitios.js';
 
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
@@ -21,7 +22,7 @@ const FUERA = new Set(['heroe', 'companera', 'vacio']);
 
 const MODULOS = { campo: ['./campo.js', 'makeCampo'], terraza: ['./terraza.js', 'makeTerraza'], planta: ['./planta.js', 'makePlanta'], bola: ['./bola.js', 'makeBola'], tubo: ['./tubo.js', 'makeTubo'], heroe: ['./heroe.js', 'makeHeroe'], companera: ['./companera.js', 'makeCompanera'], conductor: ['./conductor.js', 'makeConductor'], onda: ['./onda.js', 'makeOnda'], letras: ['./letras.js', 'makeLetras'], vacio: ['./vacio.js', 'makeVacio'] };
 const SOLO = window.SOLO === undefined ? null : window.SOLO === 'todo' ? Object.keys(MODULOS).concat('rotulos') : String(window.SOLO).split(',').filter(Boolean);
-const M = {}, coste = {}; let E, T = {}, S = null, KEYS = [], LIN = null, ROT = null, RH, LFU = null, ENV0 = 0.62, SOL0 = 1;
+const M = {}, coste = {}; let CONT = null, E, T = {}, S = null, KEYS = [], LIN = null, ROT = null, RH, LFU = null, ENV0 = 0.62, SOL0 = 1;
 async function build() {
   E = await ponLuz(R, THREE, renderer, scene, {}); await R.cargarCuerpos(); ENV0 = scene.environmentIntensity; SOL0 = E.sol.intensity;
   LFU = new THREE.DirectionalLight(0xff7a26, 0); LFU.position.set(100, 14, 0); LFU.name = 'luz_del_fuego'; scene.add(LFU, LFU.target);            // el resplandor de la bola, desde +X: un canto naranja en el casco, la tubería y el camión
@@ -31,6 +32,7 @@ async function build() {
     catch (e) { if (window.SOLO !== 'todo') throw e; console.log('> falta ' + n + ': ' + e.message); }
   }
   if (SOLO) decorado();
+  CONT = makeContacto(THREE, { M, S, SIT, scene });
   noche();
 }
 // EL VACÍO apaga también lo que no es suelo (la planta, la tubería, el camión, el conductor…): su color, ya iluminado, se multiplica por (1 − vacío). El suelo, el fuego y las letras ya lo hacen por su cuenta
@@ -95,6 +97,7 @@ function update(t) {
   const le = t > S.TB.marca - 0.02 && t < S.TB.casa + 0.56; E.sombraTam(le ? 270 : 18); E.seguir(le ? V(SIT.LETRAS.x - 30, SIT.LLANO, 0) : V(0.6, 0.6, -1.6));
   for (const f of DEC) f(t);
   for (const k of Object.keys(MODULOS)) if (M[k] && M[k].set) M[k].set(t, cam);
+  if (CONT) CONT.set(t);                                                                               // las botas, ya en su sitio
 }
 async function render3D(t) { update(t); for (const k of Object.keys(MODULOS)) if (M[k] && M[k].listo) await M[k].listo(t); renderer.render(scene, cam); }           // listo(t): lo que haya que cargar para ESE fotograma (los del libro de la explosión)
 function proj(v) { const p = v.clone().project(cam); return { x: (p.x * 0.5 + 0.5) * W2, y: (-p.y * 0.5 + 0.5) * H2, ok: p.z < 1 && p.z > -1 }; }

@@ -6,6 +6,7 @@
 import { cl, mx, sm, pr, kf } from './estado.js';
 import { makeCuerpo, on } from './heroe_cuerpo.js';
 import { makeCara } from './heroe_cara.js';
+import { makeMovil, agarre } from './movil.js';
 
 export async function makeHeroe(THREE, R, ctx) {
   const { S, T, SIT } = ctx, TB = S.TB, { HEROE, MANO, TUBO } = SIT, GR = Math.PI / 180, PI = Math.PI;
@@ -14,7 +15,7 @@ export async function makeHeroe(THREE, R, ctx) {
   const G = new THREE.Group(); G.name = 'heroe'; const K = new THREE.Group(); K.name = 'heroe_flota'; K.matrixAutoUpdate = false; G.add(K);
   const P = C.bombero({ parque: 2, cuerpo: 'hombre', era: true, semilla: 3, suciedad: 0.5, piel: 0xb27a5e, cejas: 0x2a1a10, barba: 0.7, guantes: 0xa3875a, casco: 0xa81a12, color: 0x6b5735 }); K.add(P.G);
   const CARA = await makeCara(THREE, P, { tizne: 0.14, sudor: 0.10, piel: 0xb9825f, luz: 0.42 });
-  const hoyo = new THREE.Mesh(new THREE.CircleGeometry(0.0070, 20), new THREE.MeshBasicMaterial({ color: 0x080302 })); P.pegar(hoyo, 'head', CARA.boca.clone().add(new THREE.Vector3(0, 0.0004, -0.0015)));                      // el fondo negro del agujerito al silbar
+  const hoyo = new THREE.Mesh(new THREE.CircleGeometry(0.0060, 20), new THREE.MeshBasicMaterial({ color: 0x140805 })); P.pegar(hoyo, 'head', CARA.boca.clone().add(new THREE.Vector3(0, 0.0004, -0.0015)));                      // el fondo negro del agujerito al silbar
   let MA = null, MC = null; try { MA = await (await import('./heroe_mano.js')).makeMano(THREE, { E: ctx.E }); G.add(MA.G); MA.G.matrixAutoUpdate = false; MC = await (await import('./heroe_mano.js')).makeMano(THREE, { E: ctx.E, pose: 'cinto' }); } catch (e) { if (!/heroe_mano/.test(String(e))) throw e; console.log('> heroe: sin heroe_mano.js'); }
 
   // el guante del kit, como el bueno: dorso de tela, palma y yemas de cuero negro, puño de punto con su banda (todo en reposo, por la normal y la distancia a la muñeca)
@@ -59,7 +60,7 @@ export async function makeHeroe(THREE, R, ctx) {
   function guion(t) {
     const v = S.vacio(t), r = S.reloj(t), vida = 1 - sm(TB.cae, TB.cae + 0.35, t) * (1 - sm(TB.golpe, TB.golpe + 0.4, t));                                  // lo que se mueve con el reloj se para en el vacío (allí el reloj salta)
     // cuándo silba (la postura, no cada nota) y el compás: una negra, 0,42 s
-    const reb = TB.fin1 - 0.04, silbando = t < B1 ? 1 : t > TB.casa ? 1 : tramo(t, TB.fin1 - 0.2, TB.noto2 + 0.02, 0.15, 0.10), fase = t > B1 && t < TB.cae ? (t - reb) / (0.42 * 0.98) : r / 0.42, paso = 0.5 - 0.5 * Math.cos(fase * 2 * PI);
+    const reb = TB.fin1 - 0.04, silbando = t < B1 ? 1 : t > TB.casa ? sm(TB.casa + 0.28, TB.casa + 0.42, t) : tramo(t, TB.fin1 - 0.2, TB.noto2 + 0.02, 0.15, 0.10), fase = t > B1 && t < TB.cae ? (t - reb) / (0.42 * 0.98) : r / 0.42, paso = 0.5 - 0.5 * Math.cos(fase * 2 * PI);
     // el susto: cuatro tiempos (se encoge, salta, cae y se queda agachado); s1 el grande, s5 el corto
     const u = t - B1, u5 = t - B5, en1 = u >= 0 && t < TB.fin1 ? 1 - sm(TB.reb1, TB.fin1 - 0.06, t) : 0, en5 = u5 >= 0 && t < TB.marca + 0.3 ? 1 : 0, ex1 = en1 * sm(0, 0.10, u), ex5 = en5 * sm(0, 0.10, u5);       // ex: lo mismo, sin dar un tirón en el primer fotograma
     const y1 = en1 ? salto(u, VUELO, 0.12) : 0, y5 = en5 ? salto(u5, VU5, 0.045) : 0;
@@ -79,7 +80,7 @@ export async function makeHeroe(THREE, R, ctx) {
     const masc = sm(TB.cae + 0.16, TB.cae + 0.46, t) * (1 - sm(TB.golpe - 0.02, TB.golpe + 0.20, t)), llevaM = tramo(t, TB.cae + 0.05, TB.cae + 0.52, 0.12, 0.22);
     const boc = tramo(t, T.no7 - 0.32, TB.vuelve - 0.22, 0.28, 0.25), grito = Math.max(tramo(t, T.no7 - 0.03, T.no7 + 0.52, 0.09, 0.12), tramo(t, T.transmite + 0.02, TB.vuelve - 0.28, 0.09, 0.14));
     // la pregunta
-    const rasca = tramo(t, B5 + 1.15, V1 + 0.15, 0.3, 0.3), senal = tramo(t, T.comenta - 0.05, TB.marca + 0.1, 0.22, 0.3), abre = tramo(t, V1 + 0.75, TB.marca - 0.35, 0.35, 0.4) * (t > V1 ? 1 : 0), tubo = t < B1 ? 1 : t < TB.cae + 1 ? (1 - (u >= 0 && t < TB.fin1 ? en1 * sm(0.17, 0.27, u) : 0)) * (1 - sm(TB.cae + 0.02, TB.cae + 0.42, t)) : t < TB.casa - 0.6 ? 0 : 1;
+    const rasca = tramo(t, B5 + 1.15, V1 + 0.15, 0.3, 0.3), senal = tramo(t, T.comenta - 0.05, TB.marca + 0.1, 0.22, 0.3), abre = tramo(t, V1 + 0.75, TB.marca - 0.35, 0.35, 0.4) * (t > V1 ? 1 : 0), tubo = t < B1 ? 1 : t < TB.cae + 1 ? (1 - (u >= 0 && t < TB.fin1 ? en1 * sm(0.17, 0.27, u) : 0)) * (1 - sm(TB.cae + 0.02, TB.cae + 0.42, t)) : t < TB.casa ? 0 : vuelve(t);
     const toca = t > TB.golpe && t < B5 + 0.3 ? sm(0.18, 0.5, ug) * (1 - sm(0, 0.06, u5)) : 0;                                                        // tras el golpe, la mano vuelve a la tubería hasta el siguiente susto
     return { t, r, v, vida, silbando, fase, paso, u, u5, en1, en5, ex1, ex5, y: y1 + y5, agacha: agacha + cae, cae, hombros, manosC, mira1, enc1, mira2, extr, levanta, m3, m4, miraT, cayendo, fl, flv, masc, llevaM, boc, grito, rasca, abre, senal, avisa, toque, ellaD, ellaI, tubo: Math.max(tubo, toca) };
   }
@@ -110,8 +111,8 @@ export async function makeHeroe(THREE, R, ctx) {
   };
   // flotando: brazos abiertos y blandos, cada uno a su aire (con el tiempo del vacío, no con el reloj)
   const flotar = (t, g) => (P, s) => {
-    const e = s === 'L' ? 1 : -1, w = t - TB.cae, a = Math.sin(w * 1.9 + (e > 0 ? 0 : 1.4)), b = Math.sin(w * 1.35 + (e > 0 ? 2.1 : 0.3)), k = 1 + 0.9 * g.cayendo * Math.sin(w * 17 + e);
-    P.girar(`clavicle.${s}`, 0, 0, (0.14 + 0.25 * g.cayendo) * e); P.apuntar(C.UA(s), C.n3(0.95 * e, -0.36 + 0.16 * a + 0.55 * g.cayendo * k, 0.30 + 0.12 * b)); P.apuntar(C.LA(s), C.n3(0.80 * e, 0.10 + 0.22 * a + 0.5 * g.cayendo * k, 0.62 + 0.15 * b)); P._mano(s, V(0.70 * e, 0.16 + 0.30 * b, 0.62), V(-0.15 * e, -1, 0.25)); P.puño(s, 0.20 + 0.10 * a);
+    const e = s === 'L' ? 1 : -1, w = t - TB.cae, a = Math.sin(w * 1.9 + (e > 0 ? 0 : 1.4)), b = Math.sin(w * 1.35 + (e > 0 ? 2.1 : 0.3)), k = 1 + 0.9 * g.cayendo * Math.sin(w * 17 + e), ap = e > 0 ? tramo(t, 16.72, 17.92, 0.26, 0.34) : 0;                         // ap: el codo izquierdo doblado hacia el dron, para no taparle el casco a la compañera
+    P.girar(`clavicle.${s}`, 0, 0, (0.14 + 0.25 * g.cayendo) * e); P.apuntar(C.UA(s), C.n3(0.95 * e, -0.36 + 0.16 * a + 0.55 * g.cayendo * k, 0.30 + 0.12 * b)); P.apuntar(C.LA(s), C.n3((0.80 - 0.95 * ap) * e, 0.10 + 0.22 * a + 0.5 * g.cayendo * k * (1 - ap) + 0.62 * ap, 0.62 + 0.15 * b + 0.10 * ap)); P._mano(s, V((0.70 - 0.70 * ap) * e, 0.16 + 0.30 * b + 0.55 * ap, 0.62), V(-0.15 * e, -1 + 0.8 * ap, 0.25 + 0.7 * ap)); P.puño(s, 0.20 + 0.10 * a);
   };
   // la derecha sube la máscara del pecho a la cara
   const conMascara = g => (P, s) => { const q = P._qCuerpo('head'), h = P._local('head'), b = 1 - g.masc; P.ik(s, h.clone().add(V(-0.085, -0.055 - 0.30 * b, 0.205 + 0.05 * b).applyQuaternion(q)), V(-1, -0.7, 0.1)); P._mano(s, V(0.55, 0.62, 0.25).applyQuaternion(q), V(0.5, 0.1, -1).applyQuaternion(q)); P.puño(s, 0.42); };
@@ -126,6 +127,34 @@ export async function makeHeroe(THREE, R, ctx) {
   const opc = t => { const A = tramo(t, T.a8 - 0.10, T.a8 + 0.28, 0.16, 0.22), B = tramo(t, T.b8 - 0.10, T.b8 + 0.34, 0.16, 0.24), D = tramo(t, T.c8 - 0.10, T.c8 + 0.36, 0.16, 0.24); return { R: A, L: B, D, lad: B - A }; };
   const cuanto = (t, g) => (P, s) => { const e = s === 'L' ? 1 : -1, o = opc(t), k = Math.min(1.25, 0.25 + 0.10 * Math.sin((t - V1) * 3.1 + e) + 0.95 * o[s] - 0.35 * o[s === 'L' ? 'R' : 'L'] + 0.85 * o.D); P.girar(`clavicle.${s}`, 0, 0, (0.08 + 0.12 * k + 0.20 * o.D) * e); P.apuntar(C.UA(s), C.n3((0.40 + 0.08 * k) * e, -1, 0.20 + 0.10 * k)); P.apuntar(C.LA(s), C.n3((0.72 + 0.12 * o.D) * e, -0.22 + 0.52 * k, 0.80)); P._mano(s, V(0.75 * e, -0.04 + 0.34 * k, 0.68), V(0.1 * e, 1, 0.20)); P.puño(s, 0.20 - 0.08 * k); };
   const alDron = t => (P, s) => { const u = 0.02 * Math.sin((t - T.comenta) * 15) * Math.exp(-(t - T.comenta) * 3); C.senala(V(-12, 7.6 + 8 * u, 0.4))(P, s); };
+
+  // ================================================================ LA VENTA (S.movil): de pie, de cara al dron, con el móvil a dos manos, encorvado sobre la pantalla: el más enganchado de los tres
+  // TB.movil → TB.casa: estudia · TB.casa + 0,32: la izquierda baja a la tubería, la derecha se lleva el móvil al cinturón y lo guarda bajo la chaqueta
+  const VU = 0.32, conMovil = t => t >= TB.movil && t < TB.casa + VU, vuelve = t => sm(TB.casa, TB.casa + VU, t);
+  const TEL = makeMovil(THREE, { funda: 0x2b3f63, buena: 3 }), K9 = agarre(THREE, C, TEL, { alto: -0.135, lejos: 0.365, recto: 0.42 }); TEL.visible = false; TEL.traverse(o => { o.frustumCulled = false; });
+  const F9 = pies(yaw0, 0.185, -0.130, 0.110, -0.030, 0.40, -0.20), REL = new M4();                                                          // REL: el móvil visto desde la muñeca derecha
+  const CLIC = [[0.62, 'R'], [1.02, 'L'], [1.42, 'R'], [2.28, 'R'], [2.62, 'L'], [3.02, 'R'], [3.36, 'L']].map(([x, s]) => [TB.movil + x, s]);                    // cuándo toca la pantalla y con qué pulgar
+  const pulso = (t, c, a = 0.07, b = 0.12) => (t < c ? sm(c - a, c, t) : 1 - sm(c, c + b, t)), envia = t => sm(TB.envia - 0.05, TB.envia + 0.09, t) * (1 - sm(TB.envia + 0.20, TB.envia + 0.44, t));
+  const tapDe = (t, s) => { let v = 0; for (const [c, x] of CLIC) if (x === s) v = Math.max(v, pulso(t, c)); return s === 'R' ? Math.max(v, 1.35 * pulso(t, TB.envia, 0.08, 0.2)) : v; };
+  const yema = s => { const r = P.rest[`finger1-3.${s}`]; return P._local(`finger1-3.${s}`).add(r.t.clone().sub(r.h).applyQuaternion(P._qCuerpo(`finger1-3.${s}`))); };
+  // el pulgar va a su sitio de la pantalla: cada falange gira hasta que la yema apunta allí (dos vueltas, con tope)
+  const pulgar = (s, T) => { for (let v = 0; v < 2; v++) for (const [i, tope] of [[2, 0.45], [1, 0.75]]) { const n = `finger1-${i}.${s}`, o = P._local(n), d = yema(s).sub(o).normalize(), h = T.clone().sub(o).normalize(), an = Math.min(tope, d.angleTo(h)), ej = V(0, 0, 0).crossVectors(d, h); if (an < 1e-3) continue; ej.normalize().applyQuaternion(P._qCuerpo(n).invert()); P.bone[n].quaternion.multiply(new Q4().setFromAxisAngle(ej, an)); } };
+  let tM = 0; const COGE = { w: [0.122, -0.088, -0.016], d: [-0.80, 0.52, -0.22], n: [-0.50, 0.05, 0.85], c: [0.95, -1, -0.10], p: 0.42 }, BRA = s => ['upperarm01', 'upperarm02', 'lowerarm01', 'lowerarm02', 'wrist'].map(n => `${n}.${s}`).concat([1, 2, 3, 4, 5].flatMap(f => [1, 2, 3].map(j => `finger${f}-${j}.${s}`)));
+  // K9.dos deja el sitio del móvil; las manos, más abajo y más por fuera que las suyas: con guantes gordos taparían el aparato entero. Así asoma la mitad de arriba
+  const DOS = (P, s) => { K9.dos(P, s); for (const b of BRA(s)) P.bone[b].quaternion.identity(); const e = s === 'L' ? 1 : -1, en = a => V(-e * a[0], a[1], a[2]).applyQuaternion(K9.q); P.ik(s, en(COGE.w).multiplyScalar(kH).add(K9.p), V(COGE.c[0] * e, COGE.c[1], COGE.c[2])); P._mano(s, en(COGE.d), en(COGE.n)); P.puño(s, COGE.p); const k = tapDe(tM, s); pulgar(s, en([0.016 - 0.006 * k, -0.034 + 0.006 * k, 0.034 - 0.020 * k]).multiplyScalar(kH).add(K9.p)); };
+  function qMovil(t) {
+    const r = S.reloj(t), re = Math.sin(r * 2 * PI * 0.27), w = on(r, 7, 0.13), ru = S.retumba(t), va = ru * Math.sin((t - TB.precio) * 2 * PI * 2.6), so = sonrie(t), ev = envia(t), lee = on(r, 12, 0.23);
+    tM = t; K9.f.alto = -0.135 + 0.042 * ev + 0.006 * va; K9.f.lejos = 0.365 + 0.045 * ev; K9.f.ladea = 0.03 * on(r, 3, 0.21) + 0.03 * va;
+    const lat = -0.050 + 0.008 * w + 0.022 * va, ade = -0.015 + 0.012 * va;
+    return { x: b0.x + Math.cos(yaw0) * lat + Math.sin(yaw0) * ade, z: b0.z - Math.sin(yaw0) * lat + Math.cos(yaw0) * ade, yaw: yaw0, y: yCad - 0.030 - 0.048 * ru, rods: [], pies: F9,
+      pel: [0.01 + 0.10 * ru, 0.07, -0.085 + 0.012 * w + 0.03 * va], tro: [0.15 + 0.012 * re + 0.05 * ru - 0.03 * so - 0.02 * ev, -0.05 + 0.02 * w, 0.115 - 0.02 * w - 0.07 * va], cab: [0.09 + 0.02 * lee - 0.05 * so + 0.10 * campana(t, TB.envia + 0.06, 0.07) - 0.13 * ru, 0.02 * lee, 0.05 + 0.03 * Math.sin(r * 1.5) + 0.05 * so] };
+  }
+  const sonrie = t => tramo(t, T.adiccion - 0.02, T.adiccion + 0.95, 0.20, 0.45);
+  const enMuneca = () => mt.copy(P.mesh.matrixWorld).invert().multiply(P.bone['wrist.R'].matrixWorld);
+  function ponTel(t) {
+    TEL.visible = false; if (!conMovil(t)) return; if (t <= TB.casa) { K9.pon(P); return; }
+    const k = vuelve(t); if (k > 0.97) return; if (TEL.parent !== P.mesh) P.mesh.add(TEL); enMuneca().multiply(REL).multiply(new M4().makeTranslation(0, -0.055 * sm(0.15, 0.75, k), 0)).decompose(TEL.position, TEL.quaternion, TEL.scale); TEL.scale.set(1, 1, 1); TEL.position.addScaledVector(V(-0.02, -0.02, -0.07), sm(0.80, 0.97, k)); TEL.visible = true; TEL.updateMatrixWorld(true);
+  }
 
   // ---------------------------------------------------------------- la postura entera
   const EST = { g: null, hombro: V(), cabeza: V(), boca: V(), mano: V(), cuerpo: V(), ojos: V() }; let ultimo = null; const mt = new M4(), e1 = new THREE.Euler(0, 0, 0, 'YXZ');
@@ -154,10 +183,11 @@ export async function makeHeroe(THREE, R, ctx) {
     // el cuerpo se carga sobre la pierna derecha (hacia −Z); en el susto se aparta de la explosión
     const cr = Math.cos(yaw), sr = Math.sin(yaw), lat = -0.058 * contra + bal + 0.03 * op.lad * g.abre, ade = -0.02 * contra + 0.02 * aga;
     const q = { x: b0.x + cr * lat + sr * ade, z: b0.z - sr * lat + cr * ade, yaw, y: yCad - 0.016 - 0.020 * contra - aga + g.y + 0.003 * resp - 0.006 * comp, pel, tro, cab, pies: pi };
-    const base = [[1, suelto(g)]], cinto = Math.max(t < B1 || t > TB.casa - 0.6 ? 1 : 0, t < TB.cae + 1 ? (1 - g.en1 * sm(0.17, 0.27, u)) * (1 - sm(TB.cae + 0.02, TB.cae + 0.30, t)) : 0);
+    const base = [[1, conMovil(t) ? DOS : suelto(g)]], cinto = Math.max(t < B1 ? 1 : t > TB.casa ? vuelve(t) : 0, t < TB.cae + 1 ? (1 - g.en1 * sm(0.17, 0.27, u)) * (1 - sm(TB.cae + 0.02, TB.cae + 0.30, t)) : 0);
     q.L = [...base, [g.tubo, enTubo(t, g)], [g.manosC, alCasco(g)], [flv, flotar(t, g)], [t < TB.golpe ? flv * sm(TB.vuelve, TB.golpe - 0.03, t) : t < TB.golpe + 0.7 ? 1 - sm(0.28, 0.62, t - TB.golpe) : 0, equilibra(g)], [flv * g.boc, bocina(g)], [g.en5 * tramo(u5, 0.02, 0.34, 0.08, 0.3), equilibra(g)], [g.abre, cuanto(t, g)]];
     q.R = [...base, [cinto, enCinto(t, g)], [g.manosC, alCasco(g)], [flv, flotar(t, g)], [t < TB.golpe ? flv * sm(TB.vuelve, TB.golpe - 0.03, t) : t < TB.golpe + 0.7 ? 1 - sm(0.28, 0.62, t - TB.golpe) : 0, equilibra(g)], [flv * g.llevaM, conMascara(g)], [flv * g.boc, bocina(g)], [g.en5 * tramo(u5, 0.02, 0.34, 0.08, 0.3), equilibra(g)], [g.rasca, rascar(t, g)], [g.abre, cuanto(t, g)], [g.senal, alDron(t)]];
-    C.pon(P, q, t);
+    if (conMovil(t)) { const m = qMovil(t), k = sm(0, 0.32, t - TB.casa), b = k > 0 ? C.mez(m, q, k) : m; b.L = q.L; b.R = q.R; if (k > 0) b.pies = { L: C.paso(m.pies.L, pi.L, pr(t, TB.casa + 0.02, 0.15), 0.035), R: C.paso(m.pies.R, pi.R, pr(t, TB.casa + 0.16, 0.15), 0.035) }; C.pon(P, b, t); } else C.pon(P, q, t);
+    ponTel(t);
     if (MA) { MA.G.visible = g.tubo > 0.999 && g.manosC < 0.001; if (MA.G.visible) { MA.G.matrix.compose(sitioMano(t, g), qMano(g), V(1, 1, 1)); MA.G.matrixWorldNeedsUpdate = true; } guanteL(!MA.G.visible); } if (MC) { MC.G.visible = cinto > 0.999 && g.manosC < 0.001; guanteR(!MC.G.visible); }
     const Qh = P._qCuerpo('head'), hd = P._local('head'); EST.g = g; EST.cabeza.copy(deB(hd.clone().add(V(0, 0.27, 0.01).applyQuaternion(Qh)))); EST.boca.copy(deB(hd.clone().add(CARA.boca.clone().applyQuaternion(Qh)))); EST.ojos.copy(deB(hd.clone().add(CARA.ojos.clone().applyQuaternion(Qh))));
     EST.mano.copy(deB(P._puñoC('L'))); EST.cuerpo.copy(deB(P._local('spine02'))); EST.hombro.copy(deB(P._local('upperarm01.L').add(V(0.005, 0.072, -0.02)))); P.mascara(g.masc);
@@ -187,10 +217,18 @@ export async function makeHeroe(THREE, R, ctx) {
     const [i2, f2] = fijo(r + 9, 0.83), sac = (Math.sin(i2 * 12.9) * (1 - sm(0.93, 1, f2)) + Math.sin((i2 + 1) * 12.9) * sm(0.93, 1, f2)) * 0.035 * vida, m = ((r % 34.4) + 34.4) % 34.4, vag = pitoDe(g), cielo = vag * tramo(m, 2.0, 3.3, 0.08, 0.10), lado = vag * tramo(m, 4.1, 5.1, 0.08, 0.10);
     let gi = 0, su = 0; if (cam) { const c = P._qCuerpo('head').invert(), d = P.mesh.worldToLocal(cam.position.clone()).sub(P._local('head').add(CARA.ojos.clone().applyQuaternion(P._qCuerpo('head')))).applyQuaternion(c); gi = cl(Math.atan2(d.x, d.z), -0.42, 0.42); su = cl(Math.atan2(d.y, Math.hypot(d.x, d.z)), -0.32, 0.36); }
     const a = (k, x, y) => { gi = mx(gi, x, k); su = mx(su, y, k); }; a(cielo, 0.20, 0.13); a(lado, -0.44, 0.04); a(Math.max(g.mira1, g.mira2, g.m3, g.m4), 0.46, -0.40); a(g.miraT, 0.46, 0.0); a(g.avisa, 0.50, 0.02); a(g.ellaD, -0.48, 0.02); a(g.ellaI, 0.50, 0.02); a(Math.min(1, g.en1), 0, 0.02); a(g.cayendo, 0.05, -0.36); a(g.boc, 0.0, 0.0);
-    const mm = Math.max(g.mira1, g.mira2, g.m3, g.m4), top = 0.40 - 0.15 * mm; f.mira = [cl(gi + sac, -top, top), cl(su + sac * 0.5, -0.30 + 0.12 * mm, 0.15)]; return f;
+    const mm = Math.max(g.mira1, g.mira2, g.m3, g.m4), top = 0.40 - 0.15 * mm; f.mira = [cl(gi + sac, -top, top), cl(su + sac * 0.5, -0.30 + 0.12 * mm, 0.15)];
+    if (conMovil(t)) { const m = caraMovil(t), k = sm(0.02, 0.26, t - TB.casa); for (const n of new Set([...Object.keys(f), ...Object.keys(m)])) if (n !== 'mira') f[n] = mx(m[n] || 0, f[n] || 0, k); f.mira = [mx(m.mira[0], f.mira[0], k), mx(m.mira[1], f.mira[1], k)]; }
+    return f;
+  }
+  // absorto en la pantalla: medio sonríe, parpadea, los ojos van de renglón en renglón; con «adicción» se le escapa la sonrisa entera
+  function caraMovil(t) {
+    const r = S.reloj(t), so = sonrie(t), ru = S.retumba(t), ev = envia(t), u = (t - TB.movil) / 0.62, i = Math.floor(u), f = u - i; let par = 0; for (const c of [0.72, 2.95, 3.55].map(x => TB.movil + x)) par = Math.max(par, 1 - Math.abs(t - c) / 0.075);
+    return { silbo: 0, hunde: 0, u: 0, abre: 0.02 + 0.17 * so + 0.06 * ev, ancha: 0.38 + 0.85 * so + 0.30 * ev, eleva: 0, cejas: 0.22 + 0.85 * so + 0.35 * ev + 0.2 * ru, ceno: 0.10 * (1 - so), dolor: 0, ojoAbre: 0.06, entorna: 0.06 + 0.16 * so, cierra: 0, cuello: 0, parpado: cl(par), mira: [0.035 * (sm(0, 0.8, f) * 2 - 1) * (1 - sm(0.88, 1, f)) - 0.035 * sm(0.88, 1, f), -0.34 - 0.012 * (i % 3)] };
   }
   const pitoDe = g => g.silbando * g.vida * (1 - Math.max(g.mira1, g.mira2, g.en1));
 
+  { pose(TB.casa); REL.copy(enMuneca()).invert().multiply(new M4().compose(K9.p, K9.q, V(1, 1, 1))); ultimo = null; }                                                    // cómo lleva el móvil la mano derecha cuando empieza la vuelta
   if (P.ajustaCorreas) { P.ajustaCorreas([() => pose(0.35), () => pose(TB.cae + 1.2), () => pose(T.no7 + 0.3), () => pose(TB.cae + 0.4)]); ultimo = null; }
 
   const _f = new THREE.Frustum(), _m = new M4(), _e = new THREE.Sphere(); let tVe = null;                                                              // tVe: el instante que se está viendo
@@ -204,8 +242,8 @@ export async function makeHeroe(THREE, R, ctx) {
   const DICHO = new Map();
   function ancla(n, t) {
     let r = DICHO.get(t);
-    if (!r) { const e = pose(t), w = v => [v.x, v.y, v.z]; r = { cabeza: w(e.cabeza), boca: w(e.boca), mano: w(e.mano), cuerpo: w(e.cuerpo), hombro: w(e.hombro) }; if (DICHO.size > 4000) DICHO.clear(); DICHO.set(t, r); if (tVe !== null && tVe !== t) pose(tVe); }
+    if (!r) { const e = pose(t), w = v => [v.x, v.y, v.z]; r = { cabeza: w(e.cabeza), boca: w(e.boca), mano: w(e.mano), cuerpo: w(e.cuerpo), hombro: w(e.hombro), movil: TEL.visible ? w(P.mesh.localToWorld(TEL.position.clone())) : null }; if (DICHO.size > 4000) DICHO.clear(); DICHO.set(t, r); if (tVe !== null && tVe !== t) pose(tVe); }
     return r[n] || null;
   }
-  return { G, set, ancla, dbg: { cara, CARA, P, K, pose, C, guion, MA } };
+  return { G, set, ancla, dbg: { cara, CARA, P, K, pose, C, guion, MA, MC, TEL, K9, COGE, yema } };
 }

@@ -114,13 +114,15 @@ export async function makeLetras(THREE, R, { E, renderer, S }) {
   GOL.forEach((g, i) => { if (i === 3) return; for (let j = 0; j < 34; j++, s++) { const r = n => h1(s * 13 + n + 8000); PO.push([g.t + 0.04 + 0.55 * g.d * r(4), 1.1 + 1.3 * r(5), mx(318, 326, r(6)), LLANO + 1 + 1.5 * r(7), mx(g.a - 1, g.b + 1, (j + r(2)) / 34), -(14 + 52 * r(8)) * g.f, 1 + 3 * r(3), (r(9) - 0.5) * 16, 2.4 + 2 * r(10), 6 + 7 * r(11), (i ? 0.30 : 0.22) + 0.28 * r(12), 2.0, 0]); } });       // y un rodillo bajo de polvo que corre por el rastrojo hacia el dron
   const cornisa = [[0, YM + HM, 46, X0, X1], [0, YM, 40, X0, X1], [1, YL + HL, 26, X0, X1], [1, YL, 22, X0, X1], [2, YP + HP, 60, X0, xM - 2], [2, YP, 30, X0, xM - 2], [3, YP + HP, 20, xM, X1], [3, YP + 14, 14, xM, X1]];       // de dónde cae: renglón, altura final, cuántas, ancho
   const CAE = []; cornisa.forEach(([g, y, n, a, b]) => { for (let j = 0; j < n; j++, s++) { const r = q => h1(s * 13 + q + 9000); CAE.push([GOL[g].t + GOL[g].d * (0.40 + 0.9 * r(1) * r(1)), 0.6 + 0.6 * r(2), 328.4 - 1.2 * r(3), y, mx(a, b, r(4)), -0.6 - 1.5 * r(5), 0, (r(6) - 0.5) * 1.2, 0.7 + 0.8 * r(7), 2.6 + 2.6 * r(8), (g ? 0.45 : 0.30) + 0.3 * r(9), 0, 1]); } });
+  // con la MARCA el polvo no la tapa: el de delante se queda a sus pies (2: techo a un 20 % de la letra), el de detrás es tierra oscura que la recorta (3) y casi no cae nada de la cornisa (1)
+  for (const q of [...PO, ...CAE]) if (q[0] < TB.marca + 0.62 + 0.5 && q[0] < S.T.que9 - 0.06) q[13] = q[12] === 1 ? 1 : Math.abs(q[4]) > 55 ? 0 : q[2] > 334 ? 3 : 2;
   const TOD = [...PO, ...CAE], N = TOD.length, gp = new THREE.InstancedBufferGeometry(); gp.setAttribute('position', new THREE.Float32BufferAttribute([-1, -1, 0, 1, -1, 0, 1, 1, 0, -1, 1, 0], 3)); gp.setIndex([0, 1, 2, 0, 2, 3]);
   const A = [0, 1, 2, 3].map(() => new THREE.InstancedBufferAttribute(new Float32Array(N * 4), 4).setUsage(THREE.DynamicDrawUsage)); A.forEach((a, i) => gp.setAttribute('i' + i, a));
   const mp = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: { tx: { value: TX }, uSol: { value: new THREE.Color(1.0, 0.77, 0.54).multiply(E ? E.sol.color : new THREE.Color(1, 1, 1)).multiplyScalar(1.12) } }, vertexShader: /* glsl */`
-      attribute vec4 i0, i1; varying vec2 vU; varying vec4 vD; varying float vY;                 // i0: sitio y tamaño · i1: giro, variante, alfa, estira
-      void main() { float c = cos(i1.x), s = sin(i1.x); vec2 q = position.xy; vec2 r = vec2(c * q.x - s * q.y, s * q.x + c * q.y); vec4 v = viewMatrix * vec4(i0.xyz, 1.0); v.xy += vec2(r.x, r.y * i1.w) * i0.w; vY = i0.y + r.y * i1.w * i0.w; gl_Position = projectionMatrix * v; float n = mod(i1.y, 4.0); vU = (q * 0.485 + 0.5 + vec2(mod(n, 2.0), floor(n / 2.0))) * 0.5; vD = i1; }`,
-    fragmentShader: /* glsl */`uniform sampler2D tx; uniform vec3 uSol; varying vec2 vU; varying vec4 vD; varying float vY;
-      void main() { vec4 q = texture2D(tx, vU); float a = q.a * smoothstep(0.0, 0.55, q.a - 0.5 * (1.0 - vD.z)) * vD.z * smoothstep(${(LLANO - 0.8).toFixed(1)}, ${(LLANO + 2.5).toFixed(1)}, vY); if (a < 0.004) discard; vec3 c = mix(vec3(0.20, 0.165, 0.145), uSol, smoothstep(0.02, 0.95, q.r)); if (vD.y > 3.5) c *= vec3(0.42, 0.34, 0.27); gl_FragColor = vec4(c, a);
+      attribute vec4 i0, i1, i2; varying vec2 vU, vE; varying vec4 vD; varying float vY;                 // i0: sitio y tamaño · i1: giro, variante, alfa, estira
+      void main() { float c = cos(i1.x), s = sin(i1.x); vec2 q = position.xy; vec2 r = vec2(c * q.x - s * q.y, s * q.x + c * q.y); vec4 v = viewMatrix * vec4(i0.xyz, 1.0); v.xy += vec2(r.x, r.y * i1.w) * i0.w; vY = i0.y + r.y * i1.w * i0.w; gl_Position = projectionMatrix * v; float n = mod(i1.y, 4.0); vU = (q * 0.485 + 0.5 + vec2(mod(n, 2.0), floor(n / 2.0))) * 0.5; vD = i1; vE = i2.xy; }`,
+    fragmentShader: /* glsl */`uniform sampler2D tx; uniform vec3 uSol; varying vec2 vU, vE; varying vec4 vD; varying float vY;                                 // vE: cuánto se oscurece · hasta qué altura llega
+      void main() { vec4 q = texture2D(tx, vU); float a = q.a * smoothstep(0.0, 0.55, q.a - 0.5 * (1.0 - vD.z)) * vD.z * smoothstep(${(LLANO - 0.8).toFixed(1)}, ${(LLANO + 2.5).toFixed(1)}, vY) * (1.0 - smoothstep(vE.y - 5.0, vE.y, vY)); if (a < 0.004) discard; vec3 c = mix(vec3(0.20, 0.165, 0.145), uSol, smoothstep(0.02, 0.95, q.r)); if (vD.y > 3.5) c *= vec3(0.42, 0.34, 0.27); c *= mix(vec3(1.0), vec3(0.20, 0.145, 0.115), vE.x); gl_FragColor = vec4(c, a);
       #include <tonemapping_fragment>
       #include <colorspace_fragment>
       }` });
@@ -129,11 +131,11 @@ export async function makeLetras(THREE, R, { E, renderer, S }) {
   // cuánto le falta a la estructura para estar arriba del todo (≤ 0): bajo tierra → marca fuera → lema fuera → precio fuera
   const E1 = YM - 3.4, E2 = YL - 2.2, sube = q => -(ALTO + 2.5) + (ALTO + 2.5 - E1) * q.marca + (E1 - E2) * q.lema + E2 * q.precio, subeM = q => -(HP + 7) * (1 - q.mes);
   function polvo(t) {
-    let n = 0; const y0 = sube(est), y3 = Math.min(subeM(est), y0);
+    let n = 0; const techo = LLANO + mx(46, 7.4, sm(TB.marca + 0.10, TB.marca + 0.36, t)), claro = sm(TB.marca + 0.62, TB.marca + 1.02, t), y0 = sube(est), y3 = Math.min(subeM(est), y0);
     TOD.forEach((q, i) => { const e = t - q[0]; if (e < 0 || e > q[1]) return; const u = e / q[1], fr = q[11] ? (1 - Math.exp(-q[11] * e)) / q[11] : e, x = q[2] + q[5] * fr + 0.6 * e, z = q[4] + q[7] * fr + 0.9 * e; let y = q[3] + q[6] * fr + (q[11] ? 1.2 * e : 0), a = q[10] * Math.min(1, e / 0.07) * Math.pow(1 - u, 1.15), w = mx(q[8], q[9], 1 - Math.pow(1 - u, 2.4)), es = 1;
-      if (q[12] === 2) { y -= 5.5 * e * e; es = 1.5; if (y < LLANO - 1) return; } else if (q[12]) { y = LLANO + q[3] + (i >= N - 34 ? y3 : y0) - 6.5 * e * e; es = 1 + 2.6 * u; if (y < LLANO + 1) return; a *= 0.8; }
-      A[0].setXYZW(n, x, y, z, w); A[1].setXYZW(n, q[12] === 1 ? 0 : (h1(i) - 0.5) * 1.1 + (h1(i + 50) - 0.5) * 0.5 * e, (i % 4) + (q[12] === 2 ? 4 : 0), a, es); n++; });
-    gp.instanceCount = n; POL.visible = n > 0; if (n) A[0].needsUpdate = A[1].needsUpdate = true;
+      if (q[12] === 2) { y -= 5.5 * e * e; es = 1.5; if (y < LLANO - 1) return; } else if (q[12]) { if (q[13]) a *= 0.45 * (1 - sm(TB.marca + 0.26, TB.marca + 0.38, t)); y = LLANO + q[3] + (i >= N - 34 ? y3 : y0) - 6.5 * e * e; es = 1 + 2.6 * u; if (y < LLANO + 1) return; a *= 0.8; }
+      A[0].setXYZW(n, x, y, z, w); A[1].setXYZW(n, q[12] === 1 ? 0 : (h1(i) - 0.5) * 1.1 + (h1(i + 50) - 0.5) * 0.5 * e, (i % 4) + (q[12] === 2 ? 4 : 0), q[13] === 3 ? a * mx(1.7, 1, claro) : a, es); A[2].setXYZW(n, q[13] === 3 ? 0.85 * (1 - claro) : q[13] === 2 ? 0.35 * (1 - claro) : 0, q[13] === 2 ? techo : 999, 0, 0); n++; });
+    gp.instanceCount = n; POL.visible = n > 0; if (n) A[0].needsUpdate = A[1].needsUpdate = A[2].needsUpdate = true;
   }
 
   const sol = E && E.sol, FAR0 = sol ? sol.shadow.camera.far : 0, NB0 = sol ? sol.shadow.normalBias : 0; let lejos = false;
