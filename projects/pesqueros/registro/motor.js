@@ -49,7 +49,7 @@ export function ficha(id) {
 const entero = (n, que) => { if (!Number.isInteger(n) || n < 0) throw new Error(`${que}: tiene que ser un número entero de 0 en adelante (has puesto «${n}»)`); return n; };
 
 /** Un parte con inicio: true apunta los seguidores que la cuenta YA tenía al empezar: no crean barcos, solo cuentan los nuevos.
- *  partes: [{ fecha:'2027-01-02', ep:1, tiktok:120, instagram:85, likes:[{ red:'tiktok'|'instagram', video:'001', likes:340 }], nombres:[{ barco:3, nombre:'…' }] }, …]  (cifras TOTALES de cada momento, no lo nuevo) */
+ *  partes: [{ fecha:'2027-01-02', ep:1, tiktok:120, instagram:85, likes:[{ red:'tiktok'|'instagram', video:'001', likes:340 }], nombres:[{ barco:3, nombre:'…', dibujo?, clase?, casco?, franja?, region? }] }, …]  (cifras TOTALES de cada momento, no lo nuevo) */
 export function calcular(partes) {
   const max = { tiktok: 0, instagram: 0 }, vid = {}, barcos = [], libro = [], G = REGLAS; let sinEfecto = 0, porSeg = 0, base = 0, ultimo = { tiktok: 0, instagram: 0 };
   const vivos = () => barcos.filter(b => b.estado === 'navegando'), alta = (n, d) => { const ids = []; for (let i = 0; i < n; i++) { const b = { ...ficha(barcos.length + 1), estado: 'navegando', origen: d.motivo, alta: d.fecha, ep: d.ep }; if (d.motivo === 'seguidores') { porSeg++; b.tripulantes = [G.tripulacion * (porSeg - 1) + 1, G.tripulacion * porSeg]; } barcos.push(b); ids.push(b.id); } return ids; };
@@ -69,7 +69,7 @@ export function calcular(partes) {
         sinEfecto += pide - ids.length; libro.push({ ...e, tipo: 'baja', motivo: 'tiktok', barcos: ids, sinEfecto: pide - ids.length });
       }
     }
-    for (const n of p.nombres || []) { const b = barcos[n.barco - 1]; if (!b) throw new Error(`no existe el barco ${num(n.barco)}`); libro.push({ ...d, tipo: 'nombre', barcos: [b.id], antes: b.nombre, ahora: n.nombre }); b.nombre = n.nombre; }
+    for (const n of p.nombres || []) { const b = barcos[n.barco - 1]; if (!b) throw new Error(`no existe el barco ${num(n.barco)}`); libro.push({ ...d, tipo: 'nombre', barcos: [b.id], antes: b.nombre, ahora: n.nombre }); b.nombre = n.nombre; for (const k of ['dibujo', 'clase', 'casco', 'franja', 'region']) if (n[k] != null) b[k] = n[k]; if (n.region != null) b.bandera = REGIONES[n.region].nombre; }
   }
   const cu = f => barcos.filter(f).length, total = { seguidores: ultimo.tiktok + ultimo.instagram, tiktok: ultimo.tiktok, instagram: ultimo.instagram, maximo: max.tiktok + max.instagram, base, nuevos: max.tiktok + max.instagram - base, creados: cu(b => b.origen === 'seguidores'), ganados: cu(b => b.origen === 'instagram'), perdidos: cu(b => b.estado === 'perdido'), actuales: cu(b => b.estado === 'navegando'), sinEfecto, faltan: G.seguidoresPorBarco - (max.tiktok + max.instagram - base) % G.seguidoresPorBarco, episodios: new Set([...partes.map(p => p.ep).filter(e => e != null), ...partes.flatMap(p => (p.likes || []).filter(l => /^\d+$/.test(l.video)).map(l => +l.video))]).size };
   total.tripulaciones = total.actuales; total.tripulantes = total.actuales * G.tripulacion; const r = { total, libro, barcos, videos: Object.values(vid) }; comprobar(r, max); return r;

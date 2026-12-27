@@ -1219,7 +1219,10 @@ Serie animada para TikTok e Instagram: un mar gigante que crece con los seguidor
 100 likes en Instagram = +2 · 100 likes en TikTok = −2 · 10 tripulantes por barco; cifras siempre del registro (`registro/motor.js`), nunca a mano.
 - **Episodio 001 hecho y entregado el 26-12** (47,5 s, sobre su voz): `out/5_episodio_001/pesqueros_al_poder_ep001.mp4`; se rehace con `bash hacer_ep001.sh <carpeta>`. Textos para publicar en `cuaderno/contenido.js` (`EPISODIOS[0]`).
 - **Cuaderno privado** (mapa, barcos, registro, episodios, votos, textos): https://claude.ai/artifact/CbnBKxDGfnpptzyfRB59Uo — se actualiza desde `cuaderno/` con `arma.sh` y `publish_files`.
-- Por decidir (Javi): cuentas nuevas o las de siempre; comprobar que @pesquerosalpoder está libre en las dos redes. Para el episodio 002 hacen falta sus cifras reales de seguidores y likes y el nombre más votado del océano.
+- **Tiene cuenta propia** (Javi, 27-12: «la nueva cuenta de pescadores») y el episodio 001 está publicado. Cifras del 27-12: Instagram 47, TikTok 5, 124 likes en Instagram → 7 barcos, faltan 8 seguidores para el octavo (`registro/oficial.js`).
+- **Episodio 002 «Los primeros barcos»** (guion de Javi; siete barcos elegidos por la comunidad, diseño propio: el Thousand Sunny NO se parece al de One Piece, para que no lo retiren). Imagen, rótulos, música, efectos y miniatura hechos el 27-12;
+  **falta su voz** (`voz/ep002.txt`; la graba él, no quiere dar la clave de ElevenLabs). Al llegar: `hacer_ep002.sh` (ver METODO.md). Autorizó máquinas ayudantes para este vídeo («Rápido porfa abre maquinas»).
+- La lista de seguidores es privada: nunca en el repositorio ni en las máquinas ayudantes.
 - 👤 Javi: «no me mandes fotos para descargar sino lo típico que a veces me muestras fotos del proceso… quiero que lo hagas en un vídeo para hacer una serie».
 - Miniatura del episodio 001: «10 SEGUIDORES = 1 BARCO», el barco huyendo de la Niebla (`web/laminas.sh`, `miniatura_episodio_001`; la parte 3:4 del centro es la que se ve en el perfil).
 

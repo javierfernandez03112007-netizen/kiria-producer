@@ -12,11 +12,22 @@ Encargo completo en `ENCARGO.md`. Estilo: **dibujo animado / videojuego de barco
 6. **`bash hacer_ep001.sh <carpeta>`** lo hace entero: tomas ≈ 18 min con tres procesos y ≈ 5 min lo demás. Si solo cambian letras o sonido: `bash hacer_ep001.sh <carpeta> solo`.
 7. **Comprobar**: `comprueba_saltos.py` (solo debe avisar en los relámpagos), `comprueba_voz.py` (todas las palabras se entienden) y hojas de fotogramas miradas una a una.
 
+## Episodio 002 en adelante: más rápido y con varias máquinas
+`hacer_ep002.sh` va por pasos (para otro episodio, copiarlo y cambiar el número):
+1. `bash hacer_ep002.sh voz AUDIO.mp3` → reconoce la voz (entiende cifras y nombres raros y dice en qué se aparta del guion), quita parones y recoloca todo. Commit y push.
+2. Una máquina ayudante por toma: `bash projects/pesqueros/maquina.sh 002 COMMIT render-pes2-TOMA TOMA` (≈ 1–2 min cada una). Las tomas con nombres de seguidores **solo se dibujan aquí** (la lista es privada: `--nombres archivo.json`, fuera del repositorio).
+3. `bash hacer_ep002.sh aqui TRABAJO NOMBRES.json` (tomas con nombres + música + efectos) y 4. `bash hacer_ep002.sh final TRABAJO` (recoge con `junta.sh`, rótulos y vídeo; los trozos salen ya con la calidad de entrega).
+- **Sin voz todavía**: `voz/estima.py` da tiempos provisionales a partir del guion y se puede hacer todo menos el dibujo final. Pasada entera a 360×640 y un fotograma de cada tres: ≈ 2,5 min; sirve para ver el ritmo, los rótulos y los pasos.
+- **Un solo reloj**: `web/ep002_plan.js` (palabras clave) + `web/ep002_ritmo.js` (cada golpe) → los usan la escena, los rótulos y, por `web/ep002_golpes.mjs`, la música y los efectos. Nada se coloca a mano.
+- `web/comun2d.js`: letras, píldoras, muñecos, corazones, olas y subtítulos sacados del 001 para cualquier episodio. `sonido/partitura.py`: filas de notas, redobles y golpes de orquesta.
+- `mar(E, x, z, R, n, .035)`: el último número quita la raya blanca que salía en el agua en el centro del mundo.
+- Barcos de la comunidad: `web/siete.js` (nombre, clase, colores, región), dibujo en `barcos2.js`; las cifras oficiales, en `registro/oficial.js` (con su prueba).
+
 ## Piezas que se reutilizan
 - Mundo: `mundo.js` (islas, seis regiones, flota), `barcos.js` (10 tipos), `piezas.js`, `episodio.js` (`REPARTO`: Nora, Bocata, doña Cuentas…; se arman por partes con `f(g, 'C')` cuerpo y `f(g, 'H')` cabeza).
 - Marcas de color por copia (`f`): 0 normal · .25 persona que se mueve · 1 siempre en color · 2 silueta por ocupar (dorada, a trazos) · 3 barco que se pinta a lo largo (`U.uPinta`).
 - 2D: `rot` (letras), `pildora` (contadores), `ola`, `nubes`, `abreCorazon`, `pergamino`, `comentario`, `region`, `SUB` (subtítulos con *clave*, | línea, ^ grande).
-- Registro: `registro/motor.js` (14 pruebas en `prueba.mjs`). **Ninguna cifra de barcos se escribe a mano: sale de ahí.** Cuaderno privado con mapa, barcos, registro, episodios y textos: `cuaderno/` (enlace en MEMORIA.md).
+- Registro: `registro/motor.js` (16 pruebas en `prueba.mjs`). **Ninguna cifra de barcos se escribe a mano: sale de ahí.** Cuaderno privado con mapa, barcos, registro, episodios y textos: `cuaderno/` (enlace en MEMORIA.md).
 
 ## Lo aprendido
 - **Sombras que se quedaban**: three.js solo se salta un objeto si `visible === false`; con `undefined` lo dibuja. Hay que dar siempre un booleano (`!!`).
