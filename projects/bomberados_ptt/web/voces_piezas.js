@@ -87,12 +87,12 @@ export function makeCadena(THREE, pts, largo = 1.15, g0 = 0.17) {
 // EL CRÁTER: calco con relieve (color + normales) y losas de asfalto levantadas en el borde. Radio 1,5 m
 export async function makeCrater(THREE, renderer) {
   const G = new THREE.Group(), L = new THREE.TextureLoader(), [tc, tn] = await Promise.all([L.loadAsync(URLB + 'crater_c.png'), L.loadAsync(URLB + 'crater_n.png')]); tc.colorSpace = THREE.SRGBColorSpace; tc.anisotropy = tn.anisotropy = 8;
-  const m = new THREE.MeshStandardMaterial({ map: tc, normalMap: tn, normalScale: new THREE.Vector2(1.5, 1.5), roughness: 0.95, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4 }), q = new THREE.Mesh(new THREE.PlaneGeometry(3, 3), m); q.rotation.x = -Math.PI / 2; q.position.y = 0.012; q.receiveShadow = true; q.renderOrder = 2; G.add(q);
+  const m = new THREE.MeshStandardMaterial({ map: tc, color: new THREE.Color(1.4, 1.38, 1.34), normalMap: tn, normalScale: new THREE.Vector2(1.5, 1.5), roughness: 0.95, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4 }), q = new THREE.Mesh(new THREE.PlaneGeometry(3, 3), m); q.rotation.x = -Math.PI / 2; q.position.y = 0.012; q.receiveShadow = true; q.renderOrder = 2; G.add(q);
   const P = [], N = 15; for (let i = 0; i < N; i++) {
     const a = (i + 0.35 * h1(i + 3)) / N * 2 * Math.PI, w = 0.15 + 0.13 * h1(i + 9), l = 0.15 + 0.13 * h1(i + 19), pol = [[-w, -l * 0.8], [-w * 0.3, -l], [w * (0.6 + 0.4 * h1(i)), -l * 0.7], [w, l * 0.3 * h1(i + 5)], [w * 0.5, l], [-w * 0.7, l * (0.6 + 0.3 * h1(i + 7))]];
     const g = extruye(THREE, [[pol]], 0.075, 0.012, 0.3); g.clearGroups(); g.deleteAttribute('uv'); g.rotateX(-Math.PI / 2); g.rotateX(0.30 + 0.38 * h1(i + 31)); g.translate(0, 0.055 + 0.03 * h1(i + 2), 0.66 + 0.12 * h1(i + 12)); g.rotateY(a); P.push(g);
   }
-  const l = new THREE.Mesh(mergeGeometries(P), new THREE.MeshStandardMaterial({ color: 0x57565a, roughness: 0.94 })); l.castShadow = l.receiveShadow = true; G.add(l); G.losas = l; G.calco = q; return G;
+  const l = new THREE.Mesh(mergeGeometries(P), new THREE.MeshStandardMaterial({ color: 0x6b6a67, roughness: 0.94 })); l.castShadow = l.receiveShadow = true; G.add(l); G.losas = l; G.calco = q; return G;
 }
 // POLVO: tarjetas de cara a la cámara con una nube suave. pon(p, tamaño, giro, alfa, tono)
 export function makePolvo(THREE, G, max) {

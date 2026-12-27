@@ -98,7 +98,7 @@ void main() {
   vec3 col = tinte(c, vC.y, smoothstep(0.30, 0.85, y + n1.g * 0.3));
   // hollín: sale de las puntas y ensucia la llama
   float s = 0.0; vec3 ho = vec3(0.0); if (hol > 0.14) { float bo = smoothstep(0.5, 0.20, abs(x) + n1.g * 0.25) * smoothstep(1.0, 0.62, y + n1.r * 0.35) * smoothstep(0.46, 0.80, y + n1.a * 0.2); s = smoothstep(0.22, 0.80, (b.b * 1.05 + n1.b * 0.95 + n1.a * 0.4) * bo) * vC.z * kk;
-    ho = mix(mix(vec3(0.120, 0.050, 0.022), vec3(0.070, 0.056, 0.048), smoothstep(0.5, 0.85, y)), mix(vec3(0.27, 0.140, 0.075), vec3(0.200, 0.172, 0.152), smoothstep(0.5, 0.85, y)), clamp(0.45 + n1.b * 1.3 + n1.a * 0.6, 0.0, 1.0)) + vec3(0.40, 0.095, 0.006) * smoothstep(-0.40, 0.02, Y) + vec3(0.34, 0.040, 0.0) * 4.0 * s * (1.0 - s) * smoothstep(0.95, 0.60, y); }      // el rojo evita que el hollín vuelva oliva el amarillo de detrás
+    ho = mix(mix(vec3(0.120, 0.050, 0.022), vec3(0.070, 0.056, 0.048), smoothstep(0.5, 0.85, y)), mix(vec3(0.27, 0.140, 0.075), vec3(0.200, 0.172, 0.152), smoothstep(0.5, 0.85, y)), clamp(0.45 + n1.b * 1.3 + n1.a * 0.6, 0.0, 1.0)) + vec3(0.40, 0.095, 0.006) * smoothstep(-0.40, 0.02, Y) + vec3(0.17, 0.030, 0.0) * 4.0 * s * (1.0 - s) * smoothstep(0.95, 0.60, y); }      // el rojo evita que el hollín vuelva oliva el amarillo de detrás
   float velo = s * 0.55 * smoothstep(0.55, 0.10, Y); col = mix(col * mix(vec3(1.0), vec3(0.80, 0.42, 0.22), min(1.0, velo * 1.7)), ho, velo * 0.35);
   float op = a * mix(0.48, 0.94, smoothstep(0.05, 0.55, Y));          // la llama suma luz: donde es fina deja ver lo de detrás y donde se cruzan dos, aclara
   vec4 q = vec4(col * a + ho * s * (1.0 - a), op + s * (1.0 - a)); if (q.a < 0.008) discard;

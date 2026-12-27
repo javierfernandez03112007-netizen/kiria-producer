@@ -19,8 +19,8 @@ export async function makeVoces(THREE, R, { scene, E, renderer, S, T, cam, M, SI
 
   // ================================================================== LAS LETRAS
   const tex = texturaDesgaste(THREE, renderer); tex.repeat.set(0.55, 0.55);
-  const BLANCO = new THREE.Color(0.88, 0.87, 0.84), ROJO = new THREE.Color(0.50, 0.002, 0.002), mB = esmalte(THREE, BLANCO, tex, { propia: 0.10 }), mR = esmalte(THREE, ROJO, tex, { propia: 0.18, barniz: 0.35 }), mX = esmalte(THREE, BLANCO, tex, { propia: 0.12 }), mCanto = new THREE.MeshStandardMaterial({ color: 0x15171b, roughness: 0.5, metalness: 0.35 }), mRoto = new THREE.MeshStandardMaterial({ color: 0x2b2c30, roughness: 0.5, metalness: 0.45 });
-  const FONDO = 0.24, geo = {}; for (const c of Object.keys(GLIFOS)) geo[c] = extruye(THREE, GLIFOS[c].s, FONDO, 0.03, 0.55);
+  const BLANCO = new THREE.Color(0.88, 0.87, 0.84), ROJO = new THREE.Color(0.50, 0.002, 0.002), mB = esmalte(THREE, BLANCO, tex, { propia: 0.10 }), mR = esmalte(THREE, ROJO, tex, { propia: 0.18, barniz: 0.35 }), mX = esmalte(THREE, BLANCO, tex, { propia: 0.12 }), mCanto = new THREE.MeshStandardMaterial({ color: 0x15171b, roughness: 0.5, metalness: 0.35 }), mRoto = new THREE.MeshStandardMaterial({ color: 0x5e0e0b, roughness: 0.55, metalness: 0.1 });
+  const FONDO = 0.18, geo = {}; for (const c of Object.keys(GLIFOS)) geo[c] = extruye(THREE, GLIFOS[c].s, FONDO, 0.03, 0.55);
   const LET = [...'¡AHORANO!'].map((c, i) => { const m = new THREE.Mesh(geo[c], [i === 8 ? mX : i >= 6 ? mR : mB, mCanto]); m.castShadow = true; m.receiveShadow = false; m.visible = false; m.renderOrder = 28; G.add(m); return m; });
   // un renglón: centros x de cada letra (altura 1), centrado en 0
   const renglon = s => { const x = []; let p = 0; for (const c of s) { if (c === ' ') { p += 0.30; continue; } x.push(p + GLIFOS[c].w / 2); p += GLIFOS[c].w + 0.085; } p -= 0.085; return { x: x.map(q => q - p / 2), w: p }; };
@@ -28,7 +28,7 @@ export async function makeVoces(THREE, R, { scene, E, renderer, S, T, cam, M, SI
   const _q = new THREE.Quaternion(), pega = (m, o, q, x, y, h, q2) => { m.position.set(x * h, y * h, 0).applyQuaternion(q).add(o); m.quaternion.copy(q); if (q2) m.quaternion.multiply(q2); m.scale.setScalar(h); m.visible = true; };
 
   // --- frase 2: dónde se plantan (a 11 m del dron, junto al camión) y el tamaño que tienen en el mundo
-  const tP = TB.parte - 0.12, D2 = 11.0, m2 = ppm(tP, D2), hA = 136 / m2, hN = 200 / m2, O1 = px(tP, 500, 590, D2), O2 = px(tP, 480, 812, D2 - 0.1), Q2 = deCara(tP, -0.16, 0.05, 0.015);       // base de cada renglón
+  const tP = TB.parte - 0.12, D2 = 11.0, m2 = ppm(tP, D2), hA = 136 / m2, hN = 200 / m2, O1 = px(tP, 500, 618, D2), O2 = px(tP, 480, 842, D2 - 0.1), Q2 = deCara(tP, -0.16, 0.05, 0.015), tVV = Math.min(TB.golpe + 0.16, TB.llega - 0.42), O1b = px(tVV, 515, 606, D2 - 0.7);       // base de cada renglón
   const Oent = px(TB.sale, 905, -330, 7.0), tPl = TB.sale + 0.25;
   const entra = (t, i) => { const k = pr(t, TB.sale - 0.05 + 0 * i, tPl - TB.sale); return { k, s: bk(k, 1.1) }; };
   // --- el NO: cae, pega tumbado (de cara al cielo, la cabeza hacia el fondo) y se queda en trozos
@@ -41,8 +41,8 @@ export async function makeVoces(THREE, R, { scene, E, renderer, S, T, cam, M, SI
   // los trozos: del golpe a su sitio con dos botes (parábolas) y un resbalón; al final, tumbados de cara al cielo: aún se lee «NO», roto
   const TRZ = []; ['N', 'O'].forEach((ch, L) => TROZOS[ch].forEach((z, i) => {
     const g = extruye(THREE, z.s, FONDO, 0.012, 0.5), m = new THREE.Mesh(g, [mR, mRoto]); m.castShadow = m.receiveShadow = true; m.visible = false; m.scale.setScalar(H0 * 1.12); G.add(m); const k = L * 20 + i, r = n => h1(k * 3.7 + n * 11.3);
-    const x = R2.x[L] - cNO + z.c[0], y = z.c[1] - 0.5, a = Math.atan2(y, x) + 0.9 * (r(1) - 0.5), d = 0.03 + 0.12 * r(2) + (r(9) > 0.86 ? 0.35 : 0), fin = V(y + d * Math.sin(a) * 1.0 + y * 0.28, 0, x * 1.16 + d * Math.cos(a)).multiplyScalar(H0).add(SUELO); if (fin.z < 4.22) fin.z = 4.22;
-    g.computeBoundingSphere(); TRZ.push({ m, ini: V(x, y, 0).multiplyScalar(H0).applyQuaternion(qImp).add(cImp), fin, h1: 0.35 + 0.95 * r(3) * r(3) + 0.25 * r(5), h2: 0.05 + 0.13 * r(7), yaw: (r(8) - 0.5) * 0.7, eje: V(Math.cos(a * 1.7 + 6 * r(10)), Math.sin(6 * r(10)), 0.3 * (r(11) - 0.5)).normalize(), vu: r(12) > 0.45 ? 1 : 2, rad: g.boundingSphere.radius * H0, inc: (r(13) - 0.5) * 0.16, inc2: (r(14) - 0.5) * 0.16 });
+    const x = R2.x[L] - cNO + z.c[0], y = z.c[1] - 0.5, a = Math.atan2(y, x) + 0.9 * (r(1) - 0.5), d = 0.025 + 0.075 * r(2) + (L && r(9) > 0.86 ? 0.35 : 0), fin = V(y + d * Math.sin(a) * 1.0 + y * 0.28, 0, x * 1.16 + d * Math.cos(a)).multiplyScalar(H0).add(SUELO); if (fin.z < 4.22) fin.z = 4.22;
+    g.computeBoundingSphere(); TRZ.push({ m, ini: V(x, y, 0).multiplyScalar(H0).applyQuaternion(qImp).add(cImp), fin, h1: 0.35 + 0.95 * r(3) * r(3) + 0.25 * r(5), h2: 0.05 + 0.13 * r(7), yaw: (r(8) - 0.5) * 0.4, eje: V(Math.cos(a * 1.7 + 6 * r(10)), Math.sin(6 * r(10)), 0.3 * (r(11) - 0.5)).normalize(), vu: r(12) > 0.45 ? 1 : 2, rad: g.boundingSphere.radius * H0, inc: (r(13) - 0.5) * 0.16, inc2: (r(14) - 0.5) * 0.16 });
   }));
   const ponTrozo = (z, t) => { const s = t - TB.golpe, g = 11, y0 = z.ini.y, yf = FONDO * H0 / 2 + 0.02, v = Math.sqrt(2 * g * z.h1), ta = (v + Math.sqrt(v * v + 2 * g * Math.max(0, y0 - yf))) / g, tb = 2 * Math.sqrt(2 * z.h2 / g), tc = ta + tb; let kx, y; if (s < ta) { kx = 0.72 * s / ta; y = y0 + v * s - g * s * s / 2; } else if (s < tc) { const w = s - ta; kx = 0.72 + 0.23 * w / tb; y = yf + Math.sqrt(2 * g * z.h2) * w - g * w * w / 2; } else { kx = 0.95 + 0.05 * eO((s - tc) / 0.18); y = yf; }
     const m = z.m, u = cl(s / tc), gi = 2 * PI * z.vu * (1 - Math.pow(1 - u, 1.25)), al = Math.abs(Math.sin(gi)); m.position.set(mx(z.ini.x, z.fin.x, kx), Math.max(y, yf + al * z.rad * 0.55), mx(z.ini.z, z.fin.z, kx)); m.quaternion.copy(qImp).slerp(_q.copy(qSuelo).multiply(new THREE.Quaternion().setFromEuler(new THREE.Euler(z.inc, z.inc2, z.yaw))), eO(u)); m.quaternion.multiply(_q.setFromAxisAngle(z.eje, gi)); m.visible = true; };
@@ -56,18 +56,18 @@ export async function makeVoces(THREE, R, { scene, E, renderer, S, T, cam, M, SI
   function letras(t) {
     for (const m of LET) m.visible = false; const f2 = t >= TB.sale - 0.06 && t < TB.llega + 0.02, f6 = t >= TB.sale2 && t < TB.llega2 + 0.02; mX.color.copy(ROJO); mX.emissive.copy(ROJO);
     if (f2) {
-      const rad = P('radioAbajo', t), tV = Math.min(TB.golpe + 0.16, TB.llega - 0.42), kv = pr(t, tV, TB.llega - tV), sal = sm(TB.parte + 0.12, TB.parte + 0.34, t);      // sal: el «!» sube al renglón de arriba
+      const rad = P('radioAbajo', t), tV = tVV, dr = lerp(O1, O1b, sm(TB.parte + 0.05, tVV, t)).sub(O1), kv = pr(t, tV, TB.llega - tV), sal = sm(TB.parte + 0.12, TB.parte + 0.34, t);      // sal: el «!» sube al renglón de arriba
       const bote = t > TB.parte ? 0.05 * Math.exp(-7 * (t - TB.parte)) * Math.sin(26 * (t - TB.parte)) : 0;                                                                // el tirón: el renglón da un respingo al quedarse sin peso
-      for (let i = 0; i < 6; i++) { const { s, k } = entra(t, i), o = lerp(Oent, O1, s), q = Q2.clone().multiply(_q.setFromEuler(new THREE.Euler(-0.9 * (1 - s), 0.5 * (1 - s), 0.25 * (1 - s)))); if (k <= 0) continue; let x = mx(R1.x[i], R1b.x[i], sal), y = bote, h = hA;
+      for (let i = 0; i < 6; i++) { const { s, k } = entra(t, i), o = lerp(Oent, O1, s).add(dr), q = Q2.clone().multiply(_q.setFromEuler(new THREE.Euler(-0.9 * (1 - s), 0.5 * (1 - s), 0.25 * (1 - s)))); if (k <= 0) continue; let x = mx(R1.x[i], R1b.x[i], sal), y = bote, h = hA;
         if (kv > 0) { const r = cl((kv - 0.035 * (5 - i)) / 0.80), e = r * r * (1.6 - 0.6 * r); if (r >= 1) continue; h = hA * mx(1, 0.13, e * e * e); pega(LET[i], o, q, x, y, hA); const w = LET[i].position.clone().sub(rad).multiplyScalar(1 - e).add(rad); w.y += 0.35 * Math.sin(PI * e); LET[i].position.copy(w); LET[i].scale.setScalar(h); LET[i].quaternion.slerp(deCara(t), e); continue; } pega(LET[i], o, q, x, y, h); }
-      { const { s, k } = entra(t, 7), h = mx(hN, hA, sal), kc = sm(TB.parte + 0.08, TB.parte + 0.30, t), a = V(R2.x[2] * hN, 0, 0).applyQuaternion(Q2).add(O2), b = V(R1b.x[6] * hA, bote * hA, 0).applyQuaternion(Q2).add(O1), o = a.lerp(b, sal); o.y += 0.12 * Math.sin(PI * sal); o.z += 0.55 * Math.sin(PI * sal);
+      { const { s, k } = entra(t, 7), h = mx(hN, hA, sal), kc = sm(TB.parte + 0.08, TB.parte + 0.30, t), a = V(R2.x[2] * hN, 0, 0).applyQuaternion(Q2).add(O2), b = V(R1b.x[6] * hA, bote * hA, 0).applyQuaternion(Q2).add(O1).add(dr), o = a.lerp(b, sal); o.y += 0.12 * Math.sin(PI * sal); o.z += 0.55 * Math.sin(PI * sal);
         if (k > 0) { mX.color.copy(ROJO).lerp(BLANCO, kc); mX.emissive.copy(mX.color); const q = Q2.clone().multiply(_q.setFromEuler(new THREE.Euler(-0.9 * (1 - s), 0.5 * (1 - s), 0.25 * (1 - s) - 0.5 * Math.sin(PI * sal)))); o.add(Oent.clone().sub(O1).multiplyScalar(1 - s)); const r = cl(kv / 0.80), e = r * r * (1.6 - 0.6 * r); if (r < 1) { LET[8].position.copy(o).lerp(rad, e); LET[8].position.y += 0.35 * Math.sin(PI * e); LET[8].quaternion.copy(q).slerp(deCara(t), e); LET[8].scale.setScalar(h * mx(1, 0.13, e * e * e)); LET[8].visible = true; } } }
       if (t < TB.golpe) { const { s, k } = entra(t, 6); if (k > 0) { const n = poseNO(t), d = Oent.clone().sub(O1).multiplyScalar(1 - s); n.q.multiply(_q.setFromEuler(new THREE.Euler(-0.9 * (1 - s), 0.5 * (1 - s), 0.25 * (1 - s)))); n.c.add(d); for (const j of [0, 1]) pega(LET[6 + j], n.c, n.q, R2.x[j] - cNO, -0.5, hN); } }
     }
     if (f6) {
       // la orden entera: en píxeles de la toma (siempre se lee) y con la distancia creciendo hasta la emisora de abajo
       const dur = TB.llega2 - TB.sale2, u = pr(t, TB.sale2, dur), an = P('antena', t), rad = P('radioAbajo', t), c = ponCam(t), pa = an.clone().project(c), pb = rad.clone().project(c), ax = (pa.x + 1) * 540, ay = (1 - pa.y) * 960, bx = (pb.x + 1) * 540, by = (1 - pb.y) * 960, da = prof(t, an), db = prof(t, rad);
-      const K = [[0, ax, ay, Math.log(da), 5], [0.20, 420, ay + 300, Math.log(3.0), 70], [0.40, 470, 1290, Math.log(4.2), 92], [0.70, 560, 1420, Math.log(9), 88], [0.90, bx - 290, by + 20, Math.log(db * 0.8), 62], [1, bx, by, Math.log(db), 10]];
+      const K = [[0, ax, ay, Math.log(da), 5], [0.10, 400, ay + 260, Math.log(3.2), 40], [0.27, 460, 1290, Math.log(3.6), 90], [0.70, 560, 1420, Math.log(9), 88], [0.90, bx - 290, by + 20, Math.log(db * 0.8), 62], [1, bx, by, Math.log(db), 10]];
       let i = 0; while (i < K.length - 2 && u > K[i + 1][0]) i++; const n = K.length, ss = (j, q) => { const a = Math.max(0, j - 1), b = Math.min(n - 1, j + 1); return (K[b][q] - K[a][q]) / (K[b][0] - K[a][0]); }, hh = K[i + 1][0] - K[i][0], w = cl((u - K[i][0]) / hh), H = q => { const w2 = w * w, w3 = w2 * w; return K[i][q] * (2 * w3 - 3 * w2 + 1) + hh * (w3 - 2 * w2 + w) * ss(i, q) + K[i + 1][q] * (-2 * w3 + 3 * w2) + hh * (w3 - w2) * ss(i + 1, q); };
       const d = Math.exp(H(3)), h = Math.max(4, H(4)) * d / F(c.fov), o = px(t, H(1), H(2), d), q = deCara(t, 0.30 * (1 - 2 * u), 0.10, -0.05 + 0.10 * u); for (let j = 0; j < 9; j++) pega(LET[j], o, q, RT.x[j], -0.5 + 0.05 * Math.sin(9 * u * 2 - j * 0.7) * (1 - u), h);
     }
@@ -153,7 +153,7 @@ export async function makeVoces(THREE, R, { scene, E, renderer, S, T, cam, M, SI
   let ult = null;
   function set(t, c) {
     c = c || cam; ult = t; const antes = t < TB.sale - 0.1, tras = t > T.y9 + 0.8; G.visible = !(antes || tras); if (!G.visible) return;
-    letras(t); golpe(t); AN.abre(); AR.abre(); cerca(t); recibido(t, TB.llega, 0.85, 1.0); recibido(t, TB.llega2, 2.5, 1.0); lejos(t, c); AN.cierra(); AR.cierra();
+    letras(t); golpe(t); AN.abre(); AR.abre(); cerca(t); recibido(t, TB.llega, 0.44, 0.62); recibido(t, TB.llega2, 2.2, 1.0);      // pequeños en el primero: no tapan al de la bomba, que es quien baja la palanca lejos(t, c); AN.cierra(); AR.cierra();
   }
   function donde(n, t) {
     if (n === 'ahora') return O1.toArray(); if (n === 'no') return (t < TB.golpe ? poseNO(t).c : V(SUELO.x, 0.2, SUELO.z)).toArray(); if (n === 'orden') return LET[4].position.toArray();

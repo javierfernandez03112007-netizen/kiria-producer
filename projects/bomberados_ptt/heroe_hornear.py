@@ -24,6 +24,7 @@ used = sorted({v for g in ('body', 'helper-l-eye', 'helper-r-eye') for f in GR[g
 ground, top = V[used, 1].min(), V[used, 1].max(); s = H / (top - ground)
 X = (V - [0, ground, 0]) * s; D *= s
 ut = sorted({v for f in GR['helper-upper-teeth'] for v, _ in f}); X[ut, 1] -= .0042; X[ut, 2] += .0010      # los dientes de arriba, un poco más bajos: al gritar asoman
+lg = sorted({v for f in GR['helper-tongue'] for v, _ in f}); X[lg, 0] *= .62; X[lg, 2] -= .0135; X[lg, 1] -= .0035      # la lengua, recogida detrás de los dientes
 # pesos con los huesos que conserva el kit
 sk = json.load(open(os.path.join(B.MH, 'default.mhskel')))['bones']; kit = json.load(open(os.path.join(B.OUT, 'mh_hombre.json'))); names = [b['n'] for b in kit['huesos']]; bi = {n: i for i, n in enumerate(names)}
 def kept(b):

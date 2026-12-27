@@ -12,9 +12,9 @@ export function keysCamara(T, TB, S, V) {
   const K = [], k = (t, p, fov, q, px, py) => K.push([t, V(...p), V(...foco(p, q, px, py, fov)), fov]);
   const HE = [HEROE.x, CESTA.y + 1.3, HEROE.z], RA = [RADIO.x, RADIO.y, RADIO.z], OP = [OPERADOR.x, 1.35, OPERADOR.z], NO = [NOCAE.x, 0.6, NOCAE.z], TR = [REPE.x, REPE.y + REPE.alto * 0.55, REPE.z], LO = [LONA.x, (LONA.y0 + LONA.y1) / 2, (LONA.z0 + LONA.z1) / 2];
   // 1 · todo de un vistazo: el fuego, él, el chorro, la escala y el vacío. Y el dron se le acerca
-  k(0, [-4.1, 22.55, 7.5], 67, HE, 555, 895);
-  k(T.justo, [-3.8, 22.1, 7.4], 66, HE, 565, 880);
-  k(T.no + 0.05, [-3.65, 21.5, 7.35], 64, HE, 580, 840);
+  k(0, [-4.1, 22.55, 7.5], 67, HE, 555, 985);
+  k(T.justo, [-3.8, 22.1, 7.4], 66, HE, 565, 968);
+  k(T.no + 0.05, [-3.65, 21.5, 7.35], 64, HE, 580, 892);
   // 2 · en picado, por debajo de la cesta y de la escala, hasta el de la bomba
   k(T.preguntan + 0.3, [-3.4, 15.8, 6.9], 56, OP, 600, 900);
   k(T.corto + 0.35, [0.4, 9.2, 5.1], 42, OP, 600, 960);

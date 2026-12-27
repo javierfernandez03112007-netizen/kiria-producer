@@ -1,7 +1,7 @@
 // LAS CASAS de la ciudad: manzanas españolas de los 60–90 (ladrillo visto o enfoscado, balcones, toldos, persianas, bajos con comercios) y sus azoteas (pretil, baldosín, casetón, antenas, aires,
 // depósitos, tendederos, placas). Todo cae en lotes por material: L(material) → Lote.
 import { az, ar, el, cl, mx, rgb, por, marco } from './ciudad_kit.js';
-const LAD = [0xb0663f, 0xa4552f, 0xc58a55, 0x94492d, 0xbd7a4a, 0xcda070].map(c => { const [a, b, d] = rgb(c, 1.42), g = (a + b + d) / 3; return [mx(a, g, 0.22), mx(b, g, 0.16), mx(d, g, 0.05)]; }), ENF = [0xe6d9bf, 0xefe6d6, 0xdcb98c, 0xd9a28a, 0xe9d49a, 0xc9d0c6, 0xe2dcd2, 0xcf9f78].map(c => rgb(c, 1.16));
+const LAD = [0xb0663f, 0xa4552f, 0xc58a55, 0x94492d, 0xbd7a4a, 0xcda070].map(c => { const [a, b, d] = rgb(c, 1.36), g = (a + b + d) / 3; return [mx(a, g, 0.34), mx(b, g, 0.24), mx(d, g, 0.12)]; }), ENF = [0xe6d9bf, 0xefe6d6, 0xdcb98c, 0xd9a28a, 0xe9d49a, 0xc9d0c6, 0xe2dcd2, 0xcf9f78].map(c => rgb(c, 1.16));
 const PER = [0xece8de, 0xe6dfcd, 0x6f4a2d, 0x3f5d45, 0xb8b4aa, 0x8d6a45].map(c => rgb(c)), TOL = [0x35604b, 0x34523f, 0x74292b, 0x7d3a30, 0x3b6b50, 0xa87a4c, 0xb9ab8c].map(c => rgb(c, 1.2)), ROP = [0xf2f2ee, 0xd84a3a, 0x3d6fb6, 0xf0c84a, 0x2f2f38, 0x7fb6c9, 0xe9a7b4, 0x4e8f5a, 0xffffff].map(c => rgb(c));
 const HOR = rgb(0xb7b0a4), BLA = rgb(0xe9e6de), NEG = rgb(0x2a2b2c), ALU = rgb(0xb9bdbf);
 

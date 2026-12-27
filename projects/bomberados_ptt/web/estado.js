@@ -32,11 +32,11 @@ export function makeEstado(T) {
     pulsa1: T.pulsador - 0.06,                                     // 4 · el pulgar lo hunde: piloto rojo
     ondas: T.sirve + 0.05, suelta: T.sin - 0.04, tira: T.voz - 0.04,   // 5 · las ondas van y vienen · levanta el pulgar · las ondas se caen
     pulsa2: T.mantenlo + 0.02, sale2: T.ahora3 - 0.06,             // 6 · pulsa y no suelta · sale la orden entera
-    llega2: T.no6 + 0.22, abre: T.no6 + 0.30, vuelve: T.vuelve + 0.06,   // la oye entera · sube la palanca · revienta el chorro
+    llega2: T.no6 + 0.18, abre: T.no6 + 0.24, vuelve: Math.max(T.vuelve + 0.06, Math.min(T.no6 + 0.70, T.agua3 - 0.30)),   // la oye entera · sube la palanca · revienta el chorro
     alza: T.semiduplex, repite: T.repetidor + 0.10,                // 7 · la voz vuela al cerro · el repetidor la reparte
     tono: T.pulsas - 0.05, llave: T.subtonos + 0.05, gira: T.llave - 0.02, abierto: T.abre - 0.02,   // 8 · la onda fina · toma forma de llave · gira · se abre
     duda1: T.pulso - 0.04, duda2: T.solto - 0.04,                  // 9
-    lona: T.elite - 0.30, precio: T.precio - 0.03,                 // 10
+    lona: T.elite - 0.12, precio: T.precio - 0.03,                 // 10
     casa: T.mandaselo,                                             // 11 · el dron vuelve a casa
   };
   const S = { T, TB }, W = n => 2 * Math.PI * n / T.end;           // n vaivenes enteros en todo el vídeo: el final enlaza con el principio
@@ -46,6 +46,7 @@ export function makeEstado(T) {
   // (TB.atras, con el cañón fuera de cuadro) hasta que baja la palanca. Y con la orden entera vuelve de golpe (TB.vuelve). S.muere(t): 0–1, cuánto lleva muriéndose (para la forma del chorro)
   S.muere = t => (t < TB.atras ? pr(t, TB.corta, TB.seca - TB.corta) : t < TB.vuelve ? pr(t, TB.baja + 0.15, 0.9) : 0);
   S.chorro = t => (t < TB.vuelve ? 1 - sm(0, 1, S.muere(t)) : bk(pr(t, TB.vuelve, 0.55), 1.1));
+  S.boton = t => sm(TB.boton - 0.06, TB.boton + 0.12, t) * (1 - sm(T.ahora3 - 0.1, T.ahora3 + 0.4, t));                                  // el PTT se enciende en naranja cuando la voz dice «este botón», y así sigue mientras se le ve de cerca
   S.palanca = t => (t < TB.llega ? 0 : t < TB.abre ? sm(TB.baja, TB.baja + 0.35, t) : 1 - sm(TB.abre, TB.abre + 0.3, t));      // 0 abierta · 1 cerrada
   S.sube = t => pr(t, TB.abre + 0.12, Math.max(0.15, TB.vuelve - TB.abre - 0.12));                                              // la ola de presión: 0 en la bomba, 1 en el cañón
   // el fuego: con agua, a raya (0,72); sin agua sale a por la cesta (1,15); cuando el agua vuelve, cae; y al final se reaviva: el último fotograma es el primero
@@ -57,6 +58,6 @@ export function makeEstado(T) {
   // la cesta: se mece; sin el retroceso del cañón se va 12 cm hacia la fachada y rebota; cuando vuelve el agua, el retroceso la empuja atrás. [dx, dy, dz] en metros y giro (rad)
   const rebote = (t, t0, a) => (t < t0 ? 0 : a * Math.exp(-1.5 * (t - t0)) * Math.sin(5.2 * (t - t0)));
   S.cesta = t => { const s = 1 - S.chorro(t); return { d: [0.03 * Math.sin(t * W(8)) , 0.022 * Math.sin(t * W(11) + 1) - rebote(t, TB.corta, 0.03) * sm(T.end - 1, T.end - 2, t), 0.045 * Math.sin(t * W(9) + 0.6) - 0.12 * cl(s) - rebote(t, TB.corta + 0.2, 0.07) + rebote(t, TB.vuelve, 0.13) * sm(T.end - 1, T.end - 2, t)], g: 0.006 * Math.sin(t * W(9) + 0.6) }; };
-  S.lona = t => bk(pr(t, TB.lona, 0.75), 0.6) * (1 - sm(TB.casa + 0.1, TB.casa + 0.9, t));       // la lona de la oferta: baja desenrollándose y se recoge mientras el dron vuelve
+  S.lona = t => { const u = (t - TB.lona) / 0.68, x = t - TB.lona - 0.68; return (u <= 0 ? 0 : u < 1 ? 0.25 * u + 0.75 * u * u : 1 + 0.035 * Math.exp(-7 * x) * Math.sin(19 * x)) * (1 - sm(TB.casa + 0.1, TB.casa + 0.9, t)); };   // la lona de la oferta: cae desenrollándose cada vez más deprisa, da el latigazo y se recoge mientras el dron vuelve
   return S;
 }

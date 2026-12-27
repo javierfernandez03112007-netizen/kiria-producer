@@ -3,6 +3,7 @@
 //   const D = await makeDotacion(THREE, R, { S, T, SIT, CAM, tramo }) → { G, set(t, cam), ancla(n, t), donde() }      CAM: abajo_camion.js
 import { cl, mx, sm, pr, e3, kf } from './estado.js';
 import { makeCuerpo, on, rumbo } from './abajo_cuerpo.js';
+import { aligeraMalla } from './abajo_curiosos.js';
 
 const TAU = Math.PI * 2, GR = Math.PI / 180;
 const hs = (i, s) => { const v = Math.sin(i * 127.1 + s * 311.7) * 43758.5453; return v - Math.floor(v); };
@@ -26,7 +27,7 @@ export async function makeDotacion(THREE, R, { S, T, SIT, CAM }) {
     const n = new THREE.BufferGeometry(); for (const c in g.attributes) n.setAttribute(c, g.attributes[c]); n.setIndex(o); n.boundingSphere = g.boundingSphere; return n;
   }
   function hace({ chaleco, ligera = true, ...o }) {
-    const P = C.bombero({ parque: 1, visera: false, suciedad: 0.4, ...o }), k = alt(P); G.add(P.G); P.prendas.guantes.roughness = 1.2; P.prendas.botas.roughness = 1.1;
+    const P = C.bombero({ parque: 1, visera: false, suciedad: 0.4, verdugo: 0xa79f8c, ...o }), k = alt(P); G.add(P.G); P.prendas.guantes.roughness = 1.2; P.prendas.botas.roughness = 1.1;
     for (const s of ['L', 'R']) { const m = new THREE.Mesh(suela, mSuela); m.scale.set(sg(s) * k, k, k); P.pegar(m, `foot.${s}`, V(0, -0.0243 * k - P.rest[`foot.${s}`].h.y, 0)); }
     if (chaleco) {                                                 // chaleco de alta visibilidad por encima del chaquetón, con dos bandas grises y su cremallera
       const m = P.traje[0].material, f = m.onBeforeCompile, c = new THREE.Color(chaleco); m.onBeforeCompile = (s, r) => { f(s, r); s.uniforms.uCha = { value: c }; s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform vec3 uCha; float enCha;').replace('#include <color_fragment>', `#include <color_fragment>
@@ -34,6 +35,8 @@ export async function makeDotacion(THREE, R, { S, T, SIT, CAM }) {
   float ri = smoothstep(0.010, 0.0, sisa - ax) + smoothstep(0.010, 0.0, q.y - 0.90) + (q.z > 0.0 ? smoothstep(0.006, 0.0, ax - max(0.0, (q.y - 1.30) * 0.42)) : 0.0); float ba = max(1.0 - smoothstep(0.024, 0.027, abs(q.y - 1.00)), 1.0 - smoothstep(0.024, 0.027, abs(q.y - 1.15))); ba = max(ba, (1.0 - smoothstep(0.022, 0.025, abs(ax - 0.125))) * step(1.15, q.y));
   float som = dot(diffuseColor.rgb, vec3(0.33)) / 0.022; vec3 ch = uCha * clamp(0.62 + 0.38 * som, 0.55, 1.15); ch = mix(ch, vec3(0.50, 0.52, 0.53), ba * 0.92); ch *= 1.0 - 0.55 * clamp(ri, 0.0, 1.0); diffuseColor.rgb = mix(diffuseColor.rgb, ch, enCha); }`); }; m.customProgramCacheKey = () => 'abajo_traje_chaleco'; }
     if (ligera) for (const t of P.traje) t.geometry = mitad(t.geometry);
+    const cara = (x, y, z) => (y > 1.5 * k && z > P.info.cz + 0.03 && Math.abs(x) < 0.07 ? 8 : 1); aligeraMalla(THREE, P.mesh, ligera ? 2600 : 6500, cara);
+    P.G.traverse(q => { if (!q.isMesh || q === P.mesh || P.traje.includes(q)) return; const n = q.geometry.index ? q.geometry.index.count / 3 : 0; if (n > (ligera ? 300 : 3000)) aligeraMalla(THREE, q, ligera ? Math.max(260, n * 0.22) : n * 0.45); if (n < 200 || q.name === 'ojo') q.castShadow = false; });
     P.G.traverse(q => { if (q.isMesh) q.frustumCulled = false; }); return P;
   }
 
@@ -53,8 +56,8 @@ export async function makeDotacion(THREE, R, { S, T, SIT, CAM }) {
   // ================================================================ la emisora portátil de la gente de abajo (a 11 m o más): cuerpo, antena, rejilla, clip y piloto
   const mNeg = new THREE.MeshStandardMaterial({ color: 0x17181a, roughness: 0.55 }), mGris = new THREE.MeshStandardMaterial({ color: 0x3a3d40, roughness: 0.6 });
   function emisora() {
-    const g = new THREE.Group(), pone = (q, m, x, y, z) => { const o = new THREE.Mesh(q, m); o.position.set(x, y, z); o.castShadow = true; o.frustumCulled = false; g.add(o); return o; }, caja = (a, b, c) => new THREE.BoxGeometry(a, b, c, 1, 1, 1);
-    pone(caja(0.060, 0.135, 0.036), mNeg, 0, 0, 0); pone(caja(0.050, 0.045, 0.004), mGris, 0, 0.030, 0.0195); pone(caja(0.050, 0.05, 0.004), mGris, 0, -0.035, 0.0195); pone(new THREE.CylinderGeometry(0.0062, 0.0085, 0.17, 8), mNeg, 0.019, 0.150, 0); pone(new THREE.CylinderGeometry(0.010, 0.010, 0.022, 10), mNeg, -0.012, 0.078, 0);
+    const g = new THREE.Group(), mAm = new THREE.MeshStandardMaterial({ color: 0xe8c812, roughness: 0.5 }), pone = (q, m, x, y, z) => { const o = new THREE.Mesh(q, m); o.position.set(x, y, z); o.castShadow = true; o.frustumCulled = false; g.add(o); return o; }, caja = (a, b, c) => new THREE.BoxGeometry(a, b, c, 1, 1, 1);
+    pone(caja(0.060, 0.135, 0.036), mNeg, 0, 0, 0); pone(caja(0.066, 0.026, 0.042), mAm, 0, 0.044, 0); pone(caja(0.066, 0.012, 0.042), mAm, 0, -0.062, 0); pone(caja(0.050, 0.045, 0.004), mGris, 0, 0.030, 0.0195); pone(caja(0.050, 0.05, 0.004), mGris, 0, -0.035, 0.0195); pone(new THREE.CylinderGeometry(0.0062, 0.0085, 0.17, 8), mNeg, 0.019, 0.150, 0); pone(new THREE.CylinderGeometry(0.010, 0.010, 0.022, 10), mNeg, -0.012, 0.078, 0);
     const mL = new THREE.MeshBasicMaterial({ color: 0x14361d }); mL.toneMapped = false; pone(caja(0.050, 0.014, 0.040), mL, 0, 0.066, 0); const lu = pone(new THREE.PlaneGeometry(0.34, 0.34), new THREE.MeshBasicMaterial({ color: 0x18ff5a, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending, map: halo() }), 0, 0.066, 0); lu.castShadow = false; lu.renderOrder = 6;
     return { g, piloto(v, rojo = 0) { mL.color.setRGB(...(rojo ? [1.2, 0.05, 0.03] : [0.03 + 0.10 * v, 0.10 + 1.7 * v, 0.05 + 0.30 * v])); lu.material.opacity = rojo ? 0 : 0.9 * v; lu.visible = !rojo && v > 0.01; }, cara(cam) { g.parent.updateMatrixWorld(true); const q = new THREE.Quaternion(); g.getWorldQuaternion(q); lu.quaternion.copy(q.invert().multiply(cam.quaternion)); } };
   }
@@ -69,7 +72,7 @@ export async function makeDotacion(THREE, R, { S, T, SIT, CAM }) {
   };
 
   // ================================================================ EL DE LA BOMBA
-  const op = hace({ cuerpo: 'hombre', casco: 0xc0241a, semilla: 3, suciedad: 0.35, barba: 0.35, piel: 0xd2a183, chaleco: 0xd9e412, ligera: false }), eO = emisora(), bO = { x: 14.95, z: 6.26, yaw: -84 * GR };
+  const op = hace({ cuerpo: 'hombre', casco: 0xc0241a, semilla: 3, suciedad: 0.35, barba: 0.7, piel: 0xb27d5e, chaleco: 0xd9e412, ligera: false }), eO = emisora(), bO = { x: 14.95, z: 6.26, yaw: -84 * GR };
   const mBo = new THREE.Mesh(new THREE.SphereGeometry(1, 14, 10), new THREE.MeshStandardMaterial({ color: 0x2a0d0b, roughness: 0.8 })); mBo.frustumCulled = false; const bocaP = V(0, -0.023, 0.103).multiplyScalar(alt(op)); { const h = V(0, 0, 0); void h; op.pegar(mBo, 'head', bocaP); }
   const pregunta = t => Math.max(sm(0.0, 0.1, t) * (1 - sm(T.bombero, T.bombero + 0.15, t)), sm(TB.pregunta - 0.05, TB.pregunta + 0.05, t) * (1 - sm(T.agua2 + 0.42, T.agua2 + 0.55, t)));
   const oreja = t => kf(t, [[T.agua2 + 0.40, 0], [T.agua2 + 0.80, 1], [TB.baja + 1.4, 1], [TB.baja + 2.2, 0.0], [TB.sale2 - 0.6, 0], [TB.sale2 - 0.1, 1], [TB.abre + 1.6, 1], [TB.abre + 2.4, 2], [T.mandaselo, 2], [T.mandaselo + 0.8, 0]]);
@@ -85,7 +88,7 @@ export async function makeDotacion(THREE, R, { S, T, SIT, CAM }) {
   }
 
   // ================================================================ EL MANDO (casco blanco): señala la cesta, mira a la torreta, da órdenes por la emisora
-  const ma = hace({ cuerpo: 'hombre_ancho', casco: 0xeeede6, semilla: 12, suciedad: 0.25, barba: 0.8, chaleco: 0xe8621a }), eM = emisora(), bM = { x: 10.4, z: 7.6, yaw: -92 * GR }, ESC = V(SIT.ESCALA.x, 4.2, SIT.ESCALA.z);
+  const ma = hace({ cuerpo: 'hombre_ancho', casco: 0xeeede6, semilla: 12, suciedad: 0.25, barba: 0.8, piel: 0xae7a5c, chaleco: 0xe8621a }), eM = emisora(), bM = { x: 10.4, z: 7.6, yaw: -92 * GR }, ESC = V(SIT.ESCALA.x, 4.2, SIT.ESCALA.z);
   function manda(t) {
     const rt = S.reloj(t), u = ((rt + 2.2) / 5.2 % 1 + 1) % 1 * 5.2, k = sm(0.0, 0.45, u) * (1 - sm(3.1, 3.6, u)), v = sm(3.6, 4.0, u) * (1 - sm(4.9, 5.2, u)), pu = CESTA.clone().add(V(0.4 * on(rt, 4, 0.7), 0.5 * on(rt, 6, 0.8), 0));
     return pon(ma, depie(ma, bM, rt, 12, { tro: [-0.06, -0.12 * k + 0.35 * v, 0], mira: [[-1e3, v > 0.01 ? CESTA.clone().lerp(ESC, v) : CESTA]], L: [[1, conEmisora(eM, 2 - 1.999 * v, -1)]], R: [[1, cuelga(0.05, 0.24, 0.4)], [k, senala(pu)], [v, alza(1.5, 0.7, 0.6 + 0.3 * Math.sin(rt * 7), { hacia: [0, 1, 0.2] })]] }), t);

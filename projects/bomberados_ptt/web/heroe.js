@@ -5,7 +5,7 @@
 // Las dos posturas: «cañón» (kc = 1: principio, vuelta del agua, pregunta y final) y «sitio» (kc = 0: medio paso atrás, con la boca detrás de SIT.RADIO).
 import { cl, mx, sm, pr, kf } from './estado.js';
 import { makeCuerpo, on } from './heroe_cuerpo.js';
-import { makeCara, silabas, habla } from './heroe_cara.js';
+import { makeCara, silabas, habla, N3 } from './heroe_cara.js';
 
 export async function makeHeroe(THREE, R, ctx) {
   const { S, T, M, SIT } = ctx, TB = S.TB, { CESTA, HEROE, RADIO, MONITOR } = SIT, GR = Math.PI / 180;
@@ -51,7 +51,7 @@ export async function makeHeroe(THREE, R, ctx) {
   const jadeo = (r, t, f = 0.62) => Math.sin(r * f * 6.2832);                                                                                    // respiración fuerte (r: S.reloj)
 
   // los pies: clavados en cada postura; entre una y otra, dos pasos cortos
-  const bC = { x: h0.x + adel.x * 0.2 + 0.06, z: h0.z + adel.z * 0.2 - 0.16, yaw }, bS = h0;
+  const bC = { x: h0.x + adel.x * 0.16 + 0.03, z: h0.z + adel.z * 0.16 - 0.13, yaw }, bS = h0;
   const pC = { L: C.pie(bC, 0.17, 0.16, 0.16), R: C.pie(bC, -0.15, -0.2, -0.3) }, pS = { L: C.pie(bS, 0.17, 0.13, 0.18), R: C.pie(bS, -0.16, -0.15, -0.32) };
   function pies(t0) {
     const t = ti(t0), ida = [TB.corta + 0.48, TB.corta + 0.72], vta = [TB.vuelve + 0.02, TB.vuelve + 0.2];
@@ -85,7 +85,8 @@ export async function makeHeroe(THREE, R, ctx) {
     const tro = [mx(0.10, 0.15, kc) - 0.10 * g.cubre * (1 - 0.4 * g.grito) - 0.14 * g.retro + 0.018 * res * fr + 0.07 * g.grito * (1 - kc) + tem + 0.5 * g.tiron - 0.1 * g.hombros, mx(0.10, 0.26, kc) - 0.7 * g.tiron + 0.02 * on(r, 5, 0.17), 0.02 * on(r, 2, 0.19) - 0.05 * g.hombros];
     // la cabeza: por defecto hacia el dron, a tres cuartos; mira el cañón cuando se seca, las llamas de reojo, la emisora con «este botón»
     const llamas = kf(t0, [[TB.boton - 0.6, 0.25], [TB.boton - 0.1, 0], [T.ptt + 0.25, 0], [T.push, 0.3], [T.pulsador, 0.12], [T.transmision, 0.35], [T.sirve - 0.05, 0]]) * sm(T.perdio, T.perdio + 0.1, t0) * (1 - sm(T.sirve, T.sirve + 0.1, t0));
-    const cab = [mx(0.02, -0.34, kc) - 0.12 * g.grito + 0.12 * g.miraC + 0.02 * on(r, 6, 0.31) - 0.012 * res, mx(0.62, 0.66, kc) - 0.75 * g.miraC - 0.3 * llamas + 0.05 * on(r, 7, 0.23) + 0.18 * g.duda + 0.16 * g.cubre, 0.03 * on(r, 8, 0.27) + 0.07 * g.grito - 0.14 * g.hombros];
+    const alza = (1 - kc) * (1 - sm(T.preguntan + 0.5, T.corto, t0) * (1 - sm(T.dure, T.ahora3 - 0.1, t0))) * (1 - g.miraC);                          // cuando el dron mira desde arriba, levanta la cara hacia él
+    const cab = [mx(0.02, -0.34, kc) - 0.36 * alza - 0.12 * g.grito + 0.12 * g.miraC + 0.02 * on(r, 6, 0.31) - 0.012 * res, mx(0.62, 0.66, kc) + 0.14 * alza - 0.75 * g.miraC - 0.3 * llamas + 0.05 * on(r, 7, 0.23) + 0.18 * g.duda + 0.16 * g.cubre, 0.03 * on(r, 8, 0.27) + 0.07 * g.grito - 0.14 * g.hombros];
     const b = { x: mx(bS.x, bC.x, kc), z: mx(bS.z, bC.z, kc) };
     const q = { x: b.x + adel.x * (0.05 * g.tiron - 0.1 * g.retro) + izq.x * 0.012 * on(r, 9, 0.24), z: b.z + adel.z * (0.05 * g.tiron - 0.1 * g.retro) + izq.z * 0.012 * on(r, 9, 0.24), yaw, y: yCad - mx(0.03, 0.055, kc) + 0.004 * res, pel, tro, cab, pies: pies(t0), L: [[1, () => {}]], R: [[1, () => {}]] };
     // con la emisora fija en SIT.RADIO, el cuerpo se coloca para tener la boca detrás de ella
@@ -101,8 +102,10 @@ export async function makeHeroe(THREE, R, ctx) {
       const el = P._local('lowerarm01.L'); P.apuntar(['wrist.L'], W.clone().sub(el).normalize().lerp(dedos, 0.35)); if (caja) { P._mano('L', dedos, V(0, 0, 1).applyQuaternion(qm).applyAxisAngle(UP, -yaw)); P.puño('L', 0.7); }
     };
     const pA = agarre(t0).addScaledVector(adel, -g.tiron), ejeA = M.escala && M.escala.agarreEje ? V(...M.escala.agarreEje(t0)) : V(1, 0, 0.25);
+    // la derecha en la empuñadura, con el codo bajo y pegado (empuja contra el retroceso)
+    const empuna = (p, e) => (P, s) => { P.girar('clavicle.R', 0, 0.12, 0.02 - 0.22 * g.hombros); const ej = e.clone().applyAxisAngle(UP, -P.G.rotation.y).normalize(), a = P.mesh.worldToLocal(p), md = a.clone().sub(P._local('upperarm01.R')).setY(0).normalize(); md.addScaledVector(ej, -md.dot(ej)).normalize(); P._agarrar('R', a, md.addScaledVector(UP, 0.12), V(0, -1, 0), V(-0.55, -1, -0.35), ej, 0.9); };
     const suelta = C.lleva(P => P._local('spine02').add(V(-0.27, -0.12 + 0.01 * res, 0.24)), V(0.35, 0.05, 1), V(0.8, -0.5, 0), V(-1, -0.6, -0.3), 0.62);
-    q.L = [[1, izquierda]]; q.R = [[1, (P, s) => { P.girar('clavicle.R', 0, 0, -0.02 * res - 0.22 * g.hombros); suelta(P, s); }], [g.mano, C.agarra(enK(pA.clone()), ejeA, 0.86)], [g.cubre, C.cubre(0.03 + 0.006 * res, 0.01)]];
+    q.L = [[1, izquierda]]; q.R = [[1, (P, s) => { P.girar('clavicle.R', 0, 0, -0.02 * res - 0.22 * g.hombros); suelta(P, s); }], [g.mano, empuna(enK(pA.clone()), ejeA)], [g.cubre, C.cubre(0.03 + 0.006 * res, 0.01)]];
     C.pon(P, q, t0);
     EM.G.matrix.compose(EST.p, EST.q, V(1, 1, 1)); EM.G.matrixWorldNeedsUpdate = true; G.updateMatrixWorld(true);
     EST.cab.copy(deB(P._local('head').add(V(0, 0.16, 0.02).applyQuaternion(P._qCuerpo('head'))))); EST.g = g;
@@ -123,7 +126,7 @@ export async function makeHeroe(THREE, R, ctx) {
     const f = { abre: Math.max(v * (0.9 + 0.1 * gr), 0.10 + 0.13 * jad * (1 - habl)) * (1 - 0.75 * g.duda), ancha: h.ancha * 0.8 + 0.25 * gr + 0.12 * g.duda, u: h.u * 0.9, cierra: h.cierra * 0.9 + 0.55 * g.duda * (1 - v), eleva: 0.75 * gr + 0.18 + 0.25 * mudo * v + 0.2 * h.abre, cuello: 0.9 * gr + 0.15 * v + 0.25 * mudo * v,
       ceno: 0.55 + 0.45 * gr - 0.55 * g.duda + 0.2 * mudo, dolor: 0.45 * (1 - gr) + 0.5 * g.hombros, cejas: 0.9 * g.hombros + 0.12 * g.duda, entorna: 0.30 + 0.35 * gr * v + 0.25 * reojo - 0.3 * g.duda, ojoAbre: 0.35 * g.duda, parpado: par };
     // la mirada: al dron; a las llamas, de reojo (a su derecha); a la emisora, delante y abajo
-    f.mira = [mx(mx(0.18, -0.52, reojo), -0.42, mirR) + sac + 0.12 * g.duda - 0.1 * g.miraC, mx(mx(0.02, 0.06, reojo), -0.30, mirR) + sac * 0.4 - 0.2 * g.miraC + 0.1 * g.duda];
+    f.mira = [mx(mx(0.18, -0.40, reojo), -0.40, mirR) + sac + 0.12 * g.duda - 0.1 * g.miraC, mx(mx(0.02, 0.06, reojo), -0.30, mirR) + sac * 0.4 - 0.2 * g.miraC + 0.1 * g.duda];
     return f;
   }
   // ---------------------------------------------------------------- el arnés: del cinturón a la anilla de la cesta, un cabo con dos mosquetones (cuelga como pesa)
@@ -141,16 +144,16 @@ export async function makeHeroe(THREE, R, ctx) {
   }
   // el casco ha visto muchos fuegos: tizne arriba y por detrás, roces hasta el plástico y polvo
   P.G.traverse(o => { const m = o.material; if (!o.isMesh || !m || !m.isMeshPhysicalMaterial || m.userData.tizne || !(o.parent && o.parent.name === 'casco2')) return; m.userData.tizne = 1; const oro = m.metalness > 0.5;
-    m.onBeforeCompile = s => { s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vCp;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvCp = position;'); s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
-      varying vec3 vCp; float hC(vec3 p){ p = fract(p * vec3(0.1031, 0.1030, 0.0973)); p += dot(p, p.yxz + 33.33); return fract((p.x + p.y) * p.z); } float nC(vec3 p){ vec3 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(mix(hC(i), hC(i + vec3(1,0,0)), f.x), mix(hC(i + vec3(0,1,0)), hC(i + vec3(1,1,0)), f.x), f.y), mix(mix(hC(i + vec3(0,0,1)), hC(i + vec3(1,0,1)), f.x), mix(hC(i + vec3(0,1,1)), hC(i + vec3(1,1,1)), f.x), f.y), f.z); } float kMug = 0.0;`)
+    m.onBeforeCompile = s => { s.uniforms.uN3 = { value: N3(THREE) }; s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vCp;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvCp = position;'); s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
+      varying vec3 vCp; float hC(vec3 p){ p = fract(p * vec3(0.1031, 0.1030, 0.0973)); p += dot(p, p.yxz + 33.33); return fract((p.x + p.y) * p.z); } uniform highp sampler3D uN3; float nC(vec3 p){ vec3 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return texture(uN3, (i + f + 0.5) / 32.0).r; } float kMug = 0.0;`)
       .replace('#include <color_fragment>', `#include <color_fragment>
       { float a = nC(vCp * 17.0 + 3.0) * 0.6 + nC(vCp * 43.0) * 0.28 + nC(vCp * 120.0) * 0.12, tz = smoothstep(0.44, 0.80, a + 0.10 * smoothstep(0.02, 0.13, vCp.y)), pi = smoothstep(0.76, 0.82, nC(vCp * 480.0)) * smoothstep(0.52, 0.72, nC(vCp * 22.0 + 9.0)), ra = smoothstep(0.80, 0.86, nC(vec3(vCp.x * 40.0 + vCp.y * 60.0, vCp.y * 900.0 + vCp.z * 500.0, vCp.z * 30.0))) * smoothstep(0.5, 0.7, nC(vCp * 14.0 + 21.0));
         kMug = clamp(tz * ${oro ? '0.5' : '0.72'} + 0.5 * pi, 0.0, 1.0); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.055, 0.045, 0.036), ${oro ? '0.35' : '0.58'} * tz + 0.4 * pi); diffuseColor.rgb = mix(diffuseColor.rgb, ${oro ? 'vec3(0.20, 0.17, 0.12)' : 'vec3(0.72, 0.62, 0.40)'}, ra * 0.5); diffuseColor.rgb *= 0.93 + 0.10 * nC(vCp * 8.0); }`)
       .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor = mix(roughnessFactor, 0.72, kMug);').replace('#include <lights_physical_fragment>', '#include <lights_physical_fragment>\n#ifdef USE_CLEARCOAT\nmaterial.clearcoat *= 1.0 - 0.75 * kMug;\n#endif'); }; m.customProgramCacheKey = () => 'heroe_casco' + oro; m.needsUpdate = true; });
   // ---------------------------------------------------------------- el resplandor de las llamas en el traje, el casco y la cara (sin luces nuevas): le viene de la fachada, a su derecha
   const UF = { uFuD: { value: V(0, 0, 1) }, uFuC: { value: V(0, 0, 0) } }, hechos = new Set(), dF = V(0.42, 0.16, -0.9).normalize();
-  const fuego = m => { if (!m || hechos.has(m) || !m.isMeshStandardMaterial) return; hechos.add(m); const f = m.onBeforeCompile, k = m.customProgramCacheKey, k0 = k ? k.call(m) : '';
-    m.onBeforeCompile = (s, r) => { if (f) f.call(m, s, r); Object.assign(s.uniforms, UF); s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform vec3 uFuD, uFuC;').replace('#include <opaque_fragment>', '{ float dl = dot(normal, uFuD), nl = smoothstep(-0.25, 1.0, dl); nl *= nl; vec3 hv = normalize(uFuD + normalize(vViewPosition)); float ro = max(0.12, roughnessFactor), sp = pow(max(0.0, dot(normal, hv)), 2.0 / (ro * ro * ro * ro) * 0.25 + 2.0) * mix(0.10, 0.9, (1.0 - ro) * (1.0 - ro)); outgoingLight += uFuC * (diffuseColor.rgb * nl + sp * smoothstep(0.0, 0.35, dl)); }\n#include <opaque_fragment>'); }; m.customProgramCacheKey = () => k0 + '|fu'; m.needsUpdate = true; };
+  const fuego = m => { if (!m || hechos.has(m) || !m.isMeshStandardMaterial || m.userData.sinFuego) return; hechos.add(m); const f = m.onBeforeCompile, k = m.customProgramCacheKey, k0 = k ? k.call(m) : '';
+    m.onBeforeCompile = (s, r) => { if (f) f.call(m, s, r); Object.assign(s.uniforms, UF); s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform vec3 uFuD, uFuC;').replace('#include <opaque_fragment>', '{ float dl = dot(normal, uFuD), nl = smoothstep(-0.25, 1.0, dl); nl *= nl; vec3 hv = normalize(uFuD + normalize(vViewPosition)); float ro = max(0.12, roughnessFactor), sp = pow(max(0.0, dot(normal, hv)), 2.0 / (ro * ro * ro * ro) * 0.25 + 2.0) * mix(0.015, 0.8, (1.0 - ro) * (1.0 - ro) * (1.0 - ro)); outgoingLight += uFuC * (diffuseColor.rgb * nl + sp * smoothstep(0.0, 0.35, dl)); }\n#include <opaque_fragment>'); }; m.customProgramCacheKey = () => k0 + '|fu'; m.needsUpdate = true; };
   G.traverse(o => { if (o.isMesh) [].concat(o.material).forEach(fuego); });
   const luzFuego = (t, cam) => { const r = S.reloj(t), k = 1.5 * Math.pow(S.fuego(t), 1.6) * (0.82 + 0.10 * Math.sin(r * 21) + 0.08 * Math.sin(r * 34.7 + 1) + 0.07 * Math.sin(r * 9.1)); UF.uFuC.value.set(1.0, 0.40, 0.09).multiplyScalar(k); if (cam) UF.uFuD.value.copy(dF).transformDirection(cam.matrixWorldInverse); };
 
@@ -158,7 +161,7 @@ export async function makeHeroe(THREE, R, ctx) {
   function set(t, cam) {
     const c = SIT.matrizCesta(THREE, S, t); _e.center.set(0, 0.9, 0.1).applyMatrix4(c); _e.radius = 1.9;
     if (cam) { _m.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse); _f.setFromProjectionMatrix(_m); G.visible = _f.intersectsSphere(_e); if (!G.visible) return; }
-    const e = pose(t); ponCabo(t); CARA.set(cara(t, e.g)); luzFuego(t, cam); EM.set({ dedo: S.dedo(t), led: S.led(t) });
+    const e = pose(t); ponCabo(t); CARA.set(cara(t, e.g)); luzFuego(t, cam); EM.set({ dedo: S.dedo(t), led: S.led(t), boton: S.boton ? S.boton(t) : 0 });
   }
   function ancla(n, t) {
     const e = pose(t), w = v => { const p = v.clone().applyMatrix4(K.matrix); return [p.x, p.y, p.z]; }, de = l => l.clone().applyQuaternion(e.q).add(e.p);

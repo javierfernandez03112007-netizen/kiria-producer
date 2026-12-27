@@ -184,7 +184,8 @@ export async function makeCamion(_, R, ctx) {
     if (dentro || (x > 1.256 && tapado)) { k = costado.luz(z, y, x, nz, ny, nx, 0.25); if (dentro && y > 0.7) k += 0.42 * sm(1.24, 1.12, x) * Math.max(0.15, 0.5 + 0.5 * nx); } else k = arriba.luz(z, x, y, nz, nx, ny, 0.22) * (q.flota || y > YT + 0.30 ? 1 : 1 - 0.40 * arriba.tapa(z, x));
     a[i / 3 * 2] = k; a[i / 3 * 2 + 1] = !q.flota && ny > 0.6 && y > 2.4 && !tapado ? 1 : 0; } });
   const tB = performance.now(); U.tSuc.value = sucio(arriba); G.userData.msLuz = [Math.round(tB - tA), Math.round(performance.now() - tB)];
-  P.monta(G);
+  const partes = P.monta(G); for (const o of partes) if (['8e2219', 'b9b2a0', 'b98a1c', '1a1a1b', 'a81e16', 'c94a14', '24466e'].includes(o.material.color.getHexString()) || o.geometry.index.count < 900) o.castShadow = false;      // rollos, ruedas y menudencias: su sombra no se ve
+   G.userData.tri = partes.map(o => [o.material.color.getHexString(), o.geometry.index.count / 3 | 0]);
 
   // ---------------------------------------------------------------- lo que se mueve o va aparte: racor, maneral, luces azules y la sombra de debajo
   const man = new THREE.Group(); man.position.set(LX, PALANCA.y, LZ); G.add(man);
@@ -193,7 +194,7 @@ export async function makeCamion(_, R, ctx) {
   const UL = { uGi: { value: 0 } }, azules = luces(UL); G.add(azules);
   { const [c, x] = lienzo(256, 512); x.fillStyle = '#000'; x.fillRect(0, 0, 256, 512); x.filter = 'blur(15px)'; x.fillStyle = '#fff'; x.fillRect(44, 40, 168, 432); const m = new THREE.Mesh(new THREE.PlaneGeometry(3.9, 9.5).rotateX(-H), new THREE.MeshBasicMaterial({ color: 0x07080a, alphaMap: tx(c, false), transparent: true, opacity: 0.72, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 })); m.position.y = 0.006; m.renderOrder = 2; m.name = 'sombra_camion'; G.add(m); }
 
-  const mundo = p => V(...p).applyMatrix4(G.matrixWorld), ANG = [58 * Math.PI / 180, -52 * Math.PI / 180];      // abierta: hacia arriba · cerrada: hacia abajo
+  const mundo = p => V(...p).applyMatrix4(G.matrixWorld), ANG = [74 * Math.PI / 180, -58 * Math.PI / 180];      // abierta: hacia arriba · cerrada: hacia abajo
   const ang = t => mx(ANG[0], ANG[1], S.palanca(t));
   const mano = t => { const a = ang(t), r = RP - 0.03; return { p: mundo([LX, PALANCA.y + r * Math.sin(a), LZ - r * Math.cos(a)]), e: V(-Math.cos(a), Math.sin(a), 0) }; };
   return { G, mano, salida: mundo([SA[0], SA[1], ZB - 0.20]), salida45: mundo([S45[0], S45[1], ZB - 0.17]), set(t) { UL.uGi.value = (S.reloj(t) * 11.5) % (TAU * 100); man.rotation.x = ang(t); } };

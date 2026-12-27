@@ -16,6 +16,7 @@ export function makeRotulos(h) {
   const toque = (t, t0, k = 0.14, d = 0.16) => (t < t0 ? 0 : k * Math.sin(Math.PI * cl((t - t0) / (2 * d))) * Math.exp(-(t - t0) * 2));
   const latido = (t, t0, per = 0.62, k = 0.05) => { if (t < t0) return 0; const u = ((t - t0) % per) / per; return k * (Math.exp(-Math.pow((u - 0.12) / 0.07, 2)) + 0.6 * Math.exp(-Math.pow((u - 0.34) / 0.08, 2))); };
   const en = v => { if (!v) return null; const p = proj(v); return p && p.ok && isFinite(p.x) && isFinite(p.y) && Math.abs(p.x) < 9000 && Math.abs(p.y) < 9000 ? p : null; };
+  const ppmDe = (n, t) => { try { const v = P(n, t); return 960 / (Math.tan(h.cam.fov * Math.PI / 360) * Math.max(0.5, h.cam.position.distanceTo(v))); } catch (e) { return 1000; } };     // px por metro donde está esa cosa
   const ancla = (n, t) => { try { return en(P(n, t)); } catch (e) { return null; } };
   const reg = (n, x, y, w, alto) => { if (h.registro && n) h.registro.push({ n, x0: x - w / 2, y0: y - alto / 2, x1: x + w / 2, y1: y + alto / 2 }); };
   const ancho = (s, px, fam = 'Bebas', w = 400) => { g.font = `${w} ${px}px ${fam}`; return g.measureText(s).width; };
@@ -98,10 +99,10 @@ export function makeRotulos(h) {
   // ---------------------------------------------------------------- 3 y 4 · el botón: un aro que lo señala, y su nombre. Con «pulsador», lo que quiere decir
   function boton(t) {
     const t0 = TB.boton, tp = TB.ptt, tq = T.push - 0.04, te = T.pulsador - 0.05, t1 = T.sirve - 0.04, a = win(t, t0, t1), q = a > 0.005 && ancla('ptt', t); if (!q) return;
-    const f = 1 / Math.max(0.05, S.zoom ? S.zoom(t) : 1), r = cl(118 * f, 60, 150), ha = 1 - sm(TB.pulsa1 - 0.1, TB.pulsa1 + 0.05, t); for (let i = 0; i < 2; i++) { const v = (t - t0 - i * 0.32) / 0.62; if (v > 0) { const w = v % 1; aro(q.x, q.y, r * mx(1.5, 0.9, eO(w)), ORO, 13, a * ha * Math.sin(Math.PI * w)); } }
+    const m = ppmDe('ptt', t), r = cl(0.032 * m, 74, 132), ha = 1 - sm(TB.pulsa1 - 0.1, TB.pulsa1 + 0.05, t); for (let i = 0; i < 2; i++) { const v = (t - t0 - i * 0.32) / 0.62; if (v > 0) { const w = v % 1; aro(q.x, q.y, r * mx(1.5, 0.9, eO(w)), ORO, 13, a * ha * Math.sin(Math.PI * w)); } }
     aro(q.x, q.y, r * golpe(t, t0, 0.3, 1.8), ORO, 11, a * ha);
     if (t < tp) return; const giro = pr(t, te, 0.24), dos = giro >= 0.5, gx = giro > 0 && giro < 1 ? Math.max(0.05, Math.abs(1 - 2 * giro)) : 1, x = 470, y = 1500, b = win(t, tp, t1);
-    cable({ x: x - 30, y: y - 118 }, { x: q.x, y: q.y + r + 10 }, eO(pr(t, tp, 0.2)), ORO, b, 0.01);
+    cable({ x: x - 30, y: y - 118 }, { x: q.x, y: q.y + mx(0.021 * m, r + 10, ha) }, eO(pr(t, tp, 0.2)), ORO, b, mx(9, 0.01, ha));
     g.save(); g.translate(x, y); g.scale(gx, 1); g.translate(-x, -y);
     if (!dos) placa(x, y, 'PTT', 'push to talk', { n: 'PTT', a: b, px: 226, ps: 66, col: ORO, e: golpe(t, tp) * (1 + toque(t, tq, 0.07)) }); else placa(x, y, 'PULSADOR', 'de inicio de transmisión', { n: 'PULSADOR', a: b, px: 176, ps: 54, col: ORO, e: 1 + toque(t, T.inicio, 0.05) + toque(t, T.transmision, 0.05) });
     g.restore();
@@ -109,7 +110,7 @@ export function makeRotulos(h) {
   // ---------------------------------------------------------------- 5 · pulsado / suelto: un solo interruptor, que da la vuelta
   function pulsado(t) {
     const t0 = T.sirve + 0.02, t1 = T.mantenlo - 0.02, a = win(t, t0, t1), q = a > 0.005 && ancla('ptt', t); if (!q) return; const v = pr(t, TB.suelta + 0.02, 0.22), no = v >= 0.5, gx = v > 0 && v < 1 ? Math.max(0.05, Math.abs(1 - 2 * v)) : 1, x = 420, y = 1510, col = no ? ROJO : VERDE;
-    cable({ x: x - 60, y: y - 70 }, { x: q.x, y: q.y + 96 }, eO(pr(t, t0, 0.2)), col, a, 0.01); g.save(); g.translate(x, y); g.scale(gx, 1); g.translate(-x, -y);
+    cable({ x: x - 60, y: y - 70 }, { x: q.x, y: q.y + 0.021 * ppmDe('ptt', t) }, eO(pr(t, t0, 0.2)), col, a, 9); g.save(); g.translate(x, y); g.scale(gx, 1); g.translate(-x, -y);
     capsula(x, y, no ? 'SUELTO' : 'PULSADO', { n: 'interruptor', a, px: 128, col, lleno: true, e: golpe(t, t0) * (1 + toque(t, T.comunicar, 0.06) + toque(t, T.sale, 0.08)), ic: X => { g.save(); g.translate(X, 0); if (no) cruz(66, NEGRO, 0.24); else marca(58, NEGRO, 0.26, pr(t, t0 + 0.08, 0.2)); g.restore(); } }); g.restore();
   }
   // ---------------------------------------------------------------- 6 · mantener pulsado mientras dure: la barra de la transmisión se llena con el dedo encima, hasta el final
@@ -121,7 +122,7 @@ export function makeRotulos(h) {
     txt('TRANSMISIÓN', (x0 + x1) / 2, y + 27, 78, k > 0.55 ? NEGRO : BLANCO, 400, 'center', 'Bebas');
     // el dedo que empuja la barra
     g.save(); g.translate(xm, y - H / 2 - 44); const s = 1 + (lleno ? 0.18 * Math.exp(-(t - f1) * 6) : 0); g.scale(s, s); g.beginPath(); g.arc(0, 0, 47, 0, 7); g.fillStyle = NEGRO; g.fill(); g.beginPath(); g.arc(0, 0, 40, 0, 7); g.fillStyle = relleno(ORO, -40, 40); g.fill(); if (lleno) marca(46, NEGRO, 0.27, pr(t, f1, 0.16)); else txt('PTT', 0, 17, 50, NEGRO, 400, 'center', 'Bebas'); g.beginPath(); g.moveTo(-11, 45); g.lineTo(11, 45); g.lineTo(0, 60); g.fillStyle = NEGRO; g.fill(); g.restore(); g.restore();
-    const r = cl(118 / Math.max(0.05, S.zoom ? S.zoom(t) : 1), 50, 150); if (k > 0 && r > 0) { g.save(); g.globalAlpha *= a * (1 - sm(T.transmision2, T.transmision2 + 0.4, t)); g.beginPath(); g.arc(q.x, q.y, r, -Math.PI / 2, -Math.PI / 2 + 2 * Math.PI * k); g.lineCap = 'round'; g.strokeStyle = CASCO; g.lineWidth = 21; g.stroke(); g.strokeStyle = VERDE; g.lineWidth = 13; g.stroke(); g.restore(); }
+    const r = cl(0.032 * ppmDe('ptt', t), 60, 132); if (k > 0 && r > 0) { g.save(); g.globalAlpha *= a * (1 - sm(T.transmision2, T.transmision2 + 0.4, t)); g.beginPath(); g.arc(q.x, q.y, r, -Math.PI / 2, -Math.PI / 2 + 2 * Math.PI * k); g.lineCap = 'round'; g.strokeStyle = CASCO; g.lineWidth = 21; g.stroke(); g.strokeStyle = VERDE; g.lineWidth = 13; g.stroke(); g.restore(); }
   }
   // ahora sí la oye entera
   function oida(t) { const t0 = TB.llega2, a = win(t, t0, T.semiduplex - 0.35, 0.05, 0.2), q = a > 0.005 && ancla('operador', t); if (q && q.x < 1040) disco(cl(q.x - 82, 100, 884), cl(q.y - 74, 900, 1580), 50, VERDE, golpe(t, t0, 0.3, 0.2), a, r => marca(r, NEGRO, 0.27, pr(t, t0 + 0.06, 0.18)), '✔ oída'); }
@@ -134,7 +135,7 @@ export function makeRotulos(h) {
   function subtonos(t) { const t0 = T.subtonos - 0.04, t1 = T.bombero2 - 0.05, a = win(t, t0, t1); placa(500, 1560, 'SUBTONOS', 'la llave del repetidor', { a, px: 124, ps: 48, col: ORO, e: golpe(t, t0) * (1 + toque(t, TB.abierto, 0.08)) }); }
   // ---------------------------------------------------------------- 9 · la pregunta: dos cartas, A y B, que se contestan con una letra
   function duda(t) {
-    const t1 = T.elite - 0.04; [[TB.duda1, 'A', '¿PULSÓ', 'TARDE?', 283, AZUL], [TB.duda2, 'B', '¿SOLTÓ', 'PRONTO?', 717, ORO]].forEach(([t0, L, u, v, x, col], i) => { const a = win(t, t0, t1, 0.07, 0.16); if (a <= 0.005) return; const w = 416, H = 212, y = 1385, e = golpe(t, t0, 0.32, 0.4) * (1 + toque(t, i ? T.pronto : T.tarde, 0.07) + (t > T.comenta ? latido(t, T.comenta + 0.1 + 0.28 * i, 0.9, 0.035) : 0));
+    const t1 = T.elite - 0.04; [[TB.duda1, 'A', '¿PULSÓ', 'TARDE?', 574, AZUL], [TB.duda2, 'B', '¿SOLTÓ', 'PRONTO?', 806, ORO]].forEach(([t0, L, u, v, y, col], i) => { const a = win(t, t0, t1, 0.07, 0.16); if (a <= 0.005) return; const w = 416, H = 212, x = 730, e = golpe(t, t0, 0.32, 0.4) * (1 + toque(t, i ? T.pronto : T.tarde, 0.07) + (t > T.comenta ? latido(t, T.comenta + 0.1 + 0.28 * i, 0.9, 0.035) : 0));
       reg('duda ' + L, x, y, w, H); g.save(); g.globalAlpha *= a; g.translate(x, y); g.scale(e, e); rr(-w / 2, -H / 2, w, H, 34); sombra(28, 9, 'rgba(0,0,0,0.6)'); g.fillStyle = NEGRO; g.fill(); nada(); rr(-w / 2 + 7, -H / 2 + 7, w - 14, H - 14, 28); g.fillStyle = grad(-H / 2, H / 2, '#FFFFFF', '#E9EEF3'); g.fill();
       g.save(); rr(-w / 2 + 7, -H / 2 + 7, w - 14, H - 14, 28); g.clip(); g.fillStyle = relleno(col, -H / 2, H / 2); g.fillRect(-w / 2, -H / 2, 128, H); g.restore(); txt(L, -w / 2 + 69, 52, 150, NEGRO, 400, 'center', 'Bebas'); txt(u, 64, -8, 100, NEGRO, 400, 'center', 'Bebas'); txt(v, 64, 82, cabe('PRONTO?', 104, 250), NEGRO, 400, 'center', 'Bebas'); g.restore(); });
     const tc = T.comenta - 0.05, a = win(t, tc, t1, 0.06, 0.16); capsula(500, 1573, 'COMENTA: ¿A O B?', { n: 'comenta', a, px: 92, col: ORO, lleno: true, e: golpe(t, tc) * (1 + latido(t, tc + 0.3, 0.55, 0.05)), ic: X => globo(X, 2, 1.05, NEGRO, ORO) });
