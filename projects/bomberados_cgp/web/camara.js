@@ -37,7 +37,7 @@ export function keysCamara(T, TB, S, V) {
   // 6 · la caja, de frente
   k(T.cgp + 0.10, [8.72, 1.36, 4.42], 41, CB, 520, 930);
   k(T.izquierda + 0.25, [8.62, 1.34, 4.12], 40, CB, 540, 930);
-  k(T.fases6 + 0.18, [8.64, 1.38, 4.16], 40, CB, 545, 930);
+  k(T.fases6 + 0.32, [8.64, 1.38, 4.14], 40, CB, 545, 930);
   // 7 · el pulso azul, por debajo de la acera, hasta donde nace: el dron va con él (sus claves cuelgan de por dónde va el pulso)
   const tp = u => mx(TB.pulso0, TB.pulso1, u), pu = u => ruta(S.pulso(tp(u) + 1e-4).p), sigue = (u, dx, y, z, fov, px, py) => { const q = pu(u); k(tp(u), [q[0] + dx, y, z], fov, [q[0], 0, q[2]], px, py); };
   sigue(0.24, -0.70, 2.00, 6.10, 55, 600, 1130);
@@ -45,25 +45,25 @@ export function keysCamara(T, TB, S, V) {
   sigue(0.58, 0.95, 2.45, 7.40, 58, 500, 1190);
   k(tp(0.80), [CT.x + 0.85, 2.05, 6.70], 54, [CT.x, 1.0, CT.z], 510, 930);
   k(TB.pulso1 + 0.06, [CT.x + 0.42, 1.74, 5.10], 48, CT.estrella, 520, 880, 0.55);
-  k(T.y8 - 0.24, [CT.x + 0.30, 1.70, 4.62], 47, CT.estrella, 515, 880, 0.35);
+  k(T.y8 - 0.42, [CT.x + 0.32, 1.70, 4.70], 47, CT.estrella, 515, 880, 0.35);
   // 8 · la pregunta: ella, el novato, las cuatro piezas y la casa a oscuras
-  k(T.volver + 0.14, [5.60, 2.40, 8.20], 55, [8.2, 1.9, 0.0], 560, 960);
-  k(T.luz8 + 0.05, [10.40, 1.90, 8.80], 56, PR, 470, 1040);
-  k(T.pones, [11.27, 1.70, 8.45], 56, PR, 452, 1050);
-  k(T.comenta + 0.10, [11.42, 1.72, 8.24], 55, PR, 442, 1055);
-  k(T.marca - 0.62, [11.50, 1.76, 8.10], 55, PR, 438, 1060, 0.35);
+  k(T.volver + 0.10, [5.90, 2.40, 8.50], 55, [7.4, 1.9, 0.0], 540, 960);
+  k(T.luz8 + 0.10, [10.60, 1.90, 8.45], 56, PR, 440, 1005);
+  k(T.pones, [11.27, 1.72, 7.80], 56, PR, 405, 985);
+  k(T.comenta + 0.10, [11.42, 1.74, 7.58], 55, PR, 396, 985);
+  k(T.marca - 0.62, [11.50, 1.78, 7.46], 55, PR, 392, 990, 0.35);
   // 9 · vuelve la luz: sube con ella hasta el letrero
   k(T.marca - 0.20, [11.20, 3.10, 9.10], 57, [10.0, 6.4, -6], 540, 900);
-  k(T.marca + 0.56, [10.30, 13.40, 12.60], 58, LE, 540, 940);
-  k(T.estudiar, [9.85, 16.10, 13.50], 56, LE, 540, 915);
-  k(T.precio, [9.35, 16.90, 12.70], 55, LE, 540, 905);
+  k(T.marca + 0.62, [11.20, 14.60, 15.20], 58, LE, 540, 925);
+  k(T.estudiar, [11.00, 16.00, 15.60], 56, LE, 540, 915);
+  k(T.precio, [9.90, 16.80, 13.40], 55, LE, 540, 905);
   k(TB.casa - 0.55, [9.18, 17.02, 12.52], 55, LE, 540, 905);
   k(TB.casa, [9.10, 17.04, 12.46], 55, LE, 540, 905, 0.22);
   // 10 · y a casa, siguiendo la chispa por la guirnalda de la placita
   const vu = T.end - 0.72 - TB.casa;                                                             // lo que dura el vuelo de vuelta
-  k(TB.casa + 0.38 * vu, [4.20, 12.60, 10.40], 60, [1.5, 7.5, -5], 560, 1000);
+  k(TB.casa + 0.38 * vu, [4.20, 12.60, 10.40], 60, [1.5, 9.8, -5], 560, 960);
   k(TB.casa + 0.73 * vu, [-4.40, 5.20, 8.60], 65, [-7.5, 5.5, -6], 520, 880);
-  k(T.end - 0.72, [-8.90, 1.95, 7.35], 66, [CAJA_A.x, CAJA.y, CAJA.z], 600, 1290);
+  k(T.end - 0.76, [-8.90, 1.95, 7.35], 66, [CAJA_A.x, CAJA.y, CAJA.z], 680, 1290);
   K.sort((a, b) => a[0] - b[0]);
   // el último fotograma es el primero: las claves del principio se repiten al final (el vídeo enlaza consigo mismo)
   const K0 = K.slice(0, 2).map(q => [q[0] + T.end, ...q.slice(1)]), U = K[K.length - 1]; K.unshift([U[0] - T.end, ...U.slice(1)]); K.push(...K0);

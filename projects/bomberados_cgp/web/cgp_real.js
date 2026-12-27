@@ -71,6 +71,7 @@ function P(n, t) {
   if (n === 'pulso') { const q = S.pulso(t); return q ? pide('zanja', 'pulso') || V(...SIT.ruta(q.p)) : null; }
   if (n === 'ct') return V(CT.x, CT.alto + 0.35, CT.z);
   if (n === 'estrella') return V(...CT.estrella);
+  if (n === 'puntoEstrella') return pide('ct', n);
   if (/^pieza_[NRST]$/.test(n)) return pide('caja', n) || V(ARCON.x + EN_ARCON[n[6]], ARCON.alto + 0.14, ARCON.z);
   if (n === 'letrero') return V(L.x, (L.y0 + L.y1) / 2, L.z);
   return null;
@@ -81,8 +82,8 @@ const camVec = t => { const c = toma(KEYS, t); let g = 0; if (t > S.TB.pum && t 
 function update(t) {
   const v = (window.CAM_OVR && window.CAM_OVR(t, { V, T, S })) || camVec(t);
   cam.position.set(v[0], v[1], v[2]); cam.up.set(0, 1, 0); cam.lookAt(v[3], v[4], v[5]); cam.fov = v[6]; cam.updateProjectionMatrix(); cam.updateMatrixWorld(true);
-  const enA = S.cuentoA(t) !== null && v[0] < 0, s = S.sinNeutro(t), nB = [0, 1, 2].reduce((a, c) => a + (S.volt('B', c, 1, t) > 0 ? 1 / 3 : 0), 0);
-  if (enA) { LA.color.setRGB(1, mx(0.72, 0.98, s), mx(0.42, 1.0, s)); LA.intensity = mx(0.4, 0.8, s) + 1.3 * S.fogonazo(t); } else { LA.color.setRGB(1, 0.72, 0.42); LA.intensity = 0.55 * nB; }
+  const kA = S.cuentoA(t) !== null ? 1 - sm(-2.5, 2.5, v[0]) : 0, s = S.sinNeutro(t), nB = [0, 1, 2].reduce((a, c) => a + (S.volt('B', c, 1, t) > 0 ? 1 / 3 : 0), 0), az = sm(S.TB.qR, S.TB.qT + 1.2, t) * (1 - sm(S.TB.vuelve, S.TB.tejado, t));      // kA: de la casa B (0) a la A (1), poco a poco · az: apagadas las ventanas, por detrás queda el cielo azul, que les dibuja el casco y los hombros
+  { const iB = 0.55 * nB, iZ = (window.CONTRA ?? 0.9) * az, sB = Math.max(1e-4, iB + iZ), B = [[1, 0.72, 0.42], [0.55, 0.70, 1.0]], c = [0, 1, 2].map(j => (B[0][j] * iB + B[1][j] * iZ) / sB), a = [1, mx(0.72, 0.98, s), mx(0.42, 1.0, s)]; LA.color.setRGB(...c.map((x, j) => mx(x, a[j], kA))); LA.intensity = mx(iB + iZ, mx(0.4, 0.8, s) + 1.3 * S.fogonazo(t), kA); }
   LA.position.set(v[0], 9, -8); LA.target.position.set(v[0], 0, 4); LA.target.updateMatrixWorld();
   LB.position.set(v[0] - 4.4, 7, 16); LB.target.position.set(v[0], 1.2, 3); LB.target.updateMatrixWorld();
   if (E.seguir) { E.sombraTam && E.sombraTam(16); E.seguir(V(cl(v[0], -11, 12.5), 0.6, 2.6)); }

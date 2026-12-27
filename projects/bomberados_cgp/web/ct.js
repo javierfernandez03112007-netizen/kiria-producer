@@ -137,7 +137,7 @@ void main() { float r = length(vP), w = fwidth(vP.x), lat = 0.88 + 0.12 * sin(uA
   #include <colorspace_fragment>
 }` }), ar = new THREE.Mesh(new THREE.PlaneGeometry(0.52, 0.52), mAr); ar.renderOrder = 14; D.add(ar);
   const dv = V(0, 0, 0);
-  return { G, D, ancla(n) { return n === 'estrella' ? CT.estrella : n === 'ct' ? [CT.x, CT.alto + 0.35, CT.z] : null; },
+  return { G, D, ancla(n) { return n === 'estrella' ? CT.estrella : n === 'puntoEstrella' ? [DX + NX, DY + NY, TZ1 + 0.01] : n === 'ct' ? [CT.x, CT.alto + 0.35, CT.z] : null; },
     set(t, cam) {
       ponPulso(S, t); const k = S.puertas(t), e = S.estrella(t); for (const [g, l] of hojas) g.rotation.y = l * k * 110 * Math.PI / 180; D.visible = k > 0.003; uLam.value = sm(0.05, 0.45, k); if (!D.visible) return;
       es.visible = ar.visible = e > 0.004; uB.value = e; uA.value = Math.max(0, t - S.TB.pulso1); uTi.value = uA.value; dv.copy(cam.position).sub(ar.position.set(EX, EY + 0.012, EZ)).normalize(); ar.position.addScaledVector(dv, 0.16); ar.quaternion.copy(cam.quaternion);

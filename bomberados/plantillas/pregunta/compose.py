@@ -54,7 +54,8 @@ def init():
     global SUBS
     key = {int(k): v for k, v in Q.get("subs_key", {}).items()}
     sl = json.load(open(os.environ["SUBS_TIEMPOS"])) if os.environ.get("SUBS_TIEMPOS") else LINES   # SUBS_TIEMPOS=…: otros subtítulos (p. ej. sin una frase que falta en la voz)
-    SUBS = Subs(sl, key, {}, y=330, size=96, style="accent", accent=hex_bgr("#EEF2F6"), stroke=8, face="impact", colgantes=True, max_words=Q.get("subs_palabras", 4), min_grupo=Q.get("subs_min", 0))
+    SUBS = Subs(sl, key, {}, y=330, size=96, style="accent", accent=hex_bgr("#EEF2F6"), stroke=8, face="impact", colgantes=True, max_words=Q.get("subs_palabras", 4), min_grupo=Q.get("subs_min", 0),
+                cortes={int(k): v for k, v in Q.get("subs_cortes", {}).items()}, sin={int(k): v for k, v in Q.get("subs_sin", {}).items()}, fundido=Q.get("subs_fundido", 0.04))
 
 
 def compose(fi):
@@ -4355,7 +4356,9 @@ def audio_filter():
     gan = Q.get("mezcla", {}).get("ganancia", 0.0)          # dB sobre la mezcla final (antes del limitador)
     lim = Q.get("mezcla", {}).get("limite", 0.841)          # tope del limitador (0,841 = −1,5 dB; 0,794 = −2 dB si el pico real tras el AAC roza −1)
     rs = realce()
-    return ("[1:a]loudnorm=I=-15:TP=-1.5:LRA=11,volume='" + _envelope(rs, 0.41) + "':eval=frame,aresample=48000,"
+    mas = "".join(f",volume='1+{10 ** (db / 20) - 1:.4f}*clip((t-{at(Q['cues'][n]) - 0.03:.3f})/0.03,0,1)*clip(({d:.3f}-t)/0.05,0,1)':eval=frame" for n, (db, d) in Q.get("realce_mas", {}).items())      # "realce_mas": {"mandaselo": [2, 32.42]}: esa palabra, unos dB más, hasta ese segundo
+    # asetpts: loudnorm deja un salto en las marcas de tiempo (de 20 a 120 ms) que el AAC convierte en un hueco de silencio en mitad de una palabra
+    return ("[1:a]loudnorm=I=-15:TP=-1.5:LRA=11,asetpts=N/SR/TB,volume='" + _envelope(rs, 0.41) + "':eval=frame" + mas + ",aresample=48000,"
             "aformat=channel_layouts=stereo,apad[v];[2:a]volume=" + str(sv) + ",volume='" + _envelope(rs, -0.6) + "':eval=frame[s];"
             "[v][s]amix=inputs=2:duration=first:normalize=0,volume=" + str(gan) + "dB,alimiter=limit=" + str(lim) + ":level=disabled[a]")
 

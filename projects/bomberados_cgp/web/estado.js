@@ -41,7 +41,7 @@ export function makeEstado(T) {
     // 8 · la pregunta
     letras8: T.cual - 0.20, pregunta: T.cual - 0.04, comenta: T.comenta - 0.03,
     // 9 · vuelve la luz: sube por la fachada de B (planta a planta) y enciende el letrero
-    vuelve: T.marca - 0.40, tejado: T.marca + 0.08, marca: T.marca + 0.14, lema: T.que9 + 0.05, precio: T.por9 - 0.10, mes: T.mes - 0.06,
+    puestas: T.marca - 0.43, vuelve: T.marca - 0.40, tejado: T.marca + 0.08, marca: T.marca + 0.14, lema: T.que9 + 0.05, precio: T.por9 - 0.10, mes: T.mes - 0.06,
     // 10 · y a casa: la chispa corre por la guirnalda que cruza la placita, de B a A
     casa: T.mandaselo + 0.40, cruza0: T.mandaselo + 0.46, cruza1: T.end - 0.90,
   };
@@ -76,7 +76,8 @@ export function makeEstado(T) {
   // el fogonazo blanco que ilumina la calle en la casa A (0–1): lo que dan las ventanas de más y cada bombilla que revienta. Para la luz que les cae encima a él y a la acera
   S.fogonazo = t => { const q = S.cuentoA(t); if (q === null) return 0; let v = 0; for (const e of S.estallidos) { const a = q - e.t; if (a >= 0 && a < 0.4) v += Math.exp(-a / 0.07); } return Math.min(1, 0.42 * v); };
   // ---------------------------------------------------------------- LAS PIEZAS. S.fuera(casa, n, t): 0 en su sitio de la caja … 1 fuera del todo (en la mano o en el arcón)
-  S.fuera = (casa, n, t) => casa === 'A' ? (n === 'N' ? S.sinNeutro(t) : 0) : t > TB.casa ? 0 : pr(t, { R: TB.qR, S: TB.qS, T: TB.qT, N: TB.qN }[n] - 0.05, 0.12);
+  // (TB.puestas: las cuatro vuelven a la caja B A LA VEZ, sin que se vea, antes de que entre en cuadro: si no, la luz volvía con la caja vacía)
+  S.fuera = (casa, n, t) => casa === 'A' ? (n === 'N' ? S.sinNeutro(t) : 0) : t > TB.puestas ? 0 : pr(t, { R: TB.qR, S: TB.qS, T: TB.qT, N: TB.qN }[n] - 0.05, 0.12);
   // ---------------------------------------------------------------- EL PULSO azul por el cable: null, o { p: 0 en la caja … 1 en el borne del transformador, a: 0–1 }
   S.pulso = t => (t < TB.pulso0 || t > TB.vuelve ? null : { p: e3(pr(t, TB.pulso0, TB.pulso1 - TB.pulso0)) * 0.35 + 0.65 * pr(t, TB.pulso0, TB.pulso1 - TB.pulso0), a: sm(TB.pulso0, TB.pulso0 + 0.1, t) * (1 - sm(TB.vuelve - 0.25, TB.vuelve, t)) });
   S.zanja = (p, t) => { const q = S.pulso(t); if (!q) return 0; return bk(cl((q.p + 0.075 - p) / 0.10), 1.2) * (1 - sm(TB.vuelve - 0.30, TB.vuelve, t)); };      // cuánto se ha levantado la acera en el punto p (0–1) de la ruta: se abre justo por delante del pulso
@@ -88,7 +89,7 @@ export function makeEstado(T) {
   // el neón del precio amaga con encenderse mientras se habla de la adicción: tres intentos, cada vez más fuertes, y arranca de verdad con la voz. S.amagos: [instante, fuerza]
   S.amagos = [[T.estudiar + 0.40, 0.20], [mx(T.estudiar, T.adiccion, 0.80), 0.32], [T.adiccion + 0.32, 0.48]];
   const amago = t => { let v = 0; for (const [t0, k] of S.amagos) { const a = t - t0; if (a < 0 || a > 0.40) continue; v = Math.max(v, k * (a < 0.05 ? 1 : a < 0.09 ? 0.12 : a < 0.15 ? 0.75 : a < 0.20 ? 0.08 : 0.5 * Math.exp(-(a - 0.20) / 0.05))); } return v; };
-  S.letrero = t => ({ marca: tubo(t, TB.marca + 0.32), lema: tubo(t, TB.lema), precio: Math.max(tubo(t, TB.precio), amago(t)), mes: tubo(t, TB.mes) });
+  S.letrero = t => ({ marca: tubo(t, TB.marca + 0.32), lema: tubo(t, TB.lema), precio: Math.max(tubo(t, TB.precio), amago(t)), mes: tubo(t, TB.precio + 0.22) * (1 + (t > TB.mes ? 0.9 * Math.exp(-(t - TB.mes) / 0.16) : 0)) });      // AL MES se enciende con el precio (la oferta entera se lee casi 2 s) y da un destello al decirse
   S.cruza = t => (t < TB.cruza0 ? -1 : pr(t, TB.cruza0, TB.cruza1 - TB.cruza0));                                             // la chispa que corre por la guirnalda de la placita: 0 en B … 1 en A (−1: nada)
   // ---------------------------------------------------------------- lo que se mueve solo (hojas, cortinas): n vaivenes ENTEROS en todo el vídeo, y el final enlaza con el principio
   const W = n => 2 * Math.PI * n / T.end; S.brisa = (t, f = 0) => 0.6 * Math.sin(t * W(9) + f) + 0.4 * Math.sin(t * W(17) + 1.7 * f + 1);      // −1 a 1

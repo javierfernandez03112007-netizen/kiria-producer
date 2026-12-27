@@ -230,6 +230,8 @@ export async function makeCaja(THREE, R, { scene, E, renderer, S, T, M, SIT, P }
     const [eje, hoja] = puerta(sx); g.add(eje); G.add(g); const pz = {}; for (const n of ORDEN) { const q = PG[n].clone(true); q.matrixAutoUpdate = false; pz[n] = q; G.add(q); } K[id] = { c, g, pz, hoja };
   }
   const uno = V(1, 1, 1);
+  // al volver la luz, las cuatro piezas ya están puestas en la caja B (S.TB.puestas); en el arcón se quedan sus copias hasta que sale de cuadro, para que no se las vea desaparecer
+  const COPIA = new THREE.Group(); COPIA.name = 'piezas_arcon'; for (const n of ORDEN) { const q = PG[n].clone(true); q.position.set(ARCON.x + EN_ARCON[n], yAr, ARCON.z); q.rotation.y = 0.05 * Math.sin(ORDEN.indexOf(n) * 2.3 + 1); COPIA.add(q); } COPIA.visible = false; G.add(COPIA);
   // dónde está la pieza n de esa casa en el instante t
   function mPieza(casa, n, t) {
     const c = casa === 'A' ? SIT.CAJA_A : SIT.CAJA_B, f = S.fuera(casa, n, t), p = SIT.hueco(c, n);
@@ -250,7 +252,7 @@ export async function makeCaja(THREE, R, { scene, E, renderer, S, T, M, SIT, P }
     const x = cam ? cam.position.x : 0, U = uHo.uPu.value, cual = x < -2 ? 'A' : 'B'; ORDEN.forEach((n, i) => U.setComponent(i, 1 - S.fuera(cual, n, t)));
     for (const id of ['A', 'B']) { const k = K[id], ve = id === 'A' ? x < 3 : x > -7; k.g.visible = ve; for (const n of ORDEN) { const q = ve && mPieza(id, n, t); k.pz[n].visible = !!q; if (q) { k.pz[n].matrix.copy(q.M); k.pz[n].matrixWorldNeedsUpdate = true; } } }
     for (const n of ORDEN) uPi[n].uK.value = S.fuera(cual, n, t) > 0.5 ? 1 : 0.9;
-    ARG.visible = x > 1;
+    ARG.visible = x > 1; COPIA.visible = ARG.visible && t > S.TB.puestas && t < S.TB.casa - 0.5;
     // el foco del casco: en B, mientras se trabaja y mientras se enseña la caja; en A, más flojo (ese equipo va con prisa)
     { const k = (cual === 'B' ? 1.55 : 0.55) * (cual === 'B' ? sm(S.TB.examen, T.primero4, t) * (1 - sm(T.y7, T.y7 + 0.5, t)) : 1); uHo.uLin.value.set(FOCO.x, FOCO.y, FOCO.z, k); uHo.uLc.value.set(0, 1.22, 1);
       { const h = K[cual].hoja; h.updateWorldMatrix(true, false); vf.set(FOCO.x + K[cual].c.x, FOCO.y, FOCO.z).applyMatrix4(mi.copy(h.matrixWorld).invert()); uPu.uLin.value.set(vf.x, vf.y, vf.z, 0.35 * k); }

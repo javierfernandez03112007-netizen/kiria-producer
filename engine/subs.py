@@ -85,11 +85,16 @@ def chars_de(ws):
 
 class Subs:
     def __init__(self, lines, key=None, emoji=None, y=330, size=88, maxw=940, max_words=4, max_chars=21, W=1080, style='box', accent=None, stroke=7,
-                 face="black", colgantes=False, min_grupo=0.0):
+                 face="black", colgantes=False, min_grupo=0.0, cortes=None, sin=None, fundido=0.12):
         """style='box': palabra clave en recuadro de selección; style='accent': palabra clave en color (accent, BGR 0-1).
         face: letra de los subtítulos («black» = Inter Black; «impact» = Impact).
         colgantes=True: corta también tras «…» y no deja al final de un grupo una palabra suelta («y», «el», «por»…): pasa al siguiente.
-        min_grupo: segundos que tiene que durar, como poco, lo que queda delante cuando se pasa una palabra al grupo siguiente (0 = no se mira)."""
+        min_grupo: segundos que tiene que durar, como poco, lo que queda delante cuando se pasa una palabra al grupo siguiente (0 = no se mira).
+        cortes: {frase: [palabras]}: en esa frase se corta justo detrás de esas palabras (y tras los signos), y en ningún sitio más.
+        sin: {frase: [palabras]}: palabras que no se escriben (por ejemplo, la marca cuando ya la escribe un letrero de la escena).
+        fundido: lo que tarda en apagarse un grupo cuando el siguiente entra pegado. Con 0,12 la última palabra se iba antes de acabar de decirse: mejor 0,03–0,04."""
+        self.fundido = fundido
+        cortes, sin = cortes or {}, sin or {}
         self.size, self.y, self.maxw, self.W = size, y, maxw, W
         self.style, self.accent, self.stroke, self.face = style, accent, stroke, face
         key = key or {}
@@ -100,6 +105,7 @@ class Subs:
             kk = key.get(li, [])
             for w in ws:
                 w["key"] = norm(w["w"]) in kk
+                w["_li"] = li
                 # key[li] también puede ser {palabra: "#RRGGBB"}: cada palabra clave con su color
                 w["kcol"] = hex_bgr(kk[norm(w["w"])]) if isinstance(kk, dict) and w["key"] else None
                 w["emoji"] = emoji.get((li, norm(w["w"])))
@@ -111,6 +117,12 @@ class Subs:
                 brk = re.search(r"[,:;.?!…]$" if colgantes else r"[,:;.?!]$", w["w"]) is not None
                 # no se corta dentro de un grupo de palabras clave
                 keep = nxt is not None and w["key"] and nxt["key"]
+                fijo = cortes.get(li)
+                if fijo is not None:
+                    if nxt is None or brk or norm(w["w"]) in fijo:
+                        self.chunks.append(dict(words=cur, t0=cur[0]["start"] - 0.06))
+                        cur = []
+                    continue
                 if nxt is None or (not keep and (brk or len(cur) >= max_words or chars + len(nxt["w"]) > max_chars)):
                     pasa = []
                     if colgantes and not brk and nxt is not None and len(cur) > 2 and cur[-2]["end"] - cur[0]["start"] > min_grupo and (i + 2 == len(ws) or re.search(r"[,:;.?!…]$", nxt["w"])) and \
@@ -126,6 +138,8 @@ class Subs:
         for i, c in enumerate(self.chunks):
             nxt = self.chunks[i + 1]["t0"] if i + 1 < len(self.chunks) else 1e9
             c["t1"] = min(nxt, c["words"][-1]["end"] + 0.7)
+            c["pegado"] = nxt - c["t1"] < 0.02
+        self.sin = {id(w) for li, ln in enumerate(lines, 1) for c in self.chunks for w in c["words"] if w.get("_li") == li and norm(w["w"]) in sin.get(li, [])}
 
     def layout(self, words):
         """Posiciones de cada palabra (centradas, hasta 2 renglones)."""
@@ -160,8 +174,9 @@ class Subs:
         c = next((c for c in self.chunks if c["t0"] <= t < c["t1"]), None)
         if c is None or alpha <= 0.01:
             return
-        fade = 1 - prog(t, c["t1"] - 0.12, 0.12)
-        items = self.layout(c["words"])
+        d = self.fundido if c.get("pegado") else 0.12
+        fade = 1 - prog(t, c["t1"] - d, d)
+        items = self.layout([w for w in c["words"] if id(w) not in self.sin])
         keys = [it for it in items if it[0]["key"] and t >= it[0]["start"] - 0.05]
         # recuadro de selección alrededor de las palabras clave ya dichas
         if keys and self.style == 'box':

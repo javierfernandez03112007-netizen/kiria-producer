@@ -68,7 +68,7 @@ export async function makeLetrero(THREE, R, { E, renderer, S, T, cam }) {
           int k = int(texture2D(tI, uv(q.xy)).r * 255.0 + 0.5); float L = luz(k), g = k == 11 ? 1.0 + 1.2 * uG : k == 10 ? 0.22 : 1.0; vec3 c = color(float(k), q.y); float e = max(-d, 0.0); col += (al * 5.0 + 0.010) * c * L * g * (1.15 * exp(-e / 0.10) + 0.40 * exp(-e / 0.38)) * (0.55 + 0.45 * N.y + 0.35 * N.z); }
         else if (cl_ < 4.5) { float L = luz(id); vec3 c = color(m.x, q.y); float d = dist(q.xy), bi = 1.0 - step(0.9, N.z); col = mix(vec3(0.50, 0.49, 0.47) * ir * (0.85 + 0.2 * mug), c * (1.35 + 1.9 * smoothstep(0.012, 0.050, d)) * mix(1.0, 0.45, bi), L); }
         else if (cl_ > 5.5) { float L = luz(id), nv = max(dot(N, V), 0.0); col = mix(vec3(0.40) * ir * (0.5 + nv) + amb * 0.3 * step(0.93, dot(N, normalize(V + vec3(0.0, 0.8, 0.0)))), mix(color(12.0, 0.0), vec3(1.0, 0.58, 0.12), nv * nv) * 1.7, L); }
-        else { float L = luz(id); vec3 c = vec3(1.0, 0.52, 0.10); float on = L * mix(0.35, 1.0, step(0.5, fract(luzF.x + q.z * 0.0 + floor((q.x * 1.0 + q.y * 1.0) / 0.42) / 3.0))); col = mix(vec3(0.30) * ir + amb * 0.25 * max(N.y, 0.0), mix(c, vec3(1.0, 0.85, 0.55), smoothstep(0.3, 0.9, dot(N, V))) * 2.6, on); }
+        else { float L = max(luz(id), luzF.y); vec3 c = vec3(1.0, 0.52, 0.10); float on = L * mix(0.35, 1.0, step(0.5, fract(luzF.x + q.z * 0.0 + floor((q.x * 1.0 + q.y * 1.0) / 0.42) / 3.0))); col = mix(vec3(0.30) * ir + amb * 0.25 * max(N.y, 0.0), mix(c, vec3(1.0, 0.85, 0.55), smoothstep(0.3, 0.9, dot(N, V))) * 2.6, on); }
         gl_FragColor = vec4(col, 1.0);
         #include <tonemapping_fragment>
         #include <colorspace_fragment>
@@ -103,7 +103,7 @@ export async function makeLetrero(THREE, R, { E, renderer, S, T, cam }) {
   const cA = new THREE.Color();
   function set(t) {
     const L = S.letrero(t), u = U.uL.value; for (let i = 0; i < 10; i++) u[i] = S.letra(i, t); u[10] = L.lema; u[11] = L.precio; u[12] = L.mes;
-    const a = t - S.TB.precio; U.uG.value = a > 0 ? 1.1 * Math.exp(-a / 0.16) : 0; U.luzF.value.x = a > 0 ? Math.floor(a / 0.11) / 3 : 0;
+    const a = t - S.TB.precio; U.uG.value = a > 0 ? 1.1 * Math.exp(-a / 0.16) : 0; { const b = t - S.TB.lema - 0.35; U.luzF.value.x = a > 0 ? Math.floor(a / 0.11) / 3 : b > 0 ? Math.floor(b / 0.15) / 3 : 0; U.luzF.value.y = b > 0 ? mx(0.35, 0.80, cl(b / Math.max(0.1, S.TB.precio - S.TB.lema - 0.35))) * cl(b / 0.12) : 0; }
     const m = [...u].slice(0, 10).reduce((x, y) => x + y, 0) / 10; uA.k.value = Math.min(1, 0.30 * m + 0.10 * L.lema + 0.55 * L.precio * (1 + 0.6 * U.uG.value) + 0.25 * L.mes); cA.setRGB(1, mx(0.42, 0.70, L.precio), mx(0.10, 0.36, L.precio)); uA.c.value.set(cA.r, cA.g, cA.b); for (const n of ['luz_albardilla', 'luz_azotea']) G.getObjectByName(n).visible = uA.k.value > 0.01;
     TZ.vacia(); FL.vacia(); if (a > 0 && a < 2.2) for (const e of ES) { const b = t - e.t; if (b < 0) continue; if (b < 0.085) { const n = Math.floor(b * 60 + 1e-6), g = [1, 0.86, 0.6, 0.35, 0.18, 0.1][n]; FL.pon(0, e.p, 1.0 * g, 1.0 * g, h2(e.s, n) * 6.28, [1, 0.86, 0.55], 1, Math.floor(1 + 97 * h2(e.s, n + 3))); } for (const c of e.ch) pintaChispa(TZ, c, b - c.t0); }
     TZ.cierra(renderer); FL.cierra();

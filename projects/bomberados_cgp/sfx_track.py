@@ -584,7 +584,7 @@ def sfx_track(path):
     tic = modos(0.10, [(2350, 1, 0.007), (3900, 0.6, 0.005), (1180, 0.7, 0.010), (6400, 0.25, 0.003)], 205, 0.0002, 0.5)
     tic = campo(pan(tic, 0), 1, 0.1, rebote=0.6)
     for i, q in enumerate(ESC["saltos"]):
-        put(tic, q, -31.0, "fijo", "tic: la luz salta (todos iguales)" if i == 0 else None)
+        put(tic, q, -31.0, "fijo", "tic: laten las cuatro letras a la vez (todos iguales)" if i == 0 else None)
     x = globito(330) * 1.0
     put(campo(pan(x, -0.1)), TB.comenta, -21.5, "tono", "COMENTA: pop")
     put(campo(pan(globito(470), 0.12)), TB.comenta + 0.095, -22.5, "tono")
@@ -862,7 +862,7 @@ def sfx_track(path):
     med = cede(pista["medio"], 8.0, 9.5, "lo que pasa una vez", 1.0)
     lib = cede(pista["libre"], 6.0, 8.0, "lo que manda un instante", 0.8)
     y = cede(fondo + music + traca + med + lib, 10.0, 12.5, "todo junto", 1.0) + pista["fijo"]
-    y *= dB(-2.0 * k9 - 7.0 * sm(T.marca - 0.05, T.marca + 0.01, ts) * (1 - sm(TB.marca - 0.012, TB.marca - 0.002, ts)))[:, None]      # y la «B», limpia, hasta que cae el acorde
+    y *= dB(-8.0 * k9 - 5.0 * sm(T.mandaselo - 0.06, T.mandaselo + 0.02, ts) * (1 - sm(T.quien - 0.06, T.quien + 0.06, ts)) - 7.0 * sm(T.marca - 0.05, T.marca + 0.01, ts) * (1 - sm(TB.marca - 0.012, TB.marca - 0.002, ts)))[:, None]      # y la «B», limpia, hasta que cae el acorde
 
     # techo: con la voz encima no hay sitio; en los huecos, el efecto llega hasta arriba. Limitador con anticipación que mira el pico real (×4)
     def picos(x):
