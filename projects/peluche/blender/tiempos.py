@@ -1,0 +1,3 @@
+"""Apunta en datos/instantes.json cuándo cae cada papel y cuándo se enciende cada ventana (para el sonido).  /opt/bpy/bin/python tiempos.py"""
+from escenas import *; limpio(); O = monta_calle(); v = sorted((round(float(t), 3), round(float(O['cen'][i].x), 1)) for i, t in enumerate(O['tv']) if O['hay'][i] and i not in (O['i0'], O['i1']) and t < 50.2); r = np.random.default_rng(1); v = [q for q in v if r.random() < 26 / len(v)]
+json.dump(dict(papeles=[(round(q[0], 3), round(q[1], 2)) for q in orden_papeles()], ventanas=v), open(DATOS + '/instantes.json', 'w')); print(len(orden_papeles()), 'papeles', len(v), 'ventanas')

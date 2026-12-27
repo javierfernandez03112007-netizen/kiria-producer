@@ -83,5 +83,13 @@ def globo3(padre=None, r=.50):
 def cuarto(pelos=1., semilla=3):
     ambiente((.16, .26, .55), .05); O = crear(pelos, semilla); cama(O); ventana(); arbol()
     objeto('pared', [(-22, 16.6, SUELO), (24, 16.6, SUELO), (24, 16.6, 16), (-22, 16.6, 16)], [(0, 1, 2, 3)], liso('pared', (.050, .075, .125), .85)); objeto('suelo', [(-22, -40, SUELO), (24, -40, SUELO), (24, 16.6, SUELO), (-22, 16.6, SUELO)], [(0, 1, 2, 3)], madera('tarima', eje=(12, 1, 12), esc=.5))
+    # pared derecha con la puerta entreabierta: por la rendija entra luz del pasillo
+    X = 14.; pq = liso('pared', (.050, .075, .125), .85); bl = liso('madera_blanca', (.50, .49, .47), .42, grano=.06, esc=8, var=.06); y0, y1, zt = 3.4, 11.0, SUELO + 20.5
+    for a, b, c0, c1 in ((-40, y0, SUELO, 16), (y1, 16.6, SUELO, 16), (y0, y1, zt, 16)): objeto('pared_d', [(X, a, c0), (X, b, c0), (X, b, c1), (X, a, c1)], [(0, 1, 2, 3)], pq)
+    for y in (y0 - .3, y1 + .3): caja('jamba_p', (X - .1, y, (SUELO + zt) / 2), (.5, .7, zt - SUELO), bl, .06)
+    caja('jamba_p', (X - .1, (y0 + y1) / 2, zt + .3), (.5, y1 - y0 + 1.3, .7), bl, .06); caja('zocalo', (X - .08, -18, SUELO + .55), (.2, 42, 1.1), bl, .04); g = vacio('puerta_p', (X, y1, SUELO)); g.rotation_euler[2] = math.radians(17); w = y1 - y0; caja('hoja_p', (0, -w / 2, 10.2), (.35, w, 20.4), bl, .05, g)
+    for z, h in ((5.0, 7.2), (14.2, 8.6)): caja('plafon', (-.19, -w / 2, z), (.08, w - 2.2, h), bl, .12, g)
+    torno('pomo_p', [(1e-3, .55), (.30, .50), (.36, .30), (.16, .10), (.20, 0)], acero('laton', (.78, .56, .24), .16, aniso=.2), 32, g, 40, (-.2, -w + .8, 9.6)).rotation_euler[1] = math.radians(-90)
+    objeto('pasillo', [(X + 7, -6, SUELO), (X + 7, 18, SUELO), (X + 7, 18, 16), (X + 7, -6, 16)], [(0, 1, 2, 3)], emite('pasillo', (1., .50, .18), .55)); area('luz_pasillo', (X + 5, 4.6, 5), (8, 1.5, SUELO), 2.0, 900, (1., .52, .20), 9)
     O['luna'] = area('luna', (-6.4, 9.5, 6.4), (.2, 0, -.6), 3.6, 2300, LUNA, 4.4); O['relleno'] = area('relleno', (5.5, -9, 4.5), (1.0, 0, -1), 6, 130, (.45, .62, 1.)); O['guirnalda'] = area('calor', (4.5, 9, 1.), (2, 0, -1), 5, 260, CALIDO, 6)
     O['cam'] = camara(); return O
