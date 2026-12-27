@@ -73,7 +73,7 @@ export async function makeCoreo(THREE, R, { renderer, E, scene, S, T, SIT, M, KE
       w.forEach((l, j) => {
         const b = VAN.get(l), z0 = TB.oferta + 0.05 * h1(i * 7 + j); let e = { ...l, luz: ola * (j ? 0.35 : 1), alza: pr(t, TB.vuelve + 0.34 + i * 0.011 + j * 0.008, 0.38) };
         if (m >= 0) { const f = 1 - pr(t, TB.vuelve + m * 0.03 + j * 0.012, 0.30); if (f > 0) L.push({ ...PG.iker[m][j], alza: f, luz: 0.12 }); }
-        if (t > z0) { if (b) { const k = pr(t, z0, 0.58); if (k >= 1) return; e = { ...viaja(l, b, k, { vueltas: 0, alto: b.alto * 1.2, carril: 0.35 * h1(j * 3 + i) }), luz: 0.1 }; } else e.alza = Math.min(e.alza, 1 - pr(t, TB.oferta + 0.10 * h1(i + j * 3), 0.30)); }
+        if (!b) e.alza = Math.min(e.alza, 1 - pr(t, TB.oferta - 0.19 + 0.07 * h1(i + j * 3), 0.22)); else if (t > z0) { const k = pr(t, z0, 0.58); if (k >= 1) return; e = { ...viaja(l, b, k, { vueltas: 0, alto: b.alto * 1.2, carril: 0.35 * h1(j * 3 + i) }), luz: 0.1 }; }   // lo demás se tumba antes de que vuelen las trece de ÉLITE BOMBEROS
         if (e.alza === undefined || e.alza > 0) L.push(e);
       });
     });
