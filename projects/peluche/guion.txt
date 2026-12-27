@@ -1,0 +1,27 @@
+EL PELUCHE (kiria.ai · tema elegido por Javi el 27-12-2026: «Vamos a hacer el 2»)
+
+Encargo de Javi: «quiero que los primeros 3 segundos sean los mejores hechos y los que llamen la atención para que se queden los
+observadores, el gancho la mejor parte del vídeo y no se cuente como normal sino como algo que el que lo está viendo diga tengo que
+quedarme» (sin decirlo en el vídeo). Realidad como en Bomberados y las 12 técnicas donde hagan falta.
+
+DOS VOCES (dos MP3): voz/1_peluche.txt (voz dulce, de dibujo animado, contenta y despacio: cuanto más dulce, más miedo) y
+voz/2_danny.txt (Danny, bajito, como quien cuenta un secreto; 128 palabras).
+
+GANCHO (0–3 s) · fórmula nueva, nunca usada: el objeto dice él mismo la frase imposible, y es una cita real.
+  Fotograma 0: cuarto a oscuras, un panda de peluche de perfil, luz de luna en el borde de cada pelo. En 0,3 s gira la cabeza de golpe y te mira;
+  se le encienden los ojos. Con voz de dibujo animado: «Los cuchillos… suelen guardarse en sitios concretos de la casa.» La cámara se le acerca
+  sin parar y en el reflejo de sus ojos se abre solo un cajón lleno de cuchillos.
+  Al acabar, los ojos se apagan y todo queda en silencio: «Palabras textuales…».
+BUCLE: la última frase es la pregunta («pregúntale dónde están los cuchillos») y la primera es la respuesta.
+
+UNA SOLA TOMA, un solo cuarto, de noche. Plan por frases (CLAVE / relleno · lo nunca visto):
+ 1. Cita del peluche                      CLAVE   cuchillos en el reflejo de sus ojos.
+ 2. «Palabras textuales… tres años»       CLAVE   la cámara sale del ojo: está en la cama de un niño, junto a un bulto que respira bajo la manta.
+ 3. «No dio un sitio. Dio diez.»          CLAVE   una casa de muñecas se abre sola y se encienden diez puntos, uno a uno; el peluche sigue la lista de fondo.
+ 4. «¿Quién le ha enseñado eso?»          relleno vuelta al panda, que ya está girado hacia ti.
+ 5. «Por dentro…»                         CLAVE   la costura se abre: micrófono, altavoz, placa; la voz sale por la ventana como un hilo de luz y vuelve.
+ 6. «Normas: de esto no se habla»         CLAVE   una hoja con las normas delante de todo lo demás.
+ 7. «Diez, veinte, cuarenta»              CLAVE   la charla sale del peluche como un rollo de papel que llena el cuarto y entierra la hoja de las normas.
+ 8. «Amazon… las casas»                   relleno la estantería se vacía; ventanas de noche con dos ojos encendidos.
+ 9. «Por Reyes… pregúntale»               CLAVE   un regalo envuelto junto a los zapatos; dos luces dentro. La cámara vuelve al panda de perfil = fotograma 0.
+Sin marcas ni logotipos, sin sangre, sin cara de ningún niño, sin explicar cómo se enciende una cerilla.
