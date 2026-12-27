@@ -4,7 +4,7 @@ import glob, os, subprocess, sys, time
 R = os.path.dirname(os.path.abspath(__file__)); sys.path[:0] = [os.path.join(R, '../..'), R + '/blender']; from plan import TOMAS, FPS
 from engine.intermedios import Toma
 from concurrent.futures import ProcessPoolExecutor
-D = R + '/out/pel'; C = D + '/cola.txt'; NOTA = float(os.environ.get('NOTA', .16))
+D = R + '/out/pel'; C = D + '/cola.txt'; NOTA = float(os.environ.get('NOTA', .24)); LUZ = .022          # desacuerdo máximo: en las orillas y de media (luces, dibujos)
 def hechos(k): return {int(os.path.basename(r)[:5]): r for r in glob.glob(f'{D}/{k}/*.pel')}
 def pedidos(k): return {int(f) for l in open(C) if l.startswith(k + ' ') for f in l.split()[1].split(',')}
 def nota(q):
@@ -18,7 +18,7 @@ def hora(): return time.strftime('%H:%M:%S')
 if __name__ == '__main__':
     os.nice(8)
     if sys.argv[1:2] == ['--mira']:
-        for a, b, q in notas(sys.argv[2], 3): print(a, b, ' '.join(f'{k} {v:.3f}' for k, v in q.items()), '←' if q['top'] > NOTA else '')
+        for a, b, q in notas(sys.argv[2], 3): print(a, b, ' '.join(f'{k} {v:.3f}' for k, v in q.items()), '←' if q['top'] > NOTA or q['media'] > LUZ else '')
         sys.exit()
     vuelta = {k: 0 for k in TOMAS}; lista = set(); montada = set()
     while len(montada) < len(TOMAS):
@@ -27,7 +27,7 @@ if __name__ == '__main__':
             if k in montada or not pedidos(k) or pedidos(k) - set(hechos(k)): continue
             nada = False
             if k not in lista:
-                N = notas(k); F = [(a + b) // 2 for a, b, q in N if q['top'] > NOTA]; vuelta[k] += 1; print(hora(), k, 'vuelta', vuelta[k], ':', len(hechos(k)), 'dibujados,', len(F), 'más', flush=True)
+                N = notas(k); F = [(a + b) // 2 for a, b, q in N if q['top'] > NOTA or q['media'] > LUZ]; vuelta[k] += 1; print(hora(), k, 'vuelta', vuelta[k], ':', len(hechos(k)), 'dibujados,', len(F), 'más', flush=True)
                 if F and vuelta[k] < 4: L = [l for l in open(C).read().split('\n') if l.strip()]; open(C, 'w').write('\n'.join(L + [k + ' ' + ','.join(map(str, F))]) + '\n')
                 else: lista.add(k)
                 if len(lista) == len(TOMAS): open(C, 'a').write('FIN\n')

@@ -72,5 +72,5 @@ def uno(pon, O, f, FPS, cam, ruta):
     for q, l in ((a, L[0]), (b, L[2])):                    # el zoom de la cámara no lo cuenta Blender: se añade aquí
         z = l[0] / L[1][0]; m = max(w, h); cx, cy = w / 2 - .5 - L[1][1] * m, h / 2 - .5 + L[1][2] * m
         if abs(z - 1) > 1e-6 or l[1:] != L[1][1:]: q[0] = cx + (X + q[0] - cx) * z - X - (l[1] - L[1][1]) * m; q[1] = cy + (Y + q[1] - cy) * z - Y + (l[2] - L[1][2]) * m
-    V = np.clip(np.stack(a + b) * 16, -32767, 32767).round().astype(np.int16); v = np.hypot(V[2], V[3]) / 16 / H
-    m = sc.world.mist_settings; empaqueta(ruta + '.pel', dict(f=f, H=H, niebla=[m.start, m.depth, 2 if m.falloff == 'INVERSE_QUADRATIC' else 1], lentes=L, vel=[round(float(x), 2) for x in np.percentile(v, (50, 95, 99.5))], mueve=len(_vivos), formas=len(_formas)), c=(log(A) * 4095 + .5).astype(np.uint16), z=(np.clip(n, 0, 1) * 65535).astype(np.uint16), v=V)
+    V = np.clip(np.stack(a + b) * 16, -32766, 32766).round().astype(np.int16); v = np.hypot(V[2], V[3]) / 16 / H
+    m = sc.world.mist_settings; empaqueta(ruta + '.pel', dict(f=f, H=H, niebla=[m.start, m.depth, 2 if m.falloff == 'INVERSE_QUADRATIC' else 1], lentes=L, vel=[round(float(x), 2) for x in np.percentile(v, (50, 95, 99.5))], mueve=len(_vivos), formas=len(_formas)), c=(log(A) * 4095 + .5).astype(np.uint16), z=(np.clip(n, 0, 1) * 4095 + .5).astype(np.uint16) * 16, v=(np.round(V / 2) * 2).astype(np.int16))
