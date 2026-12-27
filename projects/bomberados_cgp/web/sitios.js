@@ -43,8 +43,8 @@ export const LARGO_RUTA = LARGO;
 export function ruta(p) { let s = cl(p) * LARGO; for (let i = 0; i < tramos.length; i++) { if (s <= tramos[i] || i === tramos.length - 1) { const k = tramos[i] ? s / tramos[i] : 0; return RUTA[i].map((v, j) => mx(v, RUTA[i + 1][j], cl(k))); } s -= tramos[i]; } }
 
 // ------------------------------------------------------------------ la gente. yaw 0 mira a +Z (a la calle, al dron) · 90 a +X · −90 a −X · 180 a la casa
-export const NOVATO = { caja: { x: -8.75, z: 2.80, yaw: 190 }, susto: { x: -10.0, z: 3.45, yaw: 6 } };          // saca el neutro (final del vídeo) · se vuelve hacia el dron con la pieza en la mano (principio)
-export const VETERANA = { caja: { x: 9.46, z: 2.72, yaw: 215 }, neutro: { x: 9.24, z: 2.74, yaw: 202 }, ensena: { x: 9.60, z: 3.02, yaw: 8 }, pregunta: { x: 11.20, z: 3.85, yaw: 0 } };   // trabaja en la caja desde la derecha (R, S y T) · medio paso a la izquierda para el neutro · lo enseña · detrás del arcón
+export const NOVATO = { caja: { x: -9.70, z: 2.76, yaw: 130 }, susto: { x: -10.0, z: 3.45, yaw: 6 } };          // saca el neutro (final del vídeo) · se vuelve hacia el dron con la pieza en la mano (principio)
+export const VETERANA = { caja: { x: 9.54, z: 2.74, yaw: 234 }, neutro: { x: 9.32, z: 2.72, yaw: 222 }, ensena: { x: 9.60, z: 3.02, yaw: 8 }, pregunta: { x: 11.20, z: 3.85, yaw: 0 } };   // trabaja en la caja desde la derecha (R, S y T) · medio paso a la izquierda para el neutro · lo enseña · detrás del arcón
 export const NOVATO_B = { x: 12.25, z: 3.72, yaw: -10 };                                          // en la pregunta, a su lado (a la derecha de la imagen), aprendiendo
 export const ARCON = { x: 11.6, z: 4.62, ancho: 1.36, alto: 0.84, fondo: 0.52 };                  // arcón rojo de herramientas con una alfombrilla aislante encima: ahí deja las cuatro piezas
 export const EN_ARCON = { N: -0.48, R: -0.16, S: 0.16, T: 0.48 };                                 // dónde queda cada pieza (x respecto al centro del arcón), de pie, de cara a la calle
