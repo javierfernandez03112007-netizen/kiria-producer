@@ -3,7 +3,7 @@
  "estilo": "app",
  "voz": { "tempo": 1.05, "count": 0, "counts": {"1": 1.1, "6": 0.55}, "cortar": false, "pause_def": 0.3, "pause": {}, "inner_max": 0.3, "inner_long": 0.3 },
  "realce": ["marca", "precio", "mandaselo"],
- "portada": { "titulo": "YA HA EXPLOTADO", "etiqueta": "LA VELOCIDAD DEL SONIDO", "t": 2.2, "oscurecer": 0.45, "baja": 24, "tam": 166 },
+ "portada": { "titulo": "YA HA EXPLOTADO", "etiqueta": "LA VELOCIDAD DEL SONIDO", "t": 1.45, "oscurecer": 0.45, "baja": 24, "tam": 166 },
  "subs_palabras": 5,
  "subs_min": 0.35,
  "supermuestreo": 2,
