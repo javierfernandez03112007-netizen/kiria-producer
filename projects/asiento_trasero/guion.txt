@@ -74,6 +74,9 @@ Final                              «¿Qué hacemos? A · Nos giramos · B · Ap
 Capítulo 3 según gane: A «Te giras. Nadie. Y al volver la vista, el navegador se ha encendido solo.» · B «Apagas la pantalla. Y dos curvas después… se enciende sola.» (y sigue igual que está escrito).
 
 CAPÍTULO 3 · DÉ LA VUELTA (03:24)
+TEXTO SEGÚN EL VOTO DEL 2 (escritos el 27-12, a falta de que Javi diga cuál gana): voz/cap3A.txt si ganan «Nos giramos» · voz/cap3B.txt si gana «Apagamos la pantalla». El viejo (voz/cap3.txt) era para quien volvía a
+meterse en el coche: ya no encaja. La voz de ella (voz/mujer.txt) va en los huecos: al abrirse el mapa, al volver a abrirse, en «sigue hablando» y, la última («Dé la vuelta… por favor»), después del susurro.
+Pregunta final: «¿Qué hacemos? A · Damos la vuelta · B · Seguimos hasta el punto». Capítulo 4: con la A, «Das la vuelta. Diez minutos después, el mismo túnel. Y el punto del mapa… sigue delante.»; con la B, como está escrito.
 «Tu coche ve a dos personas…»      Dentro: seguros que bajan, arranque; en la pantalla queda una sola figura, y está DENTRO del coche.
 «…se enciende solo.»               Mapa que se abre solo. [Dé la vuelta.] «Lo apagas» → negro. Dos curvas. Se enciende. [Dé la vuelta.]
 «Bajas el volumen a cero.»         Barra en 0 y la onda de la voz sigue moviéndose. [Dé la vuelta.] LO NUNCA VISTO.
