@@ -9,7 +9,17 @@
   "pause_def": 0.34,
   "pause": {},
   "inner_max": 0.3,
-  "inner_long": 0.3
+  "inner_long": 0.3,
+  "radio": [
+   [
+    "corto",
+    "agua2"
+   ],
+   [
+    "ahora2",
+    "ahora2"
+   ]
+  ]
  },
  "realce": [
   "no",
