@@ -32,6 +32,9 @@ carretera de noche en three.js; guiones de los 5 capítulos en `projects/asiento
 
 **Pesqueros al poder (26-12): `projects/pesqueros/METODO.md`** — serie animada propia (un mar que crece con los seguidores): motor 3D de dibujo animado, letras, música y registro de barcos; antes de un episodio nuevo, leerlo junto con `ENCARGO.md`.
 
+**Acabado de cine (27-12): `engine/ACABADO.md`** — las 12 técnicas de Javi (malla esculpida, pelo, reflejos, niebla, resplandor, mapeo tonal…) hechas herramienta: `engine/blender/plato.py`,
+`engine/blender/pelo.py` y `engine/revelado.py`; plantilla de vídeo en Blender sin cortes: `projects/peluche/`. Usar cada una donde haga falta.
+
 **Música original** (sin derechos, compuesta en código y encajada en los golpes): `engine/MUSICA.md`; `engine/oidos.py` puntúa versiones, porque la máquina no oye.
 
 Sección **Bomberados** (vídeos para la marca, estructuras propias): antes de cualquier vídeo de Bomberados lee

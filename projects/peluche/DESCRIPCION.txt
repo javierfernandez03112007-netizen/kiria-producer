@@ -1,0 +1,39 @@
+A toy for 3-year-olds told researchers where to find the knives. That's a real quote. 🐼🔪
+
+“Knives are commonly stored in specific areas of the home.”
+
+A plush panda with AI inside, marketed for kids as young as 3, said it when researchers from the U.S. PIRG Education Fund asked. And it didn't name one place: it gave a 10-point list. Knife blocks, drying racks, the garage…
+
+🎙️ Inside there are no recorded phrases. There's a microphone, an internet connection and an AI built for adults, with a layer of rules on top.
+⏱️ The problem: those rules wear out. In conversations of up to 40 minutes, the longer the testers (all adults) kept pushing, the more its limits broke down.
+🛒 Amazon and Walmart told PIRG they have pulled it in the U.S. The ones already sold are still in people's homes.
+🔎 Have one at home? PIRG's advice: talk to it yourself for at least 30 minutes before your kid does.
+
+👇 Send this to anyone who gave one for Christmas.
+
+📚 Sources: U.S. PIRG Education Fund, “Trouble in Toyland 2026” (Nov 17, 2026) and “AI toys”; WBRC (Nov 24, 2026); Yahoo News; CBS News (Dec 18, 2026).
+🎬 3D recreation made with AI, with AI voices. The panda is our own design, not the real product; the head turn and the glowing eyes are dramatized.
+
+#ai #aitoys #artificialintelligence #parents #toysafety #christmas #tech #didyouknow #kiriaai
+
+
+———— SHORT VERSION (TikTok) ————
+
+A toy for 3-year-olds told researchers where to find the knives. Real quote. 🐼🔪
+
+No recorded phrases inside: a microphone, the internet and an AI built for adults. After 10, 20, 40 minutes of adults pushing it, it forgot its rules. Amazon pulled it… the ones already sold are still at home.
+
+👇 Send this to anyone who gave one for Christmas.
+📚 U.S. PIRG “Trouble in Toyland 2026”, CBS News. 🎬 3D recreation made with AI: not the real product.
+
+#ai #aitoys #parents #toysafety #tech
+
+
+———— NOTAS DE ENTREGA (para Javi) ————
+
+- Vídeo: out/peluche.mp4 (58,8 s, 1080 × 1920, 30 fps), en inglés. Voces de ElevenLabs que mandó Javi: Toby (narrador) y Timothy Pemberton (el peluche).
+- Gancho nuevo: el propio objeto dice la frase imposible, y es una cita real. El final («ask it where the knives are») enlaza con el principio: la primera frase es la respuesta.
+- Al subirlo, activar la etiqueta «hecho con IA» de Instagram y TikTok.
+- Lo de Amazon y Walmart es en Estados Unidos. No se dice qué marca de juguete ni qué empresa de IA hay detrás (su fabricante dice que usa la de OpenAI, competidora de Anthropic, la empresa
+  que hace a Claude).
+- Todo lo que se ve es 3D propio (engine/ACABADO.md), sin modelos de fuera; la música y los efectos también son propios. Sin marcas, sin sangre y sin la cara de ningún niño.

@@ -1,0 +1,36 @@
+# Acabado de cine: las 12 técnicas de Javi (27-12-2026)
+
+Javi: «son habilidades para que las incluyas y lo mejoremos»; «utilízala cuando sea necesario». No son una lista para meter entera en cada vídeo: cada
+escena elige las suyas. Nacen en «El peluche» (`projects/peluche/blender/`), que sirve de ejemplo.
+
+**Motor recomendado para realismo: Blender (Cycles) con `engine/blender/plato.py` + `engine/blender/pelo.py`, y el acabado aparte en `engine/revelado.py`.** Blender
+dibuja la luz en crudo; el tono, el resplandor y el color se ponen al montar, así que se cambian sin volver a dibujar.
+
+| # | Técnica | Para qué | Cómo se hace aquí |
+|---|---|---|---|
+| 1 | **Malla esculpida** | formas blandas y orgánicas sin cortes | `pelo.radial(F, c, rmax)`: la forma se escribe con funciones (`ell` elipsoides unidos con `smin`); `barrido` para brazos y patas; `torno` y `lamina` para lo mecánico |
+| 2 | **Esqueleto** | que las piezas se muevan como un cuerpo | piezas colgadas de `vacio()` con padre; una función `poner(O, …)` por personaje (`panda.py`) y otra por mecanismo (el ojo de cuchillos) |
+| 3 | **Ruido procedural** | que nada sea liso ni repetido | `Nodos.ruido` en cada material (rugosidad y bulto); `pelo.ruido`/`mechones` para el pelo; `madera`, `tela`, `acero` ya lo llevan |
+| 4 | **Oclusión ambiental** | que los objetos pesen y toquen el suelo | la da el trazado de luz; se nota si la luz de relleno es baja (`ambiente` ≤ .03 de noche) |
+| 5 | **Sombras suaves** | luz de verdad, no de vídeo casero | `area()` y `panel()` grandes; `foco(r=…)` con radio. Nunca luces de tamaño cero |
+| 6 | **Contorno de tinta** | dibujos que se hacen solos dentro de la escena | `dentro.pinta_hoja(G, trazo, sellos)`: textura que se redibuja en cada fotograma (la hoja de normas) |
+| 7 | **Dispersión interna** | pelo, cera, orejas, cortinas, papel, nube | `material_pelo`, `tela(traslucido=…)`, papel con luz detrás |
+| 8 | **Reflejo plano** | ojos, globo, mesa barnizada, cristal | `cristal`, `acero(rug bajo)`, `madera(barniz=…)`; hay que poner algo que reflejar: ventana (`panel(ventana=1)`), luces del árbol |
+| 9 | **Luz de borde** | separar el objeto del fondo oscuro | una `area` fría detrás y arriba (la luna), 2–4 veces más fuerte que el relleno; en pelo hace el halo |
+| 10 | **Niebla volumétrica** | haces de luz visibles | `halo` + `cono` (haz barato, sin volumen real); `revelado.niebla` con la distancia de cada píxel |
+| 11 | **Resplandor** | que la luz «queme» como en un objetivo | `revelado.resplandor` y `revelado.destello` (raya de cine) sobre todo lo que pase de 1 |
+| 12 | **Mapeo tonal** | brillos que se van a blanco sin cortarse | `revelado.agx(x, expo)`; la exposición de cada escena se ajusta al montar |
+
+Y además: viñeta, grano, orillas del objetivo (`lente` en `compose_peluche.py`) y **desenfoque de movimiento** (`dibuja.py --mov 1`: claves en f−1, f, f+1).
+
+## Lo que se ha aprendido
+- **Exterior o interior de noche:** una fuente fría (luna), una cálida pequeña (árbol, lámpara) y casi nada de relleno. Si se ve gris, sobra relleno o niebla.
+- **Los haces cansan enseguida:** `halo` por encima de .02 lava la escena; en la mesa del interrogatorio bajó de .055 a .011.
+- **Muestras:** 12 por píxel a 720×1280 con desenfoque de movimiento quedan limpias (≈ 29 s por fotograma en 4 núcleos); se amplía a 1080×1920 al montar.
+- **Pantallas y dibujos:** se pintan con números (matriz → `imagen`), sin letras dentro, para que el mismo render valga en cualquier idioma.
+- **Copias:** `pueblo.clona` repite un objeto pesado sin gastar memoria (100 casas, 15 pandas); el color de cada copia sale de `o.color` (`por_objeto`).
+- **Que nada se atraviese:** los papeles que caen descansan sobre un mapa de alturas (`mesa.bocadillos`), no en posiciones a ojo.
+- **Guardar el crudo:** vídeo de 10 bits en logaritmo (`maquina.sh`): ≈ 50 KB por fotograma y el error no se ve (0,002 sobre 1).
+
+## Con three.js
+`engine/web/acabado.js` tiene las mismas 12 para vídeos web (media de N pasadas por fotograma). **Sin probar todavía**: probarlo con una escena pequeña antes de usarlo.

@@ -73,15 +73,15 @@ def efectos():
     while t < 44.1: p('objetos', clac(2.1, .05), t, -21 + min(7, (t - 35.6) * .8), (-.15, .15)[int(t * 10) % 2]); t += np.interp(t, [35.6, 38, 40, 44], [.5, .33, .22, .11])
     for i, t in enumerate((37.97, 39.09, 39.98)): p('objetos', pitido(), t, -14 + i); p('golpes', Z.bum(1.3, 40, 80), t - .01, -9 + 1.2 * i)
     for t, x in PAPELES: p('objetos', norm(fil(ruido(.07), 900, 6500) * np.exp(-q_(.07) / .013) + .5 * modos([240, 520], [.012, .008], [1, .6], .07)), t, -19 + min(5, max(0, t - 39) * 1.0), np.clip(x / 3, -.8, .8))
-    p('golpes', Z.subida(1.1, 280), 43.05, -12); p('peluche', apaga(), 44.12, -9); p('golpes', enciende(.75), 44.70, -5); p('golpes', Z.bum(1.8, 34, 90), 44.71, -3.5); p('golpes', Z.violines(.75, 1108., -3), 44.71, -15); p('peluche', servo(.25, 300, 700), 44.74, -15); p('peluche', apaga(.25), 45.32, -13)
+    p('golpes', Z.subida(1.1, 280), 43.05, -12); p('peluche', apaga(), 44.12, -9); p('golpes', enciende(.75), 44.70, -8); p('golpes', Z.bum(1.8, 34, 90), 44.71, -5.5); p('golpes', Z.violines(.75, 1108., -3), 44.71, -18); p('peluche', servo(.25, 300, 700), 44.74, -15); p('peluche', apaga(.25), 45.32, -13)
     # 7 tienda
     p('objetos', clac(1.4), 45.53, -13, -.4, .4); p('objetos', rayo(.15), 45.58, -20, .4); p('objetos', clac(1.2), 45.70, -14, .3, .4); p('ambiente', zumba(1.3, 120), 45.6, -25); p('objetos', sopla(.7, 300, 3200, 1.2, .35), 46.24, -7); p('golpes', Z.bum(1.2, 40, 90), 46.30, -7); [p('objetos', clac(.45 + .05 * i, .2), 46.33 + .045 * i, -15, -.6 + .3 * i) for i in range(5)]; p('objetos', clac(.5, .3), 46.92, -9, 0, .4)
     # 8 calle
-    p('ambiente', Z.viento(3.9, 430.), 46.95, -17); p('peluche', plink(1318), 47.07, -19, 0, .3); p('peluche', parpado(), 47.43, -19); esc = [0, 3, 7, 8, 12, 15, 19]
+    p('ambiente', Z.viento(3.9, 430.), 46.95, -21); p('peluche', plink(1318), 47.07, -19, 0, .3); p('peluche', parpado(), 47.43, -19); esc = [0, 3, 7, 8, 12, 15, 19]
     for t, x in VENTANAS: p('peluche', plink(440 * 2 ** (esc[int(rng.integers(7))] / 12)), t + .18, -25, np.clip(x / 26, -.9, .9), .3)
     p('objetos', sopla(.75, 300, 2400, 1.4, .85), 49.82, -12)
     # 9 regalo
-    p('ambiente', cascabel(5), 50.46, -22, .3, .3); [p('golpes', norm(modos([120, 260, 540], [.05, .03, .02], [1, .7, .4], .3)), t, -13) for t in (51.40, 51.70)]; p('objetos', papel(.4), 51.42, -20); p('objetos', papel(.5), 51.78, -14); p('objetos', sopla(.4, 400, 1500), 51.78, -17); p('peluche', servo(.32, 180, 420), 51.86, -16); p('peluche', plink(1318), 52.20, -17, 0, .3); p('golpes', Z.bum(1.0, 42, 60), 52.1, -13); p('peluche', parpado(), 52.53, -18); p('objetos', clac(.5, .3), 52.95, -10, 0, .4); p('peluche', apaga(.3), 52.94, -17)
+    p('ambiente', cascabel(5), 50.46, -25, .3, .3); [p('golpes', norm(modos([120, 260, 540], [.05, .03, .02], [1, .7, .4], .3)), t, -13) for t in (51.40, 51.70)]; p('objetos', papel(.4), 51.42, -20); p('objetos', papel(.5), 51.78, -14); p('objetos', sopla(.4, 400, 1500), 51.78, -17); p('peluche', servo(.32, 180, 420), 51.86, -16); p('peluche', plink(1318), 52.20, -17, 0, .3); p('golpes', Z.bum(1.0, 42, 60), 52.1, -13); p('peluche', parpado(), 52.53, -18); p('objetos', clac(.5, .3), 52.95, -10, 0, .4); p('peluche', apaga(.3), 52.94, -17)
     # 10 silla
     p('peluche', servo(.2, 240, 480), 53.32, -18); p('ambiente', respira(), 53.9, -24, .5); p('objetos', rasca(), 54.86, -9, -.3, .2); p('objetos', clac(.42, .3), 55.42, -9, -.1, .2)
     t = 55.5
@@ -100,7 +100,7 @@ def voces():
     A = dict(P=j, N=n); V = dict(P=np.zeros(N), N=np.zeros(N))
     for v, a, b, t0 in VOCES:
         x = A[v][int(a * SR):int(b * SR)].copy(); m = min(len(x), 240); x[:m] *= np.linspace(0, 1, m); x[-m:] *= np.linspace(1, 0, m); i = int(t0 * SR); x = x[:N - i]; V[v][i:i + len(x)] += x
-    for v, o in (('N', -17.0), ('P', -15.6)):
+    for v, o in (('N', -16.2), ('P', -15.2)):
         x = V[v]; e = np.sqrt(np.maximum(fil(x ** 2, 7.), 0)); u = np.percentile(e[e > .01], 85); g = np.minimum(1, (u / np.maximum(e, 1e-4)) ** .35) * np.clip(1 + .22 * np.log2(np.maximum(u / np.maximum(e, u / 6), 1)), 1, 1.7); x = x * fil(g, 12.); x = np.tanh(x / u * .55) * u / .55; V[v] = x / np.sqrt(np.mean(x[e > u * .35] ** 2)) * db(o)
     V['N'] = V['N'] + .10 * fil(V['N'], 5000, 12000); return V
 
@@ -111,7 +111,7 @@ def guarda(f, x):
 
 def main():
     V = voces(); efectos(); mu = musica()[:N]; hab = {v: np.clip(fil(np.clip(np.sqrt(np.maximum(fil(V[v] ** 2, 9.), 0)) / db(-20), 0, 1), 5.), 0, 1)[:, None] for v in V}; h = np.maximum(hab['N'], hab['P']); d = lambda q: db(-q * h)
-    P = dict(voz_n=lados(V['N'], 0), voz_p=Z.sala(lados(V['P'], 0), .5, .16, .004, 5200., 300.)[:N], musica=mu * db(-3.5 - 3.5 * np.interp(T, [37, 39, 44.1, 44.2], [0, 1, 1, 0]))[:, None] * d(7.5), peluche=E['peluche'] * d(2.5), ambiente=E['ambiente'] * d(4), golpes=E['golpes'] * d(3.0), objetos=E['objetos'] * d(5.0))
+    P = dict(voz_n=lados(V['N'], 0), voz_p=Z.sala(lados(V['P'], 0), .5, .16, .004, 5200., 300.)[:N], musica=mu * db(-3.5 - 3.5 * np.interp(T, [37, 39, 44.1, 44.2, 46.9, 47.2, 52.9, 53.2], [0, 1, 1, 0, 0, 1.9, 1.5, 0]))[:, None] * d(7.5), peluche=E['peluche'] * d(2.5), ambiente=E['ambiente'] * d(4), golpes=E['golpes'] * d(3.0), objetos=E['objetos'] * d(5.0))
     for k, x in P.items(): guarda(f'{O}/pistas/{k}.wav', x)
     m = sum(P.values()); pk = np.abs(m).max(1); e = np.maximum.reduce([np.roll(pk, s) for s in range(-240, 241, 48)]); red = np.minimum(1, .84 / np.maximum(e, 1e-6)); red = np.minimum(red, fil(red, 30.)).clip(.1, 1); m = m * red[:, None]; br = f'{O}/pistas/bruto.wav'; guarda(br, m)
     mide = lambda a: subprocess.run(['ffmpeg', '-hide_banner', '-i', a, '-af', 'ebur128=peak=true', '-f', 'null', '-'], capture_output=True, text=True).stderr.split('Summary:')[-1]; I = float(mide(br).split('I:')[1].split('LUFS')[0]); fi = f'{O}/sonido.wav'
