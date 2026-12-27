@@ -1228,7 +1228,9 @@ Serie animada para TikTok e Instagram: un mar gigante que crece con los seguidor
 - Miniatura del episodio 001: «10 SEGUIDORES = 1 BARCO», el barco huyendo de la Niebla (`web/laminas.sh`, `miniatura_episodio_001`; la parte 3:4 del centro es la que se ve en el perfil).
 
 ## Próximas ideas
-- **27-12-2026 · tema del siguiente vídeo, ABIERTO.** Javi rechazó «La boda de las IA» («Eso no me gusta, algo que llame la atención a día de hoy, cosas que
+- **27-12-2026 · Javi eligió «El peluche» (caso 2), EN INGLÉS** (dos voces recibidas; `projects/peluche/`): escenas en 3D, música, efectos, subtítulos, portada y descripción hechos; falta su visto bueno para
+  abrir ≈ 16 máquinas de dibujo (reparto: `python3 projects/peluche/reparto.py 16`; cada una lanza `projects/peluche/maquina.sh`) y montar (`compose_peluche.py`, `comprobar.py`). Los demás casos siguen libres.
+- **27-12-2026 · cómo se llegó a ese tema.** Javi rechazó «La boda de las IA» («Eso no me gusta, algo que llame la atención a día de hoy, cosas que
   estén pasando a nivel tecnológico, informático, ambiental, político, innovador, redes…») y pidió más casos. Lección: enseñar varios temas reales y
   esperar a que elija ANTES de escribir guion o modelar. El robot de porcelana y `engine/web/acabado.js` (kit de las 12 técnicas, sin probar) se guardan.
   Casos ofrecidos, ninguno usado antes en el canal (contrastar otra vez al escribir el guion):
