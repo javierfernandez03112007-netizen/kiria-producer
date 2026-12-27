@@ -1,0 +1,26 @@
+«LE CORTAN EL AGUA» — el PTT de la radio, de Adrián (Notion «JUEVES 31», 43ed785b-2d75-80b1-bb3b-c565998c9503, VIDEO 1).
+Molde de los virales («¿Serie o paralelo?» y «Este incendio tiene cabeza, cola… ¡y dedos!»; Javi, 24 dic): gancho con una contradicción que se
+ve entera y con peligro, frases cortas señalando (primero pasa, luego se nombra), pregunta ABIERTA al final y cierre con la venta.
+Contenido: la ficha entera (FUENTES.md) + UN ejemplo nuestro (la orden que llega cortada). ≈ 183 sílabas (≈ 35–36 s).
+Guion elegido el 27 dic entre 4 versiones con 3 jueces (espectador, ficha y molde, bombero/técnico de radio) y 3 lecturas a ciegas.
+
+Voz: Danny (Relatable, Expressive and Warm, español peninsular) · Modelo: Eleven v3 · Estabilidad: Natural
+Pega el bloque ENTERO, DESDE LA PRIMERA LÍNEA, TAL CUAL. Lo que va entre corchetes no se lee; las MAYÚSCULAS son énfasis.
+Saca 2 o 3 tomas y mándamelas. Comprueba que la toma tiene la PRIMERA y la ÚLTIMA frase.
+«pe te te» va escrito como suena (en pantalla saldrá PTT). Si «Push to talk» sale raro, escribe «Push tu tok».
+
+----- COPIAR DESDE AQUÍ (Eleven v3) -----
+[urgent, alarmed] ¡Le cortan el AGUA a este bombero justo cuando grita que NO!
+[tense, fast] Le preguntan: ¿Corto el agua? [shouting] Grita: ¡Ahora NO! [tense] Y abajo oyen: ¡Ahora!
+[confident, pointing] El NO se perdió en ESTE botón: el pe te te.
+[clear] Push to talk: pulsador de INICIO de transmisión.
+[confident] Sirve para comunicar: sin pulsarlo, tu voz NO sale.
+[urgent] Mantenlo pulsado MIENTRAS DURE la transmisión: [shouting] ¡Ahora NO! [excited] ¡Y VUELVE el agua!
+[intrigued] En semidúplex, tu voz pasa por un REPETIDOR.
+[confident] Mientras pulsas, le envías los SUBTONOS: la llave que lo ABRE.
+[challenging] Y el bombero… ¿pulsó TARDE o soltó PRONTO? [playful] ¡Comenta!
+[warm, confident] Élite Bomberos: todo el temario por setenta y cinco euros.
+[excited] ¡MÁNDASELO a quien oposite contigo!
+----- HASTA AQUÍ -----
+
+Si usas Multilingual v2, pega el mismo texto sin lo que va entre corchetes.
