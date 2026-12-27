@@ -28,7 +28,7 @@ def _cede(z, otro): return 1 - _sm(.03, .10, (z - otro) / np.maximum(otro, .05))
 
 
 class Toma:
-    def __init__(s, F, radio=2): s.radio = radio; s.F = dict(F); s.L = sorted(s.F); s._m = {}
+    def __init__(s, F, radio=2): s.radio = radio; s.F = dict(F); s.L = sorted(s.F); s._m = {}; s._s = {}
     def abre(s, f):
         if f not in s._m:
             if len(s._m) > 7: s._m.pop(next(iter(s._m)))
@@ -36,12 +36,19 @@ class Toma:
             zm = cv2.medianBlur(z, 3); v = np.stack([cv2.medianBlur(x, 3) for x in v]); zo, vo = np.empty_like(z), np.empty_like(v); _C.delante(_p(zm), _p(v), W, H, 4, s.radio, _p(zo), _p(vo))
             s._m[f] = dict(c=np.ascontiguousarray((R['c'].astype(np.float32) / 4095).transpose(1, 2, 0)), z=zo, v1=np.ascontiguousarray(vo[:2]), v2=np.ascontiguousarray(vo[2:]))
         return s._m[f]
-    def lleva(s, f, t, vel=False, lado=2.6):
-        """El fotograma dibujado f, visto en el instante t: (color en logaritmo, válido, distancia[, velocidad])."""
+    def sigue(s, f, g):
+        """1 donde lo que se ve en f también está en g (allí donde lo lleva su movimiento, o tapado por algo más cercano); 0 si en g se ve más lejos: un resplandor por una rendija, algo que se apaga."""
+        if (f, g) not in s._s:
+            if len(s._s) > 9: s._s.pop(next(iter(s._s)))
+            q, o, u = s.abre(f), s.abre(g), np.float32(g - f); H, W = q['z'].shape; x, y = np.meshgrid(np.arange(W, dtype=np.float32), np.arange(H, dtype=np.float32)); D = q['v1'] * u + q['v2'] * u * u; z = cv2.remap(o['z'], x + D[0], y + D[1], cv2.INTER_NEAREST, borderValue=0); d = (z - q['z'])[::6, ::6][z[::6, ::6] > 0]; e = q['z'] + (float(np.median(d)) if d.size else 0); s._s[f, g] = np.where((z > 0) & (z - e > .06 * np.maximum(e, .05)), 0, 1).astype(np.float32)
+        return s._s[f, g]
+    def lleva(s, f, t, vel=False, lado=2.6, otro=None):
+        """El fotograma dibujado f, visto en el instante t: (color en logaritmo, válido, distancia[, velocidad]). otro: el dibujado del otro lado, para descartar lo que allí ya no está."""
         q = s.abre(f); u = np.float32(t - f); H, W = q['z'].shape; D = np.ascontiguousarray(q['v1'] * u + q['v2'] * u * u); bx, by, zb = (np.empty((H, W), np.float32) for _ in range(3)); ok = np.empty((H, W), np.uint8)
         if abs(u) < 1e-6: c, k, z = q['c'], np.ones((H, W), np.float32), q['z']; bx = by = None
         else:
             _C.lleva(_p(D[0]), _p(D[1]), _p(q['z']), W, H, ctypes.c_float(lado), _p(bx), _p(by), _p(zb), _p(ok)); c = np.empty((H, W, 3), np.float32); _C.toma(_p(q['c']), W, H, 3, _p(bx), _p(by), _p(c)); k, z = ok * (.02 + .98 * _sm(0, 48, np.minimum(np.minimum(bx, by), np.minimum(W - 1 - bx, H - 1 - by)))).astype(np.float32), zb      # cerca de la orilla del cuadro manda el otro fotograma
+            if otro is not None: k = k * cv2.remap(s.sigue(f, otro), bx, by, cv2.INTER_NEAREST, borderMode=cv2.BORDER_REPLICATE)
         if not vel: return c, k, z
         v = q['v1'] + 2 * q['v2'] * u; return c, k, z, v if bx is None else np.stack([cv2.remap(x, bx, by, cv2.INTER_LINEAR) for x in v])
     def lados(s, t, n):
@@ -52,7 +59,7 @@ class Toma:
         A, C, B = s.lados(t, n); V = None
         if C: q = s.abre(t); E, usados = q['c'], [t]; V = q['v1'] if vel else None; Z = q['z']; g = np.mean([x for x in ((t - A[-1]) if A else 0, (B[0] - t) if B else 0) if x] or [4]); P = {}
         else:
-            P = {}; S = ([A[-1]] if A else []) + ([B[0]] if B else []); g = (B[0] - A[-1]) if len(S) == 2 else 4; num = den = nv = 0; G = [s.lleva(f, t, vel) for f in S]
+            P = {}; S = ([A[-1]] if A else []) + ([B[0]] if B else []); g = (B[0] - A[-1]) if len(S) == 2 else 4; num = den = nv = 0; G = [s.lleva(f, t, vel, otro=S[1 - i] if len(S) == 2 else None) for i, f in enumerate(S)]
             for i, (f, r) in enumerate(zip(S, G)):
                 w, k = 1., r[1]
                 if len(S) == 2: o = G[1 - i]; w = abs(S[1 - i] - t) / g; k = cv2.blur(cv2.erode(k, np.ones((3, 3), np.uint8)), (5, 5)) * cv2.blur(np.where(o[1] > 0, _cede(r[2], o[2]), 1).astype(np.float32), (3, 3))
@@ -83,5 +90,5 @@ class Toma:
     def falta(s, a, b):
         """Desacuerdo (0–1, en pantalla) entre lo que dicen los dos dibujados a y b del instante de en medio; alto = hay que dibujarlo."""
         from engine.revelado import agx
-        t = (a + b) / 2; P, Q = s.lleva(a, t), s.lleva(b, t); f = lambda c: cv2.blur(agx(lineal(c), .9).astype(np.float32), (5, 5)); d = np.abs(f(P[0]) - f(Q[0])).max(-1); p, q = P[1] > 0, Q[1] > 0; k = p * 1. + q; j = np.minimum(_cede(P[2], Q[2]), _cede(Q[2], P[2])); d = np.where(k > 1.5, d * (.4 + .6 * j), np.where(k > .5, d * .35, np.maximum(d, .15))); x = np.sort(d.ravel())
+        t = (a + b) / 2; P, Q = s.lleva(a, t, otro=b), s.lleva(b, t, otro=a); f = lambda c: cv2.blur(agx(lineal(c), .9).astype(np.float32), (5, 5)); d = np.abs(f(P[0]) - f(Q[0])).max(-1); p, q = P[1] > 0, Q[1] > 0; k = p * 1. + q; j = np.minimum(_cede(P[2], Q[2]), _cede(Q[2], P[2])); d = np.where(k > 1.5, d * (.4 + .6 * j), np.where(k > .5, d * .35, np.maximum(d, .15))); x = np.sort(d.ravel())
         return dict(top=float(x[-len(x) // 200:].mean()), media=float(x.mean()), huecos=float((k < .5).mean()), vel=float(np.percentile(np.hypot(*(s.abre(a)['v1'])), 95)))

@@ -33,13 +33,18 @@ Y además: viñeta, grano, orillas del objetivo (`lente` en `compose_peluche.py`
 - **Guardar el crudo:** vídeo de 10 bits en logaritmo (`maquina.sh`): ≈ 50 KB por fotograma y el error no se ve (0,002 sobre 1).
 
 ## Dibujar rápido y gratis (27-12, Javi: «No gastes nada»)
-**No hace falta dibujar todos los fotogramas.** La escena 3D sabe hacia dónde va cada píxel, así que se dibuja 1 de cada 4 (6 muestras, sin desenfoque: ≈ 13–17 s) y los demás se
-construyen con ese movimiento exacto. No es IA ni un intermedio «adivinado»: el error frente al dibujado de verdad es del 0,4 % de media.
+**No hace falta dibujar todos los fotogramas.** La escena 3D sabe hacia dónde va cada píxel, así que se dibuja 1 de cada 4 (4 muestras, sin desenfoque: ≈ 7–15 s; el gancho, entero y con 6: ≈ 17 s) y
+los demás se construyen con ese movimiento exacto. No es IA ni un intermedio «adivinado»: el error frente al dibujado de verdad es del 0,4 % de media.
 1. `engine/blender/vectores.py` (dentro de Blender): `prepara(); uno(pon, O, f, FPS, cam, ruta)` → `.pel` con color, distancia y movimiento. Detecta solo qué objetos se mueven; el zoom de la cámara lo corrige.
+   Lo que se **deforma** (un papel que se dobla, nieve hecha en una sola malla) no es un movimiento rígido: marcar el objeto con `o['deforma'] = 1`.
 2. `engine/intermedios.py`: `Toma({f: ruta}).final(t)` → fotograma terminado con desenfoque de cámara (media de instantes) y con el grano repartido entre vecinos; `falta(a, b)` dice dónde hay que dibujar más.
-3. `projects/peluche/cola.py` va sacando trabajo de una lista y se le puede añadir mientras corre; `compose_peluche.py --pel` monta con lo que haya.
-Truco de los bordes: cada píxel toma el movimiento de lo más cercano a la cámara que tenga a 3 píxeles; si no, el pelo y las luces desenfocadas salen dentados.
-Hay que dibujar todos los fotogramas donde cambia algo que no es movimiento (una luz que se enciende de golpe, un dibujo que se traza, un párpado que se cierra).
+3. `projects/peluche/cola.py` (dibuja; se le puede añadir trabajo mientras corre) y a la vez `projects/peluche/piloto.py` (mide los huecos, pide los fotogramas que hacen falta y monta cada escena). Los dos siguen por
+   donde iban si se paran (aquí un trabajo de fondo dura 2 h como mucho). ≈ 3,5 MB por fotograma dibujado: 1 min de vídeo pide ≈ 3 GB libres.
+Reglas que ha costado descubrir:
+- **Bordes:** cada píxel toma el movimiento de lo más cercano a la cámara que tenga a 3 píxeles; si no, el pelo y las luces desenfocadas salen dentados.
+- **Quién tapa a quién:** si los dos vecinos no coinciden en la distancia, manda el que ve algo más cerca… salvo que eso, en el otro fotograma, ya no esté donde debería (`Toma.sigue`): un resplandor visto por una rendija
+  se colaba por delante de la puerta en forma de motitas, porque el pase de niebla de Blender da distancias falsas en los materiales que suman luz.
+- **Qué dibujar de más** (`pide()` del piloto): con hueco de 4, todo lo que falle; con hueco de 2, solo lo que va deprisa. Una luz que se enciende no hace falta: queda a medio encender un fotograma, que es natural.
 
 ## Con three.js
 `engine/web/acabado.js` tiene las mismas 12 para vídeos web (media de N pasadas por fotograma). **Sin probar todavía**: probarlo con una escena pequeña antes de usarlo.
