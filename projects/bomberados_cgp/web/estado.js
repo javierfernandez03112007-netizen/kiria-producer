@@ -85,7 +85,10 @@ export function makeEstado(T) {
   // ---------------------------------------------------------------- EL LETRERO de la azotea: cada renglón 0 apagado … 1 encendido (con el parpadeo de los tubos al arrancar). letra i de «BOMBERADOS» (0–9): S.letra(i, t)
   const tubo = (t, t0) => { const a = t - t0; if (a < 0) return 0; if (a > 0.26) return 1; return a < 0.05 ? 0.85 : a < 0.10 ? 0.15 : a < 0.15 ? 1 : a < 0.19 ? 0.4 : 1; }, fin = t => 1;
   S.letra = (i, t) => tubo(t, TB.marca + i * 0.035);
-  S.letrero = t => ({ marca: tubo(t, TB.marca + 0.32), lema: tubo(t, TB.lema), precio: tubo(t, TB.precio), mes: tubo(t, TB.mes) });
+  // el neón del precio amaga con encenderse mientras se habla de la adicción: tres intentos, cada vez más fuertes, y arranca de verdad con la voz. S.amagos: [instante, fuerza]
+  S.amagos = [[T.estudiar + 0.40, 0.20], [mx(T.estudiar, T.adiccion, 0.80), 0.32], [T.adiccion + 0.32, 0.48]];
+  const amago = t => { let v = 0; for (const [t0, k] of S.amagos) { const a = t - t0; if (a < 0 || a > 0.40) continue; v = Math.max(v, k * (a < 0.05 ? 1 : a < 0.09 ? 0.12 : a < 0.15 ? 0.75 : a < 0.20 ? 0.08 : 0.5 * Math.exp(-(a - 0.20) / 0.05))); } return v; };
+  S.letrero = t => ({ marca: tubo(t, TB.marca + 0.32), lema: tubo(t, TB.lema), precio: Math.max(tubo(t, TB.precio), amago(t)), mes: tubo(t, TB.mes) });
   S.cruza = t => (t < TB.cruza0 ? -1 : pr(t, TB.cruza0, TB.cruza1 - TB.cruza0));                                             // la chispa que corre por la guirnalda de la placita: 0 en B … 1 en A (−1: nada)
   // ---------------------------------------------------------------- lo que se mueve solo (hojas, cortinas): n vaivenes ENTEROS en todo el vídeo, y el final enlaza con el principio
   const W = n => 2 * Math.PI * n / T.end; S.brisa = (t, f = 0) => 0.6 * Math.sin(t * W(9) + f) + 0.4 * Math.sin(t * W(17) + 1.7 * f + 1);      // −1 a 1

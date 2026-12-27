@@ -51,7 +51,14 @@ export async function makeNovato(THREE, R, ctx) {
   // los estremecimientos: cada bombilla de las que caen cerca, un tironcito suave (subida de 60 ms)
   const cerca = S.estallidos.map((e, i) => [e.t, (0.45 + 0.55 * Math.abs(Math.sin(i * 7.7))) * (e.f <= 2 ? 1 : 0.7)]), temblor = q => { let v = 0; for (const [t0, k] of cerca) if (q > t0 && q < t0 + 0.7) v += k * pega(q, t0, 0.10, 0.06); return 1 - Math.exp(-0.55 * v); };
   const CIELO = V(b2.x + 0.55, 5.6, b2.z + 2.6), CASA_A = V(b2.x + 6.5, 6.6, b2.z + 0.6);                                     // lo que mira cuando le llueve encima · la casa, por encima de su hombro
+  // EL ARRANQUE (0 … RV): no puede quedarse quieto, es lo primero que se ve. Respingo · «¿he sido yo?»: suelta el casco y mira la pieza que tiene en la mano · la traca del otro lado le hace encogerse · al cielo
+  const TR3 = S.traca(0, 3)[2], DU0 = Math.max(0.34, T.cortan - 0.02), DU1 = TR3 + 0.22, RESP = [[0.02, 0.55], [0.24, 0.8], [DU1, 1.25], [DU1 + 0.30, 0.7], [Math.max(DU1 + 0.55, T.arriba + 0.02), 0.55]];
+  const respingo = q => { let v = 0; for (const [t0, k] of RESP) v += k * pega(q, t0, 0.15, 0.075); return v * (1 - sm(RV - 0.06, RV + 0.06, q)); }, ladea = q => hzP(q);
+  const hzP = q => kf(q, [[-0.10, 0], [0.26, -1], [DU0 + 0.22, -0.35], [DU1 - 0.02, -0.15], [DU1 + 0.24, 1], [RV - 0.12, 0.35], [RV + 0.18, 0]]);
+  const duda = q => tramo(q, DU0, DU1 - 0.04, 0.26, 0.17);                                              // el rato en que se mira la mano
+  const AR1 = V(b2.x + 2.1, 5.2, b2.z + 2.5), AR2 = V(b2.x - 1.7, 5.0, b2.z + 2.5);
   // brazos sueltos
+  const queHago = (P, s) => { const e = sg(s); P.girar(`clavicle.${s}`, 0, 0, 0.24 * e); P.apuntar(C.UA(s), n3(0.92 * e, -0.42, 0.30)); P.apuntar(C.LA(s), n3(0.42 * e, 0.86, 0.52)); P._mano(s, V(0.30 * e, 0.92, 0.28), V(-0.30 * e, 0.10, 0.95)); P.puño(s, 0.12); };      // la mano abierta, arriba y a un lado: «¿pero qué…?»
   const tapa = (k, tiem = 0) => (P, s) => { const e = sg(s), q = P._qCuerpo('head').slerp(P._qCuerpo('spine01'), 0.45), h = P._local('head'); P.girar(`clavicle.${s}`, 0, -0.10 * e, 0.36 * e); P.ik(s, h.clone().add(V(0.158 * e, 0.205 + 0.010 * tiem, 0.110).multiplyScalar(kH).applyQuaternion(q)), V(1.0 * e, 0.05, 0.62)); P._mano(s, V(-0.94 * e, 0.16, -0.24).applyQuaternion(q), V(-0.10 * e, -1, -0.05).applyQuaternion(q)); P.puño(s, 0.24); void k; };
   const suelto = (ab = 0.30, fl = 0.42) => (P, s) => { const e = sg(s); P.girar(`clavicle.${s}`, 0, 0, 0.03 * e); P.apuntar(C.UA(s), n3(ab * e, -1, 0.04)); P.apuntar(C.LA(s), n3(0.16 * e, -1, fl)); P._mano(s, V(0.02 * e, -1, fl * 0.7), V(-0.9 * e, 0, -0.35)); P.puño(s, 0.36); };
   const palmaArriba = (k, ab = 1) => (P, s) => { const e = sg(s); P.girar(`clavicle.${s}`, 0, 0, 0.32 * k * e); P.apuntar(C.UA(s), n3(0.40 * ab * e, -1, 0.16)); P.apuntar(C.LA(s), n3(0.62 * ab * e, -0.30 + 0.30 * k, 0.80)); P._mano(s, V(0.62 * e, 0.02 + 0.1 * k, 0.75), V(-0.12 * e, 1, 0.25)); P.puño(s, 0.20); };
@@ -62,6 +69,7 @@ export async function makeNovato(THREE, R, ctx) {
   function guion(q) {
     const g = { q, tira: sm(-0.95, -0.80, q), pecho: sm(-0.83, -0.62, q), coge: sm(-0.68, -0.60, q), sale: sm(Q0 + 0.03, Q0 + 0.33, q), susto: sm(Q0 - 0.01, Q0 + 0.16, q), alto: sm(Q0 + 0.30, -0.02, q), tem: q > Q0 - 0.1 ? temblor(q) : 0 };
     g.cubre = sm(RV + 0.01, RV + 0.36, q) * (1 - sm(HAN, HAN + 0.62, q)); g.espia = tramo(q, RV + 0.72, HAN + 0.3, 0.30, 0.3) * g.cubre;                                                  // el gordo: agachado y tapado · a mitad, asoma los ojos
+    g.resp = respingo(q); g.lad = ladea(q) * (1 - g.cubre); g.duda = duda(q);
     g.calma = sm(HAN, HAN + 0.75, q); g.mira = sm(MI, MI + 0.40, q) * (1 - sm(NEU - 0.02, NEU + 0.26, q)); g.casa = sm(NEU, NEU + 0.44, q); g.ensena = sm(HAN + 0.25, MI + 0.35, q); return g;
   }
   const raiz = q => { const [x, z, yaw] = hz(q, CAM); return { x, z, yaw }; };
@@ -69,33 +77,34 @@ export async function makeNovato(THREE, R, ctx) {
     const b = raiz(q), gq = eul(0, b.yaw, 0), sal = 0.165 * (1 - Math.pow(1 - pr(q, -0.95, 0.20), 2.2)), p0 = H.clone().add(V(0, 0.006 * Math.sin(Math.PI * pr(q, -0.95, 0.12)), sal));
     const kc = g.cubre, ke = g.ensena, vi = 0.006 * on(q, 2, 1.1) * (1 - g.calma) + 0.0025 * on(q, 4, 0.45);
     let v = [mx(0.05, 0.262, g.alto), mx(1.255, 1.275, g.alto) - 0.030 * g.tem, mx(0.36, 0.530, g.alto) - 0.03 * g.tem]; const a = (u, k) => { v = v.map((x, i) => mx(x, u[i], k)); };
+    a([0.262, 1.262, 0.455], 0.90 * g.duda); v[1] -= 0.045 * g.resp; v[0] += 0.03 * g.lad;
     a([0.205, 0.90, 0.42], kc); a([0.050, 1.265, 0.420], ke); a([0.085, 1.245, 0.375], g.casa); v[1] += vi; v[0] += 0.7 * vi;
     const rot = [mx(mx(-0.04, -0.10, g.alto), -0.16, ke), mx(mx(0, -0.12, g.alto), -0.08, ke), mx(mx(mx(0.05, 0.36, g.alto), 0.20, ke), 0.55, kc) + 0.05 * g.tem], qb = gq.clone().multiply(eul(...rot));
     const p = p0.lerp(enM(b, v), g.pecho), giro = new Q4().slerp(qb, sm(-0.72, Q0 + 0.42, q)); return { p, q: giro };
   }
   function cuentoA(q) {
     const g = guion(q), b = raiz(q), Z = pieza(q, g), re = Math.sin(q * TAU * mx(0.72, 0.36, g.calma)), sus = g.susto * (1 - g.calma), hop = q > Q0 && q < Q0 + 0.24 ? Math.sin(Math.PI * (q - Q0) / 0.24) : 0, antes = 1 - sm(-0.86, -0.62, q), tir = pega(q, -0.93, 0.10, 0.09), ant = tramo(q, -1.12, -0.97, 0.12, 0.05);
-    const med = q < Q0 + 0.6 ? Math.sin(Math.PI * pr(q, -0.80, Q0 + 0.6 + 0.80)) : 0, golpe = pega(q, RV, 0.18, 0.09), baja = 0.018 + 0.075 * med + 0.155 * g.alto * (1 - g.calma) + 0.035 * g.tem * (1 - g.calma) + 0.030 * golpe + 0.225 * g.cubre - 0.02 * g.espia, w = 0.012 * on(q, 9, 0.17);
+    const med = q < Q0 + 0.6 ? Math.sin(Math.PI * pr(q, -0.80, Q0 + 0.6 + 0.80)) : 0, golpe = pega(q, RV, 0.18, 0.09), baja = 0.018 + 0.075 * med + 0.155 * g.alto * (1 - g.calma) + 0.035 * g.tem * (1 - g.calma) + 0.030 * golpe + 0.225 * g.cubre - 0.02 * g.espia + 0.075 * g.resp - 0.035 * g.duda, w = 0.012 * on(q, 9, 0.17);
     const lee = g.mira, casa = g.casa;
-    const est = { x: b.x + w * Math.cos(b.yaw) - 0.015 * g.alto * (1 - g.calma), z: b.z - 0.05 * g.cubre, yaw: b.yaw, y: yCad - baja + 0.030 * hop * (1 - g.alto) + 0.003 * re,
-      pel: [0.02 + 0.05 * sus + 0.17 * g.cubre - 0.04 * tir, 0.05 * antes + 0.10 * casa, 0.035 * antes - 0.05 * g.alto * (1 - g.calma) + 0.03 * g.calma],
-      tro: [0.15 * antes - 0.05 * ant + 0.10 * ant - 0.13 * tir + 0.16 * sus + 0.10 * g.tem * (1 - g.calma) + 0.27 * g.cubre + 0.07 * g.calma * (1 - casa) - 0.05 * casa + 0.012 * re, 0.16 * antes - 0.10 * g.alto * (1 - g.calma) + 0.05 * lee + 0.30 * casa, -0.03 * antes - 0.10 * g.alto * (1 - g.calma) - 0.04 * g.calma + 0.05 * g.cubre],
+    const est = { x: b.x + w * Math.cos(b.yaw) - 0.015 * g.alto * (1 - g.calma) + 0.085 * g.lad, z: b.z - 0.05 * g.cubre - 0.03 * g.resp, yaw: b.yaw, y: yCad - baja + 0.030 * hop * (1 - g.alto) + 0.003 * re,
+      pel: [0.02 + 0.05 * sus + 0.17 * g.cubre - 0.04 * tir, 0.05 * antes + 0.10 * casa, 0.035 * antes - 0.05 * g.alto * (1 - g.calma) + 0.03 * g.calma + 0.035 * g.lad],
+      tro: [0.13 * g.resp - 0.05 * g.duda + 0.15 * antes - 0.05 * ant + 0.10 * ant - 0.13 * tir + 0.16 * sus + 0.10 * g.tem * (1 - g.calma) + 0.27 * g.cubre + 0.07 * g.calma * (1 - casa) - 0.05 * casa + 0.012 * re, 0.16 * antes - 0.10 * g.alto * (1 - g.calma) + 0.05 * lee + 0.30 * casa + 0.13 * g.lad + 0.08 * g.duda, -0.03 * antes - 0.10 * g.alto * (1 - g.calma) - 0.04 * g.calma + 0.05 * g.cubre - 0.11 * g.lad],
       cab: [0, 0, 0], pies: { L: pisa(q, 'L'), R: pisa(q, 'R') }, rods: [] };
     // la cabeza: a la pieza → arriba (respingo) → al cielo por encima de nosotros → a la pieza de su mano → a la casa, por encima del hombro
     const Po = Z.p.clone(), arriba = CIELO, cam0 = V(b2.x + 0.3, 2.2, b2.z + 3);
-    est.mira = [[-9, H.clone().add(V(0, 0.05, 0))], [-0.86, Po, 0.2], [Q0 + 0.01, V(b0.x + 1.6, 6.5, b0.z + 1.8), 0.14], [Q0 + 0.24, arriba, 0.22], [RV + 0.02, V(b2.x + 0.25, 0.75, b2.z + 1.2), 0.24], [RV + 0.72, arriba, 0.34], [HAN + 0.18, cam0, 0.4], [MI, Po, 0.36], [NEU - 0.02, CASA_A, 0.40]];
-    est.cab = [-0.10 * g.alto * (1 - g.calma) * (1 - g.cubre) + 0.09 * g.tem * (1 - g.calma) * (1 - g.cubre) + 0.10 * g.cubre * (1 - g.espia) - 0.38 * lee - 0.24 * casa, 0.10 * lee, (0.12 * g.alto * (1 - g.calma) - 0.07 * g.cubre + 0.05 * lee - 0.08 * casa)];
+    est.mira = [[-9, H.clone().add(V(0, 0.05, 0))], [-0.86, Po, 0.2], [Q0 + 0.01, V(b0.x + 1.6, 6.5, b0.z + 1.8), 0.14], [Q0 + 0.24, arriba, 0.22], [0.05, AR1, 0.24], [DU0 + 0.02, Po, 0.24], [DU1 - 0.02, AR2, 0.20], [DU1 + 0.44, arriba, 0.26], [RV + 0.02, V(b2.x + 0.25, 0.75, b2.z + 1.2), 0.24], [RV + 0.72, arriba, 0.34], [HAN + 0.18, cam0, 0.4], [MI, Po, 0.36], [NEU - 0.02, CASA_A, 0.40]];
+    est.cab = [0.10 * g.resp - 0.22 * g.duda - 0.10 * g.alto * (1 - g.calma) * (1 - g.cubre) + 0.09 * g.tem * (1 - g.calma) * (1 - g.cubre) + 0.10 * g.cubre * (1 - g.espia) - 0.38 * lee - 0.24 * casa, 0.10 * lee, (0.12 * g.alto * (1 - g.calma) - 0.07 * g.cubre + 0.05 * lee - 0.08 * casa)];
     // brazos
-    const enc = 0.30 * sus * (1 - g.calma), Ld = [[1, espera], [sm(-0.76, -0.64, q), GI.capa(Z.p, Z.q, [0.55, -1, -0.10], { suelta: 1 - g.coge, hombro: [0, 0, enc] })]], Rd = [[1, GD.capa(Z.p, Z.q, [0.55, -1, 0.05], { suelta: sm(Q0 - 0.02, Q0 + 0.05, q), hombro: [0, 0.10 * antes, 0] })]];
-    const kt = sm(Q0 + 0.02, Q0 + 0.34, q); if (kt > 0) Rd.push([kt, tapa(1, g.tem)]); const km = sm(HAN + 0.08, HAN + 0.46, q), kb = sm(HAN + 0.36, HAN + 0.95, q); if (km > 0) Rd.push([km, delante]); if (kb > 0) Rd.push([kb, suelto(0.30, 0.36)]); if (casa > 0) Rd.push([0.85 * casa, palmaArriba(1)]);
+    const enc = 0.30 * sus * (1 - g.calma) + 0.16 * g.resp, Ld = [[1, espera], [sm(-0.76, -0.64, q), GI.capa(Z.p, Z.q, [0.55, -1, -0.10], { suelta: 1 - g.coge, hombro: [0, 0, enc] })]], Rd = [[1, GD.capa(Z.p, Z.q, [0.55, -1, 0.05], { suelta: sm(Q0 - 0.02, Q0 + 0.05, q), hombro: [0, 0.10 * antes, 0] })]];
+    const kt = sm(Q0 + 0.02, Q0 + 0.34, q); if (kt > 0) Rd.push([kt, tapa(1, g.tem)]); if (g.duda > 0) Rd.push([0.92 * g.duda, queHago]); const km = sm(HAN + 0.08, HAN + 0.46, q), kb = sm(HAN + 0.36, HAN + 0.95, q); if (km > 0) Rd.push([km, delante]); if (kb > 0) Rd.push([kb, suelto(0.30, 0.36)]); if (casa > 0) Rd.push([0.85 * casa, palmaArriba(1)]);
     est.L = Ld; est.R = Rd; est.g = g; est.Z = Z; return est;
   }
   function caraA(q, e) {
     const g = e.g, f = {}, apr = g.cubre * (1 - g.espia), mie = g.susto * (1 - g.calma), v = mie * (1 - apr), post = g.calma;
-    f.abre = 0.02 + 0.50 * v * (1 + 0.25 * g.tem) * (1 - 0.30 * sm(0.5, 1.4, q) * (1 - g.tem)) + 0.12 * apr + 0.16 * post + 0.34 * g.casa; f.ancha = 0.12 * v - 0.25 * apr - 0.25 * post + 0.10 * (1 - g.susto); f.eleva = 0.12 * v + 0.20 * apr; f.cuello = 0.35 * v + 0.7 * apr; f.u = 0.18 * post;
+    f.abre = 0.02 + 0.50 * v * (1 + 0.25 * g.resp) * (1 - 0.62 * g.duda) + 0.12 * apr + 0.16 * post + 0.34 * g.casa; f.ancha = 0.12 * v - 0.25 * apr - 0.25 * post + 0.10 * (1 - g.susto); f.eleva = 0.12 * v + 0.20 * apr; f.cuello = 0.35 * v + 0.7 * apr; f.u = 0.18 * post;
     f.cejas = 0.95 * v + 0.60 * post * (1 - 0.2 * g.mira) + 0.55 * g.casa; f.dolor = 0.55 * v + 0.75 * post + 0.10 * g.casa + 0.55 * apr; f.ceno = 0.26 * (1 - g.susto) + 0.75 * apr; f.ojoAbre = 0.15 + 0.90 * v + 0.35 * post * (1 - 1.2 * g.mira) + 0.45 * g.casa; f.entorna = 0.12 * (1 - g.susto) + 0.8 * apr; f.cierra = 0.10 * (1 - g.susto);
-    f.parpado = Math.max(parpadeo(q + 40, 3, [Q0 - 0.02, Q0 + 0.10, RV, HAN + 0.55, MI + 0.10, NEU + 0.02], 0) * (1 - 0.3 * v), 0.95 * apr, 0.20 * g.mira);
-    const foco = q < -0.86 ? H : q < Q0 + 0.03 ? e.Z.p : apr > 0.5 ? V(b2.x, 0.6, b2.z + 1) : g.casa > 0.05 ? CASA_A : q > MI - 0.09 ? e.Z.p : q > HAN + 0.05 ? V(b2.x + 0.4, 2.0, b2.z + 3) : CIELO; return [f, foco, 0.02 + 0.03 * mie];
+    f.parpado = Math.max(parpadeo(q + 40, 3, [Q0 - 0.02, Q0 + 0.10, 0.25, DU0 + 0.06, DU1 + 0.02, RV, HAN + 0.55, MI + 0.10, NEU + 0.02], 0) * (1 - 0.3 * v), 0.95 * apr, 0.20 * g.mira);
+    const foco = q < -0.86 ? H : q < Q0 + 0.03 ? e.Z.p : g.duda > 0.45 ? e.Z.p : apr > 0.5 ? V(b2.x, 0.6, b2.z + 1) : g.casa > 0.05 ? CASA_A : q > MI - 0.09 ? e.Z.p : q > HAN + 0.05 ? V(b2.x + 0.4, 2.0, b2.z + 3) : CIELO; return [f, foco, 0.02 + 0.03 * mie];
   }
 
   // ================================================================ LA PREGUNTA (casa B): t0 … t1, con las manos vacías

@@ -46,4 +46,4 @@ const paso8 = saca(/function pregunta[\s\S]*?paso = ([\d.]+)/, 0.17, 'el paso de
 for (let i = 1; S.TB.pregunta + i * paso8 < Math.min(fin8 - 0.06, S.TB.vuelve - 0.02); i++) if (i * paso8 > ini8 + 1e-6) saltos.push(r4(S.TB.pregunta + i * paso8));
 const letra8 = saca(/letras8 \+ ([\d.]+) \* i/, 0.07, 'cada cuánto sale una letra');
 
-console.log(JSON.stringify({ T: palabras, TB: S.TB, paso: PASO, curvas, lado, metros, cam, estallidos, losas, plantas: plantas.map(r4), letras, saltos, letra8, bombillasCruza: M.CRUZA.n, avisos }));
+console.log(JSON.stringify({ T: palabras, TB: S.TB, paso: PASO, curvas, lado, metros, cam, estallidos, losas, plantas: plantas.map(r4), letras, amagos: S.amagos, saltos, letra8, bombillasCruza: M.CRUZA.n, avisos }));
