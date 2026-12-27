@@ -118,7 +118,7 @@ export async function makeJardin(THREE, R, { scene, E, S, SIT }) {
 
   // ------------------------------------------------------------------ el instante t
   function set(t, cam) {
-    const cx = cam ? cam.position.x : 0, enB = cx > 0; G.visible = !(cam && (cam.position.y > 12.5 && t > S.TB.vuelve)); uBr.value = S.brisa(t, 1);
+    const cx = cam ? cam.position.x : 0, enB = cx > 0; G.visible = !(cam && cam.position.y > 12.5 && t > S.TB.vuelve && t < S.TB.casa); uBr.value = S.brisa(t, 1);
     const v = [S.volt('A', 1, 1, t), S.volt('B', 1, 1, t)].map(q => Math.pow(cl(q / 230, 0, 1.6), 2.6)); mLuz.forEach((m, i) => m.color.setRGB(0.02 + 2.6 * v[i], 0.02 + 1.55 * v[i], 0.02 + 0.70 * v[i])); const b = enB ? 2 : 0; uBal.value[0].set(...BAL[b]); uBal.value[1].set(...BAL[b + 1]); uKb.value.set(v[b >> 1], v[b >> 1]);
   }
   G.traverse(o => { if (o.isMesh) o.updateMatrix(); });

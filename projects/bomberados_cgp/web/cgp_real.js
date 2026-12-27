@@ -82,7 +82,7 @@ function update(t) {
   const v = (window.CAM_OVR && window.CAM_OVR(t, { V, T, S })) || camVec(t);
   cam.position.set(v[0], v[1], v[2]); cam.up.set(0, 1, 0); cam.lookAt(v[3], v[4], v[5]); cam.fov = v[6]; cam.updateProjectionMatrix(); cam.updateMatrixWorld(true);
   const enA = S.cuentoA(t) !== null && v[0] < 0, s = S.sinNeutro(t), nB = [0, 1, 2].reduce((a, c) => a + (S.volt('B', c, 1, t) > 0 ? 1 / 3 : 0), 0);
-  if (enA) { LA.color.setRGB(1, mx(0.72, 0.98, s), mx(0.42, 1.0, s)); LA.intensity = mx(0.5, 1.5, s) + 3.2 * S.fogonazo(t); } else { LA.color.setRGB(1, 0.72, 0.42); LA.intensity = 0.55 * nB; }
+  if (enA) { LA.color.setRGB(1, mx(0.72, 0.98, s), mx(0.42, 1.0, s)); LA.intensity = mx(0.4, 0.8, s) + 1.3 * S.fogonazo(t); } else { LA.color.setRGB(1, 0.72, 0.42); LA.intensity = 0.55 * nB; }
   LA.position.set(v[0], 9, -8); LA.target.position.set(v[0], 0, 4); LA.target.updateMatrixWorld();
   LB.position.set(v[0] - 4.4, 7, 16); LB.target.position.set(v[0], 1.2, 3); LB.target.updateMatrixWorld();
   if (E.seguir) { E.sombraTam && E.sombraTam(16); E.seguir(V(cl(v[0], -11, 12.5), 0.6, 2.6)); }

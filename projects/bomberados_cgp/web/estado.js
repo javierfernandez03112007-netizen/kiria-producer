@@ -51,7 +51,7 @@ export function makeEstado(T) {
   S.sinNeutro = t => { const q = S.cuentoA(t); return q === null ? 0 : sm(-0.95, -0.80, q); };                         // 0 con el neutro puesto … 1 sin él
   // ---------------------------------------------------------------- LAS GUIRNALDAS que revientan (casa A, columnas R y T): cada balcón, una traca que recorre sus NB bombillas
   // S.tracas: [columna, planta, instante del cuento en que empieza, sentido (1 de izquierda a derecha, −1 al revés), cada cuánto]
-  S.tracas = [[2, 3, -0.58, 1, 0.066], [0, 2, -0.30, 1, 0.042], [2, 1, -0.12, -1, 0.036], [0, 3, T.luz - 0.10, 1, 0.060], [0, 1, TB.revienta, 1, 0.045], [2, 4, TB.revienta + 0.16, -1, 0.050], [0, 4, T.han + 0.05, 1, 0.070], [2, 2, TB.pum + 0.10, 1, 0.055]];
+  S.tracas = [[2, 3, -0.58, 1, 0.125], [0, 2, -0.30, 1, 0.090], [2, 1, -0.12, -1, 0.080], [0, 3, T.luz - 0.22, 1, 0.075], [0, 1, TB.revienta, 1, 0.045], [2, 4, TB.revienta + 0.16, -1, 0.050], [0, 4, T.han + 0.05, 1, 0.070], [2, 2, TB.pum + 0.10, 1, 0.055]];
   S.estallidos = []; for (const [c, f, t0, d, dt] of S.tracas) for (let n = 0; n < NB; n++) { const i = d > 0 ? n : NB - 1 - n; S.estallidos.push({ c, f, i, t: t0 + n * dt + 0.012 * Math.sin(n * 5.1 + c * 3 + f) }); }
   S.estallidos.sort((a, b) => a.t - b.t);
   S.edadE = (e, t) => { const q = S.cuentoA(t); return q === null || q < e.t ? -1 : q - e.t; };                          // segundos desde que reventó esa bombilla (−1: entera)
