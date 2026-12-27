@@ -1228,8 +1228,11 @@ Serie animada para TikTok e Instagram: un mar gigante que crece con los seguidor
 - Miniatura del episodio 001: «10 SEGUIDORES = 1 BARCO», el barco huyendo de la Niebla (`web/laminas.sh`, `miniatura_episodio_001`; la parte 3:4 del centro es la que se ve en el perfil).
 
 ## Próximas ideas
-- **27-12-2026 · Javi eligió «El peluche» (caso 2), EN INGLÉS** (dos voces recibidas; `projects/peluche/`): escenas en 3D, música, efectos, subtítulos, portada y descripción hechos; 👤 Javi: **«No gastes nada»** → se dibuja en la propia sesión, sin máquinas: `cola.py` (dibuja) + `piloto.py` (pide los fotogramas que
-  faltan y monta) con los intermedios exactos de `engine/intermedios.py` (ver `engine/ACABADO.md`): ≈ 3 h en vez de 14. Los demás casos siguen libres.
+- **27-12-2026 · «El peluche» HECHO Y ENTREGADO, EN INGLÉS** (caso 2; `projects/peluche/`, 58,8 s): un panda de peluche con IA dice, con su cita real, dónde están los cuchillos. Una sola toma, diez escenas, dos voces (Toby
+  narra, Timothy Pemberton es el peluche; las genera Javi), música y efectos propios, dentro de la imagen solo «18+» y «3». 👤 Javi: **«No gastes nada»** → se dibujó en la propia sesión, sin máquinas ni servicios: 1.027
+  fotogramas dibujados de 1.764 y el resto construidos con el movimiento exacto (`engine/ACABADO.md`, «Dibujar rápido y gratis»): ≈ 4 h de dibujo y 40 min de montaje, en vez de 14 h. Se rehace un trozo borrando su
+  archivo de `out/partes/` y con `compose_peluche.py --pel`. Pendiente: su opinión y las cifras. Los demás casos siguen libres.
+  Aprendido: antes de dibujar una escena entera, mirar 5 fotogramas seguidos (unas cajas parpadeaban); lo que va entre comillas en la portada se copia entero, sin quitar palabras.
 - **27-12-2026 · cómo se llegó a ese tema.** Javi rechazó «La boda de las IA» («Eso no me gusta, algo que llame la atención a día de hoy, cosas que
   estén pasando a nivel tecnológico, informático, ambiental, político, innovador, redes…») y pidió más casos. Lección: enseñar varios temas reales y
   esperar a que elija ANTES de escribir guion o modelar. El robot de porcelana y `engine/web/acabado.js` (kit de las 12 técnicas, sin probar) se guardan.

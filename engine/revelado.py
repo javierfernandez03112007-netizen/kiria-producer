@@ -35,6 +35,7 @@ def resplandor(x, f=.10, umbral=1.0, R=(4, 12, 34, 90), escala=1.):
 def destello(x, f=.05, umbral=2.5, largo=.42, col=(1., .55, .22), escala=1.):
     """Raya horizontal de objetivo de cine (anamórfico) sobre las luces fuertes."""
     h, w = x.shape[:2]; l = x.max(2); b = np.clip(l - umbral, 0, 12); q = cv2.resize(b, (w // 4, h // 4), interpolation=cv2.INTER_AREA); r = 0
+    n = max(3, int(12 * escala)) | 1; g = cv2.dilate(cv2.blur((q > .3).astype(np.float32), (1, n)), np.ones((n, n), np.uint8)); q = q * cv2.GaussianBlur(np.clip(1.5 - 1.6 * g, .05, 1), (0, 0), 3 * escala)      # una luz gorda haría una franja recta en vez de una raya fina
     for s, a in ((.04, 1.), (.12, .55), (largo, .35)): r = r + a * cv2.GaussianBlur(q, (0, 0), sigmaX=max(1, w / 4 * s), sigmaY=1.1 * escala)
     return x + f * cv2.resize(r, (w, h), interpolation=cv2.INTER_LINEAR)[..., None] * np.array(col, np.float32)
 

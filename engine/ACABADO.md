@@ -26,6 +26,7 @@ Y además: viñeta, grano, orillas del objetivo (`lente` en `compose_peluche.py`
 ## Lo que se ha aprendido
 - **Exterior o interior de noche:** una fuente fría (luna), una cálida pequeña (árbol, lámpara) y casi nada de relleno. Si se ve gris, sobra relleno o niebla.
 - **Los haces cansan enseguida:** `halo` por encima de .02 lava la escena; en la mesa del interrogatorio bajó de .055 a .011.
+- **Raya de cine (`destello`):** solo en luces finas. En una luz gorda (dos ojos enormes a oscuras) salía una franja recta de lado a lado; ahora se apaga sola cuando la luz mide más de ≈ 35 px de alto.
 - **Muestras:** 12 por píxel a 720×1280 con desenfoque de movimiento quedan limpias (≈ 29 s por fotograma en 4 núcleos); se amplía a 1080×1920 al montar.
 - **Pantallas y dibujos:** se pintan con números (matriz → `imagen`), sin letras dentro, para que el mismo render valga en cualquier idioma.
 - **Copias:** `pueblo.clona` repite un objeto pesado sin gastar memoria (100 casas, 15 pandas); el color de cada copia sale de `o.color` (`por_objeto`).
@@ -44,6 +45,9 @@ Reglas que ha costado descubrir:
 - **Bordes:** cada píxel toma el movimiento de lo más cercano a la cámara que tenga a 3 píxeles; si no, el pelo y las luces desenfocadas salen dentados.
 - **Quién tapa a quién:** si los dos vecinos no coinciden en la distancia, manda el que ve algo más cerca… salvo que eso, en el otro fotograma, ya no esté donde debería (`Toma.sigue`): un resplandor visto por una rendija
   se colaba por delante de la puerta en forma de motitas, porque el pase de niebla de Blender da distancias falsas en los materiales que suman luz.
+- **Luces y desenfoque:** por lo mismo, lo que pasa deprisa por delante de un ojo encendido salía con garabatos negros. `_luces()` da a cada luz fuerte la distancia de lo que la rodea y se mueve igual, y en los fotogramas
+  dibujados lo quieto que solo se ve un instante por una rendija pasa detrás de lo que lo tapa.
+- **Dos piezas en el mismo plano parpadean** (las esquinas de las cajas de la tienda salían verdes o negras según el fotograma): separarlas unos milímetros. En una foto suelta no se nota: mirar 5 fotogramas seguidos.
 - **Qué dibujar de más** (`pide()` del piloto): con hueco de 4, todo lo que falle; con hueco de 2, solo lo que va deprisa. Una luz que se enciende no hace falta: queda a medio encender un fotograma, que es natural.
 
 ## Con three.js

@@ -23,6 +23,16 @@ def lineal(a): return np.maximum(np.exp2(a * 16 - 8) - 1 / 256, 0).astype(np.flo
 def log(x): return np.clip((np.log2(np.maximum(x, 0) + 1 / 256) + 8) / 16, 0, 1).astype(np.float32)
 
 
+def _luces(z, v, c):
+    """Los materiales que suman luz (ojos, bombillas, resplandores) dan una distancia falsa, demasiado cerca. Donde hay luz fuerte, la distancia pasa a ser la de lo que tiene alrededor y se mueve igual."""
+    h, w = z.shape; m = cv2.dilate((c.max(-1) > .587).astype(np.uint8), np.ones((41, 41), np.uint8)); y, x = np.nonzero(m)          # .587 en logaritmo = 2,6 en luz lineal
+    if not len(y): return z
+    n = len(y); Zs = np.full((24, n), np.nan, np.float32); a, b = v[0][y, x], v[1][y, x]; tol = 1.2 + .06 * np.hypot(a, b)
+    for i, (r, g) in enumerate((r, g) for r in (18, 32, 50) for g in range(8)):
+        Y, X = np.clip(y + round(r * np.sin(g * np.pi / 4)), 0, h - 1), np.clip(x + round(r * np.cos(g * np.pi / 4)), 0, w - 1); Zs[i] = np.where(np.hypot(v[0][Y, X] - a, v[1][Y, X] - b) < tol, z[Y, X], np.nan)
+    k = (~np.isnan(Zs)).sum(0); q = np.sort(Zs, 0)[np.maximum((k * .7).astype(int) - (k > 0), 0), np.arange(n)]; z = z.copy(); z[y, x] = np.where(k >= 4, np.fmax(z[y, x], q), z[y, x]); return z
+
+
 def _sm(a, b, x): u = np.clip((x - a) / (b - a), 0, 1); return u * u * (3 - 2 * u)
 def _cede(z, otro): return 1 - _sm(.03, .10, (z - otro) / np.maximum(otro, .05))          # 1 = está igual de cerca o más; 0 = el otro ve algo por delante
 
@@ -33,8 +43,8 @@ class Toma:
         if f not in s._m:
             if len(s._m) > 7: s._m.pop(next(iter(s._m)))
             m, R = lee(s.F[f]); v = R['v'].astype(np.float32) / 16; h = m['H']; z = R['z'].astype(np.float32) / 65535; H, W = z.shape; a, b, e = m.get('niebla', (6, 45, 1)); z = (a + b * z ** e).astype(np.float32); v = np.ascontiguousarray(np.concatenate([(v[2:] - v[:2]) / (2 * h), (v[2:] + v[:2]) / (2 * h * h)]))
-            zm = cv2.medianBlur(z, 3); v = np.stack([cv2.medianBlur(x, 3) for x in v]); zo, vo = np.empty_like(z), np.empty_like(v); _C.delante(_p(zm), _p(v), W, H, 4, s.radio, _p(zo), _p(vo))
-            s._m[f] = dict(c=np.ascontiguousarray((R['c'].astype(np.float32) / 4095).transpose(1, 2, 0)), z=zo, v1=np.ascontiguousarray(vo[:2]), v2=np.ascontiguousarray(vo[2:]))
+            zm = cv2.medianBlur(z, 3); v = np.stack([cv2.medianBlur(x, 3) for x in v]); C = np.ascontiguousarray((R['c'].astype(np.float32) / 4095).transpose(1, 2, 0)); zm = np.ascontiguousarray(_luces(zm, v[:2], C), np.float32); zo, vo = np.empty_like(z), np.empty_like(v); _C.delante(_p(zm), _p(v), W, H, 4, s.radio, _p(zo), _p(vo))
+            s._m[f] = dict(c=C, z=zo, v1=np.ascontiguousarray(vo[:2]), v2=np.ascontiguousarray(vo[2:]))
         return s._m[f]
     def sigue(s, f, g):
         """1 donde lo que se ve en f también está en g (allí donde lo lleva su movimiento, o tapado por algo más cercano); 0 si en g se ve más lejos: un resplandor por una rendija, algo que se apaga."""
@@ -57,7 +67,13 @@ class Toma:
     def foto(s, t, n=2, vel=False):
         """Color (logaritmo) en el instante t. n=1: solo los dos vecinos; n=2: además junta otros dos para quitar grano, allí donde coinciden."""
         A, C, B = s.lados(t, n); V = None
-        if C: q = s.abre(t); E, usados = q['c'], [t]; V = q['v1'] if vel else None; Z = q['z']; g = np.mean([x for x in ((t - A[-1]) if A else 0, (B[0] - t) if B else 0) if x] or [4]); P = {}
+        if C:
+            q = s.abre(t); E, usados = q['c'], [t]; V = q['v1'] if vel else None; Z = q['z']; g = np.mean([x for x in ((t - A[-1]) if A else 0, (B[0] - t) if B else 0) if x] or [4]); P = {}
+            if vel:                                          # lo que en el fotograma de al lado ya no está (luz por una rendija) pasa detrás de lo que lo rodea, para que el desenfoque no lo pinte encima
+                mal = np.zeros(Z.shape, bool)
+                for f in A[-1:] + B[:1]: mal |= (s.sigue(t, f) == 0) if abs(f - t) <= 4 else False
+                m = np.hypot(V[0], V[1]); mal &= m < .6 * cv2.dilate(m, np.ones((41, 41), np.uint8))          # solo lo quieto junto a algo que pasa deprisa
+                if mal.any(): Z = np.where(mal, 1.05 * cv2.morphologyEx(Z, cv2.MORPH_CLOSE, np.ones((41, 41), np.uint8)), Z).astype(np.float32)
         else:
             P = {}; S = ([A[-1]] if A else []) + ([B[0]] if B else []); g = (B[0] - A[-1]) if len(S) == 2 else 4; num = den = nv = 0; G = [s.lleva(f, t, vel, otro=S[1 - i] if len(S) == 2 else None) for i, f in enumerate(S)]
             for i, (f, r) in enumerate(zip(S, G)):
