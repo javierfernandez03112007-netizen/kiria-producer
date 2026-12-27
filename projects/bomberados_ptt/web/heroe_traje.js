@@ -26,20 +26,20 @@ function materiales() {
   const tr = pbr('tela_traje').normalMap.clone(); tr.wrapS = tr.wrapT = THREE.RepeatWrapping; tr.repeat.set(1, 1); tr.needsUpdate = true;
   const std = o => new THREE.MeshStandardMaterial({ vertexColors: true, ...o });
   // costuras (atributo cs: distancia al canto y recorrido, en metros), trama antidesgarro de la tela y un pelo de ventaja en profundidad (m) para lo que va cosido encima: nunca asoma la tela de debajo
-  const cose = (m, { hilo = [0.40, 0.33, 0.20], bias = 0, trama = 0 } = {}) => {
+  const cose = (m, { hilo = [0.40, 0.33, 0.20], bias = 0, trama = 0, cola = false } = {}) => {
     m.onBeforeCompile = s => { s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec2 cs; varying vec2 vCs; varying vec2 vTe;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvCs = cs; vTe = uv;');
-      if (bias) s.vertexShader = s.vertexShader.replace('#include <project_vertex>', `#include <project_vertex>\n{ vec4 pb = projectionMatrix * vec4(mvPosition.xy, mvPosition.z + ${bias.toFixed(4)}, 1.0); gl_Position.z = pb.z / pb.w * gl_Position.w; }`);
+      if (bias) s.vertexShader = s.vertexShader.replace('#include <project_vertex>', `#include <project_vertex>\n{ vec4 pb = projectionMatrix * vec4(mvPosition.xy, mvPosition.z + ${bias.toFixed(4)}${cola ? ' * (1.0 - smoothstep(10.9, 11.7, uv.y))' : ''}, 1.0); gl_Position.z = pb.z / pb.w * gl_Position.w; }`);
       s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec2 vCs; varying vec2 vTe; float kPt = 0.0;').replace('#include <color_fragment>', `#include <color_fragment>
       { ${trama ? `vec2 g = vTe * 11.0, w = fwidth(g), q = abs(fract(g) - 0.5); float ve = 1.0 - smoothstep(0.15, 0.5, max(w.x, w.y)), l = max(smoothstep(0.44, 0.47, q.x), smoothstep(0.44, 0.47, q.y)); vec2 h = vTe * 66.0, wh = fwidth(h); float vh = 1.0 - smoothstep(0.25, 0.7, max(wh.x, wh.y)); diffuseColor.rgb *= 1.0 - ${trama.toFixed(2)} * l * ve + 0.10 * vh * sin(h.x * 6.2832) * sin(h.y * 6.2832);` : ''}
         float d = vCs.x, fw = max(fwidth(d), 1e-5), v2 = 1.0 - smoothstep(0.0006, 0.0022, fw), a = 1.0 - smoothstep(0.0003, 0.0003 + fw, min(abs(d - 0.0050), abs(d - 0.0105))), p = smoothstep(0.30, 0.38, abs(fract(vCs.y / 0.0044) - 0.5) + 0.0) ; float sur = 1.0 - smoothstep(0.0004, 0.0022, min(abs(d - 0.0050), abs(d - 0.0105)));
         diffuseColor.rgb *= 1.0 - 0.35 * sur * v2; kPt = a * (1.0 - p) * v2; diffuseColor.rgb = mix(diffuseColor.rgb, vec3(${hilo.map(x => x.toFixed(3)).join(', ')}), kPt * 0.65); }`); };
-    m.customProgramCacheKey = () => 'cose' + hilo + bias + trama; return m; };
+    m.customProgramCacheKey = () => 'cose' + hilo + bias + trama + cola; return m; };
   MAT = {
     tela: cose(std({ roughness: 0.96, normalMap: tr, normalScale: new THREE.Vector2(0.9, 0.9), side: THREE.DoubleSide }), { trama: 0.09 }),
     parche: cose(std({ roughness: 0.96, normalMap: tr, normalScale: new THREE.Vector2(0.9, 0.9), side: THREE.DoubleSide }), { trama: 0.09, bias: 0.010 }),
     ama: cose(std({ roughness: 0.62, emissive: 0x5a6a00, emissiveIntensity: 0.16 }), { bias: 0.014, hilo: [0.35, 0.42, 0.05] }),
     plata: cose(std({ roughness: 0.36, metalness: 0.5, emissive: 0x9aa0a8, emissiveIntensity: 0.05 }), { bias: 0.017 }),
-    correa: cose(std({ roughness: 0.86, normalMap: tr, normalScale: new THREE.Vector2(0.5, 0.5) }), { bias: 0.022, hilo: [0.055, 0.055, 0.058] }),
+    correa: cose(std({ roughness: 0.86, normalMap: tr, normalScale: new THREE.Vector2(0.5, 0.5) }), { bias: 0.022, cola: true, hilo: [0.055, 0.055, 0.058] }),
     nuca: cose(std({ roughness: 0.95, normalMap: tr, normalScale: new THREE.Vector2(0.6, 0.6), side: THREE.DoubleSide }), { hilo: [0.09, 0.09, 0.09] }),
     negro: std({ roughness: 0.82, normalMap: tr, normalScale: new THREE.Vector2(0.4, 0.4) }),
     goma: new THREE.MeshStandardMaterial({ color: 0x111214, roughness: 0.55 }),
@@ -233,7 +233,7 @@ export function vestir(P, o = {}) {
     for (const s of [1, -1]) { const d = mete(new THREE.CylinderGeometry(0.026, 0.03, 0.014, 24), M.goma); d.rotation.z = s * Math.PI / -2; d.position.add(V(s * 0.140, -0.012, 0.012)); const e = mete(new THREE.CylinderGeometry(0.012, 0.012, 0.012, 16), M.metal); e.rotation.z = Math.PI / 2; e.position.add(V(s * 0.1435, -0.012, 0.012)); }
     { const Ca = C0.clone().add(hh), wN = (p, a, b) => W.reparte('head', 'spine01', 0.8 * sm(0.1, 1, b));      // cubrenucas: arriba va con el casco y abajo se queda en los hombros
       // tela blanda: cuelga del ribete, hace pliegues y se apoya en los hombros; las esquinas de delante, redondas y cortas (van con el casco)
-      const lar = u => 0.034 + 0.120 * Math.pow(Math.max(0, 1 - Math.pow(Math.abs(u * 2 - 1), 1.5)), 0.9), nu = (u, v) => { const f = mx(0.235, 0.765, u) * TAU, q = conc(f / TAU, 0.97), vv = cl(v, -0.01, 1.01), ld = Math.abs(Math.sin(f)), L = lar(u) * vv, on = 0.010 * sm(0.1, 1, vv) * Math.sin(f * 9 + 0.8 * Math.sin(f * 3) + S), p = V(q.x * (0.965 + 0.13 * vv * ld), q.y - L, q.z * (0.965 - 0.05 * vv)); p.x += Math.sin(f) * on; p.z += Math.cos(f) * on; p.add(Ca); const ys = 1.512 * k - 0.35 * Math.max(0, Math.abs(p.x) - 0.10), hun = ys - p.y; if (hun > -0.02) { const z = hun + 0.02, d = z * z / (z + 0.02); p.y += d; p.x += Math.sign(p.x) * d * 0.7 * ld; } return p; };
+      const lar = u => 0.034 + 0.120 * Math.pow(Math.max(0, 1 - Math.pow(Math.abs(u * 2 - 1), 1.15)), 0.95), nu = (u, v) => { const f = mx(0.235, 0.765, u) * TAU, q = conc(f / TAU, 0.97), vv = cl(v, -0.01, 1.01), ld = Math.abs(Math.sin(f)), L = lar(u) * vv, on = 0.010 * sm(0.1, 1, vv) * Math.sin(f * 9 + 0.8 * Math.sin(f * 3) + S), p = V(q.x * (0.965 + 0.13 * vv * ld), q.y - L, q.z * (0.965 - 0.05 * vv)); p.x += Math.sin(f) * on; p.z += Math.cos(f) * on; p.add(Ca); const ys = 1.532 * k - 0.12 * Math.max(0, Math.abs(p.x) - 0.10), hun = ys - p.y; if (hun > -0.02) { const z = hun + 0.02, d = z * z / (z + 0.02); p.y += d; p.x += Math.sign(p.x) * d * 0.7 * ld; } return p; };
       const wM = (p, a, b) => W.reparte('head', 'spine01', 0.62 * sm(0.15, 1, b) * (1 - Math.pow(Math.abs(a * 2 - 1), 3)));
       NU.poner(nu, [0, 1], [0, 1], 56, 14, { peso: wM, color: () => [0.030, 0.031, 0.034], uv: [8, 2.2], girar: true, cs: (a, b) => [(1 - b) * lar(a), a * 0.5] });
       NU.poner(nu, [0, 1], [0.90, 1], 56, 2, { off: 0.0022, peso: (p, a, b) => wM(p, a, 0.90 + 0.1 * b), color: () => [0.036, 0.037, 0.040], uv: [8, 2.2], girar: true, cs: (a, b) => [(1 - b) * 0.1 * lar(a), a * 0.5] }); }

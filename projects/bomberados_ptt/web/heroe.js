@@ -40,9 +40,9 @@ export async function makeHeroe(THREE, R, ctx) {
   const pega = (t, t0, d) => (t < t0 ? 0 : Math.exp(-(t - t0) / d) * Math.sin(Math.min(1, (t - t0) / 0.07) * Math.PI / 2));                     // un golpe que se apaga
   function guion(t0) {
     const t = ti(t0), r = S.reloj(t0), F = S.fuego(t0), kc = kC(t0), agua = S.chorro(t0);
-    const mano = t < TB.vuelve - 0.6 ? 1 - sm(CO + 0.5, CO + 0.8, t) : sm(TB.vuelve - 0.12, TB.vuelve + 0.16, t);                     // la derecha en la empuñadura
+    const mano = t < T.preguntan ? 1 - sm(CO + 0.5, CO + 0.8, t) : sm(T.ahora, T.ahora + 0.5, t);                     // la derecha en la empuñadura
     const tiron = Math.exp(-(((t - CO - 0.34) / 0.1) ** 2)) * 0.09;                                                                      // le da un tirón al cañón muerto
-    const cubre = sm(CO + 0.75, Math.max(CO + 1.15, T.grita + 0.05), t) * (1 - sm(TB.atras + 0.4, T.ahora, t)) + 0.0;                                          // el antebrazo contra el calor
+    const cubre = sm(CO + 0.5, Math.max(CO + 1.15, T.grita + 0.05), t) * (1 - sm(TB.atras + 0.4, T.ahora, t)) + 0.0;                                          // el antebrazo contra el calor
     const miraC = sm(CO + 0.05, CO + 0.3, t) * (1 - sm(CO + 0.75, CO + 1.05, t));                                       // mira la boca del cañón, que se queda seca
     const grito = Math.max(sm(T.grita - 0.1, T.grita + 0.2, t) * (1 - sm(T.preguntan, T.preguntan + 0.4, t)), sm(TB.sale2 - 0.1, TB.sale2 + 0.1, t) * (1 - sm(TB.llega2, TB.llega2 + 0.3, t)), sm(-0.5, -0.3, t) * (1 - sm(CO - 0.1, CO + 0.15, t)));
     const duda = sm(T.y9, T.bombero2 + 0.35, t0) * (1 - sm(T9 + 0.2, T9 + 0.8, t0)), hombros = Math.max(sm(TB.duda1 - 0.12, TB.duda1 + 0.22, t0) * (1 - sm(TB.duda1 + 0.62, TB.duda1 + 0.85, t0)), sm(TB.duda2 - 0.1, TB.duda2 + 0.2, t0) * (1 - sm(T.comenta + 0.3, T.comenta + 0.8, t0)));
@@ -125,9 +125,9 @@ export async function makeHeroe(THREE, R, ctx) {
     const reojo = kf(t0, [[TB.boton - 0.7, 1], [TB.boton - 0.25, 1], [TB.boton - 0.12, 0], [T.ptt + 0.3, 0], [T.ptt + 0.42, 1], [T.pulsador - 0.3, 1], [T.pulsador - 0.18, 0], [T.transmision - 0.1, 0], [T.transmision + 0.02, 1], [T.sirve - 0.12, 1], [T.sirve, 0]]) * (t0 < T.sirve + 1 && t0 > T.perdio ? 1 : 0);
     const mirR = sm(TB.boton - 0.25, TB.boton - 0.1, t0) * (1 - sm(T.sirve + 1, T.sirve + 1.2, t0)) * (1 - reojo), [i2, f2] = fijo(r + 9, 0.83), sac = Math.sin(i2 * 12.9) * 0.05 * (1 - sm(0.93, 1, f2)) + Math.sin((i2 + 1) * 12.9) * 0.05 * sm(0.93, 1, f2);
     const f = { abre: Math.max(v * (0.9 + 0.1 * gr), 0.10 + 0.13 * jad * (1 - habl)) * (1 - 0.75 * g.duda), ancha: h.ancha * 0.8 + 0.25 * gr + 0.12 * g.duda, u: h.u * 0.9, cierra: h.cierra * 0.9 + 0.55 * g.duda * (1 - v), eleva: 0.75 * gr + 0.18 + 0.25 * mudo * v + 0.2 * h.abre, cuello: 0.9 * gr + 0.15 * v + 0.25 * mudo * v,
-      ceno: 0.55 + 0.45 * gr - 0.55 * g.duda + 0.2 * mudo, dolor: 0.45 * (1 - gr) + 0.5 * g.hombros, cejas: 0.9 * g.hombros + 0.12 * g.duda, entorna: 0.30 + 0.35 * gr * v + 0.25 * reojo - 0.3 * g.duda, ojoAbre: 0.35 * g.duda, parpado: par };
+      ceno: 0.55 + 0.45 * gr - 0.55 * g.duda + 0.2 * mudo, dolor: 0.45 * (1 - gr) + 0.5 * g.hombros, cejas: 0.9 * g.hombros + 0.12 * g.duda, entorna: 0.30 + 0.35 * gr * v + 0.05 * reojo - 0.3 * g.duda, ojoAbre: 0.35 * g.duda, parpado: par };
     // la mirada: al dron; a las llamas, de reojo (a su derecha); a la emisora, delante y abajo
-    f.mira = [mx(mx(0.18, -0.40, reojo), -0.40, mirR) + sac + 0.12 * g.duda - 0.1 * g.miraC, mx(mx(0.02, 0.06, reojo), -0.30, mirR) + sac * 0.4 - 0.2 * g.miraC + 0.1 * g.duda];
+    f.mira = [mx(mx(0.18, -0.40, reojo), -0.40, mirR) + sac + 0.12 * g.duda - 0.1 * g.miraC, mx(mx(0.02, -0.20, reojo), -0.30, mirR) + sac * 0.4 - 0.2 * g.miraC + 0.1 * g.duda];
     return f;
   }
   // ---------------------------------------------------------------- el arnés: del cinturón a la anilla de la cesta, un cabo con dos mosquetones (cuelga como pesa)
@@ -158,7 +158,7 @@ export async function makeHeroe(THREE, R, ctx) {
   G.traverse(o => { if (o.isMesh) [].concat(o.material).forEach(fuego); });
   const luzFuego = (t, cam) => { const r = S.reloj(t), k = 1.5 * Math.pow(S.fuego(t), 1.6) * (0.82 + 0.10 * Math.sin(r * 21) + 0.08 * Math.sin(r * 34.7 + 1) + 0.07 * Math.sin(r * 9.1)); UF.uFuC.value.set(1.0, 0.40, 0.09).multiplyScalar(k); if (cam) UF.uFuD.value.copy(dF).transformDirection(cam.matrixWorldInverse); };
 
-  if (P.ajustaCorreas) { P.ajustaCorreas([() => pose(TB.boton + 0.5), () => pose(TB.corta - 0.2)]); ultimo = null; }
+  if (P.ajustaCorreas) { P.ajustaCorreas([() => pose(TB.boton + 0.5), () => pose(TB.corta - 0.2), () => pose(TB.corta + 1.5)]); ultimo = null; }
 
   const _f = new THREE.Frustum(), _m = new M4(), _e = new THREE.Sphere();
   function set(t, cam) {

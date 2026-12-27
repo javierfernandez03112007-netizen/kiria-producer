@@ -28,7 +28,7 @@ export async function makeVoces(THREE, R, { scene, E, renderer, S, T, cam, M, SI
   const _q = new THREE.Quaternion(), pega = (m, o, q, x, y, h, q2) => { m.position.set(x * h, y * h, 0).applyQuaternion(q).add(o); m.quaternion.copy(q); if (q2) m.quaternion.multiply(q2); m.scale.setScalar(h); m.visible = true; };
 
   // --- frase 2: dónde se plantan (a 11 m del dron, junto al camión) y el tamaño que tienen en el mundo
-  const tP = TB.parte - 0.12, D2 = 11.0, m2 = ppm(tP, D2), hA = 136 / m2, hN = 200 / m2, O1 = px(tP, 500, 618, D2), O2 = px(tP, 480, 842, D2 - 0.1), Q2 = deCara(tP, -0.16, 0.05, 0.015), tVV = Math.min(TB.golpe + 0.16, TB.llega - 0.42), O1b = px(tVV, 515, 606, D2 - 0.7);       // base de cada renglón
+  const tP = TB.parte - 0.12, D2 = 11.0, m2 = ppm(tP, D2), hA = 136 / m2, hN = 200 / m2, O1 = px(tP, 500, 618, D2), O2 = px(tP, 392, 830, D2 - 0.1), Q2 = deCara(tP, -0.16, 0.05, 0.015), tVV = Math.min(TB.golpe + 0.16, TB.llega - 0.42), O1b = px(tVV, 515, 606, D2 - 0.7);       // base de cada renglón
   const Oent = px(TB.sale, 905, -330, 7.0), tPl = TB.sale + 0.25;
   const entra = (t, i) => { const k = pr(t, TB.sale - 0.05 + 0 * i, tPl - TB.sale); return { k, s: bk(k, 1.1) }; };
   // --- el NO: cae, pega tumbado (de cara al cielo, la cabeza hacia el fondo) y se queda en trozos
@@ -67,13 +67,13 @@ export async function makeVoces(THREE, R, { scene, E, renderer, S, T, cam, M, SI
     if (f6) {
       // la orden entera: en píxeles de la toma (siempre se lee) y con la distancia creciendo hasta la emisora de abajo
       const dur = TB.llega2 - TB.sale2, u = pr(t, TB.sale2, dur), an = P('antena', t), rad = P('radioAbajo', t), c = ponCam(t), pa = an.clone().project(c), pb = rad.clone().project(c), ax = (pa.x + 1) * 540, ay = (1 - pa.y) * 960, bx = (pb.x + 1) * 540, by = (1 - pb.y) * 960, da = prof(t, an), db = prof(t, rad);
-      const K = [[0, ax, ay, Math.log(da), 5], [0.10, 400, ay + 260, Math.log(3.2), 40], [0.27, 460, 1290, Math.log(3.6), 90], [0.70, 560, 1420, Math.log(9), 88], [0.90, bx - 290, by + 20, Math.log(db * 0.8), 62], [1, bx, by, Math.log(db), 10]];
+      const K = [[0, ax, ay, Math.log(da), 5], [0.09, 400, ay + 330, Math.log(3.2), 48], [0.22, 497, 1475, Math.log(3.6), 100], [0.72, 505, 1500, Math.log(9), 98], [0.90, bx - 250, by + 60, Math.log(db * 0.8), 62], [1, bx, by, Math.log(db), 10]];
       let i = 0; while (i < K.length - 2 && u > K[i + 1][0]) i++; const n = K.length, ss = (j, q) => { const a = Math.max(0, j - 1), b = Math.min(n - 1, j + 1); return (K[b][q] - K[a][q]) / (K[b][0] - K[a][0]); }, hh = K[i + 1][0] - K[i][0], w = cl((u - K[i][0]) / hh), H = q => { const w2 = w * w, w3 = w2 * w; return K[i][q] * (2 * w3 - 3 * w2 + 1) + hh * (w3 - 2 * w2 + w) * ss(i, q) + K[i + 1][q] * (-2 * w3 + 3 * w2) + hh * (w3 - w2) * ss(i + 1, q); };
       const d = Math.exp(H(3)), h = Math.max(4, H(4)) * d / F(c.fov), o = px(t, H(1), H(2), d), q = deCara(t, 0.30 * (1 - 2 * u), 0.10, -0.05 + 0.10 * u); for (let j = 0; j < 9; j++) pega(LET[j], o, q, RT.x[j], -0.5 + 0.05 * Math.sin(9 * u * 2 - j * 0.7) * (1 - u), h);
     }
   }
   function golpe(t) {
-    const s = t - TB.golpe, ver = s >= 0 && t < T.perdio + 0.62; crater.visible = CAS.visible = ver; for (const z of TRZ) z.m.visible = false; polvo.abre();
+    const s = t - TB.golpe, ver = s >= 0 && t < TB.alza + 1; crater.visible = CAS.visible = ver; for (const z of TRZ) z.m.visible = false; polvo.abre();
     if (ver) {
       const k = eO(s / 0.09); crater.scale.set(0.25 + 0.75 * k, 1, 0.25 + 0.75 * k); crater.losas.scale.set(1, 0.05 + 0.95 * bk(s / 0.16, 2.2), 1); for (const z of TRZ) ponTrozo(z, t);
       for (let i = 0; i < 70; i++) { const r = n => h1(i * 5.3 + n * 17.7), a = 2 * PI * r(1), v = 1.0 + 2.8 * r(2), vy = 2.0 + 3.6 * r(3) * r(3) + r(4), tt = 2 * vy / 11, w = Math.min(s, tt), z = 0.018 + 0.055 * r(5) * r(5), des = s > tt ? 0.12 * v * eO((s - tt) / 0.35) : 0, d = 0.3 * r(6) + v * w * 0.55 + des; let zz = crater.position.z + d * Math.sin(a); const enAcera = zz < 4.0; v1.set(SUELO.x + d * Math.cos(a), Math.max((enAcera ? 0.15 : 0) + z * 0.5, vy * w - 5.5 * w * w + 0.04), zz); e1.set(9 * w * r(7), 11 * w * r(8), 7 * w); CAS.setMatrixAt(i, mt.compose(v1, q1.setFromEuler(e1), v2.setScalar(z))); } CAS.instanceMatrix.needsUpdate = true;
@@ -87,12 +87,12 @@ export async function makeVoces(THREE, R, { scene, E, renderer, S, T, cam, M, SI
   const aro = (p, dir, r, c, g, q2) => { q1.setFromUnitVectors(ZE, v2.copy(dir).normalize()); if (q2) q1.multiply(q2); AN.pon(mt.compose(p, q1, v2.setScalar(r)), c, g); };
   // cerca (frases 4–6): salen de la punta hacia la izquierda, hacia el dron y hacia arriba. Marco fijo de la toma de la frase 5
   const cF = (() => { const c = ponCam(T.comunicar); return { r: V(1, 0, 0).applyQuaternion(c.quaternion), u: V(0, 1, 0).applyQuaternion(c.quaternion), f: V(0, 0, -1).applyQuaternion(c.quaternion) }; })(), enF = (x, y, z) => cF.r.clone().multiplyScalar(x).addScaledVector(cF.u, y).addScaledVector(cF.f, -z);
-  const CAMI = s => enF(-0.70 * s, 0.22 * s + 0.26 * s * s, 0.62 * s), DIRE = s => enF(-0.70, 0.22 + 0.52 * s, 0.62 + 0.25), RADI = s => 0.016 + 0.150 * Math.pow(s, 0.85), VELO = 0.62, PASO = 0.15;     // s: metros recorridos (≈)
+  const CAMI = s => enF(-0.70 * s, 0.10 * s, 0.62 * s), DIRE = s => enF(-0.70, 0.10, 0.62 + 0.25), RADI = s => 0.016 + 0.150 * Math.pow(s, 0.85), VELO = 0.62, PASO = 0.15;     // s: metros recorridos (≈)
   const nace = []; for (let i = 0; i < 3; i++) nace.push(TB.pulsa1 + 0.05 + i * 0.27); for (let q = nace[2] + 0.42; q < TB.ondas - 0.05; q += 0.27) nace.push(q); for (let q = TB.ondas; q < TB.suelta; q += PASO) nace.push(q);
   const nace2 = []; for (let q = TB.pulsa2 + 0.03; q < TB.sale2 - 0.02; q += q < T.dure ? PASO * 1.15 : 0.30) nace2.push(q);
   // recorrido de un anillo: velocidad constante; al soltar (sin pulso detrás) se frenan y se quedan temblando hasta que se rompen (TB.tira)
   const FR = 0.55, reco = (t, b) => { const lib = Math.min(t, TB.suelta) - b, fr = Math.max(0, t - TB.suelta); return VELO * (lib + FR * (1 - Math.exp(-fr / FR)) * 0.62); };
-  const caen = []; for (let i = 0, q = TB.suelta + 0.28; q < TB.pulsa2 - 0.42; q += 0.36, i++) caen.push(q);
+  const caen = []; for (let i = 0, q = TB.tira + 0.42; q < TB.pulsa2 - 0.42; q += 0.36, i++) caen.push(q);
   function cerca(t) {
     if (t > TB.pulsa1 && t < TB.tira) { const a = P('antena', t); for (const b of nace) { if (b > t) break; const s = reco(t, b); if (s > 1.9) continue; const fr = sm(TB.suelta + 0.15, TB.tira, t), p = CAMI(s).add(a), tb = 0.10 * fr * Math.sin(42 * t + b * 9); aro(p, DIRE(s), RADI(s) * bk((t - b) / 0.16, 1.4), AZUL.map((c, j) => mx(c, GRIS[j], 0.55 * fr)), 1, q1.clone().setFromEuler(new THREE.Euler(tb, 0.7 * tb, 0))); } }
     if (t >= TB.tira && t < TB.tira + 1.5) for (let n = 0; n < nace.length; n++) { const b = nace[n], s = reco(TB.tira, b); if (s > 1.9) continue; const a = P('antena', TB.tira), tt = t - TB.tira - 0.045 * Math.max(0, 6 - (nace.length - 1 - n)) * 0.5; const p = CAMI(s).add(a), r = RADI(s), qb = new THREE.Quaternion().setFromUnitVectors(ZE, DIRE(s).normalize()), col = AZUL.map((c, j) => mx(c, GRIS[j], 0.55));
@@ -136,19 +136,18 @@ export async function makeVoces(THREE, R, { scene, E, renderer, S, T, cam, M, SI
     tubo.pon(PT, RT8, DV);
   }
   function lejos(t, cam) {
-    const ver = t > TB.alza - 0.9 && t < T.y9 + 0.75; CG.visible = cadena.visible = ver; llave.visible = false; tubo.visible = false; if (!ver) return;
-    const ab = pr(t, TB.abierto, 0.16), verde = pr(t, TB.abierto, 0.22); candado.set({ bombin: -ROLL0 * 0 + giro(t) * 1 + 0.42 * 0, abre: ab <= 0 ? 0 : bk(ab, 2.4), verde }); const c8 = t > TB.tono - 0.05 ? camino8(t) : null;
+    const ver = t > TB.alza - 0.9 && t < T.y9 + 0.75; llave.visible = false; tubo.visible = false; const kC = bk(pr(t, T.mientras2 - 0.08, 0.34), 1.5); CG.visible = cadena.visible = ver && kC > 0.01; if (!ver) return; CG.scale.setScalar(Math.max(0.01, kC)); cadena.scale.setScalar(Math.max(0.01, kC)); cadena.position.copy(pivote).multiplyScalar(1 - kC);      // el candado sale con «Mientras»: antes, la torre repite la voz sin nada que la tape
+    const ab = pr(t, TB.abierto, 0.16), verde = pr(t, TB.abierto, 0.22); candado.set({ bombin: -ROLL0 - giro(t), abre: ab <= 0 ? 0 : bk(ab, 2.4), verde }); const c8 = t > TB.tono - 0.05 ? camino8(t) : null;
     if (c8) { ponCam(t); onda(t, c8); const ks = pr(t, tSol, 0.17); if (ks > 0) { llave.visible = true; llave.position.copy(c8.k.p); llave.quaternion.copy(c8.k.q); llave.scale.set(1, 1, 0.12 + 0.88 * bk(ks, 1.8)); } }
     // la fila de anillos: cruza la ciudad (7) y, al final, acompaña a la onda dorada (8)
-    const m8 = sm(TB.tono - 0.35, TB.tono + 0.15, t), a = P('antena', t); let c7 = null;
-    for (let b = TB.alza - 0.02; b < T.y9; b += b < TB.tono - 0.2 ? 0.12 : 0.30) { if (b > t) break; const dur = D7, u = (t - b) / dur; if (u >= 1) continue; const p = C7.getPoint(u), tg = C7.getTangent(u); let pxr = mx(185, 38, Math.pow(u, 0.65));
+    for (let b = TB.alza - 0.02; b < T.y9; b = b < TB.tono - 0.67 ? b + 0.12 : b < TB.tono ? TB.tono + 0.02 : b + 0.30) { if (b > t) break; const m8 = b < TB.tono ? 0 : 1; const dur = D7, u = (t - b) / dur; if (u >= 1) continue; const p = C7.getPoint(u), tg = C7.getTangent(u); let pxr = mx(185, 38, Math.pow(u, 0.65));
       if (m8 > 0 && c8) { const p8 = c8.c.getPoint(u * 0.98), t8 = c8.c.getTangent(u * 0.98); p.lerp(p8, m8); tg.lerp(t8, m8); pxr = mx(pxr, 78, m8); }
       const d = prof(t, p); if (d < 1) continue; const cierra = m8 > 0.5 ? 1 - sm(0.70, 0.86, u) : 1 - 0.75 * sm(0.93, 1, u); aro(p, tg.normalize().addScaledVector(ponCam(t).getWorldDirection(v1), 0.55), Math.min(pxr * d / F(cT.fov), 0.02 + 6 * u) * cierra, AZUL, 1); }
     // la torre los reparte: coronas que se abren desde la punta, y una fila que baja al otro camión
     const corona = (b, rM, dur, c) => { const k = (t - b) / dur; if (k <= 0 || k >= 1) return; const n = UP.clone().addScaledVector(DV, -0.62); aro(PUNTA, n, rM * (0.05 + 0.95 * eO(k * 0.9) / eO(0.9)), c, 0.50 * (1 - k * k * k)); };
     for (let i = 0; i < 4; i++) corona(TB.repite + 0.02 + i * 0.24, 13.5, 1.05, AZUL);
     for (let i = 0; i < 4; i++) corona(TB.abierto + 0.08 + i * 0.17, 10.5, 0.85, i % 2 ? AZUL : VERDE);
-    const o = P('otro', t); if (t > TB.repite && t < TB.tono + 0.6) for (let i = 0; i < 9; i++) { const u = (t - TB.repite - 0.05 - 0.12 * i) / 0.95; if (u <= 0 || u >= 1) continue; const p = PUNTA.clone().lerp(o, u); p.y += 11 * Math.sin(PI * u); p.z += 7 * Math.sin(PI * u); const d = prof(t, p); aro(p, o.clone().sub(PUNTA).addScaledVector(DV, 30), mx(46, 74, u) * d / F(cT.fov), AZUL, 1); }
+    const o = P('otro', t); if (t > TB.repite && t < TB.tono + 1.2) for (let i = 0; i < 9; i++) { const u = (t - TB.repite - 0.05 - 0.12 * i) / 0.95; if (u <= 0 || u >= 1) continue; const p = PUNTA.clone().lerp(o, u); p.y += 11 * Math.sin(PI * u); p.z += 7 * Math.sin(PI * u); const d = prof(t, p); aro(p, o.clone().sub(PUNTA).addScaledVector(DV, 30), mx(46, 74, u) * d / F(cT.fov), AZUL, 1); }
   }
   let ult = null;
   function set(t, c) {

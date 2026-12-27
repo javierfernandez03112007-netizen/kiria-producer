@@ -89,8 +89,17 @@ def sfx_track(path):
     # la copia: las fórmulas de TB se leen del texto de estado.js; las curvas, calcadas
     js = lambda f: re.sub(r"//.*", "", open(os.path.join(PROJ, "web", f), encoding="utf-8").read())  # noqa: E731
     TB = N()
-    for k, e in re.findall(r"(\w+): (T\.[^,}]+)", re.search(r"const TB = \{(.*?)\};", js("estado.js"), re.S).group(1)):
-        TB[k] = float(eval(e, {"__builtins__": {}}, {"T": T}))
+    trozos, prof_, ini = [], 0, 0                                                                        # se parte por las comas de fuera: hay fórmulas con Math.max(…, …)
+    cuerpo = re.search(r"const TB = \{(.*?)\};", js("estado.js"), re.S).group(1) + ","
+    for i, ch in enumerate(cuerpo):
+        prof_ += (ch == "(") - (ch == ")")
+        if ch == "," and prof_ == 0:
+            trozos.append(cuerpo[ini:i])
+            ini = i + 1
+    for z in trozos:
+        m = re.fullmatch(r"\s*(\w+): (.+?)\s*", z, re.S)
+        if m:
+            TB[m.group(1)] = float(eval(m.group(2).replace("Math.max", "max").replace("Math.min", "min"), {"__builtins__": {}}, {"T": T, "max": max, "min": min}))
 
     def kf(t, K):
         y = np.full(len(t), float(K[0][1]))
@@ -103,10 +112,11 @@ def sfx_track(path):
         c["muere"] = np.where(t < TB.atras, pr(t, TB.corta, TB.seca - TB.corta), np.where(t < TB.vuelve, pr(t, TB.baja + 0.15, 0.9), 0))
         c["chorro"] = np.where(t < TB.vuelve, 1 - sm(0, 1, c.muere), bk(pr(t, TB.vuelve, 0.55), 1.1))
         c["fuego"] = kf(t, [[TB.corta + 0.35, 0.72], [T.justo, 1.05], [T.no, 1.15], [T.preguntan, 1.1], [T.corto, 0.75], [TB.baja, 0.75], [T.perdio, 1.05], [TB.vuelve + 0.15, 1.12], [TB.vuelve + 1.5, 0.45], [T.repetidor, 0.22], [T.precio, 0.2], [T.contigo - 0.1, 0.72]])
-        c["vapor"] = np.maximum(0.55 * c.chorro * (t < TB.vuelve), sm(TB.vuelve + 0.05, TB.vuelve + 0.5, t) * (1 - 0.75 * sm(T.semiduplex, T.repetidor + 1, t)))
+        c["vapor"] = np.maximum(0.55 * c.chorro * (t < TB.vuelve), sm(TB.vuelve + 0.42, TB.vuelve + 0.85, t) * (1 - 0.75 * sm(T.semiduplex, T.repetidor + 1, t)))
         c["palanca"] = np.where(t < TB.llega, 0, np.where(t < TB.abre, sm(TB.baja, TB.baja + 0.35, t), 1 - sm(TB.abre, TB.abre + 0.3, t)))
         c["sube"] = pr(t, TB.abre + 0.12, max(0.15, TB.vuelve - TB.abre - 0.12))
-        c["lona"] = bk(pr(t, TB.lona, 0.75), 0.6) * (1 - sm(TB.casa + 0.1, TB.casa + 0.9, t))
+        u, x = (np.asarray(t, float) - TB.lona) / 0.68, np.maximum(0, np.asarray(t, float) - TB.lona - 0.68)
+        c["lona"] = np.where(u <= 0, 0, np.where(u < 1, 0.25 * u + 0.75 * u * u, 1 + 0.035 * np.exp(-7 * x) * np.sin(19 * x))) * (1 - sm(TB.casa, TB.casa + 0.55, t))
         return c
     te = np.minimum(tk, T.end)
     C = curvas(te)
@@ -367,7 +377,7 @@ def sfx_track(path):
         return float(m.group(1)) if m else dflt
     HIT = lee("lona.js", r"const HIT = ([\d.]+)", 0.07)                                                # el 75 € da en la tela este rato después de TB.precio
     PASO = lee("voces.js", r"\bPASO = ([\d.]+)", 0.17)                                                 # cada cuánto sale un anillo de la antena
-    P_VUELO = lee("voces.js", r"b = TB\.alza - [\d.]+; b < T\.y9; b \+= (?:b < [^?]+\? )?([\d.]+)", 0.15)                 # y cada cuánto pasa uno camino del cerro
+    P_VUELO = lee("voces.js", r"b = TB\.alza - [\d.]+; b < T\.y9; b \+?= (?:b < [^?]+\? )?(?:b \+ )?([\d.]+)", 0.15)                 # y cada cuánto pasa uno camino del cerro
     P_REP = lee("voces.js", r"corona\(TB\.repite \+ [\d.]+ \+ i \* ([\d.]+)", 0.17)                    # las coronas de la torre que repite
     D_GIRA = lee("voces.js", r"pr\(t, TB\.gira, ([\d.]+)\)", 0.36)                                     # lo que tarda la llave en dar la vuelta
 
@@ -479,6 +489,7 @@ def sfx_track(path):
     f0 = 0.72
     fu = f_ / f0
     dl = (19.0 / np.maximum(9, d_fue)) ** 0.7 * np.where(cede(0.0) < 0.999, np.maximum(cede(0.42), 0.42), 1) * calla ** 0.5
+    dl = dl * (1 + 1.5 * sm(T.este, T.boton, tk) * (1 - sm(T.dure, T.transmision2, tk)))   # de cara al fuego, las llamas llenan el cuadro: rugen
     ka, kc = al(fu ** 1.15 * dl), al(cl(fu, 0, 1.7) ** 1.7 * dl)
     x = color(L, [(25, -24), (55, -5), (95, 0), (190, 0), (320, -4), (520, -12), (950, -34)], 81, junto=0.5) * (lento(L, 1.1, 82, 0.30) * 0.66)[:, None]                                           # el tiro de la fachada: ronco, ondea
     x += np.tanh(granos(_pitch(carga("fuego"), 0.78), L, 89) / 2.5) * 0.75
@@ -788,7 +799,7 @@ def sfx_track(path):
     put(color(d, [(150, -14), (400, 0), (1000, -3), (3000, -12), (8000, -24)], 341, junto=0.3) * (np.sin(np.pi * u) ** 1.2 * (0.55 + 0.45 * np.sin(PI2 * np.cumsum(20 - 9 * u) / SR)))[:, None], TB.casa + 0.1, -28.5, d, 0.05, 0.15, "aire", n="la lona se recoge")
 
     # ------------------------------------------------------------ 11 · «¡Mándaselo!», EL DRON y la vuelta a casa
-    q = T.mandaselo
+    q = TB.casa + 0.04
     put(pan(soplido(0.5, 520, 3400, 351, 0.8, 0.65), np.linspace(-0.2, 0.75, int(0.5 * SR))), q + 0.01, -25, 0.5, 0.03, 0.12, "aire", n="¡Mándaselo!: sale volando", en=q)
     for i, r in enumerate((1.4983, 2, 2.52)):
         put(campana(4 * FA * r, 0.9, 0.6), q + 0.12 + 0.1 * i, -25.5 + i, 0.9, 0.002, 0.4, p=0.1 + 0.2 * i, n="¡Mándaselo!: tres campanitas" if i == 0 else None, e=0.5)

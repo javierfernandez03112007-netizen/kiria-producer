@@ -76,7 +76,7 @@ def emoji_sprite(e, size):
     return rgb.astype(np.float32), out_a.astype(np.float32)
 
 
-COLGANTES = {"y", "o", "e", "ni", "el", "la", "los", "las", "lo", "un", "una", "unos", "unas", "de", "del", "al", "a", "en", "con", "sin", "por", "para", "que", "es", "se", "te", "le", "su", "tu", "mi"}
+COLGANTES = {"y", "o", "e", "ni", "el", "la", "los", "las", "lo", "un", "una", "unos", "unas", "de", "del", "al", "a", "en", "con", "sin", "por", "para", "que", "es", "se", "te", "le", "su", "tu", "mi", "quien"}
 
 
 def chars_de(ws):

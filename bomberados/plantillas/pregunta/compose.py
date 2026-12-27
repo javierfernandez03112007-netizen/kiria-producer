@@ -4375,7 +4375,7 @@ def main():
            "-bufsize", cal.get("bufsize", "16M"), "-pix_fmt", "yuv420p",
            "-c:a", "aac", "-b:a", "192k", "-ar", "48000", "-ac", "2", "-t", f"{N / FPS:.3f}", "-movflags", "+faststart", dst]
     ff = subprocess.Popen(cmd, stdin=subprocess.PIPE)
-    with Pool(4, initializer=init) as pool:
+    with Pool(int(os.environ.get("PROCESOS", 4)), initializer=init) as pool:              # PROCESOS=2: si hay navegadores trabajando a la vez (cada proceso gasta ≈ 0,6 GB)
         for buf in pool.imap(compose, range(N), chunksize=8):
             ff.stdin.write(buf)
     ff.stdin.close()

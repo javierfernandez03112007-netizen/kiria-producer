@@ -37,7 +37,7 @@
  },
  "subs_palabras": 5,
  "subs_min": 0.35,
- "supermuestreo": 1,
+ "supermuestreo": 2,
  "calidad": {
   "crf": 18,
   "maxrate": "10M",
