@@ -19,7 +19,8 @@ Son `projects/bomberados_acoplamiento/` (106.000 vistas; 55 me gusta y 12,8 comp
 4. La trampa del examen, si la ficha da para una.
 5. La pregunta, AL FINAL, aplicada y ABIERTA: «para subir agua a un piso veinte… ¿serie o paralelo? Comenta». La respuesta va
    en el comentario fijado, no en el vídeo. (Se acaba el «comenta sí o no: la respuesta, al final» del principio.)
-6. Cierre: la venta de la ficha en una o dos frases y «¡Mándaselo a quien…!».
+6. Cierre: la venta en una o dos frases y «¡Mándaselo a quien…!». **Desde el siguiente al PTT la venta es de BOMBERADOS, no del temario
+   de Élite** (Javi, 27 dic): «Bomberados: que estudiar sea tu mayor adicción. Por once noventa al mes.» (frase y precio de Adrián).
 
 **El texto en pantalla**: pocas palabras y pegadas a la cosa.
 - Etiqueta: cápsula negra con borde de color y un punto o icono, 1–3 palabras en Bebas, encima del objeto justo al decirlo

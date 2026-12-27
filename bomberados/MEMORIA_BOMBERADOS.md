@@ -14,6 +14,12 @@ Todo lo hablado con Javi en la conversación de octubre–noviembre 2026 sobre B
   (#FF7A1A), tarjetas oscuras con borde fino, círculos de letra turquesa/naranja/rosa/violeta, rejilla de puntos.
 
 ## Reglas fijas (de Javi)
+- **★ DESDE EL SIGUIENTE AL PTT, SE VENDE BOMBERADOS, NO EL TEMARIO DE ÉLITE (Javi, 27 dic ≈ 14:54):** «Para el siguiente video en adelante, bomberados en vez del temario de elite bomberos».
+  - El cierre de cada vídeo nuevo es de **Bomberados** (la app), aunque la ficha de Adrián traiga la venta de Élite. Se acabó el «Élite Bomberos: todo el temario por 75 euros».
+  - Frase y precio, los de las fichas de Adrián del 16 y el 19 dic: «Que estudiar para bombero deje de ser una obligación y se convierta en tu mayor adicción. BOMBERADOS, por 11,90 €/mes». Corta, para el molde de los virales: «Bomberados: que estudiar sea tu mayor adicción. Por once noventa al mes.»
+  - En pantalla (lona, placa o cartel): BOMBERADOS y 11,90 €/MES. En los textos: «BOMBERADOS, por 11,90 €/mes. Enlace en la bio.»
+  - No decir «prueba gratis cinco días»: la web no la menciona (`MARCA.md`).
+  - El del PTT («Le cortan el agua») ya tenía el guion con Élite y se queda así, salvo que la toma de Javi diga Bomberados.
 - **★ DESDE EL SIGUIENTE A LOS MANÓMETROS, COMO LOS DOS VIRALES (Javi, 24 dic por la noche):** «Este video hazlo, pero a partir del siguiente vamos a hacer los videos como el de la doble manguera de camiones que se hizo viral y el del fuego en el campo que son los más potentes, mismo estilo de texto contarlo etc pero con las actualizaciones que tenemos».
   - Son «¿Serie o paralelo?» (`projects/bomberados_acoplamiento/`) y «Este incendio tiene cabeza, cola… ¡y dedos!» (`projects/bomberados_forestal/`). La receta (cómo se cuenta, el texto en pantalla, la imagen y qué actualizaciones se mantienen): `bomberados/FORMATOS.md` → «EL MOLDE DE LOS VIRALES».
   - Sustituye a la FORMA de la regla del 24 dic por la tarde (gancho con «comenta sí o no: la respuesta, al final»). El CONTENIDO sigue siendo el de las fichas de Adrián, sin inventar (así lo entiendo; se lo he preguntado a Javi al empezar el siguiente, «DOMINGO 27»: la bomba centrífuga).

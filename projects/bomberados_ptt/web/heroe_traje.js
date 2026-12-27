@@ -25,12 +25,25 @@ function materiales() {
   if (MAT) return MAT;
   const tr = pbr('tela_traje').normalMap.clone(); tr.wrapS = tr.wrapT = THREE.RepeatWrapping; tr.repeat.set(1, 1); tr.needsUpdate = true;
   const std = o => new THREE.MeshStandardMaterial({ vertexColors: true, ...o });
+  // costuras (atributo cs: distancia al canto y recorrido, en metros), trama antidesgarro de la tela y un pelo de ventaja en profundidad (m) para lo que va cosido encima: nunca asoma la tela de debajo
+  const cose = (m, { hilo = [0.40, 0.33, 0.20], bias = 0, trama = 0 } = {}) => {
+    m.onBeforeCompile = s => { s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec2 cs; varying vec2 vCs; varying vec2 vTe;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvCs = cs; vTe = uv;');
+      if (bias) s.vertexShader = s.vertexShader.replace('#include <project_vertex>', `#include <project_vertex>\n{ vec4 pb = projectionMatrix * vec4(mvPosition.xy, mvPosition.z + ${bias.toFixed(4)}, 1.0); gl_Position.z = pb.z / pb.w * gl_Position.w; }`);
+      s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec2 vCs; varying vec2 vTe; float kPt = 0.0;').replace('#include <color_fragment>', `#include <color_fragment>
+      { ${trama ? `vec2 g = vTe * 11.0, w = fwidth(g), q = abs(fract(g) - 0.5); float ve = 1.0 - smoothstep(0.15, 0.5, max(w.x, w.y)), l = max(smoothstep(0.44, 0.47, q.x), smoothstep(0.44, 0.47, q.y)); vec2 h = vTe * 66.0, wh = fwidth(h); float vh = 1.0 - smoothstep(0.25, 0.7, max(wh.x, wh.y)); diffuseColor.rgb *= 1.0 - ${trama.toFixed(2)} * l * ve + 0.10 * vh * sin(h.x * 6.2832) * sin(h.y * 6.2832);` : ''}
+        float d = vCs.x, fw = max(fwidth(d), 1e-5), v2 = 1.0 - smoothstep(0.0006, 0.0022, fw), a = 1.0 - smoothstep(0.0003, 0.0003 + fw, min(abs(d - 0.0050), abs(d - 0.0105))), p = smoothstep(0.30, 0.38, abs(fract(vCs.y / 0.0044) - 0.5) + 0.0) ; float sur = 1.0 - smoothstep(0.0004, 0.0022, min(abs(d - 0.0050), abs(d - 0.0105)));
+        diffuseColor.rgb *= 1.0 - 0.35 * sur * v2; kPt = a * (1.0 - p) * v2; diffuseColor.rgb = mix(diffuseColor.rgb, vec3(${hilo.map(x => x.toFixed(3)).join(', ')}), kPt * 0.65); }`); };
+    m.customProgramCacheKey = () => 'cose' + hilo + bias + trama; return m; };
   MAT = {
-    tela: std({ roughness: 0.96, normalMap: tr, normalScale: new THREE.Vector2(0.9, 0.9), side: THREE.DoubleSide }),
-    ama: std({ roughness: 0.62, emissive: 0x5a6a00, emissiveIntensity: 0.16 }),
-    plata: std({ roughness: 0.36, metalness: 0.5, emissive: 0x9aa0a8, emissiveIntensity: 0.05 }),
+    tela: cose(std({ roughness: 0.96, normalMap: tr, normalScale: new THREE.Vector2(0.9, 0.9), side: THREE.DoubleSide }), { trama: 0.09 }),
+    parche: cose(std({ roughness: 0.96, normalMap: tr, normalScale: new THREE.Vector2(0.9, 0.9), side: THREE.DoubleSide }), { trama: 0.09, bias: 0.010 }),
+    ama: cose(std({ roughness: 0.62, emissive: 0x5a6a00, emissiveIntensity: 0.16 }), { bias: 0.014, hilo: [0.35, 0.42, 0.05] }),
+    plata: cose(std({ roughness: 0.36, metalness: 0.5, emissive: 0x9aa0a8, emissiveIntensity: 0.05 }), { bias: 0.017 }),
+    correa: cose(std({ roughness: 0.86, normalMap: tr, normalScale: new THREE.Vector2(0.5, 0.5) }), { bias: 0.022, hilo: [0.055, 0.055, 0.058] }),
+    nuca: cose(std({ roughness: 0.95, normalMap: tr, normalScale: new THREE.Vector2(0.6, 0.6), side: THREE.DoubleSide }), { hilo: [0.09, 0.09, 0.09] }),
     negro: std({ roughness: 0.82, normalMap: tr, normalScale: new THREE.Vector2(0.4, 0.4) }),
     goma: new THREE.MeshStandardMaterial({ color: 0x111214, roughness: 0.55 }),
+    placa: new THREE.MeshPhysicalMaterial({ color: 0x0e0f11, roughness: 0.82, specularIntensity: 0.35, envMapIntensity: 0.7 }),
     metal: new THREE.MeshStandardMaterial({ color: 0xb8bcc2, metalness: 1, roughness: 0.28 }),
     botella: new THREE.MeshPhysicalMaterial({ color: 0x24272b, roughness: 0.42, clearcoat: 0.7, clearcoatRoughness: 0.25 }),
     lente: new THREE.MeshPhysicalMaterial({ color: 0x0c1116, roughness: 0.06, metalness: 0, clearcoat: 1, clearcoatRoughness: 0.03, transparent: true, opacity: 0.42, depthWrite: false }),
@@ -38,6 +51,7 @@ function materiales() {
     cuello: new THREE.MeshStandardMaterial({ color: 0x26282c, roughness: 0.92, side: THREE.DoubleSide }),
     forro: new THREE.MeshStandardMaterial({ color: 0x0b0b0c, roughness: 0.95, side: THREE.DoubleSide }),
   };
+  for (const n of ['correa', 'nuca', 'placa', 'negro', 'goma', 'cuello', 'forro']) MAT[n].userData.brilloFuego = 0.22;      // lo negro recibe un reflejo cálido leve, no se pone naranja
   return MAT;
 }
 
@@ -65,23 +79,25 @@ function pesador(P, k) {
 
 // ------------------------------------------------------------------ acumulador de geometría por material
 class Pieza {
-  constructor() { this.p = []; this.n = []; this.u = []; this.c = []; this.si = []; this.sw = []; this.i = []; }
+  constructor() { this.p = []; this.n = []; this.u = []; this.c = []; this.si = []; this.sw = []; this.i = []; this.j = []; this.s = []; }
   // malla (nu × nv) de f(u, v) en [u0, u1] × [v0, v1]; off(a, b) la separa por la normal; peso(p, a, b), color(p, a, b)
-  poner(f, [u0, u1], [v0, v1], nu, nv, { off = 0, peso, color, uv = [1, 1], girar = false }) {
+  poner(f, [u0, u1], [v0, v1], nu, nv, { off = 0, peso, color, uv = [1, 1], girar = false, cs = null, lod = true }) {
     const b0 = this.p.length / 3, e = 1e-3, du = (u1 - u0), dv = (v1 - v0);
     for (let j = 0; j <= nv; j++) for (let i = 0; i <= nu; i++) {
       const a = i / nu, b = j / nv, u = u0 + du * a, v = v0 + dv * b, p = f(u, v), tu = f(u + e, v).sub(f(u - e, v)), tv = f(u, v + e).sub(f(u, v - e));
       const n = tu.cross(tv); if (n.lengthSq() < 1e-16) n.set(0, 1, 0); n.normalize(); if (girar) n.negate();
       const o = typeof off === 'function' ? off(a, b) : off, w = peso(p, a, b), c = color(p, a, b); p.addScaledVector(n, o);
-      this.p.push(p.x, p.y, p.z); this.n.push(n.x, n.y, n.z); this.u.push(u * uv[0], v * uv[1]); this.c.push(c[0], c[1], c[2]); for (const [q, x] of w) { this.si.push(q); this.sw.push(x); }
+      this.p.push(p.x, p.y, p.z); this.n.push(n.x, n.y, n.z); this.u.push(u * uv[0], v * uv[1]); this.c.push(c[0], c[1], c[2]); for (const [q, x] of w) { this.si.push(q); this.sw.push(x); } if (cs) { const z = cs(a, b); this.s.push(z[0], z[1]); } else this.s.push(1, 0);
     }
     const W = nu + 1; for (let j = 0; j < nv; j++) for (let i = 0; i < nu; i++) { const a = b0 + j * W + i, b = a + 1, c = a + W, d = c + 1; girar ? this.i.push(a, c, b, b, c, d) : this.i.push(a, b, c, b, d, c); }
+    // la malla de lejos: los mismos vértices, uno sí y uno no
+    const pu = lod && nu > 7 && nu % 2 === 0 ? 2 : 1, pv = lod && nv > 7 && nv % 2 === 0 ? 2 : 1; for (let j = 0; j < nv; j += pv) for (let i = 0; i < nu; i += pu) { const a = b0 + j * W + i, b = a + pu, c = a + W * pv, d = c + pu; girar ? this.j.push(a, c, b, b, c, d) : this.j.push(a, b, c, b, d, c); }
     return this;
   }
   malla(P, mat) {
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(this.p, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(this.n, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(this.u, 2)); g.setAttribute('color', new THREE.Float32BufferAttribute(this.c, 3));
-    g.setAttribute('skinIndex', new THREE.Uint16BufferAttribute(this.si, 4)); g.setAttribute('skinWeight', new THREE.Float32BufferAttribute(this.sw, 4)); g.setIndex(this.i);
-    const m = new THREE.SkinnedMesh(g, mat); m.castShadow = m.receiveShadow = true; m.frustumCulled = false; P.G.add(m); m.position.copy(P.mesh.position); m.quaternion.copy(P.mesh.quaternion); m.scale.copy(P.mesh.scale); m.updateMatrixWorld(true); m.bind(P.mesh.skeleton, P.mesh.bindMatrix); m.name = 'traje'; return m;
+    g.setAttribute('skinIndex', new THREE.Uint16BufferAttribute(this.si, 4)); g.setAttribute('skinWeight', new THREE.Float32BufferAttribute(this.sw, 4)); g.setAttribute('cs', new THREE.Float32BufferAttribute(this.s, 2)); g.setIndex(this.i);
+    const m = new THREE.SkinnedMesh(g, mat), g2 = new THREE.BufferGeometry(); for (const n of Object.keys(g.attributes)) g2.setAttribute(n, g.attributes[n]); g2.setIndex(this.j); m.userData.geo = [g, g2]; m.castShadow = m.receiveShadow = true; m.frustumCulled = false; P.G.add(m); m.position.copy(P.mesh.position); m.quaternion.copy(P.mesh.quaternion); m.scale.copy(P.mesh.scale); m.updateMatrixWorld(true); m.bind(P.mesh.skeleton, P.mesh.bindMatrix); m.name = 'traje'; return m;
   }
 }
 
@@ -89,11 +105,11 @@ export function vestir(P, o = {}) {
   const M = materiales(), k = P.info.H / 1.79, S = o.semilla ?? 1, W = pesador(P, k), col = new THREE.Color(o.color ?? 0x8f7c55), suc = o.suciedad ?? 0.6, era = !!o.era;
   const pr = P.prendas; if (pr) { pr.chaq.visible = false; pr.pant.visible = false; }
   const viejo = P.extra.find(e => e.name === 'casco'); if (viejo) viejo.removeFromParent();
-  const T = new Pieza(), A = new Pieza(), PL = new Pieza(), N = new Pieza();
+  const T = new Pieza(), A = new Pieza(), PL = new Pieza(), N = new Pieza(), PA = new Pieza(), CO = new Pieza(), NU = new Pieza();
 
   // -------------------------------------------------------------- superficies en reposo (u: 0–1 alrededor, u = 0,25 delante)
   // torso y faldón: [y, medio ancho, delante, detrás]
-  const TT = [[0.69, 0.268, 0.186, -0.128], [0.78, 0.26, 0.182, -0.134], [0.88, 0.244, 0.18, -0.14], [0.98, 0.226, 0.176, -0.136], [1.03, 0.214, 0.172, -0.126], [1.1, 0.221, 0.182, -0.124], [1.2, 0.226, 0.187, -0.122], [1.3, 0.234, 0.189, -0.126], [1.37, 0.24, 0.178, -0.126], [1.42, 0.234, 0.158, -0.116], [1.46, 0.206, 0.138, -0.1], [1.5, 0.166, 0.122, -0.082], [1.54, 0.122, 0.112, -0.062], [1.57, 0.098, 0.104, -0.05]];
+  const TT = [[0.69, 0.268, 0.186, -0.128], [0.78, 0.26, 0.182, -0.134], [0.88, 0.244, 0.18, -0.14], [0.98, 0.226, 0.176, -0.136], [1.03, 0.214, 0.172, -0.126], [1.1, 0.221, 0.182, -0.124], [1.2, 0.226, 0.187, -0.122], [1.3, 0.234, 0.189, -0.126], [1.37, 0.24, 0.178, -0.126], [1.42, 0.234, 0.158, -0.116], [1.46, 0.206, 0.138, -0.1], [1.5, 0.160, 0.120, -0.080], [1.54, 0.108, 0.104, -0.054], [1.57, 0.078, 0.086, -0.036]];
   const y0 = 0.69, y1 = 1.57, sup = (c, n) => Math.sign(c) * Math.pow(Math.abs(c), 2 / n);
   const torso = (u, v) => {
     const y = mx(y0, y1, v), [w, f, b] = tab(TT, y), a = u * TAU, n = mx(2.45, 2.1, sm(1.4, 1.55, y)), zc = (f + b) / 2, d = (f - b) / 2;
@@ -115,8 +131,8 @@ export function vestir(P, o = {}) {
       return g(0).addScaledVector(g(2), (rx + r) * k * Math.cos(a)).addScaledVector(g(1), (rz + r) * k * Math.sin(a)); };
   };
   const brazo = sg => tubo([V(sg * 0.118, 1.452, 0.022), V(sg * 0.193, 1.43, 0.022), V(sg * 0.27, 1.342, 0.019), V(sg * 0.364, 1.237, 0.02), V(sg * 0.432, 1.172, 0.116), V(sg * 0.494, 1.113, 0.204)],
-    [[0, 0.062, 0.07], [0.2, 0.089, 0.094], [0.4, 0.083, 0.086], [0.62, 0.078, 0.079], [0.84, 0.068, 0.068], [0.97, 0.06, 0.06], [1, 0.057, 0.057]], V(0, 0, 1),
-    (u, v, a) => { const co = Math.exp(-(((v - 0.61) / 0.13) ** 2)); const pa = sm(0.3, 0.62, fb(Math.cos(a) * 1.3 + S * 5 + sg, Math.sin(a) * 1.3 + v * 7)); return (0.0012 + 0.0062 * co) * pa * Math.sin(v * (40 + 5 * S) + 2.6 * Math.sin(a + S + sg) + 1.2 * Math.sin(2 * a)) * sm(0.1, 0.25, v) * (1 - sm(0.9, 0.96, v)) + 0.02 * sm(0.02, 0.24, v) * (fb(Math.cos(a) * 1.5 + sg * 3 + S, Math.sin(a) * 1.5 + v * 10) - 0.5) + 0.008 * (fb(Math.cos(a) * 3 + S, Math.sin(a) * 3 + v * 24) - 0.5); });
+    [[0, 0.046, 0.050], [0.2, 0.089, 0.094], [0.4, 0.083, 0.086], [0.62, 0.078, 0.079], [0.84, 0.068, 0.068], [0.97, 0.06, 0.06], [1, 0.057, 0.057]], V(0, 0, 1),
+    (u, v, a) => { const li = 1 - 0.8 * Math.max(sm(0.30, 0.335, v) * (1 - sm(0.415, 0.45, v)), sm(0.76, 0.795, v) * (1 - sm(0.875, 0.91, v))); const co = Math.exp(-(((v - 0.61) / 0.13) ** 2)); const pa = sm(0.3, 0.62, fb(Math.cos(a) * 1.3 + S * 5 + sg, Math.sin(a) * 1.3 + v * 7)); return li * ((0.0012 + 0.0062 * co) * pa * Math.sin(v * (40 + 5 * S) + 2.6 * Math.sin(a + S + sg) + 1.2 * Math.sin(2 * a)) * sm(0.1, 0.25, v) * (1 - sm(0.9, 0.96, v)) + 0.02 * sm(0.02, 0.24, v) * (fb(Math.cos(a) * 1.5 + sg * 3 + S, Math.sin(a) * 1.5 + v * 10) - 0.5) + 0.008 * (fb(Math.cos(a) * 3 + S, Math.sin(a) * 3 + v * 24) - 0.5)); });
   const pierna = sg => tubo([V(sg * 0.104, 0.95, 0.012), V(sg * 0.114, 0.8, 0.036), V(sg * 0.133, 0.64, 0.036), V(sg * 0.153, 0.52, 0.03), V(sg * 0.178, 0.36, 0.004), V(sg * 0.192, 0.2, 0.006), V(sg * 0.2, 0.085, 0.014)],
     [[0, 0.104, 0.128], [0.2, 0.108, 0.124], [0.38, 0.1, 0.112], [0.52, 0.094, 0.102], [0.7, 0.092, 0.098], [0.88, 0.096, 0.104], [1, 0.104, 0.116]], V(0, 0, 1),
     (u, v, a) => { const ro = Math.exp(-(((v - 0.5) / 0.09) ** 2)), ab = sm(0.72, 0.96, v); const pa = sm(0.3, 0.62, fb(Math.cos(a) * 1.3 + S * 3 + sg, Math.sin(a) * 1.3 + v * 8)); return (0.001 + 0.005 * ro + 0.008 * ab) * pa * Math.sin(v * (38 + 4 * S) + 2.4 * Math.sin(a + 2 * S + sg) + 1.1 * Math.sin(2 * a + S)) + 0.024 * (fb(Math.cos(a) * 1.4 + sg * 2 + S, Math.sin(a) * 1.4 + v * 7) - 0.5) + 0.009 * (fb(Math.cos(a) * 3 + S, Math.sin(a) * 3 + v * 22) - 0.5); });
@@ -131,7 +147,7 @@ export function vestir(P, o = {}) {
   T.poner(torso, [0, 1], [0, 1], 132, 92, { peso: wT, color: cT, uv: uvT, girar: true });
   T.poner((u, v) => { const p = torso(u, Math.max(0, v)); return p; }, [0, 1], [0, 0.03], 96, 2, { off: 0.004, peso: wT, color: cO, uv: uvT, girar: true });      // dobladillo
   // banda completa: amarillo con la plata en medio, alrededor de cualquier superficie
-  const banda = (f, v0, v1, nu, peso, girar, u0 = 0, u1 = 1, nv = 4) => { const m = (v0 + v1) / 2, h = (v1 - v0) * 0.19; A.poner(f, [u0, u1], [v0, v1], nu, nv, { off: (a, b) => 0.008 - 0.005 * sm(0.8, 1, Math.abs(b - 0.5) * 2), peso, color: cA, girar }); PL.poner(f, [u0, u1], [m - h, m + h], nu, nv >> 1, { off: 0.01, peso: nv > 4 ? (p, a, b) => peso(p, a, (mx(m - h, m + h, b) - v0) / (v1 - v0)) : peso, color: cS, girar }); };
+  const banda = (f, v0, v1, nu, peso, girar, u0 = 0, u1 = 1, nv = 4) => { const m = (v0 + v1) / 2, h = (v1 - v0) * 0.19; A.poner(f, [u0, u1], [v0, v1], nu, nv, { off: (a, b) => 0.008 - 0.005 * sm(0.8, 1, Math.abs(b - 0.5) * 2), peso, color: cA, girar, cs: (a, b) => [Math.min(b, 1 - b) * 0.062 + 0.0022, a * 0.5] }); PL.poner(f, [u0, u1], [m - h, m + h], nu, nv >> 1, { off: 0.0105, peso: nv > 4 ? (p, a, b) => peso(p, a, (mx(m - h, m + h, b) - v0) / (v1 - v0)) : peso, color: cS, girar }); };
   banda(torso, yv(1.165), yv(1.235), 96, wT, true); banda(torso, yv(0.735), yv(0.805), 96, wT, true);
   // cierre delantero con solapa, y bolsillos con su tapeta en el faldón
   T.poner(torso, [0.234, 0.28], [0.005, yv(1.555)], 8, 92, { off: (a, b) => bis(a, b, 0.0048, 0.16, 0.004), peso: wT, color: cT, uv: uvT, girar: true });
@@ -140,8 +156,14 @@ export function vestir(P, o = {}) {
     T.poner(torso, [uu - 0.004, uu + 0.084], [yv(0.925), yv(0.98)], 12, 5, { off: (a, b) => bis(a, b, 0.023, 0.08, 0.14), peso: wT, color: cT, uv: uvT, girar: true });
   }
   // cuello subido, algo abierto por delante
-  { const f = (u, v) => { const a = u * TAU, d = Math.sin(a), y = mx(1.515, 1.628 - 0.026 * sm(0.55, 1, d) - 0.05 * sm(0.1, 0.9, -d), v), r = mx(0.108, 0.094, v) + 0.024 * (1 - sm(-0.05, 0.42, v)) + 0.003 * Math.sin(a * 5 + S); return V(r * 0.98 * Math.cos(a), y, 0.026 + r * 0.9 * Math.sin(a) + 0.012 * sm(0.4, 1, d)).multiplyScalar(k); };
-    T.poner(f, [0, 1], [0, 1], 60, 12, { peso: wT, color: cT, uv: [9, 1.6], girar: true }); T.poner(f, [0, 1], [0.86, 1], 48, 2, { off: 0.004, peso: wT, color: cO, uv: [9, 1.6], girar: true }); }
+  // dos telas con su canto redondo (8 mm), cierra montando un lado sobre otro y lleva la solapa del velcro
+  { const A0 = 1.28, VU = TAU + 0.42, LC = 0.66, gr = 0.0085, wC = (p, a, b) => { const y = p.y / k, w = 0.34 * sm(1.545, 1.63, y); return W.reparte('spine01', 'neck01', w); };
+    const eje = (s, y, dr) => { const a = A0 + s * VU, d = Math.sin(a), q = cl((y - 1.505) / 0.085), mon = 0.010 * sm(0.80, 0.96, s) - 0.002, r = mx(0.110, 0.098, q) + mx(0.022, 0.004, sm(0.2, 0.8, d)) * (1 - sm(-0.1, 0.4, q)) + 0.012 * sm(0.3, 1, d) * sm(0.3, 1, q) + 0.0035 * Math.sin(a * 4 + S + q * 1.6) * sm(0, 0.5, q) + 0.0030 * Math.sin(a * 9 + 2.2 * q + S) * (1 - 0.5 * q) - 0.004 * Math.sin(q * 5.2 + a) * sm(0.1, 0.4, q) + mon + dr; return V(r * 0.99 * Math.cos(a), y, 0.026 + r * 0.92 * Math.sin(a) + 0.013 * sm(0.4, 1, d) * sm(0.1, 0.6, q)); };
+    const alto = s => { const a = A0 + s * VU, d = Math.sin(a), e = Math.min(s, 1 - s) * LC, R = 0.022, x = cl(1 - e / R); return 1.592 - 0.026 * sm(0.2, 1, d) + 0.006 * sm(0.1, 0.9, -d) + 0.0025 * Math.sin(a * 3 + 1) - R * (1 - Math.sqrt(1 - x * x)); };
+    const f = (s, v) => { const h = alto(s), q = v * 26; let y, dr; if (q <= 14) { y = mx(1.485, h - gr / 2, q / 14); dr = gr / 2; } else if (q <= 20) { const w = (q - 14) / 6 * Math.PI; y = h - gr / 2 + gr / 2 * Math.sin(w); dr = gr / 2 * Math.cos(w); } else { y = mx(h - gr / 2, h - 0.06, (q - 20) / 6); dr = -gr / 2; } return eje(s, y, dr).multiplyScalar(k); };
+    T.poner(f, [0, 1], [0, 1], 72, 26, { peso: wC, color: cT, uv: [10, 2.6], girar: true, cs: (a, b) => [Math.min(b < 14 / 26 ? (1 - b * 26 / 14) * 0.115 + 0.004 : 0.004, Math.min(a, 1 - a) * LC), Math.min(a, 1 - a) * LC < 0.011 ? b * 0.24 : a * LC] });
+    for (const [s0, s1, dr0] of [[0, 0.001, 0], [0.999, 1, 0]]) T.poner((u, v) => { const s = s0 ? 1 : 0, y = mx(1.485, alto(s) - gr / 2, v); return eje(s, y, mx(-gr / 2, gr / 2, s0 ? 1 - u : u)).multiplyScalar(k); }, [0, 1], [0, 1], 2, 8, { peso: wC, color: cO, uv: [0.2, 1.6], girar: true });      // los cantos de los extremos
+    PA.poner((u, v) => { const s = mx(0.868, 1.018, u), y = mx(1.518, 1.553, v), e = Math.min(u, 1 - u) * 0.10, x = cl(1 - e / 0.010), c = 0.010 * (1 - Math.sqrt(1 - x * x)), b = Math.min(1, sm(0, 0.10, Math.min(u, 1 - u) * 1.0) * sm(0, 0.16, Math.min(v, 1 - v))); return eje(Math.min(s, 1.0), mx(y, 1.5355, c / 0.03), gr / 2 + 0.0055 * b - 0.001).addScaledVector(V(-1, 0, 0), Math.max(0, s - 1) * 0.62).multiplyScalar(k); }, [0, 1], [0, 1], 20, 10, { peso: wC, color: cO, uv: [1.6, 0.6], girar: true, cs: (a, b) => [Math.min(Math.min(a, 1 - a) * 0.10, Math.min(b, 1 - b) * 0.036), Math.min(b, 1 - b) * 0.036 < Math.min(a, 1 - a) * 0.10 ? a * 0.1 : b * 0.036] }); }
 
   for (const sg of [1, -1]) {
     const fB0 = brazo(sg), wB0 = p => W.brazo(p, sg), NT = 90, TW = Array.from({ length: NT + 1 }, (_, j) => { const m = new Map(); for (let q = 0; q < 16; q++) for (const [h, w] of wB0(fB0(q / 16, j / NT))) m.set(h, (m.get(h) || 0) + w / 16); return m; });
@@ -149,10 +171,10 @@ export function vestir(P, o = {}) {
     const cuatro = m => { const e = [...m.entries()].sort((a, b) => b[1] - a[1]).slice(0, 4); while (e.length < 4) e.push([0, 0]); const t = e.reduce((a, b) => a + b[1], 0) || 1; return e.map(([h, w]) => [h, w / t]); };
     const wV = (v0, v1) => (p, a, b) => { const v = cl(mx(v0, v1, b)), x = v * NT, j = Math.min(NT - 1, Math.floor(x)), f = x - j, k0 = sm(0.2, 0.42, v), m = new Map(); const mete = (L, w) => { if (w > 0) for (const [h, y] of L) m.set(h, (m.get(h) || 0) + y * w); }; mete(TW[j], k0 * (1 - f)); mete(TW[j + 1], k0 * f); if (k0 < 1) mete(wB0(p), 1 - k0); return cuatro(m); };
     const wP = p => W.pierna(p, sg), fB = fB0, fP = pierna(sg), gB = true, gP = true, uB = [9, 11], uP = [11, 15];
-    T.poner(fB, [0, 1], [0, 1], 72, 120, { peso: wV(0, 1), color: cT, uv: uB, girar: gB });
-    T.poner(fB, [0, 1], [0.925, 0.998], 72, 4, { off: (a, b) => bis(0.5, b, 0.007, 0.1, 0.2), peso: wV(0.925, 0.998), color: cO, uv: uB, girar: gB });                 // puño
-    T.poner(fB, [0.52, 0.98], [0.54, 0.7], 34, 20, { off: (a, b) => bis(a, b, 0.006), peso: wV(0.54, 0.7), color: cO, uv: uB, girar: gB });                         // codera
-    banda(fB, 0.335, 0.415, 72, wV(0.335, 0.415), gB, 0, 1, 10); banda(fB, 0.795, 0.875, 72, wV(0.795, 0.875), gB, 0, 1, 10);
+    T.poner(fB, [0, 1], [0, 1], 56, 96, { peso: wV(0, 1), color: cT, uv: uB, girar: gB });
+    PA.poner(fB, [0, 1], [0.925, 0.998], 56, 6, { cs: (a, b) => [Math.min(b, 1 - b) * 0.044, a * 0.38], off: (a, b) => bis(0.5, b, 0.007, 0.1, 0.2), peso: wV(0.925, 0.998), color: cO, uv: uB, girar: gB });                 // puño
+    PA.poner(fB, [0.52, 0.98], [0.54, 0.7], 26, 18, { cs: (a, b) => [Math.min(b * 0.1, (1 - b) * 0.1, a * 0.22, (1 - a) * 0.22), Math.abs(b - 0.5) > 0.38 ? a * 0.22 : b * 0.1], off: (a, b) => bis(a, b, 0.006), peso: wV(0.54, 0.7), color: cO, uv: uB, girar: gB });                         // codera
+    banda(fB, 0.335, 0.415, 64, wV(0.335, 0.415), gB, 0, 1, 6); banda(fB, 0.795, 0.875, 64, wV(0.795, 0.875), gB, 0, 1, 6);
     T.poner(fP, [0, 1], [0, 1], 48, 74, { peso: wP, color: cP, uv: uP, girar: gP });
     T.poner(fP, [0, 1], [0.965, 0.999], 48, 2, { off: 0.004, peso: wP, color: cO, uv: uP, girar: gP });                                                 // bajo
     N.poner(fP, [0.13, 0.37], [0.42, 0.6], 14, 12, { off: (a, b) => bis(a, b, 0.012, 0.16, 0.14), peso: wP, color: cR, uv: uP, girar: gP });            // rodillera
@@ -171,13 +193,23 @@ export function vestir(P, o = {}) {
       const dentro = (x, y, z) => { if (y > 1.525 && y < 1.6 && Math.hypot(x, (z - 0.026) / 0.92) < 0.108) return true; if (y < 1.56) { const [w] = tab(TT, y); if (Math.abs(x) < w && z < zt(x, y, 1) && z > zt(x, y, -1)) return true; } for (const [a, b, ra] of [[[0.118, 1.452], [0.193, 1.43], 0.084], [[0.193, 1.43], [0.27, 1.342], 0.093]]) { const ux = b[0] - a[0], uy = b[1] - a[1], h = cl(((x - a[0]) * ux + (y - a[1]) * uy) / (ux * ux + uy * uy)); if (Math.hypot(x - a[0] - h * ux, y - a[1] - h * uy, z - 0.022) < mx(0.066, ra, h)) return true; } return false; };
       for (let j = 0; j <= NV; j++) { const v = j / NV, F = []; for (let i = 0; i <= NX; i++) { const x = xs(v) + (i / NX - 0.5) * 0.047; if (v < 0.42) { const y = mx(1.05, YC, v / 0.42); F.push([y, zt(x, y, 1)]); } else if (v > 0.9) { const y = mx(YC, 1.3, (v - 0.9) / 0.1); F.push([y, zt(x, y, -1)]); } else { const th = (v - 0.42) / 0.48 * Math.PI, c = Math.cos(th), s = Math.sin(th); let R0 = 0.05; for (let q = 0.05; q < 0.3; q += 0.004) if (dentro(x, YC + q * s, ZC + q * c)) R0 = q; F.push([YC + R0 * s, ZC + R0 * c]); } } TB.push(F); }
       for (let it = 0; it < 5; it++) for (let j = 1; j < NV; j++) for (let i = 0; i <= NX; i++) for (const c of [0, 1]) TB[j][i][c] = TB[j][i][c] * 0.5 + 0.25 * (TB[j - 1][i][c] + TB[j + 1][i][c]);
-      const f = (u, v) => { const vv = cl(v), q = vv * NV, j = Math.min(NV - 1, Math.floor(q)), g = q - j, w = cl(u, -0.05, 1.05) * NX, i = Math.min(NX - 1, Math.max(0, Math.floor(w))), h = w - i, b = c => mx(mx(TB[j][i][c], TB[j][i + 1][c], h), mx(TB[j + 1][i][c], TB[j + 1][i + 1][c], h), g); return V(sg * (xs(vv) + (u - 0.5) * 0.047), b(0), mx(b(1), -0.158, sm(0.74, 0.97, vv))).multiplyScalar(k); };
-      N.poner(f, [0, 1], [0, 1], 6, 60, { off: (a, b) => 0.0165 + 0.016 * sm(0.3, 0.45, b) * (1 - sm(0.8, 0.92, b)) - 0.004 * (1 - sm(0, 0.2, a) * sm(0, 0.2, 1 - a)), peso: wT, color: cN, uv: [1.2, 12], girar: sg < 0 });
-      PL.poner(f, [0.36, 0.64], [0.1, 0.34], 2, 14, { off: 0.0182, peso: wT, color: cS, girar: sg < 0 }); PL.poner(f, [-0.04, 1.04], [0.06, 0.085], 3, 2, { off: 0.0205, peso: wT, color: cS, girar: sg < 0 });
+      const AN = 0.056, base = (u, v) => { const vv = cl(v), q = vv * NV, j = Math.min(NV - 1, Math.floor(q)), g = q - j, w = cl(u) * NX, i = Math.min(NX - 1, Math.max(0, Math.floor(w))), h = w - i, b = c => mx(mx(TB[j][i][c], TB[j][i + 1][c], h), mx(TB[j + 1][i][c], TB[j + 1][i + 1][c], h), g); const w8 = sm(0.77, 0.87, vv); return V(sg * (xs(vv) - 0.034 * w8 + (u - 0.5) * AN), b(0), mx(b(1), -0.164, w8)); };
+      // correa acolchada: 5,6 cm de ancho y 1,4 de grueso, con los cantos redondos; la normal de cada fila es la misma en todo el ancho (no se arruga)
+      const nor = v => { const a = base(0.5, Math.max(0, v - 0.012)), b = base(0.5, Math.min(1, v + 0.012)), t = b.sub(a), n = V(1, 0, 0).cross(t).normalize(); return n; };
+      const f = (u, v, h0 = 0, gr = 0.014) => { const w = u * 2 - 1, ca = Math.pow(Math.max(0, 1 - Math.pow(Math.min(1, Math.abs(w)), 5)), 0.5), c = base(0.5, v), l = base(cl(u), v), p = V(l.x, mx(c.y, l.y, 0.75), mx(c.z, l.z, 0.75)), n = nor(v); return p.addScaledVector(n, 0.004 + 0.009 * sm(0.3, 0.45, v) * (1 - sm(0.8, 0.95, v)) + gr * ca + h0).multiplyScalar(k); };
+      // pesos por filas, suavizados a lo largo: la correa va entera, no cada vértice por su lado
+      const FW = Array.from({ length: NV + 1 }, (_, j) => { const m = new Map(); for (const u of [0.1, 0.5, 0.9]) for (const [h, w] of wT(f(u, j / NV))) m.set(h, (m.get(h) || 0) + w / 3); return m; });
+      for (let it = 0; it < 10; it++) { const C0 = FW.map(m => new Map(m)); for (let j = 1; j < NV; j++) { const m = new Map(); for (const [q, w] of [[j - 1, 0.25], [j, 0.5], [j + 1, 0.25]]) for (const [h, x] of C0[q]) m.set(h, (m.get(h) || 0) + x * w); FW[j] = m; } }
+      const wF = (v0, v1) => (p, a, b) => { const e = [...FW[Math.round(cl(mx(v0, v1, b)) * NV)].entries()].sort((x, y) => y[1] - x[1]).slice(0, 4); while (e.length < 4) e.push([0, 0]); const t = e.reduce((x, y) => x + y[1], 0) || 1; return e.map(([h, w]) => [h, w / t]); }, LG = 0.95;
+      const iq = sg > 0 ? 0 : 1; (CO.filas ||= [])[iq] = []; (CO.verts ||= [])[iq] = [];
+      const tira = (u0, u1, v0, v1, nu, nv, h0, gr, col, D, cs) => { const b0 = D.p.length / 3; for (let j = 0; j <= nv; j++) { const vv = mx(v0, v1, j / nv), n = nor(vv); if (nv === NV) CO.filas[iq].push([b0 + j * (nu + 1)]); for (let i = 0; i <= nu; i++) CO.verts[iq].push([b0 + j * (nu + 1) + i, vv, n]); } D.poner((u, v) => f(u, v, h0, gr), [u0, u1], [v0, v1], nu, nv, { peso: wF(v0, v1), color: col, uv: [0.9, 15], girar: sg < 0, cs }); };
+      tira(0, 1, 0, 0.865, 14, NV, 0, 0.014, cN, CO, (a, b) => [Math.min(a, 1 - a) * AN, b * LG]);
+      tira(0.30, 0.70, 0.08, 0.36, 4, 18, 0.0025, 0.014, plano(0.42, 0.43, 0.45), CO, (a, b) => [Math.min(a, 1 - a) * 0.022 + 0.002, b * 0.26]);      // tira reflectante cosida, solo en el pecho
+      tira(-0.02, 1.02, 0.045, 0.072, 14, 2, 0.004, 0.014, plano(0.06, 0.06, 0.065), CO, null);                                                          // pasacintas
     }
     const G = new THREE.Group(), s3 = P.rest.spine03.h, pon = (g, m, x, y, z, rx = 0, ry = 0, rz = 0) => { const q = new THREE.Mesh(g, m); q.position.set(x * k, y * k, z * k).sub(s3); q.rotation.set(rx, ry, rz); q.castShadow = q.receiveShadow = true; G.add(q); return q; };
     const forma = new THREE.Shape(); { const w = 0.135, h = 0.27, c = 0.05; forma.moveTo(-w + c, -h); forma.lineTo(w - c, -h); forma.quadraticCurveTo(w, -h, w, -h + c); forma.quadraticCurveTo(w * 0.78, 0, w * 0.92, h - c); forma.quadraticCurveTo(w * 0.9, h, w * 0.62, h); forma.lineTo(-w * 0.62, h); forma.quadraticCurveTo(-w * 0.9, h, -w * 0.92, h - c); forma.quadraticCurveTo(-w * 0.78, 0, -w, -h + c); forma.quadraticCurveTo(-w, -h, -w + c, -h); }
-    pon(new THREE.ExtrudeGeometry(forma, { depth: 0.018, bevelEnabled: true, bevelSize: 0.006, bevelThickness: 0.006, bevelSegments: 2, curveSegments: 10 }), M.goma, 0, 1.2, -0.168);
+    pon(new THREE.ExtrudeGeometry(forma, { depth: 0.018, bevelEnabled: true, bevelSize: 0.006, bevelThickness: 0.006, bevelSegments: 2, curveSegments: 10 }), M.placa, 0, 1.2, -0.168);
     const zb = -0.262; pon(new THREE.CapsuleGeometry(0.079, 0.4, 10, 32), M.botella, 0, 1.24, zb, 0.02);
     pon(new THREE.CylinderGeometry(0.0802, 0.0802, 0.05, 36, 1, true), M.ama2 || (M.ama2 = new THREE.MeshStandardMaterial({ color: 0xc9d410, roughness: 0.55 })), 0, 1.4, zb, 0.02); pon(new THREE.CylinderGeometry(0.0806, 0.0806, 0.018, 36, 1, true), M.metal, 0, 1.4, zb, 0.02);
     pon(new THREE.CylinderGeometry(0.0835, 0.0835, 0.036, 36, 1, true), M.goma, 0, 1.2, zb, 0.02); pon(new THREE.BoxGeometry(0.05, 0.05, 0.05), M.metal, 0.075, 1.2, zb + 0.05);                   // cincha y hebilla
@@ -200,7 +232,11 @@ export function vestir(P, o = {}) {
     for (const [a, b] of [[0.2, 0.4], [0.6, 0.8]]) { const bd = (y0b, y1b) => (u, v) => sh(u * TAU, mx(y0b, y1b, v), 0); mete(gm(bd(-0.006, 0.026), 18, 2, [a, b], [0, 1], 0.0024, false), M.ama3 || (M.ama3 = new THREE.MeshStandardMaterial({ color: 0xd8e010, roughness: 0.5, side: THREE.DoubleSide }))); mete(gm(bd(0.004, 0.016), 18, 2, [a, b], [0, 1], 0.0036, false), M.plataC || (M.plataC = new THREE.MeshStandardMaterial({ color: 0xc4c8ce, roughness: 0.35, metalness: 0.4 }))); }
     for (const s of [1, -1]) { const d = mete(new THREE.CylinderGeometry(0.026, 0.03, 0.014, 24), M.goma); d.rotation.z = s * Math.PI / -2; d.position.add(V(s * 0.140, -0.012, 0.012)); const e = mete(new THREE.CylinderGeometry(0.012, 0.012, 0.012, 16), M.metal); e.rotation.z = Math.PI / 2; e.position.add(V(s * 0.1435, -0.012, 0.012)); }
     { const Ca = C0.clone().add(hh), wN = (p, a, b) => W.reparte('head', 'spine01', 0.8 * sm(0.1, 1, b));      // cubrenucas: arriba va con el casco y abajo se queda en los hombros
-      T.poner((u, v) => { const f = mx(0.262, 0.738, u) * TAU, q = conc(f / TAU, 0.97), vv = cl(v); return V(q.x * (0.96 + 0.26 * vv * vv), q.y - 0.108 * v, q.z * (0.98 + 0.16 * vv) - 0.006 * vv * Math.sin(f * 11)).add(Ca); }, [0, 1], [0, 1], 44, 8, { peso: wN, color: () => [0.02, 0.021, 0.024], uv: [6, 1.4], girar: true }); }
+      // tela blanda: cuelga del ribete, hace pliegues y se apoya en los hombros; las esquinas de delante, redondas y cortas (van con el casco)
+      const lar = u => 0.034 + 0.120 * Math.pow(Math.max(0, 1 - Math.pow(Math.abs(u * 2 - 1), 1.5)), 0.9), nu = (u, v) => { const f = mx(0.235, 0.765, u) * TAU, q = conc(f / TAU, 0.97), vv = cl(v, -0.01, 1.01), ld = Math.abs(Math.sin(f)), L = lar(u) * vv, on = 0.010 * sm(0.1, 1, vv) * Math.sin(f * 9 + 0.8 * Math.sin(f * 3) + S), p = V(q.x * (0.965 + 0.13 * vv * ld), q.y - L, q.z * (0.965 - 0.05 * vv)); p.x += Math.sin(f) * on; p.z += Math.cos(f) * on; p.add(Ca); const ys = 1.512 * k - 0.35 * Math.max(0, Math.abs(p.x) - 0.10), hun = ys - p.y; if (hun > -0.02) { const z = hun + 0.02, d = z * z / (z + 0.02); p.y += d; p.x += Math.sign(p.x) * d * 0.7 * ld; } return p; };
+      const wM = (p, a, b) => W.reparte('head', 'spine01', 0.62 * sm(0.15, 1, b) * (1 - Math.pow(Math.abs(a * 2 - 1), 3)));
+      NU.poner(nu, [0, 1], [0, 1], 56, 14, { peso: wM, color: () => [0.030, 0.031, 0.034], uv: [8, 2.2], girar: true, cs: (a, b) => [(1 - b) * lar(a), a * 0.5] });
+      NU.poner(nu, [0, 1], [0.90, 1], 56, 2, { off: 0.0022, peso: (p, a, b) => wM(p, a, 0.90 + 0.1 * b), color: () => [0.036, 0.037, 0.040], uv: [8, 2.2], girar: true, cs: (a, b) => [(1 - b) * 0.1 * lar(a), a * 0.5] }); }
     K.position.set(0, 0, 0); P.pegar(K, 'head', V(0, 0, 0));
 
     // ------------------------------------------------------------ máscara de la ERA: lente panorámica, marco de goma y pulmoautomático
@@ -227,10 +263,18 @@ export function vestir(P, o = {}) {
         const aP = v => v.clone().sub(c0).multiplyScalar(0.96).applyEuler(GI).add(Pm), b1 = aP(boca.clone().add(V(0.028, 0, 0.004)));
         const tubo2 = (q, r, n, col) => { const C = new THREE.CatmullRomCurve3(q, false, 'centripetal', 0.5), t0 = C.computeFrenetFrames(n), f = (u, v) => { const x = cl(v) * n, i = Math.min(n - 1, Math.floor(x)), g = x - i, c = C.getPointAt(cl(v)), nn = t0.normals[i].clone().lerp(t0.normals[i + 1], g), bb = t0.binormals[i].clone().lerp(t0.binormals[i + 1], g); return c.addScaledVector(nn, r * Math.cos(u * TAU)).addScaledVector(bb, r * Math.sin(u * TAU)); }; N.poner(f, [0, 1], [0, 1], 10, n, { peso: wT, color: col, uv: [1, 8] }); };
         tubo2([b1, b1.clone().add(V(0.05, -0.025, 0.004)), V(0.115, 1.16, zt(0.115, 1.16, 1) + 0.05).multiplyScalar(k), V(0.17, 1.1, zt(0.17, 1.1, 1) + 0.026).multiplyScalar(k), V(0.225, 1.075, 0.09).multiplyScalar(k), V(0.243, 1.065, 0.0).multiplyScalar(k), V(0.2, 1.04, -0.11).multiplyScalar(k), V(0.09, 1.02, -0.165).multiplyScalar(k)], 0.0105, 80, cN);
-        for (const sg of [1, -1]) tubo2([aP(c0.clone().add(V(sg * 0.066, 0.02, 0.02))), V(sg * 0.082, 1.4, zt(0.082, 1.4, 1) + 0.014).multiplyScalar(k), V(sg * 0.098, 1.49, zt(0.098, 1.49, 1) + 0.012).multiplyScalar(k), V(sg * 0.112, 1.532, 0.03).multiplyScalar(k)], 0.0045, 30, cN);
+        for (const sg of [1, -1]) tubo2([aP(c0.clone().add(V(sg * 0.066, 0.02, 0.02))), V(sg * 0.088, 1.335, zt(0.088, 1.335, 1) + 0.030).multiplyScalar(k), V(sg * 0.108, 1.352, zt(0.108, 1.352, 1) + 0.026).multiplyScalar(k), V(sg * 0.122, 1.352, zt(0.122, 1.352, 1) + 0.012).multiplyScalar(k)], 0.0045, 30, cN);
       }
     }
   }
-  const r = [T.malla(P, M.tela), A.malla(P, M.ama), PL.malla(P, M.plata), N.malla(P, M.negro)];
-  P.traje = r; return P;
+  const mCO = CO.malla(P, M.correa), mT = T.malla(P, M.tela);
+  // la correa se apoya en la tela: en cada postura de referencia se mide, fila a fila, cuánto le falta o le sobra, y se corrige en reposo. Se llama una vez, con las posturas ya puestas
+  P.ajustaCorreas = posturas => { if (!CO.filas) return; const v = V(0, 0, 0), sube = CO.filas.map(F => new Float32Array(F.length).fill(-1)), pt = (m, i) => { m.getVertexPosition(i, v); return v.clone(); };
+    for (const pon of posturas) { pon(); P.G.updateMatrixWorld(true); mT.skeleton.update(); const n = mT.geometry.attributes.position.count, X = []; for (let i = 0; i < n; i++) { const y = T.p[i * 3 + 1] / k, x = Math.abs(T.p[i * 3]) / k; if (y > 1.0 && y < 1.6 && x > 0.03 && x < 0.32) { const q = pt(mT, i); q.man = i >= 133 * 93; X.push(q); } }
+      CO.filas.forEach((F, q) => { const C = F.map(f => pt(mCO, f[0] + 7)), L = F.map(f => pt(mCO, f[0] + 12).sub(pt(mCO, f[0] + 2)).normalize()), sg = q ? -1 : 1; F.forEach((f, j) => { const t = C[Math.min(F.length - 1, j + 1)].clone().sub(C[Math.max(0, j - 1)]).normalize(), nn = t.clone().cross(L[j]).multiplyScalar(-sg).normalize(); let h = -1; for (const x of X) { if (x.man && (j < 0.4 * F.length || j > 0.8 * F.length)) continue; const d = x.clone().sub(C[j]), a = Math.abs(d.dot(L[j])), b = Math.abs(d.dot(t)); if (a < 0.03 && b < 0.013) { const e = d.dot(nn); if (e > -0.07 && e < (x.man ? 0.05 : 0.07)) h = Math.max(h, e); } } if (h > -0.9) sube[q][j] = Math.max(sube[q][j], h + 0.013); }); }); }
+    const A = mCO.geometry.attributes.position; CO.filas.forEach((F, q) => { let s = Array.from(sube[q], (x, j) => (x < -0.9 ? 0 : x) * (1 - sm(0.84, 0.93, j / F.length))); s = s.map((_, j) => Math.max(...s.slice(Math.max(0, j - 1), j + 2))); for (let it = 0; it < 6; it++) s = s.map((x, j) => 0.5 * x + 0.25 * (s[Math.max(0, j - 1)] + s[Math.min(s.length - 1, j + 1)])); P.dbgCorrea = P.dbgCorrea || []; P.dbgCorrea[q] = s.map(x => +(x * 1000).toFixed(0));
+      for (const [i, vv, n] of CO.verts[q]) { const x = vv / 0.865 * (F.length - 1), j = Math.min(F.length - 2, Math.floor(x)), h = mx(s[j], s[j + 1], x - j); A.setXYZ(i, CO.p[i * 3] + n.x * h, CO.p[i * 3 + 1] + n.y * h, CO.p[i * 3 + 2] + n.z * h); } });
+    A.needsUpdate = true; };
+  const r = [mT, A.malla(P, M.ama), PL.malla(P, M.plata), N.malla(P, M.negro), PA.malla(P, M.parche), mCO, NU.malla(P, M.nuca)];
+  P.traje = r; P.trajeFino = si => r.forEach(m => { const g = m.userData.geo[si ? 0 : 1]; if (m.geometry !== g) m.geometry = g; }); return P;
 }

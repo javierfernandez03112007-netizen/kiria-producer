@@ -34,7 +34,7 @@ export function makeEstado(T) {
     pulsa2: T.mantenlo + 0.02, sale2: T.ahora3 - 0.06,             // 6 · pulsa y no suelta · sale la orden entera
     llega2: T.no6 + 0.18, abre: T.no6 + 0.24, vuelve: Math.max(T.vuelve + 0.06, Math.min(T.no6 + 0.70, T.agua3 - 0.30)),   // la oye entera · sube la palanca · revienta el chorro
     alza: T.semiduplex, repite: T.repetidor + 0.10,                // 7 · la voz vuela al cerro · el repetidor la reparte
-    tono: T.pulsas - 0.05, llave: T.subtonos + 0.05, gira: T.llave - 0.02, abierto: T.abre - 0.02,   // 8 · la onda fina · toma forma de llave · gira · se abre
+    tono: T.pulsas - 0.05, llave: T.subtonos + 0.05, gira: T.llave - 0.02, abierto: T.abre - 0.12,   // 8 · la onda fina · toma forma de llave · gira · se abre
     duda1: T.pulso - 0.04, duda2: T.solto - 0.04,                  // 9
     lona: T.elite - 0.12, precio: T.precio - 0.03,                 // 10
     casa: T.mandaselo,                                             // 11 · el dron vuelve a casa

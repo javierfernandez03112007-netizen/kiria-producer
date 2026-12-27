@@ -1,0 +1,517 @@
+[
+ {
+  "w": "Le",
+  "start": 0.08,
+  "end": 0.24
+ },
+ {
+  "w": "cortan",
+  "start": 0.24,
+  "end": 0.56
+ },
+ {
+  "w": "el",
+  "start": 0.56,
+  "end": 0.64
+ },
+ {
+  "w": "agua",
+  "start": 0.64,
+  "end": 0.88
+ },
+ {
+  "w": "a",
+  "start": 0.88,
+  "end": 0.96
+ },
+ {
+  "w": "este",
+  "start": 0.96,
+  "end": 1.12
+ },
+ {
+  "w": "bombero",
+  "start": 1.12,
+  "end": 1.6
+ },
+ {
+  "w": "justo",
+  "start": 1.6,
+  "end": 1.84
+ },
+ {
+  "w": "cuando",
+  "start": 1.84,
+  "end": 2.08
+ },
+ {
+  "w": "gritan",
+  "start": 2.08,
+  "end": 2.56
+ },
+ {
+  "w": "que",
+  "start": 2.56,
+  "end": 2.72
+ },
+ {
+  "w": "no.",
+  "start": 2.72,
+  "end": 3.2
+ },
+ {
+  "w": "Le",
+  "start": 3.2,
+  "end": 3.36
+ },
+ {
+  "w": "preguntan,",
+  "start": 3.36,
+  "end": 3.84
+ },
+ {
+  "w": "¿Corto",
+  "start": 3.84,
+  "end": 4.4
+ },
+ {
+  "w": "el",
+  "start": 4.4,
+  "end": 4.48
+ },
+ {
+  "w": "agua?",
+  "start": 4.48,
+  "end": 4.88
+ },
+ {
+  "w": "Grita,",
+  "start": 4.88,
+  "end": 5.44
+ },
+ {
+  "w": "¡ahora",
+  "start": 5.44,
+  "end": 5.92
+ },
+ {
+  "w": "no!",
+  "start": 5.92,
+  "end": 6.4
+ },
+ {
+  "w": "Y",
+  "start": 6.4,
+  "end": 6.56
+ },
+ {
+  "w": "abajo",
+  "start": 6.56,
+  "end": 6.96
+ },
+ {
+  "w": "oyen,",
+  "start": 6.96,
+  "end": 7.44
+ },
+ {
+  "w": "¡Ahora!",
+  "start": 7.44,
+  "end": 8.4
+ },
+ {
+  "w": "El",
+  "start": 8.4,
+  "end": 8.64
+ },
+ {
+  "w": "no",
+  "start": 8.64,
+  "end": 9.04
+ },
+ {
+  "w": "se",
+  "start": 9.04,
+  "end": 9.2
+ },
+ {
+  "w": "perdió",
+  "start": 9.2,
+  "end": 9.68
+ },
+ {
+  "w": "en",
+  "start": 9.68,
+  "end": 9.84
+ },
+ {
+  "w": "este",
+  "start": 9.84,
+  "end": 10.08
+ },
+ {
+  "w": "botón,",
+  "start": 10.08,
+  "end": 10.72
+ },
+ {
+  "w": "el",
+  "start": 10.72,
+  "end": 10.96
+ },
+ {
+  "w": "PTT.",
+  "start": 10.96,
+  "end": 11.76
+ },
+ {
+  "w": "Push",
+  "start": 11.76,
+  "end": 12.16
+ },
+ {
+  "w": "to",
+  "start": 12.16,
+  "end": 12.32
+ },
+ {
+  "w": "Talk,",
+  "start": 12.32,
+  "end": 12.88
+ },
+ {
+  "w": "pulsador",
+  "start": 12.88,
+  "end": 13.36
+ },
+ {
+  "w": "de",
+  "start": 13.36,
+  "end": 13.52
+ },
+ {
+  "w": "inicio",
+  "start": 13.52,
+  "end": 13.92
+ },
+ {
+  "w": "de",
+  "start": 13.92,
+  "end": 14.08
+ },
+ {
+  "w": "transmisión.",
+  "start": 14.08,
+  "end": 14.8
+ },
+ {
+  "w": "Sirve",
+  "start": 14.8,
+  "end": 15.28
+ },
+ {
+  "w": "para",
+  "start": 15.28,
+  "end": 15.44
+ },
+ {
+  "w": "comunicar.",
+  "start": 15.44,
+  "end": 16.16
+ },
+ {
+  "w": "Sin",
+  "start": 16.16,
+  "end": 16.4
+ },
+ {
+  "w": "pulsarlo,",
+  "start": 16.4,
+  "end": 17.04
+ },
+ {
+  "w": "tu",
+  "start": 17.04,
+  "end": 17.2
+ },
+ {
+  "w": "voz",
+  "start": 17.2,
+  "end": 17.52
+ },
+ {
+  "w": "no",
+  "start": 17.52,
+  "end": 17.68
+ },
+ {
+  "w": "sale.",
+  "start": 17.68,
+  "end": 18.24
+ },
+ {
+  "w": "Manténlo",
+  "start": 18.24,
+  "end": 18.88
+ },
+ {
+  "w": "pulsado",
+  "start": 18.88,
+  "end": 19.36
+ },
+ {
+  "w": "mientras",
+  "start": 19.36,
+  "end": 19.6
+ },
+ {
+  "w": "dure",
+  "start": 19.6,
+  "end": 20.0
+ },
+ {
+  "w": "la",
+  "start": 20.0,
+  "end": 20.08
+ },
+ {
+  "w": "transmisión.",
+  "start": 20.08,
+  "end": 20.64
+ },
+ {
+  "w": "¡Ahora",
+  "start": 20.64,
+  "end": 21.28
+ },
+ {
+  "w": "no!",
+  "start": 21.28,
+  "end": 21.84
+ },
+ {
+  "w": "Y",
+  "start": 21.84,
+  "end": 22.0
+ },
+ {
+  "w": "vuelve",
+  "start": 22.0,
+  "end": 22.4
+ },
+ {
+  "w": "el",
+  "start": 22.4,
+  "end": 22.56
+ },
+ {
+  "w": "agua.",
+  "start": 22.56,
+  "end": 23.12
+ },
+ {
+  "w": "En",
+  "start": 23.12,
+  "end": 23.28
+ },
+ {
+  "w": "Semiduplex,",
+  "start": 23.28,
+  "end": 24.16
+ },
+ {
+  "w": "tu",
+  "start": 24.16,
+  "end": 24.32
+ },
+ {
+  "w": "voz",
+  "start": 24.32,
+  "end": 24.56
+ },
+ {
+  "w": "pasa",
+  "start": 24.56,
+  "end": 24.8
+ },
+ {
+  "w": "por",
+  "start": 24.8,
+  "end": 24.96
+ },
+ {
+  "w": "un",
+  "start": 24.96,
+  "end": 25.04
+ },
+ {
+  "w": "repetidor.",
+  "start": 25.04,
+  "end": 25.76
+ },
+ {
+  "w": "Mientras",
+  "start": 25.76,
+  "end": 26.16
+ },
+ {
+  "w": "pulsas,",
+  "start": 26.16,
+  "end": 26.64
+ },
+ {
+  "w": "le",
+  "start": 26.64,
+  "end": 26.8
+ },
+ {
+  "w": "envías",
+  "start": 26.8,
+  "end": 27.2
+ },
+ {
+  "w": "los",
+  "start": 27.2,
+  "end": 27.36
+ },
+ {
+  "w": "subtonos,",
+  "start": 27.36,
+  "end": 28.08
+ },
+ {
+  "w": "la",
+  "start": 28.08,
+  "end": 28.24
+ },
+ {
+  "w": "llave",
+  "start": 28.24,
+  "end": 28.64
+ },
+ {
+  "w": "que",
+  "start": 28.64,
+  "end": 28.8
+ },
+ {
+  "w": "lo",
+  "start": 28.8,
+  "end": 28.88
+ },
+ {
+  "w": "abre.",
+  "start": 28.88,
+  "end": 29.36
+ },
+ {
+  "w": "Y",
+  "start": 29.36,
+  "end": 29.52
+ },
+ {
+  "w": "el",
+  "start": 29.52,
+  "end": 29.68
+ },
+ {
+  "w": "bombero",
+  "start": 29.68,
+  "end": 30.32
+ },
+ {
+  "w": "pulsó",
+  "start": 30.32,
+  "end": 30.8
+ },
+ {
+  "w": "tarde",
+  "start": 30.8,
+  "end": 31.2
+ },
+ {
+  "w": "o",
+  "start": 31.2,
+  "end": 31.36
+ },
+ {
+  "w": "soltó",
+  "start": 31.36,
+  "end": 31.84
+ },
+ {
+  "w": "pronto.",
+  "start": 31.84,
+  "end": 32.32
+ },
+ {
+  "w": "¡Comen!",
+  "start": 32.32,
+  "end": 33.28
+ },
+ {
+  "w": "Élite",
+  "start": 33.28,
+  "end": 33.84
+ },
+ {
+  "w": "Bomberos,",
+  "start": 33.84,
+  "end": 34.48
+ },
+ {
+  "w": "todo",
+  "start": 34.48,
+  "end": 34.72
+ },
+ {
+  "w": "el",
+  "start": 34.72,
+  "end": 34.8
+ },
+ {
+  "w": "temario",
+  "start": 34.8,
+  "end": 35.36
+ },
+ {
+  "w": "por",
+  "start": 35.36,
+  "end": 35.52
+ },
+ {
+  "w": "75",
+  "start": 35.52,
+  "end": 36.24
+ },
+ {
+  "w": "euros.",
+  "start": 36.24,
+  "end": 36.72
+ },
+ {
+  "w": "¡Mándaselo",
+  "start": 36.72,
+  "end": 37.44
+ },
+ {
+  "w": "a",
+  "start": 37.44,
+  "end": 37.52
+ },
+ {
+  "w": "quien",
+  "start": 37.52,
+  "end": 37.68
+ },
+ {
+  "w": "oposite",
+  "start": 37.68,
+  "end": 38.32
+ },
+ {
+  "w": "contigo!",
+  "start": 38.32,
+  "end": 38.766
+ }
+]

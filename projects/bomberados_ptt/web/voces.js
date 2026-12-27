@@ -153,7 +153,7 @@ export async function makeVoces(THREE, R, { scene, E, renderer, S, T, cam, M, SI
   let ult = null;
   function set(t, c) {
     c = c || cam; ult = t; const antes = t < TB.sale - 0.1, tras = t > T.y9 + 0.8; G.visible = !(antes || tras); if (!G.visible) return;
-    letras(t); golpe(t); AN.abre(); AR.abre(); cerca(t); recibido(t, TB.llega, 0.44, 0.62); recibido(t, TB.llega2, 2.2, 1.0);      // pequeños en el primero: no tapan al de la bomba, que es quien baja la palanca lejos(t, c); AN.cierra(); AR.cierra();
+    letras(t); golpe(t); AN.abre(); AR.abre(); cerca(t); recibido(t, TB.llega, 0.44, 0.62); recibido(t, TB.llega2, 0.9, 0.8); lejos(t, c); AN.cierra(); AR.cierra();      // recibido: pequeño y corto, no tapa al de la bomba, que es quien mueve la palanca
   }
   function donde(n, t) {
     if (n === 'ahora') return O1.toArray(); if (n === 'no') return (t < TB.golpe ? poseNO(t).c : V(SUELO.x, 0.2, SUELO.z)).toArray(); if (n === 'orden') return LET[4].position.toArray();

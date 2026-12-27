@@ -17,6 +17,8 @@ Cada vídeo vive en `projects/bomberados_<nombre>/` (mismo esquema que siempre: 
   https://elitebomberos.com/ — desde el 20 nov se abre desde aquí: lo que vende y promete está en `bomberados/WEB_ELITE.md`).
 - **Ojo (20 nov)**: la web no menciona ninguna «prueba gratis de 5 días» (Bomberados va incluido en los planes de 75 €/mes,
   390 €/semestre y 660 €/año, sin matrícula ni permanencia). CONFIRMAR con Adrián antes de seguir diciéndolo en los vídeos.
+- **Qué se vende al final de cada vídeo (Javi, 27 dic)**: Bomberados, no el temario de Élite, desde el siguiente al del PTT. Precio de las
+  fichas de Adrián: **11,90 €/mes**; su frase: «Que estudiar para bombero deje de ser una obligación y se convierta en tu mayor adicción».
 - Funciones conocidas: ruleta con los temarios; test; partidas en directo o en diferido contra otros opositores
   y contra una IA; una IA que, para una pregunta fallada, dice en qué manual y página está, la define y la compara
   con preguntas parecidas; **prueba gratis de 5 días**.

@@ -1,593 +1,593 @@
 [
  {
   "text": "¡Le cortan el agua a este bombero justo cuando grita que no!",
-  "start": 0.0,
-  "end": 4.14,
+  "start": 0.055,
+  "end": 2.724,
   "words": [
    {
     "w": "¡Le",
-    "start": 0.0,
-    "end": 0.222
+    "start": 0.055,
+    "end": 0.203
    },
    {
     "w": "cortan",
-    "start": 0.222,
-    "end": 0.628
+    "start": 0.203,
+    "end": 0.499
    },
    {
     "w": "el",
-    "start": 0.628,
-    "end": 0.85
+    "start": 0.499,
+    "end": 0.573
    },
    {
     "w": "agua",
-    "start": 0.85,
-    "end": 1.257
+    "start": 0.573,
+    "end": 0.794
    },
    {
     "w": "a",
-    "start": 1.257,
-    "end": 1.479
+    "start": 0.794,
+    "end": 0.868
    },
    {
     "w": "este",
-    "start": 1.479,
-    "end": 1.885
+    "start": 0.868,
+    "end": 1.016
    },
    {
     "w": "bombero",
-    "start": 1.885,
-    "end": 2.477
+    "start": 1.016,
+    "end": 1.459
    },
    {
     "w": "justo",
-    "start": 2.477,
-    "end": 2.883
+    "start": 1.459,
+    "end": 1.681
    },
    {
     "w": "cuando",
-    "start": 2.883,
-    "end": 3.29
+    "start": 1.681,
+    "end": 1.902
    },
    {
     "w": "grita",
-    "start": 3.29,
-    "end": 3.697
+    "start": 1.902,
+    "end": 2.346
    },
    {
     "w": "que",
-    "start": 3.697,
-    "end": 3.919
+    "start": 2.346,
+    "end": 2.493
    },
    {
     "w": "no!",
-    "start": 3.919,
-    "end": 4.14
+    "start": 2.493,
+    "end": 2.724
    }
   ]
  },
  {
   "text": "Le preguntan: «¿Corto el agua?» Grita: «¡Ahora no!» Y abajo oyen: «¡Ahora!»",
-  "start": 4.455,
-  "end": 8.316,
+  "start": 3.01,
+  "end": 7.443,
   "words": [
    {
     "w": "Le",
-    "start": 4.455,
-    "end": 4.614
+    "start": 3.01,
+    "end": 3.084
    },
    {
     "w": "preguntan:",
-    "start": 4.614,
-    "end": 5.015
+    "start": 3.084,
+    "end": 3.528
    },
    {
     "w": "«¿Corto",
-    "start": 5.181,
-    "end": 5.461
+    "start": 3.528,
+    "end": 4.045
    },
    {
     "w": "el",
-    "start": 5.461,
-    "end": 5.62
+    "start": 4.045,
+    "end": 4.119
    },
    {
     "w": "agua?»",
-    "start": 5.62,
-    "end": 5.9
+    "start": 4.119,
+    "end": 4.534
    },
    {
     "w": "Grita:",
-    "start": 5.9,
-    "end": 6.18
+    "start": 4.534,
+    "end": 5.005
    },
    {
     "w": "«¡Ahora",
-    "start": 6.346,
-    "end": 6.748
+    "start": 5.005,
+    "end": 5.448
    },
    {
     "w": "no!»",
-    "start": 6.748,
-    "end": 6.907
+    "start": 5.448,
+    "end": 6.012
    },
    {
     "w": "Y",
-    "start": 6.907,
-    "end": 7.065
+    "start": 6.012,
+    "end": 6.101
    },
    {
     "w": "abajo",
-    "start": 7.065,
-    "end": 7.467
+    "start": 6.101,
+    "end": 6.409
    },
    {
     "w": "oyen:",
-    "start": 7.467,
-    "end": 7.747
+    "start": 6.409,
+    "end": 6.935
    },
    {
     "w": "«¡Ahora!»",
-    "start": 7.914,
-    "end": 8.316
+    "start": 6.935,
+    "end": 7.443
    }
   ]
  },
  {
   "text": "El «no» se perdió en este botón: el PTT.",
-  "start": 8.63,
-  "end": 10.588,
+  "start": 7.785,
+  "end": 10.62,
   "words": [
    {
     "w": "El",
-    "start": 8.63,
-    "end": 8.789
+    "start": 7.785,
+    "end": 7.96
    },
    {
     "w": "«no»",
-    "start": 8.789,
-    "end": 8.947
+    "start": 7.96,
+    "end": 8.329
    },
    {
     "w": "se",
-    "start": 8.947,
-    "end": 9.106
+    "start": 8.329,
+    "end": 8.477
    },
    {
     "w": "perdió",
-    "start": 9.106,
-    "end": 9.386
+    "start": 8.477,
+    "end": 8.92
    },
    {
     "w": "en",
-    "start": 9.386,
-    "end": 9.544
+    "start": 8.92,
+    "end": 9.068
    },
    {
     "w": "este",
-    "start": 9.544,
-    "end": 9.825
+    "start": 9.068,
+    "end": 9.29
    },
    {
     "w": "botón:",
-    "start": 9.825,
-    "end": 10.105
+    "start": 9.29,
+    "end": 9.918
    },
    {
     "w": "el",
-    "start": 10.271,
-    "end": 10.429
+    "start": 9.918,
+    "end": 10.102
    },
    {
     "w": "PTT.",
-    "start": 10.429,
-    "end": 10.588
+    "start": 10.102,
+    "end": 10.62
    }
   ]
  },
  {
   "text": "Push to talk: pulsador de inicio de transmisión.",
-  "start": 10.903,
-  "end": 13.067,
+  "start": 10.998,
+  "end": 13.464,
   "words": [
    {
     "w": "Push",
-    "start": 10.903,
-    "end": 11.062
+    "start": 10.998,
+    "end": 11.211
    },
    {
     "w": "to",
-    "start": 11.062,
-    "end": 11.22
+    "start": 11.211,
+    "end": 11.358
    },
    {
     "w": "talk:",
-    "start": 11.22,
-    "end": 11.379
+    "start": 11.358,
+    "end": 11.912
    },
    {
     "w": "pulsador",
-    "start": 11.545,
-    "end": 11.946
+    "start": 11.912,
+    "end": 12.319
    },
    {
     "w": "de",
-    "start": 11.946,
-    "end": 12.105
+    "start": 12.319,
+    "end": 12.466
    },
    {
     "w": "inicio",
-    "start": 12.105,
-    "end": 12.507
+    "start": 12.466,
+    "end": 12.836
    },
    {
     "w": "de",
-    "start": 12.507,
-    "end": 12.665
+    "start": 12.836,
+    "end": 12.984
    },
    {
     "w": "transmisión.",
-    "start": 12.665,
-    "end": 13.067
+    "start": 12.984,
+    "end": 13.464
    }
   ]
  },
  {
   "text": "Sirve para comunicar: sin pulsarlo, tu voz no sale.",
-  "start": 13.381,
-  "end": 16.04,
+  "start": 13.722,
+  "end": 16.631,
   "words": [
    {
     "w": "Sirve",
-    "start": 13.381,
-    "end": 13.661
+    "start": 13.722,
+    "end": 14.092
    },
    {
     "w": "para",
-    "start": 13.661,
-    "end": 13.941
+    "start": 14.092,
+    "end": 14.239
    },
    {
     "w": "comunicar:",
-    "start": 13.941,
-    "end": 14.465
+    "start": 14.239,
+    "end": 14.941
    },
    {
     "w": "sin",
-    "start": 14.632,
-    "end": 14.79
+    "start": 14.941,
+    "end": 15.126
    },
    {
     "w": "pulsarlo,",
-    "start": 14.79,
-    "end": 15.192
+    "start": 15.126,
+    "end": 15.717
    },
    {
     "w": "tu",
-    "start": 15.284,
-    "end": 15.443
+    "start": 15.717,
+    "end": 15.865
    },
    {
     "w": "voz",
-    "start": 15.443,
-    "end": 15.601
+    "start": 15.865,
+    "end": 16.16
    },
    {
     "w": "no",
-    "start": 15.601,
-    "end": 15.76
+    "start": 16.16,
+    "end": 16.308
    },
    {
     "w": "sale.",
-    "start": 15.76,
-    "end": 16.04
+    "start": 16.308,
+    "end": 16.631
    }
   ]
  },
  {
   "text": "Mantenlo pulsado mientras dure la transmisión: «¡Ahora no!» ¡Y vuelve el agua!",
-  "start": 16.354,
-  "end": 21.401,
+  "start": 16.964,
+  "end": 21.128,
   "words": [
    {
     "w": "Mantenlo",
-    "start": 16.354,
-    "end": 16.946
+    "start": 16.964,
+    "end": 17.416
    },
    {
     "w": "pulsado",
-    "start": 16.946,
-    "end": 17.537
+    "start": 17.416,
+    "end": 17.859
    },
    {
     "w": "mientras",
-    "start": 17.537,
-    "end": 17.944
+    "start": 17.859,
+    "end": 18.081
    },
    {
     "w": "dure",
-    "start": 17.944,
-    "end": 18.351
+    "start": 18.081,
+    "end": 18.45
    },
    {
     "w": "la",
-    "start": 18.351,
-    "end": 18.573
+    "start": 18.45,
+    "end": 18.524
    },
    {
     "w": "transmisión:",
-    "start": 18.573,
-    "end": 19.164
+    "start": 18.524,
+    "end": 19.217
    },
    {
     "w": "«¡Ahora",
-    "start": 19.33,
-    "end": 19.922
+    "start": 19.217,
+    "end": 19.632
    },
    {
     "w": "no!»",
-    "start": 19.922,
-    "end": 20.144
+    "start": 19.632,
+    "end": 20.177
    },
    {
     "w": "¡Y",
-    "start": 20.144,
-    "end": 20.365
+    "start": 20.177,
+    "end": 20.297
    },
    {
     "w": "vuelve",
-    "start": 20.365,
-    "end": 20.772
+    "start": 20.297,
+    "end": 20.667
    },
    {
     "w": "el",
-    "start": 20.772,
-    "end": 20.994
+    "start": 20.667,
+    "end": 20.814
    },
    {
     "w": "agua!",
-    "start": 20.994,
-    "end": 21.401
+    "start": 20.814,
+    "end": 21.128
    }
   ]
  },
  {
   "text": "En semidúplex, tu voz pasa por un repetidor.",
-  "start": 21.715,
-  "end": 23.927,
+  "start": 21.442,
+  "end": 23.585,
   "words": [
    {
     "w": "En",
-    "start": 21.715,
-    "end": 21.874
+    "start": 21.442,
+    "end": 21.595
    },
    {
     "w": "semidúplex,",
-    "start": 21.874,
-    "end": 22.397
+    "start": 21.595,
+    "end": 22.292
    },
    {
     "w": "tu",
-    "start": 22.489,
-    "end": 22.647
+    "start": 22.292,
+    "end": 22.44
    },
    {
     "w": "voz",
-    "start": 22.647,
-    "end": 22.806
+    "start": 22.44,
+    "end": 22.661
    },
    {
     "w": "pasa",
-    "start": 22.806,
-    "end": 23.086
+    "start": 22.661,
+    "end": 22.883
    },
    {
     "w": "por",
-    "start": 23.086,
-    "end": 23.245
+    "start": 22.883,
+    "end": 23.031
    },
    {
     "w": "un",
-    "start": 23.245,
-    "end": 23.403
+    "start": 23.031,
+    "end": 23.104
    },
    {
     "w": "repetidor.",
-    "start": 23.403,
-    "end": 23.927
+    "start": 23.104,
+    "end": 23.585
    }
   ]
  },
  {
   "text": "Mientras pulsas, le envías los subtonos: la llave que lo abre.",
-  "start": 24.242,
-  "end": 27.095,
+  "start": 23.862,
+  "end": 26.9,
   "words": [
    {
     "w": "Mientras",
-    "start": 24.242,
-    "end": 24.522
+    "start": 23.862,
+    "end": 24.139
    },
    {
     "w": "pulsas,",
-    "start": 24.522,
-    "end": 24.802
+    "start": 24.139,
+    "end": 24.582
    },
    {
     "w": "le",
-    "start": 24.894,
-    "end": 25.053
+    "start": 24.582,
+    "end": 24.73
    },
    {
     "w": "envías",
-    "start": 25.053,
-    "end": 25.333
+    "start": 24.73,
+    "end": 25.099
    },
    {
     "w": "los",
-    "start": 25.333,
-    "end": 25.492
+    "start": 25.099,
+    "end": 25.247
    },
    {
     "w": "subtonos:",
-    "start": 25.492,
-    "end": 25.893
+    "start": 25.247,
+    "end": 25.939
    },
    {
     "w": "la",
-    "start": 26.059,
-    "end": 26.218
+    "start": 25.939,
+    "end": 26.059
    },
    {
     "w": "llave",
-    "start": 26.218,
-    "end": 26.498
+    "start": 26.059,
+    "end": 26.429
    },
    {
     "w": "que",
-    "start": 26.498,
-    "end": 26.657
+    "start": 26.429,
+    "end": 26.577
    },
    {
     "w": "lo",
-    "start": 26.657,
-    "end": 26.815
+    "start": 26.577,
+    "end": 26.65
    },
    {
     "w": "abre.",
-    "start": 26.815,
-    "end": 27.095
+    "start": 26.65,
+    "end": 26.9
    }
   ]
  },
  {
   "text": "Y el bombero… ¿pulsó tarde o soltó pronto? Comenta.",
-  "start": 27.41,
-  "end": 30.179,
+  "start": 27.205,
+  "end": 30.492,
   "words": [
    {
     "w": "Y",
-    "start": 27.41,
-    "end": 27.569
+    "start": 27.205,
+    "end": 27.288
    },
    {
     "w": "el",
-    "start": 27.569,
-    "end": 27.727
+    "start": 27.288,
+    "end": 27.389
    },
    {
     "w": "bombero…",
-    "start": 27.727,
-    "end": 28.129
+    "start": 27.389,
+    "end": 28.082
    },
    {
     "w": "¿pulsó",
-    "start": 28.406,
-    "end": 28.686
+    "start": 28.082,
+    "end": 28.423
    },
    {
     "w": "tarde",
-    "start": 28.686,
-    "end": 28.966
+    "start": 28.423,
+    "end": 28.793
    },
    {
     "w": "o",
-    "start": 28.966,
-    "end": 29.125
+    "start": 28.793,
+    "end": 28.941
    },
    {
     "w": "soltó",
-    "start": 29.125,
-    "end": 29.405
+    "start": 28.941,
+    "end": 29.384
    },
    {
     "w": "pronto?",
-    "start": 29.405,
-    "end": 29.685
+    "start": 29.384,
+    "end": 29.975
    },
    {
     "w": "Comenta.",
-    "start": 29.777,
-    "end": 30.179
+    "start": 29.975,
+    "end": 30.492
    }
   ]
  },
  {
   "text": "Élite Bomberos: todo el temario por 75 euros.",
-  "start": 30.494,
-  "end": 34.098,
+  "start": 30.834,
+  "end": 33.826,
   "words": [
    {
     "w": "Élite",
-    "start": 30.494,
-    "end": 31.085
+    "start": 30.834,
+    "end": 31.231
    },
    {
     "w": "Bomberos:",
-    "start": 31.085,
-    "end": 31.677
+    "start": 31.231,
+    "end": 31.886
    },
    {
     "w": "todo",
-    "start": 31.843,
-    "end": 32.25
+    "start": 31.886,
+    "end": 32.043
    },
    {
     "w": "el",
-    "start": 32.25,
-    "end": 32.471
+    "start": 32.043,
+    "end": 32.117
    },
    {
     "w": "temario",
-    "start": 32.471,
-    "end": 33.063
+    "start": 32.117,
+    "end": 32.634
    },
    {
     "w": "por",
-    "start": 33.063,
-    "end": 33.285
+    "start": 32.634,
+    "end": 32.782
    },
    {
     "w": "75",
-    "start": 33.285,
-    "end": 33.691
+    "start": 32.782,
+    "end": 33.447
    },
    {
     "w": "euros.",
-    "start": 33.691,
-    "end": 34.098
+    "start": 33.447,
+    "end": 33.826
    }
   ]
  },
  {
   "text": "¡Mándaselo a quien oposite contigo!",
-  "start": 34.412,
-  "end": 37.0,
+  "start": 34.047,
+  "end": 35.645,
   "words": [
    {
     "w": "¡Mándaselo",
-    "start": 34.412,
-    "end": 35.189
+    "start": 34.047,
+    "end": 34.555
    },
    {
     "w": "a",
-    "start": 35.189,
-    "end": 35.41
+    "start": 34.555,
+    "end": 34.629
    },
    {
     "w": "quien",
-    "start": 35.41,
-    "end": 35.632
+    "start": 34.629,
+    "end": 34.777
    },
    {
     "w": "oposite",
-    "start": 35.632,
-    "end": 36.409
+    "start": 34.777,
+    "end": 35.368
    },
    {
     "w": "contigo!",
-    "start": 36.409,
-    "end": 37.0
+    "start": 35.368,
+    "end": 35.645
    }
   ]
  }

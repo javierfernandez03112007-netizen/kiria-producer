@@ -22,9 +22,11 @@ export function keysCamara(T, TB, S, V) {
   k(T.oyen, [2.5, 6.0, 3.9], 39, OP, 640, 910);
   k(T.ahora2 + 0.2, [2.6, 5.4, 4.0], 31, OP, 625, 990);
   // 3 · el NO, en el suelo, y el dron ya subiendo; arriba, la emisora
-  k(T.no3 + 0.02, [0.2, 8.2, 5.4], 42, NO, 545, 1190);
-  k(T.perdio + 0.2, [-2.3, 13.2, 7.3], 47, [5.4, 11.6, 5.6], 540, 900);
-  k(T.boton + 0.1, [-3.1, 18.4, 7.8], 30, RA, 500, 905);
+  k(T.no3 - 0.06, [0.3, 7.9, 5.3], 42, NO, 545, 1170);
+  k(T.perdio + 0.02, [-1.9, 12.4, 7.0], 50, [5.0, 11.2, 5.4], 560, 960);
+  k(T.este + 0.06, [-3.1, 17.3, 7.8], 42, RA, 455, 560);                    // al decir «este», él ya entra en cuadro
+  k(T.este + 0.30, [-3.15, 18.45, 7.85], 33, RA, 500, 925);
+  k(T.ptt - 0.28, [-3.06, 18.8, 7.7], 25, RA, 490, 925);
   k(T.ptt, [-3.0, 18.95, 7.6], 20, RA, 480, 945);
   // 4 · el botón
   k(T.push + 0.15, [-2.8, 19.2, 7.35], 15, RA, 470, 965);
@@ -34,8 +36,8 @@ export function keysCamara(T, TB, S, V) {
   k(T.comunicar + 0.2, [-2.8, 19.62, 7.3], 22, RA, 430, 940);
   k(T.sale, [-3.2, 19.4, 7.6], 21, RA, 440, 940);
   // 6 · pulsado hasta el final; y arriba otra vez: la orden entera baja y el agua vuelve
-  k(T.mientras + 0.1, [-2.9, 19.2, 7.2], 15, RA, 470, 960);
-  k(T.dure + 0.2, [-3.1, 20.0, 7.7], 25, RA, 500, 930);
+  k(T.mantenlo + 0.45, [-2.9, 19.2, 7.2], 15, RA, 470, 960);
+  k(T.dure + 0.28, [-3.1, 19.9, 7.7], 24, RA, 495, 935);
   k(T.ahora3 + 0.05, [-3.9, 21.7, 7.9], 59, HE, 555, 835);
   k(T.vuelve, [-4.4, 22.6, 8.1], 66, HE, 560, 890);
   k(T.agua3 + 0.35, [-4.9, 23.5, 9.3], 65, HE, 555, 985);
@@ -46,11 +48,12 @@ export function keysCamara(T, TB, S, V) {
   // 8 · la llave
   k(T.pulsas + 0.2, [6.0, 32.6, 14.3], 22, TR, 545, 890);
   k(T.subtonos + 0.3, [7.4, 33.0, 14.5], 16.5, TR, 540, 930);
-  k(T.abre + 0.05, [7.8, 33.0, 14.5], 15, TR, 540, 930);
-  // 9 · ¿pulsó tarde o soltó pronto?
-  k(T.y9 + 0.3, [4.6, 30.8, 13.4], 32, [60, 22, 0], 540, 960);
-  k(T.pulso - 0.1, [-2.2, 24.4, 10.4], 48, [2.5, 20.0, 4.8], 540, 960);
-  k(T.tarde + 0.25, [-4.1, 21.9, 9.1], 46, HE, 545, 1010);
+  k(T.abre + 0.08, [7.8, 33.0, 14.5], 15, TR, 540, 930);
+  // 9 · ¿pulsó tarde o soltó pronto? El dron vuelve de espaldas: el candado abierto sigue en cuadro hasta que se dice «lo abre» y él entra al decir «bombero»
+  k(T.y9 - 0.10, [4.6, 30.9, 13.5], 32, [60, 23, -3], 540, 960);
+  k(T.bombero2 + 0.24, [-1.0, 26.0, 11.3], 47, [7.5, 20.2, 3.9], 540, 960);
+  k(T.pulso + 0.02, [-3.2, 23.4, 9.95], 49, HE, 480, 1100);
+  k(T.tarde + 0.38, [-4.1, 21.9, 9.1], 46, HE, 545, 1010);
   k(T.pronto, [-4.3, 21.3, 8.8], 44, HE, 545, 1030);
   k(T.comenta + 0.15, [-4.0, 21.1, 9.1], 44, HE, 545, 1030);
   // 10 · la lona de la oferta
@@ -58,8 +61,8 @@ export function keysCamara(T, TB, S, V) {
   k(T.temario, [4.4, 20.2, 12.0], 56, LO, 540, 1010);
   k(T.euros + 0.1, [5.6, 19.4, 12.0], 55, LO, 540, 1010);
   // 11 · y a casa
-  k(T.mandaselo + 0.75, [1.2, 21.3, 11.9], 58, [22, 13, -2.5], 560, 900);
-  k(T.oposite + 0.1, [-2.6, 22.6, 9.2], 62, [9, 15, 3.2], 600, 900);
+  k(T.mandaselo + 0.62, [1.4, 21.2, 11.9], 58, [22, 13, -2.5], 560, 900);
+  k(T.contigo + 0.02, [-2.5, 22.5, 9.4], 62, [9, 15, 3.2], 600, 900);
   K.sort((a, b) => a[0] - b[0]);
   // el último fotograma es el primero: las claves del principio se repiten al final (el vídeo enlaza consigo mismo)
   const K0 = K.slice(0, 2).map(q => [q[0] + T.end, q[1], q[2], q[3]]); K.unshift([K[K.length - 1][0] - T.end, K[K.length - 1][1], K[K.length - 1][2], K[K.length - 1][3]]); K.push(...K0);
