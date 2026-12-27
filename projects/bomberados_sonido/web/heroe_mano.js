@@ -1,4 +1,5 @@
 // LA MANO IZQUIERDA del bombero que silba, con su guante, apoyada de verdad en el lomo de la tubería: la palma encima, los dedos cayendo por el otro lado, el pulgar hacia el dron.
+// Y LA DERECHA, con el pulgar metido por dentro del cinturón y los otros dedos cayendo por fuera: makeMano(THREE, { pose: 'cinto' }); su marco, el del cinturón: +X hacia su izquierda, +Y arriba, +Z hacia fuera, origen en la cara de fuera de la cinta.
 //   const M = await makeMano(THREE, { E })  → { G, muneca: [x, y, z] (m) }     Marco: el del mundo, con el origen en SIT.MANO (el punto más alto de la tubería); +Z cruza la tubería, −X hacia el dron
 // Copiada de la mano de projects/bomberados_ptt/web/emisora.js: superficie implícita (en milímetros) mallada una vez con «surface nets»; costuras, pespuntes, tejido y cuero, en el shader.
 const cl = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), mx = (a, b, k) => a + (b - a) * k, sm = (a, b, x) => { const k = cl((x - a) / (b - a)); return k * k * (3 - 2 * k); };
@@ -6,10 +7,10 @@ const smin = (a, b, k) => { const h = Math.max(k - Math.abs(a - b), 0) / k; retu
 const sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]], add = (a, b, k = 1) => [a[0] + b[0] * k, a[1] + b[1] * k, a[2] + b[2] * k], dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2], len = a => Math.hypot(a[0], a[1], a[2]), nor = a => { const l = len(a) || 1; return [a[0] / l, a[1] / l, a[2] / l]; };
 
 // ------------------------------------------------------------------ medidas (mm). La tubería: eje en y = −RT, z = 0
-const RT = 110, W = [0, 27, -86], UP = nor([0.02, -0.24, 0.97]);
+const RT = 110; let W = [0, 27, -86], UP = nor([0.02, -0.24, 0.97]);
 const enT = (x, a, r) => [x, (RT + r) * Math.cos(a) - RT, (RT + r) * Math.sin(a)];                 // un punto pegado a la tubería: x a lo largo, a: ángulo desde arriba, r: lo que sobresale
 const dedo = (x0, x1, a0, L, r, alza = 0) => { let a = a0; const p = [enT(x0, a, r[0] + 1.5)]; L.forEach((l, i) => { a += l / (RT + r[i + 1]); p.push(enT(mx(x0, x1, (i + 1) / 3), a, r[i + 1] - 0.6 + alza * [7, 9, 5][i])); }); return { p, r }; };
-const DEDOS = [dedo(-31, -42, 0.10, [43, 26, 21], [12.4, 11.3, 10.7, 10.2], 0.55), dedo(-9.5, -13, 0.15, [47, 29, 22], [12.8, 11.6, 10.9, 10.4]), dedo(12, 14, 0.11, [43, 27, 21.5], [12.3, 11.2, 10.6, 10.1]), dedo(31, 38, 0.02, [35, 21, 19], [11.4, 10.2, 9.7, 9.3], 0.3)];
+let DEDOS = [dedo(-31, -42, 0.10, [43, 26, 21], [12.4, 11.3, 10.7, 10.2], 0.55), dedo(-9.5, -13, 0.15, [47, 29, 22], [12.8, 11.6, 10.9, 10.4]), dedo(12, 14, 0.11, [43, 27, 21.5], [12.3, 11.2, 10.6, 10.1]), dedo(31, 38, 0.02, [35, 21, 19], [11.4, 10.2, 9.7, 9.3], 0.3)];
 const PU = [[-20, 22, -62], [-47, 17, -34], [-66, 13.5, -6], [-74, 10.0, 20]], RP = [18, 14.2, 12, 10.8];      // el pulgar, tumbado sobre el lomo, hacia el dron
 function piezas() {                                                                                 // segmentos cónicos: { A, B, r1, r2, d: dorso, l0, l1: distancia a la yema (mm), g: grupo }
   const S = [], seg = (A, B, r1, r2, d, l0, l1, g) => { const D = sub(B, A), L2 = dot(D, D), u = nor(D); d = nor(add(d, u, -dot(d, u))); S.push({ A, D, L2, r1, r2, d, l0, l1, g }); }, fuera = p => nor([0, p[1] + RT, p[2]]);
@@ -24,13 +25,25 @@ function piezas() {                                                             
   seg(add(W, [20, -4, 10]), [27, 11, -18], 16, 14, [0, 1, 0], 190, 120, 0);                          // el canto de la mano
   return S;
 }
-const PZ = piezas();
+let PZ = piezas(), CAJA = [[-98, -78, -166], [62, 66, 118]];
+const smin2 = (a, b) => smin(a, b, 6); let enCinto = false;
+function piezasCinto() {
+  const d = nor([0.72, -0.69, 0]), e = nor([0.69, 0.72, 0]), S = [], K = [6, -13, 31]; W = add(add(K, d, -88), [0, 0, -5]); UP = nor([0.88, -0.44, 0.16]);
+  const seg = (A, B, r1, r2, dd, l0, l1, g) => { const D = sub(B, A), L2 = dot(D, D), u = nor(D); dd = nor(add(dd, u, -dot(dd, u))); S.push({ A, D, L2, r1, r2, d: dd, l0, l1, g }); }, cru = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+  const F = [[31, 0, [43, 26, 21], [12.4, 11.3, 10.7, 10.2], 0.10], [10, 4, [47, 29, 22], [12.8, 11.6, 10.9, 10.4], 0], [-11, 1, [43, 27, 21.5], [12.3, 11.2, 10.6, 10.1], -0.08], [-31, -7, [35, 21, 19], [11.4, 10.2, 9.7, 9.3], -0.16]];
+  DEDOS = F.map(([o, ad, L, r, ab], i) => { const a = add(add(K, e, o), d, ad); a[2] -= 0.006 * (o - 5) * (o - 5); const p = [a]; let q = a; for (const [j, cu] of [0.10, 0.72 + 0.06 * i, 1.35 + 0.08 * i].entries()) { const h = nor([0.40 + ab, -0.92, 0]), dir = [h[0] * Math.cos(cu), h[1] * Math.cos(cu), -Math.sin(cu)]; if (j === 0) dir[2] = 0.02; q = add(q, dir, L[j]); p.push(q); } return { p, r }; });
+  for (const [i, D] of DEDOS.entries()) { const [a, b, c, f] = D.p, [r0, r1, r2, r3] = D.r, l3 = len(sub(f, c)), l2 = l3 + len(sub(c, b)), l1 = l2 + len(sub(b, a)), ej = nor([0.92, 0.40, 0]), fu = (p, q) => cru(nor(sub(q, p)), ej); seg(add(add(W, e, 13 - 9 * i), d, 4), a, 18.0, r0 + 1.8, [0, 0, 1], l1 + 70, l1, 0); seg(a, b, r0, r1, fu(a, b), l1, l2, 2 + i); seg(b, c, r1, r2, fu(b, c), l2, l3, 2 + i); seg(c, f, r2, r3, fu(c, f), l3, 0, 2 + i); }
+  const T = [add(add(W, d, 26), e, 14), add(add(W, d, 50), e, 38), add(add(W, d, 62), e, 52), [38, 2, -24]]; T[0][2] = 22; T[1][2] = 13; T[2][2] = -5; const l3 = len(sub(T[3], T[2])), l2 = l3 + len(sub(T[2], T[1])), dp = nor([0.3, 0.8, 0.5]);
+  seg(T[0], T[1], 18, 13.6, dp, 150, l2, 0); seg(T[1], T[2], 13.6, 12, dp, l2, l3, 1); seg(T[2], T[3], 12, 10.8, dp, l3, 0, 1);
+  seg(add(W, UP, -64), add(W, UP, 2), 31, 25.5, [0, 0, 1], 260, 190, 0); seg(add(add(W, e, -13), d, 12), add(add(K, e, -29), d, -22), 16, 14, [0, 0, 1], 190, 120, 0);
+  CAJA = [[-150, -112, -36], [92, 122, 78]]; return S;
+}
 function dSeg(s, x, y, z, o) {
   const ax = x - s.A[0], ay = y - s.A[1], az = z - s.A[2], t = cl((ax * s.D[0] + ay * s.D[1] + az * s.D[2]) / s.L2), qx = ax - s.D[0] * t, qy = ay - s.D[1] * t, qz = az - s.D[2] * t; let r = s.r1 + (s.r2 - s.r1) * t;
   if (o) { o.t = t; o.r = r; o.h = (qx * s.d[0] + qy * s.d[1] + qz * s.d[2]) / r; }
   return Math.sqrt(qx * qx + qy * qy + qz * qz) - r;
 }
-const tubo = (x, y, z) => Math.hypot(y + RT, z) - RT;
+const tubo = (x, y, z) => (enCinto ? smin2(z + 13, Math.max(z, Math.abs(y) - 26)) : Math.hypot(y + RT, z) - RT);              // el sólido en que se apoya: la tubería, o la chaqueta con su cinturón
 function mano(x, y, z) {
   let P = 1e3, U = 1e3, T = 1e3;
   for (const s of PZ) { const d = dSeg(s, x, y, z); if (s.g === 0) P = smin(P, d, 13); else if (s.g === 1) T = smin(T, d, 3); }
@@ -62,7 +75,7 @@ function redes(F, mn, mxx, h) {                                                 
   return { P, I };
 }
 function malla(paso) {
-  const { P, I } = redes(mano, [-98, -78, -166], [62, 66, 118], paso), n = P.length / 3, pos = new Float32Array(P), N = new Float32Array(3 * n), A = new Float32Array(4 * n), O = new Float32Array(n), o = {}, e = 0.35;
+  const { P, I } = redes(mano, CAJA[0], CAJA[1], paso), n = P.length / 3, pos = new Float32Array(P), N = new Float32Array(3 * n), A = new Float32Array(4 * n), O = new Float32Array(n), o = {}, e = 0.35;
   for (let i = 0; i < n; i++) {
     let x = pos[3 * i], y = pos[3 * i + 1], z = pos[3 * i + 2], g;
     for (let it = 0; it < 2; it++) { const d = mano(x, y, z); g = nor([mano(x + e, y, z) - mano(x - e, y, z), mano(x, y + e, z) - mano(x, y - e, z), mano(x, y, z + e) - mano(x, y, z - e)]); if (it === 0) { const k = cl(d, -paso, paso); x -= g[0] * k; y -= g[1] * k; z -= g[2] * k; } }
@@ -115,7 +128,8 @@ const GUANTE = /* glsl */`
   diffuseColor.rgb = col; float gota = 0.0;
 `;
 
-export async function makeMano(THREE, { E } = {}) {
+export async function makeMano(THREE, { E, pose = 'tubo' } = {}) {
+  if (pose === 'cinto') { enCinto = true; PZ = piezasCinto(); }
   const G = new THREE.Group(), M = malla(2.1), g = new THREE.BufferGeometry(), at = (n, a, k) => g.setAttribute(n, new THREE.BufferAttribute(a, k)); G.name = 'heroe_mano';
   at('position', M.pos.map(v => v * 0.001), 3); at('normal', M.N, 3); at('aR', M.pos, 3); at('aA', M.A, 4); at('aO', M.O, 1); g.setIndex(new THREE.BufferAttribute(M.I, 1));
   const m = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.9 });

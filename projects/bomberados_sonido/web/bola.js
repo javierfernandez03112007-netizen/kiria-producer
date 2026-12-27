@@ -42,11 +42,11 @@ export async function makeBola(THREE, R, ctx) {
 
   const sol = E.sol.color.clone().multiplyScalar(E.sol.intensity / Math.PI), ruido = ruidoTex(THREE);
   // ---------------------------------------------------------------- el plano de la bola
-  const U = { tA: { value: NADA }, tB: { value: NADA }, vA: { value: QUIETO }, vB: { value: QUIETO }, wA: { value: new THREE.Vector4(-1, 1, 0, 1) }, wB: { value: new THREE.Vector4(-1, 1, 0, 1) }, win: { value: new THREE.Vector4(-1, 1, 0, 1) }, uK: { value: 0 }, dA: { value: 0 }, dB: { value: 0 }, vm: { value: 1 }, uE: { value: 0 }, uFa: { value: new THREE.Vector4() }, uSol: { value: sol }, tN: { value: ruido }, uDer: { value: new THREE.Vector3(0, 0, 1) }, uTit: { value: 1 }, uBas: { value: 5 } };
+  const U = { tA: { value: NADA }, tB: { value: NADA }, vA: { value: QUIETO }, vB: { value: QUIETO }, wA: { value: new THREE.Vector4(-1, 1, 0, 1) }, wB: { value: new THREE.Vector4(-1, 1, 0, 1) }, win: { value: new THREE.Vector4(-1, 1, 0, 1) }, uK: { value: 0 }, dA: { value: 0 }, dB: { value: 0 }, vm: { value: 1 }, uE: { value: 0 }, uFa: { value: new THREE.Vector4() }, uSol: { value: sol }, tN: { value: ruido }, uCu: { value: new THREE.Vector2(1, 0) }, uDer: { value: new THREE.Vector3(0, 0, 1) }, uTit: { value: 1 }, uBas: { value: 5 } };
   const mat = new THREE.ShaderMaterial({ uniforms: U, transparent: true, depthWrite: false, side: THREE.DoubleSide,
     vertexShader: `uniform vec4 win; uniform vec3 uDer; varying vec2 vP; ${CERCA}
       void main() { vP = vec2(mix(win.x, win.y, uv.x), mix(win.z, win.w, uv.y)); gl_Position = cerca(modelViewMatrix * vec4(uDer * vP.x + vec3(0.0, vP.y, 0.0), 1.0), 95.0); }`,
-    fragmentShader: `uniform sampler2D tA, tB, vA, vB, tN; uniform vec4 wA, wB, uFa; uniform float uK, dA, dB, vm, uE, uTit, uBas; uniform vec3 uSol; varying vec2 vP; ${RAMPA}
+    fragmentShader: `uniform sampler2D tA, tB, vA, vB, tN; uniform vec4 wA, wB, uFa; uniform float uK, dA, dB, vm, uE, uTit, uBas; uniform vec2 uCu; uniform vec3 uSol; varying vec2 vP; ${RAMPA}
       vec2 en(vec4 w, vec2 p) { return vec2((p.x - w.x) / (w.y - w.x), (w.w - p.y) / (w.w - w.z)); }
       vec4 lee(sampler2D s, vec4 w, vec2 p) { vec2 q = en(w, p); vec4 c = texture2D(s, q); vec2 d = step(vec2(0.0), q) * step(q, vec2(1.0)); c.g *= d.x * d.y; return c; }
       void main() {
@@ -57,13 +57,14 @@ export async function makeBola(THREE, R, ctx) {
         vec2 p = vP + n.rg * (1.6 + 2.6 * smoothstep(0.0, 6.0, uE));
         vec4 a = lee(tA, wA, p - v * dA), b = lee(tB, wB, p + v * dB);
         float ga = a.g * (1.0 - uK), gb = b.g * uK, g = ga + gb; if (g < 0.004) discard;
-        float fu = (a.r * ga + b.r * gb) / g, lu = (a.b * ga + b.b * gb) / g;
+        float fu = clamp((a.r * ga + b.r * gb) / g * uCu.x + uCu.y, 0.0, 1.0), lu = (a.b * ga + b.b * gb) / g;                       // uCu: contraste del fuego según la edad (grietas amarillas, orillas oscuras)
+        fu = max(0.0, fu - 0.26 * smoothstep(2.0, 5.0, uE) * (1.0 - smoothstep(0.35, 0.97, g)) * (1.0 - smoothstep(0.35, 0.7, fu)));                 // el webp guarda el color a media resolución: sin esto, el humo lleva un cerco rojo
         float bo = 4.0 * g * (1.0 - g); g = clamp(g + n.b * bo * 0.55, 0.0, 1.0); g = smoothstep(0.14, 0.86, g) * smoothstep(0.0, uBas * (1.0 + 0.8 * n.a), vP.y);                       // el pie se deshace: visto desde arriba no puede haber una raya recta
        
         fu = clamp(fu * (1.0 + 0.20 * n.b * (1.0 - smoothstep(0.8, 1.0, fu))) + 0.03 * n.a * fu, 0.0, 1.0); lu = clamp(lu * (1.0 + 0.42 * n.b), 0.0, 1.0);
-        vec3 h = vec3(0.105, 0.083, 0.069) * (vec3(0.055, 0.075, 0.105) * 1.6 + uSol * lu * (0.45 + 0.62 * lu));                                    // humo de gas: pardo negruzco, con el sol y el cielo
+        vec3 h = vec3(0.074, 0.060, 0.051) * (vec3(0.085, 0.130, 0.205) * (0.7 + 0.5 * lu) + uSol * vec3(1.22, 0.94, 0.66) * lu * (0.42 + 0.72 * lu));                                    // humo de gas: pardo negruzco, con el sol y el cielo
         vec3 c = h + rampaFuego(fu) * uTit;
-        c = mix(c, vec3(0.42, 0.55, 0.74), 0.045);                                                                                   // dos kilómetros de aire
+        c = mix(c, vec3(0.50, 0.56, 0.64), 0.045);                                                                                   // dos kilómetros de aire
         gl_FragColor = vec4(c, g);
         #include <tonemapping_fragment>
         #include <colorspace_fragment>
@@ -93,7 +94,7 @@ export async function makeBola(THREE, R, ctx) {
         vA = fuera(p) * (1.0 - smoothstep(0.0, vida, ed)) * (0.40 + 0.35 * aQ.y) * smoothstep(0.0, 0.03, uE) * exp(-q * 0.42) / (1.0 + 0.10 * ed); vF = exp(-ed * 9.0) * (1.0 - smoothstep(2.0, 5.5, uE)); vQ = vec4(aQ.w, (1.0 - exp(-aV.w * q)) / aV.w * length(aV.xyz) / (10.0 + 5.0 * ed) + aQ.y * 9.0, ed, aQ.y);
         gl_Position = cerca(a, 60.0); }`, fragmentShader: `uniform sampler2D tN; uniform vec3 uSol; uniform float uLuz; varying vec4 vQ; varying float vA, vF; ${RAMPA}
       void main() { vec4 n = texture2D(tN, vec2(vQ.x * 0.09 + vQ.w, vQ.y * 0.21)); float r = abs(vQ.x) + (n.a - 0.5) * 0.9 + (n.b - 0.5) * 0.5, a = (1.0 - smoothstep(0.25, 0.95, r)) * vA * (0.55 + 0.9 * n.b); if (a < 0.004) discard;
-        vec3 c = vec3(0.13, 0.108, 0.094) * (vec3(0.10, 0.13, 0.17) + uSol * (0.45 + 0.35 * vQ.x)) + rampaFuego(0.62) * vF * 0.8; gl_FragColor = vec4(mix(c, vec3(0.42, 0.55, 0.74), 0.05), clamp(a, 0.0, 1.0));
+        vec3 c = vec3(0.095, 0.080, 0.070) * (vec3(0.10, 0.14, 0.21) + uSol * (0.45 + 0.35 * vQ.x)) + rampaFuego(0.62) * vF * 0.8; gl_FragColor = vec4(mix(c, vec3(0.50, 0.56, 0.64), 0.05), clamp(a, 0.0, 1.0));
         #include <tonemapping_fragment>
         #include <colorspace_fragment>
       }` });
@@ -132,7 +133,7 @@ export async function makeBola(THREE, R, ctx) {
       void main() { float c0 = cos(vQ.z), s0 = sin(vQ.z); vec2 q = mat2(c0, s0, -s0, c0) * vQ.xy * 0.085 + vQ.zw + uE * 0.004; vec4 n = texture2D(tN, q), m2 = texture2D(tN, q * 2.6 + 0.4); vec2 d = (n.rg - 0.5) * 0.75 + (m2.rg - 0.5) * 0.35; vec2 x = vQ.xy + d; float r = length(x);
         float a = (1.0 - smoothstep(0.50, 0.90, r)) * vA.x; if (a < 0.004) discard; vec3 N = vec3(x, sqrt(max(0.05, 1.0 - r * r)));                               // x: derecha (+Z) · y: arriba · z: hacia el dron (−X)
         float l = clamp(dot(N, uDi) * 0.55 + 0.42 + (m2.b - 0.5) * 0.35, 0.0, 1.1) * mix(0.62, 1.0, vA.y);
-        vec3 c = vec3(0.36, 0.30, 0.225) * (vec3(0.13, 0.16, 0.20) + uSol * l * 0.50 + vec3(0.75, 0.27, 0.05) * uLuz * (0.25 + 0.75 * vA.y)); gl_FragColor = vec4(mix(c, vec3(0.42, 0.55, 0.74), 0.06), a);
+        vec3 c = vec3(0.27, 0.215, 0.155) * (vec3(0.11, 0.155, 0.23) + uSol * l * 0.50 + vec3(0.75, 0.27, 0.05) * uLuz * (0.25 + 0.75 * vA.y)); gl_FragColor = vec4(mix(c, vec3(0.50, 0.56, 0.64), 0.06), a);
         #include <tonemapping_fragment>
         #include <colorspace_fragment>
       }` });
@@ -141,17 +142,20 @@ export async function makeBola(THREE, R, ctx) {
   vuelo.push(polvo(false), polvo(true));
 
   // ---------------------------------------------------------------- la sombra del hongo en los campos: cae a favor del sol (hacia +X y −Z)
-  const US = { uA: { value: 0 }, tN: { value: ruido }, uE: U.uE }, som = new THREE.Mesh(new THREE.PlaneGeometry(2, 2).rotateX(-Math.PI / 2), new THREE.ShaderMaterial({ uniforms: US, transparent: true, depthWrite: false,
-    vertexShader: `varying vec2 vQ; ${CERCA} void main() { vQ = position.xz; gl_Position = cerca(modelViewMatrix * vec4(position, 1.0), 45.0); }`,
-    fragmentShader: `uniform sampler2D tN; uniform float uA, uE; varying vec2 vQ; void main() { float n = texture2D(tN, vQ * 0.10 + uE * 0.004).a - 0.5, r = length(vQ) + n * 0.55; float a = (1.0 - smoothstep(0.42, 0.95, r)) * uA; if (a < 0.004) discard; gl_FragColor = vec4(0.012, 0.018, 0.03, a); }` }));
+  const US = { uA: { value: 0 }, tN: { value: ruido }, uE: U.uE, uMe: { value: new THREE.Vector4(1, 1, 1, 1) } }, som = new THREE.Mesh(new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), new THREE.ShaderMaterial({ uniforms: US, transparent: true, depthWrite: false,
+    vertexShader: `uniform vec4 uMe; varying vec2 vQ; ${CERCA} void main() { vQ = vec2(position.x * 2.0 * uMe.z, (0.5 - position.z) * (uMe.x + uMe.y)); gl_Position = cerca(modelViewMatrix * vec4(vQ.x, 0.0, -vQ.y, 1.0), 45.0); }`,     // vQ en metros: a lo ancho, y a lo largo desde el pie del hongo · uMe: a dónde cae el sombrero, medio largo, medio ancho, medio tallo
+    fragmentShader: `uniform sampler2D tN; uniform vec4 uMe; uniform float uA, uE; varying vec2 vQ; void main() { vec2 e = vec2(vQ.x / uMe.z, (vQ.y - uMe.x) / uMe.y); float n = texture2D(tN, e * 0.10 + uE * 0.004).a - 0.5, m = texture2D(tN, vQ / 900.0 + uE * 0.004).a - 0.5;
+      float a = 1.0 - smoothstep(0.48, 0.95, length(e) + n * 0.55), b = (1.0 - smoothstep(0.55, 1.25, abs(vQ.x) / uMe.w + m * 0.9)) * smoothstep(0.0, 40.0, vQ.y) * (1.0 - step(uMe.x, vQ.y)); a = max(a, b * 0.9) * uA; if (a < 0.004) discard; gl_FragColor = vec4(0.010, 0.017, 0.034, a); }` }));
   som.renderOrder = 10; som.frustumCulled = false; G.add(som);
   const cot = Math.hypot(E.dir.x, E.dir.z) / E.dir.y, rum = Math.atan2(E.dir.x, E.dir.z);                                                      // con el sol bajo, la sombra se estira y cae lejos
   const mancha = t => { const e = S.edad(t), h = e > 0 ? S.bola.alto(e) : 1, w = e > 0 ? S.bola.ancho(e) : 1, y = h * 0.66, d = E.dir; return { x: D - d.x / d.y * y, z: -d.z / d.y * y, largo: w * 0.42 + h * 0.36 * cot, ancho: w * 0.56, rumbo: rum, a: e > 0 ? 0.62 * sm(2.2, 4.5, e) : 0 }; };
   const parpadeo = t => { const e = S.edad(t); return e <= 0 ? 1 : 1 + (0.09 * Math.sin(e * 23.1) + 0.07 * Math.sin(e * 37.7 + 1.3) + 0.05 * Math.sin(e * 61.3 + 2.1)) * (1 - 0.6 * sm(3, 9, e)); };
+  const CURVA = window.BOLA_CURVA || [[0, 1.08, 0.03], [0.2, 1.10, 0.03], [0.4, 1.20, 0.01], [0.7, 1.35, -0.02], [1, 1.48, -0.045], [2, 1.80, -0.128], [3, 1.85, -0.15], [4, 1.70, -0.09], [6, 1.35, -0.03], [9, 1.10, 0], [14, 1.0, 0]];   // edad, ganancia, desplazamiento
+  const curva = e => { let i = 0; while (i < CURVA.length - 2 && e >= CURVA[i + 1][0]) i++; const p = CURVA[i], q = CURVA[i + 1], k = cl((e - p[0]) / (q[0] - p[0])); return [mx(p[1], q[1], k), mx(p[2], q[2], k)]; };
   let ahora = [null, null];
   const set = (t, cam) => {
     const e = S.edad(t); G.visible = e > 0 && S.hayMundo(t) && C.length > 0; if (!G.visible) return;
-    U.uE.value = e; UP.uLuz.value = S.luz(t) * parpadeo(t); U.uTit.value = mx(1, parpadeo(t), 0.5);
+    U.uE.value = e; U.uCu.value.set(...curva(e)); UP.uLuz.value = S.luz(t) * parpadeo(t); U.uTit.value = mx(1, parpadeo(t), 0.5);
     const c = cam.position, dx = D - c.x, dz = -c.z, l = Math.hypot(dx, dz) || 1; U.uDer.value.set(-dz / l, 0, dx / l); U.uBas.value = mx(4, 30, sm(0.03, 0.16, (c.y - LLANO) / l)) * sm(0.2, 1.5, e) + 1;
     const [A, B] = par(e), pone = (w, q, s) => w.value.set(q.x0 * s, q.x1 * s, q.y0 * s, q.y1 * s); ahora = [A, B]; U.vm.value = L.vmax;
     if (e < A.t) { const s = mx(0.16, 1, Math.pow(e / A.t, 0.6)); pone(U.wA, A, s); pone(U.wB, A, s); U.uK.value = 0; U.dA.value = U.dB.value = 0; ahora = [A, A]; }                          // antes del primer cuadro: el fogonazo, naciendo
@@ -159,7 +163,7 @@ export async function makeBola(THREE, R, ctx) {
     U.win.value.set(Math.min(U.wA.value.x, U.wB.value.x), Math.max(U.wA.value.y, U.wB.value.y), Math.min(U.wA.value.z, U.wB.value.z), Math.max(U.wA.value.w, U.wB.value.w));
     const K = 5, f = Math.log(e + 0.05) * K, f1 = f - Math.floor(f), g = f + 0.5, f2 = g - Math.floor(g); U.uFa.value.set((f1 - 0.5) / K, Math.floor(f), (f2 - 0.5) / K, Math.floor(g));
     UP.uB.value.set(Math.max(4, S.bola.ancho(e) / 2), Math.max(4, S.bola.alto(e))); vuelo.forEach(o => { o.visible = e < 13; });
-    const s = mancha(t); som.visible = s.a > 0.01; if (som.visible) { som.position.set(s.x, LLANO + 0.6, s.z); som.scale.set(s.ancho, 1, s.largo); som.rotation.y = s.rumbo; US.uA.value = s.a; }
+    const s = mancha(t); som.visible = s.a > 0.01; if (som.visible) { som.position.set(D, LLANO + 0.6, 0); som.rotation.y = s.rumbo; US.uMe.value.set(Math.hypot(s.x - D, s.z), s.largo, s.ancho, s.ancho * 0.30); US.uA.value = s.a; }
   };
   const listo = async t => { if (!G.visible) return; const [A, B] = ahora, fs = [A.f, B.f, A.v, B.v], q = [await carga(fs[0], true), await carga(fs[1], true), await carga(fs[2], false), await carga(fs[3], false)]; U.tA.value = q[0]; U.tB.value = q[1]; U.vA.value = q[2]; U.vB.value = q[3]; suelta(fs); };
   return { G, set, listo, parpadeo, mancha };

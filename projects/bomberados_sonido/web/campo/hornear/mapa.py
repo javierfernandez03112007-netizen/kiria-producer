@@ -74,9 +74,9 @@ for i, h in enumerate(HOJAS):
     elif abs(C0[i][1]) < 130 and T[i] in (4, 5): T[i] = 0 if C0[i][0] < 900 else 2
     elif C0[i][0] < 620 and abs(C0[i][1]) < 330 and T[i] in (3, 6): T[i] = [0, 1, 2][i % 3]
 srgb = lambda c: np.array(c, np.float32) / 255
-BASE = [[(212, 178, 104), (198, 160, 86), (222, 192, 124)], [(214, 192, 140), (203, 178, 124), (222, 203, 158)], [(158, 112, 80), (142, 98, 70), (176, 136, 100)], [(112, 128, 58), (92, 116, 52), (138, 140, 74)], [(168, 126, 92), (176, 140, 104), (158, 114, 80)], [(182, 142, 104), (170, 128, 90), (190, 154, 116)], [(160, 146, 96), (150, 138, 90), (172, 152, 108)]]
+BASE = [[(212, 178, 104), (198, 160, 86), (222, 192, 124)], [(214, 186, 128), (203, 172, 112), (222, 198, 146)], [(158, 112, 80), (142, 98, 70), (176, 136, 100)], [(112, 128, 58), (92, 116, 52), (138, 140, 74)], [(168, 126, 92), (176, 140, 104), (158, 114, 80)], [(182, 142, 104), (170, 128, 90), (190, 154, 116)], [(160, 146, 96), (150, 138, 90), (172, 152, 108)]]
 COL = np.zeros((n, 3), np.float32)
-for i in range(n): w = rng.dirichlet([1, 1, 1]); COL[i] = sum(w[k] * srgb(BASE[T[i]][k]) for k in range(3)) * rng.uniform(.90, 1.06) * [.90, .86, .90, .92, .92, .90, .90][T[i]]
+for i in range(n): w = rng.dirichlet([1, 1, 1]); COL[i] = sum(w[k] * srgb(BASE[T[i]][k]) for k in range(3)) * rng.uniform(.90, 1.06) * [.84, .74, .86, .86, .88, .86, .84][T[i]]
 tip, th, az = T[lab].astype(np.uint8), DIR[lab].astype(np.float32), AZ[lab].astype(np.float32); col = COL[lab]
 a = xx * np.cos(th) + zz * np.sin(th); b = -xx * np.sin(th) + zz * np.cos(th)
 # media parcela de cereal, ya segada
@@ -87,7 +87,7 @@ is_ = [(tip == k).astype(np.float32) for k in range(7)]
 lum += is_[0] * (.07 * st + .04 * st2) + is_[1] * (.05 * st + .05 * st2) + is_[2] * (.10 * st + .07 * st2) + is_[3] * (.09 * st + .06 * st2)
 cab = sm(17, 13, np.minimum(dL, dC))                                # cabeceras: la máquina da la vuelta
 paso = b / 6.6; fr = np.abs(paso - np.floor(paso) - .5) * 6.6; alt = np.where(np.floor(paso) % 2 > 0, 1, -1)
-lum += is_[1] * (1 - cab) * (.035 * alt + .13 * sm(1.1, .35, fr) * (az > .35))
+lum += is_[1] * (1 - cab) * (.035 * alt + .075 * sm(1.1, .35, fr) * (az > .35))
 lum -= is_[2] * (1 - cab) * .05 * sm(.8, .2, np.abs(b / 9 - np.floor(b / 9) - .5) * 9) + cab * .05
 col = col * lum[..., None]
 manch = .75 * sm(-.05, .85, m2 + .45 * m3 + .25 * st2) * is_[2]; col = col * (1 - .55 * manch[..., None]) + srgb((198, 172, 138)) * .55 * manch[..., None]              # corros blanquecinos de caliza
@@ -137,20 +137,36 @@ for cx, cz, a_, b_ in PUEBLOS:
     d = np.hypot((xx - cx) / a_, (zz - cz) / b_) + .12 * m3; k = sm(1.1, .9, d); col = col * (1 - k[..., None] * .8) + srgb((188, 168, 136)) * (1 + .12 * m3)[..., None] * k[..., None] * .8; n5 = 70; an, q = rng.random(n5) * 6.283, .25 + .85 * rng.random(n5); PL.extend([[int(t), round(float(cx + a_ * w * math.cos(o)), 1), round(float(cz + b_ * w * math.sin(o)), 1), round(float(h), 2)] for t, o, w, h in zip(rng.choice([0, 1, 14, 15, 5, 7], n5), an, q, rng.uniform(5, 11, n5))])
 PACAS = []
 for i, h in enumerate(HOJAS):
-    if T[i] != 1 or h[2] or C0[i][0] > 1500 or AZ[i] < .30: continue
-    m = int(area(h[0]) / 1300); u, v = (rng.random(m) - .5) * 420, np.round((rng.random(m) - .5) * 420 / 6.6) * 6.6 + rng.normal(0, .4, m); ca, sa = math.cos(DIR[i]), math.sin(DIR[i]); x, z = C0[i][0] + u * ca - v * sa, C0[i][1] + u * sa + v * ca; k = (x > X0) & (np.abs(z) < 700) & libre(x, z); x, z = x[k], z[k]; k = (at(lab, x, z) == i) & (at(dL, x, z) > 6); PACAS.extend([[round(float(p), 1), round(float(q), 1), round(float(DIR[i] + rng.normal(0, .5)), 2)] for p, q in zip(x[k], z[k])])
-print(len(PACAS), 'pacas'); PL = np.concatenate([PL, [[11, p[0], p[1], 1.35] for p in PACAS]]); NPAC = len(PACAS)
+    if (T[i] != 1 and AZ[i] < .72) or T[i] > 1 or h[2] or C0[i][0] > 1700: continue
+    m = int(area(h[0]) / 1300); u, v = (rng.random(m) - .5) * 420, np.round((rng.random(m) - .5) * 420 / 6.6) * 6.6 + rng.normal(0, .4, m); ca, sa = math.cos(DIR[i]), math.sin(DIR[i]); x, z = C0[i][0] + u * ca - v * sa, C0[i][1] + u * sa + v * ca; k = (x > X0) & (np.abs(z) < 700) & libre(x, z); x, z = x[k], z[k]; k = (at(lab, x, z) == i) & (at(dL, x, z) > 6) & (at(tip, x, z) == 1); PACAS.extend([[round(float(p), 1), round(float(q), 1), round(float(DIR[i] + rng.normal(0, .5)), 2)] for p, q in zip(x[k], z[k])])
+print(len(PACAS), 'pacas')
+# los edificios: [x, z, rumbo, largo (del caballete), ancho, alto del alero, clase]   clases: 0 casa encalada · 1 casa de piedra · 2 nave de chapa · 3 tapia · 4 silo · 5 iglesia · 6 torre
+ED = []; pon = lambda cx, cz, ro, u, v, g, l, w, h, k: ED.append([round(cx + u * math.cos(ro) - v * math.sin(ro), 1), round(cz + u * math.sin(ro) + v * math.cos(ro), 1), round(ro + g, 2), l, w, h, k])
+for i, (cx, cz, ro) in enumerate(CASAS):
+    H2 = math.pi / 2; pon(cx, cz, ro, 0, 0, 0, 17, 8.5, 6.0, i % 2); pon(cx, cz, ro, -13, 4.5, H2, 15, 5.5, 3.1, 1 - i % 2); pon(cx, cz, ro, 11.5, 5.5, H2, 13, 5, 2.9, 1); pon(cx, cz, ro, -1, 13, 0, 24, .45, 2.0, 3)
+    if i % 2 == 0: pon(cx, cz, ro, 1, -15.5, .06, 23, 11, 5.4, 2)
+    if i in (0, 2, 4): pon(cx, cz, ro, 16, -10, 0, 4, 4, 9, 4)
+for j, (cx, cz, a_, b_) in enumerate(PUEBLOS):
+    P0 = [(0, 0, 30)]; ED += [[cx, cz, .12, 34, 13, 11, 5], [cx - 17, cz - 6, .12, 6.5, 6.5, 26, 6]] if j == 0 else [[cx, cz, -.2, 20, 9, 7, 5], [cx - 11, cz - 4, -.2, 4.5, 4.5, 15, 6]]; q = 0
+    while len(P0) < (96 if j == 0 else 44) and q < 9000:
+        q += 1; an, r = rng.random() * 6.283, rng.random() ** .6; x, z = cx + a_ * .95 * r * math.cos(an), cz + b_ * .95 * r * math.sin(an); l, w = rng.uniform(9, 17), rng.uniform(7, 10.5)
+        if any(math.hypot(x - cx - p[0], z - cz - p[1]) < (l * .5 + p[2] * .5) * .92 for p in P0): continue
+        P0.append((x - cx, z - cz, l)); ED.append([round(x, 1), round(z, 1), round(float(rng.choice([0, math.pi / 2])) + .12 * math.sin(x / 40) + rng.normal(0, .06), 2), round(l, 1), round(w, 1), round(float(rng.choice([3.2, 5.8, 6.2])), 1), int(rng.choice([0, 0, 0, 1]))])
+print(len(ED), 'edificios'); SED = np.zeros((N, N), np.uint8)
+for x, z, ro, l, w, h, k in ED:
+    f = [(x + u * math.cos(ro) - v * math.sin(ro), z + u * math.sin(ro) + v * math.cos(ro)) for u, v in ((-l / 2, -w / 2), (l / 2, -w / 2), (l / 2, w / 2), (-l / 2, w / 2))]; ca = [((f[0][0] + f[3][0]) / 2, (f[0][1] + f[3][1]) / 2), ((f[1][0] + f[2][0]) / 2, (f[1][1] + f[2][1]) / 2)]; hc = h + (w * .23 if k in (0, 1, 5) else w * .12 if k in (2, 6) else 0)
+    q = cv2.convexHull(px(f + [(a + 1.52 * h, b - 2.46 * h) for a, b in f] + [(a + 1.52 * hc, b - 2.46 * hc) for a, b in ca])); cv2.fillConvexPoly(SED, q, 255, cv2.LINE_AA, 4); PL = np.concatenate([PL, [[11, p[0], p[1], 1.35] for p in PACAS]]); NPAC = len(PACAS)
 # sombra de cada una: sol [−0,498, 0,742, 0,449] → la sombra cae hacia +x, −z
 ANC = [1.15] * 5 + [.3] * 3 + [1.05] * 3 + [1.5] * 3 + [.95] * 2 + [1.3] * 2; som = np.zeros((N, N), np.uint8)
 for t, x, z, h in PL:
-    if t > 15: h = h * .72
-    w = ANC[int(t)] * h / 2; ax = h * .52; cx, cz = x + .671 * h * .5, z - .605 * h * .5; cv2.ellipse(som, (int((cx - X0) / M * 16), int((cz - Z0) / M * 16)), (int(max(.6, (w * .8 + ax * .35)) / M * 16), int(max(.6, w * .82) / M * 16)), -42, 0, 360, 255, -1, cv2.LINE_AA, 4)
-som = cv2.GaussianBlur(som, (0, 0), .8).astype(np.float32) / 255; col *= (1 - som[..., None] * np.array([.62, .57, .47], np.float32))
+    if t > 15: cv2.circle(som, (int((x + 1.0 - X0) / M * 16), int((z - 1.6 - Z0) / M * 16)), int(.75 / M * 16), 120, -1, cv2.LINE_AA, 4); continue
+    w = ANC[int(t)] * h / 2; alt = t < 5 or t in (8, 9, 10, 14, 15); cc = .62 if alt else .48; cx, cz = x + 1.52 * h * cc, z - 2.46 * h * cc; cv2.line(som, (int((x - X0) / M * 16), int((z - Z0) / M * 16)), (int((cx - X0) / M * 16), int((cz - Z0) / M * 16)), 255, 1, cv2.LINE_AA, 4) if h > 2.5 else 0; cv2.ellipse(som, (int((cx - X0) / M * 16), int((cz - Z0) / M * 16)), (int(max(.6, (w * .3 + h * (1.02 if alt else 1.36))) / M * 16), int(max(.6, w * .84) / M * 16)), -58.3, 0, 360, 255, -1, cv2.LINE_AA, 4)
+som = cv2.GaussianBlur(np.maximum(som, SED), (0, 0), .7).astype(np.float32) / 255; col *= (1 - som[..., None] * np.array([.74, .68, .54], np.float32))
 # el escalón del cereal (0,8 m) echa una rayita de sombra sobre el vecino
-alto = np.where(tip == 0, .85, np.where(tip == 3, .6, .05)).astype(np.float32); s1 = np.maximum(0, np.roll(np.roll(alto, 1, 1), -1, 0) - alto); col *= (1 - .42 * np.clip(s1, 0, 1))[..., None]
+alto = np.where(tip == 0, .85, np.where(tip == 3, .6, .05)).astype(np.float32); s1 = np.maximum(0, np.maximum(np.roll(np.roll(alto, 1, 1), -1, 0), np.maximum(np.roll(alto, -2, 0), .8 * np.roll(np.roll(alto, 1, 1), -3, 0))) - alto); col *= (1 - .52 * np.clip(s1, 0, 1))[..., None]
 cv2.imwrite(OUT + '/color.webp', (np.clip(col, 0, 1) * 255).astype(np.uint8)[..., ::-1], [cv2.IMWRITE_WEBP_QUALITY, 78])
 e = lambda d: cv2.resize(np.clip(d * 8, 0, 255), (2048, 2048), interpolation=cv2.INTER_AREA).astype(np.uint8)
 cv2.imwrite(OUT + '/lindes.png', np.dstack([e(dA), e(dL), e(dC)]), [cv2.IMWRITE_PNG_COMPRESSION, 9])
 cv2.imwrite(OUT + '/tipo.png', np.dstack([(az * 255).astype(np.uint8), (np.mod(th, math.pi) / math.pi * 255).astype(np.uint8), tip * 30])[1::2, 1::2], [cv2.IMWRITE_PNG_COMPRESSION, 9])
-json.dump({'plantas': [[int(p[0]), round(p[1], 1), round(p[2], 1), round(p[3], 2)] for p in PL.tolist()[:-NPAC]], 'pacas': PACAS, 'casas': CASAS, 'pueblos': PUEBLOS, 'rio': [[round(float(c), 1) for c in p] for p in RIO[::8]]}, open(OUT + '/plantas.json', 'w'), separators=(',', ':'))
+json.dump({'plantas': [[int(p[0]), round(p[1], 1), round(p[2], 1), round(p[3], 2)] for p in PL.tolist()[:-NPAC]], 'pacas': PACAS, 'edificios': ED, 'rio': [[round(float(c), 1) for c in p] for p in RIO[::8]]}, open(OUT + '/plantas.json', 'w'), separators=(',', ':'))
 S = os.environ.get('MUESTRA'); S and cv2.imwrite(S, cv2.resize((np.clip(col, 0, 1) * 255).astype(np.uint8)[..., ::-1], (1400, 1400), interpolation=cv2.INTER_AREA))

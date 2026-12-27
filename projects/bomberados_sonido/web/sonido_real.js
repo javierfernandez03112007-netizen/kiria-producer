@@ -66,9 +66,9 @@ function P(n, t) {
   if (n === 'deposito') return V(DP.x, DP.y, DP.z);
   if (n === 'bola') return V(DP.x, LLANO + (e > 0 ? S.bola.alto(e) * 0.55 : 12), 0);
   if (n === 'bolaAlta') return V(DP.x, LLANO + (e > 0 ? S.bola.alto(e) : 24), 0);
-  if (n === 'frente' || n === 'frenteD') { const r = Math.min(D, S.frente(t)), z = n === 'frente' ? 0 : 0.10 * (D + 8 - r), x = D - Math.sqrt(Math.max(0, r * r - z * z)); return V(x, hT(x, z) + 6, z); }
+  if (n === 'frente' || n === 'frenteD') { const r = Math.min(D, S.frente(t)), z = n === 'frente' ? 0 : Math.min(0.10 * (D + 8 - r), 0.7 * r), x = D - Math.sqrt(Math.max(0, r * r - z * z)); return V(x, hT(x, z) + 14, z); }
   if (/^marca[1-6]$/.test(n)) { const x = D - 340 * +n[5]; return V(x, hT(x, 0) + 1, 0); }
-  if (n === 'letras') return V(L.x, LLANO + 36, 0);
+  if (n === 'letras') return V(L.x, LLANO + 39, 0);
   if (n === 'camion') return V((C.x0 + C.x1) / 2, C.alto, C.z);
   return null;
 }

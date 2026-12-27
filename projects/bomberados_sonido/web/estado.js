@@ -26,7 +26,7 @@ export function makeEstado(T) {
     bum: D / VA,                                                   // 1–2 · 6,000 s: el sonido llega por el aire. En el fotograma 0 acaba de reventar
     noto1: D / VS,                                                 //       0,408 s: la tubería le tiembla en la mano (el secreto que se ve al volver a verlo)
     sube: D / VA + 0.30,                                           // 3 · el dron sale disparado hacia arriba
-    barre: T.n340 - 0.12, barre2: T.metros + 0.22,                 //     una onda de luz vuelve a salir del depósito y va dejando las seis marcas, una cada 340 m
+    barre: T.n340 - 0.12, barre2: T.metros + 0.05,                 //     una onda de luz vuelve a salir del depósito y va dejando las seis marcas, una cada 340 m
     reb1: T.segundo + 0.10, fin1: T.pero + 0.02,                   //     el tiempo se rebobina: hongo, polvo y marcas vuelven al depósito
     flash2: T.mano - 0.20, noto2: T.mano - 0.20 + D / VS,          // 4 · vuelve a reventar, en silencio, a tiempo real · y la mano lo nota
     reb2: T.la5 - 0.22, fin2: T.la5 + 0.16,                        //     rebobina

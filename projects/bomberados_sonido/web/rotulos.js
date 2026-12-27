@@ -103,7 +103,7 @@ export function makeRotulos(h) {
   // el cronómetro pequeño, pegado a la explosión: al pie mientras él ocupa la izquierda y, cuando el dron se aparta, a su lado
   function cronoChico(t) {
     const otra = t > T.end - 0.2, c = S.crono(t), v = otra ? 0 : c.v, a = otra ? sm(T.end - 0.2, T.end - 0.12, t) : t < TB.fin1 ? c.a : 0, q = a > 0.005 && ancla('deposito', t); if (!q) return;
-    const k = otra ? 0 : sm(T.explotado + 0.35, T.sonido + 0.15, t), px = mx(74, 86, k), x = Math.max(178, q.x + mx(mx(-116, -50, sm(0.4, T.explotado - 0.4, t)), -434, k)), y = q.y + mx(118, -38, k);
+    const k = otra ? 0 : sm(T.explotado - 0.22, T.explotado + 0.42, t), px = mx(74, 86, k), x = Math.max(178, q.x + mx(mx(-116, -76, sm(0.4, T.explotado - 0.4, t)), -434, k)), y = q.y + mx(118, -38, k) - 46 * Math.sin(Math.PI * k);   // cabe justo entre las dos cabezas; en cuanto el dron se aparta, sube al costado de la bola
     capsula(x, y, '', { n: 'crono', a, px, col: BLANCO, num: [es1(v), 's'], ic: p => { g.translate(0, p * 0.08); reloj(p * 0.40, v, v >= 6 ? ROJO : ORO); }, icw: 1.05, e: (otra ? golpe(t, T.end - 0.2, 0.18) : 1) * (1 + toque(t, TB.bum, 0.2)) });
   }
   // ---------------------------------------------------------------- 2 · EL SONIDO, montado en el frente que se acerca
@@ -132,8 +132,8 @@ export function makeRotulos(h) {
   }
   // ---------------------------------------------------------------- el tiempo va hacia atrás
   function rebobina(t) {
-    const v = S.rebobina(t), fin = t > TB.casa - 0.01; let a = 0.78 * sm(0, 0.5, v); if (fin) a *= sm(TB.casa + 0.34, TB.casa + 0.5, t); if (a <= 0.005) return; const y = fin ? 1180 : t < TB.fin1 ? 1230 : 960, d = (t * 3.2) % 1; reg('◀◀', 540, y, 420, 230);
-    g.save(); g.globalAlpha *= a; g.translate(540 - 26 * d + 13, y); g.lineJoin = 'round'; sombra(26, 6, 'rgba(0,0,0,0.75)'); g.fillStyle = '#fff'; g.beginPath(); for (const x of [-196, 8]) { const X = x + 184; g.moveTo(X, 0); g.arcTo(X, 124, x, 0, 20); g.arcTo(x - 8, 0, X, -124, 20); g.arcTo(X, -124, X, 0, 20); g.closePath(); } g.fill(); g.restore();
+    const v = S.rebobina(t), fin = t > TB.casa - 0.01; let a = 0.78 * sm(0, 0.5, v); if (fin) a *= sm(TB.casa + 0.34, TB.casa + 0.5, t); if (a <= 0.005) return; const y = 560, x0 = 176, e = 0.62, d = (t * 3.2) % 1; reg('◀◀', x0, y, 420 * e, 250 * e);                                 // arriba a la izquierda, como en un reproductor: ahí no hay nadie ni otro rótulo
+    g.save(); g.globalAlpha *= a; g.translate(x0 + (13 - 26 * d) * e, y); g.scale(e, e); g.lineJoin = 'round'; sombra(26, 6, 'rgba(0,0,0,0.75)'); g.fillStyle = '#fff'; g.beginPath(); for (const x of [-196, 8]) { const X = x + 184; g.moveTo(X, 0); g.arcTo(X, 124, x, 0, 20); g.arcTo(x - 8, 0, X, -124, 20); g.arcTo(X, -124, X, 0, 20); g.closePath(); } g.fill(); g.restore();
   }
   // ---------------------------------------------------------------- 4 · su mano lo notó: 0,4 s
   function mano(t) {
@@ -151,9 +151,9 @@ export function makeRotulos(h) {
   // ---------------------------------------------------------------- 6 · VIDRIO, con el acero encima para comparar
   function vidrio(t) {
     const t0 = T.vidrio - 0.03, t1 = TB.cae + 0.02, a = win(t, t0, t1), kn = pr(t, T.n4800 - 0.02, 0.26); if (a <= 0.005) return; const y = 1456, e = golpe(t, t0);
-    placa(704, y, 'VIDRIO', '4.800', VERDE, kn, { a, px: 122, e: e * (1 + toque(t, TB.llega4, 0.07)) }); const b = win(t, T.n4800 + 0.22, t1); chica(t, 802, 1324, b); sello(756, 1421, t, T.n4800 + 0.50, a, -0.035);
+    placa(704, y, 'VIDRIO', '4.800', VERDE, kn, { a, px: 122, e: e * (1 + toque(t, TB.llega4, 0.07)) }); const b = win(t, T.n4800 + 0.22, t1); chica(t, 814, 1326, b); sello(756, 1421, t, T.n4800 + 0.50, a, -0.035);
   }
-  function chica(t, x, y, a) { const px = 72, n = '5.000', wm = ancho('ACERO', 50), w = Math.max(wm, anchoN(n, 'm/s', px)) + 46, H = 126; if (a <= 0.005) return; reg('ACERO chico', x, y, w, H); pinta(x, y, golpe(t, T.n4800 + 0.22), a, () => { rr(-w / 2 - 5, -H / 2 - 5, w + 10, H + 10, 25); sombra(18, 6); g.fillStyle = FILO; g.fill(); nada(); rr(-w / 2, -H / 2, w, H, 20); g.fillStyle = relleno(NARANJA, -H / 2, H / 2); g.fill(); canto(w, H, 20, 4); txt('ACERO', 0, -H / 2 + 48, 50, NEGRO); numero(n, 'm/s', 0, H / 2 - 18, px, NEGRO); }); }
+  function chica(t, x, y, a) { const px = 66, n = '5.000', wm = ancho('ACERO', 50), w = Math.max(wm, anchoN(n, 'm/s', px)) + 46, H = 126; if (a <= 0.005) return; reg('ACERO chico', x, y, w, H); pinta(x, y, golpe(t, T.n4800 + 0.22), a, () => { rr(-w / 2 - 5, -H / 2 - 5, w + 10, H + 10, 25); sombra(18, 6); g.fillStyle = FILO; g.fill(); nada(); rr(-w / 2, -H / 2, w, H, 20); g.fillStyle = relleno(NARANJA, -H / 2, H / 2); g.fill(); canto(w, H, 20, 4); txt('ACERO', 0, -H / 2 + 48, 50, NEGRO); numero(n, 'm/s', 0, H / 2 - 18, px, NEGRO); }); }
   // ---------------------------------------------------------------- 7 · el vacío
   function vacio(t) {
     const t1 = TB.vuelve + 0.06, t0 = T.vacio - 0.02, a = win(t, t0, t1), f = a > 0.005 && ancla('cuerpo', t); if (!f) return;

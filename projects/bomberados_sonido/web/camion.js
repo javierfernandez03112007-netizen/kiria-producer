@@ -16,18 +16,18 @@ export async function makeCamion(_, R, ctx) {
   const caja = new THREE.Group(), espejos = new THREE.Group(); caja.name = 'caja'; caja.add(espejos); G.add(caja);                                   // la caja se mece sobre la suspensión; las ruedas, no
 
   // ---------------------------------------------------------------- luz del sitio y materiales
-  const sol = E.sol.color.clone().multiplyScalar(E.sol.intensity / Math.PI), cie = new THREE.Color(0.30, 0.36, 0.46), luzEn = (alb, cos) => new THREE.Color(alb[0] * (sol.r * cos + cie.r), alb[1] * (sol.g * cos + cie.g), alb[2] * (sol.b * cos + cie.b));
-  const U = { tSuc: { value: null }, uAsf: { value: luzEn([0.36, 0.29, 0.19], 0.74) }, uLed: { value: new THREE.Color(0.95, 1.0, 1.05).multiplyScalar(0.12) } };
+  const sol = E.sol.color.clone().multiplyScalar(E.sol.intensity / Math.PI), cie = ctx.cielo ? new THREE.Color(ctx.cielo.x, ctx.cielo.y, ctx.cielo.z) : new THREE.Color(0.30, 0.36, 0.46), luzEn = (alb, cos) => new THREE.Color(alb[0] * (sol.r * cos + cie.r), alb[1] * (sol.g * cos + cie.g), alb[2] * (sol.b * cos + cie.b));
+  const U = { tSuc: { value: null }, uAsf: { value: luzEn([0.24, 0.19, 0.125], E.dir.y) }, uSoD: { value: new THREE.Vector2(-E.dir.x, -E.dir.z).multiplyScalar(2.8 / E.dir.y) }, uLed: { value: new THREE.Color(0.95, 1.0, 1.05).multiplyScalar(0.12) } };
   const M = (par, o) => mat(par, U, o), [dMap, dNor] = damero();
-  const rojo = M({ color: 0xa3291f, roughness: 0.40, clearcoat: 0.55, clearcoatRoughness: 0.16 }, { fis: 1, polvo: 0.30, bajos: 0.9, canto: 0.45, cCanto: 0x5d4a44, var: 0.05, pule: 0.10, grano: 0.4 });
-  const rojoC = M({ color: 0xa3291f, roughness: 0.40, clearcoat: 0.9, clearcoatRoughness: 0.07 }, { fis: 1, polvo: 0.22, bajos: 0.9, canto: 0, var: 0.04, pule: 0.10, grano: 0.2, espejo: 1 });
+  const rojo = M({ color: 0x98130f, roughness: 0.40, clearcoat: 0.55, clearcoatRoughness: 0.16 }, { fis: 1, polvo: 0.30, bajos: 0.9, canto: 0.45, cCanto: 0x5d4a44, var: 0.05, pule: 0.10, grano: 0.4 });
+  const rojoC = M({ color: 0x98130f, roughness: 0.40, clearcoat: 0.9, clearcoatRoughness: 0.07 }, { fis: 1, polvo: 0.22, bajos: 0.9, canto: 0, var: 0.04, pule: 0.10, grano: 0.2, espejo: 1 });
   const dam = M({ map: dMap, normalMap: dNor, normalScale: new THREE.Vector2(0.9, 0.9), color: 0xd6d8d8, metalness: 0.52, roughness: 0.48 }, { polvo: 0.95, bajos: 0.8, var: 0.10 });
   const rej = M({ map: rejilla(), color: 0xd2d4d4, metalness: 0.45, roughness: 0.52 }, { polvo: 0.9, var: 0.10 });
   const alu = M({ color: 0xcfd2d3, metalness: 0.66, roughness: 0.44 }, { polvo: 0.75, bajos: 0.8, canto: 0.35, cCanto: 0xe2e4e5, var: 0.13 });
   const inox = M({ color: 0xc4c6c8, metalness: 0.92, roughness: 0.27 }, { polvo: 0.45, bajos: 0.6, var: 0.05 });
   const placa = M({ color: 0xb4b8ba, metalness: 0.55, roughness: 0.42 }, { polvo: 0.5, bajos: 0.5, var: 0.08 });                                                                    // acero rozado del panel
   const negro = M({ color: 0x1d1e20, roughness: 0.68 }, { polvo: 0.9, bajos: 0.9, canto: 0.6, cCanto: 0x74757a, var: 0.12 });
-  const goma = M({ color: 0x1a1a1b, roughness: 0.93 }, { polvo: 1.0, bajos: 0.7, sitio: 0, var: 0.16 });
+  const goma = M({ color: 0x1a1a1b, roughness: 0.93 }, { polvo: 0.8, bajos: 0.42, sitio: 0, var: 0.10 });
   const cristal = M({ color: 0x0a0d10, roughness: 0.07, clearcoat: 1, clearcoatRoughness: 0.03 }, { fis: 1, polvo: 0.35, bajos: 0.35, var: 0.02 });
   const PIN = new Map(), pin = (c, r = 0.55, o = {}) => { const k = c + '|' + r; if (!PIN.has(k)) PIN.set(k, M({ color: c, roughness: r }, { polvo: 0.8, bajos: 0.8, canto: 0.5, cCanto: 0x8a8a88, var: 0.12, ...o })); return PIN.get(k); };      // plásticos, lonas y pinturas
   const naranja = pin(0xc94a14, 0.62), amarillo = pin(0xc99512, 0.55), blanco = pin(0xd2d0c8, 0.5), rojoP = pin(0xa81e16, 0.42), madera = pin(0x9a7443, 0.75), azulL = pin(0x24466e, 0.85), cuerda = pin(0xb9ab8c, 0.95, { canto: 0 });
@@ -203,6 +203,13 @@ export async function makeCamion(_, R, ctx) {
   { const [c, x] = lienzo(256, 512), k = 512 / 9.5, X = v => 128 + v * k, Z = v => 256 + v * k, r = (a, b, e, f, al) => { x.fillStyle = `rgba(255,255,255,${al})`; x.fillRect(X(a), Z(e), (b - a) * k, (f - e) * k); }; x.fillStyle = '#000'; x.fillRect(0, 0, 256, 512); x.filter = 'blur(11px)'; r(-1.12, 1.12, -3.7, 3.75, 0.62); r(-0.8, 0.8, -3.3, 3.3, 0.5); x.filter = 'blur(5px)'; for (const s of [-1, 1]) for (const z of [2.52, EJE]) r(s * 1.05 - (z > 0 ? 0.17 : 0.24) - (z > 0 ? 0 : s * 0.10), s * 1.05 + (z > 0 ? 0.17 : 0.24) - (z > 0 ? 0 : s * 0.10), z - 0.30, z + 0.30, 0.85);
     const m = new THREE.Mesh(new THREE.PlaneGeometry(256 / k, 9.5).rotateX(-H), new THREE.ShaderMaterial({ uniforms: { tA: { value: tx(c, false) } }, transparent: true, depthWrite: false, vertexShader: 'varying vec2 vU; void main() { vU = uv; vec4 v = modelViewMatrix * vec4(position, 1.0); gl_Position = projectionMatrix * v; float l = length(v.xyz); vec4 q = projectionMatrix * vec4(v.xyz * (1.0 - (0.03 + 0.004 * l) / l), 1.0); gl_Position.z = q.z / q.w * gl_Position.w; }', fragmentShader: 'uniform sampler2D tA; varying vec2 vU; void main() { float a = texture2D(tA, vU).r * 0.88; if (a < 0.01) discard; gl_FragColor = vec4(0.020, 0.014, 0.009, a); }' })); m.position.y = 0.012; m.renderOrder = 2; m.name = 'sombra_camion'; G.add(m); }
 
+  // la luna de cada retrovisor: lo que se ve hacia atrás (cielo de la tarde, monte, rastrojo y, por dentro, el costado rojo del propio camión)
+  for (const s of [-1, 1]) {
+    const c = document.createElement('canvas'); c.width = 96; c.height = 192; const k = c.getContext('2d'), q = k.createLinearGradient(0, 0, 0, 192); [[0, '#6f8cc4'], [0.30, '#c9b6c9'], [0.46, '#f3c49c'], [0.50, '#8f7f86'], [0.535, '#5f6f3c'], [0.60, '#9b8a4c'], [0.80, '#b79f63'], [1, '#8a7751']].forEach(([a, b]) => q.addColorStop(a, b)); k.fillStyle = q; k.fillRect(0, 0, 96, 192);
+    k.fillStyle = 'rgba(255,240,225,0.55)'; for (const [x, y, w, h] of [[30, 34, 26, 6], [52, 42, 22, 5], [22, 58, 18, 4]]) { k.beginPath(); k.ellipse(x, y, w, h, 0, 0, 7); k.fill(); }
+    k.fillStyle = '#8e1711'; k.beginPath(); k.moveTo(96, 6); k.lineTo(66, 78); k.lineTo(66, 118); k.lineTo(96, 192); k.fill(); k.fillStyle = '#d9c94a'; k.beginPath(); k.moveTo(96, 122); k.lineTo(66, 104); k.lineTo(66, 108); k.lineTo(96, 142); k.fill(); k.fillStyle = 'rgba(20,14,12,0.45)'; k.beginPath(); k.moveTo(96, 40); k.lineTo(72, 84); k.lineTo(72, 94); k.lineTo(96, 84); k.fill();
+    const tx = new THREE.CanvasTexture(c); tx.colorSpace = THREE.SRGBColorSpace; tx.anisotropy = 4; if (s < 0) { tx.wrapS = THREE.RepeatWrapping; tx.repeat.x = -1; }
+    const o = new THREE.Mesh(new THREE.PlaneGeometry(0.182, 0.392), new THREE.MeshBasicMaterial({ map: tx, color: 0xc4c4c4 })); o.rotation.y = Math.PI; o.position.set(s * 1.51, 2.10, 3.486); o.name = 'luna del retrovisor'; espejos.add(o); }
   // el golpe del sonido (viene de +X, por el morro): la caja cabecea y se va atrás sobre la suspensión, y vuelve; los espejos tiemblan
   const golpe = (t, f, tau) => { let v = 0; S.golpes.forEach((q, i) => { if (t > q) v += (i ? 0.6 : 1) * Math.exp(-(t - q) / tau) * Math.sin(TAU * f * (t - q)); }); return v; };
   return { G, boca: { p: [CX + BOCA.z, BOCA.y, C.z + BOCA.x], n: [0, 0, 1] },

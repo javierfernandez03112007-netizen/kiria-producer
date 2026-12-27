@@ -1,6 +1,6 @@
 // LABORATORIO: carga la escena UNA vez (≈ 4–8 s) y saca varios fotogramas, con cambios al vuelo entre uno y otro (tono, luces, materiales…), para
 // comparar sin recargar. uso: PROJ=projects/<p> node bomberados/plantillas/pregunta/laboratorio.mjs <salida> <PR> '[{"n":"a","t":0.5,"js":""},…]'
-// INI='window.SS=2;' pone variables antes de cargar. PAG=_prueba_x.html carga otra página de la carpeta web (por defecto, index.html). PR: 1 = 1080×1920, 0.5 = la mitad. Los tiempos que imprime son orientativos (la GPU es la CPU).
+// UNA=1: pinta cada fotograma una sola vez (el doble de rápido; el tiempo del primero no vale). INI='window.SS=2;' pone variables antes de cargar. PAG=_prueba_x.html carga otra página de la carpeta web (por defecto, index.html). PR: 1 = 1080×1920, 0.5 = la mitad. Los tiempos que imprime son orientativos (la GPU es la CPU).
 import { chromium } from '/opt/node-tools/node_modules/playwright/index.mjs';
 import fs from 'fs'; import path from 'path'; import http from 'http';
 const [out, pr, lista] = process.argv.slice(2), root = path.resolve(new URL('../../..', import.meta.url).pathname), P = process.env.PROJ;
@@ -17,7 +17,7 @@ const t0 = Date.now(); await pg.goto(`http://127.0.0.1:${srv.address().port}/${P
 console.log('carga', ((Date.now() - t0) / 1000).toFixed(1), 's', await pg.evaluate(() => window.failed || ''));
 for (const x of JSON.parse(lista)) {
   if (x.js) await pg.evaluate(x.js);
-  const r = await pg.evaluate(async t => { await window.renderAt(t); const a = performance.now(); await window.renderAt(t); const gl = window.DBG.renderer.getContext(); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(4)); return performance.now() - a; }, x.t);
+  const r = await pg.evaluate(async ([t, una]) => { if (!una) await window.renderAt(t); const a = performance.now(); await window.renderAt(t); const gl = window.DBG.renderer.getContext(); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(4)); return performance.now() - a; }, [x.t, !!process.env.UNA]);
   await pg.evaluate(() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))));
   await pg.screenshot({ path: path.join(out, x.n + '.jpg'), type: 'jpeg', quality: 92 }); console.log(x.n, 't', x.t, (r / 1000).toFixed(2), 's/fotograma');
 }

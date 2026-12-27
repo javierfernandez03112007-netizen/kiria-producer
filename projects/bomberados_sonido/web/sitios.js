@@ -32,7 +32,7 @@ export const CONDUCTOR = { x: -2.45, z: -2.15, yaw: 180 };
 // LA TUBERÍA de acero (DN 200, franjas rojas): empieza en la columna del hidrante, junto a él, y va recta por z = 0, a 1 m del suelo (baja la ladera con ella) hasta el pie del depósito
 export const TUBO = { r: 0.11, x0: -0.46, x1: D - 10, alto: 1.0, apoyo: 6 };                      // radio · principio · final · altura del eje sobre el suelo · un soporte cada tantos metros
 export const yTubo = x => hT(x, 0) + TUBO.alto;
-export const HIDRANTE = { x: -0.46, z: 0, alto: 1.28 };                                          // la columna roja con su volante y dos bocas; de una sale la manguera que llena el camión
+export const HIDRANTE = { x: -0.46, z: 0, alto: 1.10 };                                          // la columna roja con su volante y dos bocas; de una sale la manguera que llena el camión
 export const CAMION = { x0: -4.4, x1: 3.4, z: -4.05, ancho: 2.5, alto: 3.1 };                     // la autobomba, morro hacia +X (al borde), costado de +Z hacia el bombero
 // LAS LETRAS de la oferta: gigantes, de pie en la llanura, de cara al dron (planos x = cte.); todas centradas en z = 0
 export const LETRAS = { x: 330, ancho: 118 };

@@ -102,18 +102,18 @@ export function mat(par, U, o = {}) {
   m.onBeforeCompile = s => { Object.assign(s.uniforms, U, { uK, uCan, uVar });
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec2 aK; varying vec2 vK; varying vec3 vQ, vN0, vW;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvK=aK; vQ=position; vN0=normal; vW=(modelMatrix*vec4(position,1.)).xyz;');
     s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
-      varying vec2 vK; varying vec3 vQ, vN0, vW; uniform sampler2D tSuc; uniform vec4 uK; uniform vec3 uCan, uAsf, uLed; uniform vec4 uVar;\n` + RUIDO + `
+      varying vec2 vK; varying vec3 vQ, vN0, vW; uniform sampler2D tSuc; uniform vec4 uK; uniform vec3 uCan, uAsf, uLed; uniform vec4 uVar; uniform vec2 uSoD;\n` + RUIDO + `
       // lo que se refleja en este sitio: el suelo seco del páramo, con la sombra del camión al otro lado (−Z)
       vec3 sitio(vec3 r, vec3 rad, float ru){
-        if(r.y<0.){ float t=vW.y/max(-r.y,.02), s=.25+t*ru*.5; float X=vW.x+r.x*t, Z=vW.z+r.z*t, so=smoothstep(-s,s,Z+7.1)*smoothstep(s,-s,Z+2.85)*smoothstep(-s,s,X+4.4)*smoothstep(s,-s,X-5.4), man=qN(vec3(X*.7,0.,Z*.7))*.5+qN(vec3(X*3.1,2.,Z*3.1))*.4; rad=mix(rad,uAsf*(.62+.85*man)*mix(1.,.24,so),smoothstep(0.,-.05,r.y)); }
+        if(r.y<0.){ float t=vW.y/max(-r.y,.02), s=.25+t*ru*.5; float X=vW.x+r.x*t, Z=vW.z+r.z*t, kz=clamp((-2.85-Z)/2.5,0.,1.), X0=X-uSoD.x*kz*.6, so=smoothstep(-s,s,Z+5.3-uSoD.y)*smoothstep(s,-s,Z+2.85)*smoothstep(-s,s,X0+4.4)*smoothstep(s,-s,X0-3.6), man=qN(vec3(X*.7,0.,Z*.7))*.5+qN(vec3(X*3.1,2.,Z*3.1))*.4; rad=mix(rad,uAsf*(.62+.85*man)*mix(1.,.24,so),smoothstep(0.,-.05,r.y)); }
         return rad; }`)
       .replace('#include <color_fragment>', `#include <color_fragment>
         float arr=smoothstep(.30,.92,vN0.y), n1=qN(vQ*vec3(3.3,2.3,3.3)), n2=qN(vQ*21.+3.), n3=qN(vQ*97.);
         vec4 su=vQ.y>2.4?texture2D(tSuc,vec2(vQ.z/${TAM[1].toFixed(2)}+.5,-vQ.x/${TAM[0].toFixed(2)}+.5)):vec4(.35*n1,0.,0.,1.); float ao=mix(vK.x,su.a,vK.y);
-        diffuseColor.rgb*=1.+uVar.x*(1.3*n1+.7*n2-1.); diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*1.22+.035,su.g*arr*uVar.y); diffuseColor.rgb*=1.-.62*su.b*arr;
+        diffuseColor.rgb*=.70*(1.+uVar.x*(1.3*n1+.7*n2-1.)); diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*1.22+.035,su.g*arr*uVar.y); diffuseColor.rgb*=1.-.62*su.b*arr;
         float ca=1.-max(abs(vN0.x),max(abs(vN0.y),abs(vN0.z))), kC=uK.z*smoothstep(.05,.22,ca)*smoothstep(.50,.66,n3*.55+n1*.45); diffuseColor.rgb=mix(diffuseColor.rgb,uCan*(.7+.5*n2),kC);
-        float gr=uVar.z*(n2-.5), kS=uK.x*arr*clamp(su.r+.42*(1.-ao)*(1.+gr)-.04,0.,.9)*(1.+.44*gr)+uK.y*(1.-arr)*(smoothstep(1.15,.40,vQ.y+.5*(n1-.5))*(.26+.34*n2)+.07*smoothstep(.52,.85,qH(floor(vec3(vQ.x*47.+3.*n2,1.,vQ.z*47.+3.*n2)))*(.4+.6*n1)));
-        kS=clamp(kS,0.,.9); diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.300,.250,.185)*(1.+.5*gr),kS);`)
+        float gr=uVar.z*(n2-.5), kS=uK.x*arr*clamp(su.r+.42*(1.-ao)*(1.+gr)-.04,0.,.9)*(1.+.44*gr)+uK.y*(1.-arr)*(smoothstep(1.15,.40,vQ.y+.5*(n1-.5))*(.27+.12*n2+.16*n3)+.02*smoothstep(.52,.85,qH(floor(vec3(vQ.x*47.+3.*n2,1.,vQ.z*47.+3.*n2)))*(.4+.6*n1)));
+        kS=clamp(kS,0.,.9); diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.215,.178,.130)*(1.+.35*gr+.3*(n3-.5)),kS);`)
       .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor=clamp(mix(roughnessFactor+.10*gr+.12*su.g*arr*uVar.y,.95,max(kS,kC*.6)),.04,1.);')
       .replace('#include <metalnessmap_fragment>', '#include <metalnessmap_fragment>\nmetalnessFactor*=1.-kS;')
       .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>

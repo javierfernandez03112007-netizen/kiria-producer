@@ -28,7 +28,7 @@ vec3 ondaSuelo(vec3 c, vec2 p) {
     float ra = ondaN(vec2(s / 17.0, dp / 34.0 + oFre / 210.0)) * 0.65 + ondaN(vec2(s / 6.0 + 9.0, dp / 15.0 + oFre / 90.0)) * 0.35;                     // rachas alargadas que corren con el frente
     float tum = pasa * exp(-dp / 46.0) * (0.55 + 0.75 * ra);                                                       // cuánto están tumbados
     float se = pasa * exp(-dp / 60.0) * cos((dp + 9.0 * ra) * 0.42) * (1.0 - smoothstep(2.0, 7.0, w));             // ondas secundarias (se quitan donde no caben en un píxel)
-    float fino = exp(-pow((d - 2.5) / max(2.2, 1.1 * w), 2.0)), ant = exp(-pow((d + 1.6) / max(1.8, 0.9 * w), 2.0));                                    // el borde de ataque: una raya clara y, justo delante, una oscura
+    float f1 = (d - 2.5) / max(2.2, 1.1 * w), f2 = (d + 1.6) / max(1.8, 0.9 * w), fino = exp(-f1 * f1), ant = exp(-f2 * f2);                                    // el borde de ataque: una raya clara y, justo delante, una oscura
     float lum = dot(c, vec3(0.30, 0.59, 0.11));
     vec3 tumb = mix(c, vec3(lum) * vec3(1.18, 1.10, 0.86), 0.45) * 1.55 + vec3(0.030, 0.026, 0.017);               // la mies tumbada enseña el tallo: más clara y plateada
     c = mix(c, tumb, clamp(tum, 0.0, 1.0) * A);
