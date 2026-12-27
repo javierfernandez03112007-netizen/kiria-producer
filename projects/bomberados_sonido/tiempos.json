@@ -1,0 +1,512 @@
+[
+ {
+  "text": "¡Que alguien avise a este bombero: el depósito ya ha explotado!",
+  "start": 0.0,
+  "end": 3.189,
+  "words": [
+   {
+    "w": "¡Que",
+    "start": 0.0,
+    "end": 0.228
+   },
+   {
+    "w": "alguien",
+    "start": 0.228,
+    "end": 0.456
+   },
+   {
+    "w": "avise",
+    "start": 0.456,
+    "end": 0.835
+   },
+   {
+    "w": "a",
+    "start": 0.835,
+    "end": 0.911
+   },
+   {
+    "w": "este",
+    "start": 0.911,
+    "end": 1.063
+   },
+   {
+    "w": "bombero:",
+    "start": 1.063,
+    "end": 1.614
+   },
+   {
+    "w": "el",
+    "start": 1.614,
+    "end": 1.746
+   },
+   {
+    "w": "depósito",
+    "start": 1.746,
+    "end": 2.278
+   },
+   {
+    "w": "ya",
+    "start": 2.278,
+    "end": 2.43
+   },
+   {
+    "w": "ha",
+    "start": 2.43,
+    "end": 2.582
+   },
+   {
+    "w": "explotado!",
+    "start": 2.582,
+    "end": 3.189
+   }
+  ]
+ },
+ {
+  "text": "El sonido aún viene de camino.",
+  "start": 3.626,
+  "end": 5.22,
+  "words": [
+   {
+    "w": "El",
+    "start": 3.626,
+    "end": 3.721
+   },
+   {
+    "w": "sonido",
+    "start": 3.721,
+    "end": 4.176
+   },
+   {
+    "w": "aún",
+    "start": 4.176,
+    "end": 4.404
+   },
+   {
+    "w": "viene",
+    "start": 4.404,
+    "end": 4.632
+   },
+   {
+    "w": "de",
+    "start": 4.632,
+    "end": 4.784
+   },
+   {
+    "w": "camino.",
+    "start": 4.784,
+    "end": 5.22
+   }
+  ]
+ },
+ {
+  "text": "Por el aire va a 340 metros por segundo.",
+  "start": 6.643,
+  "end": 9.291,
+  "words": [
+   {
+    "w": "Por",
+    "start": 6.643,
+    "end": 6.745
+   },
+   {
+    "w": "el",
+    "start": 6.745,
+    "end": 6.871
+   },
+   {
+    "w": "aire",
+    "start": 6.871,
+    "end": 7.174
+   },
+   {
+    "w": "va",
+    "start": 7.174,
+    "end": 7.326
+   },
+   {
+    "w": "a",
+    "start": 7.326,
+    "end": 7.478
+   },
+   {
+    "w": "340",
+    "start": 7.478,
+    "end": 8.389
+   },
+   {
+    "w": "metros",
+    "start": 8.389,
+    "end": 8.769
+   },
+   {
+    "w": "por",
+    "start": 8.769,
+    "end": 8.921
+   },
+   {
+    "w": "segundo.",
+    "start": 8.921,
+    "end": 9.291
+   }
+  ]
+ },
+ {
+  "text": "Pero su mano lo notó antes.",
+  "start": 9.576,
+  "end": 11.227,
+  "words": [
+   {
+    "w": "Pero",
+    "start": 9.576,
+    "end": 9.756
+   },
+   {
+    "w": "su",
+    "start": 9.756,
+    "end": 9.984
+   },
+   {
+    "w": "mano",
+    "start": 9.984,
+    "end": 10.364
+   },
+   {
+    "w": "lo",
+    "start": 10.364,
+    "end": 10.515
+   },
+   {
+    "w": "notó",
+    "start": 10.515,
+    "end": 10.895
+   },
+   {
+    "w": "antes.",
+    "start": 10.895,
+    "end": 11.227
+   }
+  ]
+ },
+ {
+  "text": "La tubería es de acero: ahí va a 5.000.",
+  "start": 11.512,
+  "end": 13.961,
+  "words": [
+   {
+    "w": "La",
+    "start": 11.512,
+    "end": 11.629
+   },
+   {
+    "w": "tubería",
+    "start": 11.629,
+    "end": 12.034
+   },
+   {
+    "w": "es",
+    "start": 12.034,
+    "end": 12.186
+   },
+   {
+    "w": "de",
+    "start": 12.186,
+    "end": 12.262
+   },
+   {
+    "w": "acero:",
+    "start": 12.262,
+    "end": 12.822
+   },
+   {
+    "w": "ahí",
+    "start": 12.822,
+    "end": 13.097
+   },
+   {
+    "w": "va",
+    "start": 13.097,
+    "end": 13.249
+   },
+   {
+    "w": "a",
+    "start": 13.249,
+    "end": 13.401
+   },
+   {
+    "w": "5.000.",
+    "start": 13.401,
+    "end": 13.961
+   }
+  ]
+ },
+ {
+  "text": "Si fuera de vidrio, a 4.800.",
+  "start": 14.255,
+  "end": 16.476,
+  "words": [
+   {
+    "w": "Si",
+    "start": 14.255,
+    "end": 14.363
+   },
+   {
+    "w": "fuera",
+    "start": 14.363,
+    "end": 14.616
+   },
+   {
+    "w": "de",
+    "start": 14.616,
+    "end": 14.692
+   },
+   {
+    "w": "vidrio,",
+    "start": 14.692,
+    "end": 15.299
+   },
+   {
+    "w": "a",
+    "start": 15.299,
+    "end": 15.451
+   },
+   {
+    "w": "4.800.",
+    "start": 15.451,
+    "end": 16.476
+   }
+  ]
+ },
+ {
+  "text": "Y en el vacío, el sonido no se transmite.",
+  "start": 16.818,
+  "end": 19.276,
+  "words": [
+   {
+    "w": "Y",
+    "start": 16.818,
+    "end": 16.886
+   },
+   {
+    "w": "en",
+    "start": 16.886,
+    "end": 16.97
+   },
+   {
+    "w": "el",
+    "start": 16.97,
+    "end": 17.045
+   },
+   {
+    "w": "vacío,",
+    "start": 17.045,
+    "end": 17.805
+   },
+   {
+    "w": "el",
+    "start": 17.805,
+    "end": 17.957
+   },
+   {
+    "w": "sonido",
+    "start": 17.957,
+    "end": 18.412
+   },
+   {
+    "w": "no",
+    "start": 18.412,
+    "end": 18.564
+   },
+   {
+    "w": "se",
+    "start": 18.564,
+    "end": 18.716
+   },
+   {
+    "w": "transmite.",
+    "start": 18.716,
+    "end": 19.276
+   }
+  ]
+ },
+ {
+  "text": "Del fogonazo al ¡bum!, seis segundos: ¿a qué distancia ha explotado? ¿A, B o C? Comenta.",
+  "start": 20.196,
+  "end": 26.783,
+  "words": [
+   {
+    "w": "Del",
+    "start": 20.196,
+    "end": 20.329
+   },
+   {
+    "w": "fogonazo",
+    "start": 20.329,
+    "end": 20.936
+   },
+   {
+    "w": "al",
+    "start": 20.936,
+    "end": 21.088
+   },
+   {
+    "w": "¡bum!,",
+    "start": 21.088,
+    "end": 21.772
+   },
+   {
+    "w": "seis",
+    "start": 21.772,
+    "end": 22.075
+   },
+   {
+    "w": "segundos:",
+    "start": 22.075,
+    "end": 22.901
+   },
+   {
+    "w": "¿a",
+    "start": 22.901,
+    "end": 22.974
+   },
+   {
+    "w": "qué",
+    "start": 22.974,
+    "end": 23.063
+   },
+   {
+    "w": "distancia",
+    "start": 23.063,
+    "end": 23.518
+   },
+   {
+    "w": "ha",
+    "start": 23.518,
+    "end": 23.67
+   },
+   {
+    "w": "explotado?",
+    "start": 23.67,
+    "end": 24.553
+   },
+   {
+    "w": "¿A,",
+    "start": 24.553,
+    "end": 25.046
+   },
+   {
+    "w": "B",
+    "start": 25.046,
+    "end": 25.606
+   },
+   {
+    "w": "o",
+    "start": 25.606,
+    "end": 25.72
+   },
+   {
+    "w": "C?",
+    "start": 25.72,
+    "end": 26.223
+   },
+   {
+    "w": "Comenta.",
+    "start": 26.223,
+    "end": 26.783
+   }
+  ]
+ },
+ {
+  "text": "¡Bomberados! Que estudiar sea tu mayor adicción. Por 11,90 al mes.",
+  "start": 27.096,
+  "end": 31.263,
+  "words": [
+   {
+    "w": "¡Bomberados!",
+    "start": 27.096,
+    "end": 27.998
+   },
+   {
+    "w": "Que",
+    "start": 27.998,
+    "end": 28.226
+   },
+   {
+    "w": "estudiar",
+    "start": 28.226,
+    "end": 28.681
+   },
+   {
+    "w": "sea",
+    "start": 28.681,
+    "end": 28.985
+   },
+   {
+    "w": "tu",
+    "start": 28.985,
+    "end": 29.137
+   },
+   {
+    "w": "mayor",
+    "start": 29.137,
+    "end": 29.365
+   },
+   {
+    "w": "adicción.",
+    "start": 29.365,
+    "end": 30.096
+   },
+   {
+    "w": "Por",
+    "start": 30.096,
+    "end": 30.237
+   },
+   {
+    "w": "11,90",
+    "start": 30.237,
+    "end": 30.883
+   },
+   {
+    "w": "al",
+    "start": 30.883,
+    "end": 31.035
+   },
+   {
+    "w": "mes.",
+    "start": 31.035,
+    "end": 31.263
+   }
+  ]
+ },
+ {
+  "text": "¡Mándaselo a quien oposite contigo!",
+  "start": 31.415,
+  "end": 33.133,
+  "words": [
+   {
+    "w": "¡Mándaselo",
+    "start": 31.415,
+    "end": 31.946
+   },
+   {
+    "w": "a",
+    "start": 31.946,
+    "end": 32.022
+   },
+   {
+    "w": "quien",
+    "start": 32.022,
+    "end": 32.25
+   },
+   {
+    "w": "oposite",
+    "start": 32.25,
+    "end": 32.782
+   },
+   {
+    "w": "contigo!",
+    "start": 32.782,
+    "end": 33.133
+   }
+  ]
+ }
+]

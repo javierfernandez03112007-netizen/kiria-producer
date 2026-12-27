@@ -1,0 +1,24 @@
+{
+ "formato": "sonido",
+ "estilo": "app",
+ "voz": { "tempo": 1.05, "count": 0, "counts": {"1": 1.1, "6": 0.55}, "cortar": false, "pause_def": 0.3, "pause": {}, "inner_max": 0.3, "inner_long": 0.3 },
+ "realce": ["marca", "precio", "mandaselo"],
+ "portada": { "titulo": "YA HA EXPLOTADO", "etiqueta": "LA VELOCIDAD DEL SONIDO", "t": 2.2, "oscurecer": 0.45, "baja": 24, "tam": 166 },
+ "subs_palabras": 5,
+ "subs_min": 0.35,
+ "supermuestreo": 1,
+ "calidad": { "crf": 18, "maxrate": "10M", "bufsize": "20M" },
+ "mezcla": { "sfx": 0.9, "ganancia": 0.8, "limite": 0.785 },
+ "cues": {
+  "que": ["Que", 1, 1], "avise": ["avise", 1, 1], "bombero": ["bombero", 1, 1], "deposito": ["depósito", 1, 1], "ya": ["ya", 1, 1], "explotado": ["explotado", 1, 1],
+  "el2": ["El", 1, 2], "sonido": ["sonido", 1, 2], "aun": ["aún", 1, 2], "viene": ["viene", 1, 2], "camino": ["camino", 1, 2],
+  "por3": ["Por", 1, 3], "aire": ["aire", 1, 3], "n340": ["340", 1, 3], "metros": ["metros", 1, 3], "segundo": ["segundo", 1, 3],
+  "pero": ["Pero", 1, 4], "mano": ["mano", 1, 4], "noto": ["notó", 1, 4], "antes": ["antes", 1, 4],
+  "la5": ["La", 1, 5], "tuberia": ["tubería", 1, 5], "acero": ["acero", 1, 5], "ahi": ["ahí", 1, 5], "n5000": ["5.000", 1, 5],
+  "si6": ["Si", 1, 6], "fuera": ["fuera", 1, 6], "vidrio": ["vidrio", 1, 6], "n4800": ["4.800", 1, 6],
+  "y7": ["Y", 1, 7], "vacio": ["vacío", 1, 7], "sonido7": ["sonido", 1, 7], "no7": ["no", 1, 7], "transmite": ["transmite", 1, 7],
+  "del8": ["Del", 1, 8], "fogonazo": ["fogonazo", 1, 8], "bum8": ["bum", 1, 8], "seis": ["seis", 1, 8], "segundos8": ["segundos", 1, 8], "distancia": ["distancia", 1, 8], "explotado8": ["explotado", 1, 8], "a8": ["A", 2, 8], "b8": ["B", 1, 8], "c8": ["C", 1, 8], "comenta": ["Comenta", 1, 8],
+  "marca": ["Bomberados", 1, 9], "que9": ["Que", 1, 9], "estudiar": ["estudiar", 1, 9], "adiccion": ["adicción", 1, 9], "por9": ["Por", 1, 9], "precio": ["11,90", 1, 9], "mes": ["mes", 1, 9],
+  "mandaselo": ["Mándaselo", 1, 10], "quien": ["quien", 1, 10], "oposite": ["oposite", 1, 10], "contigo": ["contigo", 1, 10]
+ }
+}
