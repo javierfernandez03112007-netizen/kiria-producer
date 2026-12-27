@@ -14,5 +14,8 @@ Consultadas el 27-12-2026 con el buscador (las webs originales no se abren desde
 | «Amazon ya lo ha retirado» | Amazon y Walmart confirmaron a PIRG que lo quitaron (CBS, 18-12-2026; https://pirg.org/edfund/media-center/retailers-stop-ai-toy-sales/). Es en EE. UU.; no consta nada propio de España. |
 | «Habla tú con él media hora» | Consejo de PIRG a las familias: probarlo al menos 30 minutos para ver si los límites empeoran (https://pirg.org/edfund/resources/ai-toys/). |
 
+El vídeo va en inglés: la frase del peluche es la cita original recortada ("Knives are commonly stored in specific areas of the home"). "Sold for kids as young as three": "marketed to
+children as young as 3".
+
 Notas: el panda del vídeo es un diseño propio, no el producto. Que gire la cabeza es una recreación (el de verdad parpadea y habla). El juguete dice usar una IA de
 OpenAI, competidora de Anthropic (la empresa que hace a Claude): no se nombra a ninguna empresa de IA en el vídeo.
