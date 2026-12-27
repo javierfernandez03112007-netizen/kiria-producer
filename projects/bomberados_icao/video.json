@@ -1,0 +1,349 @@
+{
+ "formato": "icao",
+ "estilo": "app",
+ "voz": {
+  "tempo": 1.05,
+  "count": 0,
+  "counts": {},
+  "cortar": false,
+  "pause_def": 0.34,
+  "pause": {},
+  "inner_max": 0.3,
+  "inner_long": 0.3
+ },
+ "realce": [
+  "kilo",
+  "toneladas",
+  "palabra",
+  "elite",
+  "mandaselo"
+ ],
+ "portada": {
+  "titulo": "PIDEN UN KILO",
+  "etiqueta": "CÓDIGO ICAO",
+  "t": 0.0,
+  "oscurecer": 0.7,
+  "baja": 58,
+  "tam": 186
+ },
+ "subs_palabras": 5,
+ "subs_min": 0.35,
+ "supermuestreo": 2,
+ "calidad": {
+  "crf": 18,
+  "maxrate": "10M",
+  "bufsize": "20M"
+ },
+ "mezcla": {
+  "sfx": 0.85,
+  "ganancia": 0.8,
+  "limite": 0.794
+ },
+ "cues": {
+  "piden": [
+   "Piden",
+   1,
+   1
+  ],
+  "kilo": [
+   "kilo",
+   1,
+   1
+  ],
+  "caen": [
+   "caen",
+   1,
+   1
+  ],
+  "tres": [
+   "tres",
+   1,
+   1
+  ],
+  "toneladas": [
+   "toneladas",
+   1,
+   1
+  ],
+  "y2": [
+   "Y",
+   1,
+   2
+  ],
+  "error": [
+   "error",
+   1,
+   2
+  ],
+  "kilo2": [
+   "Kilo",
+   1,
+   3
+  ],
+  "letra": [
+   "letra",
+   1,
+   3
+  ],
+  "ka": [
+   "K",
+   1,
+   3
+  ],
+  "este": [
+   "este",
+   1,
+   3
+  ],
+  "heli": [
+   "helicóptero",
+   1,
+   3
+  ],
+  "con": [
+   "Con",
+   1,
+   4
+  ],
+  "ruido": [
+   "ruido",
+   1,
+   4
+  ],
+  "una": [
+   "una",
+   1,
+   4
+  ],
+  "letra2": [
+   "letra",
+   1,
+   4
+  ],
+  "pierde": [
+   "pierde",
+   1,
+   4
+  ],
+  "una2": [
+   "una",
+   2,
+   4
+  ],
+  "palabra": [
+   "palabra",
+   1,
+   4
+  ],
+  "no": [
+   "no",
+   1,
+   4
+  ],
+  "es": [
+   "Es",
+   1,
+   5
+  ],
+  "codigo": [
+   "código",
+   1,
+   5
+  ],
+  "icao": [
+   "ICAO",
+   1,
+   5
+  ],
+  "leelo": [
+   "Léelo",
+   1,
+   6
+  ],
+  "reves": [
+   "revés",
+   1,
+   6
+  ],
+  "organizacion": [
+   "Organización",
+   1,
+   6
+  ],
+  "aviacion": [
+   "Aviación",
+   1,
+   6
+  ],
+  "civil": [
+   "Civil",
+   1,
+   6
+  ],
+  "internacional": [
+   "Internacional",
+   1,
+   6
+  ],
+  "cada": [
+   "Cada",
+   1,
+   7
+  ],
+  "letra3": [
+   "letra",
+   1,
+   7
+  ],
+  "alfabeto": [
+   "alfabeto",
+   1,
+   7
+  ],
+  "una3": [
+   "una",
+   1,
+   7
+  ],
+  "palabra2": [
+   "palabra",
+   1,
+   7
+  ],
+  "y8": [
+   "Y",
+   1,
+   8
+  ],
+  "codigo2": [
+   "código",
+   1,
+   8
+  ],
+  "fonetico": [
+   "fonético",
+   1,
+   8
+  ],
+  "mas": [
+   "más",
+   1,
+   8
+  ],
+  "extendido": [
+   "extendido",
+   1,
+   8
+  ],
+  "nivel": [
+   "nivel",
+   1,
+   8
+  ],
+  "internacional2": [
+   "internacional",
+   1,
+   8
+  ],
+  "iker": [
+   "Iker",
+   1,
+   9
+  ],
+  "india": [
+   "India",
+   1,
+   9
+  ],
+  "kilo3": [
+   "Kilo",
+   1,
+   9
+  ],
+  "echo": [
+   "Echo",
+   1,
+   9
+  ],
+  "romeo": [
+   "Romeo",
+   1,
+   9
+  ],
+  "y10": [
+   "Y",
+   1,
+   10
+  ],
+  "tu": [
+   "tú",
+   1,
+   10
+  ],
+  "radio": [
+   "radio",
+   1,
+   10
+  ],
+  "como": [
+   "cómo",
+   1,
+   10
+  ],
+  "llamas": [
+   "llamas",
+   1,
+   10
+  ],
+  "comenta": [
+   "Comenta",
+   1,
+   10
+  ],
+  "elite": [
+   "Élite",
+   1,
+   11
+  ],
+  "bomberos": [
+   "Bomberos",
+   1,
+   11
+  ],
+  "todo": [
+   "todo",
+   1,
+   11
+  ],
+  "temario": [
+   "temario",
+   1,
+   11
+  ],
+  "precio": [
+   "75",
+   1,
+   11
+  ],
+  "euros": [
+   "euros",
+   1,
+   11
+  ],
+  "mandaselo": [
+   "Mándaselo",
+   1,
+   12
+  ],
+  "quien": [
+   "quien",
+   1,
+   12
+  ],
+  "contigo": [
+   "contigo",
+   1,
+   12
+  ]
+ }
+}

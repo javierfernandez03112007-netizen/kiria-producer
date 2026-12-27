@@ -1,0 +1,4 @@
+De aquí salen web/fuego/libro_a.webp, libro_b.webp y libro.json (los árboles ardiendo A, B y C y el muro de matorral M). NO hace falta para renderizar.
+  python3 copas.py 1024 A B C M        # unos 2 min cada uno; deja *_1024.npz (no se suben). Con 512, prueba rápida de 9 s
+  python3 empaca.py 1024 72 ../web/fuego/
+Necesita numpy, scipy y opencv.

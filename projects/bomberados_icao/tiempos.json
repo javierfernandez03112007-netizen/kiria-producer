@@ -1,0 +1,506 @@
+[
+ {
+  "text": "Piden un kilo… ¡y caen tres toneladas!",
+  "start": 0.057,
+  "end": 2.657,
+  "words": [
+   {
+    "w": "Piden",
+    "start": 0.057,
+    "end": 0.438
+   },
+   {
+    "w": "un",
+    "start": 0.438,
+    "end": 0.59
+   },
+   {
+    "w": "kilo…",
+    "start": 0.59,
+    "end": 1.143
+   },
+   {
+    "w": "¡y",
+    "start": 1.143,
+    "end": 1.374
+   },
+   {
+    "w": "caen",
+    "start": 1.374,
+    "end": 1.657
+   },
+   {
+    "w": "tres",
+    "start": 1.657,
+    "end": 1.962
+   },
+   {
+    "w": "toneladas!",
+    "start": 1.962,
+    "end": 2.657
+   }
+  ]
+ },
+ {
+  "text": "Y no es un error.",
+  "start": 2.942,
+  "end": 3.904,
+  "words": [
+   {
+    "w": "Y",
+    "start": 2.942,
+    "end": 3.104
+   },
+   {
+    "w": "no",
+    "start": 3.104,
+    "end": 3.257
+   },
+   {
+    "w": "es",
+    "start": 3.257,
+    "end": 3.409
+   },
+   {
+    "w": "un",
+    "start": 3.409,
+    "end": 3.561
+   },
+   {
+    "w": "error.",
+    "start": 3.561,
+    "end": 3.904
+   }
+  ]
+ },
+ {
+  "text": "Kilo es la letra K: este helicóptero.",
+  "start": 4.371,
+  "end": 6.771,
+  "words": [
+   {
+    "w": "Kilo",
+    "start": 4.371,
+    "end": 4.704
+   },
+   {
+    "w": "es",
+    "start": 4.704,
+    "end": 4.78
+   },
+   {
+    "w": "la",
+    "start": 4.78,
+    "end": 4.933
+   },
+   {
+    "w": "letra",
+    "start": 4.933,
+    "end": 5.237
+   },
+   {
+    "w": "K:",
+    "start": 5.237,
+    "end": 5.847
+   },
+   {
+    "w": "este",
+    "start": 5.847,
+    "end": 6.152
+   },
+   {
+    "w": "helicóptero.",
+    "start": 6.152,
+    "end": 6.771
+   }
+  ]
+ },
+ {
+  "text": "Con este ruido, una letra se pierde. Una palabra, no.",
+  "start": 7.171,
+  "end": 10.475,
+  "words": [
+   {
+    "w": "Con",
+    "start": 7.171,
+    "end": 7.371
+   },
+   {
+    "w": "este",
+    "start": 7.371,
+    "end": 7.599
+   },
+   {
+    "w": "ruido,",
+    "start": 7.599,
+    "end": 8.123
+   },
+   {
+    "w": "una",
+    "start": 8.123,
+    "end": 8.285
+   },
+   {
+    "w": "letra",
+    "start": 8.285,
+    "end": 8.666
+   },
+   {
+    "w": "se",
+    "start": 8.666,
+    "end": 8.818
+   },
+   {
+    "w": "pierde.",
+    "start": 8.818,
+    "end": 9.532
+   },
+   {
+    "w": "Una",
+    "start": 9.532,
+    "end": 9.732
+   },
+   {
+    "w": "palabra,",
+    "start": 9.732,
+    "end": 10.265
+   },
+   {
+    "w": "no.",
+    "start": 10.265,
+    "end": 10.475
+   }
+  ]
+ },
+ {
+  "text": "Es el código ICAO.",
+  "start": 10.903,
+  "end": 11.96,
+  "words": [
+   {
+    "w": "Es",
+    "start": 10.903,
+    "end": 10.993
+   },
+   {
+    "w": "el",
+    "start": 10.993,
+    "end": 11.103
+   },
+   {
+    "w": "código",
+    "start": 11.103,
+    "end": 11.484
+   },
+   {
+    "w": "ICAO.",
+    "start": 11.484,
+    "end": 11.96
+   }
+  ]
+ },
+ {
+  "text": "Léelo al revés: Organización de Aviación Civil Internacional.",
+  "start": 12.37,
+  "end": 15.836,
+  "words": [
+   {
+    "w": "Léelo",
+    "start": 12.37,
+    "end": 12.779
+   },
+   {
+    "w": "al",
+    "start": 12.779,
+    "end": 12.856
+   },
+   {
+    "w": "revés:",
+    "start": 12.856,
+    "end": 13.541
+   },
+   {
+    "w": "Organización",
+    "start": 13.541,
+    "end": 14.151
+   },
+   {
+    "w": "de",
+    "start": 14.151,
+    "end": 14.303
+   },
+   {
+    "w": "Aviación",
+    "start": 14.303,
+    "end": 14.836
+   },
+   {
+    "w": "Civil",
+    "start": 14.836,
+    "end": 15.217
+   },
+   {
+    "w": "Internacional.",
+    "start": 15.217,
+    "end": 15.836
+   }
+  ]
+ },
+ {
+  "text": "Cada letra del alfabeto, una palabra.",
+  "start": 16.331,
+  "end": 18.169,
+  "words": [
+   {
+    "w": "Cada",
+    "start": 16.331,
+    "end": 16.436
+   },
+   {
+    "w": "letra",
+    "start": 16.436,
+    "end": 16.741
+   },
+   {
+    "w": "del",
+    "start": 16.741,
+    "end": 16.893
+   },
+   {
+    "w": "alfabeto,",
+    "start": 16.893,
+    "end": 17.579
+   },
+   {
+    "w": "una",
+    "start": 17.579,
+    "end": 17.807
+   },
+   {
+    "w": "palabra.",
+    "start": 17.807,
+    "end": 18.169
+   }
+  ]
+ },
+ {
+  "text": "Y es el código fonético más extendido a nivel internacional.",
+  "start": 18.588,
+  "end": 21.445,
+  "words": [
+   {
+    "w": "Y",
+    "start": 18.588,
+    "end": 18.648
+   },
+   {
+    "w": "es",
+    "start": 18.648,
+    "end": 18.722
+   },
+   {
+    "w": "el",
+    "start": 18.722,
+    "end": 18.874
+   },
+   {
+    "w": "código",
+    "start": 18.874,
+    "end": 19.179
+   },
+   {
+    "w": "fonético",
+    "start": 19.179,
+    "end": 19.788
+   },
+   {
+    "w": "más",
+    "start": 19.788,
+    "end": 20.017
+   },
+   {
+    "w": "extendido",
+    "start": 20.017,
+    "end": 20.55
+   },
+   {
+    "w": "a",
+    "start": 20.55,
+    "end": 20.626
+   },
+   {
+    "w": "nivel",
+    "start": 20.626,
+    "end": 20.931
+   },
+   {
+    "w": "internacional.",
+    "start": 20.931,
+    "end": 21.445
+   }
+  ]
+ },
+ {
+  "text": "Iker es India, Kilo, Echo, Romeo.",
+  "start": 21.969,
+  "end": 24.254,
+  "words": [
+   {
+    "w": "Iker",
+    "start": 21.969,
+    "end": 22.15
+   },
+   {
+    "w": "es",
+    "start": 22.15,
+    "end": 22.454
+   },
+   {
+    "w": "India,",
+    "start": 22.454,
+    "end": 23.073
+   },
+   {
+    "w": "Kilo,",
+    "start": 23.073,
+    "end": 23.445
+   },
+   {
+    "w": "Echo,",
+    "start": 23.445,
+    "end": 23.826
+   },
+   {
+    "w": "Romeo.",
+    "start": 23.826,
+    "end": 24.254
+   }
+  ]
+ },
+ {
+  "text": "Y tú, por radio… ¿cómo te llamas? Comenta.",
+  "start": 24.635,
+  "end": 27.511,
+  "words": [
+   {
+    "w": "Y",
+    "start": 24.635,
+    "end": 24.74
+   },
+   {
+    "w": "tú,",
+    "start": 24.74,
+    "end": 25.045
+   },
+   {
+    "w": "por",
+    "start": 25.045,
+    "end": 25.273
+   },
+   {
+    "w": "radio…",
+    "start": 25.273,
+    "end": 26.006
+   },
+   {
+    "w": "¿cómo",
+    "start": 26.006,
+    "end": 26.111
+   },
+   {
+    "w": "te",
+    "start": 26.111,
+    "end": 26.263
+   },
+   {
+    "w": "llamas?",
+    "start": 26.263,
+    "end": 27.006
+   },
+   {
+    "w": "Comenta.",
+    "start": 27.006,
+    "end": 27.511
+   }
+  ]
+ },
+ {
+  "text": "Élite Bomberos: todo el temario por 75 euros.",
+  "start": 28.035,
+  "end": 31.149,
+  "words": [
+   {
+    "w": "Élite",
+    "start": 28.035,
+    "end": 28.397
+   },
+   {
+    "w": "Bomberos:",
+    "start": 28.397,
+    "end": 29.187
+   },
+   {
+    "w": "todo",
+    "start": 29.187,
+    "end": 29.311
+   },
+   {
+    "w": "el",
+    "start": 29.311,
+    "end": 29.463
+   },
+   {
+    "w": "temario",
+    "start": 29.463,
+    "end": 29.996
+   },
+   {
+    "w": "por",
+    "start": 29.996,
+    "end": 30.149
+   },
+   {
+    "w": "75",
+    "start": 30.149,
+    "end": 30.758
+   },
+   {
+    "w": "euros.",
+    "start": 30.758,
+    "end": 31.149
+   }
+  ]
+ },
+ {
+  "text": "¡Mándaselo a quien oposite contigo!",
+  "start": 31.396,
+  "end": 33.005,
+  "words": [
+   {
+    "w": "¡Mándaselo",
+    "start": 31.396,
+    "end": 31.901
+   },
+   {
+    "w": "a",
+    "start": 31.901,
+    "end": 31.977
+   },
+   {
+    "w": "quien",
+    "start": 31.977,
+    "end": 32.206
+   },
+   {
+    "w": "oposite",
+    "start": 32.206,
+    "end": 32.739
+   },
+   {
+    "w": "contigo!",
+    "start": 32.739,
+    "end": 33.005
+   }
+  ]
+ }
+]

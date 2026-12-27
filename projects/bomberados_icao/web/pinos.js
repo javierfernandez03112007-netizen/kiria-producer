@@ -16,7 +16,7 @@ export async function cargaPinos(THREE, tipos) {
   function bosque(lista, U, o = {}) {
     const G = new THREE.Group(), com = o.glsl || 'vec3 mas(vec3 w, vec3 c, vec3 alb, float alt) { return c; }';
     const mF = new THREE.ShaderMaterial({ side: THREE.DoubleSide, uniforms: { ...U, tA: { value: atlas } }, vertexShader: VS(''), fragmentShader: `uniform sampler2D tA; uniform float uGan, uLod, uCor; varying vec2 vUv; varying vec3 vL, vW, vTono; varying float vQ, vAlt, vTipo; ${com}
-      void main() { vec4 a = texture2D(tA, vUv); vec2 dx = dFdx(vUv) * 1024.0, dy = dFdy(vUv) * 1024.0; float lod = max(0.0, 0.5 * log2(max(dot(dx, dx), dot(dy, dy)))); if (a.a * (1.0 + lod * uLod) < uCor + 0.5 * smoothstep(0.35, 1.0, vQ)) discard;
+      void main() { float sq = smoothstep(0.35, 1.0, vQ); vec4 a = texture2D(tA, vUv); vec2 dx = dFdx(vUv) * 1024.0, dy = dFdy(vUv) * 1024.0; float lod = max(0.0, 0.5 * log2(max(dot(dx, dx), dot(dy, dy)))); if (a.a * (1.0 + lod * uLod) < uCor + 0.5 * sq + sq * sq * sq * sq * sq) discard;
         vec3 alb = a.rgb * vTono; alb = mix(alb, vec3(0.10, 0.055, 0.025), smoothstep(0.0, 0.5, vQ)); gl_FragColor = vec4(mas(vW, alb * vL * uGan, alb, vAlt), 1.0); ${FIN} }` });
     const mM = new THREE.ShaderMaterial({ uniforms: { ...U }, vertexShader: VS(''), fragmentShader: `uniform float uGan; varying vec2 vUv; varying vec3 vL, vW, vTono; varying float vQ, vAlt, vTipo; ${com}
       float hs(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); } float ns(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(hs(i), hs(i + vec2(1, 0)), f.x), mix(hs(i + vec2(0, 1)), hs(i + vec2(1, 1)), f.x), f.y); }

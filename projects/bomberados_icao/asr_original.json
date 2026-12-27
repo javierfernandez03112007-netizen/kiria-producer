@@ -1,0 +1,422 @@
+[
+ {
+  "w": "Piden",
+  "start": 0.08,
+  "end": 0.48
+ },
+ {
+  "w": "un",
+  "start": 0.48,
+  "end": 0.64
+ },
+ {
+  "w": "kilo",
+  "start": 0.64,
+  "end": 1.12
+ },
+ {
+  "w": "y",
+  "start": 1.12,
+  "end": 1.28
+ },
+ {
+  "w": "caen",
+  "start": 1.28,
+  "end": 1.76
+ },
+ {
+  "w": "3",
+  "start": 1.76,
+  "end": 2.08
+ },
+ {
+  "w": "toneladas",
+  "start": 2.08,
+  "end": 3.04
+ },
+ {
+  "w": "y",
+  "start": 3.04,
+  "end": 3.28
+ },
+ {
+  "w": "no",
+  "start": 3.28,
+  "end": 3.44
+ },
+ {
+  "w": "es",
+  "start": 3.44,
+  "end": 3.6
+ },
+ {
+  "w": "un",
+  "start": 3.6,
+  "end": 3.76
+ },
+ {
+  "w": "error.",
+  "start": 3.76,
+  "end": 4.48
+ },
+ {
+  "w": "Kilo",
+  "start": 4.48,
+  "end": 4.96
+ },
+ {
+  "w": "es",
+  "start": 4.96,
+  "end": 5.04
+ },
+ {
+  "w": "la",
+  "start": 5.04,
+  "end": 5.2
+ },
+ {
+  "w": "letra",
+  "start": 5.2,
+  "end": 5.52
+ },
+ {
+  "w": "K.",
+  "start": 5.52,
+  "end": 6.16
+ },
+ {
+  "w": "Este",
+  "start": 6.16,
+  "end": 6.48
+ },
+ {
+  "w": "helicóptero.",
+  "start": 6.48,
+  "end": 7.52
+ },
+ {
+  "w": "Con",
+  "start": 7.52,
+  "end": 7.76
+ },
+ {
+  "w": "este",
+  "start": 7.76,
+  "end": 8.0
+ },
+ {
+  "w": "ruido,",
+  "start": 8.0,
+  "end": 8.48
+ },
+ {
+  "w": "una",
+  "start": 8.48,
+  "end": 8.72
+ },
+ {
+  "w": "letra",
+  "start": 8.72,
+  "end": 9.12
+ },
+ {
+  "w": "se",
+  "start": 9.12,
+  "end": 9.28
+ },
+ {
+  "w": "pierde.",
+  "start": 9.28,
+  "end": 10.0
+ },
+ {
+  "w": "Una",
+  "start": 10.0,
+  "end": 10.24
+ },
+ {
+  "w": "palabra,",
+  "start": 10.24,
+  "end": 10.8
+ },
+ {
+  "w": "no.",
+  "start": 10.8,
+  "end": 11.36
+ },
+ {
+  "w": "Es",
+  "start": 11.36,
+  "end": 11.52
+ },
+ {
+  "w": "el",
+  "start": 11.52,
+  "end": 11.68
+ },
+ {
+  "w": "código",
+  "start": 11.68,
+  "end": 12.08
+ },
+ {
+  "w": "ICAO.",
+  "start": 12.08,
+  "end": 12.88
+ },
+ {
+  "w": "Léelo",
+  "start": 12.88,
+  "end": 13.44
+ },
+ {
+  "w": "al",
+  "start": 13.44,
+  "end": 13.52
+ },
+ {
+  "w": "revés.",
+  "start": 13.52,
+  "end": 14.24
+ },
+ {
+  "w": "Organización",
+  "start": 14.24,
+  "end": 14.88
+ },
+ {
+  "w": "de",
+  "start": 14.88,
+  "end": 15.04
+ },
+ {
+  "w": "aviación",
+  "start": 15.04,
+  "end": 15.6
+ },
+ {
+  "w": "civil",
+  "start": 15.6,
+  "end": 16.0
+ },
+ {
+  "w": "internacional.",
+  "start": 16.0,
+  "end": 16.96
+ },
+ {
+  "w": "Cada",
+  "start": 16.96,
+  "end": 17.28
+ },
+ {
+  "w": "letra",
+  "start": 17.28,
+  "end": 17.6
+ },
+ {
+  "w": "del",
+  "start": 17.6,
+  "end": 17.76
+ },
+ {
+  "w": "alfabeto,",
+  "start": 17.76,
+  "end": 18.48
+ },
+ {
+  "w": "una",
+  "start": 18.48,
+  "end": 18.72
+ },
+ {
+  "w": "palabra.",
+  "start": 18.72,
+  "end": 19.36
+ },
+ {
+  "w": "Y",
+  "start": 19.36,
+  "end": 19.52
+ },
+ {
+  "w": "es",
+  "start": 19.52,
+  "end": 19.68
+ },
+ {
+  "w": "el",
+  "start": 19.68,
+  "end": 19.84
+ },
+ {
+  "w": "código",
+  "start": 19.84,
+  "end": 20.16
+ },
+ {
+  "w": "fonético",
+  "start": 20.16,
+  "end": 20.8
+ },
+ {
+  "w": "más",
+  "start": 20.8,
+  "end": 21.04
+ },
+ {
+  "w": "extendido",
+  "start": 21.04,
+  "end": 21.6
+ },
+ {
+  "w": "a",
+  "start": 21.6,
+  "end": 21.68
+ },
+ {
+  "w": "nivel",
+  "start": 21.68,
+  "end": 22.0
+ },
+ {
+  "w": "internacional.",
+  "start": 22.0,
+  "end": 22.8
+ },
+ {
+  "w": "Iker",
+  "start": 22.8,
+  "end": 23.28
+ },
+ {
+  "w": "es",
+  "start": 23.28,
+  "end": 23.6
+ },
+ {
+  "w": "india.",
+  "start": 23.6,
+  "end": 24.16
+ },
+ {
+  "w": "Kilo",
+  "start": 24.16,
+  "end": 24.64
+ },
+ {
+  "w": "eco",
+  "start": 24.64,
+  "end": 25.04
+ },
+ {
+  "w": "Romeo.",
+  "start": 25.04,
+  "end": 25.84
+ },
+ {
+  "w": "Y",
+  "start": 25.84,
+  "end": 26.0
+ },
+ {
+  "w": "tú,",
+  "start": 26.0,
+  "end": 26.32
+ },
+ {
+  "w": "por",
+  "start": 26.32,
+  "end": 26.56
+ },
+ {
+  "w": "Radio,",
+  "start": 26.56,
+  "end": 27.12
+ },
+ {
+  "w": "¿cómo",
+  "start": 27.12,
+  "end": 27.44
+ },
+ {
+  "w": "te",
+  "start": 27.44,
+  "end": 27.6
+ },
+ {
+  "w": "llamas?",
+  "start": 27.6,
+  "end": 28.32
+ },
+ {
+  "w": "Comenta.",
+  "start": 28.32,
+  "end": 29.28
+ },
+ {
+  "w": "Élite",
+  "start": 29.28,
+  "end": 29.84
+ },
+ {
+  "w": "Bomberos.",
+  "start": 29.84,
+  "end": 30.56
+ },
+ {
+  "w": "Todo",
+  "start": 30.56,
+  "end": 30.8
+ },
+ {
+  "w": "el",
+  "start": 30.8,
+  "end": 30.96
+ },
+ {
+  "w": "temario",
+  "start": 30.96,
+  "end": 31.52
+ },
+ {
+  "w": "por",
+  "start": 31.52,
+  "end": 31.68
+ },
+ {
+  "w": "75",
+  "start": 31.68,
+  "end": 32.32
+ },
+ {
+  "w": "euros.",
+  "start": 32.32,
+  "end": 32.8
+ },
+ {
+  "w": "¡Mándaselo",
+  "start": 32.8,
+  "end": 33.52
+ },
+ {
+  "w": "a",
+  "start": 33.52,
+  "end": 33.6
+ },
+ {
+  "w": "quien",
+  "start": 33.6,
+  "end": 33.84
+ },
+ {
+  "w": "oposite",
+  "start": 33.84,
+  "end": 34.4
+ },
+ {
+  "w": "contigo!",
+  "start": 34.4,
+  "end": 34.926
+ }
+]
