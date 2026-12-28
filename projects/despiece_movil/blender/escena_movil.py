@@ -17,6 +17,11 @@ TORRE = dict(mem=((1.7, -8.6, 4.7), (30, -26, 14)), soc=((-3.3, -6.2, 5.2), (-10
              placa=((0, .3, 3.9), (0, 0, 0)), chapa=((0, .3, 6.8), (0, 0, 0)), espejo=((0, 0, 9.3), (0, 0, 0)), luz=((0, 0, 11.4), (0, 0, 0)), imagen=((0, 0, 13.7), (0, 0, 0)), tactil=((0, 0, 16.0), (0, 0, 0)), vidrio=((0, 0, 18.2), (0, 0, 0)))
 
 
+# orden en el que encaja cada pieza (0 = 3,40 s … 1 = 3,98 s): de DENTRO hacia FUERA, como se monta de verdad; con el orden de antes (de atrás hacia delante) la tapa cruzaba el marco
+CIERRA = dict(bateria=0., camaras=0., placa2=.08, sim=.08, motor=.172, altavoz=.172, cinta=.172, marco=.319, placa=.448, soc=.53, mem=.60, selfi=.50, auricular=.50, espiral=.50, tapa=.56, chapa=.664, espejo=.80, luz=.85, imagen=.90, tactil=.95, vidrio=1.)
+def cuando(n, z): return CIERRA.get(n, .72 if n.startswith('tornillo') else .47)
+
+
 def etiqueta_(img, padre):
     g = vacio('eti', padre=padre); g.rotation_mode = 'QUATERNION'; m = impreso(img, img, 2.7, 5.4, 0, -2.45, rug=.35, coat=.4); plancha('carton', [rr(2.7, 5.4, .34, 0, -2.45), aro_(.22, 0, -.28, 24)], -.035, .035, .012, m, g, 2); torno('ojal', [(.21, -.05), (.31, -.05), (.31, .05), (.21, .05), (.21, -.05)], acero('laton', (.95, .72, .34), .2), 28, g, 40, (0, -.28, 0)); return g
 
@@ -81,7 +86,7 @@ def pon_movil(O, t):
     # todo se va menos la memoria
     fuga = cae(t, 11.18, 12.0)
     for i, (n, z) in enumerate(Z.items()):
-        c = (.56 - z.d) / .56; k = revienta(t - T0) * (1 - cae(t, 2.96 + .58 * c, 3.40 + .58 * c)); f = min(1., k); s = math.sin
+        c = cuando(n, z); k = revienta(t - T0) * (1 - cae(t, 2.96 + .58 * c, 3.40 + .58 * c)); f = min(1., k); s = math.sin
         p = z.P0.lerp(z.H1, k) + Ve((s(t * .9 + i * 1.7), s(t * .8 + i * 2.3), s(t * 1.1 + i * 3.1))) * .16 * f; q = z.Q0.slerp(z.HQ, f) @ Eu((.09 * f * s(t + i), .09 * f * s(t * 1.2 + i * 2), .10 * f * s(t * .7 + i))).to_quaternion()
         if n in PANT:                                     # «Not the screen»: sale, se abre en hojas y se va
             j = PANT.index(n); a = entra(t, 6.72, 7.35); b = cae(t, 7.72, 8.22 + .03 * j); p = p + Ve((-.9 + .55 * (4 - j), .25 * (j - 2), 3.2 + (4 - j) * 2.15)) * a + Ve((-26 - 2 * j, 3, 7)) * b; q = q @ giro(0, -34 * a - 50 * b, 0); ve(O, n, b < .999)
