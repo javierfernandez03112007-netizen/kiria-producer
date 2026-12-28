@@ -31,6 +31,10 @@ Y además: viñeta, grano, orillas del objetivo (`lente` en `compose_peluche.py`
 - **Pantallas y dibujos:** se pintan con números (matriz → `imagen`), sin letras dentro, para que el mismo render valga en cualquier idioma.
 - **Copias:** `pueblo.clona` repite un objeto pesado sin gastar memoria (100 casas, 15 pandas); el color de cada copia sale de `o.color` (`por_objeto`).
 - **Que nada se atraviese:** los papeles que caen descansan sobre un mapa de alturas (`mesa.bocadillos`), no en posiciones a ojo.
+- **Que nada se atraviese, comprobado por la máquina:** `engine/blender/cruces.py` mira triángulo a triángulo qué piezas se cruzan en cada instante (31 instantes de un móvil de 40 piezas: 4 s). Pasarlo a toda escena de montar o
+  desmontar ANTES de dibujarla. En «La pieza más cara» encontró 21 pares cruzándose en el cierre del gancho: la tapa llegaba antes que el marco. **Se monta de dentro hacia fuera**: lo de dentro, el marco, lo que va encima, la tapa.
+- **Unir dos escenas sin corte:** el objeto que pasa de una a otra debe verse igual a los dos lados. Si en la segunda mide k veces lo que medía, la distancia se multiplica por k y el número f se divide entre k; la luz y el brillo, iguales.
+  Lo demás tiene que haber salido ya del plano por su propio movimiento: apagar las luces no basta (el latón refleja cualquier resto) y se nota el salto. Comprobar con los 5 fotogramas de antes y los 5 de después.
 - **Guardar el crudo:** vídeo de 10 bits en logaritmo (`maquina.sh`): ≈ 50 KB por fotograma y el error no se ve (0,002 sobre 1).
 
 ## Dibujar rápido y gratis (27-12, Javi: «No gastes nada»)
@@ -48,6 +52,9 @@ Reglas que ha costado descubrir:
 - **Luces y desenfoque:** por lo mismo, lo que pasa deprisa por delante de un ojo encendido salía con garabatos negros. `_luces()` da a cada luz fuerte la distancia de lo que la rodea y se mueve igual, y en los fotogramas
   dibujados lo quieto que solo se ve un instante por una rendija pasa detrás de lo que lo tapa.
 - **Dos piezas en el mismo plano parpadean** (las esquinas de las cajas de la tienda salían verdes o negras según el fotograma): separarlas unos milímetros. En una foto suelta no se nota: mirar 5 fotogramas seguidos.
+- **Una tanda en marcha usa el código que cargó al empezar.** Si se cambia la escena a medias: cortar `dibuja.py` (la cola la relanza sola) y borrar SOLO los fotogramas afectados, por número. Nunca la carpeta entera: el 28-12 una
+  orden así se ejecutó horas después, con la escena ya terminada, y se llevó 169 fotogramas (20 min).
+- **Vista rápida:** un `.pel` ya trae el color; reducirlo y revelarlo tarda 0,2 s. Hoja de 24 fotogramas por escena antes de montar.
 - **Qué dibujar de más** (`pide()` del piloto): con hueco de 4, todo lo que falle; con hueco de 2, solo lo que va deprisa. Una luz que se enciende no hace falta: queda a medio encender un fotograma, que es natural.
 
 ## Con three.js
