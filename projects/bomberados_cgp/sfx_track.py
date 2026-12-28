@@ -475,6 +475,9 @@ def sfx_track(path):
         gr = (1.0, 0.94, 0.885)[i]
         x = campo(pan(clac(131, gr), 0.6 * lado("cajaB", TB[k_])), 1.0, 0.25)
         put(x, TB[k_], -15.5, "libre", f"¡CLAC! {let}", corta=0.5, fo=0.2)
+        # la pieza cae en la bolsa (la suelta 0,275 s después del tirón y toca fondo a los 0,425): porcelana contra porcelana, ahogada por la lona
+        toc = filtra(modos(0.2, [(390, 1, 0.020), (720, 0.8, 0.014), (1310, 0.5, 0.009), (2240, 0.25, 0.006)], 151 + i, 0.0012, 0.9), None, 2600)
+        put(campo(pan(toc, 0.5 * lado("cajaB", TB[k_] + 0.42)), 1, 0.12), TB[k_] + 0.425, -26.0, "golpes", "cae en la bolsa" if i == 0 else None)
         # la columna se apaga: «uuum» que cae una octava y pico
         d = 0.62 + 0.14 * i
         t = seg(d)
@@ -660,7 +663,9 @@ def sfx_track(path):
         t = seg(0.34)
         g = np.where(t < 0.05, 1.0, np.where(t < 0.09, 0.12, np.where(t < 0.15, 0.75, np.where(t < 0.20, 0.08, 0.5 * np.exp(-(t - 0.20) / 0.05)))))
         x = filtra(r.standard_normal(len(t)), 2000, 9500, 1) * np.abs(np.sin(PI2 * 100 * t)) ** 3 * g + np.tanh(3 * np.sin(PI2 * 200 * t) + 2 * np.sin(PI2 * 600 * t + 1)) * g * 0.35
-        x = suma(x, 1.1 * campana((74, 76, 79, 81, 83, 86)[i % 6], 0.34, 0.12, 0.4))
+        c = campana((74, 76, 79, 81, 83, 86)[i % 6], 0.34, 0.12, 0.4)
+        m = min(len(x), len(c))
+        x[:m] += 1.1 * c[:m]
         put(campo(pan(x, -0.5 + 0.2 * i), 1, 0.2), t0, -31 + 1.0 * i, "tono", "las cifras del precio prenden de una en una" if i == 0 else None)
     # sube hacia el precio
     a, b = max(T.adiccion - 0.35, TB.precio - 1.3), TB.precio

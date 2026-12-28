@@ -250,8 +250,8 @@ export async function makeCaja(THREE, R, { scene, E, renderer, S, T, M, SIT, P }
   const vf = V(), mi = new THREE.Matrix4();
   function set(t, cam) {
     const x = cam ? cam.position.x : 0, U = uHo.uPu.value, cual = x < -2 ? 'A' : 'B'; ORDEN.forEach((n, i) => U.setComponent(i, 1 - S.fuera(cual, n, t)));
-    K.B.eje.rotation.y = t < T.y8 ? K.B.eje.userData.abre : 0;                                     // cuando se vuelve a ver (al subir hacia el letrero, con la luz ya dada), la caja B está cerrada: las piezas no pueden estar a la vez en el arcón y dentro
-    for (const id of ['A', 'B']) { const k = K[id], ve = id === 'A' ? x < 3 : x > -7; k.g.visible = ve; for (const n of ORDEN) { const q = ve && mPieza(id, n, t); k.pz[n].visible = !!q && !(id === 'B' && t >= T.y8 && q.donde === 'caja'); if (q) { k.pz[n].matrix.copy(q.M); k.pz[n].matrixWorldNeedsUpdate = true; } } }
+    K.B.eje.rotation.y = t < T.pones ? K.B.eje.userData.abre : 0;                                     // cuando se vuelve a ver (al subir hacia el letrero, con la luz ya dada), la caja B está cerrada: las piezas no pueden estar a la vez en el arcón y dentro
+    for (const id of ['A', 'B']) { const k = K[id], ve = id === 'A' ? x < 3 : x > -7; k.g.visible = ve; for (const n of ORDEN) { const q = ve && mPieza(id, n, t); k.pz[n].visible = !!q && !(id === 'B' && t >= T.pones && q.donde === 'caja'); if (q) { k.pz[n].matrix.copy(q.M); k.pz[n].matrixWorldNeedsUpdate = true; } } }
     for (const n of ORDEN) uPi[n].uK.value = S.fuera(cual, n, t) > 0.5 ? 1 : 0.9;
     ARG.visible = x > 1; COPIA.visible = ARG.visible && t > S.TB.puestas && t < S.TB.casa - 0.5;
     // el foco del casco: en B, mientras se trabaja y mientras se enseña la caja; en A, más flojo (ese equipo va con prisa)
