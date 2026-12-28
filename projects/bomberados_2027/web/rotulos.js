@@ -90,7 +90,7 @@ export function makeRotulos(h) {
   }
   // ---------------------------------------------------------------- 5 · YA SUBIDOS: al lado de su fantasma de la 3, quieta, con el pico hacia él. Se va antes de la palmada en el casco
   function subidos(t) {
-    const t0 = TB.subidos, f = t > t0 && t < TB.casco + 0.05 && en(P('fantasma', t)), a = f ? win(t, t0, TB.casco + 0.05, 0.05, 0.10) * sm(150, 300, f.y) : 0; if (a <= 0.005) return;      // cuando el dron baja y el fantasma se sale por arriba, se apaga con él
+    const t0 = TB.check[3] + 0.16, f = t > t0 && t < TB.casco + 0.05 && en(P('fantasma', t)), a = f ? win(t, t0, TB.casco + 0.05, 0.05, 0.10) * sm(60, 170, f.y) : 0; if (a <= 0.005) return;      // cuando el dron baja y el fantasma se sale por arriba, se apaga con él
     const px = 96, w = anchoC('YA SUBIDOS', px), H = px * 1.24, m = ppm('fantasma', t), x = Math.min(f.x + 0.62 * m + w / 2, 1030 - w / 2), y = mayor(f.y + 0.95 * m + H / 2, 380 + H / 2, 10);
     capsula(x, y, 'YA SUBIDOS', { a, px, col: VERDE, lleno: true, alto: 1.24, e: golpe(t, t0) * (1 + toque(t, T.subidos, 0.07)), pico: { x: cl(f.x + 0.18 * m, x - w / 2 + 30, x + w / 2 - 30), y: y - H / 2 - 30, base: 24 } });
   }
@@ -112,8 +112,8 @@ export function makeRotulos(h) {
   }
   // ---------------------------------------------------------------- 9 · ¿QUÉ PROPÓSITO REPITES CADA ENERO?, en letras grandes, palabra a palabra, en el sitio de los subtítulos (esta frase no los lleva) y hasta que se acaba el plano. Debajo, lo que contestan ellos dos; y COMENTA, debajo de la pancarta
   function pregunta(t) {
-    const t1 = T.marca - 0.42; if (t < T.que9 - 0.05 || t > t1) return;
-    for (const [y, tope, ps] of [[292, 116, [['¿QUÉ', T.que9, BLANCO], ['PROPÓSITO', T.proposito, BLANCO], ['REPITES', T.repites, NARANJA]]], [408, 138, [['CADA', T.cada9, BLANCO], ['ENERO?', T.enero, BLANCO]]]]) {
+    const t1 = TB.fin9; if (t < T.que9 - 0.05 || t > t1) return;
+    for (const [y, tope, ps] of [[292, 116, [['¿QUÉ', T.que9, BLANCO], ['PROPÓSITO', T.proposito, BLANCO], ['REPITES', T.repites, NARANJA]]], [408, 138, [['CADA', T.cada9, BLANCO], ['ENERO?', TB.enero, BLANCO]]]]) {
       const todo = ps.map(q => q[0]).join(' '), px = Math.min(tope, 98000 / ancho(todo, 100)), hueco = ancho(' ', px) * 1.15, W = ps.reduce((q, [w]) => q + ancho(w, px), 0) + hueco * (ps.length - 1); let x = 540 - W / 2;
       for (const [w, u, c] of ps) { const l = ancho(w, px); letras(w, x + l / 2, y, px, c, win(t, u - 0.02, t1, 0.04, 0.10), golpe(t, u - 0.02, 0.22, 1.25), w, true); x += l + hueco; }
     }
@@ -125,14 +125,14 @@ export function makeRotulos(h) {
   const ACI = []; for (let u = T.marca + 0.62, i = 0; u < TB.suelta - 0.12; u += 0.31, i++) ACI.push([u, i]);
   function aciertos(t) {
     if (t < T.marca || t > TB.suelta + 0.5) return; const q = ancla('colgadoMovil', t); if (!q) return;
-    for (const [u, i] of ACI) { const k = (t - u) / 0.75; if (k <= 0 || k >= 1) continue; const d = i % 2 ? 1 : -1, x = q.x + d * (26 + 46 * eO(k)) + 8 * Math.sin(k * 7 + i), y = q.y - 26 - 150 * eO(k);
+    for (const [u, i] of ACI) { const k = (t - u) / 0.75; if (k <= 0 || k >= 1) continue; const d = i % 2 ? -1 : 1, x = q.x + d * (62 + 38 * eO(k)) + 5 * Math.sin(k * 7 + i), y = q.y - 14 - 104 * eO(k);      // por los lados del casco: ni le tapan la cara ni llegan a las letras de la lona
       pinta(x, y, golpe(t, u, 0.22, 0.3), 1 - sm(0.62, 1, k), () => { sombra(14, 5); g.beginPath(); g.arc(0, 0, 34, 0, 7); g.fillStyle = FILO; g.fill(); nada(); g.beginPath(); g.arc(0, 0, 29, 0, 7); g.fillStyle = grad(-29, 29, ...TINTA[VERDE]); g.fill(); visto(13, 1, '#fff'); }); }
   }
   // ---------------------------------------------------------------- 11 · ¡mándaselo!: un avión de papel sale de abajo, de donde está quien mira (sin tocar la oferta), y se va con el dron hacia él; al llegarle, por encima del casco, se convierte en su etiqueta: EL QUE CADA AÑO SE BAJA. En su sitio exacto cae después LE FALTA 1 PISO
   const t2 = T.end - 0.35, LLEGA = Math.min(TB.casa + 0.41 * (T.end - TB.casa), t2 - 0.95);
   function manda(t) {
     const t0 = T.mandaselo - 0.02, t1 = LLEGA + 0.05; if (t >= t0 && t <= t1) {
-      const v = eO(pr(t, t0, 0.45)), z = sm(TB.casa - 0.10, t1, t), u = t - t0, q = z > 0.15 ? ancla('novatoCabeza', t) : null, X0 = mx(440, 500, v) + 7 * Math.sin(u * 5), Y0 = mx(2060, 1768, v) + 9 * Math.sin(u * 6), X2 = q ? Math.min(q.x + 40, 985) : 985, Y2 = q ? q.y - 200 : 900, X1 = 330, Y1 = 1240;
+      const v = eO(pr(t, t0, 0.45)), z = sm(TB.casa - 0.10, t1, t), u = t - t0, q = z > 0.15 ? ancla('novatoCabeza', t) : null, X0 = mx(440, 500, v) + 7 * Math.sin(u * 5), Y0 = mx(2060, 1808, v) + 9 * Math.sin(u * 6), X2 = q ? Math.min(q.x + 40, 985) : 985, Y2 = q ? q.y - 200 : 900, X1 = 330, Y1 = 1240;
       const en1 = k => [(1 - k) * (1 - k) * X0 + 2 * k * (1 - k) * X1 + k * k * X2, (1 - k) * (1 - k) * Y0 + 2 * k * (1 - k) * Y1 + k * k * Y2], [x, y] = en1(z), [xa, ya] = en1(Math.min(1, z + 0.02)), [xb, yb] = en1(Math.max(0, z - 0.02)), e = mx(2.1, 0.9, sm(0, 0.8, z)) * mx(0.75, 1, v);
       reg('avión', x, y, 100 * e, 100 * e); pinta(x, y, e, 1 - sm(t1 - 0.08, t1, t), () => avion(1), mx(-1.15, Math.atan2(ya - yb, xa - xb), sm(0.02, 0.2, z))); }
     const a = win(t, LLEGA, t2, 0.05, 0.10), q = a > 0.005 && ancla('novatoCabeza', t), c = q && ancla('vetCabeza', t); if (!q) return; const s = 'EL QUE\nCADA AÑO\nSE BAJA', px = 84, w = anchoC(s, px), H = px * 3.10, m = ancla('vetMano', t), izq = c ? c.x + 0.26 * ppm('vetCabeza', t) : 40;

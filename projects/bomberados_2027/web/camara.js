@@ -31,7 +31,7 @@ export function keysCamara(T, TB, S, V) {
   k(TB.check[1], [2.22, 0.72, 6.90], 77, L(2), 492, 945);
   k(TB.check[3] + 0.12, [2.20, 2.55, 7.85], 70, L(2), 480, 965);
   const baja = Math.max(TB.casco + 0.12, TB.subidos + 1.00);      // la vuelta a él: nunca en menos de 1 s (el giro)
-  k(TB.subidos + 0.12, [2.16, 2.95, 7.90], 69, L(2), 482, 975, 0.6);
+  k(TB.subidos + 0.22, [2.16, 2.95, 7.90], 69, L(2), 482, 975, 0.6);
   k(baja, [1.96, 1.44, 6.08], 62, NO, 522, 895, 0.8);
   // 6 · tú; y hacia atrás, por encima del arcón, hasta el móvil
   k(Math.max(T.tampoco, baja + 0.40), [1.88, 1.60, 6.12], 60, NO, 530, 880, 0.6);
@@ -45,9 +45,10 @@ export function keysCamara(T, TB, S, V) {
   k(TB.mal, [0.350, 0.931, 7.493], 62, MO, 540, 1060);
   k(TB.sube, [0.354, 0.950, 7.540], 62, MO, 540, 1066, 0.05);
   // 8 · sube por la fachada, 1, 2, 3 ✔… hasta la ventana, donde el 4 está en rojo y él llega
-  k(TB.sube + 0.26, [0.52, 1.56, 7.86], 62, L(1), 700, 470);
-  k(TB.sube + 0.62, [1.06, 4.90, 8.15], 63, L(1), 560, 1120);
-  k(T.falta8 + 0.08, [1.80, 13.75, 6.15], 57, AL, 640, 930, 0.6);
+  const su = (TB.agarra - TB.sube) / 1.84;      // la subida, repartida igual dure lo que dure
+  k(TB.sube + 0.26 * su, [0.52, 1.56, 7.86], 62, L(1), 700, 470);
+  k(TB.sube + 0.62 * su, [1.06, 4.90, 8.15], 63, L(1), 560, 1120);
+  k(TB.agarra - 0.31 * su, [1.80, 13.75, 6.15], 57, AL, 640, 930, 0.6);
   k(TB.agarra + 0.08, [1.66, 14.02, 5.35], 53, AL, 662, 990, 0.5);
   // 9 · la pregunta: los dos nos miran; la pancarta, entera
   k(Math.max(T.repites, TB.pancarta + 0.28), [1.90, 14.02, 6.20], 55, AL, 680, 985, 0.7);

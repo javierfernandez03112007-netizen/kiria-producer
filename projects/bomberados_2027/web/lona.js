@@ -2,7 +2,7 @@
 // Es la de «¡Ha rescatado un colchón!» a escala: por dentro todo va en SUS metros (6,7 de ancho) y G lleva la escala (ESC ≈ 0,70). Aquí, además, en TB.casa se recoge de un tirón: las cifras salen por encima del peto delante del rollo, que sube tras ellas.
 // Marco propio (G): origen en el centro del borde de arriba; +X derecha, +Y arriba, +Z hacia el dron (los mismos ejes del mundo). La pared de la torre está en z = −PARED.
 //   S.lona(t) 0 → 1: metros de tela desenrollada. El rollo rueda (gira lo que baja / radio) y adelgaza hasta quedarse en el tubo de lastre; en cada parada pega un tironcito.
-//   De arriba abajo: BOMBERADOS · LA APP PARA OPOSITAR A BOMBERO · 11,90 € (letras corpóreas: caen de la azotea colgadas de dos cables y GOLPEAN la tela en «golpe») · AL MES (un faldón que se desenrolla debajo del precio en TB.mes).
+//   De arriba abajo: BOMBERADOS · LA APP PARA OPOSITAR A BOMBERO · 11,90 € (letras corpóreas: caen de la azotea colgadas de dos cables y GOLPEAN la tela en «golpe») · AL MES (un faldón que se desenrolla debajo del precio en TB.mes) · ENLACE EN LA BIO (otro, estrecho y de lado a lado, un instante después: ENLACE).
 // La tela se mueve en el sombreador de vértices (dz) con números que salen de t; las sombras del precio y del faldón sobre ella se calculan en su sombreador con E.dir: no dependen del mapa de sombras. Sin luces ni sombras nuevas.
 import { TTFLoader } from 'three/addons/loaders/TTFLoader.js';
 import { Font } from 'three/addons/loaders/FontLoader.js';
@@ -10,8 +10,8 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { cl, mx, sm, pr, eO } from './estado.js';
 
 const D = {                                                                 // EL DISEÑO, en metros desde el borde de arriba de la tela (alto 8,1 · ancho 6,7). S.lona = 0,34 son 2,75 m; 0,56 son 4,54 m
-  marca: { base: 2.20, alto: 1.78, ancho: 6.20 }, l1: { base: 3.05, alto: 0.66, ancho: 6.12 }, l2: { base: 4.12, alto: 0.80, ancho: 3.72 },
-  precio: { x: -0.20, y: 5.79, alto: 2.62, ancho: 5.50 }, mes: { x: 0.87, ancho: 3.34, alto: 0.77 },                 // (corrido a la derecha: a su izquierda baja la coma)
+  marca: { base: 2.18, alto: 1.76, ancho: 6.20 }, l1: { base: 3.02, alto: 0.66, ancho: 6.12 }, l2: { base: 3.98, alto: 0.63, ancho: 3.04 },
+  precio: { x: -0.11, y: 5.47, alto: 2.56, ancho: 5.34 }, mes: { x: 0.96, ancho: 3.18, alto: 0.70 }, enlace: { x: -0.11, y: 7.59, ancho: 5.34, alto: 0.45 },                 // mes: corrido a la derecha, porque a su izquierda baja la coma. enlace: y, de donde cuelga la tira
 };
 // a pleno sol, con el ACES de luz.js, una lona blanca de verdad se quema y un naranja vivo se vuelve amarillo: los colores van ya bajados (KT: la tela; KP: la chapa y el faldón) para que en pantalla salgan naranja, oro y blanco
 const ORO = '#ffae00', KT = 0.42, KP = 0.27, BLANCO = '#f6f8fc', NEGRO = '#0f0c0c';
@@ -50,7 +50,7 @@ export async function makeLona(THREE, R, ctx) {
   };
   const [cA, xA] = lienzo(AW, AH), c0 = W / 2; {
     const x = xA, w = AW, h = AH; x.fillStyle = NEGRO; x.fillRect(0, 0, w, h);
-    { const g = x.createRadialGradient(w / 2, P5.y * PX, 0, w / 2, P5.y * PX, 3.6 * PX); g.addColorStop(0, 'rgba(112,20,2,0.95)'); g.addColorStop(0.35, 'rgba(76,12,2,0.75)'); g.addColorStop(0.75, 'rgba(34,8,3,0.30)'); g.addColorStop(1, 'rgba(20,8,6,0)'); x.save(); x.translate(w / 2, P5.y * PX); x.scale(1, 0.56); x.translate(-w / 2, -P5.y * PX); x.fillStyle = g; x.fillRect(0, -h, w, 3 * h); x.restore(); }      // el rescoldo de detrás del precio
+    { const g = x.createRadialGradient(w / 2, P5.y * PX, 0, w / 2, P5.y * PX, 3.6 * PX); g.addColorStop(0, 'rgba(112,20,2,0.40)'); g.addColorStop(0.35, 'rgba(76,12,2,0.28)'); g.addColorStop(0.75, 'rgba(34,8,3,0.12)'); g.addColorStop(1, 'rgba(20,8,6,0)'); x.save(); x.translate(w / 2, P5.y * PX); x.scale(1, 0.56); x.translate(-w / 2, -P5.y * PX); x.fillStyle = g; x.fillRect(0, -h, w, 3 * h); x.restore(); }      // el rescoldo de detrás del precio
     const g = x.createLinearGradient(0, -D.marca.alto * PX, 0, 0); g.addColorStop(0, '#e08000'); g.addColorStop(0.5, '#dc5e00'); g.addColorStop(1, '#d83c00'); texto(x, 'BOMBERADOS', c0, D.marca.base, D.marca.alto, D.marca.ancho, g, { sep: 0.018, gordo: 0.022 });
     texto(x, 'LA APP PARA OPOSITAR', c0, D.l1.base, D.l1.alto, D.l1.ancho, BLANCO, { sep: 0.03, gordo: 0.016 });
     const w2 = texto(x, 'A BOMBERO', c0, D.l2.base, D.l2.alto, D.l2.ancho, BLANCO, { sep: 0.03, gordo: 0.016 }), y = D.l2.base - D.l2.alto / 2;
@@ -87,8 +87,8 @@ export async function makeLona(THREE, R, ctx) {
   const tS = tx(cS, false, 1);
 
   // ---------------------------------------------------------------- la tela
-  const U = { ...LUZ, tA: { value: tA }, tN: { value: tN }, tS: { value: tS }, uL: { value: 0.1 }, uT: { value: 0 }, uC: { value: new THREE.Vector4() }, uO: { value: new THREE.Vector4() }, uR: { value: new THREE.Vector4() }, uPl: { value: new THREE.Vector4(0, 0, 9, 0) }, uFa: { value: new THREE.Vector4(0, 0, 0, 0) }, uGi: { value: new THREE.Vector2(1, 0) } }, f3 = x => Number(x).toFixed(4);
-  // uL largo · uT reloj del viento · uC: caída (fuerza, fase), vuelo del borde de abajo, tirantez · uO: latigazo (dónde va, fuerza) · uR: onda del golpe (radio, fuerza, hoyo) · uPl: letras (x, y, z de su espalda, cuánto hay) · uGi su giro · uFa: el faldón (medio ancho, y de arriba, y de abajo, z)
+  const U = { ...LUZ, tA: { value: tA }, tN: { value: tN }, tS: { value: tS }, uL: { value: 0.1 }, uT: { value: 0 }, uC: { value: new THREE.Vector4() }, uO: { value: new THREE.Vector4() }, uR: { value: new THREE.Vector4() }, uPl: { value: new THREE.Vector4(0, 0, 9, 0) }, uFa: { value: new THREE.Vector4(0, 0, 0, 0) }, uFb: { value: new THREE.Vector4(0, 0, 0, 0) }, uGi: { value: new THREE.Vector2(1, 0) } }, f3 = x => Number(x).toFixed(4);
+  // uL largo · uT reloj del viento · uC: caída (fuerza, fase), vuelo del borde de abajo, tirantez · uO: latigazo (dónde va, fuerza) · uR: onda del golpe (radio, fuerza, hoyo) · uPl: letras (x, y, z de su espalda, cuánto hay) · uGi su giro · uFa y uFb: los dos faldones (medio ancho, y de arriba, y de abajo, z)
   const GL = /* glsl */`uniform float uL, uT; uniform vec4 uC, uO, uR; const float MW = ${f3(W / 2)}, MH = ${f3(H)};
     float dz(vec2 p){ float x = p.x / MW, e = 1. - .88 * x * x * x * x, v = p.y / uL, top = smoothstep(0., .9, p.y), bot = smoothstep(0., .8, uL - p.y);
       float d = e * top * bot * (.052 * sin(1.02 * p.x + .80 * p.y - 1.9 * uT) + .034 * sin(1.85 * p.x - .66 * p.y + 1.35 * uT + 1.) + .013 * sin(3.4 * p.x + 1.8 * p.y - 2.7 * uT));
@@ -102,12 +102,13 @@ export async function makeLona(THREE, R, ctx) {
     void main(){ vec2 mP = vec2(position.x, -position.y * uL); float d0 = dz(mP), h0 = .04; vN = normalize(vec3(-(dz(mP + vec2(h0, 0.)) - d0) / h0, (dz(mP + vec2(0., h0)) - d0) / h0, 1.));
       float on = abs(mP.x) / MW, fe = sin(3.14159 * (mP.y - .30) / 1.5), o6 = on * on; o6 *= o6 * o6; vP = vec2(mP.x / (2. * MW) + .5, mP.y); vD = d0; vec4 w = modelMatrix * vec4(mP.x - sign(mP.x) * .05 * fe * fe * uC.w * o6, -mP.y, d0, 1.); vW = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }`,
     fragmentShader: LUZ_GL + `
-    varying vec2 vP; varying vec3 vN, vW; varying float vD; uniform sampler2D tA, tN, tS; uniform vec4 uPl, uFa; uniform vec2 uGi; uniform float uL;
+    varying vec2 vP; varying vec3 vN, vW; varying float vD; uniform sampler2D tA, tN, tS; uniform vec4 uPl, uFa, uFb; uniform vec2 uGi; uniform float uL;
     float letra(vec2 p, float b){ vec2 q = (p - uPl.xy) / vec2(${f3(SX)}, ${f3(SY)}); q = vec2(q.x * uGi.x - q.y * uGi.y, q.x * uGi.y + q.y * uGi.x) + .5; return q.x < 0. || q.x > 1. || q.y < 0. || q.y > 1. ? 0. : texture2D(tS, q, b).r; }
     void main(){ vec3 im = texture2D(tA, vec2(vP.x, 1. - vP.y / ${f3(H)}), -.35).rgb; float le = smoothstep(.22, .42, max(im.r, im.g)); vec2 nn = (texture2D(tN, vec2(vP.x, vP.y / ${f3(H)})).rg - .5) * mix(1.25, .40, le); vec3 n = normalize(normalize(vN) + vec3(nn, 0.)); float sR = 1., sB = 0.;
       vec2 pm = vec2((vP.x - .5) * ${f3(W)}, -vP.y), k = uDir.xy / uDir.z;
       if (uPl.w > .5) { float z0 = max(0., uPl.z - vD); sR = 1. - letra(pm + k * z0, z0 * .8); sB = letra(pm + vec2(0., .06), 5.) * smoothstep(1.6, .1, z0);
-        vec2 q = pm + k * max(0., uFa.w - vD); float s = .015 + .03 * z0; sR *= 1. - smoothstep(-s, s, uFa.x - abs(q.x - ${f3(D.mes.x)})) * smoothstep(-s, s, uFa.y - q.y) * smoothstep(-s, s, q.y - uFa.z); }
+        vec2 q = pm + k * max(0., uFa.w - vD); float s = .015 + .03 * z0; sR *= 1. - smoothstep(-s, s, uFa.x - abs(q.x - ${f3(D.mes.x)})) * smoothstep(-s, s, uFa.y - q.y) * smoothstep(-s, s, q.y - uFa.z);
+        q = pm + k * max(0., uFb.w - vD); sR *= 1. - smoothstep(-s, s, uFb.x - abs(q.x - ${f3(D.enlace.x)})) * smoothstep(-s, s, uFb.y - q.y) * smoothstep(-s, s, q.y - uFb.z); }
       sR *= smoothstep(-.02, .10, uL - vP.y);
       vec3 c = luzN(im * ${KT}, n, sR, 1. - .45 * sB), v = normalize(cameraPosition - vW), h = normalize(uDir + v); float nh = max(0., dot(n, h)), fr = .035 + .5 * pow(1. - max(0., dot(n, v)), 5.);
       c += (uSol * sR * (.0085 * pow(nh, 34.) + .012 * pow(nh, 160.)) + cieloN(reflect(-v, n)) * .31831 * fr * .30) * mix(.72, .22, le);      // el brillo satinado de la lona en las crestas, y un poco de cielo. Sobre las letras (le: la tinta mate), casi nada: así el naranja y el blanco no se lavan ni se llenan de vetas
@@ -136,19 +137,29 @@ export async function makeLona(THREE, R, ctx) {
   const uD = { value: new THREE.Vector4(-9, 0, 0, 0) }, mc = pintado(THREE, LUZ, { brillo: 0.10, cielo: 0.6, uniforms: { uD, tN: { value: tN } }, decl: 'uniform vec4 uD; uniform sampler2D tN;',
     extra: `float cara = smoothstep(.9, .98, vNo.z); vec2 su = texture2D(tN, vO.xy * vec2(.06, .045) + .37).rg - .5; al *= 1. + cara * (.10 * (vO.y / ${f3(P5.alto / 2)}) + su.x * .5); n = normalize(n + vec3(su * .10 * cara, 0.)); float g0 = vO.x + vO.y * .55 - uD.x + su.x * .3; em = vec3(1., .82, .45) * (exp(-pow(abs(g0) / .24, 4.)) + .8 * exp(-pow(abs(g0 - .52) / .06, 4.))) * uD.y * smoothstep(.2, .7, vNo.z);` });
   const pre = new THREE.Group(); pre.name = 'precio'; G.add(pre); malla(cifras, mc, { en: pre }).renderOrder = -4;
-  const YF = -P5.alto / 2 - 0.13, ZF = 0.12, XF = D.mes.x, MA = D.mes.ancho, MH = D.mes.alto;                                      // el faldón: cuelga de un tubo, justo debajo de las cifras
-  { const L = []; for (const y of [P5.alto * 0.30, -P5.alto * 0.30]) L.push(new THREE.CylinderGeometry(0.045, 0.045, 2 * LUG + 0.08, 8).rotateZ(Math.PI / 2).translate(0, y, -0.04)); for (const s of [-1, 1]) L.push(new THREE.CylinderGeometry(0.035, 0.035, P5.alto * 0.95, 8).translate(s * LUG, 0.02, -0.06), new THREE.TorusGeometry(0.075, 0.02, 6, 12).translate(s * LUG, P5.alto / 2 + 0.11, -0.06), new THREE.CylinderGeometry(0.02, 0.02, 0.50, 6).translate(XF + s * MA * 0.42, YF + 0.24, -0.03), new THREE.CylinderGeometry(0.02, 0.02, 0.18, 6).rotateX(Math.PI / 2).translate(XF + s * MA * 0.42, YF, 0.04)); L.push(new THREE.CylinderGeometry(0.03, 0.03, MA + 0.12, 10).rotateZ(Math.PI / 2).translate(XF, YF, ZF)); malla(mergeGeometries(L), gris, { en: pre }); }
-  const [cM, xM] = lienzo(1024, Math.round(1024 * MH / MA)); { const p = 1024 / MA, h = cM.height, g = xM.createLinearGradient(0, 0, 0, h); g.addColorStop(0, '#ff7a08'); g.addColorStop(1, '#ff5e00'); xM.fillStyle = g; xM.fillRect(0, 0, 1024, h); texto(xM, 'AL MES', MA / 2, MH / 2 + 0.275, 0.55, 2.95, '#0a0605', { px: p, sep: 0.06, gordo: 0.02 }); xM.strokeStyle = 'rgba(40,10,0,0.55)'; xM.lineWidth = 3; xM.setLineDash([12, 8]); xM.strokeRect(12, 10, 1000, h - 20); xM.setLineDash([]); for (let i = 0; i < 40; i++) { xM.fillStyle = `rgba(90,30,0,${0.03 + 0.05 * rn(i, 31)})`; xM.fillRect(rn(i, 32) * 1024, 0, 2 + 18 * rn(i, 33), h); } }
-  const uM = { ...LUZ, tM: { value: tx(cM, true, 1) }, uF: { value: new THREE.Vector4() } }, faldon = malla(new THREE.PlaneGeometry(MA, 1, 24, 12).translate(0, -0.5, 0), new THREE.ShaderMaterial({ uniforms: uM, side: THREE.DoubleSide,      // uF: largo, reloj, vaivén
-    vertexShader: `uniform vec4 uF; varying vec2 vU; varying vec3 vN; void main(){ float y = -position.y * uF.x, x = position.x, a = 3.1 * x + 2. * y - 2.2 * uF.y, k = smoothstep(0., .3, y); vec3 p = vec3(x, -y, k * .012 * sin(a) + uF.z * y); vN = normalize(mat3(modelMatrix) * vec3(-k * .037 * cos(a), k * .024 * cos(a) + uF.z, 1.)); vU = vec2(x / ${f3(MA)} + .5, 1. - y / ${f3(MH)}); gl_Position = projectionMatrix * modelViewMatrix * vec4(p, 1.); }`,
-    fragmentShader: LUZ_GL + `uniform sampler2D tM; varying vec2 vU; varying vec3 vN; void main(){ float so = smoothstep(.0, .10, 1. - vU.y); gl_FragColor = vec4(luzN(texture2D(tM, vU, -.35).rgb * ${KP}, normalize(vN), mix(.25, 1., so), .75 + .25 * so), 1.);\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n}` }), { en: pre, libre: 1 });
-  faldon.position.set(XF, YF, ZF + 0.03); faldon.renderOrder = -3; const rolM = malla(cil1(1, MA - 0.01, 18), std(0x803004, 0.75), { en: pre }), tubM = malla(new THREE.CylinderGeometry(0.022, 0.022, MA + 0.08, 8).rotateZ(Math.PI / 2), acero, { en: pre });
+  const YF = -P5.alto / 2 - 0.10, ZF = 0.12, XF = D.mes.x, MA = D.mes.ancho, MH = D.mes.alto;                                      // el faldón de AL MES: cuelga de un tubo, justo debajo de las cifras
+  const EL = D.enlace, YE = P5.y - EL.y, ZE = 0.02;                                                                              // y el del enlace, del travesaño de abajo del mismo bastidor
+  { const L = []; for (const y of [P5.alto * 0.30, -P5.alto * 0.30]) L.push(new THREE.CylinderGeometry(0.045, 0.045, 2 * LUG + 0.08, 8).rotateZ(Math.PI / 2).translate(0, y, -0.04)); for (const s of [-1, 1]) L.push(new THREE.CylinderGeometry(0.035, 0.035, P5.alto * 0.495 - YE, 8).translate(s * LUG, (P5.alto * 0.495 + YE) / 2, -0.06), new THREE.TorusGeometry(0.075, 0.02, 6, 12).translate(s * LUG, P5.alto / 2 + 0.11, -0.06), new THREE.CylinderGeometry(0.02, 0.02, 0.50, 6).translate(XF + s * MA * 0.42, YF + 0.24, -0.03), new THREE.CylinderGeometry(0.02, 0.02, 0.18, 6).rotateX(Math.PI / 2).translate(XF + s * MA * 0.42, YF, 0.04)); L.push(new THREE.CylinderGeometry(0.03, 0.03, MA + 0.12, 10).rotateZ(Math.PI / 2).translate(XF, YF, ZF)); L.push(new THREE.CylinderGeometry(0.03, 0.03, 2 * LUG + 0.08, 8).rotateZ(Math.PI / 2).translate(0, YE, -0.03)); malla(mergeGeometries(L), gris, { en: pre }); }
+  const [cM, xM] = lienzo(1024, Math.round(1024 * MH / MA)); { const p = 1024 / MA, h = cM.height, g = xM.createLinearGradient(0, 0, 0, h); g.addColorStop(0, '#ff7a08'); g.addColorStop(1, '#ff5e00'); xM.fillStyle = g; xM.fillRect(0, 0, 1024, h); texto(xM, 'AL MES', MA / 2, MH / 2 + 0.262, 0.524, 2.84, '#0a0605', { px: p, sep: 0.06, gordo: 0.02 }); xM.strokeStyle = 'rgba(40,10,0,0.55)'; xM.lineWidth = 3; xM.setLineDash([12, 8]); xM.strokeRect(12, 10, 1000, h - 20); xM.setLineDash([]); for (let i = 0; i < 40; i++) { xM.fillStyle = `rgba(90,30,0,${0.03 + 0.05 * rn(i, 31)})`; xM.fillRect(rn(i, 32) * 1024, 0, 2 + 18 * rn(i, 33), h); } }
+  const [cL, xL] = lienzo(1400, Math.round(1400 * EL.alto / EL.ancho)); { const p = 1400 / EL.ancho, h = cL.height; xL.fillStyle = '#14100f'; xL.fillRect(0, 0, 1400, h); xL.fillStyle = '#ff6a04'; xL.fillRect(0, h - 0.040 * p, 1400, 0.040 * p); texto(xL, 'ENLACE EN LA BIO', EL.ancho / 2, 0.385, 0.33, 4.55, BLANCO, { px: p, sep: 0.09, gordo: 0.024 }); }
+  // una tira de lona que se desenrolla de un tubo: o = { x, y, z, w, h, cv (lo impreso), col (el rollo), t0, dur } → { set(t) → [largo, radio del rollo] }
+  const tira = o => {
+    const uM = { ...LUZ, tM: { value: tx(o.cv, true, 1) }, uF: { value: new THREE.Vector4() } }, m = malla(new THREE.PlaneGeometry(o.w, 1, 24, 12).translate(0, -0.5, 0), new THREE.ShaderMaterial({ uniforms: uM, side: THREE.DoubleSide,      // uF: largo, reloj, vaivén
+      vertexShader: `uniform vec4 uF; varying vec2 vU; varying vec3 vN; void main(){ float y = -position.y * uF.x, x = position.x, a = 3.1 * x + 2. * y - 2.2 * uF.y, k = smoothstep(0., .3, y); vec3 p = vec3(x, -y, k * .012 * sin(a) + uF.z * y); vN = normalize(mat3(modelMatrix) * vec3(-k * .037 * cos(a), k * .024 * cos(a) + uF.z, 1.)); vU = vec2(x / ${f3(o.w)} + .5, 1. - y / ${f3(o.h)}); gl_Position = projectionMatrix * modelViewMatrix * vec4(p, 1.); }`,
+      fragmentShader: LUZ_GL + `uniform sampler2D tM; varying vec2 vU; varying vec3 vN; void main(){ float so = smoothstep(.0, .10, 1. - vU.y); gl_FragColor = vec4(luzN(texture2D(tM, vU, -.35).rgb * ${o.k}, normalize(vN), mix(.25, 1., so), .75 + .25 * so), 1.);\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n}` }), { en: pre, libre: 1 });
+    m.position.set(o.x, o.y, o.z); m.renderOrder = -3; const rol = malla(cil1(1, o.w - 0.01, 18), std(o.col, 0.75), { en: pre }), tub = malla(new THREE.CylinderGeometry(0.022, 0.022, o.w + 0.08, 8).rotateZ(Math.PI / 2), acero, { en: pre });
+    return { set: t => {
+      const x = t - o.t0, km = eO(pr(x, -0.03, o.dur)), l = Math.max(0.001, km * o.h), r = Math.sqrt(0.022 ** 2 + (o.h - l) * 0.0072), va = x > 0 ? 0.08 * Math.exp(-7 * x) * Math.sin(17 * x) : 0, cu = km > 0 ? 0 : 0.10; m.visible = km > 0; uM.uF.value.set(l, t, va, 0);
+      rol.position.set(o.x, o.y - l - cu, o.z + va * l + (km > 0 ? r : 0)); rol.scale.set(1, r, r); rol.rotation.x = 12 * km; rol.visible = km < 0.98; tub.position.set(o.x, o.y - l, o.z + va * l); return [l + cu, r];
+    } };
+  };
+  const ENLACE = Math.max(TB.mes, GOLPE + 0.15) + 0.08, tMes = tira({ x: XF, y: YF, z: ZF + 0.03, w: MA, h: MH, cv: cM, col: 0x803004, k: KP, t0: TB.mes, dur: 0.24 }), tEnl = tira({ x: EL.x, y: YE, z: ZE + 0.03, w: EL.ancho, h: EL.alto, cv: cL, col: 0x241e1c, k: KT, t0: ENLACE, dur: 0.20 });
   const cables = [-1, 1].map(() => malla(new THREE.CylinderGeometry(0.013, 0.013, 1, 6).translate(0, 0.5, 0), std(0x24262a, 0.5, 0.6), { libre: 1 }));
   const barra = (o, a, b) => { o.position.copy(a); v3.copy(b).sub(a); const l = v3.length(); o.quaternion.setFromUnitVectors(ARR, v3.divideScalar(l || 1)); o.scale.set(1, l, 1); };
 
   // dónde están las letras en t: { on, y, z, rx, ry, rz }   (y del centro, z de la espalda). Salen de detrás del peto, pasan por encima y caen
   const ZR = 0.26, Y1 = -P5.y, Y0 = AZ - P5.alto / 2 - 0.3, VU = 0.56;
-  const vuelo = u => { u = cl(u); const a = cl(u / 0.36), b = cl((u - 0.30) / 0.70), sube = mx(Y0, AZ + P5.alto / 2 + 1.10, 1 - (1 - a) * (1 - a)); return { y: u < 0.30 ? sube : mx(sube, Y1, b * b * (1.55 - 0.55 * b)), z: mx(-1.9, 1.05, sm(0.10, 0.42, u)) }; };
+  const vuelo = u => { u = cl(u); const a = cl(u / 0.36), b = cl((u - 0.30) / 0.70), sube = mx(Y0, AZ + P5.alto / 2 + 1.70, 1 - (1 - a) * (1 - a)); return { y: u < 0.30 ? sube : mx(sube, Y1, b * b * (1.55 - 0.55 * b)), z: mx(-1.9, 1.05, sm(0.10, 0.42, u)) }; };
   const FUERA = 0.60, precio = t => {
     if (t > TB.casa) { const p = (t - TB.casa) / FUERA; if (p >= 1) return { on: 0, y: Y0, z: -1.9, rx: 0, ry: 0, rz: 0 }; const u = 1 - Math.min(1, 1.6 * p * p), q = vuelo(u); return { on: 1, y: q.y, z: mx(ZR, q.z, sm(0, 0.35, p)), rx: 0.10 * sm(0, 0.3, p), ry: -0.05 * sm(0, 0.5, p), rz: 0.03 * sm(0, 0.4, p) }; }      // el tirón: el mismo camino, hacia arriba
     const t0 = GOLPE - VU; if (t < t0 || S.lona(t) <= 0) return { on: 0, y: Y0, z: -1.9, rx: 0, ry: 0, rz: 0 };
@@ -164,7 +175,8 @@ export async function makeLona(THREE, R, ctx) {
     const k = S.lona(t), L = Math.min(H, k * H + (k > 0 ? tiron(t) : 0)), vel = (S.lona(t + 0.012) - S.lona(t - 0.012)) / 0.024 * H, r = radio(L), x = t - llega, ab = L > 0.03, p = precio(t);
     if (cam) { fr.setFromProjectionMatrix(m4.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse)); bx.min.set(Q.x - Q.ancho / 2 - 0.4, Q.y1 - (L + 0.6) * ESC, Q.z - 0.3); bx.max.set(Q.x + Q.ancho / 2 + 0.4, Q.y1 + (AZ + (p.on && (t < GOLPE || t > TB.casa) ? 4 : 1.4)) * ESC, Q.z + 1.2); if (!(G.visible = fr.intersectsBox(bx))) return; }      // fuera de cuadro no se pinta nada
     const V = cl(Math.abs(vel) / 11), lat1 = x > 0 ? Math.exp(-4.2 * x) : 0; tela.visible = ab; cinchas.visible = !ab;
-    U.uL.value = Math.max(0.05, L); U.uT.value = t; const vb = x < 0 ? 0.20 * V * Math.sin((t - TB.cae10) * 13) + 0.10 * Math.max(0, tiron(t)) / 0.05 : 0.50 * lat1 * Math.sin(15 * x) * sm(0, 0.05, x);
+    U.uL.value = Math.max(0.05, L); U.uT.value = t; const vb = x < 0 ? mx(0.05, 0.20, sm(TB.precio, TB.precio + 0.1, t)) * V * Math.sin((t - TB.cae10) * 13) + 0.03 * Math.max(0, tiron(t)) / 0.05 :      // hasta el precio, el rollo casi no se separa de la pared (≤ 5 cm): debajo cuelga el compañero de la cuerda (colgado.js)
+      0.50 * lat1 * Math.sin(15 * x) * sm(0, 0.05, x);
     U.uC.value.set(V + 0.3 * lat1 * sm(0, 0.02, x) * (1 - V), (t - TB.cae10) * 24, vb, sm(0.30, 0.55, x)); U.uO.value.set(H - 13 * Math.max(0, x - 0.05), x > 0.05 ? 0.28 * Math.exp(-2.4 * (x - 0.05)) : 0, 0, 0);
     const xg = t - GOLPE; U.uR.value.set(0.5 + 6.5 * Math.max(0, xg), xg > 0 ? 0.30 * Math.exp(-2.8 * xg) * sm(0, 0.04, xg) : 0, xg > 0 ? 0.13 * Math.exp(-7 * xg) : 0, 0);
     // el rollo: rueda por delante de la tela, pegado a ella por detrás
@@ -176,8 +188,8 @@ export async function makeLona(THREE, R, ctx) {
     pre.visible = !!p.on; for (const c of cables) c.visible = !!p.on;
     if (p.on) {
       pre.position.set(0, p.y, p.z); pre.rotation.set(p.rx, p.ry, p.rz); pre.updateMatrix(); cables.forEach((c, i) => { const s = i * 2 - 1; v1.set(s * LUG, P5.alto / 2 + 0.18, -0.06).applyMatrix4(pre.matrix); v2.set(s * LUG, YB - 0.1, ZB + 0.10); barra(c, v1, v2); });
-      const xm = t - TB.mes, km = eO(pr(xm, -0.03, 0.26)), lm = Math.max(0.001, km * MH), rm = Math.sqrt(0.022 ** 2 + (MH - lm) * 0.0072), va = xm > 0 ? 0.10 * Math.exp(-5 * xm) * Math.sin(17 * xm) : 0; faldon.visible = km > 0; uM.uF.value.set(lm, t, va, 0); rolM.position.set(XF, YF - lm - (km > 0 ? 0 : 0.10), ZF + 0.03 + va * lm + (km > 0 ? rm : 0)); rolM.scale.set(1, rm, rm); rolM.rotation.x = 12 * km; rolM.visible = km < 0.98; tubM.position.set(XF, YF - lm, ZF + 0.03 + va * lm);
-      U.uFa.value.set(MA / 2, p.y + YF + 0.03, p.y + YF - lm - rm - (km > 0 ? 0 : 0.1), p.z + ZF);
+      const [lm, rm] = tMes.set(t), [le, re] = tEnl.set(t);
+      U.uFa.value.set(MA / 2, p.y + YF + 0.03, p.y + YF - lm - rm, p.z + ZF); U.uFb.value.set(EL.ancho / 2, p.y + YE + 0.03, p.y + YE - le - re, p.z + ZE);
     }
     U.uPl.value.set(0, p.y, p.z, p.on && ab && p.z > 0.02 ? 1 : 0); U.uGi.value.set(Math.cos(p.rz), Math.sin(p.rz));
     // el destello: el reflejo del sol cruza la chapa al dejar de temblar, y otra vez al caer «AL MES»

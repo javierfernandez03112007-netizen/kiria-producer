@@ -41,8 +41,8 @@ export function makeHumo(THREE, { S, SIT }) {
         #include <colorspace_fragment>
       }` });
     const me = new THREE.Mesh(g, m); me.renderOrder = 7; me.name = 'humo_' + Math.round(o.y / 3.1); G.add(me); return { ...o, U, me }; });
-  // lo fuerte que sale: entero al principio; se aclara cuando él llega y le coge el brazo; vuelve mientras el dron mira la lona
-  const fuerza = t => 1 - 0.80 * sm(TB.agarra - 0.6, TB.agarra + 0.5, t) * (1 - sm(TB.cambio, TB.cambio + 1.2, t));
+  // lo fuerte que sale: entero al principio; se va aclarando despacio (unos 2 s) desde que él le coge el brazo, y siempre queda algo detrás de ella; vuelve mientras el dron mira la lona
+  const fuerza = t => 1 - 0.55 * sm(TB.agarra - 0.4, TB.miran + 1.4, t) * (1 - sm(TB.cambio, TB.cambio + 1.2, t));
   function set(t) { for (const { U, f } of NUBES) { U.uF.value = f * fuerza(t); U.uS1.value = 7 * t / TEnd; U.uS2.value = 13 * t / TEnd; } }      // vueltas enteras del bloque (≈ 0,47 m/s hacia arriba)
   return { G, set, fuerza };
 }

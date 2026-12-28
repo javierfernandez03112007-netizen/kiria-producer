@@ -30,8 +30,8 @@ export const CAJAS = { alto: 0.44, ancho: 0.42, fondo: 0.38, novato: { x: -0.43,
 // ------------------------------------------------------------------ la gente. yaw 0 mira a +Z (al dron) · 90 a +X · −90 a −X · 180 a la torre
 export const NOVATO = { peldano: 12, arriba: 5, cero: { x: 1.60, z: 2.75, yaw: 16 }, caja: { x: -0.43, z: 4.40, yaw: 26 } };      // peldano: el de la bota que apoya en el fotograma 0 · arriba: el de las botas cuando llega a la ventana
 export const VICTIMA = { x: 1.88, y: 12.4, z: -0.26, yaw: 32 };                                    // ella, dentro de la 4, de pie contra el alféizar, asomada hacia él
-export const AGARRE = { x: 2.38, y: 13.57, z: 0.50 };                                               // donde se agarran del antebrazo al llegar él: la derecha de él con la izquierda de ella
-export const COLGADO = { x: -2.55, z: 0.44, yaw: 22, hueco: 0.10 };                               // el de la cuerda (colgado.js): sentado en el arnés, de espaldas a la pared, debajo del rollo de la lona; hueco: entre el casco y el rollo. La cuerda sube por detrás de la lona
+export const AGARRE = { x: 2.32, y: 13.57, z: 0.45 };                                               // donde se agarran del antebrazo al llegar él: la derecha de él con la izquierda de ella
+export const COLGADO = { x: -2.55, z: 0.44, yaw: -8, hueco: 0.04 };                               // el de la cuerda (colgado.js): sentado en el arnés, de espaldas a la pared, debajo del rollo de la lona; hueco: entre el casco y el rollo. La cuerda sube por detrás de la lona
 // LOS CINCO COMPAÑEROS. lejos: en el fotograma 0, abajo del todo, en el patio de detrás, al sol y delante de las autobombas, haciéndole señas de que suba · patio: delante de la torre, a los lados del 0 · juego: detrás del móvil (el 0 es SU RIVAL: planta la bota en la caja de enfrente; los otros cuatro llegan en el Battle Royale)
 export const COMPAS = [
   { lejos: { x: 10.35, z: -10.4, yaw: -20 }, patio: { x: 3.30, z: 2.35, yaw: -14 }, juego: { x: 1.13, z: 4.40, yaw: -26 } },

@@ -1,5 +1,5 @@
 // LAS POSTURAS Y LOS BRAZOS de los compañeros (companeros.js): genéricas, valen para cualquiera de los dos cuerpos del kit. Las capas son para C.pon: q.L = [[peso, B.claro], …]. Todo es función pura de lo que se le pasa.
-//   const B = makeBrazos(THREE, C, P) → sube(k) · alCasco · cuelga · canon(k) · claro · cruza · barriga · muslo · frente · apunta(p) · puno(k) · mano(…) · palma/cierra (las de novato_manos.js, con la derecha del derecho)
+//   const B = makeBrazos(THREE, C, P) → sube(k) · alCasco · cuelga · canon(k) · claro · cruza · barriga · jarras · encoge(k) · muslo · frente · apunta(p) · puno(k) · mano(…) · palma/cierra (las de novato_manos.js, con la derecha del derecho)
 //   confetiEncima(THREE, P, H) → los papelitos que se le han quedado pegados al casco y a los hombros · tuboCanon(THREE) → el cañón de confeti de mano (40 cm), a lo largo de +Y, con la boca en y = +0,20
 import { mx } from './base.js';
 import { makeManos } from './novato_manos.js';
@@ -16,17 +16,20 @@ export function makeBrazos(THREE, C, P) {
   const alCasco = (P, s) => { const g = sg(s), q = P._qCuerpo('head'), h = P._local('head'); H.en({ c: h.add(V(0.150 * g, 0.175, 0.045).multiplyScalar(kH).applyQuaternion(q)), dir: V(-0.42 * g, 0.95, -0.10).applyQuaternion(q), pal: V(-1 * g, -0.35, 0).applyQuaternion(q), codo: V(1.1 * g, 0.05, 0.30), puno: 0.22, tope: 0.9, hombro: [0, 0, 0.26] })(P, s); };
   const cuelga = (caido = 0, fl = 0.26, ab = 0.15) => H.dirs({ ua: [ab, -1, 0.03 + 0.06 * caido], la: [0.07, -1, fl], dir: [0.02, -1, fl * 0.8], pal: [-0.85, 0, -0.45], puno: 0.34, hombro: [0, 0, -0.10 * caido] });
   // el cañón: k 1, en alto (recién disparado) · 0, colgando de la mano
-  const canon = (k, golpe = 0) => H.dirs({ ua: le([0.14, -1, 0.02], [0.24, -1, 0.30 - 0.15 * golpe], k), la: le([0.05, -1, 0.20], [0.02, 0.20 + 0.25 * golpe, 1], k), dir: le([0.02, -1, 0.12], [0.02, 0.06 + 0.2 * golpe, 1], k), pal: [-1, 0, 0], puno: 0.80, hombro: [0, 0, mx(-0.12, 0.02, k)] });
+  const canon = (k, golpe = 0, hom = 0) => H.dirs({ ua: le([0.14, -1, 0.02], [0.24, -1, 0.30 - 0.15 * golpe], k), la: le([0.05, -1, 0.20], [0.02, 0.20 + 0.25 * golpe, 1], k), dir: le([0.02, -1, 0.12], [0.02, 0.06 + 0.2 * golpe, 1], k), pal: [-1, 0, 0], puno: 0.80, hombro: [0, 0, mx(-0.12, 0.02, k) + hom] });
   const claro = (k = 1, alto = 0) => H.dirs({ ua: [0.62, -0.80 + 0.25 * alto, 0.32], la: [0.80, 0.22 + 0.35 * alto, 0.70], dir: [0.92, 0.10 + 0.3 * alto, 0.45], pal: [-0.05, 1, 0.25], puno: 0.10, hombro: [0, 0, 0.22 * k] });
   const cruza = (mas = 0) => (P, s) => { const g = sg(s), q = P._qCuerpo('spine01'), al = s === 'R'; mano(s, pecho(al ? 0.060 : -0.075, al ? -0.055 : -0.110, (al ? 0.305 : 0.235) + mas), V(0.85 * g, -0.9, 0.25), V(-0.85 * g, 0.14, al ? -0.50 : -0.45).applyQuaternion(q), V(-0.1 * g, al ? -0.55 : -0.1, -1).applyQuaternion(q), { puno: 0.5, tope: 0.9, hom: [0, -0.20, 0.02] }); };
   const barriga = (mas = 0) => (P, s) => { const g = sg(s); mano(s, P._local('spine04').add(V(0.05 * g, 0.03, 0.235 + mas).multiplyScalar(kH)), V(0.9 * g, -1, -0.05), V(-0.95 * g, 0.10, 0.12), V(-0.05 * g, 0, -1), { puno: 0.25, tope: 0.8 }); };
+  // la mano en la cadera, el codo fuera («en jarras») · encogerse de hombros: codos pegados, antebrazos fuera, palmas arriba y los hombros a las orejas
+  const jarras = (alto = 0) => (P, s) => { const g = sg(s); mano(s, P._local('spine05').add(V(0.232 * g, 0.045 + alto, 0.045).multiplyScalar(kH).applyQuaternion(P._qCuerpo('spine05'))), V(1.0 * g, 0.05, -0.45), V(-0.42 * g, -0.62, 0.66), V(-0.80 * g, 0.10, -0.50), { puno: 0.30, tope: 0.95, hom: [0, 0.06, 0.05] }); };
+  const encoge = k => H.dirs({ ua: [0.34, -1, 0.16 + 0.10 * k], la: [0.72, 0.02 + 0.22 * k, 0.72], dir: [0.90, 0.12 * k, 0.42], pal: [-0.05, 1, 0.20], puno: 0.14, hombro: [0, 0, 0.46 * k] });
   const muslo = (P, s) => { C.enRodilla(s, 0.72, 0.125)(P, s); H.cierra(P, s, 0.3); };
   // la mano en la cara, tapándose los ojos: «no me lo puedo creer»
   const frente = (P, s) => { const g = sg(s), q = P._qCuerpo('head'), h = P._local('head'); mano(s, h.add(V(0.118 * g, 0.040, 0.172).multiplyScalar(kH).applyQuaternion(q)), V(0.75 * g, -1, 0.35), V(-0.93 * g, 0.34, -0.12).applyQuaternion(q), V(-0.10 * g, 0.05, -1).applyQuaternion(q), { puno: 0.22, tope: 0.95, hom: [0, -0.10, 0.12] }); };
   // señalar a un punto del mundo, con el índice; dob 0 brazo estirado … 1 encogido y con desgana
   const apunta = (p, dob = 0.4) => (P, s) => { const g = sg(s), d = P.mesh.worldToLocal(p.clone()).sub(P._local(`upperarm01.${s}`)).normalize(); P.girar(`clavicle.${s}`, 0, -0.14 * g * (1 - dob), 0.08 * g); P.apuntar(C.UA(s), d.clone().multiplyScalar(mx(1, 0.40, dob)).add(V(0.12 * g, -0.12 - 0.85 * dob, -0.05 * dob)).normalize()); P.apuntar(C.LA(s), d.clone().add(V(0, 0.04 + 0.10 * dob, 0)).normalize()); H.palma(P, s, d, V(-0.45 * g, -1, 0)); H.cierra(P, s, 0.95, true); };
   const puno = (k, ade = 0.25) => H.dirs({ ua: le([0.55, -0.35, 0.55], [0.30, 1, ade], k), la: le([0.10, 1, 0.45], [0.08, 1, ade * 0.6], k), dir: le([0.05, 1, 0.35], [0.05, 1, ade * 0.5], k), pal: [-0.75, 0, 0.65], puno: 0.96, hombro: [0, 0, 0.30 * k] });
-  return { H, kH, mano, alcanza, pecho, sube, alCasco, cuelga, canon, claro, cruza, barriga, muslo, frente, apunta, puno };
+  return { H, kH, mano, alcanza, pecho, sube, alCasco, cuelga, canon, claro, cruza, barriga, jarras, encoge, muslo, frente, apunta, puno };
 }
 
 export function tuboCanon(THREE) {                                   // cartón forrado de papel metalizado dorado, dos anillas, el culo de plástico negro que se gira y la boca abierta con el cartón desgarrado

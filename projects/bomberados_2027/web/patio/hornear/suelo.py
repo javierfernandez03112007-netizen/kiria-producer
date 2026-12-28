@@ -18,7 +18,8 @@ parche(-3.9, -2.2, .9, 4.4, .8); parche(3.35, 7.6, 3.55, 5.0, .6)
 def mancha(cx, cz, rr, seed, fuerza, col, borde=.5):
     d = np.hypot(x - cx, z - cz) / rr + .20 * fb(26, seed, 5) + .05 * c; k = 1 - sm(.82, 1.0, d); por(k * fuerza, col); por(np.exp(-((d - .93) / .05) ** 2) * fuerza * borde, col)
 for i, (cx, cz, rr, f) in enumerate([(-1.25, 2.7, .42, .55), (3.4, 4.6, .55, .5), (.75, 4.35, .30, .5), (-3.6, 1.6, .7, .5), (3.6, 1.2, .8, .45), (-2.2, -6.3, .8, .55), (-4.2, -8.4, 1.0, .5), (.8, -6.0, .6, .5), (3.5, -5.6, .9, .5), (-6.3, -5.2, .9, .4)]): mancha(cx, cz, rr, 100 + i * 7, f, (.60, .60, .60))
-for i, (cx, cz, rr, f) in enumerate([(.35, 3.72, .10, .8), (.52, 3.90, .045, .8), (3.45, 3.6, .15, .8), (2.7, 5.4, .13, .8), (-3.3, 3.1, .15, .8), (-3.0, -9.7, .28, .85), (-2.2, -10.2, .12, .8), (-4.6, -10.4, .2, .8), (-5.0, -7.2, .16, .7)]): mancha(cx, cz, rr, 300 + i * 5, f, (.30, .29, .28), .0)
+for i, (cx, cz, rr, f) in enumerate([(.35, 3.72, .10, .8), (.52, 3.90, .045, .8), (3.45, 3.6, .15, .8), (2.7, 5.4, .13, .8), (-3.3, 3.1, .15, .8), (-3.0, -9.7, .28, .85), (-2.2, -10.2, .12, .8), (-4.6, -10.4, .2, .8), (-5.0, -7.2, .16, .7)]):      # aceite viejo: flojo (al 35 %) y con el borde deshecho en 5 cm: recortado y negro parecía la sombra de algo que no está
+    d = np.hypot(x - cx, (z - cz) * 1.15) + .030 * fb(20, 300 + i * 5, 4); por((1 - sm(max(0, rr - .035), rr + .045, d)) * f * (.35 if cz > 0 else .7) * np.clip(.85 + .25 * c, .4, 1.2), (.30, .29, .28))
 # agua que escurre de la torre
 fila = sm(3.4, 3.0, x) * sm(-5.7, -5.3, x); por(fila * np.exp(-np.maximum(z, 0) / (.25 + .25 * sm(-1, 2, b))) * (z > -.2) * .5, (.62, .60, .56))
 # rodadas: dos ruedas gemelas por lado; la goma marca solo a ratos

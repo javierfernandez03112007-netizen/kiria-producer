@@ -1,5 +1,5 @@
 # Efectos de «¡No te bajes, bombero, que te falta un piso para salvarla!» (ficha de Adrián del MARTES 29, vídeo 2: el anuncio de fin de año).
-# El sonido cuenta el mismo chiste que la imagen: los pisos son una ESCALA de cuatro notas, SOL · LA · SI · DO. Al bajar se apagan 3-2-1 (si, la, sol), él los vuelve a encender 1-2-3 (sol, la, si: los mismos tres tonos al revés)… y se queda en el SI, que pide a gritos la que falta.
+# El sonido cuenta el mismo chiste que la imagen: los pisos son una ESCALA de cuatro notas, SOL · LA · SI · DO. Al bajar se apagan 3-2-1 (si, la, sol), él los vuelve a encender 1-2-3 (sol, la, si: los mismos tres tonos al revés); con los ✔ suenan por tercera vez, cada una al final de una escalerita de peldaños dorados… y se queda en el SI, que pide a gritos la que falta.
 # El 4 en rojo es ese SI con un FA que no casa; cuando ella le agarra, el 4 en verde da el DO: la escala, resuelta. Y al final, con «LE FALTA 1 PISO», otra vez el SI colgando: el vídeo vuelve a empezar.
 # compose.py ejecuta este archivo con sus funciones (WORDS, LINES, AUDIO, PROJ, Q, END, FPS, sfx, realce…) y llama a sfx_track(path): escribe el WAV entero (estéreo, 48 kHz, END + 1 s).
 # NINGÚN segundo a mano: tiempos_sfx.mjs ejecuta web/estado.js, camara.js y las líneas de cada módulo que hacen falta, y de ahí salen T, S.TB, cada bota en su peldaño, cada pisada, cada clac de la ruleta, cada parada de la lona y dónde cae todo en la imagen.
@@ -443,6 +443,11 @@ def sfx_track(path):
     put(campo(abre(pum(0.5, 211), 0.7 * e["lado"]), 1, 0.45), e["t"], -15.5, "libre", "el cañón de confeti: pum", corta=0.5, fo=0.2)
     x = papelitos(2.2, 214)
     put(x, e["t"] + 0.05, -26.0, "medio", "los papelitos suben y revolotean", fo=0.6)
+    e, x = ESC["canon2"], pum(0.5, 211)    # el segundo disparo, sin ninguna gana: el mismo pum, más lento, y el aire que se le escapa
+    x = np.stack([np.interp(np.arange(int(len(x) * 1.28)) / 1.28, np.arange(len(x)), x[:, c]) for c in (0, 1)], 1)
+    x = suma(x, luego(barrido(0.42, 2300 * 0.32 ** (seg(0.42) / 0.42), 0.6, 217) * (np.exp(-seg(0.42) / 0.16) * cl(seg(0.42) / 0.03) * (1 + 0.5 * np.sin(PI2 * 31 * seg(0.42))))[:, None] * 0.55, 0.03))
+    put(campo(abre(x, 0.7 * e["lado"]), 1, 0.45), e["t"], -22.0, "libre", "el cañón, otra vez y flojo: puf", corta=0.6, fo=0.25)
+    put(papelitos(0.8, 218, 40), e["t"] + 0.08, -33.0, "medio", fo=0.4)
     for i in (3, 2, 1):                    # se apagan: clac… y la nota se cae
         e = ESC["letreros"][i - 1]["apaga"]
         put(campo(abre(suma(cuadro(220 + 4 * i, 1.0 - 0.04 * (3 - i)) * 0.95, piso(i, -1, 0.42, 0.15) * 0.85), e["lado"]), 1, 0.3), e["t"], -15.0, "libre", f"se apaga el {i}: clac y el tono que se cae", corta=0.55, fo=0.15)
@@ -470,22 +475,37 @@ def sfx_track(path):
         x = suma(cuadro(290 + 4 * i, 1.10) * 0.8, luego(modos(0.08, [(3900, 1, 0.004), (6100, 0.6, 0.003)], 305 + i, 0.0002, 1.0) * 0.4, 0.045), luego(modos(0.08, [(4300, 1, 0.004), (6600, 0.6, 0.003)], 309 + i, 0.0002, 1.0) * 0.3, 0.072), luego(piso(i, 1, 0.50, 0.19), 0.006))
         put(campo(abre(x, e["lado"]), 1, 0.3), e["t"], -15.0, "libre", f"se enciende el {i}: clac y el mismo tono, hacia arriba", corta=0.62, fo=0.2)
 
-    # ============================================================ 6 · ¡AJÁ!: tres ✔, él mismo en dorado… y la palmada en el casco
+    # ============================================================ 6 · ¡AJÁ!: con cada ✔, una escalerita de peldaños dorados que sube y cae en su nota: SOL, LA, SI… y ahí se queda. Falta una
     visto = lambda m, s: suma(campana(m, 0.8, 0.20, 0.9), est(madera(m - 12, 0.2, s)) * 0.6, luego(campana(m + 12, 0.6, 0.12, 0.5) * 0.45, 0.045))  # noqa: E731
+    tubo = lambda m, s: modos(0.30, [(hz(m), 1, 0.060), (hz(m) * 2.32, 0.75, 0.045), (hz(m) * 4.1, 0.40, 0.025), (hz(m) * 6.3, 0.18, 0.012)], s, 0.0004, 0.45)  # noqa: E731     un peldaño que se enciende: tubo de metal, afinado
+
+    def escalerita(L, m, lu, nombre, seed):   # L: [(instante, lado)…], cada peldaño un poco más arriba y más fuerte; acaba justo debajo de la nota m
+        a = L[0][0]
+        x = np.zeros((int((L[-1][0] - a + 0.4) * SR), 2))
+        for j, (q, p) in enumerate(L):
+            pega_l(x, pan(tubo(m + 12 - (7, 5, 4, 2, 1)[j + 5 - len(L)], seed + j), p), q - a, 0.55 + 0.45 * j / len(L))
+        put(campo(x, 1, 0.25), a, lu, "libre", nombre, fo=0.2)
     for i in (1, 2, 3):
         e = ESC["letreros"][i - 1]["check"]
-        put(campo(pan(visto(NOTA[i] + 12, 320 + i), 0.8 * e["lado"]), 1, 0.25), e["t"], -17.0, "libre", f"✔ en el {i}", corta=0.6, fo=0.25)
-    x = acorde(((55, 0.35), (62, 0.45), (67, 0.7), (71, 0.7), (74, 0.6), (79, 0.45)), 1.4, 0.42, 0.9, 0.045, 331, 0.8, 6) * 0.8
-    x = suma(x, est(campana(86, 1.4, 0.40, 0.4)) * 0.45, luego(est(campana(91, 1.2, 0.36, 0.3)) * 0.35, 0.10))
-    put(campo(abre(x, 0.7 * lado("fantasma", TB.fantasma + 0.1)), 1, 0.4), TB.fantasma, -20.0, "tono", "él mismo, en dorado: un toque cálido", fo=0.6)
-    f0, t = [round(float(hz(m)) * T.end) / T.end for m in (79, 86, 91)], ts                             # y mientras está, brilla
-    x = np.stack([sum(np.sin(PI2 * f * t + i + c) * (0.6 + 0.4 * np.sin(PI2 * round((3 + i) * T.end) / T.end * t + 2 * c)) / (1 + i) for i, f in enumerate(f0)) for c in (0, 1)], 1)
-    pista["tono"] += x * al(CUR["fantasma"])[:, None] * dB(-43)
-    put(campo(suma(marimba(79, 0.4, 0.8), marimba(83, 0.4, 0.8) * 0.7, est(globito(520)) * 0.4), 1, 0.1), R_.subidos, -22.5, "tono", "YA SUBIDOS")
+        escalerita([(q["t"], 0.8 * q["lado"]) for q in ESC["oro"][i - 1][:-1]], NOTA[i] + 12, -20.5 + 0.7 * i, f"los peldaños del {i}, en dorado: suben", 311 + 7 * i)
+        put(campo(suma(pan(visto(NOTA[i] + 12, 320 + i), 0.8 * e["lado"]), pan(tubo(NOTA[i] + 24, 317 + i), 0.8 * ESC["oro"][i - 1][-1]["lado"]) * 0.5), 1, 0.25), e["t"], -15.0, "libre", f"✔ en el {i} y su fantasma: " + ("", "sol", "la", "si")[i], corta=0.6, fo=0.25)
+    # el acorde del tercero es el que pide el DO (sol con séptima): no se resuelve hasta que el 4 se pone verde
+    x = acorde(((55, 0.35), (62, 0.45), (65, 0.5), (71, 0.8), (77, 0.6), (83, 0.6)), 1.4, 0.42, 0.9, 0.045, 331, 0.8, 6) * 0.8
+    put(campo(abre(x, 0.7 * ESC["fantasmas"][2]["lado"]), 1, 0.4), TB.fantasma, -20.5, "tono", "los tres, en dorado: el acorde que se queda pidiendo el cuarto", fo=0.6)
+    redondo = lambda f: round(f * T.end) / T.end  # noqa: E731     un número entero de vueltas en todo el vídeo
+    for i, m in ((1, 79), (2, 81), (3, 83)):   # mientras están, brillan: cada uno con su nota
+        f = redondo(float(hz(m)))
+        x = np.stack([sum(np.sin(PI2 * redondo(f * k_) * ts + i + c + k_) * (0.6 + 0.4 * np.sin(PI2 * redondo(3 + i) * ts + 2 * c)) / k_ for k_ in (1, 2)) for c in (0, 1)], 1)
+        pista["tono"] += x * al(CUR[f"fan{i}"])[:, None] * dB(-47)
+    d = TB.casco - TB.check[3]             # y el SI, colgado en el aire… hasta la palmada en el casco
+    t = seg(d)
+    x = sum(a_ * np.sin(PI2 * float(hz(83 + k_)) * t + 0.012 * 60 * np.sin(PI2 * 5.2 * t) * cl(t / 0.5) + k_) for k_, a_ in ((0, 1), (12, 0.5), (19, 0.22), (24, 0.12))) * cl((t - 0.10) / 0.25) * (0.75 + 0.25 * t / d) * cl((d - t) / 0.006)
+    put(campo(pan(x, 0.6 * ESC["fantasmas"][2]["lado"]), 1, 0.3), TB.check[3], -31.0, "tono", "el SI se queda colgado", fo=0.006)
+    put(campo(suma(marimba(79, 0.4, 0.8) * 0.7, marimba(83, 0.4, 0.8), est(globito(520)) * 0.4), 1, 0.1), R_.subidos, -21.5, "tono", "YA SUBIDOS: otra vez el si")
     for i, e in enumerate(ESC["claro"]):   # los cinco abren los brazos: «¡claro!»
         put(pan(tiron(0.30, 340 + 3 * i, 0.4).mean(1) * 0.6 + tela(0.30, 356 + i, 0.3, 1.0, lambda u: np.exp(-u / 0.35)).mean(1), e["lado"]), e["t"], -25.0 + cerca(e["m"]), "medio", "los cinco: «¡claro!» (ropa)" if i == 0 else None)
     e = ESC["casco"]
-    put(campo(abre(casco_(365), 0.7 * e["lado"]), 1, 0.25), e["t"], -15.5, "libre", "¡ay!: la palmada en el casco", corta=0.5, fo=0.2)
+    put(campo(abre(np.tanh(casco_(365)), 0.7 * e["lado"]), 1, 0.25), e["t"], -15.5, "libre", "¡ay!: la palmada en el casco", corta=0.5, fo=0.2)
 
     # ============================================================ 7 · TÚ TAMPOCO: nos señala, viene andando y el móvil se enciende
     put(campo(abre(tiron(0.40, 371, 0.6), ESC["tu"]["lado"]), 1, 0.2), ESC["tu"]["t"], -19.0, "libre", "nos señala: latigazo de manga", corta=0.4, fo=0.2)
@@ -519,7 +539,9 @@ def sfx_track(path):
         t = seg(d)
         x = barrido(d, 700 * 3.4 ** sm(0, 1, t / d), 0.65, 535 + i, 1) * np.sin(np.pi * t / d) ** 1.6
         put(pan(x, np.linspace(0.55, -0.25, len(x))), q, -25.0, "medio", "las pantallas se deslizan" if i == 0 else None, fo=0.03)
-        put(est(marimba((67, 69, 71, 67)[i % 4], 0.3, 0.6)), q + 0.26, -28.0, "tono")
+    for i, q in enumerate(A.placas):       # SOLO · 1 CONTRA 1 · 1 CONTRA 5: la placa gira como una tarjeta y encaja
+        x = suma(barrido(0.13, 1500 * 2.6 ** (seg(0.13) / 0.13), 0.5, 555 + i) * (np.sin(np.pi * seg(0.13) / 0.13) ** 1.5)[:, None] * 0.35, luego(est(modos(0.10, [(1650, 1, 0.007), (2900, 0.6, 0.004), (900, 0.7, 0.010)], 558 + i, 0.0002, 0.8)) * 0.8, 0.10), luego(marimba((67, 71, 74)[i], 0.35, 0.9), 0.10))
+        put(campo(x, 1, 0.08), q, -24.0, "tono", ("placa: SOLO", "placa: 1 CONTRA 1", "placa: 1 CONTRA 5")[i], fo=0.1)
     put(dedo(541), A.tSolo, -22.0, "libre", "modo estudio: toca")
     put(suma(campana(79, 0.7, 0.16, 0.6), luego(campana(86, 0.6, 0.20, 0.6), 0.07)), A.bSolo, -20.5, "tono", "¡correcto! (estudio)", fo=0.3)
     nc_ = len(A.clacs)
@@ -544,6 +566,7 @@ def sfx_track(path):
     t = seg(d)
     y4 = sum(np.tanh(2.2 * np.sin(PI2 * float(hz(m)) * t + i)) * a for i, (m, a) in enumerate(((71, 0.7), (77, 0.7), (65, 0.4)))) * np.exp(-t / 0.13) * (0.6 + 0.4 * np.sign(np.sin(PI2 * 25 * t))) * cl(t / 0.003)
     put(campo(abre(suma(cuadro(581, 0.92) * 0.9, filtra(y4, 300, 3600, 1) * 0.8), e["lado"]), 1, 0.25), e["t"], -17.0, "libre", "el 4, en ROJO: la nota que no casa", corta=0.45, fo=0.12)
+    put(campo(suma(est(madera(59, 0.25, 585)) * 0.7, marimba(65, 0.35, 0.9) * 0.6, marimba(71, 0.35, 0.9)), 1, 0.12), R_.tusFallos, -22.0, "libre", "TUS FALLOS", corta=0.35, fo=0.12)
     for i, e in enumerate(ESC["sube"]):    # y él llega: los dos últimos peldaños
         put(campo(abre(suma(peldano(591 + 5 * i, 1.1), arnes(0.3, 601 + 9 * i, 4) * 0.2), e["lado"]), 1, 0.12), e["t"], -18.0 + cerca(e["m"], 6.5), "libre", "él sube: clinc, clinc" if i == 0 else None, corta=0.5, fo=0.2)
     e = ESC["gancho"]
@@ -551,14 +574,15 @@ def sfx_track(path):
     # ¡TE TENGO!: guante con manga, el tirón… y el DO que faltaba
     p = lado("agarre", TB.agarra)
     x = suma(color(int(0.4 * SR), [(120, -5), (280, 0), (800, 0), (2300, -3), (6000, -11)], 625, junto=0.7) * (np.exp(-seg(0.4) / 0.016) * cl(seg(0.4) / 0.0006))[:, None] * 1.7, np.tanh(zas(0.3, 626, 120, 0.05, 0.4)) * 0.45, luego(arnes(0.38, 628, 7) * 0.65, 0.03), tela(0.35, 638, 0.4, 1.0, lambda u: np.exp(-u / 0.30)) * 0.7)
-    put(campo(abre(x, p), 1, 0.15), TB.agarra, -16.5, "libre", "¡TE TENGO!: guante con manga", corta=0.4, fo=0.2)
+    put(campo(abre(x, p), 1, 0.15), TB.agarra, -18.0, "libre", "¡TE TENGO!: guante con manga", corta=0.4, fo=0.2)
     e, d = ESC["verde4"], 1.7
+    escalerita([(e["t"] - q, 0.5 * lado("agarre", e["t"])) for q in (0.27, 0.215, 0.16, 0.105, 0.05)], NOTA[4] + 12, -24.5, "la escalerita, la cuarta vez: ahora sí llega", 635)
     x = suma(cuadro(641, 1.15) * 0.7, luego(piso(4, 1, 0.7, 0.26) * 1.25, 0.004), acorde(((48, 0.5), (55, 0.45), (60, 0.6), (64, 0.55), (67, 0.6), (72, 0.8), (76, 0.5), (84, 0.45)), d, 0.42, 1.2, 0.006, 643, 0.8, 8) * 0.55)
-    for i, (m, g) in enumerate(((84, 1.0), (88, 0.6), (91, 0.7), (96, 0.6))):
+    for i, (m, g) in enumerate(((84, 1.7), (88, 0.40), (91, 0.35), (96, 0.9))):
         pega_l(x, pan(campana(m, 1.4, 0.38, 0.8), (-1) ** i * 0.15 * i), 0.018 * i, g * 0.8)
     pega_l(x, visto(96, 646) * 0.7, ESC["check4"]["t"] - e["t"], 1.0)
     pega_l(x, brillo(0.5, 648, 14), 0.16, 0.20)
-    put(campo(abre(x, 0.6 * e["lado"]), 1, 0.35), e["t"], -13.5, "libre", "el 4, en VERDE: el cuarto tono, el que faltaba", corta=1.5, fo=0.7)
+    put(campo(abre(x, 0.6 * e["lado"]), 1, 0.35), e["t"], -12.5, "libre", "el 4, en VERDE: el cuarto tono, el que faltaba", corta=1.3, fo=0.8)
     # LA PANCARTA: el cordón, la tela que se desenrolla y el tablón que da en la pared
     put(campo(pan(suma(modos(0.12, [(980, 1, 0.012), (1900, 0.8, 0.009), (3300, 0.5, 0.005)], 651, 0.0003, 1.2), tela(0.18, 652, 0.1) * 0.5), EL.cordon["lado"]), 1, 0.2), EL.cordon["t"], -21.0, "libre", "ella tira del cordón")
     d = PA.llega - PA.cae
@@ -573,7 +597,9 @@ def sfx_track(path):
         put(campo(abre(tablon(671 + 4 * i, 0.4), p), 1, 0.3), q, -22.0 - 4.0 * i, "golpes", "y bota" if i == 0 else None)
 
     # ============================================================ 10 · ¿QUÉ PROPÓSITO REPITES?
-    put(campo(suma(letra(681, 64, 0.7), luego(letra(683, 71, 0.9), 0.10)), 1, 0.2), R_.prop, -20.5, "libre", "¿QUÉ PROPÓSITO REPITES?", corta=0.5, fo=0.2)
+    for i, q in enumerate(ESC["pregunta"]):   # palabra a palabra, en letras grandes: cada una, un toque; REPITES, más; y ENERO? sube, que es una pregunta
+        x = letra(681 + 3 * i, (67, 72, 76, 74, 79)[i % 5], 0.9 if q["w"] == "REPITES" else 0.6)
+        put(campo(x, 1, 0.2), q["t"], -22.5 if q["w"] == "REPITES" else -26.5, "libre", q["w"], corta=0.4, fo=0.2)
     put(campo(pan(palma(686), EL.suelta["lado"]), 1, 0.2), EL.suelta["t"], -25.0, "golpes", "ella apoya la mano en el alféizar")
     for i, (q, f, p) in enumerate(((TB.bocas[0], 520, lado("novato", TB.bocas[0])), (TB.bocas[1], 640, lado("ella", TB.bocas[1])))):
         put(campo(pan(globito(f), p)), q, -20.0, "libre", ("¿EL GIMNASIO?: pop", "¿EL INGLÉS?: pop")[i])
@@ -604,8 +630,34 @@ def sfx_track(path):
     put(brillo(0.8, 719, 24), TB.marca + 0.12, -25.5, "tono", "brillo en BOMBERADOS")
     put(campo(suma(suelta_(721), campana(76, 1.0, 0.30), pan(campana(79, 1.0, 0.30), -0.4) * 0.8), 1, 0.4), TB.lema, -26.0, "libre", "otro tramo: la app para opositar", fo=0.35)
     put(campo(suma(tiron(0.6, 723, 1.0), est(chapon(55, 0.6, 724, 0.6, 0.25)) * 0.4), 1, 0.5), LO.paradas[1], -23.0, "libre", "segundo tirón", fo=0.3)
-    put(campo(suma(suelta_(725), campana(79, 0.9, 0.28), pan(campana(84, 0.9, 0.26), 0.35) * 0.7), 1, 0.4), TB.linea2 - 0.40, -26.5, "libre", "y otro: a bombero", fo=0.35)
+    put(campo(suma(suelta_(725), campana(79, 0.9, 0.28), pan(campana(84, 0.9, 0.26), 0.35) * 0.7), 1, 0.4), LO.tramo2, -26.5, "libre", "y otro: a bombero", fo=0.35)
     put(campo(suma(tiron(0.6, 727, 1.0), est(chapon(57, 0.6, 728, 0.6, 0.25)) * 0.4), 1, 0.5), LO.paradas[2], -23.0, "libre", "tercer tirón", fo=0.3)
+    # EL DE LA CUERDA: cuelga debajo del rollo, enganchado al móvil. Teclea sin parar; cada acierto, un clin; el rollo le va dando en el casco; y al final se deja caer
+    CO = N(ESC["colgado"])
+    r, q = rnd(801), T.marca + 0.70
+    while q < CO.mira:            # los pulgares, en el cristal
+        g = r.uniform(0.92, 1.10)
+        put(pan(modos(0.06, [(1420 * g, 1, 0.005), (2650 * g, 0.7, 0.0035), (4300 * g, 0.35, 0.002), (520 * g, 0.5, 0.007)], int(q * 1000), 0.0002, 0.7), lado("colgado", q) + r.choice((-0.06, 0.06))), q, -42.0 + r.uniform(-2, 2), "golpes")
+        q += r.choice((0.075, 0.09, 0.11, 0.16), p=(0.3, 0.35, 0.25, 0.1))
+    suc.append(["el de la cuerda: teclea con los pulgares", round(T.marca + 0.70, 4), -42, "golpes"])
+    for i, q in enumerate(CO.aciertos):    # do, re, mi, sol, la… cada ✔, un escalón: no puede parar
+        m = (84, 86, 88, 91, 93, 96, 98, 100)[min(i, 7)]
+        put(campo(pan(suma(campana(m, 0.45, 0.10, 0.7), luego(campana(m + 12, 0.35, 0.06, 0.4) * 0.5, 0.04)), lado("colgado", q)), 1, 0.12), q, -27.5, "tono", f"clin: acierto {i + 1}", fo=0.15)
+    hueco_ = lambda s, f: suma(est(modos(0.30, [(560 * f, 1.0, 0.045), (1080 * f, 1.0, 0.034), (1790 * f, 0.75, 0.020), (2850 * f, 0.45, 0.010), (4300 * f, 0.2, 0.005)], s, 0.0005, 0.9)), tela(0.16, s + 1, 0.4, 0.6, lambda u: np.exp(-u / 0.25)) * 0.25)  # noqa: E731     el rollo de tela en el casco: hueco
+    for i, q in enumerate(CO.topes):       # toc… y el bote
+        put(campo(pan(suma(hueco_(811 + 3 * i, 1.0), luego(hueco_(812 + 3 * i, 1.10) * 0.42, 0.095), luego(hueco_(813 + 3 * i, 1.16) * 0.16, 0.165)), lado("colgado", q)), 1, 0.15), q, (-19.0, -19.5, -19.0)[i % 3], "libre", f"el rollo le da en el casco: toc ({i + 1})", fo=0.1)
+    # levanta la vista, abre el descensor y se deja caer: la cuerda corre cada vez más deprisa… y se va hacia abajo
+    put(campo(pan(suma(mosqueton(821), arnes(0.25, 823, 4) * 0.5), lado("colgado", CO.mira)), 1, 0.15), CO.cuerda[0] - 0.13, -24.0, "medio", "abre el descensor", fo=0.1)
+    a, d = CO.cuerda[0], CO.cuerda[1] + 0.12 - CO.cuerda[0]                                                # hasta que sale por abajo, y un poco más
+    t = seg(d)
+    u = t / d
+    k = sm(0, 0.62, u) * (1 - 0.30 * sm(0.62, 1.0, u))                                                 # lo deprisa que corre, como se oye (al alejarse, el tono cae)
+    ph = np.cumsum(150 + 330 * k) / SR
+    x = sum(np.sin(PI2 * j * ph + 0.7 * j) / j ** 0.55 for j in range(1, 13)) * 0.30                     # el zumbido: la trenza que pasa por el metal
+    x = filtra(x, 320, 5200, 1) * lento(len(t), 22, 826, 0.30)
+    x = x / np.sqrt((x ** 2).mean()) * 0.55 + barrido(d, 900 * 3.4 ** k, 0.55, 827, 1)
+    x = x * cl(t / 0.03) * (0.45 + 0.55 * sm(0, 0.40, u)) * (1 - sm(0.55, 1.0, u)) ** 1.3
+    put(campo(pan(x, lado("colgado", a)), 1, 0.25), a, -20.0, "medio", "se deja caer: la cuerda corre por el descensor", fo=0.02)
     # sube hacia el precio: el aire se tensa y las letras vuelan por encima de la azotea
     a, b = max(T.adiccion - 0.35, LO.golpe - 1.4), LO.golpe
     d = b - a
@@ -628,6 +680,9 @@ def sfx_track(path):
     put(campo(np.tanh(0.55 * x), 1, 0.45), LO.golpe, -11.5, "libre", "11,90 €: ¡GOLPE!", corta=d, fo=0.9)
     # AL MES: el faldón se desenrolla (0,26 s) y la campana
     put(tela(0.26, 761, 0.1, 0.6, lambda u: 0.4 + 0.6 * u) + 0.7 * barrido(0.26, 700 * 4 ** (seg(0.26) / 0.26), 0.6, 762), TB.mes - 0.03, -21.0, "medio", "el faldón baja: zas", fo=0.01)
+    if LO.enlace:                          # y el de ENLACE EN LA BIO, de lado a lado, un instante después
+        x = suma(barrido(0.20, 1100 * 2.6 ** (seg(0.20) / 0.20), 0.55, 768) * (seg(0.20) / 0.20)[:, None] ** 0.8 * 0.6, luego(tiron(0.25, 769, 0.5), 0.19))
+        put(campo(x, 1, 0.3), LO.enlace, -23.0, "medio", "ENLACE EN LA BIO: otro faldón", fo=0.1)
     d = 2.2
     x = est(chapon(60, d, 763, 1.6, 1.0)) * 0.6 + np.tanh(zas(d, 764, 84, 0.09, 0.9)) * 0.7
     for i, (m, a_, tau) in enumerate(((72, 0.8, 0.5), (79, 0.8, 0.6), (84, 1.0, 0.8), (88, 0.8, 0.8), (91, 0.85, 0.9), (96, 0.7, 0.9), (100, 0.45, 0.8), (103, 0.35, 0.7))):
@@ -639,8 +694,8 @@ def sfx_track(path):
     d = 0.55
     t = seg(d)
     u = t / d
-    x = barrido(d, 700 * 5 ** (u ** 0.8), 0.6, 771) * (np.sin(np.pi * u ** 0.55) ** 1.4)[:, None] * np.stack([cl(1.2 - 0.6 * u), cl(0.45 + 0.6 * u)], 1)
-    pega_l(x, pan(chasca(0.09, lambda u: 1, 260, 773, (1800, 6500), (0.0004, 0.0016), 0.2, 0.1).mean(1)[: int(0.09 * SR)], -0.5), 0, 0.5)      # el papel, que cruje
+    x = barrido(d, 700 * 5 ** (u ** 0.8), 0.6, 771) * (np.sin(np.pi * u ** 0.55) ** 1.4)[:, None] 
+    pega_l(x, pan(chasca(0.09, lambda u: 1, 260, 773, (1800, 6500), (0.0004, 0.0016), 0.2, 0.1).mean(1)[: int(0.09 * SR)], -0.1), 0, 0.5)      # el papel, que cruje; sale de abajo, del centro: de donde está quien mira
     put(x, T.mandaselo - 0.02, -19.5, "medio", "¡mándaselo!: sale el avión de papel", fo=0.03)
     put(campo(suma(tiron(0.4, 775, 0.9), est(modos(0.25, [(690, 1, 0.02), (1240, 0.8, 0.015), (2280, 0.5, 0.01)], 776, 0.0003, 1.0)) * 0.6), 1, 0.4), TB.casa, -22.5, "libre", "la lona se recoge de un tirón", corta=0.35, fo=0.15)
     p = 0.8 * lado("lona", LO.recoge)
@@ -649,11 +704,14 @@ def sfx_track(path):
     t = seg(d)
     u = t / d
     x = barrido(d, 2300 * 0.35 ** u * (1 + 0.15 * np.sin(PI2 * 3 * u)), 0.5, 781, 1) * np.sin(np.pi * u ** 0.7) ** 1.3 * (0.75 + 0.25 * np.sin(PI2 * 21 * t))
-    put(pan(x, np.linspace(-0.5, lado("novato", R_.llega), len(x))), TB.casa, -23.5, "medio", "el avión vuela hasta él", fo=0.05)
+    put(pan(x, np.interp(u, (0, 0.35, 1), (-0.1, -0.3, lado("novato", R_.llega)))), TB.casa, -23.5, "medio", "el avión vuela hasta él", fo=0.05)
     p = lado("novato", R_.llega)
-    put(campo(suma(pan(globito(480), p) * 0.8, pan(madera(69, 0.3, 785), p) * 0.8, pan(chasca(0.08, lambda u: 1, 260, 786, (1800, 6500), (0.0004, 0.0016), 0.1, 0.1).mean(1), p) * 0.3), 1, 0.15), R_.llega, -23.0, "libre", "EL QUE CADA AÑO SE BAJA: pop", fo=0.2)
+    put(campo(suma(pan(globito(480), p) * 0.8, pan(madera(69, 0.3, 785), p) * 0.8, pan(np.tanh(chasca(0.08, lambda u: 1, 260, 786, (1800, 6500), (0.0004, 0.0016), 0.1, 0.1).mean(1) * 0.5), p) * 0.35), 1, 0.15), R_.llega, -23.0, "libre", "EL QUE CADA AÑO SE BAJA: pop", fo=0.2)
     for i, e in enumerate(EL.ven):         # ella lo anima: «ven, ven» (la manga)
         put(pan(tela(0.34, 791 + i, 0.2, 0.9), e["lado"]), e["t"] - 0.15, -24.5, "medio", "ella: «ven, ven»" if i == 0 else None)
+    for i, e in enumerate(ESC["tantea"]):  # «…se baja»: la bota se descuelga, tantea el aire y vuelve a su peldaño
+        x = suma(modos(0.10, [(1420, 1, 0.012), (2350, 0.6, 0.008)], 787, 0.001, 0.8) * 0.5, tela(0.40, 788, 0.4, 0.8) * 0.8) if i == 0 else suma(peldano(789, 0.6), arnes(0.25, 790, 3) * 0.15)
+        put(campo(pan(x, e["lado"]), 1, 0.12), e["t"], (-24.5, -21.5)[i], ("medio", "libre")[i], ("tantea con la bota el peldaño de abajo", "y la vuelve a subir: clinc")[i], corta=0.45, fo=0.2)
     # «LE FALTA 1 PISO»: el sello, y el SI de la 3 que se queda colgando. La bota ya va al peldaño de abajo: el clinc es lo primero que se oye al volver a empezar
     put(campo(suma(np.tanh(0.8 * zas(0.45, 795, 96, 0.07, 0.5)) * 0.8, est(madera(71, 0.3, 796)) * 1.0, piso(3, 0, 0.45, 0.17) * 0.55), 1, 0.2), R_.falta2, -18.5, "libre", "LE FALTA 1 PISO: el si, sin resolver", corta=0.45, fo=0.2)
 
@@ -669,8 +727,8 @@ def sfx_track(path):
     HB = (sm(220, 420, f) * (1 - sm(3600, 6000, f)))[:, None]
     bula = np.zeros(nc)                   # los golpes con permiso para pisar la voz un instante
     LT = ESC["letreros"]
-    for q, d_, g in SECOS + [(ESC["baja"][0]["t"], 0.06, 9), (ESC["baja"][1]["t"], 0.04, 4), (ESC["canon"]["t"], 0.06, 7)] + [(e["apaga"]["t"], 0.07, 7) for e in LT] + [(e["enciende"]["t"], 0.07, 7) for e in LT] + [(e["check"]["t"], 0.05, 4) for e in LT] + [(TB.aterriza, 0.06, 8), (ESC["casco"]["t"], 0.05, 8), (ESC["cajaR"]["t"], 0.04, 5), (TB.cinco, 0.05, 6), (TB.mal, 0.12, 8), (ESC["rojo4"]["t"], 0.07, 6),
-                     (TB.agarra, 0.04, 4), (ESC["verde4"]["t"], 0.10, 8), (PA.llega, 0.05, 7), (TB.marca, 0.05, 4), (LO.golpe, 0.05, 8), (TB.mes, 0.05, 5)]:
+    for q, d_, g in SECOS + [(ESC["baja"][0]["t"], 0.06, 9), (ESC["baja"][1]["t"], 0.04, 4), (ESC["canon"]["t"], 0.06, 7)] + [(e["apaga"]["t"], 0.07, 7) for e in LT] + [(e["enciende"]["t"], 0.07, 7) for e in LT] + [(e["check"]["t"], 0.08, 7) for e in LT] + [(TB.aterriza, 0.06, 8), (ESC["casco"]["t"], 0.05, 8), (ESC["cajaR"]["t"], 0.04, 5), (TB.cinco, 0.05, 6), (TB.mal, 0.12, 8), (ESC["rojo4"]["t"], 0.07, 6),
+                     (TB.agarra, 0.04, 4), (ESC["verde4"]["t"], 0.16, 10), (PA.llega, 0.05, 7), (TB.marca, 0.05, 4), (LO.golpe, 0.05, 8), (TB.mes, 0.05, 5)]:
         z = (tc - q + T.end / 2) % T.end - T.end / 2
         bula = np.maximum(bula, g * sm(-0.05, -0.02, z) * (1 - sm(d_, d_ + 0.09, z)))
 
