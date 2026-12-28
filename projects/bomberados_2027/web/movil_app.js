@@ -7,9 +7,9 @@ const NAR = '#FF7A1A', ORO = '#FFC83D', VER = '#2BE08A', ROJ = '#FF4058', TUR = 
 const X0 = 26, XA = SW - 52, OPC = { y: 476, h: 136, g: 20 };                                      // las cuatro opciones: x, ancho, primera fila, alto y hueco
 const PREG = {
   solo: { tit: ['Arde butano.', '¿De qué clase es?'], op: ['Clase A', 'Clase B', 'Clase C', 'Clase D'], buena: 2 },
-  preg1: { tema: 'FÍSICA', tit: ['¿A qué velocidad', 'viaja el sonido', 'en el aire?'], op: ['34 m/s', '3.400 m/s', '340 m/s', '1.500 m/s'], buena: 2 },
-  preg2: { tema: 'ELECTRICIDAD', tit: ['En la CGP,', '¿qué se quita', 'lo último?'], op: ['La fase R', 'El neutro', 'La fase S', 'La fase T'], buena: 1 },
+  preg2: { tema: 'MATERIAL', tit: ['El pavo real,', '¿cuántos grados', 'abre?'], op: ['90º', '180º', '360º', '45º'], buena: 1, px: 84 },
 };
+export const enciendeEn = TB => TB.enciendeMovil + 0.26;                                          // TB.enciendeMovil es cuando el aparato entra en el cuadro; se enciende un instante después, ya a la vista
 export async function cargaApp(S) {
   const TB = S.TB, img = async n => { const i = new Image(); i.src = new URL('./movil_' + n + '.webp', import.meta.url).href; await i.decode(); return i; }, [LOGO, RUL, CEN, EB0] = await Promise.all(['logo', 'ruleta', 'centro', 'letra'].map(img));
   const EB = document.createElement('canvas'); { EB.width = EB0.width; EB.height = EB0.height; const y = EB.getContext('2d'), q = y.createLinearGradient(0, 0, EB.width, 0); y.drawImage(EB0, 0, 0); q.addColorStop(0, '#E8780E'); q.addColorStop(1, '#C01420'); y.globalCompositeOperation = 'source-in'; y.fillStyle = q; y.fillRect(0, 0, EB.width, EB.height); }
@@ -28,29 +28,28 @@ export async function cargaApp(S) {
     if (o > 0 && o < 1) disco(x, X, Y, 34 + 74 * eO(o), null, `rgba(255,150,60,${0.95 * (1 - o)})`, 9);
     x.save(); x.globalAlpha = a; x.shadowColor = 'rgba(0,0,0,0.6)'; x.shadowBlur = 16; x.shadowOffsetY = 6; disco(x, px, py, 40 - 8 * ap, `rgba(255,255,255,${0.30 + 0.35 * ap})`); x.restore(); x.save(); x.globalAlpha = a; disco(x, px, py, 40 - 8 * ap, null, BL, 6); x.restore();
   };
-  // las cuatro opciones de una pregunta. o: { toca: [t0, i], bien: t, mal: t, buena: t, siempre: t }
+  // las cuatro opciones de una pregunta. o: { toca: [t0, i], bien: t (se enciende la buena), mal: t }. Con Q.px (respuestas cortas), el texto y la marca van más grandes: el fallo se ve medio segundo
   const filaY = i => OPC.y + i * (OPC.h + OPC.g);
   const opciones = (x, t, Q, o) => Q.op.forEach((s, i) => {
-    const y = filaY(i), toc = o.toca && i === o.toca[1], bi = i === Q.buena ? sm(o.bien - 0.02, o.bien + 0.12, t) : 0, ma = toc && o.mal !== undefined ? sm(o.mal - 0.02, o.mal + 0.10, t) : 0, el = toc ? sm(o.toca[0] - 0.02, o.toca[0] + 0.08, t) * (1 - Math.max(bi, ma)) : 0, hecho = Math.max(bi, ma), otra = !hecho ? sm(o.bien, o.bien + 0.2, t) : 0;
-    const tb = ma ? Math.exp(-(t - o.mal) / 0.13) * Math.sin((t - o.mal) * 52) * 17 * (t < o.mal + 0.6 ? 1 : 0) : 0, pop = i === Q.buena && t > o.bien ? 1 + 0.045 * Math.sin(Math.PI * pr(t, o.bien, 0.26)) : 1, cy = y + OPC.h / 2;
+    const y = filaY(i), toc = o.toca && i === o.toca[1], bi = i === Q.buena ? sm(o.bien - 0.02, o.bien + (Q.px ? 0.05 : 0.12), t) : 0, ma = toc && o.mal !== undefined ? sm(o.mal - 0.02, o.mal + 0.10, t) : 0, el = toc ? sm(o.toca[0] - 0.02, o.toca[0] + 0.08, t) * (1 - Math.max(bi, ma)) : 0, hecho = Math.max(bi, ma), otra = !hecho ? sm(o.bien, o.bien + 0.2, t) : 0;
+    const tb = ma ? Math.exp(-(t - o.mal) / 0.13) * Math.sin((t - o.mal) * 52) * 17 * (t < o.mal + 0.6 ? 1 : 0) : 0, pop = i === Q.buena && t > o.bien ? 1 + (Q.px ? 0.075 : 0.045) * Math.sin(Math.PI * pr(t, o.bien, 0.26)) : 1, cy = y + OPC.h / 2;
     x.save(); x.translate(SW / 2 + tb, cy); x.scale(pop, pop); x.translate(-SW / 2, -cy); x.globalAlpha = 1 - 0.5 * otra;
     caja(x, X0, y, XA, OPC.h, 26, TAR, BOR); if (el > 0) { x.globalAlpha = el; caja(x, X0, y, XA, OPC.h, 26, '#3a2714', NAR, 5); x.globalAlpha = 1 - 0.5 * otra; }
-    if (hecho > 0) { x.globalAlpha = hecho; caja(x, X0, y, XA, OPC.h, 26, bi ? '#0d5a39' : '#7a1426', bi ? VER : ROJ, 6); x.globalAlpha = 1; }
-    const col = LET[i]; if (hecho < 0.5) { disco(x, X0 + 62, cy, 33, 'rgba(0,0,0,0.35)', col, 5); B(x, 'ABCD'[i], X0 + 62, cy + 17, 50, col, 'center'); } T(x, s, X0 + 122, cy + 18, 50);
-    if (hecho > 0) marca(x, X0 + 62, cy, 42 * bk(mx(0.5, 1, hecho), 2.6), bi > 0); x.restore();      // como en la app: el ✓ o la ✗, en el círculo de la letra (así la derecha de la fila queda libre)
-    if (toc && o.siempre !== undefined && t > o.siempre - 0.02) { const k = bk(pr(t, o.siempre, 0.26)), a = sm(o.siempre - 0.02, o.siempre + 0.08, t), e = 1.10 - 0.10 * k; x.save(); x.globalAlpha = a; x.translate(SW / 2, cy); x.scale(e, e); x.setLineDash([25, 15]); x.lineCap = 'butt'; caja(x, -XA / 2 - 9, -OPC.h / 2 - 9, XA + 18, OPC.h + 18, 33, null, ORO, 7.5); x.restore(); }
+    if (hecho > 0) { x.globalAlpha = hecho; caja(x, X0, y, XA, OPC.h, 26, Q.px ? (bi ? '#0f8a52' : '#b3142f') : bi ? '#0d5a39' : '#7a1426', bi ? VER : ROJ, Q.px ? 9 : 6); x.globalAlpha = 1; }
+    const col = LET[i]; if (hecho < 0.5) { disco(x, X0 + 62, cy, 33, 'rgba(0,0,0,0.35)', col, 5); B(x, 'ABCD'[i], X0 + 62, cy + 17, 50, col, 'center'); } T(x, s, X0 + (Q.px ? 146 : 122), cy + (Q.px || 50) * 0.36, Q.px || 50);
+    if (hecho > 0) marca(x, X0 + (Q.px ? 72 : 62), cy, (Q.px ? 58 : 42) * bk(mx(0.5, 1, hecho), 2.6), bi > 0); x.restore();      // como en la app: el ✓ o la ✗, en el círculo de la letra (así la derecha de la fila queda libre)
   });
   const enunciado = (x, Q, y, h, y0, px, al) => { caja(x, X0, y, XA, h, 26, TAR, BOR); Q.tit.forEach((s, i) => T(x, s, X0 + 30, y0 + i * al, px)); };
   // ---------------------------------------------------------------- las pantallas: [pintar(x, t), tramos en los que algo se mueve]
-  const dSolo = TB.duelo - TB.solo, tSolo = TB.solo + 0.55 * dSolo, bSolo = tSolo + 0.08, tEmp = TB.solo - 0.13, dDue = TB.batalla - TB.duelo, gira = 0.48 * dDue, para = TB.duelo + gira, dBat = TB.preg1 - TB.batalla;
+  const dSolo = TB.duelo - TB.solo, tSolo = TB.solo + 0.55 * dSolo, bSolo = tSolo + 0.08, tEmp = TB.solo - 0.13, dDue = TB.batalla - TB.duelo, gira = 0.48 * dDue, para = TB.duelo + gira, dBat = TB.preg - TB.batalla, ENC = enciendeEn(TB);
   const P = {
     negro: [x => { x.fillStyle = '#050506'; x.fillRect(0, 0, SW, SH); }, []],
     inicio: [(x, t) => {
-      base(x, false); const k = pr(t, TB.enciende, 0.34), e = 0.86 + 0.14 * eO(k), r = x.createRadialGradient(SW / 2, 350, 20, SW / 2, 350, 470); r.addColorStop(0, 'rgba(255,110,20,0.50)'); r.addColorStop(1, 'rgba(255,110,20,0)'); x.fillStyle = r; x.fillRect(0, 0, SW, 860);
+      base(x, false); const k = pr(t, ENC, 0.36), e = 0.55 + 0.45 * bk(k, 1.4), r = x.createRadialGradient(SW / 2, 350, 20, SW / 2, 350, 470); r.addColorStop(0, 'rgba(255,110,20,0.50)'); r.addColorStop(1, 'rgba(255,110,20,0)'); x.fillStyle = r; x.fillRect(0, 0, SW, 860);
       x.save(); x.translate(SW / 2, 350); x.scale(e, e); { const q = x.createLinearGradient(0, -150, 0, 150); q.addColorStop(0, '#ffffff'); q.addColorStop(1, '#dfe2e6'); x.save(); x.shadowColor = 'rgba(0,0,0,0.5)'; x.shadowBlur = 34; x.shadowOffsetY = 12; disco(x, 0, 0, 150, q); x.restore(); x.drawImage(EB, -100, -100 * EB.height / EB.width, 200, 200 * EB.height / EB.width); } x.restore(); x.drawImage(LOGO, 24, 580, SW - 48, (SW - 48) * LOGO.height / LOGO.width); rico(x, 'TU *OPOSICIÓN* A BOMBERO', SW / 2, 706, 60, 'center');
-      const la = 1 + 0.025 * Math.sin((t - TB.enciende) * 2 * Math.PI * 1.6) * (1 - sm(tEmp - 0.1, tEmp, t)) - 0.05 * sm(tEmp - 0.05, tEmp, t); x.save(); x.translate(SW / 2, 890); x.scale(la, la); const q = x.createLinearGradient(-230, 0, 230, 0); q.addColorStop(0, '#FF8A1E'); q.addColorStop(1, '#F2401C'); caja(x, -236, -78, 472, 156, 34, q, 'rgba(255,255,255,0.35)', 3); B(x, 'EMPEZAR', 0, 40, 116, BL, 'center'); x.restore();
-      dedo(x, SW / 2 + 150, 925, t, tEmp); const n = 1 - sm(TB.enciende, TB.enciende + 0.24, t); if (n > 0) { x.fillStyle = `rgba(5,5,6,${n})`; x.fillRect(0, 0, SW, SH); }
-    }, [[TB.enciende, TB.solo + 0.4]]],
+      const la = 1 + 0.025 * Math.sin((t - ENC) * 2 * Math.PI * 1.6) * (1 - sm(tEmp - 0.1, tEmp, t)) - 0.05 * sm(tEmp - 0.05, tEmp, t); x.save(); x.translate(SW / 2, 890); x.scale(la, la); const q = x.createLinearGradient(-230, 0, 230, 0); q.addColorStop(0, '#FF8A1E'); q.addColorStop(1, '#F2401C'); caja(x, -236, -78, 472, 156, 34, q, 'rgba(255,255,255,0.35)', 3); B(x, 'EMPEZAR', 0, 40, 116, BL, 'center'); x.restore();
+      dedo(x, SW / 2 + 150, 925, t, tEmp); const n = 1 - sm(ENC, ENC + 0.14, t), z = sm(ENC, ENC + 0.10, t) * (1 - sm(ENC + 0.12, ENC + 0.44, t)); if (z > 0) { const q = x.createRadialGradient(SW / 2, 350, 30, SW / 2, 350, 900); q.addColorStop(0, `rgba(255,238,214,${0.9 * z})`); q.addColorStop(1, `rgba(255,140,50,${0.42 * z})`); x.fillStyle = q; x.fillRect(0, 0, SW, SH); } if (n > 0) { x.fillStyle = `rgba(5,5,6,${n})`; x.fillRect(0, 0, SW, SH); }      // al encenderse, un fogonazo de luz cálida que se apaga y deja la portada
+    }, [[ENC, TB.solo + 0.4]]],
     solo: [(x, t) => {
       base(x); rico(x, 'MODO *ESTUDIO*', X0 + 4, 214, 104); avatar(x, X0 + 38, 274, 34, NAR); T(x, 'Tú solo, a tu ritmo', X0 + 88, 288, 39, 'rgba(255,255,255,0.88)', 'left', 700); enunciado(x, PREG.solo, 326, 134, 384, 45, 54);
       opciones(x, t, PREG.solo, { toca: [tSolo, 2], bien: bSolo }); dedo(x, 446, filaY(2) + OPC.h / 2 + 8, t, tSolo); const c = bk(pr(t, bSolo + 0.02, 0.2)); if (c > 0.02) { x.save(); x.translate(SW / 2, 1137); x.scale(c, c); B(x, '¡CORRECTO!', 0, 24, 66, VER, 'center'); x.restore(); }
@@ -65,19 +64,18 @@ export async function cargaApp(S) {
     }, [[TB.duelo, TB.batalla + 0.4]]],
     batalla: [(x, t) => {
       base(x); rico(x, 'BATTLE *ROYALE*', SW / 2, 216, 105, 'center'); const nj = S.jugadores(t), la = 0.5 + 0.5 * Math.cos((t - TB.batalla) * 2 * Math.PI * 1.5); caja(x, X0, 240, 268, 58, 29, '#c81f32'); disco(x, X0 + 34, 269, 11, `rgba(255,255,255,${0.45 + 0.55 * la})`); B(x, 'EN DIRECTO', X0 + 58, 286, 49); B(x, 'ACIERTOS', SW - X0 - 6, 286, 42, GR, 'right');
-      const COL = [NAR, AZU, TUR, ROS, VIO, ORO], FIN = [8.6, 7.4, 5.3, 6.4, 4.5, 5.8], INI = [1.2, 2.6, 0.2, 0.2, 0.1, 0.1], h = 130, g = 12, pasa = sm(0.54, 0.70, pr(t, TB.batalla + 0.12, TB.preg1 + 0.08 - TB.batalla));      // TÚ empieza segundo y, con «cinco», adelanta al RIVAL 1
+      const COL = [NAR, AZU, TUR, ROS, VIO, ORO], FIN = [8.6, 7.4, 5.3, 6.4, 4.5, 5.8], INI = [1.2, 2.6, 0.2, 0.2, 0.1, 0.1], h = 130, g = 12, pasa = sm(0.54, 0.70, pr(t, TB.batalla + 0.12, TB.preg + 0.08 - TB.batalla));      // TÚ empieza segundo y, con «cinco», adelanta al RIVAL 1
       for (const i of [1, 2, 3, 4, 5, 0]) { const y = 316 + (i === 0 ? 1 - pasa : i === 1 ? pasa : i) * (h + g), cy = y + h / 2, en = i < 2 ? TB.batalla - 1 : TB.batalla + 0.20 + (i - 2) * 0.13, k = i < nj ? bk(pr(t, en - 0.001, 0.22), 1.2) : 0; if (k < 1) caja(x, X0, y, XA, h, 26, null, 'rgba(255,255,255,0.10)', 2); if (k <= 0) continue;
-        const v = mx(INI[i], FIN[i], pr(t, Math.max(en, TB.batalla + 0.12), TB.preg1 + 0.2 - Math.max(en, TB.batalla + 0.12))), yo = !i, c = COL[i]; x.save(); x.translate(SW / 2, cy); x.globalAlpha = cl(1.6 * k); x.scale(0.6 + 0.4 * k, 0.6 + 0.4 * k); x.translate(-SW / 2, -cy); caja(x, X0, y, XA, h, 26, yo ? '#3b2410' : TAR, yo ? NAR : BOR, yo ? 5 : 2.5); avatar(x, X0 + 60, cy, 42, c); B(x, yo ? 'TÚ' : 'RIVAL ' + i, X0 + 120, cy + (yo ? 0 : -4), yo ? 60 : 54, yo ? NAR : BL);
+        const v = mx(INI[i], FIN[i], pr(t, Math.max(en, TB.batalla + 0.12), TB.preg + 0.2 - Math.max(en, TB.batalla + 0.12))), yo = !i, c = COL[i]; x.save(); x.translate(SW / 2, cy); x.globalAlpha = cl(1.6 * k); x.scale(0.6 + 0.4 * k, 0.6 + 0.4 * k); x.translate(-SW / 2, -cy); caja(x, X0, y, XA, h, 26, yo ? '#3b2410' : TAR, yo ? NAR : BOR, yo ? 5 : 2.5); avatar(x, X0 + 60, cy, 42, c); B(x, yo ? 'TÚ' : 'RIVAL ' + i, X0 + 120, cy + (yo ? 0 : -4), yo ? 60 : 54, yo ? NAR : BL);
         caja(x, X0 + 120, cy + 18, 280, 24, 12, 'rgba(255,255,255,0.14)'); caja(x, X0 + 120, cy + 18, Math.max(24, 28 * v), 24, 12, c); const s = v - Math.floor(v); B(x, String(Math.floor(v)), SW - X0 - 50, cy + 32, 92 * (1 + 0.16 * (1 - sm(0, 0.25, s)) * (v > INI[i] + 0.05 ? 1 : 0)), yo ? NAR : BL, 'center'); x.restore(); }
-    }, [[TB.batalla, TB.preg1 + 0.4]]],
-    preg1: [(x, t) => pregunta(x, t, PREG.preg1, { toca: [TB.toque1, 2], bien: TB.bien }), [[TB.preg1, TB.preg2 + 0.4]]],
-    preg2: [(x, t) => pregunta(x, t, PREG.preg2, { toca: [TB.toque2, 2], mal: TB.mal, bien: TB.sitio, siempre: TB.siempre2 }), [[TB.preg2, TB.mal + 0.7], [TB.sitio - 0.05, TB.sitio + 0.35]]],
+    }, [[TB.batalla, TB.preg + 0.4]]],
+    preg2: [(x, t) => pregunta(x, t, PREG.preg2, { toca: [TB.toque, 2], mal: TB.mal, bien: TB.buena }), [[TB.preg, TB.buena + 0.7]]],
   };
   function pregunta(x, t, Q, o) {
     base(x); caja(x, X0, 134, XA, 312, 26, TAR, BOR); f(x, 40, 400, 'Bebas'); const w = x.measureText(Q.tema).width; caja(x, X0 + 28, 156, w + 40, 54, 27, 'rgba(255,122,26,0.18)', NAR, 3); B(x, Q.tema, X0 + 48, 197, 40, '#FFA25C'); Q.tit.forEach((s, i) => T(x, s, X0 + 28, 272 + i * 64, 52));
-    opciones(x, t, Q, o); const [tt, i] = o.toca; dedo(x, o.siempre !== undefined ? X0 + 62 : 446, filaY(i) + OPC.h / 2 + 8, t, tt); const m = o.mal, c = bk(pr(t, (m ?? o.bien) + 0.03, 0.22)); if (c > 0.02) { x.save(); x.translate(SW / 2, 1141); x.scale(c, c); B(x, m ? 'INCORRECTO' : '¡CORRECTO!', 0, 24, 72, m ? ROJ : VER, 'center'); x.restore(); }
+    opciones(x, t, Q, o); const [tt, i] = o.toca; dedo(x, Q.px ? 470 : 446, filaY(i) + OPC.h / 2 + 8, t, tt); const m = o.mal, c = bk(pr(t, (m ?? o.bien) + 0.03, 0.22)); if (c > 0.02) { x.save(); x.translate(SW / 2, 1141); x.scale(c, c); B(x, m ? 'INCORRECTO' : '¡CORRECTO!', 0, 24, 72, m ? ROJ : VER, 'center'); x.restore(); }
   }
-  const ap = t => (t >= TB.cambio || t < TB.enciende ? { a: 'negro', b: 'negro', k: 1 } : S.app(t));      // de «cambio» en adelante el aparato vuelve a estar apagado, como al principio
+  const ap = t => (t >= TB.cambio || t < TB.enciendeMovil ? { a: 'negro', b: 'negro', k: 1 } : S.app(t));      // de «cambio» en adelante el aparato vuelve a estar apagado, como al principio
   function dibuja(x, t, k = 1) {
     const q = ap(t), pon = (n, dx) => { x.setTransform(k, 0, 0, k, dx * k, 0); x.globalAlpha = 1; x.save(); x.beginPath(); x.rect(0, 0, SW, SH); x.clip(); P[n][0](x, t); x.restore(); };
     if (q.k >= 1 || q.b === 'inicio' || q.b === 'negro') pon(q.b, 0); else { pon(q.a, -SW * q.k); pon(q.b, SW * (1 - q.k)); x.setTransform(k, 0, 0, k, 0, 0); x.fillStyle = 'rgba(0,0,0,0.8)'; x.fillRect(SW * (1 - q.k) - 2, 0, 4, SH); }      // la nueva empuja a la anterior

@@ -31,10 +31,10 @@ export const CAJAS = { alto: 0.44, ancho: 0.42, fondo: 0.38, novato: { x: -0.43,
 export const NOVATO = { peldano: 12, arriba: 5, cero: { x: 1.60, z: 2.75, yaw: 16 }, caja: { x: -0.43, z: 4.40, yaw: 26 } };      // peldano: el de la bota que apoya en el fotograma 0 · arriba: el de las botas cuando llega a la ventana
 export const VICTIMA = { x: 1.88, y: 12.4, z: -0.26, yaw: 32 };                                    // ella, dentro de la 4, de pie contra el alféizar, asomada hacia él
 export const AGARRE = { x: 2.55, y: 13.55, z: 0.50 };                                               // donde se agarran del antebrazo al llegar él: la derecha de él con la izquierda de ella
-// LOS CINCO COMPAÑEROS. lejos: en el fotograma 0, abajo del todo, detrás de la torre y del camión, haciéndole señas de que suba · patio: delante de la torre, a los lados del 0 · juego: detrás del móvil (el 0 es SU RIVAL: planta la bota en la caja de enfrente; los otros cuatro llegan en el Battle Royale)
+// LOS CINCO COMPAÑEROS. lejos: en el fotograma 0, abajo del todo, en el patio de detrás, al sol y delante de las autobombas, haciéndole señas de que suba · patio: delante de la torre, a los lados del 0 · juego: detrás del móvil (el 0 es SU RIVAL: planta la bota en la caja de enfrente; los otros cuatro llegan en el Battle Royale)
 export const COMPAS = [
-  { lejos: { x: 4.6, z: -6.6, yaw: -20 }, patio: { x: 3.30, z: 2.35, yaw: -14 }, juego: { x: 1.13, z: 4.40, yaw: -26 } },
-  { lejos: { x: 5.5, z: -7.5, yaw: -24 }, patio: { x: -0.55, z: 1.75, yaw: 14 }, juego: { x: -0.49, z: 2.90, yaw: 8 } },
-  { lejos: { x: 6.3, z: -6.4, yaw: -28 }, patio: { x: 0.25, z: 1.20, yaw: 8 }, juego: { x: 0.06, z: 2.76, yaw: 3 } },
-  { lejos: { x: 7.2, z: -7.3, yaw: -32 }, patio: { x: 3.95, z: 1.75, yaw: -18 }, juego: { x: 0.64, z: 2.76, yaw: -3 } },
-  { lejos: { x: 5.9, z: -5.4, yaw: -26 }, patio: { x: 4.35, z: 2.75, yaw: -24 }, juego: { x: 1.19, z: 2.90, yaw: -8 } }];
+  { lejos: { x: 10.35, z: -10.4, yaw: -20 }, patio: { x: 3.30, z: 2.35, yaw: -14 }, juego: { x: 1.13, z: 4.40, yaw: -26 } },
+  { lejos: { x: 11.95, z: -12.15, yaw: -24 }, patio: { x: 0.70, z: 1.15, yaw: 10 }, juego: { x: -0.29, z: 3.00, yaw: 8 } },
+  { lejos: { x: 11.35, z: -10.1, yaw: -28 }, patio: { x: 2.55, z: 1.00, yaw: -4 }, juego: { x: 0.10, z: 3.44, yaw: 3 } },
+  { lejos: { x: 10.85, z: -11.75, yaw: -32 }, patio: { x: 3.95, z: 1.75, yaw: -18 }, juego: { x: 0.985, z: 3.02, yaw: -3 } },
+  { lejos: { x: 12.2, z: -10.9, yaw: -26 }, patio: { x: 4.35, z: 2.75, yaw: -24 }, juego: { x: 0.625, z: 3.46, yaw: -8 } }];

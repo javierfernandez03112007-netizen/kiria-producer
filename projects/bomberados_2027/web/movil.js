@@ -4,7 +4,7 @@
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { cl, mx, sm } from './estado.js';
-import { cargaApp, SW, SH } from './movil_app.js';
+import { cargaApp, enciendeEn, SW, SH } from './movil_app.js';
 const azar = s => () => { s = (s + 0x6D2B79F5) | 0; let t = Math.imul(s ^ (s >>> 15), 1 | s); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };      // azar fijo: siempre el mismo
 const lienzo = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
 
@@ -71,10 +71,11 @@ export async function makeMovil(THREE, R, { S, SIT, renderer }) {
     malla(caja(0.052, alto, 0.033, 0, alto / 2, 0, 0.0055, 3), mat({ color: 0x1b1d20, roughness: 0.62 }, 'emisora'), en); malla(mergeGeometries([new THREE.CylinderGeometry(0.0072, 0.0078, 0.011, 18).translate(-0.013, alto + 0.0055, 0.002), new THREE.CylinderGeometry(0.0056, 0.0072, 0.040, 16).translate(0.015, alto + 0.020, 0)]), goma, en); malla(caja(0.036, 0.050, 0.004, 0, 0.040, -0.0175, 0.0015), goma, en); }
 
   // ------------------------------------------------------------------
-  G.updateMatrixWorld(true); let ult = null; const v = V(0, 0, 0);
+  G.updateMatrixWorld(true); let ult = null; const v = V(0, 0, 0), ENC = enciendeEn(TB);
   function set(t, cam) {
+    G.visible = t > TB.tu && t < TB.sube + 0.6; if (!G.visible) return;                                                                             // fuera de ahí el dron no ve ni el arcón ni su sombra
     const q = A.clave(t); if (q !== ult) { ult = q; A.dibuja(k2, t, ESC); tp.needsUpdate = true; }                                                  // (solo por no repetir trabajo: el dibujo depende solo de t)
-    const u = bri.material.uniforms, on = t < TB.cambio ? sm(TB.enciende, TB.enciende + 0.24, t) : 0; u.uA.value = mx(0.20, 0.028, on); u.uX.value = 0.42 + (cam ? 2.2 * (cam.position.x - MO.x) + 0.5 * (cam.position.y - 0.93) : 0);
+    const u = bri.material.uniforms, on = t < TB.cambio ? sm(ENC, ENC + 0.24, t) : 0; u.uA.value = mx(0.20, 0.028, on); u.uX.value = 0.42 + (cam ? 2.2 * (cam.position.x - MO.x) + 0.5 * (cam.position.y - 0.93) : 0);
   }
   const ancla = n => { if (n === 'movil') v.set(0, 0, 0); else if (/^opcion_[A-D]$/.test(n)) { const [x, y] = A.opcion(n[7]); v.set((x / SW - 0.5) * MO.ancho, (0.5 - y / SH) * MO.alto, 0.0003); } else return null; MV.localToWorld(v); return [v.x, v.y, v.z]; };
   return { G, set, ancla, app: A, tex: tp, aparato: MV };
