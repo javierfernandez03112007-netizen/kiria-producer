@@ -70,7 +70,7 @@ export async function makeColchon(THREE, R, { scene, S, M, SIT }) {
     const { o, P, N, he } = cinA[k], d = LZ.l / NB, Y = [], Z2 = [], A = LZ.A.map((q, i) => mx(q, -0.25 * Math.sin(i / NB * 9 + 2.4 * k) - 0.5 * Math.pow(cl((i / NB - 0.85) / 0.15), 2) * -1, abre)); let y = LZ.p0[0], z = LZ.p0[1]; for (let i = 0; i <= NB; i++) { if (i) { const q = (A[i] + A[i - 1]) / 2; y += Math.sin(q) * d; z += Math.cos(q) * d; } Y.push(y); Z2.push(z); }
     const mz = (Z2[0] + Z2[NB]) / 2 * abre, my = Math.min(...Y) * abre; for (let i = 0; i <= NB; i++) { const ca = Math.cos(A[i]), sa = Math.sin(A[i]); [[-0.021, 1], [0.021, 1], [0.021, -1], [-0.021, -1]].forEach(([x, s], j) => { const v = (i * 4 + j) * 3, e = s * -0.0022; P[v] = x + 0.05 * abre * Math.sin(i / NB * 4 + k); P[v + 1] = Y[i] - my + ca * e; P[v + 2] = Z2[i] - mz - sa * e; N[v] = Math.sign(x) * 0.25; N[v + 1] = -s * ca; N[v + 2] = s * sa; }); }
     o.geometry.attributes.position.needsUpdate = o.geometry.attributes.normal.needsUpdate = true; const i = 26; he.position.set(0.05 * abre * Math.sin(i / NB * 4 + k), Y[i] - my - Math.cos(A[i]) * 0.006 * (1 - 2 * abre), Z2[i] - mz + Math.sin(A[i]) * 0.006 * (1 - 2 * abre)); he.rotation.x = -A[i]; o.matrix.copy(mtx); o.matrixWorldNeedsUpdate = true; }
-  const SUE = [{ x: -1.42, z: 2.36, a: 24 }, { x: -1.30, z: 0.98, a: -20 }];                     // dónde se quedan: las dos a su derecha, junto al colchón tirado, fuera del paso y del plano del móvil
+  const SUE = [{ x: -1.42, z: 2.36, a: 24 }, { x: 1.50, z: 1.95, a: -20 }];                     // dónde se quedan: las dos a su derecha, junto al colchón tirado, fuera del paso y del plano del móvil
 
   // ---------------------------------------------------------------- DÓNDE: lo que dice él o, si aún no existe, algo razonable
   const Mt = () => new THREE.Matrix4(), base = (x, y, z, o) => Mt().makeBasis(x, y, z).setPosition(o);
@@ -83,6 +83,7 @@ export async function makeColchon(THREE, R, { scene, S, M, SIT }) {
   const pieEsq = () => { const e = SIT.ESQUINA, g0 = e.yaw * rad, z = V3(-Math.sin(g0), 0, -Math.cos(g0)), x = V3(0, 1, 0); return base(x, z.clone().cross(x), z, V3(e.x, W / 2 + 0.006, e.z)).multiply(GX); };      // de pie en la esquina, como lo coge él
   let volteo = null; const enBrazos = t => { const q = ejesRollo(t).clone(); if (volteo === null) { const x = V3().setFromMatrixColumn(ejesRollo(TB.coge - 0.02), 0), y = V3().setFromMatrixColumn(marco(TB.abre).m, 0); volteo = x.dot(y) < 0; } if (volteo) q.multiply(Mt().makeRotationY(Math.PI)); return q.multiply(GX); };
   const mezcla = (A, B, k) => { A.decompose(POS, QU, ES); B.decompose(p1, q1, ES); return Mt().compose(POS.clone().lerp(p1, k), QU.clone().slerp(q1, k), V3(1, 1, 1)); };
+  const tumba = (A, B, kq, kp) => { A.decompose(POS, QU, ES); B.decompose(p1, q1, ES); return Mt().compose(POS.clone().lerp(p1, kp), QU.clone().slerp(q1, kq), V3(1, 1, 1)); };
   const REP = (() => { const o = base(V3(Math.cos(DS.yaw * rad), 0, -Math.sin(DS.yaw * rad)), YY, V3(Math.sin(DS.yaw * rad), 0, Math.cos(DS.yaw * rad)), V3(DS.x, 0, DS.z)); return o; })();      // tirado: el marco del suelo (Z, a lo largo)
   const piso = () => { let y = 1e9; for (let i = 0; i < FI; i++) y = Math.min(y, PY[i] - Math.abs(Math.cos(an[i])) * GR[i] / 2); return y; };
 
@@ -123,7 +124,8 @@ export async function makeColchon(THREE, R, { scene, S, M, SIT }) {
     for (let k = 0; k < 2; k++) {
       if (!cinK) { cincha(k, 0, cinB.clone().multiply(Mt().makeTranslation(CIN[k], 0, 0))); continue; }
       const kt = (t - TB.abre) / 0.46, D0 = SUE[k], fin = base(V3(Math.cos(D0.a * rad), 0, -Math.sin(D0.a * rad)), YY, V3(Math.sin(D0.a * rad), 0, Math.cos(D0.a * rad)), V3(D0.x, 0.006, D0.z)); if (kt >= 1) { if (cinA[k].q !== 1) { cincha(k, 1, fin); cinA[k].q = 1; } else { cinA[k].o.matrix.copy(fin); } continue; }
-      const A0 = marco(TB.abre).m.multiply(dT(cx.y, cx.z)).multiply(Mt().makeTranslation(CIN[k], 0, 0)), B = mezcla(A0, fin, eS(kt)); B.elements[12] += (k ? 1 : -1) * 0.30 * Math.sin(Math.PI * Math.sqrt(kt)); B.elements[13] = mx(A0.elements[13], 0.006, kt * kt) + 0.10 * Math.sin(Math.PI * kt); B.elements[14] += 0.34 * Math.sin(Math.PI * Math.sqrt(kt)); cincha(k, sm(0, 0.65, kt), B); cinA[k].q = 0;
+      const A0 = marco(TB.abre).m.multiply(dT(cx.y, cx.z)).multiply(Mt().makeTranslation(CIN[k], 0, 0)), B = tumba(A0, fin, sm(0, 0.42, kt), eS(cl((kt - 0.10) / 0.90)));      // al soltarse se tumba en el aire (si no, se ve de pie, como un palo) y cae plana
+      B.elements[12] += (k ? 1 : -1) * 0.22 * Math.sin(Math.PI * cl((kt - 0.08) / 0.92)); B.elements[13] = mx(A0.elements[13] - 0.10, 0.006, kt * kt); B.elements[14] += 0.55 * Math.sin(Math.PI * Math.pow(kt, 0.7)); cincha(k, mx(0.55 * sm(0, 0.18, kt), 1, sm(0.55, 1, kt)), B); cinA[k].q = 0;
     }
     if (!cinK) cinA[0].q = cinA[1].q = 0;
   }

@@ -62,7 +62,7 @@ export async function makeCompaneros(THREE, R, ctx) {
   // ================================================================ gestos de los brazos
   const conCodo = (f, c) => (P, s) => { const ik = P.ik; P.ik = (a, W) => ik.call(P, a, W, V(c[0] * sg(s), c[1], c[2])); f(P, s); delete P.ik; };      // los codos, pegados al cuerpo: van hombro con hombro
   const pulgar = (P, s, t, f) => { const k = Math.max(0, Math.sin(t * f)) ** 3; P.girar(`finger1-2.${s}`, 0.20 * k, 0, 0.16 * k * sg(s)); P.girar(`finger1-3.${s}`, 0.25 * k, 0, 0); };
-  const suelto = (ab = 0.16, fl = 0.30) => (P, s) => { const g = sg(s), C = P.C0; P.apuntar(C.UA(s), n3(ab * g, -1, 0.02)); P.apuntar(C.LA(s), n3(0.10 * g, -1, fl)); P._mano(s, V(0.02 * g, -1, fl * 0.7), V(-0.9 * g, 0, -0.35)); P.puño(s, 0.40); };
+  const suelto = (ab = 0.16, fl = 0.30) => (P, s) => { const g = sg(s), C = P.C0; P.apuntar(C.UA(s), n3(ab * g, -1, 0.02)); P.apuntar(C.LA(s), n3(0.10 * g, -1, fl)); P._mano(s, V(0.02 * g, -1, fl * 0.7), V(-0.9 * g, 0, 0.5)); P.puño(s, 0.40); };
   const muslo = (P, s) => P.C0.enRodilla(s, 0.70, 0.125)(P, s);                                                              // doblado de risa: la mano en su muslo
   const barriga = (P, s) => { const g = sg(s), k = P.info.H / 1.79, W = P._local('spine04').add(V(0.045 * g, 0.03, 0.225 + 0.03 * (P.gordo || 0)).multiplyScalar(k)); P.ik(s, W, V(0.75 * g, -1, -0.10)); P._mano(s, V(-0.92 * g, 0.10, 0.10), V(-0.05 * g, 0, -1)); P.puño(s, 0.25); };
   const codazo = k => (P, s) => { const g = sg(s), C = P.C0; P.girar(`clavicle.${s}`, 0, 0, 0.12 * g * k); P.apuntar(C.UA(s), n3(mx(0.28, 1.05, k) * g, -1, 0.10)); P.apuntar(C.LA(s), n3(-0.62 * g, mx(-0.10, 0.02, k), 0.80)); P._mano(s, V(-0.70 * g, 0.05, 0.72), V(-0.1 * g, -1, -0.1)); P.puño(s, 0.75); };
@@ -71,7 +71,7 @@ export async function makeCompaneros(THREE, R, ctx) {
     P.apuntar(C.UA(s), d.clone().multiplyScalar(mx(1, 0.42, dob)).add(V(0.10 * g, -0.10 - 0.85 * dob, -0.10 * dob)).normalize()); P.apuntar(C.LA(s), d.clone().add(V(-0.06 * g, 0.03 + 0.14 * dob, 0)).normalize()); P._mano(s, d, V(palma[0] * -g, palma[1], palma[2])); P.puño(s, 0.92, true); };
 
   // señalar por delante del pecho, por el hueco que dejan los de delante: el puño en [x, y, z] desde el cuello y el dedo al punto p
-  const asoma = (p, [x, y, z]) => (P, s) => { const g = sg(s), k = P.info.H / 1.79, W = P._local('neck01').add(V(x, y, z).multiplyScalar(k)), d = P.mesh.worldToLocal(p.clone()).sub(W).normalize(); P.girar(`clavicle.${s}`, 0, -0.22 * g, 0.06 * g); P.ik(s, W, V(0.55 * g, -1, -0.05)); P._mano(s, d, V(0.30 * -g, -1, 0)); P.puño(s, 0.92, true); };
+  const asoma = (p, [x, y, z], palma = [0.30, -1, 0]) => (P, s) => { const g = sg(s), k = P.info.H / 1.79, W = P._local('neck01').add(V(x, y, z).multiplyScalar(k)), d = P.mesh.worldToLocal(p.clone()).sub(W).normalize(); P.girar(`clavicle.${s}`, 0, -0.22 * g, 0.06 * g); P.ik(s, W, V(0.55 * g, -1, -0.05)); P._mano(s, d, V(palma[0] * -g, palma[1], palma[2])); P.puño(s, 0.92, true); };
 
   // ================================================================ LA ACTUACIÓN: qué hace cada uno en t
   const EM = TB.preg1 + 0.10, RI = [0.02, 0.10, 0.00, 0.16], SE = [0.05, 0.00, 0.14, 0.09].map(x => TB.senalan + x);      // EM: el codazo · RI: cuándo se echa a reír cada uno · SE: cuándo señala cada uno
@@ -104,7 +104,7 @@ export async function makeCompaneros(THREE, R, ctx) {
     const kL = cl((t - q.t1 - 0.02) / 0.20), kR = cl((t - q.t1 - 0.20) / 0.20), F0 = q.fin.pies; est.pies = { L: C.paso(F0.L, q.pies.L, kL, 0.035), R: C.paso(F0.R, q.pies.R, kR, 0.035) };
     // los brazos: mT, la mano del móvil; mS, la otra (juega a dos manos, da codazos, se ríe y señala)
     const mT = i === 3 ? 'R' : 'L', mS = i === 3 ? 'L' : 'R', una = conCodo((p, s) => { K.una(p, s); pulgar(p, s, t, f); }, [0.22, -1, -0.22]), dos = conCodo((p, s) => { K.dos(p, s); pulgar(p, s, t + 0.17, f * 1.13); }, [0.22, -1, -0.22]), jue = i !== 2;
-    const DIR = [asoma(CAM, [0.050, -0.085, 0.40 + 0.03 * g.golpe]), senala(CAM, 0.62, 0.05, [-1, -0.25, 0.1]), senala(CAM, 0.10, 0.10), asoma(CAM, [-0.120, -0.060, 0.43 + 0.03 * g.golpe])][i];
+    const DIR = [asoma(CAM, [0.050, -0.085, 0.40 + 0.03 * g.golpe], [1, -0.25, 0.1]), senala(CAM, 0.62, 0.05, [-1, -0.25, 0.1]), senala(CAM, 0.10, 0.10, [1, -0.25, 0.1]), asoma(CAM, [-0.120, -0.060, 0.43 + 0.03 * g.golpe])][i];
     const S1 = [[1, suelto(0.20, i === 2 ? 0.42 : 0.30)]]; if (jue) S1.push([sm(q.t1 + 0.05, q.t1 + 0.42, t) * (1 - sm(SE[i] - 0.10, SE[i] + 0.06, t)), dos]); if (g.arma > 0) S1.push([g.arma, codazo(g.codo)]); if (g.dobla > 0) S1.push([g.dobla, muslo]); if (i === 3 && g.atras > 0) S1.push([g.atras, barriga]); if (g.se > 0) S1.push([g.se, DIR]);
     est[mT] = [[1, una]]; est[mS] = S1;
     if (g.de < 1) { const a = C.marcha(P, q.CA, Math.min(t, q.t1)); a[mT] = [[1, una]]; a.mira = [[-9, V(a.x * q.e + 1.2 * Math.sin(a.yaw), 1.42 * q.e, a.z * q.e + 1.2 * Math.cos(a.yaw))], [q.t1 - 0.75, MO, 0.3]]; const pies = t < q.t1 ? a.pies : est.pies, m = C.mez(a, est, g.de); m.pies = pies; C.pon(P, m, t); } else C.pon(P, est, t);

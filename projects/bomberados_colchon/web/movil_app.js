@@ -6,8 +6,8 @@ export const SW = 566, SH = 1200;
 const NAR = '#FF7A1A', ORO = '#FFC83D', VER = '#2BE08A', ROJ = '#FF4058', TUR = '#2DD4BF', ROS = '#F0457A', VIO = '#8B7CF6', AZU = '#4E9BFF', BL = '#fff', GR = 'rgba(255,255,255,0.62)', FON = '#111210', TAR = '#1c1d1a', BOR = 'rgba(255,255,255,0.17)', LET = [TUR, NAR, ROS, VIO];
 const X0 = 26, XA = SW - 52, OPC = { y: 476, h: 136, g: 20 };                                      // las cuatro opciones: x, ancho, primera fila, alto y hueco
 const PREG = {
-  solo: { tit: ['Arde magnesio.', '¿De qué clase es?'], op: ['Clase A', 'Clase B', 'Clase C', 'Clase D'], buena: 3 },
-  preg1: { tema: 'FÍSICA', tit: ['¿A qué velocidad', 'viaja el sonido', 'en el aire?'], op: ['340 m/s', '34 m/s', '3.400 m/s', '1.500 m/s'], buena: 0 },
+  solo: { tit: ['Arde butano.', '¿De qué clase es?'], op: ['Clase A', 'Clase B', 'Clase C', 'Clase D'], buena: 2 },
+  preg1: { tema: 'FÍSICA', tit: ['¿A qué velocidad', 'viaja el sonido', 'en el aire?'], op: ['34 m/s', '3.400 m/s', '340 m/s', '1.500 m/s'], buena: 2 },
   preg2: { tema: 'ELECTRICIDAD', tit: ['En la CGP,', '¿qué se quita', 'lo último?'], op: ['La fase R', 'El neutro', 'La fase S', 'La fase T'], buena: 1 },
 };
 export async function cargaApp(S) {
@@ -42,7 +42,7 @@ export async function cargaApp(S) {
   });
   const enunciado = (x, Q, y, h, y0, px, al) => { caja(x, X0, y, XA, h, 26, TAR, BOR); Q.tit.forEach((s, i) => T(x, s, X0 + 30, y0 + i * al, px)); };
   // ---------------------------------------------------------------- las pantallas: [pintar(x, t), tramos en los que algo se mueve]
-  const dSolo = TB.duelo - TB.solo, tSolo = TB.solo + 0.46 * dSolo, bSolo = tSolo + 0.08, tEmp = TB.solo - 0.13, dDue = TB.batalla - TB.duelo, gira = 0.48 * dDue, para = TB.duelo + gira, dBat = TB.preg1 - TB.batalla;
+  const dSolo = TB.duelo - TB.solo, tSolo = TB.solo + 0.55 * dSolo, bSolo = tSolo + 0.08, tEmp = TB.solo - 0.13, dDue = TB.batalla - TB.duelo, gira = 0.48 * dDue, para = TB.duelo + gira, dBat = TB.preg1 - TB.batalla;
   const P = {
     negro: [x => { x.fillStyle = '#050506'; x.fillRect(0, 0, SW, SH); }, []],
     inicio: [(x, t) => {
@@ -53,7 +53,7 @@ export async function cargaApp(S) {
     }, [[TB.enciende, TB.solo + 0.4]]],
     solo: [(x, t) => {
       base(x); rico(x, 'MODO *ESTUDIO*', X0 + 4, 214, 104); avatar(x, X0 + 38, 274, 34, NAR); T(x, 'Tú solo, a tu ritmo', X0 + 88, 288, 39, 'rgba(255,255,255,0.88)', 'left', 700); enunciado(x, PREG.solo, 326, 134, 384, 45, 54);
-      opciones(x, t, PREG.solo, { toca: [tSolo, 3], bien: bSolo }); dedo(x, 446, filaY(3) + OPC.h / 2 + 8, t, tSolo); const c = bk(pr(t, bSolo + 0.02, 0.2)); if (c > 0.02) { x.save(); x.translate(SW / 2, 1137); x.scale(c, c); B(x, '¡CORRECTO!', 0, 24, 66, VER, 'center'); x.restore(); }
+      opciones(x, t, PREG.solo, { toca: [tSolo, 2], bien: bSolo }); dedo(x, 446, filaY(2) + OPC.h / 2 + 8, t, tSolo); const c = bk(pr(t, bSolo + 0.02, 0.2)); if (c > 0.02) { x.save(); x.translate(SW / 2, 1137); x.scale(c, c); B(x, '¡CORRECTO!', 0, 24, 66, VER, 'center'); x.restore(); }
     }, [[TB.solo, TB.duelo + 0.4]]],
     duelo: [(x, t) => {
       base(x); rico(x, '1 *VS* 1', SW / 2, 232, 132, 'center'); const j = (X, col, n, k) => { if (k <= 0) return; x.save(); x.translate(X + 125, 326); x.scale(k, k); caja(x, -125, -72, 250, 144, 26, TAR, col, 4); avatar(x, -76, 0, 37, col); B(x, n, -26, -14, 46, col); B(x, '2', -26, 52, 74); T(x, 'puntos', 10, 48, 26, GR, 'left', 600); x.restore(); };
@@ -70,12 +70,12 @@ export async function cargaApp(S) {
         const v = mx(INI[i], FIN[i], pr(t, Math.max(en, TB.batalla + 0.12), TB.preg1 + 0.2 - Math.max(en, TB.batalla + 0.12))), yo = !i, c = COL[i]; x.save(); x.translate(SW / 2, cy); x.globalAlpha = cl(1.6 * k); x.scale(0.6 + 0.4 * k, 0.6 + 0.4 * k); x.translate(-SW / 2, -cy); caja(x, X0, y, XA, h, 26, yo ? '#3b2410' : TAR, yo ? NAR : BOR, yo ? 5 : 2.5); avatar(x, X0 + 60, cy, 42, c); B(x, yo ? 'TÚ' : 'RIVAL ' + i, X0 + 120, cy + (yo ? 0 : -4), yo ? 60 : 54, yo ? NAR : BL);
         caja(x, X0 + 120, cy + 18, 280, 24, 12, 'rgba(255,255,255,0.14)'); caja(x, X0 + 120, cy + 18, Math.max(24, 28 * v), 24, 12, c); const s = v - Math.floor(v); B(x, String(Math.floor(v)), SW - X0 - 50, cy + 32, 92 * (1 + 0.16 * (1 - sm(0, 0.25, s)) * (v > INI[i] + 0.05 ? 1 : 0)), yo ? NAR : BL, 'center'); x.restore(); }
     }, [[TB.batalla, TB.preg1 + 0.4]]],
-    preg1: [(x, t) => pregunta(x, t, PREG.preg1, { toca: [TB.toque1, 0], bien: TB.bien }), [[TB.preg1, TB.preg2 + 0.4]]],
+    preg1: [(x, t) => pregunta(x, t, PREG.preg1, { toca: [TB.toque1, 2], bien: TB.bien }), [[TB.preg1, TB.preg2 + 0.4]]],
     preg2: [(x, t) => pregunta(x, t, PREG.preg2, { toca: [TB.toque2, 2], mal: TB.mal, bien: TB.sitio, siempre: TB.siempre2 }), [[TB.preg2, TB.mal + 0.7], [TB.sitio - 0.05, TB.sitio + 0.35]]],
   };
   function pregunta(x, t, Q, o) {
     base(x); caja(x, X0, 134, XA, 312, 26, TAR, BOR); f(x, 40, 400, 'Bebas'); const w = x.measureText(Q.tema).width; caja(x, X0 + 28, 156, w + 40, 54, 27, 'rgba(255,122,26,0.18)', NAR, 3); B(x, Q.tema, X0 + 48, 197, 40, '#FFA25C'); Q.tit.forEach((s, i) => T(x, s, X0 + 28, 272 + i * 64, 52));
-    opciones(x, t, Q, o); const [tt, i] = o.toca; dedo(x, 446, filaY(i) + OPC.h / 2 + 8, t, tt); const m = o.mal, c = bk(pr(t, (m ?? o.bien) + 0.03, 0.22)); if (c > 0.02) { x.save(); x.translate(SW / 2, 1141); x.scale(c, c); B(x, m ? 'INCORRECTO' : '¡CORRECTO!', 0, 24, 72, m ? ROJ : VER, 'center'); x.restore(); }
+    opciones(x, t, Q, o); const [tt, i] = o.toca; dedo(x, o.siempre !== undefined ? X0 + 62 : 446, filaY(i) + OPC.h / 2 + 8, t, tt); const m = o.mal, c = bk(pr(t, (m ?? o.bien) + 0.03, 0.22)); if (c > 0.02) { x.save(); x.translate(SW / 2, 1141); x.scale(c, c); B(x, m ? 'INCORRECTO' : '¡CORRECTO!', 0, 24, 72, m ? ROJ : VER, 'center'); x.restore(); }
   }
   const ap = t => (t >= TB.cambio || t < TB.enciende ? { a: 'negro', b: 'negro', k: 1 } : S.app(t));      // de «cambio» en adelante el aparato vuelve a estar apagado, como al principio
   function dibuja(x, t, k = 1) {

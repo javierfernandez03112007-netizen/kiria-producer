@@ -20,37 +20,38 @@ export function tiemposDe(L, Q) {                                  // igual que 
 export const leeTiempos = async () => tiemposDe(await (await fetch('../tiempos.json')).json(), await (await fetch('../video.json')).json());
 
 export function makeEstado(T) {
+  const ABRE = Math.max(T.ha + 0.42, T.colchon - 0.56), SOLO = Math.min(T.bomb7 + 0.30, T.practicas - 0.10), DUELO = T.retas - 0.04, BATALLA = T.compites - 0.14, MES = Math.min(T.mes - 0.06, T.precio + 0.40);
   const TB = {
     // 1 · LA PORTADA: acaba de cruzar la meta con «la víctima» en brazos (el colchón enrollado) y el puño arriba. La de verdad sigue sentada dentro, a la vista por la puerta; la veterana la señala
     corre: T.end - 2.80, sale2: T.end - 0.95,                      // (final del vídeo) coge el rollo en la esquina y echa a correr · cruza la puerta
     primero: T.primero - 0.02, dentro: T.dentro - 0.05,             // salta la chapa «1.º» junto a su puño · la cápsula del maniquí (que está desde el fotograma 0) da un golpe
     // 2 · LO DESCUBRE: baja la vista, coge el rollo por el canto y se le desenrolla en las manos
-    mira: T.ha - 0.28, coge: T.ha - 0.02, abre: T.colchon - 0.34, abierto: T.colchon + 0.10,      // «colchón»: ya cuelga entero de sus manos
+    mira: T.ha - 0.28, coge: T.ha - 0.02, abre: ABRE, abierto: ABRE + 0.42,                       // «colchón»: al decirlo ya cuelga entero de sus manos, y aún queda más de medio segundo de «ay»
     // 3 · DESDE ARRIBA: la senda y la esquina de siempre; hoy, al lado de la puerta. Él, mientras, tira el colchón a un lado, se baja las gafas cegadas y va a la puerta
-    tira: T.el3 - 0.06, cae: T.el3 + 0.46, gafas: T.maniqui + 0.30, aqui: T.siempre - 0.04, esquina: T.esquina - 0.04, hoy: T.hoy - 0.05, hoyno: T.hoyno - 0.04,
+    tira: T.el3, cae: T.el3 + 0.50, gafas: T.maniqui + 0.32, aqui: T.siempre - 0.04, esquina: T.esquina - 0.04, hoy: T.hoy - 0.05, hoyno: T.hoyno - 0.04,
     // 4 · Y ENTRA OTRA VEZ, a ciegas, por donde siempre: pasa al lado del maniquí sin enterarse
-    entra: T.hoy - 0.10, plato: T.se4 - 0.05,                       // empieza a andar por la senda (senda(u)) · la placa «SE SABÍA EL SITIO»
+    entra: T.hoy - 0.62, plato: T.se4 - 0.05,                       // empieza a andar por la senda (senda(u)): cuando sale «HOY, AQUÍ», su sombra ya no cae encima del maniquí · la placa «SE SABÍA EL SITIO»
     // 5 · LA RUTINA: el mismo camino, a la misma esquina: tres cápsulas en la senda y, al final, nada
-    test: T.test - 0.10, temas: T.temas - 0.10, rutina: T.rutina - 0.10, llega: T.y5 - 0.10, palpa: T.y5 + 0.12, falsa: T.crees - 0.05, encoge: T.preparado + 0.02,
+    test: T.test - 0.10, temas: T.temas - 0.10, rutina: T.rutina - 0.10, llega: T.rutina - 0.10, palpa: T.rutina + 0.10, encoge: T.y5 + 0.06, falsa: T.preparado - 0.02,      // llega y palpa con «rutina»; con «¿y…» ya se encoge de hombros, y así se queda hasta «no»; el rótulo sale después, cuando el gesto ya se ha visto
     // 6 · PONTE A PRUEBA: el dron sale por delante de él, volando hacia atrás, y baja detrás del arcón: el móvil, que se enciende
-    levanta: T.no6 - 0.22, enciende: T.ponte - 0.06, ponte: T.ponte - 0.02, llegaNov: T.solo7 + 0.12,
+    levanta: T.no6 - 0.16, enciende: T.ponte - 0.06, ponte: T.ponte - 0.02, llegaNov: T.practicas - 0.10,      // con «practicas» ya está SOLO, con la bota en su caja y el móvil en la mano
     // 7 · LOS TRES MODOS: cada pantalla entra deslizándose DENTRO del móvil y, detrás, hay uno, dos y seis jugando
-    solo: T.practicas - 0.10, rotSolo: T.solo7 - 0.05, duelo: T.retas - 0.12, rotDuelo: T.otro - 0.05, llegaVet: T.otro + 0.05, batalla: T.compites - 0.16, rotBatalla: T.contra - 0.05, cinco: T.cinco - 0.05, llegaCompas: T.cinco + 0.10,
+    solo: SOLO, rotSolo: SOLO + 0.15, duelo: DUELO, rotDuelo: DUELO + 0.15, llegaVet: T.otro + 0.30, batalla: BATALLA, rotBatalla: BATALLA + 0.15, cinco: T.cinco - 0.05, llegaCompas: T.cinco + 0.10,      // (cada rótulo gira a mitad del deslizamiento de SU pantalla)
     // 8 · acierta · y falla: toca donde estaba SIEMPRE
-    preg1: T.ahi - 0.10, toque1: T.que8 - 0.02, bien: T.dominas - 0.04, preg2: T.y8 - 0.10, siempre2: T.donde + 0.02, toque2: T.solo8 + 0.04, mal: T.sabias - 0.04, sitio: T.sitio8 - 0.05,
+    preg1: T.ahi - 0.10, toque1: T.dominas - 0.28, bien: T.dominas - 0.12, preg2: T.y8 - 0.14, siempre2: T.donde - 0.02, toque2: T.solo8 - 0.12, mal: T.solo8 + 0.06, sitio: T.sabias - 0.06,      // toca la C sin leer; ✗; y en seguida, la B en verde: el remate se queda ENTERO un segundo
     // 9 · la pregunta: los seis nos señalan
-    senalan: T.aquien - 0.06, letras: T.aquien - 0.04, comenta: T.comenta - 0.03,
+    senalan: T.aquien - 0.06, letras: T.aquien - 0.04, comenta: Math.min(T.comenta - 0.03, T.marca - 1.18),
     // 10 · LA LONA cae por la torre: BOMBERADOS · LA APP PARA OPOSITAR A BOMBERO · 11,90 € · AL MES. Mientras el dron solo ve la lona (de «cambio» en adelante), abajo todo vuelve a su sitio del principio
-    cae10: T.marca - 0.42, marca: T.marca + 0.10, cambio: T.marca + 1.10, lema: T.estudiar + 0.05, precio: T.por10 - 0.06, mes: Math.min(T.mes - 0.06, T.precio + 0.55),
+    cae10: T.marca - 0.42, marca: T.marca + 0.10, cambio: T.marca + 1.10, lema: T.que10 - 0.04, linea1: T.que10 + 0.26, linea2: Math.min(T.adiccion - 0.08, T.por10 - 0.34), precio: T.por10 - 0.06, mes: MES,      // lema → linea1: baja LA APP PARA OPOSITAR · linea2: ya ha bajado A BOMBERO
     // 11 · y a casa
-    casa: T.mandaselo + 0.42,
+    casa: Math.max(T.mandaselo + 0.42, Math.min(MES + 1.75, T.mandaselo + 0.80)),      // la oferta, entera y quieta, casi dos segundos aunque la voz vaya deprisa
   };
   const S = { T, TB };
   // EL CUENTO del principio: segundos seguidos a través del bucle (… −2,8 coge el rollo en la esquina … 0 primer fotograma …), o null cuando ya no toca (de «levanta» a «cambio»: el móvil y los seis)
   S.cuento = t => (t < TB.levanta ? t : t > TB.cambio ? t - T.end : null);
   // ---------------------------------------------------------------- ÉL
   S.andaSenda = t => pr(t, TB.entra, TB.llega - TB.entra);                                      // 0–1 de la senda (de la puerta a la esquina): a ciegas, seguido
-  S.gafas = t => (t > TB.cambio ? 0 : sm(TB.gafas, TB.gafas + 0.42, t) * (1 - sm(TB.levanta, TB.levanta + 0.35, t)));      // las gafas cegadas: 0 subidas al casco … 1 puestas
+  S.gafas = t => (t > TB.cambio ? 0 : sm(TB.gafas, TB.gafas + 0.42, t) * (1 - sm(TB.levanta + 0.18, TB.levanta + 0.46, t)));      // las gafas cegadas: 0 subidas al casco … 1 puestas
   // dónde está más o menos (para la cámara, los rótulos y las pruebas; novato.js afina los pasos): { x, z, yaw }
   S.dondeNovato = t => {
     const N = NOVATO, a = (p, q, k) => ({ x: mx(p.x, q.x, k), z: mx(p.z, q.z, k), yaw: mx(p.yaw, q.yaw, k) }), sale = (k, fin, giro) => { const c = 0.76, q = senda(1 - k / c); return k < c ? { x: q.x, z: q.z, yaw: mx(212, 0, sm(0, giro, k)) + (k > giro ? senda(1 - k / c).yaw - 180 : 0) * sm(giro, giro * 1.6, k) } : a({ x: 0.42, z: 0.95, yaw: 4 }, fin, (k - c) / (1 - c)); };
@@ -63,7 +64,7 @@ export function makeEstado(T) {
   };
   // ---------------------------------------------------------------- EL MANIQUÍ de siempre: un fantasma dorado, sentado en la esquina, mientras se cuenta: 0 … 1. Se borra con «Hoy, no»
   S.fantasma = t => sm(TB.aqui - 0.10, TB.aqui + 0.16, t) * (1 - sm(TB.hoyno - 0.06, TB.hoyno + 0.16, t));
-  S.linea = t => ({ k: sm(TB.tira + 0.30, TB.esquina + 0.05, t), a: sm(TB.tira + 0.30, TB.tira + 0.50, t) * (1 - sm(TB.falsa, TB.encoge, t)) });      // la línea dorada de la senda, pintada en el suelo: cuánto se ha dibujado (de la puerta a la esquina) y cuánto se ve
+  S.linea = t => ({ k: sm(TB.tira + 0.30, TB.esquina + 0.05, t), a: sm(TB.tira + 0.30, TB.tira + 0.50, t) * (1 - sm(TB.encoge - 0.10, TB.encoge + 0.20, t)) });      // la línea dorada de la senda, pintada en el suelo: cuánto se ha dibujado (de la puerta a la esquina) y cuánto se ve
   // ---------------------------------------------------------------- EL COLCHÓN. S.colchon(t) → { fase: 'esquina' | 'brazos' | 'cuelga' | 'vuela' | 'suelo', k: 0–1 de esa fase, u: 0 enrollado … 1 desenrollado }
   S.colchon = t => {
     const q = S.cuento(t); if (q === null) return { fase: 'suelo', k: 1, u: 1 };
@@ -76,10 +77,10 @@ export function makeEstado(T) {
   // ---------------------------------------------------------------- EL MÓVIL del arcón. S.app(t) → { a: pantalla de la que se viene, b: la que está o entra, k: 0–1 del deslizamiento, t0: cuándo entró b }
   S.pantallas = [['negro', -1e3], ['inicio', TB.enciende], ['solo', TB.solo], ['duelo', TB.duelo], ['batalla', TB.batalla], ['preg1', TB.preg1], ['preg2', TB.preg2]];
   S.app = t => { let i = 0; while (i < S.pantallas.length - 1 && t >= S.pantallas[i + 1][1]) i++; const [b, t0] = S.pantallas[i], a = i ? S.pantallas[i - 1][0] : b; return { a, b, k: i ? e3(pr(t, t0, 0.30)) : 1, t0 }; };
-  S.toques = [[TB.toque1, 'A'], [TB.toque2, 'C']];                                               // dónde y cuándo toca en las dos preguntas. 1: la buena es la A (lo domina). 2: toca la C, donde estaba SIEMPRE; hoy la buena es la B
+  S.toques = [[TB.toque1, 'C'], [TB.toque2, 'C']];                                               // dónde y cuándo toca en las dos preguntas. En la práctica a solas y en la 1 la buena es la C (SIEMPRE la C). En la 2 vuelve a tocar la C, sin leer; hoy la buena es la B
   S.jugadores = t => { let n = t >= TB.duelo + 0.15 ? 2 : 1; for (let i = 0; i < 4; i++) if (t >= TB.batalla + 0.20 + i * 0.13) n++; return n; };      // cuántos hay ya en la partida: 1, 2 … 6
-  // ---------------------------------------------------------------- LA LONA de la torre: 0 enrollada arriba … 1 desenrollada del todo (BOMBERADOS ya se lee al decirlo; el precio, al decirlo). Al final se recoge sin que se vea
-  S.lona = t => (t < TB.cae10 ? 0 : t > T.end - 0.55 ? 0 : kf(t, [[TB.cae10, 0], [TB.marca + 0.05, 0.34], [TB.lema, 0.42], [TB.lema + 0.55, 0.56], [TB.precio, 0.60], [TB.precio + 0.42, 1]]));
+  // ---------------------------------------------------------------- LA LONA de la torre: 0 enrollada arriba … 1 desenrollada del todo (un tirón por renglón: BOMBERADOS, al decirlo; LA APP PARA OPOSITAR, con «estudiar»; A BOMBERO, con «adicción»; el precio, al decirlo). Al final se recoge sin que se vea
+  S.lona = t => (t < TB.cae10 ? 0 : t > T.end - 0.55 ? 0 : kf(t, [[TB.cae10, 0], [TB.marca + 0.05, 0.296], [TB.lema, 0.30], [TB.linea1, 0.408], [TB.linea2 - 0.40, 0.412], [TB.linea2, 0.560], [TB.precio, 0.57], [TB.precio + 0.42, 1]]));
   // ---------------------------------------------------------------- lo que se mueve solo (banderas, hojas, ropa): n vaivenes ENTEROS en todo el vídeo, y el final enlaza con el principio
   const W = n => 2 * Math.PI * n / T.end; S.brisa = (t, f = 0) => 0.6 * Math.sin(t * W(9) + f) + 0.4 * Math.sin(t * W(17) + 1.7 * f + 1);      // −1 a 1
   return S;

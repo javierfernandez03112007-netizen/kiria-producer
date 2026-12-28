@@ -398,12 +398,6 @@ def sfx_track(path):
         return x + est(modos(0.8, [(932, 1, 0.045), (1319, 0.9, 0.035), (1980, 0.6, 0.02), (3100, 0.35, 0.010)], 223, 0.0003, 0.8)) * 0.75
     p = lado("maniqui", TB.dentro)
     put(campo(alarma() @ np.diag([1 - 0.35 * p, 1 + 0.35 * p]), 1, 0.35), TB.dentro, -15.0, "libre", "SIGUE DENTRO: golpe que alarma", corta=0.8, fo=0.35)
-    # y la chapa, que se le cae: clin, clin, clinclinclin
-    x, q, h = np.zeros((int(1.2 * SR), 2)), 0.0, 0.135
-    for i in range(9):
-        pega_l(x, pan(chapa(1.0 + 0.02 * i, 0.4, 0.45 * 0.9 ** i), 0.25 + 0.03 * i), q, 0.72 ** i)
-        q, h = q + h, h * 0.74
-    put(campo(x, 1, 0.3)[:int(0.9 * SR)], R_.chapa, -25.5, "tono", "la chapa se le cae al suelo", fo=0.3)
 
     # ============================================================ 3 · ¡HA RESCATADO UN COLCHÓN! (el gag)
     put(suma(tela(0.28, 231, 0.5, 1.2, lambda u: np.exp(-u / 0.30)), color(int(0.1 * SR), [(120, -3), (300, 0), (900, -5), (3000, -14)], 232, junto=0.8) * np.exp(-seg(0.1) / 0.018)[:, None] * 1.2), TB.coge, -21.5, "golpes", "lo agarra por el canto")
@@ -519,7 +513,7 @@ def sfx_track(path):
     x = suma(np.tanh(0.8 * zas(0.9, 391, 82, 0.11, 0.9)), acorde(((48, 0.8), (55, 0.7), (60, 0.9), (64, 0.7), (67, 0.8), (72, 0.9), (84, 0.4)), 1.0, 0.24, 1.3, 0.003, 392) * 0.7, est(chapon(60, 0.9, 393, 0.8, 0.35)) * 0.4)
     put(campo(x, 1, 0.25), TB.cinco, -15.5, "libre", "¡contra cinco más!: el golpe de los seis", corta=0.9, fo=0.4)
     # 8 · acierta…
-    put(dedo(401), TB.toque1, -20.5, "libre", "pregunta 1: toca la A")
+    put(dedo(401), TB.toque1, -20.5, "libre", "pregunta 1: toca la C")
     x = np.zeros((int(1.5 * SR), 2))
     for i, (m, g) in enumerate(((72, 0.8), (76, 0.8), (79, 0.9), (84, 1.0), (88, 0.7))):
         pega_l(x, pan(campana(m, 1.1, 0.34, 0.8), (-1) ** i * 0.12 * i), 0.052 * i, g)
@@ -571,6 +565,8 @@ def sfx_track(path):
     # LA APP PARA OPOSITAR A BOMBERO: se suelta otro tramo, y para
     put(campo(suma(suelta_(471), campana(76, 1.0, 0.30), pan(campana(79, 1.0, 0.30), -0.4) * 0.8), 1, 0.4), TB.lema, -20.0, "libre", "otro tramo: la app para opositar", fo=0.35)
     put(campo(suma(tiron(0.6, 473, 1.0), est(chapon(55, 0.6, 474, 0.6, 0.25)) * 0.4), 1, 0.5), LO.paradas[1], -18.0, "libre", "segundo tirón", fo=0.3)
+    put(campo(suma(suelta_(475), campana(79, 0.9, 0.28), pan(campana(84, 0.9, 0.26), 0.35) * 0.7), 1, 0.4), TB.linea2 - 0.40, -21.0, "libre", "y otro: a bombero", fo=0.35)
+    put(campo(suma(tiron(0.6, 477, 1.0), est(chapon(57, 0.6, 478, 0.6, 0.25)) * 0.4), 1, 0.5), LO.paradas[2], -18.0, "libre", "tercer tirón", fo=0.3)
     # sube hacia el precio: el aire se tensa y las letras vuelan por encima de la azotea
     a, b = max(T.adiccion - 0.35, LO.golpe - 1.4), LO.golpe
     d = b - a

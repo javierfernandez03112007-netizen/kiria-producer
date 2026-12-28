@@ -157,7 +157,7 @@ export async function makeLona(THREE, R, ctx) {
 
   // cuándo toca abajo: el primer instante en que S.lona llega a 0,985 (el latigazo, los cabos). Y las paradas, donde el rollo pega un tirón
   let llega = TB.precio; while (llega < TB.precio + 3 && S.lona(llega) < 0.985) llega += 0.005;
-  const PARA = [TB.marca + 0.05, TB.lema + 0.55], tiron = t => PARA.reduce((a, p) => a + (t > p ? 0.055 * Math.exp(-7 * (t - p)) * Math.sin(21 * (t - p)) : 0), 0), fr = new THREE.Frustum(), bx = new THREE.Box3();
+  const PARA = [TB.marca + 0.05, TB.linea1, TB.linea2], tiron = t => PARA.reduce((a, p) => a + (t > p ? 0.055 * Math.exp(-7 * (t - p)) * Math.sin(21 * (t - p)) : 0), 0), fr = new THREE.Frustum(), bx = new THREE.Box3();
   const set = (t, cam) => {
     const k = S.lona(t), L = Math.min(H, k * H + (k > 0 ? tiron(t) : 0)), vel = (S.lona(Math.min(t + 0.012, T.end - 0.56)) - S.lona(t - 0.012)) / 0.024 * H, r = radio(L), x = t - llega, ab = L > 0.03, p = precio(t);
     if (cam) { fr.setFromProjectionMatrix(m4.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse)); bx.min.set(Q.x - W / 2 - 0.5, Q.y1 - L - 0.6, Q.z - 0.3); bx.max.set(Q.x + W / 2 + 0.5, Q.y1 + AZ + (p.on && t < GOLPE ? 4 : 1.4), Q.z + 1.6); if (!(G.visible = fr.intersectsBox(bx))) return; }      // fuera de cuadro no se pinta nada
@@ -177,7 +177,7 @@ export async function makeLona(THREE, R, ctx) {
       const xm = t - TB.mes, km = eO(pr(xm, -0.03, 0.26)), lm = Math.max(0.001, km * MH), rm = Math.sqrt(0.022 ** 2 + (MH - lm) * 0.0072), va = xm > 0 ? 0.10 * Math.exp(-5 * xm) * Math.sin(17 * xm) : 0; faldon.visible = km > 0; uM.uF.value.set(lm, t, va, 0); rolM.position.set(XF, YF - lm - (km > 0 ? 0 : 0.10), ZF + 0.03 + va * lm + (km > 0 ? rm : 0)); rolM.scale.set(1, rm, rm); rolM.rotation.x = 12 * km; rolM.visible = km < 0.98; tubM.position.set(XF, YF - lm, ZF + 0.03 + va * lm);
       U.uFa.value.set(MA / 2, p.y + YF + 0.03, p.y + YF - lm - rm - (km > 0 ? 0 : 0.1), p.z + ZF);
     }
-    U.uPl.value.set(0, p.y, p.z, p.on && ab ? 1 : 0); U.uGi.value.set(Math.cos(p.rz), Math.sin(p.rz));
+    U.uPl.value.set(0, p.y, p.z, p.on && ab && p.z > 0.02 ? 1 : 0); U.uGi.value.set(Math.cos(p.rz), Math.sin(p.rz));
     // el destello: el reflejo del sol cruza la chapa al dejar de temblar, y otra vez al caer «AL MES»
     const d = (a, dur, f) => (t > a && t < a + dur ? [mx(-4.6, 5.2, (t - a) / dur), f] : null), q = d(GOLPE + 0.12, 0.45, 0.42) || d(TB.mes + 0.16, 0.50, 0.34) || [-99, 0]; uD.value.set(q[0], q[1], 0, 0);
   };

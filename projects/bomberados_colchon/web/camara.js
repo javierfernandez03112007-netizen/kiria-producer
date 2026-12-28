@@ -11,28 +11,29 @@ export function foco(p, q, px, py, fov, M = 40) {
 export function keysCamara(T, TB, S, V) {
   const K = [], k = (t, p, fov, q, px, py, calma = 1) => K.push([t, V(...p), V(...foco(p, q, px, py, fov)), fov, calma]);      // calma < 1: por esa clave se pasa más despacio (así no se pasa de largo antes de salir disparado)
   const N = [NOVATO.meta.x, 1.70, NOVATO.meta.z], SA = [0, 0, -1.95], EQ = [NOVATO.esquina.x, 0.95, NOVATO.esquina.z], MO = [MOVIL.x, MOVIL.y, MOVIL.z], LE = [LONA.x, (LONA.y0 + LONA.y1) / 2, LONA.z];
-  // 1 · él, con «la víctima» en brazos y el puño arriba; detrás, por la puerta, el maniquí y la veterana que lo señala
+  // 1 · él, con «la víctima» en brazos y el puño arriba; detrás, por la puerta, el maniquí y la veterana que lo señala: el dron se le va acercando
   k(0, [0.30, 2.30, 4.75], 62, N, 283, 790);
-  k(T.victima, [0.36, 2.22, 4.64], 62, N, 262, 800);
+  k(T.victima, [0.14, 2.16, 4.40], 62, N, 272, 800);
   // 2 · baja la vista… y el colchón se le desenrolla en las manos
-  k(T.ha + 0.10, [0.24, 2.06, 4.72], 61, N, 330, 790);
-  k(T.colchon + 0.16, [0.02, 1.96, 4.92], 60, N, 452, 742);
-  k(T.el3 - 0.22, [0.02, 2.02, 5.00], 60, N, 470, 748, 0.4);
-  // 3 · por encima de la sala: la senda, la esquina de siempre y dónde está hoy
-  k(T.siempre + 0.28, [0.02, 6.55, 3.45], 57, SA, 540, 905);
-  k(T.esquina, [0.00, 7.45, 2.75], 56, SA, 540, 890);
-  k(T.hoyno + 0.10, [0.04, 7.25, 2.60], 55, SA, 540, 890);
+  k(T.ha + 0.10, [0.10, 2.04, 4.58], 61, N, 330, 790);
+  k(TB.abierto, [0.02, 1.96, 4.92], 60, N, 452, 742);
+  k(TB.tira - 0.12, [0.02, 2.02, 4.98], 60, N, 470, 748, 0.4);
+  // 3 · por encima de la sala: se inclina hacia la esquina de siempre… y se cruza hasta donde está hoy
+  k(T.siempre + 0.32, [-0.30, 6.55, 3.45], 57, SA, 556, 905);
+  k(T.esquina, [-0.42, 7.40, 2.75], 56, SA, 572, 890);
+  k(T.hoyno + 0.14, [0.52, 7.05, 2.62], 55, SA, 508, 885);
   // 4 · y entra otra vez, por donde siempre
-  k(T.se4 + 0.20, [0.16, 6.35, 2.55], 54, SA, 540, 850);
-  // 5 · la rutina: el dron baja detrás de él, por la senda
-  k(T.ytu + 0.20, [0.24, 5.55, 2.30], 54, [-0.15, 0, -1.75], 540, 880);
-  k(T.temas, [0.05, 4.45, 1.50], 54, [-0.45, 0.2, -2.05], 540, 900);
-  k(T.y5 + 0.05, [-0.22, 3.55, 0.72], 54, EQ, 470, 850);
-  k(TB.encoge + 0.20, [-0.32, 3.05, 0.22], 52, EQ, 500, 850, 0.5);
-  // 6 · sale volando hacia atrás, por delante de él, y baja detrás del arcón
-  k(T.no6 + 0.10, [-0.22, 3.00, 0.75], 55, EQ, 505, 870, 0.55);
-  k(T.ponte - 0.05, [0.22, 2.55, 4.10], 60, [0.45, 1.10, -0.2], 540, 930);
-  k(T.prueba + 0.10, [0.35, 1.42, 6.50], 62, MO, 540, 1425, 0.55);      // baja con él a la vista (viene andando) y el móvil asomando por abajo
+  k(T.se4 + 0.20, [0.34, 6.10, 2.55], 54, SA, 534, 850);
+  // 5 · la rutina: el dron baja detrás de él, por la senda, y se le acerca en la esquina
+  k(T.ytu + 0.20, [0.24, 5.40, 2.15], 54, [-0.15, 0, -1.75], 540, 915);
+  k(T.temas, [0.04, 4.30, 1.15], 54, [-0.45, 0.2, -2.05], 535, 990);
+  k(T.rutina + 0.10, [-0.14, 3.42, 0.30], 54, EQ, 480, 890);
+  k(TB.encoge + 0.22, [-0.34, 2.58, -0.44], 53, EQ, 500, 850, 0.5);
+  // 6 · sale volando hacia atrás, por delante de él y por el lado de la puerta (así no lo tapa el panel), y baja detrás del arcón
+  k(T.no6 + 0.02, [-0.24, 2.56, -0.30], 54, EQ, 500, 860, 0.6);
+  k(TB.levanta + 0.62, [0.78, 2.62, 1.00], 57, [-0.55, 1.15, -1.9], 520, 900);
+  k(T.ponte + 0.02, [1.42, 2.40, 3.40], 60, [-0.10, 1.10, -0.9], 530, 925);
+  k(T.prueba + 0.10, [0.42, 1.44, 6.50], 62, MO, 540, 1425, 0.55);      // baja con él a la vista (viene corriendo) y el móvil asomando por abajo
   // 7 · el móvil, entero, y detrás los que juegan: uno, dos, seis
   k(T.en7 + 0.24, [0.343, 0.968, 5.985], 62, MO, 540, 1085, 0.30);
   k(T.solo7, [0.362, 0.930, 5.897], 62, MO, 536, 1060);
@@ -41,18 +42,18 @@ export function keysCamara(T, TB, S, V) {
   // 8 · acierta… y falla
   k(T.dominas, [0.362, 0.931, 5.893], 62, MO, 536, 1060);
   k(T.solo8, [0.340, 0.930, 5.889], 62, MO, 543, 1060);
-  k(T.sitio8 + 0.20, [0.350, 0.934, 5.900], 62, MO, 540, 1062, 0.05);
-  // 9 · se aparta: los seis nos señalan
-  k(T.aquien + 0.42, [0.35, 1.42, 6.72], 62, [0.35, 1.45, 2.8], 540, 1010);
-  k(T.comenta + 0.10, [0.36, 1.50, 7.02], 61, [0.35, 1.45, 2.8], 540, 1010);
-  k(T.marca - 0.40, [0.40, 1.58, 7.12], 61, [0.35, 1.45, 2.8], 540, 1015, 0.4);
-  // 10 · sube por la torre, al encuentro de la lona que cae
-  k(T.marca + 0.02, [0.95, 4.40, 7.90], 58, [1.7, 6.2, -8], 540, 940);
-  k(T.marca + 0.62, [1.62, 9.90, 7.70], 53, LE, 540, 1010);
-  k(T.estudiar, [1.84, 11.10, 7.00], 51, LE, 540, 1030);
-  k(T.precio, [1.92, 11.05, 6.30], 50, LE, 540, 1035);
-  k(TB.casa - 0.55, [1.92, 11.00, 5.95], 50, LE, 540, 1035);
-  k(TB.casa, [1.90, 10.98, 5.92], 50, LE, 540, 1035, 0.22);
+  k(TB.senalan, [0.350, 0.934, 5.900], 62, MO, 540, 1062, 0.05);
+  // 9 · se aparta, con el móvil siempre a la vista, cada vez más abajo: los seis nos señalan
+  k(TB.senalan + 0.34, [0.35, 1.10, 6.30], 62, MO, 540, 1400);
+  k(TB.senalan + 0.74, [0.35, 1.40, 6.80], 62, MO, 540, 1685);
+  k(T.marca - 0.52, [0.38, 1.56, 7.12], 61, MO, 536, 1722, 0.8);
+  // 10 · sube por la torre, al encuentro de la lona que cae, y se le va acercando de lado: no se para
+  k(T.marca + 0.04, [0.70, 4.10, 8.05], 58, [1.55, 5.6, -8], 540, 950);
+  k(T.marca + 0.66, [0.95, 9.40, 8.10], 53, LE, 540, 1010);
+  k(T.estudiar + 0.20, [1.10, 10.75, 7.45], 51, LE, 540, 1030);
+  k(T.precio, [2.30, 11.15, 6.40], 50, LE, 540, 1035);
+  k(TB.casa - 0.45, [2.14, 11.02, 5.98], 50, LE, 540, 1035);
+  k(TB.casa, [2.06, 10.98, 5.92], 50, LE, 540, 1035, 0.3);
   // 11 · y a casa: baja mirando la sala, y él que sale corriendo con el rollo en brazos
   const vu = T.end - TB.casa;
   k(TB.casa + 0.36 * vu, [1.20, 8.40, 6.60], 55, [0.5, 1.0, -2.2], 540, 1000);
