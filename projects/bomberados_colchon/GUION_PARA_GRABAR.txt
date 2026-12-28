@@ -1,0 +1,27 @@
+«HA RESCATADO UN COLCHÓN» — anuncio de BOMBERADOS, de Adrián (Notion «LUNES 28», 43ed785b-2d75-800f-84b7-fdff17aac559, VIDEO 2: «No basta con pensar que estás preparado»).
+Es el primero de PUBLICIDAD de la tanda «uno de temario y uno de publicidad» (Javi, 28 dic).
+Molde de los virales: gancho del oficio con una contradicción que se ve entera (sale el primero, orgulloso, y la víctima sigue dentro), frases cortas señalando,
+pregunta que contesta cualquiera al final y cierre con la venta de BOMBERADOS.
+Contenido: la ficha entera (los mismos test, temas y rutina dan una falsa seguridad; los tres modos: solo, 1 vs 1 y contra cinco más; al competir descubres qué
+dominas, dónde fallas y qué te falta; no te conformes con creerte preparado, ponte a prueba). El ejercicio del colchón es la forma de contarlo. Datos en FUENTES.md.
+≈ 170 sílabas (≈ 33 s). Guion elegido el 28 dic entre cuatro enfoques; lo han leído la calle, un opositor, el dueño de la marca y un bombero.
+
+Voz: Danny (Relatable, Expressive and Warm, español peninsular) · Modelo: Eleven v3 · Estabilidad: Natural
+Pega el bloque ENTERO, DESDE LA PRIMERA LÍNEA, TAL CUAL. Lo que va entre corchetes no se lee; las MAYÚSCULAS son énfasis.
+Saca 2 o 3 tomas y mándamelas. Comprueba que la toma tiene la PRIMERA y la ÚLTIMA frase, y que «¡Ha rescatado un colchón!» suena a sorpresa.
+
+----- COPIAR DESDE AQUÍ (Eleven v3) -----
+[urgent, alarmed] ¡Sale el PRIMERO… y se deja a la víctima DENTRO!
+[alarmed, playful] ¡Ha rescatado un COLCHÓN!
+[confident, pointing] El maniquí SIEMPRE estaba en esa esquina. Hoy… NO.
+[clear] No sabía BUSCAR… se sabía el SITIO.
+[challenging] ¿Y TÚ? Mismos test… mismos temas… misma rutina… ¿y te crees PREPARADO?
+[confident] No te conformes: ¡ponte a PRUEBA!
+[excited, clear] En Bomberados practicas SOLO… retas a OTRO opositor… o compites contra CINCO más.
+[confident, clear] Ahí descubres qué DOMINAS… y dónde solo te sabías el SITIO.
+[challenging] ¿A QUIÉN retarías? [playful] ¡Comenta!
+[excited, proud] ¡BOMBERADOS! Que estudiar sea tu mayor ADICCIÓN. Por once noventa al mes.
+[playful, excited] ¡MÁNDASELO a quien se lo sabe TODO!
+----- HASTA AQUÍ -----
+
+Si usas Multilingual v2, pega el mismo texto sin lo que va entre corchetes.

@@ -14,6 +14,14 @@ Todo lo hablado con Javi en la conversación de octubre–noviembre 2026 sobre B
   (#FF7A1A), tarjetas oscuras con borde fino, círculos de letra turquesa/naranja/rosa/violeta, rejilla de puntos.
 
 ## Reglas fijas (de Javi)
+- **★ DE LAS FICHAS DE ADRIÁN, UNO DE TEMARIO Y UNO DE PUBLICIDAD (Javi, 28 dic):** «Otro de Adri, pero ahora de publicidad de bomberados, porque vamos a hacer de los que nos ha dado Adri uno de temario y uno de poublicidad».
+  - Se alternan. En Notion, el «VIDEO 1» de cada día es el de temario y el «VIDEO 2», el de publicidad de la app.
+  - Un anuncio también lleva el molde de los virales: el gancho es del OFICIO y con alguien en juego, y la app entra como la solución de lo que se acaba de ver. Los anuncios con la app o un opositor estudiando de protagonista se quedan en 5.500–7.600 vistas (`MENSAJE.md`).
+  - Las ideas de la ficha, todas; la forma, nuestra; el cierre, el de Bomberados (11,90 €/mes). Solo funciones reales de la app (`bomberados/app/README.md`).
+  - **Publicidad hecha o en marcha:** LUNES 28 VIDEO 2 («No basta con pensar que estás preparado»; `projects/bomberados_colchon/`).
+  - **Publicidad pendiente, por orden:** MARTES 29 «El 1 de enero no tienes que empezar de cero» (campaña de fin de año: tiene que salir ANTES del 31) · MIÉRCOLES 30 «¿Todavía no has entrado a jugar?» · JUEVES 31 «La partida empieza contigo» · VIERNES 1 «¿Estás estudiando o simplemente estás leyendo?» · SÁBADO 2 «¿En qué página pone eso?» (Profe IA) · DOMINGO 3 «Vamos a poner a prueba a Profe IA» · LUNES 4 Profe IA «pregúntale a tu temario» · MARTES 5 «Si crees que BOMBERADOS es solamente hacer test…». De la semana anterior: MARTES 22 (el grupo de WhatsApp, hasta seis), MIÉRCOLES 23 (1 VS 1), JUEVES 24 (Battle Royale), VIERNES 25 (tu compañero, tu rival), SÁBADO 26 (estudiar solo), DOMINGO 27 (los tres modos).
+  - **Temario, el siguiente:** DOMINGO 3 VIDEO 1 (material dieléctrico); después LUNES 4 (nudos), MARTES 5 (regla de las T), MIÉRCOLES 6 (ascensores).
+  - De Battle Royale no hay grabación en `bomberados/app/`: hay que recrearla con el estilo de la app o pedir la captura.
 - **★ DESDE EL SIGUIENTE AL PTT, SE VENDE BOMBERADOS, NO EL TEMARIO DE ÉLITE (Javi, 27 dic ≈ 14:54):** «Para el siguiente video en adelante, bomberados en vez del temario de elite bomberos».
   - El cierre de cada vídeo nuevo es de **Bomberados** (la app), aunque la ficha de Adrián traiga la venta de Élite. Se acabó el «Élite Bomberos: todo el temario por 75 euros».
   - Frase y precio, los de las fichas de Adrián del 16 y el 19 dic: «Que estudiar para bombero deje de ser una obligación y se convierta en tu mayor adicción. BOMBERADOS, por 11,90 €/mes». Corta, para el molde de los virales: «Bomberados: que estudiar sea tu mayor adicción. Por once noventa al mes.»

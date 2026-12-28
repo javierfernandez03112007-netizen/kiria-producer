@@ -1,0 +1,28 @@
+{
+ "formato": "colchon",
+ "estilo": "app",
+ "voz": { "tempo": 1.0, "count": 0, "counts": {}, "cortar": false, "pause_def": 0.34, "pause": {}, "inner_max": 0.3, "inner_long": 0.3 },
+ "realce": ["marca", "precio", "mandaselo"],
+ "portada": { "titulo": "¡SIGUE DENTRO!", "etiqueta": "SALE EL PRIMERO… SIN LA VÍCTIMA", "t": 0.0834, "oscurecer": 0.45, "baja": 24, "tam": 150 },
+ "subs_palabras": 5,
+ "subs_min": 0.35,
+ "subs_cortes": {},
+ "subs_sin": { "10": ["bomberados"], "11": ["mándaselo"] },
+ "subs_fundido": 0.04,
+ "supermuestreo": 1,
+ "calidad": { "crf": 18, "maxrate": "10M", "bufsize": "20M" },
+ "mezcla": { "sfx": 0.9, "ganancia": 0.8, "limite": 0.785 },
+ "cues": {
+  "sale": ["Sale", 1, 1], "primero": ["primero", 1, 1], "deja": ["deja", 1, 1], "victima": ["víctima", 1, 1], "dentro": ["dentro", 1, 1],
+  "ha": ["Ha", 1, 2], "rescatado": ["rescatado", 1, 2], "colchon": ["colchón", 1, 2],
+  "el3": ["El", 1, 3], "maniqui": ["maniquí", 1, 3], "siempre": ["siempre", 1, 3], "estaba": ["estaba", 1, 3], "esquina": ["esquina", 1, 3], "hoy": ["Hoy", 1, 3], "hoyno": ["no", 1, 3],
+  "no4": ["No", 1, 4], "buscar": ["buscar", 1, 4], "se4": ["se", 1, 4], "sitio4": ["sitio", 1, 4],
+  "ytu": ["Y", 1, 5], "tu5": ["tú", 1, 5], "test": ["test", 1, 5], "mismos2": ["mismos", 2, 5], "temas": ["temas", 1, 5], "misma": ["misma", 1, 5], "rutina": ["rutina", 1, 5], "y5": ["y", 2, 5], "crees": ["crees", 1, 5], "preparado": ["preparado", 1, 5],
+  "no6": ["No", 1, 6], "conformes": ["conformes", 1, 6], "ponte": ["ponte", 1, 6], "prueba": ["prueba", 1, 6],
+  "en7": ["En", 1, 7], "bomb7": ["Bomberados", 1, 7], "practicas": ["practicas", 1, 7], "solo7": ["solo", 1, 7], "retas": ["retas", 1, 7], "otro": ["otro", 1, 7], "opositor": ["opositor", 1, 7], "o7": ["o", 1, 7], "compites": ["compites", 1, 7], "contra": ["contra", 1, 7], "cinco": ["cinco", 1, 7], "mas": ["más", 1, 7],
+  "ahi": ["Ahí", 1, 8], "descubres": ["descubres", 1, 8], "dominas": ["dominas", 1, 8], "y8": ["y", 1, 8], "donde": ["dónde", 1, 8], "solo8": ["solo", 1, 8], "sabias": ["sabías", 1, 8], "sitio8": ["sitio", 1, 8],
+  "aquien": ["A", 1, 9], "retarias": ["retarías", 1, 9], "comenta": ["Comenta", 1, 9],
+  "marca": ["Bomberados", 1, 10], "que10": ["Que", 1, 10], "estudiar": ["estudiar", 1, 10], "adiccion": ["adicción", 1, 10], "por10": ["Por", 1, 10], "precio": ["11,90", 1, 10], "mes": ["mes", 1, 10],
+  "mandaselo": ["Mándaselo", 1, 11], "quien11": ["quien", 1, 11], "sabe": ["sabe", 1, 11], "todo": ["todo", 1, 11]
+ }
+}

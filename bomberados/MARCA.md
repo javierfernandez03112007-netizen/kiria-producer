@@ -19,6 +19,7 @@ Cada vídeo vive en `projects/bomberados_<nombre>/` (mismo esquema que siempre: 
   390 €/semestre y 660 €/año, sin matrícula ni permanencia). CONFIRMAR con Adrián antes de seguir diciéndolo en los vídeos.
 - **Qué se vende al final de cada vídeo (Javi, 27 dic)**: Bomberados, no el temario de Élite, desde el siguiente al del PTT. Precio de las
   fichas de Adrián: **11,90 €/mes**; su frase: «Que estudiar para bombero deje de ser una obligación y se convierta en tu mayor adicción».
+- **Reparto (Javi, 28 dic)**: de las fichas de Adrián, uno de temario y uno de publicidad de Bomberados, alternando (lista y orden en `MEMORIA_BOMBERADOS.md`).
 - Funciones conocidas: ruleta con los temarios; test; partidas en directo o en diferido contra otros opositores
   y contra una IA; una IA que, para una pregunta fallada, dice en qué manual y página está, la define y la compara
   con preguntas parecidas; **prueba gratis de 5 días**.
