@@ -166,7 +166,7 @@ class Subs:
         lh = self.size * 1.18
         for r, (row, rw) in enumerate(rows):
             x = (self.W - rw) / 2
-            y = self.ys.get(row[0][0].get("_li"), self.y) + r * lh
+            y = (self.ys.get(row[0][0].get("_li"), self.y) if row else self.y) + r * lh
             for k, (w, wid, ew) in enumerate(row):
                 if k:
                     x += sp
