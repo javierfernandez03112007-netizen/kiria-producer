@@ -4,6 +4,7 @@ No es inteligencia artificial ni «adivinar»: cada píxel sabe dónde estaba y 
 import ctypes, json, os, struct, subprocess, zlib
 import cv2, numpy as np
 from functools import lru_cache
+from engine.revelado import mayor
 _D = os.path.dirname(os.path.abspath(__file__)); _so = os.path.join('/tmp', 'intermedios_%d.so' % int(os.path.getmtime(_D + '/intermedios.c')))
 if not os.path.exists(_so): subprocess.run(['gcc', '-O3', '-march=native', '-ffast-math', '-shared', '-fPIC', '-o', _so + '.%d' % os.getpid(), _D + '/intermedios.c', '-lm'], check=True); os.replace(_so + '.%d' % os.getpid(), _so)
 _C = ctypes.CDLL(_so); _p = lambda a: a.ctypes.data_as(ctypes.c_void_p)
@@ -25,7 +26,7 @@ def log(x): return np.clip((np.log2(np.maximum(x, 0) + 1 / 256) + 8) / 16, 0, 1)
 
 def _luces(z, v, c):
     """Los materiales que suman luz (ojos, bombillas, resplandores) dan una distancia falsa, demasiado cerca. Donde hay luz fuerte, la distancia pasa a ser la de lo que tiene alrededor y se mueve igual."""
-    h, w = z.shape; m = cv2.dilate((c.max(-1) > .587).astype(np.uint8), np.ones((41, 41), np.uint8)); y, x = np.nonzero(m)          # .587 en logaritmo = 2,6 en luz lineal
+    h, w = z.shape; m = cv2.dilate((mayor(c) > .587).astype(np.uint8), np.ones((41, 41), np.uint8)); y, x = np.nonzero(m)          # .587 en logaritmo = 2,6 en luz lineal
     if not len(y): return z
     n = len(y); Zs = np.full((24, n), np.nan, np.float32); a, b = v[0][y, x], v[1][y, x]; tol = 1.2 + .06 * np.hypot(a, b)
     for i, (r, g) in enumerate((r, g) for r in (18, 32, 50) for g in range(8)):
@@ -87,21 +88,24 @@ class Toma:
                 if f in P: c, k = P[f]
                 elif f == t: c, k = E, np.ones(E.shape[:2], np.float32)
                 else: r = s.lleva(f, t); c, k = r[0], cv2.blur(cv2.erode(r[1], np.ones((3, 3), np.uint8)), (5, 5)) * _cede(r[2], Z) * _cede(Z, r[2])
-                d = np.abs(cv2.blur(c, (5, 5)) - e5).max(-1); w = (np.exp(-.5 * ((f - t) / (.9 * g)) ** 2) * k * np.exp(-(d / .014) ** 2))[..., None].astype(np.float32); num = num + c * w; den = den + w
+                d = mayor(cv2.blur(c, (5, 5)) - e5, True); w = (np.exp(-.5 * ((f - t) / (.9 * g)) ** 2) * k * np.exp(-(d / .014) ** 2))[..., None].astype(np.float32); num = num + c * w; den = den + w
             E = num / den
         return (E, V, Z) if vel else E
-    def final(s, t, obturador=.5, paso=2., tope=13):
+    def final(s, t, obturador=.5, paso=2., tope=26):
         """Fotograma terminado (luz lineal RGB) con el desenfoque de una cámara: la imagen ya limpia del instante t se lleva a varios momentos mientras el obturador está abierto, y se hace la media."""
         E, v, z = s.foto(t, 2, True); m = np.hypot(v[0], v[1]); largo = float(np.percentile(m, 99.7)) * obturador; K = int(min(tope, max(1, np.ceil(largo / paso))))
         if K == 1: return lineal(E)
         h, w = m.shape; X = 0; E, z = np.ascontiguousarray(E, np.float32), np.ascontiguousarray(z, np.float32); v = np.ascontiguousarray(v, np.float32); bx, by, zb = (np.empty((h, w), np.float32) for _ in range(3)); ok = np.empty((h, w), np.uint8); c = np.empty_like(E)
+        une = largo / K > paso * .55; vv = np.ascontiguousarray(np.stack([v[0] * m, v[1] * m, m], -1), np.float32); q = np.empty_like(vv); Q = 0
         for k in range(K):
             D = v * np.float32(obturador * ((k + .5) / K - .5))
-            if K % 2 and k == K // 2: X = X + lineal(E); continue
+            if K % 2 and k == K // 2: X = X + lineal(E); Q = Q + vv; continue
             _C.lleva(_p(D[0].copy()), _p(D[1].copy()), _p(z), w, h, ctypes.c_float(6.), _p(bx), _p(by), _p(zb), _p(ok)); _C.toma(_p(E), w, h, 3, _p(bx), _p(by), _p(c)); X = X + lineal(c)
+            if une: _C.toma(_p(vv), w, h, 3, _p(bx), _p(by), _p(q)); Q = Q + q
         X = X / K
-        if largo / K > paso * 1.05:                          # lo que queda entre instante e instante se une en la dirección del movimiento
-            x, y = np.meshgrid(np.arange(w, dtype=np.float32), np.arange(h, dtype=np.float32)); v = np.stack([cv2.blur(q, (9, 9)) for q in v]) * obturador / K; X = sum(cv2.remap(X, x + v[0] * j, y + v[1] * j, cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE) for j in (-.4, -.2, 0, .2, .4)) / 5
+        if une:                          # entre instante e instante se une en la dirección de lo que HA PASADO por ese píxel (con la de lo que hay ahora, alrededor de lo rápido quedaban ecos en escalera)
+            x, y = np.meshgrid(np.arange(w, dtype=np.float32), np.arange(h, dtype=np.float32)); Q = cv2.blur(Q, (7, 7)); u = Q[..., :2] / np.maximum(Q[..., 2:], 1e-3) * np.float32(obturador / K)
+            X = sum(cv2.remap(X, x + u[..., 0] * j, y + u[..., 1] * j, cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE) for j in (-.75, -.5, -.25, 0, .25, .5, .75)) / 7
         return X.astype(np.float32)
     def falta(s, a, b):
         """Desacuerdo (0–1, en pantalla) entre lo que dicen los dos dibujados a y b del instante de en medio; alto = hay que dibujarlo."""

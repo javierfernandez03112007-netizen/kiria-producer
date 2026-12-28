@@ -54,6 +54,10 @@ Reglas que ha costado descubrir:
 - **Dos piezas en el mismo plano parpadean** (las esquinas de las cajas de la tienda salían verdes o negras según el fotograma): separarlas unos milímetros. En una foto suelta no se nota: mirar 5 fotogramas seguidos.
 - **Una tanda en marcha usa el código que cargó al empezar.** Si se cambia la escena a medias: cortar `dibuja.py` (la cola la relanza sola) y borrar SOLO los fotogramas afectados, por número. Nunca la carpeta entera: el 28-12 una
   orden así se ejecutó horas después, con la escena ya terminada, y se llevó 169 fotogramas (20 min).
+- **Lo rápido, sin escaleras (28-12):** el desenfoque une los instantes en la dirección de lo que HA PASADO por cada píxel; antes, alrededor de lo que iba deprisa quedaban ecos y puntitos. Y `engine/intermedios.c` y `engine/revelado.c`
+  hacen en C lo que tardaba con numpy: 1 fotograma terminado, de 12 s a 2,8 s, con el mismo resultado.
+- **Buscar bordes rotos sin mirar los 1.700 fotogramas:** `engine/dientes.py out/partes` (o el vídeo) da los fotogramas con un trozo mucho más «rizado» que en el de antes y el de después, y una hoja con los peores. Los que salen rotos por
+  construidos (láminas finas que salen del plano) se piden a la cola; los demás son desenfoque.
 - **Vista rápida:** un `.pel` ya trae el color; reducirlo y revelarlo tarda 0,2 s. Hoja de 24 fotogramas por escena antes de montar.
 - **Qué dibujar de más** (`pide()` del piloto): con hueco de 4, todo lo que falle; con hueco de 2, solo lo que va deprisa. Una luz que se enciende no hace falta: queda a medio encender un fotograma, que es natural.
 
