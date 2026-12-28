@@ -24,6 +24,7 @@ for i in range(n):
 cuts.append(len(x))
 words = []
 for a, b in zip(cuts[:-1], cuts[1:]):
+    if b - a < .3 * SR: continue          # un trocito de silencio al final hace fallar al modelo
     s = rec.create_stream(); s.accept_waveform(SR, x[a:b]); rec.decode_stream(s)
     r = s.result
     toks, ts = list(r.tokens), list(r.timestamps)
