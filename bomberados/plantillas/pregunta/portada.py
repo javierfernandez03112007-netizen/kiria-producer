@@ -4,7 +4,8 @@ Uso: python3 bomberados/plantillas/pregunta/portada.py projects/<p>   (necesita 
 Textos en pregunta.json → "portada": {"titulo": "...", "etiqueta": "...", "desfase": 1.3}; fotograma: «desfase» s (1,3 por defecto)
 después de que salgan las opciones.
 Opcionales en "portada": "baja" (px que baja el rótulo entero; con 40 no toca el borde de la cuadrícula), "tam" (tamaño del titular, 118)
-y "oscurecer" (true, o de 0 a 1 para oscurecer menos el fondo)."""
+"oscurecer" (true, o de 0 a 1 para oscurecer menos el fondo), "foto" (imagen de 1080 × 1920 hecha aparte, con ruta desde el proyecto, en
+vez de un fotograma: para dejar sitio al titular sin tapar una cara) y "etiqueta": "" (sin la pastilla de arriba)."""
 import json
 import os
 import sys
@@ -29,8 +30,14 @@ def at(spec):
     return hits[k - 1]["start"] - 0.03
 
 
-fi = int(round((P["t"] if "t" in P else at(Q["cues"]["opciones"]) + P.get("desfase", 1.3)) * 60))   # «t»: segundo exacto; si no, «desfase» tras las opciones
-im = Image.open(os.path.join(PROJ, "out", "frames", f"f{fi:05d}.jpg")).convert("RGB")
+if P.get("foto"):
+    fi = P["foto"]
+    im = Image.open(os.path.join(PROJ, P["foto"])).convert("RGB")
+    if im.size != (1080, 1920):
+        im = im.resize((1080, 1920), Image.LANCZOS)
+else:
+    fi = int(round((P["t"] if "t" in P else at(Q["cues"]["opciones"]) + P.get("desfase", 1.3)) * 60))   # «t»: segundo exacto; si no, «desfase» tras las opciones
+    im = Image.open(os.path.join(PROJ, "out", "frames", f"f{fi:05d}.jpg")).convert("RGB")
 W = im.width
 
 
@@ -56,8 +63,9 @@ f = ImageFont.truetype(IMPACT, 46)
 lab = P.get("etiqueta", "PREGUNTA DE EXAMEN OFICIAL")
 lw = d.textlength(lab, font=f)
 B = P.get("baja", 0)
-d.rounded_rectangle(((W - lw) / 2 - 28, 236 + B, (W + lw) / 2 + 28, 300 + B), radius=32, fill="#FF5A4E")
-d.text(((W - lw) / 2, 242 + B), lab, font=f, fill="#FFFFFF")
+if lab:
+    d.rounded_rectangle(((W - lw) / 2 - 28, 236 + B, (W + lw) / 2 + 28, 300 + B), radius=32, fill="#FF5A4E")
+    d.text(((W - lw) / 2, 242 + B), lab, font=f, fill="#FFFFFF")
 centered(d, 306 + B, P.get("titulo", "¿LA SABES?"), P.get("tam", 118), "#F2B233")
 os.makedirs(os.path.join(PROJ, "out"), exist_ok=True)
 im.save(os.path.join(PROJ, "out", "portada.jpg"), quality=94)
