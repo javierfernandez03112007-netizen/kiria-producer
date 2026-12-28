@@ -1228,6 +1228,11 @@ Serie animada para TikTok e Instagram: un mar gigante que crece con los seguidor
 - Miniatura del episodio 001: «10 SEGUIDORES = 1 BARCO», el barco huyendo de la Niebla (`web/laminas.sh`, `miniatura_episodio_001`; la parte 3:4 del centro es la que se ve en el perfil).
 
 ## Próximas ideas
+- **28-12-2026 · siguiente vídeo, EN INGLÉS, «desmontando algo»** (Javi: «explicar algo en inglés despacio pero que sea de desarmar cosas o de ir juntando poco a poco como
+  si se montara con un lego»). Propuesto **«La pieza más cara»** (`projects/despiece_movil/`: guion, plan y fuentes): en un móvil barato la memoria cuesta ya más que todas las demás
+  piezas juntas (54 %, hace un año 20 %) porque se la queda la IA; final útil: batería nueva antes que móvil nuevo. Otras ofrecidas: el ordenador cuántico que es casi todo nevera ·
+  la articulación del robot con un engranaje que se dobla · la batería (la lámina que separa tu bolsillo de un incendio) · los auriculares («no es silencio, es un segundo ruido»).
+  Falta que elija y mande la voz.
 - **27-12-2026 · «El peluche» HECHO Y ENTREGADO, EN INGLÉS** (caso 2; `projects/peluche/`, 58,8 s): un panda de peluche con IA dice, con su cita real, dónde están los cuchillos. Una sola toma, diez escenas, dos voces (Toby
   narra, Timothy Pemberton es el peluche; las genera Javi), música y efectos propios, dentro de la imagen solo «18+» y «3». 👤 Javi: **«No gastes nada»** → se dibujó en la propia sesión, sin máquinas ni servicios: 1.027
   fotogramas dibujados de 1.764 y el resto construidos con el movimiento exacto (`engine/ACABADO.md`, «Dibujar rápido y gratis»): ≈ 4 h de dibujo y 40 min de montaje, en vez de 14 h. Se rehace un trozo borrando su
