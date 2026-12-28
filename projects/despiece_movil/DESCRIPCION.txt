@@ -1,0 +1,39 @@
+In a cheap phone, one piece now costs more than all the others put together. And it's not the screen. 📱💰
+
+It's the memory: a chip the size of a fingernail.
+
+📊 A year ago it was about 20% of what the parts of a low-end phone cost. Today it's 54% (Counterpoint, Q3 2026). Screen, cameras, processor, battery and everything else share the other 46%.
+🔬 Inside: very thin silicon chips, stacked. Each one holds billions of cells. Picture tiny buckets: full = 1, empty = 0. That's how your photos are written.
+🤖 Why it jumped: AI data centers. According to IDC, about half of the memory available is already tied up in multi-year contracts and AI orders. One NVIDIA Vera Rubin NVL72 rack takes up to 54 TB of LPDDR5X, the same kind of memory phones use. At 8 GB per phone, that's more than 6,000 phones.
+📅 When does it ease? IDC doesn't expect it before the second half of 2028.
+🔋 So before you buy a new phone: if yours still gets updates, a new battery costs a fraction of the price and can give it another year or two.
+
+👇 Send this to someone who's about to buy one.
+
+📚 Sources: Counterpoint Research (Q3 2026) · DIGITIMES (Nov 16, 2026) · IDC · NVIDIA · Which?
+🎬 3D animation made with AI, with an AI voice. The phone is our own design, not a real model. Simplified: the buckets stand for memory cells, the picture uses one bucket per dot, and the scale weighs cost, not grams. The 6,000 phones are our own math, rounded down. In phones over $600, memory is around 43% of the cost of the parts.
+
+#tech #smartphone #phone #memory #ai #howitworks #engineering #technology #didyouknow #kiriaai
+
+
+———— SHORT VERSION (TikTok) ————
+
+In a cheap phone, one piece now costs more than all the others put together. And it's not the screen. 📱💰
+
+It's the memory: 20% of the cost of the parts a year ago, 54% today. AI data centers are swallowing it, and relief isn't expected before late 2028. A new battery is a lot cheaper than a new phone. 🔋
+
+👇 Send this to someone who's about to buy one.
+📚 Counterpoint (Q3 2026), IDC, NVIDIA. 🎬 3D animation made with AI; the phone is our own design.
+
+#tech #smartphone #ai #howitworks #didyouknow
+
+
+———— NOTAS DE ENTREGA (para Javi) ————
+
+- Vídeo: out/despiece.mp4 (56,4 s, 1080 × 1920, 30 fps), en inglés. Voz de ElevenLabs que mandó Javi: Danny.
+- Una sola toma: el móvil revienta en el primer fotograma y acaba reventando otra vez (bucle).
+- Dentro de la imagen solo hay números (20 %, 2025, 54 %, 2026, 6,000, 2027, 2028) y «MEMORY» grabado en el chip: para la versión en español basta con la voz y los subtítulos.
+- Al subirlo, activar la etiqueta «hecho con IA» de Instagram y TikTok.
+- «Cheap» es importante: en los móviles caros la memoria no llega a costar más que todo lo demás junto.
+- El vídeo señala al sector de la IA, que incluye a Anthropic, la empresa que hace a Claude.
+- Todo es 3D, música y efectos propios. Las fotos que entran en el chip son de vídeos nuestros. Sin marcas ni precios.

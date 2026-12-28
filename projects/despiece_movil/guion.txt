@@ -1,25 +1,25 @@
-LA PIEZA MÁS CARA (kiria.ai · PROPUESTA del 28-12-2026, falta que Javi elija y mande la voz)
+LA PIEZA MÁS CARA (kiria.ai · 28-12-2026 · aprobado: Javi mandó la voz, «Danny», y se hizo ese mismo día)
 
 Encargo de Javi (28-12): «Vamos a hacer ahora otro, tecnológico así como seguimos, pero vamos a hacerlo desmontando algo por dentro, es decir
 explicar algo en inglés despacio pero que sea de desarmar cosas o de ir juntando poco a poco como si se montara con un lego».
 
-IDIOMA: inglés. Voz: Toby, velocidad 0,9. Texto exacto en voz/en.txt. Dentro de la imagen, solo números (vale también para la versión en español).
+IDIOMA: inglés. Voz: Danny (ElevenLabs, la eligió Javi). 56,4 s con pausas; reloj en blender/plan.py. Texto exacto en voz/en.txt. Dentro de la imagen, solo números (vale también para la versión en español).
 
 POR QUÉ ESTE TEMA: toca el bolsillo del que mira, es de ahora mismo, rompe una creencia (lo caro no es la pantalla ni la cámara ni el procesador) y
 acaba con un consejo útil. Y se desmonta de verdad tres veces: el móvil, la memoria y miles de móviles que, pieza a pieza, montan un armario de IA.
 
-PLAN (una sola toma; CLAVE / relleno · lo nunca visto):
- 1. «One of these pieces…»        CLAVE   fotograma 0: el móvil ya está reventado en el aire, cuarenta piezas quietas como joyas, y la cámara vuela entre ellas.
- 2. «And this is a cheap phone»   relleno las piezas se separan más; la memoria pasa rozando la cámara y nadie avisa de que es ella.
- 3. «Not the screen…»             CLAVE   la pantalla se abre en sus láminas, la cámara en sus lentes, el procesador enseña su ciudad de silicio; cada una se aparta con un chasquido.
- 4. «It's this one…»              CLAVE   balanza: en un plato, el móvil entero en piezas; en el otro, el chip. Y gana el chip.
- 5. «Every app, every photo…»     CLAVE   fotos y aplicaciones caen dentro del chip como agua por un desagüe.
- 6. «Take it apart…»              CLAVE   se levanta la tapa: escalera de láminas de silicio con hilos de oro que se separan una a una.
- 7. «billions of tiny buckets»    CLAVE   campo de vasitos de cristal hasta el horizonte; unos se llenan de luz y otros no; la cámara sube y, juntos, dibujan una foto.
- 8. «A year ago… Today…»          CLAVE   un móvil hecho de bloques: uno de cada cinco es dorado; los dorados crecen hasta pasar de la mitad (20 → 54).
- 9. «Why? AI is swallowing it»    CLAVE   un suelo de móviles hasta el horizonte se abre a la vez; de cada uno salta su memoria.
-10. «One AI cabinet…»             CLAVE   las memorias vuelan y encajan como un lego hasta levantar un armario de IA, que se enciende.
-11. «no relief until 2028»        relleno detrás aparece un pasillo de armarios iguales hasta donde llega la vista.
-12. «give yours a new battery»    CLAVE   todo al revés: las piezas del móvil vuelven y encajan una a una al ritmo; sale la batería hinchada y gastada y entra una nueva.
-13. «Send this to someone…»       relleno el móvil montado gira y se enciende… y revienta: es el fotograma 0 (bucle).
+LO QUE SE HIZO (una sola toma; segundos del vídeo):
+ 0,0  «One of these pieces…»        el móvil ya está reventado en el aire y la cámara vuela entre las piezas; una franja de luz de oro las recorre; al decir «put together» encajan todas.
+ 4,4  «And this is a cheap phone»   el móvil de pie; le cae una etiqueta con un solo $ encendido de tres.
+ 7,0  «Not the screen…»             la pantalla se abre en sus láminas, la cámara en sus lentes, el procesador enseña su silicio; cada una sale despedida.
+11,1  «It's this one…»              todo se va menos un chip, que se posa en la uña de un dedo.
+15,5  «Every app, every photo…»     un remolino de iconos y fotos entra en el chip.
+20,4  «Take it apart…»              salta la tapa y ocho láminas de silicio se levantan como hojas de papel.
+25,3  «billions of tiny buckets»    un campo de cubos hasta el horizonte: uno se llena de luz, otro se vuelca; de ellos salen un 1 y un 0; la cámara sube y los cubos dibujan un panda.
+31,7  «A year ago… Today…»          el panda es la foto de un móvil que está en una balanza; en el otro plato, el chip: 2025 → 20 %; 2026 → el plato cae de golpe y marca 54.
+37,5  «Why? AI is swallowing it»    una luz fría aspira el chip.
+38,4  «One AI cabinet…»             6.000 móviles se abren en ola; sus chips hacen un río de oro que rodea el armario y las bandejas encajan una a una, como un lego; los móviles encienden «6,000».
+45,9  «no relief until late 2028»   caen más armarios y sus luces cuentan 2026, 2027, 2028.
+49,7  «give yours a new battery»    llega un móvil caro y el nuestro lo echa; se abre como un libro, salta la batería hinchada y entra una nueva.
+54,2  «Send this to someone…»       sale un avión de papel de la pantalla… y el móvil revienta: es el fotograma 0 (bucle).
 Sin marcas, sin logotipos y sin precios concretos.

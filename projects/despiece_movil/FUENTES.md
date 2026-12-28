@@ -14,3 +14,9 @@ La red del entorno no abre estas páginas enteras: las cifras salen de los extra
 | «give yours a new battery» | Cambiarla cuesta una fracción de un móvil nuevo y puede alargarle la vida uno o dos años; compensa si aún va a tener actualizaciones | which.co.uk (cuándo cambiar la batería) · t-mobile.com/dialed-in (reparar o cambiar) |
 
 A propósito, el guion no dice: que la IA se quede con «toda» la memoria, el famoso «70 % de todos los chips de memoria» (es de la memoria de gama alta), marcas ni precios.
+
+## Cómo se rehace
+1. `texturas.py` (placa, grabados, baterías, pantallas), `fotos.py` (las 16 fotos ya están en `assets/fotos/`), `dibujo.py` (el panda en puntos, sale de la portada de «El peluche») y `texturas_centro.py` → `out/tex/`.
+2. `cola.py` dibuja con Blender los fotogramas de `out/pel/cola.txt` (uno de cada cuatro) y `piloto.py` pide los que hagan falta y monta (`compose_despiece.py --pel`). `blender/ancha.py` saca de la última imagen de los cubos la pantalla del móvil de la balanza.
+3. `sonido/musica.py` → `out/musica.wav`; `sonido/sonido.py` → `out/sonido.wav`; `sonido/comprueba_voz.py` mide si se entiende la voz.
+4. `blender/portada3d.py` y `portada.py` → portada y miniatura. `comprobar.py` antes de entregar.
