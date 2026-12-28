@@ -59,7 +59,7 @@ export function makeRotulos(h) {
   function gancho(t) {
     const fin = T.end - 0.30, otra = t > fin, a = otra ? sm(fin, fin + 0.06, t) : 1 - sm(T.quitado - 0.10, T.quitado + 0.06, t), q = a > 0.005 && ancla('cajaA', t); if (!q) return; const m = ppm('cajaA', t), px = 80, w = ancho('CORTAN LA LUZ', px) + px * 0.8;
     capsula(Math.min(940 - w / 2, q.x), q.y - 0.62 * m - 40, 'CORTAN LA LUZ', { a, px, col: BLANCO, e: (otra ? golpe(t, fin, 0.24) : 1) * (1 + toque(t, T.cortan, 0.07)), pico: { x: Math.min(q.x, 880), y: q.y - 0.36 * m, base: px * 0.3 } });
-    const t0 = T.revientan - 0.03, b = win(t, t0, T.neutro - 0.12, 0.05, 0.10); if (b <= 0.005) return; const u = t - t0, A = Math.exp(-u * 6), s = '¡REVIENTAN!', p2 = 178, x = 540 + 16 * A * Math.sin(u * 90), y = 640 + 12 * A * Math.sin(u * 117 + 1); reg(s, x, y, ancho(s, p2) + 60, p2 * 0.86);
+    const t0 = T.revientan - 0.03, b = win(t, t0, T.quitado + 0.02, 0.05, 0.10); if (b <= 0.005) return; const u = t - t0, A = Math.exp(-u * 6), s = '¡REVIENTAN!', p2 = 178, x = 540 + 16 * A * Math.sin(u * 90), y = 640 + 12 * A * Math.sin(u * 117 + 1); reg(s, x, y, ancho(s, p2) + 60, p2 * 0.86);
     pinta(x, y, golpe(t, t0, 0.24, 1.5) * (1 + toque(t, T.bombillas, 0.06)), b, () => { const z = p2 * 0.35; g.font = `400 ${p2}px Bebas`; g.textAlign = 'center'; g.lineJoin = 'round'; sombra(26, 10, 'rgba(0,0,0,0.6)'); g.strokeStyle = NEGRO; g.lineWidth = 34; g.strokeText(s, 0, z); nada(); g.strokeStyle = '#fff'; g.lineWidth = 9; g.strokeText(s, 0, z); g.fillStyle = grad(-z, z, '#FF8A6B', '#FF4B3E', '#E0231B'); g.fillText(s, 0, z); }, -0.035);
   }
   // ---------------------------------------------------------------- 2 · lo que tiene en la mano: el NEUTRO. Y lo ha quitado el primero
@@ -116,7 +116,7 @@ export function makeRotulos(h) {
   }
   // ---------------------------------------------------------------- 10 · ¡mándaselo!: el avión de papel acompaña a la chispa que vuelve a la primera casa
   function manda(t) {
-    const t0 = T.mandaselo - 0.02, t1 = TB.tirada - 0.02, a = win(t, t0, t1, 0.06, 0.16); if (a <= 0.005) return; const px = 150, s = '¡MÁNDASELO!', y = 1500, x = 480, v = e3(pr(t, t0 + 0.05, 0.5)), des = pr(t, T.contigo + 0.02, t1 - T.contigo - 0.02), ax = mx(806, 868, eO(v)) + 10 * v * Math.sin((t - t0) * 7) - 900 * des ** 2, ay = y - mx(70, 118, eO(v)) + 9 * v * Math.sin((t - t0) * 5) - 560 * des ** 1.6, gi = mx(-0.25, -0.32, v) - 2.3 * sm(0, 0.35, des) + 0.05 * Math.sin((t - t0) * 6);
+    const t0 = T.mandaselo - 0.02, t1 = TB.tirada - 0.02, a = win(t, t0, t1, 0.06, 0.16); if (a <= 0.005) return; const px = 150, s = '¡MÁNDASELO!', y = 1455, x = 480, v = e3(pr(t, t0 + 0.05, 0.5)), des = pr(t, T.contigo + 0.02, t1 - T.contigo - 0.02), ax = mx(806, 868, eO(v)) + 10 * v * Math.sin((t - t0) * 7) - 900 * des ** 2, ay = y - mx(70, 118, eO(v)) + 9 * v * Math.sin((t - t0) * 5) - 560 * des ** 1.6, gi = mx(-0.25, -0.32, v) - 2.3 * sm(0, 0.35, des) + 0.05 * Math.sin((t - t0) * 6);
     capsula(x, y, s, { n: 'mándaselo', a, px, col: ORO, lleno: true, alto: 1.22, aire: 0.7, e: golpe(t, t0) * (1 + toque(t, T.contigo, 0.07)) }); if (v > 0.02) { reg('avión', ax, ay, 140, 130); pinta(ax, ay, 1.45 * sm(0, 0.3, v) * (1 - 0.55 * des), a, () => avion(1), gi); }
   }
 

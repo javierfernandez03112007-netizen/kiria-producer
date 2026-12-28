@@ -655,12 +655,13 @@ def sfx_track(path):
     # el lema: un toque
     x = suma(campana(76, 1.2, 0.35), pan(campana(79, 1.2, 0.35), -0.4) * 0.8, pan(campana(88, 1.0, 0.25), 0.4) * 0.5)
     put(campo(x, 1, 0.3), TB.lema, -22.5, "tono", "la app para opositar: toque", fo=0.4)
-    # el neón del precio amaga: el tic del cebador y un zumbido corto, cada vez un poco más fuerte
+    # el precio se ceba: en cada cifra, el tic del cebador, un zumbido corto y una nota; suben de una en una hasta el golpe
     for i, (t0, _) in enumerate(ESC["amagos"]):
         t = seg(0.34)
         g = np.where(t < 0.05, 1.0, np.where(t < 0.09, 0.12, np.where(t < 0.15, 0.75, np.where(t < 0.20, 0.08, 0.5 * np.exp(-(t - 0.20) / 0.05)))))
         x = filtra(r.standard_normal(len(t)), 2000, 9500, 1) * np.abs(np.sin(PI2 * 100 * t)) ** 3 * g + np.tanh(3 * np.sin(PI2 * 200 * t) + 2 * np.sin(PI2 * 600 * t + 1)) * g * 0.35
-        put(campo(pan(x, -0.3 + 0.3 * i), 1, 0.2), t0, -32 + 2.0 * i, "tono", "el neón del precio amaga" if i == 0 else None)
+        x = suma(x, 1.1 * campana((74, 76, 79, 81, 83, 86)[i % 6], 0.34, 0.12, 0.4))
+        put(campo(pan(x, -0.5 + 0.2 * i), 1, 0.2), t0, -31 + 1.0 * i, "tono", "las cifras del precio prenden de una en una" if i == 0 else None)
     # sube hacia el precio
     a, b = max(T.adiccion - 0.35, TB.precio - 1.3), TB.precio
     d = b - a

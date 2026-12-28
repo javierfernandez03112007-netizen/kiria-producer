@@ -85,14 +85,17 @@ def chars_de(ws):
 
 class Subs:
     def __init__(self, lines, key=None, emoji=None, y=330, size=88, maxw=940, max_words=4, max_chars=21, W=1080, style='box', accent=None, stroke=7,
-                 face="black", colgantes=False, min_grupo=0.0, cortes=None, sin=None, fundido=0.12):
+                 face="black", colgantes=False, min_grupo=0.0, cortes=None, sin=None, fundido=0.12, ys=None, hasta=None):
         """style='box': palabra clave en recuadro de selección; style='accent': palabra clave en color (accent, BGR 0-1).
         face: letra de los subtítulos («black» = Inter Black; «impact» = Impact).
         colgantes=True: corta también tras «…» y no deja al final de un grupo una palabra suelta («y», «el», «por»…): pasa al siguiente.
         min_grupo: segundos que tiene que durar, como poco, lo que queda delante cuando se pasa una palabra al grupo siguiente (0 = no se mira).
         cortes: {frase: [palabras]}: en esa frase se corta justo detrás de esas palabras (y tras los signos), y en ningún sitio más.
         sin: {frase: [palabras]}: palabras que no se escriben (por ejemplo, la marca cuando ya la escribe un letrero de la escena).
-        fundido: lo que tarda en apagarse un grupo cuando el siguiente entra pegado. Con 0,12 la última palabra se iba antes de acabar de decirse: mejor 0,03–0,04."""
+        fundido: lo que tarda en apagarse un grupo cuando el siguiente entra pegado. Con 0,12 la última palabra se iba antes de acabar de decirse: mejor 0,03–0,04.
+        ys: {frase: y}: esa frase se escribe a otra altura (por ejemplo, justo debajo de un botón que ya dice su primera palabra).
+        hasta: {frase: segundo}: esa frase no se queda en pantalla más allá de ese instante."""
+        self.ys, hasta = ys or {}, hasta or {}
         self.fundido = fundido
         cortes, sin = cortes or {}, sin or {}
         self.size, self.y, self.maxw, self.W = size, y, maxw, W
@@ -138,6 +141,7 @@ class Subs:
         for i, c in enumerate(self.chunks):
             nxt = self.chunks[i + 1]["t0"] if i + 1 < len(self.chunks) else 1e9
             c["t1"] = min(nxt, c["words"][-1]["end"] + 0.7)
+            c["t1"] = min(c["t1"], hasta.get(c["words"][0]["_li"], 1e9))
             c["pegado"] = nxt - c["t1"] < 0.02
         self.sin = {id(w) for li, ln in enumerate(lines, 1) for c in self.chunks for w in c["words"] if w.get("_li") == li and norm(w["w"]) in sin.get(li, [])}
 
@@ -162,7 +166,7 @@ class Subs:
         lh = self.size * 1.18
         for r, (row, rw) in enumerate(rows):
             x = (self.W - rw) / 2
-            y = self.y + r * lh
+            y = self.ys.get(row[0][0].get("_li"), self.y) + r * lh
             for k, (w, wid, ew) in enumerate(row):
                 if k:
                     x += sp

@@ -227,7 +227,7 @@ export async function makeCaja(THREE, R, { scene, E, renderer, S, T, M, SIT, P }
   const K = {}, yAr = ARCON.alto + 0.110;                                                           // en el arcón, las cuchillas se hunden en la goma
   for (const [id, c] of [['A', SIT.CAJA_A], ['B', SIT.CAJA_B]]) {
     const g = new THREE.Group(), sx = -HO.abre[id]; g.position.x = c.x; for (const o of HOG.children) { const q = new THREE.Mesh(o.geometry, o.material); q.castShadow = o.castShadow; q.receiveShadow = true; q.renderOrder = o.renderOrder; g.add(q); }
-    const [eje, hoja] = puerta(sx); g.add(eje); G.add(g); const pz = {}; for (const n of ORDEN) { const q = PG[n].clone(true); q.matrixAutoUpdate = false; pz[n] = q; G.add(q); } K[id] = { c, g, pz, hoja };
+    const [eje, hoja] = puerta(sx); g.add(eje); G.add(g); eje.userData.abre = eje.rotation.y; const pz = {}; for (const n of ORDEN) { const q = PG[n].clone(true); q.matrixAutoUpdate = false; pz[n] = q; G.add(q); } K[id] = { c, g, pz, hoja, eje };
   }
   const uno = V(1, 1, 1);
   // al volver la luz, las cuatro piezas ya están puestas en la caja B (S.TB.puestas); en el arcón se quedan sus copias hasta que sale de cuadro, para que no se las vea desaparecer
@@ -250,7 +250,8 @@ export async function makeCaja(THREE, R, { scene, E, renderer, S, T, M, SIT, P }
   const vf = V(), mi = new THREE.Matrix4();
   function set(t, cam) {
     const x = cam ? cam.position.x : 0, U = uHo.uPu.value, cual = x < -2 ? 'A' : 'B'; ORDEN.forEach((n, i) => U.setComponent(i, 1 - S.fuera(cual, n, t)));
-    for (const id of ['A', 'B']) { const k = K[id], ve = id === 'A' ? x < 3 : x > -7; k.g.visible = ve; for (const n of ORDEN) { const q = ve && mPieza(id, n, t); k.pz[n].visible = !!q; if (q) { k.pz[n].matrix.copy(q.M); k.pz[n].matrixWorldNeedsUpdate = true; } } }
+    K.B.eje.rotation.y = t < T.y8 ? K.B.eje.userData.abre : 0;                                     // cuando se vuelve a ver (al subir hacia el letrero, con la luz ya dada), la caja B está cerrada: las piezas no pueden estar a la vez en el arcón y dentro
+    for (const id of ['A', 'B']) { const k = K[id], ve = id === 'A' ? x < 3 : x > -7; k.g.visible = ve; for (const n of ORDEN) { const q = ve && mPieza(id, n, t); k.pz[n].visible = !!q && !(id === 'B' && t >= T.y8 && q.donde === 'caja'); if (q) { k.pz[n].matrix.copy(q.M); k.pz[n].matrixWorldNeedsUpdate = true; } } }
     for (const n of ORDEN) uPi[n].uK.value = S.fuera(cual, n, t) > 0.5 ? 1 : 0.9;
     ARG.visible = x > 1; COPIA.visible = ARG.visible && t > S.TB.puestas && t < S.TB.casa - 0.5;
     // el foco del casco: en B, mientras se trabaja y mientras se enseña la caja; en A, más flojo (ese equipo va con prisa)

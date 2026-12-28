@@ -1,9 +1,9 @@
 INSTAGRAM
 💡 Abajo cortan la luz… y arriba revientan las bombillas. ¿Qué han hecho mal? Han quitado primero el neutro 👇
 
-⚡ Sin el neutro, a un piso de 230 voltios le pueden entrar hasta 400. Y es pregunta de examen.
+⚡ Sin el neutro, a un piso de 230 voltios le pueden entrar hasta 400.
 
-📌 Guárdatelo. Al desconectar la CGP:
+📌 Guárdatelo, que es pregunta de examen. Al desconectar la CGP:
 1️⃣ Primero, las fases: R, S y T
 2️⃣ El neutro (N), siempre el último
 👈 En la caja, el neutro va a la izquierda de las fases

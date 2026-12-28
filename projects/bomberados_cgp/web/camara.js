@@ -54,11 +54,11 @@ export function keysCamara(T, TB, S, V) {
   k(T.marca - 0.62, [11.50, 1.78, 7.46], 55, PR, 368, 970, 0.35);
   // 9 · vuelve la luz: sube con ella hasta el letrero
   k(T.marca - 0.20, [11.20, 3.10, 9.10], 57, [10.0, 6.4, -6], 540, 900);
-  k(T.marca + 0.62, [11.20, 14.60, 15.20], 58, LE, 540, 925);
-  k(T.estudiar, [11.00, 16.00, 15.60], 56, LE, 540, 915);
-  k(T.precio, [9.90, 16.80, 13.40], 55, LE, 540, 905);
-  k(TB.casa - 0.55, [9.18, 17.02, 12.52], 55, LE, 540, 905);
-  k(TB.casa, [9.10, 17.04, 12.46], 55, LE, 540, 905, 0.22);
+  k(T.marca + 0.62, [11.20, 14.60, 15.20], 59, LE, 512, 925);
+  k(T.estudiar, [11.00, 16.00, 15.60], 57, LE, 506, 915);
+  k(T.precio, [9.90, 16.80, 13.40], 57, LE, 502, 905);
+  k(TB.casa - 0.55, [9.18, 17.02, 12.52], 57, LE, 502, 905);
+  k(TB.casa, [9.10, 17.04, 12.46], 57, LE, 502, 905, 0.22);
   // 10 · y a casa, siguiendo la chispa por la guirnalda de la placita
   const vu = T.end - 0.72 - TB.casa;                                                             // lo que dura el vuelo de vuelta
   k(TB.casa + 0.38 * vu, [4.20, 12.60, 10.40], 60, [1.5, 9.8, -5], 560, 960);

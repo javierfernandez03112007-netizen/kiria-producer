@@ -23,6 +23,8 @@ export async function makeLetrero(THREE, R, { E, renderer, S, T, cam }) {
   const palabra = (ren, txt, w, sep, esp, id) => { const [y, h] = R_[ren], s = w / ancho(txt, sep, esp); let x = -w / 2, i = 0; for (const ch of txt) { if (ch === ' ') { x += esp * s; continue; } const q = GLIFOS[ch], co = ch === ',' ? 1.2 : 1, su = ch === ',' ? 0.20 * h : 0; LE.push({ e: escala(q.s, s * co, h * co, x, y + su), b: escala(q.b, s * co, h * co, x, y + su), id: id + (ren === 'marca' ? i : 0), ren }); i++; x += (q.w * co + sep) * s; } return s; };
   palabra('marca', 'BOMBERADOS', WL, 0.062, 0, 0); palabra('lema', 'LA APP PARA OPOSITAR A BOMBERO', WL - 0.10, 0.088, 0.19, 10); palabra('precio', '11,90 €', WL - 0.10, 0.072, 0.075, 11); palabra('mes', 'AL MES', 3.75, 0.10, 0.24, 12);
 
+  const CIF = LE.filter(l => l.ren === 'precio').map(l => { const xs = l.e.flat(2).map(p => p[0]); return [Math.min(...xs), Math.max(...xs)]; });            // de dónde a dónde va cada cifra del precio: se ceban de una en una (S.cifra)
+
   // ---------------------------------------------------------------- las distancias: a cuántos metros del borde de la letra está cada punto (+ dentro, − fuera) y de qué letra es (para la luz que cae en las lamas)
   const PX = 96, M0 = 0.35, tw = Math.round((W + 2 * M0) * PX), th = Math.round((H + 2 * M0) * PX), cv = new OffscreenCanvas(tw, th), c2 = cv.getContext('2d', { willReadFrequently: true });
   const MAPA = (() => {
@@ -42,14 +44,15 @@ export async function makeLetrero(THREE, R, { E, renderer, S, T, cam }) {
 
   // ---------------------------------------------------------------- el material de todo el letrero: la luz del cielo hecha a mano (más barata que el mapa de entorno) y la suya. aM = [luz, clase]
   //   clase 0 cajón (chapa oscura) · 1 cara abierta con sus tubos · 2 perfiles del andamio · 3 lamas · 4 cara llena (lema)
-  const U = { uL: { value: new Float32Array(N) }, tD: { value: MAPA.td }, tI: { value: MAPA.ti }, amb: { value: E.amb.clone().multiplyScalar(0.9) }, sd: { value: E.dir.clone() }, sc: { value: E.sol.color.clone().multiplyScalar(E.sol.intensity / Math.PI) }, uG: { value: 0 }, luzF: { value: v3(0, 0, 0) } };
+  const U = { uL: { value: new Float32Array(N) }, tD: { value: MAPA.td }, tI: { value: MAPA.ti }, amb: { value: E.amb.clone().multiplyScalar(0.9) }, sd: { value: E.dir.clone() }, sc: { value: E.sol.color.clone().multiplyScalar(E.sol.intensity / Math.PI) }, uG: { value: 0 }, uP: { value: new Float32Array(CIF.length) }, luzF: { value: v3(0, 0, 0) } };
   const mat = new THREE.ShaderMaterial({ uniforms: U, vertexShader: `attribute vec2 aM; varying vec3 q, n, w; varying vec2 m; void main(){ q = position; n = normal; m = aM; vec4 p = modelMatrix * vec4(position, 1.0); w = p.xyz; gl_Position = projectionMatrix * viewMatrix * p; }`,
-    fragmentShader: /* glsl */`varying vec3 q, n, w; varying vec2 m; uniform float uL[${N}]; uniform sampler2D tD, tI; uniform vec3 amb, sd, sc, luzF; uniform float uG;
+    fragmentShader: /* glsl */`varying vec3 q, n, w; varying vec2 m; uniform float uL[${N}], uP[${CIF.length}]; uniform sampler2D tD, tI; uniform vec3 amb, sd, sc, luzF; uniform float uG;
       float H(vec2 p){ p = fract(p * vec2(0.1031, 0.1030)); p += dot(p, p.yx + 33.33); return fract((p.x + p.y) * p.x); }
       float Nn(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(H(i), H(i + vec2(1, 0)), f.x), mix(H(i + vec2(0, 1)), H(i + vec2(1, 1)), f.x), f.y); }
       vec2 uv(vec2 p){ return (p + vec2(${(W / 2 + M0).toFixed(3)}, ${M0.toFixed(3)})) / vec2(${(tw / PX).toFixed(4)}, ${(th / PX).toFixed(4)}); }
       float dist(vec2 p){ return texture2D(tD, uv(p)).r; }
-      float luz(int i){ return uL[clamp(i, 0, ${N - 1})]; }
+      float cifra(float x){ ${CIF.slice(0, -1).map((c, i) => `if (x < ${((c[1] + CIF[i + 1][0]) / 2).toFixed(3)}) return uP[${i}];`).join(' ')} return uP[${CIF.length - 1}]; }
+      float luz(int i){ return i == 11 ? max(uL[11], cifra(q.x)) : uL[clamp(i, 0, ${N - 1})]; }
       vec3 color(float id, float y){ if (id < 9.5) { float k = clamp((y - ${R_.marca[0].toFixed(2)}) / ${R_.marca[1].toFixed(2)}, 0.0, 1.0); return mix(mix(vec3(1.0, 0.085, 0.004), vec3(1.0, 0.24, 0.010), smoothstep(0.0, 0.5, k)), vec3(1.0, 0.52, 0.055), smoothstep(0.4, 1.0, k)); } if (id < 10.5) return vec3(1.0, 0.93, 0.82); if (id < 11.5) return vec3(1.0, 0.76, 0.44); return vec3(1.0, 0.46, 0.035); }
       void main(){ vec3 N = normalize(n), V = normalize(cameraPosition - w); int id = int(m.x + 0.5); float cl_ = m.y; vec3 ir = amb * mix(vec3(0.42, 0.38, 0.35), vec3(1.0), 0.5 + 0.5 * N.y) + sc * max(dot(N, sd), 0.0), col = vec3(0.0);
         float mug = Nn(vec2(q.x * 3.1, q.y * 0.55)) * 0.6 + Nn(q.xy * 7.0) * 0.4;                                                                    // churretones y polvo de años a la intemperie
@@ -102,7 +105,7 @@ export async function makeLetrero(THREE, R, { E, renderer, S, T, cam }) {
   const ES = []; [[px0, py1], [px1, py1], [px0, py0], [px1, py0]].forEach(([x, y], j) => { const p = [X0 + x * 0.985 * EK, Y0 + y * EK, Z0 + 0.02], ch = []; for (let i = 0; i < 26; i++) { const r = n => h2(j * 37 + i * 1.31 + 700, n * 1.7), an = r(1) * 6.283, u = 1.2 + 5.2 * Math.pow(r(2), 1.2); ch.push({ ...vuelo(p, [Math.cos(an) * u * 0.8 - Math.sign(x) * 0.5, Math.sin(an) * u * 0.8 + 1.2, 0.3 + r(3) * 1.6], 0.9 + 1.2 * r(4), 0.55 + 0.75 * r(5), () => null), w: 0.010 + 0.008 * r(6), s: r(7), t0: 0.05 * r(8) + (i > 15 ? 0.16 + 0.1 * r(9) : 0) }); } ES.push({ p, ch, t: S.TB.precio + 0.02 + 0.035 * j, s: 11 + j * 3 }); });
   const cA = new THREE.Color();
   function set(t) {
-    const L = S.letrero(t), u = U.uL.value; for (let i = 0; i < 10; i++) u[i] = S.letra(i, t); u[10] = L.lema; u[11] = L.precio; u[12] = L.mes;
+    const L = S.letrero(t), u = U.uL.value; for (let i = 0; i < 10; i++) u[i] = S.letra(i, t); u[10] = L.lema; u[11] = L.precio; u[12] = L.mes; for (let i = 0; i < CIF.length; i++) U.uP.value[i] = S.cifra(i, t);
     const a = t - S.TB.precio; U.uG.value = a > 0 ? 1.1 * Math.exp(-a / 0.16) : 0; { const b = t - S.TB.lema - 0.35; U.luzF.value.x = a > 0 ? Math.floor(a / 0.11) / 3 : b > 0 ? Math.floor(b / 0.15) / 3 : 0; U.luzF.value.y = b > 0 ? mx(0.35, 0.80, cl(b / Math.max(0.1, S.TB.precio - S.TB.lema - 0.35))) * cl(b / 0.12) : 0; }
     const m = [...u].slice(0, 10).reduce((x, y) => x + y, 0) / 10; uA.k.value = Math.min(1, 0.30 * m + 0.10 * L.lema + 0.55 * L.precio * (1 + 0.6 * U.uG.value) + 0.25 * L.mes); cA.setRGB(1, mx(0.42, 0.70, L.precio), mx(0.10, 0.36, L.precio)); uA.c.value.set(cA.r, cA.g, cA.b); for (const n of ['luz_albardilla', 'luz_azotea']) G.getObjectByName(n).visible = uA.k.value > 0.01;
     TZ.vacia(); FL.vacia(); if (a > 0 && a < 2.2) for (const e of ES) { const b = t - e.t; if (b < 0) continue; if (b < 0.085) { const n = Math.floor(b * 60 + 1e-6), g = [1, 0.86, 0.6, 0.35, 0.18, 0.1][n]; FL.pon(0, e.p, 1.0 * g, 1.0 * g, h2(e.s, n) * 6.28, [1, 0.86, 0.55], 1, Math.floor(1 + 97 * h2(e.s, n + 3))); } for (const c of e.ch) pintaChispa(TZ, c, b - c.t0); }

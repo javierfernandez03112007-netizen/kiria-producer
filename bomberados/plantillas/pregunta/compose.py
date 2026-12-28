@@ -55,7 +55,8 @@ def init():
     key = {int(k): v for k, v in Q.get("subs_key", {}).items()}
     sl = json.load(open(os.environ["SUBS_TIEMPOS"])) if os.environ.get("SUBS_TIEMPOS") else LINES   # SUBS_TIEMPOS=…: otros subtítulos (p. ej. sin una frase que falta en la voz)
     SUBS = Subs(sl, key, {}, y=330, size=96, style="accent", accent=hex_bgr("#EEF2F6"), stroke=8, face="impact", colgantes=True, max_words=Q.get("subs_palabras", 4), min_grupo=Q.get("subs_min", 0),
-                cortes={int(k): v for k, v in Q.get("subs_cortes", {}).items()}, sin={int(k): v for k, v in Q.get("subs_sin", {}).items()}, fundido=Q.get("subs_fundido", 0.04))
+                cortes={int(k): v for k, v in Q.get("subs_cortes", {}).items()}, sin={int(k): v for k, v in Q.get("subs_sin", {}).items()}, fundido=Q.get("subs_fundido", 0.04),
+                ys={int(k): v for k, v in Q.get("subs_y", {}).items()}, hasta={int(k): v for k, v in Q.get("subs_hasta", {}).items()})
 
 
 def compose(fi):

@@ -37,7 +37,7 @@ export function makeEstado(T) {
     // 6 · la caja, de frente
     cgp: T.cgp - 0.05, izq: T.izquierda - 0.06, fases6: T.fases6 - 0.06,
     // 7 · el pulso azul recorre el cable hasta donde nace
-    pulso0: T.y7 - 0.22, pulso1: T.transformacion - 0.14, puertas: T.en7 - 0.05, estrella: T.transformacion - 0.02,
+    pulso0: T.y7 - 0.22, pulso1: T.transformacion - 0.14, puertas: T.en7 + 0.05, estrella: T.transformacion - 0.02,
     // 8 · la pregunta
     letras8: T.cual - 0.20, pregunta: T.cual - 0.04, comenta: T.comenta - 0.03,
     // 9 · vuelve la luz: sube por la fachada de B (planta a planta) y enciende el letrero
@@ -49,6 +49,7 @@ export function makeEstado(T) {
   // EL CUENTO de la casa A: segundos de historia, seguidos a través del bucle: … −0,95 saca el neutro … 0 (primer fotograma) … hasta que se deja de ver (null: ya no toca)
   S.cuentoA = t => (t < TB.limpia ? t : t > TB.casa - 0.5 ? t - T.end : null);
   S.sinNeutro = t => { const q = S.cuentoA(t); return q === null ? 0 : sm(-0.95, -0.80, q); };                         // 0 con el neutro puesto … 1 sin él
+  S.corte = t => { const q = S.cuentoA(t); return q === null ? 0 : sm(-0.84, -0.70, q); };                             // lo que nota la casa: la luz se dispara cuando ya se ha visto salir la pieza (primero la causa, luego el efecto)
   // ---------------------------------------------------------------- LAS GUIRNALDAS que revientan (casa A, columnas R y T): cada balcón, una traca que recorre sus NB bombillas
   // S.tracas: [columna, planta, instante del cuento en que empieza, sentido (1 de izquierda a derecha, −1 al revés), cada cuánto]
   S.tracas = [[2, 3, -0.58, 1, 0.125], [0, 2, -0.30, 1, 0.090], [2, 1, -0.12, -1, 0.080], [0, 3, T.luz - 0.22, 1, 0.075], [0, 1, TB.revienta, 1, 0.045], [2, 4, TB.revienta + 0.16, -1, 0.050], [0, 4, T.han + 0.05, 1, 0.070], [2, 2, TB.pum + 0.10, 1, 0.055]];
@@ -59,7 +60,7 @@ export function makeEstado(T) {
   // ---------------------------------------------------------------- LA TENSIÓN de cada piso (voltios). casa: 'A' | 'B' · c: columna (0 R · 1 S · 2 T) · f: planta (1–4)
   S.volt = (casa, c, f, t) => {
     if (casa === 'A') {
-      const k = S.sinNeutro(t), q = S.cuentoA(t); if (k <= 0) return 230;
+      const k = S.corte(t), q = S.cuentoA(t); if (k <= 0) return 230;
       if (c === 1) return mx(230, 128 + 9 * Math.sin(q * 13 + f * 2) + 7 * Math.sin(q * 29 + f), k);                    // la fase más cargada se queda floja, con la luz temblando
       if (c === 2 && f === 2) return mx(230, 400, sm(TB.sube, TB.v400, t) * (t < TB.limpia ? 1 : 0));                      // el piso de la frase 3: sube delante de nosotros
       return mx(230, 372 + 14 * h1(c * 7 + f) + 8 * Math.sin(q * 17 + f * 3 + c), k);
@@ -89,10 +90,11 @@ export function makeEstado(T) {
   // ---------------------------------------------------------------- EL LETRERO de la azotea: cada renglón 0 apagado … 1 encendido (con el parpadeo de los tubos al arrancar). letra i de «BOMBERADOS» (0–9): S.letra(i, t)
   const tubo = (t, t0) => { const a = t - t0; if (a < 0) return 0; if (a > 0.26) return 1; return a < 0.05 ? 0.85 : a < 0.10 ? 0.15 : a < 0.15 ? 1 : a < 0.19 ? 0.4 : 1; }, fin = t => 1;
   S.letra = (i, t) => tubo(t, TB.marca + i * 0.035);
-  // el neón del precio amaga con encenderse mientras se habla de la adicción: tres intentos, cada vez más fuertes, y arranca de verdad con la voz. S.amagos: [instante, fuerza]
-  S.amagos = [[T.estudiar + 0.40, 0.045], [mx(T.estudiar, T.adiccion, 0.80), 0.10], [T.adiccion + 0.32, 0.24]];
-  const amago = t => { let v = 0; for (const [t0, k] of S.amagos) { const a = t - t0; if (a < 0 || a > 0.40) continue; v = Math.max(v, k * (a < 0.05 ? 1 : a < 0.09 ? 0.12 : a < 0.15 ? 0.75 : a < 0.20 ? 0.08 : 0.5 * Math.exp(-(a - 0.20) / 0.05))); } return v; };
-  S.letrero = t => ({ marca: tubo(t, TB.marca + 0.32), lema: tubo(t, TB.lema), precio: Math.max(tubo(t, TB.precio), amago(t)), mes: tubo(t, TB.precio + 0.22) * (1 + (t > TB.mes ? 0.9 * Math.exp(-(t - TB.mes) / 0.16) : 0)) });      // AL MES se enciende con el precio (la oferta entera se lee casi 2 s) y da un destello al decirse
+  // el precio se va cebando mientras se habla de la adicción: las seis cifras prenden de una en una, tenues (pestañean y se quedan en brasa), y arde entero con la voz. S.cifras: cuándo prende cada una · S.amagos: [instante, fuerza], para el sonido
+  S.cifras = [0, 1, 2, 3, 4, 5].map(i => mx(T.estudiar + 0.40, T.adiccion + 0.36, i / 5));
+  S.cifra = (i, t) => { const a = t - S.cifras[i]; return a < 0 ? 0 : a < 0.05 ? 0.20 : a < 0.09 ? 0.02 : a < 0.15 ? 0.14 : a < 0.20 ? 0.03 : 0.055 + 0.045 * sm(S.cifras[5], TB.precio, t); };
+  S.amagos = S.cifras.map((t0, i) => [t0, 0.06 + 0.02 * i]);
+  S.letrero = t => ({ marca: tubo(t, TB.marca + 0.32), lema: tubo(t, TB.lema), precio: tubo(t, TB.precio), mes: tubo(t, TB.precio + 0.22) * (1 + (t > TB.mes ? 0.9 * Math.exp(-(t - TB.mes) / 0.16) : 0)) });      // AL MES se enciende con el precio (la oferta entera se lee casi 2 s) y da un destello al decirse
   S.cruza = t => (t < TB.cruza0 ? -1 : pr(t, TB.cruza0, TB.cruza1 - TB.cruza0));                                             // la chispa que corre por la guirnalda de la placita: 0 en B … 1 en A (−1: nada)
   // ---------------------------------------------------------------- lo que se mueve solo (hojas, cortinas): n vaivenes ENTEROS en todo el vídeo, y el final enlaza con el principio
   const W = n => 2 * Math.PI * n / T.end; S.brisa = (t, f = 0) => 0.6 * Math.sin(t * W(9) + f) + 0.4 * Math.sin(t * W(17) + 1.7 * f + 1);      // −1 a 1
