@@ -18,7 +18,7 @@ const r = await pg.evaluate(async paso => {
     D.update(t); D.scene.updateMatrixWorld(true); D.RH.registro = []; await D.overlay(t); const R = D.RH.registro;
     for (const a of R) {
       if (!ini[a.n]) ini[a.n] = [t, t, a.x0, a.y0, a.x1, a.y1]; else { const i = ini[a.n]; i[1] = t; i[2] = Math.min(i[2], a.x0); i[3] = Math.min(i[3], a.y0); i[4] = Math.max(i[4], a.x1); i[5] = Math.max(i[5], a.y1); }
-      const v = Math.min(a.y1, 420) - Math.max(a.y0, 250); if (v > 0) put('SUBTÍTULOS ' + a.n, t, v);
+      const v = Math.min(a.y1, 420) - Math.max(a.y0, 250); if (v > 0 && !a.libre) put('SUBTÍTULOS ' + a.n, t, v);      // libre: ese rótulo hace de subtítulo (la frase no lleva)
       const m = Math.max(24 - a.x0, a.x1 - 1056, a.y1 - 1700); if (m > 0) put('MARGEN ' + a.n, t, m);
     }
     for (let i = 0; i < R.length; i++) for (let j = i + 1; j < R.length; j++) { const a = R[i], c = R[j], x = Math.min(a.x1, c.x1) - Math.max(a.x0, c.x0), y = Math.min(a.y1, c.y1) - Math.max(a.y0, c.y0); if (x > 0 && y > 0) put(`SOLAPE ${a.n} / ${c.n}`, t, Math.min(x, y)); }

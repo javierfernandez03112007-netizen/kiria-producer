@@ -15,7 +15,7 @@ renderer.setPixelRatio(PRX * SS); renderer.setSize(W2, H2);
 renderer.domElement.style.zIndex = 1; document.body.appendChild(renderer.domElement); cv.style.zIndex = 2;
 const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(50, W2 / H2, 0.08, 900); scene.add(cam); scene.background = new THREE.Color(0.42, 0.56, 0.80);
 
-const MODULOS = { patio: ['./patio.js', 'makePatio'], torre: ['./torre.js', 'makeTorre'], escala: ['./escala.js', 'makeEscala'], novato: ['./novato.js', 'makeNovato'], veterana: ['./veterana.js', 'makeVeterana'], companeros: ['./companeros.js', 'makeCompaneros'], movil: ['./movil.js', 'makeMovil'], confeti: ['./confeti.js', 'makeConfeti'] };      // la torre trae la lona y la pancarta
+const MODULOS = { patio: ['./patio.js', 'makePatio'], torre: ['./torre.js', 'makeTorre'], escala: ['./escala.js', 'makeEscala'], novato: ['./novato.js', 'makeNovato'], veterana: ['./veterana.js', 'makeVeterana'], companeros: ['./companeros.js', 'makeCompaneros'], movil: ['./movil.js', 'makeMovil'], confeti: ['./confeti.js', 'makeConfeti'], oro: ['./oro.js', 'makeOro'], colgado: ['./colgado.js', 'makeColgado'] };      // la torre trae la lona y la pancarta · oro: los peldaños que ya tenía subidos · colgado: el de la cuerda, delante de la oferta
 const SOLO = window.SOLO === undefined ? null : window.SOLO === 'todo' ? Object.keys(MODULOS).concat('rotulos') : String(window.SOLO).split(',').filter(Boolean);
 const M = {}, coste = {}; let E, T = {}, S = null, KEYS = [], LIN = null, ROT = null, RH, CONT = null;
 async function build() {
@@ -60,7 +60,7 @@ function decorado() {
 const h = i => SIT.h1(i);
 
 // ------------------------------------------------------------------ anclas para los rótulos y las demás piezas (Vector3 del mundo en el instante t)
-//  novatoCabeza · novatoMano · novatoBota (la que está en el aire) — vetCabeza · vetMano — hueco (a medio camino entre la mano de ella y el casco de él) — num_1 … num_4 (centro del número) · ventana_1 … ventana_4 — cero (el 0 del suelo) — fantasma (el pecho del dorado) — movil · opcion_A … opcion_D — compa_0 … compa_4 (cabeza) — lona · pancarta
+//  novatoCabeza · novatoMano · novatoBota (la que está en el aire) — vetCabeza · vetMano — hueco (a medio camino entre la mano de ella y el casco de él) — num_1 … num_4 (centro del número) · ventana_1 … ventana_4 — cero (el 0 del suelo) — fantasma (el pecho del dorado) — movil · opcion_A … opcion_D — compa_0 … compa_4 (cabeza) — lona · pancarta · colgado (cabeza) · colgadoMovil
 function P(n, t) {
   const { TORRE: Q, planta, VENTANA: W, NUM, LONA, PANCARTA, CERO, MOVIL, COMPAS, NOVATO, VICTIMA, enEscala, sPeldano } = SIT, pide = (m, k) => { const a = M[m] && M[m].ancla && M[m].ancla(k, t); return a ? V(...a) : null; };
   if (n.startsWith('novato')) { const k = { novatoCabeza: 'cabeza', novatoMano: 'mano', novatoBota: 'bota' }[n], s = S.dondeNovato(t); return pide('novato', k) || (k === 'cabeza' ? V(s.p[0] + (s.donde === 'suelo' ? 0 : 0.12), s.p[1] + 1.66, s.p[2]) : k === 'mano' ? V(s.p[0] - 0.3, s.p[1] + 1.9, s.p[2]) : V(s.p[0] + 0.1, s.p[1] - 0.15, s.p[2] + 0.1)); }
@@ -70,6 +70,7 @@ function P(n, t) {
   if (/^ventana_[1-4]$/.test(n)) return V(W.x, planta(+n[8]) + (W.y0 + W.y1) / 2, 0);
   if (n === 'cero') return V(CERO.x, 0.02, CERO.z);
   if (n === 'fantasma') return V(...enEscala(sPeldano(NOVATO.peldano) - 1.1, 0, 0.30));
+  if (n === 'colgado' || n === 'colgadoMovil') return pide('colgado', n === 'colgado' ? 'cabeza' : 'movil');      // null si no está
   if (n === 'movil') return V(MOVIL.x, MOVIL.y, MOVIL.z);
   if (/^opcion_[A-D]$/.test(n)) { const i = 'ABCD'.indexOf(n[7]); return pide('movil', n) || V(MOVIL.x, MOVIL.y - 0.004 - 0.0165 * i, MOVIL.z); }
   if (/^compa_[0-4]$/.test(n)) { const i = +n[6], { a, b, k } = S.dondeCompa(i, t); return pide('companeros', n) || V(mx(a.x, b.x, k), 1.84, mx(a.z, b.z, k)); }

@@ -164,9 +164,9 @@ export async function makeNovato(THREE, R, { S, T, SIT, KEYS }) {
     f.parpado = parpadeo(x + 40, 3, q !== null ? [-1.5, 1.08, 1.60, QA - 0.02, QS + 0.02] : EST.donde === 'ventana' ? [AG - 0.6, TB.miran + 0.08, T.enero + 0.26] : [AT + 0.05, SEN + 0.1, EN[1] - 0.3, TB.subidos, CA + 0.02, CA + 0.32, SA0 + 0.5, TB.duelo + 0.1, TB.llegaRival + 0.5, TB.batalla + 0.16, TB.mal + 0.2, TB.buena + 0.12], q !== null && q > -0.7 && q < 1.0 ? 0 : EST.donde === 'suelo' && t > TU - 0.1 && t < SA0 ? 0 : 1); return f;
   }
   CARA.mesh.castShadow = false; const fru = new THREE.Frustum(), esf = new THREE.Sphere(), pro = new M4(); let actual = null;
-  const FA = cueceFantasma(THREE, () => { pose(0); CARA.set(cara(0)); sonrie(1.1); G.updateMatrixWorld(true); return { P, G, cabo: CB.G, tel: TEL }; }); GG.add(FA.G);
+  const FA = cueceFantasma(THREE, q => { pose(q); CARA.set(cara(q)); sonrie(1.1); G.updateMatrixWorld(true); return { P, G, cabo: CB.G, tel: TEL }; }, { S, SIT }); GG.add(FA.G);
   function set(t, cam) {
-    actual = t; const al = S.fantasma(t); FA.set(al, cam); const e = pose(t).e;
+    actual = t; FA.set(t, cam); const e = pose(t).e;
     if (cam) { fru.setFromProjectionMatrix(pro.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse)); esf.set(EST.cabeza.clone().add(V(0, -0.95, 0)), 1.35); G.visible = fru.intersectsSphere(esf); CB.G.visible = CB.G.visible && G.visible; if (!G.visible) return; }
     const f = cara(t), M = e.mira || (e.mx && (e.mx[1].mira || e.mx[0].mira)), x = EST.donde === 'escala' ? EST.q : t; let m = [0, 0]; if (M) for (const [t0, p, , o] of M) { if (x < t0 - 0.05) break; const k = sm(t0 - 0.05, t0 + 0.07, x), b = B.mira(o || p, 0.36, 0.30); m = [mx(m[0], b[0], k), mx(m[1], b[1], k)]; }
     const [a, b] = saltitos(x + 40, 5, 0.022); f.mira = [cl(m[0] + a, -0.36, 0.36), cl(m[1] + b, -0.30, 0.24)]; { const y = f.mira[1]; f.parpado = cl(f.parpado + (1 - f.parpado) * 0.95 * Math.max(0, -y - 0.05)); f.ojoAbre = (f.ojoAbre || 0) + 1.2 * Math.max(0, y); } CARA.set(f); sonrie(f.son || 0); uRe.value = 0.30 + 0.12 * (EST.donde === 'suelo' ? tramo(t, TB.duelo, TB.preg, 0.3, 0.3) : 0); if (cam) { EST.px = B.detalle(cam); P.trajeFino(EST.px > 330); }
