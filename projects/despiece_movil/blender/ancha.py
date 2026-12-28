@@ -1,0 +1,3 @@
+"""El último fotograma de «cubos», más ancho y con forma de pantalla de móvil, en luz lineal → out/tex/cubos_ancha.npy (es la imagen de la pantalla en «balanza»)."""
+import os, sys; sys.path[:0] = [os.path.join(os.path.dirname(os.path.abspath(__file__)), "../../../engine/blender")]; from escenas import *; from movil import TEX
+limpio(); m, pon = ESC['cubos']; O = m(); O['ancha'] = 1.15; w = 1035; sc = config(w, round(w * 14.72 / 6.8), 8, False, niebla=O['niebla']); pon(O, 31.7); A, _ = dibuja('/tmp/ancha' if len(sys.argv) < 2 else sys.argv[1]); np.save(os.path.join(TEX, 'cubos_ancha.npy'), A.astype(np.float16)); print('ANCHA', A.shape)
