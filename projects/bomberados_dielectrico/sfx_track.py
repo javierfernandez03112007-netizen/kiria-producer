@@ -553,8 +553,8 @@ def sfx_track(path):
     # ============================================================ 7 · FRASE 5: guantes, pértiga… ¡Y FUERA!
     pp = 0.8 * lado("nov", T.guantes)
     put(campo(placa(59, 271), 1, 0.12), R_.guantes, -24.0, "tono", "GUANTES DIELÉCTRICOS")
-    put(campo(pan(chirria(0.20, 520, 780, 273), pp), 1, 0.08), T.guantes + 0.12, -23.0, "medio", "la goma de los guantes aprieta el tubo")
-    put(campo(pan(chirria(0.13, 760, 600, 275), pp), 1, 0.08), T.dielectricos + 0.16, -25.0, "medio")
+    put(campo(pan(chirria(0.20, 520, 780, 273), pp), 1, 0.08), ESC["aprieta"][0]["t"] - 0.10, -23.0, "medio", "la goma de los guantes aprieta el tubo")
+    put(campo(pan(chirria(0.13, 760, 600, 275), pp), 1, 0.08), ESC["aprieta"][1]["t"] - 0.07, -25.0, "medio")
     put(campo(placa(62, 277), 1, 0.12), R_.pertiga, -24.0, "tono", "PÉRTIGA AISLANTE")
     d = TB.gancho[1] - TB.gancho[0]
     put(campo(pan(fibra(d, 281), 0.8 * lado("gancho", TB.gancho[0])), 1, 0.12), TB.gancho[0], -22.0, "medio", "la pértiga entra: roza la fibra")
@@ -664,7 +664,7 @@ def sfx_track(path):
     x += color(len(x), [(100, -4), (260, 0), (800, -2), (2400, -4), (7000, -11)], 617, junto=0.4) * (np.exp(-seg(len(x) / SR)[:len(x)] / 0.040) * cl(seg(len(x) / SR)[:len(x)] / 0.0005))[:, None] * 1.3
     for j, g in ((0.075, 0.42), (0.145, 0.20)):      # y tiembla en su marco
         pega_l(x, chapa(0.4, 619 + int(100 * j), 1.12, 0.5), j, g)
-    put(campo(np.tanh(0.9 * x), 1, 0.5), TB.golpe, -7.5, "libre", "¡EL PORTAZO!", corta=0.75, fo=0.45)
+    put(campo(np.tanh(0.9 * x), 1, 0.5), TB.golpe, -12.0, "libre", "¡EL PORTAZO!", corta=0.50, fo=0.34)      # cae 0,03 s antes de «¡Bomberados!»: seco y corto, que se entienda la marca
     for i, m in enumerate(FAR):            # una por una, las farolas: el contactor y su nota
         q = TB.golpe + 0.03 + 0.05 * i
         x = suma(clac(631 + i, 1.05) * 0.4, campana(m + 24, 0.9, 0.20, 0.7), marimba(m + 12, 0.5, 0.6) * 0.5)
@@ -674,7 +674,7 @@ def sfx_track(path):
     x = acorde(((43, 1.0), (50, 0.8), (55, 0.9), (59, 0.8), (62, 0.9), (67, 0.9), (71, 0.7), (74, 0.6), (79, 0.45), (83, 0.3)), d, 0.75, 1.5, 0.004, 715, 0.8, 11) * 0.8 + est(chapon(43, d, 716, 0.8, 0.8)) * 0.7
     for i, (m, a_) in enumerate(((74, 0.9), (79, 0.8), (83, 0.8), (86, 0.8), (91, 0.5))):
         pega_l(x, pan(campana(m, 1.7, 0.55), (-1) ** i * 0.17 * i), 0.004 * i, a_ * 0.9)
-    put(campo(np.tanh(0.45 * x), 1, 0.5), TB.marca, -12.0, "libre", "¡BOMBERADOS!: el acorde grande", corta=d, fo=1.0)
+    put(campo(np.tanh(0.45 * x), 1, 0.5), TB.marca, -13.5, "libre", "¡BOMBERADOS!: el acorde grande", corta=d, fo=1.0)
     put(brillo(0.8, 719, 24, 91), TB.marca + 0.12, -25.5, "tono", "brillo en BOMBERADOS")
     put(campo(suma(campana(71, 1.0, 0.30), pan(campana(74, 1.0, 0.30), -0.4) * 0.8, pan(campana(83, 0.8, 0.2), 0.4) * 0.4), 1, 0.4), TB.lema, -22.5, "tono", "la app para opositar a bombero", fo=0.35)
     a, b = max(T.adiccion - 0.35, TB.precio - 1.4), TB.precio                                          # sube hacia el precio
@@ -709,6 +709,8 @@ def sfx_track(path):
     put(x, a, -20.5, "medio", "¡mándaselo!: el avión de papel", fo=0.05)
     pp = 0.8 * lado("nov", TB.saluda)
     put(campo(abre(suma(tela(0.35, 781, 0.4, 1.0), luego(tablero(783, 1.08, 0.3), 0.20) * 0.5), pp), 1, 0.12), TB.saluda + 0.08, -23.0, "medio", "nos enseña la banqueta")
+    e = ESC["visera"]
+    put(campo(pan(modos(0.14, [(640, 1, 0.016), (1380, 0.8, 0.010), (2700, 0.4, 0.005)], 787, 0.0004, 0.9), 0.8 * e["lado"]), 1, 0.12), e["t"], -25.0, "medio", "se baja la pantalla del casco")
     # las puertas se abren de golpe y el zumbido sale a la calle
     d = max(0.3, TB.abiertas - TB.abren)
     t = seg(d)

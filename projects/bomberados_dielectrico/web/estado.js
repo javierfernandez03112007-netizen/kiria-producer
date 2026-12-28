@@ -84,10 +84,10 @@ export function makeEstado(T) {
   S.amp = t => (t < TB.amp || t > TB.abre ? 0 : 18.6 * eO(pr(t, TB.amp, 0.55)) + (t > TB.amp + 0.6 ? 0.1 * Math.round(Math.sin(t * 5.3) * 1.2) : 0));      // lo que marca la pinza
   // ---------------------------------------------------------------- LA CORRIENTE: { cable, cuerpo (0–1: sólidas) · compa: { hasta, k } · joven: { hasta, patas: [k×4], tablero, k, muere } } (discontinuas) · chispa (0–1: el chispazo de soltarse)
   S.corriente = t => {
-    const c = S.cuento(t), cuerpo = t >= TB.vuelveE ? 1 : 1 - sm(TB.suelta, TB.suelta + 0.06, t), van = 1 - sm(TB.seVan - 0.16, TB.seVan, t);
+    const c = S.cuento(t), cuerpo = t >= TB.vuelveE ? 1 : 1 - sm(TB.suelta, TB.suelta + 0.06, t);      // la del tercero se apaga en cuanto retira la mano (palmas): si no, le sigue el brazo y hace una X
     return {
       cable: S.vivo(t), cuerpo, chispa: t < TB.suelta ? 0 : Math.exp(-(t - TB.suelta) / 0.10) * (t < TB.suelta + 0.5 ? 1 : 0),
-      compa: { hasta: t < TB.linea[0] || c === null ? 0 : e3(pr(t, TB.linea[0], TB.linea[1] - TB.linea[0])) * 0.35 + pr(t, TB.linea[0], TB.linea[1] - TB.linea[0]) * 0.65, k: t < TB.linea[0] || t > TB.seVan ? 0 : van },
+      compa: { hasta: t < TB.linea[0] || c === null ? 0 : e3(pr(t, TB.linea[0], TB.linea[1] - TB.linea[0])) * 0.35 + pr(t, TB.linea[0], TB.linea[1] - TB.linea[0]) * 0.65, k: t < TB.linea[0] || t > TB.palmas + 0.15 ? 0 : 1 - sm(TB.palmas, TB.palmas + 0.15, t) },
       joven: { hasta: pr(t, TB.lineaN[0], TB.lineaN[1] - TB.lineaN[0]), tablero: t > TB.muere + 0.25 ? 0 : sm(TB.lineaN[1] - 0.03, TB.lineaN[1] + 0.10, t) * (1 - sm(TB.muere, TB.muere + 0.22, t)), patas: TB.patas.map(p => (t < p ? 0 : Math.exp(-Math.max(0, t - p - 0.10) / 0.12) * cl((t - p) / 0.04))), k: t < TB.lineaN[0] || t > TB.muere + 0.40 ? 0 : 1, muere: pr(t, TB.muere, 0.25) },
     };
   };
@@ -102,7 +102,7 @@ export function makeEstado(T) {
   const BQ = { x: BANQUETA.x, z: BANQUETA.z, yaw: -90 }, FU = VET.fusible;
   S.vet = t => {                                                                                  // LA VETERANA
     if (t < TB.vetEntra || t > TB.vuelve + 1.6) return { modo: 'fuera', visible: false, ...va(t, VET.entra, []) };
-    const v = va(t, VET.entra, [[TB.vetEntra, TB.frena, VET.frena], [TB.vaPinza[0], TB.vaPinza[1], VET.pinza], [TB.vaFusible[0], TB.vaFusible[1], FU[0]], [TB.sale[2] + 0.22, TB.sale[1] - 0.20, FU[1]], [TB.sale[1] + 0.22, TB.sale[0] - 0.20, FU[2]], [TB.sale[0] + 0.34, TB.sale[0] + 0.90, VET.aparta], [TB.gira, TB.extractor, VET.extractor], [TB.recoge, TB.recoge, VET.puerta]]);
+    const v = va(t, VET.entra, [[TB.vetEntra, TB.frena, VET.frena], [TB.vaPinza[0], TB.vaPinza[1], VET.pinza], [TB.vaFusible[0], TB.vaFusible[1], FU[2]], [TB.sale[2] + 0.22, TB.sale[1] - 0.20, FU[1]], [TB.sale[1] + 0.22, TB.sale[0] - 0.20, FU[0]], [TB.sale[0] + 0.62, mn(TB.sale[0] + 2.40, TB.gira - 0.36), VET.aparta], [TB.gira, TB.extractor, VET.extractor], [TB.recoge, TB.recoge, VET.puerta]]);
     return { ...v, visible: true, modo: t < TB.frena ? 'corre' : t < TB.vaPinza[0] ? 'busca' : t < TB.abre ? 'pinza' : t < TB.sale[0] + 0.34 ? 'fusibles' : t < TB.gira ? 'aparta' : t < TB.recoge ? 'extractor' : 'puerta' };
   };
   S.nov = t => {                                                                                  // EL JOVEN. alto: 0 en el suelo … 1 encima de la banqueta

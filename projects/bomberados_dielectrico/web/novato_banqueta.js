@@ -69,7 +69,7 @@ export function parteBanqueta(X) {
     [SU + 0.36, [-6, -30, -44, 22, -48, 34, -58, -55, 0.10, 0, -0.02, 0.12]],                               // y arriba: el balancín
     [PL - 0.06, [0, -14, -42, 42, -46, 50, -54, -39, 0.06, 0, 0, 0.18]],
     [PL + 0.19, [-6, -40, -38, -8, -42, -2, -70, -84, 0.20, 0, 0, 0.06]],
-    [PL + 0.56, gL], [FR - 0.10, gL], [RI + 0.04, gL], [RI + 0.32 * LA, [20, -83, -22, -70, -28, -66, -118, -10, 0.36, 0, 0, -0.06]], [ABRE + 0.02, [2, -70, -38, -30, -42, -6, -60, -80, 0.24, 0, 0, 0.02]], [ABRE + 0.21 * LA, [-48, -30, -72, 6, -72, 44, -74, -46, 0.04, 0, -0.18, 0.10]], [FIN, gL]]);
+    [PL + 0.56, gL], [FR - 0.10, gL], [RI + 0.04, gL], [RI + 0.32 * LA, [34, -81, 16, -72, 8, -66, -96, -12, 0.36, 0, 0, -0.06]], [ABRE + 0.02, [24, -62, -8, -42, -18, -20, -52, -68, 0.24, 0, 0, 0.02]], [ABRE + 0.29 * LA, [-48, -30, -72, 6, -72, 44, -74, -46, 0.04, 0, -0.18, 0.10]], [FIN, gL]]);
   const vec = (r, e, yaw) => { const a = r * GR - yaw, c = Math.cos(e * GR); return [Math.sin(a) * c, Math.sin(e * GR), Math.cos(a) * c]; };
   const brazoL = (m, yaw, o = {}) => H.dirs({ ua: vec(m[0], m[1], yaw), la: vec(m[2], m[3], yaw), dir: vec(m[4], m[5], yaw), pal: vec(m[6], m[7], yaw), puno: cl(m[8]), hombro: [m[9], m[10], m[11]], ...o });
   // «¿puedes cortar?»: el índice hacia el cuadro, con dos empujones
@@ -92,18 +92,18 @@ export function parteBanqueta(X) {
 
   // ---------------------------------------------------------------- LA CABEZA y LOS OJOS: a quién mira y desde cuándo (los ojos, 0,07 s antes)
   const DENTRO = V(SIT.VET.entra.x, 1.62, SIT.VET.entra.z), PIEDRA = V(tR.x - 0.10, A0, tR.z + 0.12), BOTAS = V(BQ.x + 0.02, A0, BQ.z + 0.02), MANO = V(...SIT.PELADO.p);
-  const miradas = (t, p) => { const v = S.vet(t), k = S.compa(t), ELLA = V(v.x, 1.58, v.z), TERCERO = k.visible ? V(k.x, 1.62, k.z) : V(1.85, 1.62, 1.66);
-    return [[-9, HOMBRE, 0], [PIE - 0.08, DENTRO, 0.36], [GIRA, HOMBRE, 0.24], [G1 - 0.30, PIEDRA, 0.24], [G2 + 0.08, HOMBRE, 0.24], [PL - 0.14, BOTAS, 0.20], [PL + 0.34, HOMBRE, 0.26], [FR - 0.52, ELLA, 0.34], [FR + 0.78, MANO, 0.26], [FR + 1.12, ELLA, 0.26], [RI + 0.18 * LA, V(p.x, p.y + 0.10, p.z), 0.22], [VE, TERCERO, 0.24], [FIN - 0.12, HOMBRE, 0.24]]; };
-  const mirando = (u, L) => { let p = L[0][1]; for (const [t0, q] of L) { if (u < t0 - 0.07) break; p = p.clone().lerp(q, sm(t0 - 0.07, t0 - 0.02, u)); } return p; };
+  const miradas = (t, p) => { const v = S.vet(t), k = S.compa(t), ELLA = V(v.x, 1.58, v.z), TERCERO = k.visible ? V(k.x, 1.62, k.z) : V(1.85, 1.62, 1.66), alto = V(TERCERO.x, 1.98, TERCERO.z);      // 4.º: dónde miran los OJOS si la cabeza no baja tanto (con la barbilla en el cuello del chaquetón no se le vería la cara)
+    return [[-9, HOMBRE, 0], [PIE - 0.08, DENTRO, 0.36], [GIRA, HOMBRE, 0.24], [G1 - 0.30, V(PIEDRA.x - 0.22, 0.58, PIEDRA.z + 0.22), 0.24, PIEDRA], [G2 + 0.08, HOMBRE, 0.24], [PL - 0.14, V(BOTAS.x - 0.24, 0.62, BOTAS.z + 0.30), 0.20, BOTAS], [PL + 0.34, HOMBRE, 0.26], [FR - 0.52, ELLA, 0.34], [FR + 0.78, MANO, 0.26], [FR + 1.12, ELLA, 0.26], [RI + 0.18 * LA, V(p.x, p.y + 0.10, p.z), 0.22], [VE, alto, 0.24, TERCERO], [FIN - 0.12, HOMBRE, 0.24]]; };
+  const mirando = (u, L) => { let p = L[0][1]; for (const [t0, q, , o] of L) { if (u < t0 - 0.07) break; p = p.clone().lerp(o || q, sm(t0 - 0.07, t0 - 0.02, u)); } return p; };
 
   // ---------------------------------------------------------------- LA CARA
   const silabas = (u, L) => L.reduce((a, [t0, d, k]) => Math.max(a, k * Math.sin(Math.PI * cl((u - t0) / d)) ** 0.7), 0);
   function cara(u) {
     const g1 = tramo(u, -0.36, 0.20, 0.22, 0.16), g2 = tramo(u, 0.40, 0.92, 0.10, 0.24), pide = tramo(u, FR + 0.04, FR + 0.70, 0.12, 0.25), eh = tramo(u, ABRE - 0.02, FIN + 0.05, 0.12, 0.2), re = tramo(u, RI + 0.08, VE, 0.18, 0.16);
     const emp = tramo(u, SU - 0.05, PL - 0.10, 0.15, 0.14), uf = pega(u, PL + 0.02, 0.22, 0.10), prueba = tramo(u, G1 - 0.25, G2 + 0.05, 0.15, 0.15), sus = pega(u, T1 + 0.06, 0.30, 0.10) + (T2 < G1 - 0.25 ? pega(u, T2 + 0.06, 0.30, 0.10) : 0);
-    const boca = Math.max(g1 * (0.44 + silabas(u, [[-0.40, 0.26, 0.14], [-0.13, 0.34, 0.20]])), g2 * (0.24 + silabas(u, [[0.40, 0.18, 0.26], [0.57, 0.22, 0.38], [0.77, 0.20, 0.24]])), pide * (0.12 + silabas(u, [[FR + 0.08, 0.18, 0.26], [FR + 0.27, 0.20, 0.30], [FR + 0.52, 0.22, 0.24]])), eh * (0.16 + silabas(u, [[ABRE, 0.24, 0.40]])));
+    const boca = Math.max(g1 * (0.36 + silabas(u, [[-0.40, 0.26, 0.14], [-0.13, 0.34, 0.20]])), g2 * (0.24 + silabas(u, [[0.40, 0.18, 0.26], [0.57, 0.22, 0.38], [0.77, 0.20, 0.24]])), pide * (0.12 + silabas(u, [[FR + 0.08, 0.18, 0.26], [FR + 0.27, 0.20, 0.30], [FR + 0.52, 0.22, 0.24]])), eh * (0.16 + silabas(u, [[ABRE, 0.24, 0.40]])));
     const gr = Math.max(g1, g2);
-    return { abre: 0.09 + boca + 0.22 * uf + 0.10 * cl(sus) - 0.05 * emp - 0.04 * prueba, ancha: 0.10 * re + 0.18 * gr + 0.08 * pide + 0.12 * eh + 0.22 * emp, eleva: 0.10 * gr, cuello: 0.40 * gr + 0.35 * emp + 0.25 * eh, u: 0.10 * uf,
+    return { abre: 0.09 + boca + 0.22 * uf + 0.10 * cl(sus) - 0.05 * emp - 0.04 * prueba, ancha: 0.10 * re + 0.26 * gr + 0.08 * pide + 0.12 * eh + 0.22 * emp, eleva: 0.10 * gr, cuello: 0.40 * gr + 0.35 * emp + 0.25 * eh, u: 0.10 * uf,
       cejas: 0.25 + 0.22 * gr + 0.45 * pide + 0.35 * eh + 0.25 * cl(sus) - 0.10 * prueba - 0.05 * emp, dolor: 0.20 + 0.18 * gr + 0.15 * pide + 0.62 * re, ceno: 0.35 + 0.28 * gr - 0.20 * pide + 0.15 * emp + 0.10 * prueba + 0.25 * re, ojoAbre: 0.35 + 0.20 * gr + 0.10 * pide + 0.25 * eh - 0.25 * emp - 0.15 * re + 0.15 * cl(sus), entorna: 0.22 * emp + 0.10 * re, cierra: 0.20 * emp + 0.10 * prueba + 0.25 * re, sonrie: -1.0 * re - 0.10 * prueba };
   }
 

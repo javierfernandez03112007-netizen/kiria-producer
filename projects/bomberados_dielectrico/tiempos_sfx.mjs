@@ -32,12 +32,14 @@ const co = f => t => f(S.corriente(t)), CUR = {
 }, curvas = {}; for (const k in CUR) curvas[k] = [];
 for (let i = 0; i < n; i++) { const t = en(i); for (const k in CUR) curvas[k].push(r4(CUR[k](t))); for (const k in SITIOS) { const [a, b] = ve(SITIOS[k](t), t); lado[k].push(r4(a)); metros[k].push(+b.toFixed(2)); } cam.push(toma(t).p.map(r4)); }
 
+// ---- LOS GOLPES DE LOS ACTORES: cada parte exporta GOLPES (cuándo pisa, muerde, suelta…) y de ahí sale el sonido: si se cambia un gesto, el ruido va con él
+const G = {}; for (const [k, a] of [['sube', 'novato_banqueta'], ['saca', 'novato_rescate'], ['suelo', 'novato_suelo'], ['llega', 'veterana_llega'], ['fus', 'veterana_fusibles']]) G[k] = (await mod(a + '.js')).GOLPES(TB, T);
 // ---- LOS PASOS. quien: 'vet' | 'nov' | 'compa' → [{ t, lado, m, s: 'losa' | 'goma', f: fuerza, corre }]
-// Los actores aún no existen: se anda por el camino de estado.js y se pisa cada 0,75 m corriendo o 0,65 andando, y una vez más al pararse. Un salto de sitio fuera de cuadro (más de 20 m/s) no son pasos.
-// Cuando veterana_*.js, novato_*.js y companero.js tengan sus pisadas, se leen AQUÍ y se devuelven con la misma forma (suc(t, [x, 0, z], { s, f, corre })); sfx_track.py no cambia.
+// Los de ella y los del joven, de sus GOLPES. Los del tercero (companero.js no se puede leer desde aquí): se anda por el camino de estado.js y se pisa cada 0,75 m corriendo o 0,65 andando, y una vez más al pararse. Un salto de sitio fuera de cuadro (más de 20 m/s) no son pasos.
+const AL = M.ALFOMBRA, suela = (o, t) => (S.alfombra(t + 0.12).rollo < 0.5 && S.alfombra(t).visible && Math.abs(o.x - AL.x) < AL.ancho / 2 && Math.abs(o.z - AL.z) < AL.fondo / 2 ? 'goma' : 'losa'), pisada = (quien, corre, f) => t => { const o = S[quien](t); return suc(t, [o.x, 0, o.z], { s: suela(o, t), f, corre }); };
 function pasosDe(quien) {
-  const L = [], d = 1 / 400, A = M.ALFOMBRA; let a = S[quien](0), m = 0, vmax = 0, quieto = true;
-  const pisa = (t, o, f) => { const corre = vmax > 2.0; L.push(suc(t, [o.x, 0, o.z], { s: S.alfombra(t + 0.12).rollo < 0.5 && S.alfombra(t).visible && Math.abs(o.x - A.x) < A.ancho / 2 && Math.abs(o.z - A.z) < A.fondo / 2 ? 'goma' : 'losa', f: r4(f), corre })); m = 0; };
+  const L = [], d = 1 / 400; let a = S[quien](0), m = 0, vmax = 0, quieto = true;
+  const pisa = (t, o, f) => { L.push(suc(t, [o.x, 0, o.z], { s: suela(o, t), f: r4(f), corre: vmax > 2.0 })); m = 0; };
   for (let t = d; t < T.end; t += d) {
     const b = S[quien](t), v = Math.hypot(b.x - a.x, b.z - a.z) / d;
     if (!b.visible || !a.visible || v > 20) { m = 0; quieto = true; vmax = 0; } else if (v > 0.12) { quieto = false; vmax = Math.max(vmax, v); m += v * d; if (m >= (vmax > 2.0 ? 0.75 : 0.65)) pisa(t, b, vmax > 2.0 ? 1 : 0.75); } else if (!quieto) { if (m > 0.10) pisa(t, b, 0.6); quieto = true; vmax = 0; m = 0; }
@@ -45,12 +47,16 @@ function pasosDe(quien) {
   }
   return L.filter((p, i) => !i || p.t - L[i - 1].t > 0.12);
 }
-const pasos = { vet: pasosDe('vet'), nov: pasosDe('nov'), compa: pasosDe('compa'),
+const porT = L => L.sort((a, b) => a.t - b.t).filter((p, i, Q) => !i || p.t - Q[i - 1].t > 0.05);
+const pasos = {
+  vet: porT([...G.llega.pisadas.map(pisada('vet', true, 1)), ...G.llega.pasos.map(pisada('vet', false, 0.8)), ...G.fus.pasos.map(pisada('vet', false, 0.65))]),
+  nov: porT([...G.suelo.novEntra.map(pisada('nov', false, 0.75)), ...G.suelo.novAtras.map(pisada('nov', false, 0.6)), ...G.suelo.novSaluda.map(pisada('nov', false, 0.8)), ...G.suelo.novCorre.map(pisada('nov', true, 0.9))]), compa: pasosDe('compa'),
   victima: [0.45, 0.88].map((k, i) => suc(TB.suelta + 0.62 * k, [E1.x + 0.45 * (i + 1) / 2, 0, E1.z], { s: 'losa', f: 0.8, corre: false })) };      // los dos pasos torpes: S.victima solo da cuánto se va (0,62 s)
 
-// ---- lo que hacen con las manos y estado.js no dice con números: cuándo, contado desde su instante (cuando el módulo lo diga, se lee de él)
-const golpecitos = [0.62, 0.32].map(q => suc(TB.sube - q, SITIOS.banqueta())).filter(q => TB.sube - 0.62 > 0.15);      // prueba la banqueta con la bota, dos veces, antes de subirse
-const muerde = TB.sale.map((t, i) => suc(t - 0.27, SITIOS['fus' + i]())), caen = TB.sale.map((t, i) => suc(t + 0.47, [FU.x[i] + 0.1, 0, 0.45]));      // la maneta muerde 0,27 s antes de que salga; lo suelta y cae ≈ 1 m
+// ---- lo que hacen con las manos (de sus GOLPES). Los fusibles salen en orden 2, 1, 0: el i es el golpe 2 − i
+const golpecitos = G.sube.filter(t => t > 0.15).map(t => suc(t, SITIOS.banqueta()));      // prueba la banqueta con la bota, dos veces, antes de subirse
+const muerde = [0, 1, 2].map(i => suc(G.fus.muerde[2 - i], SITIOS['fus' + i]())), caen = [0, 1, 2].map(i => suc(G.fus.cae[2 - i], [FU.x[i] + 0.1, 0, 0.45]));
+const visera = suc(G.suelo.pantallaCae, SITIOS.nov(G.suelo.pantallaCae)), aprieta = [G.saca.puno1, G.saca.puno2].map(t => suc(t, SITIOS.nov(t)));      // la pantalla del casco que cae · los dos apretones de los guantes en la pértiga
 const gatillo = suc(TB.cierra - 0.24, M.PELADO.p);
 
 // ---- bloques.js: cada uno asienta al 0,66 de su caída; el suelto toca el suelo cuando lleva T1 de T_UNO
@@ -71,4 +77,4 @@ let pregunta = [...RT.matchAll(/\['([^'\]]+)', T\.(\w+), (?:BLANCO|NARANJA)\]/g)
 // ---- avisos: lo que se amontona con esta voz
 for (const [a, b, min, q] of [[TB.planta, TB.frena, 0.6, 'la banqueta y el frenazo'], [TB.toca, TB.linea[0], 0.15, 'el agarrón y la discontinua'], [TB.gancho[1], TB.suelta, 0.25, 'el gancho y ¡FUERA!'], [TB.sale[2], TB.sale[1], 0.60, 'el fusible 1 y el 2'], [TB.sale[1], TB.sale[0], 0.60, 'el fusible 2 y el 3'], [bloques[24].t, uno.t, 0.90, 'la columna y el bloque solo'], [uno.t, TB.ventana, 0.30, 'el bloque solo y la ventana'], [TB.precio, TB.mes, 0.45, 'el precio y AL MES']]) if (b - a < min) avisos.push(`${q}: solo ${(b - a).toFixed(2)} s entre los dos (hacen falta ${min})`);
 
-console.log(JSON.stringify({ T: palabras, TB, paso: PASO, curvas, lado, metros, cam, pasos, golpecitos, muerde, caen, gatillo, bloques, uno, rot, pregunta, avisos }));
+console.log(JSON.stringify({ T: palabras, TB, paso: PASO, curvas, lado, metros, cam, pasos, golpecitos, muerde, caen, visera, aprieta, gatillo, bloques, uno, rot, pregunta, avisos }));

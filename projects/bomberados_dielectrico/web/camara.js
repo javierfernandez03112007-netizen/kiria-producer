@@ -16,7 +16,7 @@ export function keysCamara(T, TB, S, V) {
   k(T.corriente1, [-2.12, 1.50, 4.52], 55.5, [0.26, 1.06, 0.28]);
   k(TB.planta - 0.10, [-1.50, 1.44, 4.12], 54, [0.34, 1.00, 0.36]);
   // 2 · de frente: ella entra corriendo por la izquierda y frena; los tres fusibles, detrás de él
-  k(TB.frena - 0.10, [-0.86, 1.70, 5.06], 54, [-0.36, 1.12, 0.30]);
+  k(TB.frena - 0.10, [-0.70, 1.72, 5.56], 54.5, [-0.21, 1.12, 0.30]);      // los tres dentro: ella corre, el hombre, y el joven que le pide que corte
   k(TB.rinde, [-0.26, 1.76, 5.92], 53, [-0.13, 1.12, 0.40]);      // los tres enteros: ella busca hueco, él tapa, el joven espera subido
   // 3 · el tercero entra por la derecha y alarga la mano; el joven le sujeta
   k(TB.toca, [0.26, 1.66, 4.60], 51, [0.38, 1.17, 0.35]);
@@ -35,15 +35,16 @@ export function keysCamara(T, TB, S, V) {
   k(TB.amp + 0.36, [-1.16, 1.76, 2.46], 35, [-0.86, 1.10, -0.06]);
   k(TB.niega + 0.40, [-1.06, 1.74, 2.66], 38, [-0.78, 1.22, 0.02]);
   // 7 · ella, entera, con las dos botas en la alfombra; y se abre con los fusibles hasta ver las tres farolas por encima del tejado
-  k(T.alfombra - 0.10, [-0.90, 1.64, 4.74], 55, AL, 470, 1470);
-  k(TB.sale[2] + 0.10, [-0.74, 1.70, 5.40], 54.5, AL, 480, 1462);      // la alfombra entera abajo y las tres farolas arriba
-  k(TB.sale[0], [-0.50, 1.72, 5.78], 53, AL, 440, 1460);
+  k(T.alfombra - 0.10, [-0.70, 1.64, 4.74], 55, AL, 460, 1470);      // algo a la derecha de ella: se ve la maneta y el fusible, y no solo su espalda
+  k(TB.sale[2] + 0.10, [-0.40, 1.70, 5.40], 54.5, AL, 450, 1462);      // la alfombra entera abajo y las tres farolas arriba
+  k(TB.sale[0], [-0.14, 1.72, 5.86], 53.5, AL, 405, 1460);
   // 8 · el joven corta el cable; el dron sube con la columna y cae a lo de ella
   k(TB.corta - 0.10, [0.00, 1.56, 4.30], 46, [-1.22, 1.12, 0.25]);      // desde la derecha: se le ve de lado, con la cizalla en el cable
   k(TB.columna[1] + 0.04, [-0.86, 2.30, 6.10], 56, CO, 400, 990);
   k(TB.extractor + 0.18, [-0.34, 1.56, 4.34], 48, [-0.30, 1.24, 0.62], 560, 950);
   k(TB.caeUno + 0.12, [-0.62, 1.74, 5.90], 56, [-0.72, 1.72, 0.80]);
-  // 9 · la ventana de la casa de al lado
+  // 9 · la ventana de la casa de al lado; de camino, el hombre, a salvo, con el pulgar arriba
+  k(TB.ventana - 0.04, [1.30, 1.70, 5.30], 50, [2.02, 1.02, 1.20]);
   k(TB.ventana + 0.62, [4.08, 1.72, 4.62], 34.6, VE, 540, 1008, 0.5);      // la ventana entera, con pared lisa por encima: ahí va la pregunta
   k(TB.vuelve - 0.12, [4.27, 1.70, 4.42], 33.8, VE, 540, 1008, 0.4);
   // 10 · de frente, con el portazo: la oferta, entera

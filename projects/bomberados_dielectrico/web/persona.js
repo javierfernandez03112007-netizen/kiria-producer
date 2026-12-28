@@ -6,7 +6,7 @@ export async function makeBombero(THREE, R, quien, o = {}) {
   const nov = quien === 'novato', { makeCuerpo } = await import(nov ? './nov_cuerpo.js' : './vet_cuerpo.js'), { makeCara } = await import(nov ? './nov_cara.js' : './vet_cara.js');
   await R.cargarCuerpos([nov ? 'hombre' : 'mujer']); const C = makeCuerpo(THREE, R), { V } = C, G = new THREE.Group(); G.name = quien;
   const P = C.bombero(nov ? { parque: 2, cuerpo: 'hombre', era: false, semilla: 4, suciedad: 0.22, piel: 0xb27a5e, cejas: 0x2a1a10, casco: 0xc48a0a, color: 0x6b5735, ...o.ropa } : { parque: 2, cuerpo: 'mujer', era: false, semilla: 6, suciedad: 0.40, piel: 0xa8714f, cejas: 0x2a1a10, casco: 0x7e0f0a, color: 0x6b5735, ...o.ropa }); G.add(P.G);
-  const CARA = await makeCara(THREE, P, nov ? { tizne: 0.0, sudor: 0.12, piel: 0xc08a68, luz: 0.34, barba: 0.30, arrugas: 0.35, ...o.cara } : { tizne: 0.16, sudor: 0.10, luz: 0.20, piel: 0x98674a, ...o.cara });
+  const CARA = await makeCara(THREE, P, nov ? { tizne: 0.05, sudor: 0.16, piel: 0x966c55, luz: 0.30, barba: 0.38, arrugas: 0.35, ...o.cara } : { tizne: 0.12, sudor: 0.12, luz: 0.34, piel: 0x6c4a3a, ...o.cara });
   for (const e of [1, -1]) P.bone[`upperarm01.${e > 0 ? 'L' : 'R'}`].position.x -= (nov ? 0.010 : 0) * e;
   P.G.traverse(q => { if (q.name === 'casco2') { q.rotation.x = nov ? -0.13 : -0.12; q.position.y += nov ? 0.010 : 0.008; } });
   const GO = o.goma ? guantesGoma(THREE, P, { color: o.guantes ?? 0xb5400c }) : null, PF = o.pantalla ? pantallaFacial(THREE, P, o.pantalla) : null;      // aquí, guantes de cuero de intervención (los del kit) y sin pantalla: { goma: true, pantalla: {…} } los pone

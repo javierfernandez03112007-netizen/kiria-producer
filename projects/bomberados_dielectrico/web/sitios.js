@@ -25,9 +25,9 @@ export const PERTIGA = { largo: 1.65, r: 0.016, gancho: { hueco: 0.44, boca: 0.3
 export const VET = {                                                                              // LA VETERANA: entra corriendo por la izquierda con la maneta en la mano y la alfombra enrollada bajo el brazo
   entra: { x: -2.75, z: 2.70, yaw: 135 }, frena: { x: -1.22, z: 0.95, yaw: 140 },                 // frena: el brazo del hombre y el cable le cierran el paso; ahí espera hasta que él está fuera
   pinza: { x: -0.55, z: 0.25, yaw: -45 },                                                          // con los dos pies en la alfombra
-  fusible: [{ x: -0.41, z: 0.25, yaw: 195 }, { x: -0.15, z: 0.25, yaw: 195 }, { x: 0.11, z: 0.25, yaw: 195 }],      // x = FUSIBLE.x[i] + 0,15: un pasito de lado por fusible (2, 1, 0)
+  fusible: [{ x: -0.64, z: 0.27, yaw: 184 }, { x: -0.52, z: 0.27, yaw: 184 }, { x: -0.29, z: 0.27, yaw: 188 }],      // [i] del fusible: el cuerpo a su izquierda y el hombro derecho enfrente (veterana_fusibles.js, SITIO); salen en orden 2, 1, 0
   aparta: { x: 0.58, z: 0.56, yaw: 262 },                                                           // se hace a un lado y mira cómo corta él
-  extractor: { x: -0.28, z: 0.62, yaw: -8 }, puerta: { x: -2.72, z: 0.42, yaw: 80 },               // extractor: se vuelve a nosotros con la maneta en alto · puerta: empuja la hoja izquierda y se queda ahí (fuera del cartel)
+  extractor: { x: -0.28, z: 0.55, yaw: -8 }, puerta: { x: -2.72, z: 0.42, yaw: 80 },               // extractor: se vuelve a nosotros con la maneta en alto · puerta: empuja la hoja izquierda y se queda ahí (fuera del cartel)
 };
 export const NOV = {                                                                              // EL JOVEN: encima de la banqueta (pies dentro del tablero), luego en el suelo con la cizalla, luego empuja la hoja derecha y vuelve con la banqueta
   cizalla: { x: -1.496, z: 0.658, yaw: 131 }, lado: { x: -1.68, z: 1.02, yaw: 40 }, puerta: { x: 2.72, z: 0.42, yaw: -80 }, entra: { x: 1.80, z: 2.95, yaw: -75 }, saluda: { x: 0.26, z: 2.55, yaw: -8 },      // lado: junto a la columna, mirándonos, con la cizalla de pie

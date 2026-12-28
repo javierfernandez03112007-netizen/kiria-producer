@@ -45,7 +45,7 @@ export async function makeNovato(THREE, R, ctx) {
   const CANTO = V(BQ.x + BQ.lado / 2 - 0.02, BQ.alto + 0.004, BQ.z + 0.06), pisaPon = s => ({ x: PISA_PON[s].x, z: PISA_PON[s].z, yaw: PISA_PON[s].yaw * GR, th: 0, alza: 0, y: 0 });
   const plantada = t => { const b = { x: 1.520, z: 0.765, yaw: -88 * GR };
     return { q: { x: b.x - 0.06, z: b.z, yaw: b.yaw, y: yCad - 0.175, pel: [0.30, 0, 0], tro: [0.52, 0.10, 0.05], cab: [-0.35, 0, 0], pies: { L: pisaPon('L'), R: pisaPon('R') }, rods: [], mira: [[-9, HOMBRE]],
-      R: [[1, pertigaDePie(b, 0, { en: [-0.33, 0.98, 0.34] })]], L: [[1, (P, s) => H.en({ c: B.aB(CANTO), dir: V(-0.1, -0.35, 1), pal: V(0, -1, -0.2), codo: V(0.8, -0.4, -0.5), puno: 0.45, tope: 0.9 })(P, s)]] },
+      R: [[1, pertigaDePie(b, 0, { en: [-0.33, 1.00, 0.50], palma: -30 })]], L: [[1, (P, s) => H.en({ c: B.aB(CANTO), dir: V(-0.1, -0.35, 1), pal: V(0, -1, -0.2), codo: V(0.8, -0.4, -0.5), puno: 0.45, tope: 0.9 })(P, s)]] },
       cara: { abre: 0.30, cejas: 0.35, ceno: 0.45, ojoAbre: 0.5, dolor: 0.25 }, foco: HOMBRE, visera: 1, botas: [], coloca: () => pertigaEnMano('R') }; };
 
   // lo que recibe cada parte. AP: puños de la pértiga · AC: de la cizalla · PE, CZ, KB: las herramientas (KB: la banqueta) · mete(PE|CZ|KB, Matrix4): la deja ahí y se ve · N: B (persona.js) · M: los demás actores (ctx.M)
