@@ -3,7 +3,7 @@
  "estilo": "app",
  "voz": { "tempo": 1.0, "count": 0, "counts": {}, "cortar": false, "pause_def": 0.34, "pause": {}, "inner_max": 0.3, "inner_long": 0.3 },
  "realce": ["marca", "precio", "mandaselo"],
- "portada": { "titulo": "¡NO TE BAJES!", "etiqueta": "LE FALTA UN PISO", "t": 0.0834, "oscurecer": 0.45, "baja": 24, "tam": 150 },
+ "portada": { "titulo": "¡NO TE BAJES!", "etiqueta": "", "foto": "out/foto_portada.jpg", "t": 0.0834, "oscurecer": 0.6, "baja": -26, "tam": 212 },
  "subs_palabras": 5,
  "subs_min": 0.35,
  "subs_cortes": {},
