@@ -439,7 +439,7 @@ def sfx_track(path):
     pasos(ESC["trote"], -23.0, "sale al trote", "golpes", 0.2, 360)
     pasos(ESC["ella"], -25.5, "llega ella", seed=390)
     pasos(ESC["compas"], -29.0, "llegan los otros cuatro", seed=400)
-    pasos(ESC["carrera"], -19.5, "la carrera con el rollo en brazos", "medio", 0.55, 430)
+    pasos(ESC["carrera"], -23.5, "la carrera con el rollo en brazos", "medio", 0.55, 430)
 
     # ============================================================ 5 · DESDE ARRIBA: lo de siempre… y hoy, no
     lin = np.array(CUR["linea"], float)                                                                # la línea dorada: un trazo que corre y un toquecito por galón, cada uno más agudo
@@ -471,9 +471,8 @@ def sfx_track(path):
         put(campo(suma(est(madera(m + 12, 0.4, 297 + i)) * 1.3, marimba(m, 0.5, 0.8) * 0.8, marimba(m + 12, 0.5, 0.9) * 0.6, bota(298 + i, "serrin") * 0.5), 1, 0.15), e["t"], -18.5, "libre", ("cápsula: mismos TEST", "cápsula: mismos TEMAS", "cápsula: misma RUTINA")[i], fo=0.2)
     e = ESC["rodilla"]
     put(campo(suma(bota(311, "serrin") * 1.2, tela(0.3, 312, 0.6) * 0.5), 1, 0.2), e["t"], -23.5, "golpes", "rodilla en el serrín")
-    for i, e in enumerate(ESC["palmadas"]):                                                           # palpa: palma de cuero en el rincón vacío; suena a hueco
-        x = suma(est(modos(0.35, [(185, 0.9, 0.05), (296, 1, 0.045), (455, 0.7, 0.03), (810, 0.35, 0.014)], 315 + i, 0.0008, 0.5)), color(int(0.07 * SR), [(300, -4), (900, 0), (2400, -6), (6000, -16)], 316 + i, junto=0.7) * np.exp(-seg(0.07) / 0.012)[:, None])
-        put(campo(x, 1, 0.3), e["t"], -20.5, "libre", "palpa: nadie" if i == 0 else None)
+    for i, e in enumerate(ESC["palmadas"]):                                                           # busca al maniquí y los brazos se cierran en el aire: el roce de la manga y el guante contra nada
+        put(campo(suma(tela(0.24, 315 + i, 0.5), pan(rayo(0.12, 1500, 700, 317 + i), 0) * 0.35), 1, 0.3), e["t"] - 0.08, -25.0, "medio", "busca: nadie" if i == 0 else None)
     put(campo(suma(np.concatenate([meec((196, 196), 0.13, 321), np.zeros(int(0.035 * SR)), meec((147, 138, 104), 0.42, 322)]), np.tanh(zas(0.4, 323, 80, 0.09, 0.3)) * 0.5), 1, 0.2), TB.falsa, -16.5, "libre", "FALSA SEGURIDAD: error grave", fo=0.15)
     put(tela(0.26, 325, 0.3), TB.encoge, -26.5, "medio", "se encoge de hombros")
 
@@ -549,7 +548,7 @@ def sfx_track(path):
     x *= (al(v ** 0.75) * (0.40 + 0.60 * np.abs(np.sin(np.pi * flap)) ** 3) * lento(n, 9, 452, 0.35))[:, None]
     x += barrido(T.end, al(350 * 2 ** (2.2 * v)), 0.8, 453) * al(v ** 1.2)[:, None] * 0.6
     x[: int((TB.cae10 - 0.1) * SR)] = 0
-    pista["lona"] += x * dB(-16.5 - lufs(x))
+    pista["lona"] += x * dB(-16.5 - lufs(x)) * dB(-7.0 * sm(T.marca + 0.45, T.marca + 0.70, ts) * (1 - sm(TB.precio - 0.10, TB.precio + 0.05, ts)))[:, None]
     suc.append(["la lona cae: tela gigante", round(float(TB.cae10), 4), -16.5, "lona"])
     suelta_ = lambda s: suma(est(modos(0.25, [(690, 1, 0.022), (1240, 0.9, 0.018), (2280, 0.7, 0.012), (3900, 0.4, 0.007)], s, 0.0002, 1.4)), tela(0.25, s + 1, 0.2, 1.0, lambda u: np.exp(-u / 0.25)) * 0.5)  # noqa: E731     el cabo que se suelta de su mosquetón
     put(campo(suelta_(461), 1, 0.4), TB.cae10, -19.5, "libre", "se suelta la lona")
@@ -563,10 +562,10 @@ def sfx_track(path):
     put(campo(np.tanh(0.45 * x), 1, 0.5), TB.marca, -12.0, "libre", "¡BOMBERADOS!: el acorde grande", corta=d, fo=1.0)
     put(brillo(0.8, 469, 24), TB.marca + 0.12, -25.5, "tono", "brillo en BOMBERADOS")
     # LA APP PARA OPOSITAR A BOMBERO: se suelta otro tramo, y para
-    put(campo(suma(suelta_(471), campana(76, 1.0, 0.30), pan(campana(79, 1.0, 0.30), -0.4) * 0.8), 1, 0.4), TB.lema, -20.0, "libre", "otro tramo: la app para opositar", fo=0.35)
-    put(campo(suma(tiron(0.6, 473, 1.0), est(chapon(55, 0.6, 474, 0.6, 0.25)) * 0.4), 1, 0.5), LO.paradas[1], -18.0, "libre", "segundo tirón", fo=0.3)
-    put(campo(suma(suelta_(475), campana(79, 0.9, 0.28), pan(campana(84, 0.9, 0.26), 0.35) * 0.7), 1, 0.4), TB.linea2 - 0.40, -21.0, "libre", "y otro: a bombero", fo=0.35)
-    put(campo(suma(tiron(0.6, 477, 1.0), est(chapon(57, 0.6, 478, 0.6, 0.25)) * 0.4), 1, 0.5), LO.paradas[2], -18.0, "libre", "tercer tirón", fo=0.3)
+    put(campo(suma(suelta_(471), campana(76, 1.0, 0.30), pan(campana(79, 1.0, 0.30), -0.4) * 0.8), 1, 0.4), TB.lema, -26.0, "libre", "otro tramo: la app para opositar", fo=0.35)
+    put(campo(suma(tiron(0.6, 473, 1.0), est(chapon(55, 0.6, 474, 0.6, 0.25)) * 0.4), 1, 0.5), LO.paradas[1], -23.0, "libre", "segundo tirón", fo=0.3)
+    put(campo(suma(suelta_(475), campana(79, 0.9, 0.28), pan(campana(84, 0.9, 0.26), 0.35) * 0.7), 1, 0.4), TB.linea2 - 0.40, -26.5, "libre", "y otro: a bombero", fo=0.35)
+    put(campo(suma(tiron(0.6, 477, 1.0), est(chapon(57, 0.6, 478, 0.6, 0.25)) * 0.4), 1, 0.5), LO.paradas[2], -23.0, "libre", "tercer tirón", fo=0.3)
     # sube hacia el precio: el aire se tensa y las letras vuelan por encima de la azotea
     a, b = max(T.adiccion - 0.35, LO.golpe - 1.4), LO.golpe
     d = b - a
@@ -574,8 +573,8 @@ def sfx_track(path):
     u = t / d
     x = acorde(((55, 0.8), (62, 0.8), (67, 0.8), (71, 0.7), (74, 0.6), (79, 0.5)), d, 9, 1.0, 0.05, 481) * (0.2 + 0.8 * u ** 1.6)[:, None]
     x += barrido(d, 500 * 12 ** (u ** 1.4), 0.6, 482) * (3.2 * u ** 3)[:, None]
-    put(x * cl((d - t) / 0.012)[:, None], a, -22.0, "medio", "empuja hacia el precio", fo=0.012)
-    put(campo(suelta_(484), 1, 0.4), TB.precio, -20.5, "libre", "último tramo: se suelta")
+    put(x * cl((d - t) / 0.012)[:, None], a, -25.0, "medio", "empuja hacia el precio", fo=0.012)
+    put(campo(suelta_(484), 1, 0.4), TB.precio, -27.0, "libre", "último tramo: se suelta")
     # 11,90 €: letras de metal que golpean la lona
     d = 1.9
     x = est(chapon(60, d, 491, 1.3, 0.9)) + est(chapon(48, d, 492, 0.9, 0.7)) * 0.7 + acorde(((48, 0.9), (60, 0.8), (67, 0.7), (72, 0.8), (76, 0.7), (79, 0.6), (84, 0.5)), d, 0.55, 1.6, 0.003, 493) * 0.55 + np.tanh(0.8 * zas(d, 494, 70, 0.15, 1.1)) * 1.1
@@ -607,9 +606,11 @@ def sfx_track(path):
     put(pan(x, np.linspace(-0.5, 0.6, len(x)) - 0.8 * cl(u - 0.6)), TB.casa, -23.5, "medio", "el avión baja con el dron", fo=0.05)
     p = 0.7 * lado("novato", TB.corre)
     put(campo(pan(tela(0.45, 531, 0.6, 1.2, lambda u: np.exp(-u / 0.45)).mean(1) + 0.8 * np.pad(plof(0.4, 532, 0)[:, 0], (0, int(0.05 * SR))), p), 1, 0.4), TB.corre, -21.5, "golpes", "coge el rollo de la esquina", fo=0.1)
+    p = 0.7 * lado("novato", R_.etiqueta)                                                              # le llega el avión y le sale la etiqueta: un toquecito de madera, más flojo que el precio
+    put(campo(suma(pan(madera(69, 0.3, 535), p) * 1.2, marimba(72, 0.4, 0.8) * 0.7, marimba(79, 0.4, 0.8) * 0.4), 1, 0.2), R_.etiqueta, -22.0, "medio", "SE LO SABE TODO", fo=0.2)
     # y la cápsula SIGUE DENTRO vuelve a entrar: el mismo golpe, para enlazar
     p = lado("maniqui", R_.dentro2)
-    put(campo(alarma() @ np.diag([1 - 0.35 * p, 1 + 0.35 * p]), 1, 0.35), R_.dentro2, -16.5, "libre", "SIGUE DENTRO, otra vez", corta=0.6, fo=0.3)
+    put(campo(alarma() @ np.diag([1 - 0.35 * p, 1 + 0.35 * p]), 1, 0.35), R_.dentro2, -20.0, "libre", "SIGUE DENTRO, otra vez", corta=0.6, fo=0.3)
 
 
     # ============================================================ 13 · MEZCLA (en el nivel final)

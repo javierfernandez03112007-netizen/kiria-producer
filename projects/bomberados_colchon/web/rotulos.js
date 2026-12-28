@@ -57,7 +57,7 @@ export function makeRotulos(h) {
   // ---------------------------------------------------------------- 1 · SIGUE DENTRO: por debajo del maniquí, ya entera en t = 0; y la chapa «1.º», junto a su puño
   function dentro(t) {
     const fin = T.end - 0.30, otra = t > fin, a = otra ? sm(fin, fin + 0.06, t) : 1 - sm(TB.mira - 0.02, TB.mira + 0.12, t), q = a > 0.005 && ancla('maniqui', t);
-    if (q) { const px = 88, w = anchoC('SIGUE DENTRO', px), m = ppm('maniqui', t); capsula(Math.min(XD - w / 2, q.x), q.y + 0.98 * m, 'SIGUE DENTRO', { a, px, col: ROJO, lleno: true, tinta: '#fff', e: (otra ? golpe(t, fin, 0.24) : 1) * (1 + toque(t, TB.dentro, 0.13)), pico: { x: Math.min(q.x - 0.02 * m, 900), y: q.y + 0.52 * m, base: 26 } }); }
+    if (q) { const px = 84, s = 'LA VÍCTIMA\nSIGUE DENTRO', w = anchoC(s, px), m = ppm('maniqui', t); capsula(Math.min(XD - w / 2, q.x), q.y + 1.12 * m, s, { a, px, alto: 1.30, r: 34, n: 'SIGUE DENTRO', col: ROJO, lleno: true, tinta: '#fff', e: (otra ? golpe(t, fin, 0.24) : 1) * (1 + toque(t, TB.dentro, 0.13)), pico: { x: Math.min(q.x - 0.02 * m, 900), y: q.y + 0.52 * m, base: 26 } }); }
     const b = win(t, TB.primero, TB.dentro + 0.12, 0.05, 0.02), p = b > 0.005 && ancla('novatoPuno', 0); if (!p) return; const d = 100, x = Math.max(p.x + 4, 100), y = Math.max(p.y - 132, 477);      // (un punto fijo del patio: no tiembla con el puño)
     reg('1.º', x, y, d, d); pinta(x, y, golpe(t, TB.primero, 0.34, 0.2) * (1 - sm(TB.dentro, TB.dentro + 0.12, t)), b, () => { sombra(18, 6); g.beginPath(); g.arc(0, 0, d / 2 + 5, 0, 7); g.fillStyle = FILO; g.fill(); nada(); g.beginPath(); g.arc(0, 0, d / 2, 0, 7); g.fillStyle = relleno(ORO, -d / 2, d / 2); g.fill(); g.lineWidth = 6; g.strokeStyle = 'rgba(255,255,255,0.6)'; g.beginPath(); g.arc(0, 0, d / 2 - 9, 0, 7); g.stroke(); txt('1.º', 3, 26, 76, NEGRO); }, -0.10 + 0.35 * toque(t, TB.primero + 0.1, 1));
   }
@@ -101,19 +101,26 @@ export function makeRotulos(h) {
   }
   // ---------------------------------------------------------------- 9 · ¿A QUIÉN RETARÍAS?, por encima de las cabezas (cada línea, cuando el dron ya se ha apartado) · COMENTA
   function pregunta(t) {
-    const t1 = T.marca - 0.20, u1 = TB.senalan + 0.38, u2 = Math.max(u1 + 0.07, T.retarias + 0.02), d = toque(t, TB.comenta, 0.04); letras('¿A QUIÉN', 540, 520, 200, BLANCO, win(t, u1, t1, 0.05, 0.12), golpe(t, u1, 0.24, 1.35) * (1 + d)); letras('RETARÍAS?', 540, 704, 250, NARANJA, win(t, u2, t1, 0.05, 0.12), golpe(t, u2, 0.24, 1.35) * (1 + d));
+    const t1 = T.marca - 0.20, u1 = TB.senalan + 0.38, u2 = Math.max(u1 + 0.07, T.retarias + 0.02, TB.senalan + 0.47), d = toque(t, TB.comenta, 0.04); letras('¿A QUIÉN', 540, 506, 184, BLANCO, win(t, u1, t1, 0.05, 0.12), golpe(t, u1, 0.24, 1.25) * (1 + d)); letras('RETARÍAS?', 540, 672, 226, NARANJA, win(t, u2, t1, 0.05, 0.12), golpe(t, u2, 0.24, 1.15) * (1 + d));
     const tc = Math.max(TB.comenta, u2 + 0.12); capsula(540, 1520, 'COMENTA', { a: win(t, tc, t1, 0.05, 0.10), px: 104, col: BLANCO, lleno: true, alto: 1.2, icw: 1.2, ic: p => { g.translate(0, p * 0.02); globo(p / 74, NEGRO, BLANCO); }, e: golpe(t, tc, 0.3, 0.4) * (1 + toque(t, T.comenta + 0.22, 0.07)) });
   }
   // ---------------------------------------------------------------- 11 · ¡mándaselo!: un avión de papel sale por debajo de la lona y se va, con el dron, hacia él
   function manda(t) {
-    const t0 = T.mandaselo - 0.02, t1 = TB.corre + 0.42; if (t < t0 || t > t1) return; const v = eO(pr(t, t0, 0.42)), z = e3(pr(t, TB.casa, t1 - TB.casa)), q = z > 0.3 ? ancla('novatoCabeza', t) : null, b = q ? sm(0.3, 1, z) : 0, u = t - t0;
+    const t0 = T.mandaselo - 0.02, t1 = TB.corre + 0.42 + Math.max(0, TB.casa + 0.38 - TB.corre); if (t < t0 || t > t1) return;      // (vuela al menos 0,8 s aunque la voz acabe deprisa)
+    const v = eO(pr(t, t0, 0.42)), z = e3(pr(t, TB.casa, t1 - TB.casa)), q = z > 0.3 ? ancla('novatoCabeza', t) : null, b = q ? sm(0.3, 1, z) : 0, u = t - t0;
     const x0 = mx(90, 150, v) + 9 * Math.sin(u * 6), y0 = mx(1636, 1604, v) + 8 * Math.sin(u * 5), x1 = x0 + 640 * Math.sin(Math.PI * z), y1 = y0 - 330 * z, x = q ? mx(x1, q.x + 96, b) : x1, y = Math.min(1632, q ? mx(y1, q.y + 60, b) : y1), e = 1.4 * sm(0, 0.35, v) * (1 - 0.72 * z) * (1 - 0.7 * sm(t1 - 0.14, t1, t));
     reg('avión', x, y, 100 * e, 100 * e); pinta(x, y, e, 1 - sm(t1 - 0.10, t1, t), () => avion(1), mx(-0.42, -0.30, v) - 2.6 * sm(0.25, 0.85, z));
   }
 
+  // ... y al llegarle el avión, su etiqueta: SE LO SABE TODO (el que sale tan contento con el colchón). El cartel se queda a la izquierda y es el pico el que lo sigue hasta la puerta: nunca encima de la veterana. Se va antes de «SIGUE DENTRO»
+  function sabelotodo(t) {
+    const t0 = Math.max(TB.corre + 0.40, TB.casa + 0.85), a = win(t, t0, T.end - 0.72, 0.05, 0.12), q = a > 0.005 && ancla('novatoCabeza', t); if (!q) return; const px = 100, w = anchoC('SE LO SABE TODO', px), m = ppm('novatoCabeza', t);
+    capsula(Math.max(44 + w / 2, blando(q.x, 372, 25)), Math.max(q.y - 0.36 * m - 92, 490), 'SE LO SABE TODO', { a, px, col: ORO, lleno: true, alto: 1.24, e: golpe(t, t0) * (1 + toque(t, t0 + 0.62, 0.06)), pico: { x: Math.max(q.x - 0.06 * m, 70), y: q.y - 0.04 * m, base: 26 } });
+  }
+
   function dibujar(t) {
     g.save(); g.globalAlpha = 1; g.textBaseline = 'alphabetic'; if ('textRendering' in g) g.textRendering = 'geometricPrecision';
-    dentro(t); colchon(t); sala(t); sitio(t); rutina(t); ponte(t); movil(t); pregunta(t); manda(t); g.restore();
+    dentro(t); colchon(t); sala(t); sitio(t); rutina(t); ponte(t); movil(t); pregunta(t); manda(t); sabelotodo(t); g.restore();
   }
   return { dibujar };
 }

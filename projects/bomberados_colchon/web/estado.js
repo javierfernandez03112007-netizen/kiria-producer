@@ -20,7 +20,7 @@ export function tiemposDe(L, Q) {                                  // igual que 
 export const leeTiempos = async () => tiemposDe(await (await fetch('../tiempos.json')).json(), await (await fetch('../video.json')).json());
 
 export function makeEstado(T) {
-  const ABRE = Math.max(T.ha + 0.42, T.colchon - 0.56), SOLO = Math.min(T.bomb7 + 0.30, T.practicas - 0.10), DUELO = T.retas - 0.04, BATALLA = T.compites - 0.14, MES = Math.min(T.mes - 0.06, T.precio + 0.40);
+  const ABRE = Math.max(T.ha + 0.42, T.colchon - 0.56), SOLO = Math.min(T.bomb7 + 0.30, T.practicas - 0.10), DUELO = T.retas - 0.04, BATALLA = T.compites - 0.14, MES = Math.min(T.mes - 0.06, T.precio + 0.54), TIRA = Math.min(Math.max(T.el3, ABRE + 0.97), T.el3 + 0.12);
   const TB = {
     // 1 · LA PORTADA: acaba de cruzar la meta con «la víctima» en brazos (el colchón enrollado) y el puño arriba. La de verdad sigue sentada dentro, a la vista por la puerta; la veterana la señala
     corre: T.end - 2.80, sale2: T.end - 0.95,                      // (final del vídeo) coge el rollo en la esquina y echa a correr · cruza la puerta
@@ -28,7 +28,7 @@ export function makeEstado(T) {
     // 2 · LO DESCUBRE: baja la vista, coge el rollo por el canto y se le desenrolla en las manos
     mira: T.ha - 0.28, coge: T.ha - 0.02, abre: ABRE, abierto: ABRE + 0.42,                       // «colchón»: al decirlo ya cuelga entero de sus manos, y aún queda más de medio segundo de «ay»
     // 3 · DESDE ARRIBA: la senda y la esquina de siempre; hoy, al lado de la puerta. Él, mientras, tira el colchón a un lado, se baja las gafas cegadas y va a la puerta
-    tira: T.el3, cae: T.el3 + 0.50, gafas: T.maniqui + 0.32, aqui: T.siempre - 0.04, esquina: T.esquina - 0.04, hoy: T.hoy - 0.05, hoyno: T.hoyno - 0.04,
+    tira: TIRA, cae: TIRA + 0.50, gafas: Math.max(T.maniqui + 0.32, TIRA + 0.46), aqui: T.siempre - 0.04, esquina: T.esquina - 0.04, hoy: T.hoy - 0.05, hoyno: T.hoyno - 0.04,
     // 4 · Y ENTRA OTRA VEZ, a ciegas, por donde siempre: pasa al lado del maniquí sin enterarse
     entra: T.hoy - 0.62, plato: T.se4 - 0.05,                       // empieza a andar por la senda (senda(u)): cuando sale «HOY, AQUÍ», su sombra ya no cae encima del maniquí · la placa «SE SABÍA EL SITIO»
     // 5 · LA RUTINA: el mismo camino, a la misma esquina: tres cápsulas en la senda y, al final, nada
@@ -40,11 +40,11 @@ export function makeEstado(T) {
     // 8 · acierta · y falla: toca donde estaba SIEMPRE
     preg1: T.ahi - 0.10, toque1: T.dominas - 0.28, bien: T.dominas - 0.12, preg2: T.y8 - 0.14, siempre2: T.donde - 0.02, toque2: T.solo8 - 0.12, mal: T.solo8 + 0.06, sitio: T.sabias - 0.06,      // toca la C sin leer; ✗; y en seguida, la B en verde: el remate se queda ENTERO un segundo
     // 9 · la pregunta: los seis nos señalan
-    senalan: T.aquien - 0.06, letras: T.aquien - 0.04, comenta: Math.min(T.comenta - 0.03, T.marca - 1.18),
+    senalan: Math.max(T.sitio8 + 0.30, Math.min(T.aquien - 0.06, T.marca - 1.55)), letras: T.aquien - 0.04, comenta: Math.min(T.comenta - 0.03, T.marca - 1.18),
     // 10 · LA LONA cae por la torre: BOMBERADOS · LA APP PARA OPOSITAR A BOMBERO · 11,90 € · AL MES. Mientras el dron solo ve la lona (de «cambio» en adelante), abajo todo vuelve a su sitio del principio
     cae10: T.marca - 0.42, marca: T.marca + 0.10, cambio: T.marca + 1.10, lema: T.que10 - 0.04, linea1: T.que10 + 0.26, linea2: Math.min(T.adiccion - 0.08, T.por10 - 0.34), precio: T.por10 - 0.06, mes: MES,      // lema → linea1: baja LA APP PARA OPOSITAR · linea2: ya ha bajado A BOMBERO
     // 11 · y a casa
-    casa: Math.max(T.mandaselo + 0.42, Math.min(MES + 1.75, T.mandaselo + 0.80)),      // la oferta, entera y quieta, casi dos segundos aunque la voz vaya deprisa
+    casa: Math.max(T.mandaselo + 0.42, Math.min(MES + 1.75, T.mandaselo + 0.80, Math.max(MES + 1.50, T.end - 2.90))),      // la oferta, entera y quieta, casi dos segundos aunque la voz vaya deprisa
   };
   const S = { T, TB };
   // EL CUENTO del principio: segundos seguidos a través del bucle (… −2,8 coge el rollo en la esquina … 0 primer fotograma …), o null cuando ya no toca (de «levanta» a «cambio»: el móvil y los seis)
