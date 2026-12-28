@@ -2,547 +2,547 @@
  {
   "text": "¡Sale el primero… y se deja a la víctima dentro!",
   "start": 0.0,
-  "end": 3.657,
+  "end": 3.061,
   "words": [
    {
     "w": "¡Sale",
     "start": 0.0,
-    "end": 0.388
+    "end": 0.318
    },
    {
     "w": "el",
-    "start": 0.388,
-    "end": 0.602
+    "start": 0.318,
+    "end": 0.497
    },
    {
     "w": "primero…",
-    "start": 0.602,
-    "end": 1.163
+    "start": 0.497,
+    "end": 0.953
    },
    {
     "w": "y",
-    "start": 1.463,
-    "end": 1.677
+    "start": 1.253,
+    "end": 1.432
    },
    {
     "w": "se",
-    "start": 1.677,
-    "end": 1.891
+    "start": 1.432,
+    "end": 1.611
    },
    {
     "w": "deja",
-    "start": 1.891,
-    "end": 2.279
+    "start": 1.611,
+    "end": 1.929
    },
    {
     "w": "a",
-    "start": 2.279,
-    "end": 2.493
+    "start": 1.929,
+    "end": 2.108
    },
    {
     "w": "la",
-    "start": 2.493,
-    "end": 2.707
+    "start": 2.108,
+    "end": 2.287
    },
    {
     "w": "víctima",
-    "start": 2.707,
-    "end": 3.269
+    "start": 2.287,
+    "end": 2.743
    },
    {
     "w": "dentro!",
-    "start": 3.269,
-    "end": 3.657
+    "start": 2.743,
+    "end": 3.061
    }
   ]
  },
  {
   "text": "¡Ha rescatado un colchón!",
-  "start": 3.997,
-  "end": 5.548,
+  "start": 3.401,
+  "end": 4.672,
   "words": [
    {
     "w": "¡Ha",
-    "start": 3.997,
-    "end": 4.211
+    "start": 3.401,
+    "end": 3.58
    },
    {
     "w": "rescatado",
-    "start": 4.211,
-    "end": 4.947
+    "start": 3.58,
+    "end": 4.175
    },
    {
     "w": "un",
-    "start": 4.947,
-    "end": 5.16
+    "start": 4.175,
+    "end": 4.354
    },
    {
     "w": "colchón!",
-    "start": 5.16,
-    "end": 5.548
+    "start": 4.354,
+    "end": 4.672
    }
   ]
  },
  {
   "text": "El maniquí siempre estaba en esa esquina. Hoy, no.",
-  "start": 5.888,
-  "end": 9.405,
+  "start": 5.012,
+  "end": 7.933,
   "words": [
    {
     "w": "El",
-    "start": 5.888,
-    "end": 6.102
+    "start": 5.012,
+    "end": 5.191
    },
    {
     "w": "maniquí",
-    "start": 6.102,
-    "end": 6.664
+    "start": 5.191,
+    "end": 5.648
    },
    {
     "w": "siempre",
-    "start": 6.664,
-    "end": 7.051
+    "start": 5.648,
+    "end": 5.965
    },
    {
     "w": "estaba",
-    "start": 7.051,
-    "end": 7.613
+    "start": 5.965,
+    "end": 6.422
    },
    {
     "w": "en",
-    "start": 7.613,
-    "end": 7.827
+    "start": 6.422,
+    "end": 6.601
    },
    {
     "w": "esa",
-    "start": 7.827,
-    "end": 8.215
+    "start": 6.601,
+    "end": 6.919
    },
    {
     "w": "esquina.",
-    "start": 8.215,
-    "end": 8.777
+    "start": 6.919,
+    "end": 7.375
    },
    {
     "w": "Hoy,",
-    "start": 8.877,
-    "end": 9.091
+    "start": 7.475,
+    "end": 7.654
    },
    {
     "w": "no.",
-    "start": 9.191,
-    "end": 9.405
+    "start": 7.754,
+    "end": 7.933
    }
   ]
  },
  {
   "text": "No sabía buscar: se sabía el sitio.",
-  "start": 9.745,
-  "end": 12.118,
+  "start": 8.273,
+  "end": 10.261,
   "words": [
    {
     "w": "No",
-    "start": 9.745,
-    "end": 9.959
+    "start": 8.273,
+    "end": 8.452
    },
    {
     "w": "sabía",
-    "start": 9.959,
-    "end": 10.347
+    "start": 8.452,
+    "end": 8.77
    },
    {
     "w": "buscar:",
-    "start": 10.347,
-    "end": 10.735
+    "start": 8.77,
+    "end": 9.087
    },
    {
     "w": "se",
-    "start": 10.915,
-    "end": 11.128
+    "start": 9.267,
+    "end": 9.446
    },
    {
     "w": "sabía",
-    "start": 11.128,
-    "end": 11.516
+    "start": 9.446,
+    "end": 9.764
    },
    {
     "w": "el",
-    "start": 11.516,
-    "end": 11.73
+    "start": 9.764,
+    "end": 9.943
    },
    {
     "w": "sitio.",
-    "start": 11.73,
-    "end": 12.118
+    "start": 9.943,
+    "end": 10.261
    }
   ]
  },
  {
   "text": "¿Y tú? Mismos test, mismos temas, misma rutina… ¿y te crees preparado?",
-  "start": 12.458,
-  "end": 17.19,
+  "start": 10.601,
+  "end": 14.598,
   "words": [
    {
     "w": "¿Y",
-    "start": 12.458,
-    "end": 12.672
+    "start": 10.601,
+    "end": 10.78
    },
    {
     "w": "tú?",
-    "start": 12.672,
-    "end": 12.886
+    "start": 10.78,
+    "end": 10.959
    },
    {
     "w": "Mismos",
-    "start": 12.986,
-    "end": 13.374
+    "start": 11.059,
+    "end": 11.377
    },
    {
     "w": "test,",
-    "start": 13.374,
-    "end": 13.588
+    "start": 11.377,
+    "end": 11.555
    },
    {
     "w": "mismos",
-    "start": 13.688,
-    "end": 14.075
+    "start": 11.655,
+    "end": 11.973
    },
    {
     "w": "temas,",
-    "start": 14.075,
-    "end": 14.463
+    "start": 11.973,
+    "end": 12.291
    },
    {
     "w": "misma",
-    "start": 14.563,
-    "end": 14.951
+    "start": 12.391,
+    "end": 12.709
    },
    {
     "w": "rutina…",
-    "start": 14.951,
-    "end": 15.513
+    "start": 12.709,
+    "end": 13.165
    },
    {
     "w": "¿y",
-    "start": 15.813,
-    "end": 16.027
+    "start": 13.465,
+    "end": 13.644
    },
    {
     "w": "te",
-    "start": 16.027,
-    "end": 16.241
+    "start": 13.644,
+    "end": 13.823
    },
    {
     "w": "crees",
-    "start": 16.241,
-    "end": 16.455
+    "start": 13.823,
+    "end": 14.002
    },
    {
     "w": "preparado?",
-    "start": 16.455,
-    "end": 17.19
+    "start": 14.002,
+    "end": 14.598
    }
   ]
  },
  {
   "text": "No te conformes: ponte a prueba.",
-  "start": 17.53,
-  "end": 19.689,
+  "start": 14.938,
+  "end": 16.747,
   "words": [
    {
     "w": "No",
-    "start": 17.53,
-    "end": 17.744
+    "start": 14.938,
+    "end": 15.117
    },
    {
     "w": "te",
-    "start": 17.744,
-    "end": 17.958
+    "start": 15.117,
+    "end": 15.296
    },
    {
     "w": "conformes:",
-    "start": 17.958,
-    "end": 18.52
+    "start": 15.296,
+    "end": 15.752
    },
    {
     "w": "ponte",
-    "start": 18.7,
-    "end": 19.087
+    "start": 15.932,
+    "end": 16.25
    },
    {
     "w": "a",
-    "start": 19.087,
-    "end": 19.301
+    "start": 16.25,
+    "end": 16.429
    },
    {
     "w": "prueba.",
-    "start": 19.301,
-    "end": 19.689
+    "start": 16.429,
+    "end": 16.747
    }
   ]
  },
  {
   "text": "En Bomberados practicas solo, retas a otro opositor… o compites contra cinco más.",
-  "start": 20.029,
-  "end": 25.819,
+  "start": 17.087,
+  "end": 21.896,
   "words": [
    {
     "w": "En",
-    "start": 20.029,
-    "end": 20.243
+    "start": 17.087,
+    "end": 17.266
    },
    {
     "w": "Bomberados",
-    "start": 20.243,
-    "end": 20.979
+    "start": 17.266,
+    "end": 17.861
    },
    {
     "w": "practicas",
-    "start": 20.979,
-    "end": 21.54
+    "start": 17.861,
+    "end": 18.318
    },
    {
     "w": "solo,",
-    "start": 21.54,
-    "end": 21.928
+    "start": 18.318,
+    "end": 18.636
    },
    {
     "w": "retas",
-    "start": 22.028,
-    "end": 22.416
+    "start": 18.736,
+    "end": 19.054
    },
    {
     "w": "a",
-    "start": 22.416,
-    "end": 22.63
+    "start": 19.054,
+    "end": 19.233
    },
    {
     "w": "otro",
-    "start": 22.63,
-    "end": 23.018
+    "start": 19.233,
+    "end": 19.55
    },
    {
     "w": "opositor…",
-    "start": 23.018,
-    "end": 23.753
+    "start": 19.55,
+    "end": 20.146
    },
    {
     "w": "o",
-    "start": 24.053,
-    "end": 24.267
+    "start": 20.446,
+    "end": 20.625
    },
    {
     "w": "compites",
-    "start": 24.267,
-    "end": 24.829
+    "start": 20.625,
+    "end": 21.081
    },
    {
     "w": "contra",
-    "start": 24.829,
-    "end": 25.217
+    "start": 21.081,
+    "end": 21.399
    },
    {
     "w": "cinco",
-    "start": 25.217,
-    "end": 25.605
+    "start": 21.399,
+    "end": 21.717
    },
    {
     "w": "más.",
-    "start": 25.605,
-    "end": 25.819
+    "start": 21.717,
+    "end": 21.896
    }
   ]
  },
  {
   "text": "Ahí descubres qué dominas… y dónde solo te sabías el sitio.",
-  "start": 26.159,
-  "end": 30.377,
+  "start": 22.236,
+  "end": 25.754,
   "words": [
    {
     "w": "Ahí",
-    "start": 26.159,
-    "end": 26.547
+    "start": 22.236,
+    "end": 22.554
    },
    {
     "w": "descubres",
-    "start": 26.547,
-    "end": 27.109
+    "start": 22.554,
+    "end": 23.01
    },
    {
     "w": "qué",
-    "start": 27.109,
-    "end": 27.322
+    "start": 23.01,
+    "end": 23.189
    },
    {
     "w": "dominas…",
-    "start": 27.322,
-    "end": 27.884
+    "start": 23.189,
+    "end": 23.646
    },
    {
     "w": "y",
-    "start": 28.184,
-    "end": 28.398
+    "start": 23.946,
+    "end": 24.125
    },
    {
     "w": "dónde",
-    "start": 28.398,
-    "end": 28.786
+    "start": 24.125,
+    "end": 24.443
    },
    {
     "w": "solo",
-    "start": 28.786,
-    "end": 29.174
+    "start": 24.443,
+    "end": 24.76
    },
    {
     "w": "te",
-    "start": 29.174,
-    "end": 29.388
+    "start": 24.76,
+    "end": 24.939
    },
    {
     "w": "sabías",
-    "start": 29.388,
-    "end": 29.776
+    "start": 24.939,
+    "end": 25.257
    },
    {
     "w": "el",
-    "start": 29.776,
-    "end": 29.989
+    "start": 25.257,
+    "end": 25.436
    },
    {
     "w": "sitio.",
-    "start": 29.989,
-    "end": 30.377
+    "start": 25.436,
+    "end": 25.754
    }
   ]
  },
  {
   "text": "¿A quién retarías? Comenta.",
-  "start": 30.717,
-  "end": 32.368,
+  "start": 26.094,
+  "end": 27.465,
   "words": [
    {
     "w": "¿A",
-    "start": 30.717,
-    "end": 30.931
+    "start": 26.094,
+    "end": 26.273
    },
    {
     "w": "quién",
-    "start": 30.931,
-    "end": 31.145
+    "start": 26.273,
+    "end": 26.452
    },
    {
     "w": "retarías?",
-    "start": 31.145,
-    "end": 31.707
+    "start": 26.452,
+    "end": 26.908
    },
    {
     "w": "Comenta.",
-    "start": 31.807,
-    "end": 32.368
+    "start": 27.008,
+    "end": 27.465
    }
   ]
  },
  {
   "text": "¡Bomberados! Que estudiar sea tu mayor adicción. Por 11,90 al mes.",
-  "start": 32.708,
-  "end": 37.748,
+  "start": 27.805,
+  "end": 32.845,
   "words": [
    {
     "w": "¡Bomberados!",
-    "start": 32.708,
-    "end": 33.548
+    "start": 27.805,
+    "end": 28.645
    },
    {
     "w": "Que",
-    "start": 33.648,
-    "end": 33.888
+    "start": 28.745,
+    "end": 28.985
    },
    {
     "w": "estudiar",
-    "start": 33.888,
-    "end": 34.528
+    "start": 28.985,
+    "end": 29.625
    },
    {
     "w": "sea",
-    "start": 34.528,
-    "end": 34.768
+    "start": 29.625,
+    "end": 29.865
    },
    {
     "w": "tu",
-    "start": 34.768,
-    "end": 35.008
+    "start": 29.865,
+    "end": 30.105
    },
    {
     "w": "mayor",
-    "start": 35.008,
-    "end": 35.448
+    "start": 30.105,
+    "end": 30.545
    },
    {
     "w": "adicción.",
-    "start": 35.448,
-    "end": 36.088
+    "start": 30.545,
+    "end": 31.185
    },
    {
     "w": "Por",
-    "start": 36.188,
-    "end": 36.428
+    "start": 31.285,
+    "end": 31.525
    },
    {
     "w": "11,90",
-    "start": 36.428,
-    "end": 37.268
+    "start": 31.525,
+    "end": 32.365
    },
    {
     "w": "al",
-    "start": 37.268,
-    "end": 37.508
+    "start": 32.365,
+    "end": 32.605
    },
    {
     "w": "mes.",
-    "start": 37.508,
-    "end": 37.748
+    "start": 32.605,
+    "end": 32.845
    }
   ]
  },
  {
   "text": "¡Mándaselo a quien se lo sabe todo!",
-  "start": 38.088,
-  "end": 40.768,
+  "start": 33.185,
+  "end": 35.865,
   "words": [
    {
     "w": "¡Mándaselo",
-    "start": 38.088,
-    "end": 38.928
+    "start": 33.185,
+    "end": 34.025
    },
    {
     "w": "a",
-    "start": 38.928,
-    "end": 39.168
+    "start": 34.025,
+    "end": 34.265
    },
    {
     "w": "quien",
-    "start": 39.168,
-    "end": 39.408
+    "start": 34.265,
+    "end": 34.505
    },
    {
     "w": "se",
-    "start": 39.408,
-    "end": 39.648
+    "start": 34.505,
+    "end": 34.745
    },
    {
     "w": "lo",
-    "start": 39.648,
-    "end": 39.888
+    "start": 34.745,
+    "end": 34.985
    },
    {
     "w": "sabe",
-    "start": 39.888,
-    "end": 40.328
+    "start": 34.985,
+    "end": 35.425
    },
    {
     "w": "todo!",
-    "start": 40.328,
-    "end": 40.768
+    "start": 35.425,
+    "end": 35.865
    }
   ]
  }
