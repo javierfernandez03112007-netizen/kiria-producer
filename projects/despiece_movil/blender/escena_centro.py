@@ -110,7 +110,7 @@ def pon_centro(O, t):
     next(x for x in M['memo'].node_tree.nodes if x.type == 'BSDF_PRINCIPLED').inputs['Emission Strength'].default_value = .75 * (1 - .96 * sm(t, 45.7, 46.2))
     # luces
     noche = sm(t, 45.6, 46.4); O['s1'].data.energy = 1.9 * luz * mez(1, .75, lejos) * mez(1, .40, noche) * fin; O['s2'].data.energy = .75 * luz * mez(1, .6, lejos) * mez(1, .30, noche) * fin; O['l1'].data.energy = 52000 * sm(t, 38.8, 39.4) * mez(1, .5, noche) * fin; O['l2'].data.energy = 26000 * sm(t, 38.8, 39.4) * mez(1, .4, noche) * fin; O['mundo_n']['L'].inputs[1].default_value = .85 * luz * mez(1, .45, noche) * fin + .01
-    k0 = .85 * .38; w = sm(t, 38.29, 38.72); C = O['mundo_n']['C']; a, b = [np.array(x) * k0 for x in ((.040, .075, .105), (.0035, .005, .009))]; f0 = np.array(FONDO) * (.12 + .88 * fin); C.inputs[6].default_value = (*mez(a, f0, w), 1); C.inputs[7].default_value = (*mez(b, f0, w), 1)
+    k0 = .85 * .38; w = sm(t, 38.29, 38.47); C = O['mundo_n']['C']; a, b = [np.array(x) * k0 for x in ((.040, .075, .105), (.0035, .005, .009))]; f0 = np.array(FONDO) * (.12 + .88 * fin); C.inputs[6].default_value = (*mez(a, f0, w), 1); C.inputs[7].default_value = (*mez(b, f0, w), 1)
     for m in O['ms']:
         q = next(x for x in m.node_tree.nodes if x.type == 'OUTPUT_MATERIAL').inputs[0].links[0].from_node.inputs[2].links[0].from_node; q.inputs[0].default_value = (*f0, 1)
     # cámara
