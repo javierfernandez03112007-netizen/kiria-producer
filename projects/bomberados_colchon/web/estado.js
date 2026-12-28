@@ -41,7 +41,7 @@ export function makeEstado(T) {
     // 9 · la pregunta: los seis nos señalan
     senalan: T.aquien - 0.06, letras: T.aquien - 0.04, comenta: T.comenta - 0.03,
     // 10 · LA LONA cae por la torre: BOMBERADOS · LA APP PARA OPOSITAR A BOMBERO · 11,90 € · AL MES. Mientras el dron solo ve la lona (de «cambio» en adelante), abajo todo vuelve a su sitio del principio
-    cae10: T.marca - 0.42, marca: T.marca + 0.10, cambio: T.marca + 1.10, lema: T.estudiar + 0.05, precio: T.por10 - 0.06, mes: T.mes - 0.06,
+    cae10: T.marca - 0.42, marca: T.marca + 0.10, cambio: T.marca + 1.10, lema: T.estudiar + 0.05, precio: T.por10 - 0.06, mes: Math.min(T.mes - 0.06, T.precio + 0.55),
     // 11 · y a casa
     casa: T.mandaselo + 0.42,
   };

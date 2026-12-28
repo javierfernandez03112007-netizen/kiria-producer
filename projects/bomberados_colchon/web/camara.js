@@ -32,16 +32,16 @@ export function keysCamara(T, TB, S, V) {
   // 6 · sale volando hacia atrás, por delante de él, y baja detrás del arcón
   k(T.no6 + 0.10, [-0.22, 3.00, 0.75], 55, EQ, 505, 870, 0.55);
   k(T.ponte - 0.05, [0.22, 2.55, 4.10], 60, [0.45, 1.10, -0.2], 540, 930);
-  k(T.prueba + 0.12, [0.35, 1.72, 6.42], 62, MO, 540, 1290);
+  k(T.prueba + 0.10, [0.35, 1.42, 6.50], 62, MO, 540, 1425, 0.55);      // baja con él a la vista (viene andando) y el móvil asomando por abajo
   // 7 · el móvil, entero, y detrás los que juegan: uno, dos, seis
-  k(T.en7 + 0.22, [0.340, 0.956, 5.960], 62, MO, 540, 1075);
+  k(T.en7 + 0.24, [0.343, 0.968, 5.985], 62, MO, 540, 1085, 0.30);
   k(T.solo7, [0.362, 0.930, 5.897], 62, MO, 536, 1060);
   k(T.otro, [0.338, 0.933, 5.899], 62, MO, 544, 1060);
   k(T.cinco, [0.352, 0.938, 5.909], 62, MO, 540, 1060);
   // 8 · acierta… y falla
   k(T.dominas, [0.362, 0.931, 5.893], 62, MO, 536, 1060);
   k(T.solo8, [0.340, 0.930, 5.889], 62, MO, 543, 1060);
-  k(T.sitio8 + 0.20, [0.350, 0.934, 5.897], 62, MO, 540, 1062, 0.4);
+  k(T.sitio8 + 0.20, [0.350, 0.934, 5.900], 62, MO, 540, 1062, 0.05);
   // 9 · se aparta: los seis nos señalan
   k(T.aquien + 0.42, [0.35, 1.42, 6.72], 62, [0.35, 1.45, 2.8], 540, 1010);
   k(T.comenta + 0.10, [0.36, 1.50, 7.02], 61, [0.35, 1.45, 2.8], 540, 1010);

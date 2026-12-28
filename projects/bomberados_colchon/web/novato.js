@@ -13,9 +13,9 @@ import { toma } from './camara.js';
 const GR = Math.PI / 180, TAU = 2 * Math.PI, tramo = (t, a, b, da = 0.2, db = 0.3) => sm(a, a + da, t) * (1 - sm(b, b + db, t)), pega = (t, t0, d, sube = 0.06) => (t < t0 ? 0 : Math.exp(-(t - t0) / d) * Math.sin(Math.min(1, (t - t0) / sube) * Math.PI / 2));
 
 export async function makeNovato(THREE, R, { S, T, SIT, KEYS }) {
-  const TB = S.TB, B = await makeBombero(THREE, R, 'novato', { ropa: { guantes: 0xa8834f, suciedad: 0.30 }, cara: { luz: 0.50, barba: 0.10, arrugas: 0.10, sudor: 0.16 } }), { P, C, CARA, V, yCad, kH, G } = B, Q4 = THREE.Quaternion, M4 = THREE.Matrix4, sg = s => (s === 'L' ? 1 : -1);
+  const TB = S.TB, B = await makeBombero(THREE, R, 'novato', { ropa: { guantes: 0xa8834f, suciedad: 0.30 }, cara: { piel: 0xa06f50, luz: 0.26, barba: 0.10, arrugas: 0.10, sudor: 0.16 } }), { P, C, CARA, V, yCad, kH, G } = B, Q4 = THREE.Quaternion, M4 = THREE.Matrix4, sg = s => (s === 'L' ? 1 : -1);
   const H = makeManos(THREE, C, P), sonrie = makeSonrisa(THREE, P, CARA), GF = makeGafas(THREE, P, { sinVisera: true }), n3 = (x, y, z) => V(x, y, z).normalize(), eu = (x, y, z) => new Q4().setFromEuler(new THREE.Euler(x, y, z, 'YXZ')), UNO = V(1, 1, 1);
-  const camP = t => { const c = toma(KEYS, t < 0 ? t + T.end : t).p; return V(c[0], c[1], c[2]); }, sitio = o => ({ x: o.x, z: o.z, yaw: o.yaw * GR }), base = (x, z, y) => ({ x, z, yaw: y * GR });
+  const camP = t => { const c = toma(KEYS, t < 0 ? t + T.end : t).p; return V(c[0], c[1], c[2]); }, camB = t => camP(t).add(V(0, -0.52, 0)) /* la barbilla más baja que el dron: se ve el casco amarillo y miran los ojos */, sitio = o => ({ x: o.x, z: o.z, yaw: o.yaw * GR }), base = (x, z, y) => ({ x, z, yaw: y * GR });
   const NO = SIT.NOVATO, ME = sitio(NO.meta), RO = SIT.COLCHON.rollo, EQ = SIT.ESQUINA;
 
   // ================================================================ LOS PIES: una lista de pasos [t0, dura, pisada, lado, alto]; entre medias, clavados
@@ -82,7 +82,7 @@ export async function makeNovato(THREE, R, { S, T, SIT, KEYS }) {
     return { x: r.x + c * lat + n * ade, z: r.z - n * lat + c * ade, yaw: r.yaw, y: yCad - 0.020 - 0.012 * a - 0.016 * w - 0.035 * frena - 0.045 * tir - 0.02 * ab + 0.003 * re - 0.05 * Math.abs(lan), pel: [0.03 * tir + 0.05 * frena, 0.04 * w * 0.5 + 0.3 * lan * 0.4, 0.03 * (1 - gi)],
       tro: [-0.055 * (1 - gi) + 0.020 * re + 0.05 * gi + 0.12 * tir - 0.05 * ab * (1 - tir) + 0.09 * frena - 0.02 * w, -0.10 * (1 - gi) + 0.03 * w + lan, 0.045 * (1 - gi) + 0.012 * w],
       cab: [0.02 - 0.055 * a - 0.05 * w - 0.02 * re + 0.10 * orgu + 0.10 * tir, 0.03 * w, -0.075 * (1 - gi) + 0.05 * w + 0.10 * ay], pies: { ...FM }, rods: [],
-      mira: [[-9, camP(q)], [1.35, V(ME.x + 0.20, 1.42, ME.z + 1.2), 0.26, V(ME.x + 0.05, 1.15, ME.z + 0.4)], [1.98, camP(q), 0.26], [MI, V(ME.x + 0.12, 1.32, ME.z + 1.2), 0.26, V(ME.x + 0.02, 1.02, ME.z + 0.50)], [TB.abre + 0.06, V(ME.x + 0.04, 1.22, ME.z + 1.2), 0.24, V(ME.x, 0.70, ME.z + 0.60)], [AY, camP(q), 0.20], [TB.tira - 0.08, V(ME.x - 1.5, 0.6, ME.z + 0.2), 0.24]],
+      mira: [[-9, camB(q), 0, camP(q)], [1.35, V(ME.x + 0.20, 1.42, ME.z + 1.2), 0.26, V(ME.x + 0.05, 1.15, ME.z + 0.4)], [1.98, camB(q), 0.26, camP(q)], [MI, V(ME.x + 0.12, 1.32, ME.z + 1.2), 0.26, V(ME.x + 0.02, 1.02, ME.z + 0.50)], [TB.abre + 0.06, V(ME.x + 0.04, 1.22, ME.z + 1.2), 0.24, V(ME.x, 0.70, ME.z + 0.60)], [AY, camP(q), 0.20], [TB.tira - 0.08, V(ME.x - 1.5, 0.6, ME.z + 0.2), 0.24]],
       L: [[1, abraza(q)], [sm(TB.coge - 0.02, TB.coge + 0.26, q), canto(q)]], R: [[1, punoAlto(q)], [tramo(q, MI - 0.02, TB.coge + 0.10, 0.20, 0.3), alLado], [sm(TB.coge - 0.06, TB.coge + 0.26, q), canto(q)]] };
   }
   // ================================================================ 3 y 4 · GAFAS CEGADAS, a la puerta y por la senda de siempre

@@ -58,12 +58,12 @@ export function makeRotulos(h) {
   function dentro(t) {
     const fin = T.end - 0.30, otra = t > fin, a = otra ? sm(fin, fin + 0.06, t) : 1 - sm(TB.mira - 0.02, TB.mira + 0.12, t), q = a > 0.005 && ancla('maniqui', t);
     if (q) { const px = 88, w = anchoC('SIGUE DENTRO', px), m = ppm('maniqui', t); capsula(Math.min(XD - w / 2, q.x), q.y + 0.98 * m, 'SIGUE DENTRO', { a, px, col: ROJO, lleno: true, tinta: '#fff', e: (otra ? golpe(t, fin, 0.24) : 1) * (1 + toque(t, TB.dentro, 0.13)), pico: { x: Math.min(q.x - 0.02 * m, 900), y: q.y + 0.52 * m, base: 26 } }); }
-    const u = t - TB.dentro, b = win(t, TB.primero, TB.dentro + 0.42, 0.05, 0.16), p = b > 0.005 && ancla('novatoPuno', t); if (!p) return; const c = u > 0 ? u : 0, d = 132, x = Math.max(p.x + 128, 176) + 640 * c, y = Math.max(p.y + 24, 494) - 330 * c + 2600 * c * c;
+    const u = t - TB.dentro, b = win(t, TB.primero, TB.dentro + 0.42, 0.05, 0.16), p = b > 0.005 && ancla('novatoPuno', t); if (!p) return; const c = u > 0 ? u : 0, d = 132, x = Math.max(p.x + 6, 112) + 640 * c, y = Math.max(p.y - 116, 500) - 330 * c + 2600 * c * c;
     reg('1.º', x, y, d, d); pinta(x, y, golpe(t, TB.primero, 0.34, 0.2), b, () => { sombra(18, 6); g.beginPath(); g.arc(0, 0, d / 2 + 5, 0, 7); g.fillStyle = FILO; g.fill(); nada(); g.beginPath(); g.arc(0, 0, d / 2, 0, 7); g.fillStyle = relleno(ORO, -d / 2, d / 2); g.fill(); g.lineWidth = 6; g.strokeStyle = 'rgba(255,255,255,0.6)'; g.beginPath(); g.arc(0, 0, d / 2 - 9, 0, 7); g.stroke(); txt('1.º', 4, 30, 86, NEGRO); }, -0.10 + 0.35 * toque(t, TB.primero + 0.1, 1) + 2.4 * c);
   }
   // ---------------------------------------------------------------- 2 · UN COLCHÓN, pegado al colchón colgado
   function colchon(t) {
-    const t0 = T.colchon - 0.10, t1 = TB.tira + 0.14, a = win(t, t0, t1, 0.05, 0.10), q = a > 0.005 && ancla('colchon', t); if (!q) return; const px = 128, w = anchoC('UN COLCHÓN', px);
+    const t0 = T.colchon - 0.10, t1 = TB.tira + 0.14, a = win(t, t0, t1, 0.05, 0.10), q = a > 0.005 && ancla('colchon', t); if (!q) return; const px = 108, w = anchoC('UN COLCHÓN', px);
     capsula(cl(q.x, 44 + w / 2, XD - w / 2), Math.min(q.y, 1560), 'UN COLCHÓN', { a, px, col: BLANCO, lleno: true, alto: 1.24, e: golpe(t, t0) * (1 + toque(t, T.colchon + 0.3, 0.05)) });
   }
   // ---------------------------------------------------------------- 3 · SIEMPRE AQUÍ (el fantasma de la esquina) · HOY, AQUÍ (el maniquí)
@@ -84,7 +84,7 @@ export function makeRotulos(h) {
     const t2 = TB.levanta, a = win(t, TB.falsa, t2 + 0.04, 0.06, 0.12); if (a > 0.005) capsula(494, 1538, 'FALSA SEGURIDAD', { a, px: 130, col: ROJO, lleno: true, tinta: '#fff', alto: 1.26, aire: 0.62, icw: 0.92, ic: p => { g.beginPath(); g.arc(0, 0, p * 0.44, 0, 7); g.fillStyle = '#fff'; g.fill(); aspa(p * 0.19, eO(pr(t, TB.falsa + 0.10, 0.22))); }, e: golpe(t, TB.falsa) * (1 + toque(t, T.preparado + 0.1, 0.05)) });
   }
   // ---------------------------------------------------------------- 6 · PONTE A PRUEBA
-  function ponte(t) { const t1 = T.en7 - 0.04, a = win(t, TB.ponte, t1, 0.05, 0.10), b = win(t, TB.ponte + 0.10, t1, 0.05, 0.10), d = toque(t, T.prueba, 0.07); letras('PONTE A', 500, 1398, 192, NARANJA, a, golpe(t, TB.ponte, 0.24, 1.5) * (1 + d)); letras('PRUEBA', 500, 1564, 212, NARANJA, b, golpe(t, TB.ponte + 0.10, 0.24, 1.5) * (1 + d)); }
+  function ponte(t) { const t1 = T.en7 - 0.04, a = win(t, TB.ponte, t1, 0.05, 0.10), b = win(t, TB.ponte + 0.10, t1, 0.05, 0.10), d = toque(t, T.prueba, 0.07); const m = a > 0.005 && ancla('movil', t), y = m ? cl(m.y - 0.079 * ppm('movil', t) - 262, 640, 1398) : 1398; letras('PONTE A', 500, y, 192, NARANJA, a, golpe(t, TB.ponte, 0.24, 1.5) * (1 + d)); letras('PRUEBA', 500, y + 166, 212, NARANJA, b, golpe(t, TB.ponte + 0.10, 0.24, 1.5) * (1 + d)); }      // van encima del móvil y suben con él
   // ---------------------------------------------------------------- 7 y 8 · la placa del borde de abajo del móvil: los tres modos, girando como una tarjeta · LO DOMINAS ✓ · TE SABÍAS EL SITIO ✗. Y, pegadas a las opciones, las MISMAS palabras de la sala
   const bajoMovil = t => { const v = P('movil', t); v.y -= h.SIT.MOVIL.alto * 0.5 + 0.004; const q = en(v); return q ? { x: q.x, y: Math.min(q.y + 40, 1603) } : null; };
   const giraA = (t, t0) => Math.max(0.02, Math.sin(Math.PI / 2 * eO(pr(t, t0, 0.20)))), giraB = (t, t1) => Math.max(0.02, Math.cos(Math.PI / 2 * pr(t, t1 - 0.09, 0.09)));

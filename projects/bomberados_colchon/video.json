@@ -7,7 +7,7 @@
  "subs_palabras": 5,
  "subs_min": 0.35,
  "subs_cortes": {},
- "subs_sin": { "10": ["bomberados"], "11": ["mándaselo"] },
+ "subs_sin": { "10": ["bomberados"] },
  "subs_fundido": 0.04,
  "supermuestreo": 1,
  "calidad": { "crf": 18, "maxrate": "10M", "bufsize": "20M" },
