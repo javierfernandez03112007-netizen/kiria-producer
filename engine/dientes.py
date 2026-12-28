@@ -1,6 +1,9 @@
-"""Busca fotogramas «construidos» (engine/intermedios.py) con bordes dentados o restos: un trozo que de repente tiene mucho más detalle fino que ese mismo trozo en el fotograma de antes y en el de después.
-    /opt/vis/bin/python engine/dientes.py out/video.mp4 [desde] | carpeta_de_partes    →  fotograma, segundo, nota y sitio (x, y en 1080×1920); y una hoja con los peores en /tmp o donde diga HOJA=…"""
+"""Busca fotogramas «construidos» (engine/intermedios.py) con bordes dentados, puntitos o restos: un trozo que tiene mucho más detalle fino que ese mismo sitio en los fotogramas buenos de alrededor.
+    /opt/vis/bin/python engine/dientes.py carpeta_de_partes out/pel   →  compara cada construido con los DIBUJADOS que lo rodean (lo bueno: ve también los fallos que duran varios fotogramas seguidos)
+    /opt/vis/bin/python engine/dientes.py out/video.mp4 | carpeta_de_partes   →  sin saber cuáles son dibujados: compara con el de antes y el de después
+Saca fotograma, segundo, nota y sitio (x, y en 1080×1920) y una hoja con los peores en /tmp o donde diga HOJA=… (VER=cuántos). No lo pases por «head»: se corta antes de escribir la hoja."""
 import cv2, glob, numpy as np, os, sys
+from concurrent.futures import ProcessPoolExecutor
 
 
 def lee(ruta):
@@ -25,7 +28,40 @@ def fino(y, B=48):
     return cv2.resize(l, (w // B, h // B), interpolation=cv2.INTER_AREA)
 
 
+def _parte(p):
+    a = int(os.path.basename(p)[:5]); c = cv2.VideoCapture(p); L = []; cv2.setNumThreads(1)
+    while True:
+        ok, y = c.read()
+        if not ok: return L
+        L.append((a, fino(y, 24))); a += 1
+
+
+def uno(ruta, f):
+    for p in glob.glob(ruta + '/?????_?????.mp4'):
+        a, b = int(os.path.basename(p)[:5]), int(os.path.basename(p)[6:11])
+        if a <= f < b:
+            c = cv2.VideoCapture(p); [c.grab() for _ in range(f - a)]; return c.read()[1]
+
+
+def contra_dibujados(ruta, pel):
+    B = 24; D = sorted({int(os.path.basename(p)[:5]) for p in glob.glob(pel + '/*/?????.pel')}); K = np.ones((5, 5), np.uint8)
+    with ProcessPoolExecutor(int(os.environ.get('N', 3))) as e: F = dict(q for L in e.map(_parte, sorted(glob.glob(ruta + '/?????_?????.mp4'))) for q in L)
+    V = []; d_ = np.array(D)
+    for f in sorted(F):
+        k = np.searchsorted(d_, f)
+        if k >= len(d_) or d_[k] == f or k == 0 or d_[k - 1] not in F or d_[k] not in F: continue
+        d = F[f] - 1.3 * cv2.dilate(np.maximum(F[int(d_[k - 1])], F[int(d_[k])]), K) - .9; d = np.maximum(d, 0); s = float(np.sort(d.ravel())[-10:].sum())
+        if s > 3: j, i = np.unravel_index(d.argmax(), d.shape); V.append((s, f, i * B + B // 2, j * B + B // 2))
+    V.sort(key=lambda v: -v[0]); n = int(os.environ.get('VER', 36)); print(len(V), 'sospechosos de', len(F) - len(D), 'construidos'); print('todos:', ' '.join(str(v[1]) for v in sorted(V, key=lambda v: v[1]))); L = []
+    for s, f, x, y in V[:n]:
+        print(f'{f} ({f / 30:.2f} s) nota {s:.1f} en {x},{y}'); im = uno(ruta, f); a, b = min(max(x - 180, 0), 720), min(max(y - 180, 0), 1560); q = im[b:b + 360, a:a + 360].copy(); cv2.putText(q, f'{f}  {s:.0f}', (6, 26), cv2.FONT_HERSHEY_SIMPLEX, .8, (0, 255, 255), 2); L.append(q)
+    if L:
+        while len(L) % 9: L.append(np.zeros_like(L[0]))
+        cv2.imwrite(os.environ.get('HOJA', '/tmp/dientes.jpg'), np.vstack([np.hstack(L[i:i + 9]) for i in range(0, len(L), 9)]), [cv2.IMWRITE_JPEG_QUALITY, 88])
+
+
 if __name__ == '__main__':
+    if len(sys.argv) > 2: contra_dibujados(*sys.argv[1:3]); sys.exit()
     B = 48; V = []; ant = []; hist = {}
     for f, y in lee(sys.argv[1]):
         ant.append((f, fino(y, B))); hist[f] = y; hist.pop(f - 3, None)

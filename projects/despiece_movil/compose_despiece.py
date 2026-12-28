@@ -1,7 +1,8 @@
 """Montaje de «La pieza más cara»: fotogramas dibujados en 3D (out/pel, cola.py) → intermedios → revelado de cine + destellos + sacudidas + subtítulos en inglés + sonido.
     /opt/vis/bin/python compose_despiece.py --pel [escena …]    → out/despiece.mp4 (con escenas: solo esas partes)
+    /opt/vis/bin/python compose_despiece.py --parche [solo [escena …]] → rehace en lo ya montado SOLO los fotogramas que dependen de dibujos más nuevos que su parte (segundos en vez de minutos) y une («solo» = sin unir)
     /opt/vis/bin/python compose_despiece.py --foto 0.5,3.2      → out/foto_*.jpg (fotogramas finales sueltos)"""
-import glob, json, math, os, re, subprocess, sys
+import bisect, glob, json, math, os, re, subprocess, sys
 from concurrent.futures import ProcessPoolExecutor
 import cv2, numpy as np
 R = os.path.dirname(os.path.abspath(__file__)); RAIZ = os.path.join(R, '../..'); sys.path[:0] = [RAIZ, os.path.join(R, 'blender')]
@@ -70,7 +71,7 @@ def sacude(t):
     return x, y
 def sm(a, b, t): u = min(1, max(0, (t - a) / (b - a))); return u * u * (3 - 2 * u)
 # empalmes: el primer fotograma de una escena sale con el color y el desenfoque del último de la anterior, y se le pasa enseguida
-COLOR = []; VELO = []; BORRA = []
+COLOR = [(25.30, .24, (.10, .10, .10)), (31.70, .35, (1.197, 1.147, 1.12))]; VELO = []; BORRA = []          # medido a los dos lados: el fondo de los vasitos nace de lo oscuro; los puntos de luz, un 15 % más vivos antes que después
 def empalme(x, t):
     for a, d, c in COLOR:
         if a <= t < a + d: x = x * (1 + (np.array(c, np.float32) - 1) * (1 - sm(a, a + d, t)))
@@ -78,6 +79,9 @@ def empalme(x, t):
         if a <= t < a + d: x = cv2.GaussianBlur(x, (0, 0), max(.3, s * x.shape[1] / 1080 * (1 - sm(a, a + d, t))))
     for a, d, c in VELO:
         if a <= t < a + d: x = x + np.array(c, np.float32) * (1 - sm(a, a + d, t)) ** 2
+    if 31.69 < t < 31.98:                                    # la lámpara reflejada en el cristal (arriba, gris) asoma poco a poco: en la escena de antes aún no hay cristal
+        h = x.shape[0]; m = 1 - np.clip((np.arange(h, dtype=np.float32)[:, None] / h - .135) / .035, 0, 1); g = np.clip((x.min(-1) / np.maximum(x.max(-1), 1e-4) - .45) / .25, 0, 1).astype(np.float32)
+        x = x * (1 - m * cv2.blur(g, (5, 5)) * (1 - sm(31.68, 31.98, t)))[..., None].astype(np.float32)
     return x
 def lente(y, k=.0011):
     """Las orillas de un objetivo de verdad separan un pelo el rojo y el azul."""
@@ -103,6 +107,24 @@ def trozo_pel(q):
     esc, a, b = q; s = f'{O}/partes/{a:05d}_{b:05d}.mp4'; T = toma(esc); v = sale(s + '.tmp.mp4', W, H)
     for f in range(a, b): v.stdin.write(foto(T.final(f), f, esc).tobytes())
     v.stdin.close(); v.wait(); os.replace(s + '.tmp.mp4', s); return a, b, s
+def afectados(q):
+    """Fotogramas de una parte montada que salen de dibujos hechos después que ella (o que tienen uno al lado: el desenfoque mira a los vecinos)."""
+    esc, a, b = q; s = f'{O}/partes/{a:05d}_{b:05d}.mp4'; D = {int(os.path.basename(r)[:5]): os.path.getmtime(r) for r in glob.glob(f'{O}/pel/{esc}/*.pel')}; L = sorted(D); n = {d for d in L if D[d] > os.path.getmtime(s)}
+    A = {f for f in range(a - 1, b + 1) if any(L[i] in n for i in {max(0, bisect.bisect_right(L, f) - 1), min(len(L) - 1, bisect.bisect_left(L, f))})}; return sorted(f for f in range(a, b) if {f - 1, f, f + 1} & A)
+def _yuv(q):
+    esc, F = q; T = toma(esc)
+    for f in F: open(f'{O}/parche/{f:05d}.yuv', 'wb').write(subprocess.run(['ffmpeg', '-v', 'error', '-f', 'rawvideo', '-pix_fmt', 'bgr24', '-s', f'{W}x{H}', '-i', '-', '-vf', 'scale=out_color_matrix=bt709:out_range=tv,format=yuv420p', '-f', 'rawvideo', '-'], input=foto(T.final(f), f, esc).tobytes(), stdout=subprocess.PIPE, check=True).stdout)
+    return len(F)
+def _cose(q):
+    """Mete los fotogramas nuevos en la parte sin tocar los demás (en YUV, sin conversiones de color)."""
+    (esc, a, b), F = q; s = f'{O}/partes/{a:05d}_{b:05d}.mp4'; n = W * H * 3 // 2; F = set(F); lee = subprocess.Popen(['ffmpeg', '-v', 'error', '-i', s, '-f', 'rawvideo', '-pix_fmt', 'yuv420p', '-'], stdout=subprocess.PIPE)
+    c = ['-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-color_range', 'tv']; v = subprocess.Popen(['ffmpeg', '-y', '-v', 'error', '-f', 'rawvideo', '-pix_fmt', 'yuv420p', '-s', f'{W}x{H}', '-r', str(FPS), *c, '-i', '-', *c, '-c:v', 'libx264', '-preset', 'faster', '-crf', '10', s + '.tmp.mp4'], stdin=subprocess.PIPE)
+    for f in range(a, b): y = lee.stdout.read(n); assert len(y) == n, (s, f); v.stdin.write(open(f'{O}/parche/{f:05d}.yuv', 'rb').read() if f in F else y)
+    v.stdin.close(); assert v.wait() == 0; os.replace(s + '.tmp.mp4', s); [os.remove(f'{O}/parche/{f:05d}.yuv') for f in F]; return a, b, len(F)
+def parche(solo=()):
+    P = [(q, afectados(q)) for q in partes_pel() if not solo or q[0] in solo]; P = [p for p in P if p[1]]; os.makedirs(f'{O}/parche', exist_ok=True); print({q[1]: len(F) for q, F in P}, sum(len(F) for _, F in P), 'fotogramas', flush=True)
+    C = [(q[0], F[i:i + 6]) for q, F in P for i in range(0, len(F), 6)]
+    with ProcessPoolExecutor(int(os.environ.get('N', 4))) as e: list(e.map(_yuv, C)); [print(*x, flush=True) for x in e.map(_cose, P)]
 def partes_pel(n=42):
     Q = []
     for k, (a, b) in TOMAS.items(): a, b = round(a * FPS), round(b * FPS); m = max(1, round((b - a) / n)); c = [a + (b - a) * i // m for i in range(m + 1)]; Q += [(k, x, y) for x, y in zip(c, c[1:])]
@@ -116,6 +138,9 @@ if __name__ == '__main__':
     os.makedirs(f'{O}/partes', exist_ok=True); a = sys.argv[1:]
     if a[:1] == ['--foto']:
         for t in a[1].split(','): f = round(float(t) * FPS); cv2.imwrite(f'{O}/foto_{f:05d}.jpg', foto(toma(escena(f)).final(f), f, escena(f)), [cv2.IMWRITE_JPEG_QUALITY, 94])
+    elif a[:1] == ['--parche']:
+        parche(a[2:])
+        if a[1:2] != ['solo']: une([f'{O}/partes/{q[1]:05d}_{q[2]:05d}.mp4' for q in partes_pel()], f'{O}/despiece.mp4')
     else:
         Q = partes_pel(); F = [q for q in Q if (not a[1:] or q[0] in a[1:]) and not os.path.exists(f'{O}/partes/{q[1]:05d}_{q[2]:05d}.mp4')]
         with ProcessPoolExecutor(int(os.environ.get('N', 4))) as e: [print(*x, flush=True) for x in e.map(trozo_pel, F)]

@@ -146,7 +146,7 @@ def pon_bateria(O, t):
     # avión de papel: «Send this…»
     v = O['avion']; si = 54.28 < t < 55.7; ve(O, 'avion', si)
     if si: p, p2 = Ve(pista(t, TV)), Ve(pista(t + .02, TV)); y = (p2 - p); y = y.normalized() if y.length > 1e-5 else Ve((0, 1, 0)); x_ = y.cross(Ve((.75, .75, .55)).normalized()).normalized(); z_ = x_.cross(y); m = Ma((x_, y, z_)).transposed(); v.location = p; v.rotation_quaternion = m.to_quaternion(); v.scale = (1.55 * sm(t, 54.26, 54.60),) * 3
-    pinta(O, *(('sin_bateria',) if t < 52.8 else ('cargada',) if t < 54.1 else ('cargada', 'inicio', sm(t, 54.12, 54.24))))
+    pinta(O, *(('sin_bateria',) if t < 52.8 else ('cargada',) if t < 54.1 else ('cargada', 'inicio_llena', sm(t, 54.12, 54.24)) if t < 54.9 else ('inicio_llena', 'inicio', sm(t, 55.55, 55.62))))          # el iconito vuelve a rojo tapado por el reflejo: el bucle empieza con la batería gastada
     ve(O, 'eti', False); ve(O, 'dedo', False); O['hilo'].hide_render = True; O['mdado'].inputs[1].default_value = 0; O['l_dado'].data.energy = O['l_esc'].data.energy = O['mE'].inputs[1].default_value = 0; k = sm(t, 49.72, 50.15); [setattr(l.data, 'energy', O['l0'][n] * k) for n, l in O['luces'].items()]; [setattr(O[l].data, 'energy', 0) for l in ('l_oro', 'l_frio', 'l_cara')]; O['mundo_n']['L'].inputs[1].default_value = .75 * k; c = O['mundo_n']['C']; c.inputs[6].default_value = (.040 * k, .075 * k, .105 * k, 1); c.inputs[7].default_value = (.0035 * k, .005 * k, .009 * k, 1)
     e = 1. if t < 52.5 else 1 - sm(t, 52.15, 52.3) + sm(t, 53.56, 53.62); O['pan']['E'].inputs[1].default_value = 2.3 * e; O['dif'].inputs[1].default_value = .85 * min(1, e); O['grid'].outputs[0].default_value = 0.; camara_f(O, t, CAM2)
 
