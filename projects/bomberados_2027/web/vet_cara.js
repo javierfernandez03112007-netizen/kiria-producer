@@ -51,7 +51,7 @@ export async function makeCara(THREE, P, o = {}) {
         float ly = q.y - uC.y, lx = q.x / 0.0236, lu = ly > 0.0 ? ly / 0.0090 : ly / 0.0114, zl = uC.w - 9.0 * q.x * q.x; kLab = (1.0 - smoothstep(0.62, 1.0, lx * lx + lu * lu)) * smoothstep(zl - 0.03, zl - 0.012, q.z);
         diffuseColor.rgb *= mix(vec3(1.0), vec3(0.98, 0.50, 0.50) * (0.88 + 0.2 * n3c(q * vec3(1300.0, 260.0, 260.0))), kLab * 0.95);
         // por dentro de la boca: encía oscura, y negro hacia la garganta
-        kDen = smoothstep(0.35, 0.8, vDe); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.10, 0.024, 0.020) * mix(1.0, 0.12, smoothstep(0.012, 0.04, zl - q.z)), kDen);
+        kDen = smoothstep(0.35, 0.8, vDe); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.20, 0.055, 0.045) * mix(1.0, 0.35, smoothstep(0.012, 0.04, zl - q.z)), kDen);
         // cejas: pelos inclinados hacia fuera
         float uu = ax - abs(o.x), ua = (uu - 0.004) / 0.026, yb = 0.0205 + 0.0055 * (1.0 - ua * ua), k1 = clamp((uu + 0.02) / 0.05, 0.0, 1.0), hb = 0.0048 - 0.0028 * k1, da = dy - yb;
         float zb = smoothstep(-0.0235, -0.0125, uu + 0.003 * n3c(q * 500.0)) * (1.0 - smoothstep(0.017, 0.031, uu)) * smoothstep(o.z - 0.012, o.z, q.z), an = mix(1.25, 0.12, smoothstep(0.0, 0.55, k1)) - 0.25 * smoothstep(0.0, 0.004, da), cA = cos(an), sA = sin(an); vec2 pe = vec2(cA * uu + sA * da, -sA * uu + cA * da);

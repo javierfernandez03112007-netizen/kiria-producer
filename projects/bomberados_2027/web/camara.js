@@ -46,20 +46,20 @@ export function keysCamara(T, TB, S, V) {
   k(TB.sube, [0.354, 0.950, 7.540], 62, MO, 540, 1066, 0.05);
   // 8 · sube por la fachada, 1, 2, 3 ✔… hasta la ventana, donde el 4 está en rojo y él llega
   const su = (TB.agarra - TB.sube) / 1.84;      // la subida, repartida igual dure lo que dure
-  k(TB.sube + 0.26 * su, [0.52, 1.56, 7.86], 62, L(1), 700, 470);
+  k(TB.sube + 0.30 * su, [0.46, 1.52, 7.90], 62, L(1), 800, 470);
   k(TB.sube + 0.62 * su, [1.06, 4.90, 8.15], 63, L(1), 560, 1120);
   k(TB.agarra - 0.31 * su, [1.80, 13.75, 6.15], 57, AL, 640, 930, 0.6);
   k(TB.agarra + 0.08, [1.66, 14.02, 5.35], 53, AL, 662, 990, 0.5);
   // 9 · la pregunta: los dos nos miran; la pancarta, entera
   k(Math.max(T.repites, TB.pancarta + 0.28), [1.90, 14.02, 6.20], 55, AL, 680, 985, 0.7);
-  k(T.marca - 0.55, [1.68, 13.88, 5.65], 54.5, AL, 690, 1000, 0.35);
+  k(T.marca - 0.62, [1.68, 13.88, 5.65], 54.5, AL, 690, 1000, 0.35);
   // 10 · la lona: primero la tela que ya ha caído (y el compañero de la cuerda debajo); al caer el precio, entera
-  k(T.marca + 0.40, [-2.05, 13.70, 8.80], 60, LE, 540, 1180, 0.3);
+  k(T.marca + 0.16, [-2.05, 13.70, 8.80], 60, LE, 540, 1180, 0.3);
   k(TB.linea2 + 0.10, [-2.20, 13.60, 8.50], 60, LE, 540, 1180);
   k(TB.suelta, [-2.36, 13.46, 8.15], 60.5, LE, 540, 1165);
-  k(TB.precio + 0.40, [-2.46, 13.20, 8.00], 61.5, LE, 540, 1025, 0.4);
-  k(TB.casa - 0.45, [-2.66, 13.10, 7.85], 62, LE, 540, 1035);
-  k(TB.casa, [-2.68, 13.08, 7.82], 62, LE, 540, 1035, 0.3);
+  k(TB.precio + 0.40, [-2.46, 13.20, 8.00], 61.5, LE, 540, 980, 0.4);
+  k(TB.casa - 0.45, [-2.66, 13.10, 7.85], 62, LE, 540, 990);
+  k(TB.casa, [-2.68, 13.08, 7.82], 62, LE, 540, 990, 0.3);
   // 11 · y a la ventana, otra vez en picado: ella, y él, que está mirando abajo
   const vu = T.end - TB.casa; k(TB.casa + 0.43 * vu, [1.05, 14.95, 5.75], 61, AL, 640, 770);
   K.sort((a, b) => a[0] - b[0]);

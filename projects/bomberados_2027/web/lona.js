@@ -50,7 +50,7 @@ export async function makeLona(THREE, R, ctx) {
   };
   const [cA, xA] = lienzo(AW, AH), c0 = W / 2; {
     const x = xA, w = AW, h = AH; x.fillStyle = NEGRO; x.fillRect(0, 0, w, h);
-    { const g = x.createRadialGradient(w / 2, P5.y * PX, 0, w / 2, P5.y * PX, 3.6 * PX); g.addColorStop(0, 'rgba(112,20,2,0.40)'); g.addColorStop(0.35, 'rgba(76,12,2,0.28)'); g.addColorStop(0.75, 'rgba(34,8,3,0.12)'); g.addColorStop(1, 'rgba(20,8,6,0)'); x.save(); x.translate(w / 2, P5.y * PX); x.scale(1, 0.56); x.translate(-w / 2, -P5.y * PX); x.fillStyle = g; x.fillRect(0, -h, w, 3 * h); x.restore(); }      // el rescoldo de detrás del precio
+    { const g = x.createRadialGradient(w / 2, P5.y * PX, 0, w / 2, P5.y * PX, 3.6 * PX); g.addColorStop(0, 'rgba(112,20,2,0.18)'); g.addColorStop(0.35, 'rgba(76,12,2,0.12)'); g.addColorStop(0.75, 'rgba(34,8,3,0.05)'); g.addColorStop(1, 'rgba(20,8,6,0)'); x.save(); x.translate(w / 2, P5.y * PX); x.scale(1, 0.56); x.translate(-w / 2, -P5.y * PX); x.fillStyle = g; x.fillRect(0, -h, w, 3 * h); x.restore(); }      // el rescoldo de detrás del precio
     const g = x.createLinearGradient(0, -D.marca.alto * PX, 0, 0); g.addColorStop(0, '#e08000'); g.addColorStop(0.5, '#dc5e00'); g.addColorStop(1, '#d83c00'); texto(x, 'BOMBERADOS', c0, D.marca.base, D.marca.alto, D.marca.ancho, g, { sep: 0.018, gordo: 0.022 });
     texto(x, 'LA APP PARA OPOSITAR', c0, D.l1.base, D.l1.alto, D.l1.ancho, BLANCO, { sep: 0.03, gordo: 0.016 });
     const w2 = texto(x, 'A BOMBERO', c0, D.l2.base, D.l2.alto, D.l2.ancho, BLANCO, { sep: 0.03, gordo: 0.016 }), y = D.l2.base - D.l2.alto / 2;

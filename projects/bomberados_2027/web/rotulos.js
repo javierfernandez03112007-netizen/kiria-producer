@@ -33,7 +33,7 @@ export function makeRotulos(h) {
   const visto = (r, k, col = VERDE) => { if (k <= 0) return; g.lineCap = g.lineJoin = 'round'; g.strokeStyle = col; g.lineWidth = r * 0.52; const a = cl(k * 2.6), b = cl(k * 1.625 - 0.625); g.beginPath(); g.moveTo(-r, r * 0.05); g.lineTo(-r + 0.68 * r * a, r * 0.05 + 0.72 * r * a); if (b > 0) g.lineTo(-0.32 * r + 1.34 * r * b, 0.77 * r - 1.52 * r * b); g.stroke(); };
   const globo = (s, c1, c2) => { g.fillStyle = c1; g.beginPath(); g.moveTo(-19 * s, 8 * s); g.lineTo(-24 * s, 33 * s); g.lineTo(4 * s, 17 * s); g.fill(); g.beginPath(); g.roundRect(-34 * s, -27 * s, 68 * s, 47 * s, 21 * s); g.fill(); g.fillStyle = c2; for (const x of [-16, 0, 16]) { g.beginPath(); g.arc(x * s, -3.5 * s, 5 * s, 0, 7); g.fill(); } };
   const pol = c => { g.beginPath(); for (let i = 0; i < c.length; i += 2) i ? g.lineTo(c[i], c[i + 1]) : g.moveTo(c[i], c[i + 1]); g.closePath(); };
-  const avion = s => { const k = c => c.map(v => v * s); g.lineJoin = 'round'; pol(k([54, 0, -46, -46, -28, 0, -46, 46])); sombra(16, 8); g.strokeStyle = g.fillStyle = NEGRO; g.lineWidth = 15 * s; g.stroke(); nada(); pol(k([54, 0, -46, -46, -28, 0])); g.fillStyle = '#fff'; g.fill(); pol(k([54, 0, -28, 0, -46, 46])); g.fillStyle = '#C4D9E8'; g.fill(); pol(k([54, 0, -28, 0, -33, 19])); g.fillStyle = NARANJA; g.fill(); };
+  const avion = s => { const k = c => c.map(v => v * s); g.lineJoin = 'round'; pol(k([54, 0, -46, -43, -46, 43])); sombra(16, 8); g.strokeStyle = g.fillStyle = NEGRO; g.lineWidth = 15 * s; g.stroke(); nada(); pol(k([54, 0, -46, -43, -46, -11, 16, 0])); g.fillStyle = '#fff'; g.fill(); pol(k([54, 0, 16, 0, -46, 11, -46, 43])); g.fillStyle = '#C4D9E8'; g.fill(); pol(k([16, 0, -46, -11, -46, 11])); g.fillStyle = NARANJA; g.fill(); };
 
   // ---------------------------------------------------------------- las piezas
   // una cápsula: negra con borde de color, o llena. o: { px, col, lleno, e, a, ic(px), icw (en px de letra), n, pico: {x, y} (un pico hacia ese punto), gira, tinta }   (\n: dos líneas)
@@ -90,7 +90,7 @@ export function makeRotulos(h) {
   }
   // ---------------------------------------------------------------- 5 · YA SUBIDOS: al lado de su fantasma de la 3, quieta, con el pico hacia él. Se va antes de la palmada en el casco
   function subidos(t) {
-    const t0 = TB.check[3] + 0.16, f = t > t0 && t < TB.casco + 0.05 && en(P('fantasma', t)), a = f ? win(t, t0, TB.casco + 0.05, 0.05, 0.10) * sm(60, 170, f.y) : 0; if (a <= 0.005) return;      // cuando el dron baja y el fantasma se sale por arriba, se apaga con él
+    const t0 = TB.check[3] + 0.04, f = t > t0 && t < TB.casco + 0.05 && en(P('fantasma', t)), a = f ? win(t, t0, TB.casco + 0.05, 0.05, 0.10) * sm(60, 170, f.y) : 0; if (a <= 0.005) return;      // cuando el dron baja y el fantasma se sale por arriba, se apaga con él
     const px = 96, w = anchoC('YA SUBIDOS', px), H = px * 1.24, m = ppm('fantasma', t), x = Math.min(f.x + 0.62 * m + w / 2, 1030 - w / 2), y = mayor(f.y + 0.95 * m + H / 2, 380 + H / 2, 10);
     capsula(x, y, 'YA SUBIDOS', { a, px, col: VERDE, lleno: true, alto: 1.24, e: golpe(t, t0) * (1 + toque(t, T.subidos, 0.07)), pico: { x: cl(f.x + 0.18 * m, x - w / 2 + 30, x + w / 2 - 30), y: y - H / 2 - 30, base: 24 } });
   }
@@ -113,7 +113,7 @@ export function makeRotulos(h) {
   // ---------------------------------------------------------------- 9 · ¿QUÉ PROPÓSITO REPITES CADA ENERO?, en letras grandes, palabra a palabra, en el sitio de los subtítulos (esta frase no los lleva) y hasta que se acaba el plano. Debajo, lo que contestan ellos dos; y COMENTA, debajo de la pancarta
   function pregunta(t) {
     const t1 = TB.fin9; if (t < T.que9 - 0.05 || t > t1) return;
-    for (const [y, tope, ps] of [[292, 116, [['¿QUÉ', T.que9, BLANCO], ['PROPÓSITO', T.proposito, BLANCO], ['REPITES', T.repites, NARANJA]]], [408, 138, [['CADA', T.cada9, BLANCO], ['ENERO?', TB.enero, BLANCO]]]]) {
+    for (const [y, tope, ps] of [[292, 116, [['¿QUÉ', T.que9, BLANCO], ['PROPÓSITO', T.proposito, BLANCO], ['REPITES', T.proposito, NARANJA]]], [408, 138, [['CADA', T.repites, BLANCO], ['ENERO?', T.repites, BLANCO]]]]) {
       const todo = ps.map(q => q[0]).join(' '), px = Math.min(tope, 98000 / ancho(todo, 100)), hueco = ancho(' ', px) * 1.15, W = ps.reduce((q, [w]) => q + ancho(w, px), 0) + hueco * (ps.length - 1); let x = 540 - W / 2;
       for (const [w, u, c] of ps) { const l = ancho(w, px); letras(w, x + l / 2, y, px, c, win(t, u - 0.02, t1, 0.04, 0.10), golpe(t, u - 0.02, 0.22, 1.25), w, true); x += l + hueco; }
     }

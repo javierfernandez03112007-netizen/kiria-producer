@@ -23,10 +23,10 @@ export function makeEstado(T) {
   // mn y mxx: los topes para que cada gesto quepa aunque la voz corra (con los tiempos provisionales casi ninguno actúa). Los mide comprueba_voz.mjs
   const mn = Math.min, mxx = Math.max, ADIOS = mxx(T.ni - 0.06, T.salvarla + 0.47), RP = mn(0.74, (ADIOS - 0.44) / 4), ATERRIZA = T.planta + 0.02, AP3 = mxx(T.ano2027 + 0.26, mn(T.ano2027 + 0.44, ATERRIZA - 1.70)), AP1 = mxx(AP3 + 0.64, mn(T.empezar + 0.20, ATERRIZA - 1.02));
   const SACUDE = mxx(ATERRIZA + 0.36, mn(T.planta + 0.52, T.sus - 0.37)), SENALA = mxx(T.sus - 0.05, SACUDE + 0.32), EN1 = mxx(T.horas - 0.10, SENALA + 0.74), EN2 = mxx(T.test - 0.10, EN1 + 0.38), EN3 = mxx(T.simulacros - 0.08, EN2 + 0.38);
-  const CH1 = mxx(T.pero + 0.05, EN3 + 0.60), CH2 = mxx(T.esos, CH1 + 0.28), CH3 = mxx(T.tres, CH2 + 0.26), SUBI = mxx(T.ya - 0.06, CH3 + 0.26), CASCO = mxx(T.subidos + 0.16, SUBI + 0.45), TU = mxx(T.tu6 - 0.08, CASCO + 0.54);
+  const CH1 = mxx(T.pero + 0.05, EN3 + 0.60), CH2 = mxx(T.esos - 0.10, CH1 + 0.28), CH3 = mxx(T.tres - 0.12, CH2 + 0.26), SUBI = mxx(T.ya - 0.06, CH3 + 0.26), CASCO = mxx(T.subidos + 0.16, SUBI + 0.45), TU = mxx(T.tu6 - 0.08, CASCO + 0.54);
   const DUELO = mxx(T.uno1 - 0.20, mn(T.uno1 - 0.04, T.contra2 - 1.12)), SOLO = mn(T.entrenas - 0.02, DUELO - 0.74), BATALLA = mxx(DUELO + 0.98, T.contra2 - 0.34, mn(T.contra2 - 0.14, T.ahi - 1.06)), LLEGAN = mxx(T.cinco + 0.10, DUELO + 1.68);
   const TOQUE = mxx(T.donde - 0.06, BATALLA + 1.44, LLEGAN + 0.76), PREG = mxx(BATALLA + 0.94, LLEGAN + 0.26, mn(T.ahi - 0.12, TOQUE - 0.55)), MAL = TOQUE + 0.16, BUENA = MAL + 0.22, SUBE = mxx(BUENA + 0.32, mn(T.ese - 0.10, T.falta8 - 1.44));
-  const AGARRA = mxx(T.falta8 + 0.39, SUBE + 1.74), PANCA = mxx(T.falta8 + 0.94, AGARRA + 0.55), MIRAN = mxx(AGARRA + 0.55, mn(T.que9 + 0.38, T.repites - 0.36)), BO0 = mxx(T.repites - 0.04, MIRAN + 0.32), BO1 = mxx(T.cada9 + 0.10, BO0 + 0.44), FIN9 = mxx(T.marca - 0.42, mn(T.marca - 0.22, mxx(T.enero + 0.78, BO1 + 0.72)));
+  const AGARRA = mxx(T.falta8 + 0.39, SUBE + 1.74), PANCA = mxx(T.falta8 + 0.94, AGARRA + 0.55), MIRAN = mxx(AGARRA + 0.55, mn(T.que9 + 0.38, T.repites - 0.36)), BO0 = mxx(T.repites - 0.04, MIRAN + 0.32), BO1 = mxx(T.cada9 + 0.10, BO0 + 0.44), FIN9 = mxx(T.marca - 0.50, mn(T.marca - 0.22, mxx(T.enero + 0.78, BO1 + 0.72)));
   const LEMA = mxx(T.que10 - 0.34, T.marca + 0.46), LIN1 = mxx(T.que10 - 0.10, LEMA + 0.18), LIN2 = mxx(T.que10 + 0.40, LIN1 + 0.44), MES = mn(T.mes - 0.06, mxx(T.precio + 0.26, T.por10 + 0.44));
   const TB = {
     // 1 · EL FOTOGRAMA 0: él ya está BAJANDO (una bota en el aire, hacia abajo), tan contento, y ella estira el brazo desde la ventana: le falta un piso. Baja cuatro peldaños mientras se lo gritan
@@ -48,9 +48,9 @@ export function makeEstado(T) {
     // 8 · AHÍ VES DÓNDE FALLAS: ✗ y la buena en verde (antes de que se diga «fallas»); el 4 de la fachada, en rojo mientras se dice «el piso que te falta»… y él llega, y ella le agarra: el 4, en verde
     preg: PREG, toque: TOQUE, mal: MAL, buena: BUENA, rojo4: mxx(MAL + 0.20, T.fallas + 0.10), sube: SUBE, agarra: AGARRA, verde4: AGARRA + 0.10, pancarta: PANCA,
     // 9 · la pregunta: los dos nos miran
-    miran: MIRAN, bocas: [BO0, BO1], comenta: mxx(BO1 + 0.06, mn(T.comenta - 0.03, T.marca - 1.18)), fin9: FIN9, enero: mxx(T.cada9 + 0.12, mn(T.enero, FIN9 - 0.77)),
+    miran: MIRAN, bocas: [BO0, BO1], comenta: mxx(BO1 + 0.06, T.comenta - 0.72, mn(T.comenta - 0.03, T.marca - 1.40)), fin9: FIN9, enero: mxx(T.cada9 + 0.12, mn(T.enero, FIN9 - 0.77)),
     // 10 · LA LONA: BOMBERADOS · LA APP PARA OPOSITAR A BOMBERO · 11,90 € · AL MES. De «cambio» en adelante el dron solo ve la lona: todo vuelve a su sitio del principio
-    cae10: T.marca - 0.55, marca: T.marca + 0.10, cambio: T.marca + 1.10, lema: LEMA, linea1: LIN1, linea2: LIN2, suelta: mxx(T.por10 - 0.64, LIN2 + 0.36), topes: [T.marca + 0.15, LIN1, LIN2], precio: T.por10 - 0.06, mes: MES,      // EL DE LA CUERDA (colgado.js): un compañero cuelga debajo del rollo, enganchado al móvil. topes: por si acaso; los toques de verdad del rollo en su casco los calcula colgado.js (toques) y de ahí los lee el sonido; suelta: levanta la vista y se deja caer, justo antes del precio
+    cae10: T.marca - 0.55, marca: T.marca + 0.10, cambio: T.marca + 1.10, lema: LEMA, linea1: LIN1, linea2: LIN2, suelta: mxx(T.por10 - 0.70, LIN2 + 0.31), topes: [T.marca + 0.15, LIN1, LIN2], precio: T.por10 - 0.06, mes: MES,      // EL DE LA CUERDA (colgado.js): un compañero cuelga debajo del rollo, enganchado al móvil. topes: por si acaso; los toques de verdad del rollo en su casco los calcula colgado.js (toques) y de ahí los lee el sonido; suelta: levanta la vista y se deja caer, justo antes del precio
     // 11 · y vuelta a la ventana
     casa: mxx(T.mandaselo + 0.42, mn(MES + 2.35, T.end - 2.60), mn(T.por10 + 2.60, T.end - 2.42)),
   };

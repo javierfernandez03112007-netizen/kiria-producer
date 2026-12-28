@@ -598,7 +598,7 @@ def sfx_track(path):
 
     # ============================================================ 10 · ¿QUÉ PROPÓSITO REPITES?
     for i, q in enumerate(ESC["pregunta"]):   # palabra a palabra, en letras grandes: cada una, un toque; REPITES, más; y ENERO? sube, que es una pregunta
-        x = letra(681 + 3 * i, (67, 72, 76, 74, 79)[i % 5], 0.9 if q["w"] == "REPITES" else 0.6)
+        x = letra(681 + 3 * i, 79 if q["w"] == "ENERO?" else (67, 72, 76, 74)[i % 4], 0.9 if q["w"] == "REPITES" else 0.6)
         put(campo(x, 1, 0.2), q["t"], -22.5 if q["w"] == "REPITES" else -26.5, "libre", q["w"], corta=0.4, fo=0.2)
     put(campo(pan(palma(686), EL.suelta["lado"]), 1, 0.2), EL.suelta["t"], -25.0, "golpes", "ella apoya la mano en el alféizar")
     for i, (q, f, p) in enumerate(((TB.bocas[0], 520, lado("novato", TB.bocas[0])), (TB.bocas[1], 640, lado("ella", TB.bocas[1])))):

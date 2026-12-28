@@ -4,8 +4,8 @@
 // Se cuecen UNA vez al cargar, en mallas quietas y aligeradas. De cada pieza se guarda cómo es de clara (chaquetón, bandas, casco, cara, guantes, botas): el oro va de ámbar oscuro a casi blanco, como una foto de él virada a dorado. Encima, el sol, un filo claro en el canto y una línea de luz alrededor.
 import { aligeraMalla } from './aligera.js';
 import { manoReposo } from './epi_electrico.js';
-// el peldaño de la bota de abajo del fantasma de la planta i (lo usa también oro.js: hasta ahí se enciende la escala). El de la 3, donde estaba él en el fotograma 0; el de la 1, dos peldaños más arriba de lo que tocaría: si no, el cartel «112» de la escala lo tapa entero
-export const botaFantasma = (SIT, i) => SIT.NOVATO.peldano + Math.round((3 - i) * SIT.TORRE.planta / (SIT.EJES.u[1] * SIT.ESCALA.paso)) - (i === 1 ? 2 : 0);
+// el peldaño de la bota de abajo del fantasma de la planta i (lo usa también oro.js: hasta ahí se enciende la escala). El de la 3, donde estaba él en el fotograma 0; el de la 1, tres peldaños más arriba de lo que tocaría: si no, el cartel «112» de la escala lo tapa
+export const botaFantasma = (SIT, i) => SIT.NOVATO.peldano + Math.round((3 - i) * SIT.TORRE.planta / (SIT.EJES.u[1] * SIT.ESCALA.paso)) - (i === 1 ? 3 : 0);
 export function cueceFantasma(THREE, posa, { S, SIT }) {
   const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), { ESCALA: ES, EJES: EJ } = SIT, PE = ES.paso, G = new THREE.Group(); G.name = 'fantasma';
   const PEL0 = SIT.NOVATO.peldano, QUIETO = -2;                                                // en el cuento: antes del primer paso, quieto en la escala y mirando hacia ella (hacia arriba)

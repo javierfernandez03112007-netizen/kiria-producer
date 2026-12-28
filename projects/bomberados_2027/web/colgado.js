@@ -98,18 +98,18 @@ export async function makeColgado(THREE, R, ctx) {
   function pinta(t) {
     // la cuerda: de detrás de la lona, por encima de su hombro izquierdo y por delante del pecho, al descensor; y por debajo, entre las piernas, hasta el suelo
     const RO = rollo(t), xc = X0 + 0.165, zc = 0.105, pts = [], cae = t > TR ? 0.5 * 9.4 * (t - TR) ** 2 : 0;
-    if (t <= tFin + 0.02) {
+    if (t <= tFin) {
       const w = (h, a, b, c) => P.mesh.localToWorld(P._local(h).add(V(a, b, c).multiplyScalar(kH).applyQuaternion(P._qCuerpo('spine01')))), an = P.bone.spine05.localToWorld(OMB.clone()), ho = w('neck01', 0.150, 0.040, 0.01), pe = w('neck01', 0.118, -0.05, 0.135 + P.gordo * 0.5), di = pe.clone().sub(an).normalize(), Z = V(Math.sin(P.G.rotation.y), 0, Math.cos(P.G.rotation.y)); Z.addScaledVector(di, -Z.dot(di)).normalize();
       DES.visible = true; DES.position.copy(an); DES.quaternion.setFromRotationMatrix(MB.makeBasis(S1.clone().crossVectors(di, Z), di, Z)); DES.scale.setScalar(e);
-      const dA = an.clone().addScaledVector(di, 0.185), dB = an.clone().addScaledVector(di, 0.115), ar = Math.max(RO.y, ho.y + 0.25), lg = cl(-0.05 * v(t - 0.05), -0.05, 0.12);
+      const dA = an.clone().addScaledVector(di, 0.185), dB = an.clone().addScaledVector(di, 0.115), ar = Math.max(RO.y, ho.y + 0.25), lg = cl(-0.05 * v(t - 0.05), -0.05, 0.02);
       pts.push(V(xc, LO.y1 - 0.25, zc), V(xc, Math.max(ar + 0.4, mx(ar, LO.y1, 0.5)), zc), V(xc, ar, zc), V(mx(xc, ho.x, 0.8), mx(ar, ho.y, 0.62), mx(zc, ho.z, 0.62)), ho, pe, dA, dB, an.clone().add(V(0.012, -0.02, 0.055)), an.clone().add(V(0.01, -0.30, 0.10 - lg)), an.clone().add(V(0.0, -0.95, 0.06 + 0.03 * Math.sin(t * 2.3))), V(X0 + 0.02 * Math.sin(t * 1.9), an.y - 2.2, 0.40), V(X0, Math.min(6.2, an.y - 3.2), 0.36));
     } else { DES.visible = false; const w = 0.05 * Math.sin((t - tFin) * 9); pts.push(V(xc, LO.y1 - 0.25 - cae, zc), V(xc, 13 - cae, zc), V(xc + 0.2 * w, 11 - cae, zc), V(xc + w, 9 - cae, 0.18), V(xc - w, 7 - cae, 0.25), V(xc, 5 - cae, 0.30)); }
     cuerda(pts, -cae);
   }
   function cara(t, g) {
-    const Qh = P._qCuerpo('head'), o = P._local('head').add(CARA.ojos.clone().applyQuaternion(Qh)), aL = (g.al > 0.5 ? V(X0 + 0.1, rollo(t).y, 0.7) : K.mira(P)), d = P.mesh.worldToLocal(aL).sub(o).applyQuaternion(Qh.invert()), [sx, sy] = saltitos(t, 5, 0.03 * (1 - g.al)), mi = [cl(Math.atan2(d.x, d.z), -0.40, 0.40) - 0.10 * (1 - g.al) + sx, cl(Math.atan2(d.y, Math.hypot(d.x, d.z)), -0.32, 0.15) + sy];
+    const Qh = P._qCuerpo('head'), o = P._local('head').add(CARA.ojos.clone().applyQuaternion(Qh)), aL = (g.al > 0.5 ? V(X0 + 0.1, rollo(t).y, 0.7) : K.mira(P)), d = P.mesh.worldToLocal(aL).sub(o).applyQuaternion(Qh.invert()), [sx, sy] = saltitos(t, 5, 0.03 * (1 - g.al)), mi = [cl(Math.atan2(d.x, d.z), -0.40, 0.40) - 0.10 * (1 - g.al) + sx, cl(Math.atan2(d.y, Math.hypot(d.x, d.z)), -0.44, 0.15) + sy];
     const f = { mira: mi, abre: 0.03 + g.risa * (0.16 + 0.10 * Math.max(0, g.ja)) + 0.16 * g.zas * g.pu + 0.52 * g.al, u: 0.22 * g.al, sonrie: (0.75 + 0.45 * g.risa + 0.3 * g.pu) * (1 - g.al), ancha: (0.25 + 0.40 * g.risa + 0.2 * g.pu) * (1 - g.al), eleva: 0.30 * g.risa, cejas: 0.22 + 0.30 * g.pu + 0.20 * g.toc + 0.85 * g.al, entorna: (0.08 + 0.22 * g.risa) * (1 - g.al), ojoAbre: 0.18 + 0.95 * g.al, ceno: 0 };
-    f.parpado = Math.max(parpadeo(t, 2.1, [], 1 - g.al), 0.8 * pega(t, (TOP[1] || [0])[0], 0.07, 0.03)); f.parpado = cl(f.parpado + (1 - f.parpado) * 0.55 * Math.max(0, -mi[1] - 0.08)); CARA.set(f);
+    f.parpado = Math.max(parpadeo(t, 2.1, [], 1 - g.al), 0.8 * pega(t, (TOP[1] || [0])[0], 0.07, 0.03)); f.parpado = cl(f.parpado + (1 - f.parpado) * 0.80 * Math.max(0, -mi[1] - 0.08)); CARA.set(f);
     const br = 0.030 * (1 - g.al) * (0.85 + 0.15 * Math.sin(t * 5)); CARA.mesh.material.emissive.setRGB(0.70 * br, 0.92 * br, 1.25 * br);      // la pantalla le ilumina un poco la cara
   }
 

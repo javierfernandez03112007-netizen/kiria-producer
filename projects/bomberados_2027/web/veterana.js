@@ -97,7 +97,7 @@ export async function makeVeterana(THREE, R, { S, T, SIT, KEYS }) {
     const agL = (P, s) => { mano(P, s, B.aB(MU), aD(V(0.35, -1, -0.35)), aD(EJE), aD(NP), { puno: null, tope: 0.6, hom: [0, -0.36, -0.06] }); EST.falta = P._local('wrist.L').distanceTo(B.aB(MU)); cierra(P, s, 0.12 + 0.64 * cie, 0.35 * (1 - cie), 1.6); };
     const des = gesto(V(X0 + 0.36, ALF + 0.055, -0.045), V(0.9, 0.0, -0.8), V(0.10, -0.12, 1), V(0, -1, -0.1), { puno: 0.18, tope: 1.3, ab: 0.35 });
     const hC = COR.clone().add(V(-0.02 - 0.05 * jal, 0.035 + 0.235 * jal, 0.075 + 0.10 * jal)), cor = gesto(hC, V(-0.9, -0.5, -0.4), V(0.35, -0.55 + 0.35 * jal, 0.75), V(0.85, 0.05, -0.35), { puno: 0.95 * sm(tC0 + 0.12, tC0 + 0.28, t) + 0.1, tope: 0.8, hom: [0, 0, 0.08 + 0.10 * jal] });
-    const nos = apunta(cam, 0.40 + 0.03 * coG, V(-1, -0.9, -0.2), [-0.13, -0.06, 0], 0.50);
+    const nos = apunta(cam, 0.40 + 0.03 * coG, V(-1, -0.9, -0.2), [-0.13, -0.06, 0], 0.28);
     q.L = [[1, esp], [va, agL], [su, des]]; q.R = [[1, apoyo()], [cog, cor], [com, nos]]; C.pon(P, q, t); Object.assign(EST, { q, cam, NO, ti, ag, cie, va, su, tir, cog, jal, iro, com, coG, tira: cog * sm(tC0 + 0.14, tC0 + 0.24, t) });
   }
 
