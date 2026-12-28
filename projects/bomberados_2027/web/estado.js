@@ -1,0 +1,87 @@
+// EL TIEMPO de «¡No te bajes, bombero!»: las cues de la voz (video.json + tiempos.json) y, colgado de ellas, todo lo que pasa en la escena. Lo usan la escena, los módulos y sus pruebas; sfx_track.py lee de aquí los mismos instantes.
+// TODO es función pura de t. Nunca se escriben segundos a mano.   const T = await leeTiempos();  const S = makeEstado(T);  S.TB.aterriza, S.baja(q), S.num(i, t), S.app(t), S.lona(t)…
+import { NOVATO, COMPAS, sPeldano, enEscala } from './sitios.js';
+export const cl = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), mx = (a, b, k) => a + (b - a) * k;
+export const sm = (a, b, x) => { const k = cl((x - a) / (b - a)); return k * k * (3 - 2 * k); };
+export const pr = (t, t0, d) => cl((t - t0) / d);
+export const e3 = x => { x = cl(x); return x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2; };
+export const eO = x => 1 - Math.pow(1 - cl(x), 3);
+export const bk = (x, c = 1.70158) => { x = cl(x); return 1 + (c + 1) * Math.pow(x - 1, 3) + c * Math.pow(x - 1, 2); };
+// claves [[t, valor (número o lista)], …]: kf, con arranque y frenada en cada una; hz, sin parar (Hermite)
+export const kf = (t, K) => { if (t <= K[0][0]) return K[0][1]; for (let i = 1; i < K.length; i++) if (t < K[i][0]) { const [a, u] = K[i - 1], [b, v] = K[i], k = sm(a, b, t); return Array.isArray(u) ? u.map((x, j) => mx(x, v[j], k)) : mx(u, v, k); } return K[K.length - 1][1]; };
+export const hz = (t, K) => { const n = K.length; if (t <= K[0][0]) return K[0][1].slice(); if (t >= K[n - 1][0]) return K[n - 1][1].slice(); let i = 0; while (t > K[i + 1][0]) i++; const h = K[i + 1][0] - K[i][0], u = (t - K[i][0]) / h, u2 = u * u, u3 = u2 * u, s = (j, c) => { const a = Math.max(0, j - 1), b = Math.min(n - 1, j + 1); return (K[b][1][c] - K[a][1][c]) / (K[b][0] - K[a][0]); };
+  return K[i][1].map((_, c) => K[i][1][c] * (2 * u3 - 3 * u2 + 1) + h * (u3 - 2 * u2 + u) * s(i, c) + K[i + 1][1][c] * (-2 * u3 + 3 * u2) + h * (u3 - u2) * s(i + 1, c)); };
+
+const nrm = w => w.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^0-9a-zñ]/g, '');
+export function tiemposDe(L, Q) {                                  // igual que scene.js: cada cue empieza 0,03 s antes de su palabra; end = fin de la voz + 1,2
+  const T = {}; for (const [k, [w, n, l]] of Object.entries(Q.cues)) { const v = L[l - 1].words.filter(x => nrm(x.w) === nrm(w)); if (v.length < n) throw new Error('sin cue ' + k); T[k] = v[n - 1].start - 0.03; }
+  T.end = Math.floor((L[L.length - 1].end + 1.2) * 60) / 60; T.L = L; return T;
+}
+export const leeTiempos = async () => tiemposDe(await (await fetch('../tiempos.json')).json(), await (await fetch('../video.json')).json());
+
+export function makeEstado(T) {
+  const SOLO = Math.min(T.bomb7 + 0.30, T.entrenas - 0.10), DUELO = T.uno1 - 0.04, BATALLA = T.contra2 - 0.14, MES = Math.min(T.mes - 0.06, T.precio + 0.54);
+  const TB = {
+    // 1 · EL FOTOGRAMA 0: él ya está BAJANDO (una bota en el aire, hacia abajo), tan contento, y ella estira el brazo desde la ventana: le falta un piso. Baja cuatro peldaños mientras se lo gritan
+    resbala: T.end - 0.28,                                            // (final del vídeo) la bota se le va al peldaño de abajo: enlaza con el fotograma 0
+    pasos: [-0.28, 0.46, 1.22, 1.98], dura: 0.50,                     // cuándo empieza cada paso y lo que dura: en el fotograma 0 va por la mitad del primero
+    hueco: T.falta1 - 0.05,                                           // «LE FALTA 1 PISO» (que está desde el fotograma 0) da un golpe
+    // 2 · NI CASO: le dice adiós y sigue; el dron se deja caer por la fachada y le adelanta: 3, 2, 1… se apagan
+    adios: T.ni - 0.06, sigue: T.llega - 0.10, ritmo: 0.42, ano: T.ano2027 - 0.04, confeti: T.ano2027 + 0.02, apaga: [0, T.empezar + 0.22, T.quiere + 0.04, T.y2 - 0.10],      // apaga[i]: cuándo se apaga el número de la planta i (3, 2, 1: cuenta atrás)
+    // 3 · ¡PLANTA CERO!: caen las dos botas sobre el 0
+    cruza: T.empezar, aterriza: T.planta + 0.02, planta0: T.cero3 - 0.04, sacude: T.planta + 0.52,
+    // 4 · SUS OBJETIVOS: señala la torre, planta por planta, y se van encendiendo
+    senala: T.sus - 0.05, enciende: [0, T.horas - 0.10, T.test - 0.10, T.simulacros - 0.08],
+    // 5 · ¡AJÁ!: tres ✔ y, en la escala, a la altura de la 3, él mismo hace un momento (en dorado): solo le faltaba un piso
+    check: [0, T.esos - 0.04, T.tres - 0.02, T.pisos + 0.02], fantasma: T.ya - 0.10, subidos: T.tenia - 0.04, casco: T.subidos - 0.04,
+    // 6 · TÚ TAMPOCO: nos señala; sale del 0 y va a por el móvil, que se enciende
+    tu: T.tu6 - 0.08, sale0: T.empiezas - 0.10, mejor: T.toca + 0.10, enciendeMovil: T.mejor - 0.30, llegaNov: T.en7 + 0.10,
+    // 7 · LOS TRES MODOS: cada pantalla entra deslizándose DENTRO del móvil y, detrás, hay uno, dos y seis jugando
+    solo: SOLO, rotSolo: SOLO + 0.15, duelo: DUELO, rotDuelo: DUELO + 0.15, llegaRival: T.contra1 + 0.30, batalla: BATALLA, rotBatalla: BATALLA + 0.15, cinco: T.cinco - 0.05, llegaCompas: T.cinco + 0.10,
+    // 8 · AHÍ VES DÓNDE FALLAS: ✗ y la buena en verde; el 4 de la fachada, en rojo… y él llega, y ella le agarra: el 4, en verde
+    preg: T.ahi - 0.12, toque: T.fallas - 0.18, mal: T.fallas - 0.02, buena: T.fallas + 0.34, rojo4: T.fallas + 0.10, sube: T.ese - 0.04, agarra: T.falta8 - 0.04, verde4: T.falta8 + 0.04, pancarta: T.falta8 + 0.42,
+    // 9 · la pregunta: los dos nos miran
+    miran: T.que9 - 0.10, bocas: [T.repites - 0.04, T.cada9 + 0.10], comenta: Math.min(T.comenta - 0.03, T.marca - 1.18),
+    // 10 · LA LONA: BOMBERADOS · LA APP PARA OPOSITAR A BOMBERO · 11,90 € · AL MES. De «cambio» en adelante el dron solo ve la lona: todo vuelve a su sitio del principio
+    cae10: T.marca - 0.42, marca: T.marca + 0.10, cambio: T.marca + 1.10, lema: T.que10 - 0.04, linea1: T.que10 + 0.26, linea2: Math.min(T.adiccion - 0.08, T.por10 - 0.34), precio: T.por10 - 0.06, mes: MES,
+    // 11 · y vuelta a la ventana
+    casa: Math.max(T.mandaselo + 0.42, Math.min(MES + 1.75, T.mandaselo + 0.80, Math.max(MES + 1.50, T.end - 2.60))),
+  };
+  const S = { T, TB };
+  // EL CUENTO del principio: segundos seguidos a través del bucle (… −1,5 en la escala, quieto, mirando abajo con cara de pillo … 0 primer fotograma …), o null cuando ya no toca (de «aterriza» a «cambio»)
+  S.cuento = t => (t < TB.aterriza ? t : t > TB.cambio ? t - T.end : null);
+  // ---------------------------------------------------------------- ÉL EN LA ESCALA. S.baja(q) → peldaños que ha bajado desde el principio (continuo; q, segundos del cuento). Cada paso es UN peldaño de cuerpo; cada bota baja DOS (se cruzan)
+  const PAS = [...TB.pasos]; for (let i = 0; i < 14; i++) PAS.push(TB.sigue + i * TB.ritmo);
+  S.pasos = PAS.map((t0, i) => ({ t0, d: i < TB.pasos.length ? TB.dura : TB.ritmo * 0.92, bota: i % 2 ? 'R' : 'L' }));      // el paso i: la bota que baja (la L, la del lado del dron, la primera: es la que está en el aire en el fotograma 0)
+  S.baja = q => S.pasos.reduce((a, p) => a + sm(p.t0, p.t0 + p.d, q), 0);
+  // dónde está más o menos (para la cámara, los rótulos y las pruebas; novato.js afina): { donde: 'escala' | 'suelo' | 'ventana', p: [x, y, z] de las botas, yaw }
+  S.dondeNovato = t => {
+    const q = S.cuento(t), N = NOVATO; if (q !== null) return { donde: 'escala', p: enEscala(sPeldano(N.peldano - 0.5 + S.baja(q)), 0, 0.02), yaw: -73 };
+    if (t > TB.sube - 0.02) return { donde: 'ventana', p: enEscala(sPeldano(N.arriba + 1.6 * (1 - sm(TB.sube, TB.agarra, t))), 0, 0.02), yaw: -73 };
+    const k = sm(TB.sale0, TB.llegaNov, t), y = 1.5 * (1 - Math.min(1, Math.max(0, (t - TB.aterriza + 0.3) / 0.3)) ** 2); return { donde: 'suelo', p: [mx(N.cero.x, N.caja.x, k), Math.max(0, y), mx(N.cero.z, N.caja.z, k)], yaw: mx(N.cero.yaw, N.caja.yaw, k) };
+  };
+  S.fantasma = t => sm(TB.fantasma, TB.fantasma + 0.22, t) * (1 - sm(TB.tu + 0.10, TB.tu + 0.40, t));      // él mismo en la escala, en dorado, donde estaba en el fotograma 0
+  // ---------------------------------------------------------------- LOS CINCO: dónde está cada uno → { a, b, k }: de a a b (sitios de SIT.COMPAS[i]), k 0–1 andando. Del «lejos» al «patio» pasan sin que se vea (entre «cruza» y «aterriza»: el dron va cayendo pegado a la fachada)
+  S.dondeCompa = (i, t) => {
+    const c = COMPAS[i], m = (a, b, k) => ({ a, b, k }); if (t > TB.cambio || t < TB.cruza) return m(c.lejos, c.lejos, 0); const s = i ? TB.batalla - 0.45 + 0.09 * i : TB.duelo - 0.70, f = i ? TB.llegaCompas - 0.30 + 0.09 * i : TB.llegaRival;
+    return t < s ? m(c.patio, c.patio, 0) : m(c.patio, c.juego, sm(s, f, t));
+  };
+  // ---------------------------------------------------------------- LOS NÚMEROS de la fachada. S.num(i, t) → { on: 0 apagado … 1 encendido, color: 'oro' | 'rojo' | 'verde', check: 0 … 1 (el ✔), pulso: 0 … 1 (recién encendido) }
+  S.num = (i, t) => {
+    const p = (a, d = 0.35) => (t < a ? 0 : Math.exp(-(t - a) / d)); if (t > TB.cambio) return { on: i && i < 4 ? 1 : 0, color: 'oro', check: 0, pulso: 0 };
+    if (i === 4) { const r = sm(TB.rojo4, TB.rojo4 + 0.06, t), v = sm(TB.verde4, TB.verde4 + 0.06, t); return { on: Math.max(r, v), color: v > 0.5 ? 'verde' : 'rojo', check: sm(TB.verde4 + 0.10, TB.verde4 + 0.28, t), pulso: Math.max(p(TB.rojo4), p(TB.verde4)) * (t > TB.rojo4 ? 1 : 0) }; }
+    if (!i || i > 4) return { on: 0, color: 'oro', check: 0, pulso: 0 };
+    const off = 1 - sm(TB.apaga[i], TB.apaga[i] + 0.07, t), on = sm(TB.enciende[i], TB.enciende[i] + 0.07, t); return { on: Math.max(off, on), color: 'oro', check: sm(TB.check[i], TB.check[i] + 0.18, t), pulso: t > TB.check[i] ? p(TB.check[i]) : p(TB.enciende[i]) };
+  };
+  // ---------------------------------------------------------------- EL MÓVIL del arcón. S.app(t) → { a: pantalla de la que se viene, b: la que está o entra, k: 0–1 del deslizamiento, t0: cuándo entró b }
+  S.pantallas = [['negro', -1e3], ['inicio', TB.enciendeMovil], ['solo', TB.solo], ['duelo', TB.duelo], ['batalla', TB.batalla], ['preg2', TB.preg]];
+  S.app = t => { let i = 0; while (i < S.pantallas.length - 1 && t >= S.pantallas[i + 1][1]) i++; const [b, t0] = S.pantallas[i], a = i ? S.pantallas[i - 1][0] : b; return { a, b, k: i ? e3(pr(t, t0, 0.30)) : 1, t0 }; };
+  S.toques = [[TB.toque, 'C']];                                                                   // toca la C, sin pensar; la buena es la B
+  S.jugadores = t => { let n = t >= TB.duelo + 0.15 ? 2 : 1; for (let i = 0; i < 4; i++) if (t >= TB.batalla + 0.20 + i * 0.13) n++; return n; };      // cuántos hay ya en la partida: 1, 2 … 6
+  // ---------------------------------------------------------------- LA PANCARTA del 2027 (0 enrollada en el alféizar … 1 colgando) y LA LONA de la oferta (0 enrollada arriba … 1 desenrollada). Las dos se recogen al final
+  S.pancarta = t => (t < TB.pancarta || t > TB.cambio ? 0 : cl(pr(t, TB.pancarta, 0.42) ** 2));
+  S.lona = t => (t < TB.cae10 ? 0 : t > TB.casa + 0.62 ? 0 : kf(t, [[TB.cae10, 0], [TB.marca + 0.05, 0.296], [TB.lema, 0.30], [TB.linea1, 0.408], [TB.linea2 - 0.40, 0.412], [TB.linea2, 0.560], [TB.precio, 0.57], [TB.precio + 0.42, 1], [TB.casa + 0.02, 1], [TB.casa + 0.60, 0]]));
+  // ---------------------------------------------------------------- lo que se mueve solo (banderas, hojas, humo): n vaivenes ENTEROS en todo el vídeo, y el final enlaza con el principio
+  const W = n => 2 * Math.PI * n / T.end; S.W = W; S.brisa = (t, f = 0) => 0.6 * Math.sin(t * W(9) + f) + 0.4 * Math.sin(t * W(17) + 1.7 * f + 1);      // −1 a 1
+  return S;
+}

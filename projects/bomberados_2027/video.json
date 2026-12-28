@@ -1,0 +1,29 @@
+{
+ "formato": "nobajes",
+ "estilo": "app",
+ "voz": { "tempo": 1.0, "count": 0, "counts": {}, "cortar": false, "pause_def": 0.34, "pause": {}, "inner_max": 0.3, "inner_long": 0.3 },
+ "realce": ["marca", "precio", "mandaselo"],
+ "portada": { "titulo": "¡NO TE BAJES!", "etiqueta": "LE FALTA UN PISO", "t": 0.0834, "oscurecer": 0.45, "baja": 24, "tam": 150 },
+ "subs_palabras": 5,
+ "subs_min": 0.35,
+ "subs_cortes": {},
+ "subs_y": {},
+ "subs_sin": { "10": ["bomberados"] },
+ "subs_fundido": 0.04,
+ "supermuestreo": 1,
+ "calidad": { "crf": 18, "maxrate": "10M", "bufsize": "20M" },
+ "mezcla": { "sfx": 0.9, "ganancia": 0.8, "limite": 0.785 },
+ "cues": {
+  "no1": ["No", 1, 1], "bajes": ["bajes", 1, 1], "bombero": ["bombero", 1, 1], "que1": ["que", 1, 1], "falta1": ["falta", 1, 1], "piso1": ["piso", 1, 1], "salvarla": ["salvarla", 1, 1],
+  "ni": ["Ni", 1, 2], "caso": ["caso", 1, 2], "llega": ["llega", 1, 2], "ano2027": ["2027", 1, 2], "y2": ["y", 1, 2], "quiere": ["quiere", 1, 2], "empezar": ["empezar", 1, 2], "cero2": ["cero", 1, 2],
+  "planta": ["Planta", 1, 3], "cero3": ["cero", 1, 3],
+  "sus": ["Sus", 1, 4], "objetivos": ["objetivos", 1, 4], "mas1": ["Más", 1, 4], "horas": ["horas", 1, 4], "mas2": ["más", 2, 4], "test": ["test", 1, 4], "mas3": ["más", 3, 4], "simulacros": ["simulacros", 1, 4],
+  "pero": ["Pero", 1, 5], "esos": ["esos", 1, 5], "tres": ["tres", 1, 5], "pisos": ["pisos", 1, 5], "ya": ["ya", 1, 5], "tenia": ["tenía", 1, 5], "subidos": ["subidos", 1, 5],
+  "tu6": ["Tú", 1, 6], "tampoco": ["tampoco", 1, 6], "empiezas": ["empiezas", 1, 6], "cero6": ["cero", 1, 6], "toca": ["toca", 1, 6], "prepararte": ["prepararte", 1, 6], "mejor": ["mejor", 1, 6],
+  "en7": ["En", 1, 7], "bomb7": ["Bomberados", 1, 7], "entrenas": ["entrenas", 1, 7], "solo7": ["solo", 1, 7], "uno1": ["uno", 1, 7], "contra1": ["contra", 1, 7], "uno2": ["uno", 2, 7], "o7": ["o", 1, 7], "contra2": ["contra", 2, 7], "cinco": ["cinco", 1, 7], "mas7": ["más", 1, 7],
+  "ahi": ["Ahí", 1, 8], "ves": ["ves", 1, 8], "donde": ["dónde", 1, 8], "fallas": ["fallas", 1, 8], "ese": ["ese", 1, 8], "piso8": ["piso", 1, 8], "que8": ["que", 1, 8], "falta8": ["falta", 1, 8],
+  "que9": ["Qué", 1, 9], "proposito": ["propósito", 1, 9], "repites": ["repites", 1, 9], "cada9": ["cada", 1, 9], "enero": ["enero", 1, 9], "comenta": ["Comenta", 1, 9],
+  "marca": ["Bomberados", 1, 10], "que10": ["Que", 1, 10], "estudiar": ["estudiar", 1, 10], "adiccion": ["adicción", 1, 10], "por10": ["Por", 1, 10], "precio": ["11,90", 1, 10], "mes": ["mes", 1, 10],
+  "mandaselo": ["Mándaselo", 1, 11], "quien11": ["quien", 1, 11], "cada11": ["cada", 1, 11], "ano11": ["año", 1, 11], "se11": ["se", 1, 11], "baja": ["baja", 1, 11]
+ }
+}

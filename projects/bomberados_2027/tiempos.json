@@ -1,0 +1,544 @@
+[
+ {
+  "text": "¡No te bajes, bombero, que te falta un piso para salvarla!",
+  "start": 0.0,
+  "end": 3.279,
+  "words": [
+   {
+    "w": "¡No",
+    "start": 0.0,
+    "end": 0.179
+   },
+   {
+    "w": "te",
+    "start": 0.179,
+    "end": 0.358
+   },
+   {
+    "w": "bajes,",
+    "start": 0.358,
+    "end": 0.676
+   },
+   {
+    "w": "bombero,",
+    "start": 0.776,
+    "end": 1.232
+   },
+   {
+    "w": "que",
+    "start": 1.332,
+    "end": 1.511
+   },
+   {
+    "w": "te",
+    "start": 1.511,
+    "end": 1.69
+   },
+   {
+    "w": "falta",
+    "start": 1.69,
+    "end": 2.008
+   },
+   {
+    "w": "un",
+    "start": 2.008,
+    "end": 2.187
+   },
+   {
+    "w": "piso",
+    "start": 2.187,
+    "end": 2.504
+   },
+   {
+    "w": "para",
+    "start": 2.504,
+    "end": 2.822
+   },
+   {
+    "w": "salvarla!",
+    "start": 2.822,
+    "end": 3.279
+   }
+  ]
+ },
+ {
+  "text": "Ni caso: llega 2027… y quiere empezar de cero.",
+  "start": 3.619,
+  "end": 6.959,
+  "words": [
+   {
+    "w": "Ni",
+    "start": 3.619,
+    "end": 3.798
+   },
+   {
+    "w": "caso:",
+    "start": 3.798,
+    "end": 4.116
+   },
+   {
+    "w": "llega",
+    "start": 4.296,
+    "end": 4.613
+   },
+   {
+    "w": "2027…",
+    "start": 4.613,
+    "end": 5.209
+   },
+   {
+    "w": "y",
+    "start": 5.509,
+    "end": 5.688
+   },
+   {
+    "w": "quiere",
+    "start": 5.688,
+    "end": 6.006
+   },
+   {
+    "w": "empezar",
+    "start": 6.006,
+    "end": 6.462
+   },
+   {
+    "w": "de",
+    "start": 6.462,
+    "end": 6.641
+   },
+   {
+    "w": "cero.",
+    "start": 6.641,
+    "end": 6.959
+   }
+  ]
+ },
+ {
+  "text": "¡Planta cero!",
+  "start": 7.299,
+  "end": 7.935,
+  "words": [
+   {
+    "w": "¡Planta",
+    "start": 7.299,
+    "end": 7.617
+   },
+   {
+    "w": "cero!",
+    "start": 7.617,
+    "end": 7.935
+   }
+  ]
+ },
+ {
+  "text": "¿Sus objetivos? Más horas, más test, más simulacros.",
+  "start": 8.275,
+  "end": 10.978,
+  "words": [
+   {
+    "w": "¿Sus",
+    "start": 8.275,
+    "end": 8.454
+   },
+   {
+    "w": "objetivos?",
+    "start": 8.454,
+    "end": 9.049
+   },
+   {
+    "w": "Más",
+    "start": 9.149,
+    "end": 9.328
+   },
+   {
+    "w": "horas,",
+    "start": 9.328,
+    "end": 9.646
+   },
+   {
+    "w": "más",
+    "start": 9.746,
+    "end": 9.925
+   },
+   {
+    "w": "test,",
+    "start": 9.925,
+    "end": 10.104
+   },
+   {
+    "w": "más",
+    "start": 10.204,
+    "end": 10.383
+   },
+   {
+    "w": "simulacros.",
+    "start": 10.383,
+    "end": 10.978
+   }
+  ]
+ },
+ {
+  "text": "¡Pero si esos tres pisos ya los tenía subidos!",
+  "start": 11.318,
+  "end": 13.761,
+  "words": [
+   {
+    "w": "¡Pero",
+    "start": 11.318,
+    "end": 11.636
+   },
+   {
+    "w": "si",
+    "start": 11.636,
+    "end": 11.815
+   },
+   {
+    "w": "esos",
+    "start": 11.815,
+    "end": 12.132
+   },
+   {
+    "w": "tres",
+    "start": 12.132,
+    "end": 12.311
+   },
+   {
+    "w": "pisos",
+    "start": 12.311,
+    "end": 12.629
+   },
+   {
+    "w": "ya",
+    "start": 12.629,
+    "end": 12.808
+   },
+   {
+    "w": "los",
+    "start": 12.808,
+    "end": 12.987
+   },
+   {
+    "w": "tenía",
+    "start": 12.987,
+    "end": 13.305
+   },
+   {
+    "w": "subidos!",
+    "start": 13.305,
+    "end": 13.761
+   }
+  ]
+ },
+ {
+  "text": "Tú tampoco empiezas de cero: toca prepararte mejor.",
+  "start": 14.101,
+  "end": 17.101,
+  "words": [
+   {
+    "w": "Tú",
+    "start": 14.101,
+    "end": 14.28
+   },
+   {
+    "w": "tampoco",
+    "start": 14.28,
+    "end": 14.737
+   },
+   {
+    "w": "empiezas",
+    "start": 14.737,
+    "end": 15.193
+   },
+   {
+    "w": "de",
+    "start": 15.193,
+    "end": 15.372
+   },
+   {
+    "w": "cero:",
+    "start": 15.372,
+    "end": 15.69
+   },
+   {
+    "w": "toca",
+    "start": 15.87,
+    "end": 16.188
+   },
+   {
+    "w": "prepararte",
+    "start": 16.188,
+    "end": 16.783
+   },
+   {
+    "w": "mejor.",
+    "start": 16.783,
+    "end": 17.101
+   }
+  ]
+ },
+ {
+  "text": "En Bomberados entrenas solo, uno contra uno… o contra cinco más.",
+  "start": 17.441,
+  "end": 21.337,
+  "words": [
+   {
+    "w": "En",
+    "start": 17.441,
+    "end": 17.62
+   },
+   {
+    "w": "Bomberados",
+    "start": 17.62,
+    "end": 18.215
+   },
+   {
+    "w": "entrenas",
+    "start": 18.215,
+    "end": 18.672
+   },
+   {
+    "w": "solo,",
+    "start": 18.672,
+    "end": 18.99
+   },
+   {
+    "w": "uno",
+    "start": 19.09,
+    "end": 19.408
+   },
+   {
+    "w": "contra",
+    "start": 19.408,
+    "end": 19.725
+   },
+   {
+    "w": "uno…",
+    "start": 19.725,
+    "end": 20.043
+   },
+   {
+    "w": "o",
+    "start": 20.343,
+    "end": 20.522
+   },
+   {
+    "w": "contra",
+    "start": 20.522,
+    "end": 20.84
+   },
+   {
+    "w": "cinco",
+    "start": 20.84,
+    "end": 21.158
+   },
+   {
+    "w": "más.",
+    "start": 21.158,
+    "end": 21.337
+   }
+  ]
+ },
+ {
+  "text": "Ahí ves dónde fallas: ese es el piso que te falta.",
+  "start": 21.677,
+  "end": 24.658,
+  "words": [
+   {
+    "w": "Ahí",
+    "start": 21.677,
+    "end": 21.995
+   },
+   {
+    "w": "ves",
+    "start": 21.995,
+    "end": 22.174
+   },
+   {
+    "w": "dónde",
+    "start": 22.174,
+    "end": 22.491
+   },
+   {
+    "w": "fallas:",
+    "start": 22.491,
+    "end": 22.809
+   },
+   {
+    "w": "ese",
+    "start": 22.989,
+    "end": 23.307
+   },
+   {
+    "w": "es",
+    "start": 23.307,
+    "end": 23.486
+   },
+   {
+    "w": "el",
+    "start": 23.486,
+    "end": 23.665
+   },
+   {
+    "w": "piso",
+    "start": 23.665,
+    "end": 23.983
+   },
+   {
+    "w": "que",
+    "start": 23.983,
+    "end": 24.161
+   },
+   {
+    "w": "te",
+    "start": 24.161,
+    "end": 24.34
+   },
+   {
+    "w": "falta.",
+    "start": 24.34,
+    "end": 24.658
+   }
+  ]
+ },
+ {
+  "text": "¿Qué propósito repites cada enero? Comenta.",
+  "start": 24.998,
+  "end": 27.56,
+  "words": [
+   {
+    "w": "¿Qué",
+    "start": 24.998,
+    "end": 25.177
+   },
+   {
+    "w": "propósito",
+    "start": 25.177,
+    "end": 25.772
+   },
+   {
+    "w": "repites",
+    "start": 25.772,
+    "end": 26.229
+   },
+   {
+    "w": "cada",
+    "start": 26.229,
+    "end": 26.547
+   },
+   {
+    "w": "enero?",
+    "start": 26.547,
+    "end": 27.004
+   },
+   {
+    "w": "Comenta.",
+    "start": 27.104,
+    "end": 27.56
+   }
+  ]
+ },
+ {
+  "text": "¡Bomberados! Que estudiar sea tu mayor adicción. Por 11,90 al mes.",
+  "start": 27.9,
+  "end": 32.94,
+  "words": [
+   {
+    "w": "¡Bomberados!",
+    "start": 27.9,
+    "end": 28.74
+   },
+   {
+    "w": "Que",
+    "start": 28.84,
+    "end": 29.08
+   },
+   {
+    "w": "estudiar",
+    "start": 29.08,
+    "end": 29.72
+   },
+   {
+    "w": "sea",
+    "start": 29.72,
+    "end": 29.96
+   },
+   {
+    "w": "tu",
+    "start": 29.96,
+    "end": 30.2
+   },
+   {
+    "w": "mayor",
+    "start": 30.2,
+    "end": 30.64
+   },
+   {
+    "w": "adicción.",
+    "start": 30.64,
+    "end": 31.28
+   },
+   {
+    "w": "Por",
+    "start": 31.38,
+    "end": 31.62
+   },
+   {
+    "w": "11,90",
+    "start": 31.62,
+    "end": 32.46
+   },
+   {
+    "w": "al",
+    "start": 32.46,
+    "end": 32.7
+   },
+   {
+    "w": "mes.",
+    "start": 32.7,
+    "end": 32.94
+   }
+  ]
+ },
+ {
+  "text": "¡Mándaselo a quien cada año se baja!",
+  "start": 33.28,
+  "end": 36.16,
+  "words": [
+   {
+    "w": "¡Mándaselo",
+    "start": 33.28,
+    "end": 34.12
+   },
+   {
+    "w": "a",
+    "start": 34.12,
+    "end": 34.36
+   },
+   {
+    "w": "quien",
+    "start": 34.36,
+    "end": 34.6
+   },
+   {
+    "w": "cada",
+    "start": 34.6,
+    "end": 35.04
+   },
+   {
+    "w": "año",
+    "start": 35.04,
+    "end": 35.48
+   },
+   {
+    "w": "se",
+    "start": 35.48,
+    "end": 35.72
+   },
+   {
+    "w": "baja!",
+    "start": 35.72,
+    "end": 36.16
+   }
+  ]
+ }
+]
