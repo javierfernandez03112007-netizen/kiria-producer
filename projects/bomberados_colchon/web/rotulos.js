@@ -58,7 +58,7 @@ export function makeRotulos(h) {
   function dentro(t) {
     const fin = T.end - 0.30, otra = t > fin, a = otra ? sm(fin, fin + 0.06, t) : 1 - sm(TB.mira - 0.02, TB.mira + 0.12, t), q = a > 0.005 && ancla('maniqui', t);
     if (q) { const px = 88, w = anchoC('SIGUE DENTRO', px), m = ppm('maniqui', t); capsula(Math.min(XD - w / 2, q.x), q.y + 0.98 * m, 'SIGUE DENTRO', { a, px, col: ROJO, lleno: true, tinta: '#fff', e: (otra ? golpe(t, fin, 0.24) : 1) * (1 + toque(t, TB.dentro, 0.13)), pico: { x: Math.min(q.x - 0.02 * m, 900), y: q.y + 0.52 * m, base: 26 } }); }
-    const b = win(t, TB.primero, TB.dentro + 0.12, 0.05, 0.02), p = b > 0.005 && ancla('novatoPuno', 0); if (!p) return; const d = 116, x = Math.max(p.x + 4, 108), y = Math.max(p.y - 132, 490);      // (un punto fijo del patio: no tiembla con el puño)
+    const b = win(t, TB.primero, TB.dentro + 0.12, 0.05, 0.02), p = b > 0.005 && ancla('novatoPuno', 0); if (!p) return; const d = 100, x = Math.max(p.x + 4, 100), y = Math.max(p.y - 132, 477);      // (un punto fijo del patio: no tiembla con el puño)
     reg('1.º', x, y, d, d); pinta(x, y, golpe(t, TB.primero, 0.34, 0.2) * (1 - sm(TB.dentro, TB.dentro + 0.12, t)), b, () => { sombra(18, 6); g.beginPath(); g.arc(0, 0, d / 2 + 5, 0, 7); g.fillStyle = FILO; g.fill(); nada(); g.beginPath(); g.arc(0, 0, d / 2, 0, 7); g.fillStyle = relleno(ORO, -d / 2, d / 2); g.fill(); g.lineWidth = 6; g.strokeStyle = 'rgba(255,255,255,0.6)'; g.beginPath(); g.arc(0, 0, d / 2 - 9, 0, 7); g.stroke(); txt('1.º', 3, 26, 76, NEGRO); }, -0.10 + 0.35 * toque(t, TB.primero + 0.1, 1));
   }
   // ---------------------------------------------------------------- 2 · UN COLCHÓN, pegado al colchón colgado

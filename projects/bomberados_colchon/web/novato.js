@@ -108,11 +108,11 @@ export async function makeNovato(THREE, R, { S, T, SIT, KEYS }) {
       mira: [[0, V(EQ.x, 0.05, EQ.z)], [EN - 0.10, camP(t), 0.26]], L: [[1, tantea(t)], [sm(TB.llega - 0.12, TB.llega + 0.20, t), enSuelo(t)], [sm(EN - 0.20, EN + 0.13, t), nose(k)]], R: [[1, tantea(t)], [sm(TB.llega - 0.12, TB.llega + 0.20, t), enSuelo(t)], [sm(EN - 0.20, EN + 0.13, t), nose(k)]] };
   }
   // ================================================================ 6 · GAFAS ARRIBA, se levanta y al trote hasta su caja
-  const BC = sitio(NO.caja), CJ = SIT.CAJAS.novato, t0R = LV + 0.50, t1R = TB.llegaNov - 0.30, FCJ = B.pies(BC, 0.145, -0.06, 0.16, -0.16, -0.02, -0.30), KR = C.camino(C.ritmo([[-0.92, -2.42], ...RUTA.slice(1), [0.40, 1.10], [0.05, 1.86, 1.05], [-0.26, 2.40, 1.1], [BC.x, BC.z]], t0R, t1R, 1.5, 1.7), P.info.H, { rumbo0: 26 * GR }), correR = carrera(KR, FCJ), FR0 = C.marcha(P, KR, t0R).pies;
+  const BC = sitio(NO.caja), CJ = SIT.CAJAS.novato, t0R = LV + 0.66, t1R = TB.llegaNov - 0.30, FCJ = B.pies(BC, 0.145, -0.06, 0.16, -0.16, -0.02, -0.30), KR = C.camino(C.ritmo([[-0.92, -2.42], ...RUTA.slice(1), [0.40, 1.10], [0.05, 1.86, 1.05], [-0.26, 2.40, 1.1], [BC.x, BC.z]], t0R, t1R, 1.5, 1.7), P.info.H, { rumbo0: 26 * GR }), correR = carrera(KR, FCJ), FR0 = C.marcha(P, KR, t0R).pies;
   const PIEC = { x: CJ.x + 0.005, z: CJ.z - 0.045, y: SIT.CAJAS.alto, yaw: 4 * GR, th: 0, alza: 0 };                                                       // la bota derecha, encima de la caja
-  const PR = [[LV + 0.10, 0.24, FR0.R, 'R', 0.07], [LV + 0.30, 0.20, FR0.L, 'L', 0.06]];
+  const PR = [[LV + 0.14, 0.29, FR0.R, 'R', 0.07], [LV + 0.40, 0.25, FR0.L, 'L', 0.06]];
   function qLevanta(t) {
-    const u = sm(LV - 0.02, LV + 0.46, t), y0 = 288 * GR - TAU, y1 = 26 * GR, y = mx(y0, y1, sm(LV + 0.02, t0R, t)), A = arro(288 * GR), F0 = { L: FKL2, R: A.pie }, p1 = KR.pos(t0R), dy = 288 * GR, x0 = RK.x + Math.cos(dy) * 0.12 - Math.sin(dy) * 0.02, z0 = RK.z - Math.sin(dy) * 0.12 - Math.cos(dy) * 0.02;
+    const u = sm(LV - 0.02, LV + 0.64, t), y0 = 288 * GR - TAU, y1 = 26 * GR, y = mx(y0, y1, sm(LV + 0.02, t0R, t)), A = arro(288 * GR), F0 = { L: FKL2, R: A.pie }, p1 = KR.pos(t0R), dy = 288 * GR, x0 = RK.x + Math.cos(dy) * 0.12 - Math.sin(dy) * 0.02, z0 = RK.z - Math.sin(dy) * 0.12 - Math.cos(dy) * 0.02;
     return { x: mx(x0, p1[0], u), z: mx(z0, p1[1], u), yaw: y, y: yCad - 0.42 * (1 - u) - 0.03, pel: [0.10 + 0.16 * Math.sin(Math.PI * u), 0, 0], tro: [0.06 + 0.32 * Math.sin(Math.PI * u), 0.50 * (1 - sm(LV, LV + 0.3, t)), 0], cab: [-0.10, 0, 0], pies: { L: pisa(t, 'L', F0, PR), R: pisa(t, 'R', F0, PR) }, rods: [{ ...A.rod, w: 1 - sm(LV + 0.02, LV + 0.22, t) }],
       mira: [[0, camP(t)]], L: [[1, enMuslo], [sm(LV + 0.18, LV + 0.42, t), cuelga(0, 0.3, 0.6)]], R: [[1, cuelga(0, 0.3, 0.6)], [tramo(t, LV - 0.22, LV + 0.54, 0.24, 0.36), enGafas(S.gafas(t), 0.45)]] };
   }

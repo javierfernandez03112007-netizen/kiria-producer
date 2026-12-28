@@ -31,7 +31,7 @@ export function keysCamara(T, TB, S, V) {
   k(TB.encoge + 0.22, [-0.34, 2.58, -0.44], 53, EQ, 500, 850, 0.5);
   // 6 · sale volando hacia atrás, por delante de él y por el lado de la puerta (así no lo tapa el panel), y baja detrás del arcón
   k(T.no6 + 0.02, [-0.24, 2.56, -0.30], 54, EQ, 500, 860, 0.6);
-  k(TB.levanta + 0.62, [0.78, 2.62, 1.00], 57, [-0.55, 1.15, -1.9], 520, 900);
+  k(T.no6 + 0.46, [0.78, 2.62, 1.00], 57, [-0.55, 1.15, -1.9], 520, 900);
   k(T.ponte + 0.02, [1.42, 2.40, 3.40], 60, [-0.10, 1.10, -0.9], 530, 925);
   k(T.prueba + 0.10, [0.42, 1.44, 6.50], 62, MO, 540, 1425, 0.55);      // baja con él a la vista (viene corriendo) y el móvil asomando por abajo
   // 7 · el móvil, entero, y detrás los que juegan: uno, dos, seis

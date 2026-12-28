@@ -36,7 +36,7 @@ export async function makeVeterana(THREE, R, { S, T, SIT, KEYS }) {
   const F0 = B.pies(B0, 0.135, 0.03, 0.30, -0.135, -0.05, -0.22), MAN = V(MQ.x - 0.05, 0.72, MQ.z), MANC = V(MQ.x - 0.10, 1.08, MQ.z + 0.25), camP = t => v3(toma(KEYS, t).p);
   const nov = t => { const q = S.dondeNovato(t); return V(q.x, 1.58, q.z); };
   // sale de la sala cuando ya no está en cuadro (rodea los pies del maniquí por la senda, que ya ha dejado libre) y se va a su sitio de espera
-  const tS0 = TB.encoge, tS1 = Math.min(TB.levanta + 0.72, T.ponte - 0.45), KS = C.camino(C.ritmo([[B0.x, B0.z], [0.72, -1.52], [0.40, -1.02], [0.52, -0.05], [1.20, 0.75], [2.25, 1.75], [BE.x, BE.z]], tS0, tS1), P.info.H, { rumbo0: B0.yaw });
+  const tS0 = TB.encoge, tS1 = Math.min(TB.levanta + 0.88, T.ponte - 0.45), KS = C.camino(C.ritmo([[B0.x, B0.z], [0.72, -1.52], [0.40, -1.02], [0.52, -0.05], [1.20, 0.75], [2.25, 1.75], [BE.x, BE.z]], tS0, tS1), P.info.H, { rumbo0: B0.yaw });
   // entra por la derecha, andando, se para y planta la bota de fuera (la izquierda) encima de su caja
   const tE0 = TB.duelo - 0.75, tP = TB.llegaVet - 0.50, KE = C.camino(C.ritmo([[BE.x, BE.z], [2.30, 2.36], [1.62, 2.52], [BC.x + 0.05, BC.z - 0.02]], tE0, tP, 1.15, 1.35), P.info.H, { rumbo0: -88 * GR }), ME = C.marcha(P, KE, tP);
   const FC = { L: { x: CAJ.x + 0.045, z: CAJ.z - 0.065, y: LEVE, yaw: -8 * GR, th: 0, alza: 0 }, R: C.pie(BC, -0.125, -0.045, -0.24) };

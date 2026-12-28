@@ -34,7 +34,7 @@ export function makeEstado(T) {
     // 5 · LA RUTINA: el mismo camino, a la misma esquina: tres cápsulas en la senda y, al final, nada
     test: T.test - 0.10, temas: T.temas - 0.10, rutina: T.rutina - 0.10, llega: T.rutina - 0.10, palpa: T.rutina + 0.10, encoge: T.y5 + 0.06, falsa: T.preparado - 0.02,      // llega y palpa con «rutina»; con «¿y…» ya se encoge de hombros, y así se queda hasta «no»; el rótulo sale después, cuando el gesto ya se ha visto
     // 6 · PONTE A PRUEBA: el dron sale por delante de él, volando hacia atrás, y baja detrás del arcón: el móvil, que se enciende
-    levanta: T.no6 - 0.16, enciende: T.ponte - 0.06, ponte: T.ponte - 0.02, llegaNov: T.practicas - 0.10,      // con «practicas» ya está SOLO, con la bota en su caja y el móvil en la mano
+    levanta: T.no6 - 0.32, enciende: T.ponte - 0.06, ponte: T.ponte - 0.02, llegaNov: T.practicas - 0.10,      // con «practicas» ya está SOLO, con la bota en su caja y el móvil en la mano
     // 7 · LOS TRES MODOS: cada pantalla entra deslizándose DENTRO del móvil y, detrás, hay uno, dos y seis jugando
     solo: SOLO, rotSolo: SOLO + 0.15, duelo: DUELO, rotDuelo: DUELO + 0.15, llegaVet: T.otro + 0.30, batalla: BATALLA, rotBatalla: BATALLA + 0.15, cinco: T.cinco - 0.05, llegaCompas: T.cinco + 0.10,      // (cada rótulo gira a mitad del deslizamiento de SU pantalla)
     // 8 · acierta · y falla: toca donde estaba SIEMPRE
