@@ -89,10 +89,10 @@ def pila(t):
 CAMC2 = [(38.62, 0, 30, 34., (0, -28, 9), 44, 2., 0), (39.05, -7, 33, 66., (0, 34, 5), 42, 3., -1), (39.6, -12, 32, 74., (0, YC - 8, 10), 40, 3., 0), (40.2, -20, 29, 60., (0, YC - 2, 16), 40, 2.6, 0), (41.0, -14, 18, 51., (0, YC, 17), 40, 2.4, 0), (41.7, 6, 9, 52., (0, YC, 15.5), 40, 2.4, 0), (42.45, 12, 11, 60., (0, YC - 6, 15), 40, 3., 0), (43.65, 3, 42, 226., (0, 12, 0), 40, 9., 0), (45.1, -3, 43, 218., (0, 12, 0), 40, 9., 0), (45.75, -3, 37, 222., (0, 22, 6), 40, 9., 0), (46.75, 2, 17, 216., (0, 74, 26), 40, 9., 0), (47.9, 5, 12, 206., (0, YC - 6, 30), 40, 9., 0), (49.2, -2, 11, 194., (0, YC - 6, 30), 40, 9., 0), (49.75, -3, 11, 188., (0, YC - 6, 30), 40, 9., 0)]
 P0 = Ve((0, -58, 40))
 def pon_centro(O, t):
-    M = O['M']; O['mv'].pon(t, pila); luz = sm(t, 38.22, 38.75); fin = 1 - sm(t, 49.12, 49.64); lejos = sm(t, 42.3, 43.6)
+    M = O['M']; O['mv'].pon(t, pila); luz = sm(t, 38.28, 38.78); fin = 1 - sm(t, 49.12, 49.64); lejos = sm(t, 42.3, 43.6)
     for m in O['ms']: m.node_tree.nodes['D'].outputs[0].default_value = mez(mez(150., 230., sm(t, 38.6, 39.3)), 560., lejos)
     # el chip del principio sigue subiendo, gira y se une a los demás
-    e = t - 38.2; c = O['c']; s = cae(t, 38.34, 39.0); c.location = P0 + Ve((0, 34 * s, 5.2 * e - 9 * e * e * (e > 0) - 26 * s)); c.rotation_quaternion = giro(90 - 7 * 0 - 74 * sm(t, 38.28, 38.7), 0, 160 * s); [setattr(o, 'hide_render', t > 38.98) for o in O['heroe']]; O['mE'].inputs[1].default_value = 4.2
+    e = t - 38.2; c = O['c']; s = cae(t, 38.34, 39.0); c.location = P0 + Ve((0, 34 * s, 5.2 * e - 9 * e * e * (e > 0) - 26 * s)); c.rotation_quaternion = giro(90 - 7 * 0 - 74 * sm(t, 38.29, 38.72), 0, 160 * s); [setattr(o, 'hide_render', t > 38.98) for o in O['heroe']]; O['mE'].inputs[1].default_value = mez(6.68, 4.2, sm(t, 38.3, 38.9))
     # bandejas: caen y encajan
     for k, h in enumerate(O['ban']):
         z1 = .7 + k * SB + .1; q = cae(t, TB[k] - .34, TB[k]); g = golpe(t, TB[k], -.05, 9, .05); h.location = (0, 0, z1 + 30 * (1 - q) + g); h.rotation_quaternion = giro(0, 0, (-1) ** k * 30 * (1 - q)); si = t > TB[k] - .34; [setattr(o, 'hide_render', not si) for o in h.children if o.hide_render == si]
@@ -110,13 +110,13 @@ def pon_centro(O, t):
     next(x for x in M['memo'].node_tree.nodes if x.type == 'BSDF_PRINCIPLED').inputs['Emission Strength'].default_value = .75 * (1 - .96 * sm(t, 45.7, 46.2))
     # luces
     noche = sm(t, 45.6, 46.4); O['s1'].data.energy = 1.9 * luz * mez(1, .75, lejos) * mez(1, .40, noche) * fin; O['s2'].data.energy = .75 * luz * mez(1, .6, lejos) * mez(1, .30, noche) * fin; O['l1'].data.energy = 52000 * sm(t, 38.8, 39.4) * mez(1, .5, noche) * fin; O['l2'].data.energy = 26000 * sm(t, 38.8, 39.4) * mez(1, .4, noche) * fin; O['mundo_n']['L'].inputs[1].default_value = .85 * luz * mez(1, .45, noche) * fin + .01
-    k0 = .85 * .38; w = sm(t, 38.25, 38.7); C = O['mundo_n']['C']; a, b = [np.array(x) * k0 for x in ((.040, .075, .105), (.0035, .005, .009))]; f0 = np.array(FONDO) * (.12 + .88 * fin); C.inputs[6].default_value = (*mez(a, f0, w), 1); C.inputs[7].default_value = (*mez(b, f0, w), 1)
+    k0 = .85 * .38; w = sm(t, 38.29, 38.72); C = O['mundo_n']['C']; a, b = [np.array(x) * k0 for x in ((.040, .075, .105), (.0035, .005, .009))]; f0 = np.array(FONDO) * (.12 + .88 * fin); C.inputs[6].default_value = (*mez(a, f0, w), 1); C.inputs[7].default_value = (*mez(b, f0, w), 1)
     for m in O['ms']:
         q = next(x for x in m.node_tree.nodes if x.type == 'OUTPUT_MATERIAL').inputs[0].links[0].from_node.inputs[2].links[0].from_node; q.inputs[0].default_value = (*f0, 1)
     # cámara
     v = np.array(pista(max(t, 38.62), [(x[0], (*x[1:4], *x[4], *x[5:])) for x in CAMC2])); az, el, d, a, campo, fst, ro = v[0], v[1], v[2], Ve(v[3:6]), v[6], v[7], v[8]
     if t < 39.1:                                                          # empieza pegada al chip, por debajo, y se eleva por encima del campo
-        u = sm(t, 38.24, 39.1); d = math.exp(mez(math.log(2.087), math.log(d), sm(t, 38.26, 39.05))); el = mez(-30, el, sm(t, 38.2, 38.86)); az = mez(0, az, u); a = c.location.lerp(a, sm(t, 38.52, 39.1)); campo = mez(34, campo, u); fst = mez(.16, fst, sm(t, 38.3, 38.8))
+        u = sm(t, 38.29, 39.1); d = math.exp(mez(math.log(2.4), math.log(d), sm(t, 38.29, 39.05))); el = mez(-30, el, sm(t, 38.28, 38.88)); az = mez(0, az, u); a = c.location.lerp(a, sm(t, 38.52, 39.1)); campo = mez(34, campo, u); fst = mez(.40, fst, sm(t, 38.3, 38.8))
     az, el = math.radians(az), math.radians(el); tem = sum(math.exp(-(t - x) / .06) * math.sin((t - x) * 70) for x in (*TB[::3], 41.30, 46.05) if t > x) * .0016; p = a + Ve((math.sin(az) * math.cos(el), -math.cos(az) * math.cos(el), math.sin(el))) * d + Ve((vaiven(t, 7), 0, vaiven(t, 8) + 0)) * .003 * d + Ve((0, 0, tem * d)); enfoca(O['cam'], p, a, campo, (p - a).length, fst, ro)
 
 
