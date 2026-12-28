@@ -50,7 +50,7 @@ export function makeEstado(T) {
   S.cuento = t => (t < TB.levanta ? t : t > TB.cambio ? t - T.end : null);
   // ---------------------------------------------------------------- ÉL
   S.andaSenda = t => pr(t, TB.entra, TB.llega - TB.entra);                                      // 0–1 de la senda (de la puerta a la esquina): a ciegas, seguido
-  S.gafas = t => { const q = S.cuento(t); return q === null || q < 0 ? 0 : sm(TB.gafas, TB.gafas + 0.42, t) * (1 - sm(TB.levanta, TB.levanta + 0.35, t)); };      // las gafas cegadas: 0 subidas al casco … 1 puestas
+  S.gafas = t => (t > TB.cambio ? 0 : sm(TB.gafas, TB.gafas + 0.42, t) * (1 - sm(TB.levanta, TB.levanta + 0.35, t)));      // las gafas cegadas: 0 subidas al casco … 1 puestas
   // dónde está más o menos (para la cámara, los rótulos y las pruebas; novato.js afina los pasos): { x, z, yaw }
   S.dondeNovato = t => {
     const N = NOVATO, a = (p, q, k) => ({ x: mx(p.x, q.x, k), z: mx(p.z, q.z, k), yaw: mx(p.yaw, q.yaw, k) }), sale = (k, fin, giro) => { const c = 0.76, q = senda(1 - k / c); return k < c ? { x: q.x, z: q.z, yaw: mx(212, 0, sm(0, giro, k)) + (k > giro ? senda(1 - k / c).yaw - 180 : 0) * sm(giro, giro * 1.6, k) } : a({ x: 0.42, z: 0.95, yaw: 4 }, fin, (k - c) / (1 - c)); };

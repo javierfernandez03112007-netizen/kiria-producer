@@ -22,3 +22,6 @@ La ficha de Adrián en Notion, fila «LUNES 28» (43ed785b-2d75-800f-84b7-fdff17
 - «Compites contra cinco más»: BATTLE ROYALE. No hay grabación: es una recreación con el estilo de la app a partir de lo que dicen las fichas (hasta seis jugadores, en directo). Cambiarla por la
   captura real en cuanto la manden.
 - No se enseña ninguna pantalla de estadísticas: «dominas» y «te sabías el sitio» van sobre las respuestas y las personas, no sobre una función que no consta.
+- Las tres preguntas que salen en el móvil son de examen y ya estaban comprobadas en otros vídeos de la marca: «Arde magnesio. ¿De qué clase es?» → D, metales (`projects/bomberados_litio/FUENTES.md` y
+  `projects/bomberados_app_retos/FUENTES.md`); «¿A qué velocidad viaja el sonido en el aire?» → 340 m/s (`projects/bomberados_sonido/FUENTES.md`); «En la CGP, ¿qué se quita lo último?» → el neutro
+  (`projects/bomberados_cgp/FUENTES.md`). Los puntos y los aciertos de los jugadores son cifras de ejemplo.
