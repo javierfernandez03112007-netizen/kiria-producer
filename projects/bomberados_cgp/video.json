@@ -10,7 +10,7 @@
  "subs_cortes": { "2": ["quitado"], "3": ["piso", "voltios", "entrar"], "8": ["volver"] },
  "subs_sin": { "9": ["bomberados"] },
  "subs_fundido": 0.04,
- "supermuestreo": 1,
+ "supermuestreo": 2,
  "calidad": { "crf": 18, "maxrate": "10M", "bufsize": "20M" },
  "mezcla": { "sfx": 0.9, "ganancia": 0.8, "limite": 0.785 },
  "cues": {
