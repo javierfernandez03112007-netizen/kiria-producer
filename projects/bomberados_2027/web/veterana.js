@@ -14,7 +14,9 @@ const pega = (t, t0, d, sube = 0.08) => { const s = sube * 1.6; return t <= t0 ?
 export async function makeVeterana(THREE, R, { S, T, SIT, KEYS }) {
   const TB = S.TB, GR = Math.PI / 180, TAU = 2 * Math.PI, Q4 = THREE.Quaternion, M4 = THREE.Matrix4;
   const B = await makeBombero(THREE, R, 'veterana', { ropa: { suciedad: 0.45 }, cara: { luz: 0.12, piel: 0x8d5a3e, sudor: 0.06, tizne: 0.05 } }), { P, C, CARA, V, yCad, kH, G } = B, sg = s => (s === 'L' ? 1 : -1), v3 = a => V(a[0], a[1], a[2]);
-  const FORMA = formasCara(THREE, P, CARA); curtida(CARA, 0.9); guantesTrabajo(THREE, P); sinReves(P); const PETO = makePeto(THREE, P);
+  { const mo = P.ojos[0].material, f0 = mo.onBeforeCompile; mo.onBeforeCompile = (s, r) => { f0.call(mo, s, r); s.fragmentShader = s.fragmentShader.replace('R = 0.375', 'R = 0.400').replace('vec3 bl = mix(vec3(0.54, 0.475, 0.41), vec3(0.50, 0.27, 0.22)', 'vec3 bl = mix(vec3(0.42, 0.37, 0.32), vec3(0.42, 0.24, 0.20)'); }; mo.customProgramCacheKey = () => 'veterana_ojo2'; }      // el blanco de los ojos, menos blanco: al sol parecían faros
+  const FORMA = formasCara(THREE, P, CARA); curtida(CARA, 0.9); { const m = CARA.mats.piel, f0 = m.onBeforeCompile, k0 = m.customProgramCacheKey(); m.onBeforeCompile = (s, r) => { f0.call(m, s, r); s.fragmentShader = s.fragmentShader.replace('#include <roughnessmap_fragment>', '{ float e = pow(vBp.x / 0.066, 2.0) + pow((vBp.y - uC.x + 0.03) / 0.078, 2.0); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.020, 0.021, 0.025), smoothstep(1.02, 1.06, e)); }\n#include <roughnessmap_fragment>'); }; m.customProgramCacheKey = () => k0 + '_borde'; }      // la piel que asomaba por FUERA del ribete del verdugo, del color del verdugo
+  guantesTrabajo(THREE, P); sinReves(P); const PETO = makePeto(THREE, P);
 
   // ------------------------------------------------------------------ las manos: dedos hacia dir, PALMA hacia pal, repartiendo el giro por el antebrazo; los dedos se cierran hacia la palma (k) y se SEPARAN en abanico (ab)
   const MR = { L: manoReposo(THREE, P, 'L'), R: manoReposo(THREE, P, 'R') }, GRI = { L: agarre(THREE, P, 'L', { medio: [0.036, 0.090, 0.036], d: 0.098, n: 0.052 }), R: agarre(THREE, P, 'R', { medio: [0.011, 0.055, 0.011], d: 0.098, n: 0.034 }) }, EJD = {};
@@ -34,7 +36,7 @@ export async function makeVeterana(THREE, R, { S, T, SIT, KEYS }) {
   // la mano abierta en el pecho: «¿y yo?»
   const alPecho = k => (P, s) => { const g = sg(s), q = P._qCuerpo('spine01'); mano(P, s, hueso('spine01', 0.120 * g, 0.035 + 0.02 * k, 0.238 - 0.020 * k), V(1.0 * g, -0.85, 0.15), V(-0.93 * g, 0.25, -0.12).applyQuaternion(q), V(-0.1 * g, -0.05, -1).applyQuaternion(q), { puno: 0.20, tope: 0.85, ab: 0.6, hom: [0, -0.16, 0.05] }); };
   // señalar un punto del mundo con el índice: el brazo a medio estirar (k, cuánto) y la muñeca corregida para que sea el DEDO el que apunta
-  const apunta = (p, k, codo, lado = [0, 0, 0]) => (P, s) => { const g = sg(s), c0 = B.aB(p), S0 = P._local(`upperarm01.${s}`), d = c0.clone().sub(S0).normalize(), W = S0.clone().addScaledVector(d, k * kH).add(aD(v3(lado)).multiplyScalar(kH)); P.girar(`clavicle.${s}`, 0, -0.16 * g, 0.02 * g); P.ik(s, alcanza(P, s, W), aD(codo)); const w = P._local(`wrist.${s}`); palma(P, s, c0.clone().sub(w).normalize(), V(-0.35 * g, -0.9, 0)); indice(P, s);
+  const apunta = (p, k, codo, lado = [0, 0, 0], alza = 0) => (P, s) => { const g = sg(s), c0 = B.aB(p), S0 = P._local(`upperarm01.${s}`), d = c0.clone().sub(S0).normalize(), W = S0.clone().addScaledVector(d, k * kH).add(aD(v3(lado)).multiplyScalar(kH)); P.girar(`clavicle.${s}`, 0, -0.16 * g, 0.02 * g); P.ik(s, alcanza(P, s, W), aD(codo)); const w = P._local(`wrist.${s}`); c0.y += alza * c0.distanceTo(w); palma(P, s, c0.clone().sub(w).normalize(), V(-0.35 * g, -0.9, 0)); indice(P, s);
     P.G.updateMatrixWorld(true); const a = P._local(`finger2-1.${s}`), b = P._local(`finger2-3.${s}`), giro = new Q4().setFromUnitVectors(b.clone().sub(a).normalize(), c0.clone().sub(a).normalize()); P._fijarQ(`wrist.${s}`, giro.multiply(P._qCuerpo(`wrist.${s}`))); };
 
   // ------------------------------------------------------------------ el sitio: x del cuerpo, caderas (z) y pies; el alféizar, y dónde pone la derecha
@@ -93,7 +95,7 @@ export async function makeVeterana(THREE, R, { S, T, SIT, KEYS }) {
     const agL = (P, s) => { mano(P, s, B.aB(MU), aD(V(0.35, -1, -0.35)), aD(EJE), aD(NP), { puno: null, tope: 0.6, hom: [0, -0.36, -0.06] }); EST.falta = P._local('wrist.L').distanceTo(B.aB(MU)); GRI.L.cierra(P, 1 - cie); };
     const des = gesto(V(X0 + 0.36, ALF + 0.055, -0.045), V(0.9, 0.0, -0.8), V(0.10, -0.12, 1), V(0, -1, -0.1), { puno: 0.18, tope: 1.3, ab: 0.35 });
     const hC = COR.clone().add(V(-0.02 - 0.05 * jal, 0.035 + 0.235 * jal, 0.075 + 0.10 * jal)), cor = gesto(hC, V(-0.9, -0.5, -0.4), V(0.35, -0.55 + 0.35 * jal, 0.75), V(0.85, 0.05, -0.35), { puno: 0.95 * sm(tC0 + 0.12, tC0 + 0.28, t) + 0.1, tope: 0.8, hom: [0, 0, 0.08 + 0.10 * jal] });
-    const nos = apunta(cam, 0.40 + 0.03 * coG, V(-1, -0.9, -0.2), [-0.13, -0.06, 0]);
+    const nos = apunta(cam, 0.40 + 0.03 * coG, V(-1, -0.9, -0.2), [-0.13, -0.06, 0], 0.50);
     q.L = [[1, esp], [va, agL], [su, des]]; q.R = [[1, apoyo()], [cog, cor], [com, nos]]; C.pon(P, q, t); Object.assign(EST, { q, cam, NO, ti, ag, cie, va, su, tir, cog, jal, iro, com, coG, tira: cog * sm(tC0 + 0.14, tC0 + 0.24, t) });
   }
 
@@ -118,7 +120,7 @@ export async function makeVeterana(THREE, R, { S, T, SIT, KEYS }) {
       son = 0.75 * (1 - ve) * (1 - 0.6 * iro) + 0.15 * ve; tue = 0.45 * (1 - ve) + 0.45 * iro; f.ancha = 0.22 * (1 - ve); f.eleva = 0.12 * (1 - ve); f.cejas = 0.55 * ve + 0.18 + 0.30 * com - 0.10 * iro; f.ojoAbre = 0.22 * ve + 0.08; f.entorna = 0.22 * (1 - ve) + 0.22 * iro; f.abre = 0.04 + 0.20 * ve * ti + hab + 0.16 * pega(t, TB.pancarta, 0.3, 0.1); cej = 0.95 * iro + 0.35 * com; void su; void coG; void cie;
       o = t < tC0 + 0.16 ? e.NO : t < TB.pancarta - 0.02 ? COR : t < T.repites - 0.19 ? e.cam : t < T.cada9 + 0.07 ? e.NO : e.cam; if (o === e.cam) kk = 0.007;
     }
-    f.parpado = Math.max(f.parpado || 0, parpadeo(tt, 8, ped, 1)); const m = B.mira(o), [x, y] = saltitos(tt, 9, kk); f.mira = [cl(m[0] + x, -0.32, 0.32), cl(m[1] + y, -0.34, 0.16)]; for (const n in f) if (n !== 'mira') f[n] = cl(f[n], 0, 1.1); FORMA.set({ sonrie: cl(son), tuerce: cl(tue), ceja: cl(cej) }); return f;
+    f.parpado = Math.max(f.parpado || 0, parpadeo(tt, 8, ped, 1)); const m = B.mira(o), [x, y] = saltitos(tt, 9, kk); f.mira = [cl(m[0] + x, -0.32, 0.32), cl(m[1] + y, -0.34, 0.16)]; for (const n in f) if (n !== 'mira') f[n] = cl(f[n], 0, 1.1); f.parpado = cl(f.parpado + (1 - f.parpado) * 0.8 * Math.max(0, -f.mira[1] - 0.05)); FORMA.set({ sonrie: cl(son), tuerce: cl(tue), ceja: cl(cej) }); return f;
   }
 
   // ================================================================ hacia fuera

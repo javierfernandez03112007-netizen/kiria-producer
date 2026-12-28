@@ -57,7 +57,9 @@ def pinta(X0, Z0, L, N=2048):
     ray(-40, -4.05, 15.0, -4.05, .10, AM, .45); ray(-40, -27.6, 8, -27.6, .12, BL, .44)
     for i in range(12): ray(14.8 + 3 * i, -28.9, 16.3 + 3 * i, -28.9, .12, BL, .42)
     for cx, cz, s in [(24.4, -12.1, 1), (3.0, -25.7, -1), (22.4, -25.6, 1)]: pin(np.maximum(np.abs(z - cz) - .09, np.abs(x - cx) - 1.0), BL, .40); u = (x - cx) * s - 1.0; pin(np.maximum(np.abs(z - cz) - .34 * (1 - u / .9), np.maximum(-u, u - .9)), BL, .40)
-    H = np.hypot(x - 19.5, z + 39.5); pin(np.abs(H - 5.35) - .19, AM, .33); pin(np.abs(H - 4.0) - .10, BL, .36); dx, dz = np.abs(x - 19.5), np.abs(z + 39.5); pin(np.minimum(np.maximum(np.abs(dx - .95) - .26, dz - 1.75), np.maximum(dx - .95, dz - .26)), BL, .28)
+    # el helipuerto: disco gris oscuro, aro blanco, aro amarillo y la H, limpia (recién repintada: desgaste suave, sin calvas). La H va girada hacia el dron (20°) y alargada a lo largo de su mirada, como las letras pintadas en la calzada: se ve de lado, a 19° del suelo, y tiene que leerse en el fotograma 0
+    def lim(d, col, f=.96): tapa(cov(d) * f * (.80 + .20 * sm(.26, .46, ru)), np.array(col) * 1.)
+    H = np.hypot(x - 19.5, z + 39.5); lim(H - 4.0, (.120, .138, .134), .90); lim(np.abs(H - 5.35) - .19, AM); lim(np.abs(H - 4.0) - .13, BL); hc, hs = np.cos(np.radians(20)), np.sin(np.radians(20)); dx, dz = np.abs((x - 19.5) * hc + (z + 39.5) * hs), np.abs((z + 39.5) * hc - (x - 19.5) * hs); lim(np.minimum(np.maximum(np.abs(dx - 1.12) - .33, dz - 2.55), np.maximum(dx - 1.12, dz - .48)), (.78, .77, .73))
     for i in range(5): ray(27.8, -35.4 - 2.7 * i, 33.0, -35.4 - 2.7 * i, .10, BL, .42)
     # chicles, gotas y grava suelta
     r3 = np.random.default_rng(4)
