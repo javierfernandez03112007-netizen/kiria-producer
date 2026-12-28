@@ -1,0 +1,26 @@
+«¡NO TE BAJES, BOMBERO!» — anuncio de BOMBERADOS para fin de año, de Adrián (Notion «MARTES 29», 43ed785b-2d75-80eb-a977-fb2db03718f4, VIDEO 2: «El 1 de enero no tienes que empezar de cero»).
+Tiene que salir ANTES del 31 de diciembre. Segundo de PUBLICIDAD de la tanda «uno de temario y uno de publicidad» (Javi, 28 dic).
+Molde de los virales: gancho del oficio con una contradicción que se ve entera (le falta un piso para llegar a la víctima… y se baja), frases cortas señalando,
+pregunta que contesta cualquiera al final y cierre con la venta de BOMBERADOS.
+Contenido: la ficha entera (no empezar de cero; objetivos de 2027; más horas, más test, más simulacros; los tres modos; prepararte mejor y detectar tus errores; «2027: un año más cerca de tu plaza», escrito en la lona).
+93 palabras (≈ 34 s). Guion elegido el 28 dic entre cuatro enfoques distintos.
+
+Voz: Danny (Relatable, Expressive and Warm, español peninsular) · Modelo: Eleven v3 · Estabilidad: Natural
+Pega el bloque ENTERO, DESDE LA PRIMERA LÍNEA, TAL CUAL. Lo que va entre corchetes no se lee; las MAYÚSCULAS son énfasis.
+Saca 2 o 3 tomas. Comprueba que la toma tiene la PRIMERA y la ÚLTIMA frase, y que «¡No te bajes, bombero…!» suena a grito de alguien que lo está viendo.
+
+----- COPIAR DESDE AQUÍ (Eleven v3) -----
+[urgent, alarmed] ¡NO te bajes, bombero… que te falta UN PISO para SALVARLA!
+[resigned, playful] Ni CASO: llega dos mil veintisiete… y quiere empezar de CERO.
+[playful] ¡Planta CERO!
+[clear, pointing] ¿Sus objetivos? Más HORAS… más TEST… más SIMULACROS.
+[surprised, amused] ¡Pero si esos TRES pisos… ya los tenía SUBIDOS!
+[warm, confident] TÚ tampoco empiezas de cero: toca prepararte MEJOR.
+[excited, clear] En Bomberados entrenas SOLO… uno contra UNO… o contra CINCO más.
+[confident, clear] Ahí ves dónde FALLAS: ese es el piso que te FALTA.
+[curious, playful] ¿Qué propósito REPITES cada enero? [playful] ¡Comenta!
+[excited, proud] ¡BOMBERADOS! Que estudiar sea tu mayor ADICCIÓN. Por once noventa al mes.
+[playful, excited] ¡MÁNDASELO a quien cada año se BAJA!
+----- HASTA AQUÍ -----
+
+Si usas Multilingual v2, pega el mismo texto sin lo que va entre corchetes.

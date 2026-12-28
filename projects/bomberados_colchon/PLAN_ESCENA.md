@@ -69,3 +69,13 @@ node <scratchpad>/colchon/cuadro.mjs t0 t1 paso nombre=x,y,z …                
 - `window.DBG` da scene, cam, S, T, M, P(nombre, t), proj, SIT… en `js` de cada foto.
 - **Mira tus imágenes con Read** y corrige: como mucho 4 vueltas de foto → lista de defectos → arreglo. Mira el movimiento con tiras de fotogramas seguidos (cada 0,1 s) en lo que se mueva.
 - No hagas git. No toques archivos de otros. Páginas de prueba propias: `web/_prueba_<módulo>.html/.js` (no se suben).
+
+## 6. Lo que cambió en la segunda revisión (28 dic) y manda sobre lo de arriba
+- **Gancho:** la cápsula dice «LA VÍCTIMA / SIGUE DENTRO» desde el fotograma 0; la veterana sube el brazo y golpea hacia el maniquí en el primer segundo; el dron se acerca menos (puño y rollo no se salen).
+- **«¿Y tú?»:** la veterana levanta la cara y señala al dron; el dron se acerca y deja a la víctima dentro del cuadro mientras se lee SE SABÍA EL SITIO.
+- **La búsqueda:** tantea a la altura del pecho y de perfil, donde el maniquí estaba siempre sentado: abraza el aire. En FALSA SEGURIDAD niega con la cabeza.
+- **Battle Royale:** TÚ empieza segundo y adelanta al RIVAL 1 al decir «cinco». (Pantalla recreada: si llega la captura real, se cambia en `movil_app.js`.)
+- **Pregunta:** RETARÍAS? sale ya por encima de los cascos.
+- **Oferta:** 11,90 € y AL MES corridos a la izquierda, fuera de los botones de Instagram; AL MES baja 0,54 s después del precio.
+- **Final:** al llegarle el avión le sale SE LO SABE TODO; el cartel se queda a la izquierda y solo el pico lo sigue.
+- **La voz:** `W=<ruta del proyecto>/ node comprueba_voz.mjs` dice en un segundo si los tiempos nuevos rompen algo (orden, rótulos cortos, oferta, dron). Pasarlo SIEMPRE antes de renderizar.
