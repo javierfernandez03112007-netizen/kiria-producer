@@ -27,7 +27,7 @@ export function makeEstado(T) {
     pasos: [-0.28, 0.46, 1.22, 1.98], dura: 0.50,                     // cuándo empieza cada paso y lo que dura: en el fotograma 0 va por la mitad del primero
     hueco: T.falta1 - 0.05,                                           // «LE FALTA 1 PISO» (que está desde el fotograma 0) da un golpe
     // 2 · NI CASO: le dice adiós y sigue; el dron se deja caer por la fachada y le adelanta: 3, 2, 1… se apagan
-    adios: T.ni - 0.06, sigue: T.llega - 0.10, ritmo: 0.42, ano: T.ano2027 - 0.04, confeti: T.ano2027 + 0.02, apaga: [0, T.empezar + 0.22, T.quiere + 0.04, T.y2 - 0.10],      // apaga[i]: cuándo se apaga el número de la planta i (3, 2, 1: cuenta atrás)
+    adios: T.ni - 0.06, sigue: T.llega - 0.10, ritmo: 0.42, ano: T.ano2027 - 0.04, confeti: T.ano2027 + 0.02, apaga: [0, T.empezar + 0.20, (T.empezar + 0.20 + T.ano2027 + 0.44) / 2, T.ano2027 + 0.44],      // apaga[i]: cuándo se apaga el número de la planta i (3, 2, 1: cuenta atrás, a golpes iguales)
     // 3 · ¡PLANTA CERO!: caen las dos botas sobre el 0
     cruza: T.empezar, aterriza: T.planta + 0.02, planta0: T.cero3 - 0.04, sacude: T.planta + 0.52,
     // 4 · SUS OBJETIVOS: señala la torre, planta por planta, y se van encendiendo
@@ -39,9 +39,9 @@ export function makeEstado(T) {
     // 7 · LOS TRES MODOS: cada pantalla entra deslizándose DENTRO del móvil y, detrás, hay uno, dos y seis jugando
     solo: SOLO, rotSolo: SOLO + 0.15, duelo: DUELO, rotDuelo: DUELO + 0.15, llegaRival: T.contra1 + 0.30, batalla: BATALLA, rotBatalla: BATALLA + 0.15, cinco: T.cinco - 0.05, llegaCompas: T.cinco + 0.10,
     // 8 · AHÍ VES DÓNDE FALLAS: ✗ y la buena en verde; el 4 de la fachada, en rojo… y él llega, y ella le agarra: el 4, en verde
-    preg: T.ahi - 0.12, toque: T.fallas - 0.18, mal: T.fallas - 0.02, buena: T.fallas + 0.34, rojo4: T.fallas + 0.10, sube: T.ese - 0.04, agarra: T.falta8 - 0.04, verde4: T.falta8 + 0.04, pancarta: T.falta8 + 0.42,
+    preg: T.ahi - 0.12, toque: T.fallas - 0.18, mal: T.fallas - 0.02, buena: T.fallas + 0.18, rojo4: T.fallas + 0.10, sube: Math.max(T.ese - 0.04, T.fallas + 0.46), agarra: T.falta8 - 0.04, verde4: T.falta8 + 0.04, pancarta: T.falta8 + 0.62,
     // 9 · la pregunta: los dos nos miran
-    miran: T.que9 - 0.10, bocas: [T.repites - 0.04, T.cada9 + 0.10], comenta: Math.min(T.comenta - 0.03, T.marca - 1.18),
+    miran: T.que9 + 0.10, bocas: [T.repites - 0.04, T.cada9 + 0.10], comenta: Math.min(T.comenta - 0.03, T.marca - 1.18),
     // 10 · LA LONA: BOMBERADOS · LA APP PARA OPOSITAR A BOMBERO · 11,90 € · AL MES. De «cambio» en adelante el dron solo ve la lona: todo vuelve a su sitio del principio
     cae10: T.marca - 0.42, marca: T.marca + 0.10, cambio: T.marca + 1.10, lema: T.que10 - 0.04, linea1: T.que10 + 0.26, linea2: Math.min(T.adiccion - 0.08, T.por10 - 0.34), precio: T.por10 - 0.06, mes: MES,
     // 11 · y vuelta a la ventana

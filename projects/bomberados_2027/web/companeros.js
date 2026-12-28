@@ -73,7 +73,7 @@ export async function makeCompaneros(THREE, R, ctx) {
     q.CA = q.C.camino(q.C.ritmo([[c.patio[0], c.patio[1]], ...VIA[i], ...(i ? [[c.juego[0], c.juego[1]]] : [])].map(p => [p[0] / e, p[1] / e]), SAL[i], LLE[i], 1.15, 1.45), q.P.info.H, { paso: 1.05, rumbo0: null }); q.t0 = SAL[i]; q.t1 = LLE[i]; q.fin = q.C.marcha(q.P, q.CA, q.t1);
   });
   // TC: pasan de «lejos» al patio cuando ya se han ido por la derecha y el patio aún está por debajo del cuadro (en TB.cruza ya se vería aparecer a dos)
-  const TC = TB.apaga[3] - 0.45, fase = t => (t > TB.cambio || t < TC ? 'lejos' : 'patio'), cab = (i, j) => { const c = SITIO[i], [x, z] = j ? c.juego || [BC.x, BC.z] : c.patio; return V(x, 1.62 * Q[i].e * (Q[i].d.q === 'vet' ? 0.945 : 1), z + (j ? 0.55 : 0.30)); };
+  const TC = TB.apaga[3] - 0.08, fase = t => (t > TB.cambio || t < TC ? 'lejos' : 'patio'), cab = (i, j) => { const c = SITIO[i], [x, z] = j ? c.juego || [BC.x, BC.z] : c.patio; return V(x, 1.62 * Q[i].e * (Q[i].d.q === 'vet' ? 0.945 : 1), z + (j ? 0.55 : 0.30)); };
 
   // ================================================================ 1 · LEJOS: «¡SUBE!»   c: los segundos del cuento, seguidos a través del bucle
   const RIT = [0.86, 0.72, 1.02, 0.78, 0.92];

@@ -57,7 +57,7 @@ export function makeRotulos(h) {
   // ---------------------------------------------------------------- 1 · LE FALTA 1 PISO: entera en t = 0 y en el último fotograma. La doble flecha mide el hueco: del casco de él a la altura de la mano de ella. Y la flecha gorda, junto a la bota: BAJA
   function falta(t) {
     const fin = T.end - 0.30, otra = t > fin, a = otra ? sm(fin, fin + 0.06, t) : 1 - sm(T.caso - 0.10, T.caso, t); if (a <= 0.005) return;
-    const e = (otra ? golpe(t, fin, 0.22) : 1), m = ancla('vetMano', t), c = ancla('novatoCabeza', t), bt = 1 + toque(t, TB.hueco, 0.14);
+    const e = (otra ? golpe(t, fin, 0.22) : 1), m = ancla('vetMano', 0), c = ancla('novatoCabeza', t), bt = 1 + toque(t, TB.hueco, 0.14);
     if (m && c) {
       const px = 100, s = 'LE FALTA\n1 PISO', w = anchoC(s, px), H = px * 2.22, y0 = m.y, y1 = c.y - 8, x = c.x + 6, yc = mayor(y0 - 38 - H / 2, 434 + H / 2, 10);
       if (y1 - y0 > 60) pinta(0, 0, 1, a * (otra ? sm(fin + 0.08, fin + 0.20, t) : 1), () => {
@@ -116,7 +116,7 @@ export function makeRotulos(h) {
     capsula(490, 1580, 'COMENTA', { a: win(t, TB.comenta, t1, 0.05, 0.10), px: 104, col: BLANCO, lleno: true, alto: 1.2, icw: 1.2, ic: p => { g.translate(0, p * 0.02); globo(p / 74, NEGRO, BLANCO); }, e: golpe(t, TB.comenta, 0.3, 0.4) * (1 + toque(t, T.comenta + 0.22, 0.07)) });
   }
   // ---------------------------------------------------------------- 11 · ¡mándaselo!: un avión de papel espera junto a la lona y se va, con el dron, hacia él; al llegarle, su etiqueta: EL QUE CADA AÑO SE BAJA. En su sitio exacto cae después LE FALTA 1 PISO
-  const t2 = T.end - 0.35, LLEGA = Math.min(TB.casa + 0.64 * (T.end - TB.casa), t2 - 0.85);
+  const t2 = T.end - 0.35, LLEGA = Math.min(TB.casa + 0.47 * (T.end - TB.casa), t2 - 0.95);
   function manda(t) {
     const t0 = T.mandaselo - 0.02, t1 = LLEGA + 0.04; if (t >= t0 && t <= t1) {
       const v = eO(pr(t, t0, 0.42)), z = e3(pr(t, TB.casa, t1 - TB.casa)), q = z > 0.3 ? ancla('novatoCabeza', t) : null, b = q ? sm(0.3, 1, z) : 0, u = t - t0;
