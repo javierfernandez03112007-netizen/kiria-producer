@@ -31,7 +31,8 @@ export function makeCizalla(THREE, R, B) {
     for (const k of [0.30, 0.72]) { const q = Q[Math.round(i1 * k)]; for (const v of [1, -1]) { const g = torno([[0.0054, 0], [0.0054, 0.0020], [0.0046, 0.0028], [0, 0.0030]], 16); g.rotateX(-Math.PI / 2 * v); g.translate(q[0], v * 0.0188, q[1]); P.add(g, 'acero', { c: 0xa3a5a4, s: 0.35 }); } }
     const pon = g => { g.translate(x, 0, 0); return g; }, zg = -0.392; P.add(pon(torno([[0.0150, zg - 0.016], [0.0210, zg - 0.016], [0.0224, zg - 0.010], [0.0250, zg - 0.0052], [0.0330, zg - 0.0036], [0.0372, zg - 0.0030], [0.0384, zg], [0.0372, zg + 0.0030], [0.0330, zg + 0.0030], [0.0250, zg + 0.0042], [0.0205, zg + 0.013], [0.0185, zg + 0.026], [0.0149, zg + 0.027]], 44)), 'goma', { c: 0x1b1c1e, s: 0.5 });
     P.add(pon(torno(K.punoPerfil(-0.6125, zg - 0.014, 0.0186, 0.0148), 30)), 'goma', { c: GOMA, s: 0.40 }); P.add(pon(torno([[0, -0.6225], [0.0120, -0.6225], [0.0175, -0.6200], [0.0200, -0.6150], [0.0204, -0.6090], [0.0150, -0.6080]], 28)), 'goma', { c: NEGRO, s: 0.7 });
-    P.add(K.parche(0.01535, -0.345, -0.225, s > 0 ? 82 : 62, 0.0300, { x0: x }), 'et'); tris += P.monta(D, { ...M, et: mE }); D.traverse(o => { if (o.name === 'et') o.castShadow = false; });
+    for (const [a, inv] of [[34, true], [146, false]]) P.add(K.parche(0.01535, -0.345, -0.225, a, 0.0290, { x0: x, inv }), 'et');      // dos en cada mango: se lee del derecho por los dos costados
+    tris += P.monta(D, { ...M, et: mE }); D.traverse(o => { if (o.name === 'et') o.castShadow = false; });
   }
   const ang = a => K.cl(a) * ABRE / 2; let EST = 0; const pon = ({ abre = 0 } = {}) => { EST = abre; for (const [s, D] of ME) D.rotation.y = s * ang(abre); };
   // el mango que lleva la mano L está en +X (la izquierda de quien la usa, con las cuchillas por delante): es el de la cuchilla de −X

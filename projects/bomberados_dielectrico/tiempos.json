@@ -1,0 +1,569 @@
+[
+ {
+  "text": "¡Un hombre pegado a la corriente… y el bombero se sube a una banqueta!",
+  "start": 0.0,
+  "end": 4.107,
+  "words": [
+   {
+    "w": "¡Un",
+    "start": 0.0,
+    "end": 0.17
+   },
+   {
+    "w": "hombre",
+    "start": 0.17,
+    "end": 0.47
+   },
+   {
+    "w": "pegado",
+    "start": 0.47,
+    "end": 0.899
+   },
+   {
+    "w": "a",
+    "start": 0.899,
+    "end": 1.069
+   },
+   {
+    "w": "la",
+    "start": 1.069,
+    "end": 1.239
+   },
+   {
+    "w": "corriente…",
+    "start": 1.239,
+    "end": 1.669
+   },
+   {
+    "w": "y",
+    "start": 1.969,
+    "end": 2.138
+   },
+   {
+    "w": "el",
+    "start": 2.138,
+    "end": 2.308
+   },
+   {
+    "w": "bombero",
+    "start": 2.308,
+    "end": 2.738
+   },
+   {
+    "w": "se",
+    "start": 2.738,
+    "end": 2.908
+   },
+   {
+    "w": "sube",
+    "start": 2.908,
+    "end": 3.208
+   },
+   {
+    "w": "a",
+    "start": 3.208,
+    "end": 3.377
+   },
+   {
+    "w": "una",
+    "start": 3.377,
+    "end": 3.677
+   },
+   {
+    "w": "banqueta!",
+    "start": 3.677,
+    "end": 4.107
+   }
+  ]
+ },
+ {
+  "text": "No pueden cortar la luz: él tapa los fusibles.",
+  "start": 4.447,
+  "end": 6.805,
+  "words": [
+   {
+    "w": "No",
+    "start": 4.447,
+    "end": 4.617
+   },
+   {
+    "w": "pueden",
+    "start": 4.617,
+    "end": 4.917
+   },
+   {
+    "w": "cortar",
+    "start": 4.917,
+    "end": 5.216
+   },
+   {
+    "w": "la",
+    "start": 5.216,
+    "end": 5.386
+   },
+   {
+    "w": "luz:",
+    "start": 5.386,
+    "end": 5.556
+   },
+   {
+    "w": "él",
+    "start": 5.736,
+    "end": 5.906
+   },
+   {
+    "w": "tapa",
+    "start": 5.906,
+    "end": 6.206
+   },
+   {
+    "w": "los",
+    "start": 6.206,
+    "end": 6.376
+   },
+   {
+    "w": "fusibles.",
+    "start": 6.376,
+    "end": 6.805
+   }
+  ]
+ },
+ {
+  "text": "Si lo agarra, la corriente puede pasar por los dos.",
+  "start": 7.145,
+  "end": 9.723,
+  "words": [
+   {
+    "w": "Si",
+    "start": 7.145,
+    "end": 7.315
+   },
+   {
+    "w": "lo",
+    "start": 7.315,
+    "end": 7.485
+   },
+   {
+    "w": "agarra,",
+    "start": 7.485,
+    "end": 7.914
+   },
+   {
+    "w": "la",
+    "start": 8.014,
+    "end": 8.184
+   },
+   {
+    "w": "corriente",
+    "start": 8.184,
+    "end": 8.614
+   },
+   {
+    "w": "puede",
+    "start": 8.614,
+    "end": 8.914
+   },
+   {
+    "w": "pasar",
+    "start": 8.914,
+    "end": 9.213
+   },
+   {
+    "w": "por",
+    "start": 9.213,
+    "end": 9.383
+   },
+   {
+    "w": "los",
+    "start": 9.383,
+    "end": 9.553
+   },
+   {
+    "w": "dos.",
+    "start": 9.553,
+    "end": 9.723
+   }
+  ]
+ },
+ {
+  "text": "La banqueta aislante le corta el paso.",
+  "start": 10.003,
+  "end": 11.971,
+  "words": [
+   {
+    "w": "La",
+    "start": 10.003,
+    "end": 10.173
+   },
+   {
+    "w": "banqueta",
+    "start": 10.173,
+    "end": 10.602
+   },
+   {
+    "w": "aislante",
+    "start": 10.602,
+    "end": 11.032
+   },
+   {
+    "w": "le",
+    "start": 11.032,
+    "end": 11.202
+   },
+   {
+    "w": "corta",
+    "start": 11.202,
+    "end": 11.502
+   },
+   {
+    "w": "el",
+    "start": 11.502,
+    "end": 11.672
+   },
+   {
+    "w": "paso.",
+    "start": 11.672,
+    "end": 11.971
+   }
+  ]
+ },
+ {
+  "text": "Guantes dieléctricos, pértiga aislante… ¡y fuera!",
+  "start": 12.211,
+  "end": 14.799,
+  "words": [
+   {
+    "w": "Guantes",
+    "start": 12.211,
+    "end": 12.511
+   },
+   {
+    "w": "dieléctricos,",
+    "start": 12.511,
+    "end": 13.07
+   },
+   {
+    "w": "pértiga",
+    "start": 13.17,
+    "end": 13.6
+   },
+   {
+    "w": "aislante…",
+    "start": 13.6,
+    "end": 14.029
+   },
+   {
+    "w": "¡y",
+    "start": 14.329,
+    "end": 14.499
+   },
+   {
+    "w": "fuera!",
+    "start": 14.499,
+    "end": 14.799
+   }
+  ]
+ },
+ {
+  "text": "Pinza amperimétrica: ¡aún pasa corriente!",
+  "start": 15.419,
+  "end": 17.617,
+  "words": [
+   {
+    "w": "Pinza",
+    "start": 15.419,
+    "end": 15.719
+   },
+   {
+    "w": "amperimétrica:",
+    "start": 15.719,
+    "end": 16.538
+   },
+   {
+    "w": "¡aún",
+    "start": 16.718,
+    "end": 16.888
+   },
+   {
+    "w": "pasa",
+    "start": 16.888,
+    "end": 17.188
+   },
+   {
+    "w": "corriente!",
+    "start": 17.188,
+    "end": 17.617
+   }
+  ]
+ },
+ {
+  "text": "Su compañera, en la alfombra aislante, saca los fusibles.",
+  "start": 17.957,
+  "end": 20.985,
+  "words": [
+   {
+    "w": "Su",
+    "start": 17.957,
+    "end": 18.127
+   },
+   {
+    "w": "compañera,",
+    "start": 18.127,
+    "end": 18.686
+   },
+   {
+    "w": "en",
+    "start": 18.786,
+    "end": 18.956
+   },
+   {
+    "w": "la",
+    "start": 18.956,
+    "end": 19.126
+   },
+   {
+    "w": "alfombra",
+    "start": 19.126,
+    "end": 19.556
+   },
+   {
+    "w": "aislante,",
+    "start": 19.556,
+    "end": 19.985
+   },
+   {
+    "w": "saca",
+    "start": 20.085,
+    "end": 20.385
+   },
+   {
+    "w": "los",
+    "start": 20.385,
+    "end": 20.555
+   },
+   {
+    "w": "fusibles.",
+    "start": 20.555,
+    "end": 20.985
+   }
+  ]
+ },
+ {
+  "text": "Trampa: la cizalla aislante aguanta unos veinticinco mil voltios… el extractor de fusibles, solo mil.",
+  "start": 21.325,
+  "end": 26.661,
+  "words": [
+   {
+    "w": "Trampa:",
+    "start": 21.325,
+    "end": 21.625
+   },
+   {
+    "w": "la",
+    "start": 21.805,
+    "end": 21.975
+   },
+   {
+    "w": "cizalla",
+    "start": 21.975,
+    "end": 22.404
+   },
+   {
+    "w": "aislante",
+    "start": 22.404,
+    "end": 22.834
+   },
+   {
+    "w": "aguanta",
+    "start": 22.834,
+    "end": 23.263
+   },
+   {
+    "w": "unos",
+    "start": 23.263,
+    "end": 23.563
+   },
+   {
+    "w": "veinticinco",
+    "start": 23.563,
+    "end": 24.123
+   },
+   {
+    "w": "mil",
+    "start": 24.123,
+    "end": 24.293
+   },
+   {
+    "w": "voltios…",
+    "start": 24.293,
+    "end": 24.592
+   },
+   {
+    "w": "el",
+    "start": 24.892,
+    "end": 25.062
+   },
+   {
+    "w": "extractor",
+    "start": 25.062,
+    "end": 25.492
+   },
+   {
+    "w": "de",
+    "start": 25.492,
+    "end": 25.662
+   },
+   {
+    "w": "fusibles,",
+    "start": 25.662,
+    "end": 26.091
+   },
+   {
+    "w": "solo",
+    "start": 26.191,
+    "end": 26.491
+   },
+   {
+    "w": "mil.",
+    "start": 26.491,
+    "end": 26.661
+   }
+  ]
+ },
+ {
+  "text": "Y en casa… ¿qué harías primero? Comenta.",
+  "start": 27.001,
+  "end": 29.369,
+  "words": [
+   {
+    "w": "Y",
+    "start": 27.001,
+    "end": 27.171
+   },
+   {
+    "w": "en",
+    "start": 27.171,
+    "end": 27.341
+   },
+   {
+    "w": "casa…",
+    "start": 27.341,
+    "end": 27.64
+   },
+   {
+    "w": "¿qué",
+    "start": 27.94,
+    "end": 28.11
+   },
+   {
+    "w": "harías",
+    "start": 28.11,
+    "end": 28.41
+   },
+   {
+    "w": "primero?",
+    "start": 28.41,
+    "end": 28.84
+   },
+   {
+    "w": "Comenta.",
+    "start": 28.94,
+    "end": 29.369
+   }
+  ]
+ },
+ {
+  "text": "¡Bomberados! Que estudiar sea tu mayor adicción. Por 11,90 al mes.",
+  "start": 29.709,
+  "end": 34.749,
+  "words": [
+   {
+    "w": "¡Bomberados!",
+    "start": 29.709,
+    "end": 30.549
+   },
+   {
+    "w": "Que",
+    "start": 30.649,
+    "end": 30.889
+   },
+   {
+    "w": "estudiar",
+    "start": 30.889,
+    "end": 31.529
+   },
+   {
+    "w": "sea",
+    "start": 31.529,
+    "end": 31.769
+   },
+   {
+    "w": "tu",
+    "start": 31.769,
+    "end": 32.009
+   },
+   {
+    "w": "mayor",
+    "start": 32.009,
+    "end": 32.449
+   },
+   {
+    "w": "adicción.",
+    "start": 32.449,
+    "end": 33.089
+   },
+   {
+    "w": "Por",
+    "start": 33.189,
+    "end": 33.429
+   },
+   {
+    "w": "11,90",
+    "start": 33.429,
+    "end": 34.269
+   },
+   {
+    "w": "al",
+    "start": 34.269,
+    "end": 34.509
+   },
+   {
+    "w": "mes.",
+    "start": 34.509,
+    "end": 34.749
+   }
+  ]
+ },
+ {
+  "text": "¡Mándaselo a quien oposite contigo!",
+  "start": 35.089,
+  "end": 37.889,
+  "words": [
+   {
+    "w": "¡Mándaselo",
+    "start": 35.089,
+    "end": 35.929
+   },
+   {
+    "w": "a",
+    "start": 35.929,
+    "end": 36.169
+   },
+   {
+    "w": "quien",
+    "start": 36.169,
+    "end": 36.409
+   },
+   {
+    "w": "oposite",
+    "start": 36.409,
+    "end": 37.249
+   },
+   {
+    "w": "contigo!",
+    "start": 37.249,
+    "end": 37.889
+   }
+  ]
+ }
+]

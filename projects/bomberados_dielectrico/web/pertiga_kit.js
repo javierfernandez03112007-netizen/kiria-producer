@@ -45,8 +45,12 @@ export function chapa(P, huecos, y0, y1, b = 0.0008) {
 export const catm = (P, n) => { const c = new THREE.CatmullRomCurve3(P.map(p => V(p[0], 0, p[1])), false, 'centripetal'); return c.getSpacedPoints(n).map(p => [p.x, p.z]); };
 
 // ------------------------------------------------------------------ materiales
-const RUI = `float hK(vec3 p){ p = fract(p * vec3(0.1031, 0.1030, 0.0973)); p += dot(p, p.yxz + 33.33); return fract((p.x + p.y) * p.z); }
-  float nK(vec3 p){ vec3 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(mix(hK(i), hK(i + vec3(1,0,0)), f.x), mix(hK(i + vec3(0,1,0)), hK(i + vec3(1,1,0)), f.x), f.y), mix(mix(hK(i + vec3(0,0,1)), hK(i + vec3(1,0,1)), f.x), mix(hK(i + vec3(0,1,1)), hK(i + vec3(1,1,1)), f.x), f.y), f.z); }`;
+// el ruido de valor de siempre, HORNEADO: una lectura de textura en vez de ocho cuentas por muestra (en la CPU, unas 4 veces más barato). ruidoT('nK') → GLSL de nK(vec3); el uniform es uNz: { value: ruidoTex() }
+let NZ = null; export function ruidoTex() { if (NZ) return NZ; const N = 256, a = new Uint8Array(N * N), d = new Uint8Array(N * N * 4); let e = 1779033703; for (let i = 0; i < a.length; i++) { e ^= e << 13; e ^= e >>> 17; e ^= e << 5; a[i] = (e >>> 9) & 255; }
+  for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) { const i = (y * N + x) * 4; d[i] = a[y * N + x]; d[i + 1] = a[((y + 239) % N) * N + (x + 37) % N]; d[i + 3] = 255; }
+  NZ = new THREE.DataTexture(d, N, N); NZ.wrapS = NZ.wrapT = THREE.RepeatWrapping; NZ.magFilter = NZ.minFilter = THREE.LinearFilter; NZ.generateMipmaps = false; NZ.needsUpdate = true; return NZ; }
+export const ruidoT = n => `uniform sampler2D uNz; float ${n}(vec3 p){ vec3 i = floor(p), f = p - i; f = f * f * (3.0 - 2.0 * f); vec2 r = textureLod(uNz, (i.xy + vec2(37.0, 239.0) * mod(i.z, 256.0) + f.xy + 0.5) / 256.0, 0.0).xy; return mix(r.x, r.y, f.z); }`;
+const RUI = ruidoT('nK');
 const CUERPO = {
   // tubo de fibra de vidrio bobinada: mechas cruzadas a ±50° y mechas largas, bajo una resina naranja algo transparente; rozaduras a lo largo
   fibra: `float a1 = vKu.x + vKu.y * 0.84, b1 = vKu.x - vKu.y * 0.84; float fh = nK(vec3(a1 * 1150.0, b1 * 26.0, 3.0)), fg = nK(vec3(b1 * 1150.0, a1 * 26.0, 9.0)), fl = nK(vec3(vKu.x * 900.0, vKu.y * 14.0, 5.0)); float mec = nK(vec3(a1 * 150.0, b1 * 7.0, 1.0)), me2 = nK(vec3(b1 * 150.0, a1 * 7.0, 2.0));
@@ -59,13 +63,15 @@ const CUERPO = {
 };
 function mate(tipo, o) {
   const m = new THREE.MeshPhysicalMaterial({ vertexColors: true, ...o });
-  m.onBeforeCompile = s => {
+  m.onBeforeCompile = s => { s.uniforms.uNz = { value: ruidoTex() };
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec2 aS; varying vec3 vKp; varying vec2 vKu; varying vec2 vKs;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvKp = position; vKu = uv; vKs = aS;');
     s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\nvarying vec3 vKp; varying vec2 vKu; varying vec2 vKs; ${RUI} float hK0 = 0.0, asp = 0.0, met = 1.0;`).replace('#include <color_fragment>', `#include <color_fragment>
       { float px = length(fwidth(vKp)), cerca = 1.0 - smoothstep(0.0009, 0.0032, px); asp = vKs.y; ${CUERPO[tipo]}
         float ma = smoothstep(0.30, 0.95, 0.42 * nK(vKp * 21.0 + 11.0) + 0.30 * nK(vKp * 95.0) + 0.28 * nK(vKp * 420.0)) * vKs.x; ${tipo === 'acero' ? '' : 'diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.155, 0.125, 0.098), 0.50 * ma);'} asp += 0.22 * ma; }`)
       .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor = clamp(roughnessFactor + asp, 0.12, 1.0);').replace('#include <metalnessmap_fragment>', '#include <metalnessmap_fragment>\nmetalnessFactor *= met;')
       .replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\n{ vec3 sx = dFdx(-vViewPosition), sy = dFdy(-vViewPosition), r1 = cross(sy, normal), r2 = cross(normal, sx); float dt = dot(sx, r1); normal = normalize(abs(dt) * normal - sign(dt) * (dFdx(hK0) * r1 + dFdy(hK0) * r2)); }'); };
+  // a contraluz: la resina con fibra deja pasar luz (el naranja sigue siendo naranja, no granate). Al sol no añade nada
+  if (tipo === 'fibra') { const f0 = m.onBeforeCompile; m.onBeforeCompile = s => { f0(s); s.fragmentShader = s.fragmentShader.replace('#include <aomap_fragment>', '#include <aomap_fragment>\n{ float so = dot(reflectedLight.directDiffuse, vec3(0.3333)); reflectedLight.indirectDiffuse *= 1.0 + 0.45 * (1.0 - smoothstep(0.02, 0.16, so)); reflectedLight.indirectDiffuse += vec3(0.150, 0.047, 0.004) * (1.0 - smoothstep(0.01, 0.12, so)); }'); }; }
   m.customProgramCacheKey = () => 'pertiga_' + tipo; return m;
 }
 export const materiales = () => ({

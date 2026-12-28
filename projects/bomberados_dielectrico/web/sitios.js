@@ -17,6 +17,24 @@ export const CABLE = { r: 0.0145, pts: [[-0.56, 1.13, -0.60], [-0.56, 0.96, -0.5
 
 // ------------------------------------------------------------------ la gente y sus cosas (posición de partida: el fotograma 0)
 export const ELECTRICISTA = { x: -0.30, z: 0.14, yaw: -6 };                                      // de espaldas al cuadro, TAPA los fusibles; su mano DERECHA (−X) está cerrada en PELADO.p
-export const BANQUETA = { x: 1.05, z: 0.66, yaw: 0, lado: 0.50, alto: 0.27 };                    // alto: donde pisan las botas. Separada de las hojas y del cuadro
-export const ALFOMBRA = { x: -0.34, z: 0.46, ancho: 1.10, fondo: 0.84, grosor: 0.006 };          // la extiende la veterana cuando el hombre ya está fuera
-export const PERTIGA = { largo: 1.65, r: 0.016, gancho: { hueco: 0.40, boca: 0.34 } };           // hueco: ancho de dentro del gancho (abraza una cintura con ropa) · boca: por donde entra la cintura
+export const BANQUETA = { x: 1.05, z: 0.76, yaw: 0, lado: 0.50, alto: 0.27 };                    // alto: donde pisan las botas. Separada de las hojas y del cuadro
+export const ALFOMBRA = { x: -0.25, z: 0.42, ancho: 1.20, fondo: 0.84, grosor: 0.006 };          // de x −0,85 a 0,35 y de z 0,00 a 0,84. La trae enrollada la veterana y la extiende de una patada cuando el hombre ya está fuera (el rollo espera en su borde izquierdo)
+export const PERTIGA = { largo: 1.65, r: 0.016, gancho: { hueco: 0.44, boca: 0.38 } };           // hueco: ancho de dentro del gancho (abraza una cintura con ropa) · boca: por donde entra la cintura
+
+// ------------------------------------------------------------------ FASE 2: dónde está cada uno a lo largo del vídeo (estado.js dice cuándo)
+export const VET = {                                                                              // LA VETERANA: entra corriendo por la izquierda con la maneta en la mano y la alfombra enrollada bajo el brazo
+  entra: { x: -2.75, z: 2.70, yaw: 135 }, frena: { x: -1.22, z: 0.95, yaw: 140 },                 // frena: el brazo del hombre y el cable le cierran el paso; ahí espera hasta que él está fuera
+  pinza: { x: -0.55, z: 0.25, yaw: -45 },                                                          // con los dos pies en la alfombra
+  fusible: [{ x: -0.41, z: 0.25, yaw: 195 }, { x: -0.15, z: 0.25, yaw: 195 }, { x: 0.11, z: 0.25, yaw: 195 }],      // x = FUSIBLE.x[i] + 0,15: un pasito de lado por fusible (2, 1, 0)
+  aparta: { x: 0.58, z: 0.56, yaw: 262 },                                                           // se hace a un lado y mira cómo corta él
+  extractor: { x: -0.28, z: 0.62, yaw: -8 }, puerta: { x: -2.72, z: 0.42, yaw: 80 },               // extractor: se vuelve a nosotros con la maneta en alto · puerta: empuja la hoja izquierda y se queda ahí (fuera del cartel)
+};
+export const NOV = {                                                                              // EL JOVEN: encima de la banqueta (pies dentro del tablero), luego en el suelo con la cizalla, luego empuja la hoja derecha y vuelve con la banqueta
+  cizalla: { x: -1.496, z: 0.658, yaw: 131 }, lado: { x: -1.68, z: 1.02, yaw: 40 }, puerta: { x: 2.72, z: 0.42, yaw: -80 }, entra: { x: 1.80, z: 2.95, yaw: -75 }, saluda: { x: 0.26, z: 2.55, yaw: -8 },      // lado: junto a la columna, mirándonos, con la cizalla de pie
+};
+export const COMPA = { ruta: [[2.95, 1.85], [1.85, 1.66], [0.92, 1.46], [0.44, 1.02], [0.50, 0.58], [0.68, 0.32]], toca: { x: 0.68, z: 0.32, yaw: -92 }, sentado: { x: 2.88, z: 1.16, yaw: -62 } };      // EL TERCERO (camiseta y pantalón del parque, sin guantes): corre por la ruta (por delante de la banqueta y por el hueco entre ella y el hombre) y se vuelve hacia él en «toca», pegado a la caseta: detrás de la línea de la pértiga. Recoge al hombre; luego, en cuclillas a su lado
+export const SENTADO = { x: 2.30, z: 1.40, yaw: 8 };                                              // el electricista, a salvo, sentado en el suelo con la manta
+export const FAROLAS = [{ x: -0.60, z: -3.9 }, { x: 1.00, z: -3.9 }, { x: 2.60, z: -3.9 }], FAROLA = { alto: 5.35 };      // detrás de la caseta: asoman por encima del tejado. La farola i se apaga con el fusible i (orden 2, 1, 0)
+export const CASA = { x0: 3.05, x1: 9.0, z: -0.10, alto: 6.4, fondo: 8.0, ventana: { x0: 3.50, x1: 5.00, y0: 0.95, y1: 2.38 }, cuarto: { fondo: 2.6, suelo: 0.12 } };      // la casa de al lado (fachada en z): ventana baja, abierta de par en par, con la lavadora y los dos vecinos
+export const BLOQUES = { lado: 0.15, n: 25, columna: { x: -1.02, z: 1.12 }, uno: { x: 0.14, z: 1.00 } };      // cada bloque son 1.000 V: 25 para la cizalla (3,75 m: más alto que la caseta), 1 para el extractor (en la acera, por delante de la alfombra, a los pies de ella)
+

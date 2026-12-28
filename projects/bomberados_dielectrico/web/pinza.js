@@ -3,6 +3,7 @@
 //     Marco: origen en el centro de la mordaza cerrada (por ahí pasa el cable) · el cable va según +Y · el cuerpo hacia +Z · la pantalla mira a +Y y se lee con la mordaza ARRIBA (la derecha de las letras es +X)
 //     AGARRE.R (mano derecha) y AGARRE.L: { mano (opciones de agarre()), M (sitio de la pieza de agarre() en el marco de la pinza), deMundo(Mpinza) → { p, q } para A.lleva }. La muñeca derecha entra por +X
 //       const A = agarre(THREE, P, 'R', PZ.AGARRE.R.mano), w = PZ.AGARRE.R.deMundo(M); C.pon(P, { …, R: [[1, A.lleva(w.p, w.q, codo)]] }, t); PZ.enMano(A);      (enMano: G donde de verdad la lleva la mano)
+//       el pulgar en el GATILLO: en vez de A.lleva(w.p, w.q, codo), PZ.AGARRE.R.capa(A, w, codo, { abre, suelta, hombro }) con el mismo abre que se le da a PZ.pon
 //     EN_CABLE: { p, q, M, u } sitio y giro ya probados para abrazar CABLE por debajo del trozo pelado
 //   const DT = makeDetector(THREE, R, B) → { G, cuerpo, pon({ hay: 0|1, M: Matrix4 | null, tierra: { p, eje } | null }), AGARRE, enMano(A) → Matrix4, LARGO }
 //     Marco: origen en la PUNTA de metal · el cuerpo hacia +Z · las luces miran a +Y. M: sitio del detector (en el marco de G) · tierra: dónde muerde el cocodrilo y hacia dónde sale su cable
@@ -10,10 +11,11 @@ import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { mergeGeometries, mergeVertices, toCreasedNormals } from 'three/addons/utils/BufferGeometryUtils.js';
 import * as SIT from './sitios.js';
+import { ruidoT, ruidoTex } from './pertiga_kit.js';
 const { cl, mx, sm, h1 } = SIT, TAU = Math.PI * 2, H = Math.PI / 2, V = (x, y, z) => new THREE.Vector3(x, y, z), GR = Math.PI / 180;
 
 // ------------------------------------------------------------------ geometría: todo lo de plástico comparte un material; cada vértice lleva su color y aP = (rugosidad, metal, clase)
-const COL = { gris: 0x26282b, gris2: 0x34373a, negro: 0x101113, naranja: 0xb8390a, blanco: 0xcfcdc4, acero: 0xa9abad, laton: 0xb8924a, boton: 0x4a4e52 };
+const COL = { gris: 0x26282b, gris2: 0x34373a, negro: 0x101113, naranja: 0xab3408, blanco: 0xcfcdc4, acero: 0xa9abad, laton: 0xb8924a, boton: 0x4a4e52 };
 class Junta {
   constructor() { this.L = []; }
   add(g, col, [rug = 0.55, met = 0, cla = 0] = [], M = null) {
@@ -46,12 +48,11 @@ function placa(S, e, b, seg = 2) { const g = new THREE.ExtrudeGeometry(S, { dept
 const torno = (P, seg = 32) => mergeVertices(toCreasedNormals(new THREE.LatheGeometry(P.map(q => new THREE.Vector2(q[0], q[1])), seg), 0.6), 1e-6);
 
 // ------------------------------------------------------------------ el material: plástico duro con su grano, goma naranja sobremoldeada (escalón y estrías), mugre en los rincones, cantos rozados
-const RUI = `float hP(vec3 p){ p = fract(p * vec3(0.1031, 0.1030, 0.0973)); p += dot(p, p.yxz + 33.33); return fract((p.x + p.y) * p.z); }
-  float nP(vec3 p){ vec3 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(mix(hP(i), hP(i + vec3(1,0,0)), f.x), mix(hP(i + vec3(0,1,0)), hP(i + vec3(1,1,0)), f.x), f.y), mix(mix(hP(i + vec3(0,0,1)), hP(i + vec3(1,0,1)), f.x), mix(hP(i + vec3(0,1,1)), hP(i + vec3(1,1,1)), f.x), f.y), f.z); }`;
+const RUI = ruidoT('nP');
 let MAT = null;
 function plastico() {
   if (MAT) return MAT; const nar = new THREE.Color(COL.naranja), v = c => `vec3(${c.r.toFixed(4)}, ${c.g.toFixed(4)}, ${c.b.toFixed(4)})`, m = MAT = new THREE.MeshPhysicalMaterial({ color: 0xffffff, vertexColors: true, roughness: 1, metalness: 1, envMapIntensity: 0.9, specularIntensity: 0.55 });
-  m.onBeforeCompile = s => {
+  m.onBeforeCompile = s => { s.uniforms.uNz = { value: ruidoTex() };
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec3 aP; varying vec3 vP, vQ, vN0;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvP = aP; vQ = position; vN0 = normal;');
     s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\nvarying vec3 vP, vQ, vN0;\n${RUI}
       // clase 1: cuerpo de la pinza · 2: cuerpo del detector · 3: estrías (gatillo) · 4: metal con uso
@@ -88,7 +89,7 @@ const gasta = (x, w, h, n, s) => { x.globalCompositeOperation = 'destination-out
 
 // ------------------------------------------------------------------ el sitio probado en CABLE: por debajo del trozo pelado, con la funda sana
 //   y: altura del punto del cable · cam: el punto desde el que se lee la pantalla · ladea: cuánto se deja girar la pinza respecto al cable (grados) · gira: giro de la lectura en la imagen (grados; + a derechas)
-export function enCable({ y = 1.02, cam = [-1.10, 1.90, 1.50], ladea = 22, gira = 0 } = {}) {
+export function enCable({ y = 0.92, cam = [-1.10, 1.90, 1.50], ladea = 22, gira = 0 } = {}) {
   const C = new THREE.CatmullRomCurve3(SIT.CABLE.pts.map(p => V(...p)), false, 'centripetal'), ua = 2 / 12, ub = 5 / 12; let a = ua, b = ub; for (let i = 0; i < 40; i++) { const m = (a + b) / 2; C.getPoint(m).y < y ? a = m : b = m; }
   const u = (a + b) / 2, p = C.getPoint(u), T = C.getTangent(u).normalize(), v = V(...cam).sub(p).normalize(), an = T.angleTo(v), N = T.clone().applyAxisAngle(V(0, 0, 0).crossVectors(T, v).normalize(), Math.min(an, ladea * GR));      // la pantalla: del cable hacia la cámara, sin pasarse de lo que deja el hueco
   const der = V(0, 0, 0).crossVectors(v.clone().negate(), V(0, 1, 0)).normalize(), aba = V(0, 0, 0).crossVectors(v.clone().negate(), der).normalize(); aba.applyAxisAngle(v, -gira * GR); const D = aba.addScaledVector(N, -aba.dot(N)).normalize(), X = V(0, 0, 0).crossVectors(N, D);
@@ -97,6 +98,10 @@ export function enCable({ y = 1.02, cam = [-1.10, 1.90, 1.50], ladea = 22, gira 
 // el marco de la pieza de agarre() (ver epi_electrico.js) en un aparato con la palma en la espalda (−Y), el índice hacia −Z y la muñeca hacia +X (derecha) o −X (izquierda)
 const deAgarre = (s, x, y, z, mano) => { const g = s === 'R' ? 1 : -1, M = new THREE.Matrix4().makeBasis(V(0, -g, 0), V(0, 0, -1), V(g, 0, 0)).setPosition(x * g, y, z), I = M.clone().invert(); return { s, mano, M, I, deMundo: Mp => { const W = Mp.clone().multiply(M), p = V(0, 0, 0), q = new THREE.Quaternion(); W.decompose(p, q, V(1, 1, 1)); return { p, q }; } }; };
 const llevada = (AG, A) => { const o = new THREE.Object3D(); A.pieza(o); return new THREE.Matrix4().compose(o.position, o.quaternion, V(1, 1, 1)).multiply(AG[A.s].I); };
+
+// LA VETERANA MIDIENDO en EN_CABLE con los pies de VET.pinza (medido: error de la mano 0,1 mm, muñeca 23°, dedos a 13 mm del cable). Para C.pon: x, z = VET.pinza + dx, dz · y = N.yCad − baja · pel, tro · R: capa(A, w, V(...codo), { hombro }) · los pies, donde los deja VET.pinza (sin dx, dz)
+//   Con el tronco casi recto NO llega: le faltan 10 cm
+export const POSTURA_PINZA = { dx: 0.020, dz: -0.038, baja: 0.08, pel: [0, -0.227, 0.094], tro: [0, -0.239, 0.22], hombro: [-0.067, 0.114, -0.10], codo: [0.016, -1, -0.185] };
 
 // ================================================================== LA PINZA
 const HUECO = 0.0215, MORD = { t: 0.0112, ro: 0.0345 }, GIRO = 17.5 * GR, PIV = [0.009, 0.037];
@@ -151,7 +156,7 @@ export function makePinza(_T, _R, _B) {
   const gat = JG.malla(mat); gat.position.set(PG[0], 0, PG[1]); G.add(gat);
   const mo = [1, -1].map(s => { const g = mordaza(s); G.add(g); return g; });
   // lo impreso: las posiciones de la rueda, los botones y la categoría
-  { const x0 = -0.0335, x1 = 0.0335, z0 = 0.042, z1 = 0.212, W = 560, HH = Math.round(W * (z1 - z0) / (x1 - x0)), c = document.createElement('canvas'), k = W / (x1 - x0); c.width = W; c.height = HH; const x = c.getContext('2d'), X = a => (a - x0) * k, Z = a => (a - z0) * k, B = '#dcdad2'; x.fillStyle = x.strokeStyle = B; x.textAlign = 'center'; x.textBaseline = 'middle';
+  { const x0 = -0.0335, x1 = 0.0335, z0 = 0.042, z1 = 0.212, W = 560, HH = Math.round(W * (z1 - z0) / (x1 - x0)), c = document.createElement('canvas'), k = W / (x1 - x0), es = 400 / W; c.width = 400; c.height = Math.round(HH * es); const x = c.getContext('2d'); x.scale(es, es); const X = a => (a - x0) * k, Z = a => (a - z0) * k, B = '#dcdad2'; x.fillStyle = x.strokeStyle = B; x.textAlign = 'center'; x.textBaseline = 'middle';
     const D = [['OFF', -60], ['A~', 0], ['V~', 60], ['V=', 124], ['Ω', -124]]; for (const [t, a] of D) { const r = 0.0232, A = a * GR, px = X(r * Math.sin(A)), pz = Z(ZD - r * Math.cos(A)); x.lineWidth = 5; x.beginPath(); x.moveTo(X(0.0208 * Math.sin(A)), Z(ZD - 0.0208 * Math.cos(A))); x.lineTo(px, pz); x.stroke(); x.fillStyle = t === 'A~' ? '#e86a28' : B; x.font = `800 ${t === 'A~' ? 40 : 30}px Inter, sans-serif`; const r2 = a === 0 ? 0.0262 : 0.0265; x.fillText(t, cl(X(r2 * Math.sin(A)), 30, W - 30), Z(ZD - r2 * Math.cos(A))); }
     x.fillStyle = B; x.font = '700 21px Inter, sans-serif'; for (const [t, a] of [['HOLD', -0.0225], ['LUZ', 0], ['MAX', 0.0225]]) x.fillText(t, X(a), Z(0.1185));
     x.fillStyle = B; x.font = '800 30px Inter, sans-serif'; x.fillText('CAT III 600 V', X(0.004), Z(0.1965)); { const a = X(-0.0165), b = Z(0.1965); x.lineWidth = 4; x.beginPath(); x.moveTo(a, b - 17); x.lineTo(a + 19, b + 15); x.lineTo(a - 19, b + 15); x.closePath(); x.stroke(); x.font = '800 22px Inter, sans-serif'; x.fillText('!', a, b + 4); }
@@ -166,7 +171,16 @@ export function makePinza(_T, _R, _B) {
   }
   pon({ encendida: 0 });
   const mano = { medio: [0.0215, 0.046, 0.0385], d: 0.098, n: 0.0425, l: 0, tope: [1.25, 1.35, 0.9], pulgar: 0.45 }, AGARRE = { R: deAgarre('R', 0.0045, 0, 0.0800, mano), L: deAgarre('L', 0, 0, 0.0800, mano) };
-  return { G, pon, AGARRE, pantalla: { centro: V(0, yL, LCD.z), normal: V(0, 1, 0), ancho: LCD.w, alto: LCD.h }, HUECO, EN_CABLE: enCable(), enMano: A => { const M = llevada(AGARRE, A); if (G.parent) { G.parent.updateMatrixWorld(true); M.premultiply(G.parent.matrixWorld.clone().invert()); } M.decompose(G.position, G.quaternion, G.scale); return G; }, F, f };
+  // EL PULGAR EN EL GATILLO. La yema va pegada a la chapa del gatillo y entra con él: dos posturas (cerrada y abierta) resueltas UNA vez por mano (CCD, con topes) y, entre medias, se mezclan
+  const GAT = [0.0447, 0.0580, 0.0085], TPU = [1.5, 1.1, 1.1], yema = (a, sg) => { const x = GAT[0] + 0.0113 - PG[0], z = GAT[1] - PG[1], w = 0.24 * a; return V((PG[0] + x * Math.cos(w) + z * Math.sin(w)) * sg, GAT[2], PG[1] - x * Math.sin(w) + z * Math.cos(w)); };
+  function pulgar(P, A) { const S = A.s, r = P.rest, Q = THREE.Quaternion, n = j => `finger1-${j}.${S}`, org = r[`wrist.${S}`].h.clone().add(A.pRel), TP = TPU, sale = [];
+    for (const a of [0, 1]) { const meta = yema(a, S === 'R' ? 1 : -1).applyMatrix4(AGARRE[S].I).applyQuaternion(A.qRel).add(org), an = [1, 2, 3].map(j => (a ? sale[0].an : [0, A.ang[n(1)], A.ang[n(2)], A.ang[n(3)]].slice(1))[j - 1].clone());
+      const cad = () => { const o = [], q = new Q(); let p = r[n(1)].h.clone(); for (let j = 1; j <= 3; j++) { q.multiply(an[j - 1]); o.push(p.clone()); p = p.clone().add((j < 3 ? r[n(j + 1)].h : r[n(3)].t).clone().sub(r[n(j)].h).applyQuaternion(q)); } o.push(p); return o; };
+      for (let v = 0; v < 60; v++) for (let j = 3; j >= 1; j--) { const C = cad(), o = C[j - 1], u = C[3].clone().sub(o).normalize(), w = meta.clone().sub(o).normalize(), g = Math.min(0.2, u.angleTo(w)); if (g < 1e-4) continue; const e = V(0, 0, 0).crossVectors(u, w).normalize(), qp = new Q(); for (let i = 0; i < j - 1; i++) qp.multiply(an[i]); an[j - 1].multiply(new Q().setFromAxisAngle(e.applyQuaternion(qp.multiply(an[j - 1]).invert()), g)); const k = 2 * Math.acos(cl(Math.abs(an[j - 1].w), 0, 1)); if (k > TP[j - 1]) an[j - 1].slerp(new Q(), 1 - TP[j - 1] / k); }
+      sale.push({ an, err: cad()[3].distanceTo(meta) }); } return sale; }
+  // la capa de brazo para C.pon que sustituye a A.lleva: la misma, con el pulgar apretando el gatillo según abre (0–1: el mismo que se le da a pon) y los dedos que se cierran un poco más al hacer fuerza
+  for (const S of ['R', 'L']) AGARRE[S].capa = (A, w, codo = null, { abre = 0, suelta = 0, hombro = [0, 0, 0] } = {}) => { const base = A.lleva(w.p, w.q, codo, { suelta: Math.max(suelta, 0.05 * (1 - cl(abre))), hombro }); return P => { const p = A._gatillo ||= pulgar(P, A); base(P, S); for (let j = 1; j <= 3; j++) { const b = P.bone[`finger1-${j}.${S}`].quaternion, q = p[0].an[j - 1].clone().slerp(p[1].an[j - 1], cl(abre)); b.copy(q.slerp(b, suelta)); } }; };
+  return { G, pon, AGARRE, pantalla: { centro: V(0, yL, LCD.z), normal: V(0, 1, 0), ancho: LCD.w, alto: LCD.h }, HUECO, GAT, TPU, pulgar, POSTURA: POSTURA_PINZA, EN_CABLE: enCable(), enMano: A => { const M = llevada(AGARRE, A); if (G.parent) { G.parent.updateMatrixWorld(true); M.premultiply(G.parent.matrixWorld.clone().invert()); } M.decompose(G.position, G.quaternion, G.scale); return G; }, F, f };
 }
 
 // ================================================================== EL DETECTOR (comprobador de dos puntas): punta fina, escalera de luces, barrera, empuñadura de goma y el cable a tierra
