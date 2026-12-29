@@ -9,9 +9,9 @@ export function foco(p, q, px, py, fov, M = 40) {
 // a dónde mira el dron: acimut (0 = −Z, −90 = −X) y altura, en grados
 export function rumbo(p, az, el, M = 40) { const a = az * Math.PI / 180, e = el * Math.PI / 180; return [p[0] + M * Math.sin(a) * Math.cos(e), p[1] + M * Math.sin(e), p[2] - M * Math.cos(a) * Math.cos(e)]; }
 export function keysCamara(T, TB, S, V) {
-  const K = [], r = (t, p, fov, az, el, calma = 1) => K.push([t, V(...p), V(...rumbo(p, az, el)), fov, calma]), k = (t, p, fov, q, px, py, calma = 1) => K.push([t, V(...p), V(...foco(p, q, px, py, fov)), fov, calma]);
-  r(0, [2.6, 1.55, 0.55], 68, -99, -31);
-  r(T.end * 0.5, [2.7, 1.6, 0.6], 68, -99, -31);
+  const K = [], r = (t, p, fov, az, el, calma = 1) => K.push([t, V(...p), V(...rumbo(p, az, el)), fov, calma]), k = (t, p, fov, q, px, py, calma = 1) => K.push([t, V(...p), V(...foco(p, q, px, py, fov)), fov, calma]), m = (t, p, fov, q, calma = 1) => k(t, p, fov, q, 540, 960, calma);      // m: mira a un punto
+  m(0, [2.95, 1.24, -0.14], 53, [0.35, 0.19, 0.04]);
+  m(T.end * 0.5, [2.90, 1.22, -0.13], 53, [0.36, 0.19, 0.04]);
   // ------------------------------------------------ el bucle: la última clave, antes del 0; y las dos primeras, después del final
   K.sort((a, b) => a[0] - b[0]); const n = K.length, u = K[n - 1], c = q => q.slice(); K.unshift([u[0] - T.end, u[1], u[2], u[3], u[4]]); K.push(Object.assign(c(K[1]), { 0: K[1][0] + T.end }), Object.assign(c(K[2]), { 0: K[2][0] + T.end })); return K;
 }

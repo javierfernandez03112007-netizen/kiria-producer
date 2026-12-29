@@ -42,10 +42,13 @@ export const RC = 0.0082;                                                       
 export const MONTON = { x: 1.00, z: -0.17, r: 0.150 };                                              // el montón de cuerda, junto a la bota
 export const ESES = [[1.262, -0.268], [1.222, -0.322], [1.228, -0.396], [1.300, -0.462], [1.420, -0.520], [1.500, -0.630], [1.470, -0.760], [1.330, -0.830], [1.180, -0.790], [1.090, -0.670], [1.075, -0.530], [1.095, -0.420], [1.120, -0.330]];
 export const SEGURO = { x: 1.560, z: -0.372, hacia: [-0.955, 0.296] };                                // el anclaje: el punto donde se juntan las dos cintas, y hacia dónde apunta su mosquetón (en el suelo)
+export const MOSQ = { esc: 1.15, largo: 0.108, gaza: 0.155 };                                         // el mosquetón de los seguros: escala, del aro al fondo de dentro, y de ahí al centro del nudo en ocho
 export const CAE = { x: 1.02, z: 0 };                                                               // por dónde cae la cuerda (y por dónde baja luego, tensa)
 export const PALMO = [1.045, -0.165];                                                               // dónde la clava el guante: a un palmo del vacío
+export const PT = [1.0270, 0.0082, -0.150];                                                        // la punta, clavada (sale de hornea_cuerda.mjs: si cambia, lo avisa cuerda.js)
+export const FORMAS = { p: [1.55, 0.90, -0.08], yaw: 84 };                                            // el «escaparate» de las tres formas: el centro entre sus dos manos, y hacia dónde miran (el dron)
 // ------------------------------------------------------------------ LA VETERANA
-export const VETERANA = { lejos: { x: -15.5, z: -2.3, yaw: 90 }, clava: { x: 1.32, z: -0.86, yaw: -20 } };
+export const VETERANA = { lejos: { x: -7.2, z: -3.9, yaw: 172 }, clava: { x: 0.58, z: -0.80, yaw: 58 }, formas: { x: 1.08, z: -0.50, yaw: 74 } };
 // ------------------------------------------------------------------ ABAJO, en la pared: él, descolgado, la cuerda azul y la naranja unidas, el rollo y la lona
 export const COLGADO = { s: 1.02, d: 25.0, e: 0.60 };                                               // s, profundidad y separación de su cadera a la pared
 export const LONA = { s: -10.4, d0: 22.0, d1: 45.0, ancho: 20.6, e: 0.34 };                         // centro, profundidad de arriba y de abajo desenrollada, ancho

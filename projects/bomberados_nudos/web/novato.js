@@ -10,7 +10,7 @@ import { on, pega, tramo } from './actor.js';
 const GR = Math.PI / 180, TAU = Math.PI * 2;
 export async function makeNovato(THREE, R, ctx) {
   const { S, T, SIT } = ctx, TB = S.TB, V = (x, y, z) => new THREE.Vector3(x, y, z), N = await makeBombero(THREE, R, 'novato', { ropa: { casco: 0xf2c21a, guantes: 0x5c4222, suciedad: 0.30 }, cara: { piel: 0xa06f50, luz: 0.26, barba: 0.10, arrugas: 0.10, sudor: 0.16 } }), { G, P, C, CARA } = N, H = makeManos(THREE, C, P), sonrie = makeSonrisa(THREE, P, CARA);
-  const NO = SIT.NOVATO, BO = makeBotas(THREE, P); G.add(BO.G);
+  const NO = SIT.NOVATO, BO = makeBotas(THREE, P); G.add(BO.G); if (P.prendas && P.prendas.guantes) P.prendas.guantes.roughness = 1.25;      // cuero mate: brillaban
   // ------------------------------------------------ el faldón, sentado (va CON los muslos: si no, queda como un aro), y el arnés hecho sobre esa misma tela
   for (const m of P.traje) for (const g of new Set([m.geometry, ...(m.userData.geo || [])])) { const X = g.attributes.position, SI = g.attributes.skinIndex, SW = g.attributes.skinWeight, kk = N.kH, bi = n => P.mesh.skeleton.bones.indexOf(P.bone[n]), sp = bi('spine05'), uL = bi('upperleg02.L'), uR = bi('upperleg02.R'); if (!X || !X.count || g.userData.sentado) continue; g.userData.sentado = true;
     for (let i = 0; i < X.count; i++) { const y = X.getY(i) / kk, x = X.getX(i), z = X.getZ(i); if (y > 1.03 || y < 0.62 || Math.abs(x) > 0.30) continue; const w = new Map(); for (let c = 0; c < 4; c++) { const v = SW.getComponent(i, c); if (v > 0) w.set(SI.getComponent(i, c), (w.get(SI.getComponent(i, c)) || 0) + v); }
@@ -33,7 +33,7 @@ export async function makeNovato(THREE, R, ctx) {
     const o = window.POSE ? window.POSE({ t, N, P, C, H, BO, V, GR, S, T, SIT, lengua, sonrie, on, pega, tramo, frente, izq, THREE }) : postura(t); act = o; if (!o) return; const q = { rods: [], ...o.q, L: [[1, nada]], R: [[1, nada]] };
     const k0 = P._pierna().ha; q.pies = { L: { x: q.x + 0.1, z: q.z, y: q.y - 0.7, yaw: q.yaw, th: 0, alza: 0 }, R: { x: q.x - 0.1, z: q.z, y: q.y - 0.7, yaw: q.yaw, th: 0, alza: 0 } }; void k0; C.pon(P, q, t);
     for (const s of ['L', 'R']) pierna(q, s, o.piernas[s]); P.G.updateMatrixWorld(true); if (o.tras) o.tras(q); for (const s of ['L', 'R']) brazos(s, o.brazos[s](q)); P.G.updateMatrixWorld(true);
-    const c = { ...o.cara }; if (o.mira) { const e = N.mira(o.mira, 0.40, 0.40), [sx, sy] = saltitos(t, 5, 0.02); c.mira = [e[0] + sx, e[1] + sy]; } CARA.set(c); sonrie(o.sonrie || 0); lengua(o.lengua || 0); BO.L.lazo(o.lazoL || {}); BO.R.lazo(o.lazoR || {}); if (cam) N.detalle(cam);
+    const c = { ...o.cara }; if (o.mira) { const e = N.mira(o.mira, 0.40, 0.40), [sx, sy] = saltitos(t, 5, 0.02); c.mira = [e[0] + sx, e[1] + sy]; } CARA.set(c); sonrie(o.sonrie || 0); lengua(o.lengua || 0); BO.L.lazo((typeof o.lazoL === 'function' ? o.lazoL() : o.lazoL) || {}); BO.R.lazo((typeof o.lazoR === 'function' ? o.lazoR() : o.lazoR) || {}); if (cam) N.detalle(cam);
   }
   // ================================================================ SENTADO EN EL BORDE
   const SA = SIT.SACA, enCuerpo = (q, p) => alC(q, p);
@@ -42,10 +42,10 @@ export async function makeNovato(THREE, R, ctx) {
     const q = { x: NO.x, z: NO.z, yaw: NO.yaw * GR, y: NO.y, pel: [-0.10, 0, 0], tro: [0.50 + 0.012 * re, 0.10, 0], cab: [-0.10, 0.10, 0.10], mira: null };
     const BI = S.bota(t), A = V(...BI.A); void SA;
     return { q, piernas: { L: { A, polo: V(-0.35, 1, 0.05), yaw: BI.yaw * GR, th: BI.th }, R: { A: V(0.24, -0.40, 0.235), polo: V(0.8, 0.45, 0.6), yaw: 58 * GR, th: -0.35 } },
-      brazos: { L: q => mano(q, 'L'), R: q => mano(q, 'R') }, cara: { abre: 0.10, cejas: 0.1, ceno: 0.35 }, lengua: 1, mira: A.clone(), lazoL: laz(), lazoR: {} };
+      brazos: { L: q => mano(q, 'L'), R: q => mano(q, 'R') }, cara: { abre: 0.10, cejas: 0.1, ceno: 0.35 }, lengua: 1, mira: A.clone(), lazoL: laz, lazoR: {} };
   }
-  let MA = null; const laz = () => ({ mano: MA ? { L: MA.L, R: MA.R } : {}, k: { L: 1, R: 1 } });
-  function mano(q, s) { const m = BO.L.marco(), g = s === 'L' ? 1 : -1, p = m.p.clone().addScaledVector(m.l, 0.115 * g).addScaledVector(m.n, 0.030).addScaledVector(m.u, 0.040); (MA ||= {})[s] = p; const c = alC(q, p.clone().addScaledVector(m.l, 0.035 * g).addScaledVector(m.u, 0.02)); return [[1, H.en({ c, dir: V(-0.35 * g, -0.45, 1), pal: V(-g, -0.25, 0), codo: V(0.9 * g, -0.6, -0.4), puno: 0.72, tope: 0.9 })]]; }
+  let MA = {}; const laz = () => ({ mano: { L: MA.L, R: MA.R }, k: { L: 1, R: 1 } });
+  function mano(q, s) { const m = BO.L.marco(), g = s === 'L' ? 1 : -1, p = m.p.clone().addScaledVector(m.l, 0.115 * g).addScaledVector(m.n, 0.030).addScaledVector(m.u, 0.040); MA[s] = p; const c = alC(q, p.clone().addScaledVector(m.l, 0.035 * g).addScaledVector(m.u, 0.02)); return [[1, H.en({ c, dir: V(-0.35 * g, -0.45, 1), pal: V(-g, -0.25, 0), codo: V(0.9 * g, -0.6, -0.4), puno: 0.72, tope: 0.9 })]]; }
   set(0);
   const ancla = (n, t) => { if (n === 'cara') return N.deB(N.ojosB()); if (n === 'nudo') return BO.L.marco().p; return null; };
   return { G, set, N, H, BO, AR, ancla, frente: () => V(0, 0, 1).applyQuaternion(P._qCuerpo('spine02')).applyQuaternion(P.G.quaternion), anilla: () => { P.G.updateMatrixWorld(true); return AR.anilla(); }, postura };

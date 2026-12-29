@@ -1,0 +1,54 @@
+// LA VETERANA (casco rojo): está junto al pretil, lo ve, echa a correr, se tira y CLAVA la punta contra el suelo a un palmo del vacío; se arrodilla, la levanta y enseña las tres formas (formas.js); ata el ocho y ¡clac! en los seguros. TODO es función pura de t.
+//   const B = await makeVeterana(THREE, R, ctx) → { G, set(t, cam), ancla('cara' | 'mano', t), F (las formas), manos(t) }
+import { cl, mx, sm, kf } from './estado.js';
+import { makeBombero, parpadeo, saltitos } from './persona.js';
+import { makeManos, makeSonrisa } from './novato_manos.js';
+import { puno } from './pertiga_kit.js';
+import { makeFormas, PU } from './formas.js';
+import { pega, tramo } from './actor.js';
+const GR = Math.PI / 180, TAU = Math.PI * 2;
+export async function makeVeterana(THREE, R, ctx) {
+  const { S, T, SIT, M } = ctx, TB = S.TB, V = (x, y, z) => new THREE.Vector3(x, y, z), Q4 = THREE.Quaternion, M4 = THREE.Matrix4;
+  const B = await makeBombero(THREE, R, 'veterana', { ropa: { casco: 0xa81a12, guantes: 0x33291f, suciedad: 0.42 }, cara: { luz: 0.16, piel: 0x8d5a3e, sudor: 0.10, tizne: 0.05 } }), { G, P, C, CARA } = B, H = makeManos(THREE, C, P), sonrie = makeSonrisa(THREE, P, CARA), F = makeFormas(THREE, S, SIT), VE = SIT.VETERANA;
+  const PR = { R: puno(THREE, P, 'R', { r: SIT.RC, n: 0.040 }), L: puno(THREE, P, 'L', { r: SIT.RC, n: 0.040 }) };
+  const alC = (q, p) => { const c = Math.cos(q.yaw), s = Math.sin(q.yaw), x = p.x - q.x, z = p.z - q.z; return V(c * x - s * z, p.y, s * x + c * z); }, dirC = (q, d) => { const c = Math.cos(q.yaw), s = Math.sin(q.yaw); return V(c * d.x - s * d.z, d.y, s * d.x + c * d.z); };
+  // ================================================================ la carrera
+  const L0 = VE.lejos, b0 = { x: L0.x, z: L0.z, yaw: L0.yaw * GR }, bC = { x: VE.clava.x, z: VE.clava.z, yaw: VE.clava.yaw * GR }, bF = { x: VE.formas.x, z: VE.formas.z, yaw: VE.formas.yaw * GR }, tC = TB.clava, t1 = tC - 0.30;
+  const CA = C.camino(C.ritmo([[L0.x, L0.z], [-5.6, -3.2], [-3.4, -2.3], [-1.4, -1.65], [0.00, -1.15], [0.30, -0.98]], TB.corre, t1, 1.35, 1.0), P.info.H, { rumbo0: 95 * GR, paso: 1.0 });
+  // ================================================================ las posturas
+  const REP = [[1, H.dirs({ ua: [0.24, -1, 0.06], la: [0.16, -1, 0.40], dir: [0.05, -1, 0.35], pal: [-1, 0, 0], puno: 0.35 })]];
+  const pretil = t => ({ ...b0, y: B.yCad, pel: [0.03, 0, 0.01], tro: [0.10, 0, 0], cab: [0.05, 0, 0], pies: { L: C.pie(b0, 0.11, 0.02, 0.10), R: C.pie(b0, -0.11, -0.02, -0.12) }, rods: [], mira: [[-9, V(L0.x + 1, 1.0, -20)], [TB.ve, V(1.2, 0.2, -0.3), 0.30]], L: REP, R: REP });
+  const vuelta = t => { const y = mx(b0.yaw, 95 * GR, sm(TB.ve + 0.10, TB.corre + 0.10, t)), b = { ...b0, yaw: y }, eh = H.dirs({ ua: [0.55, 0.30, 0.8], la: [0.15, 0.9, 0.55], dir: [0.1, 1, 0.35], pal: [0, 0.1, 1], puno: 0.10 }); return { ...pretil(t), yaw: y, tro: [0.12, 0, 0], pies: { L: C.paso(C.pie(b0, 0.11, 0.02, 0.10), C.pie(b, 0.10, 0.10, 0), sm(TB.ve + 0.12, TB.ve + 0.40, t)), R: C.paso(C.pie(b0, -0.11, -0.02, -0.12), C.pie(b, -0.10, -0.10, 0), sm(TB.ve + 0.24, TB.ve + 0.50, t)) }, R: [[1, REP[0][1]], [sm(TB.ve + 0.05, TB.ve + 0.30, t), eh]] }; };
+  // tirada en el suelo: rodilla izquierda abajo, la bota derecha delante y el brazo derecho estirado hacia la punta
+  const KN = window.KN || {}; Object.assign(bC, KN.bC || {}); Object.assign(bF, KN.bF || {});
+  let KC, KF, PC, PF; const pon0 = () => { KC = C.arrodilla(P, 'L', bC, 0.15, KN.kz ?? -0.10); KF = C.arrodilla(P, 'L', bF, 0.12, 0.02); PC = C.pie(bC, -0.06, KN.pz ?? 0.40, -0.15); PF = C.pie(bF, -0.11, 0.42, -0.10); }; pon0(); const PT = V(SIT.PT[0], 0.0, SIT.PT[2]); window.PON0 = o => { Object.assign(KN, o); Object.assign(bC, o.bC || {}); Object.assign(bF, o.bF || {}); pon0(); };
+  const palma = (alto, puno = 0.12) => q => H.en({ c: alC(q, PT.clone().add(V(0.004, 0.030 + alto, 0.055))), dir: dirC(q, V(0.90, -0.10 - 0.8 * alto, 0.42)), pal: dirC(q, V(0, -1, 0)), codo: V(-0.9, 0.25, -0.3), puno, hombro: [0, 0.10, 0.04] });
+  const apoyo = q => H.en({ c: alC(q, V(...C.del(bC, 0.34, 0.42).flatMap((v, i) => (i ? [0.03, v] : [v])))), dir: V(0.25, -0.1, 1), pal: V(0, -1, 0), codo: V(0.9, 0.1, -0.5), puno: 0.10 });
+  const tirada = (t, k) => { const q = { ...bC, y: 0.62, pel: [mx(0.30, KN.pel ?? 0.62, k), 0.06, 0.05], tro: [mx(0.35, KN.tro ?? 0.80, k), (KN.gi ?? -0.20) * k, (KN.la ?? 0.05) * k], cab: [KN.ca ?? -0.10, 0, 0], pies: { L: KC.pie, R: PC }, rods: [KC.rod], mira: [[-9, PT]] }; q.L = [[1, apoyo(q)]]; q.R = [[1, palma(mx(0.34, 0, k * k))(q)]]; return q; };
+  // de rodillas, enseñando la cuerda. Las manos, donde dice formas.js
+  const eje = (y, giro) => { const Yq = y.clone().normalize(), Z = F.ez.clone().multiplyScalar(-1).addScaledVector(F.ey, -0.35); Z.addScaledVector(Yq, -Z.dot(Yq)).normalize(); const q = new Q4().setFromRotationMatrix(new M4().makeBasis(V(0, 0, 0).crossVectors(Yq, Z), Yq, Z)); return giro ? new Q4().setFromAxisAngle(Yq, giro).multiply(q) : q; };
+  const mano = (s, m, suelta = 0) => PR[s].lleva(m.p, eje(m.y, m.giro), V(s === 'L' ? 0.95 : -0.95, -1, -0.10), { suelta });
+  const ensena = t => { const c = S.cuento(t), m = F.manos(c), re = Math.sin(t * TAU * 0.28); const q = { ...bF, y: 0.9, pel: [0.05, 0, 0.01], tro: [0.16 + 0.010 * re, 0.02, 0.01], cab: [0.02, 0, 0.03], pies: { L: KF.pie, R: PF }, rods: [KF.rod], mira: [[-9, F.HC.clone().add(V(0, -0.05, 0))]] }; q.L = [[1, H.dirs({ ua: [0.24, -1, 0.10], la: [0.05, -0.75, 0.75], dir: [-0.05, -0.8, 0.8], pal: [-1, 0, 0], puno: 0.3 })], [sm(TB.arriba - 0.10, TB.u0, c), mano('L', m.L)]]; q.R = [[1, mano('R', m.R)]]; return q; };
+
+  function postura(t, c) {
+    if (c === null) return null; if (c < TB.ve) return pretil(t); if (c < TB.corre) return vuelta(t);
+    const d0 = tC - 0.46, kd = sm(d0, tC, c);                                                         // el salto al suelo
+    if (c < tC) { const a = C.marcha(P, CA, Math.min(c, t1)); a.mira = [[-9, V(1.05, 0, -0.2)]]; if (kd <= 0) return c < TB.corre + 0.2 ? C.mez(vuelta(TB.corre), a, sm(TB.corre, TB.corre + 0.2, c)) : a; const b = tirada(t, kd), m = C.mez(a, b, sm(d0, tC - 0.02, c)); m.pies = { L: C.paso(a.pies.L, KC.pie, cl((c - d0) / 0.40), 0.05), R: C.paso(a.pies.R, PC, cl((c - d0) / 0.34), 0.06) }; m.rods = [{ ...KC.rod, w: sm(tC - 0.16, tC - 0.02, c) }]; return m; }
+    const kL = sm(TB.levanta, TB.u0 - 0.10, c), a = tirada(t, 1); if (kL <= 0) return a; const b = ensena(t), m = C.mez(a, b, kL); m.pies = { R: C.paso(PC, PF, cl((c - TB.levanta) / 0.42), 0.05), L: C.paso(KC.pie, KF.pie, cl((c - TB.levanta - 0.34) / 0.46), 0.03) }; { const e = sm(TB.levanta + 0.34, TB.levanta + 0.80, c); m.rods = [{ s: 'L', w: 1, K: KC.rod.K.clone().lerp(KF.rod.K, e) }]; }
+    // la mano derecha, siempre con la punta (no se mezcla la postura: se mezcla el agarre)
+    const mm = F.manos(c); m.R = [[1, (P, s) => palma(0)(m)(P, s)], [sm(TB.levanta - 0.02, TB.levanta + 0.16, c), mano('R', mm.R)]]; m.L = kL < 1 ? [[1, (P, s) => apoyo(m)(P, s)], [sm(TB.levanta, TB.levanta + 0.35, c), b.L[0][1]], [b.L[1][0], b.L[1][1]]] : b.L; return m;
+  }
+  const ERR = () => { const o = {}; for (const s of ['L', 'R']) o[s] = +(PR[s].err() || 0).toFixed(3); return o; };
+  function set(t, cam) {
+    const c = S.cuento(t); if (window.POSV) { const o = window.POSV({ t, c, B, P, C, H, V, GR, S, T, SIT, F, PR, mano, tirada, ensena }); if (!o) return; G.visible = true; C.pon(P, o, t); cara(t, c, o, cam); return; }
+    const q = c === null || c > TB.clac + 0.7 ? null : postura(t, c); G.visible = !!q; if (!q) return; C.pon(P, q, t); cara(t, c, q, cam);
+  }
+  const E = { abre: 0, ancha: 0, cejas: 0, ceno: 0, eleva: 0, son: 0, entorna: 0, ojoAbre: 0 }, mzc = (a, b, k) => { const o = {}; for (const n of new Set([...Object.keys(a), ...Object.keys(b)])) o[n] = mx(a[n] || 0, b[n] || 0, k); return o; };
+  const VEO = { abre: 0.30, u: 0.2, cejas: 0.9, ojoAbre: 0.9 }, CORRO = { abre: 0.22, ancha: 0.3, ceno: 0.45, cejas: 0.1, eleva: 0.2 }, UF = { abre: 0.16, ancha: 0.2, cejas: 0.35, ceno: 0.2, son: 0.2 }, MAES = { abre: 0.02, son: 0.45, cejas: 0.25, ancha: 0.1 };
+  function cara(t, c, q, cam) {
+    let f = { ...E }; f = mzc(f, VEO, sm(TB.ve + 0.06, TB.ve + 0.2, c)); f = mzc(f, CORRO, sm(TB.corre, TB.corre + 0.3, c)); f = mzc(f, UF, sm(tC + 0.10, tC + 0.35, c)); f = mzc(f, MAES, sm(TB.levanta + 0.2, TB.arriba + 0.2, c));
+    const p = c < TB.ve ? V(L0.x + 1, 1, -20) : c < tC + 0.05 ? PT : c < TB.levanta + 0.2 ? V(0.2, 0.8, 0) : F.manos(c).R.p.clone().lerp(F.manos(c).L.p, 0.5).add(V(0, -0.08, 0)), [sx, sy] = saltitos(t, 9, 0.02), e = B.mira(p, 0.34, 0.30); f.mira = [e[0] + sx, cl(e[1] + sy, -0.30, 0.20)]; f.parpado = Math.max(parpadeo(t, 3.1, []), 0.7 * Math.max(0, -e[1] - 0.05)); CARA.set(f); sonrie(f.son || 0); if (cam) B.detalle(cam);
+  }
+  set(TB.u1); const ancla = (n, t) => { if (!G.visible) return null; if (n === 'veterana') return B.deB(B.ojosB()); if (n === 'manoR') return F.manos(S.cuento(t) ?? 0).R.p; return null; };
+  return { G, set, ancla, ERR, H, B, F, P, manos: t => F.manos(S.cuento(t)), pose: postura };
+}
