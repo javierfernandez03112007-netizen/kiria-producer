@@ -91,12 +91,12 @@ class Toma:
                 d = mayor(cv2.blur(c, (5, 5)) - e5, True); w = (np.exp(-.5 * ((f - t) / (.9 * g)) ** 2) * k * np.exp(-(d / .014) ** 2))[..., None].astype(np.float32); num = num + c * w; den = den + w
             E = num / den
         return (E, V, Z) if vel else E
-    def final(s, t, obturador=.5, paso=2., tope=26):
+    def final(s, t, obturador=.5, paso=2., tope=26, tope_chico=72):
         """Fotograma terminado (luz lineal RGB) con el desenfoque de una cámara: la imagen ya limpia del instante t se lleva a varios momentos mientras el obturador está abierto, y se hace la media."""
-        E, v, z = s.foto(t, 2, True); m = np.hypot(v[0], v[1]); largo = float(np.percentile(m, 99.7)) * obturador; K = int(min(tope, max(1, np.ceil(largo / paso))))
+        E, v, z = s.foto(t, 2, True); m = np.hypot(v[0], v[1]); largo, chico = (float(q) * obturador for q in np.percentile(m, (99.7, 99.975))); K = int(min(tope, max(1, np.ceil(largo / paso)))); K = max(K, int(min(tope_chico, np.ceil(chico / (3 * paso)))))          # chico: bolitas y virutas que van muy deprisa (con pocos instantes dejan una línea de puntos)
         if K == 1: return lineal(E)
         h, w = m.shape; X = 0; E, z = np.ascontiguousarray(E, np.float32), np.ascontiguousarray(z, np.float32); v = np.ascontiguousarray(v, np.float32); bx, by, zb = (np.empty((h, w), np.float32) for _ in range(3)); ok = np.empty((h, w), np.uint8); c = np.empty_like(E)
-        une = largo / K > paso * .55; vv = np.ascontiguousarray(np.stack([v[0] * m, v[1] * m, m], -1), np.float32); q = np.empty_like(vv); Q = 0
+        largo = max(largo, chico); une = largo / K > paso * .55; vv = np.ascontiguousarray(np.stack([v[0] * m, v[1] * m, m], -1), np.float32); q = np.empty_like(vv); Q = 0
         for k in range(K):
             D = v * np.float32(obturador * ((k + .5) / K - .5))
             if K % 2 and k == K // 2: X = X + lineal(E); Q = Q + vv; continue
