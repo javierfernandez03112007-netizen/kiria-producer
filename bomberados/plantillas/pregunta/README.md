@@ -15,6 +15,8 @@ Chispas de fuego realistas por detrás, subtítulos Impact palabra a palabra, 10
 3. `python3 bomberados/plantillas/pregunta/asr.py projects/<p>/assets/voz_original.mp3 projects/<p>/asr_original.json`
    (solo si la voz la manda Javi)
 4. `python3 bomberados/plantillas/pregunta/ajustar_voz.py projects/<p>` → `assets/voz.mp3` + `tiempos.json`
+   **De una vez (10 s), cuando llega la voz de Javi: `bomberados/plantillas/pregunta/voz.sh projects/<p> <su mp3> --tempo auto`**: pasos 3 y 4, elige el
+   tempo, mide la venta, iguala las frases bajas y pasa `revisar_cues.py` y el `comprueba_voz.mjs` del proyecto si lo tiene.
 5. `bomberados/plantillas/pregunta/render.sh projects/<p>` → `out/frames` (≈ 8 min, 4 procesos)
 6. `python3 bomberados/plantillas/pregunta/compose.py projects/<p>` → `out/<p>.mp4`
 7. `python3 bomberados/plantillas/pregunta/portada.py projects/<p>` → `out/portada.jpg`, `out/portada_grid.jpg`
