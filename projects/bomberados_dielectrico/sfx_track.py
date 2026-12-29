@@ -508,7 +508,7 @@ def sfx_track(path):
         put(abre(tela(0.16, 181 + i, 0.2, 0.8), pp), q + 0.24, -27.0, "medio")
     put(abre(suma(tela(0.40, 185, 0.6, 0.7), luego(marimba(50, 0.4, 0.2), 0.06) * 0.7), 0.8 * lado("vet", TB.rinde)), TB.rinde, -26.0, "medio", "baja la maneta: no hay hueco")
     fallo_ = lambda s, d=0.26: suma(meec((196, 185, 147), d, s, 1.1), madera(43, 0.25, s + 1) * 0.6)  # noqa: E731
-    put(campo(fallo_(191), 1, 0.12), R_.xLuz, -21.5, "libre", "CORTAR LA LUZ: ✗", corta=0.28, fo=0.08)
+    put(campo(fallo_(191), 1, 0.12), R_.xLuz, -21.5, "libre", "NO PUEDEN CORTAR: ✗", corta=0.28, fo=0.08)
     for j, i in enumerate((2, 1, 0)):      # los tres fusibles, dibujados a través de él: tres notas (las de las farolas)
         put(campo(pan(suma(marimba(FAR[i] + 12, 0.5, 0.7), campana(FAR[i] + 24, 0.4, 0.09, 0.4) * 0.3), 0.8 * lado(f"fus{i}", TB.tapa)), 1, 0.15), TB.tapa + 0.09 * j, -22.0, "tono", "los tres fusibles, detrás de él" if j == 0 else None)
     put(campo(est(madera(62, 0.3, 197)), 1, 0.12), R_.fusibles, -25.5, "tono", "LOS FUSIBLES")

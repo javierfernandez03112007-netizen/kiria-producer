@@ -146,4 +146,14 @@ Con la voz real, primero `node comprueba_voz.mjs`. Lo que se estira y lo que ced
 - **La oferta** pide 2,3 s desde AL MES; `seVa` cae entre 0,42 y 0,86 s después de «¡Mándaselo!», nunca más tarde de `T.end − 2,90`, y siempre deja 1,42 s de oferta.
 - **El 25 contra 1** se queda 0,90 s antes de girar a la ventana; el dron sale de la ventana en `vuelve − 0,19`.
 - **COMENTA** dura 0,68 s o hasta que el dron ya se va (`vuelve + 0,26` como mucho).
-- Probado con 108 voces inventadas (48 de ritmo libre y 60 con el ritmo de Javi): aguantan 107. Con las 60 lentas de Javi, el comprobador dice qué `voz.tempo` poner (entre 1,05 y 1,20) para no pasar de 40 s.
+- Probado con 108 voces inventadas (48 de ritmo libre y 60 con el ritmo de Javi): aguantan 107 (la que falla, por 0,05 s de la cara de ella con la pinza). Con las 60 lentas de Javi, el comprobador dice qué `voz.tempo` poner (entre 1,05 y 1,20) para no pasar de 40 s.
+
+## 10. Lecciones de las dos revisiones en movimiento (29 dic)
+- **Una ✗ junto a algo que está BIEN se lee al revés.** «✗ CORTAR LA LUZ» parecía decir que cortar la luz está mal. Ahora: «✗ NO PUEDEN CORTAR». La ✗ solo va con lo que no hay que hacer, o la frase lleva el «no» dentro.
+- **Lo que reaparece detrás de una puerta espera a que la hoja haya pasado del todo** (`vuelveE`: más de 32°). Medio fotograma antes, la rodilla del hombre salía encima del precio: un destello de una sola imagen que solo se caza mirando fotograma a fotograma alrededor de cada cambio.
+- **Un número en un círculo no puede significar dos cosas.** Los discos 1 y 2 eran «por dónde pasa la corriente»; repetirlos en las farolas («fusible 1, 2, 3») liaba. Los fusibles se cuentan con las farolas que se apagan.
+- **La oferta también se mueve:** quieta parecía una foto. El dron sigue entrando un 14 % mientras se dice, entera y sin tapar.
+- **El verdugo y el casco se recortan dos veces** (la tela y la piel): el corte de la piel tiene que ir por DENTRO del ribete. Si va por fuera, sale una media luna de piel en su primer plano.
+- **Los dientes en sombra salen gris azulado** (les llega el azul del cielo): en `boca()` se les quita el tinte y se les da un mínimo de luz.
+- **Lo que hay que mirar no puede ser lo más oscuro del plano:** la mano pegada de la ventana lleva luz de frente (`casa_luz.js`, `frente`).
+- **Nadie con las manos cerca del electrocutado mientras siga pegado:** el tercero espera con los brazos caídos y lejos de la pértiga; lo recoge cuando ya está suelto.

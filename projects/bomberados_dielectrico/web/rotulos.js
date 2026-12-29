@@ -72,7 +72,7 @@ export function makeRotulos(h) {
     const b = ancla('banqueta', t); if (b) { const px = 96, w = anchoC('¿UNA BANQUETA?', px), H = px * 1.24, mm = ppm('banqueta', t), y1 = b.y + 0.40 * mm, y = Math.min(y1 + 34 + H / 2, 1640 - H / 2);
       capsula(cl(b.x, 44 + w / 2, 940 - w / 2), y, '¿UNA BANQUETA?', { a, px, col: NARANJA, lleno: true, alto: 1.24, e: e * (1 + toque(t, T.banqueta1, 0.16)), pico: { x: Math.min(b.x, 930), y: y1 - 6, base: 28 } }); }
   }
-  // ---------------------------------------------------------------- 2 · CORTAR LA LUZ ✗ (ella no llega), y los tres fusibles dibujados a través de él
+  // ---------------------------------------------------------------- 2 · ✗ NO PUEDEN CORTAR (ella no llega), y los tres fusibles dibujados a través de él
   function fusibles(t) {
     const t0 = T.cortar - 0.04, t1 = T.si3 - 0.04; capsula(540, 1552, 'NO PUEDEN CORTAR', { a: win(t, t0, TB.tapa + 0.10, 0.05, 0.10), px: 104, col: ROJO, alto: 1.24, icw: 1.0, ic: p => aspa(p * 0.30, eO(pr(t, T.cortar + 0.08, 0.22))), e: golpe(t, t0) });
     if (t < TB.tapa || t > t1) return; const u = TB.tapa, F = h.SIT.FUSIBLE; let abajo = -9e3, xs = 0, n = 0;
