@@ -5,6 +5,7 @@
 import bisect, glob, json, math, os, re, subprocess, sys
 from concurrent.futures import ProcessPoolExecutor
 import cv2, numpy as np
+from scipy.interpolate import PchipInterpolator
 R = os.path.dirname(os.path.abspath(__file__)); RAIZ = os.path.join(R, '../..'); sys.path[:0] = [RAIZ, os.path.join(R, 'blender')]
 from engine.intermedios import Toma
 from engine.revelado import resplandor, agx, amplia, grano
@@ -60,9 +61,12 @@ def subs(w):
     return _S[w]
 
 
-EXPO = .75
+EXPO, CONTRASTE, SAT = .95, 1.25, 1.14; CURVA = PchipInterpolator([0, .06, .12, .25, .5, .7, .81, .9, 1], [0, .043, .092, .232, .542, .797, .912, .974, 1])(np.linspace(0, 1, 4097)).astype(np.float32)          # blancos de anuncio (casi 245) sobre un fondo que se queda oscuro
 # (segundo, píxeles a 1080): la cámara acusa el golpe
 GOLPE = [(3.49, 5), (6.20, 1.5), (7.88, 2), (9.02, 2.5), (11.86, 2), (12.52, 4), (28.12, 4), (28.50, 4), (28.86, 4), (32.86, 1), (48.13, 4), (51.62, 4), (53.02, 5)]
+# la torre sube justo antes de cerrarse: el encuadre la acompaña (se aleja un pelo y baja) para que la punta no se salga ni tape la palabra «noise»  (segundo, tamaño, bajada en píxeles a 1080)
+ENC = np.array([(2.70, 1, 0), (2.90, .994, 4), (3.05, .972, 26), (3.133, .955, 52), (3.2, .92, 92), (3.267, .875, 150), (3.333, .876, 204), (3.4, .895, 190), (3.467, .915, 165), (3.6, .948, 104), (3.8, .984, 32), (4.0, 1, 0)]); _E = PchipInterpolator(ENC[:, 0], ENC[:, 1:])
+def encuadre(t): return tuple(float(v) for v in _E(t)) if ENC[0, 0] < t < ENC[-1, 0] else (1., 0.)
 def sacude(t):
     x = y = 0.
     for i, (a, k) in enumerate(GOLPE):
@@ -76,8 +80,9 @@ def lente(y, k=.0006):
     return np.stack([z(y[..., 0], 1 + k), y[..., 1], z(y[..., 2], 1 - k)], -1)
 def foto(x, f, esc=None, w=W, h=H, con_subs=True):
     """Luz lineal (RGB) del fotograma f → imagen final BGR de 8 bits."""
-    t = f / FPS; e = x.shape[1] / 1080; y = agx(resplandor(x, .045, escala=e), EXPO); sx, sy = sacude(t)
-    if sx or sy: z = 1 + .0026 * math.hypot(sx, sy) / 2; m = np.float32([[z, 0, y.shape[1] / 2 * (1 - z) + sx * e], [0, z, y.shape[0] / 2 * (1 - z) + sy * e]]); y = cv2.warpAffine(y, m, (y.shape[1], y.shape[0]), flags=cv2.INTER_CUBIC, borderMode=cv2.BORDER_REFLECT)
+    t = f / FPS; e = x.shape[1] / 1080; x = cv2.copyMakeBorder(x[5:-5, 5:-5], 5, 5, 5, 5, cv2.BORDER_REPLICATE)          # las orillas del dibujo salen un pelo oscuras
+    y = agx(resplandor(x, .045, escala=e), EXPO, CONTRASTE, SAT); y = np.interp(np.clip(y, 0, 1), np.linspace(0, 1, 4097), CURVA).astype(np.float32); sx, sy = sacude(t); k, baja = encuadre(t)
+    if sx or sy or k != 1 or baja: z = 1 + .0026 * math.hypot(sx, sy) / 2; m = np.float32([[z * k, 0, y.shape[1] / 2 * (1 - z * k) + sx * e], [0, z * k, z * (1500 * e * (1 - k) + baja * e) + y.shape[0] / 2 * (1 - z) + sy * e]]); y = cv2.warpAffine(y, m, (y.shape[1], y.shape[0]), flags=cv2.INTER_CUBIC, borderMode=cv2.BORDER_REPLICATE)
     y = grano(amplia(np.clip(lente(y), 0, 1), W, H), .011, f)[..., ::-1].astype(np.float32).copy()
     if con_subs: subs(W).draw(y, t)
     if w != W: y = cv2.resize(y, (w, h), interpolation=cv2.INTER_AREA)
