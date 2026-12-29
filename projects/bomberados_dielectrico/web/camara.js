@@ -50,7 +50,7 @@ export function keysCamara(T, TB, S, V) {
   // 10 · de frente, con el portazo: la oferta, entera
   k(TB.golpe + 0.20, [0.74, 1.46, 7.10], 50.4, [0.50, 1.17, 0], 540, 1010, 0.10);      // el cartel entero y, a su lado, el joven que lo acaba de cerrar
   k(TB.adios - 0.10, [0.60, 1.42, 6.84], 50.0, [0.475, 1.17, 0], 540, 1010, 0.5);
-  k(TB.precio - 0.10, [0.02, 1.34, 5.90], 46, [0, 1.19, 0], 540, 1010, 0.2);      // él se va; la oferta, a todo el ancho
+  k(TB.precio - 0.10, [0.02, 1.36, 6.50], 46, [0, 1.19, 0], 540, 1010, 0.6);      // él se va; la oferta, casi a todo el ancho, y el dron sigue entrando (un 14 %) mientras se dice
   k(TB.seVa, [-0.04, 1.33, 5.66], 46, [0, 1.19, 0], 540, 1010, 0.5);
   // 11 · y se aparta hacia la izquierda mientras el joven vuelve con la banqueta: fotograma 0
   k(TB.abren + 0.10, [-0.26, 1.38, 5.74], 49, [0.16, 1.17, 0.40]);

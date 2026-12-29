@@ -13,7 +13,7 @@ export function parteBanqueta(X) {
   const { TB, S, T, SIT, V, C, H, AP, yCad, HOMBRE } = X, BQ = SIT.BANQUETA, A0 = BQ.alto, cu0 = t => (t >= TB.pon ? t - T.end : t);
   // ---------------------------------------------------------------- LOS INSTANTES (u)
   const PON = TB.pon - T.end, PIE = TB.pie - T.end, SUELTA = PON + 0.04, LEVANTA = PIE - 0.33;            // la mano suelta el canto · la bota derecha deja el suelo y cae encima en TB.pie
-  const GIRA = 0.34, [G1, G2] = GOLPES(TB), SU = TB.sube, PL = TB.planta, DE = SU + 0.33;                 // la cabeza se vuelve al hombre · los dos golpes · el impulso · los dos pies arriba · DE: la bota izquierda despega
+  const GIRA = 0.55, [G1, G2] = GOLPES(TB), SU = TB.sube, PL = TB.planta, DE = SU + 0.33;                 // la cabeza se vuelve al hombre · los dos golpes · el impulso · los dos pies arriba · DE: la bota izquierda despega
   const FR = TB.frena, RI = TB.rinde, FIN = TB.toca - 0.25, LA = FIN - RI, VE = Math.min(FIN - 0.48 * LA, Math.max(RI + 0.43 * LA, TB.compaEntra + 0.52)), ABRE = VE + 0.05;      // LA: lo que hay de «ella niega» a la guardia (0,93 s): si la voz corre, todo se encoge con él · VE: ve al tercero · ABRE: abre la mano para pararlo
   const [T1, T2] = TB.tirones, yG = A0 + yCad - 0.030, gB = { x: BQ.x + 0.030, z: BQ.z - 0.105 };
 

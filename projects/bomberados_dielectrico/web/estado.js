@@ -64,7 +64,7 @@ export function makeEstado(T) {
     // 10 · LA OFERTA: las dos hojas se cierran de un portazo y vuelve la luz; línea a línea. Con las puertas cerradas (dentro), el cuadro y el hombre vuelven a ser los del principio
     cierran: GOLPE - 0.62, golpe: GOLPE, marca: GOLPE + 0.04, lema: LEMA, adios: ADIOS, precio: PRECIO, mes: MES, dentro: DENTRO,
     // 11 · ¡MÁNDASELO!: el dron se aparta; el joven entra con la banqueta y nos señala; las puertas se abren de golpe; planta la banqueta y pone el pie: fotograma 0
-    seVa: SALEC, entraN: [ENTRA1 - 0.66, ENTRA1], saluda: ENTRA1 - 0.06, abren: ABRE2, vuelveE: ABRE2 + 0.031, abiertas: ABIERTA2, vaBanqueta: [mn(ABRE2 + 0.36, PON - 1.62), PON - 0.10], pon: PON, pie: PIE,      // vuelveE: las hojas ya pasan de 20° y la izquierda tapa el sitio del hombre: ahí reaparece, agarrotado
+    seVa: SALEC, entraN: [ENTRA1 - 0.66, ENTRA1], saluda: ENTRA1 - 0.06, abren: ABRE2, vuelveE: ABRE2 + 0.050, abiertas: ABIERTA2, vaBanqueta: [mn(ABRE2 + 0.36, PON - 1.62), PON - 0.10], pon: PON, pie: PIE,      // vuelveE: las hojas ya pasan de 32° y la izquierda tapa el sitio del hombre: ahí reaparece, agarrotado
   };
   const S = { T, TB };
   // EL CUENTO del principio, seguido a través del bucle: segundos desde el fotograma 0 (negativos en el final del vídeo), o null cuando ya no toca

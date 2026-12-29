@@ -13,7 +13,7 @@ Pértiga aislante
 ## Dónde sale cada dato
 ALFOMBRA AISLANTE: voz (frase 7) y rótulo.
 CIZALLA AISLANTE: voz (frase 8). «Tensión máxima de utilización 25 kV aproximadamente»: voz («unos veinticinco mil voltios»), tarjeta «≈ 25.000 V» y columna de 25 bloques.
-EXTRACTOR DE FUSIBLES / MANETA QUITAFUSIBLES: la acción se ve en la frase 7 con su rótulo, y se nombra en la voz en la frase 8. Hasta 1.000 V: voz, tarjeta y un solo bloque. «Quitar en carga y evitar un posible arco»: rótulo («en carga, contra el arco») y se ve que hay corriente cuando tira. «Junto con guantes dieléctricos»: rótulo y se ve. «Por ejemplo, en la CGP»: rótulo («también en la CGP») y textos del post.
+EXTRACTOR DE FUSIBLES / MANETA QUITAFUSIBLES: la acción se ve en la frase 7 con su rótulo, y se nombra en la voz en la frase 8. Hasta 1.000 V: voz, tarjeta y un solo bloque. «Quitar en carga y evitar un posible arco»: se ve que hay corriente cuando tira, y textos del post. «Junto con guantes dieléctricos» y «por ejemplo, en la CGP»: rótulo («con guantes dieléctricos · CGP»), se ve, y textos del post.
 BANQUETA AISLANTE: voz (frases 1 y 4). UNE 204001:1999 y «trabajos eléctricos»: rótulo.
 GUANTES DIELÉCTRICOS: voz (frase 5). 6 clases y UNE-EN 60903: rótulo. «En función del grado de aislamiento»: texto de Instagram.
 PINZAS AMPERIMÉTRICAS: voz (frase 6) y rótulo.
