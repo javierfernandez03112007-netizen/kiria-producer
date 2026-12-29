@@ -15,7 +15,7 @@ const PRX = window.PR || 1, W2 = 1080, H2 = 1920, SS = window.SS || 1;          
 const renderer = new THREE.WebGLRenderer({ antialias: window.AA !== 0, preserveDrawingBuffer: true, powerPreference: 'high-performance' });
 renderer.setPixelRatio(PRX * SS); renderer.setSize(W2, H2);
 renderer.domElement.style.zIndex = 1; document.body.appendChild(renderer.domElement); cv.style.zIndex = 2;
-const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(50, W2 / H2, 0.08, 1200); scene.add(cam); scene.background = new THREE.Color(0.42, 0.56, 0.80);
+const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(50, W2 / H2, 0.08, 7000); scene.add(cam); scene.background = new THREE.Color(0.42, 0.56, 0.80);
 
 // EL ORDEN IMPORTA: él y ella antes que la cuerda (que sale de sus manos), y la cuerda antes que lo de abajo
 const MODULOS = { presa: ['./presa.js', 'makePresa'], valle: ['./valle.js', 'makeValle'], novato: ['./novato.js', 'makeNovato'], veterana: ['./veterana.js', 'makeVeterana'], cuerda: ['./cuerda.js', 'makeCuerda'], lona: ['./lona.js', 'makeLona'] };

@@ -62,7 +62,7 @@ export async function makePersona(THREE, R, o) {
     .replace('#include <color_fragment>', `#include <color_fragment>
       { vec3 q = vRp / uKb; int T = int(vT.x + 0.5); float n1 = nK(q * 16.0), n2 = nK(q * 260.0), n3 = nK(q * 700.0);
         if (T == 0) { vec3 a = ${v3(o.tela)}; float mg = step(0.02, vT.y), co = mg > 0.5 ? vT.y : -vRp.y;
-          ${o.rayas ? `float r = abs(fract(co / ${o.rayas.toFixed(4)} + mg * ${(0.5 - (LU / o.rayas) % 1).toFixed(4)}) - 0.5), fw = fwidth(co) / ${o.rayas.toFixed(4)}; a = mix(a, ${v3(o.tela2)}, smoothstep(0.33 - fw, 0.33 + fw, r) * (mg > 0.5 ? 1.0 : 1.0 - smoothstep(1.375, 1.38, q.y)));` : ''}
+          ${o.rayas ? `float r = abs(fract(co / ${o.rayas.toFixed(4)} + mg * ${(0.5 - (LU / o.rayas) % 1).toFixed(4)}) - 0.5), fw = fwidth(co) / ${o.rayas.toFixed(4)}; a = mix(a, ${v3(o.tela2)}, smoothstep(0.33 - fw, 0.33 + fw, r) * (mg > 0.5 ? smoothstep(0.0780, 0.0785, vT.y) : 1.0 - smoothstep(1.375, 1.38, q.y)));` : ''}
           a *= (0.84 + 0.30 * n1) * (0.90 + 0.20 * n2) * (0.93 + 0.14 * n3); ${larga ? `a *= 1.0 - 0.45 * exp(-pow((vT.y - ${(LM * 0.905).toFixed(4)}) / 0.0016, 2.0));` : 'a *= 1.0 - 0.40 * exp(-pow((vT.y - 0.150) / 0.0014, 2.0)) * mg;'}
           a *= 1.0 - 0.40 * exp(-pow((q.y - ${((o.bajo ?? 0.885) + 0.020).toFixed(4)}) / 0.0016, 2.0)); ${o.dibujo || ''} diffuseColor.rgb = a; kRu = 0.95; }
         else if (T == 1) { vec3 a = ${v3(o.pantalon)}; float tr = nK(vec3((q.x + q.y) * 900.0, (q.y - q.x) * 260.0, q.z * 900.0)); a *= (0.75 + 0.45 * n1) * (0.80 + 0.40 * tr); a = mix(a, a * 1.9 + 0.012, 0.40 * smoothstep(0.80, 0.55, q.y) * smoothstep(0.0, 0.08, q.z)); a *= 1.0 - 0.4 * exp(-pow((q.z - 0.012) / 0.0014, 2.0)) * step(0.05, abs(q.x)); diffuseColor.rgb = a; kRu = 0.9; }

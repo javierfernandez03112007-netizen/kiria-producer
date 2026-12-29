@@ -10,10 +10,10 @@ export function foco(p, q, px, py, fov, M = 40) {
 }
 export function keysCamara(T, TB, S, V) {
   const K = [], k = (t, p, fov, q, px, py, calma = 1) => K.push([t, V(...p), V(...foco(p, q, px, py, fov)), fov, calma]);      // calma < 1: por esa clave se pasa más despacio (así no se pasa de largo antes de salir disparado)
-  const Y = PAN.y, CA = [EL.punta.x, Y + 1.60, EL.punta.z + 0.06], PIE = [EL.borde.x - 0.02, 0.20, EL.borde.z + 0.42], MO = [MOVIL.x, MOVIL.y, MOVIL.z], VE = [VELA.x, VELA.y0 + 5.1, VELA.z], FI = HOMBRE.fin;
+  const Y = PAN.y, CA = [EL.punta.x, Y + 1.60, EL.punta.z + 0.06], PIE = [EL.borde.x - 0.02, 0.20, EL.borde.z + 0.42], MO = [MOVIL.x, MOVIL.y, MOVIL.z], FI = HOMBRE.fin;
   // 1 · el que se ahoga, delante; ÉL, detrás, leyendo tan tranquilo: el dron se les va acercando
-  k(0, [1.18, 1.15, 7.40], 25.2, CA, 700, 505, 0.1);                                               // desde lejos y con un objetivo largo: ÉL y el que se ahoga, los dos grandes
-  k(T.bombero, [1.08, 1.24, 6.55], 26.8, CA, 694, 525);
+  k(0, [1.18, 1.15, 7.40], 25.2, CA, 700, 524, 0.1);                                               // desde lejos y con un objetivo largo: ÉL y el que se ahoga, los dos grandes
+  k(T.bombero, [1.08, 1.24, 6.55], 26.8, CA, 694, 540);
   k(TB.pasa + 0.35, [0.86, 1.44, 5.50], 29.4, CA, 672, 565);
   // 2 · se lo sabe de memoria: su cara, recitando… y baja al pie
   k(T.libro, [0.52, 2.02, 3.32], 36, CA, 612, 650);
@@ -37,31 +37,35 @@ export function keysCamara(T, TB, S, V) {
   k(TB.despega + 0.06, [-1.00, 1.50, 4.42], 41, [-0.10, Y + 1.00, -1.18], 560, 900);
   k(TB.agua + 0.06, [-0.86, 1.36, 4.20], 42, [EL.entra.x + 0.10, 0.45, EL.entra.z], 500, 960);
   // 6 · el móvil, entero, abajo; detrás, el agua: uno, dos… seis
-  k(TB.enciende + 0.16, [0.40, 1.26, 1.55], 52, MO, 640, 1180);
-  k(TB.solo - 0.10, [0.872, 1.118, 0.082], 60, MO, 560, 1192, 0.4);
-  k(TB.duelo + 0.3, [0.866, 1.114, 0.072], 60, MO, 556, 1196);
-  k(TB.batalla, [0.874, 1.118, 0.078], 60, MO, 560, 1190);
-  k(TB.sube7, [0.868, 1.128, 0.082], 60, MO, 558, 1196, 0.2);
+  k(TB.enciende + 0.16, [0.40, 1.28, 1.55], 52, MO, 640, 1180);
+  k(TB.solo - 0.10, [0.886, 1.150, 0.082], 60, MO, 618, 1206, 0.4);
+  k(TB.duelo + 0.3, [0.880, 1.146, 0.074], 60, MO, 612, 1210);
+  k(TB.batalla, [0.882, 1.146, 0.080], 60, MO, 592, 1204);
+  k(TB.sube7, [0.872, 1.146, 0.084], 60, MO, 572, 1204, 0.2);
   // 7 · a pico sobre las calles: hasta dónde llega cada uno
-  k(TB.sube7 + 0.50, [0.12, 3.10, 0.00], 56, [-1.3, 0, -6.4], 540, 900);
-  k(TB.boya[0] + 0.30, [-2.25, 9.40, -4.10], 47, [CALLE.tu - 0.25, 0, S.tu(TB.boya[0] + 0.30).z], 540, 1010);
-  k(TB.boya[2], [-2.30, 9.25, -5.30], 47, [CALLE.tu - 0.25, 0, S.tu(TB.boya[2]).z], 540, 930);
+  k(TB.sube7 + 0.46, [0.16, 3.00, 0.02], 56, [-1.2, 0, -6.2], 540, 900);
+  k(TB.sube7 + 0.92, [-1.30, 6.80, -2.05], 56, [-1.7, 0, -7.7], 540, 900);
+  k(TB.boya[0] + 0.62, [-2.10, 9.30, -3.75], 55, [CALLE.tu - 0.25, 0, S.tu(TB.boya[0] + 0.62).z], 540, 820);      // los seis de una vez
+  k(TB.boya[2] + 0.16, [-2.22, 9.10, -4.90], 52, [CALLE.tu - 0.25, 0, S.tu(TB.boya[2] + 0.16).z], 540, 850);
   k(TB.llega + 0.12, [-2.25, 8.60, -5.90], 47, [FI.x, 0, FI.z], 540, 820);
-  // 8 · baja delante de ellos: el hombre, a salvo, y los seis alrededor
-  k(TB.op[1] + 0.25, [-2.05, 4.90, -5.10], 42, [FI.x, 0.2, FI.z], 540, 1140);
-  k(TB.comenta + 0.35, [-2.00, 4.40, -4.70], 41, [FI.x, 0.2, FI.z], 540, 1160);
-  k(TB.saludan + 0.7, [-2.10, 4.10, -4.85], 41, [FI.x, 0.2, FI.z], 540, 1165);
-  k(TB.marca - 0.62, [-2.25, 4.15, -5.00], 41, [FI.x, 0.2, FI.z], 540, 1190, 0.6);
-  // 9 · el velero: se levanta la vista y ahí está la vela
-  k(TB.marca + 0.30, [-2.60, 5.30, -5.85], 41, VE, 548, 985);
-  k(T.estudiar, [-2.62, 5.90, -6.45], 40, VE, 540, 990);
-  k(TB.precio, [-2.80, 6.00, -6.95], 40, VE, 536, 990);
-  k(TB.casa - 0.10, [-3.05, 5.95, -7.05], 40, [VE[0] - 0.65, VE[1], VE[2]], 540, 995, 0.4);
+  // 8 · baja delante de ellos (pasadas ya las boyas): el hombre, a salvo, y los seis alrededor
+  k(TB.op[1] + 0.25, [-1.96, 5.30, -8.30], 51, [FI.x, 0.2, FI.z], 540, 1130);
+  k(TB.comenta + 0.35, [-1.92, 4.70, -8.45], 51, [FI.x, 0.2, FI.z], 540, 1150);
+  k(TB.saludan + 0.7, [-2.00, 4.42, -8.62], 51, [FI.x, 0.2, FI.z], 540, 1165);
+  k(TB.marca - 0.62, [-2.14, 4.46, -8.60], 50, [FI.x, 0.2, FI.z], 540, 1190, 0.6);
+  // 9 · el velero: se levanta la vista y ahí está la vela; el dron se va hacia atrás, hacia el pantalán, sin dejar de mirarla
+  const BA = t => { const b = S.barco(t); return [b.x, VELA.y0 + 5.1, b.z]; }, kb = (t, p, fov, calma) => k(t, p, fov, BA(t), 540, 985, calma);
+  kb(TB.marca + 0.34, [-1.70, 3.45, -7.00], 49);
+  kb(T.estudiar, [-1.70, 3.30, -6.25], 47.5);
+  kb(T.adiccion, [-2.45, 5.35, -5.50], 46);
+  kb(TB.precio, [-2.66, 6.00, -5.30], 45.5);
+  kb(TB.mes + 0.3, [-2.76, 5.98, -5.10], 45.2);
+  kb(TB.casa - 0.02, [-2.90, 5.90, -4.80], 45, 0.6);
   // 10 · y a casa, volando hacia atrás: los cinco otra vez secos, él en la punta y el otro… ahogándose
   const vu = T.end - TB.casa;
-  k(TB.casa + 0.26 * vu, [-2.65, 5.35, -4.30], 40, [-0.95, 0, -11.4], 560, 1010);
-  k(TB.casa + 0.50 * vu, [-1.85, 4.00, 0.20], 39, [0.20, 0.9, -5.0], 560, 930);
-  k(TB.casa + 0.76 * vu, [-0.55, 2.35, 4.35], 37, [EL.punta.x - 0.25, Y + 1.25, EL.punta.z - 0.3], 640, 740);
+  k(TB.casa + 0.24 * vu, [-2.62, 5.10, -2.90], 42, [-0.95, 0, -11.4], 560, 1010);
+  k(TB.casa + 0.48 * vu, [-1.75, 3.85, 0.70], 38, [0.20, 0.9, -5.0], 560, 930);
+  k(TB.casa + 0.75 * vu, [-0.15, 2.12, 4.95], 33, [EL.punta.x - 0.18, Y + 1.25, EL.punta.z - 0.3], 660, 690);
   K.sort((a, b) => a[0] - b[0]);
   // el último fotograma es el primero: las claves del principio se repiten al final (el vídeo enlaza consigo mismo)
   const K0 = K.slice(0, 2).map(q => [q[0] + T.end, ...q.slice(1)]), U = K[K.length - 1]; K.unshift([U[0] - T.end, ...U.slice(1)]); K.push(...K0);

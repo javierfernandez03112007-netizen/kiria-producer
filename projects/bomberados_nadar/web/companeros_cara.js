@@ -40,7 +40,7 @@ varying vec4 vR; uniform vec4 uP, uZ, uG; uniform vec3 uCe, uLa; uniform float u
 float hC(vec2 p) { p = fract(p * vec2(0.1031, 0.1137)); p += dot(p, p.yx + 33.33); return fract((p.x + p.y) * p.y * 7.0); } float nC(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(hC(i), hC(i + vec2(1.0, 0.0)), f.x), mix(hC(i + vec2(0.0, 1.0)), hC(i + 1.0), f.x), f.y); }`)
       .replace('#include <color_fragment>', `#include <color_fragment>
 { vec3 q = vR.xyz; float ax = abs(q.x), y = q.y;
-  if (vR.w > 2.5) { diffuseColor.rgb = vec3(0.022, 0.023, 0.027) * (0.75 + 0.5 * nC(q.xy * 60.0)); kRo = 0.95; }
+  if (vR.w > 2.5) { float ho = q.y + ${nov ? '0.192' : '0.150'} + 0.012 * smoothstep(0.02, 0.09, q.z); if (ho < 0.0) discard; diffuseColor.rgb = vec3(0.022, 0.023, 0.027) * (0.75 + 0.5 * nC(q.xy * 60.0)) * (1.0 - 0.55 * exp(-pow((ho - 0.007) / 0.0016, 2.0))); kRo = 0.95; }
   else if (vR.w > 1.5) { float p = uP.z - 9.0 * q.x * q.x - q.z; diffuseColor.rgb = vec3(0.72, 0.64, 0.52) * mix(1.0, 0.12, smoothstep(0.010, 0.034, p)) * (q.y > uP.y - 0.002 ? 1.0 : 0.35) * mix(0.5, 1.0, uAb); kRo = 0.4; kEm = 0.5; }
   else {
     float e2 = pow(q.x / 0.068, 2.0) + pow((y + 0.03) / 0.078, 2.0); if (vR.w < 0.1 && e2 > 1.06) discard;

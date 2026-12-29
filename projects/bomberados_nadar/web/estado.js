@@ -35,7 +35,7 @@ export function makeEstado(T) {
     // 6 · EN BOMBERADOS ELIGES: el móvil del arcón se enciende; detrás, de verdad, nada uno… dos… seis
     enciende: Math.max(T.en6 + 0.16, AGUA + 0.42), solo: SOLO, duelo: DUELO, salta1: DUELO + 0.04, batalla: BATALLA, saltan: BATALLA + 0.14,
     // 7 · HASTA DÓNDE LLEGAS: desde arriba, las seis calles y tres boyas; la meta, el hombre
-    sube7: T.cinco + 0.02, boya: [T.compruebas - 0.02, T.hasta + 0.02, mx(T.hasta, T.llegas, 0.72)], llega: LLEGA,
+    sube7: T.cinco + 0.02, boya: [T.ahi, mx(T.compruebas, T.hasta, 0.22), T.hasta + 0.05], llega: LLEGA,
     // 8 · ¿CON CUÁL EMPIEZAS?
     baja8: LLEGA + 0.25, op: [T.con8 - 0.02, T.con8 + 0.16, T.con8 + 0.34], comenta: T.comenta - 0.04, saludan: T.y8 - 0.10,
     // 9 · EL VELERO: BOMBERADOS · LA APP PARA OPOSITAR A BOMBERO · 11,90 € AL MES. Mientras el dron solo ve la vela, abajo todo vuelve a su sitio del principio
@@ -53,13 +53,13 @@ export function makeEstado(T) {
   S.olaG = (x, z, t) => { let gx = 0, gz = 0; for (const o of S.olas) { const c = o.a * Math.cos(o.kx * x + o.kz * z - o.w * t + o.f); gx += o.kx * c; gz += o.kz * c; } return [gx, gz]; };
   // ---------------------------------------------------------------- ÉL en el agua: { x, z, k } desde que asoma hasta que llega al hombre y se queda a su lado
   const F = HOMBRE.fin, sitio = i => ({ x: F.x + CORRO[i][0], z: F.z + CORRO[i][1] });
-  const TU = [[TB.agua, [E.entra.x, E.entra.z]], [TB.asoma, [E.sale.x, E.sale.z]], [TB.asoma + 0.8, [CALLE.tu, E.sale.z - 1.05]], ...BOYAS.map((b, i) => [TB.boya[i], [CALLE.tu, b.z]]), [TB.llega, [CALLE.tu - 0.16, F.z + 0.82]], [TB.llega + 0.85, [sitio(0).x, sitio(0).z]]];
+  const TU = [[TB.agua, [E.entra.x, E.entra.z]], [TB.asoma, [E.sale.x, E.sale.z]], [TB.asoma + 0.8, [CALLE.tu, E.sale.z - 1.05]], ...BOYAS.map((b, i) => [TB.boya[i], [CALLE.tu, b.z]]), [TB.llega, [CALLE.tu - 0.12, F.z + 1.32]], [TB.llega + 0.85, [sitio(0).x, sitio(0).z]]];
   S.tu = t => { const [x, z] = hz(t, TU); return { x, z }; };
   // ---------------------------------------------------------------- LOS CINCO RIVALES: sentados → salta → agua → asoma → su calle → el corro. fase: 'sentado' | 'salta' | 'agua'
-  const SALTA = [TB.salta1, TB.saltan, TB.saltan + 0.12, TB.saltan + 0.27, TB.saltan + 0.40], CAE = 0.50, VIAJE = [1.47, 2.30, 2.35, 1.95, 1.80];
+  const SALTA = [TB.salta1, TB.saltan + 0.36, TB.saltan, TB.saltan + 0.18, TB.saltan + 0.50], CAE = 0.50, VIAJE = [1.92, 2.05, 2.50, 2.30, 2.05];
   S.salta = i => SALTA[i]; S.cae = i => SALTA[i] + CAE;
-  const RV = SALTA.map((s, i) => { const z0 = BANCO.r[i], x1 = CALLE.r[i], v = VIAJE[i], q = sitio(i + 1), L = []; let t = s + CAE, p = [cl(mx(BANCO.x, x1, 0.62), -1.25, -0.80), z0 - 0.42]; const va = (x, z, w = v) => { t += Math.hypot(x - p[0], z - p[1]) / w; p = [x, z]; L.push([t, p]); };
-    L.push([t, p]); va(mx(p[0], x1, 0.35), p[1] - 0.80, 1.45); va(x1, Math.max(p[1] - 0.8 - 0.75 * Math.abs(x1 - p[0]), -10.4)); if (p[1] > -10.5) va(x1, -10.6); for (const w of VIA[i]) va(...w); va(q.x, q.z, v * 0.85); return L; });
+  const RV = SALTA.map((s, i) => { const z0 = BANCO.r[i], x1 = CALLE.r[i], v = VIAJE[i], q = sitio(i + 1), L = []; let t = s + CAE, p = [[-0.80, -1.00, -1.25, -1.30, -0.58][i], z0 - 0.42]; const va = (x, z, w = v) => { t += Math.hypot(x - p[0], z - p[1]) / w; p = [x, z]; L.push([t, p]); };
+    L.push([t, p]); va(mx(p[0], x1, 0.35), p[1] - 0.80, 1.45); va(x1, Math.max(p[1] - 0.8 - 0.55 * Math.abs(x1 - p[0]), -10.9)); if (p[1] > Math.max(q.z + 1.4, -11.5)) va(x1, Math.max(q.z + 1.3, -11.6)); for (const w of VIA[i]) va(...w); va(q.x, q.z, v * 0.85); return L; });
   S.rival = (i, t) => { const [x, z] = hz(t, RV[i]); return { x, z, fase: t < SALTA[i] || t > TB.cambio ? 'sentado' : t < SALTA[i] + CAE ? 'salta' : 'agua', llega: RV[i][RV[i].length - 1][0] }; };
   // dónde está ÉL más o menos (para la cámara, los rótulos y las pruebas; el.js afina los pasos): { x, z, yaw, y (altura del suelo que pisa) }
   S.dondeEl = t => { const q = S.cuento(t), L = [[TB.borde - 0.1, E.punta], [TB.baja, E.borde], [TB.agacha - 0.05, E.borde], [TB.agacha + 0.45, E.agacha], [TB.levanta, E.agacha], [TB.lanza - 0.25, E.coge], [TB.corre, E.coge], [TB.despega, E.salta]], v = o => [o.x, o.z, o.yaw];

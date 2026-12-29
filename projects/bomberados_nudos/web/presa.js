@@ -18,12 +18,14 @@ export function hormigon(THREE, R, { pared = true, color = 0xffffff, rep = 2.6 }
         vec4 a = texture2D(tRu, m / 31.0), b = texture2D(tRu, m / 6.1 + 0.37), g = texture2D(tRu, m / 1.7 + 0.11);
         ${pared ? `
         float ton = floor(m.y / 1.5), blo = floor(m.x / 12.0), id = hId(vec2(blo, ton)); c *= 1.62 * (0.88 + 0.17 * id) * (0.74 + 0.52 * a.r) * (0.86 + 0.28 * b.g);
-        float jh = raya(m.y, 1.5, 0.022, fw.y), jv = raya(m.x, 12.0, 0.045, fw.x), jp = raya(m.x + 1.5 * mod(ton, 2.0), 3.0, 0.010, fw.x);
+        float jh = raya(m.y, 1.5, 0.022, fw.y), jv = raya(m.x, 12.0, 0.045, fw.x), jp = raya(m.x + 1.5 * mod(ton, 2.0), 3.0, 0.010, fw.x), t3 = floor(m.y / 4.5), i3 = hId(vec2(blo, t3 + 40.0)), aj = abs(fract(m.y / 4.5 + 0.5) - 0.5) * 4.5, av = abs(fract(m.x / 12.0 + 0.5) - 0.5) * 12.0;
+        // vistas de lejos: cada tongada grande con su tono, y la junta con su mancha ancha y blanda
+        c *= 0.86 + 0.26 * i3; c *= 1.0 - 0.34 * smoothstep(0.42 + fw.y, 0.0, aj) * (0.55 + 0.9 * b.r) - 0.40 * smoothstep(0.55 + fw.x, 0.0, av) * (0.6 + 0.8 * a.g);
         // agujeros del encofrado (dos por panel) con su reguero de óxido
         vec2 q = vec2(m.x + 1.5 * mod(ton, 2.0), m.y) / vec2(1.5, 0.75) - 0.5, iq = floor(q), dq = (q - iq - 0.5) * vec2(1.5, 0.75); float ag = (1.0 - smoothstep(0.014, 0.014 + 0.006 + fw.y, length(dq))) * min(1.0, 0.02 / (fw.y + 0.01));
         // chorretones negros que bajan de las juntas y de la coronación; cal blanca; musgo arriba
         float ch = texture2D(tRu, vec2(m.x / 14.0, m.y / 120.0)).b, c2 = texture2D(tRu, vec2(m.x / 5.0 + 0.3, m.y / 46.0)).b, bajo = fract(m.y / 1.5), arr = exp(-m.y / 7.0);
-        float neg = smoothstep(0.50, 0.74, ch + 0.20 * arr) * (0.45 + 0.55 * b.r) + 0.55 * smoothstep(0.56, 0.78, c2 + 0.13 * arr) * (1.0 - 0.5 * bajo); c *= mix(vec3(1.0), vec3(0.40, 0.40, 0.385), clamp(neg, 0.0, 1.0) * 0.86);
+        float neg = smoothstep(0.50, 0.74, ch + 0.20 * arr) * (0.45 + 0.55 * b.r) + 0.55 * smoothstep(0.56, 0.78, c2 + 0.13 * arr) * (1.0 - 0.5 * bajo); c *= mix(vec3(1.0), vec3(0.40, 0.40, 0.385), clamp(neg, 0.0, 1.0) * 0.86); { float ag2 = texture2D(tRu, vec2(m.x / 37.0 + 0.2, m.y / 300.0)).b, ag3 = texture2D(tRu, vec2(m.x / 9.5 + 0.7, m.y / 90.0 + 0.4)).b; c *= mix(vec3(1.0), vec3(0.42, 0.42, 0.41), 0.80 * smoothstep(0.50, 0.70, ag2 + 0.22 * exp(-m.y / 26.0)) * (0.35 + 0.65 * b.r)); c = mix(c, vec3(0.70, 0.68, 0.63), 0.42 * smoothstep(0.60, 0.80, ag3) * smoothstep(0.35, 0.6, a.g)); }
         float cal = smoothstep(0.62, 0.80, texture2D(tRu, vec2(m.x / 7.0 + 0.61, m.y / 60.0 + 0.2)).b) * (1.0 - bajo) * smoothstep(0.42, 0.6, b.r); c = mix(c, vec3(0.62, 0.60, 0.56), 0.42 * cal);
         float mus = smoothstep(0.52, 0.80, a.r * 0.5 + b.g * 0.35 + 0.42 * arr) * (0.25 + 0.75 * arr); c = mix(c, vec3(0.050, 0.062, 0.030), 0.55 * mus);
         c *= 1.0 - 0.62 * jh - 0.70 * jv - 0.28 * jp - 0.55 * ag; c *= 1.0 + 0.16 * raya(m.y - 0.022, 1.5, 0.018, fw.y); gAsp = -0.12 * neg;` : `
@@ -55,7 +57,7 @@ export async function makePresa(THREE, R, { E, SIT, S }) {
     // que miren hacia fuera: la pared, a +Z; la coronación, arriba
     const n = g.attributes.normal; if ((nombre === 'pared' ? n.getZ(5) : n.getY(n.count >> 1)) < 0) { for (let i = 0; i < ix.length; i += 3) { const t = ix[i]; ix[i] = ix[i + 1]; ix[i + 1] = t; } g.setIndex(ix); g.computeVertexNormals(); }
     const o = new THREE.Mesh(g, mat); o.name = nombre; o.receiveShadow = true; o.castShadow = nombre === 'coronacion'; o.frustumCulled = false; G.add(o); return o; };
-  const PP = []; for (let i = 0; i <= 4; i++) { const f = i / 4 * Math.PI / 2; PP.push([-canto + canto * Math.sin(f), -canto + canto * Math.cos(f)]); } const PD = PP.map((_, i) => i * 0.02); for (const d of [0.4, 1.2, 3, 6, 10, 15, 20, 26, 32, 37, 42, 47, 52, 57, 62, 66]) { PP.push([talud(d), -d]); PD.push(d); }
+  const PP = []; for (let i = 0; i <= 4; i++) { const f = i / 4 * Math.PI / 2; PP.push([-canto + canto * Math.sin(f), -canto + canto * Math.cos(f)]); } const PD = PP.map((_, i) => i * 0.02); for (const d of [0.4, 1.2, 3, 6, 10, 15, 20, 26, 32, 37, 42, 47, 52, 57, 62, 67, 72, 78, 84, 90, 97, 104, 112]) { PP.push([talud(d), -d]); PD.push(d); }
   malla(PP, j => PD[j], hormigon(THREE, R, { pared: true }), 'pared');
   const PC = [[-canto, 0], [-0.25, 0], [-0.6, 0], [-1.2, 0], [-2, 0], [-3, 0], [-4, 0], [-4.70, 0]]; malla(PC, j => -PC[j][0], hormigon(THREE, R, { pared: false }), 'coronacion');
   // el pretil del lago: 0,95 m de alto y 0,30 de grueso, con su albardilla

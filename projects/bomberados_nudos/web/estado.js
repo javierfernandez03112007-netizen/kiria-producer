@@ -27,13 +27,13 @@ export function makeEstado(T) {
   const CAE = mxx(T.se3 + 0.04, T.seguros + 0.50), EMPUJA = CAE - 0.34, PUNTA = mxx(T.escapa + 0.16, CAE + 0.26), CLAVA = mxx(T.punta + 0.24, PUNTA + 0.66), VE = mn(T.y2 + 0.02, CLAVA - 3.0), CORRE = VE + 0.42;
   const LEVA = mxx(T.eso + 0.10, CLAVA + 0.30), ARRIBA = mxx(T.chicote - 0.04, LEVA + 0.46);
   // 4 · las tres formas y el ¡clac!
-  const U0 = mxx(T.doblalo - 0.10, ARRIBA + 0.30), U1 = mxx(T.u4 + 0.10, U0 + 0.55), G0 = mxx(T.cierralo - 0.03, U1 + 0.40), G1 = mxx(T.gaza - 0.22, G0 + 0.42), C0 = mxx(T.retuercelo - 0.03, G1 + 0.30), C1 = mxx(T.coca - 0.14, C0 + 0.60), OCHO = mxx(T.coca + 0.22, C1 + 0.34), CLAC = mxx(T.y5 + 0.02, OCHO + 0.40);
+  const U0 = mxx(T.doblalo - 0.10, ARRIBA + 0.30), U1 = mxx(T.u4 + 0.10, U0 + 0.55), G0 = mxx(T.cierralo - 0.03, U1 + 0.40), G1 = mxx(T.gaza - 0.22, G0 + 0.42), C0 = mxx(T.retuercelo - 0.03, G1 + 0.30), C1 = mxx(T.coca - 0.14, C0 + 0.60), OCHO = mxx(T.coca + 0.20, C1 + 0.34), CLAC = mxx(T.y5 + 0.20, OCHO + 0.60);
   // 5 · por encima del borde y abajo, siguiendo el firme · 6 · la unión y el rollo · 7 · la puntita
   const ASOMA = CLAC + 0.10, LLEGA = mxx(T.firme + 0.42, ASOMA + 1.80), UNE = mxx(T.cuerdas6 - 0.10, LLEGA + 0.70), ROLLO = mxx(T.sujetas - 0.04, UNE + 0.60), BOTAS = mxx(T.punta7 - 0.10, ROLLO + 0.90), VELA = mxx(T.cordones7 - 0.02, BOTAS + 0.35), PREG = mxx(T.como7 - 0.06, VELA + 0.30), COME = mxx(T.comenta - 0.04, PREG + 0.50);
   // 8 · tira del nudo, cae la lona (a tramos, uno por renglón) · 9 · la vuelta
-  const TIRA = mxx(T.marca - 0.30, COME + 0.30), CAE8 = TIRA + 0.14, LEMA = mxx(T.que8 - 0.22, T.marca + 0.46), LIN1 = mxx(T.que8 + 0.02, LEMA + 0.18), LIN2 = mxx(T.estudiar + 0.42, LIN1 + 0.44), MES = T.precio + 0.48;      // AL MES cae pegado al precio (la oferta, entera ≥ 2 s)
+  const TIRA = mxx(T.marca - 0.30, COME + 0.30), CAE8 = TIRA + 0.20, LEMA = mxx(T.que8 - 0.22, T.marca + 0.46), LIN1 = mxx(T.que8 + 0.02, LEMA + 0.18), LIN2 = mxx(T.estudiar + 0.42, LIN1 + 0.44), MES = T.precio + 0.48;      // AL MES cae pegado al precio (la oferta, entera ≥ 2 s)
   const VUELVE = mxx(T.mandaselo + 0.72, T.precio + 0.70 + 2.02), VU = T.end - VUELVE, CAMBIO = VUELVE + 0.44 * VU;
-  const TB = { tiron: TIRON, orgullo: ORGU, ve: VE, corre: CORRE, empuja: EMPUJA, cae: CAE, punta: PUNTA, clava: CLAVA, glups: CLAVA + 0.42, levanta: LEVA, arriba: ARRIBA, u0: U0, u1: U1, g0: G0, g1: G1, c0: C0, c1: C1, ocho: OCHO, clac: CLAC, asoma: ASOMA, llega: LLEGA, une: UNE, rollo: ROLLO, botas: BOTAS, vela: VELA, preg: PREG, comenta: COME, tira: TIRA, cae8: CAE8, lema: LEMA, linea1: LIN1, linea2: LIN2, marca8: T.marca, precio: T.precio, mes: MES, vuelve: VUELVE, cambio: CAMBIO, fuera: C1 + 0.05 };
+  const TB = { tiron: TIRON, orgullo: ORGU, ve: VE, corre: CORRE, empuja: EMPUJA, cae: CAE, punta: PUNTA, clava: CLAVA, glups: CLAVA + 0.18, levanta: LEVA, arriba: ARRIBA, coge: ARRIBA + 0.04, u0: U0, u1: U1, g0: G0, g1: G1, c0: C0, c1: C1, ocho: OCHO, clac: CLAC, asoma: ASOMA, llega: LLEGA, une: UNE, rollo: ROLLO, botas: BOTAS, vela: VELA, preg: PREG, comenta: COME, tira: TIRA, cae8: CAE8, lema: LEMA, linea1: LIN1, linea2: LIN2, marca8: T.marca, precio: T.precio, mes: MES, vuelve: VUELVE, cambio: CAMBIO, fuera: C1 + 0.05 };
   const S = { T, TB };
   // ---------------------------------------------------------------- EL BUCLE: segundos del cuento, seguidos a través del final (al principio, t; al final, t − T.end: negativos). null, en medio
   S.cuento = t => (t >= CAMBIO ? t - T.end : t <= CLAC ? t : null);
@@ -48,7 +48,7 @@ export function makeEstado(T) {
   const W = n => 2 * Math.PI * n / T.end; S.W = W; S.brisa = (t, f = 0) => 0.6 * Math.sin(t * W(9) + f) + 0.4 * Math.sin(t * W(17) + 1.7 * f + 1);      // −1 a 1
   // ---------------------------------------------------------------- dónde hace falta la sombra buena: [x, y, z, tamaño (m)]
   S.foco = (t, cam) => { if (S.sentado(t)) { const c = S.cuento(t) ?? t, k = sm(VE - 0.2, VE + 0.1, c) * (1 - sm(CLAVA - 0.75, CLAVA - 0.45, c)); return c < -1.6 ? [0.5, 0.0, 0.2, 9] : [mx(0.85, -1.9, k), 0.3, mx(-0.35, -1.4, k), mx(4.6, 13, k)]; }
-    const k = sm(TIRA - 0.1, TIRA + 0.5, t), y = cam ? cam.position.y : -24; return t < LLEGA - 0.35 && t > 0 ? [1.0, mn(-1.2, y - 2.4), 0.3, 8] : [mx(0.45, LONA8[0], k), mx(-24.3, LONA8[1], k), 0.5, mx(6.2, 46, k)]; };
+    const k = sm(TIRA - 0.1, TIRA + 0.5, t), y = cam ? cam.position.y : -24; return t < LLEGA - 0.35 && t > 0 ? [1.0, mn(-1.2, y - 2.4), 0.3, 8] : [mx(0.45, LONA8[0], k), mx(-24.3, LONA8[1], k), 0.5, mx(6.2, 24, k)]; };
   return S;
 }
-const LONA8 = [-9.9, -36.6];
+const LONA8 = [-4.0, -29.9];
