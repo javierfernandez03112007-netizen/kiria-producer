@@ -1033,7 +1033,7 @@ window.renderAt = t => {
     const lines = await (await fetch('../tiempos.json')).json();
     window.LINES_ = lines;                                      // para otros formatos (dominadas.js)
     for (const [k, v] of Object.entries(Q.cues)) CUE[k] = Array.isArray(v[0]) ? v.map(s => cueTime(s, lines)) : cueTime(v, lines);
-    END = lines[lines.length - 1].end + 1.2;
+    END = lines[lines.length - 1].end + (Q.cola ?? 1.2);        // «cola» (video.json): lo que dura el vídeo después de la voz. La misma que usan render.sh, compose.py y estado.js: si no, el bucle no enlaza
     window.END = END;
     window.ready = true;
   } catch (e) { window.failed = String(e); console.log('ERROR', e); }

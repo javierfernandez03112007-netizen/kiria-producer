@@ -2,7 +2,7 @@
  "formato": "colchon",
  "estilo": "app",
  "voz": { "tempo": 1.08, "count": 0, "counts": { "9": 0.25 }, "cortar": false, "pause_def": 0.34, "pause": {}, "inner_max": 0.3, "inner_long": 0.3 },
- "cola": 1.7,
+ "cola": 1.2,
  "realce": ["marca", "precio", "mandaselo"],
  "portada": { "titulo": "¡UN COLCHÓN!", "etiqueta": "SALE EL PRIMERO… Y HA RESCATADO", "t": 0.0834, "oscurecer": 0.45, "baja": 24, "tam": 150 },
  "subs_palabras": 5,

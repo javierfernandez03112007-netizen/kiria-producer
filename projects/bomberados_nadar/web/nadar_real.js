@@ -85,7 +85,8 @@ window.DBG = { get RH() { return RH; }, scene, cam, THREE, R, renderer, update, 
     while (!_r2d) await new Promise(r => setTimeout(r, 30));
     await document.fonts.ready;
     LIN = await (await fetch('../tiempos.json')).json();
-    T = { ...CUE, end: Math.floor(END * 60) / 60, L: LIN }; S = makeEstado(T); KEYS = keysCamara(T, S.TB, S, V);
+    T = { ...CUE, end: Math.floor((LIN[LIN.length - 1].end + (Q.cola ?? 1.2)) * 60) / 60, L: LIN }; window.END = T.end;           // el final, con la «cola» de video.json (scene.js pone siempre 1,2 s; render.sh y compose.py usan la cola): si no, el bucle no enlaza
+    S = makeEstado(T); KEYS = keysCamara(T, S.TB, S, V);
     await build(); await R.listo();
     if (!SOLO || SOLO.includes('rotulos')) try { const { makeRotulos } = await import('./rotulos.js'); ROT = makeRotulos(RH = { g, txt, rr, proj, W2, H2, T, S, P, LIN, SIT, M, cam }); } catch (e) { if (window.SOLO !== 'todo') throw e; console.log('> falta rotulos: ' + e.message); }
     update(0); renderer.compile(scene, cam);
