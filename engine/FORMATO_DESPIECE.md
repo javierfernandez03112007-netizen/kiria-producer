@@ -15,7 +15,9 @@ Un objeto que has usado hoy se abre en el aire, cada pieza se coloca en su sitio
 2. **Piezas** en `blender/auricular.py`: cada una con su sitio montada, su altura en la mesa y su cara buena. `blender/escena.py`: `pon(O, t)` lo coloca todo en el segundo t.
 3. **Que nada se atraviese**: `cruza.py de a` lo comprueba triángulo a triángulo, y `busca.py` prueba recorridos hasta encontrar, para cada pieza, uno que no roce con ninguna. Antes de dibujar.
 4. `sitios.py` → dónde está cada pieza en la pantalla cuando suena.
-5. `cola.py` dibuja (1 de cada 4 fotogramas) y `piloto.py` pide los que hacen falta y monta. En la caída del principio y en cada cierre rápido, dibujar TODOS los fotogramas: ahí es donde se rompen los construidos.
+5. `cola.py` dibuja y `piloto.py` pide los que hacen falta y monta. **Pedir ENTEROS desde el principio** (si no, salen mordidos y hay que dar otra vuelta de dibujo y de cosido): el primer segundo, la primera pieza que salta hacia
+   la cámara, todo lo que se vuelve transparente, las bolitas que pasan por delante de otra cosa, los anillos de bolitas, el alfiler que gira y el estuche que sube. En este vídeo acabaron dibujados unos 1.000 de los 1.620. Los tramos
+   tranquilos (piezas quietas, cámara lenta) sí se construyen bien con 1 de cada 4.
 6. `sonido/sonido.py` con el kit de abajo; `sonido/mira.py` dibuja los niveles con las palabras encima.
 7. `compose_auricular.py --foto 3.2` enseña un fotograma terminado en 3 s; `--parche` cambia solo lo redibujado; `comprobar.py`, `engine/dientes.py`, portada.
 
@@ -34,4 +36,6 @@ Materiales: plástico, silicona, metal, fino, cobre, acero, lata, circuito, memb
 ## Imagen
 - Revelado de anuncio: `EXPO, CONTRASTE, SAT = .95, 1.25, 1.14` y la `CURVA` de `compose_auricular.py`: los blancos llegan a 240–245 y el fondo se queda en RGB (17, 21, 33). Sin la curva, el plástico blanco se veía gris.
 - El rótulo de los subtítulos (y ≈ 280–385) no puede tapar la pieza: medir el alto de lo que se ve por fotograma. Con fondo liso se puede corregir al montar, sin redibujar: `encuadre(t)` aleja un poco la imagen y la baja unos fotogramas.
+- El suelo invisible también corta: si algo grande cae o sube por él se ve rebanado. `D.objects['mesa'].location.z` baja con el objeto, y este sigue cayendo hasta salir del cuadro (nunca se queda parado abajo ni desaparece a la vista).
+- `engine/dientes.py out/partes out/pel` en cuanto se monta cada escena, no al final: mientras se corrige una se dibuja la siguiente.
 - Portada: el objeto abierto en DIAGONAL deja dos huecos (arriba a la izquierda y abajo a la derecha) para la frase; `blender/portada3d.py` y `portada.py`.

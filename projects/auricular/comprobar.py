@@ -15,7 +15,7 @@ for a, z in enumerate(list(m < 14) + [False]):
         if r > 30: P.append((round(ini / 30, 2), round((ini + r + 15) / 30, 2)))
         r = 0
 print('parones (> 1,5 s casi sin cambio):', P or 'ninguno', '| lo más quieto:', sorted((round(float(z), 1), round(a / 30, 1)) for a, z in enumerate(m[::15]) for a in [a * 15])[:5])
-print('repetidos:', [round(a / 30, 2) for a in np.nonzero(d < .3)[0]][:20] or 'ninguno'); V = np.nonzero(algo < 45)[0]; print('pantalla vacía:', f'{V[0] / 30:.2f}–{V[-1] / 30:.2f} s' if len(V) else 'nunca')
+print('repetidos:', [round(a / 30, 2) for a in np.nonzero(d < .3)[0]][:20] or 'ninguno'); V = np.nonzero(algo < 45)[0]; G = np.split(V, np.nonzero(np.diff(V) > 1)[0] + 1) if len(V) else []; print('pantalla vacía:', ', '.join(f'{g[0] / 30:.2f}–{(g[-1] + 1) / 30:.2f} s' for g in G) or 'nunca')
 z = d / (np.convolve(np.pad(d, 4, 'edge'), np.ones(9) / 9, 'valid') + 2); print('saltos (cambio de un fotograma mucho mayor que sus vecinos):', [(round((a + 1) / 30, 2), round(float(d[a]), 1)) for a in np.nonzero((z > 3) & (d > 40))[0]] or 'ninguno')
 print('bucle: diferencia último-primero', round(cambio(n - 1, 0), 1), '| entre los dos primeros', round(float(d[0]), 1))
 a = subprocess.run(['ffmpeg', '-hide_banner', '-i', v, '-af', 'ebur128=peak=true', '-f', 'null', '-'], capture_output=True, text=True).stderr.split('Summary:')[-1].split(); print('sonido:', a[a.index('I:') + 1], 'LUFS, pico', a[a.index('Peak:') + 1], 'dBFS')
