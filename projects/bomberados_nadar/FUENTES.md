@@ -29,3 +29,9 @@ Visto en extractos del buscador (29 dic 2026), sin abrir las páginas:
 - «Solo»: MODO ESTUDIO, de la grabación real app_modo_estudio.mov (corrección al instante). «Uno contra uno»: 1 VS 1, de la grabación real app_ruleta_1vs1_movil.mp4; la foto de la cuenta y el nombre del rival van tapados.
 - «Contra cinco más»: BATTLE ROYALE. No hay grabación: es una recreación con el estilo de la app a partir de lo que dicen las fichas (hasta seis jugadores). Cambiarla por la captura real en cuanto la manden.
 - Los puntos y los puestos de los jugadores son cifras de ejemplo.
+
+## Lo que no hemos dibujado nosotros (todo CC0, de uso libre)
+- Cielo que se ve: «Kloppenheim 06 (Pure Sky)», de Poly Haven, a 16k, recortado y revelado en `web/cielo.webp`.
+- Luz de la escena: «Qwantani Late Afternoon (Pure Sky)», de Poly Haven (la baja `preparar.sh`; no va en el repositorio).
+- Pinos de la otra orilla: «Pine Tree 01», de Poly Haven, aligerado (`web/pinos/`). Veta de las tablas del pantalán: textura de Poly Haven del kit `bomberados/plantillas/realismo`.
+- Personas: cuerpo y esqueleto de MakeHuman; caras, manos, ropa y movimiento, nuestros. Ninguna es una persona real.

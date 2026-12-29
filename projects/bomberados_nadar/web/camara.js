@@ -22,8 +22,8 @@ export function keysCamara(T, TB, S, V) {
   k(TB.toca + 0.10, [0.97, 0.78, 2.88], 38, PIE, 815, 985, 0.4);
   // 3 · los dos: él, agachado, enseñándole la página; el otro, con el agua al cuello
   k(T.aprende + 0.18, [0.50, 1.30, 5.05], 36, [0.92, 0.78, 0.10], 552, 1010);
-  k(T.leyendo3 + 0.1, [0.46, 1.34, 5.10], 36, [0.92, 0.78, 0.10], 548, 1015);
-  k(TB.vuela4 - 0.06, [0.42, 1.36, 4.98], 36, [0.92, 0.80, 0.10], 550, 1010, 0.6);
+  k(T.leyendo3 + 0.1, [0.46, 1.34, 5.10], 36, [0.92, 0.78, 0.10], 548, 1028);
+  k(TB.vuela4 - 0.06, [0.42, 1.36, 4.98], 36, [0.92, 0.80, 0.10], 550, 1064, 0.6);
   // 4 · hacia los cinco que estudian desde la orilla
   const R1 = [BANCO.x - 0.10, Y + 0.62, BANCO.r[0] + 0.3];
   k(T.llevas + 0.16, [-1.30, 1.95, 3.30], 37, R1, 640, 900);

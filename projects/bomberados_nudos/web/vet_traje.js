@@ -39,7 +39,7 @@ function materiales() {
     m.customProgramCacheKey = () => 'compa_cose' + hilo + bias + trama + cola; return deCara(m, bias === 0.022 || hilo[0] === 0.09 ? '0.20' : '0.03', hilo[0] !== 0.09); };
   MAT = {
     tela: cose(std({ roughness: 0.96, normalMap: tr, normalScale: new THREE.Vector2(0.9, 0.9), side: THREE.DoubleSide }), { trama: 0.09 }),
-    parche: cose(std({ roughness: 0.96, normalMap: tr, normalScale: new THREE.Vector2(0.9, 0.9), side: THREE.DoubleSide }), { trama: 0.09, bias: 0.010 }),
+    parche: cose(std({ roughness: 0.96, normalMap: tr, normalScale: new THREE.Vector2(0.9, 0.9), side: THREE.FrontSide }), { trama: 0.09, bias: 0.010 }),      // solo por fuera: con el brazo cruzado, el revés de un pliegue tapaba la tela (un agujero negro en el hombro)
     ama: cose(std({ roughness: 0.62, emissive: 0x5a6a00, emissiveIntensity: 0.08 }), { bias: 0.014, hilo: [0.35, 0.42, 0.05] }),
     plata: cose(std({ roughness: 0.36, metalness: 0.5, emissive: 0x9aa0a8, emissiveIntensity: 0.03 }), { bias: 0.017 }),
     correa: cose(std({ roughness: 0.86, normalMap: tr, normalScale: new THREE.Vector2(0.5, 0.5) }), { bias: 0.022, cola: true, hilo: [0.055, 0.055, 0.058] }),
@@ -192,7 +192,7 @@ export function vestir(P, o = {}) {
   const wT4 = v => { const e = GT.hu.map((h, i) => [h, v[i]]).sort((a, b) => b[1] - a[1]).slice(0, 6), t = e.reduce((a, b) => a + b[1], 0) || 1; return e.map(([h, x]) => [h, x / t]); };      // sin repartir: RH lo hace al final
   const wT = (p, a, b, u, v) => { if (u === undefined) return RH(W.torso(p)); const x = (u - Math.floor(u)) * NTU, y = cl(v) * NTV, i = Math.min(NTU - 1, Math.floor(x)), j = Math.min(NTV - 1, Math.floor(y)), f = x - i, g = y - j, { F, nb, A } = GT, r = new Float32Array(nb); for (const [q, w] of [[j * F + i, (1 - f) * (1 - g)], [j * F + i + 1, f * (1 - g)], [(j + 1) * F + i, (1 - f) * g], [(j + 1) * F + i + 1, f * g]]) for (let h = 0; h < nb; h++) r[h] += w * A[q * nb + h]; return RH(wT4(r)); };
   const wTp = p => { const { nb, A, pos, CE } = GT, c = [p.x, p.y, p.z].map(x => Math.floor(x / 0.04)), r = new Float32Array(nb); let t = 0; for (let x = -1; x <= 1; x++) for (let y = -1; y <= 1; y++) for (let z = -1; z <= 1; z++) for (const i of CE.get(`${c[0] + x},${c[1] + y},${c[2] + z}`) || []) { const d = (pos[i * 3] - p.x) ** 2 + (pos[i * 3 + 1] - p.y) ** 2 + (pos[i * 3 + 2] - p.z) ** 2, w = Math.exp(-d / 1.2e-4); if (w < 1e-7) continue; t += w; for (let h = 0; h < nb; h++) r[h] += w * A[i * nb + h]; } return t > 1e-9 ? wT4(r) : W.torso(p); };
-  const uvT = [22, 14], hundeT = null, HU = o.hunde ?? 1, hundeB = p => p.y > 1.32 * k && dTor(p.clone().multiplyScalar(1 / k))[0] < -0.012 * HU, hundeB2 = p => p.y > 1.32 * k && dTor(p.clone().multiplyScalar(1 / k))[0] < -0.005 * HU;      // la tela, un poco antes que el refuerzo que lleva encima
+  const uvT = [22, 14], hundeT = null, hundeB = p => p.y > 1.32 * k && dTor(p.clone().multiplyScalar(1 / k))[0] < -0.012, hundeB2 = p => p.y > 1.32 * k && dTor(p.clone().multiplyScalar(1 / k))[0] < -0.005;      // la tela, un poco antes que el refuerzo que lleva encima
   T.poner(torso, [0, 1], [0, 1], NTU, NTV, { peso: wT, color: cT, uv: uvT, girar: true, quita: hundeT });
   T.poner((u, v) => { const p = torso(u, Math.max(0, v)); return p; }, [0, 1], [0, 0.03], 96, 2, { off: 0.004, peso: wT, color: cO, uv: uvT, girar: true });      // dobladillo
   // banda completa: amarillo con la plata en medio, alrededor de cualquier superficie

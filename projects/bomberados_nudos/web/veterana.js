@@ -9,10 +9,12 @@ import { pega, tramo } from './actor.js';
 const GR = Math.PI / 180, TAU = Math.PI * 2;
 export async function makeVeterana(THREE, R, ctx) {
   const { S, T, SIT, M } = ctx, TB = S.TB, V = (x, y, z) => new THREE.Vector3(x, y, z), Q4 = THREE.Quaternion, M4 = THREE.Matrix4;
-  const B = await makeBombero(THREE, R, 'veterana', { ropa: { hunde: 4, casco: 0xa81a12, guantes: 0x33291f, suciedad: 0.42 }, cara: { luz: 0.16, piel: 0x8d5a3e, sudor: 0.10, tizne: 0.05 } }), { G, P, C, CARA } = B, H = makeManos(THREE, C, P), sonrie = makeSonrisa(THREE, P, CARA), F = makeFormas(THREE, S, SIT), VE = SIT.VETERANA;
+  const B = await makeBombero(THREE, R, 'veterana', { ropa: { casco: 0xa81a12, guantes: 0x33291f, suciedad: 0.42 }, cara: { luz: 0.16, piel: 0x8d5a3e, sudor: 0.10, tizne: 0.05 } }), { G, P, C, CARA } = B, H = makeManos(THREE, C, P), sonrie = makeSonrisa(THREE, P, CARA), F = makeFormas(THREE, S, SIT), VE = SIT.VETERANA;
   const PR = { R: puno(THREE, P, 'R', { r: SIT.RC, n: 0.040 }), L: puno(THREE, P, 'L', { r: SIT.RC, n: 0.040 }) };
   // PELLIZCA la cuerda: el índice y el pulgar cerrados; los otros tres, cada vez más abiertos (no un puño)
   for (const s of ['L', 'R']) for (const [f, k] of [[3, 0.72], [4, 0.50], [5, 0.36]]) for (let j = 1; j <= 3; j++) { const q = PR[s].ang[`finger${f}-${j}.${s}`]; if (q) q.slerp(new Q4(), 1 - k); }
+  // el puño del guante va 4 cm inflado (para la chaqueta vieja) y, con la muñeca doblada, sus picos asomaban por la bocamanga como púas: se ciñe a la muñeca (1 cm)
+  { const g = P.mesh.geometry, A = g.attributes.position, N = g.attributes.normal, I = g.index, mt = P.mesh.material, gi = g.groups.find(q => mt[q.materialIndex] === P.prendas.guantes), X = P.C.pos, nv = P.C.nv, ya = new Set(); if (gi) for (let k = gi.start; k < gi.start + gi.count; k++) { const i = I.getX(k); if (ya.has(i)) continue; ya.add(i); const n = [N.getX(i), N.getY(i), N.getZ(i)], q = [A.getX(i), A.getY(i), A.getZ(i)], gr = i < nv ? (q[0] - X[i * 3]) * n[0] + (q[1] - X[i * 3 + 1]) * n[1] + (q[2] - X[i * 3 + 2]) * n[2] : 0.040, d = Math.max(0, gr - 0.010); if (d > 0) A.setXYZ(i, q[0] - n[0] * d, q[1] - n[1] * d, q[2] - n[2] * d); } A.needsUpdate = true; }
   const alC = (q, p) => { const c = Math.cos(q.yaw), s = Math.sin(q.yaw), x = p.x - q.x, z = p.z - q.z; return V(c * x - s * z, p.y, s * x + c * z); }, dirC = (q, d) => { const c = Math.cos(q.yaw), s = Math.sin(q.yaw); return V(c * d.x - s * d.z, d.y, s * d.x + c * d.z); };
   // ================================================================ la carrera
   const L0 = VE.lejos, b0 = { x: L0.x, z: L0.z, yaw: L0.yaw * GR }, bC = { x: VE.clava.x, z: VE.clava.z, yaw: VE.clava.yaw * GR }, bF = { x: VE.formas.x, z: VE.formas.z, yaw: VE.formas.yaw * GR }, tC = TB.clava, t1 = tC - 0.30;

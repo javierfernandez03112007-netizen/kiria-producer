@@ -56,6 +56,7 @@ export async function makeCuerda(THREE, R, ctx) {
   }
   function ancla(q, t) {
     const c = S.cuento(t); if (!act) return null; if (q === 'punta') return act.e === 'ocho' || act.e === 'tensa' ? null : act.L[0].clone(); if (q === 'mosqueton') return pS.clone().addScaledVector(d0, 0.07); if (q === 'nudopecho') return OC.visible ? OC.position.clone() : null;
+    if (q === 'firme' && act.e === 'tensa' && ctx.cam) { /* el punto de la cuerda tensa que cae a la altura del 42 % del cuadro */ const cm = ctx.cam, L = act.L, py = p => p.clone().project(cm).y, yo = 1 - 2 * 0.42; let b = null; for (let i = 14; i < 82 && i + 1 < L.length; i++) { const a0 = L[i].clone().applyMatrix4(cm.matrixWorldInverse).z, a1 = L[i + 1].clone().applyMatrix4(cm.matrixWorldInverse).z; if (a0 > -0.3 || a1 > -0.3) continue; const u = py(L[i]), v = py(L[i + 1]); if ((u - yo) * (v - yo) <= 0 && u !== v) b = L[i].clone().lerp(L[i + 1], (u - yo) / (u - v)); } return b; }
     if (act.e === 'manos' && act.en) { const e = act.en; if (q === 'seno' || q === 'gaza' || q === 'coca') return e[Math.round(e.length / 2)].clone(); } if (q === 'nudo') return N8.visible ? N8.position.clone() : null; void c; return null;
   }
   return { G, set, ancla, forma, MO, N8, estado: () => EST };
