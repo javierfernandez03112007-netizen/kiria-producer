@@ -53,14 +53,15 @@ export function keysCamara(T, TB, S, V) {
   k(TB.comenta + 0.35, [-1.92, 4.70, -8.45], 51, [FI.x, 0.2, FI.z], 540, 1150);
   k(TB.saludan + 0.7, [-2.00, 4.42, -8.62], 51, [FI.x, 0.2, FI.z], 540, 1165);
   k(TB.marca - 0.62, [-2.14, 4.46, -8.60], 50, [FI.x, 0.2, FI.z], 540, 1190, 0.6);
-  // 9 · el velero: se levanta la vista y ahí está la vela; el dron se va hacia atrás, hacia el pantalán, sin dejar de mirarla
-  const BA = t => { const b = S.barco(t); return [b.x, VELA.y0 + 5.1, b.z]; }, kb = (t, p, fov, calma) => k(t, p, fov, BA(t), 540, 985, calma);
-  kb(TB.marca + 0.34, [-1.70, 3.45, -7.00], 49);
-  kb(T.estudiar, [-1.70, 3.30, -6.25], 47.5);
-  kb(T.adiccion, [-2.45, 5.35, -5.50], 46);
-  kb(TB.precio, [-2.66, 6.00, -5.30], 45.5);
-  kb(TB.mes + 0.3, [-2.76, 5.98, -5.10], 45.2);
-  kb(TB.casa - 0.02, [-2.90, 5.90, -4.80], 45, 0.6);
+  // 9 · el velero: se levanta la vista y ahí está la vela. El dron la RODEA sin parar: de abajo y a la derecha, con el barco entero, a arriba y a la izquierda, acercándose hasta que cae el precio
+  const BA = t => { const b = S.barco(t); return [b.x, VELA.y0 + 5.1, b.z]; }, kb = (t, p, fov, py = 985, calma = 1) => k(t, p, fov, BA(t), 540, py, calma);
+  kb(TB.marca + 0.34, [-0.55, 3.05, -6.55], 49, 960);
+  kb(T.estudiar, [1.55, 2.45, -5.05], 47.5, 945);
+  kb(T.adiccion, [-0.45, 4.35, -5.55], 45.5, 975);
+  kb(TB.precio + 0.10, [-2.35, 5.65, -6.00], 44.6, 1000);
+  kb(TB.mes + 0.3, [-3.75, 5.95, -5.95], 44.6, 1000);
+  kb(0.52 * (TB.mes + 0.3) + 0.48 * TB.casa, [-4.55, 5.95, -5.80], 44.8, 1000);
+  kb(TB.casa - 0.02, [-4.95, 5.90, -5.40], 45, 990, 0.7);
   // 10 · y a casa, volando hacia atrás: los cinco otra vez secos, él en la punta y el otro… ahogándose
   const vu = T.end - TB.casa;
   k(TB.casa + 0.24 * vu, [-2.62, 5.10, -2.90], 42, [-0.95, 0, -11.4], 560, 1010);
