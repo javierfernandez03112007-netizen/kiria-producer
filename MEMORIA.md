@@ -1233,7 +1233,7 @@ Serie animada para TikTok e Instagram: un mar gigante que crece con los seguidor
   hecho de ruido»** (`projects/auricular/`: guion y fuentes): un auricular con cancelación se abre en piezas; cada una suena (pop, imán, metal, clic); dos olas de bolitas encajan y queda silencio de verdad.
   Por qué este: objeto que has usado hoy y crees entender (regla de `HOOKS.md`), y el sonido es el tema. Otras ofrecidas: el teclado de imanes que no toca nada · el boli (China fabricaba 38.000 millones al año y
   no supo hacer la punta hasta 2017) · la articulación del robot con un engranaje de acero que se dobla.
-  👤 Javi mandó la voz (Danny) = aprobado. **HECHO el 29-12** (54,0 s, una sola toma, fondo liso oscuro, bucle con el estuche; sin gastar nada ni abrir máquinas). Receta completa en `engine/FORMATO_DESPIECE.md`.
+  👤 Javi mandó la voz (Danny) = aprobado. **HECHO el 29-12** (54,0 s, una sola toma, fondo liso oscuro, bucle con el estuche; sin gastar nada ni abrir máquinas) y **ENTREGADO** esa noche (`projects/auricular/out/auricular.mp4`); falta su opinión y, cuando lo suba, los números. Receta completa en `engine/FORMATO_DESPIECE.md`.
   Aprendido: los golpes calculados con fórmulas y con una nota debajo sonaban a marimba de videojuego; se cambiaron por **grabaciones reales de dominio público** (`engine/sonidos/`, CC0) y las notas se quedaron solo en los
   cierres. Lo que cambia de sólido a transparente (la carcasa que se vuelve cristal) hay que dibujarlo ENTERO: los fotogramas construidos salen con motitas. `engine/intermedios.py` deja ya estela continua en bolitas rápidas.
 - **28-12-2026 · siguiente vídeo, EN INGLÉS, «desmontando algo»** (Javi: «explicar algo en inglés despacio pero que sea de desarmar cosas o de ir juntando poco a poco como
