@@ -30,3 +30,6 @@ puede usar (silencian el vídeo): se compone **una propia con el mismo espíritu
   en los dos últimos pulsos, un redoble que vuelve a empujar. El picado de después pega el doble. Armonía: Sib (despega) → Mib (el planeta) → Fa (se lanza) → Sol (aterriza).
 - **Efectos que no están en la biblioteca** (`projects/armadura/ia/efectos.py`, con números y sin derechos): arcos eléctricos (chasquidos de medio milisegundo en ráfagas + zumbido de 100 Hz), chispazo, subida por nubes, aire de altura,
   algo que llega de lejos, algo que pasa rozando (el tono baja justo al cruzar) y caída con el viento cortado al tocar el suelo.
+
+## Golpes y clics que dan gusto (29-12)
+No es música: es `engine/satisfactorio.py` con grabaciones reales de dominio público en `engine/sonidos/`. Cómo se usa y lo que se ha medido (la grabación manda; notas solo en los cierres), en `engine/FORMATO_DESPIECE.md`.

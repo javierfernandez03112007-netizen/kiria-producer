@@ -1,6 +1,6 @@
 """Sonidos que dan gusto (Javi, 29-12: «que los movimientos sean con sonidos satisfactorios»): cada pieza suena a su material, seca, cerca y en su sitio.
 Un golpe que gusta = una grabación de verdad (engine/sonidos: fichas, pestillos, interruptores… dominio público) + el cuerpo del material + un «toc» grave de la mesa + una nota MUY bajita (kalimba, marimba…: banco MuseScore General, licencia MIT;
-si la nota se oye más que el golpe, deja de sonar a pieza que encaja y suena a videojuego).
+si la nota o el cuerpo calculado se oyen tanto como el golpe, deja de sonar a pieza que encaja y suena a marimba de videojuego: medido).
     from engine.satisfactorio import toca, iman, clac, pop, desliza, nota, situa, cuarto, ESCALA
     /opt/vis/bin/python engine/satisfactorio.py carpeta     → un .wav de cada uno, para escucharlos sueltos
 Reglas: nada de ecos largos ni zumbidos de fondo; notas de una sola escala (pentatónica: ninguna choca); al desmontar sube, al montar acaba en la nota de casa; el sonido empieza EN el contacto (el fotograma del golpe), nunca después."""
@@ -50,13 +50,13 @@ def bajo(m, f=1.):
     gr, cu = MAT[m][5:]; t = q_(.08); return cu * np.sin(2 * np.pi * (gr * f ** .3 * t + 1.1 * (1 - np.exp(-t / .006)))) * np.exp(-t / .0105) * np.minimum(1, t / .0012) if gr else np.zeros(48)
 def toca(m, f=1., fuerza=1., seco=1.):
     """Un golpe de ese material: la grabación manda. f = pieza más pequeña (agudo) o más grande (grave); fuerza sube el brillo, no solo el volumen."""
-    k, v, g = REAL[m]; r = grab(k, v * f ** .55, .0008); r = r * np.exp(-np.arange(len(r)) / SR / (.09 / seco)) if seco > 1 else r; return norm(suma((r, 0, 0), (cuerpo(m, f, fuerza, seco), .0008, g), (bajo(m, f), .0008, -9)))
+    k, v, g = REAL[m]; r = grab(k, v * f ** .55, .0008); r = r * np.exp(-np.arange(len(r)) / SR / (.09 / seco)) if seco > 1 else r; return norm(suma((r, 0, 0), (cuerpo(m, f, fuerza, seco), .0008, g - 6), (bajo(m, f), .0008, -17)))
 def asienta(m, f=1., botes=0, fuerza=1.):
     """Cae en la mesa: un golpe firme y, si es ligera, uno o dos rebotes diminutos."""
     return norm(suma((toca(m, f, fuerza), 0, 0), *[(toca(m, f * (1.05 + .05 * i), .7), .052 * (1 - .42 ** (i + 1)) / .58, -9 - 7 * i) for i in range(botes)]))
 def iman(m, f=1., grave=1.):
     """Encajar con imán: un roce de nada, el golpe que lo cierra y un empujón grave. El golpe cae en 0,012 s."""
-    k, v, g = REAL[m]; t = q_(.09); w = np.sin(2 * np.pi * (96 * f ** .4 * t + 1.5 * (1 - np.exp(-t / .009)))) * np.exp(-t / .0135) * np.minimum(1, t / .0012); return norm(suma((grab(k, .94 * v * f ** .55), 0, 0), (grab('pestillo', 1.1 * f ** .5), 0, -9), (cuerpo(m, .92 * f, 1.1), .012, g - 2), (norm(w), .012, -8 + 20 * math.log10(max(.05, grave)))))
+    k, v, g = REAL[m]; t = q_(.09); w = np.sin(2 * np.pi * (96 * f ** .4 * t + 1.5 * (1 - np.exp(-t / .009)))) * np.exp(-t / .0135) * np.minimum(1, t / .0012); return norm(suma((grab(k, .94 * v * f ** .55), 0, 0), (grab('pestillo', 1.1 * f ** .5), 0, -6), (cuerpo(m, .92 * f, 1.1), .012, g - 9), (norm(w), .012, -13 + 20 * math.log10(max(.05, grave)))))
 def clac(f=1., grave=1.):
     """El cierre que remata (tapa, estuche, carcasa): dos carcasas grabadas a la vez, el pestillo y un golpe grave corto. Cae en 0,012 s."""
     return norm(suma((grab('carcasa', .92 * f), 0, 0), (grab('pestillo', .85 * f), 0, -4), (grab('carcasa', 1.35 * f), .004, -9), (grab('golpe', 1.15 * f), 0, -9), (toc(88 * f ** .5, .050), .012, -6 + 20 * math.log10(max(.05, grave))), (grab('tic', 1.), .046, -17)))

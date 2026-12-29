@@ -1,0 +1,40 @@
+The silence in your earbuds is made of noise. 🎧🤫
+
+When noise cancelling is on, your earbuds aren't blocking the sound. They're playing more of it: the same wave, upside down.
+
+👂 Those tiny holes are ears. The microphone outside hears the noise a moment before you do.
+⏱️ How long is that moment? About 1.7 cm of travel at 343 m/s: around fifty millionths of a second.
+🌊 In that time the chip draws the same wave upside down and the speaker plays it. Up meets down, and they cancel out.
+✈️ That's why it works so well with engines: low, steady, easy to copy. Voices change too fast.
+🤖 And in the lab: in 2024 the University of Washington showed AI headphones that learn one voice when you look at that person for 3 to 5 seconds, and turn everyone else down. It's a prototype, not something you can buy.
+
+👇 Send this to someone who never takes theirs off.
+
+📚 Sources: SoundGuys · Sony · Sonos · Techloy · US patents 11,540,043 and 12,542,124 · University of Washington (2024)
+🎬 3D animation made with AI, with an AI voice. The earbud is our own design, not a real model. Simplified: the little balls stand for air pressure, and noise cancelling reduces noise, it doesn't erase it. It only applies to earbuds with active noise cancelling (ANC). The fifty millionths are our own math.
+
+#tech #earbuds #headphones #noisecancelling #howitworks #engineering #satisfying #ai #didyouknow #kiriaai
+
+
+———— SHORT VERSION (TikTok) ————
+
+The silence in your earbuds is made of noise. 🎧🤫
+
+A tiny mic hears the plane before you do, the chip draws the same wave upside down, and the speaker plays it. Up meets down… and both cancel out.
+
+👇 Send this to someone who never takes theirs off.
+📚 SoundGuys, Sony, University of Washington. 🎬 3D animation made with AI; the earbud is our own design.
+
+#earbuds #satisfying #howitworks #tech #didyouknow
+
+
+———— NOTAS DE ENTREGA (para Javi) ————
+
+- Vídeo: out/auricular.mp4 (54,0 s, 1080 × 1920, 30 fps), en inglés. Voz de ElevenLabs que mandó Javi: Danny.
+- Una sola toma, fondo liso oscuro de principio a fin. Acaba abriendo el estuche y enlaza con el primer fotograma (bucle).
+- El sonido es el protagonista: un golpe distinto por pieza, según su material. Casi no hay música. A los 32,4 s hay medio segundo de silencio total (cero de verdad): NO añadirle música de Instagram encima.
+- Se disfruta con auriculares: los sonidos van a la izquierda o a la derecha según dónde cae cada pieza.
+- Al subirlo, activar la etiqueta «hecho con IA» de Instagram y TikTok.
+- Dentro de la imagen solo hay un contador (0.000050 s): para una versión en español bastan la voz y los subtítulos.
+- Por si preguntan en comentarios: la cancelación de ruido baja el ruido, no lo borra del todo (por eso el vídeo dice «almost vanish»), y lo de escuchar a una sola persona es un prototipo de laboratorio.
+- Sin marcas ni precios. Los golpes son grabaciones de dominio público (Kenney y Ben Burnes, CC0), no hace falta citarlas; el resto del sonido está hecho aquí.

@@ -34,7 +34,7 @@ def piezas():
         m, f = DE[n]; t = TIC[n]; x = SX[f'tic {n}']; P('piezas', suma((desliza(.05, 1.15, 1.7), 0, -13), (iman(m, 1.08 * f, .55), .022, 0)), t - .034, -13.5 if n in GRANDES else -14.5, x * 1.6); P('notas', k(ene(n, 4 + i) if i < 14 else (93, 96)[i - 14], 74), t, -20 + .15 * i, x)
     P('aire', aire(1.5, 260, 900, .8, 1.3), .05, -27)
     P('piezas', clac_final(.72), CLAC['tapa'], -4.5); [P('piezas', iman(DE[n][0], 1.2 * DE[n][1], .4), CLAC[n] - .012, -15 + .35 * i, SX[f'clac {n}'] * 2) for i, n in enumerate(['trasera'] + CIERRE[:-1])]; P('aire', aire(.42, 420, 2400, .82, 1.8), 3.10, -16)
-    [P('notas', k(n, 84, 1.8), CLAC['tapa'] + .004, -17 - i, (-.3, .3, 0)[i]) for i, n in enumerate((65, 72, 81))]
+    [P('notas', k(n, 84, 1.8), CLAC['tapa'] + .004, -2 - i, (-.3, .3, 0)[i]) for i, n in enumerate((65, 72, 81))]
     P('aire', aire(1.15, 240, 760, .5, 1.3), 3.95, -26)
     # ---------- 5–12,5 pieza por pieza ----------
     NO = dict(punta=65, rejilla=69, casco=72, micro3=74, junta=77, copa=67, iman=69, bobina=72, membrana=74, iman2=79, bateria=65, pines=69, ventana=72, guia=74, iman1=79, antena=81, chip=72, placa=74, tactil=77, tapa=81, trasera=77)
@@ -51,11 +51,11 @@ def piezas():
         if n == 'antena': P('piezas', toca('fino', .42, 1., .45), t2 + .004, -17, xc)
     for i, n in enumerate(ALT): m, f = DE[n]; P('piezas', suma((desliza(.06, 1.1, 1.6), 0, -10), (iman(m, 1.1 * f, .6), .03, 0)), 6.955 + .045 * i, -13, (-.25, -.08, .08, .25)[i]); P('notas', k((67, 72, 74, 79)[i]), 6.985 + .045 * i, -19.5)
     P('piezas', toca('fino', .40, 1.1, .35), 9.80, -20, SX['cara antena']); P('notas', suma((nota(CELESTA, 84, 70), 0, 0), (nota(CELESTA, 91, 60), .09, -3)), 11.30, -22, .1)
-    P('piezas', clac_final(.95), CAE['trasera'][2], -8); [P('notas', k(n, 82, 2.2), CAE['trasera'][2] + .012 * i, -14.5 - .5 * i, (-.5, -.2, .2, .5)[i]) for i, n in enumerate((65, 72, 77, 84))]
+    P('piezas', clac_final(.95), CAE['trasera'][2], -8); [P('notas', k(n, 82, 2.2), CAE['trasera'][2] + .012 * i, -1 - .5 * i, (-.5, -.2, .2, .5)[i]) for i, n in enumerate((65, 72, 77, 84))]
     P('piezas', rueda(1.1), 12.78, -15, -.25); P('piezas', rueda(.92), 13.03, -14, .25)                                                                                     # el círculo es un reloj: tic, tac
     P('aire', aire(.72, 900, 230, .22, 1.2), 13.04, -17); [P('piezas', gota(1050 * .94 ** i), 13.05 + .024 * i, -26 - .4 * i, .7 * math.sin(i)) for i in range(20)]
     # ---------- 13,6–18,5 el sonido entra por los agujeritos ----------
-    for i, (t, h) in enumerate(GOTAS_): x = SX[f'agujero {h}'] * 1.3; n = (72, 74, 77, 79, 81)[h] - (12 if i > 9 and (i - 10) % 8 in (3, 6) else 0); g = 0 if i < 10 else -3.5 if (i - 10) % 4 else -1.5; P('piezas', suma((toca('acero', 1.15), 0, 0), (gota(760 + 95 * h), .004, -20)), t, -12 + g, x); P('notas', nota(MARIMBA, n, 74, .9), t + .004, -25 + g, x)
+    for i, (t, h) in enumerate(GOTAS_): x = SX[f'agujero {h}'] * 1.3; g = 0 if i < 10 else -3.5 if (i - 10) % 4 else -1.5; P('piezas', grab('bola', 1. + .025 * h, .0008), t, -10 + g, x)
     for i in range(6): P('notas', toc(87.3 if i % 2 == 0 else 65.4, .07), 15.40 + .5 * i, -12)
     P('aire', aire(.55, 1200, 3000, .6, 1.4), 15.52, -23); [P('notas', nota(CELESTA, n, 58, 1.4), 15.60 + .062 * i, -25, -.5 + .16 * i) for i, n in enumerate((77, 81, 84, 89, 91, 96, 98))]
     P('aire', aire(.46, 2400, 700, .3, 1.4), 17.92, -23); P('piezas', gota(1500), 18.36, -20)
@@ -67,8 +67,8 @@ def piezas():
     P('piezas', suma((gota(520), 0, 0), (asienta('madera', .9, 1), .20, -2)), 22.18, -15, -.75)
     P('aire', aire(.4, 260, 900, .7), 22.80, -24); P('piezas', asienta('lata', .8, 0), 23.17, -13); P('piezas', toc(98, .05), 23.17, -14)
     for i in range(1, 51): P('piezas', rueda(1.25 if i % 10 else .95), 23.70 + 2.85 * i / 50, -26.5 if i % 10 else -18, .10 if i % 10 else 0)
-    for i in range(VAR): t = COPIA[i]; x = XV[i] / 10.5; y = -ONDA(XV[i], t) / AMP; n = ene(0, 9 + int(round(y * 5))); P('piezas', suma((desliza(.045, 1.3, 1.5), 0, -15), (iman('cobre', 1.45, .35), .025, 0)), t - .037, -16.5, x); P('notas', k(n, 80), t, -15.5, x)
-    P('piezas', con_nota(asienta('lata', 1.1), KALIMBA, 77, -8), 26.60, -15); P('aire', aire(.6, 800, 220, .3), 26.98, -23)
+    for i in range(VAR): t = COPIA[i]; x = XV[i] / 10.5; y = -ONDA(XV[i], t) / AMP; n = ene(0, 9 + int(round(y * 5))); P('piezas', suma((desliza(.045, 1.3, 1.5), 0, -15), (grab('cobre', 1.2), .025, 0), (grab('pestillo', 1.2), .025, -6)), t - .037, -14.5, x); P('notas', k(n, 80), t, -14, x)
+    P('piezas', asienta('lata', 1.1), 26.60, -14); P('aire', aire(.6, 800, 220, .3), 26.98, -23)
     [P('piezas', gota(900 * 1.05 ** i), 26.88 + .098 * i, -23, .2 - .05 * i) for i in range(10)]
     for i, t in enumerate((28.12, 28.50, 28.86)): P('piezas', altavoz((65.4, 65.4, 87.3)[i]), t, -6.5, -.3, .14); P('notas', k((65, 65, 72)[i], 70), t + .004, -19, -.3); [P('piezas', toca('cobre', 1.5 + .05 * j), t + .10 + .035 * j, -29 - j, -.3 + .13 * j) for j in range(8)]
     for i in range(VAR): j = VAR - 1 - i; u = j / (VAR - 1); x = XV[i] / 9.5; P('piezas', iman('acero', .80 + .012 * j, .5), JUNTA[i] - .012, -15.5 + 2.5 * u, x); P('notas', k(AR[min(j, 26)], 70 + int(20 * u), .9), JUNTA[i], -28 + 2 * u, x)              # la cremallera: 27 chasquidos en seis décimas
@@ -101,8 +101,8 @@ def segunda():
     P('aire', aire(.42, 900, 240, .3), 44.78, -19); [P('piezas', gota(480 * 1.055 ** i), BROTA[n] + .05, -23, .8 * math.sin(math.radians(angulo(n)))) for i, n in enumerate(FUERA + DENTRO)]; P('aire', aire(.62, 260, 1500, .7), 45.42, -18); P('piezas', toca('plastico', 1.1), 45.47, -17)
     # ---------- 46–48,1 cada pieza vuelve a su sitio: 20 imanes, de grave a agudo, y se cierra en la nota de casa ----------
     for i, n in enumerate(VUELVE_ORDEN):
-        m, f = DE[n]; t0, t2 = VUELVE[n]; x = SX[f'encaja {n}'] * 2.2; u = i / 19; P('piezas', gota(700 + 60 * i), t0 + .02, -28, SX[f'va {n}'])
-        if n == 'tapa': P('piezas', clac_final(.80), t2 - .010, -5, x); [P('notas', k(q, 90, 2.4), t2 + .010 * j, -13 - j, (-.5, -.2, .2, .5)[j]) for j, q in enumerate((65, 72, 77, 81))]; P('notas', nota(CAMPANITAS, 89, 60, 2.), t2 + .03, -24)
+        m, f = DE[n]; t0, t2 = VUELVE[n]; x = SX[f'encaja {n}'] * 2.2; u = i / 19; P('piezas', desliza(.06, .9 + .02 * i, .75), t0, -27, SX[f'va {n}'])
+        if n == 'tapa': P('piezas', clac_final(.80), t2 - .010, -5, x); [P('notas', k(q, 90, 2.4), t2 + .010 * j, 1 - j, (-.5, -.2, .2, .5)[j]) for j, q in enumerate((65, 72, 77, 81))]; P('notas', nota(CAMPANITAS, 89, 60, 2.), t2 + .03, -24)
         else: P('piezas', iman(m, (1.02 if n in GRANDES else 1.12) * f, 1. if n in GRANDES else .7), t2 - .012, -11.5 + 1.8 * u, x); P('notas', k(AR[5 + i], 78 + int(14 * u), 1.0), t2, -22 + 2.5 * u, x)
     P('aire', aire(1.9, 260, 1500, .92, 1.6), 46.2, -23)
     # ---------- 48–49,3 dos ruidos, un silencio ----------
@@ -111,7 +111,7 @@ def segunda():
     P('piezas', clac_final(1.15), CIERRA_ANILLO[-1] + .004, -11)
     # ---------- 50,4–54 el estuche ----------
     P('aire', aire(.8, 230, 1000, .6), 50.36, -17); P('piezas', toc(82, .06), 51.12, -14); P('aire', aire(.40, 380, 1500, .85), 51.24, -19, .3); P('piezas', clac_final(.92), CAJA['cae'] - .012, -7, .3); P('piezas', iman('metal', .8, .6), CAJA['cae'] + .035, -17, .3); P('notas', k(72), CAJA['cae'], -17, .3)
-    P('aire', aire(.62, 300, 1300, .86, 1.7), 52.40, -17); P('piezas', clac_final(.62), CAJA['cierra'] - .012, -2.5); P('piezas', toc(64, .08), CAJA['cierra'], -8); [P('notas', k(n, 84, 2.), CAJA['cierra'] + .006, -16 - i, (-.3, .3, 0)[i]) for i, n in enumerate((65, 72, 77))]
+    P('aire', aire(.62, 300, 1300, .86, 1.7), 52.40, -17); P('piezas', clac_final(.62), CAJA['cierra'] - .012, -2.5); P('piezas', toc(64, .08), CAJA['cierra'], -8); [P('notas', k(n, 84, 2.), CAJA['cierra'] + .006, -2 - i, (-.3, .3, 0)[i]) for i, n in enumerate((65, 72, 77))]
     P('piezas', suma((toca('plastico', 1.35), 0, 0), (desliza(.12, .8, 1.5), .01, -10)), 53.35, -13); P('aire', aire(.95, 280, 2100, .55, 1.4), 53.36, -13.5); P('piezas', pop(.72, .2), 53.44, -9, .2)
 
 
@@ -172,7 +172,7 @@ def voz():
     e = np.sqrt(np.maximum(fil(o ** 2, 7.), 0)); u = np.percentile(e[e > .01], 85); g = np.minimum(1, (u / np.maximum(e, 1e-4)) ** .35) * np.clip(1 + .22 * np.log2(np.maximum(u / np.maximum(e, u / 6), 1)), 1, 1.6); o = o * fil(g, 12.); o = np.tanh(o / u * .55) * u / .55; o = o / np.sqrt(np.mean(o[e > u * .35] ** 2)) * db(-15.6); return o + .10 * fil(o, 5000, 12000)
 
 
-NIVEL = dict(piezas=6.0, notas=float(os.environ.get('NOTAS', -9.0)), aire=3.5, ruido=3.0, voces=-1.0, base=-25.)
+NIVEL = dict(piezas=6.0, notas=float(os.environ.get('NOTAS', -24.0)), aire=3.5, ruido=3.0, voces=-1.0, base=-25.)
 def main():
     V = voz(); q0 = time.time(); [(f(), print(f.__name__, round(time.time() - q0, 1), end=' s · ', flush=True)) for f in (piezas, segunda, ruidos, voces, base, salas)]; print(); h = np.clip(fil(np.clip(np.sqrt(np.maximum(fil(V ** 2, 9.), 0)) / db(-20), 0, 1), 6.), 0, 1)[:, None]; d = lambda q: db(-q * h)
     hueco = lambda x, q: x - q * h * np.stack([fil(x[:, j], 700, 3400, 1) for j in (0, 1)], 1)                                                                                              # con voz, se apartan justo en la zona donde vive la voz
