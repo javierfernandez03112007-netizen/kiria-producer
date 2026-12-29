@@ -9,6 +9,9 @@ FRASES = [(.06, 1.525, .20), (1.845, 2.89, 2.10), (3.545, 4.275, 4.05), (4.86, 5
 
 def N(x):
     a, _, v = next((q for q in reversed(FRASES) if q[0] - .12 <= x), FRASES[0]); return x - a + v
+def palabra(ini, fin):
+    """Horas en el vídeo de una palabra oída entre ini y fin en la voz original (al reconocedor se le adelanta la primera de cada frase: manda el centro de la palabra)."""
+    a, b, v = next((q for q in reversed(FRASES) if q[0] - .25 <= (ini + fin) / 2), FRASES[0]); s = max(ini, a); return s - a + v, max(s + .06, fin) - a + v
 
 
 DUR = 54.0; TOTAL = round(DUR * FPS)
