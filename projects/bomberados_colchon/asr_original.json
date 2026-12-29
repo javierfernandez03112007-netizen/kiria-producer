@@ -1,0 +1,467 @@
+[
+ {
+  "w": "¡Sale",
+  "start": 0.0,
+  "end": 0.48
+ },
+ {
+  "w": "el",
+  "start": 0.48,
+  "end": 0.56
+ },
+ {
+  "w": "primero!",
+  "start": 0.56,
+  "end": 1.12
+ },
+ {
+  "w": "¡Y",
+  "start": 1.12,
+  "end": 1.28
+ },
+ {
+  "w": "se",
+  "start": 1.28,
+  "end": 1.44
+ },
+ {
+  "w": "deja",
+  "start": 1.44,
+  "end": 1.84
+ },
+ {
+  "w": "la",
+  "start": 1.84,
+  "end": 1.92
+ },
+ {
+  "w": "víctima",
+  "start": 1.92,
+  "end": 2.32
+ },
+ {
+  "w": "dentro!",
+  "start": 2.32,
+  "end": 2.8
+ },
+ {
+  "w": "¡Ha",
+  "start": 2.8,
+  "end": 3.2
+ },
+ {
+  "w": "rescatado",
+  "start": 3.2,
+  "end": 3.84
+ },
+ {
+  "w": "un",
+  "start": 3.84,
+  "end": 3.92
+ },
+ {
+  "w": "colchón!",
+  "start": 3.92,
+  "end": 4.72
+ },
+ {
+  "w": "El",
+  "start": 4.72,
+  "end": 4.88
+ },
+ {
+  "w": "maniquí",
+  "start": 4.88,
+  "end": 5.6
+ },
+ {
+  "w": "siempre",
+  "start": 5.6,
+  "end": 6.0
+ },
+ {
+  "w": "estaba",
+  "start": 6.0,
+  "end": 6.24
+ },
+ {
+  "w": "en",
+  "start": 6.24,
+  "end": 6.32
+ },
+ {
+  "w": "esa",
+  "start": 6.32,
+  "end": 6.64
+ },
+ {
+  "w": "esquina.",
+  "start": 6.64,
+  "end": 7.28
+ },
+ {
+  "w": "Hoy,",
+  "start": 7.28,
+  "end": 7.92
+ },
+ {
+  "w": "no.",
+  "start": 7.92,
+  "end": 8.72
+ },
+ {
+  "w": "No",
+  "start": 8.72,
+  "end": 8.96
+ },
+ {
+  "w": "sabía",
+  "start": 8.96,
+  "end": 9.52
+ },
+ {
+  "w": "buscar,",
+  "start": 9.52,
+  "end": 10.16
+ },
+ {
+  "w": "se",
+  "start": 10.16,
+  "end": 10.4
+ },
+ {
+  "w": "sabía",
+  "start": 10.4,
+  "end": 10.8
+ },
+ {
+  "w": "el",
+  "start": 10.8,
+  "end": 10.96
+ },
+ {
+  "w": "sitio.",
+  "start": 10.96,
+  "end": 11.52
+ },
+ {
+  "w": "¿Y",
+  "start": 11.52,
+  "end": 11.84
+ },
+ {
+  "w": "tú?",
+  "start": 11.84,
+  "end": 12.4
+ },
+ {
+  "w": "Mismos",
+  "start": 12.4,
+  "end": 12.88
+ },
+ {
+  "w": "test,",
+  "start": 12.88,
+  "end": 13.52
+ },
+ {
+  "w": "mismos",
+  "start": 13.52,
+  "end": 13.92
+ },
+ {
+  "w": "temas,",
+  "start": 13.92,
+  "end": 14.48
+ },
+ {
+  "w": "misma",
+  "start": 14.48,
+  "end": 14.88
+ },
+ {
+  "w": "rutina.",
+  "start": 14.88,
+  "end": 15.44
+ },
+ {
+  "w": "¿Y",
+  "start": 15.44,
+  "end": 15.68
+ },
+ {
+  "w": "te",
+  "start": 15.68,
+  "end": 15.84
+ },
+ {
+  "w": "crees",
+  "start": 15.84,
+  "end": 16.24
+ },
+ {
+  "w": "preparado?",
+  "start": 16.24,
+  "end": 17.04
+ },
+ {
+  "w": "No",
+  "start": 17.04,
+  "end": 17.28
+ },
+ {
+  "w": "te",
+  "start": 17.28,
+  "end": 17.44
+ },
+ {
+  "w": "conformes.",
+  "start": 17.44,
+  "end": 18.16
+ },
+ {
+  "w": "¡Ponte",
+  "start": 18.16,
+  "end": 18.72
+ },
+ {
+  "w": "a",
+  "start": 18.72,
+  "end": 18.8
+ },
+ {
+  "w": "prueba!",
+  "start": 18.8,
+  "end": 19.28
+ },
+ {
+  "w": "En",
+  "start": 19.28,
+  "end": 19.52
+ },
+ {
+  "w": "Bomberados",
+  "start": 19.52,
+  "end": 20.24
+ },
+ {
+  "w": "practicas",
+  "start": 20.24,
+  "end": 20.8
+ },
+ {
+  "w": "solo,",
+  "start": 20.8,
+  "end": 21.28
+ },
+ {
+  "w": "retas",
+  "start": 21.28,
+  "end": 21.84
+ },
+ {
+  "w": "a",
+  "start": 21.84,
+  "end": 21.92
+ },
+ {
+  "w": "otro",
+  "start": 21.92,
+  "end": 22.16
+ },
+ {
+  "w": "opositor",
+  "start": 22.16,
+  "end": 22.88
+ },
+ {
+  "w": "o",
+  "start": 22.88,
+  "end": 23.04
+ },
+ {
+  "w": "compites",
+  "start": 23.04,
+  "end": 23.6
+ },
+ {
+  "w": "contra",
+  "start": 23.6,
+  "end": 23.92
+ },
+ {
+  "w": "cinco",
+  "start": 23.92,
+  "end": 24.4
+ },
+ {
+  "w": "más.",
+  "start": 24.4,
+  "end": 24.88
+ },
+ {
+  "w": "Ahí",
+  "start": 24.88,
+  "end": 25.2
+ },
+ {
+  "w": "descubres",
+  "start": 25.2,
+  "end": 25.76
+ },
+ {
+  "w": "qué",
+  "start": 25.76,
+  "end": 26.0
+ },
+ {
+  "w": "dominas",
+  "start": 26.0,
+  "end": 26.64
+ },
+ {
+  "w": "y",
+  "start": 26.64,
+  "end": 26.8
+ },
+ {
+  "w": "dónde",
+  "start": 26.8,
+  "end": 27.12
+ },
+ {
+  "w": "solo",
+  "start": 27.12,
+  "end": 27.36
+ },
+ {
+  "w": "te",
+  "start": 27.36,
+  "end": 27.52
+ },
+ {
+  "w": "sabías",
+  "start": 27.52,
+  "end": 28.0
+ },
+ {
+  "w": "el",
+  "start": 28.0,
+  "end": 28.16
+ },
+ {
+  "w": "sitio.",
+  "start": 28.16,
+  "end": 28.64
+ },
+ {
+  "w": "¿A",
+  "start": 28.64,
+  "end": 28.88
+ },
+ {
+  "w": "quién",
+  "start": 28.88,
+  "end": 29.12
+ },
+ {
+  "w": "retarías?",
+  "start": 29.12,
+  "end": 30.0
+ },
+ {
+  "w": "¡Comen.",
+  "start": 30.0,
+  "end": 30.8
+ },
+ {
+  "w": "¡Bomberados,",
+  "start": 30.8,
+  "end": 32.0
+ },
+ {
+  "w": "que",
+  "start": 32.0,
+  "end": 32.24
+ },
+ {
+  "w": "estudiar",
+  "start": 32.24,
+  "end": 32.72
+ },
+ {
+  "w": "sea",
+  "start": 32.72,
+  "end": 33.04
+ },
+ {
+  "w": "tu",
+  "start": 33.04,
+  "end": 33.2
+ },
+ {
+  "w": "mayor",
+  "start": 33.2,
+  "end": 33.52
+ },
+ {
+  "w": "adicción.",
+  "start": 33.52,
+  "end": 34.24
+ },
+ {
+  "w": "Por",
+  "start": 34.24,
+  "end": 34.4
+ },
+ {
+  "w": "1190",
+  "start": 34.4,
+  "end": 35.2
+ },
+ {
+  "w": "al",
+  "start": 35.2,
+  "end": 35.36
+ },
+ {
+  "w": "mes.",
+  "start": 35.36,
+  "end": 35.76
+ },
+ {
+  "w": "¡Mándaselo",
+  "start": 35.76,
+  "end": 36.64
+ },
+ {
+  "w": "a",
+  "start": 36.64,
+  "end": 36.8
+ },
+ {
+  "w": "quien",
+  "start": 36.8,
+  "end": 36.96
+ },
+ {
+  "w": "se",
+  "start": 36.96,
+  "end": 37.12
+ },
+ {
+  "w": "lo",
+  "start": 37.12,
+  "end": 37.28
+ },
+ {
+  "w": "sabe",
+  "start": 37.28,
+  "end": 37.6
+ },
+ {
+  "w": "todo!",
+  "start": 37.6,
+  "end": 38.034
+ }
+]

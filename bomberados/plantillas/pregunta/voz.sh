@@ -35,7 +35,7 @@ import json, re, sys
 T = json.load(open(sys.argv[1] + "/tiempos.json")); W = [w["w"] for l in T for w in l["words"]]
 syl = lambda w: max(1, len(re.findall(r"[aeiouáéíóúü]+", w.lower())) + len(re.findall(r"\d", w)))
 d = T[-1]["end"] - T[0]["start"]; r = sum(map(syl, W)) / d
-t = max(1.0, min(1.12, 5.05 / r)); t = max(t, min(1.16, (T[-1]["end"] + 1.2) / 39.9))      # el ritmo de los virales; y de 40 s no se pasa
+t = max(1.0, min(1.12, 5.05 / r)); t = max(t, min(1.16, (T[-1]["end"] + json.load(open(sys.argv[1] + "/video.json")).get("cola", 1.2)) / 39.9))      # el ritmo de los virales; y de 40 s no se pasa
 print(f"{round(t, 2):.2f}")
 PY
 ); echo "   tempo elegido: $X"; pon "$X"; python3 "$H/ajustar_voz.py" "$A" | tail -2; fi
@@ -45,7 +45,7 @@ echo "== 6 · los cues"; python3 "$H/revisar_cues.py" "$A" | tail -4
 if [ -f "$A/comprueba_voz.mjs" ]; then echo "== 7 · la escena con esta voz"; (cd "$A" && W="$A/" node comprueba_voz.mjs | grep -v "^ok"); fi
 python3 - "$A" <<'PY'
 import json, math, sys
-T = json.load(open(sys.argv[1] + "/tiempos.json")); e = math.floor((T[-1]["end"] + 1.2) * 60) / 60
+T = json.load(open(sys.argv[1] + "/tiempos.json")); e = math.floor((T[-1]["end"] + json.load(open(sys.argv[1] + "/video.json")).get("cola", 1.2)) * 60) / 60
 print(f"== vídeo de {e:.2f} s · {round(e * 60)} fotogramas")
 print("   faltan: tiempos_sfx.mjs y compose.py --sfx · fotos con --test · supermuestreo 2 en video.json · guardar y repartir el render")
 PY

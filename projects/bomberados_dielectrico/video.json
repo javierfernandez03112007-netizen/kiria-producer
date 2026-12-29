@@ -1,7 +1,7 @@
 {
  "formato": "dielectrico",
  "estilo": "app",
- "voz": { "tempo": 1.0, "count": 0, "counts": {}, "cortar": false, "pause_def": 0.34, "pause": { "3": 0.28, "4": 0.50, "5": 0.62, "7": 0.50 }, "inner_max": 0.3, "inner_long": 0.3 },
+ "voz": { "tempo": 1.00, "count": 0, "counts": {}, "cortar": false, "pause_def": 0.34, "pause": { "3": 0.28, "4": 0.50, "5": 0.62, "7": 0.50 }, "inner_max": 0.3, "inner_long": 0.3 },
  "realce": ["marca", "precio", "mandaselo"],
  "portada": { "titulo": "¿UNA BANQUETA?", "etiqueta": "PEGADO A LA CORRIENTE", "tam_etiqueta": 84, "foto": "out/foto_portada.jpg", "t": 0.0834, "oscurecer": 0.45, "baja": 30, "tam": 186 },
  "subs_palabras": 5,

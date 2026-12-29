@@ -4,7 +4,7 @@
 // Las cabezas son aproximadas (0,2 m de media y 0,4 como mucho, medidas sobre los módulos con los tiempos provisionales). Las anchuras de letra también: los solapes de rótulos los da revisar_rotulos.mjs.
 import fs from 'fs'; const W = (process.env.W || new URL('.', import.meta.url).pathname).replace(/\/?$/, '/'), src = f => { try { return fs.readFileSync(W + 'web/' + f, 'utf8'); } catch (e) { return ''; } };
 const E = await import(W + 'web/estado.js'), C = await import(W + 'web/camara.js'), SIT = await import(W + 'web/sitios.js'), { makeRotulos } = await import(W + 'web/rotulos.js'), { sm, cl } = E;
-const L = JSON.parse(fs.readFileSync(process.argv[2] || W + 'tiempos.json')), Q = JSON.parse(fs.readFileSync(W + 'video.json')); let T; try { T = E.tiemposDe(L, Q); } catch (e) { console.log('MAL  falta una palabra en la voz:', e.message, '(video.json, cues)'); process.exit(1); }
+const L = JSON.parse(fs.readFileSync(process.argv[2] || W + 'tiempos.json')), Q = JSON.parse(fs.readFileSync(W + 'video.json')); if (process.env.COLA) Q.cola = +process.env.COLA; let T; try { T = E.tiemposDe(L, Q); } catch (e) { console.log('MAL  falta una palabra en la voz:', e.message, '(video.json, cues)'); process.exit(1); }
 const S = E.makeEstado(T), TB = S.TB, f2 = x => (isFinite(x) ? x.toFixed(2) : String(x)), corto = !!process.env.CORTO; let mal = 0; const M = s => { mal++; console.log('MAL  ' + s); }, ok = s => corto || console.log('ok   ' + s), nota = s => corto || console.log('     ' + s);
 if (!corto) console.log(`voz: ${f2(L[L.length - 1].end)} s · vídeo: ${f2(T.end)} s`);
 // ---- 0 · un instante por su nombre: 'casco' (TB), 'T.horas' (la palabra), 'apaga3', 'paso3' (cuándo empieza el cuarto peldaño), 'fin'

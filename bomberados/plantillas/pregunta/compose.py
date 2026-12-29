@@ -26,7 +26,7 @@ PROJ = os.path.join(REPO, sys.argv[1])
 _cfg = os.path.join(PROJ, "pregunta.json")
 Q = json.load(open(_cfg if os.path.exists(_cfg) else os.path.join(PROJ, "video.json")))
 LINES = json.load(open(os.path.join(PROJ, "tiempos.json")))
-END = LINES[-1]["end"] + 1.2
+END = LINES[-1]["end"] + Q.get("cola", 1.2)       # «cola» (video.json): lo que dura el vídeo después de la voz
 N = int(END * FPS)
 FRAMES = os.path.join(PROJ, "out", "frames")
 AUDIO = os.environ.get("VOZ") or os.path.join(PROJ, "assets", "voz.mp3")   # VOZ=…: otra pista (p. ej. silencio para un avance sin voz)

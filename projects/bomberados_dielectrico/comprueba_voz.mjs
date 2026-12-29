@@ -6,7 +6,7 @@ const W = (process.env.W || new URL('.', import.meta.url).pathname).replace(/\/?
 const E = await import(W + 'web/estado.js'), C = await import(W + 'web/camara.js'), SIT = await import(W + 'web/sitios.js'), { makeRotulos } = await import(W + 'web/rotulos.js');
 const corto = !!process.env.CORTO, todo = !!process.env.TODO, f2 = x => (isFinite(x) ? x.toFixed(2) : String(x)); let mal = 0;
 const M = s => { mal++; console.log('MAL    ' + s); }, mira = s => corto || console.log('MIRAR  ' + s), ok = s => corto || console.log('ok     ' + s), nota = s => todo && console.log('       ' + s);
-const L = lee(process.argv[2] || W + 'tiempos.json'), Q = lee(W + 'video.json'); let T; try { T = E.tiemposDe(L, Q); } catch (e) { console.log('MAL    falta una palabra en la voz:', e.message, '(video.json, cues)'); process.exit(1); }
+const L = lee(process.argv[2] || W + 'tiempos.json'), Q = lee(W + 'video.json'); if (process.env.COLA) Q.cola = +process.env.COLA; let T; try { T = E.tiemposDe(L, Q); } catch (e) { console.log('MAL    falta una palabra en la voz:', e.message, '(video.json, cues)'); process.exit(1); }
 const S = E.makeEstado(T), TB = S.TB, FIN = T.end;
 const en = k => { if (k === 'fin') return FIN; if (k.startsWith('T.')) return T[k.slice(2)]; const m = /^(\D+?)(\d)$/.exec(k); return m && Array.isArray(TB[m[1]]) ? TB[m[1]][+m[2]] : TB[k]; };      // un instante por su nombre: 'planta' (TB), 'patas3', 'T.fuera' (la palabra), 'fin'
 if (!corto) console.log(`voz: ${f2(L[L.length - 1].end)} s · vídeo: ${f2(FIN)} s`);
