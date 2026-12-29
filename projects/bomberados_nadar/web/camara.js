@@ -18,8 +18,8 @@ export function keysCamara(T, TB, S, V) {
   // 2 · se lo sabe de memoria: su cara, recitando… y baja al pie
   k(T.libro, [0.52, 2.02, 3.32], 36, CA, 612, 650);
   k(T.pero, [0.74, 1.94, 3.12], 36, CA, 604, 660);
-  k(T.metido, [1.02, 0.98, 2.94], 36, PIE, 590, 1010);
-  k(TB.toca + 0.10, [1.04, 0.80, 2.80], 36, PIE, 600, 1030, 0.4);
+  k(T.metido, [0.98, 0.94, 3.00], 38, PIE, 800, 960);                                              // el dedo gordo, a la derecha; a un palmo, la cara del que se ahoga
+  k(TB.toca + 0.10, [0.97, 0.78, 2.88], 38, PIE, 815, 985, 0.4);
   // 3 · los dos: él, agachado, enseñándole la página; el otro, con el agua al cuello
   k(T.aprende + 0.18, [0.50, 1.30, 5.05], 36, [0.92, 0.78, 0.10], 552, 1010);
   k(T.leyendo3 + 0.1, [0.46, 1.34, 5.10], 36, [0.92, 0.78, 0.10], 548, 1015);

@@ -25,8 +25,8 @@ export function keysCamara(T, TB, S, V) {
   k(T.seguros + 0.20, [2.56, 0.90, -0.72], 57, SG, 380, 1310);
   // 3 · la punta corre hacia el vacío, y el guante la clava justo en el borde (el dron, bajo y sobre la línea del borde: a la izquierda el abismo, a la derecha la coronación) · glups · la punta, arriba
   k(TB.cae + 0.10, [2.42, 0.64, -0.46], 55, [1.20, 0.01, -0.28], 540, 1370);
-  k(TB.clava - 0.14, [2.18, 0.44, 0.08], 55, PT, 540, 1440);
-  k(TB.clava + 0.30, [2.15, 0.44, 0.06], 55, PT, 545, 1450);
+  k(TB.clava - 0.14, [2.20, 0.45, 0.08], 55, PT, 480, 1440);
+  k(TB.clava + 0.32, [2.19, 0.45, 0.06], 55, PT, 465, 1440);
   k(TB.arriba - 0.10, [2.34, 0.78, -0.48], 52, HC, 360, 960);
   // 4 · las tres formas, sobre el valle, y ella en tres cuartos · el ocho y ¡clac!
   k(TB.u0, [2.44, 0.93, -0.68], 50, HC, 335, 850);
@@ -35,18 +35,18 @@ export function keysCamara(T, TB, S, V) {
   k(TB.c1 + 0.02, [2.40, 0.90, -0.70], 47, HC, 335, 840);
   m(TB.clac - 0.08, [2.12, 0.74, -0.80], 47, [1.42, 0.08, -0.33]);
   // 5 · por encima del borde y CUERDA ABAJO, con él a la vista desde el primer instante: diminuto en la otra punta, y crece. Se mira hacia −X y casi a plomo: la pared a la derecha y el fondo del valle a la izquierda
-  m(TB.asoma + 0.20, [2.14, 0.86, -0.20], 54, [1.10, -1.25, 0.12]);
-  k(TB.asoma + 0.55, [2.02, 0.45, 0.80], 58, HE, 570, 1190);
-  { const d = TB.llega - TB.asoma - 0.55, a = TB.asoma + 0.55; k(a + 0.36 * d, [2.06, -5.6, 0.86], 58, HE, 560, 1180); k(a + 0.66 * d, [2.34, -15.0, 0.80], 56, HE, 550, 1160); k(a + 0.86 * d, [2.88, -21.7, 0.60], 53, HE, 545, 1080); }
+  m(TB.asoma + 0.16, [2.52, 1.02, -0.36], 54, [1.12, -0.95, 0.06]);
+  k(TB.asoma + 0.52, [1.92, 0.62, 0.62], 60, HE, 520, 1230);
+  { const d = TB.llega - TB.asoma - 0.52, a = TB.asoma + 0.52; k(a + 0.36 * d, [1.66, -5.8, 0.66], 60, HE, 520, 1230); k(a + 0.66 * d, [2.02, -15.2, 0.72], 57, HE, 530, 1190); k(a + 0.86 * d, [2.76, -21.8, 0.58], 53, HE, 540, 1090); }
   k(TB.llega + 0.10, [3.28, -24.02, 0.44], 50, HE, 540, 960);
   // 6 · dos cuerdas unidas · el rollo, bien atado (la pared a la derecha, el valle a la izquierda)
   k(TB.une + 0.05, [2.02, -23.16, 0.33], 46, UNION, 610, 800);
   k(TB.rollo - 0.22, [2.00, -23.18, 0.35], 46, UNION, 620, 780);
   m(TB.rollo + 0.55, [2.72, -23.50, 0.62], 52, [0.35, -24.12, 0.86]);
   // 7 · su bota, hacia el dron y sobre el vacío: el cordón suelto y su puntita
-  k(TB.botas + 0.35, [2.84, -24.04, 0.52], 52, BD, 560, 1190);
-  k(TB.preg, [2.80, -24.06, 0.53], 50, BD, 565, 1200);
-  k(TB.preg + 0.52, [2.88, -24.02, 0.62], 50, BD, 560, 1220);
+  k(TB.botas + 0.35, [2.86, -24.02, 0.52], 52, BD, 545, 1060);
+  k(TB.preg, [2.82, -24.04, 0.53], 50, BD, 545, 1060);
+  k(TB.preg + 0.52, [2.90, -24.00, 0.60], 50, BD, 545, 1075);
   m(TB.comenta, [3.50, -24.0, 2.5], 53, [0.95, -24.45, 0.85]);
   m(TB.tira - 0.16, [2.55, -24.7, 8.4], 58, [-1.6, -24.9, 0.6]);
   // 8 · tira, y cae la oferta: entera a lo ancho desde el primer instante
@@ -56,7 +56,7 @@ export function keysCamara(T, TB, S, V) {
   k(TB.precio + 0.1, [-4.0, -29.95, 18.8], 56, LO, 512, 985);
   k(TB.vuelve - 0.05, [-3.9, -29.8, 18.5], 56, LO, 512, 985);
   // 9 · arriba otra vez, siguiendo la cuerda, y pegado a la pared: el valle entero; por el camino (en lo alto de la pared, donde no se ve ni su sitio de abajo ni el de arriba) vuelve todo a como estaba
-{ const d = T.end - TB.vuelve; m(TB.vuelve + 0.15 * d, [-1.6, -23.6, 16.4], 56, [-4.3, -26.6, 0.5]); m(TB.vuelve + 0.29 * d, [2.6, -15.2, 8.6], 56, [-6.0, -17.6, 2.2]); m(TB.cambio, [4.0, -9.4, 2.1], 56, [-6, -9.9, 4.0]); m(TB.vuelve + 0.62 * d, [3.75, -5.0, 1.15], 56, [-4, -4.4, 2.0]); m(TB.vuelve + 0.80 * d, [3.35, -0.2, 0.62], 55, [0.2, -0.30, 0.25]); }
+  { const d = T.end - TB.vuelve; m(TB.vuelve + 0.11 * d, [0.2, -28.9, 15.2], 56, [-4.6, -29.2, 0.5]); m(TB.vuelve + 0.20 * d, [3.6, -26.6, 9.6], 56, [-5.2, -27.8, 0.8]); m(TB.vuelve + 0.295 * d, [5.0, -22.2, 4.6], 56, [-8, -22.8, 2.6]); m(TB.vuelve + 0.375 * d, [4.75, -16.2, 2.5], 56, [-8, -16.6, 4.0]); m(TB.cambio, [4.35, -11.0, 1.7], 56, [-6, -11.4, 3.5]); m(TB.vuelve + 0.62 * d, [3.85, -5.0, 1.15], 56, [-4, -4.4, 2.1]); m(TB.vuelve + 0.80 * d, [3.35, -0.2, 0.62], 55, [0.2, -0.30, 0.25]); }
   // ------------------------------------------------ el bucle: la última clave, antes del 0; y las dos primeras, después del final
   K.sort((a, b) => a[0] - b[0]); const n = K.length, u = K[n - 1], c = q => q.slice(); K.unshift([u[0] - T.end, u[1], u[2], u[3], u[4]]); K.push(Object.assign(c(K[1]), { 0: K[1][0] + T.end }), Object.assign(c(K[2]), { 0: K[2][0] + T.end })); return K;
 }

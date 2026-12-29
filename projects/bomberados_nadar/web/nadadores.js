@@ -24,7 +24,7 @@ export async function makeNadadores(THREE, R, ctx) {
   const Q = []; let HOJAS = null;
   for (let i = 0; i < 5; i++) {
     const d = GENTE[i], grp = new THREE.Group(); grp.name = 'rival_' + i; G.add(grp); const P = R.bombero({ visera: false, era: false, bandas: false, cuerpo: d.q === 'nov' ? 'hombre' : 'mujer', piel: d.cara.piel }); grp.add(P.G);
-    const N0 = cuerpoNeopreno(THREE, P, { color: 0x15181d, panel: GORRO[i], piel: d.cara.piel, tris: 4200, capucha: true, hombros: true, manga: 0.17 }), CARA = await caraLigera(THREE, P, d.q, d.cara); P.G.traverse(q => { if (q.name === 'casco2') q.visible = false; if (q.name === 'ojo') q.castShadow = false; }); gorro(THREE, P, CARA, GORRO[i]);
+    const N0 = cuerpoNeopreno(THREE, P, { color: 0x15181d, panel: GORRO[i], piel: d.cara.piel, tris: 4200, capucha: true, hombros: true, manga: 0.17 }), CARA = await caraLigera(THREE, P, d.q, d.cara); P.G.traverse(q => { if (q.name === 'casco2') q.visible = false; if (q.name === 'ojo') q.castShadow = false; }); N0.U.uGo.value.set(...gorro(THREE, P, CARA, GORRO[i]).userData.borde);      // la capucha se corta por debajo del gorro: así no asoma
     const H = makeManos(THREE, C, P), N = makeNado(THREE, C, H, P), L = makeLibro(THREE, { tapa: tapa(d.libro), hojas: HOJAS || undefined }); HOJAS = HOJAS || L.mats.mH.map; L.G.scale.setScalar(0.86); L.G.traverse(q => { if (q.isMesh) q.castShadow = false; }); grp.scale.setScalar(d.esc); grp.add(L.G); P.G.traverse(q => { if (q.isMesh) q.frustumCulled = false; }); grp.updateMatrixWorld(true);
     Q.push({ i, d, grp, P, N0, CARA, H, N, L, e: d.esc, kH: P.info.H / 1.79, z: BANCO.r[i], yaw: (BANCO.yaw + [6, -4, 3, 8, -6][i]) * GR });
   }

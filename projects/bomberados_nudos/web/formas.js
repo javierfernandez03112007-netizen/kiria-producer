@@ -16,7 +16,7 @@ export function makeFormas(THREE, S, SIT) {
   // ---------------------------------------------------------------- los tiempos de cada gesto
   const uU = c => sm(TB.u0, TB.u1, c), cru = c => sm(TB.g0, TB.g1, c), junta = c => sm(TB.c0 - 0.06, TB.c0 + 0.34, c), tor = c => { const k = cl((c - TB.c0 - 0.05) / (TB.c1 - TB.c0 - 0.05)); return 2 * (k < 0.5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2); };      // tor: vueltas de más (0 … 2)
   // medio palmo entre las manos, el giro alrededor del eje (al cruzarse pasan una por delante de la otra) y su altura
-  const media = c => mx(mx(mx(0.140, 0.095, cru(c)), 0.064, junta(c)), 0.120, aprieta(c)), gira = c => Math.PI * (cru(c) + sm(TB.c1 + 0.03, TB.ocho + 0.02, c)), // (al atar el ocho las manos dan la otra media vuelta: acaban sin cruzarse, la izquierda en el lado del mosquetón)
+  const media = c => mx(mx(mx(0.140, 0.080, cru(c)), 0.060, junta(c)), 0.120, aprieta(c)), gira = c => Math.PI * (cru(c) + sm(TB.c1 + 0.03, TB.ocho + 0.02, c)), // (al atar el ocho las manos dan la otra media vuelta: acaban sin cruzarse, la izquierda en el lado del mosquetón)
     sub = c => 0.010 * Math.sin(c * 1.9) + 0.012 * tor(c);
   // la cuerda que cuelga LIBRE de su mano derecha (la misma que pinta cuerda.js) y su punto a s metros
   const LI = V(1.055, RC, -SIT.ARCO.canto), libreL = A => A.distanceTo(LI) * 1.10 + 0.10 * sm(0.05, 0.6, A.y), libre = (A, s) => { const L = libreL(A), g = catena(A, LI, L, 80), i = Math.min(79.99, s / L * 80), k = Math.floor(i); return g[k].clone().lerp(g[k + 1], i - k); };
@@ -27,7 +27,7 @@ export function makeFormas(THREE, S, SIT) {
   function manos(c) {
     const w = media(c), f = gira(c), k = uU(c), su = sub(c), lado = 0.006 * Math.sin(c * 1.3 + 1), J = junta(c);
     // la DERECHA (chicote): sube la punta del suelo, la enseña arriba y baja a su sitio de la U
-    const R0 = V(SIT.PT[0], 0.05, SIT.PT[2]), RA = mund(-0.110, 0.130, 0.05), RU = mund(-w * Math.cos(f) + lado, su, w * Math.sin(f) * 0.95), tL = sm(TB.levanta, TB.arriba, c), R = R0.clone().lerp(RA, tL).lerp(RU, k); R.y += 0.10 * Math.sin(Math.PI * tL);
+    const R0 = V(SIT.PT[0], 0.05, SIT.PT[2]), RA = mund(-0.110, 0.130, 0.05), RU = mund(-w * Math.cos(f) + lado, su, w * Math.sin(f) * 0.95), tL = sm(TB.levanta, TB.arriba, c), R = R0.clone().lerp(RA, tL).lerp(RU, k); R.y += 0.10 * Math.sin(Math.PI * tL); R.addScaledVector(ex, -0.11 * Math.sin(Math.PI * tL)).addScaledVector(ez, 0.05 * Math.sin(Math.PI * tL));      // por fuera: que el guante no le pase por delante de la cara
     // la IZQUIERDA: coge la cuerda que cuelga, a LP de la derecha y con el pulgar hacia abajo; al subirla gira la muñeca y sale la U
     const L1 = libre(RA.clone().addScaledVector(ey, -PU), LP), LU = mund(w * Math.cos(f) + lado, su, -w * Math.sin(f) * 0.95), kL = k, L = L1.clone().lerp(LU, kL); L.addScaledVector(ex, 0.05 * Math.sin(Math.PI * kL)); const fi = Math.PI * sm(TB.u0 + 0.02, TB.u0 + 0.85 * (TB.u1 - TB.u0), c);
     // hacia dónde sube la cuerda dentro de cada puño: recta en la U; con el cruce, abierta hacia fuera
