@@ -1,0 +1,21 @@
+«¡SIN ATAR!» — qué es un nudo y sus partes, de Adrián (Notion «LUNES 4», 43ed785b-2d75-8065-b84a-d9f3ecc89008, VIDEO 1: «que es un nudo y sus partes»).
+TEMARIO (toca con el anuncio del ahogado: «Dos siguientes, un anuncio y un temario», Javi, 29 dic).
+Molde de los virales: contradicción de peligro que se ve entera en el primer fotograma (en el borde de una presa, se ata los cordones y la cuerda de la que se va a colgar está suelta), alguien en juego,
+las cinco partes salen porque hacen falta (la punta se escapa, la cogen y con ella se hace el nudo) y pregunta que contesta cualquiera al final.
+Contenido: la ficha entera (cadena de seguridad; unir al bombero con la cuerda y la cuerda con los seguros; unir cuerdas y sujetar objetos; chicote, seno, gaza, coca y firme). Datos en FUENTES.md.
+90 palabras (≈ 34–36 s).
+
+Voz: Danny (Relatable, Expressive and Warm, español peninsular) · Modelo: Eleven v3 · Estabilidad: Natural
+Pega el bloque ENTERO, DESDE LA PRIMERA LÍNEA, TAL CUAL. Lo que va entre corchetes no se lee; las MAYÚSCULAS son énfasis. Saca 2 o 3 tomas.
+
+----- COPIAR DESDE AQUÍ (Eleven v3) -----
+[urgent, alarmed] ¡Se ata los CORDONES… y la cuerda, SIN ATAR!
+[tense, clear] Le falta un NUDO: lo que une al bombero con la CUERDA… y la cuerda con los SEGUROS.
+[alarmed, excited] ¡Se ESCAPA la punta! [confident, pointing] Eso es el CHICOTE.
+[clear, confident] Dóblalo en U: el SENO. Ciérralo: la GAZA. Retuércelo: una COCA.
+[amazed, clear] Y todo lo demás, lo LARGO… el FIRME.
+[confident, clear] Con nudos también UNES cuerdas… y SUJETAS objetos.
+[curious, playful] ¿Y la punta de tus CORDONES? ¿CÓMO se llama? ¡Comenta!
+[excited, proud] ¡BOMBERADOS! Que estudiar sea tu mayor ADICCIÓN. Por once noventa al mes.
+[playful, excited] ¡MÁNDASELO a quien siempre lleva los cordones SUELTOS!
+----- HASTA AQUÍ -----

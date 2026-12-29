@@ -1,0 +1,63 @@
+{
+ "formato": "nadar",
+ "estilo": "app",
+ "voz": {
+  "tempo": 1.08,
+  "count": 0,
+  "counts": {
+   "8": 0.2
+  },
+  "cortar": false,
+  "pause_def": 0.34,
+  "pause": {},
+  "inner_max": 0.3,
+  "inner_long": 0.3
+ },
+ "cola": 1.6,
+ "realce": [
+  "marca",
+  "precio",
+  "mandaselo"
+ ],
+ "portada": {
+  "titulo": "¡Y ÉL, LEYENDO!",
+  "etiqueta": "SE AHOGA…",
+  "t": 0.0834,
+  "oscurecer": 0.4,
+  "baja": 24,
+  "tam": 150
+ },
+ "subs_palabras": 5,
+ "subs_min": 0.35,
+ "subs_cortes": {},
+ "subs_y": {},
+ "subs_sin": {
+  "9": [
+   "bomberados"
+  ]
+ },
+ "subs_fundido": 0.04,
+ "supermuestreo": 1,
+ "calidad": {
+  "crf": 18,
+  "maxrate": "10M",
+  "bufsize": "20M"
+ },
+ "mezcla": {
+  "sfx": 0.9,
+  "ganancia": 0.8,
+  "limite": 0.785
+ },
+ "cues": {
+  "que1": ["Que", 1, 1], "ahoga": ["ahoga", 1, 1], "y1": ["Y", 1, 1], "bombero": ["bombero", 1, 1], "leyendo": ["leyendo", 1, 1], "como": ["cómo", 1, 1], "nada": ["nada", 1, 1],
+  "se2": ["Se", 1, 2], "sabe": ["sabe", 1, 2], "libro": ["libro", 1, 2], "memoria": ["memoria", 1, 2], "pero": ["Pero", 1, 2], "nunca": ["nunca", 1, 2], "metido": ["metido", 1, 2], "agua2": ["agua", 1, 2],
+  "nadie": ["Nadie", 1, 3], "aprende": ["aprende", 1, 3], "nadar": ["nadar", 1, 3], "leyendo3": ["leyendo", 1, 3],
+  "ytu": ["Y", 1, 4], "tu4": ["tú", 1, 4], "cuanto": ["Cuánto", 1, 4], "llevas": ["llevas", 1, 4], "estudiando": ["estudiando", 1, 4], "desde": ["desde", 1, 4], "orilla": ["orilla", 1, 4],
+  "te5": ["Te", 1, 5], "lanzamos": ["lanzamos", 1, 5], "reto": ["reto", 1, 5], "al5": ["al", 1, 5], "agua5": ["agua", 1, 5],
+  "en6": ["En", 1, 6], "bomb6": ["Bomberados", 1, 6], "eliges": ["eliges", 1, 6], "solo": ["solo", 1, 6], "uno1": ["uno", 1, 6], "contra1": ["contra", 1, 6], "uno2": ["uno", 2, 6], "o6": ["o", 1, 6], "contra2": ["contra", 2, 6], "cinco": ["cinco", 1, 6], "mas": ["más", 1, 6],
+  "ahi": ["Ahí", 1, 7], "compruebas": ["compruebas", 1, 7], "hasta": ["hasta", 1, 7], "llegas": ["llegas", 1, 7],
+  "con8": ["Con", 1, 8], "cual": ["cuál", 1, 8], "empiezas": ["empiezas", 1, 8], "comenta": ["Comenta", 1, 8], "y8": ["y", 1, 8], "vemos": ["vemos", 1, 8], "proxima": ["próxima", 1, 8], "partida": ["partida", 1, 8],
+  "marca": ["Bomberados", 1, 9], "que9": ["Que", 1, 9], "estudiar": ["estudiar", 1, 9], "adiccion": ["adicción", 1, 9], "por9": ["Por", 1, 9], "precio": ["11,90", 1, 9], "mes": ["mes", 1, 9],
+  "mandaselo": ["Mándaselo", 1, 10], "quien10": ["quien", 1, 10], "aun": ["aún", 1, 10], "mojado": ["mojado", 1, 10]
+ }
+}

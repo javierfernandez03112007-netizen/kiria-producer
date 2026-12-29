@@ -1,0 +1,43 @@
+# «¡Que se ahoga! Y el bombero… leyendo cómo se nada» (anuncio de BOMBERADOS) — contrato de la escena
+
+Reel de Bomberados (1080 × 1920, 60 fps, ≈ 32–35 s). Ficha de Adrián, MIÉRCOLES 30, vídeo 2: «¿Todavía no has entrado a jugar?». Guion: `script.txt`; datos: `FUENTES.md`. Tiempos PROVISIONALES hasta que llegue la voz.
+**El molde**: `bomberados/FORMATOS.md`, «★ EL MOLDE DE LOS VIRALES». Personas REALES que ACTÚAN, aire de CINE, un dron que no para, sin cortes, un solo sitio, poquísimo texto pegado a las cosas.
+Tiene que parecer VÍDEO REAL grabado en un embalse a última hora de la tarde.
+**La idea** (una sola): nadie aprende a nadar leyendo. Con la oposición, igual: hay que meterse en el agua (ponerse a prueba).
+**El gag se entiende en un segundo y sin sonido**: uno se ahoga a tres metros; el bombero, en la punta del pantalán y con MANGUITOS, lee un libro que pone «CÓMO SE NADA» y ensaya la brazada en el aire.
+
+## 1. Qué se ve (los tiempos cuelgan de la voz: `S.T` y `S.TB`)
+| Frase | Lo que pasa |
+|---|---|
+| 1 «¡Que se ahoga! Y el bombero… leyendo cómo se nada.» | **Fotograma 0**: abajo a la izquierda, cerca, UN HOMBRE en el agua con la boca abierta y los dos brazos arriba, salpicando, al lado de su kayak amarillo VOLCADO. Detrás y a la derecha, en la punta del pantalán, ÉL de cuerpo entero y de cara: neopreno, chaleco rojo con BOMBEROS bien grande, casco claro de rescate acuático, gafas de nadar en la frente y manguitos naranjas; en la mano izquierda, el libro abierto a la altura del pecho con la CUBIERTA hacia nosotros («CÓMO SE NADA»); el brazo derecho, en plena brazada de crol en el aire. Pasa la página, tan tranquilo. Detrás, sentados en el borde del pantalán, CINCO opositores secos con gorros de baño de colores, cada uno leyendo su libro. |
+| 2 «Se sabe el libro de memoria. Pero nunca se ha metido en el agua.» | Cierra los ojos y recita moviendo los labios, con la brazada perfecta (cápsula en el libro: LEÍDO 12 VECES). El dron baja a sus pies: acerca la punta del pie al agua, la toca… y la aparta de golpe, con escalofrío (cápsula en el pie: EN EL AGUA · 0). |
+| 3 «¡Nadie aprende a nadar leyendo!» | Se agacha hacia el hombre y le ENSEÑA LA PÁGINA, señalándola con el dedo («mira, aquí lo pone»). El hombre deja de chapotear un segundo y lo mira con cara de «¿en serio?». Placa grande: LEER ≠ NADAR. |
+| 4 «¿Y tú? ¿Cuánto llevas estudiando… desde la orilla?» | Los dos se vuelven a la vez y NOS MIRAN (letras grandes: ¿Y TÚ?). El dron sube y avanza a lo largo del pantalán: los cinco, uno tras otro, levantan la vista del libro y nos miran (cápsula DESDE LA ORILLA). Mientras, al hombre se lo va llevando la corriente hacia el fondo. |
+| 5 «Te lanzamos un reto: ¡al agua!» | Desde la cámara sale volando un ARO SALVAVIDAS naranja y blanco con BOMBERADOS: se lo LANZAMOS nosotros. Él lo coge al vuelo, lo mira, nos mira; se arranca los manguitos, tira el libro por encima del hombro, dos zancadas y SE TIRA DE CABEZA con «¡al agua!». Salpicón enorme, que sigue el dron hasta casi el agua. |
+| 6 «En Bomberados eliges: solo, uno contra uno… o contra cinco más.» | En la punta del pantalán, sobre el arcón rojo (está ahí desde el principio), un móvil de pie que se ENCIENDE: entero, ≈ 50 % del alto. Cada pantalla entra deslizándose DENTRO del aparato: modo estudio → 1 VS 1 → Battle Royale. Y detrás, de verdad, en el agua y nadando a crol hacia el fondo: él SOLO; uno de los del pantalán tira el libro y se lanza a su lado: UNO CONTRA UNO; y los otros cuatro se tiran uno detrás de otro: SEIS. Con «cinco más», el dron sube por encima del móvil hasta verlos en picado: seis calles, seis estelas, cada uno con su chapita (TÚ, RIVAL 1…5). |
+| 7 «Ahí compruebas hasta dónde llegas.» | En picado y siguiendo a TÚ, que va primero: pasa tres boyas (LEGISLACIÓN ✓, HIDRÁULICA ✓, RESCATE ✓) y LLEGA al hombre, que se agarra al aro. |
+| 8 «¿Con cuál empiezas? Comenta… ¡y nos vemos en la próxima partida!» | El dron baja delante de ellos: el hombre a salvo abrazado al aro y los seis a su alrededor, flotando; miran arriba, a nosotros, y saludan. Tres placas grandes: 1 SOLO · 2 1 VS 1 · 3 BATTLE ROYALE, y 💬 COMENTA. |
+| 9 «¡Bomberados! Que estudiar sea tu mayor adicción. Por 11,90 al mes.» | Un VELERO (se le ve a lo lejos desde el primer fotograma, cada vez más cerca) pasa al lado del dron: la VELA hinchada, enorme, con la oferta: BOMBERADOS · LA APP PARA OPOSITAR A BOMBERO · 11,90 € · AL MES. Se lee entera y a todo el ancho ≥ 2 s. |
+| 10 «¡Mándaselo a quien aún no se ha mojado!» | La vela se aparta y el dron baja al pantalán: él, seco, con sus manguitos y su libro, ensayando la brazada; y el otro, ahogándose. El último fotograma es el primero. |
+
+## 2. El sitio (proponlo en `sitios.js`, ajústalo mirando fotos)
+Y arriba, agua en y = 0; el dron mira SIEMPRE hacia −Z (izquierda de la imagen = −X). Pantalán de madera a lo largo de Z: de la orilla del fondo (z ≈ −26) a la punta (z = 0), x de 0,35 a 2,15, tablas en y = 0,72, pilotes, cornamusas, defensas, una escalerilla.
+Él: (1,0 · 0,72 · −0,45). El hombre: empieza en (−0,75 · 0 · 0,9) y la corriente se lo lleva hacia (−4,5 · 0 · −17) mientras el otro lee. Los cinco, sentados en el borde izquierdo (x ≈ 0,4; z = −3, −4,3, −5,6, −6,9, −8,2), con los pies colgando sobre el agua.
+Arcón rojo con el móvil: en la esquina derecha de la punta. Calles de los nadadores: a la izquierda del pantalán, paralelas a él (x de −1,2 a −7), hacia −Z. Velero: al fondo a la izquierda, y entra al final.
+Dron en el fotograma 0: ≈ (−0,9 · 2,0 · 5,6) mirando a (0,35 · 0,95 · −0,3), fov ≈ 36: él ≈ 45 % del alto, con la cara y la cubierta del libro bien legibles; el hombre, grande, abajo a la izquierda.
+Fondo: embalse con montes y pinos en la otra orilla, juncos, alguna casa pequeña, el cielo de última hora del HDRI. Sol bajo de lado (caras bien iluminadas y un camino de destellos en el agua).
+
+## 3. Qué se aprovecha y qué es nuevo
+- Copiar de `projects/bomberados_colchon/web` lo que ya funciona y adaptarlo: `index.html`, `persona.js`, `base.js`, `aligera.js`, `contacto.js`, `nov_*`, `vet_*`, `companeros*.js`, `movil*.js` (móvil de pie sobre el arcón rojo, con las pantallas), `lona.js` (el dibujo de la oferta, para la vela), `luz.js`,
+  y la ESTRUCTURA de `estado.js`, `camara.js`, `rotulos.js`, el montaje, `comprueba_voz.mjs`, `tiempos_sfx.mjs`, `sfx_track.py`, `preparar.sh`.
+- Nuevos: `agua.js` (el módulo clave: oleaje suave de embalse con normales de verdad, Fresnel, reflejo del cielo y de las cosas cercanas —reflector a media resolución deformado por las olas—, color que se aclara en lo fino, destellos del sol, anillos y espuma donde alguien chapotea o se tira), `salpica.js` (gotas y espuma, función pura de t),
+  `pantalan.js`, `orilla.js`, `ahogado.js` (el hombre y el kayak), `protagonista` (neopreno = la malla del cuerpo con material de neopreno, que va pegado; chaleco, casco, gafas y manguitos encima), `nadadores.js` (los cinco: sentados leyendo, zambullida y crol), `aro.js`, `libro.js`, `vela.js`.
+
+## 4. Reglas
+1. **Función pura de t.** Ni Math.random, ni Date, ni estado del fotograma anterior: cada máquina empieza en un fotograma distinto. 2. **Nunca segundos a mano**: todo de `S.T`/`S.TB`: la voz de verdad cambiará los tiempos (±12 %).
+3. **Nada atraviesa nada.** Pies clavados, manos que agarran de verdad, los cuerpos cortan el agua por donde toca (con su anillo de espuma) y nadie atraviesa el pantalán ni el móvil. 4. **Coste**: el fotograma entero ≤ 2,5 s a PR 1 en esta máquina (la GPU es la CPU).
+5. Imagen nítida: sin desenfoque, estelas, bloom ni niebla. Sin gotas en la «lente». Sin marcas reales. 6. El dron nunca corta; ≥ 2,5 m de la gente, ≥ 1,4 m de los objetos (el móvil y el libro son la excepción aprobada: enteros). Cuando corre, sigue algo (el salto, las estelas, el velero).
+7. Subtítulos en y ≈ 330: nada importante ni letras claras entre y 250 y 420; nada útil por debajo de y 1660 ni en x > 940 entre y 900 y 1600. Ningún rótulo encima de una cara. Rótulos: cápsula negra con borde de color, 1–3 palabras en Bebas; una placa grande por concepto (≤ 6 palabras).
+8. Causa antes que efecto (el salpicón, cuando toca el agua). La cara del protagonista se ve en el primer segundo. Humor sin crueldad: el hombre está más indignado que muriéndose, y acaba a salvo.
+9. La oferta: letras enteras, a todo el ancho, quietas al leerse; y la vuelta al primer fotograma empieza DESPUÉS de «¡Mándaselo!». Mientras la vela tapa el cuadro, todo vuelve a su sitio del principio.
+10. No se toca nada fuera de `projects/bomberados_nadar/` (salvo el scratchpad). Texturas y objetos, solo del kit (Poly Haven, MakeHuman: CC0).

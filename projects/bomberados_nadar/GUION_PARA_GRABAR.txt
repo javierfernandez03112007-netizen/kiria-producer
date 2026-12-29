@@ -1,0 +1,23 @@
+«¡QUE SE AHOGA!» — anuncio de BOMBERADOS, de Adrián (Notion «MIERCOLES 30», 43ed785b-2d75-80b8-a935-ff44167a05f9, VIDEO 2: «¿Todavía no has entrado a jugar?», último empujón).
+Tercero de PUBLICIDAD de la tanda «uno de temario y uno de publicidad» (Javi, 28 dic).
+Molde de los virales: contradicción de peligro que se ve entera en el primer fotograma (uno se ahoga y el bombero, en el pantalán, lee cómo se nada), una sola idea («nadie aprende a nadar leyendo»),
+pregunta que contesta cualquiera al final y cierre con la venta de BOMBERADOS.
+Contenido: la ficha entera (llevas tiempo preparándote y aún no has probado los modos de juego; te lanzamos un reto; entra, elige cómo quieres jugar y comprueba hasta dónde llegas; los tres modos;
+queremos que lo uses y que compitas; «¿nos vemos en la próxima partida?»). La orilla y el agua son la forma de contarlo. Datos en FUENTES.md.
+89 palabras (≈ 33–35 s).
+
+Voz: Danny (Relatable, Expressive and Warm, español peninsular) · Modelo: Eleven v3 · Estabilidad: Natural
+Pega el bloque ENTERO, DESDE LA PRIMERA LÍNEA, TAL CUAL. Lo que va entre corchetes no se lee; las MAYÚSCULAS son énfasis. Saca 2 o 3 tomas.
+
+----- COPIAR DESDE AQUÍ (Eleven v3) -----
+[urgent, alarmed] ¡QUE SE AHOGA! [deadpan] Y el bombero… leyendo CÓMO se nada.
+[playful, clear] Se sabe el libro de MEMORIA. [deadpan] Pero NUNCA se ha metido en el agua.
+[emphatic, confident] ¡NADIE aprende a nadar LEYENDO!
+[challenging] ¿Y TÚ? ¿Cuánto llevas estudiando… desde la ORILLA?
+[daring, excited] Te lanzamos un RETO: ¡AL AGUA!
+[excited, clear] En Bomberados ELIGES: SOLO… uno contra UNO… o contra CINCO más.
+[confident, clear] Ahí compruebas hasta DÓNDE llegas.
+[curious, playful] ¿Con cuál EMPIEZAS? Comenta… [excited] ¡y nos vemos en la próxima PARTIDA!
+[excited, proud] ¡BOMBERADOS! Que estudiar sea tu mayor ADICCIÓN. Por once noventa al mes.
+[playful, excited] ¡MÁNDASELO a quien aún no se ha MOJADO!
+----- HASTA AQUÍ -----
