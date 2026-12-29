@@ -198,7 +198,7 @@ def pon(O, t0_):
     # ---------- los agujeritos: son oídos ----------
     if 13.75 <= t < 18.75:
         P = sitio(O, 'trasera', C); pieza('trasera', P); [pieza(n, junto(P, (Z[n].P, Z[n].Q))) for n in ('micro1', 'micro2')]; V['trasera'] = t < 18.4
-    valor(O['mesa'], 'S', 1 - sm(t, 17.88, 18.30) * (1 - sm(t, 18.6, 19.0))); valor(M['rayos'], 'X', sm(t, 15.55, 16.1) if t < 20 else 0.); valor(M['rayos'], 'Y', sm(t, 17.92, 18.36) if t < 20 else 0.); lz = [0.] * 5; mi = [0., 0.]
+    valor(O['mesa'], 'S', (1 - sm(t, 17.88, 18.30) * (1 - sm(t, 18.6, 19.0))) * (1 - sm(t, .01, .12) * (1 - sm(t, .7, 1.2)) if t < 50.35 else sm(t, 50.85, 51.30))); suelo = 0.; valor(M['rayos'], 'X', sm(t, 15.55, 16.1) if t < 20 else 0.); valor(M['rayos'], 'Y', sm(t, 17.92, 18.36) if t < 20 else 0.); lz = [0.] * 5; mi = [0., 0.]
     for i, (te, h) in enumerate(GOTAS):
         G_ = O['gotas'][i]; u = (t - te + .62) / .62
         if not G_.ver(0 < u < 1.22 and 13 < t < 18.4):
@@ -278,9 +278,10 @@ def pon(O, t0_):
     # ---------- el estuche ----------
     A = O['estuche']
     if A.ver(t > 50.35 or t < .7):
-        z = mez(-24, 0, sm(t, 50.42, 51.15)) if t > 50 else -26 * cl(t / .46) ** 1.6; A.pon(C + Ve((-5.1, 0, z)), Qn(), 1.); a = -108.
+        z = mez(-24, 0, sm(t, 50.42, 51.15)) - 22 * (1 - sm(t, 50.35, 50.75)) if t > 50 else -26 * max(0., t / .46) ** 1.6; suelo = z; A.pon(C + Ve((-5.1, 0, z)), Qn(), 1.); a = -108.
         if t > 52: u = cl((t - 52.42) / .60); a = -108 * (1 - u * u * (.35 + .65 * u)); a = -108 * muelle((t - 53.36) / .26, 1.) if t > 53.36 else a
         O['tapa e'].rotation_quaternion = Rx(a); fuerza(D.materials['luz estuche'], 3. * (sm(t, 53.02, 53.06) * (.55 + .45 * math.cos((t - 53.06) * 18)) if t > 52.9 else math.exp(-t / .3) if t < 1 else 0) + .02)
+    D.objects['mesa'].location.z = suelo                       # el suelo (que no se ve) baja y sube con el estuche: así nunca lo corta
     for n in K: K[n].ver(V[n])
     for o in O['luz h']: o.hide_render = not V['trasera'] or 15.85 < t < 45                       # con la carcasa de cristal, los discos de luz taparían los micrófonos
 
