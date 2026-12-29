@@ -35,10 +35,10 @@ async function build() {
 function P(n, t) { for (const k of ORDEN) { const a = M[k] && M[k].ancla && M[k].ancla(n, t); if (a) return a.isVector3 ? a.clone() : V(...a); } return null; }
 
 // ------------------------------------------------------------------ un fotograma
-const camVec = t => { const c = toma(KEYS, t); return [...c.p, ...c.f, c.fov]; };
+const camVec = t => { const c = toma(KEYS, t); return [...c.p, ...c.f, c.fov, c.giro]; };
 function update(t) {
   const v = (window.CAM_OVR && window.CAM_OVR(t, { V, T, S })) || camVec(t);
-  cam.position.set(v[0], v[1], v[2]); cam.up.set(0, 1, 0); cam.lookAt(v[3], v[4], v[5]); cam.fov = v[6]; cam.updateProjectionMatrix(); cam.updateMatrixWorld(true); CAM = v;
+  cam.position.set(v[0], v[1], v[2]); cam.up.set(0, 1, 0); cam.lookAt(v[3], v[4], v[5]); if (v[7]) cam.rotateZ(v[7] * GR); cam.fov = v[6]; cam.updateProjectionMatrix(); cam.updateMatrixWorld(true); CAM = v;
   // la sombra buena, donde está lo que se mira: S.foco(t) da el centro y el tamaño (metros)
   { const f = window.FOCO || (S.foco ? S.foco(t, cam) : [0.5, 0.3, -0.4, 7]); if (E.sombraTam) E.sombraTam(f[3]); E.seguir(V(f[0], f[1], f[2])); }
   for (const k of ORDEN) if (M[k] && M[k].set) M[k].set(t, cam);

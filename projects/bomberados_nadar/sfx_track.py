@@ -583,6 +583,10 @@ def sfx_track(path):
         pega_l(x, pan(campana(m, 1.7, 0.55), (-1) ** i * 0.17 * i), 0.004 * i, a_ * 0.9)
     put(campo(np.tanh(0.45 * x), 1, 0.5), TB.marca, -12.0, "libre", "¡BOMBERADOS!: el acorde grande", corta=d, fo=1.0)
     put(brillo(0.8, 469, 24), TB.marca + 0.12, -25.5, "tono", "brillo en BOMBERADOS")
+    # la llama de la vela late dos veces en «adicción»: pum, pum (y se aviva)
+    for i, (at, g) in enumerate(((0.0, -21.5), (0.30, -23.5))):
+        x = est(zas(0.42, 471 + i, 56, 0.11, 0.25)) + 0.35 * barrido(0.42, 300 * 3 ** np.minimum(1, seg(0.42) / 0.16), 0.8, 473 + i) * (np.minimum(1, seg(0.42) / 0.05) * np.exp(-np.maximum(0, seg(0.42) - 0.05) / 0.09))[:, None]
+        put(campo(x, 1, 0.2), T.adiccion + at, g, "golpes", "la llama late: pum, pum" if i == 0 else None, fo=0.1)
     # sube hacia el precio: el aire se tensa
     VP, VM = ESC["vela"]["precio"], ESC["vela"]["mes"]
     a, b = max(T.adiccion - 0.35, VP - 1.4), VP

@@ -55,8 +55,9 @@ export function makeRotulos(h) {
   // ---------------------------------------------------------------- 2 · LEÍDO 12 VECES, colgado del libro · EN EL AGUA · 0, junto a la punta del pie
   function cuentas(t) {
     { const t1 = T.pero + 0.36, a = win(t, TB.veces, t1, 0.05, 0.12), q = a > 0.005 && ancla('elLibro', t); if (q) { const px = 92, s = 'LEÍDO 12 VECES', w = anchoC(s, px), m = ppm('elLibro', t); capsula(cl(q.x - 0.10 * m, 44 + w / 2, XD - w / 2), q.y + 0.46 * m, s, { a, px, col: ORO, lleno: true, alto: 1.26, e: golpe(t, TB.veces) * (1 + toque(t, T.memoria + 0.25, 0.06)), pico: { x: Math.min(q.x, 900), y: q.y + 0.17 * m, base: 24 } }); } }
-    const t1 = TB.agacha + 0.10, a = win(t, TB.cero, t1, 0.05, 0.12), q = a > 0.005 && ancla('elPie', t); if (!q) return; const px = 96, s = 'EN EL AGUA · 0', w = anchoC(s, px), m = ppm('elPie', t), x = Math.min(q.x + 0.20 * m + w / 2, XD - w / 2);
-    capsula(x, cl(q.y + 0.10 * m, 480, 1560), s, { a, px, col: ROJO, lleno: true, tinta: '#fff', alto: 1.26, e: golpe(t, TB.cero) * (1 + toque(t, TB.toca + 0.05, 0.10)), pico: x - w / 2 > q.x + 30 ? { x: q.x + 0.05 * m, y: q.y + 0.02 * m, lado: 'x', base: 22 } : null });
+    // el contador espera en el agua, justo debajo de donde va a tocar el dedo
+    const t1 = TB.agacha + 0.10, a = win(t, TB.cero, t1, 0.05, 0.12), v = a > 0.005 && P('elPie', t); if (!v) return; v.x = h.SIT.EL.borde.x - 0.15; v.y = 0; v.z = 0.30; const q = en(v); if (!q) return; const px = 100, s = 'EN EL AGUA · 0', w = anchoC(s, px), y = cl(q.y + 300, 1290, 1560);
+    capsula(Math.min(q.x + 20, XD - w / 2), y, s, { a, px, col: ROJO, lleno: true, tinta: '#fff', alto: 1.26, e: golpe(t, TB.cero) * (1 + toque(t, TB.toca + 0.05, 0.10)), pico: y - q.y > 200 ? { x: q.x, y: y - px * 0.63 - 44, base: 26 } : null });
   }
   // ---------------------------------------------------------------- 3 · LEER ≠ NADAR: la placa grande, abajo, en el agua
   function placa(t) {
@@ -67,7 +68,7 @@ export function makeRotulos(h) {
   }
   // ---------------------------------------------------------------- 4 · ¿Y TÚ? · DESDE LA ORILLA
   function ytu(t) {
-    { const a = win(t, TB.letras, TB.vuela4 + 0.16, 0.04, 0.12), q = a > 0.005 && ancla('hombre', t), px = 256, w = ancho('¿Y TÚ?', px); if (q) letras('¿Y TÚ?', cl(q.x + 100 + w / 2, 60 + w / 2, XD - w / 2), 1490, px, NARANJA, a, golpe(t, TB.letras, 0.24, 1.5)); }      // al lado de su cara, nunca encima
+    { const a = win(t, TB.letras, TB.vuela4 + 0.28, 0.04, 0.12), q = a > 0.005 && ancla('hombre', t), px = 256, w = ancho('¿Y TÚ?', px); if (q) letras('¿Y TÚ?', cl(q.x + 100 + w / 2, 60 + w / 2, XD - w / 2), 1490, px, NARANJA, a, golpe(t, TB.letras, 0.24, 1.5)); }      // al lado de su cara, nunca encima
     const a = win(t, TB.orilla, TB.lanza - 0.10, 0.05, 0.14); if (a <= 0.005) return; const px = 104, s = 'DESDE LA ORILLA', w = anchoC(s, px); capsula(Math.max(44 + w / 2, 372), 1556, s, { a, px, col: ORO, lleno: true, alto: 1.24, e: golpe(t, TB.orilla) * (1 + toque(t, T.orilla, 0.06)) });
   }
   // ---------------------------------------------------------------- 6 y 7 · las chapitas de los que nadan: TÚ y RIVAL 1…5, cada una por delante de su cabeza · y las tres boyas ✓, según las pasa

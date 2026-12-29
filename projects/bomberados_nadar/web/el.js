@@ -73,7 +73,7 @@ export async function makeEl(THREE, R, ctx) {
   const enAro = (t, an, ab = 0.62) => (PP, s) => { const g = s === 'L' ? 1 : -1, a = Math.PI / 2 - g * (Math.PI / 2 - an), d = donde(t), n = V(...d.n), u = V(...d.u).addScaledVector(n, -V(...d.u).dot(n)).normalize(), x = V(0, 0, 0).crossVectors(u, n), rad = x.clone().multiplyScalar(Math.cos(a)).addScaledVector(u, Math.sin(a)), tan = n.clone(), o = aroB(t, a, ARO.r + ARO.g * 0.86); H.en({ c: o.addScaledVector(dirB(n), -0.012), dir: dirB(tan.clone().multiplyScalar(0.85).addScaledVector(rad, 0.22)), pal: dirB(rad.clone().negate()), codo: V(0.9 * g, -0.75, -0.2), puno: 0.52, tope: 1.0, pul: 0.35, hombro: [0, -0.16 * ab, 0.05] })(PP, s); };
   function reto(q) {
     const ti = TB.libro, an = sm(ti - 0.16, ti + 0.02, q), la = sm(ti + 0.02, ti + 0.12, q), ba = sm(ti + 0.12, TB.coge - 0.02, q), res = pico(q, TB.coge, 0.30), nos = sm(TB.lanza - 0.5, TB.lanza - 0.2, q), al = Math.min(1, ba);
-    const Bk = { c: V(0.33, 1.20, 0.36).lerp(V(0.36, 1.62, 0.10), an).lerp(V(0.30, 1.98, -0.06), la), y: V(0.1, 1, mx(-0.45, -0.9, an)), z: V(0.15, 0.1, 1) };
+    const Bk = { c: V(0.50, 1.24, 0.23).lerp(V(0.40, 1.62, 0.10), an).lerp(V(0.30, 1.98, -0.06), la), y: V(0.16, 1, mx(-0.45, -0.9, an)), z: V(0.30, 0.1, 1) };
     return { x: bC.x, z: bC.z - 0.045 * res, yaw: bC.yaw, suelo: PISO, y: yCad - 0.045 - 0.035 * res, pel: [0.04 - 0.05 * res, 0, 0], tro: [0.10 - 0.10 * la * (1 - ba) - 0.10 * res, 0.16 * an * (1 - ba), 0], cab: [0, 0, 0], mx: [{ mira: [[0, V(bC.x - 0.4, 1.4, bC.z + 1.2)]] }, { mira: q < TB.coge ? [[0, dron(q)]] : [[0, dron(q)], [TB.coge - 0.02, V(...donde(q).p), 0.16], [TB.coge + 0.13, dron(q), 0.16]] }, nos],
       pies: { L: C.pie(bC, 0.140, 0.12, 0.22), R: C.pie(bC, -0.150, -0.10, -0.24) }, rods: [], L: [[1, coge(() => Bk)], [al, enAro(Math.max(q, TB.coge), 0.05)]], R: [[1, C.cuelga(0.05, 0.22, 0.5)], [sm(TB.lanza + 0.12, TB.coge - 0.05, q), enAro(Math.max(q, TB.coge), 0.05)]] };
   }
@@ -151,7 +151,7 @@ export async function makeEl(THREE, R, ctx) {
   function sueltos(t) { FL.forEach((m, i) => { const t0 = TB.agua + 0.62 + 0.16 * i, v = t > TB.agua + 0.3 && t < TB.cambio; m.visible = v; if (!v) return; const k = t - t0, x = [-1.15, -1.72][i] - 0.05 * Math.max(0, k), z = [-0.78, -0.92][i] + 0.045 * Math.max(0, k), y = S.ola(x, z, t) + (k < 0 ? -0.35 * cl(-k / 0.3) : 0.10 * Math.exp(-k / 0.30) * Math.sin(k * 15)) + 0.012; m.position.set(x, y, z); m.rotation.set(Math.PI / 2 + 0.10 * Math.sin(t * 2 + i), 0, [0.7, -0.5][i] + 0.10 * Math.sin(t * 1.3 + i * 2)); }); }
 
   function set(t, cam) {
-    const q = S.cuento(t), dentro = q === null; for (const m of MAN) m.visible = !dentro || t < TB.agua + 0.12; TRAJE.U.uMoja.value = CHA.U.uMoja.value = dentro ? 1 : 0;
+    const q = S.cuento(t), dentro = q === null; for (const m of MAN) m.visible = !dentro || t < TB.agua + 0.12; TRAJE.U.uMoja.value = CHA.U.uMoja.value = dentro ? 1 : 0; CHA.U.uPecho.value = q !== null && q < TB.vuela4 + 0.55 ? 1 - sm(TB.ensena - 0.34, TB.ensena - 0.26, q) : 1;      // agachado, la página taparía media palabra: el rótulo del pecho se quita cuando el libro lo cubre entero y vuelve cuando no se le ve
     actua(t); libro(t); gesto(t); sueltos(t);
     const px = 960 / (Math.max(0.5, cam.position.distanceTo(deB(ojosB()))) * Math.tan(cam.fov * GR / 2)); CARA.fino(px > 230);
   }

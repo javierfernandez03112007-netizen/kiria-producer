@@ -47,7 +47,7 @@ export async function makeAhogado(THREE, R, ctx) {
     return { x: h.x, z: h.z, yaw, suelo: w - HUNDE + sube(t) + 0.10 * ab, y: YH, pel: [0.02 - 0.06 * l - g[1] * 0.5, 0, 0.06 * pat], tro: [-0.06 * l + 0.10 * ab - 0.30 * ab * sm(TB.op[1] - 0.2, TB.op[1] + 0.5, t), 0.16 * Math.sin(TAU * f * 0.5) * l, 0.10 * Math.sin(TAU * f * 0.5 + 0.3) * l], cab: lib.cab,
       mx: pi > 0.001 ? [lib, { mira: [[0, DEDO(t).add(V(-0.02, 0.05, 0.24))]] }, pi * 0.95] : en > 0.001 ? [lib, { mira: [[0, el]] }, en] : nos > 0.001 ? [lib, { mira: [[0, dh]] }, nos * 0.95] : null,
       pies: { L: { ...C.pie(b, 0.13, 0.10 * pat, 0.2), th: -0.6, alza: 0.16 + 0.10 * pat }, R: { ...C.pie(b, -0.13, -0.10 * pat, -0.2), th: -0.6, alza: 0.16 - 0.10 * pat } }, rods: [],
-      L: [[1, rema(t)], [l * (1 - pi), manotea(f, l)], [pi, recoge(t)], [ti, tiende(t)], [ab, abraza(t)]], R: [[1, rema(t)], [l, manotea(f + 0.5, l)], [ti, tiende(t)], [ab, abraza(t)]] };
+      L: [[1, rema(t)], [l * (1 - pi), manotea(f, l)], [pi, recoge(t)], [ti, tiende(t)], [ab, abraza(t)]], R: [[1, rema(t)], [l * (1 - pi), manotea(f + 0.5, l)], [ti, tiende(t)], [ab, abraza(t)]] };
   }
   function gesto(t) {
     const l = lucha(t), f = fase(t), q = S.cuento(t), tr = q !== null && t < TB.cambio ? sm(TB.para - 0.05, TB.para + 0.3, q) * (1 - sm(TB.vuela4, TB.vuela4 + 0.4, q)) : 0, ok = t < TB.cambio ? sm(TB.llega + 0.1, TB.llega + 0.6, t) : 0, so = t < TB.cambio ? sm(TB.op[1], TB.comenta, t) : 0, gr = 0.5 + 0.5 * Math.sin(TAU * f + 0.6);

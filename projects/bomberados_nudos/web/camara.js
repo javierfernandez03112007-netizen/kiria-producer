@@ -6,12 +6,17 @@ export function foco(p, q, px, py, fov, M = 40) {
   const th = Math.asin(Math.max(-1, Math.min(1, N * Math.sin(el) / R))) - Math.atan(ny), ps = az - Math.atan2(nx, Math.cos(th) - ny * Math.sin(th));
   return [p[0] + M * Math.sin(ps) * Math.cos(th), p[1] + M * Math.sin(th), p[2] - M * Math.cos(ps) * Math.cos(th)];
 }
+// MIRANDO CASI A PLOMO (la bajada): aquí «arriba» en la imagen es −X (a lo largo de la pared) y no Y; el dron se ladea lo justo (giro, en grados) para que la pared quede a la derecha y el valle a la izquierda. → [acimut, altura, giro]
+export function plomo(p, q, px, py, fov) {
+  const n = v => { const l = Math.hypot(...v); return v.map(a => a / l); }, x = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]], d = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2], sin = (u, f) => n(u.map((c, i) => c - d(u, f) * f[i])), nx = (px - 540) / F(fov), ny = (960 - py) / F(fov), N = Math.hypot(1, nx, ny), h = n([q[0] - p[0], q[1] - p[1], q[2] - p[2]]);
+  let f = h, U, D; for (let i = 0; i < 40; i++) { U = sin([-1, 0, 0], f); D = x(f, U); f = n(h.map((c, j) => c * N - D[j] * nx - U[j] * ny)); } U = sin([-1, 0, 0], f); const U0 = sin([0, 1, 0], f), D0 = x(f, U0); return [Math.atan2(f[0], -f[2]) * 180 / Math.PI, Math.asin(f[1]) * 180 / Math.PI, Math.atan2(-d(U, D0), d(U, U0)) * 180 / Math.PI];
+}
 // a dónde mira el dron: acimut (0 = −Z, −90 = −X) y altura, en grados
 export function rumbo(p, az, el, M = 40) { const a = az * Math.PI / 180, e = el * Math.PI / 180; return [p[0] + M * Math.sin(a) * Math.cos(e), p[1] + M * Math.sin(e), p[2] - M * Math.cos(a) * Math.cos(e)]; }
 // lo que se interpola es el rumbo y la altura de la mirada (en grados), no un punto lejano: mirando casi a plomo, un punto lejano le daba la vuelta a la imagen
 const aRumbo = (p, f) => { const x = f[0] - p[0], y = f[1] - p[1], z = f[2] - p[2]; return [Math.atan2(x, -z) * 180 / Math.PI, Math.atan2(y, Math.hypot(x, z)) * 180 / Math.PI]; };
 export function keysCamara(T, TB, S, V) {
-  const K = [], pon = (t, p, f, fov, calma) => { const [az, el] = aRumbo(p, f); K.push([t, V(...p), V(az, el, 0), fov, calma]); }, r = (t, p, fov, az, el, calma = 1) => K.push([t, V(...p), V(az, el, 0), fov, calma]), k = (t, p, fov, q, px, py, calma = 1) => pon(t, p, foco(p, q, px, py, fov), fov, calma), m = (t, p, fov, q, calma = 1) => k(t, p, fov, q, 540, 960, calma);      // m: mira a un punto
+  const K = [], pon = (t, p, f, fov, calma) => { const [az, el] = aRumbo(p, f); K.push([t, V(...p), V(az, el, 0), fov, calma]); }, r = (t, p, fov, az, el, calma = 1) => K.push([t, V(...p), V(az, el, 0), fov, calma]), k = (t, p, fov, q, px, py, calma = 1) => pon(t, p, foco(p, q, px, py, fov), fov, calma), m = (t, p, fov, q, calma = 1) => k(t, p, fov, q, 540, 960, calma), ab = (t, p, fov, q, px, py, calma = 1) => { const [az, el, gi] = plomo(p, q, px, py, fov); K.push([t, V(...p), V(az, el, gi), fov, calma]); };      // m: mira a un punto · ab: hacia abajo
   const PE = [0.214, 0.303, -0.081], SG = [1.50, 0.03, -0.35], PT = [1.027, 0.01, -0.15], LO = [LONA.s, -(LONA.d0 + LONA.d1) / 2, 0.5], HC = FORMAS.p, BD = [1.74, -24.56, 0.85], HE = [0.99, -24.46, 0.98];      // BD: la bota derecha, sacada hacia el dron
   // 1 · él, los cordones y la punta suelta
   m(0, [2.95, 1.24, -0.14], 53, [0.35, 0.19, 0.04]);
@@ -35,9 +40,9 @@ export function keysCamara(T, TB, S, V) {
   k(TB.c1 + 0.02, [2.40, 0.90, -0.70], 47, HC, 335, 840);
   m(TB.clac - 0.08, [2.12, 0.74, -0.80], 47, [1.42, 0.08, -0.33]);
   // 5 · por encima del borde y CUERDA ABAJO, con él a la vista desde el primer instante: diminuto en la otra punta, y crece. Se mira hacia −X y casi a plomo: la pared a la derecha y el fondo del valle a la izquierda
-  m(TB.asoma + 0.16, [2.52, 1.02, -0.36], 54, [1.12, -0.95, 0.06]);
-  k(TB.asoma + 0.52, [1.92, 0.62, 0.62], 60, HE, 520, 1230);
-  { const d = TB.llega - TB.asoma - 0.52, a = TB.asoma + 0.52; k(a + 0.36 * d, [1.66, -5.8, 0.66], 60, HE, 520, 1230); k(a + 0.66 * d, [2.02, -15.2, 0.72], 57, HE, 530, 1190); k(a + 0.86 * d, [2.76, -21.8, 0.58], 53, HE, 540, 1090); }
+  m(TB.asoma + 0.16, [2.66, 1.02, -0.20], 54, [1.14, -1.05, 0.10]);
+  ab(TB.asoma + 0.52, [2.30, 0.62, 0.52], 60, HE, 700, 1230);
+  { const d = TB.llega - TB.asoma - 0.52, a = TB.asoma + 0.52; ab(a + 0.36 * d, [2.20, -5.8, 0.52], 60, HE, 700, 1230); ab(a + 0.66 * d, [2.30, -15.2, 0.55], 57, HE, 670, 1190); k(a + 0.87 * d, [2.80, -21.8, 0.55], 53, HE, 580, 1090); }
   k(TB.llega + 0.10, [3.28, -24.02, 0.44], 50, HE, 540, 960);
   // 6 · dos cuerdas unidas · el rollo, bien atado (la pared a la derecha, el valle a la izquierda)
   k(TB.une + 0.05, [2.02, -23.16, 0.33], 46, UNION, 610, 800);
@@ -48,15 +53,16 @@ export function keysCamara(T, TB, S, V) {
   k(TB.preg, [2.82, -24.04, 0.53], 50, BD, 545, 1060);
   k(TB.preg + 0.52, [2.90, -24.00, 0.60], 50, BD, 545, 1075);
   m(TB.comenta, [3.50, -24.0, 2.5], 53, [0.95, -24.45, 0.85]);
-  m(TB.tira - 0.16, [2.55, -24.7, 8.4], 58, [-1.6, -24.9, 0.6]);
+  k(TB.tira - 0.16, [2.70, -24.5, 6.6], 57, HE, 700, 940);
+  k(TB.tira + 0.07, [1.50, -25.0, 11.4], 62, HE, 885, 820);      // el tirón, a la vista
   // 8 · tira, y cae la oferta: entera a lo ancho desde el primer instante
-  m(TB.cae8, [0.35, -25.6, 14.4], 62, [-4.2, -26.0, 0.5]);
+  m(TB.cae8 + 0.08, [0.10, -25.7, 15.6], 65, [-3.85, -26.1, 0.5]);
   m(TB.cae8 + 0.48, [-1.9, -26.9, 17.2], 60, [-4.1, -27.3, 0.5]);
   m(TB.linea2, [-3.6, -29.2, 18.6], 57, [-4.0, -29.4, 0.5]);
   k(TB.precio + 0.1, [-4.0, -29.95, 18.8], 56, LO, 512, 985);
   k(TB.vuelve - 0.05, [-3.9, -29.8, 18.5], 56, LO, 512, 985);
-  // 9 · arriba otra vez, siguiendo la cuerda, y pegado a la pared: el valle entero; por el camino (en lo alto de la pared, donde no se ve ni su sitio de abajo ni el de arriba) vuelve todo a como estaba
-  { const d = T.end - TB.vuelve; m(TB.vuelve + 0.11 * d, [0.2, -28.9, 15.2], 56, [-4.6, -29.2, 0.5]); m(TB.vuelve + 0.20 * d, [3.6, -26.6, 9.6], 56, [-5.2, -27.8, 0.8]); m(TB.vuelve + 0.295 * d, [5.0, -22.2, 4.6], 56, [-8, -22.8, 2.6]); m(TB.vuelve + 0.375 * d, [4.75, -16.2, 2.5], 56, [-8, -16.6, 4.0]); m(TB.cambio, [4.35, -11.0, 1.7], 56, [-6, -11.4, 3.5]); m(TB.vuelve + 0.62 * d, [3.85, -5.0, 1.15], 56, [-4, -4.4, 2.1]); m(TB.vuelve + 0.80 * d, [3.35, -0.2, 0.62], 55, [0.2, -0.30, 0.25]); }
+  // 9 · da la vuelta a la oferta hasta ponerse a lo largo de la pared (la lona, él y su cuerda a la derecha; el valle, a la izquierda) y sube SIGUIENDO LA CUERDA; ya arriba la deja a la derecha, y ahí, donde no se ve ni su sitio de abajo ni el de arriba, vuelve todo a como estaba
+  { const v = f => TB.vuelve + f * (T.end - TB.vuelve), CU = (y, z) => [1.03, y, z]; m(v(0.11), [1.2, -28.8, 16.2], 56, [-3.7, -29.2, 0.5]); m(v(0.20), [5.6, -26.9, 10.8], 56, [-2.6, -27.2, 0.6]); m(v(0.295), [7.3, -22.6, 4.9], 56, [-1.2, -22.6, 1.3]); k(v(0.375), [6.9, -16.8, 2.3], 56, CU(-16.8, 0.65), 790, 960); k(v(0.46), [6.1, -11.6, 1.45], 56, CU(-11.6, 0.45), 940, 960); m(TB.cambio, [5.3, -8.2, 1.2], 56, [-6, -8.0, 4.0]); m(v(0.64), [4.2, -4.4, 1.05], 56, [-4, -3.9, 2.0]); m(v(0.80), [3.35, -0.2, 0.62], 55, [0.2, -0.30, 0.25]); }
   // ------------------------------------------------ el bucle: la última clave, antes del 0; y las dos primeras, después del final
   K.sort((a, b) => a[0] - b[0]); const n = K.length, u = K[n - 1], c = q => q.slice(); K.unshift([u[0] - T.end, u[1], u[2], u[3], u[4]]); K.push(Object.assign(c(K[1]), { 0: K[1][0] + T.end }), Object.assign(c(K[2]), { 0: K[2][0] + T.end })); return K;
 }
@@ -64,5 +70,5 @@ export function toma(K, t) {
   let i = 0; while (i < K.length - 2 && t >= K[i + 1][0]) i++; const a = K[i], b = K[i + 1], p = K[Math.max(0, i - 1)], q = K[Math.min(K.length - 1, i + 2)], h = b[0] - a[0], u = Math.max(0, Math.min(1, (t - a[0]) / h));
   const h00 = 2 * u ** 3 - 3 * u * u + 1, h10 = u ** 3 - 2 * u * u + u, h01 = -2 * u ** 3 + 3 * u * u, h11 = u ** 3 - u * u;
   const tg = (A, B, C, f, cal) => { const d1 = (B[0] - A[0]) || 1, d2 = (C[0] - B[0]) || 1, v1 = (f(B) - f(A)) / d1, v2 = (f(C) - f(B)) / d2; return cal * (v1 * d2 + v2 * d1) / (d1 + d2); }, e = f => h00 * f(a) + h10 * h * tg(p, a, b, f, a[4]) + h01 * f(b) + h11 * h * tg(a, b, q, f, b[4]);
-  const P = ['x', 'y', 'z'].map(c => e(k => k[1][c])); return { p: P, f: rumbo(P, e(k => k[2].x), Math.max(-86, e(k => k[2].y))), fov: e(k => k[3]) };
+  const P = ['x', 'y', 'z'].map(c => e(k => k[1][c])); return { p: P, f: rumbo(P, e(k => k[2].x), Math.max(-86, e(k => k[2].y))), fov: e(k => k[3]), giro: e(k => k[2].z) };
 }
