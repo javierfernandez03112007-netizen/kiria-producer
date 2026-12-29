@@ -39,7 +39,7 @@ def _cede(z, otro): return 1 - _sm(.03, .10, (z - otro) / np.maximum(otro, .05))
 
 
 class Toma:
-    def __init__(s, F, radio=2): s.radio = radio; s.F = dict(F); s.L = sorted(s.F); s._m = {}; s._s = {}
+    def __init__(s, F, radio=2): s.radio = radio; s.F = dict(F); s.L = sorted(s.F); s._m = {}; s._s = {}; s.recorta = True
     def abre(s, f):
         if f not in s._m:
             if len(s._m) > 7: s._m.pop(next(iter(s._m)))
@@ -95,8 +95,14 @@ class Toma:
         """Fotograma terminado (luz lineal RGB) con el desenfoque de una cámara: la imagen ya limpia del instante t se lleva a varios momentos mientras el obturador está abierto, y se hace la media."""
         E, v, z = s.foto(t, 2, True); m = np.hypot(v[0], v[1]); largo, chico = (float(q) * obturador for q in np.percentile(m, (99.7, 99.975))); K = int(min(tope, max(1, np.ceil(largo / paso)))); K = max(K, int(min(tope_chico, np.ceil(chico / (3 * paso)))))          # chico: bolitas y virutas que van muy deprisa (con pocos instantes dejan una línea de puntos)
         if K == 1: return lineal(E)
+        h, w = m.shape; q = cv2.blur(E, (5, 5)); q = np.abs(q - np.median(q[::16, ::16].reshape(-1, 3), 0)).max(-1) > .006; ys, xs = np.flatnonzero(q.any(1)), np.flatnonzero(q.any(0))          # fondo liso: moverlo no cambia nada, así que solo se trabaja en el rectángulo donde hay algo
+        if s.recorta and len(ys) and (ys[-1] - ys[0]) * (xs[-1] - xs[0]) < .8 * h * w:
+            g = int(m.max() * obturador / 2) + 14; a, b, c, d = max(0, ys[0] - g), min(h, ys[-1] + g + 1), max(0, xs[0] - g), min(w, xs[-1] + g + 1); T = lineal(E)
+            if (b - a) * (d - c) < .85 * h * w: T[a:b, c:d] = s._mueve(E[a:b, c:d], v[:, a:b, c:d], z[a:b, c:d], m[a:b, c:d], K, max(largo, chico), obturador, paso); return T
+        return s._mueve(E, v, z, m, K, max(largo, chico), obturador, paso)
+    def _mueve(s, E, v, z, m, K, largo, obturador, paso):
         h, w = m.shape; X = 0; E, z = np.ascontiguousarray(E, np.float32), np.ascontiguousarray(z, np.float32); v = np.ascontiguousarray(v, np.float32); bx, by, zb = (np.empty((h, w), np.float32) for _ in range(3)); ok = np.empty((h, w), np.uint8); c = np.empty_like(E)
-        largo = max(largo, chico); une = largo / K > paso * .55; vv = np.ascontiguousarray(np.stack([v[0] * m, v[1] * m, m], -1), np.float32); q = np.empty_like(vv); Q = 0
+        une = largo / K > paso * .55; vv = np.ascontiguousarray(np.stack([v[0] * m, v[1] * m, m], -1), np.float32); q = np.empty_like(vv); Q = 0
         for k in range(K):
             D = v * np.float32(obturador * ((k + .5) / K - .5))
             if K % 2 and k == K // 2: X = X + lineal(E); Q = Q + vv; continue
