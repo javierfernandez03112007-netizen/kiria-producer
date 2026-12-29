@@ -61,6 +61,9 @@ Reglas que ha costado descubrir:
   aros y bordes brillantes que giran, un chorro, y lo que cambia de velocidad entre dos dibujados. Eso se dibuja de verdad, sin más; pasar el buscador ANTES del montaje final. No mandarlo a `head` (se corta antes de escribir la hoja).
 - **Cambiar unos pocos fotogramas de un vídeo ya montado:** dibujarlos (línea nueva al principio de `out/pel/cola.txt` y `cola.py`) y `compose_despiece.py --parche`: rehace solo los que dependen de dibujos más nuevos que su parte y une.
 - **Repasar la lógica de lo que se ve, no solo el dibujo:** tras cambiar la batería, el móvil decía «100 %» y el iconito de la esquina seguía en rojo. Mirar a tamaño real los rótulos, relojes e iconos de cada pantalla.
+- **Lo que se funde o se vuelve transparente (29-12):** dibujar TODOS los fotogramas de ese tramo. Con vecinos que ven distancias distintas en el mismo sitio, cada píxel elige a uno y salen motitas (la carcasa blanca que se vuelve cristal).
+- **Bolitas y virutas muy rápidas:** ya no dejan una línea de puntos: `final()` mide también lo pequeño (`tope_chico`) y usa más instantes solo entonces. Y con fondo liso solo trabaja en el rectángulo donde hay algo (25 % menos de tiempo, misma imagen).
+- **Orillas del dibujo:** el quitagranos deja el borde del cuadro un pelo más oscuro; si luego se desplaza o se reduce la imagen, se ven barras. `foto()` tira los 5 píxeles de fuera antes de revelar.
 - **Vista rápida:** un `.pel` ya trae el color; reducirlo y revelarlo tarda 0,2 s. Hoja de 24 fotogramas por escena antes de montar.
 - **Qué dibujar de más** (`pide()` del piloto): con hueco de 4, todo lo que falle; con hueco de 2, solo lo que va deprisa. Una luz que se enciende no hace falta: queda a medio encender un fotograma, que es natural.
 
