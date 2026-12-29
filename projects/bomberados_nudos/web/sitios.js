@@ -46,9 +46,11 @@ export const MOSQ = { esc: 1.15, largo: 0.108, gaza: 0.155 };                   
 export const CAE = { x: 1.02, z: 0 };                                                               // por dónde cae la cuerda (y por dónde baja luego, tensa)
 export const PALMO = [1.045, -0.165];                                                               // dónde la clava el guante: a un palmo del vacío
 export const PT = [1.0270, 0.0082, -0.150];                                                        // la punta, clavada (sale de hornea_cuerda.mjs: si cambia, lo avisa cuerda.js)
-export const FORMAS = { p: [1.55, 0.90, -0.08], yaw: 84 };                                            // el «escaparate» de las tres formas: el centro entre sus dos manos, y hacia dónde miran (el dron)
+export const FORMAS = { p: [1.20, 0.88, -0.345], yaw: 126 };                                            // el «escaparate» de las tres formas: el centro entre sus dos manos, y hacia dónde miran (el dron)
 // ------------------------------------------------------------------ LA VETERANA
-export const VETERANA = { lejos: { x: -7.2, z: -3.9, yaw: 172 }, clava: { x: 0.58, z: -0.80, yaw: 58 }, formas: { x: 1.08, z: -0.50, yaw: 74 } };
+export const VETERANA = { lejos: { x: -7.2, z: -3.9, yaw: 172 }, clava: { x: 0.99, z: -0.72, yaw: 4 }, formas: { x: 0.985, z: -0.64, yaw: 42 } };      // raíz y rumbo: junto al pretil del lago · de rodillas, estirada hacia la punta · de rodillas, enseñando la cuerda
 // ------------------------------------------------------------------ ABAJO, en la pared: él, descolgado, la cuerda azul y la naranja unidas, el rollo y la lona
-export const COLGADO = { s: 1.02, d: 25.0, e: 0.60 };                                               // s, profundidad y separación de su cadera a la pared
-export const LONA = { s: -10.4, d0: 22.0, d1: 45.0, ancho: 20.6, e: 0.34 };                         // centro, profundidad de arriba y de abajo desenrollada, ancho
+export const COLGADO = { s: 1.03, d: 24.95, e: 0.74, yaw: 150, anilla: [1.06, -24.62, 0.66] };        // su cadera: s, profundidad y separación de la pared; hacia dónde mira (180 = la pared); y por dónde le llega la cuerda (aprox.; la de verdad la da novato.anilla())
+export const LONA = { s: -9.95, d0: 23.75, d1: 49.35, ancho: 20.6, e: 0.10, r: 0.42 };              // centro, profundidad del borde de arriba y del de abajo (desenrollada), ancho, separación de la pared y radio del rollo
+export const UNION = [0.17, -23.18, 0.075];                                                         // el nudo que une la cuerda naranja y la azul
+export const CABO = [0.44, -24.36, 0.94];                                                           // el cabo del nudo del rollo: de aquí tira él

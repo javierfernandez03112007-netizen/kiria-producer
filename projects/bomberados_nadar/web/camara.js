@@ -12,9 +12,9 @@ export function keysCamara(T, TB, S, V) {
   const K = [], k = (t, p, fov, q, px, py, calma = 1) => K.push([t, V(...p), V(...foco(p, q, px, py, fov)), fov, calma]);      // calma < 1: por esa clave se pasa más despacio (así no se pasa de largo antes de salir disparado)
   const Y = PAN.y, CA = [EL.punta.x, Y + 1.60, EL.punta.z + 0.06], PIE = [EL.borde.x - 0.02, 0.20, EL.borde.z + 0.42], MO = [MOVIL.x, MOVIL.y, MOVIL.z], VE = [VELA.x, VELA.y0 + 5.1, VELA.z], FI = HOMBRE.fin;
   // 1 · el que se ahoga, delante; ÉL, detrás, leyendo tan tranquilo: el dron se les va acercando
-  k(0, [0.10, 1.30, 5.95], 36, CA, 700, 560);
-  k(T.bombero, [0.14, 1.36, 5.66], 36, CA, 692, 575);
-  k(TB.pasa + 0.35, [0.22, 1.56, 5.02], 36, CA, 672, 606);
+  k(0, [1.18, 1.15, 7.40], 25.2, CA, 700, 505, 0.1);                                               // desde lejos y con un objetivo largo: ÉL y el que se ahoga, los dos grandes
+  k(T.bombero, [1.08, 1.24, 6.55], 26.8, CA, 694, 525);
+  k(TB.pasa + 0.35, [0.86, 1.44, 5.50], 29.4, CA, 672, 565);
   // 2 · se lo sabe de memoria: su cara, recitando… y baja al pie
   k(T.libro, [0.52, 2.02, 3.32], 36, CA, 612, 650);
   k(T.pero, [0.74, 1.94, 3.12], 36, CA, 604, 660);

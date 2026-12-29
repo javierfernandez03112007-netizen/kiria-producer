@@ -15,7 +15,7 @@ const TAU = Math.PI * 2, PISO = 0.5, frac = x => x - Math.floor(x), on = (t, s, 
 export async function makeEl(THREE, R, ctx) {
   const { S, SIT, KEYS } = ctx, TB = S.TB, E = SIT.EL, G = new THREE.Group(); G.name = 'el';
   await R.cargarCuerpos(['hombre']); const C = makeCuerpo(THREE, R), { V } = C, P = R.bombero({ visera: false, era: false, bandas: false, cuerpo: 'hombre', piel: 0xb98068 }); G.add(P.G);
-  const TRAJE = cuerpoNeopreno(THREE, P, { color: 0x1b1e24, panel: 0xb3201a, piel: 0xbb8263, capucha: true, tapado: (x, y, z, r) => r === 2 && enChaleco(x, y, z) > 0.035 });
+  const TRAJE = cuerpoNeopreno(THREE, P, { color: 0x1b1e24, panel: 0xa81c14, piel: 0xbb8263, capucha: true, torso: false, manga: 0, fino: 1, tapado: (x, y, z, r) => r === 2 && enChaleco(x, y, z) > 0.040 });
   const CARA = await makeCara(THREE, P, { tizne: 0, sudor: 0.10, piel: 0xc08a68, luz: 0.34, barba: 0.32, arrugas: 0.35 }), sonrie = makeSonrisa(THREE, P, CARA); CARA.mats.verdugo.color.set(0x15181c); CARA.mats.cordon.color.set(0x101215);
   const CHA = chaleco(THREE, P, {}), CAS = casco(THREE, P, CARA, {}), MAN = manguitos(THREE, P); void CAS;
   const H = makeManos(THREE, C, P), N = makeNado(THREE, C, H, P), L = makeLibro(THREE), donde = camino(S, SIT, KEYS); G.add(L.G);
@@ -24,35 +24,39 @@ export async function makeEl(THREE, R, ctx) {
   const dron = t => { const q = toma(KEYS, t).p; return V(...q); }, sit = o => ({ x: o.x, z: o.z, yaw: o.yaw * GR }), bP = sit(E.punta), bB = sit(E.borde), bA = sit(E.agacha), bC = sit(E.coge), bS = sit(E.salta);
 
   // ================================================================ EL LIBRO en su mano izquierda: la palma, en el canto de abajo del lomo; los dedos, por detrás de las tapas; el pulgar, por delante de las hojas
-  const AG = -LIBRO.h / 2 - 0.004;
+  // la mano, por debajo: el canto apoyado en la palma, los cuatro dedos por detrás de las tapas (doblados: las yemas aprietan el lomo) y el pulgar, por delante, en el pliegue de las hojas
+  const AY = -LIBRO.h / 2 - 0.022, AZ = 0.017, IN = 30 * GR, cI = Math.cos(IN), sI = Math.sin(IN), LA2 = 0.20;
+  const ejesL = b => { const y = b.y.clone().normalize(), z = b.z.clone().addScaledVector(y, -b.z.dot(y)).normalize(); return [V(0, 0, 0).crossVectors(y, z), y, z]; };
   // de { c: centro del libro, y: hacia arriba, z: hacia fuera (las tapas) } (cuerpo) a lo que pide la mano
-  const coge = f => (PP, s) => { const b = f(PP), y = b.y.clone().normalize(), z = b.z.clone().addScaledVector(y, -b.z.dot(y)).normalize(); H.en({ c: b.c.clone().addScaledVector(y, AG).addScaledVector(z, 0.004), dir: y, pal: z.clone().negate(), codo: b.codo || V(0.75, -1, -0.2), puno: 0.13, tope: 1.15, pul: 0, hombro: b.hombro || [0, -0.10, 0] })(PP, s); H.pulgar(PP, s, b.c.clone().addScaledVector(y, AG + 0.060).addScaledVector(z, -0.030), 1, 3); };
-  const libroDe = () => { const q = P._qCuerpo('wrist.L'), m = H.M.L, y = m.d.clone().applyQuaternion(q), z = m.n.clone().applyQuaternion(q).negate(), c = H.centro('L').addScaledVector(y, -AG).addScaledVector(z, -0.004), x = V(0, 0, 0).crossVectors(y, z), Q = P.G.quaternion.clone(); return { p: deB(c), Q: Q.multiply(new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(x, y, z))) }; };
+  const coge = f => (PP, s) => { const b = f(PP), [x, y, z] = ejesL(b), dir = y.clone().multiplyScalar(cI).addScaledVector(z, sI).addScaledVector(x, -LA2).normalize(), pal = z.clone().multiplyScalar(-cI).addScaledVector(y, sI); H.en({ c: b.c.clone().addScaledVector(y, AY).addScaledVector(z, AZ), dir, pal, codo: b.codo || V(0.55, -1, -0.35), puno: 0.33, tope: 1.0, pul: 0, hombro: b.hombro || [0, -0.12, 0] })(PP, s); H.pulgar(PP, s, b.c.clone().addScaledVector(y, -LIBRO.h / 2 + 0.055).addScaledVector(z, -0.026).addScaledVector(x, 0.012), 1, 4); };
+  const qMl = (() => { const x = V(1, 0, 0), y = V(0, 1, 0), z = V(0, 0, 1), dir = y.clone().multiplyScalar(cI).addScaledVector(z, sI).addScaledVector(x, -LA2).normalize(), pal = z.clone().multiplyScalar(-cI).addScaledVector(y, sI); return H.qMano('L', dir, pal).invert(); })();      // de la muñeca al libro
+  const libroDe = () => { const q = P._qCuerpo('wrist.L').multiply(qMl), c = H.centro('L').addScaledVector(V(0, 1, 0).applyQuaternion(q), -AY).addScaledVector(V(0, 0, 1).applyQuaternion(q), -AZ); return { p: deB(c), Q: P.G.quaternion.clone().multiply(q) }; };
   // un punto del libro (en sus medidas: x hacia la izquierda del lector, y arriba, z hacia fuera) en el cuerpo, sabiendo dónde está el libro
   const enLibro = (b, x, y, z) => { const Y = b.y.clone().normalize(), Z = b.z.clone().addScaledVector(Y, -b.z.dot(Y)).normalize(), X = V(0, 0, 0).crossVectors(Y, Z); return b.c.clone().addScaledVector(X, x).addScaledVector(Y, y).addScaledVector(Z, z); };
 
   // ================================================================ 1 · LEE Y DA BRAZADAS (el cuento empieza antes de t = 0: el final del vídeo enlaza)
+  const SECO = 0.62, PL0 = { ...C.pie(bP, 0.098, 0.115, 0.22), ab: -0.09 }, PR0 = { ...C.pie(bP, -0.088, -0.055, -0.16), ab: -0.11 };                  // el peso, en la derecha; la izquierda, un poco delante y floja
   const PER = 1.62, F0 = 0.055, fase = q => F0 + q / PER;                                             // vueltas de brazo
-  const leeB = q => { const re = sm(TB.recita - 0.10, TB.recita + 0.55, q), v = 0.010 * Math.sin(q * 1.9); return { c: V(mx(0.468, 0.405, re), mx(1.385, 1.245, re) + v, mx(0.430, 0.42, re)), y: V(0.02, 1, mx(-0.20, -0.62, re)), z: V(0.12, 0.10, 1) }; };       // el libro: casi de pie, con las tapas hacia nosotros
+  const leeB = q => { const re = sm(TB.recita - 0.10, TB.recita + 0.55, q), v = 0.008 * Math.sin(q * 1.9); return { c: V(mx(0.445, 0.385, re), mx(1.345, 1.235, re) + v, mx(0.335, 0.36, re)), y: V(0.05, 1, mx(-0.16, -0.55, re)), z: V(0.16, 0.10, 1) }; };       // el libro: casi de pie, con las tapas hacia nosotros
   function lee(q) {
     const f = fase(q), c = Math.cos(TAU * (f - 0.05)), re = sm(TB.recita - 0.05, TB.recita + 0.6, q), B = leeB(q);
     const pp = sm(TB.pasa - 0.42, TB.pasa - 0.06, q) * (1 - sm(TB.pasa + 0.30, TB.pasa + 0.62, q)), kp = cl((q - TB.pasa) / 0.46);
     const pasa = [pp, H.en({ c: () => enLibro(B, mx(-0.205, 0.10, sm(0, 0.8, kp)), mx(-0.02, 0.03, kp), -0.045 - 0.16 * Math.sin(Math.PI * cl(kp * 1.05))), dir: (PP, s) => V(0.62, 0.42, 0.62), pal: (PP, s) => V(0.20, -0.45, 0.86), codo: V(-0.9, -0.7, -0.15), puno: 0.26, tope: 0.9, pul: 0.7, hombro: [0, -0.22, 0.02] })];
-    return { x: bP.x + 0.012 * c, z: bP.z, yaw: bP.yaw, suelo: PISO, y: yCad - 0.022 - 0.010 * (1 - c), pel: [0.10 - 0.04 * re, 0.05 * c, 0.02 * c], tro: [0.30 - 0.16 * re, 0.20 * c * (1 - pp), -0.055 * c], cab: [mx(-0.16, -0.30, re), mx(0.30, 0.10 + 0.05 * c, re) - 0.16 * c * (1 - pp) , 0.05 * re * Math.sin(q * 3.2)],
-      pies: { L: C.pie(bP, 0.135, 0.09, 0.26), R: C.pie(bP, -0.135, -0.10, -0.30) }, rods: [], L: [[1, coge(() => B)]], R: [[1, N.brazo(f)], pasa] };
+    return { x: bP.x - 0.030 + 0.012 * c, z: bP.z, yaw: bP.yaw, suelo: PISO, y: yCad + 0.004 - 0.006 * (1 - c), pel: [0.07 - 0.03 * re, 0.05 * c, -0.045 + 0.015 * c], tro: [0.24 - 0.12 * re, 0.20 * c * (1 - pp), 0.060 - 0.045 * c], cab: [mx(-0.02, -0.26, re), mx(0.46, 0.10 + 0.05 * c, re) - 0.16 * c * (1 - pp) , 0.05 * re * Math.sin(q * 3.2) - 0.05 * (1 - re)],
+      pies: { L: PL0, R: PR0 }, rods: [], L: [[1, coge(() => B)]], R: [[1, N.brazo(f, { seco: SECO })], pasa] };
   }
   // ================================================================ 2 · AL FILO: la punta del pie baja, toca… y la quita con un escalofrío
   const agua = t => S.ola(E.borde.x - 0.14, 0.30, t), pieA = { x: bB.x - 0.150, z: 0.150, yaw: bB.yaw - 0.05 };
   const plano = { L: C.pie(bB, 0.055, 0.005, 0.20), R0: C.pie(bB, -0.155, -0.16, -0.22) };
   function tantea(q) {
     const pas = cl((q - TB.borde) / 0.40), ba = sm(TB.baja - 0.02, TB.toca - 0.12, q), toca = sm(TB.toca - 0.16, TB.toca, q), qu = sm(TB.toca + 0.035, TB.toca + 0.20, q), vu = sm(TB.toca + 0.20, TB.toca + 0.46, q), ti = sm(TB.toca + 0.04, TB.toca + 0.12, q) * (1 - sm(TB.toca + 0.42, TB.toca + 0.62, q)), es = ti * 0.030 * Math.sin(q * TAU * 13);
-    const yA = mx(mx(PISO + 0.10, 0.115, ba), agua(q) - 0.022, toca), d = ba * (1 - qu), L0 = C.pie(bP, 0.135, 0.09, 0.26), R0 = C.pie(bP, -0.135, -0.10, -0.30), Lp = C.paso(L0, plano.L, pas, 0.05);
+    const yA = mx(mx(PISO + 0.10, 0.115, ba), agua(q) - 0.022, toca), d = ba * (1 - qu), L0 = PL0, R0 = PR0, Lp = C.paso(L0, plano.L, pas, 0.05);
     // el pie que tantea: por el aire, por delante del filo, con la punta estirada; y al quitarlo, rodilla arriba y atrás
     const vue = { x: mx(pieA.x, plano.R0.x, vu), z: mx(pieA.z + 0.01 * Math.sin(q * 5), plano.R0.z, vu), yaw: mx(pieA.yaw, plano.R0.yaw, vu), th: mx(mx(-0.55, -1.12, ba), 0, vu), alza: mx(yA - PISO, mx(0.26, 0, vu), qu), ab: 0.06 * d };
     const kR = cl((q - TB.borde - 0.16) / 0.42), eR = sm(0, 1, kR), Rp = qu > 0 ? { ...vue, th: mx(-1.12, mx(-0.6, 0, vu), qu), z: mx(pieA.z, mx(-0.12, plano.R0.z, vu), qu) } : { x: mx(R0.x, vue.x, eR), z: mx(R0.z, vue.z, eR), yaw: mx(R0.yaw, vue.yaw, eR), th: mx(0, vue.th, sm(0, 0.5, kR)), alza: mx(0, vue.alza, eR) + 0.10 * Math.sin(Math.PI * kR) * (1 - ba) };
     const eq = d * 0.05 * on(q, 3, 0.8), x = mx(bP.x, bB.x + 0.045, sm(0, 1, pas)), z = mx(bP.z, mx(-0.20, -0.31, d), sm(0, 1, pas)), Bk = { c: V(mx(0.405, 0.47, pas), mx(1.245, 1.18 - 0.10 * d, pas) + 0.05 * ti, mx(0.42, 0.24, pas)), y: V(0.30 * pas, 1, -0.62), z: V(0.45 * pas + 0.12, 0.10, 1) };
     return { x: x + eq * 0.3 + es * 0.25, z: z - 0.05 * ti, yaw: mx(bP.yaw, bB.yaw, pas) + es * 0.5, suelo: PISO, y: yCad - 0.02 - 0.30 * d + 0.02 * ti, pel: [mx(0.06, 0.20, d) - 0.10 * ti, es, -0.07 * d + eq * 0.5], tro: [mx(0.14, 0.42, d) - 0.18 * ti, 0.06 * d + es, 0.10 * d - eq], cab: [mx(-0.05, 0.10, d) + 0.20 * ti, mx(0.08, -0.10, pas) + es * 1.6, -0.06 * d], pies: { L: { ...Lp, th: 0 }, R: Rp }, rods: [],
-      L: [[1, coge(() => Bk)]], R: [[1, N.brazo(fase(q))], [sm(TB.borde - 0.05, TB.borde + 0.35, q), H.dirs({ ua: [0.72 + 0.10 * eq, mx(-0.55, -0.10, d) + 0.35 * ti, mx(0.10, -0.12, d) + 0.35 * ti], la: [0.72 - 0.9 * ti, mx(-0.30, 0.18, d) + 0.7 * ti, 0.30], dir: [0.80 - 0.9 * ti, 0.10 + 0.7 * ti, 0.30], pal: [0, -1, 0.1], puno: mx(0.12, 0.62, ti), hombro: [0, 0, 0.22 * ti + 0.05] })]] };
+      L: [[1, coge(() => Bk)]], R: [[1, N.brazo(fase(q), { seco: SECO })], [sm(TB.borde - 0.05, TB.borde + 0.35, q), H.dirs({ ua: [0.72 + 0.10 * eq, mx(-0.55, -0.10, d) + 0.35 * ti, mx(0.10, -0.12, d) + 0.35 * ti], la: [0.72 - 0.9 * ti, mx(-0.30, 0.18, d) + 0.7 * ti, 0.30], dir: [0.80 - 0.9 * ti, 0.10 + 0.7 * ti, 0.30], pal: [0, -1, 0.1], puno: mx(0.12, 0.62, ti), hombro: [0, 0, 0.22 * ti + 0.05] })]] };
   }
   // ================================================================ 3 · AGACHADO al filo: le enseña la página y se la señala. 4 · Nos mira
   const cara0 = t => { const h = S.hombre(t); return V(h.x, 0.16 + S.ola(h.x, h.z, t), h.z); };

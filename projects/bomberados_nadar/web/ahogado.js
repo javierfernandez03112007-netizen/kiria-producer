@@ -64,7 +64,7 @@ export async function makeAhogado(THREE, R, ctx) {
   const flota = (o, x, z, yaw, t, al, k = 1) => { const g = S.olaG(x, z, t), n = V(-g[0] * 1.2 * k, 1, -g[1] * 1.2 * k).normalize(), f = V(Math.sin(yaw), 0, Math.cos(yaw)), r = V(0, 0, 0).crossVectors(n, f).normalize(); o.position.set(x, S.ola(x, z, t) + al, z); o.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(r, n, V(0, 0, 0).crossVectors(r, n))); };
 
   let oculto = false; function set(t) {
-    oculto = t > TB.marca + 0.9 && t < TB.cambio + 0.6; P.G.visible = !oculto; const k = S.kayak(t); flota(K, k.x, k.z, k.yaw * GR, t, -0.015); K.rotateZ(0.10 + 0.03 * Math.sin(t * 1.3)); const q = t > TB.cambio ? t - S.T.end : t, pk = sm(TB.toca - 1.5, TB.duelo + 2, q); flota(PALA, mx(-0.62, -7.6, pk), mx(1.06, -7.2, pk), (mx(-24, 30, pk) + 3 * Math.sin(t * 0.7)) * GR, t, 0.004);
+    oculto = t > TB.marca + 0.9 && t < TB.cambio + 0.6; P.G.visible = !oculto; const k = S.kayak(t); flota(K, k.x, k.z, k.yaw * GR, t, -0.015); K.rotateZ(0.10 + 0.03 * Math.sin(t * 1.3)); const q = t > TB.cambio ? t - S.T.end : t, pk = sm(TB.toca - 1.5, TB.duelo + 2, q); flota(PALA, mx(-0.95, -7.6, pk), mx(1.30, -7.2, pk), (mx(-24, 30, pk) + 3 * Math.sin(t * 0.7)) * GR, t, 0.004);
     if (oculto) return; C.pon(P, postura(t), t); if (Q.tension) Q.tension(0); gesto(t);
   }
   // ================================================================ los manotazos: cuándo y dónde da la mano en el agua (para las gotas de salpica.js) y la espuma que dejan

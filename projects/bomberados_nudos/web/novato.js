@@ -6,9 +6,11 @@ import { makeBombero, parpadeo, saltitos } from './persona.js';
 import { makeManos, makeSonrisa } from './novato_manos.js';
 import { makeArnes } from './novato_arnes.js';
 import { makeBotas } from './cordones.js';
-import { on, pega, tramo } from './actor.js';
+import { puno } from './pertiga_kit.js';
+import { on, pega, tramo, mezCara } from './actor.js';
 const GR = Math.PI / 180, TAU = Math.PI * 2;
 export async function makeNovato(THREE, R, ctx) {
+  const O3 = new THREE.Object3D();
   const { S, T, SIT } = ctx, TB = S.TB, V = (x, y, z) => new THREE.Vector3(x, y, z), N = await makeBombero(THREE, R, 'novato', { ropa: { casco: 0xf2c21a, guantes: 0x5c4222, suciedad: 0.30 }, cara: { piel: 0xa06f50, luz: 0.26, barba: 0.10, arrugas: 0.10, sudor: 0.16 } }), { G, P, C, CARA } = N, H = makeManos(THREE, C, P), sonrie = makeSonrisa(THREE, P, CARA);
   const NO = SIT.NOVATO, BO = makeBotas(THREE, P); G.add(BO.G); if (P.prendas && P.prendas.guantes) P.prendas.guantes.roughness = 1.25;      // cuero mate: brillaban
   // ------------------------------------------------ el faldón, sentado (va CON los muslos: si no, queda como un aro), y el arnés hecho sobre esa misma tela
@@ -30,23 +32,59 @@ export async function makeNovato(THREE, R, ctx) {
   const frente = V(Math.sin(NO.yaw * GR), 0, Math.cos(NO.yaw * GR)), izq = V(Math.cos(NO.yaw * GR), 0, -Math.sin(NO.yaw * GR));
   let act = null;
   function set(t, cam) {
-    const o = window.POSE ? window.POSE({ t, N, P, C, H, BO, V, GR, S, T, SIT, lengua, sonrie, on, pega, tramo, frente, izq, THREE }) : postura(t); act = o; if (!o) return; const q = { rods: [], ...o.q, L: [[1, nada]], R: [[1, nada]] };
-    const k0 = P._pierna().ha; q.pies = { L: { x: q.x + 0.1, z: q.z, y: q.y - 0.7, yaw: q.yaw, th: 0, alza: 0 }, R: { x: q.x - 0.1, z: q.z, y: q.y - 0.7, yaw: q.yaw, th: 0, alza: 0 } }; void k0; C.pon(P, q, t);
+    const o = window.POSE ? window.POSE({ t, N, P, C, H, BO, V, GR, S, T, SIT, lengua, sonrie, on, pega, tramo, frente, izq, THREE }) : postura(t, cam); act = o; if (!o) return; const q = { rods: [], ...o.q, L: [[1, nada]], R: [[1, nada]] };
+    const k0 = P._pierna().ha; q.pies = { L: { x: q.x + 0.1, z: q.z, y: q.y - 0.7, yaw: q.yaw, th: 0, alza: 0 }, R: { x: q.x - 0.1, z: q.z, y: q.y - 0.7, yaw: q.yaw, th: 0, alza: 0 } }; void k0; C.pon(P, q, o.c ?? t);
     for (const s of ['L', 'R']) pierna(q, s, o.piernas[s]); P.G.updateMatrixWorld(true); if (o.tras) o.tras(q); for (const s of ['L', 'R']) brazos(s, o.brazos[s](q)); P.G.updateMatrixWorld(true);
-    const c = { ...o.cara }; if (o.mira) { const e = N.mira(o.mira, 0.40, 0.40), [sx, sy] = saltitos(t, 5, 0.02); c.mira = [e[0] + sx, e[1] + sy]; } CARA.set(c); sonrie(o.sonrie || 0); lengua(o.lengua || 0); BO.L.lazo((typeof o.lazoL === 'function' ? o.lazoL() : o.lazoL) || {}); BO.R.lazo((typeof o.lazoR === 'function' ? o.lazoR() : o.lazoR) || {}); if (cam) N.detalle(cam);
+    const c = { ...o.cara }; if (o.mira) { const e = N.mira(o.mira, 0.40, 0.40), [sx, sy] = saltitos(t, 5, 0.02); c.mira = [cl(e[0] + sx, -0.34, 0.34), cl(e[1] + sy, -0.34, 0.20)]; } c.parpado = Math.max(c.parpado || 0, parpadeo(t, 1.7, o.parp || [], o.lengua > 0.5 ? 0.6 : 1)); CARA.set(c); sonrie(o.sonrie || 0); lengua(o.lengua || 0); BO.L.lazo((typeof o.lazoL === 'function' ? o.lazoL() : o.lazoL) || {}); BO.R.lazo((typeof o.lazoR === 'function' ? o.lazoR() : o.lazoR) || {}); if (cam) N.detalle(cam);
   }
-  // ================================================================ SENTADO EN EL BORDE
-  const SA = SIT.SACA, enCuerpo = (q, p) => alC(q, p);
-  function postura(t) {
-    const re = Math.sin(t * TAU * 0.27);
-    const q = { x: NO.x, z: NO.z, yaw: NO.yaw * GR, y: NO.y, pel: [-0.10, 0, 0], tro: [0.50 + 0.012 * re, 0.10, 0], cab: [-0.10, 0.10, 0.10], mira: null };
-    const BI = S.bota(t), A = V(...BI.A); void SA;
-    return { q, piernas: { L: { A, polo: V(-0.35, 1, 0.05), yaw: BI.yaw * GR, th: BI.th }, R: { A: V(0.24, -0.40, 0.235), polo: V(0.8, 0.45, 0.6), yaw: 58 * GR, th: -0.35 } },
-      brazos: { L: q => mano(q, 'L'), R: q => mano(q, 'R') }, cara: { abre: 0.10, cejas: 0.1, ceno: 0.35 }, lengua: 1, mira: A.clone(), lazoL: laz, lazoR: {} };
+  // ================================================================ ARRIBA, SENTADO EN EL BORDE: se ata los cordones, silba tan contento, cambia de pierna (y empuja el montón), se queda helado, y luego mira como un niño lo que hace ella
+  const e0 = TB.empuja, tC = TB.clava, PTV = V(SIT.PT[0], 0.02, SIT.PT[2]), HCV = V(...SIT.FORMAS.p), PR = { L: puno(THREE, P, 'L', { r: SIT.RC, n: 0.040 }), R: puno(THREE, P, 'R', { r: SIT.RC, n: 0.040 }) };
+  const CONC = { abre: 0.10, cejas: 0.1, ceno: 0.35 }, ORG = { abre: 0.02, ancha: 0.55, eleva: 0.42, cejas: 0.35, ojoAbre: 0.2 }, SIL = { silbo: 1, cejas: 0.35 }, OOH = { abre: 0.34, u: 0.35, cejas: 1, ojoAbre: 1 }, GLU = { abre: 0.10, ancha: 0.70, eleva: 0.30, cejas: 0.85, dolor: 0.75, ojoAbre: 0.45, hunde: 0.4 }, NINO = { abre: 0.14, cejas: 0.55, ojoAbre: 0.55, ancha: 0.15 }, WOW = { abre: 0.22, u: 0.2, cejas: 0.85, ojoAbre: 0.8 };
+  const caras = (c, K) => { let f = K[0][1]; for (let i = 1; i < K.length; i++) f = mezCara(f, K[i][1], sm(K[i][0], K[i][0] + (K[i][2] ?? 0.22), c)); return f; };
+  function sentado(t, c) {
+    const re = Math.sin(t * TAU * 0.27), tiro = pega(c, TB.tiron, 0.30, 0.06), tir2 = sm(TB.tiron - 0.20, TB.tiron + 0.05, c), kP = sm(e0 - 0.52, e0 - 0.22, c), kS = pega(c, tC, 0.55, 0.07), kG = sm(TB.glups - 0.08, TB.glups + 0.24, c) * (1 - sm(TB.glups + 0.72, TB.glups + 1.0, c)), kN = sm(TB.arriba - 0.1, TB.arriba + 0.5, c), or = tramo(c, TB.orgullo, TB.orgullo + 1.3, 0.3, 0.5), sil = tramo(c, TB.orgullo + 1.35, e0 - 0.45, 0.3, 0.3);
+    const q = { x: NO.x, z: NO.z, yaw: NO.yaw * GR, y: NO.y, pel: [-0.10, 0, 0], tro: [0.50 + 0.012 * re - 0.07 * tiro - 0.16 * or - 0.10 * sil + 0.03 * sil * Math.sin(c * TAU * 0.9) - 0.12 * kP - 0.20 * kS + 0.20 * kG + 0.05 * kN, 0.10 * (1 - kP) + 0.16 * kN, 0], cab: [-0.10 * (1 - kP) - 0.12 * or, 0.10 * (1 - kP), 0.10 * (1 - kP) + 0.10 * or + 0.05 * sil * Math.sin(c * TAU * 0.45)] };
+    q.mx = [{}, { mira: [[-9, V(0.24, -0.5, 0.3)], [TB.cae + 0.08, V(1.02, -0.2, 0.0), 0.25], [TB.punta + 0.10, PTV, 0.28], [TB.glups - 0.05, V(0.55, -30, 5.5), 0.30], [TB.glups + 0.75, HCV.clone().add(V(0, -0.05, 0)), 0.35]] }, kP];
+    // las manos: en las orejas del lazo; en CAMBIA de pierna, al borde
+    const suelta = sm(TB.orgullo + 0.95, TB.orgullo + 1.25, c), abre = 0.088 + 0.006 * Math.sin(c * TAU * 1.1) * (1 - tir2) + 0.034 * tir2 + 0.026 * tiro - 0.010 * or, sube = 0.040 + 0.010 * Math.cos(c * TAU * 1.1) * (1 - tir2) + 0.010 * tiro;
+    const mano = (q, s) => { const m = BO.L.marco(), g = s === 'L' ? 1 : -1, p = m.p.clone().addScaledVector(m.l, abre * g).addScaledVector(m.n, 0.030).addScaledVector(m.u, sube); MA[s] = p; const cc = alC(q, p.clone().addScaledVector(m.l, 0.035 * g).addScaledVector(m.u, 0.02)); return H.en({ c: cc, dir: V(-0.35 * g, -0.45, 1), pal: V(-g, -0.25, 0), codo: V(0.9 * g, -0.6, -0.4), puno: 0.72, tope: 0.9 }); };
+    const borde = { L: q => H.en({ c: alC(q, V(0.16, 0.028, -0.455)), dir: V(0.5, -0.15, 1), pal: V(0, -1, 0), codo: V(1, 0.1, -0.6), puno: 0.12 }), R: q => H.en({ c: alC(q, V(-0.235, 0.030, -0.050)), dir: V(-0.35, -0.25, 1), pal: V(0, -1, 0), codo: V(-1, 0.1, -0.6), puno: 0.30 }) }, rod = { L: C.enRodilla('L', 0.80), R: C.enRodilla('R', 0.72) };
+    const BI = S.bota(t), A = V(...BI.A), col = sm(e0 + 0.7, e0 + 1.4, c), mec = 0.035 * sil * Math.sin(c * TAU * 0.9) + 0.012 * Math.sin(t * S.W(21)), AR2 = V(0.24 + 0.4 * mec, -0.40 + 0.2 * Math.abs(mec), 0.235 + mec);
+    return { q, piernas: { L: { A: A.clone().add(V(0.3 * mec * col, 0, -0.6 * mec * col)), polo: V(-0.35, 1, 0.05).lerp(V(0.9, 0.5, 0.1), sm(e0 + 0.2, e0 + 0.9, c)), yaw: BI.yaw * GR, th: BI.th }, R: { A: AR2, polo: V(0.8, 0.45, 0.6), yaw: 58 * GR, th: -0.35 + 0.8 * mec } },
+      brazos: { L: q => [[1, mano(q, 'L')], [suelta, rod.L], [sm(e0 - 0.40, e0 - 0.10, c), borde.L(q)]], R: q => [[1, mano(q, 'R')], [suelta, rod.R], [sm(e0 - 0.46, e0 - 0.16, c), borde.R(q)]] },
+      cara: caras(c, [[-9, CONC], [TB.orgullo - 0.04, ORG], [TB.orgullo + 1.30, SIL, 0.3], [e0 - 0.45, ORG, 0.2], [TB.cae + 0.12, NINO, 0.2], [TB.punta + 0.08, OOH, 0.18], [TB.glups + 0.02, GLU, 0.2], [TB.arriba, NINO, 0.4], [TB.g1, WOW, 0.3]]), lengua: (1 - sm(TB.orgullo - 0.10, TB.orgullo + 0.06, c)), sonrie: 1.1 * or + 0.5 * tramo(c, e0 - 0.4, TB.cae + 0.1, 0.2, 0.2) + 0.35 * kN,
+      mira: c < e0 - 0.35 ? (or > 0.02 || c < TB.orgullo + 1.3 ? BO_p(BI) : V(1.5, 1.1, 2.0)) : c < TB.cae + 0.10 ? V(0.9, -0.05, 0) : c < TB.glups - 0.03 ? PTV : c < TB.glups + 0.72 ? V(0.45, -30, 4) : HCV, parp: [TB.cae + 0.1, tC + 0.02, TB.glups + 0.34, TB.glups + 0.50], c,
+      lazoL: () => ({ mano: { L: MA.L, R: MA.R }, k: { L: 1 - suelta, R: 1 - suelta }, mece: Math.sin(c * 5) }), lazoR: {} };
   }
-  let MA = {}; const laz = () => ({ mano: { L: MA.L, R: MA.R }, k: { L: 1, R: 1 } });
-  function mano(q, s) { const m = BO.L.marco(), g = s === 'L' ? 1 : -1, p = m.p.clone().addScaledVector(m.l, 0.115 * g).addScaledVector(m.n, 0.030).addScaledVector(m.u, 0.040); MA[s] = p; const c = alC(q, p.clone().addScaledVector(m.l, 0.035 * g).addScaledVector(m.u, 0.02)); return [[1, H.en({ c, dir: V(-0.35 * g, -0.45, 1), pal: V(-g, -0.25, 0), codo: V(0.9 * g, -0.6, -0.4), puno: 0.72, tope: 0.9 })]]; }
+  const BO_p = BI => V(BI.A[0] + 0.03, BI.A[1] + 0.06, BI.A[2] + 0.01);
+  let MA = {};
+  // ================================================================ ABAJO, DESCOLGADO: colgado de su nudo, los pies en la pared, una sonrisa enorme; señala la unión, da unas palmadas al rollo, se ve el cordón («¡otra vez!»), pregunta y tira del cabo
+  const CO = SIT.COLGADO, FELIZ = { abre: 0.14, ancha: 0.90, eleva: 0.55, cejas: 0.45, ojoAbre: 0.25 }, CASI = { abre: 0.16, u: 0.15, cejas: 0.85, dolor: 0.45, ojoAbre: 0.6 }, PILLO = { abre: 0.06, ancha: 0.45, eleva: 0.30, cejas: 0.65 }, ALE = { abre: 0.24, ancha: 0.95, eleva: 0.5, cejas: 0.6, ojoAbre: 0.4 };
+  function abajo(t, cam) {
+    const b = S.brisa(t, 2), v = 0.012 * b, x = CO.s + v, y = -CO.d + 0.012 * S.brisa(t, 5), re = Math.sin(t * TAU * 0.27), kU = tramo(t, TB.une - 0.15, TB.rollo - 0.05, 0.3, 0.25), kR = tramo(t, TB.rollo - 0.12, TB.botas - 0.05, 0.3, 0.3), kB = tramo(t, TB.botas - 0.05, TB.preg - 0.02, 0.25, 0.3), kP = tramo(t, TB.preg - 0.05, TB.tira - 0.25, 0.25, 0.25), kT = sm(TB.tira - 0.10, TB.tira + 0.16, t), kV = sm(TB.tira + 0.35, TB.tira + 0.75, t), cm = cam ? cam.position : V(3.5, y + 0.4, 1.5);
+    const q = { x, z: CO.e, yaw: (CO.yaw - 4 * b) * GR, suelo: y - 1, y: 1, pel: [-0.42 - 0.05 * kT, 0, 0.02 * b], tro: [0.16 + 0.012 * re + 0.10 * kB - 0.12 * kT, -0.30 - 0.10 * kP + 0.35 * kR + 0.30 * kT * (1 - kV), 0.03 * b], cab: [0, 0, 0.06 * kP + 0.05 * Math.sin(t * TAU * 0.6) * kP] };
+    const U = V(...SIT.UNION), RO = V(SIT.LONA.s + SIT.LONA.ancho / 2 - 0.15, -SIT.LONA.d0 - 0.45, 0.5), LZ = V(1.12, y - 0.30, 0.25); q.mira = [[-9, cm], [TB.une - 0.20, U, 0.35], [TB.rollo - 0.15, RO, 0.35], [TB.botas - 0.10, LZ, 0.35], [TB.preg - 0.10, cm, 0.35], [TB.tira - 0.28, V(...SIT.CABO), 0.3], [TB.tira + 0.30, V(-3, y - 6, 6), 0.5]];
+    const AZ = 0.108, L = V(0.80 + v * 0.3, y - 0.13, AZ), R2 = V(1.16 + v * 0.3, y - 0.24, AZ), ce = V(0, 1, 0), g = p => alC(q, p);
+    const enRope = (s, h) => (P, s1) => { const A = AR.anilla(), p = A.clone().add(V(0, h, -0.004)); const Z = V(-Math.sin(q.yaw), 0, -Math.cos(q.yaw)), Y = V(0, 1, 0), M = new THREE.Matrix4().makeBasis(V(0, 0, 0).crossVectors(Y, Z), Y, Z); PR[s].lleva(p, new THREE.Quaternion().setFromRotationMatrix(M), V(s === 'L' ? 1 : -1, -0.8, -0.2))(P, s1); };
+    const hola = H.dirs({ ua: [0.85, -0.10, 0.35], la: [0.30, 1, 0.30], dir: [0.10 + 0.35 * Math.sin((t - TB.llega) * TAU * 1.7), 1, 0.15], pal: dirC(q, cm.clone().sub(V(x, y + 0.6, CO.e)).normalize()).multiply(V(-1, 1, 1)).toArray(), puno: 0.06 });
+    const cab0 = V(...SIT.CABO), tirP = cab0.clone().lerp(V(0.66, y - 0.05, 1.12), kT);
+    return { q, piernas: { L: { A: L, polo: V(-0.55, 0.9, 0.7), yaw: 176 * GR, th: 1.36 }, R: { A: R2, polo: V(0.55, 0.9, 0.7), yaw: 170 * GR, th: 1.30 } },
+      brazos: { R: () => [[1, enRope('R', 0.40)], [tramo(t, TB.llega - 0.45, TB.une - 0.30, 0.3, 0.3), hola], [kU, C.senala(U.clone().add(V(0.1, 0, 0.3)))], [kP, H.dirs({ ua: [0.45, -0.9, 0.35], la: [0.85, 0.15, 0.55], dir: [0.9, 0.05, 0.4], pal: [0, 1, 0.15], puno: 0.10 })], [kV, H.dirs({ ua: [0.35, 1, 0.1], la: [0.10, 1, 0.1], dir: [0, 1, 0.1], pal: [0, 0, 1], puno: 0.95 })]],
+        L: () => [[1, enRope('L', 0.56)], [kR, H.en({ c: g(V(0.40, -SIT.LONA.d0 - 0.40, 0.66)), dir: dirC(q, V(-0.8, 0.15, -0.3)), pal: dirC(q, V(-0.2, -0.3, -1)), codo: V(1, -0.6, 0), puno: 0.15 })], [sm(TB.comenta - 0.15, TB.tira - 0.12, t) * (1 - kV), PR.L.lleva(tirP, ejeCabo(q, kT), V(1, -0.7, -0.1))], [kV, enRope('L', 0.50)]] },
+      cara: caras(t, [[-9, FELIZ], [TB.une - 0.1, ALE, 0.3], [TB.rollo, FELIZ, 0.3], [TB.botas + 0.02, CASI, 0.22], [TB.preg - 0.06, PILLO, 0.25], [TB.tira - 0.1, CONC, 0.15], [TB.tira + 0.25, ALE, 0.25]]), sonrie: 1.25 * (1 - kB) * (1 - 0.8 * tramo(t, TB.tira - 0.1, TB.tira + 0.2, 0.1, 0.2)), lengua: 0, parp: [TB.une - 0.1, TB.rollo - 0.1, TB.botas - 0.05, TB.preg - 0.05], c: t,
+      mira: t < TB.une - 0.18 ? cm : t < TB.rollo - 0.12 ? U : t < TB.botas - 0.08 ? RO : t < TB.preg - 0.08 ? LZ : t < TB.tira - 0.25 ? cm : t < TB.tira + 0.3 ? cab0 : V(-3, y - 6, 6), lazoL: { mece: b }, lazoR: () => suelto(t) };
+  }
+  const ejeCabo = (q, k) => { const Y = V(-0.45, 0.80, -0.35).normalize(), Z = V(-Math.sin(q.yaw), 0, -Math.cos(q.yaw)); Z.addScaledVector(Y, -Z.dot(Y)).normalize(); void k; return new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(V(0, 0, 0).crossVectors(Y, Z), Y, Z)); };
+  // el cordón de la bota derecha, otra vez suelto: un cabo corto y otro largo que cuelga con su PUNTITA blanca, meciéndose sobre el vacío
+  const LS = 0.20, vaiv = t => ({ a: 0.30 * Math.sin((t - TB.vela) * TAU * 0.86) * (0.35 + 0.65 * tramo(t, TB.botas, TB.tira + 1.5, 0.4, 1)) + 0.10 * S.brisa(t, 3), b: 0.16 * Math.sin((t - TB.vela) * TAU * 0.61 + 1) });
+  function suelto(t) {
+    const m = BO.R.marco(), w = vaiv(t), s0 = m.p.clone().addScaledVector(m.n, 0.004), D = V(Math.sin(w.a), -Math.cos(w.a), Math.sin(w.b) * 0.8).normalize(), L1 = [s0], n1 = m.n.clone().addScaledVector(m.l, -0.5).normalize(); L1.push(s0.clone().addScaledVector(n1, 0.018).add(V(0, 0.004, 0)), s0.clone().addScaledVector(n1, 0.036).add(V(0, -0.010, 0))); const h = L1[2]; for (let i = 1; i <= 5; i++) { const u = i / 5, d = V(0, -1, 0).lerp(D, Math.min(1, u * 1.3)).normalize(); L1.push(h.clone().addScaledVector(d, LS * u).add(V(0, 0, 0.010 * Math.sin(u * 5)))); }
+    const L2 = [s0, s0.clone().addScaledVector(m.l, 0.020).addScaledVector(m.n, 0.012), s0.clone().addScaledVector(m.l, 0.034).addScaledVector(m.n, 0.014).add(V(0, -0.03, 0)), s0.clone().addScaledVector(m.l, 0.036).addScaledVector(m.n, 0.012).add(V(0.004 * w.a, -0.085, 0))]; PUN = L1[L1.length - 1].clone(); return { sin: true, cabos: { R: L1, L: L2 } };
+  }
+  let PUN = null;
+  const postura = (t, cam) => (S.sentado(t) ? sentado(t, S.cuento(t) ?? t) : abajo(t, cam));
   set(0);
-  const ancla = (n, t) => { if (n === 'cara') return N.deB(N.ojosB()); if (n === 'nudo') return BO.L.marco().p; return null; };
-  return { G, set, N, H, BO, AR, ancla, frente: () => V(0, 0, 1).applyQuaternion(P._qCuerpo('spine02')).applyQuaternion(P.G.quaternion), anilla: () => { P.G.updateMatrixWorld(true); return AR.anilla(); }, postura };
+  const ancla = (n, t) => { if (n === 'cara') return N.deB(N.ojosB()); if (n === 'nudo') return BO.L.marco().p; if (n === 'puntita') return !S.sentado(t) && PUN ? PUN.clone() : null; if (n === 'botaR') return BO.R.marco().p; return null; };
+  return { G, set, N, H, BO, AR, ancla, frente: () => V(0, 0, 1).applyQuaternion(P._qCuerpo('spine02')).applyQuaternion(P.G.quaternion), anilla: () => { P.G.updateMatrixWorld(true); return AR.anilla(); }, postura,
+    dorsal: () => { P.G.updateMatrixWorld(true); return P.mesh.localToWorld(P._local('spine02').add(V(0, 0.10, -0.155).applyQuaternion(P._qCuerpo('spine02')))); }, punoL: () => { P.G.updateMatrixWorld(true); PR.L.pieza(O3); return O3.position.clone(); } };
 }

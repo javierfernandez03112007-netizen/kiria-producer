@@ -19,7 +19,7 @@ const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(50, W2 / H2, 
 
 // EL ORDEN IMPORTA: él y ella antes que la cuerda (que sale de sus manos), y la cuerda antes que lo de abajo
 const MODULOS = { presa: ['./presa.js', 'makePresa'], valle: ['./valle.js', 'makeValle'], novato: ['./novato.js', 'makeNovato'], veterana: ['./veterana.js', 'makeVeterana'], cuerda: ['./cuerda.js', 'makeCuerda'], lona: ['./lona.js', 'makeLona'] };
-const ORDEN = ['presa', 'valle', 'lona', 'novato', 'veterana', 'cuerda'];
+const ORDEN = ['presa', 'valle', 'novato', 'veterana', 'cuerda', 'lona'];
 const SOLO = window.SOLO === undefined ? null : window.SOLO === 'todo' ? Object.keys(MODULOS).concat('rotulos') : String(window.SOLO).split(',').filter(Boolean);
 const M = {}, coste = {}; let E, T = {}, S = null, KEYS = [], LIN = null, ROT = null, RH, CONT = null, CAM = null;
 async function build() {

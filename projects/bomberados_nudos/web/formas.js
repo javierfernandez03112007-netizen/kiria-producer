@@ -16,7 +16,7 @@ export function makeFormas(THREE, S, SIT) {
   // ---------------------------------------------------------------- los tiempos de cada gesto
   const uU = c => sm(TB.u0, TB.u1, c), cru = c => sm(TB.g0, TB.g1, c), junta = c => sm(TB.c0 - 0.06, TB.c0 + 0.34, c), tor = c => { const k = cl((c - TB.c0 - 0.05) / (TB.c1 - TB.c0 - 0.05)); return 2 * (k < 0.5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2); };      // tor: vueltas de más (0 … 2)
   // medio palmo entre las manos, el giro alrededor del eje (al cruzarse pasan una por delante de la otra) y su altura
-  const media = c => mx(mx(mx(0.150, 0.098, cru(c)), 0.064, junta(c)), 0.120, aprieta(c)), gira = c => Math.PI * cru(c), sub = c => 0.010 * Math.sin(c * 1.9) + 0.012 * tor(c);
+  const media = c => mx(mx(mx(0.140, 0.095, cru(c)), 0.064, junta(c)), 0.120, aprieta(c)), gira = c => Math.PI * cru(c), sub = c => 0.010 * Math.sin(c * 1.9) + 0.012 * tor(c);
   const uso = c => c >= TB.levanta && c < TB.ocho, aprieta = c => sm(TB.c1 + 0.03, TB.ocho, c), baja = c => sm(TB.ocho - 0.04, TB.clac - 0.05, c), largoM = c => mx(LM, 0.200, aprieta(c));
   // el NUDO EN OCHO: dónde está y hacia dónde sale la cuerda (y), del escaparate al mosquetón
   const SE = SIT.SEGURO, dF = V(SIT.CAE.x + 0.02 - SE.x, 0, SIT.CAE.z - 0.05 - SE.z).normalize(), NF = V(SE.x, 0.030, SE.z).addScaledVector(dF, SIT.MOSQ.largo + SIT.MOSQ.gaza);
@@ -24,7 +24,7 @@ export function makeFormas(THREE, S, SIT) {
   function manos(c) {
     const w = media(c), f = gira(c), k = uU(c), su = sub(c), lado = 0.006 * Math.sin(c * 1.3 + 1), J = junta(c);
     // la DERECHA (chicote): sube la punta del suelo, la enseña arriba y baja a su sitio de la U
-    const R0 = V(SIT.PT[0], 0.05, SIT.PT[2]), RA = mund(-0.045, 0.150, 0.06), RU = mund(-w * Math.cos(f) + lado, su, w * Math.sin(f) * 0.95), tL = sm(TB.levanta, TB.arriba, c), R = R0.clone().lerp(RA, tL).lerp(RU, k); R.y += 0.10 * Math.sin(Math.PI * tL);
+    const R0 = V(SIT.PT[0], 0.05, SIT.PT[2]), RA = mund(-0.110, 0.130, 0.05), RU = mund(-w * Math.cos(f) + lado, su, w * Math.sin(f) * 0.95), tL = sm(TB.levanta, TB.arriba, c), R = R0.clone().lerp(RA, tL).lerp(RU, k); R.y += 0.10 * Math.sin(Math.PI * tL);
     // la IZQUIERDA: coge la cuerda abajo, a LM de la derecha, y la sube: sale la U
     const L1 = RA.clone().addScaledVector(ey, -PU * 2 - LM * 0.90).addScaledVector(ex, 0.10).addScaledVector(ez, -0.03), LU = mund(w * Math.cos(f) + lado, su, -w * Math.sin(f) * 0.95), kL = k, L = L1.clone().lerp(LU, kL); L.addScaledVector(ex, 0.07 * Math.sin(Math.PI * kL));
     // hacia dónde sube la cuerda dentro de cada puño: recta en la U; con el cruce, abierta hacia fuera
