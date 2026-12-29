@@ -94,7 +94,7 @@ function decorado() {
 const pr2 = (t, a, d) => cl((t - a) / d);
 
 // ------------------------------------------------------------------ anclas para los rótulos y las demás piezas (Vector3 del mundo en el instante t; null si no está)
-//  mano (el cobre) · hombre (pecho) · hombreCara · cintura — banqueta (centro del tablero) — novatoCara · guantes · gancho — vetCara · vetMano · maneta · pinza — compaCara · compaMano — alfombra — fusible_0…2 · farola_0…2 — columna (la cima) · bloque — ventana · ella · el
+//  mano (el cobre) · hombre (pecho) · hombreCara · cintura — banqueta (centro del tablero) — novatoCara · guantes · gancho — vetCara · vetMano · maneta · pinza — compaCara · compaMano — alfombra — fusible_0…2 · farola_0…2 — columna (la cima) · bloque — ventana · ella · el · casaMano
 function P(n, t) {
   const { PELADO, FUSIBLE: F, BANQUETA: BQ, ALFOMBRA: AL, FAROLAS, FAROLA, BLOQUES: BL, CASA, COMPA } = SIT, pide = (m, k) => { const a = M[m] && M[m].ancla && M[m].ancla(k, t); return a ? V(...a) : null; }, q = S.victima(t);
   if (n === 'mano') return V(...PELADO.p);
@@ -113,6 +113,7 @@ function P(n, t) {
   if (n === 'columna') return pide('bloques', 'cima') || V(BL.columna.x, BL.lado * Math.max(1, S.bloques(t).n), BL.columna.z);
   if (n === 'bloque') return pide('bloques', 'uno') || V(BL.uno.x, BL.lado, BL.uno.z);
   if (n === 'ventana') return V((CASA.ventana.x0 + CASA.ventana.x1) / 2, CASA.ventana.y1, CASA.z);
+  if (n === 'casaMano') return pide('casa', 'mano') || V(3.775, 1.31, -0.91);                      // la mano del vecino, pegada a la lavadora
   if (n === 'ella' || n === 'el') return pide('casa', n) || V(n === 'el' ? 4.05 : 4.62, 1.65, CASA.z - 0.9);
   return null;
 }

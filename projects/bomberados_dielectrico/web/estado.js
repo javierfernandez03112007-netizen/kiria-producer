@@ -39,9 +39,9 @@ export function makeEstado(T) {
   const RECIBE = SUELTA + 0.42, CORTEE = mxx(SUELTA + 0.95, mn(SUELTA + 1.10, T.pinza + 0.20)), VP0 = SUELTA + 0.30, VP1 = VP0 + 0.88, CIERRA = mxx(VP1 + 0.10, T.amperimetrica + 0.18), AMP = CIERRA + 0.05, NIEGA = mxx(AMP + 0.62, T.aun + 0.02);      // 6
   const ABRE = mxx(NIEGA + 0.60, T.su7 - 0.14), VF0 = ABRE + 0.16, SALE2 = mxx(VF0 + 1.15, T.aislante7 + 0.02), SALE1 = mxx(SALE2 + 0.62, T.saca + 0.17), SALE0 = mxx(SALE1 + 0.62, mn(T.fusibles7 + 0.38, T.trampa - 0.34));      // 7
   const CORTA = mxx(T.cizalla + 0.34, SALE0 + 1.10), COL0 = mxx(CORTA + 0.10, T.aislante8 + 0.12), COL1 = mxx(COL0 + 1.30, T.voltios + 0.08), GIRA = mxx(COL1 + 0.05, T.el8 - 0.30), UNO = mxx(T.solo8 - 0.47, GIRA + 0.80), CAEUNO = UNO + 0.482;      // 0,482: lo que tarda de verdad en caer, dar un botecito y quedarse quieto (T_UNO de bloques.js)      // 8
-  const VENT = mxx(CAEUNO + 0.70, T.y9 + 0.02), HELADA = mxx(VENT + 0.40, T.casa + 0.20), MIRA = mxx(HELADA + 0.22, T.que9 + 0.10), VUELVE = mxx(T.marca - 0.60, mn(T.comenta + 0.24, T.marca - 0.47)), GOLPE = T.marca - 0.03;      // 9 y 10 · el portazo, en la pausa de antes de «¡Bomberados!»: así pega más y la marca se oye limpia
-  const LEMA = mxx(T.que10 - 0.05, GOLPE + 0.45), PRECIO = T.por10 - 0.02, MES = mn(T.mes - 0.06, mxx(T.precio + 0.50, PRECIO + 0.60)), DENTRO = LEMA + 0.60;
-  const SALEC = mxx(mn(T.mandaselo + 0.42, T.end - 2.90), MES + 1.42), ABRE2 = mxx(T.mandaselo + 0.86, SALEC + 0.40), ABIERTA2 = ABRE2 + 0.55, PON = T.end - 0.86, PIE = T.end - 0.42, ENTRA1 = mn(SALEC + 0.16, PON - 1.82);      // 11
+  const VENT = mxx(CAEUNO + 0.90, T.y9 + 0.08), HELADA = mxx(VENT + 0.40, T.casa + 0.20), MIRA = mxx(HELADA + 0.22, T.que9 + 0.10), VUELVE = mxx(T.marca - 0.60, mn(T.comenta + 0.24, T.marca - 0.47)), GOLPE = T.marca - 0.03;      // 9 y 10 · el portazo, en la pausa de antes de «¡Bomberados!»: así pega más y la marca se oye limpia
+  const LEMA = mxx(T.que10 - 0.05, GOLPE + 0.45), PRECIO = T.por10 - 0.02, MES = mn(T.mes - 0.06, PRECIO + 0.46), DENTRO = LEMA + 0.60, ADIOS = mxx(GOLPE + 1.47, mn(LEMA + 1.30, PRECIO - 1.30));      // adios: el joven, que se ha quedado junto al cartel, se va a por la banqueta; el dron entra a la oferta
+  const SALEC = mxx(mn(T.mandaselo + 0.42, T.end - 2.90), MES + 2.30), ABRE2 = mxx(T.mandaselo + 0.86, SALEC + 0.40), ABIERTA2 = ABRE2 + 0.55, PON = T.end - 0.86, PIE = T.end - 0.42, ENTRA1 = mn(SALEC + 0.16, PON - 1.82);      // 11
   const TB = {
     // 1 · EL FOTOGRAMA 0: el hombre, agarrotado, y la corriente por dentro; el joven, con un pie encima de la banqueta. Le grita, da dos tirones y no se suelta; «se sube»: se impulsa; «banqueta»: planta los dos pies
     tirones: [T.pegado + 0.40, mxx(T.pegado + 1.40, T.corriente1 + 0.72)], sube: SUBE, planta: PLANTA,
@@ -62,7 +62,7 @@ export function makeEstado(T) {
     // 9 · Y EN CASA: el dron se va a la ventana de al lado. En cuanto deja de ver la caseta (recoge), el suelo vuelve al principio
     ventana: VENT, helada: HELADA, mira: MIRA, recoge: VENT + 0.48, vuelve: VUELVE,
     // 10 · LA OFERTA: las dos hojas se cierran de un portazo y vuelve la luz; línea a línea. Con las puertas cerradas (dentro), el cuadro y el hombre vuelven a ser los del principio
-    cierran: GOLPE - 0.62, golpe: GOLPE, marca: GOLPE + 0.04, lema: LEMA, precio: PRECIO, mes: MES, dentro: DENTRO,
+    cierran: GOLPE - 0.62, golpe: GOLPE, marca: GOLPE + 0.04, lema: LEMA, adios: ADIOS, precio: PRECIO, mes: MES, dentro: DENTRO,
     // 11 · ¡MÁNDASELO!: el dron se aparta; el joven entra con la banqueta y nos señala; las puertas se abren de golpe; planta la banqueta y pone el pie: fotograma 0
     seVa: SALEC, entraN: [ENTRA1 - 0.66, ENTRA1], saluda: ENTRA1 - 0.06, abren: ABRE2, vuelveE: ABRE2 + 0.031, abiertas: ABIERTA2, vaBanqueta: [mn(ABRE2 + 0.36, PON - 1.62), PON - 0.10], pon: PON, pie: PIE,      // vuelveE: las hojas ya pasan de 20° y la izquierda tapa el sitio del hombre: ahí reaparece, agarrotado
   };
@@ -73,7 +73,7 @@ export function makeEstado(T) {
   S.puertas = t => { if (t < TB.cierran) return 1; if (t <= TB.abren) { const k = pr(t, TB.cierran, TB.golpe - TB.cierran), u = t - TB.golpe; return u < 0 ? 1 - k * k * (1.6 - 0.6 * k) : 0.012 * Math.exp(-u * 16) * Math.abs(Math.sin(u * 26)); } const u = pr(t, TB.abren, TB.abiertas - TB.abren), v = t - TB.abiertas; return v < 0 ? 1 - Math.pow(1 - u, 2.2) : 1 - 0.02 * Math.exp(-v * 7) * Math.abs(Math.sin(v * 13)); };
   // la oferta, línea a línea: 0 apagada … 1 encendida … 1,5 destello corto
   const luz = (t, t0, pico = 0.5, d = 0.16) => { const u = t - t0; return u < 0 ? 0 : cl(u / 0.05) * (1 + pico * Math.exp(-u / d)); };
-  S.luces = t => (t > TB.abren + 0.5 || t < TB.cierran ? { marca: 1, lema: 1, precio: 1, mes: 1 } : { marca: luz(t, TB.marca), lema: luz(t, TB.lema, 0.3), precio: luz(t, TB.precio, 0.5, 0.22), mes: luz(t, TB.mes, 0.35) });
+  S.luces = t => (t > TB.abren + 0.5 || t < TB.cierran ? { marca: 1, lema: 1, precio: 1, mes: 1 } : { marca: luz(t, TB.marca), lema: luz(t, TB.lema, 0.3), precio: Math.max(0.30 * luz(t, TB.marca + 0.10, 0.3), luz(t, TB.precio, 0.5, 0.22)), mes: Math.max(0.30 * luz(t, TB.marca + 0.16, 0.3), luz(t, TB.mes, 0.35)) });
   // ---------------------------------------------------------------- EL CUADRO: fusibles, farolas, cable
   const dentro = t => t < TB.cambioE || t > TB.dentro;                                            // el cuadro está como en el fotograma 0
   S.fuera = (i, t) => (t > TB.dentro ? 0 : cl((t - TB.sale[i]) / 0.05));                          // 1: el fusible i ya no está en su base
@@ -81,7 +81,7 @@ export function makeEstado(T) {
   S.farola = (i, t) => { if (t > TB.golpe) { const u = t - TB.golpe - 0.03 - 0.05 * i; return u < 0 ? 0 : u < 0.05 ? 0.7 : u < 0.09 ? 0.15 : 1; } const u = t - TB.sale[i] - 0.02; return u < 0 ? 1 : u < 0.04 ? 0.25 : u < 0.09 ? 0.75 : 0; };      // se apagan con un parpadeo y vuelven con el portazo
   S.corte = t => (t > TB.dentro ? 0 : sm(TB.corta, TB.corta + 0.05, t));                         // 1: el cable, partido
   S.vivo = t => (t > TB.dentro ? 1 : 1 - sm(TB.sale[0], TB.sale[0] + 0.05, t));                   // hay corriente en el cable
-  S.amp = t => (t < TB.amp || t > TB.abre ? 0 : 18.6 * eO(pr(t, TB.amp, 0.55)) + (t > TB.amp + 0.6 ? 0.1 * Math.round(Math.sin(t * 5.3) * 1.2) : 0));      // lo que marca la pinza
+  S.amp = t => (t < TB.amp || t > TB.abre + 0.14 ? 0 : 18.6 * eO(pr(t, TB.amp, 0.55)) + (t > TB.amp + 0.6 ? 0.1 * Math.round(Math.sin(t * 5.3) * 1.2) : 0));      // lo que marca la pinza
   // ---------------------------------------------------------------- LA CORRIENTE: { cable, cuerpo (0–1: sólidas) · compa: { hasta, k } · joven: { hasta, patas: [k×4], tablero, k, muere } } (discontinuas) · chispa (0–1: el chispazo de soltarse)
   S.corriente = t => {
     const c = S.cuento(t), cuerpo = t >= TB.vuelveE ? 1 : 1 - sm(TB.suelta, TB.suelta + 0.06, t);      // la del tercero se apaga en cuanto retira la mano (palmas): si no, le sigue el brazo y hace una X
@@ -111,7 +111,7 @@ export function makeEstado(T) {
     if (t < TB.cambioE + 0.35) return { ...va(t, BQ, []), visible: true, alto: t < TB.sube ? 0 : sm(TB.sube, TB.planta, t), modo: t < TB.planta ? 'sube' : t < TB.toca - 0.25 ? 'mira' : t < TB.bajaPertiga[0] ? 'sujeta' : t < TB.tira ? 'pertiga' : 'tiron', c };
     if (t < TB.vaCizalla[0]) return { ...va(t, NOV.lado, []), visible: false, alto: 0, modo: 'fuera', c };
     if (t < TB.recoge) { const v = va(t, { x: -2.45, z: 1.75, yaw: 125 }, [[TB.vaCizalla[0], TB.vaCizalla[1], NOV.cizalla], [TB.corta + 0.22, TB.corta + 0.95, NOV.lado]]); return { ...v, visible: true, alto: 0, modo: t < TB.corta + 0.22 ? 'cizalla' : 'columna', c }; }
-    return { ...va(t, NOV.puerta, []), visible: t < TB.golpe + 1.0, alto: 0, modo: 'puerta', c };
+    return { ...va(t, NOV.puerta, [[TB.golpe + 0.20, TB.golpe + 0.94, NOV.cartel], [TB.adios, TB.adios + 1.0, { x: 3.28, z: 0.64, yaw: 90 }]]), visible: t < TB.adios + 1.15, alto: 0, modo: 'puerta', c };
   };
   S.compa = t => {                                                                                // EL TERCERO
     const C = COMPA.toca; if (t < TB.compaEntra || t >= TB.vuelveE) return { x: RU[0][0], z: RU[0][1], yaw: -100, k: 0, anda: 0, visible: false, modo: 'fuera' };
@@ -120,7 +120,7 @@ export function makeEstado(T) {
   };
   // ---------------------------------------------------------------- LAS COSAS DEL SUELO
   S.banqueta = t => (t < TB.recoge || t > TB.pon ? { visible: true, suelta: true } : { visible: t > TB.entraN[0], suelta: false });      // suelta: en su sitio; si no, la lleva él en la mano (novato.js la coloca) o no está
-  S.alfombra = t => (t < TB.rollo[1] ? { visible: t > TB.vetEntra, enMano: true, rollo: 1 } : t < TB.recoge ? { visible: true, enMano: false, rollo: t < TB.tendida ? 1 - 0.58 * eO(pr(t, TB.tiende[0], TB.tiende[1] - TB.tiende[0])) : 0 } : { visible: false, enMano: false, rollo: 1 });
+  S.alfombra = t => (t < TB.rollo[1] ? { visible: t > TB.vetEntra, enMano: true, rollo: 1 } : t < TB.recoge ? { visible: true, enMano: false, rollo: t < TB.tendida ? 1 - 0.43 * eO(pr(t, TB.tiende[0], TB.tiende[1] - TB.tiende[0])) : 0 } : { visible: false, enMano: false, rollo: 1 });
   S.bloques = t => { const d = TB.columna[1] - TB.columna[0], k = pr(t, TB.columna[0], d); return t > TB.recoge || t < TB.columna[0] ? { n: 0, uno: 0, caeUno: 0 } : { n: 25 * (0.35 * k * k + 0.65 * k), uno: t < TB.uno ? 0 : 1, caeUno: pr(t, TB.uno, TB.caeUno - TB.uno) }; };
   // ---------------------------------------------------------------- LA CASA DE AL LADO: k 0 llegando · 0,35 helada · 0,5–0,8 nos mira · 1
   S.casa = t => ({ k: kf(t, [[TB.ventana - 0.10, 0], [TB.helada, 0.35], [TB.mira, 0.5], [TB.mira + 0.45, 0.8], [TB.vuelve + 0.2, 1]]), visible: t > TB.uno && t < TB.golpe + 0.4 });

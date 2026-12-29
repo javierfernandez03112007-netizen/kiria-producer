@@ -53,15 +53,15 @@ export async function makeCasa(THREE, R, B = {}) {
   const PA = await makePersona(THREE, R, { cuerpo: 'mujer', manga: 'larga', piel: 0x8b6a5a, tela: 0x8d877b, tela2: 0x18222f, rayas: 0.030, pantalon: 0x2a3647, bajo: 0.905, holgura: 0.007, cae: 0.03, pelo: peloElla(THREE),
     cara: { json: './casa_ella_cara.json', clave: 'ella', by: 0.0627, sudor: 0, barba: 0, arrugas: 0.14, ceja: [0.014, 0.008, 0.005], cejaG: 0.74, labio: [0.98, 0.50, 0.48], iris: [[0.022, 0.026, 0.012], [0.105, 0.092, 0.042]], pelo: [[0.013, 0.0065, 0.0036], [0.115, 0.056, 0.027]], tela: [0.262, 0.241, 0.198] } });
   for (const p of [PE, PA]) { G.add(p.P.G); for (const q of p.lista) q.renderOrder = -2;          // delante de todo lo del cuarto: lo que tapan no se sombrea dos veces
-    for (const m of new Set(p.lista.flatMap(q => q.material))) L.dentro(m, { k: 1 }); }
+    for (const m of new Set(p.lista.flatMap(q => q.material))) L.dentro(m, { k: p === PE ? 2.4 : 1 }); }      // él está más adentro: sin más rebote, la mano pegada es lo más oscuro del cuadro
   const mk = p => { const C = makeCuerpo(THREE, R), H = makeManos(THREE, C, p.P); return { ...p, C, H }; }, el = mk(PE), ella = mk(PA);
   const TA = { x0: LAVADORA.x0 - 0.002, x1: LAVADORA.x1 + 0.002, y0: LAVADORA.y1 - 0.030, y1: LAVADORA.y1, z0: LAVADORA.z0 - 0.004, z1: LAVADORA.z1 }, AG = agarraCanto(THREE, el.P, el.H, 'R', TA);
   const ojosA = (p, w) => { const { P, cara } = p, h = P._local('head'), Q = P._qCuerpo('head').invert(), o = cara.ojos.clone().applyQuaternion(P._qCuerpo('head')).add(h), d = P.mesh.worldToLocal(w.clone()).sub(o).applyQuaternion(Q); return [cl(Math.atan2(d.x, d.z), -0.46, 0.46), cl(Math.atan2(d.y, Math.hypot(d.x, d.z)), -0.30, 0.12)]; };
   const mez = (a, b, w) => { const o = {}; for (const n of new Set([...Object.keys(a), ...Object.keys(b)])) o[n] = mx(a[n] || 0, b[n] || 0, w); return o; };
 
   function ponEl(t, T) {
-    const { P, C, H, k, cara } = el, a = (s, m) => tem(t, s) * m * T * 0.7, b = { x: EL.x, z: EL.z, yaw: EL.yaw * GR };
-    const q = { x: b.x + a(1, 0.0022), z: b.z + a(2, 0.0018), yaw: b.yaw + a(3, 0.005), suelo: YS, y: 0.972 * k + a(4, 0.0012), pel: [-0.03, 0.02, 0.040], tro: [-0.07 + a(5, 0.007), 0.05 + a(6, 0.006), 0.075 + a(7, 0.007)], cab: [0.10 + a(8, 0.012), -0.16 + a(9, 0.010), -0.10 + a(10, 0.012)], pies: { L: { ...C.pie(b, 0.17, 0.05, 0.20), ab: -0.03 }, R: { ...C.pie(b, -0.13, -0.03, -0.16), ab: -0.03 } }, rods: [], R: [[1, AG]],
+    const { P, C, H, k, cara } = el, a = (s, m) => tem(t, s) * m * T * 1.4, b = { x: EL.x, z: EL.z, yaw: EL.yaw * GR }, u = (t * 0.9) % 1, ti = T * sm(0, 0.16, u) * (1 - sm(0.34, 0.62, u));      // ti: tira con el cuerpo, y la mano no se suelta
+    const q = { x: b.x + 0.035 * ti + a(1, 0.0022), z: b.z + a(2, 0.0018), yaw: b.yaw + a(3, 0.005), suelo: YS, y: 0.972 * k + a(4, 0.0012), pel: [-0.03, 0.02, 0.040], tro: [-0.07 + a(5, 0.007), 0.05 + a(6, 0.006), 0.075 + 0.09 * ti + a(7, 0.007)], cab: [0.10 + a(8, 0.012), -0.16 + a(9, 0.010), -0.10 + a(10, 0.012)], pies: { L: { ...C.pie(b, 0.17, 0.05, 0.20), ab: -0.03 }, R: { ...C.pie(b, -0.13, -0.03, -0.16), ab: -0.03 } }, rods: [], R: [[1, AG]],
       L: [[1, H.dirs({ ua: [0.20, -0.95, -0.20 + a(12, 0.013)], la: [-0.10 + a(13, 0.018), -0.30 + a(14, 0.018), 0.95], dir: [-0.30, -0.10, 0.94], pal: [-0.90, -0.10, -0.32], puno: 0.90, hombro: [0, 0.03, 0.07] })]] };
     C.pon(P, q, t); P.G.updateMatrixWorld(true); PE.tension(1);
     cara.set({ dientes: 0.72 + 0.04 * T * tem(t, 22), tension: 1, cuello: 0.20, ojoAbre: 0.95, dolor: 0.95, cejas: 0.10, ceno: 0.55, eleva: 0.12 + 0.10 * T * tem(t, 21), mira: [-0.34, -0.14] });

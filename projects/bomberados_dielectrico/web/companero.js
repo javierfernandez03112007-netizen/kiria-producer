@@ -45,7 +45,7 @@ export async function makeCompanero(THREE, R, ctx) {
 
   // ================================================================ adónde mira
   const vic = n => { const a = M.victima && M.victima.ancla && M.victima.ancla(n); return a ? v3(a) : null; }, HOMBRE = V(SIT.ELECTRICISTA.x - 0.01, 1.62, SIT.ELECTRICISTA.z + 0.05), jo = S.nov(T0 + 0.3), JOVEN = V(jo.x - 0.17, 1.72, jo.z - 0.09), CINT = V(-0.36, 1.04, 0.20);
-  const PALMA = V(0.200, 1.445, 0.184);                                                                                                           // donde se queda la mano: a 0,35 m del hombro del hombre
+  const PALMA = V(0.260, 1.445, 0.184);                                                                                                           // donde se queda la mano: a 0,35 m del hombro del hombre
   const enMundo = (b, l, a, d) => { const [x, z] = C.del(b, l, d); return V(x, a, z); };
 
   // ================================================================ brazos
@@ -65,26 +65,26 @@ export async function makeCompanero(THREE, R, ctx) {
     const esp = sm(PA + 0.6, PA + 1.2, t) * (1 - sm(TI - 0.2, TI, t)), pe = esp * kf(t, [[G0 - 0.9, -1], [G0 - 0.1, 0.7], [G0 + 0.55, -0.5], [TI - 0.1, 0.4]]);
     // el latigazo: lo que el cuerpo sigue hacia delante, la vuelta y el rebote
     const u = t - TIRON, lat = u < 0 ? 0 : Math.exp(-u / 0.22) * Math.sin(TAU * u / 0.56), ade = sm(T0 - 0.42, T0 - 0.02, t) * (1 - sm(TIRON + 0.01, TIRON + 0.18, t));
-    const car = sm(CARGA - 0.10, CARGA + 0.16, t), cede = pega(t, CARGA, 0.22, 0.16), ab = sm(TI - 0.10, SU + 0.12, t), hu = sm(SU + 0.02, SU + 0.18, t) * (1 - sm(CARGA - 0.01, CARGA + 0.24, t)), sac = pega(t, SACUDE + 0.07, 0.10, 0.05) - 0.8 * pega(t, SACUDE + 0.21, 0.10, 0.05) + 0.7 * pega(t, SACUDE + 0.35, 0.12, 0.05), enc = tramo(t, SACUDE - 0.14, SACUDE + 0.42, 0.13, 0.3), agr = sm(PA - 0.02, PA + 0.10, t) * (1 - sm(PA + 0.35, PA + 0.9, t));
+    const car = sm(CARGA - 0.10, CARGA + 0.16, t), cede = pega(t, CARGA, 0.22, 0.16), ab = sm(SU, SU + 0.16, t), hu = sm(SU + 0.02, SU + 0.18, t) * (1 - sm(CARGA - 0.01, CARGA + 0.24, t)), sac = pega(t, SACUDE + 0.07, 0.10, 0.05) - 0.8 * pega(t, SACUDE + 0.21, 0.10, 0.05) + 0.7 * pega(t, SACUDE + 0.35, 0.12, 0.05), enc = tramo(t, SACUDE - 0.14, SACUDE + 0.42, 0.13, 0.3), agr = sm(PA - 0.02, PA + 0.10, t) * (1 - sm(PA + 0.35, PA + 0.9, t));
     // enc: el grito en la oreja le hace encogerse (y saca la cabeza de debajo del codo del joven)
     const lee = tramo(t, MIRA_BRAZO, MIRA_EL, 0.3, 0.25), pies = tramo(t, MIRA_PIES, MIRA_EL, 0.25, 0.2);
-    const q = { ...b, y: yCad - 0.040 - 0.020 * ade - 0.020 * lat - 0.022 * hold - 0.020 * agr - 0.040 * esp - 0.030 * enc - 0.070 * ab - 0.030 * hu - 0.045 * car - 0.040 * cede + 0.003 * re, x: b.x + 0.012 * pe * Math.cos(b.yaw), z: b.z - 0.012 * pe * Math.sin(b.yaw),
+    const q = { ...b, y: yCad - 0.040 - 0.020 * ade - 0.020 * lat - 0.022 * hold - 0.020 * agr - 0.040 * esp - 0.030 * enc - 0.070 * ab - 0.120 * hu - 0.045 * car - 0.040 * cede + 0.003 * re, x: b.x + 0.012 * pe * Math.cos(b.yaw), z: b.z - 0.012 * pe * Math.sin(b.yaw),
       pel: [0.04 + 0.05 * ade - 0.10 * hold - 0.04 * lat + 0.05 * ab - 0.06 * car, 0, 0.025 * pe + 0.03 * hold],
       tro: [0.05 + 0.16 * ade - 0.40 * lat - 0.02 * hold + 0.03 * lee + 0.02 * pies + 0.05 * esp + 0.010 * re + 0.012 * jad * hold - 0.05 * agr + 0.16 * ab - 0.44 * hu - 0.06 * car + 0.05 * cede + 0.13 * enc - 0.06 * sac, 0.16 * ade - 0.02 * hold + 0.10 * lat + 0.02 * pe - 0.04 * ab + 0.07 * sac, 0.05 * hold - 0.03 * pe + 0.004 * tie - 0.06 * car - 0.10 * hu],
-      cab: [0.10 * enc + 0.07 * sac + 0.12 * hu + 0.30 * Math.max(0, lat) - 0.16 * Math.max(0, -lat) + 0.06 * lee - 0.04 * agr + 0.05 * pega(t, MIRA_JOVEN + 0.24, 0.16, 0.1), 0.02 * on(t, 3, 0.3), 0.06 * hold - 0.10 * tramo(t, MIRA_JOVEN, MIRA_BRAZO, 0.2, 0.2) + 0.03 * pe - 0.14 * hu], pies: { L: pisa(t, 'L'), R: pisa(t, 'R') }, rods: [] };
+      cab: [0.10 * enc + 0.07 * sac + 0.24 * hu + 0.30 * Math.max(0, lat) - 0.16 * Math.max(0, -lat) + 0.06 * lee - 0.04 * agr + 0.05 * pega(t, MIRA_JOVEN + 0.24, 0.16, 0.1), 0.02 * on(t, 3, 0.3), 0.06 * hold - 0.10 * tramo(t, MIRA_JOVEN, MIRA_BRAZO, 0.2, 0.2) + 0.03 * pe - 0.14 * hu], pies: { L: pisa(t, 'L'), R: pisa(t, 'R') }, rods: [] };
     const cara = AN ? AN.cara : HOMBRE, cin = AN ? AN.cin : CINT;
     q.mira = [[-9, HOMBRE], [MIRA_JOVEN, JOVEN, 0.26], [MIRA_BRAZO, V(0.40, 1.36, 0.22), 0.28], [MIRA_PECHO, enMundo(raiz(PA - 0.3), 0.04, 1.02, 0.40), 0.26], [MIRA_PIES, enMundo(raiz(PA - 0.3), 0.02, 0.02, 0.42), 0.26], [MIRA_EL, HOMBRE, 0.26], [PA + 0.50, JOVEN, 0.30], [PA + 1.05, HOMBRE, 0.34], [G0 - 0.45, HOMBRE, 0.3], [G0 + 0.10, cin, 0.30], [G1 + 0.02, JOVEN, 0.26], [TI - 0.02, cara, 0.22]];
     q.lat = lat; q.hold = hold; q.lee = lee; q.ade = ade; q.ab = ab; q.car = car; q.esp = esp; q.agr = agr; return q;
   }
   // la mano que va hacia el hombro del hombre: en el mundo, para que se quede clavada en el aire mientras el cuerpo da el latigazo
-  const VA = [[SALE_BRAZO, [0.58, 1.26, 0.98]], [T0 - 0.52, [0.30, 1.37, 0.62]], [T0 - 0.30, [0.275, 1.43, 0.37]], [T0 - 0.08, [0.215, 1.460, 0.215]], [TIRON + 0.02, [0.180, 1.462, 0.190]], [TIRON + 0.16, [0.222, 1.478, 0.196]], [TIRON + 0.34, [0.176, 1.440, 0.174]], [TIRON + 0.56, [0.184, 1.448, 0.178]], [PA - 0.30, [0.182, 1.442, 0.177]], [PA + 0.02, [0.178, 1.438, 0.178]]];
+  const VA = [[SALE_BRAZO, [0.58, 1.26, 0.98]], [T0 - 0.52, [0.30, 1.37, 0.62]], [T0 - 0.30, [0.275, 1.43, 0.37]], [T0 - 0.08, [0.215, 1.460, 0.215]], [TIRON + 0.02, [0.200, 1.462, 0.190]], [TIRON + 0.16, [0.275, 1.478, 0.196]], [TIRON + 0.34, [0.236, 1.440, 0.174]], [TIRON + 0.56, [0.244, 1.448, 0.178]], [PA - 0.30, [0.242, 1.442, 0.177]], [PA + 0.02, [0.238, 1.438, 0.178]]];
   function brazos(t, q, base) {
-    const tm = q.hold * (0.6 + 0.4 * Math.sin(t * 3.1)), fino = V(0.0022 * Math.sin(t * TAU * 8.3), 0.0030 * Math.sin(t * TAU * 6.7 + 1), 0.0020 * Math.sin(t * TAU * 9.1 + 2)).multiplyScalar(tm), w = v3(hz(t, VA)).add(fino), kv = sm(SALE_BRAZO, T0 - 0.34, t), kp = sm(PA - 0.01, PA + 0.15, t), kpL = sm(PA + 0.03, PA + 0.22, t), ke = sm(PA + 0.75, PA + 1.35, t), kL = sm(T0 - 0.24, T0 + 0.02, t), ka = sm(TI - 0.12, SU + 0.08, t), kg = sm(SU + 0.16, COGE, t), kgL = sm(SU + 0.18, COGE + 0.03, t);
+    const tm = q.hold * (0.6 + 0.4 * Math.sin(t * 3.1)), fino = V(0.0022 * Math.sin(t * TAU * 8.3), 0.0030 * Math.sin(t * TAU * 6.7 + 1), 0.0020 * Math.sin(t * TAU * 9.1 + 2)).multiplyScalar(tm), w = v3(hz(t, VA)).add(fino), kv = sm(SALE_BRAZO, T0 - 0.34, t), kp = sm(PA - 0.01, PA + 0.15, t), kpL = sm(PA + 0.03, PA + 0.22, t), ke = sm(PA + 0.75, PA + 1.35, t), kL = sm(T0 - 0.24, T0 + 0.02, t), ka = sm(SU + 0.01, SU + 0.17, t), kg = sm(SU + 0.16, COGE, t), kgL = sm(SU + 0.18, COGE + 0.03, t);
     const br = 0.012 * on(t, 6, 0.3), R1 = base ? base.R.slice() : [[1, suelto()]], Ll = base ? base.L.slice() : [[1, suelto()]];
     if (kv > 0 && kp < 1) R1.push([kv, mano(w, { dir: () => B.aB(V(w.x - 0.40, w.y + 0.055, w.z - 0.03)).sub(B.aB(w)), pal: V(-0.02, -0.92, 0.35), codo: V(-0.55, -1, -0.20), puno: 0.10 + 0.05 * Math.sin(t * 9) * q.hold, tope: 0.62, hombro: [0, -0.10, 0.06] })]);
     if (kL > 0) Ll.push([kL, tensa]);
     if (kp > 0) R1.push([kp, palmas(0.030 + br, 0.215, 0.30, 0.06)]); if (kpL > 0) Ll.push([kpL, palmas(0.005 - br, 0.225, 0.285, 0.08)]);
-    if (ke > 0) { R1.push([ke, listas(-0.225 + br, 0.165, 0.31)]); Ll.push([ke, listas(-0.245 - br, 0.150, 0.30, 0.24, 0.35)]); }
+    if (ke > 0) { R1.push([ke, suelto(0.26, 0.24 + br, 0.60)]); Ll.push([ke, suelto(0.30, 0.20 - br, 0.55)]); }
     if (ka > 0) { R1.push([ka, listas(-0.13, 0.27, 0.40, 0.10)]); Ll.push([ka, listas(-0.17, 0.15, 0.43, 0.10, 0.10)]); }
     if (kg > 0 && AN) { const K = AN.K, mete = 1 - sm(COGE - 0.10, COGE + 0.22, t), a = K.en(0.03 + 0.10 * mete, -0.17, -0.164), c = K.en(0.115 + 0.07 * mete, -0.250, 0.160);
       R1.push([kg, mano(a, { dir: () => B.aB(a.clone().addScaledVector(K.iz, -0.9).addScaledVector(K.ar, 0.25)).sub(B.aB(a)), pal: () => B.aB(a.clone().add(K.de)).sub(B.aB(a)), codo: V(-0.55, -1, 0.05), puno: 0.20, tope: 0.80, hombro: [0, -0.22, -0.02] })]);

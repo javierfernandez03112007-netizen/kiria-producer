@@ -42,15 +42,16 @@ export function keysCamara(T, TB, S, V) {
   k(TB.corta - 0.10, [0.00, 1.56, 4.30], 46, [-1.22, 1.12, 0.25]);      // desde la derecha: se le ve de lado, con la cizalla en el cable
   k(TB.columna[1] + 0.04, [-0.86, 2.30, 6.10], 56, CO, 400, 990);
   k(TB.extractor + 0.18, [-0.34, 1.56, 4.34], 48, [-0.30, 1.24, 0.62], 560, 950);
-  k(TB.caeUno + 0.12, [-0.62, 1.74, 5.90], 56, [-0.72, 1.72, 0.80]);
+  k(TB.caeUno + 0.32, [-0.62, 1.74, 5.90], 56, [-0.72, 1.72, 0.80], 540, 960, 0.3);      // 25 contra 1: aguanta hasta que se dice «mil»
   // 9 · la ventana de la casa de al lado; de camino, el hombre, a salvo, con el pulgar arriba
   k(TB.ventana - 0.04, [1.30, 1.70, 5.30], 50, [2.02, 1.02, 1.20]);
-  k(TB.ventana + 0.62, [4.08, 1.72, 4.62], 34.6, VE, 540, 1008, 0.5);      // la ventana entera, con pared lisa por encima: ahí va la pregunta
-  k(TB.vuelve - 0.12, [4.27, 1.70, 4.42], 33.8, VE, 540, 1008, 0.4);
+  k(TB.ventana + 0.62, [4.08, 1.72, 4.62], 34.6, VE, 540, 1008, 0.12);      // la ventana entera, con pared lisa por encima: ahí va la pregunta
+  k(TB.vuelve - 0.22, [4.27, 1.70, 4.42], 33.8, VE, 540, 1008, 0.12);
   // 10 · de frente, con el portazo: la oferta, entera
-  k(TB.golpe + 0.20, [0.30, 1.38, 5.70], 47, [0.04, 1.20, 0], 540, 1010, 0.4);
-  k(TB.precio, [0.02, 1.34, 5.72], 46, [0, 1.19, 0], 540, 1010);
-  k(TB.seVa, [-0.04, 1.33, 5.62], 46, [0, 1.19, 0], 540, 1010, 0.6);
+  k(TB.golpe + 0.20, [0.74, 1.46, 7.10], 50.4, [0.50, 1.17, 0], 540, 1010, 0.10);      // el cartel entero y, a su lado, el joven que lo acaba de cerrar
+  k(TB.adios - 0.10, [0.60, 1.42, 6.84], 50.0, [0.475, 1.17, 0], 540, 1010, 0.5);
+  k(TB.precio - 0.10, [0.02, 1.34, 5.90], 46, [0, 1.19, 0], 540, 1010, 0.2);      // él se va; la oferta, a todo el ancho
+  k(TB.seVa, [-0.04, 1.33, 5.66], 46, [0, 1.19, 0], 540, 1010, 0.5);
   // 11 · y se aparta hacia la izquierda mientras el joven vuelve con la banqueta: fotograma 0
   k(TB.abren + 0.10, [-0.26, 1.38, 5.74], 49, [0.16, 1.17, 0.40]);
   k(TB.abiertas + 0.35, [-0.96, 1.44, 5.62], 53, [0.34, 1.14, 0.50]);      // y sigue al joven

@@ -20,9 +20,9 @@ const PO = {
   carga1: { dx: -0.11, dz: 0.0, dy: -0.10, gy: -0.12, pel: [0.08, 0, -0.06], tro: [0.20, -0.16, -0.16], cab: [0.05, 0, 0], hom: [0, 0.10, 0.10], codo: [0, 0.2, -0.5], L: 'recoge' },  // coge impulso: se mete hacia el cable
   tiron1: { dx: 0.24, dz: 0.11, dy: -0.135, gy: -0.06, pel: [-0.05, -0.04, 0.18], tro: [-0.12, -0.10, 0.30], cab: [-0.20, 0, -0.34], hom: [0, -0.06, -0.04], L: 'balan' },            // y se tira: la cadera se va, el hombro se queda
   flojo1: { dx: -0.045, dz: 0.02, dy: -0.055, gy: -0.10, pel: [0.02, 0, 0.02], tro: [0.20, -0.12, 0.04], cab: [0.06, 0, 0], hom: [0, 0.02, -0.06], L: 'mira' },                       // se afloja y se mira la mano
-  carga2: { dx: -0.12, dz: 0.03, dy: -0.10, gy: -0.44, pel: [0.10, -0.06, -0.02], tro: [0.24, -0.36, -0.02], hom: [0, 0.05, 0.04], codo: [0.1, 0.1, -0.4], L: 'coge' },            // las dos manos al brazo pegado
-  tiron2: { dx: 0.26, dz: 0.10, dy: -0.175, gy: -0.40, pel: [-0.17, -0.05, 0.06], tro: [-0.26, -0.26, 0.10], cab: [-0.34, 0.26, -0.14], hom: [0, -0.04, -0.04], L: 'coge' },               // sentado hacia atrás, las piernas empujan
-  rendido: { dx: 0.0, dz: 0.05, dy: -0.085, gy: -0.30, pel: [0.04, 0, 0], tro: [0.26, -0.22, 0.02], cab: [0.10, 0, 0], hom: [0, 0.02, -0.10], L: 'coge' },
+  carga2: { dx: -0.12, dz: 0.03, dy: -0.10, gy: -0.44, pel: [0.10, -0.06, -0.02], tro: [0.24, -0.36, -0.02], hom: [0, 0.05, 0.04], codo: [0.1, 0.1, -0.4], L: 'recoge' },            // las dos manos al brazo pegado
+  tiron2: { dx: 0.26, dz: 0.10, dy: -0.125, gy: -0.40, pel: [-0.17, -0.05, 0.06], tro: [-0.26, -0.26, 0.10], cab: [-0.34, 0.26, -0.14], hom: [0, -0.04, -0.04], L: 'balan' },               // sentado hacia atrás, las piernas empujan
+  rendido: { dx: 0.0, dz: 0.05, dy: -0.085, gy: -0.30, pel: [0.04, 0, 0], tro: [0.26, -0.22, 0.02], cab: [0.10, 0, 0], hom: [0, 0.02, -0.10], L: 'mira' },
   suplica: { dx: 0.02, dz: 0.06, dy: -0.050, gy: 0.12, pel: [0.02, 0.06, 0.05], tro: [0.08, 0.16, 0.09], hom: [0, 0.02, 0.02], L: 'pide' },
   aparta: { dx: 0.015, dz: -0.02, dy: -0.01, pel: [-0.02, 0, 0.02], tro: [-0.05, 0.03, 0.05], L: 'puno' },                                                                          // le deja sitio a la maneta
   hunde: { dx: 0.0, dz: 0.02, dy: -0.045, pel: [0.02, 0, 0], tro: [0.13, 0.02, 0.0], cab: [0.16, 0, 0.02], hom: [0, 0, -0.12], L: 'puno' },
@@ -74,7 +74,7 @@ export async function makeVictima(THREE, R, ctx) {
   const ECU = {};                                                                                         // el estado que se pinta ahora: «coge» necesita saber dónde está el brazo derecho
   const brazoL = c => { const F = BR(c), o = []; let n0 = 'puno'; const ca = X.dbg.puno; for (const [t0, d, n, w] of GESTOS) { const m = PO[n].L || 'puno', u = c - 0.03; if (u <= t0) break; if (m === n0) continue; const k = t0 < -50 ? 1 : CURVA[w || 'e'](cl((u - t0) / Math.max(0.34, d))); o.push([k, F[m] || ca(c)]); n0 = m; } return o; };
   // ---------------------------------------------------------------- los pies: abiertos para tirar; el derecho se planta hacia el cable en el segundo tirón; antes de que ella llegue, a su sitio
-  const pie = (la, de, gy, ab = -0.05) => ({ ...C.pie(B0, la, de, gy), ab }), PIES = { L: { base: pie(0.205, 0.05, 0.24), ancho: pie(0.315, 0.09, 0.34, -0.02), atras: pie(0.300, 0.16, 0.10, -0.02) }, R: { base: pie(-0.125, -0.02, -0.20), cable: pie(-0.285, 0.05, -0.80, 0.0) } };
+  const pie = (la, de, gy, ab = -0.05) => ({ ...C.pie(B0, la, de, gy), ab }), PIES = { L: { base: pie(0.205, 0.05, 0.24), ancho: pie(0.315, 0.09, 0.34, -0.02), atras: pie(0.300, 0.16, 0.10, -0.02) }, R: { base: pie(-0.125, -0.02, -0.20), cable: pie(-0.285, 0.05, -0.45, 0.0) } };
   const PASOS = { L: [['ancho'], [T2 - 0.30, 0.22, 'atras'], [SUPLICA + 0.05, 0.28, 'ancho'], [PLANTA + 0.02, 0.28, 'base']], R: [['base'], [CARGA2 + 0.02, 0.26, 'cable'], [SUPLICA + 0.24, 0.30, 'base']] };
   const pisa = (c, s) => { let a = PIES[s][PASOS[s][0][0]]; for (const [t0, d, n] of PASOS[s].slice(1)) { const k = cl((c - t0) / d); if (k <= 0) break; const b = PIES[s][n]; if (k < 1) return C.paso(a, b, k, 0.055); a = b; } return a; };
   // ---------------------------------------------------------------- a quién mira (los demás aún no están puestos en este fotograma: salen de estado.js)

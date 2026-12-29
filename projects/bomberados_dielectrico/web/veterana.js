@@ -42,7 +42,7 @@ export async function makeVeterana(THREE, R, ctx) {
     if (al.visible && !al.enMano) mete(KA, EN_SUELO);
     if (!s.visible) { KA.pon({ rollo: al.rollo, suelo: al.enMano ? 0 : 1, botas: [] }); U = { t, s, E: null }; return; }
     let E = PARTES[cual(t)].pon(t, s); for (const [t0, d, de] of COSTURAS) if (t >= t0 && t < t0 + d) E = funde(C, PARTES[de].pon(t, s), E, sm(t0, t0 + d, t));
-    C.pon(P, alMundo(E.q), t); const f = E.cara || {}, mi = B.mira(E.foco || LCD), sa = saltitos(t, 9, 0.02); sonrie(f.sonrie || 0); CARA.set({ ...f, parpado: Math.max(f.parpado || 0, parpadeo(t, 9)), mira: [mi[0] + sa[0], mi[1] + sa[1]] });
+    C.pon(P, alMundo(E.q), t); const f = E.cara || {}, mi = B.mira(E.foco || LCD, 0.29, 0.24), sa = saltitos(t, 9, 0.02); sonrie(f.sonrie || 0); CARA.set({ ...f, parpado: Math.max(f.parpado || 0, parpadeo(t, 9)), mira: [mi[0] + sa[0], mi[1] + sa[1]] });
     PF.baja(E.visera ?? 1); if (cam) B.detalle(cam); KA.pon({ rollo: al.rollo, suelo: al.enMano ? 0 : 1, botas: E.botas || [] }); if (E.pinza) PZ.pon({ abre: E.pinza.abre || 0, amp: S.amp(t), encendida: 1 });
     if (E.coloca) E.coloca(t); G.updateMatrixWorld(true); U = { t, s, E };
   }
