@@ -1228,6 +1228,11 @@ Serie animada para TikTok e Instagram: un mar gigante que crece con los seguidor
 - Miniatura del episodio 001: «10 SEGUIDORES = 1 BARCO», el barco huyendo de la Niebla (`web/laminas.sh`, `miniatura_episodio_001`; la parte 3:4 del centro es la que se ve en el perfil).
 
 ## Próximas ideas
+- **29-12-2026 · siguiente vídeo, EN INGLÉS, desmontar y colocar pieza a pieza CON SONIDOS SATISFACTORIOS** (Javi, tras recibir «La pieza más cara»: «Vamos a hacer otro igual pero con un fondo liso a poder ser
+  oscuro y que se vea descomponiéndose pieza por pieza y colocándose con un sonido satisfactorio, es decir durante el video que los movimientos etc sean con sonidos satisfactorios»). Propuesto **«El silencio está
+  hecho de ruido»** (`projects/auricular/`: guion y fuentes): un auricular con cancelación se abre en piezas; cada una suena (pop, imán, metal, clic); dos olas de bolitas encajan y queda silencio de verdad.
+  Por qué este: objeto que has usado hoy y crees entender (regla de `HOOKS.md`), y el sonido es el tema. Otras ofrecidas: el teclado de imanes que no toca nada · el boli (China fabricaba 38.000 millones al año y
+  no supo hacer la punta hasta 2017) · la articulación del robot con un engranaje de acero que se dobla. Falta: su visto bueno y la voz.
 - **28-12-2026 · siguiente vídeo, EN INGLÉS, «desmontando algo»** (Javi: «explicar algo en inglés despacio pero que sea de desarmar cosas o de ir juntando poco a poco como
   si se montara con un lego»). Propuesto **«La pieza más cara»** (`projects/despiece_movil/`: guion, plan y fuentes): en un móvil barato la memoria cuesta ya más que todas las demás
   piezas juntas (54 %, hace un año 20 %) porque se la queda la IA; final útil: batería nueva antes que móvil nuevo. Otras ofrecidas: el ordenador cuántico que es casi todo nevera ·

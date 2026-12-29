@@ -1,0 +1,48 @@
+«EL SILENCIO ESTÁ HECHO DE RUIDO» · vídeo en inglés, 55–58 s, voz Danny (ElevenLabs)
+Encargo (Javi, 29-12-2026): «Vamos a hacer otro igual pero con un fondo liso a poder ser oscuro y que se vea descomponiéndose pieza por pieza y colocándose con un sonido satisfactorio,
+es decir durante el video que los movimientos etc sean con sonidos satisfactorios».
+
+———— PARA PEGAR EN ELEVENLABS (119 palabras) ————
+
+The silence in your earbuds… is made of noise.
+
+Take one apart.
+
+The tip. The speaker. The battery. The antenna. The chip.
+
+And these tiny holes? They're ears. Microphones, listening to the world outside.
+
+A plane roars… and this one hears it before you do.
+
+Now the chip has fifty millionths of a second to draw the same wave… upside down.
+
+The speaker plays it.
+
+Up meets down… and both disappear.
+
+That's why engines almost vanish, but voices don't: they change too fast to copy.
+
+In the lab, AI headphones go further: look at one person… and everyone else goes quiet.
+
+Put it back together.
+
+Two noises. One silence.
+
+Send this to someone who never takes theirs off.
+
+———— QUÉ SE VE Y QUÉ SUENA (fondo liso oscuro de principio a fin, una sola toma) ————
+C = clave (despacio) · R = relleno (≈ 1 s)
+
+C  The silence… made of noise     El auricular se abre en el aire en todas sus piezas, en fila perfecta, una detrás de otra: tic, tic, tic, toc. Se oye ruido de calle.
+R  Take one apart                 Se cierra de golpe (clac) y se queda quieto, enorme.
+C  The tip… the chip              Las piezas salen de una en una y se colocan en su sitio, alineadas; cada una con su sonido: silicona (pop), altavoz (imán), pila (toc), antena (metal), chip (tic).
+C  tiny holes, ears               Los agujeritos de la carcasa se encienden; salen los micrófonos, como dos granos de arroz.
+C  A plane roars                  Llega el ruido: una ola hecha de bolitas de acero que ruedan. Suena el avión.
+C  fifty millionths, upside down  El chip dibuja la misma ola en cobre, del revés, bolita a bolita (tictictic).
+R  The speaker plays it           El altavoz la empuja.
+C  Up meets down                  Las dos olas encajan como un cierre de cremallera y queda una línea recta perfecta. SILENCIO de verdad, un segundo entero.
+C  engines / voices               Ola lisa: se aplana. Ola con picos: quedan bolitas saltando.
+C  AI headphones                  Cinco olas de colores, cinco voces; una mirada elige una y las otras cuatro se aplanan (tac, tac, tac, tac).
+C  Put it back together           Todo vuelve en orden inverso, de dentro hacia fuera, cada vez más rápido.
+C  Two noises. One silence        Último clic. Quieto.
+R  Send this…                     Cae en su estuche, la tapa se cierra (CLAC) y vuelve a abrirse: bucle.
