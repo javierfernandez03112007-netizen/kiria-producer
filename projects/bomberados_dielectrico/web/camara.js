@@ -45,8 +45,8 @@ export function keysCamara(T, TB, S, V) {
   k(TB.caeUno + 0.32, [-0.62, 1.74, 5.90], 56, [-0.72, 1.72, 0.80], 540, 960, 0.3);      // 25 contra 1: aguanta hasta que se dice «mil»
   // 9 · la ventana de la casa de al lado; de camino, el hombre, a salvo, con el pulgar arriba
   k(TB.ventana - 0.04, [1.30, 1.70, 5.30], 50, [2.02, 1.02, 1.20]);
-  k(TB.ventana + 0.62, [4.08, 1.72, 4.62], 34.6, VE, 540, 1008, 0.12);      // la ventana entera, con pared lisa por encima: ahí va la pregunta
-  k(TB.vuelve - 0.22, [4.27, 1.70, 4.42], 33.8, VE, 540, 1008, 0.12);
+  k(TB.ventana + 0.60, [4.08, 1.72, 4.62], 34.6, VE, 540, 1008, 0.12);      // la ventana entera, con pared lisa por encima: ahí va la pregunta
+  k(TB.vuelve - 0.19, [4.27, 1.70, 4.42], 33.8, VE, 540, 1008, 0.12);
   // 10 · de frente, con el portazo: la oferta, entera
   k(TB.golpe + 0.20, [0.74, 1.46, 7.10], 50.4, [0.50, 1.17, 0], 540, 1010, 0.10);      // el cartel entero y, a su lado, el joven que lo acaba de cerrar
   k(TB.adios - 0.10, [0.60, 1.42, 6.84], 50.0, [0.475, 1.17, 0], 540, 1010, 0.5);

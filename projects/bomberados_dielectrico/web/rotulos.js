@@ -137,7 +137,7 @@ export function makeRotulos(h) {
       const todo = ps.map(q => q[0]).join(' '), px = Math.min(tope, 96000 / ancho(todo, 100)), hueco = ancho(' ', px) * 1.15, W = ps.reduce((q, [w]) => q + ancho(w, px), 0) + hueco * (ps.length - 1); let x = 540 - W / 2;
       for (const [w, u, c] of ps) { const l = ancho(w, px); letras(w, x + l / 2, y, px, c, win(t, u - 0.02, t1, 0.04, 0.10), golpe(t, u - 0.02, 0.22, 1.25), w, true); x += l + hueco; }
     }
-    capsula(490, 1560, 'COMENTA', { a: win(t, T.primero + 0.12, TB.vuelve + 0.06, 0.05, 0.08), px: 112, col: BLANCO, lleno: true, alto: 1.2, icw: 1.2, ic: p => { g.translate(0, p * 0.02); globo(p / 74, NEGRO, BLANCO); }, e: golpe(t, T.primero + 0.12, 0.3, 0.4) * (1 + toque(t, T.comenta, 0.14)) });
+    capsula(490, 1560, 'COMENTA', { a: win(t, T.primero + 0.12, Math.max(TB.vuelve + 0.06, Math.min(T.primero + 0.80, TB.vuelve + 0.26)), 0.05, 0.08), px: 112, col: BLANCO, lleno: true, alto: 1.2, icw: 1.2, ic: p => { g.translate(0, p * 0.02); globo(p / 74, NEGRO, BLANCO); }, e: golpe(t, T.primero + 0.12, 0.3, 0.4) * (1 + toque(t, T.comenta, 0.14)) });
   }
   // ---------------------------------------------------------------- 11 · ¡mándaselo!: un avión de papel sale de donde está quien mira, sin tocar la oferta, y se va con el dron hacia las puertas que se abren
   function manda(t) {
