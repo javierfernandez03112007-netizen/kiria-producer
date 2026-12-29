@@ -11,7 +11,7 @@
  "subs_hasta": {},
  "subs_sin": { "5": ["y", "fuera"], "9": ["qué", "harías", "primero", "comenta"], "10": ["bomberados"] },
  "subs_fundido": 0.04,
- "supermuestreo": 1,
+ "supermuestreo": 2,
  "calidad": { "crf": 18, "maxrate": "10M", "bufsize": "20M" },
  "mezcla": { "sfx": 0.9, "ganancia": 0.8, "limite": 0.785 },
  "cues": {
