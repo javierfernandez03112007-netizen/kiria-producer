@@ -840,6 +840,12 @@ def sfx_track(path):
     y = cede(fondo + zumba + music + med + lib, 9.0, 11.5, "todo junto", 1.0)
     y *= dB(-5.0 * k10 - 4.0 * sm(T.mandaselo - 0.06, T.mandaselo + 0.02, ts) * (1 - sm(T.quien11 - 0.06, T.quien11 + 0.06, ts)))[:, None]
 
+    # en el altavoz de un móvil se perdía «pértiga» bajo el roce de la fibra (oir_movil.py): mientras se dice, los efectos ceden 10 dB más; y 5 en «Comenta», que acaba muy suave
+    for n_, w_, k_ in ((5, "pértiga", 10.0), (9, "Comenta.", 5.0)):
+        for q in LINES[n_ - 1]["words"]:
+            if q["w"] == w_:
+                y *= dB(-k_ * sm(q["start"] - 0.05, q["start"] + 0.01, ts) * (1 - sm(q["end"], q["end"] + 0.08, ts)))[:, None]
+
     # techo: con la voz encima no hay sitio; en los huecos, el efecto llega hasta arriba. Limitador con anticipación que mira el pico real (×4)
     def picos(x):
         z = sf.irfft(np.pad(sf.rfft(x, axis=0), ((0, 2 * NF - NF // 2), (0, 0))), 4 * NF, axis=0) * 4

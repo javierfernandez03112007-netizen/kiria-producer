@@ -17,6 +17,9 @@ Chispas de fuego realistas por detrás, subtítulos Impact palabra a palabra, 10
 4. `python3 bomberados/plantillas/pregunta/ajustar_voz.py projects/<p>` → `assets/voz.mp3` + `tiempos.json`
    **De una vez (10 s), cuando llega la voz de Javi: `bomberados/plantillas/pregunta/voz.sh projects/<p> <su mp3> --tempo auto`**: pasos 3 y 4, elige el
    tempo, mide la venta, iguala las frases bajas y pasa `revisar_cues.py` y el `comprueba_voz.mjs` del proyecto si lo tiene.
+   **Si el final va justo** (la última frase muy deprisa: la oferta dura poco o la bajada del dron marea), en `video.json`: `"counts": { "9": 0.2 }` mete un respiro
+   de 0,2 s antes de la frase 11 (se cuenta desde 0), y `"cola": 1.7` alarga lo que dura el vídeo después de la voz (1,2 si no se dice). Probar varios a la vez
+   con `comprueba_voz.mjs` (`COLA=1.7 node …`) y quedarse con el más corto que aguante.
 5. `bomberados/plantillas/pregunta/render.sh projects/<p>` → `out/frames` (≈ 8 min, 4 procesos)
 6. `python3 bomberados/plantillas/pregunta/compose.py projects/<p>` → `out/<p>.mp4`
 7. `python3 bomberados/plantillas/pregunta/portada.py projects/<p>` → `out/portada.jpg`, `out/portada_grid.jpg`

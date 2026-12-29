@@ -59,6 +59,6 @@ Cada vídeo vive en `projects/bomberados_<nombre>/` (mismo esquema que siempre: 
 
 ## Descripción (esquema)
 Gancho con emoji → situación → qué hace Bomberados → la respuesta → «Pruébala gratis 5 días: enlace en la bio»
-→ pregunta para comentarios + «mándaselo a quien esté opositando» → fuente → hashtags
-(#bomberos #oposicionesbombero #opositores #oposiciones #bombero #testoposiciones #bomberados) → versión corta
+→ pregunta para comentarios + «mándaselo a quien esté opositando» → fuente → hashtags (**5 como mucho**: Instagram no admite más por publicación desde diciembre de 2025, contando los de los comentarios)
+(#bomberos #oposicionesbombero #opositores #bomberados + el del tema) → versión corta
 para TikTok → notas de entrega (no publicar). Ejemplo: `projects/bomberados_ia/DESCRIPCION.txt`.
