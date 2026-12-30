@@ -54,7 +54,7 @@ export function makeRotulos(h) {
 
   // ---------------------------------------------------------------- 2 · LEÍDO 12 VECES, colgado del libro · EN EL AGUA · 0, junto a la punta del pie
   function cuentas(t) {
-    { const t1 = T.pero + 0.36, a = win(t, TB.veces, t1, 0.05, 0.12), q = a > 0.005 && ancla('elLibro', t); if (q) { const px = 92, s = 'LEÍDO 12 VECES', w = anchoC(s, px), m = ppm('elLibro', t); capsula(cl(q.x - 0.10 * m, 44 + w / 2, XD - w / 2), q.y + 0.46 * m, s, { a, px, col: ORO, lleno: true, alto: 1.26, e: golpe(t, TB.veces) * (1 + toque(t, T.memoria + 0.25, 0.06)), pico: { x: Math.min(q.x, 900), y: q.y + 0.17 * m, base: 24 } }); } }
+    { const t1 = T.pero + 0.36, a = win(t, TB.veces, t1, 0.05, 0.12), q = a > 0.005 && ancla('elLibro', t); if (q) { const px = 92, s = 'LEÍDO 12 VECES', w = anchoC(s, px), m = ppm('elLibro', t); capsula(cl(q.x - 0.10 * m, 44 + w / 2, XD - w / 2), q.y + 0.30 * m, s, { a, px, col: ORO, lleno: true, alto: 1.26, e: golpe(t, TB.veces) * (1 + toque(t, T.memoria + 0.25, 0.06)), pico: { x: Math.min(q.x, 900), y: q.y + 0.10 * m, base: 24 } }); } }
     // el contador espera en el agua, justo debajo de donde va a tocar el dedo
     const t1 = TB.agacha + 0.10, a = win(t, TB.cero, t1, 0.05, 0.12), v = a > 0.005 && P('elPie', t); if (!v) return; v.x = h.SIT.EL.borde.x - 0.15; v.y = 0; v.z = 0.30; const q = en(v); if (!q) return; const px = 100, s = 'EN EL AGUA · 0', w = anchoC(s, px), y = cl(q.y + 300, 1290, 1560);
     capsula(Math.min(q.x + 20, XD - w / 2), y, s, { a, px, col: ROJO, lleno: true, tinta: '#fff', alto: 1.26, e: golpe(t, TB.cero) * (1 + toque(t, TB.toca + 0.05, 0.10)), pico: y - q.y > 200 ? { x: q.x, y: y - px * 0.63 - 44, base: 26 } : null });
@@ -90,8 +90,9 @@ export function makeRotulos(h) {
     const t0 = T.mandaselo - 0.02, t2 = Math.max(TB.casa + 1.30, T.aun + 0.72); if (t < t0) return;
     { const a = win(t, t2, Math.min(t2 + 1.05, T.end - 1.05), 0.05, 0.12); if (a > 0.005) { const px = 100, s = 'AÚN SIN MOJARSE', w = anchoC(s, px); capsula(44 + w / 2, 1540, s, { a, px, col: ORO, lleno: true, alto: 1.24, e: golpe(t, t2) * (1 + toque(t, t2 + 0.5, 0.06)) }); } }
     if (t > t2 + 0.10) return; const v = eO(pr(t, t0, 0.42)), z = e3(pr(t, TB.casa, t2 - TB.casa)), q = z > 0.3 ? ancla('rival_1', t) : null, b = q ? sm(0.35, 1, z) : 0, u = t - t0;
-    const x0 = mx(110, 156, v) + 9 * Math.sin(u * 6), y0 = mx(1626, 1608, v) + 8 * Math.sin(u * 5), x1 = x0 + 520 * Math.sin(Math.PI * z), y1 = y0 - 460 * z, x = q ? mx(x1, cl(q.x - 40, 120, 900), b) : x1, y = Math.min(1636, q ? mx(y1, cl(q.y + 60, 480, 1500), b) : y1), e = 1.5 * sm(0, 0.35, v) * (1 - 0.62 * z) * (1 - 0.7 * sm(t2 - 0.10, t2 + 0.06, t));
-    reg('avión', x, y, 100 * e, 100 * e); pinta(x, y, e, 1 - sm(t2 - 0.04, t2 + 0.08, t), () => avion(1), mx(-0.42, -0.30, v) - 0.5 * sm(0.25, 0.85, z));
+    const w = 1 - Math.pow(1 - pr(t, t0, TB.casa - t0), 1.35), x0 = mx(70, 620, w), y0 = 1600 - 20 * Math.sin(Math.PI * 2.5 * w), x1 = x0 + 250 * Math.sin(Math.PI * z), y1 = y0 - 460 * z,      // no espera parado: cruza por debajo de la oferta (sin pisar ni una letra) y, con el dron, tuerce hacia el pantalán
+      x = q ? mx(x1, cl(q.x - 40, 120, 900), b) : x1, y = Math.min(1636, q ? mx(y1, cl(q.y + 60, 480, 1500), b) : y1), e = 1.5 * sm(0, 0.35, v) * (1 - 0.62 * z) * (1 - 0.7 * sm(t2 - 0.10, t2 + 0.06, t));
+    reg('avión', x, y, 100 * e, 100 * e); pinta(x, y, e, 1 - sm(t2 - 0.04, t2 + 0.08, t), () => avion(1), -0.16 - 0.30 * Math.cos(Math.PI * 2.5 * w) * (1 - z) - 0.62 * sm(0.15, 0.80, z));
   }
 
   function dibujar(t) {
