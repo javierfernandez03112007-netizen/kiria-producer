@@ -54,7 +54,7 @@ export function makeRotulos(h) {
 
   // ---------------------------------------------------------------- 2 · LEÍDO 12 VECES, colgado del libro · EN EL AGUA · 0, junto a la punta del pie
   function cuentas(t) {
-    { const t1 = T.pero + 0.36, a = win(t, TB.veces, t1, 0.05, 0.12), q = a > 0.005 && ancla('elLibro', t); if (q) { const px = 92, s = 'LEÍDO 12 VECES', w = anchoC(s, px), m = ppm('elLibro', t); capsula(cl(q.x - 0.10 * m, 44 + w / 2, XD - w / 2), q.y + 0.30 * m, s, { a, px, col: ORO, lleno: true, alto: 1.26, e: golpe(t, TB.veces) * (1 + toque(t, T.memoria + 0.25, 0.06)), pico: { x: Math.min(q.x, 900), y: q.y + 0.10 * m, base: 24 } }); } }
+    { const t1 = T.pero + 0.36, a = win(t, TB.veces, t1, 0.05, 0.12), q = a > 0.005 && ancla('elLibro', t); if (q) { const px = 92, s = 'LEÍDO 12 VECES', w = anchoC(s, px), m = ppm('elLibro', t); capsula(cl(q.x - 0.10 * m, 44 + w / 2, XD - w / 2), q.y + 0.235 * m, s, { a, px, col: ORO, lleno: true, alto: 1.26, e: golpe(t, TB.veces) * (1 + toque(t, T.memoria + 0.25, 0.06)), pico: { x: Math.min(q.x, 905), y: q.y + 0.005 * m, base: 24 } }); } }
     // el contador espera en el agua, justo debajo de donde va a tocar el dedo
     const t1 = TB.agacha + 0.10, a = win(t, TB.cero, t1, 0.05, 0.12), v = a > 0.005 && P('elPie', t); if (!v) return; v.x = h.SIT.EL.borde.x - 0.15; v.y = 0; v.z = 0.30; const q = en(v); if (!q) return; const px = 100, s = 'EN EL AGUA · 0', w = anchoC(s, px), y = cl(q.y + 300, 1290, 1560);
     capsula(Math.min(q.x + 20, XD - w / 2), y, s, { a, px, col: ROJO, lleno: true, tinta: '#fff', alto: 1.26, e: golpe(t, TB.cero) * (1 + toque(t, TB.toca + 0.05, 0.10)), pico: y - q.y > 200 ? { x: q.x, y: y - px * 0.63 - 44, base: 26 } : null });
