@@ -29,6 +29,13 @@ Chispas de fuego realistas por detrás, subtítulos Impact palabra a palabra, 10
 **Borrador en movimiento sin gastar en las máquinas de render:** `bomberados/plantillas/pregunta/borrador.sh projects/<p> <carpeta>` (540p, 30 fps, 2 procesos: ≈ 7 min para 35 s; `VOZ=1` le pone la voz).
 Deja el mp4, tiras cada 0,1 s y el movimiento por segundo (por debajo de 2,5 el dron parece parado) y dice si el final enlaza con el principio. Hacerlo SIEMPRE antes de pedir la voz o el render final (30 dic).
 
+**Qué mirar en las tiras del borrador** (lo que ha salido hasta ahora):
+- *Subtítulo encima de una cara que actúa*: pon los subtítulos sobre las fotos (`compose.py … --test`) y, donde la tape, baja el encuadre (el ancla de esa clave, 170 px más abajo) y sube esas frases con `"subs_y": { "2": 244 }`.
+- *El dron cabecea justo antes de un giro fuerte* (en «saltos mayores» sale un ×2 donde no pasa nada): la curva se pasa de largo hacia el otro lado. Se quita con `calma` 0,15 en la clave de antes del giro.
+- *La oferta parece una foto* (movimiento por segundo < 2,5): que el dron se acerque un 8 % sin parar mientras se lee el precio, y más viento en la lona.
+- *Rayitas claras en la frente* con el sol bajo: se cuela por la rendija del ala del casco. Un casco invisible que solo da sombra (`tapaluz` en `projects/bomberados_nudos/web/persona.js`).
+- *Lo que se nombra se sale del cuadro* (la punta de la cuerda): proyéctalo con la cámara en cada fotograma y acorta su camino; mover el dron para perseguirlo marea.
+
 Pruebas rápidas: `PROJ=projects/<p> FPS=60 node bomberados/plantillas/pregunta/capture.mjs projects/<p>/out/test 1,5,9`
 y `python3 bomberados/plantillas/pregunta/compose.py projects/<p> --test 1 5 9` (con subtítulos) o `--sfx`.
 Si el vídeo ya está montado y solo cambia el SONIDO (voz retocada, un efecto, la mezcla) con los mismos tiempos: `compose.py projects/<p> --audio`

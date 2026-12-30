@@ -32,7 +32,7 @@
  "subs_palabras": 5,
  "subs_min": 0.35,
  "subs_cortes": {},
- "subs_y": {},
+ "subs_y": { "1": 244, "2": 244, "3": 244, "7": 244 },
  "subs_sin": {
   "8": [
    "bomberados"

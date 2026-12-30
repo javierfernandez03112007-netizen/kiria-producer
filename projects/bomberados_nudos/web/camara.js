@@ -23,8 +23,8 @@ export function keysCamara(T, TB, S, V) {
   m(T.y1, [2.78, 1.17, -0.15], 52, [0.40, 0.17, 0.02]);
   m(T.le2 - 0.15, [2.36, 1.02, -0.12], 50, [0.45, 0.20, -0.02]);
   // 2 · el nudo del pecho · la cuerda, de vuelta en vuelta · los seguros, sin cerrar (y ella, al fondo, echa a correr)
-  k(T.une - 0.05, [1.72, 0.84, -0.02], 44, PE, 560, 900);
-  k(T.bombero + 0.25, [1.74, 0.85, -0.06], 44, PE, 545, 890);
+  k(T.une - 0.05, [1.74, 0.85, -0.02], 45, PE, 560, 1085);      // el nudo, por debajo del centro: así la cara (que silba) queda entera por debajo de los subtítulos
+  k(T.bombero + 0.25, [1.76, 0.86, -0.06], 45, PE, 545, 1080);
   m(T.cuerda2 + 0.18, [2.05, 0.98, -0.28], 50, [1.12, 0.0, -0.32]);
   k(TB.corre + 0.15, [2.52, 0.95, -0.62], 57, SG, 400, 1330);
   k(T.seguros + 0.20, [2.56, 0.90, -0.72], 57, SG, 380, 1310);
