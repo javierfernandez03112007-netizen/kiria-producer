@@ -65,7 +65,7 @@ export function makeRotulos(h) {
   }
   // ---------------------------------------------------------------- 5 · FIRME, pegada a la cuerda mientras el dron baja por ella
   function firme(t) {
-    const t0 = T.firme - 0.34, a = win(t, t0, TB.llega + 0.32, 0.06, 0.14), q = a > 0.005 && ancla('firme', t); if (!q) return; const px = 124, w = anchoC('FIRME', px);
+    const t0 = T.firme - 0.34, a = win(t, t0, TB.llega + 0.16, 0.06, 0.12), q = a > 0.005 && ancla('firme', t); if (!q) return; const px = 124, w = anchoC('FIRME', px);
     capsula(mayor(q.x - 70 - w / 2, 48 + w / 2, 8), q.y - 6, 'FIRME', { a, px, col: NARANJA, e: golpe(t, t0) * (1 + toque(t, T.firme + 0.08, 0.10)), pico: { x: q.x - 10, y: q.y, lado: 'x', base: 21 } });
   }
   // ---------------------------------------------------------------- 6 · UNE, en el nudo de las dos cuerdas · SUJETA, en el rollo atado
@@ -84,7 +84,7 @@ export function makeRotulos(h) {
     capsula(X, Y, 'COMENTA', { a: win(t, t1, TB.marca8 + 0.02, 0.05, 0.08), px: 126, col: BLANCO, icw: 1.1, ic: p => { g.translate(0, p * 0.02); globo(p / 78, '#fff', NEGRO); }, e: golpe(t, t1, 0.28, 0.6) * (1 + toque(t, T.comenta + 0.26, 0.08)) });
   }
   // ---------------------------------------------------------------- 9 · ¡mándaselo!: un avión de papel sale de abajo cuando acaba la oferta, sube por la cuerda con el dron y se lo lleva a él. Donde llega, sale otra vez SIN ATAR
-  const V0 = TB.vuelve - 0.02, VF = T.end - 0.26, vu = f => mx(V0, VF, f), CAMINO = [[vu(0), [520, 2020]], [vu(0.10), [500, 1500]], [vu(0.26), [430, 1180]], [vu(0.45), [400, 1000]], [vu(0.62), [420, 900]], [vu(0.80), [470, 800]], [vu(1), [600, 700]]];
+  const V0 = TB.vuelve - 0.02, VF = T.end - 0.26, vu = f => mx(V0, VF, f), CAMINO = [[vu(0), [560, 2080]], [vu(0.09), [640, 1822]], [vu(0.18), [800, 1480]], [vu(0.29), [760, 960]], [vu(0.42), [560, 850]], [vu(0.60), [430, 880]], [vu(0.80), [470, 790]], [vu(1), [600, 700]]];
   function manda(t) {
     if (t < V0 || t > VF + 0.08) return; const [x, y] = hz(t, CAMINO), [xa, ya] = hz(Math.min(VF, t + 0.05), CAMINO), [xb, yb] = hz(Math.max(V0, t - 0.05), CAMINO), u = t - V0, e = mx(2.1, 1.15, sm(vu(0), vu(0.9), t)); if (y > 1980) return;
     const yy = y + 10 * Math.sin(u * 5), xx = x + 12 * Math.sin(u * 3.1); reg('avión', xx, yy, 96 * e, 96 * e); pinta(xx, yy, e, 1 - sm(VF - 0.06, VF + 0.04, t), () => avion(1), Math.atan2(ya - yb, xa - xb) * 0.55 - 0.45 + 0.05 * Math.sin(u * 4));
@@ -93,7 +93,7 @@ export function makeRotulos(h) {
   function dibujar(t) {
     g.save(); g.globalAlpha = 1; g.textBaseline = 'alphabetic'; if ('textRendering' in g) g.textRendering = 'geometricPrecision';
     sinAtar(t); marca('nudopecho', t, T.une, T.cuerda2 + 0.34, true, 118, 6); marca('mosqueton', t, T.cuerda2b, TB.empuja + 0.10, false, -128, 10); chicote(t);
-    forma(t, 'seno', 'SENO', T.seno - 0.16, T.cierralo + 0.10); forma(t, 'gaza', 'GAZA', T.gaza - 0.20, T.retuercelo + 0.12); forma(t, 'coca', 'COCA', T.coca - 0.36, TB.ocho + 0.08);
+    forma(t, 'seno', 'SENO', T.seno - 0.16, T.cierralo + 0.10); forma(t, 'gaza', 'GAZA', T.gaza - 0.20, T.retuercelo + 0.12); forma(t, 'coca', 'COCA', T.coca - 0.20, TB.suelta + 0.10);
     firme(t); une(t); sujeta(t); pregunta(t); manda(t); g.restore();
   }
   return { dibujar };
