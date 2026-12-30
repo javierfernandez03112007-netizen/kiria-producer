@@ -20,8 +20,10 @@
   "mandaselo"
  ],
  "portada": {
+  "foto": "out/foto_portada.jpg",
   "titulo": "¡Y ÉL, LEYENDO!",
-  "etiqueta": "SE AHOGA…",
+  "etiqueta": "¡SE AHOGA!",
+  "tam_etiqueta": 80,
   "t": 0.0834,
   "oscurecer": 0.4,
   "baja": 24,

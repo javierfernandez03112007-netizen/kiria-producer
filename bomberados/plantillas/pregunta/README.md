@@ -23,6 +23,8 @@ Chispas de fuego realistas por detrás, subtítulos Impact palabra a palabra, 10
 5. `bomberados/plantillas/pregunta/render.sh projects/<p>` → `out/frames` (≈ 8 min, 4 procesos)
 6. `python3 bomberados/plantillas/pregunta/compose.py projects/<p>` → `out/<p>.mp4`
 7. `python3 bomberados/plantillas/pregunta/portada.py projects/<p>` → `out/portada.jpg`, `out/portada_grid.jpg`
+   Si el titular tapa una cara o algo que hay que leer: `bomberados/plantillas/pregunta/foto_portada.sh projects/<p> 0.87 42` hace otra foto con la cámara más abierta y el cuadro más bajo
+   (`out/foto_portada.jpg`; en `video.json`, `"portada": { "foto": "out/foto_portada.jpg", "tam_etiqueta": 80, … }`). Se puede hacer ANTES de tener la voz. Mirarla también a 180 px de ancho: es como se ve en el perfil.
 
 **Borrador en movimiento sin gastar en las máquinas de render:** `bomberados/plantillas/pregunta/borrador.sh projects/<p> <carpeta>` (540p, 30 fps, 2 procesos: ≈ 7 min para 35 s; `VOZ=1` le pone la voz).
 Deja el mp4, tiras cada 0,1 s y el movimiento por segundo (por debajo de 2,5 el dron parece parado) y dice si el final enlaza con el principio. Hacerlo SIEMPRE antes de pedir la voz o el render final (30 dic).
