@@ -24,6 +24,9 @@ Chispas de fuego realistas por detrás, subtítulos Impact palabra a palabra, 10
 6. `python3 bomberados/plantillas/pregunta/compose.py projects/<p>` → `out/<p>.mp4`
 7. `python3 bomberados/plantillas/pregunta/portada.py projects/<p>` → `out/portada.jpg`, `out/portada_grid.jpg`
 
+**Borrador en movimiento sin gastar en las máquinas de render:** `bomberados/plantillas/pregunta/borrador.sh projects/<p> <carpeta>` (540p, 30 fps, 2 procesos: ≈ 7 min para 35 s; `VOZ=1` le pone la voz).
+Deja el mp4, tiras cada 0,1 s y el movimiento por segundo (por debajo de 2,5 el dron parece parado) y dice si el final enlaza con el principio. Hacerlo SIEMPRE antes de pedir la voz o el render final (30 dic).
+
 Pruebas rápidas: `PROJ=projects/<p> FPS=60 node bomberados/plantillas/pregunta/capture.mjs projects/<p>/out/test 1,5,9`
 y `python3 bomberados/plantillas/pregunta/compose.py projects/<p> --test 1 5 9` (con subtítulos) o `--sfx`.
 Si el vídeo ya está montado y solo cambia el SONIDO (voz retocada, un efecto, la mezcla) con los mismos tiempos: `compose.py projects/<p> --audio`
