@@ -411,10 +411,10 @@ def sfx_track(path):
     vel = np.linalg.norm(np.gradient(cam, ESC["paso"], axis=0), axis=1)
     vel = np.convolve(np.pad(vel, 16, "wrap"), np.hanning(33) / 16, "same")[16:-16]
     k = cl(vel / 19) ** 0.8
-    baja_ = sm(TB.asoma, TB.asoma + 0.3, tk) * (1 - sm(TB.llega, TB.llega + 0.5, tk)) + sm(TB.vuelve, TB.vuelve + 0.4, tk) * (1 - sm(T.end - 0.7, T.end - 0.1, tk))
+    baja_ = sm(TB.asoma, TB.asoma + 0.3, tk) * (1 - sm(TB.llega, TB.llega + 0.5, tk)) + 0.55 * sm(TB.vuelve, TB.vuelve + 0.4, tk) * (1 - sm(T.end - 0.7, T.end - 0.1, tk))
     junta = 0.5 + 0.5 * np.cos(PI2 * y_ / 2.0)
     x = barrido(T.end, al(260 * 2 ** (2.5 * k) * (1 + 0.35 * junta * baja_)), 0.85, 51) * lento(NF, 5, 52, 0.22)[:, None]
-    pista["aire"] += x * al(dB(-52 + 17 * k + 6 * baja_) * (1 + 1.1 * baja_ * junta ** 4) * sm(0.05, 0.20, k))[:, None]
+    pista["aire"] += x * al(dB(-52 + 17 * k + 6 * baja_ - 7 * sm(TB.vuelve - 0.1, TB.vuelve + 0.3, tk)) * (1 + 1.1 * baja_ * junta ** 4) * sm(0.05, 0.20, k))[:, None]
     suc.append(["la presa: viento con rachas, el vacío, el lago detrás, aviones, un águila", 0.0, -36, "valle"])
 
     # ============================================================ 2 · SE ATA LOS CORDONES… Y LA CUERDA, SIN ATAR
@@ -623,7 +623,7 @@ def sfx_track(path):
     t = seg(d)
     u = t / d
     x = barrido(d, 240 * 4.5 ** (u ** 0.9), 0.8, 531) * (np.sin(np.pi * u ** 0.9) ** 1.2)[:, None]
-    put(cam_(x, 0.2), TB.vuelve, -24.0, "medio", "da la vuelta a la lona y sube", fo=0.05)
+    put(cam_(x, 0.2), TB.vuelve, -26.5, "medio", "da la vuelta a la lona y sube", fo=0.05)
 
     # ============================================================ 11 · MEZCLA (en el nivel final)
     pista["valle"] *= dB(2.0 - 3.5 * sig)[:, None]                                                   # la presa: honda con la voz, viva en sus huecos
