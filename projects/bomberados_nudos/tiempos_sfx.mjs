@@ -55,7 +55,7 @@ const lleno = v => r4(cuando(t => S.lona(t) >= v, TB.cae8, T.end)), lona = { mar
 const NV = saca('lona.js', /\bNV = (\d+)/, 9, 'cuántas vueltas atan el rollo'), dV = saca('lona.js', /sue = i => TB\.tira \+ 0\.02 \+ ([\d.]+) \* i/, 0.012, 'cada cuánto se suelta una vuelta'), sueltas = Array.from({ length: NV }, (_, i) => suc(TB.tira + 0.02 + dV * i, [M.LONA.s + M.LONA.ancho * (0.5 - i / NV), -M.LONA.d0, 0.7]));
 
 // ---- los rótulos (si rotulos.js cambia algún instante, se dice aquí)
-const rot = { cordones: T.cordones, sin: T.sin, bombero: T.bombero, seguros: T.seguros, chicote: TB.arriba, seno: TB.u1, gaza: TB.g1, coca: TB.c1, firme: T.firme, unir: TB.une + 0.08, sujetar: TB.rollo + 0.08, como: TB.preg, comenta: TB.comenta }; for (const k in rot) rot[k] = r4(rot[k]);
+const rot = { cordones: T.cordones, sin: T.sin, bombero: T.bombero, seguros: T.seguros, chicote: T.chicote, seno: T.seno, gaza: T.gaza, coca: T.coca, firme: T.firme, unir: T.unes, sujetar: T.sujetas, como: T.como7, comenta: T.comenta }; for (const k in rot) rot[k] = r4(rot[k]);
 
 const clava = suc(TB.clava, M.PT), clac = suc(TB.clac, [M.SEGURO.x, 0.05, M.SEGURO.z]), tironC = suc(TB.tiron, [0.35, 0.3, 0.02]);
 const CUR = { corre, vPunta, lona: t => S.lona(t) }, curvas = {}; for (const k in CUR) curvas[k] = [];

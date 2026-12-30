@@ -56,7 +56,7 @@ export function makeRotulos(h) {
   }
   // ---------------------------------------------------------------- 3 y 4 · CHICOTE, encima de la punta; SENO, GAZA y COCA, colgando de la forma que hace la cuerda en sus manos
   function chicote(t) {
-    const t0 = TB.arriba - 0.16, a = win(t, t0, TB.u0 - 0.02), q = a > 0.005 && ancla('punta', t); if (!q) return; const px = 108, w = anchoC('CHICOTE', px), H = px * 1.36, y = mayor(q.y - 128, 436 + H / 2, 8);
+    const t0 = T.chicote, a = win(t, t0, TB.u0 - 0.02), q = a > 0.005 && ancla('punta', t); if (!q) return; const px = 108, w = anchoC('CHICOTE', px), H = px * 1.36, y = mayor(q.y - 128, 436 + H / 2, 8);
     capsula(Math.max(q.x + 60, 52 + w / 2), y, 'CHICOTE', { a, px, col: NARANJA, e: golpe(t, t0), pico: { x: q.x, y: q.y - 14, base: 20 } });
   }
   function forma(t, n, s, t0, t1) {
@@ -65,35 +65,35 @@ export function makeRotulos(h) {
   }
   // ---------------------------------------------------------------- 5 · FIRME, pegada a la cuerda mientras el dron baja por ella
   function firme(t) {
-    const t0 = T.firme - 0.34, a = win(t, t0, TB.llega + 0.16, 0.06, 0.12), q = a > 0.005 && ancla('firme', t); if (!q) return; const px = 124, w = anchoC('FIRME', px);
-    capsula(mayor(q.x - 70 - w / 2, 48 + w / 2, 8), q.y - 6, 'FIRME', { a, px, col: NARANJA, e: golpe(t, t0) * (1 + toque(t, T.firme + 0.08, 0.10)), pico: { x: q.x - 10, y: q.y, lado: 'x', base: 21 } });
+    const t0 = T.firme, a = win(t, t0, TB.llega + 0.18, 0.06, 0.12), q = a > 0.005 && ancla('firme', t); if (!q) return; const px = 124, w = anchoC('FIRME', px);
+    capsula(mayor(q.x - 70 - w / 2, 48 + w / 2, 8), q.y - 6, 'FIRME', { a, px, col: NARANJA, e: golpe(t, t0), pico: { x: q.x - 10, y: q.y, lado: 'x', base: 21 } });
   }
   // ---------------------------------------------------------------- 6 · UNE, en el nudo de las dos cuerdas · SUJETA, en el rollo atado
   function une(t) {
-    const t0 = TB.une - 0.10, a = win(t, t0, TB.rollo + 0.04), q = a > 0.005 && ancla('union', t); if (!q) return; const px = 124, w = anchoC('UNE', px), H = px * 1.36;
+    const t0 = T.unes, a = win(t, t0, TB.rollo + 0.02), q = a > 0.005 && ancla('union', t); if (!q) return; const px = 124, w = anchoC('UNE', px), H = px * 1.36;
     capsula(mayor(q.x - 104 - w / 2, 48 + w / 2, 8), mayor(q.y, 436 + H / 2, 8), 'UNE', { a, px, col: AZUL, e: golpe(t, t0), pico: { x: q.x - 40, y: q.y, lado: 'x', base: 21 } });
   }
   function sujeta(t) {
-    const t0 = TB.rollo + 0.10, a = win(t, t0, TB.botas - 0.12), q = a > 0.005 && ancla('atado', t); if (!q) return; const px = 116, w = anchoC('SUJETA', px), H = px * 1.36;
+    const t0 = T.sujetas, a = win(t, t0, TB.botas - 0.12), q = a > 0.005 && ancla('atado', t); if (!q) return; const px = 116, w = anchoC('SUJETA', px), H = px * 1.36;
     capsula(mayor(q.x - 90 - w / 2, 48 + w / 2, 8), mayor(q.y - 60, 436 + H / 2, 8), 'SUJETA', { a, px, col: AZUL, e: golpe(t, t0), pico: { x: q.x - 12, y: q.y, lado: 'x', base: 21 } });
   }
-  // ---------------------------------------------------------------- 7 · aro dorado en la PUNTITA del cordón, ¿CÓMO SE LLAMA? y, en su mismo sitio, COMENTA
+  // ---------------------------------------------------------------- 7 · aro dorado en la PUNTITA del cordón, ¿CÓMO SE LLAMA? y, debajo, COMENTA: las dos hasta que cae la lona
   function pregunta(t) {
-    const sale = TB.preg + 0.52, r0 = TB.vela, q = t > r0 && t < sale + 0.2 && ancla('puntita', t); if (q) { const a = win(t, r0, sale, 0.05, 0.16), r = 58 * golpe(t, r0, 0.34, 2.2) * (1 + 0.05 * Math.sin((t - r0) * 9)); reg('aro', q.x, q.y, 2 * r, 2 * r); pinta(q.x, q.y, 1, a, () => { g.beginPath(); g.arc(0, 0, r, 0, 7); g.lineWidth = 19; g.strokeStyle = FILO; g.stroke(); g.lineWidth = 10; g.strokeStyle = grad(-r, r, '#FFE07A', '#FFC83D', '#F3A528'); g.stroke(); }); }
-    const X = 660, Y = 1500, px = 122, s = '¿CÓMO SE\nLLAMA?', t1 = TB.comenta; capsula(X, Y, s, { a: win(t, TB.preg, t1 + 0.04, 0.05, 0.08), px, col: ORO, e: golpe(t, TB.preg), n: '¿CÓMO SE LLAMA?' });
-    capsula(X, Y, 'COMENTA', { a: win(t, t1, TB.marca8 + 0.02, 0.05, 0.08), px: 126, col: BLANCO, icw: 1.1, ic: p => { g.translate(0, p * 0.02); globo(p / 78, '#fff', NEGRO); }, e: golpe(t, t1, 0.28, 0.6) * (1 + toque(t, T.comenta + 0.26, 0.08)) });
+    const sale = TB.preg + 0.46, r0 = TB.vela, q = t > r0 && t < sale && ancla('puntita', t); if (q) { const a = win(t, r0, sale, 0.05, 0.16), r = 58 * golpe(t, r0, 0.34, 2.2) * (1 + 0.05 * Math.sin((t - r0) * 9)); reg('aro', q.x, q.y, 2 * r, 2 * r); pinta(q.x, q.y, 1, a, () => { g.beginPath(); g.arc(0, 0, r, 0, 7); g.lineWidth = 19; g.strokeStyle = FILO; g.stroke(); g.lineWidth = 10; g.strokeStyle = grad(-r, r, '#FFE07A', '#FFC83D', '#F3A528'); g.stroke(); }); }
+    const X = 694, px = 118, s = '¿CÓMO SE\nLLAMA?', t0 = T.como7, t1 = T.comenta, FUE = TB.marca8 - 0.04; capsula(X, 1318, s, { a: win(t, t0, FUE, 0.05, 0.10), px, col: ORO, e: golpe(t, t0), n: '¿CÓMO SE LLAMA?' });
+    capsula(X, 1562, 'COMENTA', { a: win(t, t1, FUE, 0.05, 0.10), px: 112, col: BLANCO, icw: 1.1, ic: p => { g.translate(0, p * 0.02); globo(p / 78, '#fff', NEGRO); }, e: golpe(t, t1, 0.28, 0.6) });
   }
-  // ---------------------------------------------------------------- 9 · ¡mándaselo!: un avión de papel sale de abajo cuando acaba la oferta, sube por la cuerda con el dron y se lo lleva a él. Donde llega, sale otra vez SIN ATAR
-  const V0 = TB.vuelve - 0.02, VF = T.end - 0.26, vu = f => mx(V0, VF, f), CAMINO = [[vu(0), [560, 2080]], [vu(0.09), [640, 1822]], [vu(0.18), [800, 1480]], [vu(0.29), [760, 960]], [vu(0.42), [560, 850]], [vu(0.60), [430, 880]], [vu(0.80), [470, 790]], [vu(1), [600, 700]]];
+  // ---------------------------------------------------------------- 9 · ¡mándaselo!: un avión de papel sale de ÉL cuando el dron ya ha dejado la oferta (la lona se queda abajo y a la izquierda: no pisa ni una letra), sube con el dron y llega arriba. Donde llega, sale otra vez SIN ATAR
+  const V0 = mx(TB.vuelve, T.end, 0.198), VF = T.end - 0.26, vu = f => mx(V0, VF, f), CAMINO = [[vu(0), [985, 480]], [vu(0.07), [880, 590]], [vu(0.15), [715, 745]], [vu(0.27), [540, 850]], [vu(0.45), [425, 885]], [vu(0.72), [470, 795]], [vu(1), [600, 700]]];
   function manda(t) {
-    if (t < V0 || t > VF + 0.08) return; const [x, y] = hz(t, CAMINO), [xa, ya] = hz(Math.min(VF, t + 0.05), CAMINO), [xb, yb] = hz(Math.max(V0, t - 0.05), CAMINO), u = t - V0, e = mx(2.1, 1.15, sm(vu(0), vu(0.9), t)); if (y > 1980) return;
-    const yy = y + 10 * Math.sin(u * 5), xx = x + 12 * Math.sin(u * 3.1); reg('avión', xx, yy, 96 * e, 96 * e); pinta(xx, yy, e, 1 - sm(VF - 0.06, VF + 0.04, t), () => avion(1), Math.atan2(ya - yb, xa - xb) * 0.55 - 0.45 + 0.05 * Math.sin(u * 4));
+    if (t < V0 || t > VF + 0.08) return; const [x, y] = hz(t, CAMINO), [xa, ya] = hz(Math.min(VF, t + 0.05), CAMINO), [xb, yb] = hz(Math.max(V0, t - 0.05), CAMINO), u = t - V0, e = mx(0.55, 1.35, sm(vu(0), vu(0.16), t)) * mx(1, 0.86, sm(vu(0.3), vu(0.95), t));
+    const yy = y + 10 * Math.sin(u * 5), xx = x + 12 * Math.sin(u * 3.1); reg('avión', xx, yy, 96 * e, 96 * e); pinta(xx, yy, e, sm(V0, V0 + 0.05, t) * (1 - sm(VF - 0.06, VF + 0.04, t)), () => avion(1), Math.atan2(ya - yb, xa - xb) * 0.55 - 0.45 + 0.05 * Math.sin(u * 4));
   }
 
   function dibujar(t) {
     g.save(); g.globalAlpha = 1; g.textBaseline = 'alphabetic'; if ('textRendering' in g) g.textRendering = 'geometricPrecision';
     sinAtar(t); marca('nudopecho', t, T.une, T.cuerda2 + 0.34, true, 118, 6); marca('mosqueton', t, T.cuerda2b, TB.empuja + 0.10, false, -128, 10); chicote(t);
-    forma(t, 'seno', 'SENO', T.seno - 0.16, T.cierralo + 0.10); forma(t, 'gaza', 'GAZA', T.gaza - 0.20, T.retuercelo + 0.12); forma(t, 'coca', 'COCA', T.coca - 0.20, TB.suelta + 0.10);
+    forma(t, 'seno', 'SENO', T.seno, TB.g0 + 0.30); forma(t, 'gaza', 'GAZA', T.gaza, TB.c0 + 0.30); forma(t, 'coca', 'COCA', T.coca - 0.02, TB.suelta + 0.26);
     firme(t); une(t); sujeta(t); pregunta(t); manda(t); g.restore();
   }
   return { dibujar };

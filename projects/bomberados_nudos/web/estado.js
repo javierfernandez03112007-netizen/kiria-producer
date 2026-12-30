@@ -27,7 +27,7 @@ export function makeEstado(T) {
   const CAE = mxx(T.se3 + 0.04, T.seguros + 0.50), EMPUJA = CAE - 0.34, PUNTA = mxx(T.escapa + 0.16, CAE + 0.26), CLAVA = mxx(T.punta + 0.24, PUNTA + 0.66), VE = mn(T.y2 + 0.02, CLAVA - 3.0), CORRE = VE + 0.42;
   const LEVA = mxx(T.eso + 0.10, CLAVA + 0.30), ARRIBA = mxx(T.chicote - 0.04, LEVA + 0.46);
   // 4 · las tres formas y el ¡clac!
-  const U0 = mxx(T.doblalo - 0.10, ARRIBA + 0.30), U1 = mxx(T.u4 + 0.10, U0 + 0.55), G0 = mxx(T.cierralo - 0.03, U1 + 0.40), G1 = mxx(T.gaza - 0.22, G0 + 0.42), C0 = mxx(T.retuercelo - 0.03, G1 + 0.30), C1 = mxx(T.coca - 0.14, C0 + 0.60), SUEL = mxx(T.coca + 0.18, C1 + 0.30), OCHO = SUEL + 0.30, CLAC = mxx(T.y5 + 0.20, OCHO + 0.58);      // SUEL: la coca aguanta hasta que se ha dicho, y entonces ata el ocho
+  const U0 = mxx(T.doblalo - 0.10, ARRIBA + 0.30), U1 = mxx(T.u4 + 0.10, U0 + 0.55), G0 = mxx(T.cierralo - 0.03, U1 + 0.40), G1 = mxx(T.gaza - 0.22, G0 + 0.42), C0 = mxx(T.retuercelo - 0.03, G1 + 0.30), C1 = mxx(T.coca - 0.14, C0 + 0.60), SUEL = mxx(T.coca + 0.28, C1 + 0.30), OCHO = SUEL + 0.28, CLAC = mxx(T.y5 + 0.20, OCHO + 0.54);      // SUEL: la coca aguanta hasta que se ha dicho, y entonces ata el ocho
   // 5 · por encima del borde y abajo, siguiendo el firme · 6 · la unión y el rollo · 7 · la puntita
   const ASOMA = CLAC + 0.10, LLEGA = mxx(T.firme + 0.42, ASOMA + 1.80), UNE = mxx(T.cuerdas6 - 0.10, LLEGA + 0.70), ROLLO = mxx(T.sujetas - 0.04, UNE + 0.60), BOTAS = mxx(T.punta7 - 0.10, ROLLO + 0.90), VELA = mxx(T.cordones7 - 0.02, BOTAS + 0.35), PREG = mxx(T.como7 - 0.06, VELA + 0.30), COME = mxx(T.comenta - 0.04, PREG + 0.50);
   // 8 · tira del nudo, cae la lona (a tramos, uno por renglón) · 9 · la vuelta
