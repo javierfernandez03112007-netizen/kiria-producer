@@ -11,13 +11,13 @@ Firme: parte más larga de la cuerda, el lado contrario al chicote.
 Coca: vuelta en torsión que se le da a un chicote.»
 
 ## Dónde sale cada dato
-- CADENA DE SEGURIDAD: rótulo de la frase 2 (la cadena con un eslabón que falta) y textos.
-- UNE AL BOMBERO CON LA CUERDA Y LA CUERDA CON LOS SEGUROS: voz (frase 2); se ven los dos sitios (el arnés, ya atado; el anclaje, sin atar).
-- FIJAR Y UNIR CUERDAS, ATAR O SUJETAR OBJETOS: voz (frase 6), se ven los dos nudos, y textos.
-- CHICOTE (O CABO), extremo de la cuerda: voz (frase 3) y rótulo «CHICOTE o cabo».
+- CADENA DE SEGURIDAD: se ve lo que pasa cuando falta un eslabón (el mosquetón, vacío), y con sus palabras en la descripción de Instagram.
+- UNE AL BOMBERO CON LA CUERDA Y LA CUERDA CON LOS SEGUROS: voz (frase 2); se ven los dos sitios: el nudo de su arnés, con un ✓, y el mosquetón del anclaje, vacío, con una ✗.
+- FIJAR Y UNIR CUERDAS, ATAR O SUJETAR OBJETOS: voz (frase 6) y rótulos «UNE» y «SUJETA»: se ven los dos nudos (dos cuerdas unidas; el rollo de lona atado) y textos.
+- CHICOTE (O CABO), extremo de la cuerda: voz (frase 3) y rótulo «CHICOTE»; «o cabo», en los textos.
 - SENO, curvatura entre los extremos, cabo doblado en U: voz (frase 4) y rótulo.
-- GAZA, vuelta o bucle cerrado sobre sí mismo, también llamado coca: voz (frase 4) y rótulo («también la llaman coca»).
-- COCA, vuelta en torsión que se le da a un chicote: voz (frase 4) y rótulo («con torsión»).
+- GAZA, vuelta o bucle cerrado sobre sí mismo, también llamado coca: voz (frase 4) y rótulo «GAZA»; lo de coca, en los textos.
+- COCA, vuelta en torsión que se le da a un chicote: voz (frase 4) y rótulo «COCA»: se ve cómo gira el chicote y se retuerce.
 - FIRME, la parte más larga, el lado contrario al chicote: voz (frase 5), rótulo, y el dron recorre la cuerda entera.
 
 ## Comprobado fuera (29 dic 2026, extractos del buscador, sin abrir las páginas)
