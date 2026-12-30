@@ -43,8 +43,9 @@ export function keysCamara(T, TB, S, V) {
   // 5 · por encima del borde y CUERDA ABAJO, con él a la vista desde el primer instante: diminuto en la otra punta, y crece. Se mira hacia −X y casi a plomo: la pared a la derecha y el fondo del valle a la izquierda
   m(TB.asoma + 0.16, [2.66, 1.02, -0.20], 54, [1.14, -1.05, 0.10]);
   ab(TB.asoma + 0.52, [2.30, 0.62, 0.52], 60, HE, 700, 1230);
-  { const d = TB.llega - TB.asoma - 0.52, a = TB.asoma + 0.52; ab(a + 0.36 * d, [2.20, -5.8, 0.52], 60, HE, 700, 1230); ab(a + 0.66 * d, [2.30, -15.2, 0.55], 57, HE, 670, 1190); k(a + 0.87 * d, [2.80, -21.8, 0.55], 53, HE, 580, 1090); }
-  k(TB.llega + 0.10, [3.28, -24.02, 0.44], 50, HE, 540, 960);
+  { const d = TB.llega - TB.asoma - 0.52, a = TB.asoma + 0.52; ab(a + 0.33 * d, [2.30, -5.8, 0.52], 60, HE, 700, 1230); ab(a + 0.56 * d, [2.75, -13.6, 0.55], 58, HE, 680, 1200); k(a + 0.76 * d, [3.60, -19.6, 0.55], 55, HE, 610, 1130); }      // al final se abre en arco: así la mirada sube sin dar un tirón
+  k(TB.llega, [4.00, -23.1, 0.46], 51, HE, 565, 1010);
+  k(TB.llega + 0.34, [3.55, -24.1, 0.42], 49, HE, 545, 940);
   // 6 · dos cuerdas unidas · el rollo, bien atado (la pared a la derecha, el valle a la izquierda)
   k(TB.une + 0.05, [2.02, -23.16, 0.33], 46, UNION, 610, 800);
   k(TB.rollo - 0.22, [2.00, -23.18, 0.35], 46, UNION, 620, 780);
@@ -61,9 +62,9 @@ export function keysCamara(T, TB, S, V) {
   al(TB.lema, 55, 12.08, -29.4, 59, -25.95, 460, 925);
   al(TB.linea2, 39, 15.10, -30.2, 57, -25.95, 448, 822);
   al(TB.linea2 + 0.52 * (TB.precio - TB.linea2), 24, 17.17, -30.6, 56, -25.95, 478, 771);
-  al(TB.precio - 0.12, 15, 17.74, -30.9, 56, -25.95, 491, 742);
-  al(TB.precio + 0.36, 10, 18.62, -31.3, 56, -29.9, 495, 990);      // el precio cae, y el dron baja con él
-  al(0.5 * (TB.precio + TB.vuelve) + 0.12, 3.5, 18.66, -30.9, 56, -29.9, 503, 954);
+  al(TB.precio - 0.12, 13, 17.89, -30.9, 56, -25.95, 495, 740);
+  al(TB.precio + 0.36, 8, 18.73, -31.3, 56, -29.9, 499, 982);      // el precio cae, y el dron baja con él
+  al(0.5 * (TB.precio + TB.vuelve) + 0.12, 2.5, 18.72, -30.9, 56, -29.9, 506, 951);
   al(TB.vuelve - 0.05, -3, 18.51, -30.4, 56, -29.9, 512, 971, 0.15);
   // 9 · da la vuelta a la oferta hasta ponerse a lo largo de la pared (la lona, él y su cuerda a la derecha; el valle, a la izquierda) y sube SIGUIENDO LA CUERDA; ya arriba la deja a la derecha, y ahí, donde no se ve ni su sitio de abajo ni el de arriba, vuelve todo a como estaba
   { const v = f => TB.vuelve + f * (T.end - TB.vuelve), CU = (y, z) => [1.03, y, z]; m(v(0.11), [1.2, -28.8, 16.2], 56, [-3.7, -29.2, 0.5]); m(v(0.20), [5.6, -26.9, 10.8], 56, [-2.6, -27.2, 0.6]); m(v(0.295), [7.3, -22.6, 4.9], 56, [-1.2, -22.6, 1.3]); k(v(0.375), [6.9, -16.8, 2.3], 56, CU(-16.8, 0.65), 790, 960); k(v(0.46), [6.1, -11.6, 1.45], 56, CU(-11.6, 0.45), 940, 960); m(TB.cambio, [5.3, -8.2, 1.2], 56, [-6, -8.0, 4.0]); m(v(0.64), [4.2, -4.4, 1.05], 56, [-4, -3.9, 2.0]); m(v(0.80), [3.35, -0.2, 0.62], 55, [0.2, -0.30, 0.25]); }

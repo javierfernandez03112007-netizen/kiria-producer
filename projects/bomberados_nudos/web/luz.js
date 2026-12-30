@@ -1,7 +1,7 @@
-// LA LUZ de «¡Ha rescatado un colchón!», DE CINE: la última hora de la tarde, con el sol bajo (19°) y dorado. La misma de «¡Ya ha explotado!»: aquí el dron mira a −Z, así que el sol entra por detrás de él y por la izquierda:
-// las caras que miran al dron llevan sol, las sombras largas se van hacia el fondo y a la derecha, y la lona de la torre queda a pleno sol. La usan la escena y todas las pruebas. ACES con exposición 1,0 y, encima, el ACABADO de cine.
+// LA LUZ de «¡Sin atar!», DE CINE: la última hora de la tarde, con el sol bajo (19°) y dorado. La misma de «¡Ya ha explotado!», pero el dron mira A LO LARGO de la presa (hacia −X): el sol entra por detrás de él y por la izquierda, desde el valle:
+// las caras que miran al dron llevan sol, las sombras largas se van hacia el fondo y a la derecha, sobre la coronación, y la pared (y la lona) lo reciben de lado. La usan la escena y todas las pruebas. ACES con exposición 1,0 y, encima, el ACABADO de cine.
 //   const E = await ponLuz(R, THREE, renderer, scene, { fondo })   → { sol, dir, irradiancia, hdr, env, seguir(p), sombraTam(m) }      LA DIRECCIÓN DEL SOL SE LEE DE E.dir (y su color, de E.sol.color); nadie la escribe a mano
-// sol medido: [−0.496, 0.327, 0.804] (19° de altura): una cosa de 1 m de alto echa 2,9 m de sombra, hacia (+0,53, −0,85)
+// sol medido (E.dir): [0,763, 0,327, 0,557], 19° de altura: una cosa de 1 m de alto echa 2,9 m de sombra, hacia −X y −Z
 export const HDRI = window.HDRI_LUZ ?? 'qwantani_late_afternoon_puresky', ROT = window.ROT_LUZ ?? 0.0, CIE = window.CIE_LUZ ?? 0.85, SOL = window.SOL_LUZ ?? 1.35, EXPO = window.EXPO_LUZ ?? 1;
 // EL ACABADO (lo que haría un colorista): contraste en S, sombras un punto hacia el azul verdoso, luces hacia el ámbar, y las esquinas algo más oscuras. Va dentro del mapeo de tonos de three: lo llevan todos los
 // materiales que incluyan <tonemapping_fragment> (también los ShaderMaterial propios). No toca los rótulos ni desenfoca nada. window.SIN_ACABADO = true lo quita (para comparar)

@@ -93,8 +93,11 @@ export async function makeCara(THREE, P, o = {}) {
       .replace('#include <opaque_fragment>', '{ float b = max(0.0, dot(normal, normalize(vec3(-0.26, 0.20, 0.945)))); vec2 pb = normalize(vEl).xy - vec2(-0.11, 0.10); outgoingLight += vec3(1.0, 0.95, 0.88) * (0.75 * (1.0 - smoothstep(0.035, 0.062, length(pb * vec2(1.0, 0.8)))) + 0.05 * smoothstep(0.975, 0.996, b)); }\n#include <opaque_fragment>'); }; mo.customProgramCacheKey = () => 'compa_ojo'; mo.userData.sinFuego = true; }
   // la cara y el verdugo del kit no se ven
   P.prendas.piel.visible = false; P.prendas.verdugo.visible = false;
+  // LA GARGANTA: negra, detrás de los dientes (por la boca abierta no se ve lo que hay detrás de la cabeza) y, al silbar, justo detrás del agujerito
+  const gar = new THREE.Mesh(new THREE.SphereGeometry(1, 20, 14), new THREE.MeshBasicMaterial({ color: 0x060202 })); gar.name = 'garganta'; P.bone.head.add(gar);
   const hh = P.rest.head.h, m4 = new THREE.Matrix4(), e1 = new THREE.Euler(0, 0, 0, 'YXZ');
   function set(f) {
+    { const s = sm(0.15, 0.75, f.silbo || 0); gar.position.set(0, by + 0.0004 * s, zb + mx(-0.058, -0.0040, s)).sub(hh); gar.scale.set(mx(0.030, 0.0082, s), mx(0.028, 0.0082, s), mx(0.030, 0.0085, s)); }
     nom.forEach((n, i) => { m.morphTargetInfluences[i] = f[n] || 0; }); U.uAb.value = cl(f.abre || 0); U.uOsc.value = 1 - 0.96 * sm(0.1, 0.4, f.silbo || 0);                      // al silbar, el agujerito es negro
     const [gi, su] = f.mira || [0, 0]; if (P.ojos) P.ojos.forEach((o, i) => { e1.set(-su, gi + (i ? 0.015 : -0.015), 0); o.quaternion.setFromEuler(e1); if (!i) UG.value.setFromMatrix4(m4.makeRotationFromQuaternion(o.quaternion)); });
   }

@@ -65,7 +65,7 @@ export function makeRotulos(h) {
   }
   // ---------------------------------------------------------------- 5 · FIRME, pegada a la cuerda mientras el dron baja por ella
   function firme(t) {
-    const t0 = T.firme, a = win(t, t0, TB.llega + 0.18, 0.06, 0.12), q = a > 0.005 && ancla('firme', t); if (!q) return; const px = 124, w = anchoC('FIRME', px);
+    const t0 = T.firme, a = win(t, t0, TB.llega + 0.08, 0.06, 0.10), q = a > 0.005 && ancla('firme', t); if (!q) return; const px = 124, w = anchoC('FIRME', px);
     capsula(mayor(q.x - 70 - w / 2, 48 + w / 2, 8), q.y - 6, 'FIRME', { a, px, col: NARANJA, e: golpe(t, t0), pico: { x: q.x - 10, y: q.y, lado: 'x', base: 21 } });
   }
   // ---------------------------------------------------------------- 6 · UNE, en el nudo de las dos cuerdas · SUJETA, en el rollo atado
@@ -83,10 +83,10 @@ export function makeRotulos(h) {
     const X = 694, px = 118, s = '¿CÓMO SE\nLLAMA?', t0 = T.como7, t1 = T.comenta, FUE = TB.marca8 - 0.04; capsula(X, 1318, s, { a: win(t, t0, FUE, 0.05, 0.10), px, col: ORO, e: golpe(t, t0), n: '¿CÓMO SE LLAMA?' });
     capsula(X, 1562, 'COMENTA', { a: win(t, t1, FUE, 0.05, 0.10), px: 112, col: BLANCO, icw: 1.1, ic: p => { g.translate(0, p * 0.02); globo(p / 78, '#fff', NEGRO); }, e: golpe(t, t1, 0.28, 0.6) });
   }
-  // ---------------------------------------------------------------- 9 · ¡mándaselo!: un avión de papel sale de ÉL cuando el dron ya ha dejado la oferta (la lona se queda abajo y a la izquierda: no pisa ni una letra), sube con el dron y llega arriba. Donde llega, sale otra vez SIN ATAR
-  const V0 = mx(TB.vuelve, T.end, 0.198), VF = T.end - 0.26, vu = f => mx(V0, VF, f), CAMINO = [[vu(0), [985, 480]], [vu(0.07), [880, 590]], [vu(0.15), [715, 745]], [vu(0.27), [540, 850]], [vu(0.45), [425, 885]], [vu(0.72), [470, 795]], [vu(1), [600, 700]]];
+  // ---------------------------------------------------------------- 9 · ¡mándaselo!: un avión de papel sale de ÉL cuando el dron ya ha dejado la oferta (la lona se queda abajo y a la izquierda: no pisa ni una letra), sube con el dron y llega hasta ÉL, arriba: a la bota que le cuelga, que es lo primero suyo que entra en el cuadro, y ahí desaparece. Nunca encima de una cara ni en la franja de los subtítulos
+  const V0 = mx(TB.vuelve, T.end, 0.198), VF = mx(TB.vuelve, T.end, 0.756), vu = f => mx(V0, VF, f), CAMINO = [[vu(0), [985, 480]], [vu(0.0925), [880, 590]], [vu(0.20), [715, 745]], [vu(0.36), [540, 850]], [vu(0.60), [425, 885]], [vu(0.80), [455, 800]], [vu(0.93), [590, 620]], [vu(1), [694, 520]]];
   function manda(t) {
-    if (t < V0 || t > VF + 0.08) return; const [x, y] = hz(t, CAMINO), [xa, ya] = hz(Math.min(VF, t + 0.05), CAMINO), [xb, yb] = hz(Math.max(V0, t - 0.05), CAMINO), u = t - V0, e = mx(0.55, 1.35, sm(vu(0), vu(0.16), t)) * mx(1, 0.86, sm(vu(0.3), vu(0.95), t));
+    if (t < V0 || t > VF + 0.08) return; const [x, y] = hz(t, CAMINO), [xa, ya] = hz(Math.min(VF, t + 0.05), CAMINO), [xb, yb] = hz(Math.max(V0, t - 0.05), CAMINO), u = t - V0, e = mx(0.55, 1.35, sm(vu(0), vu(0.22), t)) * mx(1, 0.66, sm(vu(0.74), vu(1), t));
     const yy = y + 10 * Math.sin(u * 5), xx = x + 12 * Math.sin(u * 3.1); reg('avión', xx, yy, 96 * e, 96 * e); pinta(xx, yy, e, sm(V0, V0 + 0.05, t) * (1 - sm(VF - 0.06, VF + 0.04, t)), () => avion(1), Math.atan2(ya - yb, xa - xb) * 0.55 - 0.45 + 0.05 * Math.sin(u * 4));
   }
 

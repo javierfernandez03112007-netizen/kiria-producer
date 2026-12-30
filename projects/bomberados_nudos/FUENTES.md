@@ -28,3 +28,10 @@ Coca: vuelta en torsión que se le da a un chicote.»
 ## Lo que es solo la forma de contarlo (no son datos)
 - La presa, el bombero que se ata los cordones y la compañera que coge la punta son una escena nuestra, de humor. No es un procedimiento de trabajo: en altura el anclaje lo revisa siempre otra persona antes de cargarlo, y se trabaja con una segunda cuerda.
 - La venta es la de BOMBERADOS (Javi, 27 dic). Frase y precio, de las fichas de Adrián del 16 y el 19 de diciembre: 11,90 €/mes.
+
+## Lo que no hemos dibujado nosotros (todo CC0, de uso libre)
+- Luz de la escena: «Qwantani Late Afternoon (Pure Sky)», de Poly Haven (la baja `preparar.sh`; no va en el repositorio).
+- Hormigón de la presa («Brushed Concrete»), tela de los trajes («Denim Fabric 04») y roca de la ladera («Rock Face 03»): texturas de Poly Haven del kit `bomberados/plantillas/realismo`.
+- Árboles: «Pine Tree 01», de Poly Haven, en su versión lejana, hecha para el vídeo de la OACI (`projects/bomberados_icao/web/pinos_lejos/`: la escena la lee de ahí).
+- Personas: cuerpo y esqueleto de MakeHuman; caras, manos, ropa y movimiento, nuestros. Ninguna es una persona real.
+- El agua, la presa, el valle, las montañas, la cuerda, los nudos, el rollo y la lona: hechos por nosotros. La caída de la cuerda está calculada con física (`hornea_cuerda.mjs`).
