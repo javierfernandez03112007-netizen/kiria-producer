@@ -74,7 +74,7 @@ export function makeRotulos(h) {
     capsula(mayor(q.x - 104 - w / 2, 48 + w / 2, 8), mayor(q.y, 436 + H / 2, 8), 'UNE', { a, px, col: AZUL, e: golpe(t, t0), pico: { x: q.x - 40, y: q.y, lado: 'x', base: 21 } });
   }
   function sujeta(t) {
-    const t0 = T.sujetas, a = win(t, t0, TB.botas - 0.12), q = a > 0.005 && ancla('atado', t); if (!q) return; const px = 116, w = anchoC('SUJETA', px), H = px * 1.36;
+    const t0 = T.sujetas, a = win(t, t0, TB.botas - 0.34), q = a > 0.005 && ancla('atado', t); if (!q) return; const px = 116, w = anchoC('SUJETA', px), H = px * 1.36;
     capsula(mayor(q.x - 90 - w / 2, 48 + w / 2, 8), mayor(q.y - 60, 436 + H / 2, 8), 'SUJETA', { a, px, col: AZUL, e: golpe(t, t0), pico: { x: q.x - 12, y: q.y, lado: 'x', base: 21 } });
   }
   // ---------------------------------------------------------------- 7 · aro dorado en la PUNTITA del cordón, ¿CÓMO SE LLAMA? y, debajo, COMENTA: las dos hasta que cae la lona
@@ -93,7 +93,7 @@ export function makeRotulos(h) {
   function dibujar(t) {
     g.save(); g.globalAlpha = 1; g.textBaseline = 'alphabetic'; if ('textRendering' in g) g.textRendering = 'geometricPrecision';
     sinAtar(t); marca('nudopecho', t, T.une, T.cuerda2 + 0.34, true, 118, 6); marca('mosqueton', t, T.cuerda2b, TB.empuja + 0.10, false, -128, 10); chicote(t);
-    forma(t, 'seno', 'SENO', T.seno, TB.g0 + 0.30); forma(t, 'gaza', 'GAZA', T.gaza, TB.c0 + 0.30); forma(t, 'coca', 'COCA', T.coca - 0.02, TB.suelta + 0.26);
+    forma(t, 'seno', 'SENO', T.seno, TB.g0 + 0.30); forma(t, 'gaza', 'GAZA', T.gaza, TB.c0 + 0.30); forma(t, 'coca', 'COCA', T.coca - 0.02, TB.suelta + 0.20);
     firme(t); une(t); sujeta(t); pregunta(t); manda(t); g.restore();
   }
   return { dibujar };

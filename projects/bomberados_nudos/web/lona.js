@@ -50,7 +50,7 @@ export async function makeLona(THREE, R, ctx) {
   const CURVA = `const float RA = ${f3(ARCO.R)}, D0 = ${f3(LONA.d0)}, E0 = ${f3(LONA.e)}; float pared(float x, float d){ float q = max(0., d - 32.); return RA - sqrt(RA * RA - x * x) + ${f3(talud(33))} * q * q; }`;
   const U = { ...LUZ, tA: { value: tA }, uL: { value: 0.1 }, uT: { value: 0 }, uC: { value: new THREE.Vector4() } };      // uC: caída (fuerza, fase) · onda del golpe de abajo (dónde va, fuerza)
   const GL = CURVA + `uniform float uL, uT; uniform vec4 uC; float dz(vec2 p){ p /= ${f3(ESC)}; float uL = uL / ${f3(ESC)}, u = p.x / ${f3(WD / 2)}, e = 1. - .85 * u * u * u * u, top = smoothstep(0., 2.5, p.y), bot = smoothstep(0., 2.2, uL - p.y);
-      float d = e * top * bot * (.13 * sin(.36 * p.x + .27 * p.y - 1.9 * uT) + .085 * sin(.62 * p.x - .23 * p.y + 1.35 * uT + 1.) + .035 * sin(1.15 * p.x + .62 * p.y - 2.7 * uT));
+      float d = e * top * bot * (.19 * sin(.36 * p.x + .27 * p.y - 2.4 * uT) + .12 * sin(.62 * p.x - .23 * p.y + 1.7 * uT + 1.) + .05 * sin(1.15 * p.x + .62 * p.y - 3.4 * uT));
       d += uC.x * top * smoothstep(0., 3., uL - p.y) * (.42 * sin(p.y * .70 - uC.y + .5 * sin(p.x * .28 + uC.y * .3)) + .16 * sin(p.y * 1.55 - uC.y * 1.7 + p.x * .37)); float q = (p.y - uC.z) / 1.9; d += uC.w * top * exp(-q * q) * (.8 + .2 * sin(p.x * .52 + 2.));
       d += .16; return (.02 + .5 * (d + sqrt(d * d + .02))) * ${f3(ESC)}; }`;
   const mt = new THREE.ShaderMaterial({ uniforms: U, vertexShader: GL + `varying vec2 vP; varying vec3 vN, vW; vec3 pun(vec2 p){ float X = ${f3(LONA.s)} + p.x, d = D0 + p.y; return vec3(X, -d, pared(X, d) + E0 + dz(p)); }

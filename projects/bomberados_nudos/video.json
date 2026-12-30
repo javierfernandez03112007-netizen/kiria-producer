@@ -20,12 +20,14 @@
   "mandaselo"
  ],
  "portada": {
-  "titulo": "¡SIN ATAR!",
-  "etiqueta": "SE ATA LOS CORDONES… Y LA CUERDA",
+  "foto": "out/foto_portada.jpg",
+  "titulo": "¿Y LA CUERDA?",
+  "etiqueta": "SE ATA LOS CORDONES…",
+  "tam_etiqueta": 74,
   "t": 0.0834,
   "oscurecer": 0.4,
   "baja": 24,
-  "tam": 150
+  "tam": 180
  },
  "subs_palabras": 5,
  "subs_min": 0.35,

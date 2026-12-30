@@ -45,12 +45,12 @@ export const HUECO = { x0: -2.6, x1: 3.6 };                                     
 // ------------------------------------------------------------------ LA CUERDA, sobre la coronación: va de la anilla de su pecho al MONTÓN (junto a la bota), hace unas eses y acaba en LA PUNTA, a un palmo del mosquetón abierto. Los puntos, desde la punta
 export const RC = 0.0082;                                                                           // radio de la cuerda (un poco más gorda que la de verdad, 11–13 mm: se tiene que ver)
 export const MONTON = { x: 1.00, z: -0.17, r: 0.150 };                                              // el montón de cuerda, junto a la bota
-export const ESES = [[1.262, -0.268], [1.222, -0.322], [1.228, -0.396], [1.300, -0.462], [1.420, -0.520], [1.500, -0.630], [1.470, -0.760], [1.330, -0.830], [1.180, -0.790], [1.090, -0.670], [1.075, -0.530], [1.095, -0.420], [1.120, -0.330]];
+export const ESES = [[1.262, -0.268], [1.224, -0.318], [1.226, -0.382], [1.276, -0.430], [1.342, -0.468], [1.372, -0.530], [1.342, -0.592], [1.262, -0.612], [1.178, -0.584], [1.118, -0.514], [1.092, -0.434], [1.098, -0.364], [1.120, -0.300]];
 export const SEGURO = { x: 1.560, z: -0.372, hacia: [-0.955, 0.296] };                                // el anclaje: el punto donde se juntan las dos cintas, y hacia dónde apunta su mosquetón (en el suelo)
 export const MOSQ = { esc: 1.15, largo: 0.108, gaza: 0.155 };                                         // el mosquetón de los seguros: escala, del aro al fondo de dentro, y de ahí al centro del nudo en ocho
 export const CAE = { x: 1.02, z: 0 };                                                               // por dónde cae la cuerda (y por dónde baja luego, tensa)
 export const PALMO = [1.045, -0.165];                                                               // dónde la clava el guante: a un palmo del vacío
-export const PT = [1.0270, 0.0082, -0.150];                                                        // la punta, clavada (sale de hornea_cuerda.mjs: si cambia, lo avisa cuerda.js)
+export const PT = [1.0285, 0.0082, -0.1552];                                                        // la punta, clavada (sale de hornea_cuerda.mjs: si cambia, lo avisa cuerda.js)
 export const FORMAS = { p: [1.17, 0.91, -0.13], yaw: 114 };                                            // el «escaparate» de las tres formas: el centro entre sus dos manos (casi encima del borde: detrás, el valle), y hacia dónde miran (el dron)
 // ------------------------------------------------------------------ LA VETERANA
 export const VETERANA = { lejos: { x: -7.2, z: -3.9, yaw: 172 }, clava: { x: 0.978, z: -0.925, yaw: 18.8 }, formas: { x: 0.913, z: -0.366, yaw: 35.3 } };      // raíz y rumbo: junto al pretil del lago · de rodillas, estirada hacia la punta · de rodillas, enseñando la cuerda, la cara hacia el dron

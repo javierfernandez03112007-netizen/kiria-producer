@@ -32,7 +32,7 @@ export async function makeCara(THREE, P, o = {}) {
   { const A = new Float32Array(nv * 3), X = pos.slice(), gp = D.grupos.find(q => q[0] === 'piel'), P0 = new Set(); for (let i = gp[1]; i < gp[1] + gp[2]; i++) P0.add(idx[i]); const by = D.ey - 0.0733, a = 0.0262, jw = g.morphAttributes.position[nom.indexOf('abre')].array, lin = (T, x) => { let i = 0; while (i < T.length - 2 && x > T[i + 1][0]) i++; return mx(T[i][1], T[i + 1][1], cl((x - T[i][0]) / (T[i + 1][0] - T[i][0]))); };
     const RAJA = [[0, 0.15], [2, 0.25], [5, 0.5], [9, 0.7], [13, 0.8], [17, 0.55], [19, 0.3], [21, -0.1], [23, -0.8], [26, -1.1]], BAJA = [[0, -31.8], [10, -30.4], [20, -26.4], [26, -23.4], [34, -19]];
     for (const i of P0) { const x = pos[i * 3], ax = Math.abs(x), y = pos[i * 3 + 1] - by, z = pos[i * 3 + 2], fr = sm(D.cz + 0.012, D.cz + 0.034, z); if (fr <= 0 || ax > 0.06 || Math.abs(y) > 0.05) continue; const mm = ax * 1000, sube = jw[i * 3 + 1] * 1000 > 0.5 * lin(BAJA, mm); let Y = y - 0.001 * lin(RAJA, mm); if (ax < a) Y = sube ? Math.max(Y, 1e-6) : Math.min(Y, -1e-6);
-      const u = ax / a, v = Y / a, p = u * u - v * v - 1, q = 2 * u * v, h = Math.hypot(p, q), wx = u + Math.sqrt(Math.max(0, (h + p) / 2)), wy = v + (v < 0 ? -1 : 1) * Math.sqrt(Math.max(0, (h - p) / 2)), m = Math.max(1, Math.hypot(wx, wy)), ro = 0.0056 + 0.0180 * (m - 1), k = Math.exp(-(((m - 1) / 0.85) ** 2)) * fr;
+      const u = ax / a, v = Y / a, p = u * u - v * v - 1, q = 2 * u * v, h = Math.hypot(p, q), wx = u + Math.sqrt(Math.max(0, (h + p) / 2)), wy = v + (v < 0 ? -1 : 1) * Math.sqrt(Math.max(0, (h - p) / 2)), m = Math.max(1, Math.hypot(wx, wy)), ro = 0.0034 + 0.0200 * (m - 1), k = Math.exp(-(((m - 1) / 0.85) ** 2)) * fr;
       A[i * 3] = k * (Math.sign(x) * ro * wx / m - x); A[i * 3 + 1] = k * (0.0004 + ro * wy / m - y); A[i * 3 + 2] = fr * (0.90 * k * 9 * Math.min(ax, 0.03) ** 2 + 0.0145 * Math.exp(-(((m - 1) / 0.50) ** 2)) - 0.0035 * Math.exp(-(((m - 1) / 0.07) ** 2))); for (let e = 0; e < 3; e++) X[i * 3 + e] += A[i * 3 + e]; }
     const N = normales(X); for (let i = 0; i < N.length; i++) N[i] -= N0[i]; g.morphAttributes.position.push(new THREE.BufferAttribute(A, 3)); g.morphAttributes.normal.push(new THREE.BufferAttribute(N, 3)); nom.push('silbo'); }
 
@@ -126,7 +126,7 @@ export async function makeCara(THREE, P, o = {}) {
   const gar = new THREE.Mesh(new THREE.SphereGeometry(1, 20, 14), new THREE.MeshBasicMaterial({ color: 0x060202 })); gar.name = 'garganta'; P.bone.head.add(gar);
   const hh = P.rest.head.h, m4 = new THREE.Matrix4(), e1 = new THREE.Euler(0, 0, 0, 'YXZ');
   function set(f) {
-    { const s = sm(0.15, 0.75, f.silbo || 0); gar.position.set(0, by + 0.0004 * s, zb + mx(-0.058, -0.0040, s)).sub(hh); gar.scale.set(mx(0.030, 0.0082, s), mx(0.028, 0.0082, s), mx(0.030, 0.0085, s)); }
+    { const s = sm(0.15, 0.75, f.silbo || 0); gar.position.set(0, by + 0.0004 * s, zb + mx(-0.058, -0.0040, s)).sub(hh); gar.scale.set(mx(0.030, 0.0062, s), mx(0.028, 0.0062, s), mx(0.030, 0.0085, s)); }
     nom.forEach((n, i) => { m.morphTargetInfluences[i] = f[n] || 0; }); U.uAb.value = cl(f.abre || 0); U.uOsc.value = 1 - 0.96 * sm(0.1, 0.4, f.silbo || 0); U.uSil.value = sm(0.3, 0.9, f.silbo || 0);                      // al silbar, el agujerito es negro
     const [gi, su] = f.mira || [0, 0]; if (P.ojos) P.ojos.forEach((o, i) => { e1.set(-su, gi + (i ? 0.015 : -0.015), 0); o.quaternion.setFromEuler(e1); if (!i) UG.value.setFromMatrix4(m4.makeRotationFromQuaternion(o.quaternion)); });
   }

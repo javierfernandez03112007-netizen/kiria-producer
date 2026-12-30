@@ -10,7 +10,7 @@ if (process.env.VUELTAS) globalThis.VUELTAS_PRUEBA = Number(process.env.VUELTAS)
 const aqui = new URL('.', import.meta.url).pathname, lee = f => JSON.parse(readFileSync(aqui + f)), a = process.argv.slice(2).map(Number), AN = new THREE.Vector3(...(a.length >= 3 ? a : [0.255, 0.545, -0.045]));
 const S = makeEstado(tiemposDe(lee('tiempos.json'), lee('video.json'))), E0 = S.TB.empuja, PASO = 0.025, FPS = 60, SUB = 16, dt = 1 / (FPS * SUB), CA = 0.035, ANTES = 0.10, DURA = 3.2, MU = 0.45, HITOS = { cae: 0.34, punta: 0.64, clava: 1.34 };
 const cl = (x, p = 0, q = 1) => Math.min(q, Math.max(p, x)), sm = (p, q, x) => { const k = cl((x - p) / (q - p)); return k * k * (3 - 2 * k); };
-const ESE2 = [[1.262, -0.268], [1.225, -0.325], [1.230, -0.395], [1.285, -0.455], [1.350, -0.520], [1.375, -0.610], [1.335, -0.690], [1.250, -0.700], [1.170, -0.650], [1.115, -0.560], [1.085, -0.470], [1.068, -0.380], [1.058, -0.290]];      // las eses, medio estiradas
+const ESE2 = [[1.262, -0.268], [1.230, -0.308], [1.224, -0.350], [1.240, -0.392], [1.262, -0.424], [1.256, -0.452], [1.222, -0.464], [1.180, -0.456], [1.142, -0.430], [1.110, -0.390], [1.086, -0.346], [1.068, -0.304], [1.058, -0.264]];      // las eses, medio estiradas
 const P0 = reposo(THREE, AN), LT = largo(P0), NP = Math.round(LT / PASO), H = LT / NP, Q0 = iguala(P0, NP), n = NP + 1, x = new Float64Array(n * 3), v = new Float64Array(n * 3), o = new Float64Array(n * 3), piso = new Float64Array(n), X0 = new Float64Array(n * 3), tabla = [];
 Q0.forEach((q, i) => { x.set([q.x, q.y, q.z], i * 3); X0.set([q.x, q.y, q.z], i * 3); piso[i] = Math.max(RC, q.y); });
 // el camino de las eses en el instante te: { L (hasta dónde manda), q(s) }
