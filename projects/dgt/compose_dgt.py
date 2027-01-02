@@ -61,7 +61,7 @@ def subs(w):
 
 APARTA = [(23.5, 25.9, 752), (25.9, 27.1, 285)]                                          # subtítulos que se apartan de lo que tienen detrás (hora de entrada del trozo, altura): aquí, el marcador de los 27
 EXPO, CONTRASTE, SAT = .55, 1.18, 1.16
-LUZ = [(8.90, .45), (14.55, .45), (15.05, 0.), (32.46, 0.), (32.56, -.6), (32.82, -.6), (33.1, 0.), (39.84, 0.), (39.95, 1.1), (40.9, 1.), (41.4, .6), (43., .5), (45., .3), (45.9, 0.)]                                             # exposición de más (en pasos de diafragma) por instantes: la placa de noche, en un móvil a pleno día, quedaba oscura
+LUZ = [(5.25, 0.), (5.55, .5), (8.90, .45), (14.55, .45), (15.05, 0.), (32.46, 0.), (32.56, -.6), (32.82, -.6), (33.1, 0.), (39.84, 0.), (39.95, 1.1), (40.9, 1.), (41.4, .6), (43., .5), (45., .3), (45.9, 0.)]                                             # exposición de más (en pasos de diafragma) por instantes: la placa de noche, en un móvil a pleno día, quedaba oscura
 # uniones que pasan por la luz: (segundo, cuánto antes empieza, cuánto después acaba, blanco cálido o frío)
 VELOS = [(30.55, .12, .22, (1., .955, .88)), (32.40, .12, .22, (1., .955, .88))]
 def velo(y, t):

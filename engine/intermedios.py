@@ -53,13 +53,22 @@ def _roza(v, z, h, lentes=None):
     k = np.where(P > 0, -b * (1 + P), d * (1 - P)) / h; return np.concatenate([np.where(mal, k, V1), np.where(mal, k * P / h, V2)]).astype(np.float32)
 
 
+def _calma(v, z, c):
+    """Lo desenfocado llega con el movimiento revuelto: cada píxel dice al azar el del objeto borroso o el de lo que hay detrás, y el intermedio sale con los bordes desmigados. Donde el movimiento cambia casi en cada píxel
+    (en horizontal Y en vertical; una chispa o un muelle nítidos solo cambian en sus dos orillas) se usa la media de alrededor, que es justo la mezcla que se ve en la imagen."""
+    vel = np.maximum(np.hypot(v[0], v[1]), 0); u = .35 + .04 * vel; dx, dy = np.zeros(z.shape, np.float32), np.zeros(z.shape, np.float32); g = np.abs(np.diff(v[:2], axis=2)).max(0) > u[:, 1:]; dx[:, 1:] = g; g = np.abs(np.diff(v[:2], axis=1)).max(0) > u[1:]; dy[1:] = g
+    n = np.minimum(cv2.blur(dx, (15, 15)), cv2.blur(dy, (15, 15))); l = c.max(-1); fino = cv2.blur((np.abs(l - cv2.blur(l, (5, 5))) > .010).astype(np.float32), (11, 11)); w = np.maximum(_sm(.26, .42, n), _sm(.05, .16, n) * (1 - _sm(.05, .25, fino)))
+    if w.max() < .02: return v, z
+    w = cv2.blur(w.astype(np.float32), (9, 9)); s = lambda x: cv2.blur(cv2.blur(x, (13, 13)), (13, 13)); return np.stack([x * (1 - w) + s(x) * w for x in v]), z * (1 - w) + s(z) * w
+
+
 class Toma:
-    def __init__(s, F, radio=2): s.radio = radio; s.F = dict(F); s.L = sorted(s.F); s._m = {}; s._s = {}; s.recorta = True
+    def __init__(s, F, radio=2): s.radio = radio; s.F = dict(F); s.L = sorted(s.F); s._m = {}; s._s = {}; s.recorta = True; s.calma = True
     def abre(s, f):
         if f not in s._m:
             if len(s._m) > 7: s._m.pop(next(iter(s._m)))
             m, R = lee(s.F[f]); v = R['v'].astype(np.float32) / 16; h = m['H']; z = R['z'].astype(np.float32) / 65535; H, W = z.shape; a, b, e = m.get('niebla', (6, 45, 1)); z = (a + b * z ** e).astype(np.float32); v = np.ascontiguousarray(_roza(v, z, h, m.get('lentes')))
-            zm = cv2.medianBlur(z, 3); v = np.stack([cv2.medianBlur(x, 3) for x in v]); C = np.ascontiguousarray((R['c'].astype(np.float32) / 4095).transpose(1, 2, 0)); zm = np.ascontiguousarray(_luces(zm, v[:2], C), np.float32); zo, vo = np.empty_like(z), np.empty_like(v); _C.delante(_p(zm), _p(v), W, H, 4, s.radio, _p(zo), _p(vo))
+            C = np.ascontiguousarray((R['c'].astype(np.float32) / 4095).transpose(1, 2, 0)); vc, zc = _calma(v, z, C) if s.calma else (v, z); zm = cv2.medianBlur(zc.astype(np.float32), 3); v = np.ascontiguousarray(np.stack([cv2.medianBlur(x.astype(np.float32), 3) for x in vc])); zm = np.ascontiguousarray(_luces(zm, v[:2], C), np.float32); zo, vo = np.empty_like(z), np.empty_like(v); _C.delante(_p(zm), _p(v), W, H, 4, s.radio, _p(zo), _p(vo))
             s._m[f] = dict(c=C, z=zo, v1=np.ascontiguousarray(vo[:2]), v2=np.ascontiguousarray(vo[2:]))
         return s._m[f]
     def sigue(s, f, g):
