@@ -18,8 +18,8 @@ renderer.domElement.style.zIndex = 1; document.body.appendChild(renderer.domElem
 const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(50, W2 / H2, 0.08, 7000); scene.add(cam); scene.background = new THREE.Color(0.42, 0.56, 0.80);
 
 // EL ORDEN IMPORTA: él (que cuelga de la placa) y ella (que da la mano) antes que el aparejo, que los une
-const MODULOS = { ciudad: ['./ciudad.js', 'makeCiudad'], hombre: ['./hombre.js', 'makeHombre'], bombera: ['./bombera.js', 'makeBombera'], aparejo: ['./aparejo.js', 'makeAparejo'], ayudante: ['./ayudante.js', 'makeAyudante'], piano: ['./piano.js', 'makePiano'], mudanza: ['./mudanza.js', 'makeMudanza'], lona: ['./lona.js', 'makeLona'] };
-const ORDEN = ['ciudad', 'hombre', 'bombera', 'aparejo', 'ayudante', 'piano', 'mudanza', 'lona'];
+const MODULOS = { ciudad: ['./ciudad.js', 'makeCiudad'], hombre: ['./hombre.js', 'makeHombre'], bombera: ['./bombera.js', 'makeBombera'], aparejo: ['./aparejo.js', 'makeAparejo'], ayudante: ['./ayudante.js', 'makeAyudante'], piano: ['./piano.js', 'makePiano'], mudanza: ['./mudanza.js', 'makeMudanza'], lona: ['./lona.js', 'makeLona'], palomas: ['./palomas.js', 'makePalomas'] };
+const ORDEN = ['ciudad', 'hombre', 'bombera', 'aparejo', 'ayudante', 'piano', 'mudanza', 'lona', 'palomas'];
 const SOLO = window.SOLO === undefined ? null : window.SOLO === 'todo' ? Object.keys(MODULOS).concat('rotulos') : String(window.SOLO).split(',').filter(Boolean);
 const M = {}, coste = {}; let E, T = {}, S = null, KEYS = [], LIN = null, ROT = null, RH, CONT = null, CAM = null;
 async function build() {

@@ -47,7 +47,9 @@ export function keysCamara(T, TB, S, V) {
   P2(TB.comenta + 0.12, 24.50, 26.34, 0.06, 54.5, [29.64, 25.00, 0.22], 0.6);
   // 9 · LA OFERTA, entera y de lado a lado; el dron no se para
   const of = (t, x, y, z, fov, px = 540, py = 1020, c = 1) => k(t, [x, y, z + LONA.s], fov, L0, px, py, c);
-  of(TB.cae9 + 0.20, 19.20, 23.30, 1.95, 55, 512, 1060); of(TB.marca9 + 0.55, 18.55, 22.75, 1.60, 54.5, 540, 1010, 0.8); of(TB.linea2, 18.15, 21.95, 1.00, 54.5, 540, 1005); of(TB.precio + 0.30, 17.80, 20.55, 0.10, 54.5, 540, 1012); of(TB.vuelve - 0.25, 18.82, 19.60, -1.25, 54.5, 540, 1020, 0.9); of(TB.vuelve, 18.90, 19.62, -1.30, 54.5, 542, 1018, 0.3);
+  // (baja con el rollo, renglón a renglón, y luego se acerca y se desplaza mientras se lee entera) li: un renglón de la lona, en unidades de su diseño (25,6 de alto)
+  const li = (t, x, y, z, u, py, px = 540, c = 1) => k(t, [x, y, z + LONA.s], 54.5, mundoLona(LONA.s, LONA.d0 + u * LONA.ancho / 20.6), px, py, c);
+  li(TB.cae9 + 0.20, 19.10, 23.90, 2.40, 4.3, 800, 512); li(TB.marca9 + 0.55, 18.75, 23.35, 1.95, 4.3, 850, 540, 0.9); li(TB.linea2, 18.20, 22.10, 1.10, 9.2, 950); li(mxn(TB.linea2, TB.precio, 0.55), 17.85, 21.20, 0.35, 11.2, 985); li(TB.precio + 0.30, 17.25, 20.45, 0.15, 12.8, 1010); li(TB.vuelve - 0.25, 18.55, 18.97, -2.45, 12.8, 1022, 540, 0.9); li(TB.vuelve, 18.63, 18.99, -2.52, 12.8, 1020, 542, 0.3);
   // 10 · la vuelta: sube por la pared, pasa por delante del piano, asoma a la avenida (el camión de la mudanza) y acaba donde empezó
   const v = f => mxn(TB.vuelve, T.end, f);
   k(v(0.25), [19.60, 23.20, -5.60], 55, [29.80, 24.60, DZ2 + 0.20], 600, 820);

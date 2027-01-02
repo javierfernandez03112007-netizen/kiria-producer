@@ -1,0 +1,547 @@
+[
+ {
+  "text": "¡Hay fuego dentro… y empujan una puerta que pone tirar!",
+  "start": 0.0,
+  "end": 3.132,
+  "words": [
+   {
+    "w": "¡Hay",
+    "start": 0.0,
+    "end": 0.175
+   },
+   {
+    "w": "fuego",
+    "start": 0.175,
+    "end": 0.485
+   },
+   {
+    "w": "dentro…",
+    "start": 0.485,
+    "end": 0.796
+   },
+   {
+    "w": "y",
+    "start": 1.096,
+    "end": 1.271
+   },
+   {
+    "w": "empujan",
+    "start": 1.271,
+    "end": 1.716
+   },
+   {
+    "w": "una",
+    "start": 1.716,
+    "end": 2.026
+   },
+   {
+    "w": "puerta",
+    "start": 2.026,
+    "end": 2.337
+   },
+   {
+    "w": "que",
+    "start": 2.337,
+    "end": 2.512
+   },
+   {
+    "w": "pone",
+    "start": 2.512,
+    "end": 2.822
+   },
+   {
+    "w": "tirar!",
+    "start": 2.822,
+    "end": 3.132
+   }
+  ]
+ },
+ {
+  "text": "Miles de opositores, una misma meta: su plaza. Y todos haciendo lo mismo de siempre.",
+  "start": 3.472,
+  "end": 8.371,
+  "words": [
+   {
+    "w": "Miles",
+    "start": 3.472,
+    "end": 3.782
+   },
+   {
+    "w": "de",
+    "start": 3.782,
+    "end": 3.957
+   },
+   {
+    "w": "opositores,",
+    "start": 3.957,
+    "end": 4.673
+   },
+   {
+    "w": "una",
+    "start": 4.773,
+    "end": 5.083
+   },
+   {
+    "w": "misma",
+    "start": 5.083,
+    "end": 5.394
+   },
+   {
+    "w": "meta:",
+    "start": 5.394,
+    "end": 5.704
+   },
+   {
+    "w": "su",
+    "start": 5.884,
+    "end": 6.059
+   },
+   {
+    "w": "plaza.",
+    "start": 6.059,
+    "end": 6.369
+   },
+   {
+    "w": "Y",
+    "start": 6.469,
+    "end": 6.644
+   },
+   {
+    "w": "todos",
+    "start": 6.644,
+    "end": 6.955
+   },
+   {
+    "w": "haciendo",
+    "start": 6.955,
+    "end": 7.4
+   },
+   {
+    "w": "lo",
+    "start": 7.4,
+    "end": 7.575
+   },
+   {
+    "w": "mismo",
+    "start": 7.575,
+    "end": 7.886
+   },
+   {
+    "w": "de",
+    "start": 7.886,
+    "end": 8.061
+   },
+   {
+    "w": "siempre.",
+    "start": 8.061,
+    "end": 8.371
+   }
+  ]
+ },
+ {
+  "text": "Hasta que una deja de empujar… ¡y tira!",
+  "start": 8.711,
+  "end": 11.223,
+  "words": [
+   {
+    "w": "Hasta",
+    "start": 8.711,
+    "end": 9.021
+   },
+   {
+    "w": "que",
+    "start": 9.021,
+    "end": 9.196
+   },
+   {
+    "w": "una",
+    "start": 9.196,
+    "end": 9.507
+   },
+   {
+    "w": "deja",
+    "start": 9.507,
+    "end": 9.817
+   },
+   {
+    "w": "de",
+    "start": 9.817,
+    "end": 9.992
+   },
+   {
+    "w": "empujar…",
+    "start": 9.992,
+    "end": 10.437
+   },
+   {
+    "w": "¡y",
+    "start": 10.737,
+    "end": 10.913
+   },
+   {
+    "w": "tira!",
+    "start": 10.913,
+    "end": 11.223
+   }
+  ]
+ },
+ {
+  "text": "No es más fuerza: es otra forma de entrenar.",
+  "start": 11.563,
+  "end": 13.995,
+  "words": [
+   {
+    "w": "No",
+    "start": 11.563,
+    "end": 11.738
+   },
+   {
+    "w": "es",
+    "start": 11.738,
+    "end": 11.913
+   },
+   {
+    "w": "más",
+    "start": 11.913,
+    "end": 12.088
+   },
+   {
+    "w": "fuerza:",
+    "start": 12.088,
+    "end": 12.399
+   },
+   {
+    "w": "es",
+    "start": 12.579,
+    "end": 12.754
+   },
+   {
+    "w": "otra",
+    "start": 12.754,
+    "end": 13.064
+   },
+   {
+    "w": "forma",
+    "start": 13.064,
+    "end": 13.374
+   },
+   {
+    "w": "de",
+    "start": 13.374,
+    "end": 13.549
+   },
+   {
+    "w": "entrenar.",
+    "start": 13.549,
+    "end": 13.995
+   }
+  ]
+ },
+ {
+  "text": "Estudia solo. Reta a otro. O compite contra cinco… ¡en directo!",
+  "start": 14.335,
+  "end": 18.248,
+  "words": [
+   {
+    "w": "Estudia",
+    "start": 14.335,
+    "end": 14.78
+   },
+   {
+    "w": "solo.",
+    "start": 14.78,
+    "end": 15.091
+   },
+   {
+    "w": "Reta",
+    "start": 15.191,
+    "end": 15.501
+   },
+   {
+    "w": "a",
+    "start": 15.501,
+    "end": 15.676
+   },
+   {
+    "w": "otro.",
+    "start": 15.676,
+    "end": 15.986
+   },
+   {
+    "w": "O",
+    "start": 16.086,
+    "end": 16.261
+   },
+   {
+    "w": "compite",
+    "start": 16.261,
+    "end": 16.707
+   },
+   {
+    "w": "contra",
+    "start": 16.707,
+    "end": 17.017
+   },
+   {
+    "w": "cinco…",
+    "start": 17.017,
+    "end": 17.327
+   },
+   {
+    "w": "¡en",
+    "start": 17.627,
+    "end": 17.803
+   },
+   {
+    "w": "directo!",
+    "start": 17.803,
+    "end": 18.248
+   }
+  ]
+ },
+ {
+  "text": "Te pones a prueba, descubres tus errores… y mejoras cada día.",
+  "start": 18.588,
+  "end": 22.131,
+  "words": [
+   {
+    "w": "Te",
+    "start": 18.588,
+    "end": 18.763
+   },
+   {
+    "w": "pones",
+    "start": 18.763,
+    "end": 19.073
+   },
+   {
+    "w": "a",
+    "start": 19.073,
+    "end": 19.249
+   },
+   {
+    "w": "prueba,",
+    "start": 19.249,
+    "end": 19.559
+   },
+   {
+    "w": "descubres",
+    "start": 19.659,
+    "end": 20.104
+   },
+   {
+    "w": "tus",
+    "start": 20.104,
+    "end": 20.279
+   },
+   {
+    "w": "errores…",
+    "start": 20.279,
+    "end": 20.725
+   },
+   {
+    "w": "y",
+    "start": 21.025,
+    "end": 21.2
+   },
+   {
+    "w": "mejoras",
+    "start": 21.2,
+    "end": 21.645
+   },
+   {
+    "w": "cada",
+    "start": 21.645,
+    "end": 21.956
+   },
+   {
+    "w": "día.",
+    "start": 21.956,
+    "end": 22.131
+   }
+  ]
+ },
+ {
+  "text": "¿Cuántas puertas de tirar has empujado tú? ¡Comenta!",
+  "start": 22.471,
+  "end": 25.053,
+  "words": [
+   {
+    "w": "¿Cuántas",
+    "start": 22.471,
+    "end": 22.781
+   },
+   {
+    "w": "puertas",
+    "start": 22.781,
+    "end": 23.092
+   },
+   {
+    "w": "de",
+    "start": 23.092,
+    "end": 23.267
+   },
+   {
+    "w": "tirar",
+    "start": 23.267,
+    "end": 23.577
+   },
+   {
+    "w": "has",
+    "start": 23.577,
+    "end": 23.752
+   },
+   {
+    "w": "empujado",
+    "start": 23.752,
+    "end": 24.333
+   },
+   {
+    "w": "tú?",
+    "start": 24.333,
+    "end": 24.508
+   },
+   {
+    "w": "¡Comenta!",
+    "start": 24.608,
+    "end": 25.053
+   }
+  ]
+ },
+ {
+  "text": "¡Bomberados! Que estudiar sea tu mayor adicción. Por 11,90 al mes.",
+  "start": 25.393,
+  "end": 30.433,
+  "words": [
+   {
+    "w": "¡Bomberados!",
+    "start": 25.393,
+    "end": 26.233
+   },
+   {
+    "w": "Que",
+    "start": 26.333,
+    "end": 26.573
+   },
+   {
+    "w": "estudiar",
+    "start": 26.573,
+    "end": 27.213
+   },
+   {
+    "w": "sea",
+    "start": 27.213,
+    "end": 27.453
+   },
+   {
+    "w": "tu",
+    "start": 27.453,
+    "end": 27.693
+   },
+   {
+    "w": "mayor",
+    "start": 27.693,
+    "end": 28.133
+   },
+   {
+    "w": "adicción.",
+    "start": 28.133,
+    "end": 28.773
+   },
+   {
+    "w": "Por",
+    "start": 28.873,
+    "end": 29.113
+   },
+   {
+    "w": "11,90",
+    "start": 29.113,
+    "end": 29.953
+   },
+   {
+    "w": "al",
+    "start": 29.953,
+    "end": 30.193
+   },
+   {
+    "w": "mes.",
+    "start": 30.193,
+    "end": 30.433
+   }
+  ]
+ },
+ {
+  "text": "Este 2027… ¡tu oposición también se juega!",
+  "start": 30.973,
+  "end": 33.715,
+  "words": [
+   {
+    "w": "Este",
+    "start": 30.973,
+    "end": 31.283
+   },
+   {
+    "w": "2027…",
+    "start": 31.283,
+    "end": 31.864
+   },
+   {
+    "w": "¡tu",
+    "start": 32.164,
+    "end": 32.339
+   },
+   {
+    "w": "oposición",
+    "start": 32.339,
+    "end": 32.919
+   },
+   {
+    "w": "también",
+    "start": 32.919,
+    "end": 33.23
+   },
+   {
+    "w": "se",
+    "start": 33.23,
+    "end": 33.405
+   },
+   {
+    "w": "juega!",
+    "start": 33.405,
+    "end": 33.715
+   }
+  ]
+ },
+ {
+  "text": "¡Mándaselo a quien siempre empuja!",
+  "start": 34.055,
+  "end": 36.455,
+  "words": [
+   {
+    "w": "¡Mándaselo",
+    "start": 34.055,
+    "end": 34.895
+   },
+   {
+    "w": "a",
+    "start": 34.895,
+    "end": 35.135
+   },
+   {
+    "w": "quien",
+    "start": 35.135,
+    "end": 35.375
+   },
+   {
+    "w": "siempre",
+    "start": 35.375,
+    "end": 35.815
+   },
+   {
+    "w": "empuja!",
+    "start": 35.815,
+    "end": 36.455
+   }
+  ]
+ }
+]

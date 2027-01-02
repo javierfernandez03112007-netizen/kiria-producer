@@ -534,6 +534,14 @@ def sfx_track(path):
     t = seg(0.30)
     x = suma(barrido(0.30, 700 * 4.5 ** (t / 0.30), 0.6, 441) * (np.sin(np.pi * (t / 0.30) ** 0.8) ** 1.1)[:, None], est(modos(0.12, [(340, 1, 0.014), (900, 0.7, 0.008), (2300, 0.4, 0.004)], 403, 0.0003, 1.0)))
     put(cam_(x, 0.25, pared=True), TB.cae9 - 0.06, -19.5, "medio", "se suelta el rollo: ¡rrris!", fo=0.1)
+    for j in range(7):                     # las palomas del pretil se asustan: aletazos que se alejan
+        t = seg(1.1)
+        al_ = (0.5 + 0.5 * np.sin(PI2 * (7.6 + 0.25 * j) * t + 1.7 * j)) ** 2.5 * np.exp(-t / 0.42)
+        put(cam_(barrido(1.1, 950 * (1 - 0.3 * t / 1.1), 0.8, 1410 + j) * al_[:, None] @ np.diag([1.0, 0.45 + 0.15 * (j % 4)]), 0.25), TB.cae9 + 0.06 + 0.055 * j, -27.0 - 0.7 * j, "medio", "las palomas salen volando" if j == 0 else None, fo=0.05)
+    for j in range(3):                     # y tres vuelven
+        t = seg(0.5)
+        al_ = (0.5 + 0.5 * np.sin(PI2 * 8.2 * t + j)) ** 2.5 * np.sin(np.pi * t / 0.5)
+        put(cam_(barrido(0.5, 800, 0.8, 1430 + j) * al_[:, None], 0.3), TB.mes + 1.25 + 0.24 * j, -33.0, "medio", "tres palomas vuelven al pretil" if j == 0 else None, fo=0.03)
     LO, LV = ESC["lona"], np.gradient(np.array(CUR["lona"]), ESC["paso"]) * ESC["alto"]                   # metros por segundo que cae la lona
     LV = np.convolve(np.pad(np.maximum(0, LV) * (tk < TB.vuelve), 6, "wrap"), np.hanning(13) / 6, "same")[6:-6]
     v = al(cl(LV / 14) ** 0.7)

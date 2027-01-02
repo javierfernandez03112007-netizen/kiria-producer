@@ -71,7 +71,7 @@ export function makeRotulos(h) {
   function regla(t) { const t0 = TB.placa, a = win(t, t0, T.una3 + 0.08); if (a <= 0.005) return; capsula(400, 1478, 'LA REGLA\nDE LAS T', { a, px: 124, col: ORO, e: golpe(t, t0), n: 'LA REGLA DE LAS T' }); }
   // ---------------------------------------------------------------- 4 · las sumas, debajo de la placa: T + T = 2T → 3T → 4T
   function sumas(t) {
-    const fin = TB.mano + 0.02, q = t > TB.t1 - 0.02 && t < fin && ancla('placa', t); if (!q) return; const y = q.y + 300, pico = { x: q.x, y: q.y + 96, base: 24 };
+    const fin = TB.mano - 0.22, q = t > TB.t1 - 0.02 && t < fin && ancla('placa', t); if (!q) return; const y = q.y + 300, pico = { x: q.x, y: q.y + 96, base: 24 };
     if (t < TB.s3) { const s = t < TB.t2 ? 'T' : t < TB.s2 ? 'T + T' : 'T + T = 2T'; capsula(q.x, y, s, { px: 158, col: ORO, e: golpe(t, TB.t1, 0.26) * (1 + toque(t, TB.t2, 0.10) + toque(t, TB.s2, 0.18)), pico, n: s }); }
     else { const c = t >= TB.s4, t0 = c ? TB.s4 : TB.s3; capsula(q.x, y, c ? '4T' : '3T', { px: 196, col: ORO, a: 1 - sm(fin - 0.12, fin, t), e: golpe(t, t0, 0.26, 0.62) * (1 + toque(t, c ? TB.s4b : TB.s3b, 0.14)), pico }); }
   }
@@ -90,9 +90,9 @@ export function makeRotulos(h) {
   function roza(t) { const t0 = T.sin7, t1 = TB.choca + 0.36, q = t > t0 && t < t1 && ancla('placa', t); if (!q) return; const px = 84, s = 'SIN ROZAMIENTO', w = anchoC(s, px); capsula(cl(q.x, 44 + w / 2, 1036 - w / 2), q.y + 150, s, { px, col: BLANCO, a: win(t, t0, t1), e: golpe(t, t0), pico: { x: q.x - 40, y: q.y + 40, base: 18 } }); }
   // ---------------------------------------------------------------- 8 · el piano: 200 KG, cinco T, ¿? KG en la mano del compañero, y comenta. Los cuatro, hasta que el dron se va
   function piano(t) {
-    const FUE = TB.cae9 - 0.06, YA = Math.min(FUE, TB.comenta + 0.36), VA = sm(TB.comenta + 0.10, TB.comenta + 0.30, t), q = t > TB.dosc && t < FUE && ancla('tapa', t);
-    if (q) { const px = 138, s = '200 KG', w = anchoC(s, px), H = px * 1.36; capsula(mx(cl(q.x, 44 + w / 2, 930 - w / 2), q.x, VA), menor(q.y + 150, 1470 - H / 2, 10), s, { px, col: ROJO, a: win(t, TB.dosc, FUE), e: golpe(t, TB.dosc) }); }
-    for (let i = 0; i < 5; i++) { const t0 = TB.ct8 + 0.07 * i; if (t > t0 && t < YA) ficha('rp', i, S.A2.placa(t) + 0.42, t, 'T', { r: 41, a: win(t, t0, YA, 0.05), e: golpe(t, t0) * (1 + toque(t, T.t8 + 0.03 * i, 0.20)), lleno: true }); }
+    const FUE = TB.cae9 - 0.06, YA = Math.min(FUE, TB.comenta + 0.24), VA = sm(TB.comenta + 0.10, TB.comenta + 0.30, t), q = t > TB.dosc && t < YA && ancla('tapa', t);
+    if (q) { const px = 138, s = '200 KG', w = anchoC(s, px), H = px * 1.36; capsula(mx(cl(q.x, 44 + w / 2, 930 - w / 2), q.x, VA), menor(q.y + 150, 1470 - H / 2, 10), s, { px, col: ROJO, a: win(t, TB.dosc, YA), e: golpe(t, TB.dosc) }); }
+    for (let i = 0; i < 5; i++) { const t0 = TB.ct8 + 0.07 * i; if (t > t0 && t < YA) ficha('rp', i, S.A2.placa(t) + 0.38 + 0.21 * (i % 2), t, 'T', { r: 39, a: win(t, t0, YA, 0.05), e: golpe(t, t0) * (1 + toque(t, T.t8 + 0.03 * i, 0.20)), lleno: true }); }
     const p0 = TB.preg, m = t > p0 && t < YA && ancla('puno2', t); if (m) { const px = 142, s = '¿? KG', w = anchoC(s, px), H = px * 1.36; capsula(m.x + 84 + w / 2, mayor(m.y - 6, 432 + H / 2, 8), s, { px, col: VERDE, a: win(t, p0, YA), e: golpe(t, p0) * (1 + toque(t, T.tu8, 0.16)), pico: { x: m.x + 36, y: m.y, lado: 'x', base: 24 } }); }
     capsula(486, 1566, 'COMENTA', { a: win(t, TB.comenta, FUE + 0.12), px: 116, col: BLANCO, icw: 1.1, ic: p => { g.translate(0, p * 0.02); globo(p / 78, '#fff', NEGRO); }, e: golpe(t, TB.comenta, 0.28, 0.6) });
   }
