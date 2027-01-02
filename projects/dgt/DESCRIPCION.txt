@@ -1,0 +1,52 @@
+21 años. Son los que tiene el detenido por hackear la DGT. 🚗🔓
+
+Su arma: una IA. Su error… tú también lo cometerías.
+
+Paso a paso, según la investigación:
+
+1️⃣ Una IA «jefe» reparte el trabajo entre otras muchas.
+2️⃣ Prueban todas las puertas a la vez.
+3️⃣ Si un intento falla, la IA lee el error, lo corrige y repite. En otro ataque con una IA de este tipo, Google contó 27 acciones en 23 segundos.
+4️⃣ Una puerta cede: el servicio de chat de la propia DGT.
+5️⃣ Copian más de 100 archivos de denuncias. La alarma salta doce días después.
+
+🔎 ¿El error? Con todo eso delante, se buscó a sí mismo. Y esa búsqueda dejó su dirección IP: la matrícula de su conexión.
+
+⚠️ La DGT nunca te pide pagar una multa por SMS. Si te llega uno con un enlace de pago, no lo toques.
+
+💬 Sé sincero: con todo eso delante… ¿tú te habrías buscado? SÍ o NO.
+👇 Y mándaselo a tus padres.
+
+⚖️ Es el presunto autor: está en prisión provisional y no hay sentencia. Lo del chat, los archivos y el error lo cuentan fuentes de la investigación; el caso sigue abierto.
+📚 Fuentes: Guardia Civil · Ministerio del Interior · EFE · El Debate · elDiario.es · Telecinco · Google Threat Intelligence · Cisco Talos · DGT
+🎬 Animación 3D hecha con IA, con voz de IA. Las puertas y las llaves son una metáfora. Las matrículas, el SMS y la IP que se ven son inventados. Coche: «Car Concept», de Khronos Group (CC BY 4.0).
+
+#DGT #ciberseguridad #inteligenciaartificial #hacker #tecnologia #estafas #coches #España #kiriaai
+
+
+———— VERSIÓN CORTA (TikTok) ————
+
+21 años, una IA y un error que tú también cometerías. Así fue el hackeo a la DGT, paso a paso 🚗🔓
+
+¿Tú te habrías buscado? SÍ o NO 👇 Y mándaselo a tus padres: la DGT nunca pide pagar una multa por SMS.
+
+⚖️ Presunto autor, en prisión provisional y sin sentencia. 📚 Guardia Civil, EFE, El Debate, Telecinco, Google, DGT. 🎬 Animación 3D con IA. Coche: «Car Concept», Khronos (CC BY 4.0).
+
+#DGT #hacker #inteligenciaartificial #ciberseguridad #aprendeentiktok
+
+
+———— COMENTARIO PARA FIJAR ————
+
+Con todos los datos de la DGT delante… ¿tú te habrías buscado a ti mismo? SÍ o NO 👀
+
+
+———— NOTAS DE ENTREGA (para Javi) ————
+
+- Vídeo: out/dgt.mp4 (57,2 s, 1080 × 1920, 30 fps), en español. Voz de ElevenLabs que mandó Javi: Danny.
+- Una sola toma de dron, sin cortes. El último fotograma enlaza con el primero (bucle): la prensa vuelve a bajar.
+- Cuándo: lunes 4-1 a las 10:00 (mejor hora del canal entre semana). El tema está caliente: no dejarlo para más tarde del martes.
+- ANTES DE PUBLICAR: mirar si ha salido algo nuevo del caso ese día (está abierto). Comprobado por última vez el 2-1 a las 13:10 UTC.
+- El vídeo no dice el nombre, ni la nacionalidad, ni la familia del detenido, ni cómo se llama la herramienta, ni da nada que sirva para copiar el ataque. En los comentarios, mejor tampoco.
+- Por si preguntan: «27 acciones en 23 segundos» lo midió Google en OTRO ataque con una IA de este tipo, no en el de la DGT (por eso la voz dice «con una IA así»).
+- Al subirlo, activar la etiqueta «hecho con IA» de Instagram y TikTok. Música y efectos propios: NO añadirle música de la aplicación encima.
+- El crédito del coche (Khronos, CC BY 4.0) tiene que quedarse en la descripción: lo pide su licencia.
