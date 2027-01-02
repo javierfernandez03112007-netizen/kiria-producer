@@ -157,3 +157,9 @@ las frases de venta a ≈ 5). Con la voz de verdad, `asr.py` + `ajustar_voz.py` 
   4 → 86 s. Con trozos largos, 4.
 - **Tono de película**: `renderer.toneMapping = THREE.ACESFilmicToneMapping` (exposición 1,0) quedó más de foto que Neutral y AgX; con él, la luz
   ambiente a 0,3 para que el fuego mande.
+- **Lo rojo y lo verde a pleno sol** (2 ene, «La rotonda»): con ACES, un rojo muy iluminado se vuelve SALMÓN, y lo mate coge un velo blanco. Se arregla en el
+  material, no en la luz: tope a la luz directa (a partir de ahí sube cuatro veces más despacio) y casi sin brillo directo (`polvo(m, k, clave, tope, esp)` en
+  `projects/bomberados_rotonda/web/camion.js`; en las hojas, `luego` de `viste`, en ciudad_mat.js). Míralo en la hoja de fotos: el mismo camión a la sombra y al sol.
+- **El dron** se escribe con curvas (Hermite) y **retrocede antes de un acelerón** o da un latigazo al girar: poca `calma` (0,25) en la clave de antes y el giro
+  repartido en dos o tres claves. Más de 150°/s se ve como un corte; `comprueba_voz.mjs` lo mide tramo a tramo.
+- **El fuego del primer fotograma** depende de su reloj: prueba varias fases con fotos y quédate con la que alarma (`reloj: c + 41`), y otra para la portada.
