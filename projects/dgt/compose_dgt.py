@@ -52,7 +52,7 @@ def lineas():
         LN.append(dict(text=' '.join(w['w'] for w in ws), start=ws[0]['start'], end=ws[-1]['end'], words=ws))
     assert i == len(A), (i, len(A)); return LN, K
 TOPE = dict(canon=40, ciudad=40, archivo=40, coches=40, calle=44)                       # píxeles de estela en los vuelos rápidos
-OBT = {'canon': [(2.10, .30), (2.24, .085), (3.95, .085), (4.45, .40), (5.1, .5)], 'puertas': [(15.12, .5), (15.34, .5), (15.42, .22), (16.15, .20), (16.45, .40), (17.9, .5)], 'archivo': [(32.36, .5), (32.46, .14), (32.92, .14), (33.1, .22), (35.2, .22), (35.5, .45)]}                      # obturador por instantes: en el vuelo entre matrículas, muy corto para que se lean al pasar (con .5 son solo rayas)
+OBT = {'canon': [(2.10, .30), (2.24, .085), (3.95, .085), (4.45, .40), (5.1, .5)], 'puertas': [(15.12, .5), (15.34, .5), (15.42, .22), (16.15, .20), (16.45, .40), (17.9, .5)], 'archivo': [(32.36, .5), (32.46, .14), (32.92, .14), (33.1, .22), (35.2, .22), (35.5, .45)], 'ip': [(48.55, .5), (48.62, .02)]}                      # obturador por instantes: en el vuelo entre matrículas, muy corto para que se lean al pasar (con .5 son solo rayas)
 _S = {}
 def subs(w):
     if w not in _S: L, K = lineas(); _S[w] = Subs(L, K, {}, y=330, size=96, style='accent', accent=hex_bgr(AMBAR), stroke=8, face='impact', max_words=9, max_chars=60, seguido=True)
