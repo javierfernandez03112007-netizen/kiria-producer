@@ -31,7 +31,7 @@ Deja el mp4, tiras cada 0,1 s y el movimiento por segundo (por debajo de 2,5 el 
 
 **Qué mirar en las tiras del borrador** (lo que ha salido hasta ahora):
 - *Subtítulo encima de una cara que actúa*: pon los subtítulos sobre las fotos (`compose.py … --test`) y, donde la tape, baja el encuadre (el ancla de esa clave, 170 px más abajo) y sube esas frases con `"subs_y": { "2": 244 }`. Si solo la tapa en media frase, una lista: `"2": [[0, 244], ["y2", 345]]` (segundos o nombres de `cues`: desde ahí, esa altura).
-- *El dron cabecea justo antes de un giro fuerte* (en «saltos mayores» sale un ×2 donde no pasa nada): la curva se pasa de largo hacia el otro lado. Se quita con `calma` 0,15 en la clave de antes del giro.
+- *El dron cabecea justo antes de un giro fuerte* (en «saltos mayores» sale un ×2 donde no pasa nada): la curva se pasa de largo hacia el otro lado. Se quita con `calma` 0,15 en la clave de antes del giro o, si el tramo va a paso constante, con la penúltima clave pegada a la última (0,25 s antes) y `calma` 0,25–0,3 en la última (2 ene, `projects/bomberados_nadar/web/camara.js`).
 - *La oferta parece una foto* (movimiento por segundo < 2,5): que el dron se acerque un 8 % sin parar mientras se lee el precio, y más viento en la lona.
 - *Rayitas claras en la frente* con el sol bajo: se cuela por la rendija del ala del casco. Un casco invisible que solo da sombra (`tapaluz` en `projects/bomberados_nudos/web/persona.js`).
 - *Lo que se nombra se sale del cuadro* (la punta de la cuerda): proyéctalo con la cámara en cada fotograma y acorta su camino; mover el dron para perseguirlo marea.
@@ -124,6 +124,7 @@ las frases de venta a ≈ 5). Con la voz de verdad, `asr.py` + `ajustar_voz.py` 
 - **Rótulos**: `node bomberados/plantillas/pregunta/revisar_rotulos.mjs projects/<p>` (≈ 1 min, sin pintar el 3D): zona de subtítulos,
   márgenes y solapes de todo el vídeo. La escena tiene que exponer `DBG.RH` y los rótulos apuntarse en `RH.registro` (ver
   `projects/bomberados_centrifuga/web/rotulos.js`).
+- **Un rótulo quieto delante de gente que se mueve** tapa caras a mitad de su tiempo, no al entrar (2 ene, «COMENTA» en `projects/bomberados_nadar`): mira el trozo cada 0,25 s en calidad final y, si una cara llega hasta él, que el rótulo se aparte al mismo paso que el dron (`462 - 98 * u`).
 - **Subtítulos sobre la escena**: van a y = 330. Nada con letras claras (el letrero del camión, un cartel) puede pasar por y 250–420: en esta
   escena BOMBEROS estaba en el cajón rojo y chocaba con ellos de 10,9 a 21 s; ahora va en la persiana y sube con ella. Se comprueba pintando los
   subtítulos sobre fotogramas de prueba: `compose.py projects/<p> --test t1 t2 …` (usa out/test/fNNNNN.jpg).
