@@ -442,6 +442,16 @@ Aceite 17,0, Reducción 6,5, Bradipnea 8,4).
   («403 to CONNECT», política de red) y no hay variables HIGGSFIELD_*. Hay que comprobar que el secreto está en el entorno
   de ESTA sesión (Edit cloud environment desde la flecha del título) y, si aun así no va, abrir una sesión nueva en ese
   entorno. Javi pegó la clave de Higgsfield en el chat: no se ha guardado en ningún sitio; se le recomendó crear otra.
+- **30 dic · HIGGSFIELD YA FUNCIONA DESDE AQUÍ** (sustituye a lo de arriba; comprobado otra vez el 2 ene). Javi: «El cliente quiere vídeos realistas tipo claude, uno diario o 3,4 por semana… con higgsfield y claude lo más barato posible», «si hay alguna manera de pagar membresía en vez de créditos».
+  - **API (pago por uso, sin cuota):** `https://api.higgsfield.ai/<modelo>`; la clave es un secreto del entorno (el proxy pone el encabezado, no se escribe en ningún sitio). Precio ANTES de pedir nada, gratis: `POST https://api.higgsfield.ai/estimate/<modelo>`
+    con los mismos parámetros. Documentación entera: `https://docs.higgsfield.ai/llms-full.txt`. El saldo se recarga en console.higgsfield.ai, va aparte de la cuota y caduca al año; los planos fallidos no se cobran; los archivos se borran a los 7 días.
+    **Generar gasta dinero de Javi: solo con su permiso.**
+  - Tarifas de su cuenta el 30 dic ($ por segundo, sin audio): Kling 3.0 a 1080p 0,0962 · a 720p 0,0714 (3–15 s por plano, 9:16, desde una foto) · Kling 2.5 Turbo 720p 0,0315 · Hailuo 2.3 0,196 $ el plano de 6 s · Wan 2.6 720p 0,0752 ·
+    Seedance 2.0 720p 0,1735 y 1080p 0,4293 · Seedance 2.5 720p 0,2647 · foto con Soul 0,003 $.
+  - **Conector para Claude (gasta los créditos de la cuota):** `https://mcp.higgsfield.ai/mcp`, se añade en claude.ai → Conectores. Cuotas (30 dic, buscador): Plus 1.200 créditos, 59 $/mes o 30 $/mes pagando el año (360 $); Ultra 3.000 créditos, 129 $/mes o 45 $/mes (540 $).
+    Lo «ilimitado» de Higgsfield son imágenes y pases de vídeo por días (Seedance 2.5, 90 $ un día), en su web. Barra libre de vídeo: Magnific Plus (antes Freepik), 33,75 $/mes pagando el año, Kling 2.5 a 720p, a mano en su web (desde Claude gasta créditos).
+  - **Cuentas (contando con tirar 4 de cada 10 planos: estimación, por medir):** mezcla de 3–4 planos reales + nuestro 3D ≈ 3 $ por vídeo a 1080p (15 al mes ≈ 43 $, 30 al mes ≈ 86 $; con Ultra anual, 45 $); todo realista, el doble.
+  - **Qué hace cada uno:** Higgsfield = gente, fuego, agua (el arranque, el momento de peligro, el cierre); nuestro 3D = material, cifras, rótulos y precio (la IA se inventa racores, nudos y relojes). Etiquetar como hecho con IA al publicar (norma europea desde el 2 ago 2026).
 - Render del tetraedro: ≈ 1,4 fotogramas/s con 4 procesos (36 s → ≈ 26 min). Ojo: un bucle de espera con
   `pgrep -f "capture.mjs …"` se encuentra a sí mismo y no acaba nunca; contar fotogramas en vez de buscar el proceso.
 - 6 nov (presión): en las escenas 3D con capa 2D propia (`overlay(t)` de botella.js, presion.js…), si en un fotograma la
