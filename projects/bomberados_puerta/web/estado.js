@@ -32,7 +32,7 @@ export function makeEstado(T) {
     // 5 · solo · uno contra uno · contra cinco, en directo
     solo: T.solo - 0.12, duelo: T.reta - 0.05, otro: T.otro, batalla: T.compite - 0.05, cinco: T.cinco, directo: T.en5,
     // 6 · el tótem de ella, entero: falla, aprende y sube
-    prueba: T.te6 - 0.10, toca1: T.descubres - 0.05, mal: T.errores - 0.04, buena: T.errores + 0.42, toca: [T.mejoras - 0.10, T.cada - 0.12, T.dia - 0.16], dia: T.dia,
+    prueba: T.te6 - 0.10, toca1: T.descubres - 0.05, mal: T.errores - 0.04, buena: T.errores + 0.39, toca: [T.mejoras - 0.09, T.cada - 0.14, T.dia - 0.15], dia: T.dia,
     // 7 · el vecino y la puerta de la farmacia, que también pone TIRAR
     sale7: T.cuantas - 0.55, sube7: T.directo + 0.9, empuja7: T.tirar7, golpe: T.empujado, mira7: T.tu7 - 0.10, comenta: T.comenta - 0.04,
     // 8 y 9 · la lona

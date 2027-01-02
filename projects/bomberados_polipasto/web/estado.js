@@ -34,7 +34,7 @@ export function makeEstado(T) {
   // 8 · el piano · 9 · la oferta (cae a tramos, uno por renglón) · 10 · la vuelta
   const PIA = T.piano - 0.05, DOSC = T.doscientos - 0.04, CT8 = T.cinco8 - 0.04, PREG = T.de8 - 0.06, COME = mxx(T.comenta - 0.04, PREG + 0.50);
   const CAE9 = mxx(T.marca - 0.14, COME + 0.25), LEMA = mxx(T.que9 - 0.22, T.marca + 0.46), LIN1 = mxx(T.que9 + 0.02, LEMA + 0.18), LIN2 = mxx(T.estudiar + 0.42, LIN1 + 0.44), PRE = mn(T.precio, T.por9 - 0.10), MES = PRE + 0.46;
-  const VUELVE = mxx(T.mandaselo + 0.62, PRE + 0.68 + 1.78), VU = T.end - VUELVE, CAMBIO = VUELVE + 0.30 * VU;
+  const VUELVE = mxx(T.mandaselo + 0.62, PRE + 0.68 + 1.90), VU = T.end - VUELVE, CAMBIO = VUELVE + 0.30 * VU;
   const TB = { luz0: LUZ0, luz1: LUZ1, apaga: APAGA, letra: LET, placa: PLACA, dos: DOS, t1: T1, t2: T2, s2: S2, s3: S3, s3b: S3b, s4: S4, s4b: S4b, mano: MANO, baja0: BAJA0, baja1: BAJA1, cinco: CINCO, auno: AUNO, cien: CIEN, entre: ENTRE, veinte: VEINTE, fin: FIN, choca: CHOCA, piano: PIA, dosc: DOSC, ct8: CT8, preg: PREG, comenta: COME, cae9: CAE9, lema: LEMA, linea1: LIN1, linea2: LIN2, marca9: T.marca, precio: PRE, mes: MES, vuelve: VUELVE, cambio: CAMBIO };
   const S = { T, TB };
   // ---------------------------------------------------------------- EL BUCLE: segundos del cuento, seguidos a través del final (al principio, t; al final, t − T.end: negativos)

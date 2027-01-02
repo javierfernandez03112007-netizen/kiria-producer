@@ -466,7 +466,7 @@ def sfx_track(path):
     put(cam_(suma(campana(84, 0.7, 0.26, 0.6), campana(91, 0.6, 0.20, 0.5) * 0.6, pan(globito(520), 0.1) * 0.7), 0.1), T.una1, -19.5, "tono", "con UNA mano: ¡tin!", fo=0.25)
 
     # ============================================================ 3 · LA MISMA CUERDA, CINCO VECES: cinco notas que suben, una por ramal; luego cada número se da la vuelta y es una T
-    put(cam_(suma(sello(127, 55), marimba(67, 0.5, 0.8) * 0.5), 0.12), T.polipasto, -19.0, "libre", "un POLIPASTO", corta=0.45, fo=0.2)
+    put(cam_(suma(sello(127, 55), marimba(67, 0.5, 0.8) * 0.5), 0.12), T.polipasto - 0.11, -22.5, "libre", "un POLIPASTO", corta=0.30, fo=0.2)
     for i, q in enumerate(ESC["cuenta"]):
         put(cam_(pan(suma(marimba(ESCALA[i], 0.6, 0.9), campana(ESCALA[i] + 12, 0.5, 0.16, 0.4) * 0.35), -0.30 + 0.15 * i), 0.12), q, -19.5 + 0.3 * i, "tono", "uno, dos, tres, cuatro, cinco" if i == 0 else None, fo=0.2)
     d = TB.luz1 - TB.luz0
