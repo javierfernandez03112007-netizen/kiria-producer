@@ -2,6 +2,9 @@
 import os, sys; import cv2, numpy as np; from PIL import Image, ImageDraw, ImageFont, ImageFilter
 R = os.path.dirname(os.path.abspath(__file__)); f = int(sys.argv[1]) if len(sys.argv) > 1 else 13; sys.argv = sys.argv[:1]; sys.path[:0] = [os.path.join(R, '../..'), R]; import compose_dgt as c
 y = c.acaba(c.escena(f), f, con_subs=False)[..., ::-1].astype(np.float32) / 255; h, w = y.shape[:2]; v = np.linspace(0, 1, h)[:, None, None]
+if f == 13:                                  # una chispa que se apaga justo en este fotograma y parecía una mancha: se tapa con lo de alrededor
+    m = np.zeros((h, w), np.uint8); cv2.ellipse(m, (906, 1706), (40, 38), 0, 0, 360, 255, -1); z = cv2.inpaint((y * 255).astype(np.uint8), m, 9, cv2.INPAINT_TELEA).astype(np.float32) / 255; z = cv2.GaussianBlur(z, (0, 0), 9); k = cv2.GaussianBlur(m.astype(np.float32) / 255, (0, 0), 6)[..., None]
+    y = y * (1 - k) + (z + np.random.default_rng(1).normal(0, .010, (h, w, 1)).astype(np.float32)) * k
 y = y * (1 - .50 * np.clip((.40 - v) / .22, 0, 1)) * (1 - .55 * np.clip((v - .66) / .14, 0, 1)); im = Image.fromarray((np.clip(y, 0, 1) * 255).astype(np.uint8)).convert('RGBA')          # arriba y abajo más oscuro: el texto manda
 F = lambda s: ImageFont.truetype(os.path.join(R, '../../engine/fonts/impact.ttf'), s)
 def rotulo(t, x, cy, ancho, col, borde=13):
