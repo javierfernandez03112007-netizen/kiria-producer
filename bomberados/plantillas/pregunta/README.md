@@ -136,6 +136,7 @@ las frases de venta a ≈ 5). Con la voz de verdad, `asr.py` + `ajustar_voz.py` 
   video.json (por defecto 0,841): aquí pasó de −1,0 a −1,6 dBTP con la misma sonoridad.
 - **Portada**: "baja" (px), "tam" (tamaño del titular) y "oscurecer" de 0 a 1, en video.json → "portada".
 - **Probar sin recargar**: `PROJ=projects/<p> node bomberados/plantillas/pregunta/laboratorio.mjs <salida> 1 '[{"n":"a","t":0.5,"js":""}]'`.
+- **Taller** (lo más rápido para montar una escena): `PROJ=projects/<p> PR=0.4 node bomberados/plantillas/pregunta/taller.mjs 7801 <salida> &` deja la escena cargada y por `curl` saca fotos en ≈ 0,5 s, recambia solo el módulo que se toca y, con `"caras"`, dice cuándo queda una cara debajo de los subtítulos (necesita `DBG.recarga`, `DBG.update` y `DBG.P` en `<video>_real.js`: modelo, `projects/bomberados_polipasto/web/polipasto_real.js`).
 - **Hojas de fotogramas** (desde el 26 dic, «Pavo real»): `PROJ=projects/<p> bash bomberados/plantillas/pregunta/tira.sh <carpeta> <salida.jpg> 0.35 8 236 t1 t2 …`
   pinta esos segundos con 3 navegadores a la vez (27 ≈ 1 min) y hace la hoja; `hoja.py <carpeta> <salida.jpg> [columnas] [ancho]` para otras fotos.
 - **Borrador en movimiento**: con `"supermuestreo": 1` las 15 máquinas tardan ≈ 5 min en el vídeo entero. `recoger_vivo.sh projects/<p> <commit> 0 <N>`

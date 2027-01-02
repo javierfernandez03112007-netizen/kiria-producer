@@ -1,0 +1,612 @@
+[
+ {
+  "text": "¡Sube a un hombre de cien kilos… con una mano!",
+  "start": 0.0,
+  "end": 2.727,
+  "words": [
+   {
+    "w": "¡Sube",
+    "start": 0.0,
+    "end": 0.31
+   },
+   {
+    "w": "a",
+    "start": 0.31,
+    "end": 0.485
+   },
+   {
+    "w": "un",
+    "start": 0.485,
+    "end": 0.661
+   },
+   {
+    "w": "hombre",
+    "start": 0.661,
+    "end": 0.971
+   },
+   {
+    "w": "de",
+    "start": 0.971,
+    "end": 1.146
+   },
+   {
+    "w": "cien",
+    "start": 1.146,
+    "end": 1.321
+   },
+   {
+    "w": "kilos…",
+    "start": 1.321,
+    "end": 1.631
+   },
+   {
+    "w": "con",
+    "start": 1.931,
+    "end": 2.106
+   },
+   {
+    "w": "una",
+    "start": 2.106,
+    "end": 2.417
+   },
+   {
+    "w": "mano!",
+    "start": 2.417,
+    "end": 2.727
+   }
+  ]
+ },
+ {
+  "text": "¿El truco? Un polipasto: la misma cuerda tira cinco veces.",
+  "start": 3.067,
+  "end": 6.315,
+  "words": [
+   {
+    "w": "¿El",
+    "start": 3.067,
+    "end": 3.242
+   },
+   {
+    "w": "truco?",
+    "start": 3.242,
+    "end": 3.552
+   },
+   {
+    "w": "Un",
+    "start": 3.652,
+    "end": 3.828
+   },
+   {
+    "w": "polipasto:",
+    "start": 3.828,
+    "end": 4.408
+   },
+   {
+    "w": "la",
+    "start": 4.588,
+    "end": 4.763
+   },
+   {
+    "w": "misma",
+    "start": 4.763,
+    "end": 5.073
+   },
+   {
+    "w": "cuerda",
+    "start": 5.073,
+    "end": 5.384
+   },
+   {
+    "w": "tira",
+    "start": 5.384,
+    "end": 5.694
+   },
+   {
+    "w": "cinco",
+    "start": 5.694,
+    "end": 6.004
+   },
+   {
+    "w": "veces.",
+    "start": 6.004,
+    "end": 6.315
+   }
+  ]
+ },
+ {
+  "text": "La regla de las T: cada ramal tira con la misma tensión, una T.",
+  "start": 6.655,
+  "end": 10.333,
+  "words": [
+   {
+    "w": "La",
+    "start": 6.655,
+    "end": 6.83
+   },
+   {
+    "w": "regla",
+    "start": 6.83,
+    "end": 7.14
+   },
+   {
+    "w": "de",
+    "start": 7.14,
+    "end": 7.316
+   },
+   {
+    "w": "las",
+    "start": 7.316,
+    "end": 7.491
+   },
+   {
+    "w": "T:",
+    "start": 7.491,
+    "end": 7.666
+   },
+   {
+    "w": "cada",
+    "start": 7.846,
+    "end": 8.156
+   },
+   {
+    "w": "ramal",
+    "start": 8.156,
+    "end": 8.466
+   },
+   {
+    "w": "tira",
+    "start": 8.466,
+    "end": 8.777
+   },
+   {
+    "w": "con",
+    "start": 8.777,
+    "end": 8.952
+   },
+   {
+    "w": "la",
+    "start": 8.952,
+    "end": 9.127
+   },
+   {
+    "w": "misma",
+    "start": 9.127,
+    "end": 9.437
+   },
+   {
+    "w": "tensión,",
+    "start": 9.437,
+    "end": 9.747
+   },
+   {
+    "w": "una",
+    "start": 9.847,
+    "end": 10.158
+   },
+   {
+    "w": "T.",
+    "start": 10.158,
+    "end": 10.333
+   }
+  ]
+ },
+ {
+  "text": "Una polea con dos ramales: T más T, ¡dos T! Con tres, tres T. Con cuatro, cuatro.",
+  "start": 10.673,
+  "end": 15.141,
+  "words": [
+   {
+    "w": "Una",
+    "start": 10.673,
+    "end": 10.983
+   },
+   {
+    "w": "polea",
+    "start": 10.983,
+    "end": 11.294
+   },
+   {
+    "w": "con",
+    "start": 11.294,
+    "end": 11.469
+   },
+   {
+    "w": "dos",
+    "start": 11.469,
+    "end": 11.644
+   },
+   {
+    "w": "ramales:",
+    "start": 11.644,
+    "end": 12.089
+   },
+   {
+    "w": "T",
+    "start": 12.269,
+    "end": 12.444
+   },
+   {
+    "w": "más",
+    "start": 12.444,
+    "end": 12.619
+   },
+   {
+    "w": "T,",
+    "start": 12.619,
+    "end": 12.795
+   },
+   {
+    "w": "¡dos",
+    "start": 12.895,
+    "end": 13.07
+   },
+   {
+    "w": "T!",
+    "start": 13.07,
+    "end": 13.245
+   },
+   {
+    "w": "Con",
+    "start": 13.345,
+    "end": 13.52
+   },
+   {
+    "w": "tres,",
+    "start": 13.52,
+    "end": 13.695
+   },
+   {
+    "w": "tres",
+    "start": 13.795,
+    "end": 13.97
+   },
+   {
+    "w": "T.",
+    "start": 13.97,
+    "end": 14.145
+   },
+   {
+    "w": "Con",
+    "start": 14.245,
+    "end": 14.421
+   },
+   {
+    "w": "cuatro,",
+    "start": 14.421,
+    "end": 14.731
+   },
+   {
+    "w": "cuatro.",
+    "start": 14.831,
+    "end": 15.141
+   }
+  ]
+ },
+ {
+  "text": "Empieza en tu mano… y sigue la cuerda hasta la carga.",
+  "start": 15.481,
+  "end": 18.653,
+  "words": [
+   {
+    "w": "Empieza",
+    "start": 15.481,
+    "end": 15.926
+   },
+   {
+    "w": "en",
+    "start": 15.926,
+    "end": 16.102
+   },
+   {
+    "w": "tu",
+    "start": 16.102,
+    "end": 16.277
+   },
+   {
+    "w": "mano…",
+    "start": 16.277,
+    "end": 16.587
+   },
+   {
+    "w": "y",
+    "start": 16.887,
+    "end": 17.062
+   },
+   {
+    "w": "sigue",
+    "start": 17.062,
+    "end": 17.372
+   },
+   {
+    "w": "la",
+    "start": 17.372,
+    "end": 17.547
+   },
+   {
+    "w": "cuerda",
+    "start": 17.547,
+    "end": 17.858
+   },
+   {
+    "w": "hasta",
+    "start": 17.858,
+    "end": 18.168
+   },
+   {
+    "w": "la",
+    "start": 18.168,
+    "end": 18.343
+   },
+   {
+    "w": "carga.",
+    "start": 18.343,
+    "end": 18.653
+   }
+  ]
+ },
+ {
+  "text": "Le llegan cinco T: ¡cinco a uno! Cien entre cinco… ¡veinte kilos!",
+  "start": 18.993,
+  "end": 22.756,
+  "words": [
+   {
+    "w": "Le",
+    "start": 18.993,
+    "end": 19.168
+   },
+   {
+    "w": "llegan",
+    "start": 19.168,
+    "end": 19.478
+   },
+   {
+    "w": "cinco",
+    "start": 19.478,
+    "end": 19.789
+   },
+   {
+    "w": "T:",
+    "start": 19.789,
+    "end": 19.964
+   },
+   {
+    "w": "¡cinco",
+    "start": 20.144,
+    "end": 20.454
+   },
+   {
+    "w": "a",
+    "start": 20.454,
+    "end": 20.629
+   },
+   {
+    "w": "uno!",
+    "start": 20.629,
+    "end": 20.939
+   },
+   {
+    "w": "Cien",
+    "start": 21.039,
+    "end": 21.215
+   },
+   {
+    "w": "entre",
+    "start": 21.215,
+    "end": 21.525
+   },
+   {
+    "w": "cinco…",
+    "start": 21.525,
+    "end": 21.835
+   },
+   {
+    "w": "¡veinte",
+    "start": 22.135,
+    "end": 22.445
+   },
+   {
+    "w": "kilos!",
+    "start": 22.445,
+    "end": 22.756
+   }
+  ]
+ },
+ {
+  "text": "Sin contar el rozamiento.",
+  "start": 23.096,
+  "end": 24.337,
+  "words": [
+   {
+    "w": "Sin",
+    "start": 23.096,
+    "end": 23.271
+   },
+   {
+    "w": "contar",
+    "start": 23.271,
+    "end": 23.581
+   },
+   {
+    "w": "el",
+    "start": 23.581,
+    "end": 23.757
+   },
+   {
+    "w": "rozamiento.",
+    "start": 23.757,
+    "end": 24.337
+   }
+  ]
+ },
+ {
+  "text": "Un piano de doscientos kilos, con cinco T. ¿De cuántos tiras tú? ¡Comenta!",
+  "start": 24.677,
+  "end": 28.47,
+  "words": [
+   {
+    "w": "Un",
+    "start": 24.677,
+    "end": 24.852
+   },
+   {
+    "w": "piano",
+    "start": 24.852,
+    "end": 25.162
+   },
+   {
+    "w": "de",
+    "start": 25.162,
+    "end": 25.338
+   },
+   {
+    "w": "doscientos",
+    "start": 25.338,
+    "end": 25.783
+   },
+   {
+    "w": "kilos,",
+    "start": 25.783,
+    "end": 26.093
+   },
+   {
+    "w": "con",
+    "start": 26.193,
+    "end": 26.368
+   },
+   {
+    "w": "cinco",
+    "start": 26.368,
+    "end": 26.679
+   },
+   {
+    "w": "T.",
+    "start": 26.679,
+    "end": 26.854
+   },
+   {
+    "w": "¿De",
+    "start": 26.954,
+    "end": 27.129
+   },
+   {
+    "w": "cuántos",
+    "start": 27.129,
+    "end": 27.439
+   },
+   {
+    "w": "tiras",
+    "start": 27.439,
+    "end": 27.749
+   },
+   {
+    "w": "tú?",
+    "start": 27.749,
+    "end": 27.925
+   },
+   {
+    "w": "¡Comenta!",
+    "start": 28.025,
+    "end": 28.47
+   }
+  ]
+ },
+ {
+  "text": "¡Bomberados! Que estudiar sea tu mayor adicción. Por 11,90 al mes.",
+  "start": 28.81,
+  "end": 33.85,
+  "words": [
+   {
+    "w": "¡Bomberados!",
+    "start": 28.81,
+    "end": 29.65
+   },
+   {
+    "w": "Que",
+    "start": 29.75,
+    "end": 29.99
+   },
+   {
+    "w": "estudiar",
+    "start": 29.99,
+    "end": 30.63
+   },
+   {
+    "w": "sea",
+    "start": 30.63,
+    "end": 30.87
+   },
+   {
+    "w": "tu",
+    "start": 30.87,
+    "end": 31.11
+   },
+   {
+    "w": "mayor",
+    "start": 31.11,
+    "end": 31.55
+   },
+   {
+    "w": "adicción.",
+    "start": 31.55,
+    "end": 32.19
+   },
+   {
+    "w": "Por",
+    "start": 32.29,
+    "end": 32.53
+   },
+   {
+    "w": "11,90",
+    "start": 32.53,
+    "end": 33.37
+   },
+   {
+    "w": "al",
+    "start": 33.37,
+    "end": 33.61
+   },
+   {
+    "w": "mes.",
+    "start": 33.61,
+    "end": 33.85
+   }
+  ]
+ },
+ {
+  "text": "¡Mándaselo a quien está de mudanza!",
+  "start": 34.44,
+  "end": 37.08,
+  "words": [
+   {
+    "w": "¡Mándaselo",
+    "start": 34.44,
+    "end": 35.28
+   },
+   {
+    "w": "a",
+    "start": 35.28,
+    "end": 35.52
+   },
+   {
+    "w": "quien",
+    "start": 35.52,
+    "end": 35.76
+   },
+   {
+    "w": "está",
+    "start": 35.76,
+    "end": 36.2
+   },
+   {
+    "w": "de",
+    "start": 36.2,
+    "end": 36.44
+   },
+   {
+    "w": "mudanza!",
+    "start": 36.44,
+    "end": 37.08
+   }
+  ]
+ }
+]
