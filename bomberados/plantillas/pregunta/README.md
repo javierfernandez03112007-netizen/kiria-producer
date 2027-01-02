@@ -30,7 +30,7 @@ Chispas de fuego realistas por detrás, subtítulos Impact palabra a palabra, 10
 Deja el mp4, tiras cada 0,1 s y el movimiento por segundo (por debajo de 2,5 el dron parece parado) y dice si el final enlaza con el principio. Hacerlo SIEMPRE antes de pedir la voz o el render final (30 dic).
 
 **Qué mirar en las tiras del borrador** (lo que ha salido hasta ahora):
-- *Subtítulo encima de una cara que actúa*: pon los subtítulos sobre las fotos (`compose.py … --test`) y, donde la tape, baja el encuadre (el ancla de esa clave, 170 px más abajo) y sube esas frases con `"subs_y": { "2": 244 }`.
+- *Subtítulo encima de una cara que actúa*: pon los subtítulos sobre las fotos (`compose.py … --test`) y, donde la tape, baja el encuadre (el ancla de esa clave, 170 px más abajo) y sube esas frases con `"subs_y": { "2": 244 }`. Si solo la tapa en media frase, una lista: `"2": [[0, 244], ["y2", 345]]` (segundos o nombres de `cues`: desde ahí, esa altura).
 - *El dron cabecea justo antes de un giro fuerte* (en «saltos mayores» sale un ×2 donde no pasa nada): la curva se pasa de largo hacia el otro lado. Se quita con `calma` 0,15 en la clave de antes del giro.
 - *La oferta parece una foto* (movimiento por segundo < 2,5): que el dron se acerque un 8 % sin parar mientras se lee el precio, y más viento en la lona.
 - *Rayitas claras en la frente* con el sol bajo: se cuela por la rendija del ala del casco. Un casco invisible que solo da sombra (`tapaluz` en `projects/bomberados_nudos/web/persona.js`).
@@ -141,6 +141,8 @@ las frases de venta a ≈ 5). Con la voz de verdad, `asr.py` + `ajustar_voz.py` 
   guarda los trozos según llegan y acaba con LISTO; `compose.py` con `VOZ=<un mp3 en silencio>` lo monta sin voz; `saltos.py projects/<p>` dice en qué
   segundos hay un corte, un destello o un fotograma repetido. Después se revisa con los ojos (gancho, movimiento, bomberos, rótulos y sonido) y
   se corrige ANTES del render bueno: en «Pavo real» salieron así 20 avisos que en fotos sueltas no se habían visto.
+- **Cambiar la cámara con el render en marcha**: `node bomberados/plantillas/pregunta/difcam.mjs projects/<p> <commit del render>` dice qué fotogramas cambian; se piden solo esos con el commit nuevo y se ponen
+  encima de los otros (`ffmpeg … -start_number A out/frames/f%05d.jpg`) cuando el primer recogedor haya dicho LISTO.
 - **Tirones**: `tirones.py projects/<p>` (15 s, sobre out/frames) avisa de lo que da un salto suelto en UN fotograma aunque la cámara vaya suave.
   Pasarlo en el BORRADOR y antes de entregar: en «Le cortan el agua» el bombero estaba congelado y daba cuatro tirones, y ninguna revisión a ojo lo vio.
 - **Supermuestreo**: `"supermuestreo": 2` en video.json. capture.mjs pone `window.SS` solo en el render final (`--range` a tamaño real) y en la
