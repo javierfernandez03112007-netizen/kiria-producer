@@ -1,0 +1,22 @@
+«¡CON UNA MANO!» — la regla de las T (polipastos), de Adrián (Notion «MARTES 5», 43ed785b-2d75-80eb-bb4d-e109b222b43d, VIDEO 1: «LA REGLA DE LAS T: APRENDE A CALCULAR POLIPASTOS EN 1 MINUTO»).
+TEMARIO (toca después del anuncio del ahogado: «uno de temario y uno de publicidad», Javi, 28 dic). Preparado el 2 ene para tenerlo listo cuando lo pida.
+Molde de los virales: peligro que se ve entero en el primer fotograma (un hombre de cien kilos cuelga sobre el vacío y una bombera lo sube con una mano), una sola idea que se cuenta con los ojos
+(la misma cuerda tira cinco veces: cinco ramales de 20), pregunta de casa que contesta cualquiera al final y cierre con la venta de BOMBERADOS.
+Contenido: la ficha entera (cada ramal tiene su tensión T y en la misma cuerda es igual en todos; T + T = 2T, 3T, 4T; empezar donde se aplica la fuerza y seguir hasta la carga; 5T = 5:1; 100 kilos → 20, sin rozamientos ni pérdidas). Datos en FUENTES.md.
+106 palabras, muchas de una letra (176 sílabas: ≈ 34–35 s de voz).
+
+Voz: Danny (Relatable, Expressive and Warm, español peninsular) · Modelo: Eleven v3 · Estabilidad: Natural
+Pega el bloque ENTERO, DESDE LA PRIMERA LÍNEA, TAL CUAL (la letra T va escrita «TÉ» para que la diga bien). Lo que va entre corchetes no se lee; las MAYÚSCULAS son énfasis. Saca 2 o 3 tomas.
+
+----- COPIAR DESDE AQUÍ (Eleven v3) -----
+[alarmed, amazed] ¡Lo sube con UNA mano… y pesa CIEN kilos!
+[playful, clear] ¿El truco? La MISMA cuerda… tira CINCO veces.
+[confident, clear] Es la regla de las TÉ: cada ramal tira con la misma TENSIÓN, una TÉ.
+[clear, pointing] Una polea con DOS ramales: TÉ más TÉ… ¡DOS TÉ! Con tres, TRES TÉ. Con cuatro, CUATRO.
+[clear, confident] Empieza en tu MANO… y sigue la cuerda hasta la CARGA.
+[excited, clear] Le llegan CINCO TÉ: ¡cinco a UNO! Cien entre cinco… VEINTE.
+[deadpan] Sin contar el ROZAMIENTO.
+[curious, playful] Un PIANO de doscientos kilos, con cinco TÉ. ¿De cuántos tiras TÚ? ¡Comenta!
+[excited, proud] ¡BOMBERADOS! Que estudiar sea tu mayor ADICCIÓN. Por once noventa al mes.
+[playful, excited] ¡MÁNDASELO a quien está de MUDANZA!
+----- HASTA AQUÍ -----

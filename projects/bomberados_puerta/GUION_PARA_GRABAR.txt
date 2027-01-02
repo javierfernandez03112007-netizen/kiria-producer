@@ -1,0 +1,23 @@
+«¡PONE TIRAR!» — anuncio de BOMBERADOS, de Adrián (Notion «JUEVES 31», 43ed785b-2d75-80b1-bb3b-c565998c9503, VIDEO 2: «El vídeo de cierre: la partida empieza contigo»).
+Cuarto de PUBLICIDAD («uno de temario y uno de publicidad», Javi, 28 dic). BORRADOR del 2 ene, para tenerlo listo cuando lo pida: faltan FUENTES.md y DESCRIPCION.txt.
+Molde de los virales: contradicción de peligro que se ve entera en el primer fotograma (hay fuego al otro lado de una puerta de cristal y todos la empujan; en la puerta pone TIRAR), una sola idea
+(no hace falta más fuerza, sino hacerlo de otra forma), pregunta que contesta cualquiera al final y cierre con la venta de BOMBERADOS.
+Contenido: la ficha entera (año nuevo, miles de opositores con una misma meta; unos siguen haciendo lo de siempre y otros ya entrenan de otra forma; estudia solo, reta a otro, compite contra cinco en directo;
+ponerse a prueba, descubrir los errores y mejorar cada día; este 2027, entrena, compite y demuestra lo que sabes; «tu oposición también se juega»).
+≈ 174 sílabas (≈ 34–35 s de voz).
+
+Voz: Danny (Relatable, Expressive and Warm, español peninsular) · Modelo: Eleven v3 · Estabilidad: Natural
+Pega el bloque ENTERO, DESDE LA PRIMERA LÍNEA, TAL CUAL. Lo que va entre corchetes no se lee; las MAYÚSCULAS son énfasis. Saca 2 o 3 tomas.
+
+----- COPIAR DESDE AQUÍ (Eleven v3) -----
+[urgent, alarmed] ¡Hay FUEGO dentro… y empujan una puerta que pone TIRAR!
+[deadpan] Miles de opositores, una misma META… y todos haciendo lo MISMO de siempre.
+[surprised, confident] Hasta que una deja de empujar… ¡y TIRA!
+[confident, clear] No es más FUERZA: es OTRA forma de entrenar.
+[excited, fast] Estudia SOLO. Reta a OTRO. O compite contra CINCO… ¡en directo!
+[confident, clear] Te pones a PRUEBA, descubres tus ERRORES… y mejoras cada DÍA.
+[curious, playful] ¿Cuántas puertas de tirar has empujado TÚ? ¡Comenta!
+[excited, proud] ¡BOMBERADOS! Que estudiar sea tu mayor ADICCIÓN. Por once noventa al mes.
+[proud, excited] Este dos mil veintisiete… ¡tu oposición también se JUEGA!
+[playful, excited] ¡MÁNDASELO a quien siempre EMPUJA!
+----- HASTA AQUÍ -----

@@ -83,7 +83,8 @@ export function makeRotulos(h) {
   function elige(t) {
     const t1 = TB.marca - 0.52, px = 100, L = [['1', 'SOLO', ORO], ['2', '1 VS 1', NARANJA], ['3', 'BATTLE ROYALE', ROJO]], W = Math.max(...L.map(q => anchoC(q[1], px, 1.16)));
     L.forEach(([n, s, c], i) => { const t0 = TB.op[i], a = win(t, t0, t1, 0.05, 0.12), w = anchoC(s, px, 1.16); capsula(540 - W / 2 + w / 2, 488 + 142 * i, s, { a, px, col: c, alto: 1.18, r: 34, n: n + ' ' + s, icw: 1.16, ic: p => { g.beginPath(); g.arc(0, 0, p * 0.45, 0, 7); g.fillStyle = relleno(c, -p * 0.45, p * 0.45); g.fill(); txt(n, 0, p * 0.29, p * 0.82, c === ROJO ? '#fff' : NEGRO); }, e: golpe(t, t0, 0.30, 0.4) * (1 + toque(t, TB.comenta + 0.20 + 0.10 * i, 0.05)) }); });
-    capsula(462, 1596, 'COMENTA', { a: win(t, TB.comenta, t1, 0.05, 0.12), px: 102, col: BLANCO, lleno: true, alto: 1.2, icw: 1.2, ic: p => { g.translate(0, p * 0.02); globo(p / 74, NEGRO, BLANCO); }, e: golpe(t, TB.comenta, 0.3, 0.4) * (1 + toque(t, T.proxima, 0.07)) });
+    const u = Math.max(0, t - TB.saludan), dejaVer = 98 * u * sm(0, 0.5, u);      // el dron rodea al grupo y el de naranja se viene hacia la izquierda: COMENTA se aparta al mismo paso, para no taparle la cara
+    capsula(462 - dejaVer, 1596, 'COMENTA', { a: win(t, TB.comenta, t1, 0.05, 0.12), px: 102, col: BLANCO, lleno: true, alto: 1.2, icw: 1.2, ic: p => { g.translate(0, p * 0.02); globo(p / 74, NEGRO, BLANCO); }, e: golpe(t, TB.comenta, 0.3, 0.4) * (1 + toque(t, T.proxima, 0.07)) });
   }
   // ---------------------------------------------------------------- 10 · ¡mándaselo!: un avión de papel sale por debajo de la vela y se va, con el dron, hacia los cinco que siguen secos; al llegar: AÚN SIN MOJARSE
   function manda(t) {
