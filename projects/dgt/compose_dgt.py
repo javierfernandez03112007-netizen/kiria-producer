@@ -59,6 +59,7 @@ def subs(w):
     return _S[w]
 
 
+APARTA = [(23.5, 25.9, 752), (25.9, 27.1, 285)]                                          # subtítulos que se apartan de lo que tienen detrás (hora de entrada del trozo, altura): aquí, el marcador de los 27
 EXPO, CONTRASTE, SAT = .55, 1.18, 1.16
 LUZ = [(8.90, .45), (14.55, .45), (15.05, 0.)]                                             # exposición de más (en pasos de diafragma) por instantes: la placa de noche, en un móvil a pleno día, quedaba oscura
 # uniones que pasan por la luz: (segundo, cuánto antes empieza, cuánto después acaba, blanco cálido o frío)
@@ -76,7 +77,7 @@ def foto(x, f, esc=None, w=W, h=H, con_subs=True):
     """Luz lineal (RGB) del fotograma f → imagen final BGR de 8 bits."""
     t = f / FPS; e = x.shape[1] / 1080; x = cv2.copyMakeBorder(x[5:-5, 5:-5], 5, 5, 5, 5, cv2.BORDER_REPLICATE)          # las orillas del dibujo salen un pelo oscuras
     y = velo(agx(vineta(destello(resplandor(x, .09, escala=e), .05, escala=e), .28), EXPO + (float(np.interp(t, [q[0] for q in LUZ], [q[1] for q in LUZ])) if t >= LUZ[0][0] else 0.), CONTRASTE, SAT), t); y = grano(amplia(np.clip(lente(np.clip(y, 0, 1).astype(np.float32)), 0, 1), W, H), .013, f)[..., ::-1].astype(np.float32).copy()
-    if con_subs: subs(W).draw(y, t)
+    if con_subs: S = subs(W); c = next((c for c in S.chunks if c['t0'] <= t < c['t1']), None); S.y = next((q for a, b, q in APARTA if c and a <= c['t0'] < b), 330); S.draw(y, t)
     if w != W: y = cv2.resize(y, (w, h), interpolation=cv2.INTER_AREA)
     return (np.clip(y, 0, 1) * 255 + .5).astype(np.uint8)
 
