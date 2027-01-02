@@ -39,7 +39,7 @@
   ]
  },
  "subs_fundido": 0.04,
- "supermuestreo": 1,
+ "supermuestreo": 2,
  "calidad": {
   "crf": 18,
   "maxrate": "10M",
