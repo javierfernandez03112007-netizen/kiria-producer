@@ -36,5 +36,11 @@ T_P3, T_27, T_23, T_P4, T_GIRA = 18.38, 24.32, 27.42, 28.84, 30.05
 IN = [(18.88, 19.62, 21.88, 22.72), (22.80, 23.14, 23.62, 24.22)]; _u = 24.25
 for _d in (.40, .36, .31, .27, .23, .20, .17, .15): IN.append((_u, _u + _d * .30, _u + _d * .52, _u + _d * .98)); _u += _d
 IN.append((_u, _u + .12, 99., 99.)); FIN27 = _u + .12                            # el último se queda dentro: el contador llega a 27
+# chat: escribe · se retiran los cerrojos · se abre;  archivo: PASO 5 · el «+100» · los días · la alarma · «DÍAS» · la palanca
+T_ESCRIBE, T_CERROJO, T_ESCOT = 31.00, 31.66, 31.82
+T_P5, T_CIEN, T_DIAS0, T_ALARMA, T_DIAS, T_PALANCA = 32.50, 33.90, 35.42, 36.20, 37.02, 39.02
+# coches: teclea Y · O;  ip: golpe de la prensa · sale el hilo;  calle: llama a la puerta;  móvil: FALSO · a tus padres
+T_Y, T_O, T_IP, T_ENCH, T_CASA = 45.27, 45.62, 47.33, 48.02, 50.98
+T_SMS, T_FALSO, T_TACHA, T_MAMA, T_PAPA, T_LLEGA, T_VISTO, T_NOMBRE, T_BARRE = 51.44, 52.87, 54.71, 55.74, 55.86, 56.20, 56.33, 56.47, 56.84
 # cada escena es un trozo de la misma toma (segundos de vídeo)
-TOMAS = dict(prensa=(0., 2.10), canon=(2.10, 8.90), ciudad=(8.90, 15.12), puertas=(15.12, 18.12), cerradura=(18.12, 30.55))
+TOMAS = dict(prensa=(0., 2.10), canon=(2.10, 8.90), ciudad=(8.90, 15.12), puertas=(15.12, 18.12), cerradura=(18.12, 30.55), chat=(30.55, 32.40), archivo=(32.40, 39.85), coches=(39.85, 46.15), ip=(46.15, 49.05), calle=(49.05, 51.30), movil=(51.30, 57.20))

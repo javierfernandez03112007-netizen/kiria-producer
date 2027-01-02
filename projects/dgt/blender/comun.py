@@ -160,3 +160,23 @@ def golpe(o, t, t0, base, alto, O=None, lado=(0, 0, 0)):
     e = t - t0; o.hide_render = e < -.22; z = alto * limita(-e / .22) ** 1.15 if e < 0 else alto * .012 * abs(sen(e * 34)) * math.exp(-e / .07); o.location = Ve(base) + Ve((0, 0, z)); m = o.data.materials[0]; o.rotation_quaternion = giro(*lado)
     if 'CALOR' in m.node_tree.nodes: calor(m, 1. if e < 0 else math.exp(-max(0, e - .10) / .34))
     return math.exp(-e / .10) if 0 <= e < .8 else 0.
+
+
+@guarda
+def claridad(nombre, col=(1., .95, .86)):
+    """Luz del final de un pasillo: una claridad redonda que crece (nodo R, 0–1 del tamaño de la lámina) hasta llenarlo todo; F = fuerza. Va en una lámina con UV."""
+    n = Nodos(nombre); R, F = n('ShaderNodeValue'), n('ShaderNodeValue'); R.name, F.name = 'R', 'F'; R.outputs[0].default_value = .1; s = n('ShaderNodeSeparateXYZ', {0: n('ShaderNodeTexCoord').outputs['UV']}); r = n.mate('SQRT', n.mate('ADD', n.mate('POWER', n.mate('SUBTRACT', s.outputs[0], .5), 2.), n.mate('POWER', n.mate('SUBTRACT', s.outputs[1], .5), 2.))); e = n.mate('EXPONENT', n.mate('MULTIPLY', -1., n.mate('POWER', n.mate('DIVIDE', r, R), 2.))); m = n.fin(n('ShaderNodeEmission', {0: (*col, 1), 1: n.mate('MULTIPLY', e, F)})); m.cycles.emission_sampling = 'NONE'; return m
+def nodo(m, k, v): m.node_tree.nodes[k].outputs[0].default_value = v
+
+
+def manguera(nombre, P, r, mat, n=400, lados=14, padre=None):
+    """Cable por los puntos P (curva suave): malla con UV u = camino recorrido, v = vuelta. Devuelve (objeto, puntos, recorrido)."""
+    P = np.asarray(P, float); d = np.r_[0, np.cumsum(np.linalg.norm(np.diff(P, axis=0), axis=1))]; u = np.linspace(0, d[-1], n); Q = np.array([pista(float(x), [(float(a), tuple(b)) for a, b in zip(d, P)]) for x in u]); T = np.gradient(Q, axis=0); T /= np.linalg.norm(T, axis=1, keepdims=True); N = np.zeros_like(Q); v = np.cross(T[0], (0, 0, 1.)); v = v if np.linalg.norm(v) > 1e-3 else np.array([1., 0, 0])
+    for i in range(n): v = v - T[i] * (v @ T[i]); v /= np.linalg.norm(v); N[i] = v
+    B = np.cross(T, N); a = np.linspace(0, 2 * pi, lados + 1); V = (Q[:, None] + r * (np.cos(a)[None, :, None] * N[:, None] + np.sin(a)[None, :, None] * B[:, None])).reshape(-1, 3); i = np.arange(n * (lados + 1)).reshape(n, -1); F = np.stack([i[:-1, :-1], i[1:, :-1], i[1:, 1:], i[:-1, 1:]], -1).reshape(-1, 4); l = np.r_[0, np.cumsum(np.linalg.norm(np.diff(Q, axis=0), axis=1))]; return objeto(nombre, V, F, mat, True, padre, uv=np.stack(np.broadcast_arrays(l[:, None], (a / 2 / pi)[None]), -1).reshape(-1, 2)), Q, l
+@guarda
+def cable_luz(nombre, col=(.10, .55, 1.), paso=2., f=9., funda=(.02, .03, .045)):
+    """Cable por el que corre la luz: S = hasta dónde ha llegado (recorrido), T = desfase de los pulsos."""
+    n = Nodos(nombre); u = n('ShaderNodeSeparateXYZ', {0: n('ShaderNodeTexCoord').outputs['UV']}).outputs[0]; S, T_, F = (n('ShaderNodeValue') for _ in range(3)); S.name, T_.name, F.name = 'S', 'T', 'F'; F.outputs[0].default_value = f
+    ya = n.mate('MULTIPLY', n.mate('DIVIDE', n.mate('SUBTRACT', S, u), paso * .06), 1., clamp=True); q = n.mate('FRACT', n.mate('DIVIDE', n.mate('SUBTRACT', u, T_), paso)); p = n.mate('POWER', q, 7.); pu = n.mate('EXPONENT', n.mate('MULTIPLY', -1., n.mate('POWER', n.mate('DIVIDE', n.mate('SUBTRACT', S, u), paso * .5), 2.))); e = n.mate('MULTIPLY', ya, n.mate('ADD', .16, n.mate('ADD', p, n.mate('MULTIPLY', pu, 1.6)))); c = n.rampa(e, [(0., col), (.9, (.75, .92, 1.))])
+    m = n.fin(n('ShaderNodeBsdfPrincipled', {'Base Color': (*funda, 1), 'Roughness': .22, 'Coat Weight': 1., 'Emission Color': c, 'Emission Strength': n.mate('MULTIPLY', e, F)})); m.cycles.emission_sampling = 'NONE'; return m

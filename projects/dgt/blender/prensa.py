@@ -16,10 +16,10 @@ def hierro(nombre, col=(.045, .05, .055), rug=.42, metal=.85, aceite=.5):
     return n.fin(n('ShaderNodeBsdfPrincipled', {'Base Color': n.rampa(n.ruido(3.2, 8.), [(.3, [c * .6 for c in col]), (.72, [c * 1.6 for c in col])]), 'Metallic': metal, 'Roughness': ru, 'Normal': n.bulto(n.mate('ADD', r, n.mate('MULTIPLY', n.ruido(70., 4.), .5)), .10, .006)}))
 
 
-def monta_prensa():
+def monta_prensa(img='h_21'):
     O = dict(cam=camara(), niebla=(5, 90)); ambiente((.10, .13, .18), .035); M = dict(hierro=hierro('hierro'), pulido=acero('pulido', (.60, .61, .63), .22, (1, 1, 40), 7.), cromo=acero('cromo', (.80, .81, .83), .07, (1, 1, 3), 3., .2), rayas=rayas('rayas'), negro=liso('negro', (.010, .010, .012), .55), goma=liso('goma', (.016, .016, .018), .62, grano=.3), pintura=liso('pintura', (.035, .050, .060), .38, grano=.10, esc=30., var=.25), tornillo=acero('tornillos', (.16, .16, .17), .34, (1, 1, 1), 12.))
     # la matrícula: lisa antes del golpe, estampada después
-    O['lisa'] = placa3d('lisa', None, W1, H1, chapa('m lisa', 'blanca'), 0); O['estampada'] = placa3d('estampada', 'h_21', W1, H1, chapa_caliente('m 21', 'h_21'), .042, 760)
+    O['lisa'] = placa3d('lisa', None, W1, H1, chapa('m lisa', 'blanca'), 0); O['estampada'] = placa3d('estampada', img, W1, H1, chapa_caliente('m 21', img), .042, 760)
     # mesa y matriz
     caja('mesa', (0, 0, -1.25), (9.6, 6.6, 1.0), M['hierro'], .06); caja('base', (0, 0, -.60), (6.9, 4.7, .36), M['hierro'], .04); caja('matriz', (0, 0, -.222), (3.95, 2.75, .40), M['pulido'], .035)
     for x in (-1.5, -.5, .5, 1.5): caja('ranura', (x * 2.0, -2.9, -.74), (.16, .9, .05), M['negro'], .01)
@@ -27,7 +27,7 @@ def monta_prensa():
         for y in (-1, 1): cilindro('columna', (x * 2.72, y * 1.72, -.5), (x * 2.72, y * 1.72, 6.2), .215, M['cromo']); cilindro('casquillo', (x * 2.72, y * 1.72, -.43), (x * 2.72, y * 1.72, -.10), .36, M['pulido']); tornillo('t', (x * 3.18, y * 1.1, -.42), .13, M['tornillo']); tornillo('t', (x * 2.1, y * 2.12, -.42), .13, M['tornillo'])
         caja('topes', (x * 1.86, 0, .035), (.18, 1.5, .11), M['pulido'], .02)
     # lo que baja: troquel + portatroquel + vástago
-    O['baja'] = b = vacio('baja'); caja('troquel', (0, 0, .62), (3.95, 2.75, 1.02), M['pulido'], .035, b); t = placa3d('troquel cara', 'h_21', W1, H1, M['hierro'], .05, 380, b, signo=1, espejo=False); t.location = (0, 0, .105); t.rotation_quaternion = giro(180, 0, 0); t.hide_render = False
+    O['baja'] = b = vacio('baja'); caja('troquel', (0, 0, .62), (3.95, 2.75, 1.02), M['pulido'], .035, b); t = placa3d('troquel cara', img, W1, H1, M['hierro'], .05, 380, b, signo=1, espejo=False); t.location = (0, 0, .105); t.rotation_quaternion = giro(180, 0, 0); t.hide_render = False
     caja('porta', (0, 0, 1.48), (6.9, 4.7, .70), M['hierro'], .05, b); caja('franja', (0, -2.37, 1.48), (6.86, .05, .56), M['rayas'], .01, b); caja('franja2', (0, -1.40, .74), (3.90, .05, .46), M['rayas'], .01, b); caja('puente', (0, 0, 2.15), (3.6, 3.0, .66), M['pintura'], .06, b); cilindro('vastago', (0, 0, 2.4), (0, 0, 9.5), 1.05, M['cromo'], b, 72)
     for x in (-1, 1):
         for y in (-1, 1): cilindro('guia', (x * 2.72, y * 1.72, 1.0), (x * 2.72, y * 1.72, 1.95), .40, M['pulido'], b); tornillo('t', (x * 1.45, y * 1.25, 2.48), .15, M['tornillo'], b)
