@@ -2,10 +2,10 @@
  "formato": "nudos",
  "estilo": "app",
  "voz": {
-  "tempo": 1.08,
+  "tempo": 1.05,
   "count": 0,
   "counts": {
-   "7": 0.2
+   "7": 0.25
   },
   "cortar": false,
   "pause_def": 0.34,
@@ -13,7 +13,7 @@
   "inner_max": 0.3,
   "inner_long": 0.3
  },
- "cola": 1.6,
+ "cola": 1.9,
  "realce": [
   "marca",
   "precio",

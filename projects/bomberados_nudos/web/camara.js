@@ -24,9 +24,9 @@ export function keysCamara(T, TB, S, V) {
   m(T.le2 - 0.15, [2.36, 1.02, -0.12], 50, [0.45, 0.20, -0.02]);
   // 2 · el nudo del pecho · la cuerda, de vuelta en vuelta · los seguros, sin cerrar (y ella, al fondo, echa a correr)
   k(T.une - 0.05, [1.74, 0.85, -0.02], 45, PE, 560, 1085);      // el nudo, por debajo del centro: así la cara (que silba) queda entera por debajo de los subtítulos
-  k(T.bombero + 0.25, [1.76, 0.86, -0.06], 45, PE, 545, 1080);
-  m(T.cuerda2 + 0.18, [2.05, 0.98, -0.28], 50, [1.12, 0.0, -0.32]);
-  k(TB.corre + 0.15, [2.52, 0.95, -0.62], 57, SG, 400, 1330);
+  const SE = Math.max(TB.corre + 0.15, T.cuerda2b + 0.10), CU2 = Math.min(T.cuerda2 + 0.24, SE - 0.56); k(Math.min(T.bombero + 0.25, CU2 - 0.72), [1.76, 0.86, -0.06], 45, PE, 545, 1080);      // (con una voz que corre, el paso por la cuerda no baja de 0,72 + 0,56 s: así el dron no da un latigazo)
+  m(CU2, [2.05, 0.98, -0.28], 50, [1.12, 0.0, -0.32]);
+  k(SE, [2.52, 0.95, -0.62], 57, SG, 400, 1330);
   k(T.seguros + 0.20, [2.56, 0.90, -0.72], 57, SG, 380, 1310);
   // 3 · la punta corre hacia el vacío, y el guante la clava justo en el borde (el dron, bajo y sobre la línea del borde: a la izquierda el abismo, a la derecha la coronación) · glups · la punta, arriba
   k(TB.cae + 0.10, [2.42, 0.64, -0.46], 55, [1.20, 0.01, -0.28], 525, 1370);
@@ -65,7 +65,7 @@ export function keysCamara(T, TB, S, V) {
   al(TB.precio - 0.12, 13, 17.89, -30.9, 56, -25.95, 495, 740);
   al(TB.precio + 0.36, 8, 19.55, -31.3, 56, -29.9, 500, 978);      // el precio cae, y el dron baja con él; y desde ahí se va acercando, sin parar, hasta que se va
   al(0.5 * (TB.precio + TB.vuelve) + 0.12, 1.5, 18.75, -30.9, 56, -29.9, 505, 955);
-  al(TB.vuelve - 0.05, -2.5, 17.95, -30.4, 56, -29.9, 512, 968, 0.55);
+  al(TB.vuelve - 0.05, -2.5, 17.95, -30.4, 56, -29.9, 512, 968, 0.42);
   // 9 · da la vuelta a la oferta hasta ponerse a lo largo de la pared (la lona, él y su cuerda a la derecha; el valle, a la izquierda) y sube SIGUIENDO LA CUERDA; ya arriba la deja a la derecha, y ahí, donde no se ve ni su sitio de abajo ni el de arriba, vuelve todo a como estaba
   { const v = f => TB.vuelve + f * (T.end - TB.vuelve), CU = (y, z) => [1.03, y, z]; m(v(0.11), [1.2, -28.8, 16.2], 56, [-3.7, -29.2, 0.5]); m(v(0.20), [5.6, -26.9, 10.8], 56, [-2.6, -27.2, 0.6]); m(v(0.295), [7.3, -22.6, 4.9], 56, [-1.2, -22.6, 1.3]); k(v(0.375), [6.9, -16.8, 2.3], 56, CU(-16.8, 0.65), 790, 960); k(v(0.46), [6.1, -11.6, 1.45], 56, CU(-11.6, 0.45), 940, 960); m(TB.cambio, [5.3, -8.2, 1.2], 56, [-6, -8.0, 4.0]); m(v(0.64), [4.2, -4.4, 1.05], 56, [-4, -3.9, 2.0]); m(v(0.80), [3.35, -0.2, 0.62], 55, [0.2, -0.30, 0.25]); }
   // ------------------------------------------------ el bucle: la última clave, antes del 0; y las dos primeras, después del final

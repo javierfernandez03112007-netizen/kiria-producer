@@ -2,518 +2,518 @@
  {
   "text": "¡Se ata los cordones… y la cuerda, sin atar!",
   "start": 0.0,
-  "end": 2.652,
+  "end": 2.678,
   "words": [
    {
     "w": "¡Se",
     "start": 0.0,
-    "end": 0.175
+    "end": 0.228
    },
    {
     "w": "ata",
-    "start": 0.175,
-    "end": 0.485
+    "start": 0.228,
+    "end": 0.608
    },
    {
     "w": "los",
-    "start": 0.485,
-    "end": 0.661
+    "start": 0.608,
+    "end": 0.684
    },
    {
     "w": "cordones…",
-    "start": 0.661,
-    "end": 1.106
+    "start": 0.684,
+    "end": 1.396
    },
    {
     "w": "y",
-    "start": 1.406,
-    "end": 1.581
+    "start": 1.396,
+    "end": 1.485
    },
    {
     "w": "la",
-    "start": 1.581,
-    "end": 1.756
+    "start": 1.485,
+    "end": 1.595
    },
    {
     "w": "cuerda,",
-    "start": 1.756,
-    "end": 2.066
+    "start": 1.595,
+    "end": 2.127
    },
    {
     "w": "sin",
-    "start": 2.166,
-    "end": 2.342
+    "start": 2.127,
+    "end": 2.355
    },
    {
     "w": "atar!",
-    "start": 2.342,
-    "end": 2.652
+    "start": 2.355,
+    "end": 2.678
    }
   ]
  },
  {
   "text": "Le falta un nudo: lo que une al bombero con la cuerda… y la cuerda con los seguros.",
-  "start": 2.992,
-  "end": 7.841,
+  "start": 3.01,
+  "end": 7.226,
   "words": [
    {
     "w": "Le",
-    "start": 2.992,
-    "end": 3.167
+    "start": 3.01,
+    "end": 3.19
    },
    {
     "w": "falta",
-    "start": 3.167,
-    "end": 3.477
+    "start": 3.19,
+    "end": 3.494
    },
    {
     "w": "un",
-    "start": 3.477,
-    "end": 3.653
+    "start": 3.494,
+    "end": 3.646
    },
    {
     "w": "nudo:",
-    "start": 3.653,
-    "end": 3.963
+    "start": 3.646,
+    "end": 4.149
    },
    {
     "w": "lo",
-    "start": 4.143,
-    "end": 4.318
+    "start": 4.149,
+    "end": 4.23
    },
    {
     "w": "que",
-    "start": 4.318,
-    "end": 4.493
+    "start": 4.23,
+    "end": 4.33
    },
    {
     "w": "une",
-    "start": 4.493,
-    "end": 4.803
+    "start": 4.33,
+    "end": 4.633
    },
    {
     "w": "al",
-    "start": 4.803,
-    "end": 4.978
+    "start": 4.633,
+    "end": 4.709
    },
    {
     "w": "bombero",
-    "start": 4.978,
-    "end": 5.424
+    "start": 4.709,
+    "end": 5.165
    },
    {
     "w": "con",
-    "start": 5.424,
-    "end": 5.599
+    "start": 5.165,
+    "end": 5.317
    },
    {
     "w": "la",
-    "start": 5.599,
-    "end": 5.774
+    "start": 5.317,
+    "end": 5.393
    },
    {
     "w": "cuerda…",
-    "start": 5.774,
-    "end": 6.084
+    "start": 5.393,
+    "end": 5.915
    },
    {
     "w": "y",
-    "start": 6.384,
-    "end": 6.56
+    "start": 5.915,
+    "end": 5.988
    },
    {
     "w": "la",
-    "start": 6.56,
-    "end": 6.735
+    "start": 5.988,
+    "end": 6.077
    },
    {
     "w": "cuerda",
-    "start": 6.735,
-    "end": 7.045
+    "start": 6.077,
+    "end": 6.456
    },
    {
     "w": "con",
-    "start": 7.045,
-    "end": 7.22
+    "start": 6.456,
+    "end": 6.608
    },
    {
     "w": "los",
-    "start": 7.22,
-    "end": 7.395
+    "start": 6.608,
+    "end": 6.836
    },
    {
     "w": "seguros.",
-    "start": 7.395,
-    "end": 7.841
+    "start": 6.836,
+    "end": 7.226
    }
   ]
  },
  {
   "text": "¡Se escapa la punta! Eso es el chicote.",
-  "start": 8.181,
-  "end": 10.493,
+  "start": 7.558,
+  "end": 9.922,
   "words": [
    {
     "w": "¡Se",
-    "start": 8.181,
-    "end": 8.356
+    "start": 7.558,
+    "end": 7.672
    },
    {
     "w": "escapa",
-    "start": 8.356,
-    "end": 8.802
+    "start": 7.672,
+    "end": 8.128
    },
    {
     "w": "la",
-    "start": 8.802,
-    "end": 8.977
+    "start": 8.128,
+    "end": 8.279
    },
    {
     "w": "punta!",
-    "start": 8.977,
-    "end": 9.287
+    "start": 8.279,
+    "end": 8.859
    },
    {
     "w": "Eso",
-    "start": 9.387,
-    "end": 9.697
+    "start": 8.859,
+    "end": 9.115
    },
    {
     "w": "es",
-    "start": 9.697,
-    "end": 9.872
+    "start": 9.115,
+    "end": 9.267
    },
    {
     "w": "el",
-    "start": 9.872,
-    "end": 10.047
+    "start": 9.267,
+    "end": 9.419
    },
    {
     "w": "chicote.",
-    "start": 10.047,
-    "end": 10.493
+    "start": 9.419,
+    "end": 9.922
    }
   ]
  },
  {
   "text": "Dóblalo en U: el seno. Ciérralo: la gaza. Retuércelo: una coca.",
-  "start": 10.833,
-  "end": 14.986,
+  "start": 10.254,
+  "end": 15.277,
   "words": [
    {
     "w": "Dóblalo",
-    "start": 10.833,
-    "end": 11.278
+    "start": 10.254,
+    "end": 10.71
    },
    {
     "w": "en",
-    "start": 11.278,
-    "end": 11.454
+    "start": 10.71,
+    "end": 10.938
    },
    {
     "w": "U:",
-    "start": 11.454,
-    "end": 11.629
+    "start": 10.938,
+    "end": 11.318
    },
    {
     "w": "el",
-    "start": 11.809,
-    "end": 11.984
+    "start": 11.318,
+    "end": 11.546
    },
    {
     "w": "seno.",
-    "start": 11.984,
-    "end": 12.294
+    "start": 11.546,
+    "end": 12.191
    },
    {
     "w": "Ciérralo:",
-    "start": 12.394,
-    "end": 12.839
+    "start": 12.191,
+    "end": 12.96
    },
    {
     "w": "la",
-    "start": 13.019,
-    "end": 13.195
+    "start": 12.96,
+    "end": 13.141
    },
    {
     "w": "gaza.",
-    "start": 13.195,
-    "end": 13.505
+    "start": 13.141,
+    "end": 13.767
    },
    {
     "w": "Retuércelo:",
-    "start": 13.605,
-    "end": 14.185
+    "start": 13.767,
+    "end": 14.736
    },
    {
     "w": "una",
-    "start": 14.365,
-    "end": 14.676
+    "start": 14.736,
+    "end": 15.04
    },
    {
     "w": "coca.",
-    "start": 14.676,
-    "end": 14.986
+    "start": 15.04,
+    "end": 15.277
    }
   ]
  },
  {
   "text": "Y todo lo demás, lo largo… el firme.",
-  "start": 15.326,
-  "end": 17.668,
+  "start": 15.6,
+  "end": 17.945,
   "words": [
    {
     "w": "Y",
-    "start": 15.326,
-    "end": 15.501
+    "start": 15.6,
+    "end": 15.799
    },
    {
     "w": "todo",
-    "start": 15.501,
-    "end": 15.811
+    "start": 15.799,
+    "end": 15.951
    },
    {
     "w": "lo",
-    "start": 15.811,
-    "end": 15.987
+    "start": 15.951,
+    "end": 16.103
    },
    {
     "w": "demás,",
-    "start": 15.987,
-    "end": 16.297
+    "start": 16.103,
+    "end": 16.559
    },
    {
     "w": "lo",
-    "start": 16.397,
-    "end": 16.572
+    "start": 16.559,
+    "end": 16.711
    },
    {
     "w": "largo…",
-    "start": 16.572,
-    "end": 16.882
+    "start": 16.711,
+    "end": 17.375
    },
    {
     "w": "el",
-    "start": 17.182,
-    "end": 17.357
+    "start": 17.375,
+    "end": 17.546
    },
    {
     "w": "firme.",
-    "start": 17.357,
-    "end": 17.668
+    "start": 17.546,
+    "end": 17.945
    }
   ]
  },
  {
   "text": "Con nudos también unes cuerdas… y sujetas objetos.",
-  "start": 18.008,
-  "end": 20.79,
+  "start": 18.296,
+  "end": 21.021,
   "words": [
    {
     "w": "Con",
-    "start": 18.008,
-    "end": 18.183
+    "start": 18.296,
+    "end": 18.382
    },
    {
     "w": "nudos",
-    "start": 18.183,
-    "end": 18.493
+    "start": 18.382,
+    "end": 18.762
    },
    {
     "w": "también",
-    "start": 18.493,
-    "end": 18.804
+    "start": 18.762,
+    "end": 19.066
    },
    {
     "w": "unes",
-    "start": 18.804,
-    "end": 19.114
+    "start": 19.066,
+    "end": 19.369
    },
    {
     "w": "cuerdas…",
-    "start": 19.114,
-    "end": 19.424
+    "start": 19.369,
+    "end": 19.958
    },
    {
     "w": "y",
-    "start": 19.724,
-    "end": 19.899
+    "start": 19.958,
+    "end": 20.099
    },
    {
     "w": "sujetas",
-    "start": 19.899,
-    "end": 20.345
+    "start": 20.099,
+    "end": 20.585
    },
    {
     "w": "objetos.",
-    "start": 20.345,
-    "end": 20.79
+    "start": 20.585,
+    "end": 21.021
    }
   ]
  },
  {
   "text": "¿Y la punta de tus cordones? ¿Cómo se llama? Comenta.",
-  "start": 21.13,
-  "end": 24.027,
+  "start": 21.354,
+  "end": 24.364,
   "words": [
    {
     "w": "¿Y",
-    "start": 21.13,
-    "end": 21.305
+    "start": 21.354,
+    "end": 21.496
    },
    {
     "w": "la",
-    "start": 21.305,
-    "end": 21.48
+    "start": 21.496,
+    "end": 21.724
    },
    {
     "w": "punta",
-    "start": 21.48,
-    "end": 21.791
+    "start": 21.724,
+    "end": 21.952
    },
    {
     "w": "de",
-    "start": 21.791,
-    "end": 21.966
+    "start": 21.952,
+    "end": 22.028
    },
    {
     "w": "tus",
-    "start": 21.966,
-    "end": 22.141
+    "start": 22.028,
+    "end": 22.18
    },
    {
     "w": "cordones?",
-    "start": 22.141,
-    "end": 22.586
+    "start": 22.18,
+    "end": 23.015
    },
    {
     "w": "¿Cómo",
-    "start": 22.686,
-    "end": 22.996
+    "start": 23.015,
+    "end": 23.167
    },
    {
     "w": "se",
-    "start": 22.996,
-    "end": 23.172
+    "start": 23.167,
+    "end": 23.319
    },
    {
     "w": "llama?",
-    "start": 23.172,
-    "end": 23.482
+    "start": 23.319,
+    "end": 23.927
    },
    {
     "w": "Comenta.",
-    "start": 23.582,
-    "end": 24.027
+    "start": 23.927,
+    "end": 24.364
    }
   ]
  },
  {
   "text": "¡Bomberados! Que estudiar sea tu mayor adicción. Por 11,90 al mes.",
-  "start": 24.367,
-  "end": 29.407,
+  "start": 24.696,
+  "end": 28.969,
   "words": [
    {
     "w": "¡Bomberados!",
-    "start": 24.367,
-    "end": 25.207
+    "start": 24.696,
+    "end": 25.778
    },
    {
     "w": "Que",
-    "start": 25.307,
-    "end": 25.547
+    "start": 25.778,
+    "end": 25.902
    },
    {
     "w": "estudiar",
-    "start": 25.547,
-    "end": 26.187
+    "start": 25.902,
+    "end": 26.357
    },
    {
     "w": "sea",
-    "start": 26.187,
-    "end": 26.427
+    "start": 26.357,
+    "end": 26.661
    },
    {
     "w": "tu",
-    "start": 26.427,
-    "end": 26.667
+    "start": 26.661,
+    "end": 26.813
    },
    {
     "w": "mayor",
-    "start": 26.667,
-    "end": 27.107
+    "start": 26.813,
+    "end": 27.117
    },
    {
     "w": "adicción.",
-    "start": 27.107,
-    "end": 27.747
+    "start": 27.117,
+    "end": 27.791
    },
    {
     "w": "Por",
-    "start": 27.847,
-    "end": 28.087
+    "start": 27.791,
+    "end": 27.877
    },
    {
     "w": "11,90",
-    "start": 28.087,
-    "end": 28.927
+    "start": 27.877,
+    "end": 28.636
    },
    {
     "w": "al",
-    "start": 28.927,
-    "end": 29.167
+    "start": 28.636,
+    "end": 28.788
    },
    {
     "w": "mes.",
-    "start": 29.167,
-    "end": 29.407
+    "start": 28.788,
+    "end": 28.969
    }
   ]
  },
  {
   "text": "¡Mándaselo a quien siempre lleva los cordones sueltos!",
-  "start": 29.947,
-  "end": 33.467,
+  "start": 29.494,
+  "end": 31.982,
   "words": [
    {
     "w": "¡Mándaselo",
-    "start": 29.947,
-    "end": 30.787
+    "start": 29.494,
+    "end": 30.102
    },
    {
     "w": "a",
-    "start": 30.787,
-    "end": 31.027
+    "start": 30.102,
+    "end": 30.253
    },
    {
     "w": "quien",
-    "start": 31.027,
-    "end": 31.267
+    "start": 30.253,
+    "end": 30.481
    },
    {
     "w": "siempre",
-    "start": 31.267,
-    "end": 31.707
+    "start": 30.481,
+    "end": 30.709
    },
    {
     "w": "lleva",
-    "start": 31.707,
-    "end": 32.147
+    "start": 30.709,
+    "end": 31.013
    },
    {
     "w": "los",
-    "start": 32.147,
-    "end": 32.387
+    "start": 31.013,
+    "end": 31.089
    },
    {
     "w": "cordones",
-    "start": 32.387,
-    "end": 33.027
+    "start": 31.089,
+    "end": 31.545
    },
    {
     "w": "sueltos!",
-    "start": 33.027,
-    "end": 33.467
+    "start": 31.545,
+    "end": 31.982
    }
   ]
  }
