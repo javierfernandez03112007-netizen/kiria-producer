@@ -19,6 +19,8 @@ export async function makeElla(THREE, R, ctx) {
   // una mano en la mesa: dónde está su centro (marco de la mesa), hacia dónde van los dedos, hacia dónde mira la palma
   const enM = (s, p, dir, pal, o = {}) => H.en({ c: () => aB(m(...(typeof p === 'function' ? p() : p))), dir: () => aB(m(0, 0, 0).add(dM(...dir))).sub(aB(m(0, 0, 0))).normalize(), pal: () => aB(m(0, 0, 0).add(dM(...pal))).sub(aB(m(0, 0, 0))).normalize(), codo: V(s === 'L' ? 0.9 : -0.9, -0.75, -0.25), puno: 0.18, tope: 1.25, ...o });
   const XR = [0.033, 0.150], ZR = MESA.d - 0.435 - 0.014;                                               // la raya de «C · GASES»: de x a x, y su z en la mesa (sobre la página derecha)
+  // «ni idea»: los hombros arriba y las dos palmas al aire
+  const niIdea = c => H.dirs({ ua: [0.52, -0.86, 0.42], la: [0.86, 0.72 + 0.05 * Math.sin(c * 3.1), 0.52], dir: [0.80, 0.42, 0.42], pal: [-0.10, 0.80, 0.60], puno: 0.10, hombro: [0, 0.10, 0.10] });
   const raya = c => { const k = sm(ME.RAY[0], ME.RAY[1], c); return [mx(XR[0], XR[1], k), ZR]; };
   function postura(c, t) {
     const re = Math.sin(c * 1.5), lee = 1 - sm(TB.cierra + 0.16, TB.cierra + 0.60, c), L = ME.libro(t), dedo = entre(c, TB.lee - 0.9, TB.subr - 0.12, 0.3, 0.14), sub = entre(c, TB.subr - 0.20, ME.RAY[1] + 0.06, 0.18, 0.2), pa = entre(c, ME.PASA[0] - 0.24, ME.PASA[1] + 0.05, 0.22, 0.25), ci = entre(c, TB.cierra - 0.24, TB.cierra + 0.36, 0.22, 0.3), bl = entre(c, TB.blanco - 0.05, TB.aparta - 0.25, 0.3, 0.3), ap = entre(c, TB.aparta - 0.24, TB.aparta + 0.46, 0.22, 0.25);
@@ -30,13 +32,13 @@ export async function makeElla(THREE, R, ctx) {
     const IZ = enM('L', [-0.215, 0.030, 0.165], [0.55, 0, -0.85], [0.15, -1, 0], { puno: 0.14 }), desc = enM('L', [-0.235, 0.032, 0.330], [0.85, 0, -0.50], [0.10, -1, 0], { puno: 0.24 });
     const pasaL = enM('R', () => { const a = Math.PI * L.pasa; return [0.19 * Math.cos(a) + 0.01, 0.045 + 0.17 * Math.sin(a), MESA.d - 0.47]; }, [-0.25, 0.25, -1], [-0.6, -0.8, 0], { puno: 0.30 });
     const cierraL = H.en({ c: () => aB(ME.borde().add(V(0, 0.030, 0))), dir: () => aB(m(0, 0, 0).add(dM(0.9, 0.15, -0.5))).sub(aB(m(0, 0, 0))).normalize(), pal: () => aB(m(0, 0, 0).add(dM(mx(0.9, 0.1, L.abre < 0.5 ? 1 : 0), -0.8, 0))).sub(aB(m(0, 0, 0))).normalize(), codo: V(0.9, -0.6, -0.2), puno: 0.22, tope: 1.3 });
-    q.L = [[1, desc], [lee, IZ], [ci, cierraL], [bl, Z.cabeza('L', ojosB)]];
+    q.L = [[1, desc], [lee, IZ], [ci, cierraL], [bl, niIdea(c)]];
     // la derecha: con el subrayador; aparta el libro; y el índice, en la pantalla
     const [xr, zr] = raya(c), pluma = enM('R', [xr + 0.062, 0.058, zr + 0.060], [-0.62, -0.30, -0.72], [-0.70, -0.60, 0.25], { puno: 0.55, pul: 0.4 }), repR = enM('R', [0.245, 0.034, 0.300], [-0.55, 0, -0.85], [-0.15, -1, 0], { puno: 0.28 });
     const aparta = enM('R', () => [mx(ME.P1.x + 0.12, ME.P2.x + 0.13, L.ap), 0.062, MESA.d - 0.43 + 0.03], [-0.45, 0, -0.9], [0.1, -1, 0], { puno: 0.08 });
-    const toque = (W, lejos) => { const W2 = () => aB(W()), hacia = () => aB(W()).sub(aB(m(0.10, 0.12, 0.36))).normalize(); return H.en({ c: () => W2().addScaledVector(hacia(), -0.120 - lejos), dir: hacia, pal: () => aB(m(0, 0, 0).add(dM(-0.35, -1, 0))).sub(aB(m(0, 0, 0))).normalize(), codo: V(-0.9, -0.9, -0.1), puno: 0.90, indice: true, tope: 1.25 }); };
+    const toque = (W, lejos) => { const W2 = () => aB(W().add(dM(0.020, -0.026, 0))), hacia = () => aB(W()).sub(aB(m(0.10, 0.12, 0.36))).normalize(); return H.en({ c: () => W2().addScaledVector(hacia(), -0.120 - lejos), dir: hacia, pal: () => aB(m(0, 0, 0).add(dM(-0.35, -1, 0))).sub(aB(m(0, 0, 0))).normalize(), codo: V(-0.9, -0.9, -0.1), puno: 0.90, indice: true, tope: 1.25 }); };
     const gl = a => 0.045 * (1 - sm(a - 0.10, a - 0.01, c)) + 0.05 * sm(a + 0.05, a + 0.2, c);
-    q.R = [[1, repR], [Math.max(dedo, sub), pluma], [pa, pasaL], [ap, aparta], [t0, toque(() => ME.ancla('movil'), gl(TB.enciende - 0.02))], [t1, toque(() => ME.ancla('opcion1'), gl(TB.mal - 0.10))]];
+    q.R = [[1, repR], [Math.max(dedo, sub), pluma], [pa, pasaL], [bl, niIdea(c + 0.4)], [ap, aparta], [t0, toque(() => ME.ancla('movil'), gl(TB.enciende - 0.02))], [t1, toque(() => ME.ancla('opcion1'), gl(TB.mal - 0.10))]];
     return { q, lee, sub: Math.max(dedo, sub), bl, movil };
   }
   let camU = null; const dron = () => (camU ? camU.position.clone() : V(-5.2, 1.9, 9.0));
@@ -49,6 +51,6 @@ export async function makeElla(THREE, R, ctx) {
     if (D.sub > 0.02 && c < TB.repa + 1) { const [xr, zr] = raya(c), k = D.sub, SU = ME.SUB, p0 = SU.position.clone(), q0 = SU.quaternion.clone(), p1 = V(xr + 0.004, ME.H0 + 0.0215 + 0.012 * (1 - sm(ME.RAY[0] - 0.08, ME.RAY[0], c)), zr), q1 = new THREE.Quaternion().setFromUnitVectors(V(0, 1, 0), V(0.42, 0.72, 0.55).normalize()); SU.position.copy(p0.lerp(p1, k)); SU.quaternion.copy(q0.slerp(q1, k)); SU.updateMatrixWorld(true); }
     void kf; void mx;
   }
-  const ancla = n => { if (n === 'opositora') return deB(ojosB()); if (n === 'cabeza') return deB(P._local('head').add(V(0, 0.22, 0))); return null; };
+  const ancla = n => { if (n === 'opositora') return deB(ojosB()); if (n === 'cabeza' || n === 'cabeza_ella') return deB(P._local('head').add(V(0, 0.22, 0))); return null; };
   return { G, P, C, H, Z, set, ancla };
 }

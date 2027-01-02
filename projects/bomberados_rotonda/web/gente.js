@@ -9,10 +9,10 @@ export async function makeGente(THREE, R, ctx) {
   const { S, T } = ctx, TB = S.TB, G = new THREE.Group(), V = (x, y, z) => new THREE.Vector3(x, y, z), TAU = Math.PI * 2, GR = Math.PI / 180, C = makeCuerpo(THREE, R); G.name = 'gente'; void T; void mx; void cl;
   const on = (t, s, f) => 0.6 * Math.sin(t * f * TAU + s * 7.3) + 0.4 * Math.sin(t * f * 1.73 * TAU + s * 3.1);
   const D = [
-    { x: -10.15, z: 15.10, yaw: 152, seed: 42, op: { cuerpo: 'hombre_ancho', manga: 'larga', abrigo: false, arriba: 0xf1efe9, abajo: 0x15161a, pelo: 0x1c1712, movil: false }, haz: 'camarero' },
+    { x: -10.90, z: 14.80, yaw: 140, seed: 42, op: { cuerpo: 'hombre_ancho', manga: 'larga', abrigo: false, arriba: 0xf1efe9, abajo: 0x15161a, pelo: 0x1c1712, movil: false }, haz: 'camarero' },
     { x: -4.15, z: 15.55, yaw: 176, seed: 64, op: { cuerpo: 'hombre_alto', manga: 'larga', abrigo: false, arriba: 0x3f6a4e, abajo: 0x2b3954, movil: false }, haz: 'cabeza' },
     { x: -12.95, z: 16.05, yaw: 138, seed: 53, op: { cuerpo: 'hombre', manga: 'corta', abrigo: false, arriba: 0xb5473c, abajo: 0x39424d, movil: false }, haz: 'senala' },
-    { x: -6.55, z: 18.25, yaw: 165, seed: 87, op: { cuerpo: 'hombre', manga: 'corta', abrigo: false, arriba: 0x31577a, abajo: 0x8a7a5e }, haz: 'graba' }];
+    { x: -2.20, z: 16.60, yaw: 178, seed: 87, op: { cuerpo: 'hombre', manga: 'corta', abrigo: false, arriba: 0x31577a, abajo: 0x8a7a5e }, haz: 'graba' }];
   for (const d of D) {
     const P = d.P = R.curioso({ seed: d.seed, ...d.op }); G.add(P.G); d.b0 = { x: d.x, z: d.z, yaw: d.yaw * GR }; d.H = makeManos(THREE, C, P); d.Z = gestos(THREE, d.H); d.c = V(d.x, ACERA + 1.0, d.z); d.k = P.info.H / 1.79; d.yC = P._techo(0, 0.6, 0, 0) + P.rest['upperleg01.L'].h.y - P.rest.root.h.y - 0.012; d.pies = { L: C.pie(d.b0, 0.13, 0.03, 0.2), R: C.pie(d.b0, -0.13, -0.05, -0.2) };
     if (d.haz === 'camarero') { const mb = new THREE.MeshStandardMaterial({ color: 0xc9ccd0, metalness: 0.9, roughness: 0.28 }), b = new THREE.Group(), pl = new THREE.Mesh(new THREE.LatheGeometry([[0, 0], [0.150, 0], [0.172, 0.014], [0.175, 0.016], [0.170, 0.012], [0.150, -0.003], [0, -0.003]].map(([a, y]) => new THREE.Vector2(a, y)), 40), mb); mb.side = THREE.DoubleSide; pl.castShadow = true; b.add(pl);

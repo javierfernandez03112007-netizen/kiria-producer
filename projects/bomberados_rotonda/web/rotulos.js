@@ -54,15 +54,15 @@ export function makeRotulos(h) {
   function gancho(t) {
     const foto = typeof window !== 'undefined' && window.FOTO, otra = dentro(t), c = S.cuento(t), a = otra ? sm(FIN, FIN + 0.06, t) : 1 - sm(TB.baja + 0.06, TB.baja + 0.20, t); if (a <= 0.005) return; const ent = otra ? golpe(t, FIN, 0.22) : 1;
     const p = ancla('cabeza', t), q = ancla('camion', t, 0.3); if (foto) return;
-    if (p) { const px = 132, s = '¡AQUÍÍÍ!', w = anchoC(s, px), te = 5 * Math.sin(c * 26) * sm(0, 0.1, c); capsula(tope(p.x - 250, w) + te, menor(p.y + 330, YB - px * 0.68, 8), s, { a, px, col: ROJO, e: ent * (1 + toque(t, T.casa - 0.02, 0.15)), pico: { x: p.x - 46, y: p.y + 40, base: 26 } }); }
+    if (p) { const px = 132, s = '¡AQUÍÍÍ!', w = anchoC(s, px), te = 5 * Math.sin(c * 26) * sm(0, 0.1, c); capsula(tope(p.x - 250, w) + te, menor(p.y + 330, YB - px * 0.68, 8), s, { a, px, col: ROJO, e: ent * (1 + toque(t, T.casa - 0.02, 0.15)), pico: { x: p.x - 66, y: p.y + 150, base: 26 } }); }
     if (q) { const n = !otra && c >= T.vueltas - 0.02 ? 8 : 7, px = 112, s = 'VUELTA ' + n, w = anchoC(s, px); capsula(tope(q.x, w), mayor(q.y - 150, 436 + px * 0.68, 8), s, { a, px, col: ORO, e: ent * (1 + toque(t, T.vueltas - 0.02, 0.22)), pico: { x: q.x, y: q.y - 8, base: 24 }, n: 'VUELTA' }); }
   }
   // ---------------------------------------------------------------- 2 · GPS ✗ (la pantalla negra)
   function gps(t) { const t0 = TB.toca - 0.02, a = win(t, t0, TB.cien - 0.12), q = a > 0.005 && ancla('nav', t); if (!q) return; const px = 120, s = 'GPS', w = anchoC(s, px, 0.95); capsula(tope(q.x + 30, w), menor(q.y + 250, YB - px * 0.68, 8), s, { a, px, col: ROJO, e: golpe(t, t0), icw: 0.95, der: true, ic: p => aspa(p * 0.26, pr(t, t0 + 0.08, 0.24), ROJO), pico: { x: q.x, y: q.y + 34, base: 24 } }); }
   // ---------------------------------------------------------------- 3 · 100 VECES (el camión) · ¡ERA AQUÍ! (la casa, que pasa por detrás)
   function veces(t) {
-    { const t0 = TB.cien, a = win(t, t0, TB.suelta + 0.22), q = a > 0.005 && en(h.V3(...S.enCamion(t, [3.0, 1.25, -1.25]))); if (q) { const px = 128, s = '100 VECES', w = anchoC(s, px); capsula(tope(q.x, w), menor(q.y + 130, YB - px * 0.68, 8), s, { a, px, col: ORO, e: golpe(t, t0) * (1 + toque(t, TB.veces, 0.14)) }); } }
-    { const t0 = TB.pasa - 0.05, a = win(t, t0, TB.suelta + 0.10), q = a > 0.005 && pV(0, SIT.CASA.alto + 1.2, SIT.CASA.z1); if (q && q.x > -300 && q.x < 1380) { const px = 116, s = '¡ERA AQUÍ!', w = anchoC(s, px); capsula(tope(q.x, w), 436 + px * 0.68 + 6, s, { a, px, col: ROJO, e: golpe(t, t0), pico: { x: cl(q.x, 60, 1020), y: Math.max(q.y - 10, 436 + px * 1.36 + 40), base: 24 } }); } }
+    { const t0 = TB.cien, a = win(t, t0, TB.suelta - 0.05), q = a > 0.005 && en(h.V3(...S.enCamion(t, [3.0, 1.25, -1.25]))); if (q) { const px = 128, s = '100 VECES', w = anchoC(s, px); capsula(tope(q.x, w), menor(q.y + 130, YB - px * 0.68, 8), s, { a, px, col: ORO, e: golpe(t, t0) * (1 + toque(t, TB.veces, 0.14)) }); } }
+    { const t0 = TB.pasa - 0.05, a = win(t, t0, TB.suelta + 0.10), q = a > 0.005 && pV(0, SIT.CASA.alto + 1.2, SIT.CASA.z1); if (q && q.x > -300 && q.x < 1380) { const px = 116, s = '¡ERA AQUÍ!', w = anchoC(s, px); capsula(tope(q.x, w), 436 + px * 0.68 + 6, s, { a, px, col: ROJO, e: golpe(t, t0), pico: Math.abs(q.x - tope(q.x, w)) > w * 0.42 ? { x: cl(q.x, 60, 1020), y: 436 + px * 0.68 + 30, lado: 'x', base: 24 } : null }); } }
   }
   // ---------------------------------------------------------------- 4 · LEES ✓ SUBRAYAS ✓ REPASAS ✓ … RECONOCES TODO
   function lee(t) {

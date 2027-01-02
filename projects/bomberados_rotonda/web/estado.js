@@ -51,7 +51,7 @@ export function makeEstado(T) {
   S.camion = t => { const c = S.cuento(t), p = camC(c), e = 0.06, v = (camC(c + e).s - camC(c - e).s) / (2 * e), ac = (camC(c + 2 * e).s - 2 * camC(c).s + camC(c - 2 * e).s) / (4 * e * e); return { ...p, v, ac, lado: v * v * p.k }; };      // lado: aceleración hacia su izquierda (m/s²): la caja se tumba hacia fuera
   S.enCamion = (t, q) => alMundo(S.camion(t), q);
   // el coche de la autoescuela, media vuelta por detrás; cuando el camión se para, espera; luego sigue, dando vueltas él solo
-  const tEsp = tB + 1.15, thE = S.giro(tB) - 176 * GR, REN = SALE + 1.9; S.escuela = t => { const c = S.cuento(t); let th = S.giro(mn(c, tEsp)) - 176 * GR; if (c > tEsp) { const u = mn(c - tEsp, 1.5); th += w2 * (u - u * u / 3.0); } if (c > REN) { const u = c - REN; th += w1 * (u < 1 ? u * u / 2 : u - 0.5); } void thE; return th; };
+  const DET = 203 * GR, tEsp = tB - 0.30, REN = SALE + 1.9; S.escuela = t => { const c = S.cuento(t); let th = S.giro(mn(c, tEsp)) - DET; if (c > tEsp) { const u = mn(c - tEsp, 1.0); th += w2 * (u - u * u / 2); } if (c > REN) { const u = c - REN; th += w1 * (u < 1 ? u * u / 2 : u - 0.5); } return th; };
   // ---------------------------------------------------------------- EL FUEGO (1 entero … 0 apagado), el agua del cañón y el vapor
   S.fuego = t => { const c = S.cuento(t); return c < 0 ? 1 : 1 - sm(DA, FUERA, c); };
   S.agua = t => { const c = S.cuento(t); return c < AGUA ? 0 : sm(AGUA, AGUA + 0.45, c) * (1 - sm(T.marca + 0.7, T.marca + 1.2, c)); };
