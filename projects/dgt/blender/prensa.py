@@ -51,12 +51,12 @@ def altura(t):
     """Hueco entre el troquel y la chapa."""
     t2 = t - DUR if t > DUR - 2 else t                         # el final del vídeo enlaza con el principio
     if t2 < GOLPE: return 2.35 - 1.20 * limita((t2 + .22) / .32) ** 2.2 * 1. - (2.35 - 1.20) * limita(t2 / GOLPE) ** 1.0 if t2 > -.22 else 2.35
-    return 2.35 * frena((t2 - .215) / .42) if t2 > .215 else 0.
+    return 2.35 * frena((t2 - .18) / .40) if t2 > .18 else 0.
 CAM = [(-.3, (.50, -4.95, 4.30, 0, -.02, .25, 40, -3.)), (0., (.46, -4.80, 4.12, 0, -.02, .22, 40, -2.5)), (.60, (.24, -4.55, 3.86, 0, -.04, .18, 40, -1.)), (1.15, (.08, -4.15, 3.35, 0, -.02, .16, 40.5, 0.)), (1.45, (.04, -3.45, 2.42, 0, .3, .28, 45, 1.)), (1.70, (.01, -2.3, 1.42, 0, 1.6, .55, 58, 2.)), (1.88, (0, -.85, .98, 0, 3.4, .80, 74, 1.)), (2.05, (0, 1.05, .88, 0, 5.4, .88, 86, 0.)), (2.30, (0, 5.0, .9, 0, 10., .9, 92, 0.))]
 
 
 def pon_prensa(O, t):
-    h = altura(t); ya = t >= GOLPE - .001 and t < DUR - 2; O['baja'].location = (0, 0, h - .105 + .047); calor(O['estampada'].data.materials[0], math.exp(-max(0, t - .26) / .30) if ya else 0.); O['lisa'].hide_render = ya; O['estampada'].hide_render = not ya
+    h = altura(t); ya = t >= GOLPE - .001 and t < DUR - 2; O['baja'].location = (0, 0, h - .105 + .047); calor(O['estampada'].data.materials[0], max(0., 1.05 * math.exp(-max(0, t - .26) / .27) - .05) if ya else 0.); O['lisa'].hide_render = ya; O['estampada'].hide_render = not ya
     e = t - GOLPE; fl = math.exp(-e / .045) if 0 <= e < .5 else 0.; O['fogonazo'].data.energy = 260 * fl; O['fogonazo2'].data.energy = 260 * fl; O['chispas'].pon(t)
     te = (math.exp(-e / .085) if e >= 0 else 0) * .050; v = pista(t, CAM); d = Ve((te * sen(e * 95), te * .6 * sen(e * 71 + 1), te * cos_(e * 83))); q = O['estampada']; q.location = (0, 0, .02 * abs(sen(e * 60)) * (math.exp(-max(0, e - .1) / .05) if e > .1 else 0))
     p, a = Ve(v[:3]) + d + Ve((vaiven(t, 1), 0, vaiven(t, 2))) * .02, Ve(v[3:6]) + d * .6; fo = mez((Ve((0, 0, 0)) - p).length, 2.2, sm(t, 1.3, 1.8)); enfoca(O['cam'], p, a, float(v[6]), fo, mez(.16, 1.2, sm(t, 1.3, 1.8)), float(v[7]) + te * 30 * sen(e * 60))

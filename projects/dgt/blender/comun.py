@@ -107,7 +107,8 @@ def estela_mat(nombre, col, f):
     n = Nodos(nombre); u = n('ShaderNodeSeparateXYZ', {0: n('ShaderNodeTexCoord').outputs['UV']}).outputs[0]; v = n('ShaderNodeValue'); v.name = 'F'; v.outputs[0].default_value = f; m = n.fin(n('ShaderNodeAddShader', {0: n('ShaderNodeEmission', {0: (*col, 1), 1: n.mate('MULTIPLY', n.mate('POWER', u, 2.2), v)}).outputs[0], 1: n('ShaderNodeBsdfTransparent').outputs[0]})); m.cycles.emission_sampling = 'NONE'; return m
 def une_mallas(nombre, L, padre=None):
     """Junta varios objetos en uno conservando sus materiales."""
-    bm = bmesh.new(); M = []
+    bm = bmesh.new(); M = []; bm.loops.layers.uv.new('UV')
+    for o in L: [o.data.uv_layers.remove(o.data.uv_layers[k]) for k in [u.name for u in o.data.uv_layers if u.name != 'UV']]
     for o in L:
         k = len(M); M += list(o.data.materials); me = o.data.copy(); bpy.context.view_layer.update(); me.transform(o.matrix_world); i = np.empty(len(me.polygons), np.int32); me.polygons.foreach_get('material_index', i); me.polygons.foreach_set('material_index', i + k); bm.from_mesh(me); D.meshes.remove(me)
     me = D.meshes.new(nombre); bm.to_mesh(me); bm.free(); [me.materials.append(m) for m in M]; r = une(D.objects.new(nombre, me), padre)
@@ -139,3 +140,23 @@ class Enjambre:
         A = np.cross(d, [0., 0., 1.]); A /= np.maximum(np.linalg.norm(A, axis=1, keepdims=True), 1e-6); B = np.cross(d, A); r = (s.an / s.tam * tam * viva)[:, None, None] * (1 - .8 * np.linspace(0, 1, s.seg))[None, :, None]; T = T - d[:, None] * (tam * .6)[:, None, None]
         V = np.stack([T + A[:, None] * r, T + B[:, None] * r, T - A[:, None] * r, T - B[:, None] * r], 2); s.e.data.vertices.foreach_set('co', V.astype(np.float32).ravel()); s.e.data.update()
         return T[:, 0]
+
+
+class Rayos:
+    """n haces de luz rectos que se suman a la imagen: pon(A, B, ancho) — ancho 0 = no se ve."""
+    def __init__(s, n, col=AMBAR, f=3., nombre='rayos'):
+        i = np.arange(n * 8).reshape(n, 2, 4); F = np.stack([i[:, 0], np.roll(i[:, 0], -1, 1), np.roll(i[:, 1], -1, 1), i[:, 1]], -1).reshape(-1, 4); u = np.tile(np.repeat([1., .45], 4), n); s.n = n; s.o = objeto(nombre, np.zeros((n * 8, 3)), F, estela_mat(nombre + ' mat', col, f), True, None, uv=np.c_[u, u * 0]); s.o['deforma'] = 1
+        for a in ('visible_diffuse', 'visible_shadow', 'visible_glossy'): setattr(s.o, a, False)
+    def pon(s, A, B, w):
+        A, B = np.broadcast_to(np.asarray(A, float), (s.n, 3)), np.broadcast_to(np.asarray(B, float), (s.n, 3)); w = np.broadcast_to(np.asarray(w, float), s.n); d = B - A; d = d / np.maximum(np.linalg.norm(d, axis=1, keepdims=True), 1e-6); X = np.cross(d, [.013, .027, 1.]); X /= np.maximum(np.linalg.norm(X, axis=1, keepdims=True), 1e-6); Y = np.cross(d, X); w = w[:, None]; s.o.hide_render = not (w > 1e-5).any()
+        V = np.stack([P + k * w for P in (A, B) for k in (X, Y, -X, -Y)], 1); s.o.data.vertices.foreach_set('co', V.astype(np.float32).ravel()); s.o.data.update()
+
+
+def cartel(nombre, img, w, h, caliente=True, nx=420, padre=None):
+    """Matrícula-cartel que cae y se queda: la pieza tumbada, cara a +z, con las letras al rojo que se enfrían."""
+    return placa3d(nombre, img, w, h, chapa_caliente('m ' + img, img) if caliente else chapa('m ' + img, img), .034 * w / 4, nx, padre, .03 * w, .0035 * w)
+def golpe(o, t, t0, base, alto, O=None, lado=(0, 0, 0)):
+    """Caída y golpe de un cartel en t0: cae deprisa, rebota un pelo y se queda. Devuelve el temblor (0–1)."""
+    e = t - t0; o.hide_render = e < -.22; z = alto * limita(-e / .22) ** 1.15 if e < 0 else alto * .012 * abs(sen(e * 34)) * math.exp(-e / .07); o.location = Ve(base) + Ve((0, 0, z)); m = o.data.materials[0]; o.rotation_quaternion = giro(*lado)
+    if 'CALOR' in m.node_tree.nodes: calor(m, 1. if e < 0 else math.exp(-max(0, e - .10) / .34))
+    return math.exp(-e / .10) if 0 <= e < .8 else 0.

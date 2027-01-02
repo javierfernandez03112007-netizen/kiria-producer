@@ -37,4 +37,7 @@ if __name__ == '__main__':
     c, z = zip(*[placa(list(matricula(r)), 340, 220, 7.53) for _ in range(32)]); print('atlas de moto', c[0].shape); guarda('atlas2', np.vstack([np.hstack(c[i * 8:i * 8 + 8]) for i in range(4)]), np.vstack([np.hstack(z[i * 8:i * 8 + 8]) for i in range(4)]))
     guarda('h_21', *placa(['21', 'AÑOS'], 340, 220, 60, alto=[82, 72], sep=27, baja=2)); guarda('h_yo', *placa(['YO'], 340, 220, 60, alto=142, aire=16)); guarda('h_ip', *placa(['203.0.', '113.21'], 340, 220, 60, alto=[78, 78], sep=19, aire=9)); guarda('h_lisa', *placa([], 340, 220, 60)); guarda('h_larga', *placa([], 520, 110, 40))
     for k in range(1, 6): guarda(f'paso{k}', *placa([f'PASO {k}'], 400, 110, 40, aire=9))
+    c, z = zip(*[placa([str(k)], 260, 220, 19.7, banda=False, alto=150, aire=12) for k in range(28)]); guarda('cifras', np.vstack([np.hstack(c[i * 7:i * 7 + 7]) for i in range(4)]), np.vstack([np.hstack(z[i * 7:i * 7 + 7]) for i in range(4)]))
+    R_ = ['WEB', 'APP', 'CITA', 'CORREO', 'PAGOS', 'CHAT', 'FICHAS', 'AVISOS']; c, z = zip(*[placa([x], 220, 66, 23.27, banda=False, alto=44, aire=7) for x in R_]); guarda('rotulos', np.vstack(c), np.vstack(z))
+    cv2.imwrite(f'{T}/blanca.png', np.full((64, 96, 3), 236, np.uint8))
     guarda('dias', *placa(['12 DÍAS'], 400, 110, 40, aire=8, alto=62, baja=8)); guarda('cont27', *placa(['27'], 260, 220, 50, banda=False, alto=150, aire=12)); guarda('seg23', *placa(['23 s'], 260, 110, 50, banda=False, aire=10)); print(sorted(os.listdir(T)))
