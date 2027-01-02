@@ -33,6 +33,9 @@ investigación»; si un número viene de otro caso, que la frase lo diga («con 
 - **El enjambre, con obturador .2:** con .5 las estelas tapan lo que hacen los agentes.
 - **Un rótulo que se ve menos de medio segundo** (una matrícula en el suelo al entrar volando): obturador .14 y media exposición menos en ese instante; con .5 y luz plena era una mancha blanca. Las hojas sueltas, con .22.
 - **Los subtítulos se apartan** si detrás hay un contador o un rótulo que hay que leer: tabla `APARTA` de `compose_dgt.py` (hora de entrada del trozo y altura).
+- **Lo muy desenfocado que pasa cerca salía con los bordes desmigados** en los fotogramas construidos: arreglado en `engine/intermedios.py` (`_calma`, puesto por defecto). Al acabar, `engine/dientes.py out/partes out/pel` señala en 40 s
+  los pocos que haya que dibujar; se piden en `cola.txt` y `compose --parche` solo rehace esos.
+- **Adelantar en la cola los fotogramas que bloquean una escena larga** (con uno solo pendiente no se puede montar) y mirar cada escena montada en una hoja de miniaturas: se ve todo de un vistazo, también lo oscuro.
 - **Lo que no se puede inventar entre dos dibujos** (pedirlo a mano en `out/pel/cola.txt`): chispas desenfocadas (salen comidas y a medio brillo), un láser o un haz que barre, y el primer fotograma de algo que arranca de golpe (una
   palanca). Las chispas nítidas sí salen bien. Y bajando pegado a un cable que se ilumina, sin desenfoque (`OBT` .02): si no, aparece una rejilla.
 - **Una bandada no va en círculos al azar**: se pisan unos a otros y atraviesan lo que sobresale. Repartirla en filas con su sitio fijo y un vaivén pequeño; comprobar con `cruza.py`.
