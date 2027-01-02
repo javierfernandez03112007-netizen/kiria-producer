@@ -2,515 +2,515 @@
  {
   "text": "¡Que se ahoga! Y el bombero… leyendo cómo se nada.",
   "start": 0.0,
-  "end": 3.232,
+  "end": 3.711,
   "words": [
    {
     "w": "¡Que",
     "start": 0.0,
-    "end": 0.175
+    "end": 0.235
    },
    {
     "w": "se",
-    "start": 0.175,
-    "end": 0.35
+    "start": 0.235,
+    "end": 0.392
    },
    {
     "w": "ahoga!",
-    "start": 0.35,
-    "end": 0.796
+    "start": 0.392,
+    "end": 1.263
    },
    {
     "w": "Y",
-    "start": 0.896,
-    "end": 1.071
+    "start": 1.263,
+    "end": 1.332
    },
    {
     "w": "el",
-    "start": 1.071,
-    "end": 1.246
+    "start": 1.332,
+    "end": 1.488
    },
    {
     "w": "bombero…",
-    "start": 1.246,
-    "end": 1.691
+    "start": 1.488,
+    "end": 2.301
    },
    {
     "w": "leyendo",
-    "start": 1.991,
-    "end": 2.437
+    "start": 2.301,
+    "end": 2.996
    },
    {
     "w": "cómo",
-    "start": 2.437,
-    "end": 2.747
+    "start": 2.996,
+    "end": 3.29
    },
    {
     "w": "se",
-    "start": 2.747,
-    "end": 2.922
+    "start": 3.29,
+    "end": 3.525
    },
    {
     "w": "nada.",
-    "start": 2.922,
-    "end": 3.232
+    "start": 3.525,
+    "end": 3.711
    }
   ]
  },
  {
   "text": "Se sabe el libro de memoria. Pero nunca se ha metido en el agua.",
-  "start": 3.572,
-  "end": 7.34,
+  "start": 4.102,
+  "end": 7.411,
   "words": [
    {
     "w": "Se",
-    "start": 3.572,
-    "end": 3.747
+    "start": 4.102,
+    "end": 4.308
    },
    {
     "w": "sabe",
-    "start": 3.747,
-    "end": 4.057
-   },
-   {
-    "w": "el",
-    "start": 4.057,
-    "end": 4.233
-   },
-   {
-    "w": "libro",
-    "start": 4.233,
+    "start": 4.308,
     "end": 4.543
    },
    {
-    "w": "de",
+    "w": "el",
     "start": 4.543,
-    "end": 4.718
+    "end": 4.699
+   },
+   {
+    "w": "libro",
+    "start": 4.699,
+    "end": 4.934
+   },
+   {
+    "w": "de",
+    "start": 4.934,
+    "end": 5.091
    },
    {
     "w": "memoria.",
-    "start": 4.718,
-    "end": 5.163
+    "start": 5.091,
+    "end": 5.796
    },
    {
     "w": "Pero",
-    "start": 5.263,
-    "end": 5.574
+    "start": 5.796,
+    "end": 6.109
    },
    {
     "w": "nunca",
-    "start": 5.574,
-    "end": 5.884
+    "start": 6.109,
+    "end": 6.344
    },
    {
     "w": "se",
-    "start": 5.884,
-    "end": 6.059
+    "start": 6.344,
+    "end": 6.501
    },
    {
     "w": "ha",
-    "start": 6.059,
-    "end": 6.234
+    "start": 6.501,
+    "end": 6.658
    },
    {
     "w": "metido",
-    "start": 6.234,
-    "end": 6.68
+    "start": 6.658,
+    "end": 6.971
    },
    {
     "w": "en",
-    "start": 6.68,
-    "end": 6.855
+    "start": 6.971,
+    "end": 7.049
    },
    {
     "w": "el",
-    "start": 6.855,
-    "end": 7.03
+    "start": 7.049,
+    "end": 7.206
    },
    {
     "w": "agua.",
-    "start": 7.03,
-    "end": 7.34
+    "start": 7.206,
+    "end": 7.411
    }
   ]
  },
  {
   "text": "¡Nadie aprende a nadar leyendo!",
-  "start": 7.68,
-  "end": 9.366,
+  "start": 7.754,
+  "end": 9.497,
   "words": [
    {
     "w": "¡Nadie",
-    "start": 7.68,
-    "end": 7.99
+    "start": 7.754,
+    "end": 8.224
    },
    {
     "w": "aprende",
-    "start": 7.99,
-    "end": 8.436
+    "start": 8.224,
+    "end": 8.616
    },
    {
     "w": "a",
-    "start": 8.436,
-    "end": 8.611
+    "start": 8.616,
+    "end": 8.772
    },
    {
     "w": "nadar",
-    "start": 8.611,
-    "end": 8.921
+    "start": 8.772,
+    "end": 9.086
    },
    {
     "w": "leyendo!",
-    "start": 8.921,
-    "end": 9.366
+    "start": 9.086,
+    "end": 9.497
    }
   ]
  },
  {
   "text": "¿Y tú? ¿Cuánto llevas estudiando… desde la orilla?",
-  "start": 9.706,
-  "end": 12.588,
+  "start": 9.879,
+  "end": 12.62,
   "words": [
    {
     "w": "¿Y",
-    "start": 9.706,
-    "end": 9.881
+    "start": 9.879,
+    "end": 9.947
    },
    {
     "w": "tú?",
-    "start": 9.881,
-    "end": 10.056
+    "start": 9.947,
+    "end": 10.584
    },
    {
     "w": "¿Cuánto",
-    "start": 10.156,
-    "end": 10.467
+    "start": 10.584,
+    "end": 10.73
    },
    {
     "w": "llevas",
-    "start": 10.467,
-    "end": 10.777
+    "start": 10.73,
+    "end": 11.122
    },
    {
     "w": "estudiando…",
-    "start": 10.777,
-    "end": 11.357
+    "start": 11.122,
+    "end": 11.827
    },
    {
     "w": "desde",
-    "start": 11.657,
-    "end": 11.968
+    "start": 11.827,
+    "end": 12.14
    },
    {
     "w": "la",
-    "start": 11.968,
-    "end": 12.143
+    "start": 12.14,
+    "end": 12.297
    },
    {
     "w": "orilla?",
-    "start": 12.143,
-    "end": 12.588
+    "start": 12.297,
+    "end": 12.62
    }
   ]
  },
  {
   "text": "Te lanzamos un reto: ¡al agua!",
-  "start": 12.928,
-  "end": 14.699,
+  "start": 13.051,
+  "end": 14.989,
   "words": [
    {
     "w": "Te",
-    "start": 12.928,
-    "end": 13.103
+    "start": 13.051,
+    "end": 13.159
    },
    {
     "w": "lanzamos",
-    "start": 13.103,
-    "end": 13.549
+    "start": 13.159,
+    "end": 13.707
    },
    {
     "w": "un",
-    "start": 13.549,
-    "end": 13.724
+    "start": 13.707,
+    "end": 13.863
    },
    {
     "w": "reto:",
-    "start": 13.724,
-    "end": 14.034
+    "start": 13.863,
+    "end": 14.441
    },
    {
     "w": "¡al",
-    "start": 14.214,
-    "end": 14.389
+    "start": 14.441,
+    "end": 14.647
    },
    {
     "w": "agua!",
-    "start": 14.389,
-    "end": 14.699
+    "start": 14.647,
+    "end": 14.989
    }
   ]
  },
  {
   "text": "En Bomberados eliges: solo, uno contra uno… o contra cinco más.",
-  "start": 15.039,
-  "end": 19.032,
+  "start": 15.43,
+  "end": 19.777,
   "words": [
    {
     "w": "En",
-    "start": 15.039,
-    "end": 15.214
+    "start": 15.43,
+    "end": 15.508
    },
    {
     "w": "Bomberados",
-    "start": 15.214,
-    "end": 15.795
+    "start": 15.508,
+    "end": 16.213
    },
    {
     "w": "eliges:",
-    "start": 15.795,
-    "end": 16.24
+    "start": 16.213,
+    "end": 16.918
    },
    {
     "w": "solo,",
-    "start": 16.42,
-    "end": 16.73
+    "start": 16.918,
+    "end": 17.486
    },
    {
     "w": "uno",
-    "start": 16.83,
-    "end": 17.141
+    "start": 17.486,
+    "end": 17.858
    },
    {
     "w": "contra",
-    "start": 17.141,
-    "end": 17.451
+    "start": 17.858,
+    "end": 18.171
    },
    {
     "w": "uno…",
-    "start": 17.451,
-    "end": 17.761
+    "start": 18.171,
+    "end": 18.602
    },
    {
     "w": "o",
-    "start": 18.061,
-    "end": 18.236
+    "start": 18.602,
+    "end": 18.798
    },
    {
     "w": "contra",
-    "start": 18.236,
-    "end": 18.547
+    "start": 18.798,
+    "end": 19.111
    },
    {
     "w": "cinco",
-    "start": 18.547,
-    "end": 18.857
+    "start": 19.111,
+    "end": 19.503
    },
    {
     "w": "más.",
-    "start": 18.857,
-    "end": 19.032
+    "start": 19.503,
+    "end": 19.777
    }
   ]
  },
  {
   "text": "Ahí compruebas hasta dónde llegas.",
-  "start": 19.372,
-  "end": 21.058,
+  "start": 20.1,
+  "end": 21.735,
   "words": [
    {
     "w": "Ahí",
-    "start": 19.372,
-    "end": 19.682
+    "start": 20.1,
+    "end": 20.286
    },
    {
     "w": "compruebas",
-    "start": 19.682,
-    "end": 20.128
+    "start": 20.286,
+    "end": 20.913
    },
    {
     "w": "hasta",
-    "start": 20.128,
-    "end": 20.438
+    "start": 20.913,
+    "end": 21.148
    },
    {
     "w": "dónde",
-    "start": 20.438,
-    "end": 20.748
+    "start": 21.148,
+    "end": 21.383
    },
    {
     "w": "llegas.",
-    "start": 20.748,
-    "end": 21.058
+    "start": 21.383,
+    "end": 21.735
    }
   ]
  },
  {
   "text": "¿Con cuál empiezas? Comenta… ¡y nos vemos en la próxima partida!",
-  "start": 21.398,
-  "end": 24.941,
+  "start": 22.097,
+  "end": 25.828,
   "words": [
    {
     "w": "¿Con",
-    "start": 21.398,
-    "end": 21.573
+    "start": 22.097,
+    "end": 22.166
    },
    {
     "w": "cuál",
-    "start": 21.573,
-    "end": 21.748
+    "start": 22.166,
+    "end": 22.479
    },
    {
     "w": "empiezas?",
-    "start": 21.748,
-    "end": 22.194
+    "start": 22.479,
+    "end": 23.223
    },
    {
     "w": "Comenta…",
-    "start": 22.294,
-    "end": 22.739
+    "start": 23.223,
+    "end": 23.948
    },
    {
     "w": "¡y",
-    "start": 23.039,
-    "end": 23.214
+    "start": 23.948,
+    "end": 24.046
    },
    {
     "w": "nos",
-    "start": 23.214,
-    "end": 23.389
+    "start": 24.046,
+    "end": 24.281
    },
    {
     "w": "vemos",
-    "start": 23.389,
-    "end": 23.7
+    "start": 24.281,
+    "end": 24.672
    },
    {
     "w": "en",
-    "start": 23.7,
-    "end": 23.875
+    "start": 24.672,
+    "end": 24.751
    },
    {
     "w": "la",
-    "start": 23.875,
-    "end": 24.05
+    "start": 24.751,
+    "end": 24.907
    },
    {
     "w": "próxima",
-    "start": 24.05,
-    "end": 24.495
+    "start": 24.907,
+    "end": 25.377
    },
    {
     "w": "partida!",
-    "start": 24.495,
-    "end": 24.941
+    "start": 25.377,
+    "end": 25.828
    }
   ]
  },
  {
   "text": "¡Bomberados! Que estudiar sea tu mayor adicción. Por 11,90 al mes.",
-  "start": 25.281,
-  "end": 30.321,
+  "start": 26.16,
+  "end": 30.566,
   "words": [
    {
     "w": "¡Bomberados!",
-    "start": 25.281,
-    "end": 26.121
+    "start": 26.16,
+    "end": 27.277
    },
    {
     "w": "Que",
-    "start": 26.221,
-    "end": 26.461
+    "start": 27.277,
+    "end": 27.414
    },
    {
     "w": "estudiar",
-    "start": 26.461,
-    "end": 27.101
+    "start": 27.414,
+    "end": 27.884
    },
    {
     "w": "sea",
-    "start": 27.101,
-    "end": 27.341
+    "start": 27.884,
+    "end": 28.197
    },
    {
     "w": "tu",
-    "start": 27.341,
-    "end": 27.581
+    "start": 28.197,
+    "end": 28.354
    },
    {
     "w": "mayor",
-    "start": 27.581,
-    "end": 28.021
+    "start": 28.354,
+    "end": 28.667
    },
    {
     "w": "adicción.",
-    "start": 28.021,
-    "end": 28.661
+    "start": 28.667,
+    "end": 29.47
    },
    {
     "w": "Por",
-    "start": 28.761,
-    "end": 29.001
+    "start": 29.47,
+    "end": 29.607
    },
    {
     "w": "11,90",
-    "start": 29.001,
-    "end": 29.841
+    "start": 29.607,
+    "end": 30.233
    },
    {
     "w": "al",
-    "start": 29.841,
-    "end": 30.081
+    "start": 30.233,
+    "end": 30.39
    },
    {
     "w": "mes.",
-    "start": 30.081,
-    "end": 30.321
+    "start": 30.39,
+    "end": 30.566
    }
   ]
  },
  {
   "text": "¡Mándaselo a quien aún no se ha mojado!",
-  "start": 30.861,
-  "end": 33.781,
+  "start": 31.001,
+  "end": 33.018,
   "words": [
    {
     "w": "¡Mándaselo",
-    "start": 30.861,
-    "end": 31.701
+    "start": 31.001,
+    "end": 31.687
    },
    {
     "w": "a",
-    "start": 31.701,
-    "end": 31.941
+    "start": 31.687,
+    "end": 31.765
    },
    {
     "w": "quien",
-    "start": 31.941,
-    "end": 32.181
+    "start": 31.765,
+    "end": 32.0
    },
    {
     "w": "aún",
-    "start": 32.181,
-    "end": 32.421
+    "start": 32.0,
+    "end": 32.235
    },
    {
     "w": "no",
-    "start": 32.421,
-    "end": 32.661
+    "start": 32.235,
+    "end": 32.313
    },
    {
     "w": "se",
-    "start": 32.661,
-    "end": 32.901
+    "start": 32.313,
+    "end": 32.47
    },
    {
     "w": "ha",
-    "start": 32.901,
-    "end": 33.141
+    "start": 32.47,
+    "end": 32.626
    },
    {
     "w": "mojado!",
-    "start": 33.141,
-    "end": 33.781
+    "start": 32.626,
+    "end": 33.018
    }
   ]
  }

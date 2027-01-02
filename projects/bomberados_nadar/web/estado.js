@@ -20,7 +20,7 @@ export function tiemposDe(L, Q) {                                  // igual que 
 export const leeTiempos = async () => tiemposDe(await (await fetch('../tiempos.json')).json(), await (await fetch('../video.json')).json());
 
 export function makeEstado(T) {
-  const E = EL, COGE = Math.min(T.lanzamos + 0.50, T.reto - 0.06), DESPEGA = Math.max(T.al5 + 0.10, COGE + 0.72), AGUA = DESPEGA + 0.44, SOLO = T.solo - 0.12, DUELO = T.uno1 - 0.06, BATALLA = T.o6 - 0.02, LLEGA = T.llegas + 0.06;
+  const E = EL, COGE = Math.min(T.lanzamos + 0.50, T.reto - 0.06), DESPEGA = Math.max(T.al5 + 0.10, COGE + 0.72), AGUA = DESPEGA + 0.44, SOLO = T.solo - 0.12, DUELO = T.uno1 - 0.06, BATALLA = T.o6 - 0.02, LLEGA = T.llegas + 0.06, PRE = T.por9 - 0.02;
   const TB = {
     // 1 · LA PORTADA: el hombre se ahoga; ÉL, en la punta, lee «CÓMO SE NADA» y da brazadas perfectas en el aire. Con «leyendo» pasa la página, tan tranquilo
     pasa: T.leyendo - 0.10,
@@ -39,7 +39,7 @@ export function makeEstado(T) {
     // 8 · ¿CON CUÁL EMPIEZAS?
     baja8: LLEGA + 0.25, op: [T.con8 - 0.02, T.con8 + 0.16, T.con8 + 0.34], comenta: T.comenta - 0.04, saludan: T.y8 - 0.10,
     // 9 · EL VELERO: BOMBERADOS · LA APP PARA OPOSITAR A BOMBERO · 11,90 € AL MES. Mientras el dron solo ve la vela, abajo todo vuelve a su sitio del principio
-    marca: T.marca, cambio: T.que9 + 0.10, precio: T.precio - 0.04, mes: T.mes - 0.29,                 // AL MES cae con «al», no con «mes»: la oferta entera se queda más rato puesta
+    marca: T.marca, cambio: T.que9 + 0.10, precio: PRE, mes: PRE + 0.40,                 // el precio cae con «Por», y AL MES, detrás: la oferta entera se queda más rato puesta
     // 10 · y a casa, DESPUÉS de «¡Mándaselo!»
     casa: Math.min(T.mandaselo + 0.92, T.end - 3.30), manda: T.mandaselo - 0.04,
   };

@@ -2,7 +2,7 @@
  "formato": "nadar",
  "estilo": "app",
  "voz": {
-  "tempo": 1.08,
+  "tempo": 1.02,
   "count": 0,
   "counts": {
    "8": 0.2
@@ -13,7 +13,7 @@
   "inner_max": 0.3,
   "inner_long": 0.3
  },
- "cola": 1.6,
+ "cola": 2.1,
  "realce": [
   "marca",
   "precio",
@@ -32,23 +32,23 @@
  "subs_palabras": 5,
  "subs_min": 0.35,
  "subs_cortes": {},
- "subs_y": {},
+ "subs_y": { "9": 244, "10": [[0, 244], ["aun", 330]] },
  "subs_sin": {
   "9": [
    "bomberados"
   ]
  },
  "subs_fundido": 0.04,
- "supermuestreo": 1,
+ "supermuestreo": 2,
  "calidad": {
   "crf": 18,
   "maxrate": "10M",
   "bufsize": "20M"
  },
  "mezcla": {
-  "sfx": 0.9,
+  "sfx": 0.8,
   "ganancia": 0.8,
-  "limite": 0.785
+  "limite": 0.74
  },
  "cues": {
   "que1": ["Que", 1, 1], "ahoga": ["ahoga", 1, 1], "y1": ["Y", 1, 1], "bombero": ["bombero", 1, 1], "leyendo": ["leyendo", 1, 1], "como": ["cómo", 1, 1], "nada": ["nada", 1, 1],

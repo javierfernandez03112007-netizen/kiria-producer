@@ -21,9 +21,8 @@ export function keysCamara(T, TB, S, V) {
   k(T.metido, [0.98, 0.94, 3.00], 38, PIE, 800, 960);                                              // el dedo gordo, a la derecha; a un palmo, la cara del que se ahoga
   k(TB.toca + 0.10, [0.97, 0.78, 2.88], 38, PIE, 815, 985, 0.4);
   // 3 · los dos: él, agachado, enseñándole la página; el otro, con el agua al cuello
-  k(T.aprende + 0.18, [0.50, 1.30, 5.05], 36, [0.92, 0.78, 0.10], 552, 1010);
-  k(T.leyendo3 + 0.1, [0.46, 1.34, 5.10], 36, [0.92, 0.78, 0.10], 548, 1028);
-  k(TB.vuela4 - 0.06, [0.42, 1.36, 4.98], 36, [0.92, 0.80, 0.10], 550, 1064, 0.6);
+  { const A = [0.92, 1.24, 4.94], B = [0.02, 1.42, 5.02], t0 = T.aprende + 0.18, t1 = TB.vuela4 - 0.06, z = (t, calma = 1) => { const q = (t - t0) / (t1 - t0); k(t, A.map((a, i) => a + (B[i] - a) * q), 36, [0.92, 0.78 + 0.02 * q, 0.10], 552, 1010 + 54 * q, calma); };      // los rodea hacia la izquierda, siempre al mismo paso: por ahí se va luego
+    z(t0, 0.7); z((t0 + t1) / 2); z(t1 - 0.26); z(t1, 0.25); }      // la penúltima, pegada a la última: si no, cabecea hacia el otro lado antes de salir volando
   // 4 · hacia los cinco que estudian desde la orilla
   const R1 = [BANCO.x - 0.10, Y + 0.62, BANCO.r[0] + 0.3];
   k(T.llevas + 0.16, [-1.30, 1.95, 3.30], 37, R1, 640, 900);
@@ -49,19 +48,16 @@ export function keysCamara(T, TB, S, V) {
   k(TB.boya[2] + 0.16, [-2.22, 9.10, -4.90], 52, [CALLE.tu - 0.25, 0, S.tu(TB.boya[2] + 0.16).z], 540, 850);
   k(TB.llega + 0.12, [-2.25, 8.60, -5.90], 47, [FI.x, 0, FI.z], 540, 820);
   // 8 · baja delante de ellos (pasadas ya las boyas): el hombre, a salvo, y los seis alrededor
-  k(TB.op[1] + 0.25, [-1.96, 5.30, -8.30], 51, [FI.x, 0.2, FI.z], 540, 1130);
-  k(TB.comenta + 0.35, [-1.92, 4.70, -8.45], 51, [FI.x, 0.2, FI.z], 540, 1150);
-  k(TB.saludan + 0.7, [-2.00, 4.42, -8.62], 51, [FI.x, 0.2, FI.z], 540, 1165);
-  k(TB.marca - 0.62, [-2.14, 4.46, -8.60], 50, [FI.x, 0.2, FI.z], 540, 1190, 0.6);
+  { const A = [-3.40, 5.20, -8.34], B = [-0.90, 4.25, -8.72], t0 = TB.op[1] + 0.25, t1 = TB.marca - 0.62, z = (t, calma = 1) => { const q = (t - t0) / (t1 - t0); k(t, A.map((a, i) => a + (B[i] - a) * q), 51 - q, [FI.x, 0.2, FI.z], 540, 1130 + 60 * q, calma); };      // los rodea de izquierda a derecha siempre al mismo paso, dure lo que dure la pregunta: con las pausas de la voz, casi se paraba
+    z(t0, 0.5); z(t0 + 0.45); z((t0 + t1) / 2); z(t1 - 0.28); z(t1, 0.3); }
   // 9 · el velero: se levanta la vista y ahí está la vela. El dron la RODEA sin parar: de abajo y a la derecha, con el barco entero, a arriba y a la izquierda, acercándose hasta que cae el precio
   const BA = t => { const b = S.barco(t); return [b.x, VELA.y0 + 5.1, b.z]; }, kb = (t, p, fov, py = 985, calma = 1) => k(t, p, fov, BA(t), 540, py, calma);
   kb(TB.marca + 0.34, [-0.55, 3.05, -6.55], 49, 960);
   kb(T.estudiar, [1.55, 2.45, -5.05], 47.5, 945);
   kb(T.adiccion, [-0.45, 4.35, -5.55], 45.5, 975);
   kb(TB.precio + 0.10, [-2.35, 5.65, -6.00], 44.6, 1000);
-  kb(TB.mes + 0.3, [-3.75, 5.95, -5.95], 44.6, 1000);
-  kb(0.52 * (TB.mes + 0.3) + 0.48 * TB.casa, [-4.55, 5.95, -5.80], 44.8, 1000);
-  kb(TB.casa - 0.02, [-4.95, 5.90, -5.40], 45, 990, 0.7);
+  { const A = [-3.35, 5.90, -5.98], B = [-5.45, 6.02, -6.20], t0 = TB.mes + 0.16, t1 = TB.casa - 0.02, z = (t, calma = 1) => { const q = (t - t0) / (t1 - t0); kb(t, A.map((a, i) => a + (B[i] - a) * q), 44.6 - 0.5 * q, 1000 - 6 * q, calma); };      // con la oferta entera puesta, la sigue rodeando y acercándose al mismo paso hasta que se va
+    z(t0); z((t0 + t1) / 2); z(t1 - 0.24); z(t1, 0.30); }      // la penúltima clave, pegada a la última: si no, cabecea hacia arriba antes de irse y la vela baja hasta el avión
   // 10 · y a casa, volando hacia atrás: los cinco otra vez secos, él en la punta y el otro… ahogándose
   const vu = T.end - TB.casa;
   k(TB.casa + 0.24 * vu, [-2.62, 5.10, -2.90], 42, [-0.95, 0, -11.4], 560, 1010);

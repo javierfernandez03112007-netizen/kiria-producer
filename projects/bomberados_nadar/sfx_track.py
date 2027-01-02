@@ -446,11 +446,11 @@ def sfx_track(path):
         g = en_casa(e["t"])
         if g > 0.05:
             put(campo(ladea(suma(est(goma(115 + i, 1.0 + 0.08 * (i % 2))), tela(0.34, 118 + i, 0.2, 0.7) * 0.25), 0.7 * e["lado"]), 1, 0.1), e["t"], -26.0 + cerca(e["m"], 4.5) + 20 * np.log10(g), "medio", "la brazada en el aire: ñic de manguito" if i == 0 else None, fo=0.05)
-    put(campo(sello(121, 72), 1, 0.15), TB.veces, -18.5, "libre", "LEÍDO 12 VECES: sello", corta=0.45, fo=0.2)
+    put(campo(sello(121, 72), 1, 0.15), TB.veces, -22.0, "libre", "LEÍDO 12 VECES: sello", corta=0.45, fo=0.2)
     # al filo: el pie baja… un hilo que se tensa
     for i, e in enumerate(ESC["pasos"]):
         put(campo(ladea(suma(tabla(131 + 5 * i, e["f"]), tela(0.3, 133 + 5 * i, 0.3) * (0.6 if e.get("rodilla") else 0.2)), 0.7 * e["lado"]), 1, 0.2), e["t"], -25.0 + cerca(e["m"]) + 20 * np.log10(e["f"]), "golpes", ("un paso al filo", "la rodilla, en las tablas", "se pone de pie")[i])
-    put(campo(sello(141, 60), 1, 0.15), TB.cero, -18.5, "libre", "EN EL AGUA · 0: sello, más grave", corta=0.45, fo=0.2)
+    put(campo(sello(141, 60), 1, 0.15), TB.cero, -21.0, "libre", "EN EL AGUA · 0: sello, más grave", corta=0.45, fo=0.2)
     a, b = TB.baja + 0.25, TB.toca - 0.02
     d = b - a
     t = seg(d)
@@ -477,7 +477,7 @@ def sfx_track(path):
     put(campo(pan(gota(690), 0.35), 1, 0.35), min(e + 0.07, TB.letras - 0.16), -21.0, "libre", "…plip")
 
     # ============================================================ 5 · ¿Y TÚ? Y LOS CINCO DE LA ORILLA
-    put(campo(letra(191, 64), 1, 0.25), TB.letras, -16.0, "libre", "¿Y TÚ?", corta=0.55, fo=0.25)
+    put(campo(letra(191, 64), 1, 0.25), TB.letras, -20.5, "libre", "¿Y TÚ?", corta=0.55, fo=0.25)
     for i, e in enumerate(ESC["alza"]):    # levantan la vista, uno detrás de otro: el papel y una nota más
         put(campo(pan(suma(marimba((60, 64, 67, 72, 76)[i], 0.4, 0.8), hoja(0.22, 195 + 3 * i) * 0.10).mean(1), 0.8 * e["lado"]), 1, 0.15), e["t"], -24.0, "tono", "levantan la vista, uno detrás de otro" if i == 0 else None)
     put(campo(sello(211, 67), 1, 0.15), TB.orilla, -17.5, "libre", "DESDE LA ORILLA: sello", corta=0.45, fo=0.2)
@@ -510,7 +510,7 @@ def sfx_track(path):
     # ============================================================ 7 · LA APP: SOLO… UNO CONTRA UNO… O CONTRA CINCO MÁS (cada rival que entra en el móvil, uno que se tira de verdad)
     x = suma(acorde(((60, 0.5), (67, 0.5), (72, 0.7), (76, 0.6), (79, 0.5)), 1.0, 0.34, 0.8, 0.030, 341, 0.8, 5) * 0.8, campana(84, 1.0, 0.30, 0.4))
     pega_l(x, pan(campana(91, 0.9, 0.34, 0.4), 0.2), 0.11, 0.9)
-    put(campo(x, 1, 0.1, rebote=0.6), TB.enciende, -20.5, "tono", "el móvil se enciende", fo=0.4)
+    put(campo(x, 1, 0.1, rebote=0.6), TB.enciende, -24.0, "tono", "el móvil se enciende", fo=0.4)
     dedo = lambda s: suma(est(modos(0.10, [(1180, 1, 0.009), (2450, 0.7, 0.006), (4200, 0.35, 0.003), (420, 0.7, 0.012)], s, 0.0002, 0.7)), est(globito(520, 0.10)) * 0.35)  # noqa: E731
     put(dedo(351), A.empezar, -20.5, "libre", "toca EMPEZAR")
     for i, q in enumerate(A.pantallas):    # la nueva empuja a la anterior: entra por la derecha
@@ -552,7 +552,7 @@ def sfx_track(path):
 
     # ============================================================ 9 · ¿CON CUÁL EMPIEZAS?
     for i, (q, m) in enumerate(zip(TB.op, (60, 64, 67))):
-        put(campo(suma(est(madera(m + 12, 0.3, 531 + i)) * 1.0, marimba(m, 0.5, 0.9), marimba(m + 12, 0.5, 0.9) * 0.7, np.tanh(0.8 * zas(0.35, 534 + i, 98, 0.05, 0.4)) * 0.45), 1, 0.15), q, -18.5 + 0.5 * i, "libre", ("1 · SOLO", "2 · 1 VS 1", "3 · BATTLE ROYALE")[i], fo=0.2)
+        put(campo(suma(est(madera(m + 12, 0.3, 531 + i)) * 1.0, marimba(m, 0.5, 0.9), marimba(m + 12, 0.5, 0.9) * 0.7, np.tanh(0.8 * zas(0.35, 534 + i, 98, 0.05, 0.4)) * 0.45), 1, 0.15), q, -22.0 + 0.5 * i, "libre", ("1 · SOLO", "2 · 1 VS 1", "3 · BATTLE ROYALE")[i], fo=0.2)
     put(campo(pan(globito(330), -0.1)), TB.comenta, -17.5, "libre", "COMENTA: pop, pop")
     put(campo(pan(globito(470), 0.12)), TB.comenta + 0.095, -18.5, "libre")
     for i in range(5):                     # saludan: las manos, en el agua
