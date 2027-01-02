@@ -56,6 +56,8 @@ Reglas que ha costado descubrir:
   orden así se ejecutó horas después, con la escena ya terminada, y se llevó 169 fotogramas (20 min).
 - **Lo rápido, sin escaleras (28-12):** el desenfoque une los instantes en la dirección de lo que HA PASADO por cada píxel; antes, alrededor de lo que iba deprisa quedaban ecos y puntitos. Y `engine/intermedios.c` y `engine/revelado.c`
   hacen en C lo que tardaba con numpy: 1 fotograma terminado, de 12 s a 2,8 s, con el mismo resultado.
+- **Vuelos rozando una pared (2-1-2027):** lo que pasa pegado a la cámara la cruza antes del fotograma siguiente y su movimiento salía disparado: la pared se convertía en pelo. `_roza()` lo calcula con la ley exacta de lo que avanza recto,
+  sacando el avance de los píxeles que sí son de fiar. Y en esos tramos, `final(t, obturador=.08)`: con .5 la estela tapa los dibujos de la pared (tabla `OBT` de `projects/dgt/compose_dgt.py`).
 - **Buscar bordes rotos sin mirar los 1.700 fotogramas:** `HOJA=hoja.jpg /opt/vis/bin/python engine/dientes.py out/partes out/pel` compara cada fotograma construido con los DIBUJADOS que lo rodean
   y da una hoja con los peores (40 s el vídeo entero). Pasarle siempre `out/pel`: sin él compara con el de al lado y no ve los fallos que duran varios seguidos. Donde más se rompe: **reflejos que barren un cristal** (se deshacen en puntitos),
   aros y bordes brillantes que giran, un chorro, y lo que cambia de velocidad entre dos dibujados. Eso se dibuja de verdad, sin más; pasar el buscador ANTES del montaje final. No mandarlo a `head` (se corta antes de escribir la hoja).

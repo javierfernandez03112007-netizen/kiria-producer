@@ -37,6 +37,8 @@ carretera de noche en three.js; guiones de los 5 capítulos en `projects/asiento
 
 **Despiece con sonidos satisfactorios (29-12): `engine/FORMATO_DESPIECE.md`** — un objeto cotidiano se abre pieza a pieza sobre fondo liso oscuro, cada pieza con su golpe grabado (`engine/satisfactorio.py`), y se vuelve a cerrar; plantilla `projects/auricular/`.
 
+**Dron por dentro de una noticia (2-1-2027): `engine/FORMATO_DRON_POR_DENTRO.md`** — un suceso real contado paso a paso en una sola toma de dron, cada paso un sitio distinto; todos los rótulos son un mismo objeto (matrículas); plantilla `projects/dgt/`.
+
 **Música original** (sin derechos, compuesta en código y encajada en los golpes): `engine/MUSICA.md`; `engine/oidos.py` puntúa versiones, porque la máquina no oye.
 
 Sección **Bomberados** (vídeos para la marca, estructuras propias): antes de cualquier vídeo de Bomberados lee
