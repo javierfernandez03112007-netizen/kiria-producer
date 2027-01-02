@@ -45,7 +45,7 @@ Con todos los datos de la DGT delante… ¿tú te habrías buscado a ti mismo? S
 - Vídeo: out/dgt.mp4 (57,2 s, 1080 × 1920, 30 fps), en español. Voz de ElevenLabs que mandó Javi: Danny.
 - Una sola toma de dron, sin cortes. El último fotograma enlaza con el primero (bucle): la prensa vuelve a bajar.
 - Cuándo: lunes 4-1 a las 10:00 (mejor hora del canal entre semana). El tema está caliente: no dejarlo para más tarde del martes.
-- ANTES DE PUBLICAR: mirar si ha salido algo nuevo del caso ese día (está abierto). Comprobado por última vez el 2-1 a las 13:10 UTC.
+- ANTES DE PUBLICAR: mirar si ha salido algo nuevo del caso ese día (está abierto). Comprobado por última vez el 2-1 a las 17:55, hora de España: sin novedades.
 - El vídeo no dice el nombre, ni la nacionalidad, ni la familia del detenido, ni cómo se llama la herramienta, ni da nada que sirva para copiar el ataque. En los comentarios, mejor tampoco.
 - Por si preguntan: «27 acciones en 23 segundos» lo midió Google en OTRO ataque con una IA de este tipo, no en el de la DGT (por eso la voz dice «con una IA así»).
 - Al subirlo, activar la etiqueta «hecho con IA» de Instagram y TikTok. Música y efectos propios: NO añadirle música de la aplicación encima.
