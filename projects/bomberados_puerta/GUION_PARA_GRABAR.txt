@@ -1,5 +1,5 @@
 «¡PONE TIRAR!» — anuncio de BOMBERADOS, de Adrián (Notion «JUEVES 31», 43ed785b-2d75-80b1-bb3b-c565998c9503, VIDEO 2: «El vídeo de cierre: la partida empieza contigo»).
-Cuarto de PUBLICIDAD («uno de temario y uno de publicidad», Javi, 28 dic). BORRADOR del 2 ene, para tenerlo listo cuando lo pida: faltan FUENTES.md y DESCRIPCION.txt.
+Cuarto de PUBLICIDAD («uno de temario y uno de publicidad», Javi, 28 dic; «Más vídeos», 2 ene).
 Molde de los virales: contradicción de peligro que se ve entera en el primer fotograma (hay fuego al otro lado de una puerta de cristal y todos la empujan; en la puerta pone TIRAR), una sola idea
 (no hace falta más fuerza, sino hacerlo de otra forma), pregunta que contesta cualquiera al final y cierre con la venta de BOMBERADOS.
 Contenido: la ficha entera (año nuevo, miles de opositores con una misma meta; unos siguen haciendo lo de siempre y otros ya entrenan de otra forma; estudia solo, reta a otro, compite contra cinco en directo;
@@ -11,7 +11,7 @@ Pega el bloque ENTERO, DESDE LA PRIMERA LÍNEA, TAL CUAL. Lo que va entre corche
 
 ----- COPIAR DESDE AQUÍ (Eleven v3) -----
 [urgent, alarmed] ¡Hay FUEGO dentro… y empujan una puerta que pone TIRAR!
-[deadpan] Miles de opositores, una misma META… y todos haciendo lo MISMO de siempre.
+[deadpan] Miles de opositores, una misma META: su PLAZA. Y todos haciendo lo MISMO de siempre.
 [surprised, confident] Hasta que una deja de empujar… ¡y TIRA!
 [confident, clear] No es más FUERZA: es OTRA forma de entrenar.
 [excited, fast] Estudia SOLO. Reta a OTRO. O compite contra CINCO… ¡en directo!
