@@ -11,7 +11,7 @@ const GR = Math.PI / 180, TAU = Math.PI * 2;
 export async function makeVecino(THREE, R, ctx) {
   const { S, T } = ctx, TB = S.TB, G = new THREE.Group(), V = (x, y, z) => new THREE.Vector3(x, y, z); G.name = 'vecino';
   const Q = await makePersona(THREE, R, { cuerpo: 'hombre', manga: 'corta', piel: 0x94705a, vello: 0.16, tela: 0x1f4a78, pantalon: 0xa79a80, bajo: 0.885, holgura: 0.016, cae: 0.04, pelo: peloEl, entero: true, zapato: [0.55, 0.53, 0.50], suela: [0.80, 0.79, 0.75],
-    cara: { json: './dentro_el_cara.json', clave: 'el', by: 0.0739, luz: 1.5, sudor: 0.30, barba: 0.55, arrugas: 0.40, ceja: [0.006, 0.004, 0.003], cejaG: 1.0, labio: [0.93, 0.62, 0.60], iris: [[0.030, 0.014, 0.007], [0.115, 0.052, 0.022]], pelo: [[0.0050, 0.0033, 0.0025], [0.030, 0.018, 0.011]], tela: [0.10, 0.25, 0.45] } });
+    cara: { json: './dentro_el_cara.json', clave: 'el', by: 0.0739, luz: 1.5, sudor: 0.30, barba: 0.55, arrugas: 0.40, ceja: [0.006, 0.004, 0.003], cejaG: 1.0, labio: [0.93, 0.62, 0.60], iris: [[0.030, 0.014, 0.007], [0.115, 0.052, 0.022]], pelo: [[0.0050, 0.0033, 0.0025], [0.030, 0.018, 0.011]], tela: [0.0137, 0.0685, 0.188] } });
   const { P, cara: CARA } = Q, C = makeCuerpo(THREE, R), H = makeManos(THREE, C, P), Z = gestos(THREE, H); G.add(P.G); P.G.traverse(o => { o.frustumCulled = false; });
   const aB = p => P.mesh.worldToLocal(p.clone()), deB = p => P.mesh.localToWorld(p.clone()), ojosB = () => P._local('head').add(CARA.ojos.clone().applyQuaternion(P._qCuerpo('head')));
   const mira = (p, tg = 0.46, ts = 0.28) => { const d = aB(p).sub(ojosB()).applyQuaternion(P._qCuerpo('head').invert()); return [cl(Math.atan2(d.x, d.z), -tg, tg), cl(Math.atan2(d.y, Math.hypot(d.x, d.z)), -ts - 0.08, ts)]; };
@@ -22,7 +22,7 @@ export async function makeVecino(THREE, R, ctx) {
   // ================================================================ LAS DOS ACTUACIONES
   const Y0 = (AZO.yaw + 46) * GR, b0 = { x: AZO.x, z: AZO.z, yaw: Y0 }, w1 = 2.15;                                 // w1: vaivenes de la sábana por segundo
   // dónde está la mano de la sábana (en el cuerpo): en alto, de un lado a otro
-  const ola = c => { const f = TAU * w1 * 0.5 * c; return V(-0.47 - 0.20 * Math.sin(f), 1.93 + 0.13 * Math.cos(2 * f), 0.16 + 0.16 * Math.sin(f + 0.5)); };
+  const ola = c => { const f = TAU * w1 * 0.5 * c; return V(-0.56 - 0.15 * Math.sin(f), 2.02 + 0.07 * Math.cos(2 * f), 0.05 + 0.12 * Math.sin(f + 0.5)); };      // siempre por encima de la frente: no le tapa la cara
   const alta = c => H.en({ c: () => ola(c), dir: V(-0.30 - 0.35 * Math.sin(TAU * w1 * 0.5 * c), 1, 0.10), pal: V(0.35, 0.1, 1), codo: V(-1, -0.15, 0.05), puno: 0.88, tope: 1.2, hombro: [0, 0.05, 0.32] });
   function pide(c) {                                                                                      // de lado, con la barandilla a la espalda: la cara hacia nosotros, el brazo hacia el camión
     const bo = Math.sin(TAU * w1 * c), re = Math.sin(TAU * w1 * 0.5 * c), harto = sm(T.vueltas - 0.05, T.vueltas + 0.25, c), q = { ...b0, suelo: SU, y: yCad - 0.045 - 0.022 * bo, pel: [0.02, 0.06 * re, 0.035 * re], tro: [-0.02 + 0.03 * bo, -0.30, -0.05 * re], cab: [-0.10, 0, 0.05 * re], rods: [] };

@@ -17,7 +17,7 @@ export const FONDO_C = -21.6;                                                   
 
 // ------------------------------------------------------------------ LA CASA QUE ARDE: fachada en z1, mirando a +Z (a la rotonda). Bajo y dos plantas; azotea transitable, con barandilla de barrotes por delante
 export const CASA = { x0: -5.5, x1: 5.5, z0: -33, z1: -24, bajo: 3.6, planta: 2.9, alto: 9.4, baran: 1.02 };
-export const VEN = [{ x: -2.25, y: 7.95, w: 2.1, h: 1.7 }, { x: 2.25, y: 7.95, w: 2.1, h: 1.7 }];         // las dos ventanas por las que sale el fuego (centro). La primera, SIEMPRE la de menos x: fuego.js junta los dos humos contando con eso
+export const VEN = [{ x: -1.85, y: 7.95, w: 2.1, h: 1.7 }, { x: 1.85, y: 7.95, w: 2.1, h: 1.7 }];         // las dos ventanas por las que sale el fuego (centro). La primera, SIEMPRE la de menos x: fuego.js junta los dos humos contando con eso
 // la vecina alta: su medianera (plano x = x0) mira a −X, al sol; encima de la casa, lisa: ahí cae la lona de la oferta
 export const VECINA = { x0: 5.5, x1: 16.0, z0: -39, z1: -24, alto: 25.2 };
 export const LONA = { s: -31.2, d0: 1.15, ancho: 9.4, e: 0.16, r: 0.22 }; LONA.d1 = LONA.d0 + 25.6 * LONA.ancho / 20.6;

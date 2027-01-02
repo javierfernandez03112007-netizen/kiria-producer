@@ -19,15 +19,15 @@ export function keysCamara(T, TB, S, V) {
   const EL = [AZO.x, CASA.alto + 1.30, AZO.z];
   g(0, [0.25, 12.80, -27.42], 56, EL, 735, 1240); g(1.0, [0.90, 12.84, -27.36], 56, EL, 735, 1240); g(T.vueltas, [1.04, 12.95, -27.30], 56, EL, 725, 1240); g(TB.baja, [1.15, 13.30, -27.05], 57, EL, 705, 1280);
   // 2 · LA VUELTA: el dron se tira a la rotonda y va con el camión, por dentro (la isleta); primero, la pantalla que se apaga; luego, las dos cabezas… y la casa, que pasa por detrás
+  { const q = mxn(TB.baja, TB.monta, 0.52); k(q, [3.10, 11.20, -14.50], 58, cam(q, 1.5, 1.6, 0), 560, 980); }
   const ride = [   // t, [cámara en el marco del camión], [a dónde mira, en el marco del camión], fov
     [TB.monta, [3.10, 2.60, -4.10], [3.20, 2.10, -0.30], 47], [TB.apaga, [3.22, 2.45, -4.02], [3.24, 2.05, -0.25], 44], [TB.toca + 0.15, [3.45, 2.42, -3.95], [3.20, 2.04, -0.20], 42], [T.han, [3.90, 2.45, -3.85], [3.10, 2.06, -0.15], 44],
     [TB.cien, [4.55, 2.50, -3.75], [2.95, 2.30, 0.00], 49], [TB.pasa, [4.70, 2.50, -3.85], [2.75, 2.75, 0.10], 53], [TB.suelta, [4.30, 2.70, -4.20], [2.90, 2.50, 0.10], 54]];
   const en = (t, c) => { let i = 0; while (i < ride.length - 2 && t > ride[i + 1][0]) i++; const a = ride[i], b = ride[i + 1], u = (t - a[0]) / (b[0] - a[0]), h = (A, B, P, Q) => { const u2 = u * u, u3 = u2 * u, H = b[0] - a[0]; return (2 * u3 - 3 * u2 + 1) * A + (u3 - 2 * u2 + u) * H * P + (3 * u2 - 2 * u3) * B + (u3 - u2) * H * Q; }, tg = (j, f) => { const p = ride[Math.max(0, j - 1)], q = ride[Math.min(ride.length - 1, j + 1)]; return (f(q) - f(p)) / (q[0] - p[0]); }; const v = f => h(f(a), f(b), tg(i, f), tg(i + 1, f)); return c === 3 ? v(r => r[3]) : [0, 1, 2].map(j => v(r => r[c][j])); };
   { const n = Math.ceil((TB.suelta - TB.monta) / 0.22); for (let i = 0; i <= n; i++) { const t = mxn(TB.monta, TB.suelta, i / n); pon(t, S.enCamion(t, en(t, 1)), S.enCamion(t, en(t, 2)), en(t, 3), 1); } }
-  { const q = mxn(TB.baja, TB.monta, 0.52); k(q, [3.10, 11.20, -14.50], 58, cam(q, 1.5, 1.6, 0), 560, 980); }
   // 4 · LA TERRAZA: por encima del camión, hasta ella
   const el = (az, d, y) => { const a = az * Math.PI / 180; return [ELLA.x + d * Math.sin(a), y, ELLA.z - d * Math.cos(a)]; }, LIB = enMesa(0.50, 0.02, 0.92), CARA = enMesa(0.02, 0, 1.38), PEC = enMesa(0.22, 0, 1.10), L4 = f => mxn(TB.suelta, TB.llega4, f);
-  k(L4(0.26), [-3.05, 4.35, 0.60], 56, [-8.2, 2.0, 5.6], 540, 960); k(L4(0.52), [-3.70, 5.00, 4.60], 54, [-7.9, 1.2, 13.2], 560, 960); k(L4(0.78), [-4.75, 3.60, 8.00], 50, PEC, 540, 960); k(TB.llega4, el(52, 3.70, 2.75), 46, PEC, 540, 960);
+  k(L4(0.30), [-3.15, 4.40, 0.95], 56, [-8.3, 2.6, 1.85], 540, 960); k(L4(0.52), [-3.70, 5.00, 4.60], 54, [-9.3, 1.2, 12.1], 560, 960); k(L4(0.78), [-4.75, 3.60, 8.00], 50, PEC, 540, 960); k(TB.llega4, el(52, 3.70, 2.75), 46, PEC, 540, 960);
   k(TB.repa, el(43, 3.00, 2.50), 44, PEC, 540, 960); k(mxn(TB.repa, TB.todo, 0.55), el(29, 2.75, 2.10), 43, PEC, 540, 980); k(TB.todo + 0.15, el(14, 2.65, 1.74), 43, PEC, 540, 1000);
   // 5 · el libro, cerrado; la cara en blanco
   k(TB.cierra + 0.15, el(2, 2.60, 1.68), 43, PEC, 540, 1000); k(TB.blanco + 0.10, el(-12, 2.55, 1.62), 40, enMesa(0.15, 0, 1.20), 540, 960); k(T.no6, el(-32, 2.60, 1.62), 42, enMesa(0.25, 0, 1.12), 540, 980);

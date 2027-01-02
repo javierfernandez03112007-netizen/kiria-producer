@@ -47,7 +47,7 @@ export function materiales(THREE, R, SC) {
       vid: lam({ map: tVid, roughness: 0.06, metalness: 0.0, }, { clave: 'v', brillo: 1.25 }), per: lam({ map: tPer, roughness: 0.6 }, { clave: 'm' }), tol: lam({ map: tTol, side: THREE.DoubleSide }, { clave: 't', mueve: 0.012 }), tie: lam({ map: tTie, roughness: 0.4 }, { clave: 'm' }), gra: lam({ map: tGra, roughness: 0.6 }, { clave: 'm' }),
       bar: lam({ map: tBar, transparent: true, depthWrite: false, side: THREE.DoubleSide, roughness: 0.6 }, { clave: 'b' }), mal: lam({ map: tMalla, transparent: true, depthWrite: false, side: THREE.DoubleSide, roughness: 0.5, metalness: 0.3 }, { clave: 'b' }), rop: lam({ side: THREE.DoubleSide }, { mueve: 0.05, clave: 'r' }),
       met: lam({ roughness: 0.42, metalness: 0.55 }, { brillo: 0.62 }), pla: lam({ roughness: 0.16, metalness: 0.35, }, { brillo: 1 }), tie2: SC.viste(tierra, { clave: 'x' }), grv: SC.viste(grava, { clave: 'x' }),
-      hoj: SC.viste(new THREE.MeshStandardMaterial({ map: tHoj, alphaTest: 0.42, side: THREE.DoubleSide, roughness: 0.75, vertexColors: true, envMapIntensity: 1.25 }), { clave: 'h', mueve: 0.035 }),
+      hoj: SC.viste(new THREE.MeshStandardMaterial({ map: tHoj, alphaTest: 0.42, side: THREE.DoubleSide, roughness: 0.75, vertexColors: true, envMapIntensity: 1.25 }), { clave: 'h', mueve: 0.035, luego: s => { s.fragmentShader = s.fragmentShader.replace('#include <lights_fragment_end>', '#include <lights_fragment_end>\n reflectedLight.directSpecular *= 0.10;'); } }),
     };
   })();
 }
