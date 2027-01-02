@@ -35,7 +35,7 @@ export function makeEstado(T) {
   const AGUA = mxx(LLEGA - 0.95, T.cuantas + 0.35), DA = AGUA + 0.55, FUERA = mn(DA + 1.05, mxx(T.marca - 0.25, DA + 0.75)), CALLES = T.calles - 0.05, COME = mxx(T.comenta - 0.04, CALLES + 0.9);
   const CAE9 = mxx(T.marca - 0.14, COME + 0.25), LEMA = mxx(T.que9 - 0.22, T.marca + 0.46), LIN1 = mxx(T.que9 + 0.02, LEMA + 0.18), LIN2 = mxx(T.estudiar + 0.42, LIN1 + 0.44), PRE = mn(T.precio, T.por9 - 0.10), MES = PRE + 0.46;
   const VUELVE = mxx(T.mandaselo + 0.62, PRE + 0.68 + 1.78), VU = T.end - VUELVE, CAMBIO = VUELVE + 0.18 * VU;
-  const TB = { baja: BAJA, monta: MONTA, apaga: APAGA, toca: TOCA, cien: CIEN, veces: VECES, pasa: PASA, suelta: SUELTA, llega4: LLEGA4, lee: LEE, subr: SUBR, repa: REPA, todo: TODO, cierra: CIERRA, blanco: BLANCO, aparta: APARTA, enciende: ENCIENDE, preg: PREG, mal: MAL, bien: BIEN, alza: ALZA,
+  const TB = { baja: BAJA, monta: MONTA, apaga: APAGA, toca: TOCA, cien: CIEN, veces: VECES, pasa: PASA, suelta: SUELTA, llega4: LLEGA4, lee: LEE, subr: SUBR, repa: REPA, todo: TODO, reco: T.reconoces - 0.04, corr: mxx(T.corriges + 0.10, MAL + 0.45), cierra: CIERRA, blanco: BLANCO, aparta: APARTA, enciende: ENCIENDE, preg: PREG, mal: MAL, bien: BIEN, alza: ALZA,
     frena: tB, para: PARA, atras0: ATR0, atras1: ATR1, sale: SALE, llega: LLEGA, agua: AGUA, da: DA, fuera: FUERA, calles: CALLES, comenta: COME, cae9: CAE9, lema: LEMA, linea1: LIN1, linea2: LIN2, marca9: T.marca, precio: PRE, mes: MES, vuelve: VUELVE, cambio: CAMBIO };
   const S = { T, TB, CB, CC, w1, w2, vueltas: n, sB, sA, vP };
   S.cuento = t => (t >= CAMBIO ? t - T.end : t);                                                       // segundos del cuento, seguidos a través del final (al final, t − T.end: negativos)
@@ -55,6 +55,7 @@ export function makeEstado(T) {
   // ---------------------------------------------------------------- EL FUEGO (1 entero … 0 apagado), el agua del cañón y el vapor
   S.fuego = t => { const c = S.cuento(t); return c < 0 ? 1 : 1 - sm(DA, FUERA, c); };
   S.agua = t => { const c = S.cuento(t); return c < AGUA ? 0 : sm(AGUA, AGUA + 0.45, c) * (1 - sm(T.marca + 0.7, T.marca + 1.2, c)); };
+  S.blanco = t => { const c = S.cuento(t), k = sm(DA + 0.15, FUERA - 0.05, c); return [mx(VEN[0].x - 0.15, VEN[1].x + 0.1, k) + 0.22 * Math.sin(c * 2.7), VEN[0].y - 0.15 + 0.12 * Math.sin(c * 4.1), CASA.z1 - 0.25]; };      // a dónde apunta el cañón: barre las dos ventanas
   S.vapor = t => { const c = S.cuento(t); return c < DA ? 0 : sm(DA, DA + 0.35, c) * (1 - sm(FUERA + 0.6, FUERA + 2.0, c)); };
   S.gps = t => { const c = S.cuento(t); return c < APAGA ? 1 : mxx(0, 1 - (c - APAGA) / 0.10); };                 // la pantalla del navegador: 1 encendida
   S.app = t => cl((t - ENCIENDE) / 0.30) * (t < T.marca + 0.5 ? 1 : 0);

@@ -2,7 +2,7 @@
 //   const L = await makeLona(THREE, R, ctx) → { G, set(t, cam), ancla('lona', t), largo(t), LETRAS }
 // Marco propio (G, girado −90°): origen en lo alto del pretil, en la esquina; +X del marco = +Z del mundo, +Y arriba, +Z del marco = −X (hacia el dron). S.lona(t) 0 → 1: cuánta tela hay desenrollada. Función pura de t.
 import { cl, mx, sm } from './estado.js';
-import { LONA, CASA } from './sitios.js';
+import { LONA, VECINA } from './sitios.js';
 const borde = () => 0, talud = () => 0, GIRO = -Math.PI / 2;
 const TAU = Math.PI * 2, rn = (i, s = 0) => { const v = Math.sin(i * 127.1 + s * 311.7 + 17.3) * 43758.5453; return v - Math.floor(v); }, f3 = x => Number(x).toFixed(4);
 const W = LONA.ancho, H = LONA.d1 - LONA.d0, WD = 20.6, HD = 25.6, ESC = W / WD,      // el diseño está dibujado a 20,6 × 25,6 y se reduce entero (ESC)
@@ -21,7 +21,7 @@ const LUZ_GL = /* glsl */`uniform vec3 uE0, uEx, uEy, uSol, uDir;
   vec3 luzN(vec3 al, vec3 n, float sol, float amb){ return al * .31831 * (uSol * max(dot(n, uDir), 0.) * sol + cieloN(n) * amb); }`;
 
 export async function makeLona(THREE, R, ctx) {
-  const { E, S, T, scene } = ctx, TB = S.TB, V = (x, y, z) => new THREE.Vector3(x, y, z), G = new THREE.Group(); G.name = 'lona'; G.position.set(CASA.x0, CASA.alto, 0); G.rotation.y = GIRO; G.updateMatrixWorld(true); const LUZ = cieloFrente(THREE, E, scene); await document.fonts.load('40px Bebas').catch(() => 0);
+  const { E, S, T, scene } = ctx, TB = S.TB, V = (x, y, z) => new THREE.Vector3(x, y, z), G = new THREE.Group(); G.name = 'lona'; G.position.set(VECINA.x0, VECINA.alto, 0); G.rotation.y = GIRO; G.updateMatrixWorld(true); const LUZ = cieloFrente(THREE, E, scene); await document.fonts.load('40px Bebas').catch(() => 0);
   const lienzo = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return [c, c.getContext('2d', { willReadFrequently: true })]; };
   const tx = (c, srgb = true, an = 2) => { const t = new THREE.CanvasTexture(c); t.colorSpace = srgb ? THREE.SRGBColorSpace : THREE.NoColorSpace; t.anisotropy = an; t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter; return t; };
   const z0 = (x, d, e = LONA.e) => borde(x) + talud(d) + e, tuerce = () => 0;      // z de la pared (más e) · giro de la pared en x

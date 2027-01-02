@@ -2,11 +2,11 @@
 //   const C = makeContacto(THREE, { M, S, SIT, scene }) → { set(t) }   (va detrás de los personajes: lee sus botas ya colocadas en ese fotograma). TODO es función pura de t.
 import { sm } from './estado.js';
 export function makeContacto(THREE, { M, S, SIT, scene }) {
-  const NIV = [...SIT.N, SIT.PISO], L = [], v = new THREE.Vector3(), w = new THREE.Vector3(), geo = new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2);
+  const NIV = [0, SIT.ACERA, SIT.CASA.alto], L = [], v = new THREE.Vector3(), w = new THREE.Vector3(), geo = new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2);
   const pon = q => { q.renderOrder = -5; q.frustumCulled = false; q.name = 'contacto'; q.visible = false; scene.add(q); return q; };
   const mat = redonda => new THREE.ShaderMaterial({ transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -6, polygonOffsetUnits: -6, uniforms: { uA: { value: 0 }, uB: { value: 0 } }, vertexShader: 'varying vec2 vU; void main() { vU = uv * 2.0 - 1.0; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
     fragmentShader: `varying vec2 vU; uniform float uA, uB; void main() { float bota = 1.0 - smoothstep(${redonda ? '0.20, 1.0, length(vU)' : '0.16, 0.62, length(vU * vec2(2.35, 1.55))'}), pierna = pow(max(0.0, 1.0 - length(vU)), 1.5); gl_FragColor = vec4(0.024, 0.022, 0.028, clamp(uA * bota + uB * pierna, 0.0, 0.8)); }` });   // a lo ancho (x) y a lo largo (z) de la bota
-  for (const n of ['bombera', 'companero', 'vecino']) {
+  for (const n of ['vecino', 'ella']) {
     const m = M[n]; if (!m || !m.G) continue; let malla = null; const Z = { L: [], R: [] };
     m.G.traverse(o => { if (malla || !o.isSkinnedMesh) return; const si = o.geometry.attributes.skinIndex, sw = o.geometry.attributes.skinWeight, B = o.skeleton.bones, q = { L: [], R: [] };
       for (const s of ['L', 'R']) { const ok = B.map(b => new RegExp('^(foot|toe).*\\.?' + s + '$', 'i').test(b.name)); for (let i = 0; i < si.count; i++) { let p = 0; for (let k = 0; k < 4; k++) if (ok[si.getComponent(i, k)]) p += sw.getComponent(i, k); if (p > 0.6) q[s].push(i); } }
