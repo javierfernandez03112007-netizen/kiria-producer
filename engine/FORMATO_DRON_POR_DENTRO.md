@@ -31,6 +31,9 @@ investigación»; si un número viene de otro caso, que la frase lo diga («con 
 - **Volar pegado a una pared con dibujos la convierte en rayas.** Dos causas: (1) lo que roza la cámara la cruza antes del fotograma siguiente y su movimiento salía disparado (arreglado en `engine/intermedios.py`, `_roza`: la ley exacta
   de lo que avanza recto); (2) con el obturador normal (.5) la estela mide 150 píxeles. En el tramo del vuelo, obturador .08: se leen las matrículas al pasar y da más sensación de velocidad.
 - **El enjambre, con obturador .2:** con .5 las estelas tapan lo que hacen los agentes.
+- **Un rótulo que se ve menos de medio segundo** (una matrícula en el suelo al entrar volando): obturador .14 y media exposición menos en ese instante; con .5 y luz plena era una mancha blanca. Las hojas sueltas, con .22.
+- **Los subtítulos se apartan** si detrás hay un contador o un rótulo que hay que leer: tabla `APARTA` de `compose_dgt.py` (hora de entrada del trozo y altura).
+- **Una bandada no va en círculos al azar**: se pisan unos a otros y atraviesan lo que sobresale. Repartirla en filas con su sitio fijo y un vaivén pequeño; comprobar con `cruza.py`.
 - **De noche hay que subir la luz** en el montaje (+0,45) donde no haya nada claro en el cuadro: a pleno día, en un móvil, se pierde.
 - **Sonido:** lo que lleva el peso son golpes grabados (`engine/sonidos/`). Un grave calculado fuerte convierte una prensa en un bombo; un zumbador, un zumbido o una gota sintética suenan a videojuego barato. Cada sonido suelto se
   puntúa con CLAP antes de ponerlo.
