@@ -1,0 +1,46 @@
+«La IA que entró en la DGT» — guion del 2-1-2027 (propuesto a Javi; a falta de su visto bueno y de su voz)
+Javi, 2-1: «Seguimos en español… que sea super enganchante… el hacker que hackeó la DGT y utilizó este proceso, explicamos el proceso y todos los
+pasos, explicado técnicamente, con sonidos enganchantes, movimiento de cámara tipo dron y mostrando las cosas por dentro».
+Formato: historia real + por dentro (engine/FORMATO_HISTORIA_REAL.md), arranque directo como noticia (engine/HOOKS.md: el clímax rebobinado no
+funcionó). 146 palabras ≈ 58 s. Una sola toma: la cámara es un dron de carreras que no corta nunca. Datos y lo que NO se dice: FUENTES.md.
+
+VOZ
+Una IA se ha colado en la DGT.
+El detenido tiene veintiún años… y cayó por un error que tú también cometerías.
+Paso a paso, según la investigación.
+Uno: una IA jefe reparte el trabajo entre otras muchas.
+Dos: prueban todas las puertas a la vez.
+Tres: si un intento falla, la IA lee el error, lo corrige y repite. Con una IA así, Google contó veintisiete acciones en veintitrés segundos.
+Cuatro: una puerta cede. El chat de la propia DGT.
+Cinco: copian más de cien archivos de denuncias. La alarma salta doce días después.
+La DGT lo apaga todo. Miles de coches, sin matrícula.
+¿Y el error? Con todo eso delante… buscó su propio nombre.
+Y eso dejó su IP: la matrícula de su conexión. Llevaba directa a su casa.
+Ojo: la DGT nunca te pide pagar una multa por SMS. Mándaselo a tus padres.
+
+IDEA QUE LO UNE TODO: los rótulos son matrículas estampadas con una prensa (ka-chunk): «21 AÑOS», «PASO 1»… «12 DÍAS», y al final la IP.
+Matrículas con vocales (en España no existen, así que no son de nadie) e IP de ejemplo reservada para documentación (203.0.113.21).
+Sin logotipos (ni el de la DGT ni el de la Guardia Civil), sin cara ni silueta reconocible.
+
+FRASE → IMAGEN · SONIDO (CLAVE / RELLENO)
+1  Una IA se ha colado…      CLAVE. Fotograma 0: el dron cae en picado entre dos paredes hechas de millones de matrículas y un enjambre de luces
+   (las IA) lo adelanta. · Zumbido del enjambre pasando de un oído al otro.
+2  El detenido tiene 21…     CLAVE. La prensa estampa «21 AÑOS» delante de la cámara y el dron pasa rozándola; en la pared se enciende UNA matrícula
+   en blanco (bucle abierto). · Ka-chunk.
+3  Paso a paso…              RELLENO ≈ 2 s. Entra por esa matrícula y sale dentro de un portátil: la placa base, una ciudad de noche.
+4  UNO, la IA jefe           CLAVE. En el centro del procesador, un núcleo de luz se parte en decenas de drones pequeños que se colocan en fila.
+   · Un clac por cada uno.
+5  DOS, todas las puertas    CLAVE. Cable de fibra (1 s) y una torre negra con miles de puertecitas (WEB, APP, FORMULARIO, CHAT…); cada dron mueve un
+   pomo distinto a la vez. · Lluvia de pomos.
+6  TRES, corrige y repite    CLAVE técnica. Macro: una llave de luz no entra, se talla sola los dientes en el aire y vuelve; contador «27 EN 23 s».
+   · 27 clics seguidos, cada vez más juntos.
+7  CUATRO, el chat           CLAVE. Se abre una trampilla con forma de bocadillo de chat; el dron pasa por ella a toda velocidad y el sitio se hace
+   inmenso. · Plop, y eco de nave gigante.
+8  CINCO, los archivos       CLAVE. Cajones que se abren en ola, cápsulas que se cierran con cremallera y salen en tren de luz; hojas de calendario
+   del 6 al 18. · Cremalleras y paletas de aeropuerto.
+9  Lo apaga todo             Interruptores que caen en cadena y negro; fuera, una explanada de coches con la matrícula en blanco. · Clac, clac, clac… silencio.
+10 ¿Y el error?              RESPUESTA. En la oscuridad solo sigue encendida la matrícula del principio: se da la vuelta y pone «YO».
+11 Su IP                     RESPUESTA, el mejor plano: la prensa le estampa la IP; de ella sale un hilo de luz que vuelve por el chat, el cable y la
+   calle hasta una puerta. · Ka-chunk, y toc, toc, toc.
+12 Ojo: por SMS…             Un móvil vibra con el SMS de la multa; la prensa le estampa «FALSO»; el dron se mete en la pantalla y cae otra vez entre
+   las matrículas (bucle con el fotograma 0).
