@@ -51,7 +51,7 @@ export function keysCamara(T, TB, S, V) {
   k(TB.comenta + 0.1, [22.42, 12.62, -2.60], 60, [29.10, 12.55, -0.12], 540, 1038, 0.6);
   // 9 · LA OFERTA, entera y de lado a lado; el dron no se para
   const li = (t, x, y, z, u, py, px = 540, c = 1) => k(t, [x, y, z + LONA.s], 54.5, mundoLona(LONA.s, LONA.d0 + u * LONA.ancho / 20.6), px, py, c), B = -8.85;
-  li(TB.cae9 + 0.20, 19.10, 23.90 + B, 2.40, 4.3, 800, 512); li(TB.marca9 + 0.55, 18.75, 23.35 + B, 1.95, 4.3, 850, 540, 0.9); li(TB.linea2, 18.20, 22.10 + B, 1.10, 9.2, 950); li(mxn(TB.linea2, TB.precio, 0.55), 17.85, 21.20 + B, 0.35, 11.2, 985); li(TB.precio + 0.30, 17.25, 20.45 + B, 0.15, 12.8, 1010); li(TB.vuelve - 0.25, 18.55, 18.97 + B, -2.45, 12.8, 1022, 540, 0.9); li(TB.vuelve, 18.63, 18.99 + B, -2.52, 12.8, 1020, 542, 0.3);
+  li(TB.cae9 + 0.20, 19.10, 23.90 + B, 2.40, 4.3, 800, 512); li(TB.marca9 + 0.55, 18.75, 23.35 + B, 1.95, 4.3, 850, 540, 0.9); li(TB.linea2, 18.20, 22.10 + B, 1.10, 9.2, 950); li(mxn(TB.linea2, TB.precio, 0.55), 17.55, 21.45 + B, 1.15, 11.2, 985); li(TB.precio + 0.30, 17.05, 20.80 + B, 0.95, 12.8, 1010); li(TB.vuelve - 0.25, 18.72, 18.55 + B, -3.00, 12.8, 1022, 540, 0.9); li(TB.vuelve, 18.84, 18.56 + B, -3.10, 12.8, 1020, 542, 0.3);
   // 10 · la vuelta
   const v = f => mxn(TB.vuelve, T.end, f);
   k(v(0.35), [20.20, 10.80, -7.60], 55, [29.40, 10.90, -4.60], 560, 900);
