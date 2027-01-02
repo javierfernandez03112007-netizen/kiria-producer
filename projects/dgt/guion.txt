@@ -1,12 +1,14 @@
-«La IA que entró en la DGT» — guion del 2-1-2027 (propuesto a Javi; a falta de su visto bueno y de su voz)
+«La IA que entró en la DGT» — guion del 2-1-2027 (tema aprobado por Javi con su propio arranque; a falta de su voz)
 Javi, 2-1: «Seguimos en español… que sea super enganchante… el hacker que hackeó la DGT y utilizó este proceso, explicamos el proceso y todos los
 pasos, explicado técnicamente, con sonidos enganchantes, movimiento de cámara tipo dron y mostrando las cosas por dentro».
+Javi, 2-1 (arranque): «Empezamos con mensaje impactante, 21 años son los que tiene el nuevo hacker de la DGT...». Se dice «el detenido por hackear» y no
+«el hacker» porque todavía no hay sentencia.
 Formato: historia real + por dentro (engine/FORMATO_HISTORIA_REAL.md), arranque directo como noticia (engine/HOOKS.md: el clímax rebobinado no
 funcionó). 146 palabras ≈ 58 s. Una sola toma: la cámara es un dron de carreras que no corta nunca. Datos y lo que NO se dice: FUENTES.md.
 
 VOZ
-Una IA se ha colado en la DGT.
-El detenido tiene veintiún años… y cayó por un error que tú también cometerías.
+Veintiún años. Son los que tiene el detenido por hackear la DGT.
+Su arma: una IA. Su error… tú también lo cometerías.
 Paso a paso, según la investigación.
 Uno: una IA jefe reparte el trabajo entre otras muchas.
 Dos: prueban todas las puertas a la vez.
@@ -23,10 +25,11 @@ Matrículas con vocales (en España no existen, así que no son de nadie) e IP d
 Sin logotipos (ni el de la DGT ni el de la Guardia Civil), sin cara ni silueta reconocible.
 
 FRASE → IMAGEN · SONIDO (CLAVE / RELLENO)
-1  Una IA se ha colado…      CLAVE. Fotograma 0: el dron cae en picado entre dos paredes hechas de millones de matrículas y un enjambre de luces
-   (las IA) lo adelanta. · Zumbido del enjambre pasando de un oído al otro.
-2  El detenido tiene 21…     CLAVE. La prensa estampa «21 AÑOS» delante de la cámara y el dron pasa rozándola; en la pared se enciende UNA matrícula
-   en blanco (bucle abierto). · Ka-chunk.
+1  Veintiún años…            CLAVE. Fotograma 0: la prensa de acero ya está cayendo y estampa «21 AÑOS» en una matrícula que llena la pantalla, con
+   chispas; la cámara (dron) sale disparada por encima. · KA-CHUNK justo al decir «veintiún años».
+   …el detenido por hackear la DGT   El dron cae en picado entre dos paredes hechas de millones de matrículas.
+2  Su arma: una IA           CLAVE. Un enjambre de luces (las IA) adelanta al dron y lo envuelve. · Zumbido que pasa de un oído al otro.
+   Su error…                 En la pared se enciende UNA matrícula en blanco (bucle abierto). · Silencio de medio segundo.
 3  Paso a paso…              RELLENO ≈ 2 s. Entra por esa matrícula y sale dentro de un portátil: la placa base, una ciudad de noche.
 4  UNO, la IA jefe           CLAVE. En el centro del procesador, un núcleo de luz se parte en decenas de drones pequeños que se colocan en fila.
    · Un clac por cada uno.

@@ -1228,6 +1228,10 @@ Serie animada para TikTok e Instagram: un mar gigante que crece con los seguidor
 - Miniatura del episodio 001: «10 SEGUIDORES = 1 BARCO», el barco huyendo de la Niebla (`web/laminas.sh`, `miniatura_episodio_001`; la parte 3:4 del centro es la que se ve en el perfil).
 
 ## Próximas ideas
+- **2-1-2027 · siguiente vídeo, OTRA VEZ EN ESPAÑOL: «El hacker de la DGT»** (`projects/dgt/`: guion y fuentes). Javi: «Seguimos en español… súper enganchante… el hacker que hackeó la DGT… explicamos el proceso
+  y todos los pasos, técnicamente, con sonidos enganchantes, cámara tipo dron y mostrando las cosas por dentro», y el arranque es suyo: «Empezamos con mensaje impactante, 21 años son los que tiene el nuevo hacker de la DGT...».
+  Una sola toma con la cámara como un dron de carreras; todos los rótulos son matrículas que estampa una prensa; final: cayó por buscar su propio nombre → su IP, «la matrícula de su conexión». Se cuenta «según la investigación»
+  (presunto, sin nombre ni nacionalidad, sin decir la herramienta ni nada que sirva para copiarlo). Falta la voz; mejor hora para subirlo: lunes 4-1 a las 10:00. Plan B ofrecido: el SMS de la multa falsa por dentro.
 - **29-12-2026 · siguiente vídeo, EN INGLÉS, desmontar y colocar pieza a pieza CON SONIDOS SATISFACTORIOS** (Javi, tras recibir «La pieza más cara»: «Vamos a hacer otro igual pero con un fondo liso a poder ser
   oscuro y que se vea descomponiéndose pieza por pieza y colocándose con un sonido satisfactorio, es decir durante el video que los movimientos etc sean con sonidos satisfactorios»). Propuesto **«El silencio está
   hecho de ruido»** (`projects/auricular/`: guion y fuentes): un auricular con cancelación se abre en piezas; cada una suena (pop, imán, metal, clic); dos olas de bolitas encajan y queda silencio de verdad.
