@@ -1,0 +1,380 @@
+{
+ "formato": "rotonda",
+ "estilo": "app",
+ "voz": {
+  "tempo": 1.03,
+  "count": 0,
+  "counts": {
+   "7": 0.25
+  },
+  "cortar": false,
+  "pause_def": 0.34,
+  "pause": {},
+  "inner_max": 0.3,
+  "inner_long": 0.3
+ },
+ "cola": 1.5,
+ "realce": [
+  "marca",
+  "precio",
+  "mandaselo"
+ ],
+ "portada": {
+  "foto": "out/foto_portada.jpg",
+  "titulo": "¡DANDO VUELTAS!",
+  "etiqueta": "ARDE UNA CASA…",
+  "tam_etiqueta": 78,
+  "t": 0.0834,
+  "oscurecer": 0.4,
+  "baja": 24,
+  "tam": 170
+ },
+ "subs_palabras": 5,
+ "subs_min": 0.35,
+ "subs_cortes": {},
+ "subs_y": {},
+ "subs_sin": {
+  "9": [
+   "bomberados"
+  ]
+ },
+ "subs_fundido": 0.04,
+ "supermuestreo": 2,
+ "calidad": {
+  "crf": 18,
+  "maxrate": "10M",
+  "bufsize": "20M"
+ },
+ "mezcla": {
+  "sfx": 0.85,
+  "ganancia": 0.8,
+  "limite": 0.785
+ },
+ "cues": {
+  "arde": [
+   "Arde",
+   1,
+   1
+  ],
+  "una1": [
+   "una",
+   1,
+   1
+  ],
+  "casa": [
+   "casa",
+   1,
+   1
+  ],
+  "y1": [
+   "y",
+   1,
+   1
+  ],
+  "bomberos1": [
+   "bomberos",
+   1,
+   1
+  ],
+  "dando": [
+   "dando",
+   1,
+   1
+  ],
+  "vueltas": [
+   "vueltas",
+   1,
+   1
+  ],
+  "a1": [
+   "a",
+   1,
+   1
+  ],
+  "rotonda": [
+   "rotonda",
+   1,
+   1
+  ],
+  "se2": [
+   "Se",
+   1,
+   2
+  ],
+  "les": [
+   "les",
+   1,
+   2
+  ],
+  "apagado": [
+   "apagado",
+   1,
+   2
+  ],
+  "gps": [
+   "GPS",
+   1,
+   2
+  ],
+  "han": [
+   "Han",
+   1,
+   3
+  ],
+  "hecho": [
+   "hecho",
+   1,
+   3
+  ],
+  "camino": [
+   "camino",
+   1,
+   3
+  ],
+  "cien": [
+   "cien",
+   1,
+   3
+  ],
+  "veces": [
+   "veces",
+   1,
+   3
+  ],
+  "mirando": [
+   "mirando",
+   1,
+   3
+  ],
+  "pantalla": [
+   "pantalla",
+   1,
+   3
+  ],
+  "estudiar4": [
+   "Estudiar",
+   1,
+   4
+  ],
+  "leyendo": [
+   "leyendo",
+   1,
+   4
+  ],
+  "es4": [
+   "es",
+   1,
+   4
+  ],
+  "eso": [
+   "eso",
+   1,
+   4
+  ],
+  "lees": [
+   "lees",
+   1,
+   4
+  ],
+  "subrayas": [
+   "subrayas",
+   1,
+   4
+  ],
+  "repasas": [
+   "repasas",
+   1,
+   4
+  ],
+  "y4": [
+   "y",
+   1,
+   4
+  ],
+  "reconoces": [
+   "reconoces",
+   1,
+   4
+  ],
+  "todo": [
+   "todo",
+   1,
+   4
+  ],
+  "ahora": [
+   "Ahora",
+   1,
+   5
+  ],
+  "cierra": [
+   "cierra",
+   1,
+   5
+  ],
+  "libro": [
+   "libro",
+   1,
+   5
+  ],
+  "cuanto": [
+   "Cuánto",
+   1,
+   5
+  ],
+  "recuerdas": [
+   "recuerdas",
+   1,
+   5
+  ],
+  "no6": [
+   "No",
+   1,
+   6
+  ],
+  "limites": [
+   "limites",
+   1,
+   6
+  ],
+  "leer": [
+   "leer",
+   1,
+   6
+  ],
+  "obligate": [
+   "oblígate",
+   1,
+   6
+  ],
+  "recordar": [
+   "recordar",
+   1,
+   6
+  ],
+  "que7": [
+   "Que",
+   1,
+   7
+  ],
+  "pregunten": [
+   "pregunten",
+   1,
+   7
+  ],
+  "fallas": [
+   "fallas",
+   1,
+   7
+  ],
+  "corriges": [
+   "corriges",
+   1,
+   7
+  ],
+  "y7": [
+   "y",
+   1,
+   7
+  ],
+  "encuentras": [
+   "encuentras",
+   1,
+   7
+  ],
+  "salida": [
+   "salida",
+   1,
+   7
+  ],
+  "cuantas": [
+   "Cuántas",
+   1,
+   8
+  ],
+  "calles": [
+   "calles",
+   1,
+   8
+  ],
+  "sabes": [
+   "sabes",
+   1,
+   8
+  ],
+  "tu8": [
+   "tú",
+   1,
+   8
+  ],
+  "sin": [
+   "sin",
+   1,
+   8
+  ],
+  "gps8": [
+   "GPS",
+   1,
+   8
+  ],
+  "comenta": [
+   "Comenta",
+   1,
+   8
+  ],
+  "marca": [
+   "Bomberados",
+   1,
+   9
+  ],
+  "que9": [
+   "Que",
+   1,
+   9
+  ],
+  "estudiar": [
+   "estudiar",
+   1,
+   9
+  ],
+  "adiccion": [
+   "adicción",
+   1,
+   9
+  ],
+  "por9": [
+   "Por",
+   1,
+   9
+  ],
+  "precio": [
+   "11,90",
+   1,
+   9
+  ],
+  "mes": [
+   "mes",
+   1,
+   9
+  ],
+  "mandaselo": [
+   "Mándaselo",
+   1,
+   10
+  ],
+  "quien10": [
+   "quien",
+   1,
+   10
+  ],
+  "pierde": [
+   "pierde",
+   1,
+   10
+  ],
+  "rotondas": [
+   "rotondas",
+   1,
+   10
+  ]
+ }
+}

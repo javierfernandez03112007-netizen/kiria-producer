@@ -1,0 +1,507 @@
+[
+ {
+  "text": "¡Arde una casa… y los bomberos, dando vueltas a la rotonda!",
+  "start": 0.0,
+  "end": 3.739,
+  "words": [
+   {
+    "w": "¡Arde",
+    "start": 0.0,
+    "end": 0.33
+   },
+   {
+    "w": "una",
+    "start": 0.33,
+    "end": 0.66
+   },
+   {
+    "w": "casa…",
+    "start": 0.66,
+    "end": 0.99
+   },
+   {
+    "w": "y",
+    "start": 1.29,
+    "end": 1.474
+   },
+   {
+    "w": "los",
+    "start": 1.474,
+    "end": 1.659
+   },
+   {
+    "w": "bomberos,",
+    "start": 1.659,
+    "end": 2.134
+   },
+   {
+    "w": "dando",
+    "start": 2.234,
+    "end": 2.564
+   },
+   {
+    "w": "vueltas",
+    "start": 2.564,
+    "end": 2.894
+   },
+   {
+    "w": "a",
+    "start": 2.894,
+    "end": 3.079
+   },
+   {
+    "w": "la",
+    "start": 3.079,
+    "end": 3.264
+   },
+   {
+    "w": "rotonda!",
+    "start": 3.264,
+    "end": 3.739
+   }
+  ]
+ },
+ {
+  "text": "Se les ha apagado el GPS.",
+  "start": 4.079,
+  "end": 5.623,
+  "words": [
+   {
+    "w": "Se",
+    "start": 4.079,
+    "end": 4.264
+   },
+   {
+    "w": "les",
+    "start": 4.264,
+    "end": 4.449
+   },
+   {
+    "w": "ha",
+    "start": 4.449,
+    "end": 4.634
+   },
+   {
+    "w": "apagado",
+    "start": 4.634,
+    "end": 5.253
+   },
+   {
+    "w": "el",
+    "start": 5.253,
+    "end": 5.438
+   },
+   {
+    "w": "GPS.",
+    "start": 5.438,
+    "end": 5.623
+   }
+  ]
+ },
+ {
+  "text": "Han hecho ese camino cien veces… mirando la pantalla.",
+  "start": 5.963,
+  "end": 9.232,
+  "words": [
+   {
+    "w": "Han",
+    "start": 5.963,
+    "end": 6.148
+   },
+   {
+    "w": "hecho",
+    "start": 6.148,
+    "end": 6.478
+   },
+   {
+    "w": "ese",
+    "start": 6.478,
+    "end": 6.808
+   },
+   {
+    "w": "camino",
+    "start": 6.808,
+    "end": 7.282
+   },
+   {
+    "w": "cien",
+    "start": 7.282,
+    "end": 7.467
+   },
+   {
+    "w": "veces…",
+    "start": 7.467,
+    "end": 7.797
+   },
+   {
+    "w": "mirando",
+    "start": 8.097,
+    "end": 8.572
+   },
+   {
+    "w": "la",
+    "start": 8.572,
+    "end": 8.757
+   },
+   {
+    "w": "pantalla.",
+    "start": 8.757,
+    "end": 9.232
+   }
+  ]
+ },
+ {
+  "text": "Estudiar leyendo es eso: lees, subrayas, repasas… y lo reconoces todo.",
+  "start": 9.572,
+  "end": 14.17,
+  "words": [
+   {
+    "w": "Estudiar",
+    "start": 9.572,
+    "end": 10.047
+   },
+   {
+    "w": "leyendo",
+    "start": 10.047,
+    "end": 10.522
+   },
+   {
+    "w": "es",
+    "start": 10.522,
+    "end": 10.706
+   },
+   {
+    "w": "eso:",
+    "start": 10.706,
+    "end": 11.036
+   },
+   {
+    "w": "lees,",
+    "start": 11.216,
+    "end": 11.401
+   },
+   {
+    "w": "subrayas,",
+    "start": 11.501,
+    "end": 11.976
+   },
+   {
+    "w": "repasas…",
+    "start": 12.076,
+    "end": 12.551
+   },
+   {
+    "w": "y",
+    "start": 12.851,
+    "end": 13.036
+   },
+   {
+    "w": "lo",
+    "start": 13.036,
+    "end": 13.221
+   },
+   {
+    "w": "reconoces",
+    "start": 13.221,
+    "end": 13.84
+   },
+   {
+    "w": "todo.",
+    "start": 13.84,
+    "end": 14.17
+   }
+  ]
+ },
+ {
+  "text": "Ahora cierra el libro. ¿Cuánto recuerdas?",
+  "start": 14.51,
+  "end": 16.734,
+  "words": [
+   {
+    "w": "Ahora",
+    "start": 14.51,
+    "end": 14.985
+   },
+   {
+    "w": "cierra",
+    "start": 14.985,
+    "end": 15.315
+   },
+   {
+    "w": "el",
+    "start": 15.315,
+    "end": 15.5
+   },
+   {
+    "w": "libro.",
+    "start": 15.5,
+    "end": 15.829
+   },
+   {
+    "w": "¿Cuánto",
+    "start": 15.929,
+    "end": 16.259
+   },
+   {
+    "w": "recuerdas?",
+    "start": 16.259,
+    "end": 16.734
+   }
+  ]
+ },
+ {
+  "text": "No te limites a leer: oblígate a recordar.",
+  "start": 17.074,
+  "end": 19.748,
+  "words": [
+   {
+    "w": "No",
+    "start": 17.074,
+    "end": 17.259
+   },
+   {
+    "w": "te",
+    "start": 17.259,
+    "end": 17.444
+   },
+   {
+    "w": "limites",
+    "start": 17.444,
+    "end": 17.919
+   },
+   {
+    "w": "a",
+    "start": 17.919,
+    "end": 18.104
+   },
+   {
+    "w": "leer:",
+    "start": 18.104,
+    "end": 18.288
+   },
+   {
+    "w": "oblígate",
+    "start": 18.468,
+    "end": 19.088
+   },
+   {
+    "w": "a",
+    "start": 19.088,
+    "end": 19.273
+   },
+   {
+    "w": "recordar.",
+    "start": 19.273,
+    "end": 19.748
+   }
+  ]
+ },
+ {
+  "text": "Que te pregunten: fallas… corriges… ¡y encuentras la salida!",
+  "start": 20.088,
+  "end": 23.837,
+  "words": [
+   {
+    "w": "Que",
+    "start": 20.088,
+    "end": 20.273
+   },
+   {
+    "w": "te",
+    "start": 20.273,
+    "end": 20.458
+   },
+   {
+    "w": "pregunten:",
+    "start": 20.458,
+    "end": 20.933
+   },
+   {
+    "w": "fallas…",
+    "start": 21.113,
+    "end": 21.442
+   },
+   {
+    "w": "corriges…",
+    "start": 21.742,
+    "end": 22.217
+   },
+   {
+    "w": "¡y",
+    "start": 22.517,
+    "end": 22.702
+   },
+   {
+    "w": "encuentras",
+    "start": 22.702,
+    "end": 23.177
+   },
+   {
+    "w": "la",
+    "start": 23.177,
+    "end": 23.362
+   },
+   {
+    "w": "salida!",
+    "start": 23.362,
+    "end": 23.837
+   }
+  ]
+ },
+ {
+  "text": "¿Cuántas calles te sabes tú sin GPS? ¡Comenta!",
+  "start": 24.177,
+  "end": 26.481,
+  "words": [
+   {
+    "w": "¿Cuántas",
+    "start": 24.177,
+    "end": 24.507
+   },
+   {
+    "w": "calles",
+    "start": 24.507,
+    "end": 24.837
+   },
+   {
+    "w": "te",
+    "start": 24.837,
+    "end": 25.022
+   },
+   {
+    "w": "sabes",
+    "start": 25.022,
+    "end": 25.351
+   },
+   {
+    "w": "tú",
+    "start": 25.351,
+    "end": 25.536
+   },
+   {
+    "w": "sin",
+    "start": 25.536,
+    "end": 25.721
+   },
+   {
+    "w": "GPS?",
+    "start": 25.721,
+    "end": 25.906
+   },
+   {
+    "w": "¡Comenta!",
+    "start": 26.006,
+    "end": 26.481
+   }
+  ]
+ },
+ {
+  "text": "¡Bomberados! Que estudiar sea tu mayor adicción. Por 11,90 al mes.",
+  "start": 27.071,
+  "end": 32.111,
+  "words": [
+   {
+    "w": "¡Bomberados!",
+    "start": 27.071,
+    "end": 27.911
+   },
+   {
+    "w": "Que",
+    "start": 28.011,
+    "end": 28.251
+   },
+   {
+    "w": "estudiar",
+    "start": 28.251,
+    "end": 28.891
+   },
+   {
+    "w": "sea",
+    "start": 28.891,
+    "end": 29.131
+   },
+   {
+    "w": "tu",
+    "start": 29.131,
+    "end": 29.371
+   },
+   {
+    "w": "mayor",
+    "start": 29.371,
+    "end": 29.811
+   },
+   {
+    "w": "adicción.",
+    "start": 29.811,
+    "end": 30.451
+   },
+   {
+    "w": "Por",
+    "start": 30.551,
+    "end": 30.791
+   },
+   {
+    "w": "11,90",
+    "start": 30.791,
+    "end": 31.631
+   },
+   {
+    "w": "al",
+    "start": 31.631,
+    "end": 31.871
+   },
+   {
+    "w": "mes.",
+    "start": 31.871,
+    "end": 32.111
+   }
+  ]
+ },
+ {
+  "text": "¡Mándaselo a quien se pierde en las rotondas!",
+  "start": 32.451,
+  "end": 35.571,
+  "words": [
+   {
+    "w": "¡Mándaselo",
+    "start": 32.451,
+    "end": 33.291
+   },
+   {
+    "w": "a",
+    "start": 33.291,
+    "end": 33.531
+   },
+   {
+    "w": "quien",
+    "start": 33.531,
+    "end": 33.771
+   },
+   {
+    "w": "se",
+    "start": 33.771,
+    "end": 34.011
+   },
+   {
+    "w": "pierde",
+    "start": 34.011,
+    "end": 34.451
+   },
+   {
+    "w": "en",
+    "start": 34.451,
+    "end": 34.691
+   },
+   {
+    "w": "las",
+    "start": 34.691,
+    "end": 34.931
+   },
+   {
+    "w": "rotondas!",
+    "start": 34.931,
+    "end": 35.571
+   }
+  ]
+ }
+]
