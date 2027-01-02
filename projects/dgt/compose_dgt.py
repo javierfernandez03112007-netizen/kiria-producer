@@ -52,6 +52,7 @@ def lineas():
         LN.append(dict(text=' '.join(w['w'] for w in ws), start=ws[0]['start'], end=ws[-1]['end'], words=ws))
     assert i == len(A), (i, len(A)); return LN, K
 TOPE = dict(canon=40, ciudad=40, archivo=40, coches=40, calle=44)                       # píxeles de estela en los vuelos rápidos
+OBT = {'canon': [(2.10, .30), (2.24, .085), (3.95, .085), (4.45, .40), (5.1, .5)]}                      # obturador por instantes: en el vuelo entre matrículas, muy corto para que se lean al pasar (con .5 son solo rayas)
 _S = {}
 def subs(w):
     if w not in _S: L, K = lineas(); _S[w] = Subs(L, K, {}, y=330, size=96, style='accent', accent=hex_bgr(AMBAR), stroke=8, face='impact', max_words=9, max_chars=60, seguido=True)
@@ -86,7 +87,7 @@ def toma(esc, _T={}):
 def trozo_pel(q):
     """Un trozo hecho con los fotogramas de aquí: se crean los intermedios, se revela y se escribe out/partes/<trozo>.mp4."""
     esc, a, b = q; s = f'{O}/partes/{a:05d}_{b:05d}.mp4'; T = toma(esc); v = sale(s + '.tmp.mp4', W, H)
-    for f in range(a, b): v.stdin.write(foto(T.final(f, tope=TOPE.get(esc, 26)), f, esc).tobytes())
+    for f in range(a, b): v.stdin.write(acaba(esc, f).tobytes())
     v.stdin.close(); v.wait(); os.replace(s + '.tmp.mp4', s); return a, b, s
 def afectados(q):
     """Fotogramas de una parte montada que salen de dibujos hechos después que ella (o que tienen uno al lado: el desenfoque mira a los vecinos)."""
@@ -94,7 +95,7 @@ def afectados(q):
     A = {f for f in range(a - 1, b + 1) if any(L[i] in n for i in {max(0, bisect.bisect_right(L, f) - 1), min(len(L) - 1, bisect.bisect_left(L, f))})}; return sorted(f for f in range(a, b) if {f - 1, f, f + 1} & A)
 def _yuv(q):
     esc, F = q; T = toma(esc)
-    for f in F: open(f'{O}/parche/{f:05d}.yuv', 'wb').write(subprocess.run(['ffmpeg', '-v', 'error', '-f', 'rawvideo', '-pix_fmt', 'bgr24', '-s', f'{W}x{H}', '-i', '-', '-vf', 'scale=out_color_matrix=bt709:out_range=tv,format=yuv420p', '-f', 'rawvideo', '-'], input=foto(T.final(f, tope=TOPE.get(esc, 26)), f, esc).tobytes(), stdout=subprocess.PIPE, check=True).stdout)
+    for f in F: open(f'{O}/parche/{f:05d}.yuv', 'wb').write(subprocess.run(['ffmpeg', '-v', 'error', '-f', 'rawvideo', '-pix_fmt', 'bgr24', '-s', f'{W}x{H}', '-i', '-', '-vf', 'scale=out_color_matrix=bt709:out_range=tv,format=yuv420p', '-f', 'rawvideo', '-'], input=acaba(esc, f).tobytes(), stdout=subprocess.PIPE, check=True).stdout)
     return len(F)
 def _cose(q):
     """Mete los fotogramas nuevos en la parte sin tocar los demás (en YUV, sin conversiones de color)."""
@@ -110,6 +111,9 @@ def partes_pel(n=42):
     Q = []
     for k, (a, b) in TOMAS.items(): a, b = round(a * FPS), round(b * FPS); m = max(1, round((b - a) / n)); c = [a + (b - a) * i // m for i in range(m + 1)]; Q += [(k, x, y) for x, y in zip(c, c[1:])]
     return Q
+def obturador(esc, f):
+    P = OBT.get(esc); return float(np.interp(f / FPS, [p[0] for p in P], [p[1] for p in P])) if P else .5
+def acaba(esc, f, **k): return foto(toma(esc).final(f, obturador=obturador(esc, f), tope=TOPE.get(esc, 26)), f, esc, **k)
 def escena(f): return next(k for k, (a, b) in TOMAS.items() if round(a * FPS) <= f < round(b * FPS))
 def une(L, s, sonido=f'{O}/sonido.wav', re_=True):
     open(f'{O}/partes/lista.txt', 'w').write(''.join(f"file '{x}'\n" for x in L)); subprocess.run(['ffmpeg', '-y', '-v', 'error', '-f', 'concat', '-safe', '0', '-i', f'{O}/partes/lista.txt', '-i', sonido, '-map', '0:v', '-map', '1:a'] + (['-c:v', 'libx264', '-preset', 'slow', '-crf', '17', '-maxrate', '12M', '-bufsize', '24M', '-profile:v', 'high', '-pix_fmt', 'yuv420p', '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-color_range', 'tv'] if re_ else ['-c:v', 'copy']) + ['-c:a', 'aac', '-b:a', '256k', '-t', str(DUR), '-movflags', '+faststart', s], check=True); print(s, os.path.getsize(s) // 1024, 'KB')
@@ -118,7 +122,7 @@ def une(L, s, sonido=f'{O}/sonido.wav', re_=True):
 if __name__ == '__main__':
     os.makedirs(f'{O}/partes', exist_ok=True); a = sys.argv[1:]
     if a[:1] == ['--foto']:
-        for t in a[1].split(','): f = round(float(t) * FPS); cv2.imwrite(f'{O}/foto_{f:05d}.jpg', foto(toma(escena(f)).final(f, tope=TOPE.get(escena(f), 26)), f, escena(f)), [cv2.IMWRITE_JPEG_QUALITY, 94])
+        for t in a[1].split(','): f = round(float(t) * FPS); cv2.imwrite(f'{O}/foto_{f:05d}.jpg', acaba(escena(f), f), [cv2.IMWRITE_JPEG_QUALITY, 94])
     elif a[:1] == ['--parche']:
         parche(a[2:])
         if a[1:2] != ['solo']: une([f'{O}/partes/{q[1]:05d}_{q[2]:05d}.mp4' for q in partes_pel()], f'{O}/dgt.mp4')

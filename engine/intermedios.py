@@ -38,12 +38,27 @@ def _sm(a, b, x): u = np.clip((x - a) / (b - a), 0, 1); return u * u * (3 - 2 * 
 def _cede(z, otro): return 1 - _sm(.03, .10, (z - otro) / np.maximum(otro, .05))          # 1 = está igual de cerca o más; 0 = el otro ve algo por delante
 
 
+def _roza(v, z, h, lentes=None):
+    """Movimiento de cada píxel D(u) = v1·u + v2·u² a partir de dónde estaba hace h fotogramas y dónde estará dentro de h. En los vuelos, lo que pasa rozando la cámara la cruza antes de h y su «después» sale disparado (o del revés):
+    ahí se usa la ley exacta del que avanza recto, D(u) = r·x/(1−x) con x = a·u, sacando el avance de la cámara de los píxeles que sí son de fiar (sin esto, el cañón de matrículas del vídeo de la DGT salía hecho pelo)."""
+    b, d = v[:2], v[2:]; V1, V2 = (d - b) / (2 * h), (d + b) / (2 * h * h)
+    if not lentes: return np.concatenate([V1, V2])
+    H, W = z.shape; f = lentes[1][0] / 36 * max(H, W); y, x = np.ogrid[:H, :W]; ca = f / np.sqrt(f * f + (x - W / 2) ** 2 + (y - H / 2) ** 2); hz = np.maximum(z * ca, 1e-4)
+    nb, nd = np.hypot(*b) + 1e-6, np.hypot(*d) + 1e-6; p = -(b * d).sum(0); R = np.where(nd > nb, p / nb ** 2, nd ** 2 / np.where(np.abs(p) < 1e-6, 1e-6, p)); X = (R - 1) / np.where(np.abs(R + 1) < 1e-3, 1e-3, R + 1); recto = np.abs(p) / (nb * nd)
+    g = (slice(None, None, 5),) * 2; fia = (np.minimum(nb, nd)[g] > 3) & (recto[g] > .97) & (R[g] > .35) & (R[g] < 2.8) & (np.abs(R[g] - 1) > .02) & (np.maximum(nb, nd)[g] < 1500)
+    if fia.sum() < 300: return np.concatenate([V1, V2])
+    q = (X * hz)[g][fia] / h; A = float(np.median(q))                                     # lo que avanza la cámara en cada fotograma (unidades de la escena)
+    if np.mean(np.abs(q - A) < .35 * abs(A)) < .45: return np.concatenate([V1, V2])        # no es un vuelo recto: se queda como estaba
+    P = np.clip(A * h / hz, -2.4, 2.4); tope = np.abs(v).max(0) > 2040; mal = (np.abs(P) > .20) & (np.where(P > 0, nb, nd) > 1.5) & np.where(tope, recto > .6, (recto > .93) & (np.abs(X - P) < .45 * np.abs(P) + .05))
+    k = np.where(P > 0, -b * (1 + P), d * (1 - P)) / h; return np.concatenate([np.where(mal, k, V1), np.where(mal, k * P / h, V2)]).astype(np.float32)
+
+
 class Toma:
     def __init__(s, F, radio=2): s.radio = radio; s.F = dict(F); s.L = sorted(s.F); s._m = {}; s._s = {}; s.recorta = True
     def abre(s, f):
         if f not in s._m:
             if len(s._m) > 7: s._m.pop(next(iter(s._m)))
-            m, R = lee(s.F[f]); v = R['v'].astype(np.float32) / 16; h = m['H']; z = R['z'].astype(np.float32) / 65535; H, W = z.shape; a, b, e = m.get('niebla', (6, 45, 1)); z = (a + b * z ** e).astype(np.float32); v = np.ascontiguousarray(np.concatenate([(v[2:] - v[:2]) / (2 * h), (v[2:] + v[:2]) / (2 * h * h)]))
+            m, R = lee(s.F[f]); v = R['v'].astype(np.float32) / 16; h = m['H']; z = R['z'].astype(np.float32) / 65535; H, W = z.shape; a, b, e = m.get('niebla', (6, 45, 1)); z = (a + b * z ** e).astype(np.float32); v = np.ascontiguousarray(_roza(v, z, h, m.get('lentes')))
             zm = cv2.medianBlur(z, 3); v = np.stack([cv2.medianBlur(x, 3) for x in v]); C = np.ascontiguousarray((R['c'].astype(np.float32) / 4095).transpose(1, 2, 0)); zm = np.ascontiguousarray(_luces(zm, v[:2], C), np.float32); zo, vo = np.empty_like(z), np.empty_like(v); _C.delante(_p(zm), _p(v), W, H, 4, s.radio, _p(zo), _p(vo))
             s._m[f] = dict(c=C, z=zo, v1=np.ascontiguousarray(vo[:2]), v2=np.ascontiguousarray(vo[2:]))
         return s._m[f]
