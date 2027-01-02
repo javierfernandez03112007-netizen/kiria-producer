@@ -594,7 +594,7 @@ def sfx_track(path):
     u = t / d
     x = acorde(((55, 0.8), (62, 0.8), (67, 0.8), (71, 0.7), (74, 0.6), (79, 0.5)), d, 9, 1.0, 0.05, 481) * (0.2 + 0.8 * u ** 1.6)[:, None]
     x += barrido(d, 500 * 12 ** (u ** 1.4), 0.6, 482) * (3.2 * u ** 3)[:, None]
-    put(x * cl((d - t) / 0.012)[:, None], a, -25.0, "medio", "empuja hacia el precio", fo=0.012)
+    put(x * cl((d - t) / 0.012)[:, None], a, -28.5, "medio", "empuja hacia el precio", fo=0.012)      # (a −25 tapaba «adicción. Por» en el altavoz de un móvil)
     d = 1.9
     x = est(chapon(60, d, 491, 1.3, 0.9)) + est(chapon(48, d, 492, 0.9, 0.7)) * 0.7 + acorde(((48, 0.9), (60, 0.8), (67, 0.7), (72, 0.8), (76, 0.7), (79, 0.6), (84, 0.5)), d, 0.55, 1.6, 0.003, 493) * 0.55 + np.tanh(0.8 * zas(d, 494, 70, 0.15, 1.1)) * 1.1
     for i, (m, a_) in enumerate(((84, 0.8), (91, 0.9), (96, 0.9), (100, 0.7))):

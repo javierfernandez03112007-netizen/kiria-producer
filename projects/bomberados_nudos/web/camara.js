@@ -34,11 +34,8 @@ export function keysCamara(T, TB, S, V) {
   k(TB.clava + 0.32, [2.19, 0.45, 0.06], 55, PT, 455, 1440);
   k(TB.arriba - 0.10, [2.34, 0.78, -0.48], 52, HC, 360, 960);
   // 4 · las tres formas, sobre el valle, y ella en tres cuartos · el ocho y ¡clac!
-  k(TB.u0, [2.44, 0.93, -0.68], 50, HC, 335, 850);
-  k(TB.u1, [2.44, 0.92, -0.70], 49, HC, 335, 840);
-  k(TB.g1 + 0.2, [2.42, 0.91, -0.70], 48, HC, 335, 840);
-  k(TB.c1 + 0.02, [2.40, 0.90, -0.70], 47, HC, 335, 840);
-  k(TB.suelta + 0.02, [2.38, 0.89, -0.70], 47, HC, 335, 835, 0.15);      // con calma: si no, el dron cabecea hacia arriba antes de lanzarse
+  { const A = [2.46, 1.24, -0.58], B = [2.37, 0.80, -0.84], t0 = TB.u0, t1 = TB.suelta + 0.02, z = (t, calma = 1) => { const q = (t - t0) / (t1 - t0); k(t, A.map((a, i) => a + (B[i] - a) * q), 50 - 3 * q, HC, 335, 850 - 15 * q, calma); };      // baja y la rodea siempre al mismo paso, dure lo que dure la frase (con las pausas de la voz, casi se paraba)
+    z(t0); z(TB.u1); z(TB.g1 + 0.2); z(TB.c1 + 0.02); z(t1, 0.15); }      // con calma: si no, el dron cabecea hacia arriba antes de lanzarse
   m(TB.clac - 0.08, [2.12, 0.74, -0.80], 47, [1.42, 0.08, -0.33]);
   // 5 · por encima del borde y CUERDA ABAJO, con él a la vista desde el primer instante: diminuto en la otra punta, y crece. Se mira hacia −X y casi a plomo: la pared a la derecha y el fondo del valle a la izquierda
   m(TB.asoma + 0.16, [2.66, 1.02, -0.20], 54, [1.14, -1.05, 0.10]);
@@ -63,9 +60,9 @@ export function keysCamara(T, TB, S, V) {
   al(TB.linea2, 39, 15.10, -30.2, 57, -25.95, 448, 822);
   al(TB.linea2 + 0.52 * (TB.precio - TB.linea2), 24, 17.17, -30.6, 56, -25.95, 478, 771);
   al(TB.precio - 0.12, 13, 17.89, -30.9, 56, -25.95, 495, 740);
-  al(TB.precio + 0.36, 8, 19.55, -31.3, 56, -29.9, 500, 978);      // el precio cae, y el dron baja con él; y desde ahí se va acercando, sin parar, hasta que se va
-  al(0.5 * (TB.precio + TB.vuelve) + 0.12, 1.5, 18.75, -30.9, 56, -29.9, 505, 955);
-  al(TB.vuelve - 0.05, -2.5, 17.95, -30.4, 56, -29.9, 512, 968, 0.42);
+  al(TB.precio + 0.36, 10, 20.1, -31.3, 56, -29.9, 500, 978);      // el precio cae, y el dron baja con él; y desde ahí se va acercando, sin parar, hasta que se va
+  al(0.5 * (TB.precio + TB.vuelve) + 0.12, 2, 18.9, -30.85, 56, -29.9, 505, 955);
+  al(TB.vuelve - 0.05, -4.5, 17.7, -30.3, 56, -29.9, 512, 968, 0.33);
   // 9 · da la vuelta a la oferta hasta ponerse a lo largo de la pared (la lona, él y su cuerda a la derecha; el valle, a la izquierda) y sube SIGUIENDO LA CUERDA; ya arriba la deja a la derecha, y ahí, donde no se ve ni su sitio de abajo ni el de arriba, vuelve todo a como estaba
   { const v = f => TB.vuelve + f * (T.end - TB.vuelve), CU = (y, z) => [1.03, y, z]; m(v(0.11), [1.2, -28.8, 16.2], 56, [-3.7, -29.2, 0.5]); m(v(0.20), [5.6, -26.9, 10.8], 56, [-2.6, -27.2, 0.6]); m(v(0.295), [7.3, -22.6, 4.9], 56, [-1.2, -22.6, 1.3]); k(v(0.375), [6.9, -16.8, 2.3], 56, CU(-16.8, 0.65), 790, 960); k(v(0.46), [6.1, -11.6, 1.45], 56, CU(-11.6, 0.45), 940, 960); m(TB.cambio, [5.3, -8.2, 1.2], 56, [-6, -8.0, 4.0]); m(v(0.64), [4.2, -4.4, 1.05], 56, [-4, -3.9, 2.0]); m(v(0.80), [3.35, -0.2, 0.62], 55, [0.2, -0.30, 0.25]); }
   // ------------------------------------------------ el bucle: la última clave, antes del 0; y las dos primeras, después del final

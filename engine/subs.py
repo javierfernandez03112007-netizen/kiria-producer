@@ -94,6 +94,7 @@ class Subs:
         sin: {frase: [palabras]}: palabras que no se escriben (por ejemplo, la marca cuando ya la escribe un letrero de la escena).
         fundido: lo que tarda en apagarse un grupo cuando el siguiente entra pegado. Con 0,12 la última palabra se iba antes de acabar de decirse: mejor 0,03–0,04.
         ys: {frase: y}: esa frase se escribe a otra altura (por ejemplo, justo debajo de un botón que ya dice su primera palabra).
+            {frase: [[0, y], [segundo, y2]]}: y desde el trozo que empieza en ese segundo, a otra (cuando el dron se mueve y la cara cambia de sitio).
         hasta: {frase: segundo}: esa frase no se queda en pantalla más allá de ese instante."""
         self.ys, hasta = ys or {}, hasta or {}
         self.fundido = fundido
@@ -166,7 +167,10 @@ class Subs:
         lh = self.size * 1.18
         for r, (row, rw) in enumerate(rows):
             x = (self.W - rw) / 2
-            y = (self.ys.get(row[0][0].get("_li"), self.y) if row else self.y) + r * lh
+            y = self.ys.get(row[0][0].get("_li"), self.y) if row else self.y
+            if isinstance(y, (list, tuple)):      # [[desde qué segundo, y], …]: la misma frase, a otra altura a partir de ese trozo
+                y = [q for s0, q in y if row[0][0]["start"] >= s0 - 0.05 or s0 <= 0][-1]
+            y += r * lh
             for k, (w, wid, ew) in enumerate(row):
                 if k:
                     x += sp
