@@ -12,9 +12,9 @@ export function keysCamara(T, TB, S, V) {
   const K = [], pon = (t, p, f, fov, calma) => { const [az, el] = aRumbo(p, f); K.push([t, V(...p), V(az, el, 0), fov, calma]); }, k = (t, p, fov, q, px, py, calma = 1) => pon(t, p, foco(p, q, px, py, fov), fov, calma), m = (t, p, fov, q, calma = 1) => k(t, p, fov, q, 540, 960, calma);
   const a = (t, p, f, fov, calma = 1) => pon(t, p, f, fov, calma);                                // mirando a un punto
   // 1 · la portada: su cara, las dos placas TIRAR, el fuego y el vecino; el dron se abre un poco por la izquierda
-  a(0, [-1.35, 1.35, 3.80], [0.15, 1.35, 0], 50);
-  a(T.empujan, [-1.72, 1.42, 4.22], [0.33, 1.36, 0.45], 51);
-  a(T.tirar, [-1.86, 1.62, 4.30], [0.22, 1.62, 0.20], 50);
+  a(0, [-1.35, 1.35, 3.80], [0.15, 1.35, 0], 50, 0.34);      // (con poca calma: la bajada del bucle no rebota)
+  a(T.empujan, [-1.72, 1.26, 4.20], [0.20, 1.34, 0.45], 51, 0.8);
+  a(T.tirar, [-1.88, 1.58, 4.34], [0.25, 1.60, 0.20], 50, 0.42);
   // 2 · sube en vertical (entre la cola) y se va atrás: la cola entera, todos igual; al final, TU PLAZA
   a(TB.sube2 + 0.62, [-1.62, 4.60, 5.60], [0.20, 1.70, 0.5], 54);
   a(T.meta - 0.15, [0.20, 11.20, 15.60], [0.20, 1.00, 2.6], 60);
@@ -42,20 +42,21 @@ export function keysCamara(T, TB, S, V) {
   a(TB.dia - 0.06, [3.06, 1.68, 16.02], [2.36, 1.26, 12.6], 49, 0.25);
   // 7 · detrás del vecino de la manta, cada vez más cerca, hasta la farmacia; de lado: la placa no la tapa su cabeza
   const vec = t => { const R = S.rutaFarmacia; let n = 1; while (n < R.length - 1 && t > R[n][0]) n++; const u = Math.max(0, Math.min(1, (t - R[n - 1][0]) / (R[n][0] - R[n - 1][0]))); return [mezT(R[n - 1][1], R[n][1], u), 1.15, mezT(R[n - 1][2], R[n][2], u)]; };
-  k(TB.dia + 0.30, [5.00, 2.25, 12.20], 41, vec(TB.dia + 0.30), 520, 1010);
+  k(TB.dia + 0.30, [5.55, 2.30, 12.45], 41, vec(TB.dia + 0.30), 520, 1010);
   k(TB.dia + 0.74, [4.15, 1.98, 8.10], 41, vec(TB.dia + 0.74), 560, 1010);
   a(TB.empuja7 - 0.10, [3.55, 1.80, 5.75], [6.64, 1.52, 0.0], 41, 0.35);
   a(TB.mira7, [3.34, 1.74, 5.30], [6.64, 1.56, 0.0], 39);
-  a(TB.comenta + 0.35, [3.40, 1.80, 5.42], [6.60, 1.62, 0.0], 39, 0.30);
-  // 8 · 9 · la lona, entera: el dron no se para, avanza y se corre 2,8 m a la izquierda mirando siempre a su centro
+  a(TB.comenta + 0.28, [3.40, 1.80, 5.42], [6.60, 1.62, 0.0], 39, 0.30);
+  // 8 · 9 · la lona, entera: el dron no se para: cruza por delante, de derecha a izquierda, mirando siempre a su centro, y se acerca
   const LC = [3.40, 8.80, 0.62];
-  a(T.marca + 0.84, [4.95, 9.35, 15.55], [3.40, 10.55, 0.6], 56, 0.5);      // la planta baja, fuera de cuadro: ahí, en «cambio», todo vuelve a como estaba al principio
-  a(TB.cambio + 0.20, [4.75, 9.35, 15.40], [3.40, 10.50, 0.6], 56, 0.9);
-  k(TB.precio, [3.85, 9.00, 14.95], 56, LC, 540, 950);
-  k(TB.juega, [2.75, 8.85, 14.45], 56, LC, 540, 940);
-  k(TB.casa - 0.05, [2.10, 8.80, 14.20], 56, LC, 545, 932, 0.3);
+  a(T.marca + 0.44, [4.52, 7.75, 13.35], [3.62, 10.05, 0.6], 54.5, 0.9);
+  a(T.marca + 0.84, [5.60, 9.45, 15.55], [3.40, 11.45, 0.6], 56, 0.5);      // la planta baja, fuera de cuadro: ahí, en «cambio», todo vuelve a como estaba al principio
+  a(TB.cambio + 0.20, [5.75, 9.55, 15.55], [3.40, 11.45, 0.6], 56, 0.9);
+  k(TB.precio, [4.60, 9.10, 15.30], 56, LC, 540, 975, 0.7);
+  k(TB.juega, [2.05, 8.75, 14.60], 56, LC, 540, 958, 0.9);
+  k(TB.casa - 0.05, [0.65, 8.70, 14.10], 56, LC, 545, 945, 0.3);
   // 10 · y a casa: por encima de la cola y abajo, delante de la puerta
-  a(mezT(TB.casa, T.end, 0.40), [1.55, 7.60, 10.30], [1.30, 3.60, 0.4], 56);
+  a(mezT(TB.casa, T.end, 0.40), [0.55, 7.45, 10.20], [1.15, 3.60, 0.4], 56);
   a(mezT(TB.casa, T.end, 0.72), [-1.10, 4.70, 5.55], [0.25, 1.75, 0.3], 53);
   // ------------------------------------------------ el bucle: la última clave, antes del 0; y las dos primeras, después del final
   K.sort((a, b) => a[0] - b[0]); const n = K.length, u = K[n - 1], c = q => q.slice(); K.unshift([u[0] - T.end, u[1], u[2], u[3], u[4]]); K.push(Object.assign(c(K[1]), { 0: K[1][0] + T.end }), Object.assign(c(K[2]), { 0: K[2][0] + T.end })); return K;

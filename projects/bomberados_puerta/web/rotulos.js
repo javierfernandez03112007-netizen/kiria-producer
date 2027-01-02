@@ -70,7 +70,7 @@ export function makeRotulos(h) {
   }
   // ---------------------------------------------------------------- 4 · FUERZA, tachada, encima de él · OTRA FORMA, a los pies de ella
   function forma(t) {
-    { const t0 = TB.fuerza, a = win(t, t0, TB.otra + 0.16), q = a > 0.005 && ancla('el', t, 0.34); if (q) { const px = 92, s = 'FUERZA', w = anchoC(s, px); capsula(mayor(q.x - 10, 44 + w / 2, 8), Math.max(q.y - 74, 430 + px * 0.68), s, { a, px, col: ROJO, e: golpe(t, t0), tacha: e3(pr(t, t0 + 0.20, 0.22)) }); } }
+    { const t0 = TB.fuerza, a = win(t, t0, TB.otra + 0.16), q = a > 0.005 && ancla('el', t, 0.34); if (q) { const px = 116, s = 'FUERZA', w = anchoC(s, px); capsula(mayor(q.x + 6, 44 + w / 2, 8), Math.max(q.y - 104, 430 + px * 0.68), s, { a, px, col: ROJO, e: golpe(t, t0), tacha: e3(pr(t, t0 + 0.20, 0.22)) }); } }
     const t0 = TB.otra, a = win(t, t0, TB.corre + 0.44), px = 124, s = 'OTRA FORMA', w = anchoC(s, px, 0.95); capsula(Math.max(480, 44 + w / 2), YB - px * 0.68 - 26, s, { a, px, col: VERDE, e: golpe(t, t0) * (1 + toque(t, T.entrenar, 0.05)), icw: 0.95, ic: p => { g.translate(0, -p * 0.02); visto(p * 0.33, eO(pr(t, t0 + 0.10, 0.26)), VERDE); } });
   }
   // ---------------------------------------------------------------- 5 · encima de sus tótems: SOLO · 1 VS 1 · BATTLE ROYALE, EN DIRECTO
@@ -85,12 +85,12 @@ export function makeRotulos(h) {
     { const t0 = TB.mira7 + 0.06, px = 218, w = ancho('¿Y TÚ?', px); letras('¿Y TÚ?', 52 + w / 2, 1372, px, ORO, win(t, t0, TB.marca + 0.16, 0.04, 0.12), golpe(t, t0, 0.24, 1.5)); }
     { const t0 = TB.comenta, a = win(t, t0, TB.marca + 0.16), px = 104, s = 'COMENTA', w = anchoC(s, px, 1.2); capsula(48 + w / 2, 1562, s, { a, px, col: BLANCO, e: golpe(t, t0) * (1 + toque(t, t0 + 0.42, 0.07)), icw: 1.2, ic: p => { g.translate(0, p * 0.02); globo(p / 74, BLANCO, NEGRO); } }); }
   }
-  // ---------------------------------------------------------------- 10 · ¡mándaselo!: un avión de papel cruza por debajo de la oferta y se va, con el dron, a la cola de los que siempre empujan
+  // ---------------------------------------------------------------- 10 · ¡mándaselo!: un avión de papel cruza por debajo de la oferta y cae sobre los que siempre empujan: donde llega, se abre el rótulo
   function manda(t) {
-    const t0 = T.mandaselo - 0.02, t2 = Math.max(TB.casa + 1.10, T.siempre10 + 0.30); if (t < t0) return;
+    const t0 = T.mandaselo - 0.02, t2 = Math.max(TB.casa + 0.34, T.siempre10 + 0.02); if (t < t0) return;
     { const t3 = T.siempre10 - 0.04, a = win(t, t3, Math.min(t3 + 1.35, T.end - 1.15), 0.05, 0.12), px = 104, s = 'SIEMPRE EMPUJA', w = anchoC(s, px); capsula(mayor(500, 44 + w / 2, 8), YB - px * 0.68 - 14, s, { a, px, col: ROJO, e: golpe(t, t3) * (1 + toque(t, T.empuja, 0.06)) }); }
-    if (t > t2 + 0.10) return; const v = eO(pr(t, t0, 0.42)), z = e3(pr(t, TB.casa, t2 - TB.casa)), q = z > 0.3 ? ancla('cola_2', t) : null, b = q ? sm(0.35, 1, z) : 0;
-    const w = 1 - Math.pow(1 - pr(t, t0, TB.casa - t0), 1.35), x0 = mx(80, 640, w), y0 = 1672 - 6 * Math.sin(Math.PI * 2.5 * w), x1 = x0 + 120 * Math.sin(Math.PI * z), y1 = y0 - 260 * z, x = q ? mx(x1, cl(q.x, 120, 900), b) : x1, y = Math.min(1674, q ? mx(y1, cl(q.y, 480, 1500), b) : y1), e = mx(1.0, 1.35, sm(0.05, 0.35, z)) * sm(0, 0.35, v) * (1 - 0.55 * z) * (1 - 0.7 * sm(t2 - 0.10, t2 + 0.06, t));
+    if (t > t2 + 0.10) return; const v = eO(pr(t, t0, 0.42)), z = e3(pr(t, TB.casa - 0.04, t2 - TB.casa + 0.04)), b = sm(0.20, 1, z);
+    const w = 1 - Math.pow(1 - pr(t, t0, TB.casa - t0), 1.35), x0 = mx(80, 640, w), y0 = 1650 - 6 * Math.sin(Math.PI * 2.5 * w), x1 = x0 + 120 * Math.sin(Math.PI * z), y1 = y0 - 260 * z, x = mx(x1, 500, b), y = Math.min(1656, mx(y1, YB - 104 * 0.68 - 14, b)), e = mx(1.0, 1.35, sm(0.05, 0.35, z)) * sm(0, 0.35, v) * (1 - 0.55 * z) * (1 - 0.7 * sm(t2 - 0.10, t2 + 0.06, t));
     reg('avión', x, y, 100 * e, 100 * e); pinta(x, y, e, 1 - sm(t2 - 0.04, t2 + 0.08, t), () => avion(1), -0.10 - 0.22 * Math.cos(Math.PI * 2.5 * w) * (1 - z) - 0.55 * sm(0.15, 0.80, z));
   }
 
